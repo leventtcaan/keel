@@ -14,7 +14,6 @@ import type { ApiClient } from '@/api/client';
 import { localDay } from '@/today/today';
 import type { KeyValue } from '@/units/preference';
 
-import { ACTIVITY_SENT_KEY } from './activitySync';
 
 type Permission = { status: 'granted' | 'denied' | 'undetermined'; granted: boolean; canAskAgain: boolean };
 export type PedometerModule = {
@@ -91,11 +90,18 @@ type SendDeps = {
  * The phone's step days to the engine, as Apple Health's go (activitySync.ts): PUT /v1/activity-days with the steps field only,
  * a day sent once per value, in the same sent-record. Without it a phone-only user's every step day would count as missed.
  */
+/**
+ * The record of what was sent, the same key activitySync.ts keeps (one record for both sources, so a day goes once). Written
+ * out here, not imported: the data-inventory test follows each kv key to its string in the file (kv-keys.test.ts); the two
+ * are held equal by phone-steps.test.ts.
+ */
+export const PHONE_SENT_KEY = 'health.activityDaysSent';
+
 export async function syncPhoneStepDays({ api, kv, consented, days, skip }: SendDeps): Promise<void> {
   if (!(await consented())) return;
   let kept: Record<string, string> = {};
   try {
-    kept = JSON.parse((await kv.getItemAsync(ACTIVITY_SENT_KEY)) ?? '{}') as Record<string, string>;
+    kept = JSON.parse((await kv.getItemAsync(PHONE_SENT_KEY)) ?? '{}') as Record<string, string>;
   } catch {
     kept = {};
   }
@@ -111,7 +117,7 @@ export async function syncPhoneStepDays({ api, kv, consented, days, skip }: Send
       // No answer: the day is sent again next time.
     }
   }
-  await kv.setItemAsync(ACTIVITY_SENT_KEY, JSON.stringify(kept));
+  await kv.setItemAsync(PHONE_SENT_KEY, JSON.stringify(kept));
 }
 
 /** The one count: Apple Health's when it gave one (0 included), else the phone's. */

@@ -143,3 +143,9 @@ describe('the phone counter reaches the engine (K-1275 follow-up)', () => {
     expect(a.PUT).not.toHaveBeenCalled();
   });
 });
+
+
+test('the phone counter keeps the same sent record as Apple Health, so a day goes once', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  expect(require('@/health/phoneSteps').PHONE_SENT_KEY).toBe(require('@/health/activitySync').ACTIVITY_SENT_KEY);
+});
