@@ -797,3 +797,32 @@ describe('the wait for a waist (K-1272)', () => {
     expect(screen.queryByRole('button', { name: t('callScreen.addWaist') })).toBeNull();
   });
 });
+
+describe('what a call that changes nothing read (K-1278, ADR-098 #5)', () => {
+  const keeps = (extra: Partial<Schemas['Decision']> = {}) =>
+    decision({
+      action: { type: 'CONTINUE' } as Schemas['Decision']['action'],
+      copyKey: 'decision.continue.toward_goal',
+      reasons: [{ rule: 'toward_goal', source: { tag: 'EXPERIENCE' } }],
+      changes: [],
+      ...extra,
+    });
+
+  test("one line with the server's sessions, weigh-ins and pace", async () => {
+    mockAnswers['/v1/decisions/current'] = ok(keeps({ evidence: { sessionsDone: 8, sessionsPlanned: 8, weighIns: 9, kgPerWeek: -0.3, weeks: 3 } }));
+    await show();
+    expect(screen.getByTestId('call-evidence')).toHaveTextContent('8/8 sessions, 9 weigh-ins, -0.3 kg a week');
+  });
+
+  test('a call the server kept no numbers for has no line', async () => {
+    mockAnswers['/v1/decisions/current'] = ok(keeps());
+    await show();
+    expect(screen.queryByTestId('call-evidence')).toBeNull();
+  });
+
+  test('a call that changes the plan has none: it says what changes and why', async () => {
+    mockAnswers['/v1/decisions/current'] = ok(keeps({ action: { type: 'ADJUST_CALORIES' } as Schemas['Decision']['action'], evidence: { sessionsDone: 8, sessionsPlanned: 8, weighIns: 9 } }));
+    await show();
+    expect(screen.queryByTestId('call-evidence')).toBeNull();
+  });
+});

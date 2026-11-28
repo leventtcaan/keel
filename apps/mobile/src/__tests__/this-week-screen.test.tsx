@@ -1678,6 +1678,27 @@ describe("this week's weigh-ins before the first calls (ADR-089, K-1058, prototy
     expect(screen.queryByTestId('weigh-in-counter')).toBeNull();
   });
 
+  test('every week (K-1278): a call that has read the scale still has the counter, from the consistency, calm: no warning colour, no streak', async () => {
+    mockAnswers['/v1/decisions/current'] = ok(decision());
+    mockAnswers['/v1/consistency'] = ok({ ...CONSISTENCY, weighInWeek: weighInWeek(['2026-10-27', '2026-10-29']) });
+    firstWeeksWith(undefined);
+    await show();
+    expect(hero()).toBeOnTheScreen();
+    expect(counter().getByText(t('thisWeek.counter.of', { count: 2, needed: 4 }))).toBeOnTheScreen();
+    expect(counter().getByText(t('thisWeek.counter.behind', { count: 2, day: 'Monday' }))).toBeOnTheScreen();
+    const drawn = [counter().getByText(t('thisWeek.counter.of', { count: 2, needed: 4 })), counter().getByText(t('thisWeek.counter.behind', { count: 2, day: 'Monday' })), screen.getByTestId('counter-day-2026-10-28'), screen.getByTestId('counter-day-2026-10-27')];
+    for (const element of drawn) {
+      const style = StyleSheet.flatten(element.props.style) ?? {};
+      for (const key of ['color', 'backgroundColor', 'borderColor'] as const) expect([palettes.light.warn, palettes.dark.warn]).not.toContain(style[key]);
+    }
+    expect(screen.queryByText(/streak/i)).toBeNull();
+    // Reached: the check, nothing to press.
+    mockAnswers['/v1/consistency'] = ok({ ...CONSISTENCY, weighInWeek: weighInWeek(['2026-10-27', '2026-10-28', '2026-10-29', '2026-10-30']) });
+    await act(async () => mockRefocus());
+    expect(counter().getByText(t('thisWeek.counter.of', { count: 4, needed: 4 }))).toBeOnTheScreen();
+    expect(counter().getByTestId('counter-reached')).toBeOnTheScreen();
+  });
+
   test('read again after a weigh-in is saved: the new count is on the card', async () => {
     firstWeeksWith(weighInWeek(['2026-10-27', '2026-10-29']));
     await render(

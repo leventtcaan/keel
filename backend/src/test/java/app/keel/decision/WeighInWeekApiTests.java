@@ -42,7 +42,7 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * This week's weigh-ins in the first weeks (ADR-089 #1, contract FirstWeeks.weighInWeek): the seven days ending on the next
  * call's day, the days of them the call reads (a day's first weigh-in, typed or from Apple Health, never an import — ADR-053),
- * and, when the block cannot reach the minimum, the day the call can read the data. There until a call has read the scale.
+ * and, when the block cannot reach the minimum, the day the call can read the data. Every week (K-1278): the count goes on after a call has read the scale.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -123,12 +123,13 @@ class WeighInWeekApiTests {
     }
 
     @Test
-    void onceACallHasReadTheScaleThereIsNoWeighInWeek() throws Exception {
+    void onceACallHasReadTheScaleTheCountGoesOnForTheNextCall() throws Exception {
+        // K-1278 (ADR-098 #5, was: no weigh-in week once a call had read the scale): every week, never reset until the next block.
         LocalDate today = today();
         AccountId account = ready(today.getDayOfWeek());
         keep(account, new Action.Continue(), today, false);
 
-        assertThat(read(get(account))).doesNotContainKey("weighInWeek");
+        assertThat(weighInWeek(account)).containsEntry("to", today.plusWeeks(1).toString());
     }
 
     @Test

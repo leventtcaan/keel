@@ -375,6 +375,13 @@
     "keepError": "Not changed: something went wrong on our side. Try again in a moment.",
     "failed": "Couldn't load this call. Check your connection.",
     "retry": "Try again",
+    "evidence": {
+      "sessions": { "one": "{done}/{planned} session", "other": "{done}/{planned} sessions" },
+      "weighIns": { "one": "{count} weigh-in", "other": "{count} weigh-ins" },
+      "pace": "{kgPerWeek} a week",
+      "line": "{sessions}, {weighIns}, {pace}",
+      "lineCounts": "{sessions}, {weighIns}"
+    },
     "observation": "Food and weight wait until day {days}.",
     "week1": {
       "soundsRight": "Sounds right",
