@@ -352,6 +352,7 @@
   },
   "callScreen": {
     "inPlan": "This week's plan",
+    "addWaist": "Add your waist",
     "applied": "Applied",
     "subscription": "Your weekly call comes with a subscription.",
     "none": "No call yet. Your first one comes after your first check-in.",
@@ -1716,6 +1717,15 @@
       "failed": "Couldn't record your choice. Check your connection and try again."
     }
   },
+  "waist": {
+    "title": "Your waist",
+    "why": "A waist reading helps your coach lower calories safely. It counts from your next call.",
+    "centimetres": "Waist (cm)",
+    "inches": "Waist (in)",
+    "save": "Save",
+    "invalid": "Enter your waist as a length, like 74.",
+    "saveFailed": "Couldn't save your waist. Try again."
+  },
   "weighIn": {
     "title": "Weigh-in",
     "closeLabel": "Close weigh-in",
@@ -2696,7 +2706,13 @@
       "retry": "Try again",
       "scaleSpoken": "{n} of 10",
       "centimetres": "Centimetres",
-      "inches": "Inches"
+      "inches": "Inches",
+      "waist": {
+        "question": "Add your waist, if you'd like.",
+        "why": "A fresh waist reading helps your coach keep calorie changes safe. Skip it if you'd rather.",
+        "centimetres": "Waist, cm (optional)",
+        "inches": "Waist, in (optional)"
+      }
     },
     "question": {
       "training": "How did training go this week?",
@@ -3115,7 +3131,12 @@
       "sex": "Sex, for the energy math",
       "male": "Male",
       "female": "Female",
-      "pickSex": "Pick sex to continue"
+      "pickSex": "Pick sex to continue",
+      "waist": {
+        "centimetres": "Waist, cm (optional)",
+        "inches": "Waist, in (optional)",
+        "why": "Helps your coach keep calorie changes safe. Skip it if you'd rather."
+      }
     },
     "wheel": {
       "unset": "{value}, not set",

@@ -42,12 +42,25 @@ const mockPush = jest.fn();
 jest.mock('expo-crypto', () => ({ randomUUID: () => jest.requireActual<typeof import('node:crypto')>('node:crypto').randomUUID() }));
 const mockReplace = jest.fn();
 jest.mock('expo-router', () => ({ router: { back: () => mockBack(), push: (to: string) => mockPush(to), replace: (to: string) => mockReplace(to) } }));
-// No queue and no key-value store on hand: the screen has nowhere to keep the answers, by design.
-const mockServices = { api: { GET: mockGET, POST: mockPOST }, report: jest.fn() };
-jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices, useUnits: () => 'METRIC' }));
+// The answers have nowhere to be kept, by design: no key-value store on hand. The queue is for the optional waist alone (K-1272).
+const mockOrder: string[] = [];
+const mockQueue = {
+  record: jest.fn(async (record: { kind: string }) => {
+    mockOrder.push(`record ${record.kind}`);
+    return true;
+  }),
+  drain: jest.fn(async () => {
+    mockOrder.push('drain');
+  }),
+};
+let mockUnits: 'METRIC' | 'IMPERIAL' = 'METRIC';
+const mockServices = { api: { GET: mockGET, POST: mockPOST }, report: jest.fn(), queue: mockQueue };
+jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices, useUnits: () => mockUnits }));
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockOrder.length = 0;
+  mockUnits = 'METRIC';
   mockCheckIn = async () => ok({ weekOf: '2026-10-05', answered: false, questions: [TRAINING, CYCLE] });
   mockSend = async () => ok(CALL);
 });
@@ -346,4 +359,71 @@ describe('the first week (K-978, ADR-077 #2)', () => {
     await show();
     expect(screen.queryByText(/Only what your logs/)).toBeNull();
   });
+});
+
+// ── the optional waist (K-1272, ADR-098 #4) ──────────────────────────────────────────────────────────────────
+
+const typeWaist = async (text: string) => {
+  await fireEvent.changeText(screen.getByLabelText(t('checkIn.screen.waist.centimetres')), text);
+  await act(async () => {});
+};
+
+test('the waist is asked, optional: left empty, the call goes as before and no measurement is queued', async () => {
+  await show();
+  expect(screen.getByText(t('checkIn.screen.waist.question'))).toBeOnTheScreen();
+  expect(screen.getByText(t('checkIn.screen.waist.why'))).toBeOnTheScreen();
+  await press(t('checkIn.choice.cycle_stopped.no'));
+  await press(t('checkIn.choice.training.stable'));
+  await press(t('checkIn.screen.send'));
+  expect(mockQueue.record).not.toHaveBeenCalled();
+  expect(sent()).toHaveLength(1);
+});
+
+test('a week with no questions still offers the waist, and sends it with the call', async () => {
+  mockCheckIn = async () => ok({ weekOf: '2026-10-05', answered: false, questions: [] });
+  await show();
+  await typeWaist('71.5');
+  await press(t('checkIn.screen.send'));
+  expect(mockQueue.record).toHaveBeenCalledWith({
+    kind: 'waist',
+    body: { clientId: expect.any(String), measuredOn: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), cm: 71.5 },
+  });
+  expect(sent()).toEqual([{ clientId: expect.any(String), weekOf: '2026-10-05', answers: [] }]);
+});
+
+test('the waist is on the server before the answers go, so the call reads it', async () => {
+  mockSend = async () => {
+    mockOrder.push('answers');
+    return ok(CALL);
+  };
+  await show();
+  await press(t('checkIn.choice.cycle_stopped.no'));
+  await press(t('checkIn.choice.training.stable'));
+  await typeWaist('80');
+  await press(t('checkIn.screen.send'));
+  expect(mockOrder).toEqual(['record waist', 'drain', 'answers']);
+});
+
+test('a waist that is not a number holds the call back; clearing it frees it', async () => {
+  mockCheckIn = async () => ok({ weekOf: '2026-10-05', answered: false, questions: [] });
+  await show();
+  await typeWaist('abc');
+  expect(sendButton()).toBeDisabled();
+  await typeWaist('');
+  expect(sendButton()).toBeEnabled();
+});
+
+test('imperial: the waist is typed in inches and goes in centimetres', async () => {
+  mockUnits = 'IMPERIAL';
+  mockCheckIn = async () => ok({ weekOf: '2026-10-05', answered: false, questions: [] });
+  await show();
+  await fireEvent.changeText(screen.getByLabelText(t('checkIn.screen.waist.inches')), '30');
+  await act(async () => {});
+  await press(t('checkIn.screen.send'));
+  expect(mockQueue.record).toHaveBeenCalledWith({ kind: 'waist', body: expect.objectContaining({ cm: 76.2 }) });
+});
+
+test('no body fat figure is shown on the check-in (U4)', async () => {
+  await show();
+  expect(JSON.stringify(screen.toJSON())).not.toMatch(/%|body fat|fat percent/i);
 });

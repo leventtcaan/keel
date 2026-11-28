@@ -5,6 +5,7 @@
  */
 import type { ApiClient } from '@/api/client';
 import type { components } from '@/api/schema';
+import { startingWaistCm } from '@/onboarding/draft';
 import { type Loaded, load } from '@/today/today';
 import { parseWaistCm, type UnitSystem } from '@/units/units';
 
@@ -56,6 +57,15 @@ export function shownQuestions(checkIn: CheckIn, picks: Picks): Question[] {
 export function answersOf(checkIn: CheckIn, picks: Picks, units: UnitSystem): Answer[] | null {
   const answers = shownQuestions(checkIn, picks).map((question) => answerOf(question, picks[question.kind], units));
   return answers.every((answer): answer is Answer => answer !== null) ? answers : null;
+}
+
+/**
+ * The optional waist typed on the check-in (K-1272, ADR-098 #4): nothing typed is no waist (`null`, the call goes as before),
+ * a length the server keeps is its cm, and anything else is not a waist (`'invalid'`: held back, never guessed).
+ */
+export function typedWaistCm(text: string, units: UnitSystem): number | null | 'invalid' {
+  if (text.trim() === '') return null;
+  return startingWaistCm(text, units) ?? 'invalid';
 }
 
 export function loadCheckIn(api: ApiClient): Promise<Loaded<CheckIn>> {

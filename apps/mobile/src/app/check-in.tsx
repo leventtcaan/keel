@@ -20,13 +20,14 @@ import {
   type SendProblem,
   sendAnswers,
   shownQuestions,
+  typedWaistCm,
 } from '@/checkIn/checkIn';
 import { t } from '@/copy';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { newClientId } from '@/sync/send';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
-import type { Loaded } from '@/today/today';
+import { type Loaded, localDay } from '@/today/today';
 import { openDetail } from '@/settings/detail';
 
 const SAID: Record<SendProblem, string> = {
@@ -43,13 +44,20 @@ const SAID: Record<SendProblem, string> = {
  * answer is not kept at all, ADR-020 L-1); a send that fails leaves them here to send again. A 409 is the week having
  * moved or its call already made: the check-in is read again and its answers start over. The call made, its screen
  * takes the check-in's place (K-978, flow C2).
+ *
+ * The waist is the one thing asked here that the server does not ask (K-1272, ADR-098 #4): optional, a measurement that goes
+ * through the queue like a weigh-in and is on the server before the answers, so the call reads it. Its number is the
+ * engine's alone, never shown (U4).
  */
 export default function CheckInScreen() {
-  const { api, report } = useAppServices();
+  const { api, report, queue } = useAppServices();
   const units = useUnits();
   const { color } = useTheme();
   const [checkIn, setCheckIn] = useState<Loaded<CheckIn> | null>(null);
   const [picks, setPicks] = useState<Picks>({});
+  const [waist, setWaist] = useState('');
+  // One id for this screen's waist: a send tried again does not keep a second measurement (the queue keeps the first, ADR-024).
+  const [waistId] = useState(newClientId);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<SendProblem | null>(null);
   const [clientId] = useState(newClientId);
@@ -84,11 +92,17 @@ export default function CheckInScreen() {
 
   async function send(current: CheckIn) {
     const answers = answersOf(current, picks, units);
-    if (answers === null || sending.current) return;
+    const cm = typedWaistCm(waist, units);
+    if (answers === null || cm === 'invalid' || sending.current) return;
     sending.current = true;
     setBusy(true);
     setProblem(null);
     try {
+      if (cm !== null) {
+        // Saved on the phone first, then sent now, before the answers: the call reads the waist as it is made.
+        await queue.record({ kind: 'waist', body: { clientId: waistId, measuredOn: localDay(new Date()), cm } });
+        await queue.drain();
+      }
       const result = await sendAnswers(api, { clientId, weekOf: current.weekOf, answers });
       if ('call' in result) {
         if (here.current) router.replace('/call');
@@ -112,11 +126,13 @@ export default function CheckInScreen() {
           checkIn={checkIn}
           picks={picks}
           onPick={(kind, pick) => setPicks((now) => ({ ...now, [kind]: pick }))}
+          waist={waist}
+          onWaist={setWaist}
           onRetry={read}
         />
         {said}
       </FormScroll>
-      <Footer checkIn={checkIn} ready={checkIn?.state === 'ready' && answersOf(checkIn.value, picks, units) !== null} busy={busy} onSend={send} />
+      <Footer checkIn={checkIn} ready={checkIn?.state === 'ready' && answersOf(checkIn.value, picks, units) !== null && typedWaistCm(waist, units) !== 'invalid'} busy={busy} onSend={send} />
     </SafeAreaView>
   );
 }
@@ -125,11 +141,14 @@ type BodyProps = {
   checkIn: Loaded<CheckIn> | null;
   picks: Picks;
   onPick: (kind: Question['kind'], pick: string) => void;
+  waist: string;
+  onWaist: (text: string) => void;
   onRetry: () => void;
 };
 
-function Body({ checkIn, picks, onPick, onRetry }: BodyProps) {
+function Body({ checkIn, picks, onPick, waist, onWaist, onRetry }: BodyProps) {
   const { color } = useTheme();
+  const units = useUnits();
   const line = (key: string) => <Text style={[styles.text, { color: color.textSecondary }]}>{t(key)}</Text>;
   if (checkIn === null) return null;
   switch (checkIn.state) {
@@ -150,13 +169,24 @@ function Body({ checkIn, picks, onPick, onRetry }: BodyProps) {
       );
     case 'ready':
       if (checkIn.value.answered) return line('checkIn.screen.answered');
-      if (checkIn.value.questions.length === 0) return line('checkIn.screen.none');
       // No paragraph above the questions: each one says why it is asked, under itself (ADR-077 #2, 30 words).
       return (
         <>
+          {checkIn.value.questions.length === 0 ? line('checkIn.screen.none') : null}
           {shownQuestions(checkIn.value, picks).map((question) => (
             <QuestionBlock key={question.kind} question={question} pick={picks[question.kind]} onPick={(pick) => onPick(question.kind, pick)} />
           ))}
+          <View style={[styles.question, { borderTopColor: color.line }]}>
+            <Text style={[styles.asked, { color: color.text }]}>{t('checkIn.screen.waist.question')}</Text>
+            <Text style={[styles.small, { color: color.muted }]}>{t('checkIn.screen.waist.why')}</Text>
+            <TextField
+              label={t(units === 'IMPERIAL' ? 'checkIn.screen.waist.inches' : 'checkIn.screen.waist.centimetres')}
+              value={waist}
+              onChangeText={onWaist}
+              keyboardType="decimal-pad"
+              problem={typedWaistCm(waist, units) === 'invalid' ? t('waist.invalid') : null}
+            />
+          </View>
         </>
       );
   }
