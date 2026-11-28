@@ -2524,6 +2524,7 @@
     },
     "apple_health": {
       "version": "2",
+      "covers": "1-draft",
       "title": "Apple Health'i bağla",
       "body": "Adımları ve tartından kiloyu okuruz; böylece daha az yazarsın. Kalp verini, döngü verini, ilaçlarını, sağlık kayıtlarını ya da konumunu okumayız. Kaydettiğin antrenmanları Apple Health'e eklemek Ayarlar'da ayrı bir seçimdir. Bunu istediğin zaman geri çekebilirsin."
     },

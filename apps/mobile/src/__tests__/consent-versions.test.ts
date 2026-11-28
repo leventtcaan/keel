@@ -7,7 +7,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 import { createApiClient } from '@/api/client';
-import { consentVersion, grantConsent, HEALTH_POINTS, loadConsents, withdrawConsent } from '@/consent/consents';
+import { consentVersion, coveredVersions, grantConsent, HEALTH_POINTS, loadConsents, withdrawConsent } from '@/consent/consents';
 import { has, t } from '@/copy';
 import tr from '../../../../data/copy/tr.json';
 
@@ -25,6 +25,43 @@ function serverVersions(): Record<string, string> {
   }
   return found;
 }
+
+/** The earlier texts a grant still stands for (application.yml › keel.consent.covers): each lists only texts that asked for more. */
+function serverCovers(): Record<string, string[]> {
+  const lines = fs.readFileSync(path.join(ROOT, 'backend/src/main/resources/application.yml'), 'utf8').split('\n');
+  const at = lines.findIndex((line) => line.trim() === 'covers:');
+  const found: Record<string, string[]> = {};
+  if (at < 0) return found;
+  for (const line of lines.slice(at + 1)) {
+    const match = /^\s+([A-Z_]+): \[(.*)\]$/.exec(line);
+    if (match === null) break;
+    found[match[1]] = match[2].split(',').map((version) => version.trim()).filter((version) => version !== '');
+  }
+  return found;
+}
+
+test('the earlier Apple Health text still stands (Levent, 29 Nov): the new one asks for less, so no one is asked again', () => {
+  expect(serverCovers()).toEqual({ APPLE_HEALTH: ['1-draft'] });
+  expect(coveredVersions('APPLE_HEALTH')).toEqual(['1-draft']);
+  expect(coveredVersions('HEALTH_DATA')).toEqual([]);
+  expect(coveredVersions('THIRD_PARTY_AI')).toEqual([]);
+});
+
+test('a grant to a covered earlier text reads as given, not OUTDATED; any other earlier text is OUTDATED', async () => {
+  const fetch = jest.fn(async () =>
+    new Response(
+      JSON.stringify([
+        { kind: 'APPLE_HEALTH', status: 'GRANTED', textVersion: '1-draft', at: '2026-11-01T00:00:00Z' },
+        { kind: 'HEALTH_DATA', status: 'GRANTED', textVersion: '4', at: '2026-11-01T00:00:00Z' },
+      ]),
+      { status: 200, headers: { 'Content-Type': 'application/json' } },
+    ),
+  );
+  const api = createApiClient({ baseUrl: BASE, accessToken: async () => 't', fetch: fetch as unknown as typeof globalThis.fetch });
+  const states = await loadConsents(api);
+  expect(states.APPLE_HEALTH).toBe('GRANTED');
+  expect(states.HEALTH_DATA).toBe('OUTDATED');
+});
 
 test.each(['HEALTH_DATA', 'APPLE_HEALTH', 'THIRD_PARTY_AI'] as const)('%s: the text the phone shows is the version the server accepts', (kind) => {
   expect(consentVersion(kind)).toBe(serverVersions()[kind]);

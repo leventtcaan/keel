@@ -21,12 +21,12 @@ public class ConsentGate {
     }
 
     /**
-     * Given, and to what is true now: the current text, and for the AI the current provider and data. A revised text or a
-     * new provider closes the gate until the user agrees again.
+     * Given, and to what is true now: the current text (or an earlier one it covers, ConsentProperties.covers), and for the
+     * AI the current provider and data. A revised text or a new provider closes the gate until the user agrees again.
      */
     public boolean granted(AccountId account, ConsentKind kind) {
         return events.latest(account, kind).filter(event -> event.action() == ConsentEvents.Action.GRANTED
-                && properties.current(kind, event.textVersion(), event.provider(), event.dataTypes())).isPresent();
+                && properties.holds(kind, event.textVersion(), event.provider(), event.dataTypes())).isPresent();
     }
 
     /**

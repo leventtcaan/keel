@@ -4,7 +4,7 @@
  */
 import type { ApiClient } from '@/api/client';
 import type { components } from '@/api/schema';
-import { t } from '@/copy';
+import { has, t } from '@/copy';
 import type { HealthAccess } from '@/health/health';
 
 export type ConsentKind = components['schemas']['ConsentKind'];
@@ -25,6 +25,16 @@ export const HEALTH_POINTS = ['collected', 'purpose', 'withdraw', 'scope'] as co
 
 export function consentVersion(kind: ConsentKind): string {
   return t(`${CONSENT_COPY[kind]}.version`);
+}
+
+/**
+ * The earlier texts a grant still stands for (en.json › consent.<kind>.covers, comma-separated; the server's
+ * keel.consent.covers is the same list): texts that asked for more than the one shown now (Levent, 29 Nov).
+ */
+export function coveredVersions(kind: ConsentKind): string[] {
+  const key = `${CONSENT_COPY[kind]}.covers`;
+  if (!has(key)) return [];
+  return t(key).split(',').map((version) => version.trim()).filter((version) => version !== '');
 }
 
 /**
@@ -79,7 +89,12 @@ export async function loadConsents(api: ApiClient): Promise<Partial<Record<Conse
 
 /** A grant to another text. The server always says which text (not null in its store); one that does not is taken as it is. */
 function revised(consent: components['schemas']['Consent']): boolean {
-  return consent.status === 'GRANTED' && consent.textVersion !== undefined && consent.textVersion !== consentVersion(consent.kind);
+  return (
+    consent.status === 'GRANTED' &&
+    consent.textVersion !== undefined &&
+    consent.textVersion !== consentVersion(consent.kind) &&
+    !coveredVersions(consent.kind).includes(consent.textVersion)
+  );
 }
 
 /** By name, so a screen tells no connection from a server that answered no (V3: never the message). */

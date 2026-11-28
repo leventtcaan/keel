@@ -24,6 +24,7 @@
     "import.apps.STRONG",
     "import.apps.HEVY",
     "consent.apple_health.version",
+    "consent.apple_health.covers",
     "consent.third_party_ai.version",
     "programDays.push.name",
     "programDays.pull.name",
