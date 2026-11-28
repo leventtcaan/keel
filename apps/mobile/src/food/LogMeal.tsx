@@ -18,7 +18,7 @@ import { load, localDay } from '@/today/today';
 
 import { amountPhrase } from './amountText';
 import { dayLabel, eatenAtFor } from './dayLabel';
-import { type DraftItem, type KnownFoods, type KnownRecipes, PORTION, QUICK, addFood, addQuick, addRecipe, recipeItemId, requestsOf } from './draft';
+import { type DraftItem, type KnownFoods, PORTION, QUICK, addFood, addQuick, requestsOf } from './draft';
 import { FoodHome } from './FoodHome';
 import { FoodPicker } from './FoodPicker';
 import { foodRow, suggestionRow } from './foodRows';
@@ -82,10 +82,8 @@ export function LogMeal({ day, slotParam }: Props) {
   // The portion step: one item at a time. Its food is known (the portions), its estimate follows it (the range of Details).
   const [items, setItems] = useState<DraftItem[]>([]);
   const [known, setKnown] = useState<KnownFoods>(() => new Map());
-  const [recipes, setRecipes] = useState<Schemas['Recipe'][] | null>(null);
   const [estimate, setEstimate] = useState<{ key: string; value: Schemas['FoodEstimate'] | null } | null>(null);
-  const knownRecipes: KnownRecipes | undefined = recipes === null ? undefined : new Map(recipes.map((recipe) => [recipeItemId(recipe), recipe]));
-  const requests = requestsOf(items, known, knownRecipes);
+  const requests = requestsOf(items, known);
   const key = requests === null ? null : JSON.stringify(requests);
   useEffect(() => {
     if (key === null) return;
@@ -99,14 +97,6 @@ export function LogMeal({ day, slotParam }: Props) {
   }, [api, key]);
   const shownEstimate = estimate !== null && estimate.key === key ? estimate.value : null;
   const waiting = key !== null && (estimate === null || estimate.key !== key);
-
-  const readRecipes = async (): Promise<Schemas['Recipe'][]> => {
-    if (recipes !== null) return recipes;
-    const answer = await load(() => api.GET('/v1/recipes')).catch(() => null);
-    if (answer === null || answer.state !== 'ready') return [];
-    setRecipes(answer.value);
-    return answer.value;
-  };
 
   const open = (food: Schemas['Food'], amount?: Pick<Schemas['Amount'], 'quantity' | 'unit'>) => {
     setItems(addFood([], food, amount));
@@ -252,7 +242,6 @@ export function LogMeal({ day, slotParam }: Props) {
         item={item}
         index={0}
         known={known}
-        {...(knownRecipes === undefined ? {} : { recipes: knownRecipes })}
         {...(shownEstimate?.items[0] === undefined ? {} : { estimate: shownEstimate.items[0] })}
         waiting={waiting}
         slot={slot}
@@ -280,8 +269,6 @@ export function LogMeal({ day, slotParam }: Props) {
             onFood={(food) => open(food)}
             onLogNow={(food) => void logFood(food)}
             onQuickAdd={() => setItems(addQuick([], { kcal: '', protein: '', carbs: '', fat: '' }))}
-            recipes={readRecipes}
-            onRecipe={(recipe) => setItems(addRecipe([], recipe))}
             favorites={extras.favoriteIds}
             onFavorite={(foodId, on) => void extras.setFavorite(foodId, on)}
             added={marks}

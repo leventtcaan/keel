@@ -5,12 +5,16 @@
  */
 import { act, render, screen } from '@testing-library/react-native';
 
-import SubscribeScreen from '@/app/subscribe';
+import { useAppServices } from '@/services/ServicesProvider';
+import { Paywall } from '@/subscription/PaywallView';
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
 import type { PlanPreview } from '@/subscription/planPreview';
 import type { Plan, SubscriptionStore } from '@/subscription/store';
 import { ThemeProvider } from '@/theme/theme';
+
+/** The plans as the gate once drew them (`required`): the screen is gone (K-1277), the page it was is still the paywall's. */
+const SubscribeScreen = () => <Paywall required preview={useAppServices().planPreviews.current()} />;
 
 type Subscription = components['schemas']['Subscription'];
 const ok = (data: unknown) => ({ data, response: new Response(null, { status: 200 }) });

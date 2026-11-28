@@ -10,7 +10,8 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import type { components } from '@/api/schema';
 import PaywallScreen from '@/app/paywall';
-import SubscribeScreen from '@/app/subscribe';
+import { useAppServices } from '@/services/ServicesProvider';
+import { Paywall } from '@/subscription/PaywallView';
 import { t } from '@/copy';
 import type { Plan, SubscriptionStore } from '@/subscription/store';
 import { lockedWeekOf } from '@/subscription/PaywallHero';
@@ -20,6 +21,9 @@ import { weekdayDate } from '@/today/today';
 import { formatWeight } from '@/units/units';
 
 import params from '../../../../data/parameters/subscription.json';
+
+/** The plans as the gate once drew them (`required`): the screen is gone (K-1277), the page it was is still the paywall's. */
+const SubscribeScreen = () => <Paywall required preview={useAppServices().planPreviews.current()} />;
 
 type Subscription = components['schemas']['Subscription'];
 const ok = (data: unknown) => ({ data, response: new Response(null, { status: 200 }) });

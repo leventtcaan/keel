@@ -81,21 +81,6 @@ function AppStack() {
         {/* The conversational coach (ADR-092): opened from a call's starter questions. */}
         <Stack.Screen name="coach" options={{ presentation: 'modal' }} />
       </Stack.Protected>
-      {/* Taken off the surface (ADR-069 #3, navigation/tabs RETIRED): the code stays, nothing opens them, a link neither. */}
-      <Stack.Protected guard={false}>
-        <Stack.Screen name="meal-photo" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="recipes" />
-        <Stack.Screen name="recipe" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="why" />
-        <Stack.Screen name="scoff" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="projection" />
-        <Stack.Screen name="ledger" />
-        <Stack.Screen name="what-if" />
-        {/* The effort summary (K-406) gave way to the workout's end (K-974, ADR-075 #7). */}
-        <Stack.Screen name="workout-summary" />
-        {/* The gate screen (K-706) gave way to the optional paywall (ADR-091 #1, K-1202). */}
-        <Stack.Screen name="subscribe" />
-      </Stack.Protected>
       {/* Not finished, or finished up to the plan before the app was closed (K-967: resumed on the plan). */}
       <Stack.Protected guard={signedIn && (onboarding === 'needed' || onboarding === 'resume')}>
         <Stack.Screen name="onboarding" />
