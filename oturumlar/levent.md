@@ -336,3 +336,11 @@
 - takıldım: agy plan modu Bash reddinde boş dönüyor (doğrudan `agy -p --conversation` ile aşıldı); Codex git dışı klasörde çalışmıyor; ASC'de oturum kapalı; oturum bir kez kapandı, arka plan işleri yeniden kuruldu
 - sıradaki: Evre 10 kartları K-1271…K-1278, sonra K-1279 (mağaza + derleme)
 - AI: araştırma ve envanter Sonnet alt ajan, ikon ve ekran görüntüsü Codex, dış göz Codex + agy; hepsi Opus tarafından kodda doğrulandı (kadın kesimi, uyku/enerji, PromptCard, yenen kalori)
+
+## 2026-11-29 · Evre 10 uygulama (K-1271…K-1278), otonom, orkestra + Sonnet alt ajanlar
+- yaptım: 8 kart worktree'lerde paralel, her diff denetlendi; PR #868 #869 #870 #871 #872 #873 #874 #877; #872 birleşti; CI düzeltmeleri (kv-keys, renk, duyuru, ham metin, kelime sınırı); önce/sonra kareleri
+- karar: agent — telefon adımı motora gider (HEALTH_DATA rızasıyla), Workouts okuma türü de kalktı, HEALTH_DATA metni değişmez, kardiyo tek akış Antrenman'da, `Decision.evidence` sözleşmeye
+- takıldım: makine aşırı yüklü (load ~280), ortak node_modules eski; Docker yok, DB testleri CI'da
+- sıradaki: Levent K1 + 3 karar → birleştirme sırası → dev build → K-1279
+- AI: kod gövdeleri Sonnet alt ajan, Opus denetledi, düzeltti, commit/PR yaptı
+

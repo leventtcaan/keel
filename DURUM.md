@@ -5,7 +5,20 @@ guncelleme: 2026-11-29
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
 
-## ▶ DEVAM NOKTASI (29 Kas — Evre 10: iskelet ve veri dürüstlüğü, ADR-098 KABUL; 1.0.1 bunu bekliyor)
+## ▶ DEVAM NOKTASI (29 Kas gece — Evre 10 uygulandı: 8 kart PR'da, 1'i birleşti; Levent'in toplu K1 onayı ve 3 kararı bekleniyor)
+**PR'lar:** #872 K-1272 bel (BİRLEŞTİ) · #871 K-1271 Health yalnız adım+kilo · #868 K-1273 Yemek sekmesi · #869 K-1275 telefon adım sayacı (adımlar
+`activity-days` ile motora gider, Health varsa tek kaynak; **yeni dev build gerekir**, NSMotionUsageDescription) · #870 K-1277 ölü kod (−4.008 satır) ·
+#873 K-1274 "+" kalkar, kardiyo Plan/Bitti (#868 üstüne) · #874 K-1276 koç soru satırı (#873 üstüne) · #877 K-1278 tartı sayacı her hafta, kanıt satırı
+(`Decision.evidence`, sözleşme), öğün hatırlatması öğünü açar (#873 üstüne).
+**Bekleyen (Levent):** K1 toplu onayı (liste PR gövdelerinde ve not klasöründe `evre10/LEVENT-SORULAR.md`) · (1) APPLE_HEALTH rıza 1-draft → 2: mevcut
+Health kullanıcılarının eşitlemesi yeniden onaya kadar durur; öneri sunucu 1-draft'ı geçerli saysın · (2) adım kutusunda görünür "Hedef" = ana ekran
+bütçesi 77 → 78 · (3) plansız ek kardiyo kapısı (öneri: Antrenman'da küçük satır).
+**Birleştirme sırası:** #871 → #869 (sonra privacy.md'ye hareket sensörü cümlesi) · #868 → #870 (food.tsx çakışması, rebase) → #873 → #874 / #877 (rebase).
+**Sim:** önce/sonra kareleri `../keel-sim/.sim/shots/evre10/`; #877 çekilmedi (fixture `evidence`/`weighInWeek` döndürmüyor). Ortak `node_modules` eski
+(expo-video, expo-haptics, react-native-maps, react-native-view-shot yok): yerel tam `npm run check` geçmez, doğrulama CI'da.
+**Sıradaki:** Levent onayı → birleştirme sırası → yeni dev build ile simülatör gezintisi → K-1279.
+
+## (önceki) ▶ DEVAM NOKTASI (29 Kas — Evre 10: iskelet ve veri dürüstlüğü, ADR-098 KABUL; 1.0.1 bunu bekliyor)
 **Neden:** Levent bitmiş uygulamayı görmeden önce sordu: "+", alt bar ve kartlar aynı akışlara gidiyor, 30 dk kardiyo nereye gitti, Health yoksa adım?
 Denetim (envanter + pazar + Codex + agy, Opus kodda doğruladı) → `plan/evre-10-iskelet.md`, ham raporlar not klasöründe `ia-denetim/`.
 **Kritik bulgular:** yağ yakan **kadın** kalori düşürme kararı hiç alamıyor (bel/görünüm hiçbir ekrandan gelmiyor, 1.0'da da) · uyku ve aktif enerji
