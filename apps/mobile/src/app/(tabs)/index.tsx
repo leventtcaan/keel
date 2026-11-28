@@ -99,6 +99,8 @@ export default function TodayScreen() {
     // "+" is gone, so these two have their door here). The Monday check-in is the one hero: no second ask beside it.
     const stateCard = hero.kind === 'monday' ? null : <StateCard state={data.state} onChanged={reload} />;
     const stateOnTop = data.state?.state === 'ready';
+    // The coach's one mid-week question (K-1276), built outside the JSX (the raw-text guard reads JSX children).
+    const question = data.prompts?.state === 'ready' ? <PromptCard read={data.prompts} /> : null;
     // Today as the training screens read it (src/train/week.ts › todayFor): the server's, the phone's day only without its
     // word (the program not read: the copy the Train tab keeps, or none). One today for the strip, the hero and the card.
     const read = answered !== null && answered.read === data ? { program: answered.program, kept: false } : (data.cardProgram ?? null);
@@ -165,7 +167,7 @@ export default function TodayScreen() {
         {noProgram}
         {workout}
         {/* The coach's one question (K-1276, ADR-098 #4): low on the screen, off the first view; an answer never changes the call (U2). */}
-        {data.prompts?.state === 'ready' ? <PromptCard read={data.prompts} /> : null}
+        {question}
         <View testID="week-foot" style={styles.foot}>
           <Button label={t('thisWeek.foot.weighIn')} variant="text" size="sm" onPress={() => router.push('/weigh-in')} />
           {stateOnTop ? null : stateCard}
