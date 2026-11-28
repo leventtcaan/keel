@@ -35,6 +35,8 @@ type Decision = components['schemas']['Decision'];
 
 /** The wait for weigh-ins (rule data_insufficient): the one "not yet" the user can do something about from here (K-1045, T-9). */
 const NEEDS_WEIGH_INS = 'decision.no_decision_yet.data_insufficient';
+/** The wait for a body shape read (rule fat_estimate_needed): a waist is what ends it (K-1272, ADR-098 #4). */
+const NEEDS_WAIST = 'decision.no_decision_yet.fat_estimate_needed';
 
 /**
  * Two reasons on the call (ADR-077 #3: the data and the rule); the rest stay on record. The call that closes the first
@@ -216,6 +218,8 @@ export default function CallScreen() {
     const decision = call.value;
     const face = callFace(decision, readOnly);
     const waits = decision.action.type === 'NO_DECISION_YET';
+    // The wait for a body shape read (ADR-027 #11b): the one "not yet" a waist answers, asked for on this week's call only (K-1272).
+    const waitsForWaist = !readOnly && decision.copyKey === NEEDS_WAIST;
     // Built outside the JSX children (the raw-text guard reads them).
     const tick = face.foot === 'inPlan' ? <SymbolView name="checkmark" size={tokens.type.body} tintColor={color.accentInk} weight="bold" /> : null;
     // Set apart by space, not a ruled line (ADR-094 §3).
@@ -292,6 +296,7 @@ export default function CallScreen() {
         {t(key)}
       </Text>
     );
+    const waistButton = <Button label={t('callScreen.addWaist')} variant="ghost" size="sm" onPress={() => router.push('/waist')} />;
     const askButton = <Button label={t('coach.askAbout')} variant="ghost" size="sm" onPress={() => router.push({ pathname: '/coach', params: { decisionId: decision.id } })} />;
     body = (
       <>
@@ -326,6 +331,7 @@ export default function CallScreen() {
           <Text style={[styles.small, { color: color.textSecondary }]}>{t('callScreen.nextCall', { date: weekdayDate(decision.nextCallOn) })}</Text>
         </View>
         {waits ? null : askButton}
+        {waitsForWaist ? waistButton : null}
         {failed?.read === decision ? <ProblemText style={[styles.small, { color: color.text }]}>{t(failed.key)}</ProblemText> : null}
         {week1?.note}
       </>

@@ -459,6 +459,7 @@
   },
   "callScreen": {
     "inPlan": "Bu haftanın planında",
+    "addWaist": "Belini ekle",
     "applied": "Uygulandı",
     "subscription": "Haftalık kararın abonelikle birlikte gelir.",
     "none": "Henüz karar yok. İlk kararın ilk haftalık kontrolden sonra gelir.",
@@ -1949,6 +1950,15 @@
       "failed": "Seçimin kaydedilemedi. Bağlantını kontrol edip tekrar dene."
     }
   },
+  "waist": {
+    "title": "Belin",
+    "why": "Bel ölçüsü, koçunun kalorileri güvenle düşürmesine yardım eder. Bir sonraki çağrından itibaren sayılır.",
+    "centimetres": "Bel (cm)",
+    "inches": "Bel (inç)",
+    "save": "Kaydet",
+    "invalid": "Belini 74 gibi bir uzunluk olarak yaz.",
+    "saveFailed": "Belin kaydedilemedi. Tekrar dene."
+  },
   "weighIn": {
     "title": "Tartı",
     "closeLabel": "Tartıyı kapat",
@@ -2940,7 +2950,13 @@
       "retry": "Tekrar dene",
       "scaleSpoken": "10 üzerinden {n}",
       "centimetres": "Santimetre",
-      "inches": "İnç"
+      "inches": "İnç",
+      "waist": {
+        "question": "İstersen belini ekle.",
+        "why": "Güncel bir bel ölçüsü, koçunun kalori değişikliklerini güvenli tutmasına yardım eder. İstemezsen atla.",
+        "centimetres": "Bel, cm (isteğe bağlı)",
+        "inches": "Bel, inç (isteğe bağlı)"
+      }
     },
     "question": {
       "training": "Bu hafta antrenman nasıl geçti?",
@@ -3366,7 +3382,12 @@
       "sex": "Cinsiyet, enerji hesabı için",
       "male": "Erkek",
       "female": "Kadın",
-      "pickSex": "Devam etmek için cinsiyet seç"
+      "pickSex": "Devam etmek için cinsiyet seç",
+      "waist": {
+        "centimetres": "Bel, cm (isteğe bağlı)",
+        "inches": "Bel, inç (isteğe bağlı)",
+        "why": "Koçunun kalori değişikliklerini güvenli tutmasına yardım eder. İstemezsen atla."
+      }
     },
     "wheel": {
       "unset": "{value}, ayarlanmadı",

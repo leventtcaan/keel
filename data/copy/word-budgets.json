@@ -232,7 +232,8 @@
         "onboarding.about.pickSex",
         "onboarding.continue"
       ],
-      "notFirstView": ["units.feetInches"]
+      "notFirstView": ["units.feetInches", "onboarding.about.waist.centimetres", "onboarding.about.waist.inches", "onboarding.about.waist.why", "waist.invalid"],
+      "note": "K-1272 (ADR-098 #4): the optional waist field (label, one line of why) is set outside the 28 words, which the prototype fixes and the screen already fills; the words are said here, not hidden. Whether the budget rises is Levent's call."
     },
     {
       "screen": "ob-activity",
@@ -1727,6 +1728,11 @@
       "notFirstView": [
         "settings.backMark",
         "checkIn.screen.none",
+        "checkIn.screen.waist.question",
+        "checkIn.screen.waist.why",
+        "checkIn.screen.waist.centimetres",
+        "checkIn.screen.waist.inches",
+        "waist.invalid",
         "checkIn.screen.answered",
         "checkIn.screen.sendFailed",
         "checkIn.screen.serverError",
@@ -1800,6 +1806,7 @@
       ],
       "dynamic": [{"what": "the day the call was made (Mon, Dec 28)", "words": 2}, {"what": "the next call's date (Mon, Jan 4)", "words": 2}],
       "notFirstView": [
+        "callScreen.addWaist",
         "lockedCall.lineTrial",
         "lockedCall.tryFree",
         "callScreen.weeksSpoken",

@@ -1,9 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Chip } from '@/components/Chip';
+import { TextField } from '@/components/TextField';
 import { t } from '@/copy';
 import { formatPlain } from '@/copy/format';
-import { stepComplete } from '@/onboarding/draft';
+import { startingWaistCm, stepComplete } from '@/onboarding/draft';
 import { useDraft } from '@/onboarding/OnboardingContext';
 import { StepFrame } from '@/onboarding/StepFrame';
 import { Wheel } from '@/onboarding/Wheel';
@@ -25,7 +26,8 @@ import { INCHES_PER_FOOT, type UnitSystem, weightNumber } from '@/units/units';
  * #ob-about (ADR-072 #2): height, weight and year of birth on scroll wheels, sex in two options "for the energy math".
  * Height and year start on a suggestion that counts as the answer; the weight is asked only with the health consent
  * (ADR-030 #25) and counts only once its wheel is moved, because it goes out as the first weigh-in. The units are chosen
- * here too (K-310): no profile yet, so the choice stays on the phone and goes out with the profile.
+ * here too (K-310): no profile yet, so the choice stays on the phone and goes out with the profile. With the same consent the
+ * waist is asked, optional (K-1272, ADR-098 #4): a woman cutting fat gets her calorie step with it. Its number stays the engine's (U4).
  */
 export default function AboutStep() {
   const { draft, update } = useDraft();
@@ -61,6 +63,21 @@ export default function AboutStep() {
       />
     ) : null;
 
+  // Optional: empty is fine, a typed one must be a length the server keeps (the step's own check, `stepComplete`).
+  const waist =
+    draft.healthConsent === 'granted' ? (
+      <View>
+        <TextField
+          label={t(metric ? 'onboarding.about.waist.centimetres' : 'onboarding.about.waist.inches')}
+          value={draft.waist}
+          onChangeText={(text) => update({ waist: text })}
+          hint={t('onboarding.about.waist.why')}
+          problem={draft.waist.trim() !== '' && startingWaistCm(draft.waist, system) === null ? t('waist.invalid') : null}
+          keyboardType="decimal-pad"
+        />
+      </View>
+    ) : null;
+
   // Continue is grey for a reason the user cannot see: when sex is the only thing missing, it is said and the choices are outlined.
   const onlySex = draft.sex === null && stepComplete('about', { ...draft, sex: 'MALE' }, system, thisYear);
   return (
@@ -93,6 +110,7 @@ export default function AboutStep() {
         <Chip label={t('onboarding.about.male')} selected={draft.sex === 'MALE'} needed={onlySex} onPress={() => update({ sex: 'MALE' })} />
         <Chip label={t('onboarding.about.female')} selected={draft.sex === 'FEMALE'} needed={onlySex} onPress={() => update({ sex: 'FEMALE' })} />
       </View>
+      {waist}
     </StepFrame>
   );
 }

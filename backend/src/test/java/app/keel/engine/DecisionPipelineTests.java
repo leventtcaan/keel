@@ -155,6 +155,25 @@ class DecisionPipelineTests {
         assertThat(DecisionPipeline.decide(man, MALE).action()).isEqualTo(new Action.AdjustCalories(-500));
     }
 
+    @Test
+    void aWomanWhoGivesAWaistGetsTheCalorieStepAndWithoutOneTheWaitStays() {
+        // K-1272 (ADR-098 #4): the phone sends a waist (onboarding, the check-in, the waist screen); the service turns it into the
+        // fat estimate the way DecisionService does (FatEstimate.rfm → of → the lower end), so a woman cutting fat gets her step.
+        Snapshot woman = new Snapshot(TODAY, Sex.FEMALE, Phase.CUT, TODAY.minusDays(40), weekly("65.0", "65.0", "65.0", "65.0"))
+                .withCheckIn(ON_PLAN).withEnergy(EnergyBudget.exerciseUnknown(2000)).withProfile(new Profile(30, 168));
+        Parameters hers = parameters(Sex.FEMALE);
+        Optional<BigDecimal> fromWaist = FatEstimate.rfm(168, new BigDecimal("80"), hers);
+        Optional<BigDecimal> proxy = FatEstimate.of(Optional.empty(), fromWaist).map(FatEstimate.Estimate::lowerPct);
+
+        assertThat(proxy).as("a waist a body could have gives an estimate").isPresent();
+        assertThat(DecisionPipeline.decide(woman, hers).reasons().getFirst().rule()).as("no waist: today's wait, asking for the estimate")
+                .isEqualTo(new RuleId("fat_estimate_needed"));
+        assertThat(DecisionPipeline.decide(woman.withFatProxyPct(proxy.get()), hers).action()).as("her waist: the calorie step opens")
+                .isInstanceOf(Action.AdjustCalories.class);
+        // A waist typed wrong (inches as cm) gives no estimate: the wait stays rather than a step on nothing (H8 A4).
+        assertThat(FatEstimate.rfm(168, new BigDecimal("32"), hers)).isEmpty();
+    }
+
     // ── confidence and next review ──────────────────────────────────────────────────────────────────────────
 
     @Test

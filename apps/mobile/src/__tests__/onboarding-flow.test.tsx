@@ -883,6 +883,64 @@ describe('#ob-consent: the health data consent (K-312, ADR-007, GDPR Art. 9)', (
     expect(mockProfile.store).toHaveBeenCalledWith(expect.objectContaining({ units: 'IMPERIAL' }));
   });
 
+  describe('the optional waist on the about step (K-1272, ADR-098 #4)', () => {
+    const waistField = () => screen.getByLabelText(t('onboarding.about.waist.centimetres'));
+    const typeWaist = async (text: string) => {
+      await fireEvent.changeText(waistField(), text);
+      await act(async () => {});
+    };
+
+    test('allowed: the waist is asked as an optional field; left empty it blocks nothing and nothing is queued for it', async () => {
+      await walkTo('about', { allow: true });
+      expect(waistField()).toBeOnTheScreen();
+      expect(screen.getByText(t('onboarding.about.waist.why'))).toBeOnTheScreen();
+      await press(t('onboarding.about.male'));
+      await turn(t('onboarding.about.weight'), 'increment');
+      expect(continueButton()).toBeEnabled();
+      await press(t('onboarding.continue'));
+      await endWalk();
+      expect(mockQueue.record).not.toHaveBeenCalledWith(expect.objectContaining({ kind: 'waist' }));
+    });
+
+    test('typed, it goes after the weigh-in, in cm, on the same step; no body fat figure is on the screen (U4)', async () => {
+      const order: string[] = [];
+      mockQueue.record.mockImplementation(async (record) => (order.push((record as { kind: string }).kind), true));
+      await walkTo('about', { allow: true });
+      await press(t('onboarding.about.female'));
+      await turn(t('onboarding.about.weight'), 'increment');
+      await typeWaist('72.5');
+      expect(screen.queryByText(/body fat|fat percent|\d\s?%/i)).toBeNull();
+      await press(t('onboarding.continue'));
+      await endWalk();
+      expect(order).toEqual(['weighIn', 'waist']);
+      expect(mockQueue.record).toHaveBeenCalledWith({
+        kind: 'waist',
+        body: { clientId: expect.stringMatching(/^[0-9a-f-]{36}$/), measuredOn: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), cm: 72.5 },
+      });
+    });
+
+    test('a waist that is not a number holds Continue back; clearing it frees it', async () => {
+      await walkTo('about', { allow: true });
+      await press(t('onboarding.about.female'));
+      await turn(t('onboarding.about.weight'), 'increment');
+      await typeWaist('abc');
+      expect(continueButton()).toBeDisabled();
+      await typeWaist('');
+      expect(continueButton()).toBeEnabled();
+    });
+
+    test('imperial: asked in inches', async () => {
+      await walkTo('about', { allow: true });
+      await press(t('onboarding.about.imperial'));
+      expect(screen.getByLabelText(t('onboarding.about.waist.inches'))).toBeOnTheScreen();
+    });
+
+    test('without the health consent there is no waist field (health data, ADR-030 #25)', async () => {
+      await walkTo('about');
+      expect(screen.queryByLabelText(t('onboarding.about.waist.centimetres'))).toBeNull();
+    });
+  });
+
   test('allowed, no step shows a missing text key or an unfilled placeholder either', async () => {
     const clean = () => {
       expect(screen.queryByText(/\[missing:/)).toBeNull();

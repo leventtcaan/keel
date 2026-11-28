@@ -753,3 +753,46 @@ describe('this week in practice (K-1217)', () => {
     none();
   });
 });
+
+// K-1272 (ADR-098 #4): a woman in a fat-loss cut whose call waits for a body shape read is asked for her waist, the one way
+// to give it; the call that waits for anything else asks nothing of the kind, and a past call opened read only offers nothing.
+describe('the wait for a waist (K-1272)', () => {
+  const needsWaist = (extra: Partial<Schemas['Decision']> = {}) =>
+    decision({
+      copyKey: 'decision.no_decision_yet.fat_estimate_needed',
+      action: { type: 'NO_DECISION_YET' } as Schemas['Decision']['action'],
+      reasons: [{ rule: 'fat_estimate_needed', source: { tag: 'LITERATURE' } }],
+      declinable: false,
+      application: { state: 'NOT_NEEDED' },
+      ...extra,
+    });
+
+  test('the wait says why and offers "Add your waist", which opens the waist screen', async () => {
+    mockAnswers['/v1/decisions/current'] = ok(needsWaist());
+    await show();
+    expect(screen.getByText(t('decision.no_decision_yet.fat_estimate_needed.title'))).toBeOnTheScreen();
+    await press(t('callScreen.addWaist'));
+    expect(mockPush).toHaveBeenCalledWith('/waist');
+  });
+
+  test('no body fat figure is on the screen (U4)', async () => {
+    mockAnswers['/v1/decisions/current'] = ok(needsWaist());
+    await show();
+    expect(JSON.stringify(screen.toJSON())).not.toMatch(/%|body fat|fat percent/i);
+  });
+
+  test('another wait does not ask for the waist', async () => {
+    mockAnswers['/v1/decisions/current'] = ok(
+      needsWaist({ copyKey: 'decision.no_decision_yet.window_not_full', reasons: [{ rule: 'window_not_full', source: { tag: 'EXPERIENCE' } }] }),
+    );
+    await show();
+    expect(screen.queryByRole('button', { name: t('callScreen.addWaist') })).toBeNull();
+  });
+
+  test('a past call opened read only offers nothing', async () => {
+    mockParams = { id: 'd9' };
+    mockAnswers['/v1/decisions/d9'] = ok(needsWaist({ id: 'd9' }));
+    await show();
+    expect(screen.queryByRole('button', { name: t('callScreen.addWaist') })).toBeNull();
+  });
+});
