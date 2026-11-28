@@ -5,6 +5,7 @@
 import appConfig from '../../app.config';
 import base from '../../app.json';
 import { t } from '@/copy';
+import { palettes } from '@/theme/tokens';
 import tr from '../../../../data/copy/tr.json';
 
 type Plugin = string | [string, Record<string, unknown>];
@@ -148,5 +149,27 @@ describe('eas.json (K-308)', () => {
   test('no secret and no account detail in the file (V5): EAS asks for them, or they live in EAS', () => {
     const text = JSON.stringify(eas);
     expect(text).not.toMatch(/p8|password|apiKey|ascApiKey|appleId|@/i);
+  });
+});
+
+describe('the icon and the splash in the warm notebook (ADR-097, ADR-094)', () => {
+  // A PNG's width, height and colour type sit in its IHDR chunk: type 6 (RGBA) or 4 (grey + alpha) carry transparency.
+  const png = (path: string) => {
+    const bytes: Buffer = jest.requireActual<typeof import('fs')>('fs').readFileSync(jest.requireActual<typeof import('path')>('path').join(__dirname, '../..', path));
+    return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20), alpha: [4, 6].includes(bytes[25]) };
+  };
+
+  test('iOS has a light, a dark and a tinted icon, each 1024 square with no transparency (the system masks it)', () => {
+    const icon = config.ios?.icon as { light: string; dark: string; tinted: string };
+    for (const path of [icon.light, icon.dark, icon.tinted]) expect(png(path)).toEqual({ width: 1024, height: 1024, alpha: false });
+  });
+
+  test("the splash sits on the app's own paper, light and dark, with its mark drawn for each", () => {
+    const splash = (config.plugins as Plugin[]).find((p) => Array.isArray(p) && p[0] === 'expo-splash-screen') as [string, Record<string, unknown>];
+    const options = splash[1] as { backgroundColor: string; image: string; dark: { backgroundColor: string; image: string } };
+    expect(options.backgroundColor).toBe(palettes.light.background);
+    expect(options.dark.backgroundColor).toBe(palettes.dark.background);
+    expect(options.dark.image).not.toBe(options.image);
+    for (const path of [options.image, options.dark.image]) expect(png(path).alpha).toBe(true);
   });
 });
