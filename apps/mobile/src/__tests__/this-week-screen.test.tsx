@@ -292,8 +292,7 @@ describe('an ordinary week', () => {
     expect(mockPush).not.toHaveBeenCalled(); // nothing retired opens, and no stack of calls
   });
 
-  test('one hero, no more (ADR-077 #1): no consistency card, no first weeks card, no coach questions, no chips', async () => {
-    mockAnswers['/v1/prompts'] = ok([{ rule: 'missed_sessions', occurrence: '2026-12-21', questionKey: 'prompt.missed_sessions', answers: [] }]);
+  test('one hero, no more (ADR-077 #1): no consistency card, no first weeks card, no chips (the coach question row has its own tests below)', async () => {
     await show();
     expect(screen.queryByText(t('today.consistency.title'))).toBeNull();
     expect(screen.queryByText(t('today.consistency.percent', { percent: 84 }))).toBeNull();
@@ -307,6 +306,63 @@ describe('an ordinary week', () => {
     await show();
     await press(t('thisWeek.settings'));
     expect(mockPush).toHaveBeenCalledWith('/settings');
+  });
+});
+
+// K-1276 (ADR-098 #4): the server's mid-week questions, one calm row low on the screen, off the first view; an answer never changes the call (U2).
+describe("the coach's question row (K-1276)", () => {
+  const source = { tag: 'EXPERIENCE' } as Schemas['Prompt']['source'];
+  const STEPS: Schemas['Prompt'] = { rule: 'steps_dropped', key: '2026-12-21', copyKey: 'prompt.steps_dropped', choices: ['BUSY', 'LESS'], source };
+  const MISSED: Schemas['Prompt'] = { rule: 'sessions_missed', key: '2026-12-21', copyKey: 'prompt.sessions_missed', choices: ['FIXED_TIME', 'LIFE', 'NOT_NOW'], source };
+  const reads = (path: string) => mockGET.mock.calls.filter(([p]) => p === path).length;
+
+  test("with a question: one row, the server's first; below the workout and above the foot, not on the first view", async () => {
+    mockAnswers['/v1/prompts'] = ok([STEPS, MISSED]);
+    await show();
+    const row = screen.getByTestId('coach-question');
+    expect(within(row).getByText(t('prompt.steps_dropped.title'))).toBeOnTheScreen();
+    expect(within(row).getByText(t('prompt.steps_dropped.body'))).toBeOnTheScreen();
+    expect(within(row).getByRole('button', { name: t('prompt.steps_dropped.choice.less') })).toBeOnTheScreen();
+    expect(screen.queryByText(t('prompt.sessions_missed.title'))).toBeNull(); // one at a time (U9)
+    const tree = JSON.stringify(screen.toJSON());
+    expect(tree.indexOf('coach-question')).toBeGreaterThan(tree.indexOf(t('thisWeek.today.start')));
+    expect(tree.indexOf('coach-question')).toBeLessThan(tree.indexOf('week-foot'));
+  });
+
+  test('an answer is sent once and the call stays: no other write, the call is not read again, the hero is as it was (U2)', async () => {
+    mockAnswers['/v1/prompts'] = ok([STEPS]);
+    mockPost = ok({ replyCopyKey: 'prompt.steps_dropped.reply.less' });
+    await show();
+    const callReads = reads('/v1/decisions/current');
+    await press(t('prompt.steps_dropped.choice.less'));
+    expect(mockPOST).toHaveBeenCalledTimes(1);
+    expect(mockPOST).toHaveBeenCalledWith('/v1/prompts/{rule}/answers', { params: { path: { rule: 'steps_dropped' } }, body: { key: '2026-12-21', choice: 'LESS' } });
+    expect(mockDELETE).not.toHaveBeenCalled();
+    expect(reads('/v1/decisions/current')).toBe(callReads);
+    expect(screen.getByText(t('prompt.steps_dropped.reply.less'))).toBeOnTheScreen();
+    expect(hero()).toBeOnTheScreen();
+  });
+
+  test("no question: no row, and the one read of /v1/prompts is the screen's own, once per read", async () => {
+    mockAnswers['/v1/prompts'] = ok([]);
+    await show();
+    expect(screen.queryByTestId('coach-question')).toBeNull();
+    expect(reads('/v1/prompts')).toBe(1);
+  });
+
+  test('questions that could not be read: no row, nothing said about it', async () => {
+    mockAnswers['/v1/prompts'] = 'offline';
+    await show();
+    expect(screen.queryByTestId('coach-question')).toBeNull();
+    expect(screen.queryByText(t('today.failed'))).toBeNull();
+  });
+
+  test('calm: the quiet surface, no red, no streak or count words', async () => {
+    mockAnswers['/v1/prompts'] = ok([MISSED]);
+    await show();
+    const row = screen.getByTestId('coach-question');
+    expect(StyleSheet.flatten(row.props.style)?.backgroundColor).toBe(palettes.light.surface);
+    expect(JSON.stringify(screen.toJSON()).split('coach-question')[1]).not.toMatch(/streak|badge|in a row|\d+ missed/i);
   });
 });
 

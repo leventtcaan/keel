@@ -16,6 +16,7 @@ import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { CoachRow } from '@/today/CoachRow';
 import { Hero } from '@/today/Hero';
+import { PromptCard } from '@/today/PromptCard';
 import { StateCard } from '@/today/StateCard';
 import type { TodayData } from '@/today/today';
 import { TodayBlock } from '@/today/TodayBlock';
@@ -36,7 +37,7 @@ type Program = components['schemas']['Program'];
  * This week (K-969, ADR-077 #1, prototype #home and #home-mon): the week strip under the week's number and record, one
  * hero block (the first week, this week's call, Monday's "Open your call", a paused week, or the calls off without the
  * consent), the coach's one line under a call (ADR-092 Ek 2 #1), then today's numbers and workout. No paragraphs (ADR-069 #3, ADR-077 #1):
- * the consistency's parts, the first weeks' words and the coach's questions are off this screen. Settings top right. Every week, date and count is the server's;
+ * the consistency's parts, and the first weeks' words are off this screen; the coach's one question is a quiet row low on it (K-1276). Settings top right. Every week, date and count is the server's;
  * the phone lays its week out and counts the days to the dates it gave (ADR-077 Ek 2). A part that failed says so once.
  */
 export default function TodayScreen() {
@@ -163,6 +164,8 @@ export default function TodayScreen() {
         {numbers}
         {noProgram}
         {workout}
+        {/* The coach's one question (K-1276, ADR-098 #4): low on the screen, off the first view; an answer never changes the call (U2). */}
+        {data.prompts?.state === 'ready' ? <PromptCard read={data.prompts} /> : null}
         <View testID="week-foot" style={styles.foot}>
           <Button label={t('thisWeek.foot.weighIn')} variant="text" size="sm" onPress={() => router.push('/weigh-in')} />
           {stateOnTop ? null : stateCard}
