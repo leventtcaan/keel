@@ -95,7 +95,7 @@ export function TodayNumbers({ protein, steps, weight, walk = null, units }: Pro
     tiles.push(
       <Tile key="protein" id="protein" icon="p.circle" value={t('thisWeek.numbers.protein', { eaten, target })} label={t('progress.targets.label.protein', { eaten, target })}
         share={protein.target > 0 ? { value: protein.eaten / protein.target, label: t('progress.targets.label.protein', { eaten, target }) } : null}
-        hint={t('progress.targets.hint.meal')} onPress={() => router.push('/food')} />,
+        hint={t('progress.targets.hint.meal')} onPress={() => router.navigate('/food')} />,
     );
   }
   if (steps !== null) {

@@ -10,7 +10,7 @@ import { tokens } from '@/theme/tokens';
 import { type Practice, practiceOf } from './practice';
 
 const OPEN: Record<Practice, () => void> = {
-  food: () => router.push('/food'),
+  food: () => router.dismissTo('/food'),
   train: () => router.dismissTo('/train'),
   walk: () => router.push('/walk'),
 };

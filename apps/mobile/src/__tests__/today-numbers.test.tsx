@@ -184,10 +184,12 @@ describe('what is not there is said, not zero', () => {
 });
 
 describe('each number opens its place', () => {
+// K1 (K-1273, ADR-098 #1): the door to the food page switches to the Food tab (navigate), it no longer pushes a page.
   test('food left: the day\'s food; Log: the meal', async () => {
     await show();
     await press(t('thisWeek.food.lineLabel', { lead: t('thisWeek.food.left'), amount: t('food.budget.single', { value: '1,360', unit: t('food.budget.kcalUnit') }) }));
-    expect(mockPush).toHaveBeenCalledWith('/food');
+    expect(mockNavigate).toHaveBeenCalledWith('/food');
+    expect(mockPush).not.toHaveBeenCalledWith('/food');
     await press(t('thisWeek.food.logLabel'));
     expect(mockPush).toHaveBeenCalledWith('/meal');
   });
@@ -195,7 +197,8 @@ describe('each number opens its place', () => {
   test('protein: the day\'s food', async () => {
     await show();
     await press(t('progress.targets.label.protein', { eaten: '70', target: '140' }));
-    expect(mockPush).toHaveBeenCalledWith('/food');
+    expect(mockNavigate).toHaveBeenCalledWith('/food');
+    expect(mockPush).not.toHaveBeenCalledWith('/food');
   });
 
   test('steps with Apple Health: Apple Health', async () => {

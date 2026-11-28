@@ -1,5 +1,5 @@
 /**
- * The main tabs, in order (ADR-069 #4: This week, Train, Progress; the app opens on This week). `name` is the route file in
+ * The main tabs, in order (ADR-098 #1: This week, Train, Food, Progress; the app opens on This week). `name` is the route file in
  * app/(tabs)/, `titleKey` the en.json key, `icon` the SF Symbol for the unselected and selected tab. The one "+" sits on
  * every tab (components/PlusEntry), not in the bar.
  */
@@ -9,7 +9,7 @@ import type { SFSymbolIcon } from 'expo-router/unstable-native-tabs';
 type SFSymbol = Extract<NonNullable<SFSymbolIcon['sf']>, string>;
 
 export type TabRoute = {
-  name: 'index' | 'train' | 'progress';
+  name: 'index' | 'train' | 'food' | 'progress';
   titleKey: string;
   icon: { default: SFSymbol; selected: SFSymbol };
 };
@@ -17,6 +17,7 @@ export type TabRoute = {
 export const TABS: readonly TabRoute[] = [
   { name: 'index', titleKey: 'tabs.today', icon: { default: 'calendar', selected: 'calendar' } },
   { name: 'train', titleKey: 'tabs.train', icon: { default: 'dumbbell', selected: 'dumbbell.fill' } },
+  { name: 'food', titleKey: 'tabs.food', icon: { default: 'fork.knife', selected: 'fork.knife' } },
   {
     name: 'progress',
     titleKey: 'tabs.progress',
@@ -26,6 +27,6 @@ export const TABS: readonly TabRoute[] = [
 
 /**
  * Screens taken off the surface (ADR-069 #3) and deleted (K-1277, ADR-098): no file, no route, so a link to one opens This week.
- * The names stay as the record the paywall's words and the AI check read (the meal photo among them: with the AI off, no dead end, K-909). The coach is back (ADR-092), opened from a call's starter questions. Order as in the root layout. `subscribe` (the K-706 gate) went with ADR-091 #1. `food` came back as a page, not a tab (ADR-086): This week's food line opens it.
+ * The names stay as the record the paywall's words and the AI check read (the meal photo among them: with the AI off, no dead end, K-909). The coach is back (ADR-092), opened from a call's starter questions. Order as in the root layout. `subscribe` (the K-706 gate) went with ADR-091 #1. `food` is a tab since ADR-098 (it was a page, ADR-086).
  */
 export const RETIRED = ['meal-photo', 'recipes', 'recipe', 'why', 'scoff', 'projection', 'ledger', 'what-if', 'workout-summary', 'subscribe'] as const;

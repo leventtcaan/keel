@@ -6,7 +6,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { Alert, StyleSheet } from 'react-native';
 
-import FoodScreen from '@/app/food';
+import FoodScreen from '@/app/(tabs)/food';
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
 import { ThemeProvider } from '@/theme/theme';
