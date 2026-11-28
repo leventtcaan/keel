@@ -55,7 +55,8 @@ Health data is a special category under the GDPR (Art. 9). The app keeps it only
 - weigh-ins (typed by you, from Apple Health, or imported from another app), waist measurements;
 - what you concluded from comparing your progress photos (better, same or worse) — never the photo itself;
 - the reference look you picked as closest to yours (a level, never a percentage);
-- a day's steps, if you connect Apple Health (the app no longer reads sleep or active energy; if an earlier version of the app
+- a day's steps, from Apple Health if you connect it, or else from the phone's own motion sensor if you allow Motion & Fitness
+  (the app no longer reads sleep or active energy; if an earlier version of the app
   sent a day's sleep minutes or active energy, they remain in your export and go with your health data);
 - your meals and saved recipes, with the calorie and macro ranges estimated when you logged them;
 - your plan (phase, daily calorie and step targets), and every weekly call with the data it was made from, so you can see
@@ -156,6 +157,11 @@ If you connect Apple Health (a separate consent, on top of the health data conse
 on in Settings, it writes your logged workouts and weigh-ins to Apple Health. Withdrawing the Apple Health consent stops
 reading; what was already sent to our server stays under the health data consent above, and what was written to Apple
 Health stays in Apple Health (you can delete it in the Health app).
+
+Without Apple Health, the app can count your steps with the phone's own motion sensor (iOS asks you for Motion & Fitness). It
+reads only each day's step total, never your movements, routes or location; the totals of the last 7 days go to our server with
+your other health data, under the health data consent above. You can turn it off in iOS Settings › Privacy & Security ›
+Motion & Fitness.
 
 ### Photos and the camera {#data-photos}
 
