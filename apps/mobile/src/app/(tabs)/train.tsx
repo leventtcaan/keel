@@ -8,7 +8,6 @@ import type { components } from '@/api/schema';
 
 import { Button } from '@/components/Button';
 import { ProblemText, announce, useProblem } from '@/components/ProblemText';
-import { PLUS_CLEARANCE, PlusEntry } from '@/components/PlusEntry';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
@@ -224,6 +223,8 @@ export default function TrainScreen() {
         onStart={start}
         openWorkoutId={today?.session.workout?.state === 'OPEN' ? today.session.workout.id : null}
         onReload={reload}
+        kept={data?.kept === true}
+        records={data?.records ?? []}
         onChange={changing ? null : (id, change) => void changeToday_(id, change)}
         notice={
           notice === null ? null : (
@@ -331,7 +332,6 @@ function Screen({ children, editable = false }: { children: ReactNode; editable?
           </View>
           {children}
         </ScrollView>
-        <PlusEntry />
       </View>
     </SafeAreaView>
   );
@@ -339,7 +339,7 @@ function Screen({ children, editable = false }: { children: ReactNode; editable?
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  body: { padding: tokens.space.lg, paddingBottom: PLUS_CLEARANCE, gap: tokens.space.md },
+  body: { padding: tokens.space.lg, gap: tokens.space.md },
   note: { gap: tokens.space.sm },
   week: { gap: tokens.space.sm },
   weekCard: { borderRadius: tokens.radius.card, paddingHorizontal: tokens.space.md },

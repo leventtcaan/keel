@@ -119,6 +119,7 @@ const mockServices = {
   state: { current: async () => mockDeclared },
   workoutRecords: async () => mockRecords,
   queue: { record: (outbound: Outbound) => mockRecord(outbound) },
+  takeBack: jest.fn(async () => 'taken' as const),
   report: jest.fn(),
 };
 jest.mock('@/services/ServicesProvider', () => ({
@@ -466,6 +467,43 @@ test('no cardio on a day the server put none', async () => {
   await show();
   expect(await screen.findByText('Bench press')).toBeTruthy();
   expect(screen.queryByText('Cardio, easy')).toBeNull();
+});
+
+// K-1274 (ADR-098 #4): the cardio is one flow, Plan / Done, on the Train card (CardioRow, tested on its own in cardio-row.test.tsx).
+describe('cardio on the card: Plan / Done (K-1274)', () => {
+  test("Done keeps today's cardio once with the plan's minutes; the row says it is done, where it goes, and has Undo", async () => {
+    mockData = withProgram({ cardio: CARDIO });
+    await show();
+    await fireEvent.press(await screen.findByRole('button', { name: t('train.cardioDoneLabel', { minutes: 30 }) }));
+    await act(async () => {});
+    expect(mockRecord).toHaveBeenCalledTimes(1);
+    expect(mockRecord).toHaveBeenCalledWith({ kind: 'cardio', body: { clientId: expect.any(String), day: '2026-09-29', minutes: 30, source: 'MANUAL' } });
+    expect(screen.getByText(t('workout.cardio.loggedSaid', { minutes: 30 }))).toBeTruthy();
+    expect(screen.getByText(t('train.cardioGoes'))).toBeTruthy();
+    expect(screen.getByRole('button', { name: t('workout.cardio.undoLabel') })).toBeTruthy();
+    expect(mockRead).toHaveBeenCalledTimes(2); // the tab read its week again
+  });
+
+  test('cardio the server has logged today is shown as done, and nothing asks again', async () => {
+    mockData = withProgram({ cardio: { ...CARDIO, loggedToday: { id: 's1', clientId: 'c1', day: '2026-09-29', minutes: 30, source: 'MANUAL' } } });
+    await show();
+    expect(await screen.findByText(t('workout.cardio.loggedSaid', { minutes: 30 }))).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t('train.cardioDoneLabel', { minutes: 30 }) })).toBeNull();
+  });
+
+  test('a day with an easy-pace cardio and no weights has its row too (Wednesday, no session)', async () => {
+    mockData = withProgram({ today: '2026-09-30', cardio: { ...CARDIO, sessions: [{ weekday: 'WEDNESDAY', place: 'OFF_DAY_LOW_INTENSITY' }] } });
+    await show();
+    expect(await screen.findByText(t('train.cardioOffDay'))).toBeTruthy();
+    expect(screen.getByRole('button', { name: t('train.cardioDoneLabel', { minutes: 30 }) })).toBeTruthy();
+  });
+
+  test('a week off has no cardio to do', async () => {
+    mockData = withProgram({ restUntil: '2026-10-04', cardio: CARDIO });
+    await show();
+    await screen.findByTestId('today-card');
+    expect(screen.queryByText(t('train.cardio'))).toBeNull();
+  });
 });
 
 // `moved` says only that a session is not on its usual day: where today's went, and which moves shifted with it, the
@@ -1239,7 +1277,8 @@ describe('on the system (K-1045, T-7, T-18, ADR-070 Ek 2 #1, #8)', () => {
     expect(names.indexOf(t('train.changeLabel'))).toBeLessThan(firstMove);
   });
 
-  test('the page leaves room under its last row for the "+" and the tab bar', async () => {
+  // K1 (K-1274, ADR-098 #2): was 'the page leaves room under its last row for the "+" and the tab bar'; the "+" is gone, so no room is kept for it.
+  test('the page keeps no room for a "+": its foot is the plain screen padding', async () => {
     await show();
     await screen.findByTestId('today-card');
     // The scroll view as rendered: its contentContainerStyle is the screen's.
@@ -1253,8 +1292,9 @@ describe('on the system (K-1045, T-7, T-18, ADR-070 Ek 2 #1, #8)', () => {
       }
       return null;
     };
-    const content = StyleSheet.flatten(find(screen.toJSON() as unknown as Node)?.props.contentContainerStyle as never) as { paddingBottom: number };
-    expect(content.paddingBottom).toBeGreaterThanOrEqual(tokens.size.primaryButton + tokens.space.lg);
+    const content = StyleSheet.flatten(find(screen.toJSON() as unknown as Node)?.props.contentContainerStyle as never) as { paddingBottom?: number };
+    expect(content.paddingBottom).toBeUndefined();
+    expect(screen.queryByTestId('plus')).toBeNull();
   });
 
   test('the card has one primary button (Start); Change is the quieter one', async () => {

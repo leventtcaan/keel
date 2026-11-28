@@ -109,7 +109,9 @@ describe('the table', () => {
   test("is the prototype's screens with the prototype's targets: none dropped, none raised", () => {
     const prototype = prototypeBudgets(html);
     expect(Object.keys(prototype).length).toBeGreaterThan(20);
-    expect(Object.fromEntries(screens.map((s) => [s.screen, s.budget]))).toEqual(prototype);
+    // K1 (K-1274, ADR-098 #2): the "+" sheet is gone with its screen, so its target leaves the table; the prototype file keeps it as history.
+    const { plus: _retired, ...live } = prototype;
+    expect(Object.fromEntries(screens.map((s) => [s.screen, s.budget]))).toEqual(live);
   });
 
   test.each(screens.map((s) => [s.screen, s] as const))('%s names a real decision and its building task', (_, s) => {

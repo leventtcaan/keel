@@ -45,13 +45,9 @@
       "doneLast": "Bugünlük bitti. Güzel iş.",
       "other": "Bugünün antrenmanı burada görünür."
     },
-    "plus": {
-      "title": "Her şeyi kaydet",
-      "body": "Tartıl, öğün ekle, kardiyo kaydet."
-    },
     "tabs": {
-      "title": "Antrenman ve gelişim",
-      "body": "Antrenman senin haftan. Gelişim neyin değiştiğini gösterir."
+      "title": "Antrenman, beslenme ve gelişim",
+      "body": "Antrenman senin haftan. Beslenme günün öğünleri. Gelişim neyin değiştiğini gösterir."
     }
   },
   "signIn": {
@@ -60,25 +56,10 @@
     "offline": "Bağlantı yok. Giriş için gerekli, yalnız bu seferlik.",
     "unavailable": "Apple ile giriş bu cihazda kullanılamıyor."
   },
-  "plus": {
-    "entry": "Bir şey kaydet",
-    "title": "Kayıt",
-    "weighIn": "Tartı",
-    "meal": "Öğün",
-    "diary": "Beslenme günlüğü",
-    "workout": "Antrenman",
-    "cardio": "Kardiyo",
-    "life": "Haftayı duraklat"
-  },
   "cardioLog": {
-    "title": "Kardiyo",
-    "log": "Kardiyo kaydet",
-    "savedDetail": "Kardiyo {minutes} dk",
     "fromHealth": "Apple Health'ten",
-    "watch": "Apple Watch {kcal} kcal ölçtü.",
     "undo": "Geri al",
-    "undoFailed": "Geri alınamadı. Bağlantını kontrol edip tekrar dene.",
-    "done": "Bitti"
+    "undoFailed": "Geri alınamadı. Bağlantını kontrol edip tekrar dene."
   },
   "undoBanner": {
     "saved": "Kaydedildi",
@@ -379,6 +360,9 @@
       "short": "Kısa hafta olur. {day} kararı bu haftayı okuyamaz. Çoğu sabah tartıl; kararlar en erken {date} tarihinde başlar.",
       "shortFoot": "Antrenman plana göre sürüyor",
       "weighIn": "Tartıl"
+    },
+    "foot": {
+      "weighIn": "Tartı kaydet"
     },
     "today": {
       "label": "Bugünün antrenmanı",
@@ -724,6 +708,10 @@
     "cardioAfter": "Ağırlıklardan sonra",
     "cardioOptional": "Bugün isteğe bağlı",
     "cardioMinutes": "{minutes} dk",
+    "cardioOffDay": "Hafif gün",
+    "cardioDone": "Bitti",
+    "cardioDoneLabel": "Kardiyoyu bitti işaretle, {minutes} dk",
+    "cardioGoes": "Bu haftanın kardiyosuna sayılır. Yemeğin ve haftanın kararı olduğu gibi kalır.",
     "change": "Değiştir",
     "changeLabel": "Bugünkü antrenmanı değiştir",
     "continueWorkout": "Antrenmana devam et",
@@ -4296,7 +4284,7 @@
         "meal": "Öğün kaydını açar",
         "health": "Apple Health'i açar",
         "connect": "Apple Health'i bağlamak için Ayarlar'ı açar",
-        "cardio": "Kaydı açar"
+        "cardio": "Kardiyonun yapıldığı Antrenman'ı açar"
       }
     },
     "muscles": {

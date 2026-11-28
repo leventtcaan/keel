@@ -39,13 +39,23 @@ const sessions = (program: Schemas['Program']): Found[] =>
     .flatMap((s) => found(program, s) ?? []);
 
 /**
+ * The week's session on a calendar day, with its program day: the one rule of "today's session" (K-1274). The server laid
+ * the week out (`Program.week`: moved and skipped sessions carry the date they stand on), so a day's session is the one
+ * whose date it is, never the one whose weekday it is. Every screen that asks which session is today reads it here
+ * (sessionState, todaySession, programToday).
+ */
+export function sessionOnDay(program: Schemas['Program'], day: string): Found | null {
+  return sessions(program).find((f) => f.session.date === day) ?? null;
+}
+
+/**
  * The week's session on the server's today (`Program.today`, the user's calendar; K-995), with its program day; none on a
  * day without one. Never the phone's clock: travelling, the phone's date is another day than the server's. Without the
  * server's word on today, no session is taken for today.
  */
 export function todaySession(program: Schemas['Program']): Found | null {
   if (program.today === undefined) return null;
-  return sessions(program).find((f) => f.session.date === program.today) ?? null;
+  return sessionOnDay(program, program.today);
 }
 
 /**
@@ -119,7 +129,7 @@ export function todayFor(program: Schemas['Program'] | null, kept: boolean, now:
 export function sessionState({ program, kept, records, now }: { program: Schemas['Program']; kept: boolean; records: LocalRecord[]; now: Date }): SessionState {
   const stale = kept || program.today === undefined;
   const today = todayFor(program, kept, now);
-  const found = sessions(program).find((f) => f.session.date === today) ?? null;
+  const found = sessionOnDay(program, today);
   // One left open past the server's close is closed there already: not under way, so today's session can start (K-972).
   const onPhone = activeWorkout(records, now.getTime());
   // A workout started on the server's day or on the phone's is today's: the two differ in the hours around midnight

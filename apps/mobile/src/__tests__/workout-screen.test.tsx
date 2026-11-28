@@ -4446,6 +4446,8 @@ describe('the last step: cardio (K-973, ADR-074 #3, ADR-075 #6)', () => {
       expect(cardioRecords()).toEqual([{ kind: 'cardio', body: { clientId: expect.any(String), day: '2026-09-28', minutes: 30, source: 'MANUAL' } }]);
       expect(await screen.findByText(t('workout.cardio.loggedSaid', { minutes: 30 }))).toBeOnTheScreen();
       expect(said).toHaveBeenCalledWith(t('workout.cardio.loggedSaid', { minutes: 30 }));
+      // K-1274: where it goes is said once, the same line as the Train tab's Plan / Done.
+      expect(screen.getByText(t('train.cardioGoes'))).toBeOnTheScreen();
       expect(mockPOST).not.toHaveBeenCalled();
       // Done once: it is not offered again, and the way on is Finish.
       expect(dock().queryByRole('button', { name: t('workout.cardio.done', { minutes: 30 }) })).toBeNull();

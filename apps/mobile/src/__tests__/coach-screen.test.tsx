@@ -37,7 +37,13 @@ const DECISION: Schemas['Decision'] = {
 };
 const CALL = { decisionId: 'd1', copyKey: 'decision.adjust_calories.not_toward_goal', nextReview: '2026-10-05', nextCallOn: '2026-10-12' };
 // Tuesday: a session today.
-const PROGRAM: Schemas['Program'] = { id: 'p1', source: 'GENERATED', days: [{ id: 'a', nameKey: 'programDays.upper_a.name', weekday: 'TUESDAY', exercises: [] }] };
+// K1 (K-1274): today's session is the one the server's week puts on today's date (Program.week), not the one on today's weekday: the fixture gains its week.
+const PROGRAM: Schemas['Program'] = {
+  id: 'p1',
+  source: 'GENERATED',
+  days: [{ id: 'a', nameKey: 'programDays.upper_a.name', weekday: 'TUESDAY', exercises: [] }],
+  week: [{ programDayId: 'a', date: '2026-09-29', exerciseIds: [] }],
+};
 
 const OFFER: Schemas['AiConsentOffer'] = { provider: 'OpenAI', dataTypes: ['COACH_QUESTION'] };
 const PAID: Schemas['Subscription'] = { appUserId: '6f1c2a4e-0d9b-4a7e-9c3f-2b8e5d1a7c40', active: true, status: 'ACTIVE' };

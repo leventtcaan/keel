@@ -98,14 +98,13 @@ export function useSaved(): (save: Save) => void {
 }
 
 /**
- * How high above the safe area's bottom edge the "+" ends: the tab bar, the screen's small gap under the button
- * (PlusEntry's place in each tab), and the button's own height. The banner stands above it, not at the tab bar's height,
- * where it would cover the "+" for its whole time (prototype `.bnr.up`, K-1048).
+ * How high above the safe area's bottom edge the banner stands: just over the tab bar (K-1048). The "+" it once cleared is
+ * gone (ADR-098 #2, K-1274).
  */
-const PLUS_TOP = tokens.size.tabBar + tokens.space.sm + tokens.size.primaryButton;
+const BAR_TOP = tokens.size.tabBar + tokens.space.sm;
 
 /**
- * The banner of the last save, over the tab bar and the "+". Mounted once, at the root of the app, so it is the same on
+ * The banner of the last save, over the tab bar. Mounted once, at the root of the app, so it is the same on
  * every tab and after any sheet closes. Its time is the parameter `undo_banner_ms`; while it is up, Undo is there, and once
  * it is gone the save cannot be taken back from here.
  */
@@ -141,7 +140,7 @@ export function SavedBanner() {
       detail={shown.detail}
       onUndo={undoCall === undefined ? undefined : () => void undo()}
       onDismiss={() => dismiss(shown.id)}
-      bottomOffset={(insets?.bottom ?? 0) + PLUS_TOP + tokens.space.sm}
+      bottomOffset={(insets?.bottom ?? 0) + BAR_TOP}
     />
   );
 }

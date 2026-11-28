@@ -9,6 +9,7 @@ import type { ApiClient } from '@/api/client';
 import type { components } from '@/api/schema';
 import { has } from '@/copy';
 import type { LocalRecord } from '@/sync/store';
+import { sessionOnDay } from '@/train/week';
 import type { WalkRead } from '@/walks/read';
 
 import type { WeightRead } from './numbers';
@@ -131,20 +132,17 @@ export function localDay(now: Date): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-const WEEKDAYS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'] as const;
-
-/** The weekday of a calendar day, read as a date only (no time zone can move it). */
-function weekdayOf(day: string): (typeof WEEKDAYS)[number] {
-  return WEEKDAYS[new Date(`${day}T00:00:00Z`).getUTCDay()];
-}
-
 export type ProgramToday = { kind: 'session'; day: Schemas['ProgramDay'] } | { kind: 'rest' } | { kind: 'restWeek' };
 
-/** Today's session from the program as the server set it this week; a week off (restUntil, K-217) comes first. */
+/**
+ * Today's session to start or swap, by the one rule every screen reads (train/week.ts › sessionOnDay, K-1274): a week off
+ * (restUntil, K-217) comes first; then the session the server's week puts on this date (a moved one on its new day, a skipped
+ * one on none: nothing to start); else rest. Never the weekday of a program day.
+ */
 export function programToday(program: Schemas['Program'], day: string): ProgramToday {
   if (program.restUntil !== undefined && day <= program.restUntil) return { kind: 'restWeek' };
-  const session = program.days.find((d) => d.weekday === weekdayOf(day));
-  return session === undefined ? { kind: 'rest' } : { kind: 'session', day: session };
+  const found = sessionOnDay(program, day);
+  return found === null || found.session.skipped === true ? { kind: 'rest' } : { kind: 'session', day: found.day };
 }
 
 /** The action's label: "decision.<action>.<rule>" → "decision.<action>.label". */

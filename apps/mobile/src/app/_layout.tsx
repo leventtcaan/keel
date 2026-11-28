@@ -47,7 +47,6 @@ function AppStack() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.background } }}>
       <Stack.Protected guard={signedIn && onboarding === 'done'}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="plus" options={{ presentation: 'formSheet', sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true }} />
         <Stack.Screen name="today-change" options={{ presentation: 'formSheet', sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true }} />
         <Stack.Screen name="add-day" options={{ presentation: 'formSheet', sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true }} />
         <Stack.Screen name="swap" options={{ presentation: 'modal' }} />
@@ -61,7 +60,6 @@ function AppStack() {
         <Stack.Screen name="weigh-in" options={{ presentation: 'modal' }} />
         <Stack.Screen name="waist" options={pushed} />
         <Stack.Screen name="meal" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="cardio" options={{ presentation: 'modal' }} />
         <Stack.Screen name="workout" />
         <Stack.Screen name="workout-end" />
         <Stack.Screen name="exercise-history" options={pushed} />

@@ -701,7 +701,7 @@
         "lockedCall.title",
         "lockedCall.line",
         "subscription.seePlans",
-      "walks.label.route", "walks.label.minutes", "walks.today.hint", "food.totals.barLabel","today.failed", "today.retry", "thisWeek.counter.label", "thisWeek.counter.labelReached", "thisWeek.settings", "thisWeek.strip.label", "thisWeek.strip.mark", "thisWeek.hero.settingsLabel", "thisWeek.hero.openCall", "thisWeek.hero.monday.openLabel", "thisWeek.today.label", "thisWeek.today.changeLabel", "thisWeek.today.restWeek", "thisWeek.today.startLabel", "thisWeek.today.doneLabel", "dayPlan.today", "thisWeek.food.allowLabel", "thisWeek.food.lineLabel", "thisWeek.food.lineLabelAround", "thisWeek.food.logLabel", "thisWeek.food.range", "thisWeek.food.showRange", "thisWeek.food.hideRange", "food.budget.single", "format.range", "today.state.declare", "thisWeek.hero.monday.readyNoWeek", "thisWeek.hero.monday.ready", "thisWeek.hero.monday.one", "thisWeek.hero.monday.other", "thisWeek.hero.monday.open", "thisWeek.hero.monday.yourCall", "openElsewhere.continue", "openElsewhere.continueLabel", "openElsewhere.later", "openElsewhere.laterLabel", "openElsewhere.laterSaid", "openElsewhere.discard", "openElsewhere.discardLabel", "openElsewhere.discarded", "openElsewhere.discardOffline", "openElsewhere.offline", "openElsewhere.failed", "openElsewhere.closed", "openElsewhere.gone", "workout.ending.discardAsk", "workout.ending.discardNote", "workout.ending.confirm", "workout.ending.keep", "workout.ending.failed", "progress.targets.label.protein", "progress.targets.label.steps", "progress.targets.label.stepsOff", "progress.targets.hint.meal", "progress.targets.hint.health", "progress.targets.hint.connect", "thisWeek.numbers.stepsHint", "thisWeek.numbers.weightLabel", "thisWeek.numbers.weightLabelChange", "thisWeek.numbers.spokenDown", "thisWeek.numbers.spokenUp", "thisWeek.numbers.spokenSteady", "thisWeek.numbers.spanWeek", "thisWeek.numbers.spanWeeks", "thisWeek.numbers.spanDay", "thisWeek.numbers.spanDays", "thisWeek.numbers.weightWaitingHint", "thisWeek.numbers.weightHint", "progress.weight.spoken", "progress.weight.down", "progress.weight.up", "progress.weight.steady"],
+      "walks.label.route", "walks.label.minutes", "walks.today.hint", "food.totals.barLabel","today.failed", "today.retry", "thisWeek.counter.label", "thisWeek.counter.labelReached", "thisWeek.settings", "thisWeek.strip.label", "thisWeek.strip.mark", "thisWeek.hero.settingsLabel", "thisWeek.hero.openCall", "thisWeek.hero.monday.openLabel", "thisWeek.today.label", "thisWeek.today.changeLabel", "thisWeek.today.restWeek", "thisWeek.today.startLabel", "thisWeek.today.doneLabel", "dayPlan.today", "thisWeek.food.allowLabel", "thisWeek.food.lineLabel", "thisWeek.food.lineLabelAround", "thisWeek.food.logLabel", "thisWeek.food.range", "thisWeek.food.showRange", "thisWeek.food.hideRange", "food.budget.single", "format.range", "today.state.declare", "thisWeek.foot.weighIn", "thisWeek.hero.monday.readyNoWeek", "thisWeek.hero.monday.ready", "thisWeek.hero.monday.one", "thisWeek.hero.monday.other", "thisWeek.hero.monday.open", "thisWeek.hero.monday.yourCall", "openElsewhere.continue", "openElsewhere.continueLabel", "openElsewhere.later", "openElsewhere.laterLabel", "openElsewhere.laterSaid", "openElsewhere.discard", "openElsewhere.discardLabel", "openElsewhere.discarded", "openElsewhere.discardOffline", "openElsewhere.offline", "openElsewhere.failed", "openElsewhere.closed", "openElsewhere.gone", "workout.ending.discardAsk", "workout.ending.discardNote", "workout.ending.confirm", "workout.ending.keep", "workout.ending.failed", "progress.targets.label.protein", "progress.targets.label.steps", "progress.targets.label.stepsOff", "progress.targets.hint.meal", "progress.targets.hint.health", "progress.targets.hint.connect", "thisWeek.numbers.stepsHint", "thisWeek.numbers.weightLabel", "thisWeek.numbers.weightLabelChange", "thisWeek.numbers.spokenDown", "thisWeek.numbers.spokenUp", "thisWeek.numbers.spokenSteady", "thisWeek.numbers.spanWeek", "thisWeek.numbers.spanWeeks", "thisWeek.numbers.spanDay", "thisWeek.numbers.spanDays", "thisWeek.numbers.weightWaitingHint", "thisWeek.numbers.weightHint", "progress.weight.spoken", "progress.weight.down", "progress.weight.up", "progress.weight.steady"],
       "parts": ["src/today/LockedCallView.tsx", "src/today/Hero.tsx", "src/today/WeighInCounter.tsx", "src/today/WeekStrip.tsx", "src/today/TodayCard.tsx", "src/today/FoodLine.tsx", "src/today/TodayNumbers.tsx", "src/walks/words.ts", "src/today/StateCard.tsx", "src/train/OpenElsewhere.tsx", "src/today/CoachRow.tsx"],
       "faces": [
         {
@@ -1061,7 +1061,7 @@
         "lockedCall.title",
         "lockedCall.line",
         "subscription.seePlans",
-      "food.totals.barLabel","today.failed", "today.retry", "thisWeek.counter.title", "thisWeek.counter.of", "thisWeek.counter.weighIn", "thisWeek.counter.shortFoot", "thisWeek.counter.label", "thisWeek.counter.labelReached", "thisWeek.settings", "thisWeek.strip.label", "thisWeek.strip.mark", "thisWeek.hero.settingsLabel", "thisWeek.hero.openCall", "thisWeek.hero.monday.openLabel", "thisWeek.today.label", "thisWeek.today.changeLabel", "thisWeek.today.startLabel", "thisWeek.today.doneLabel", "dayPlan.today", "thisWeek.food.allowLabel", "thisWeek.food.lineLabel", "thisWeek.food.lineLabelAround", "thisWeek.food.logLabel", "thisWeek.food.range", "thisWeek.food.showRange", "thisWeek.food.hideRange", "food.budget.single", "format.range", "today.state.declare", "thisWeek.food.allow", "thisWeek.food.locked", "thisWeek.hero.callsOff", "thisWeek.hero.firstCall", "thisWeek.hero.firstWeek", "thisWeek.hero.inDays", "thisWeek.hero.nextCall", "thisWeek.hero.notApplied", "thisWeek.hero.notAppliedShort", "thisWeek.hero.pending", "thisWeek.hero.settings", "thisWeek.hero.start", "thisWeek.hero.today", "thisWeek.hero.tomorrow", "thisWeek.hero.train", "thisWeek.hero.useCall", "thisWeek.hero.weighIn", "thisWeek.hero.yourWeek", "thisWeek.today.continue", "thisWeek.today.done", "thisWeek.today.doneStats.one", "thisWeek.today.doneStats.other", "thisWeek.today.full", "thisWeek.today.movedTo", "thisWeek.today.open", "thisWeek.today.openElsewhere", "thisWeek.today.openSets.none", "thisWeek.today.openSets.one", "thisWeek.today.openSets.other", "thisWeek.today.rest", "thisWeek.today.restWeek", "thisWeek.today.next", "thisWeek.today.skipped", "thisWeek.today.skippedNoDay", "thisWeek.today.undo", "today.state.back", "today.state.paused", "today.state.pausedUntil", "progress.targets.label.protein", "progress.targets.label.steps", "progress.targets.label.stepsOff", "progress.targets.hint.meal", "progress.targets.hint.health", "progress.targets.hint.connect", "thisWeek.numbers.stepsHint", "thisWeek.numbers.weightLabel", "thisWeek.numbers.weightLabelChange", "thisWeek.numbers.spokenDown", "thisWeek.numbers.spokenUp", "thisWeek.numbers.spokenSteady", "thisWeek.numbers.spanWeek", "thisWeek.numbers.spanWeeks", "thisWeek.numbers.spanDay", "thisWeek.numbers.spanDays", "thisWeek.numbers.weightWaitingHint", "thisWeek.numbers.weightHint", "progress.weight.spoken", "progress.weight.down", "progress.weight.up", "progress.weight.steady"],
+      "food.totals.barLabel","today.failed", "today.retry", "thisWeek.counter.title", "thisWeek.counter.of", "thisWeek.counter.weighIn", "thisWeek.counter.shortFoot", "thisWeek.counter.label", "thisWeek.counter.labelReached", "thisWeek.settings", "thisWeek.strip.label", "thisWeek.strip.mark", "thisWeek.hero.settingsLabel", "thisWeek.hero.openCall", "thisWeek.hero.monday.openLabel", "thisWeek.today.label", "thisWeek.today.changeLabel", "thisWeek.today.startLabel", "thisWeek.today.doneLabel", "dayPlan.today", "thisWeek.food.allowLabel", "thisWeek.food.lineLabel", "thisWeek.food.lineLabelAround", "thisWeek.food.logLabel", "thisWeek.food.range", "thisWeek.food.showRange", "thisWeek.food.hideRange", "food.budget.single", "format.range", "today.state.declare", "thisWeek.foot.weighIn", "thisWeek.food.allow", "thisWeek.food.locked", "thisWeek.hero.callsOff", "thisWeek.hero.firstCall", "thisWeek.hero.firstWeek", "thisWeek.hero.inDays", "thisWeek.hero.nextCall", "thisWeek.hero.notApplied", "thisWeek.hero.notAppliedShort", "thisWeek.hero.pending", "thisWeek.hero.settings", "thisWeek.hero.start", "thisWeek.hero.today", "thisWeek.hero.tomorrow", "thisWeek.hero.train", "thisWeek.hero.useCall", "thisWeek.hero.weighIn", "thisWeek.hero.yourWeek", "thisWeek.today.continue", "thisWeek.today.done", "thisWeek.today.doneStats.one", "thisWeek.today.doneStats.other", "thisWeek.today.full", "thisWeek.today.movedTo", "thisWeek.today.open", "thisWeek.today.openElsewhere", "thisWeek.today.openSets.none", "thisWeek.today.openSets.one", "thisWeek.today.openSets.other", "thisWeek.today.rest", "thisWeek.today.restWeek", "thisWeek.today.next", "thisWeek.today.skipped", "thisWeek.today.skippedNoDay", "thisWeek.today.undo", "today.state.back", "today.state.paused", "today.state.pausedUntil", "progress.targets.label.protein", "progress.targets.label.steps", "progress.targets.label.stepsOff", "progress.targets.hint.meal", "progress.targets.hint.health", "progress.targets.hint.connect", "thisWeek.numbers.stepsHint", "thisWeek.numbers.weightLabel", "thisWeek.numbers.weightLabelChange", "thisWeek.numbers.spokenDown", "thisWeek.numbers.spokenUp", "thisWeek.numbers.spokenSteady", "thisWeek.numbers.spanWeek", "thisWeek.numbers.spanWeeks", "thisWeek.numbers.spanDay", "thisWeek.numbers.spanDays", "thisWeek.numbers.weightWaitingHint", "thisWeek.numbers.weightHint", "progress.weight.spoken", "progress.weight.down", "progress.weight.up", "progress.weight.steady"],
       "parts": ["src/today/LockedCallView.tsx", "src/today/Hero.tsx", "src/today/WeighInCounter.tsx", "src/today/WeekStrip.tsx", "src/today/TodayCard.tsx", "src/today/FoodLine.tsx", "src/today/TodayNumbers.tsx", "src/today/StateCard.tsx"],
       "faces": []
     },
@@ -1082,6 +1082,7 @@
         "train.cardio",
         "train.cardioAfter",
         "train.cardioMinutes",
+        "train.cardioDone",
         "train.start",
         "train.change",
         "train.thisWeek",
@@ -1099,6 +1100,18 @@
         { "what": "the two other sessions' move counts, each under its name (4 moves)", "words": 2 }
       ],
       "notFirstView": [
+        "train.cardioOffDay",
+        "train.cardioOptional",
+        "train.cardioDoneLabel",
+        "train.cardioGoes",
+        "workout.cardio.loggedSaid",
+        "workout.cardio.failed",
+        "workout.cardio.undoLabel",
+        "workout.cardio.undoneSaid",
+        "workout.cardio.undoLate",
+        "cardioLog.undo",
+        "cardioLog.undoFailed",
+        "cardioLog.fromHealth",
         "train.failed",
         "train.notUndone",
         "train.loading",
@@ -1167,7 +1180,7 @@
           ]
         }
       ],
-      "parts": ["src/train/OpenElsewhere.tsx"]
+      "parts": ["src/train/OpenElsewhere.tsx", "src/train/CardioRow.tsx"]
     },
     {
       "screen": "summary",
@@ -1435,23 +1448,6 @@
           ]
         }
       ]
-    },
-    {
-      "screen": "plus",
-      "budget": 15,
-      "source": "prototip/yeni-yuz.html",
-      "task": "K-953",
-      "file": "src/app/plus.tsx",
-      "keys": [
-        "plus.title",
-        "plus.weighIn",
-        "plus.meal",
-        "plus.diary",
-        "plus.workout",
-        "plus.cardio",
-        "plus.life"
-      ],
-      "notFirstView": []
     },
     {
       "screen": "weigh",

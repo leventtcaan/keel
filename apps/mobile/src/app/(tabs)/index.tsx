@@ -7,7 +7,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
-import { PLUS_CLEARANCE, PlusEntry } from '@/components/PlusEntry';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
 import { GuideOverlay } from '@/guide/GuideOverlay';
@@ -70,10 +69,9 @@ export default function TodayScreen() {
   // The parts the guide points at, and the scroll it may move to bring one into view.
   const callRef = useRef<View>(null);
   const workoutRef = useRef<View>(null);
-  const plusRef = useRef<View>(null);
   const scrollRef = useRef<ScrollView>(null);
   const scrollY = useRef(0);
-  const targets = useMemo(() => ({ call: callRef, workout: workoutRef, plus: plusRef }), []);
+  const targets = useMemo(() => ({ call: callRef, workout: workoutRef }), []);
   const scroll = useMemo(() => ({ ref: scrollRef, y: scrollY }), []);
   // A change to today answered with the program as changed: shown at once, for the read it answered, while the week is
   // read again (Health, the queue, every part); the next read is the server's word again.
@@ -96,7 +94,10 @@ export default function TodayScreen() {
     const program = answered !== null && answered.read === data ? answered.program : data.program.state === 'ready' ? data.program.value : null;
     const sessions = program?.week ?? [];
     const hero = heroOf(data);
-    const stateCard = hero.kind === 'monday' ? null : <StateCard state={data.state} onChanged={reload} entry={false} />;
+    // A state in force is the paused card on top; with none, its one quiet way in is at the foot, beside the weigh-in (ADR-098 #2: the
+    // "+" is gone, so these two have their door here). The Monday check-in is the one hero: no second ask beside it.
+    const stateCard = hero.kind === 'monday' ? null : <StateCard state={data.state} onChanged={reload} />;
+    const stateOnTop = data.state?.state === 'ready';
     // Today as the training screens read it (src/train/week.ts › todayFor): the server's, the phone's day only without its
     // word (the program not read: the copy the Train tab keeps, or none). One today for the strip, the hero and the card.
     const read = answered !== null && answered.read === data ? { program: answered.program, kept: false } : (data.cardProgram ?? null);
@@ -156,12 +157,16 @@ export default function TodayScreen() {
         />
         {/* A paused week is the state's own card ("I'm back"); back, its welcome stays until another state is read. With the
             check-in open the Monday block is the one hero: the check-in asks whether the state still holds (word budget). */}
-        {stateCard}
+        {stateOnTop ? stateCard : null}
         {call}
         {coach}
         {numbers}
         {noProgram}
         {workout}
+        <View testID="week-foot" style={styles.foot}>
+          <Button label={t('thisWeek.foot.weighIn')} variant="text" size="sm" onPress={() => router.push('/weigh-in')} />
+          {stateOnTop ? null : stateCard}
+        </View>
       </>
     );
   }
@@ -187,7 +192,6 @@ export default function TodayScreen() {
           {top}
         </ScrollView>
         {daySheet}
-        <PlusEntry buttonRef={plusRef} />
         <GuideOverlay targets={targets} scroll={scroll} lines={guideLines} />
       </View>
     </SafeAreaView>
@@ -196,11 +200,12 @@ export default function TodayScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  body: { padding: tokens.space.lg, paddingBottom: PLUS_CLEARANCE, gap: tokens.space.md },
+  body: { padding: tokens.space.lg, gap: tokens.space.md },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   gear: { width: tokens.size.touch, height: tokens.size.touch, borderRadius: tokens.size.touch / 2, alignItems: 'center', justifyContent: 'center' },
   dim: { opacity: tokens.opacity.dim },
   note: { gap: tokens.space.sm },
+  foot: { alignItems: 'flex-start', gap: tokens.space.xs },
   text: { fontSize: tokens.type.body },
   frame: { flex: 1 },
 });

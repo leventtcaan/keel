@@ -36,7 +36,6 @@ test.each([
   ['demo.tip.lastRep', 10],
   ['guide.call.body', 12],
   ['guide.workout.body', 12],
-  ['guide.plus.body', 12],
   ['guide.tabs.body', 12],
 ])('%s is at most %i words', (key, most) => {
   expect(words(key)).toBeLessThanOrEqual(most);

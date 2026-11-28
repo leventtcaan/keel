@@ -4,15 +4,15 @@
  * the guide is as long as what the screen has, three to four steps.
  */
 
-export type StepId = 'call' | 'workout' | 'plus' | 'tabs';
+export type StepId = 'call' | 'workout' | 'tabs';
 
 /** A part of the screen in window points. */
 export type Rect = { x: number; y: number; width: number; height: number };
 
 export type Step = { id: StepId; rect: Rect };
 
-/** The order of the walk: the call first, then what to do today, how to log, and where the rest is. */
-export const ORDER: readonly StepId[] = ['call', 'workout', 'plus', 'tabs'];
+/** The order of the walk: the call first, then what to do today, and where the rest is (the "+" went with ADR-098). */
+export const ORDER: readonly StepId[] = ['call', 'workout', 'tabs'];
 
 /** A rect cut to the window (a tall block only partly in view is pointed at where it is seen); null when none of it is seen. */
 export function clipped(rect: Rect, window: { width: number; height: number }, bottomInset = 0): Rect | null {

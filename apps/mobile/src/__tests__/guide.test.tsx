@@ -61,7 +61,6 @@ const flush = () =>
 const TARGETS = {
   call: at(16, 120, 700, 200),
   workout: at(16, 340, 700, 300),
-  plus: at(660, 1180, 54, 54),
 };
 
 /** Draws the overlay under a provider and lets a button open it the way This week does on arriving. */
@@ -110,20 +109,18 @@ test('the first time: opens on the call, and is kept as shown', async () => {
   expect(step('call')).toBeOnTheScreen();
   expect(screen.getByText(t('guide.call.title'))).toBeOnTheScreen();
   expect(screen.getByText(t('guide.call.body'))).toBeOnTheScreen();
-  expect(screen.getByText(t('guide.step', { step: 1, total: 4 }))).toBeOnTheScreen();
+  expect(screen.getByText(t('guide.step', { step: 1, total: 3 }))).toBeOnTheScreen();
   expect(items.get('guide.seen')).toBe('yes');
 });
 
-test('walks through the call, the workout, the "+" and the tabs; each a line; the last step ends it', async () => {
+test('walks through the call, the workout and the tabs; each a line; the last step ends it', async () => {
   await show();
   await tap(t('guide.next'));
   expect(step('workout')).toBeOnTheScreen();
   expect(screen.getByText(t('guide.workout.body'))).toBeOnTheScreen();
   await tap(t('guide.next'));
-  expect(step('plus')).toBeOnTheScreen();
-  await tap(t('guide.next'));
   expect(step('tabs')).toBeOnTheScreen();
-  expect(screen.getByText(t('guide.step', { step: 4, total: 4 }))).toBeOnTheScreen();
+  expect(screen.getByText(t('guide.step', { step: 3, total: 3 }))).toBeOnTheScreen();
   await tap(t('guide.done'));
   expect(step('tabs')).toBeNull();
   expect(screen.getByText('closed')).toBeOnTheScreen();
@@ -147,7 +144,7 @@ test('a tap anywhere on the dim goes on', async () => {
 
 test('Skip is on every step and ends the guide at once', async () => {
   await show();
-  for (const id of ['call', 'workout', 'plus']) {
+  for (const id of ['call', 'workout']) {
     expect(step(id)).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: t('guide.skipLabel') })).toBeOnTheScreen();
     await tap(t('guide.next'));
@@ -182,19 +179,17 @@ test('asked for in Settings: it opens when This week comes into view again, thou
   expect(screen.getByText('closed')).toBeOnTheScreen();
 });
 
-test('a part that is not on the screen is left out: no workout today, three steps', async () => {
-  await show({}, { call: TARGETS.call, workout: absent, plus: TARGETS.plus });
-  expect(screen.getByText(t('guide.step', { step: 1, total: 3 }))).toBeOnTheScreen();
-  await tap(t('guide.next'));
-  expect(step('plus')).toBeOnTheScreen();
+test('a part that is not on the screen is left out: no workout today, two steps', async () => {
+  await show({}, { call: TARGETS.call, workout: absent });
+  expect(screen.getByText(t('guide.step', { step: 1, total: 2 }))).toBeOnTheScreen();
   await tap(t('guide.next'));
   expect(step('tabs')).toBeOnTheScreen();
 });
 
 test('a part with no size to point at (not drawn) is skipped over', async () => {
-  await show({}, { call: TARGETS.call, workout: at(0, 0, 0, 0), plus: TARGETS.plus });
+  await show({}, { call: TARGETS.call, workout: at(0, 0, 0, 0) });
   await tap(t('guide.next'));
-  expect(step('plus')).toBeOnTheScreen();
+  expect(step('tabs')).toBeOnTheScreen();
 });
 
 describe('where the parts are', () => {
