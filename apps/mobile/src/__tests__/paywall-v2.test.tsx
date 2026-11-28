@@ -8,7 +8,8 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import { StyleSheet } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
-import SubscribeScreen from '@/app/subscribe';
+import { useAppServices } from '@/services/ServicesProvider';
+import { Paywall } from '@/subscription/PaywallView';
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
 import type { PlanPreview } from '@/subscription/planPreview';
@@ -16,6 +17,9 @@ import type { Plan, SubscriptionStore } from '@/subscription/store';
 import { ThemeProvider } from '@/theme/theme';
 import { palettes, tokens } from '@/theme/tokens';
 import { weekdayDate } from '@/today/today';
+
+/** The plans as the gate once drew them (`required`): the screen is gone (K-1277), the page it was is still the paywall's. */
+const SubscribeScreen = () => <Paywall required preview={useAppServices().planPreviews.current()} />;
 
 // The button names the trial's length, as the store gives it (paywall v2, ADR-072 Ek 3).
 const START = 'Start 2-week free trial';

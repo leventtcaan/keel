@@ -5,7 +5,6 @@ import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
-import { ListGroup, ListRow } from '@/components/ListGroup';
 import { t } from '@/copy';
 import { useAppServices } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
@@ -17,9 +16,7 @@ import { FoodList, type FoodRowData } from './FoodList';
 import { foodRow } from './foodRows';
 import { OwnFoodForm } from './OwnFoodForm';
 import { foodParams } from './params';
-import { type RecipeMatch, recipeMatches } from './recipes';
 import { SearchField } from './SearchField';
-import { SectionHeader } from './SectionHeader';
 
 type Schemas = components['schemas'];
 type Found =
@@ -50,9 +47,6 @@ type Props = {
   idle?: ReactNode;
   /** Shown directly under the search box, whatever it holds: the meal's tray. */
   belowSearch?: ReactNode;
-  /** The user's recipes, read when a search needs them (K-423); absent where a recipe cannot be an item (a recipe's own ingredients, ADR-034 #4). */
-  recipes?: () => Promise<Schemas['Recipe'][]>;
-  onRecipe?: (recipe: Schemas['Recipe']) => void;
   /** Foods starred, by id, and the way to star one; absent: no heart on a result. */
   favorites?: ReadonlySet<string>;
   onFavorite?: (foodId: string, on: boolean) => void;
@@ -72,12 +66,11 @@ type Props = {
  * label, the barcode filled in) and "Search instead" — never a dead end. Quick add and Create food are two icon buttons under the
  * search. Shared by the meal and the recipe entry (the same item flow, K-423).
  */
-export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSearch, recipes, onRecipe, favorites, onFavorite, added, autoFocus }: Props) {
+export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSearch, favorites, onFavorite, added, autoFocus }: Props) {
   const { api } = useAppServices();
   const { color } = useTheme();
   const [query, setQuery] = useState('');
   const [found, setFound] = useState<Found>({ state: 'idle' });
-  const [recipeHits, setRecipeHits] = useState<RecipeMatch[]>([]);
   const [scanning, setScanning] = useState(false);
   // The form for a food of the user's own, open from "Create food" or "Add it" (with the barcode that was not found).
   const [creating, setCreating] = useState<{ gtin?: string; name?: string } | null>(null);
@@ -100,7 +93,6 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
   const clear = () => {
     stopWaiting();
     searchSeq.current++;
-    setRecipeHits([]);
     setFound({ state: 'idle' });
     setQuery('');
   };
@@ -109,12 +101,8 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
   const ask = async (q: string) => {
     waiting.current = null;
     const mine = ++searchSeq.current;
-    const [own, answer] = await Promise.all([
-      recipes === undefined ? Promise.resolve([]) : recipes(),
-      load(() => api.POST('/v1/foods/search', { body: { q, limit: foodParams.searchResults } })),
-    ]);
+    const answer = await load(() => api.POST('/v1/foods/search', { body: { q, limit: foodParams.searchResults } }));
     if (mine !== searchSeq.current) return;
-    setRecipeHits(recipeMatches(own, q));
     setFound(
       answer.state === 'ready'
         ? { state: 'found', foods: answer.value }
@@ -140,7 +128,6 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
     stopWaiting();
     searchSeq.current++;
     const q = text.trim();
-    if (q.length < foodParams.searchMinChars) setRecipeHits([]);
     if (q === '') setFound({ state: 'idle' });
     else if (q.length < foodParams.searchMinChars) setFound({ state: 'tooShort' });
     else {
@@ -165,10 +152,6 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
   const logFood = (food: Schemas['Food']) => {
     clear();
     onLogNow?.(food);
-  };
-  const pickRecipe = (recipe: Schemas['Recipe']) => {
-    clear();
-    onRecipe?.(recipe);
   };
 
   /** A code from the reader, looked up as scanned (a UPC-E is expanded by the server, K-208). */
@@ -207,7 +190,7 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
                 : found.state === 'barcodeFailed'
                   ? t('meal.barcode.failed')
                   : null;
-  const noMatch = found.state === 'found' && found.foods.length === 0 && recipeHits.length === 0 && !full;
+  const noMatch = found.state === 'found' && found.foods.length === 0 && !full;
 
   // Built outside the JSX children (the raw-text guard reads them).
   const rows: FoodRowData[] = results.map((food) => {
@@ -264,7 +247,6 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
       />
     </View>
   ) : null;
-  const recipeList = recipeHits.length > 0 && !full ? <RecipeHits hits={recipeHits} onAdd={pickRecipe} /> : null;
   const idleView = found.state === 'idle' && !full ? idle : null;
   const scanner = scanning ? <BarcodeScanner onCode={(gtin) => void lookUpBarcode(gtin)} onClose={() => setScanning(false)} /> : null;
   if (creating !== null) {
@@ -296,37 +278,11 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
       />
       {belowSearch}
       {missed}
-      {recipeList}
       {resultList}
       {empty}
       {idleView}
       {links}
       {scanner}
-    </View>
-  );
-}
-
-/** The user's recipes a search found (K-423): addable ones as rows, one the database can no longer estimate marked. */
-function RecipeHits({ hits, onAdd }: { hits: RecipeMatch[]; onAdd: (recipe: Schemas['Recipe']) => void }) {
-  return (
-    <View style={styles.group}>
-      <SectionHeader title={t('meal.recipes.heading')} />
-      <ListGroup>
-        {hits.map(({ recipe, available }) =>
-          available ? (
-            <ListRow
-              key={recipe.id}
-              label={recipe.name}
-              detail={t(`meal.recipes.makes.${recipe.portions === 1 ? 'one' : 'other'}`, { portions: recipe.portions })}
-              trailing="plus.circle.fill"
-              accessibilityLabel={t('meal.recipes.add', { name: recipe.name })}
-              onPress={() => onAdd(recipe)}
-            />
-          ) : (
-            <ListRow key={recipe.id} label={t('meal.recipes.unavailable', { name: recipe.name })} />
-          ),
-        )}
-      </ListGroup>
     </View>
   );
 }

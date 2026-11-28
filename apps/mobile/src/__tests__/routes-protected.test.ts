@@ -11,7 +11,6 @@ import * as path from 'path';
 import ts from 'typescript';
 
 import app from '../../app.json';
-import { RETIRED } from '@/navigation/tabs';
 
 const APP = path.resolve(__dirname, '../app');
 const MAIN_GUARD = "signedIn && onboarding === 'done'";
@@ -21,8 +20,6 @@ const OTHER_STATES: Record<string, string[]> = {
   "signedIn && (onboarding === 'needed' || onboarding === 'resume')": ['onboarding'],
   "signedIn && onboarding === 'unknown'": ['checking'],
   '!signedIn': ['sign-in'],
-  // Taken off the surface (ADR-069 #3): the code stays, nothing opens them, a link neither.
-  false: [...RETIRED],
 };
 
 type Screens = { byGuard: Record<string, string[]>; open: string[] };

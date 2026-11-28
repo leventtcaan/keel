@@ -1,11 +1,10 @@
 /**
  * A recipe in a meal (K-423, ADR-034): one item, "recipe:<id>", counted in portions — at most the whole recipe, at most
  * the contract's decimals — so the queue never holds a meal the server would refuse. A recipe whose ingredient the
- * database dropped cannot be added. Recipes are found by name beside the database's foods.
+ * database dropped cannot be added.
  */
 import type { components } from '@/api/schema';
 import { addRecipe, draftOf, itemProblem, requestsOf } from '@/food/draft';
-import { recipeMatches } from '@/food/recipes';
 
 type Recipe = components['schemas']['Recipe'];
 const R = (low: number, high: number) => ({ low, high });
@@ -53,21 +52,6 @@ test('a logged meal with a recipe opens to correct in portions only (no grams fo
     proteinG: R(14, 17),
   };
   expect(draftOf(meal).items[0]).toMatchObject({ units: ['portion'], unit: 'portion', quantity: '1' });
-});
-
-test('found by name, whatever the case; one the database can no longer estimate is marked, not offered', () => {
-  expect(recipeMatches([soup, stew], 'LENTIL')).toEqual([{ recipe: soup, available: true }]);
-  expect(recipeMatches([soup, stew], 'stew')).toEqual([{ recipe: stew, available: false }]);
-  expect(recipeMatches([soup, stew], ' ')).toEqual([]);
-});
-
-test("found the same on a Turkish iPhone: I/ı and İ/i fold alike, whatever the device's locale", () => {
-  const iced = { ...soup, name: 'Iced oatmeal' };
-  const icli = { ...soup, id: 'x', name: 'İçli köfte' };
-  expect(recipeMatches([iced, icli], 'iced').map((m) => m.recipe.name)).toEqual(['Iced oatmeal']);
-  expect(recipeMatches([iced, icli], 'ıced').map((m) => m.recipe.name)).toEqual(['Iced oatmeal']);
-  expect(recipeMatches([iced, icli], 'içli').map((m) => m.recipe.name)).toEqual(['İçli köfte']);
-  expect(recipeMatches([iced, icli], 'IÇLI').map((m) => m.recipe.name)).toEqual(['İçli köfte']);
 });
 
 test('a recipe in a meal that the user no longer has (deleted, or an ingredient dropped): its own problem, once recipes are known', () => {

@@ -434,7 +434,7 @@ function WayOn({ open }: { open: Said['open'] }) {
 }
 
 /**
- * The call as it stands: its words and when new data looks at it again; on to why. No apply here (Today's). A card inside the
+ * The call as it stands: its words and when new data looks at it again; on to the decision screen. No apply here (Today's). A card inside the
  * answer, on the sage ground of time (ADR-094 §3), its title in the serif voice as the call speaks everywhere.
  */
 function CallSaid({ call }: { call: Schemas['CoachCall'] }) {
@@ -446,7 +446,7 @@ function CallSaid({ call }: { call: Schemas['CoachCall'] }) {
         {t(`${call.copyKey}.title`)}
       </Text>
       <Text style={[styles.small, { color: color.textSecondary }]}>{t('coach.call.nextReview', { date: weekdayDate(call.nextReview) })}</Text>
-      <Button label={t('today.call.data')} variant="text" size="sm" onPress={() => router.push({ pathname: '/why', params: { id: call.decisionId } })} />
+      <Button label={t('today.call.data')} variant="text" size="sm" onPress={() => router.push({ pathname: '/call', params: { id: call.decisionId } })} />
     </View>
   );
 }

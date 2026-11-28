@@ -167,12 +167,12 @@ test("'Why this call?' is answered on the phone: every rule's sentence, the call
   expect(mockPOST).not.toHaveBeenCalled();
 });
 
-test("the call's card leads to why — and never applies the call: the plan changes from Today", async () => {
+test("the call's card leads to the decision screen — and never applies the call: the plan changes from Today", async () => {
   await show();
   await inBox();
   await press(t('today.chips.why'));
   await press(t('today.call.data'));
-  expect(mockPush).toHaveBeenCalledWith({ pathname: '/why', params: { id: 'd1' } });
+  expect(mockPush).toHaveBeenCalledWith({ pathname: '/call', params: { id: 'd1' } });
   expect(screen.queryByRole('button', { name: t('today.call.apply') })).toBeNull();
 });
 

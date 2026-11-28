@@ -336,7 +336,7 @@
       "budget": 104,
       "source": "ADR-072 Ek 3",
       "task": "K-967",
-      "file": "src/app/subscribe.tsx",
+      "file": "src/app/paywall.tsx",
       "parts": [
         "src/subscription/PaywallView.tsx",
         "src/subscription/PaywallParts.tsx",

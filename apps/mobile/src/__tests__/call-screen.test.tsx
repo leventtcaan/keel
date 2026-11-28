@@ -692,11 +692,11 @@ describe('this week in practice (K-1217)', () => {
     expect(link(t('callScreen.practice.trainLabel'))).toBeOnTheScreen();
   });
 
-  test('a step target: a link to the walk on Home', async () => {
+  test('a step target: a link to the walk', async () => {
     mockAnswers['/v1/decisions/current'] = ok(decision({ action: { type: 'CONTINUE' } as Schemas['Decision']['action'], copyKey: 'decision.continue.on_track', changes: [steps] }));
     await show();
     await fireEvent.press(link(t('callScreen.practice.walkLabel')));
-    expect(mockDismiss).toHaveBeenCalledWith('/');
+    expect(mockPush).toHaveBeenCalledWith('/walk');
   });
 
   test('calories and steps together: two links, food first, in a fixed order', async () => {

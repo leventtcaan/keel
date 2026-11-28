@@ -1,10 +1,9 @@
 /**
- * Where calls are listed (Progress › Calls, the ledger), a call not unlocked (ADR-091 Ek 1, K-1202) is its day and that it is
- * ready: no title, no change, and it opens the call screen's locked view (Progress) or the plans (the ledger).
+ * Where calls are listed (Progress › Calls), a call not unlocked (ADR-091 Ek 1, K-1202) is its day and that it is
+ * ready: no title, no change, and it opens the call screen's locked view.
  */
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
-import LedgerScreen from '@/app/ledger';
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
 import { CallsCard } from '@/progress/CallsCard';
@@ -43,18 +42,4 @@ test('Progress › Calls: a locked row is its date and "ready", and opens that c
   expect(screen.getByText(t('decision.continue.toward_goal.title'))).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId('call-l1'));
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/call', params: { id: 'l1', from: 'progress' } });
-});
-
-test('the ledger: a locked call is its day, with the way to the plans, and no "why"', async () => {
-  await render(
-    <ThemeProvider scheme="light">
-      <LedgerScreen />
-    </ThemeProvider>,
-  );
-  await act(async () => {});
-  const row = screen.getByTestId('locked-l1');
-  expect(row).toBeOnTheScreen();
-  expect(screen.getByText(t('lockedCall.ledger'))).toBeOnTheScreen();
-  await fireEvent.press(screen.getByRole('button', { name: t('subscription.seePlans') }));
-  expect(mockPush).toHaveBeenCalledWith('/paywall');
 });
