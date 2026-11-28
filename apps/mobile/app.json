@@ -8,7 +8,11 @@
     "scheme": "keel",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/images/icon.png",
+      "icon": {
+        "light": "./assets/images/icon.png",
+        "dark": "./assets/images/icon-dark.png",
+        "tinted": "./assets/images/icon-tinted.png"
+      },
       "usesAppleSignIn": true,
       "config": {
         "usesNonExemptEncryption": false
@@ -33,11 +37,12 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FFFFFF",
+          "backgroundColor": "#F7F5F0",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76,
           "dark": {
-            "backgroundColor": "#0E0E0E"
+            "image": "./assets/images/splash-icon-dark.png",
+            "backgroundColor": "#17191B"
           }
         }
       ],
