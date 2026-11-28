@@ -6808,6 +6808,20 @@ tasks:
     tests: ["jest", "simülatör"]
     refs: ["plan/kararlar/ADR-098-iskelet-ve-veri-durustlugu.md", "plan/evre-10-iskelet.md"]
 
+  - id: K-1280
+    title: "Paywall başlığındaki küçük logo yeni ikon (ADR-097)"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: done
+    depends_on: [K-1270]
+    why: "Levent 29 Kas: simülatörde eski logo görünüyor. Ana ekran ikonu ve açılış ekranı derlemeye gömülü (1.0.1 derlemesiyle gelir); paywall'daki BrandMark ise JS'te eski siyah N'yi çiziyordu"
+    acceptance:
+      - "BrandMark ADR-097 ikonunun yolunu ve noktasını docs/magaza/icon/v2-defter/icon.svg'den, renkleri kâğıt/petrol/mercan tokenlarından çizer (test)"
+    tests: ["jest brand-mark paywall-v2"]
+    refs: ["plan/kararlar/ADR-097-ikon-defter-harfi.md"]
+
   - id: K-1261
     title: "Fotoğraf: istediğin iki günü karşılaştırma ve zaman şeridi abonelikle; çekim, görme, silme ve bugünkü karşılaştırma ücretsiz"
     milestone: M12
