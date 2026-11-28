@@ -15,7 +15,7 @@ okunuyor ama karara girmiyor, izin metni giriyor diyor (5.1.1) · kardiyo kaydı
 tek akış; K-1273'e bağlı) · K-1275 #863 (telefon adım sayacı) · K-1276 #864 (koç soru satırı) · K-1277 #865 (ölü kod) · K-1278 #866 (günlük döngü) ·
 K-1279 #867 (1.0.1 mağaza + derleme, hepsine bağlı). Bağımsız başlayanlar: K-1271, K-1272, K-1273, K-1275, K-1277.
 **Bu oturumda birleşenler:** #854 paywall koçu yalnız sunucu modeli açıkken (K-1268) · #858 yeni ikon "A · Defter harfi" + açılış ekranı (ADR-097, K-1270).
-**Bekleyen (Levent):** #856 Geri düğmesi uygulamanın dilinde (K-1269; yeşil, simülatörde doğrulandı; K1 beklenti değişikliği onayı) · #770 onaylar (çakışma
+**Birleşti:** #856 Geri düğmesi uygulamanın dilinde (K-1269, K1 Levent onaylı 29 Kas). **Bekleyen (Levent):** #770 onaylar (çakışma
 çözüldü; ADR-091 Ek 8 BEKLİYOR, gerçek bakış) · #824 api.getlure.xyz (birleşince üretime dağıtır; derlemeden önce) · koç 1.0.1'de açılacak mı · ASC'de oturum.
 **1.0.1 mağaza hazırlığı (K-1279'a):** araştırma not klasöründe `1.0.1-magaza/` (A ürün sayfası, B X/Reddit taktikleri; Türkiye mağazası en-GB + tr yereli
 ister, arama yalnız ad/alt başlık/anahtar/kategori). store.en.json'da iki yanlış iddia: tarif kaydetme, salon ekipmanı. Ekran görüntüsü: 1. tur (Defter/
