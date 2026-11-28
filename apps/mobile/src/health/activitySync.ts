@@ -20,6 +20,8 @@ type ActivityDay = components['schemas']['ActivityDay'];
 const DAY_MS = 24 * 3600 * 1000;
 const MINUTE_MS = 60 * 1000;
 const SENT = 'health.activityDaysSent';
+/** The record of what was sent, shared with the phone counter's step days (phoneSteps.ts). */
+export const ACTIVITY_SENT_KEY = SENT;
 export const HEALTH_ACTIVITY_READ_DAYS = healthParams.activityReadDays;
 
 /**
@@ -54,10 +56,12 @@ type Deps = {
   /** Both consents given now: HEALTH_DATA and APPLE_HEALTH. */
   consented: () => Promise<boolean>;
   now: Date;
+  /** Filled with the days Apple Health read a row for, so the phone's counter leaves them alone. */
+  daysRead?: Set<string>;
 };
 
 /** Sends the window's activity days that changed; answers today's steps as Health counts them (null when not read). */
-export async function syncActivityDays({ health, api, kv, consented, now }: Deps): Promise<{ stepsToday: number | null }> {
+export async function syncActivityDays({ health, api, kv, consented, now, daysRead }: Deps): Promise<{ stepsToday: number | null }> {
   if (!health.available || !(await consented())) return { stepsToday: null };
   // The window starts at the oldest day's local midnight; sleep is read from a day earlier, so the night that ends on
   // that morning is whole — a day sent without its sleep would erase the sleep stored for it (PUT replaces the day;
@@ -76,6 +80,7 @@ export async function syncActivityDays({ health, api, kv, consented, now }: Deps
     if (total.steps !== undefined) day.steps = Math.round(total.steps);
     if (total.activeEnergyKcal !== undefined) day.activeEnergyKcal = Math.round(total.activeEnergyKcal);
     days.set(total.day, day);
+    daysRead?.add(total.day);
   }
   for (const [day, minutes] of Object.entries(sleepMinutesByDay(sleep))) {
     if (day < oldest) continue;

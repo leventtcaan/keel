@@ -1,17 +1,15 @@
 import { formatNumber } from '@/copy/format';
 import { router } from 'expo-router';
 import type { SFSymbol } from 'expo-symbols';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { ProgressBar } from '@/components/ProgressBar';
 import { TrendLine } from '@/components/TrendLine';
 import { t } from '@/copy';
-import { useAppServices } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { type UnitSystem, formatWeight } from '@/units/units';
-import { openDetail } from '@/settings/detail';
 import type { WalkRead } from '@/walks/read';
 import { walkLabel, walkLine } from '@/walks/words';
 
@@ -82,13 +80,11 @@ type Props = {
 
 /**
  * The numbers under the food row (K-1206): protein against its target, today's steps against theirs, the weight's trend. Each is
- * drawn only when its part was read; a number that is not there is said as such (steps without Apple Health: the target alone, the
- * connect step on a tap), never a zero. Nothing is worked out here (U1): the figures are `numbers.ts`'s.
+ * drawn only when its part was read; a number that is not there is said as such (steps nowhere measured: the goal alone, marked with the
+ * target glyph and spoken as a goal, never drawn as a count; the walk page on a tap), never a zero. Nothing is worked out here (U1): the figures are `numbers.ts`'s.
  */
 export function TodayNumbers({ protein, steps, weight, walk = null, units }: Props) {
-  const { report } = useAppServices();
   const { color } = useTheme();
-  const openHealth = () => void Linking.openURL('x-apple-health://').catch((error: unknown) => report({ name: error instanceof Error ? error.name : 'Unknown' }));
   const tiles = [];
   if (protein !== null) {
     const [eaten, target] = [num(protein.eaten), num(protein.target)];
@@ -102,16 +98,15 @@ export function TodayNumbers({ protein, steps, weight, walk = null, units }: Pro
     const target = num(steps.target);
     if (steps.steps === null) {
       tiles.push(
-        <Tile key="steps" id="steps" icon="figure.walk" value={t('thisWeek.numbers.stepsNone', { target })} badge="link" label={t('progress.targets.label.stepsOff', { target })}
-          hint={t('progress.targets.hint.connect')} onPress={() => openDetail('apple')} />,
+        <Tile key="steps" id="steps" icon="figure.walk" value={t('thisWeek.numbers.stepsNone', { target })} badge="target" label={t('progress.targets.label.stepsOff', { target })}
+          hint={t('thisWeek.numbers.stepsHint')} onPress={() => router.push('/walk')} />,
       );
     } else {
       const count = num(steps.steps);
-      const open = openHealth;
       tiles.push(
         <Tile key="steps" id="steps" icon="figure.walk" value={t('thisWeek.numbers.steps', { steps: count, target })} label={t('progress.targets.label.steps', { steps: count, target })}
           share={steps.target > 0 ? { value: steps.steps / steps.target, label: t('progress.targets.label.steps', { steps: count, target }) } : null}
-          hint={t('progress.targets.hint.health')} onPress={open} />,
+          hint={t('thisWeek.numbers.stepsHint')} onPress={() => router.push('/walk')} />,
       );
     }
   }

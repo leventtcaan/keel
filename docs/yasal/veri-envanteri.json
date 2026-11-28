@@ -288,7 +288,7 @@
    "table": "measurement.activity_day",
    "module": "measurement",
    "class": "health",
-   "purpose": "A day's steps, sleep minutes and active energy from Apple Health.",
+   "purpose": "A day's steps, sleep minutes and active energy from Apple Health; a day's steps from the phone's own counter where Apple Health has none.",
    "columns": [
     "account_id",
     "day",
@@ -1412,6 +1412,11 @@
     "copy_key": "healthWrite",
     "what": "Write to Apple Health: your logged workouts and weigh-ins, only if you turn it on",
     "policy": "data-apple-health"
+   },
+   {
+    "copy_key": "motion",
+    "what": "Motion sensor, step count only: the phone's own steps for the last seven days, sent and kept like Apple Health's steps (the health data consent; a day Apple Health has is never sent from the phone)",
+    "policy": "data-health"
    },
    {
     "copy_key": "camera",

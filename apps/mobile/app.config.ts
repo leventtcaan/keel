@@ -9,7 +9,8 @@
  * - K-1212: the permission prompts follow the phone's language, not the in-app choice (iOS reads the prompt text from the app
  *   bundle before the app runs): the Turkish texts go into tr.lproj/InfoPlist.strings by Expo's own `locales` field, no
  *   dependency. English stays the base text above.
- * - K-601: no motion permission — the accelerometer needs none.
+ * - K-601: the level reads the accelerometer, which needs no permission. K-1275: the phone's step counter (Pedometer) does; its one
+ *   text comes from the copy file, and says only that the step count is read.
  * - K-308: the bundle id is configuration — the temporary dev.leventtcaan.keel until the product has its name
  *   (KEEL_IOS_BUNDLE_ID; the server's KEEL_APPLE_CLIENT_ID must be the same, ADR-028). The EAS project id is not a
  *   secret: `eas init` gives it and it goes into app.json › extra.eas (docs/eas-derleme.md). No credential is kept here.
@@ -46,6 +47,7 @@ export default ({ config }: ConfigContext): ExpoConfig =>
         NSPhotoLibraryUsageDescription: tr.permissions.photos,
         NSHealthShareUsageDescription: tr.permissions.healthRead,
         NSHealthUpdateUsageDescription: tr.permissions.healthWrite,
+        NSMotionUsageDescription: tr.permissions.motion,
       },
     },
     plugins: [
@@ -62,8 +64,8 @@ export default ({ config }: ConfigContext): ExpoConfig =>
       // A meal photo (K-408): the system's camera and photo picker. Here, not in app.json: a plugin there would run after
       // these and put its own text on the camera.
       ['expo-image-picker', { photosPermission: en.permissions.photos, cameraPermission: en.permissions.camera, microphonePermission: false }],
-      // The capture screen's level (K-601) reads the accelerometer, which asks no permission. Without this the plugin, applied
-      // anyway, writes its own motion permission text (not the copy file's) and builds the permission code in.
-      ['expo-sensors', { motionPermission: false }],
+      // The phone's step counter (K-1275) asks for motion; its one text is the copy file's (K2). The capture screen's level (K-601)
+      // reads the accelerometer, which asks nothing. Left out, the plugin would write its own text.
+      ['expo-sensors', { motionPermission: en.permissions.motion }],
     ],
   }) as ExpoConfig;
