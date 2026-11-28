@@ -311,7 +311,8 @@
     "numbers": {
       "protein": "{eaten} / {target} g",
       "steps": "{steps} / {target}",
-      "stepsNone": "{target}",
+      "stepsNone": "Goal {target}",
+      "stepsHint": "Opens today's walk",
       "down": "-{size}",
       "up": "+{size}",
       "steady": "{size}",
@@ -3762,6 +3763,7 @@
     "healthRead": "Next Call reads your steps, sleep, weight, active energy and workouts to make your weekly calls. It never reads heart data, cycle data, medications, health records or location.",
     "healthWrite": "Next Call adds to Apple Health only what you turn on in Settings: the workouts you finish, the weigh-ins you type. It writes nothing else.",
     "camera": "To read the barcode on a food pack, to take a photo of a meal you want to log, to take your progress photos, or to take a photo to put behind a share sticker. Progress photos and share sticker photos stay on this phone. No video or sound is recorded.",
+    "motion": "Next Call reads the steps your phone has counted over the last seven days, from its motion sensor, to show today's steps against your goal and to judge your step days when Apple Health isn't connected. It reads only the step count, never your movements, routes or location. The daily totals are kept with your other health data.",
     "photos": "To choose a photo of a meal you want to log, a progress photo, or a photo or video to put behind a share sticker. Only the photo or video you pick is used."
   },
   "history": {
@@ -4026,8 +4028,8 @@
       "label": {
         "calories": "Calories, {eaten} of {target} kilocalories",
         "protein": "Protein, {eaten} of {target} grams",
-        "steps": "Steps, {steps} of {target}",
-        "stepsOff": "Steps, Apple Health not connected, target {target}",
+        "steps": "Steps today {steps}, goal {target}",
+        "stepsOff": "Steps, nothing counted today, goal {target}",
         "cardio": "Cardio, {done} of {count} this week, {minutes} minutes each"
       },
       "hint": {

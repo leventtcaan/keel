@@ -15,6 +15,8 @@ import { apiBaseUrl } from '@/api/config';
 import type { HealthAccess } from '@/health/health';
 import { healthKitAccess, healthKitWrite } from '@/health/healthKit';
 import { syncActivityDays } from '@/health/activitySync';
+import { phoneStepDays, stepsOfToday, syncPhoneStepDays } from '@/health/phoneSteps';
+import { localDay } from '@/today/today';
 import { bothHealthConsents } from '@/health/consent';
 import { importHealthWeights, syncHealthWeights } from '@/health/weightSync';
 import { deviceAlerts, deviceNotifications } from '@/notifications/deviceNotifications';
@@ -122,8 +124,15 @@ async function build(): Promise<PhoneServices> {
       const consented = async () => both;
       const now = new Date();
       const weighIns = await syncHealthWeights({ health, queue: services.queue, consented, now });
-      const { stepsToday } = await syncActivityDays({ health, api: services.api, kv: Storage, consented, now });
-      return { weighIns, stepsToday };
+      const healthDays = new Set<string>();
+      const fromHealth = await syncActivityDays({ health, api: services.api, kv: Storage, consented, now, daysRead: healthDays });
+      // One source per day (K-1275): Apple Health's count, else the phone's own counter; never both. The phone's days reach the
+      // engine like Health's, with the health data consent alone (steps are health data under it; Apple Health's is not asked).
+      const phoneDays = await phoneStepDays(now);
+      if (phoneDays !== null) {
+        await syncPhoneStepDays({ api: services.api, kv: Storage, consented: () => services.consents.granted('HEALTH_DATA'), days: phoneDays, skip: healthDays });
+      }
+      return { weighIns, stepsToday: await stepsOfToday(fromHealth.stepsToday, async () => phoneDays?.[localDay(now)] ?? null, now) };
     },
     importHealthWeights: () =>
       importHealthWeights({

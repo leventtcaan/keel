@@ -137,14 +137,22 @@ describe('the trend is hidden until the server says it is ready (U8)', () => {
 });
 
 describe('what is not there is said, not zero', () => {
-  test('steps without Apple Health: the target alone, and a tap leads to connecting it', async () => {
+  test('nothing measured (no Apple Health, no phone counter): the goal alone, marked as a goal, no bar, spoken as a goal; a tap opens the walk page', async () => {
     await show({ stepsToday: null });
+    expect(screen.getByTestId('number-steps-badge')).toBeOnTheScreen(); // the goal's own glyph; the words are in the spoken label (word budget)
     expect(screen.getByText(t('thisWeek.numbers.stepsNone', { target: '10,000' }))).toBeOnTheScreen();
-    expect(screen.getByTestId('number-steps-badge')).toBeOnTheScreen();
     expect(screen.queryByText(/^[-–] \//)).toBeNull();
     expect(screen.queryByText(/^0 \//)).toBeNull();
+    expect(within(screen.getByTestId('number-steps')).queryByRole('progressbar')).toBeNull();
+    expect(t('progress.targets.label.stepsOff', { target: '10,000' })).toMatch(/goal 10,000/);
     await press(t('progress.targets.label.stepsOff', { target: '10,000' }));
-    expect(mockPush).toHaveBeenCalledWith({ pathname: '/settings-detail', params: { part: 'apple' } });
+    expect(mockPush).toHaveBeenCalledWith('/walk');
+  });
+
+  test('measured: the box says today and goal apart in its spoken label (the words are not on the first view: word budget)', async () => {
+    await show({ stepsToday: 6200 });
+    expect(screen.getByText('6,200 / 10,000')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Steps today 6,200, goal 10,000' })).toBeOnTheScreen();
   });
 
   test('a protein target of 0 (a plan without one): no protein tile', async () => {
@@ -198,11 +206,12 @@ describe('each number opens its place', () => {
     expect(mockPush).toHaveBeenCalledWith('/food');
   });
 
-  test('steps with Apple Health: Apple Health', async () => {
+  test('steps, from whichever source: the walk page, not Apple Health', async () => {
     const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
     await show();
     await press(t('progress.targets.label.steps', { steps: '6,200', target: '10,000' }));
-    expect(open).toHaveBeenCalledWith('x-apple-health://');
+    expect(mockPush).toHaveBeenCalledWith('/walk');
+    expect(open).not.toHaveBeenCalled();
   });
 
   test('weight trend: Progress', async () => {

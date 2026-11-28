@@ -418,7 +418,8 @@
     "numbers": {
       "protein": "{eaten} / {target} g",
       "steps": "{steps} / {target}",
-      "stepsNone": "{target}",
+      "stepsNone": "Hedef {target}",
+      "stepsHint": "Bugünün yürüyüşünü açar",
       "down": "-{size}",
       "up": "+{size}",
       "steady": "{size}",
@@ -4019,6 +4020,7 @@
     "healthRead": "Next Call, haftalık kararlarını vermek için adımlarını, uykunu, kilonu, aktif enerjini ve antrenmanlarını okur. Kalp verisini, döngü verisini, kullandığın ilaç bilgisini, sağlık kayıtlarını ve konumu asla okumaz.",
     "healthWrite": "Next Call, Apple Health'e yalnızca Ayarlar'da açtığın verileri ekler: bitirdiğin antrenmanlar ve yazdığın tartılar. Başka hiçbir şey yazmaz.",
     "camera": "Yiyecek paketindeki barkodu okumak, kaydetmek istediğin öğünün fotoğrafını çekmek, gelişim fotoğraflarını çekmek ya da paylaşım çıkartmasının arkasına koyacağın fotoğrafı çekmek için. Gelişim fotoğrafları ve paylaşım çıkartması fotoğrafları bu telefonda kalır. Video ya da ses kaydedilmez.",
+    "motion": "Next Call, Apple Health bağlı değilken bugünkü adımlarını hedefinle yan yana göstermek ve adım günlerini değerlendirmek için telefonunun son yedi günde saydığı adımları hareket sensöründen okur. Yalnızca adım sayısını okur; hareketlerini, rotalarını ya da konumunu asla okumaz. Günlük toplamlar diğer sağlık verilerinle birlikte saklanır.",
     "photos": "Kaydetmek istediğin öğünün fotoğrafını, bir gelişim fotoğrafını ya da paylaşım çıkartmasının arkasına koyacağın fotoğraf veya videoyu seçmek için. Yalnızca seçtiğin fotoğraf ya da video kullanılır."
   },
   "history": {
@@ -4286,8 +4288,8 @@
       "label": {
         "calories": "Kalori, {eaten}, hedef {target} kilokalori",
         "protein": "Protein, {eaten}, hedef {target} gram",
-        "steps": "Adım, {steps}, hedef {target}",
-        "stepsOff": "Adım, Apple Health bağlı değil, hedef {target}",
+        "steps": "Bugünkü adım {steps}, hedef {target}",
+        "stepsOff": "Adım, bugün sayılmış adım yok, hedef {target}",
         "cardio": "Kardiyo, bu hafta {count} antrenmandan {done}, her biri {minutes} dakika"
       },
       "hint": {

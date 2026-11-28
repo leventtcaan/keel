@@ -101,7 +101,7 @@ describe('tr.json against en.json', () => {
 
   test('the iOS permission texts hold no quote or line break (the .strings file is written without escaping)', () => {
     const permissions = [...turkish].filter(([key]) => key.startsWith('permissions.'));
-    expect(permissions).toHaveLength(4);
+    expect(permissions).toHaveLength(5);
     expect(permissions.filter(([, text]) => /["\\\n]/.test(text)).map(([key]) => key)).toEqual([]);
   });
 

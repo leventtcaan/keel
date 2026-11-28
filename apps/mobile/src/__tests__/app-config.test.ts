@@ -45,10 +45,11 @@ test('a meal photo (K-408): the picker’s permission texts are the copy file’
   expect((base.expo.plugins as Plugin[]).some((p) => (Array.isArray(p) ? p[0] : p) === 'expo-image-picker')).toBe(false);
 });
 
-test('the level reads the accelerometer, which needs no permission (K-601): no motion permission text at all', () => {
+test('the phone step counter asks for motion (K-1275): the one text comes from the copy file, and says only the step count is read', () => {
   const sensors = (config.plugins as Plugin[]).filter((p) => (Array.isArray(p) ? p[0] : p) === 'expo-sensors');
   // Left out, expo-sensors' plugin runs on its own and writes its own English text — none from the copy file (K2).
-  expect(sensors).toEqual([['expo-sensors', { motionPermission: false }]]);
+  expect(sensors).toEqual([['expo-sensors', { motionPermission: t('permissions.motion') }]]);
+  expect(t('permissions.motion')).toMatch(/step count/);
 });
 
 test('the permission prompts speak Turkish on a Turkish phone (K-1212): the Turkish texts go into tr.lproj/InfoPlist.strings, mixed localizations allowed', () => {
@@ -59,6 +60,7 @@ test('the permission prompts speak Turkish on a Turkish phone (K-1212): the Turk
       NSPhotoLibraryUsageDescription: tr.permissions.photos,
       NSHealthShareUsageDescription: tr.permissions.healthRead,
       NSHealthUpdateUsageDescription: tr.permissions.healthWrite,
+      NSMotionUsageDescription: tr.permissions.motion,
     },
   });
 });
