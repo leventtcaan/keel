@@ -418,7 +418,7 @@
     "numbers": {
       "protein": "{eaten} / {target} g",
       "steps": "{steps} / {target}",
-      "stepsNone": "{target}",
+      "stepsNone": "Hedef {target}",
       "stepsHint": "Bugünün yürüyüşünü açar",
       "down": "-{size}",
       "up": "+{size}",

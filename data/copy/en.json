@@ -311,7 +311,7 @@
     "numbers": {
       "protein": "{eaten} / {target} g",
       "steps": "{steps} / {target}",
-      "stepsNone": "{target}",
+      "stepsNone": "Goal {target}",
       "stepsHint": "Opens today's walk",
       "down": "-{size}",
       "up": "+{size}",
