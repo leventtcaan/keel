@@ -218,7 +218,7 @@ export default function CallScreen() {
     const decision = call.value;
     const face = callFace(decision, readOnly);
     const waits = decision.action.type === 'NO_DECISION_YET';
-    // The wait for a body shape read (ADR-027 #11b): the one "not yet" a waist answers, asked for on this week's call only (K-1272).
+    // The wait for a body shape read (ADR-027 item 11b): the one "not yet" a waist answers, asked for on this week's call only (K-1272).
     const waitsForWaist = !readOnly && decision.copyKey === NEEDS_WAIST;
     // Built outside the JSX children (the raw-text guard reads them).
     const tick = face.foot === 'inPlan' ? <SymbolView name="checkmark" size={tokens.type.body} tintColor={color.accentInk} weight="bold" /> : null;
