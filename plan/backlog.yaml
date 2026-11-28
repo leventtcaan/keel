@@ -6649,6 +6649,150 @@ tasks:
     tests: ["jest app-config"]
     refs: ["plan/kararlar/ADR-097-ikon-defter-harfi.md", "plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md"]
 
+  - id: K-1271
+    title: "Uyku ve aktif enerji Apple Health'ten okunmaz; izin, rıza, veri envanteri metinleri ne okunduğunu doğru söyler"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: M
+    status: todo
+    depends_on: []
+    why: "ADR-098 (Evre 10, Levent 29 Kas)"
+    acceptance:
+      - "HealthKit okuma izni listesinden uyku ve aktif enerji çıkar; activity-days bunları göndermez (test)"
+      - "iOS izin metni, rıza metni (yeni sürüm), Ayarlar açıklaması ve docs/yasal/veri-envanteri.json yalnız okunanı söyler (test: copy + envanter)"
+      - "Sunucuda saklı eski satırlar: dışa aktarma ve silme aynen (test)"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-098-iskelet-ve-veri-durustlugu.md", "plan/evre-10-iskelet.md"]
+
+  - id: K-1272
+    title: "Bel ölçüsü isteğe bağlı: onboarding ve haftalık check-in; kadın kesiminde kalori adımı açılır"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: M
+    status: todo
+    depends_on: []
+    why: "ADR-098 (Evre 10, Levent 29 Kas)"
+    acceptance:
+      - "Onboarding 'Sen' adımında isteğe bağlı bel alanı; check-in'de isteğe bağlı bel sorusu; sayı ekranda gösterilmez (U4) (test)"
+      - "Yağ yakan kadın, bel girince kalori adımı alır; girmezse bugünkü 'henüz karar yok' ve bel isteyen eylem (test, backend + mobil)"
+      - "Simülatörde Levent'e gösterilir"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-098-iskelet-ve-veri-durustlugu.md", "plan/evre-10-iskelet.md"]
+
+  - id: K-1273
+    title: "Yemek sekmesi: alt bar Bu hafta · Antrenman · Yemek · Gelişim"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: []
+    why: "ADR-098 (Evre 10, Levent 29 Kas)"
+    acceptance:
+      - "Dört sekme; food sayfası Yemek sekmesi olur, geri dönüş davranışı sekme gibi (test)"
+      - "Bu hafta'daki yemek satırı Yemek sekmesine götürür; diğer kapılar envanterdeki gibi azalır (test)"
+      - "Simülatörde Levent'e gösterilir"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-098-iskelet-ve-veri-durustlugu.md", "plan/evre-10-iskelet.md"]
+
+  - id: K-1274
+    title: "Yüzen '+' kalkar: tartı ve 'hayat araya girdi' Bu hafta'da, kardiyo Antrenman'da tek akış, bugünün seansı tek kuralla"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1273]
+    why: "ADR-098 (Evre 10, Levent 29 Kas)"
+    acceptance:
+      - "PlusEntry ve plus ekranı kalkar; her eylemin görünür kapısı var (test)"
+      - "Bugünün seansı tek seçiciden (today/todayWorkout) (test: taşınmış gün)"
+      - "Kardiyo: Antrenman'da Plan / Yapıldı, tek kayıt ve geri alma; kayıttan sonra nereye gittiği yazılır (test)"
+      - "Simülatörde Levent'e gösterilir"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-098-iskelet-ve-veri-durustlugu.md", "plan/evre-10-iskelet.md"]
+
+  - id: K-1275
+    title: "Adım: Apple Health yoksa telefonun sayacı; kutu yürüyüş sayfasını açar; hedef ve ölçüm ayrı yazılır"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: []
+    why: "ADR-098 (Evre 10, Levent 29 Kas)"
+    acceptance:
+      - "Kurulu Expo sürümünde pedometre API'si doğrulanır (K6), yeni paket gerekirse gerekçe"
+      - "HealthKit yokken telefon sayacı, ikisi varken tek kaynak (çift sayım yok) (test)"
+      - "Adım kutusu /walk açar; 'hedef' ve 'bugün' ayrı etiketli (test)"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-098-iskelet-ve-veri-durustlugu.md", "plan/evre-10-iskelet.md"]
+
+  - id: K-1276
+    title: "Koçun hafta arası soruları Bu hafta'da tek sakin satır"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: todo
+    depends_on: [K-1274]
+    why: "ADR-098 (Evre 10, Levent 29 Kas)"
+    acceptance:
+      - "/v1/prompts cevabı varsa tek satır, cevabı kararı değiştirmez (U2) (test)"
+      - "Soru yoksa satır yok, istek boşa gitmez (test)"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-098-iskelet-ve-veri-durustlugu.md", "plan/evre-10-iskelet.md"]
+
+  - id: K-1277
+    title: "Ölü kod ve kırık bağlar: emekli ekranlar silinir, koç 'See the data', karar 'Walk', tarif okuması"
+    milestone: M12
+    module: mobile
+    type: chore
+    size: M
+    status: todo
+    depends_on: []
+    why: "ADR-098 (Evre 10, Levent 29 Kas)"
+    acceptance:
+      - "RETIRED ekranların kodu ve testleri silinir (K1: silinen testler listelenir, Levent onayı)"
+      - "Koç 'See the data' karar ekranına, karar 'Walk' /walk'a gider (test)"
+      - "Tarif listesi okunmaz (test)"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-098-iskelet-ve-veri-durustlugu.md", "plan/evre-10-iskelet.md"]
+
+  - id: K-1278
+    title: "Günlük döngü: haftalık tartı sayacı, 'değişiklik yok' haftasında kanıt özeti, öğüne açılan hatırlatma"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1274]
+    why: "ADR-098 (Evre 10, Levent 29 Kas)"
+    acceptance:
+      - "Tartı sayacı her hafta 'karar için n/m tartı', sıfırlanmaz, kırmızı yok (U7) (test)"
+      - "Devam kararında motorun okuduğu sayılar (antrenman, tartı, eğilim) tek satır, uydurma yok (U1) (test)"
+      - "Öğün hatırlatması dokununca öğün kaydını açar (test)"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-098-iskelet-ve-veri-durustlugu.md", "plan/evre-10-iskelet.md"]
+
+  - id: K-1279
+    title: "1.0.1 mağaza: ekran görüntüleri, en-US/en-GB/tr metadata, inceleme notu, derleme, TestFlight"
+    milestone: M12
+    module: product
+    type: human
+    size: M
+    status: todo
+    depends_on: [K-1271, K-1272, K-1273, K-1274, K-1275, K-1276, K-1277, K-1278]
+    why: "ADR-098 (Evre 10, Levent 29 Kas)"
+    acceptance:
+      - "Ekran görüntüsü yönü Levent seçer; 7 kare EN + TR, son iskeletle"
+      - "store.en.json yanlış iddialar (tarif, salon) çıkar; en-GB ve tr yerelleri kendi anahtar kelimeleriyle; testler"
+      - "İnceleme notu yeni ücretsiz katman, yollar, AI kapalı; EAS production + TestFlight; Submit Levent"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-098-iskelet-ve-veri-durustlugu.md", "plan/evre-10-iskelet.md"]
+
   - id: K-1261
     title: "Fotoğraf: istediğin iki günü karşılaştırma ve zaman şeridi abonelikle; çekim, görme, silme ve bugünkü karşılaştırma ücretsiz"
     milestone: M12

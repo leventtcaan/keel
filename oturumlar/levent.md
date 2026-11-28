@@ -329,3 +329,10 @@
 - takıldım: tartı ekranının ücretsiz 'Yıl'ı ADR'de görülmemişti (sordum); yan yana fotoğraflar main'de hiç çizilmiyordu (düzeldi); sync_backlog XS seçeneği yüzünden duruyor
 - sıradaki: K-1267
 - AI: kod, test, PR agent; beş incelemeyi Sonnet alt ajan yaptı, bulgular (give-back 500, sayfa yarışı, kilit önbelleği, hafta Pazartesi kesimi, eski grafik) doğrulanıp düzeltildi
+
+## 2026-11-28/29 · 1.0.1 hazırlığı → Evre 10 denetimi (ADR-097, ADR-098), Remote Control açık
+- yaptım: #770 çakışması (onaylar ADR-091 Ek 8 BEKLİYOR), #854 paywall koçu yalnız model açıkken, #856 Geri uygulamanın dilinde (onay bekliyor), #858 yeni ikon + açılış ekranı; mağaza araştırması, X/Reddit taraması, 30 ekran çekimi, iki ekran görüntüsü turu; bütün uygulama denetimi (envanter + pazar + Codex + agy) → `plan/evre-10-iskelet.md`
+- karar: Levent — ikon A · Defter harfi (ADR-097); iskelet A 4 sekme + "+" yok, bel isteğe bağlı, uyku/enerji okunmaz, hepsi 1.0.1 (ADR-098). Agent — koçu paywall'da yalnız ai-offer okununca sat; ekran görüntüsünde koç yok (2.3.1)
+- takıldım: agy plan modu Bash reddinde boş dönüyor (doğrudan `agy -p --conversation` ile aşıldı); Codex git dışı klasörde çalışmıyor; ASC'de oturum kapalı; oturum bir kez kapandı, arka plan işleri yeniden kuruldu
+- sıradaki: Evre 10 kartları K-1271…K-1278, sonra K-1279 (mağaza + derleme)
+- AI: araştırma ve envanter Sonnet alt ajan, ikon ve ekran görüntüsü Codex, dış göz Codex + agy; hepsi Opus tarafından kodda doğrulandı (kadın kesimi, uyku/enerji, PromptCard, yenen kalori)

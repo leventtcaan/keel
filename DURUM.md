@@ -1,11 +1,29 @@
 ---
-guncelleme: 2026-11-28
+guncelleme: 2026-11-29
 ---
 # DURUM
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
 
-## ▶ DEVAM NOKTASI (28 Kas — 9d iz B bitti: K-1264, K-1259, K-1266, K-1261, K-1260 birleşti; K-1267 PR'da)
+## ▶ DEVAM NOKTASI (29 Kas — Evre 10: iskelet ve veri dürüstlüğü, ADR-098 KABUL; 1.0.1 bunu bekliyor)
+**Neden:** Levent bitmiş uygulamayı görmeden önce sordu: "+", alt bar ve kartlar aynı akışlara gidiyor, 30 dk kardiyo nereye gitti, Health yoksa adım?
+Denetim (envanter + pazar + Codex + agy, Opus kodda doğruladı) → `plan/evre-10-iskelet.md`, ham raporlar not klasöründe `ia-denetim/`.
+**Kritik bulgular:** yağ yakan **kadın** kalori düşürme kararı hiç alamıyor (bel/görünüm hiçbir ekrandan gelmiyor, 1.0'da da) · uyku ve aktif enerji
+okunuyor ama karara girmiyor, izin metni giriyor diyor (5.1.1) · kardiyo kaydı yalnız tik · koçun hafta arası soruları bağlı değil · `/meal`'a 11+ kapı.
+**Levent kararları → ADR-098:** A · Bu hafta · Antrenman · Yemek · Gelişim, "+" kalkar · bel isteğe bağlı · uyku/enerji okunmaz · hepsi 1.0.1.
+**Kartlar:** K-1271 #859 (uyku/enerji + metinler) · K-1272 #860 (bel) · K-1273 #861 (Yemek sekmesi) · K-1274 #862 ("+" kalkar, tek seans seçici, kardiyo
+tek akış; K-1273'e bağlı) · K-1275 #863 (telefon adım sayacı) · K-1276 #864 (koç soru satırı) · K-1277 #865 (ölü kod) · K-1278 #866 (günlük döngü) ·
+K-1279 #867 (1.0.1 mağaza + derleme, hepsine bağlı). Bağımsız başlayanlar: K-1271, K-1272, K-1273, K-1275, K-1277.
+**Bu oturumda birleşenler:** #854 paywall koçu yalnız sunucu modeli açıkken (K-1268) · #858 yeni ikon "A · Defter harfi" + açılış ekranı (ADR-097, K-1270).
+**Bekleyen (Levent):** #856 Geri düğmesi uygulamanın dilinde (K-1269; yeşil, simülatörde doğrulandı; K1 beklenti değişikliği onayı) · #770 onaylar (çakışma
+çözüldü; ADR-091 Ek 8 BEKLİYOR, gerçek bakış) · #824 api.getlure.xyz (birleşince üretime dağıtır; derlemeden önce) · koç 1.0.1'de açılacak mı · ASC'de oturum.
+**1.0.1 mağaza hazırlığı (K-1279'a):** araştırma not klasöründe `1.0.1-magaza/` (A ürün sayfası, B X/Reddit taktikleri; Türkiye mağazası en-GB + tr yereli
+ister, arama yalnız ad/alt başlık/anahtar/kategori). store.en.json'da iki yanlış iddia: tarif kaydetme, salon ekipmanı. Ekran görüntüsü: 1. tur (Defter/
+Petrol bant) ve 2. tur (D kenar notu / E panorama / F sakin) Levent'in içine sinmedi, iskelet değişince yeniden; düzenek `docs/magaza/screenshots/1.0.1/render.py`
+(git dışı, ham kareler eski iskelet). Sim düzeneği: `../keel-sim/.sim/run.sh <dal> <senaryo>`.
+**Sıradaki:** Evre 10 uygulama (K-1271…K-1278), sonra K-1279.
+
+## (önceki) ▶ DEVAM NOKTASI (28 Kas — 9d iz B bitti: K-1264, K-1259, K-1266, K-1261, K-1260 birleşti; K-1267 PR'da)
 **K-1264 (#840 → PR #842):** doğrulayıcı reddinde deneme sorusu geri verilir; **günün koç kullanımı düşer** (güvenlik incelemesi: ikisi geri verilseydi
 reddettirilen cevaplar yalnız $2/ay hesap tavanıyla sınırlı kalırdı). ADR-096 Ek 2.
 **K-1259 (#835 → PR #844):** `GET /v1/exercises/{id}/history?before=` sayfalı (`workout.json` move_history_page 20), süresiz; rekorlar sunucuda tüm zamandan
