@@ -60,7 +60,6 @@ function AppStack() {
         <Stack.Screen name="walk-map" options={pushed} />
         <Stack.Screen name="weigh-in" options={{ presentation: 'modal' }} />
         <Stack.Screen name="waist" options={pushed} />
-        <Stack.Screen name="food" options={pushed} />
         <Stack.Screen name="meal" options={{ presentation: 'modal' }} />
         <Stack.Screen name="cardio" options={{ presentation: 'modal' }} />
         <Stack.Screen name="workout" />

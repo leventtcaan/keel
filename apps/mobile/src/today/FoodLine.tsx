@@ -88,7 +88,7 @@ export function FoodLine({ budget, footer = null }: { budget: Loaded<Schemas['Da
           testID="food-line-open"
           accessibilityRole="button"
           accessibilityLabel={amount === null ? t('thisWeek.food.lineLabelAround', { lead }) : t('thisWeek.food.lineLabel', { lead, amount })}
-          onPress={() => router.push('/food')}
+          onPress={() => router.navigate('/food')}
           style={({ pressed }) => [styles.grow, styles.open, pressed && styles.dim]}>
           <View style={styles.grow}>
             <Text style={[styles.text, { color: color.textSecondary }]}>{lead}</Text>

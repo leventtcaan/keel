@@ -1176,12 +1176,14 @@ describe('the food line', () => {
     expect(screen.getByText(single('1,360'))).toBeOnTheScreen();
     expect(screen.queryByText(range('1,240', '1,480'))).toBeNull();
     await press(t('thisWeek.food.lineLabel', { lead: t('thisWeek.food.left'), amount: single('1,360') }));
-    expect(mockPush).toHaveBeenCalledWith('/food');
+    expect(mockNavigate).toHaveBeenCalledWith('/food'); // K1 (K-1273): the Food tab, not a pushed page
+    expect(mockPush).not.toHaveBeenCalledWith('/food');
     expect(mockPush).not.toHaveBeenCalledWith('/meal');
     mockPush.mockClear();
+    mockNavigate.mockClear();
     await press(t('thisWeek.food.logLabel'));
     expect(mockPush).toHaveBeenCalledWith('/meal');
-    expect(mockPush).not.toHaveBeenCalledWith('/food');
+    expect(mockNavigate).not.toHaveBeenCalledWith('/food');
   });
 
   test('the card keeps no empty gutter for the "+"; the screen keeps its foot clear of it instead (gezinti Durak 1, replaces K-1066)', async () => {
@@ -1242,7 +1244,7 @@ describe('the food line', () => {
       expect(screen.getByText(t('food.budget.single', { value: '2,100', unit: t('food.budget.kcalUnit') }))).toBeOnTheScreen();
       expect(mockGET).toHaveBeenCalledWith('/v1/days/{day}/budget', { params: { path: { day: '2026-10-12' } } });
       await press(t('thisWeek.food.lineLabel', { lead: t('thisWeek.food.left'), amount: '2,100 kcal' }));
-      expect(mockPush).toHaveBeenCalledWith('/food');
+      expect(mockNavigate).toHaveBeenCalledWith('/food'); // K1 (K-1273)
     });
 
     test('a meal logged: "Food left" as the server\'s range, nothing taken off on the phone', async () => {
@@ -1561,7 +1563,7 @@ describe('on the system (K-1045, ADR-070 Ek 2 #7, #8; prototype yeniden-yapim 5)
     expect(mockPush).toHaveBeenCalledWith('/meal');
     mockPush.mockClear();
     await press(t('thisWeek.food.lineLabel', { lead: t('thisWeek.food.left'), amount: t('food.budget.single', { value: '1,360', unit: t('food.budget.kcalUnit') }) }));
-    expect(mockPush).toHaveBeenCalledWith('/food');
+    expect(mockNavigate).toHaveBeenCalledWith('/food'); // K1 (K-1273)
   });
 
   test("the week count is Progress's line, from one function (weekRecordText)", async () => {

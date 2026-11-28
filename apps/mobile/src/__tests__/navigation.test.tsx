@@ -1,5 +1,5 @@
 /**
- * Main navigation (K-953, ADR-069 #3-#4): three system tabs (This week, Train, Progress), the app opens on This week, and
+ * Main navigation (K-953, ADR-069 #3-#4): four system tabs (This week, Train, Food, Progress; ADR-098), the app opens on This week, and
  * one "+" on every tab opens the log sheet over the tabs. The screens taken off the surface keep their code, and nothing
  * opens them: no screen, and no link either. Routes are rendered from the real src/app folder.
  */
@@ -12,6 +12,7 @@ import type { ComponentType } from 'react';
 import { StyleSheet } from 'react-native';
 
 import TodayScreen from '@/app/(tabs)/index';
+import FoodScreen from '@/app/(tabs)/food';
 import ProgressScreen from '@/app/(tabs)/progress';
 import TrainScreen from '@/app/(tabs)/train';
 import { t } from '@/copy';
@@ -166,8 +167,9 @@ test('the gate screen is retired: a link to it does not open it', async () => {
 
 const APP = path.resolve(__dirname, '../app');
 
-test('the tabs are This week, Train, Progress, in that order', () => {
-  expect(TABS.map((tab) => t(tab.titleKey))).toEqual(['This week', 'Train', 'Progress']);
+// K1 (K-1273, ADR-098 #1): was 'This week, Train, Progress'; the food page is the third tab.
+test('the tabs are This week, Train, Food, Progress, in that order', () => {
+  expect(TABS.map((tab) => t(tab.titleKey))).toEqual(['This week', 'Train', 'Food', 'Progress']);
 });
 
 test('every tab has a screen file, and every screen file in the tab group is a tab', () => {
@@ -189,6 +191,7 @@ test('the app opens on This week', async () => {
 const tabScreens: Record<TabRoute['name'], ComponentType> = {
   index: TodayScreen,
   train: TrainScreen,
+  food: FoodScreen,
   progress: ProgressScreen,
 };
 
@@ -246,23 +249,61 @@ test.each(RETIRED.map((name) => `/${name}`))('a link straight to %s opens This w
   expect(screen.getByRole('header', { name: t('screens.today.title') })).toBeOnTheScreen();
 });
 
-test("today's food is a route, not a tab and not retired (ADR-086): a link opens it, back returns to This week", async () => {
+// K1 (K-1273, ADR-098 #1): was "a route, not a tab (ADR-086)", back landing on This week. A tab has no way back; a link to /food still opens it.
+test("today's food is the Food tab (ADR-098): a link to /food opens it with no back button, and a push from inside it comes back to it", async () => {
   expect(RETIRED as readonly string[]).not.toContain('food');
-  expect(TABS.map((tab) => tab.name)).not.toContain('food');
+  expect(TABS.map((tab) => tab.name)).toContain('food');
   const router = renderRouter(APP, { initialUrl: '/food' });
   await router;
   await act(async () => {
     jest.runAllTimers();
   });
   expect(router.getPathname()).toBe('/food');
+  expect(router.getSegments()).toEqual(['(tabs)', 'food']);
   // K1 (K-1250, ADR-094 Ek 5 #1): the food page's title is the day itself.
   expect(screen.getByRole('header', { name: t('food.day.today') })).toBeOnTheScreen();
-  // The tabs sit underneath (the anchor): back lands on This week.
+  // A tab root: no stack header, so no back button of the stack's and none of the screen's own.
+  expect(topHeader()).toMatchObject({ hidden: true });
+  expect(inScreenBack()).toEqual([]);
+  // A push from inside the tab (the meal sheet) still comes back to the tab.
+  await act(async () => {
+    appRouter.push('/meal');
+    jest.runAllTimers();
+  });
+  expect(router.getPathname()).toBe('/meal');
   await act(async () => {
     appRouter.back();
     jest.runAllTimers();
   });
-  expect(router.getPathname()).toBe('/');
+  expect(router.getPathname()).toBe('/food');
+});
+
+test('from a screen pushed over the tabs, dismissTo(/food) lands on the Food tab, not on a second copy of the tabs', async () => {
+  const router = renderRouter(APP, { initialUrl: '/settings' });
+  await router;
+  await act(async () => {
+    appRouter.dismissTo('/food');
+    jest.runAllTimers();
+  });
+  expect(router.getPathname()).toBe('/food');
+  expect(router.getSegments()).toEqual(['(tabs)', 'food']);
+  expect(topHeader()).toMatchObject({ hidden: true });
+});
+
+// The "+" sheet's "Today's food" row (ADR-098: the "+" goes in K-1274): replacing the sheet with /food must land on the tab, not stack a second tabs screen.
+test('from the "+" sheet, "Today\'s food" lands on the Food tab', async () => {
+  const router = renderRouter(APP, { initialUrl: '/plus' });
+  await router;
+  await act(async () => {
+    jest.runAllTimers();
+  });
+  await fireEvent.press(screen.getByRole('button', { name: t('plus.diary') }));
+  await act(async () => {
+    jest.runAllTimers();
+  });
+  expect(router.getPathname()).toBe('/food');
+  expect(router.getSegments()).toEqual(['(tabs)', 'food']);
+  expect(topHeader()).toMatchObject({ hidden: true });
 });
 
 test('opened cold from a link (keel://settings), the tabs are underneath (the anchor)', async () => {
@@ -345,7 +386,7 @@ test('Settings opens from Today, over the tabs (K-309, prototype 5.2); its way b
 
 // One back pattern for the screens pushed onto the stack: the system header with a back button naming the screen before it; no "Back" in the
 // screen. Each is opened cold from a link, so the tabs (This week) sit underneath, and each can be left.
-test.each(['/settings', '/settings-detail?part=sources', '/edit-program', '/build-program', '/import', '/call', '/check-in', '/share', '/food', '/state', '/workout-edit?workout=w1'])(
+test.each(['/settings', '/settings-detail?part=sources', '/edit-program', '/build-program', '/import', '/call', '/check-in', '/share', '/state', '/workout-edit?workout=w1'])(
   'a pushed screen (%s) has the system back, named for the screen before it, and none of its own',
   async (url) => {
     const router = renderRouter(APP, { initialUrl: url });

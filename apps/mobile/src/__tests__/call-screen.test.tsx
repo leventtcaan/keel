@@ -676,7 +676,8 @@ describe('this week in practice (K-1217)', () => {
     expect(screen.getByText(t('callScreen.practice.food'))).toBeOnTheScreen();
     expect(screen.queryByText(t('callScreen.practice.train'))).toBeNull();
     await fireEvent.press(link(t('callScreen.practice.foodLabel')));
-    expect(mockPush).toHaveBeenCalledWith('/food');
+    expect(mockDismiss).toHaveBeenCalledWith('/food'); // K1 (K-1273, ADR-098 #1): the Food tab, as Train and the walk are
+    expect(mockPush).not.toHaveBeenCalledWith('/food');
   });
 
   test('a hold of the load on a move (the default call): a link to Train', async () => {

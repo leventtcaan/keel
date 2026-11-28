@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
+import { PlusEntry } from '@/components/PlusEntry';
 import { ProblemText } from '@/components/ProblemText';
 import { t } from '@/copy';
 import { CopyDay } from '@/food/CopyDay';
@@ -34,7 +35,7 @@ import { dayName } from '@/train/program';
 type Schemas = components['schemas'];
 
 /**
- * The food of a day (K-409, K-407, K-1063; a page, ADR-086): the day navigator on top — chevrons and a strip of the last month — then
+ * The Food tab (ADR-098 #1; it was a page, ADR-086): the food of a day (K-409, K-407, K-1063): the day navigator on top — chevrons and a strip of the last month — then
  * what the day came to as single numbers (ADR-090 #5), the day's meals with each item's amount (tap to change it where it stands,
  * swipe to delete, Undo in the banner), and the way to log into the day shown, past ones too. "Same as yesterday" and "Copy a day's
  * meals" are one tap away. The AI is off on this surface (ADR-069 #3, K-909). Health data: without the consent, one line and the way
@@ -269,30 +270,34 @@ export default function FoodScreen() {
     ) : null;
 
   return (
-    <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['bottom']}>
-      <ScrollView contentContainerStyle={styles.body}>
-        <DayStrip day={day} today={today} logged={data?.loggedDays ?? new Set<string>()} onChange={(next) => setSelected(next === today ? null : next)} />
-        {training}
-        {retry}
-        {consent}
-        {totals}
-        {coach}
-        {noBudget}
-        {meals}
-        {fits}
-        {offers}
-        {copy}
-        {problem !== null && <ProblemText style={[styles.text, { color: color.text }]}>{problem}</ProblemText>}
-      </ScrollView>
-      {dock}
+    <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
+      <View style={styles.frame}>
+        <ScrollView contentContainerStyle={styles.body}>
+          <DayStrip day={day} today={today} logged={data?.loggedDays ?? new Set<string>()} onChange={(next) => setSelected(next === today ? null : next)} />
+          {training}
+          {retry}
+          {consent}
+          {totals}
+          {coach}
+          {noBudget}
+          {meals}
+          {fits}
+          {offers}
+          {copy}
+          {problem !== null && <ProblemText style={[styles.text, { color: color.text }]}>{problem}</ProblemText>}
+        </ScrollView>
+        {dock}
+        <PlusEntry />
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
+  frame: { flex: 1 },
   body: { padding: tokens.space.lg, gap: tokens.space.lg },
-  dock: { paddingHorizontal: tokens.space.lg, paddingBottom: tokens.space.sm },
+  dock: { paddingLeft: tokens.space.lg, paddingRight: tokens.space.lg + tokens.size.primaryButton + tokens.space.md, paddingBottom: tokens.space.sm },
   note: { gap: tokens.space.sm },
   text: { fontSize: tokens.type.body },
 });
