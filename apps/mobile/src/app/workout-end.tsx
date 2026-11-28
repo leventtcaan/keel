@@ -31,8 +31,8 @@ const NUMBER = (n: number) => formatNumber(n, { maximumFractionDigits: 0 });
 /**
  * The workout's end (K-974, ADR-075 #7; prototype `#summary`), always dark (focus mode, ADR-070 #4). "Workout complete"
  * with its mark (still under Reduce Motion), the session's day; the server's numbers (the minutes of active time, kg
- * lifted over the working sets with the change against the same day last time, the working sets) and the kcal an Apple
- * Watch measured, only when it did (else three boxes in one row); the record (the heaviest of the session's, the real
+ * lifted over the working sets with the change against the same day last time, the working sets) in three boxes in one
+ * row (no energy: it is not read from Apple Health, K-1271); the record (the heaviest of the session's, the real
  * set, its next target from the program) or the baseline; what moved per move against last time (the server's words for
  * it, a lighter day said calmly); the muscles worked, on the one muscle map; this week's
  * sessions as segments; Share (the stickers of this workout, K-975) and Done. A record is felt (haptics, Ek 5); nothing else is. No e1RM, no badge, no points.
@@ -212,7 +212,6 @@ function Facts({ end, day, units }: { end: Ready; day: Schemas['ProgramDay'] | n
     note: change,
   });
   stats.push({ key: 'sets', value: String(summary.workingSets), label: plural('workoutEnd.sets', summary.workingSets) });
-  if (end.kcal !== undefined) stats.push({ key: 'kcal', value: NUMBER(end.kcal), label: t('workoutEnd.kcal'), note: t('workoutEnd.watch') });
 
   return (
     <View style={styles.rows}>

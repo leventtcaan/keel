@@ -40,8 +40,6 @@ const END: Ready = {
   programDayId: 'day-a',
   endedAt: '2026-10-13T08:52:00Z',
   week: { done: 3, planned: 3 },
-  // An Apple Watch's number is in the end screen's facts: it must never reach a sticker.
-  kcal: 310,
   moves: MOVES,
 };
 
@@ -237,8 +235,6 @@ describe('what no sticker says', () => {
     expect(texts.length).toBeGreaterThan(30);
     expect(texts.filter((text) => NEVER.test(text))).toEqual([]);
     expect(texts.flatMap((text) => caught(text).map((id) => `${id}: ${text}`))).toEqual([]);
-    // The Watch's energy is on the end screen, and not on the sticker.
-    expect(texts.join(' ')).not.toContain('310');
   });
 
   test('every text the share screen has, and no dash of the kind the copy rules forbid', () => {

@@ -1,8 +1,7 @@
 /**
  * What the workout's end reads (K-974, ADR-075 #7, K-965): the server's summary of the workout once it and its finish
- * are on the server (the queue is drained first), the program for the record's next target, this week's sessions, and
- * the Apple Watch's measured energy for the session's window, read only with both health consents (ADR-074 #5). The phone
- * counts nothing: not offline, not from its own records. Not sent yet: pending, with nothing made up.
+ * are on the server (the queue is drained first), the program for the record's next target and this week's sessions;
+ * no energy is read from Apple Health (K-1271, ADR-098 #4). The phone counts nothing: not offline, not from its own records. Not sent yet: pending, with nothing made up.
  */
 import type { components } from '@/api/schema';
 import type { LocalRecord } from '@/sync/store';
@@ -45,10 +44,8 @@ const deps = (over: Partial<Parameters<typeof loadWorkoutEnd>[0]> = {}) => {
     if (path === '/v1/consistency') return { data: CONSISTENCY, response: { status: 200 } };
     return { response: { status: 404 } };
   });
-  const readWatchActiveEnergy = jest.fn(async () => 310);
   return {
     GET,
-    readWatchActiveEnergy,
     value: {
       api: { GET } as never,
       queue: { drain: jest.fn(async () => undefined) },
@@ -57,40 +54,25 @@ const deps = (over: Partial<Parameters<typeof loadWorkoutEnd>[0]> = {}) => {
         read: jest.fn(async (): Promise<TrainData> => ({ program: { state: 'ready', value: PROGRAM }, exercises: { state: 'ready', value: [] }, kept: false })),
         own: jest.fn(async (): Promise<Move[]> => []),
       },
-      health: { readWatchActiveEnergy },
-      consents: { granted: async () => true },
       ...over,
     },
   };
 };
 
 test("sent: the server's summary of that workout, its program day, the week's sessions and the watch's energy for its window", async () => {
-  const { value, GET, readWatchActiveEnergy } = deps();
+  const { value, GET } = deps();
   expect(await loadWorkoutEnd(value, 'w1')).toEqual({
     kind: 'ready',
     summary: SUMMARY,
     program: PROGRAM,
     programDayId: 'a',
     week: { done: 2, planned: 3 },
-    kcal: 310,
     moves: new Map(),
   });
   expect(value.queue.drain).toHaveBeenCalled();
   expect(GET).toHaveBeenCalledWith('/v1/workouts/{id}/summary', { params: { path: { id: 'srv-w1' } } });
-  expect(readWatchActiveEnergy).toHaveBeenCalledWith(new Date('2026-09-29T08:00:00Z'), new Date('2026-09-29T08:52:00Z'));
-});
-
-test('without both health consents, Apple Health is not read: no energy', async () => {
-  const { value, readWatchActiveEnergy } = deps({ consents: { granted: async (kind: string) => kind === 'APPLE_HEALTH' } });
-  const end = await loadWorkoutEnd(value, 'w1');
-  expect(end.kind === 'ready' && end.kcal).toBeUndefined();
-  expect(readWatchActiveEnergy).not.toHaveBeenCalled();
-});
-
-test('no watch reading: no energy, never a guess', async () => {
-  const { value } = deps({ health: { readWatchActiveEnergy: async () => undefined } });
-  const end = await loadWorkoutEnd(value, 'w1');
-  expect(end.kind === 'ready' && end.kcal).toBeUndefined();
+  // No energy is read from Apple Health for the window (K-1271, ADR-098 #4): the end has no kcal.
+  expect(Object.keys(await loadWorkoutEnd(value, 'w1'))).not.toContain('kcal');
 });
 
 test.each([
@@ -202,15 +184,11 @@ test("the user's own moves not read: the end is still ready, with the catalog's 
 
 describe('the summary alone (the share stickers, K-975)', () => {
   test("sent: the server's summary, the program day and when it ended, from one read; no health, no program, no week, no moves", async () => {
-    const { value, GET, readWatchActiveEnergy } = deps();
-    const granted = jest.fn(async () => true);
-    value.consents = { granted };
+    const { value, GET } = deps();
 
     expect(await loadWorkoutSummary(value, 'w1')).toEqual({ kind: 'ready', summary: SUMMARY, programDayId: 'a', endedAt: '2026-09-29T08:52:00Z' });
 
     expect(GET.mock.calls.map(([path]) => path)).toEqual(['/v1/workouts/{id}/summary']);
-    expect(readWatchActiveEnergy).not.toHaveBeenCalled();
-    expect(granted).not.toHaveBeenCalled();
     expect(value.training.read).not.toHaveBeenCalled();
     expect(value.training.own).not.toHaveBeenCalled();
     expect(value.queue.drain).toHaveBeenCalled();

@@ -1,7 +1,7 @@
 /**
  * The workout's end (K-974, ADR-075 #7; prototype `#summary`), always dark: "Workout complete" (still under Reduce
- * Motion), the server's minutes, kg lifted (+% against the same day last time), working sets, and the Apple Watch's
- * kcal only when measured, else three boxes in one row; the record card with its next target, or the baseline; the
+ * Motion), the server's minutes, kg lifted (+% against the same day last time) and working sets in three boxes in one row
+ * (no energy: Apple Health's is not read, K-1271); the record card with its next target, or the baseline; the
  * muscle map; this week's sessions as segments; Share and Done. No e1RM, no badge. Not on the server yet: the hero and
  * a way to try again, no number made up.
  */
@@ -43,7 +43,7 @@ const SUMMARY: Schemas['WorkoutSummary'] = {
   weekOf: '2026-09-28',
   muscles: MUSCLES,
 };
-const READY: WorkoutEnd = { kind: 'ready', summary: SUMMARY, program: PROGRAM, programDayId: 'a', week: { done: 2, planned: 3 }, kcal: 340, moves: new Map() };
+const READY: WorkoutEnd = { kind: 'ready', summary: SUMMARY, program: PROGRAM, programDayId: 'a', week: { done: 2, planned: 3 }, moves: new Map() };
 // The user's own move: not in the catalog, so its name is only in what the end read.
 const OWN = new Map([['custom-1', { id: 'custom-1', name: 'Zercher squat' } as Move]]);
 
@@ -100,7 +100,7 @@ const show = () =>
     </ThemeProvider>,
   );
 
-test("the hero, the day's name, and the server's numbers: minutes, kg lifted with its change, sets, the watch's kcal", async () => {
+test("the hero, the day's name, and the server's numbers: minutes, kg lifted with its change, sets, in three boxes", async () => {
   await show();
   expect(await screen.findByText(t('workoutEnd.title'))).toBeTruthy();
   expect(screen.getByText('Full body A')).toBeTruthy();
@@ -108,23 +108,13 @@ test("the hero, the day's name, and the server's numbers: minutes, kg lifted wit
   expect(screen.getByText('4,200')).toBeTruthy();
   expect(screen.getByText(t('workoutEnd.change', { percent: '+6' }))).toBeTruthy();
   expect(screen.getByText('15')).toBeTruthy();
-  expect(screen.getByText('340')).toBeTruthy();
-  expect(screen.getByText(t('workoutEnd.watch'))).toBeTruthy();
-  // Four boxes with the watch's kcal; each said as one to VoiceOver.
-  expect(screen.getAllByTestId('stat')).toHaveLength(4);
-  expect(screen.getByLabelText(`340 ${t('workoutEnd.kcal')} ${t('workoutEnd.watch')}`)).toBeTruthy();
-});
-
-test('no watch reading: no kcal box, the other three in one row', async () => {
-  mockEnd = { ...READY, kcal: undefined };
-  await show();
-  expect(await screen.findByText('52')).toBeTruthy();
-  expect(screen.queryByText(t('workoutEnd.watch'))).toBeNull();
+  // Three boxes, no energy box (K-1271, ADR-098 #4).
   expect(screen.getAllByTestId('stat')).toHaveLength(3);
+  expect(screen.queryByText('Apple Watch')).toBeNull();
 });
 
 test('closed by itself (no minutes known): no minutes box, none made up', async () => {
-  mockEnd = { ...READY, kcal: undefined, summary: { ...SUMMARY, minutes: undefined } };
+  mockEnd = { ...READY, summary: { ...SUMMARY, minutes: undefined } };
   await show();
   expect(await screen.findByText('4,200')).toBeTruthy();
   expect(screen.getAllByTestId('stat')).toHaveLength(2);

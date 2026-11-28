@@ -1116,8 +1116,6 @@
     "liftedLb": "lb lifted",
     "change": "{percent}% vs last time",
     "sets": { "one": "set", "other": "sets" },
-    "kcal": "kcal",
-    "watch": "Apple Watch",
     "record": "{move} {set}",
     "recordKicker": "New best",
     "recordNext": "Next: {set}",
@@ -1709,7 +1707,7 @@
   "health": {
     "jit": {
       "title": "Use Apple Health?",
-      "reads": "Reads steps, sleep, weight, active energy and workouts",
+      "reads": "Reads steps and weight",
       "writes": "Writes weigh-ins back, if you allow",
       "continue": "Continue",
       "notNow": "Not now",
@@ -2281,9 +2279,9 @@
       }
     },
     "apple_health": {
-      "version": "1-draft",
+      "version": "2",
       "title": "Connect Apple Health",
-      "body": "We read steps, sleep hours, weight from your scale, active energy and the workouts you do in other apps, so you type less and a calorie cut never goes too far. We don't read heart data, cycle data, medications, health records or location. Adding your logged workouts to Apple Health is a separate choice in Settings. You can withdraw this at any time."
+      "body": "We read your steps, and your weight from your scale, so you type less. We don't read heart data, cycle data, medications, health records or location. Adding your logged workouts to Apple Health is a separate choice in Settings. You can withdraw this at any time."
     },
     "third_party_ai": {
       "version": "2-draft",
@@ -3611,7 +3609,7 @@
       "allowed": "On",
       "notAllowed": "Off",
       "why": {
-        "APPLE_HEALTH": "We read steps, sleep hours, weight from your scale, active energy and the workouts you do in other apps, so you type less and a calorie cut never goes too far."
+        "APPLE_HEALTH": "We read your steps, and your weight from your scale, so you type less."
       },
       "outdatedShort": "Allow again",
     "outdated": "The text has changed since you allowed this. Allow it again to go on.",
@@ -3760,7 +3758,7 @@
     }
   },
   "permissions": {
-    "healthRead": "Next Call reads your steps, sleep, weight, active energy and workouts to make your weekly calls. It never reads heart data, cycle data, medications, health records or location.",
+    "healthRead": "Next Call reads your steps and weight to make your weekly calls. It never reads heart data, cycle data, medications, health records or location.",
     "healthWrite": "Next Call adds to Apple Health only what you turn on in Settings: the workouts you finish, the weigh-ins you type. It writes nothing else.",
     "camera": "To read the barcode on a food pack, to take a photo of a meal you want to log, to take your progress photos, or to take a photo to put behind a share sticker. Progress photos and share sticker photos stay on this phone. No video or sound is recorded.",
     "motion": "Next Call reads the steps your phone has counted over the last seven days, from its motion sensor, to show today's steps against your goal and to judge your step days when Apple Health isn't connected. It reads only the step count, never your movements, routes or location. The daily totals are kept with your other health data.",

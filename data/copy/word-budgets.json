@@ -1181,8 +1181,6 @@
         "workoutEnd.liftedKg",
         "workoutEnd.change",
         "workoutEnd.sets.other",
-        "workoutEnd.kcal",
-        "workoutEnd.watch",
         ["workoutEnd.recordKicker", "workoutEnd.baseline"],
         ["workoutEnd.recordNext", "workoutEnd.baselineBody"],
         "workoutEnd.week",

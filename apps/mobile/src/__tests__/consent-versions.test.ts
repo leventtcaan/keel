@@ -9,6 +9,7 @@ import * as path from 'path';
 import { createApiClient } from '@/api/client';
 import { consentVersion, grantConsent, HEALTH_POINTS, loadConsents, withdrawConsent } from '@/consent/consents';
 import { has, t } from '@/copy';
+import tr from '../../../../data/copy/tr.json';
 
 const ROOT = path.resolve(__dirname, '../../../..');
 const BASE = 'https://api.example.test';
@@ -134,4 +135,35 @@ test('a withdrawal is a DELETE of that consent', async () => {
   });
   await withdrawConsent(createApiClient({ baseUrl: BASE, accessToken: async () => 't', fetch }), 'HEALTH_DATA');
   expect(fake.seen).toEqual([{ method: 'DELETE', path: '/v1/consents/HEALTH_DATA', body: null }]);
+});
+
+// K-1271, ADR-098 #4: sleep and active energy are no longer read from Apple Health, so no text says they are, and the
+// consent text is a new version (a yes to version 1-draft was a yes to reading them).
+describe('what Apple Health is read for is what the texts say (K-1271)', () => {
+  const english = () => [
+    t('consent.apple_health.body'),
+    t('settings.consents.why.APPLE_HEALTH'),
+    t('health.jit.reads'),
+    t('permissions.healthRead'),
+  ];
+  const turkish = () => [tr.consent.apple_health.body, tr.settings.consents.why.APPLE_HEALTH, tr.health.jit.reads, tr.permissions.healthRead];
+
+  test.each([
+    ['English', english],
+    ['Turkish', turkish],
+  ])('%s: the consent, the Settings line, the card and the iOS permission text do not name sleep, active energy, workouts or the calorie cut', (_, texts) => {
+    // The sentence about adding your own workouts to Apple Health is the separate write choice, not a read.
+    for (const text of texts().map((one) => one.replace(/(Adding your logged workouts|Kaydettiğin antrenmanları)[^.]*\./, ''))) {
+      expect(text).not.toMatch(/\bsleep\b|active energy|workout|\buyku|aktif enerji|antrenman|calorie cut|kalori kısıtı|definasyon/i);
+    }
+  });
+
+  test('they name what is read: steps and weight', () => {
+    for (const text of english()) expect(text.toLowerCase()).toMatch(/steps.*weight|weight.*steps/);
+  });
+
+  test('a new text is a new version: a yes to 1-draft is asked again', () => {
+    expect(consentVersion('APPLE_HEALTH')).toBe('2');
+    expect(tr.consent.apple_health.version).toBe('2');
+  });
 });

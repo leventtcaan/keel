@@ -339,7 +339,7 @@ keel:
   consent:
     versions:
       HEALTH_DATA: 5
-      APPLE_HEALTH: 1-draft
+      APPLE_HEALTH: 2
       THIRD_PARTY_AI: 2-draft
 # V3 (K-215): failures are logged by SafeLog, by type and code location only. The container's and Spring MVC's own
 # loggers would print an exception's message, which may hold what the request carried; and the fallback error body

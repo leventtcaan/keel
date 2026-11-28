@@ -9,30 +9,12 @@ export type HealthAccess = {
   requestRead(): Promise<void>;
   /** Scale weigh-ins in Apple Health between two moments (K-402). */
   readWeights(from: Date, to: Date): Promise<HealthWeight[]>;
-  /** Steps and active energy per calendar day on the phone, Health's own sums (K-404); a day without data is absent. */
+  /** Steps per calendar day on the phone, Health's own sums (K-404); a day without data is absent. */
   readDailyTotals(from: Date, to: Date): Promise<HealthDayTotals[]>;
-  /** Sleep analysis records between two moments, each marked asleep or not (in bed, awake) (K-404). */
-  readSleep(from: Date, to: Date): Promise<HealthSleep[]>;
-  /**
-   * The active energy an Apple Watch measured between two moments, a session's window (K-959, ADR-074 #5); undefined
-   * without a watch's reading: the phone's own estimate is never shown, nor any other guess.
-   */
-  readWatchActiveEnergy(from: Date, to: Date): Promise<number | undefined>;
-  /** Cardio workouts in Apple Health between two moments (ADR-074 #6), never the app's own. */
-  readCardioWorkouts(from: Date, to: Date): Promise<HealthCardioWorkout[]>;
 };
 
-/**
- * A cardio workout from Apple Health: its Health id, when it began and ended (ISO), whole minutes, and the active energy
- * an Apple Watch measured during it — absent without a watch.
- */
-export type HealthCardioWorkout = { id: string; start: string; end: string; minutes: number; activeEnergyKcal?: number };
-
-/** A day's totals as Health sums them (sources not counted twice); a kind with no data that day is left out. */
-export type HealthDayTotals = { day: string; steps?: number; activeEnergyKcal?: number };
-
-/** One sleep analysis record: when it began and ended (ISO), and whether it is sleep. */
-export type HealthSleep = { start: string; end: string; asleep: boolean };
+/** A day's steps as Health sums them (sources not counted twice). Sleep and active energy are not read (K-1271, ADR-098 #4). */
+export type HealthDayTotals = { day: string; steps?: number };
 
 /** One weigh-in from Apple Health: its Health id, when it was taken (ISO), kilograms as Health holds them. */
 export type HealthWeight = { id: string; at: string; kg: number };
@@ -47,15 +29,6 @@ export const healthUnavailable: HealthAccess = {
     throw new Error('Apple Health is not available in this build');
   },
   readDailyTotals: async () => {
-    throw new Error('Apple Health is not available in this build');
-  },
-  readSleep: async () => {
-    throw new Error('Apple Health is not available in this build');
-  },
-  readWatchActiveEnergy: async () => {
-    throw new Error('Apple Health is not available in this build');
-  },
-  readCardioWorkouts: async () => {
     throw new Error('Apple Health is not available in this build');
   },
 };
