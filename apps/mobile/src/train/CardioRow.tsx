@@ -48,7 +48,7 @@ export function CardioRow({ program, kept, records, date, short, onChanged }: Pr
   // The session kept here a moment ago (the records are read again on the tab's next read), and the ones taken back since.
   const [mine, setMine] = useState<{ clientId: string; minutes: number } | null>(null);
   const [takenBack, setTakenBack] = useState<string[]>([]);
-  const [said, setSaid] = useState<string | null>(null);
+  const [undoneNote, setUndoneNote] = useState<string | null>(null);
   const [problem, setProblem, occurrence] = useProblem();
   const [busy, setBusy] = useState(false);
   // One id until it is kept: a try that said it failed may have been kept all the same, and the same clientId is saved once.
@@ -67,7 +67,7 @@ export function CardioRow({ program, kept, records, date, short, onChanged }: Pr
     working.current = true;
     setBusy(true);
     setProblem(null);
-    setSaid(null);
+    setUndoneNote(null);
     try {
       const clientId = (attempt.current ??= newClientId());
       await recordCardio(queue, { clientId, day: date, minutes: planned.minutes });
@@ -94,7 +94,7 @@ export function CardioRow({ program, kept, records, date, short, onChanged }: Pr
       if (result === 'taken') {
         setTakenBack((was) => [...was, shown.clientId]);
         setMine(null);
-        setSaid(t('workout.cardio.undoneSaid'));
+        setUndoneNote(t('workout.cardio.undoneSaid'));
         announce(t('workout.cardio.undoneSaid'));
         onChanged();
       } else {
@@ -115,7 +115,7 @@ export function CardioRow({ program, kept, records, date, short, onChanged }: Pr
         {problem}
       </ProblemText>
     );
-  const note = said === null || shown !== null ? null : <Text style={[styles.small, { color: color.textSecondary }]}>{said}</Text>;
+  const note = undoneNote === null || shown !== null ? null : <Text style={[styles.small, { color: color.textSecondary }]}>{undoneNote}</Text>;
 
   if (shown !== null) {
     // Built outside the JSX (the raw-text guard reads what is inside it). Only a typed record can be taken back; Apple Health's is the watch's.
