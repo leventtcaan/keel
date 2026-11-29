@@ -7065,7 +7065,7 @@ tasks:
     module: decision
     type: fix
     size: M
-    status: doing
+    status: done
     depends_on: []
     why: "Levent 30 Kas (TestFlight 1.0.1, 13): hedefi kas kazandan yağ yakmaya çevirdi, hiçbir şey değişmedi; sunucu hedefi yalnız ilk planda okuyordu (ADR-140)"
     acceptance:
