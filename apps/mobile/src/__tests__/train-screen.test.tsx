@@ -268,6 +268,90 @@ describe('days on no weekday ("any day"): each is started from its own row', () 
   });
 });
 
+// ADR-110 #1, K-1312 (Levent, 30 Nov): the bare number on each row of the week was the day of the month and read as a count;
+// a row could not be opened, so a day's moves and the way to change them were nowhere on the tab.
+describe("this week's rows open in place (ADR-110 #1)", () => {
+  const THREE: Schemas['ProgramDay'] = {
+    id: 'b',
+    nameKey: 'programDays.lower_a.name',
+    weekday: 'THURSDAY',
+    exercises: [
+      { exerciseId: 'squat', baseSets: 3, sets: 3, reps: { min: 6, max: 8 }, targetRir: 1 },
+      { exerciseId: 'bench_press', baseSets: 3, sets: 3, reps: { min: 8, max: 10 }, targetRir: 1 },
+      { exerciseId: 'dip', baseSets: 2, sets: 2, reps: { min: 10, max: 12 }, targetRir: 1 },
+    ],
+  };
+  const THREE_WEEK = { programDayId: 'b', date: '2026-10-01', exerciseIds: ['squat', 'bench_press', 'dip'] };
+  const withThree = () => withProgram({ days: [PROGRAM.days[0], THREE], week: [PROGRAM.week![0], THREE_WEEK] });
+  const row = () => screen.getByRole('button', { name: t('train.dayRowLabel', { weekday: 'Thursday', date: 1, day: 'Lower A' }) });
+
+  test('the row says the weekday beside the date, and its first two moves with how many more', async () => {
+    mockData = withThree();
+    await show();
+    await screen.findByText(t('train.thisWeek'));
+    expect(screen.getByText(t('programEditor.weekdayShort.THURSDAY'))).toBeTruthy();
+    expect(screen.getByText('1')).toBeTruthy();
+    expect(screen.getByText(t('train.weekMoves.more', { first: 'Squat', second: 'Bench press', count: 1 }))).toBeTruthy();
+    // The day's name alone on the row: the weekday is on the badge.
+    expect(screen.getByText('Lower A')).toBeTruthy();
+  });
+
+  test('one or two moves are named without a count', async () => {
+    await show();
+    await screen.findByText(t('train.thisWeek'));
+    expect(screen.getByText(t('train.weekMoves.one', { first: 'Squat' }))).toBeTruthy();
+  });
+
+  test('a tap opens the row in place: each move with its sets × reps, Edit this day and what it changes; a second tap closes it', async () => {
+    mockData = withThree();
+    await show();
+    await screen.findByText(t('train.thisWeek'));
+    expect(row()).toHaveAccessibilityState({ expanded: false });
+    expect(screen.queryByText(t('train.editThisDay'))).toBeNull();
+    await fireEvent.press(row());
+    expect(row()).toHaveAccessibilityState({ expanded: true });
+    expect(screen.getByText('Squat')).toBeTruthy();
+    expect(screen.getByText(t('train.setsReps', { sets: 3, reps: '6–8' }))).toBeTruthy();
+    expect(screen.getByText(t('train.setsReps', { sets: 2, reps: '10–12' }))).toBeTruthy();
+    expect(screen.getByText(t('train.everyWeek'))).toBeTruthy();
+    await fireEvent.press(row());
+    expect(row()).toHaveAccessibilityState({ expanded: false });
+    expect(screen.queryByText(t('train.editThisDay'))).toBeNull();
+  });
+
+  test('Edit this day opens the program editor on that day', async () => {
+    mockData = withThree();
+    await show();
+    await screen.findByText(t('train.thisWeek'));
+    await fireEvent.press(row());
+    await fireEvent.press(screen.getByLabelText(t('train.editThisDayLabel', { day: 'Lower A' })));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/edit-program', params: { part: 'days', day: 'b' } });
+  });
+
+  test('one row open at a time: opening another closes the first', async () => {
+    const FRIDAY = { programDayId: 'c', date: '2026-10-02', exerciseIds: ['squat'] };
+    const friday: Schemas['ProgramDay'] = { id: 'c', nameKey: 'programDays.full_body_a.name', weekday: 'FRIDAY', exercises: [THREE.exercises[0]] };
+    mockData = withProgram({ days: [PROGRAM.days[0], THREE, friday], week: [PROGRAM.week![0], THREE_WEEK, FRIDAY] });
+    await show();
+    await screen.findByText(t('train.thisWeek'));
+    const fridayRow = () => screen.getByRole('button', { name: t('train.dayRowLabel', { weekday: 'Friday', date: 2, day: 'Full body A' }) });
+    await fireEvent.press(row());
+    await fireEvent.press(fridayRow());
+    expect(fridayRow()).toHaveAccessibilityState({ expanded: true });
+    expect(row()).toHaveAccessibilityState({ expanded: false });
+    expect(screen.getAllByText(t('train.editThisDay'))).toHaveLength(1);
+  });
+
+  test('a day without a session today: the row still starts its session, open or not', async () => {
+    mockData = withProgram({ days: [PROGRAM.days[0], THREE], week: [THREE_WEEK] });
+    await show();
+    await screen.findByText(t('train.restDayPick'));
+    await fireEvent.press(row());
+    await fireEvent.press(screen.getByLabelText('Start Lower A'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/workout', params: { day: 'b' } });
+  });
+});
+
 describe('the head of the tab', () => {
   test('Edit opens the program editor', async () => {
     await show();
