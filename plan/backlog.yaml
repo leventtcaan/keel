@@ -7060,6 +7060,24 @@ tasks:
     tests: []
     refs: ["plan/kararlar/ADR-101-abonelik-fiyat-ve-gorunurluk.md"]
 
+  - id: K-1340
+    title: "Hedef değişince plan hemen yeni evreye geçer, önce ne değişeceği gösterilip onay alınır"
+    milestone: M12
+    module: decision
+    type: fix
+    size: M
+    status: doing
+    depends_on: []
+    why: "Levent 30 Kas (TestFlight 1.0.1, 13): hedefi kas kazandan yağ yakmaya çevirdi, hiçbir şey değişmedi; sunucu hedefi yalnız ilk planda okuyordu (ADR-140)"
+    acceptance:
+      - "Plan varken hedef değişince önce önizleme: evre, kalori, makrolar, kardiyo eski → yeni; onaylanınca plan yeni evrede (PlanChange'in yön hesabı) (test)"
+      - "Aynı evreye düşen hedef planı değiştirmez; plan yokken yalnız hedef yazılır (test)"
+      - "Eski yön için yapılmış bekleyen karar uygulanamaz, uygulanmış karar geri alınamaz ya da reddedilemez (409) (test)"
+      - "Verideki evre kapısı yeni yönü döndürecekse önizleme bunu söyler; hedef sayfası planın bugünkü yönünü yazar (test)"
+      - "Aktivite sayfası neyi değiştirdiğini söyler (test)"
+    tests: ["./gradlew test (GoalDirectionApiTests)", "npm run check"]
+    refs: ["plan/kararlar/ADR-140-hedef-degisince-yeni-evre.md", "plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md"]
+
   - id: K-1261
     title: "Fotoğraf: istediğin iki günü karşılaştırma ve zaman şeridi abonelikle; çekim, görme, silme ve bugünkü karşılaştırma ücretsiz"
     milestone: M12

@@ -31,7 +31,10 @@ Hedef değişince plan **hemen** yeni evreye geçer ve etkilediği her yer günc
 6. **Ekran:** Ayarlar › Sen › Hedef'te Kaydet, plan varken ve evre değişiyorsa önizlemeyi açar (karar ekranının eski → yeni satırları, petrol;
    uyarı rengi yok, bu yıkıcı değil). "Switch to …" onaylar, "Keep …" vazgeçer. Evre değişmiyorsa ya da plan yoksa doğrudan kaydeder ve bunu söyler.
    Hedef sayfası planın bugünkü yönünü de yazar (motor çevirdiyse hedef ile plan ayrışabilir; kullanıcı bunu görür).
-7. **Sert durdurma:** kesime dönüş de bakımdan başlar, açık yok; açığı yine motorun güvenlik kuralları açar ya da açmaz (ADR-020 L-1 korunur).
+7. **Kendi sayın (ADR-110 ile):** yön değişikliği yeni bir başlangıçtır: kalori, kişinin kendi koyduğu sayı dahil, bugünkü bakım tahminine kurulur
+   ve önizleme bunu eski → yeni gösterir. Kişinin kendi protein ve adım sayıları (`decision.own_target`) evreye bağlı değildir, dokunulmaz.
+   ADR-110 Ek 1 #5'in "elle değişiklikten sonra karar geri alınmaz" koruması ile bu ADR'nin #5'i aynı ilkedir: kişinin sonraki eylemi eski kararla ezilmez.
+8. **Sert durdurma:** kesime dönüş de bakımdan başlar, açık yok; açığı yine motorun güvenlik kuralları açar ya da açmaz (ADR-020 L-1 korunur).
 
 ## Diğer karar ayarları (taramada)
 Antrenman günleri, kontrol günü, boy (bel/boy yağ tahmini, dinlenme enerjisi), doğum yılı (yaş) her hafta okunur: canlı. **Aktivite** yalnız
