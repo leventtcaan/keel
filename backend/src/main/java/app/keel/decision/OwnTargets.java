@@ -75,6 +75,11 @@ class OwnTargets {
                         row.getObject("after_value", Integer.class), row.getBoolean("own"))).list();
     }
 
+    /** The change that cleared the user's number at exactly {@code at} (a call applied then, ADR-110 Ek 1 #4), if any. */
+    Optional<Change> clearedAt(AccountId account, Field field, Instant at) {
+        return changes(account, field).stream().filter(change -> !change.own() && change.changedAt().equals(at)).reduce((first, second) -> second);
+    }
+
     boolean caloriesChangedAfter(AccountId account, Instant at) {
         return jdbc.sql("""
                 select exists (select 1 from decision.target_change where account_id = :account and field = 'CALORIES' and changed_at > :at)""")

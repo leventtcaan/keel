@@ -233,6 +233,42 @@ class OwnTargetsApiTests {
     }
 
     @Test
+    void undoingMoreMovementPutsTheUsersLowerStepNumberBack() throws Exception {
+        AccountId account = onAPlanOf(2600);
+        send(account, "PUT", "/v1/targets", Map.of("stepsPerDay", 2000));
+        UUID call = pending(account, new Action.ChangeMovement(), 2600);
+        send(account, "POST", "/v1/decisions/" + call + "/apply");
+
+        assertThat(send(account, "POST", "/v1/decisions/" + call + "/undo")).hasStatusOk();
+
+        assertThat((Map<String, Object>) map(send(account, "GET", "/v1/targets/daily")).get("steps")).as("as before the call")
+                .containsEntry("value", 2000).containsEntry("own", true);
+    }
+
+    @Test
+    void aPendingCallThatLeavesCaloriesCanStillBeKeptOverAfterAnOwnCalorieTarget() throws Exception {
+        AccountId account = onAPlanOf(2600);
+        UUID call = pending(account, new Action.ChangeMovement(), 2600);
+        send(account, "PUT", "/v1/targets", Map.of("targetKcal", 2300));
+
+        assertThat(send(account, "POST", "/v1/decisions/" + call + "/decline")).as("nothing of the plan is written back").hasStatusOk();
+        assertThat(store.plan(account).orElseThrow().targetKcal()).isEqualTo(2300);
+    }
+
+    @Test
+    void theSameNumberAgainChangesNothing() throws Exception {
+        AccountId account = onAPlanOf(2600);
+        send(account, "PUT", "/v1/targets", Map.of("targetKcal", 2300));
+        jdbc.sql("update decision.plan set plan_start = :d where account_id = :a").param("d", TODAY.minusDays(3)).param("a", account.value()).update();
+
+        send(account, "PUT", "/v1/targets", Map.of("targetKcal", 2300));
+
+        assertThat(store.plan(account).orElseThrow().planStart()).as("the wait is not started again").isEqualTo(TODAY.minusDays(3));
+        assertThat(jdbc.sql("select count(*) from decision.target_change where account_id = :a").param("a", account.value()).query(Integer.class).single())
+                .isEqualTo(1);
+    }
+
+    @Test
     void theDaysBeforeAStepChangeKeepTheTargetTheyHad() {
         AccountId account = onAPlanOf(2600);
         int start = steps(ParameterKey.STEPS_TARGET_START);

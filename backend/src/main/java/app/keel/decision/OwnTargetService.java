@@ -65,16 +65,20 @@ class OwnTargetService {
             throw new ApiException(ErrorCode.VALIDATION_FAILED);
         }
 
-        var inputs = decisions.targetInputs(account);
         validate(calories, limits.kcal());
         validate(protein, limits.proteinG());
         validate(steps, limits.steps());
+        var inputs = decisions.targetInputs(account);
 
         CallStore.Plan plan = calls.plan(account).orElse(null);
         if (calories != null) {
             requireCaloriePlan(plan);
         }
         DailyTargets before = daily(account, inputs, plan);
+        // The same own number again is no change: the wait is not started again, nothing is kept.
+        calories = same(before.calories(), calories) ? null : calories;
+        protein = same(before.protein(), protein) ? null : protein;
+        steps = same(before.steps(), steps) ? null : steps;
         Instant at = clock.instant();
         if (calories != null) {
             replaceCalories(account, plan, inputs.today(), calories);
@@ -166,6 +170,10 @@ class OwnTargetService {
         if (plan == null || plan.targetKcal() == null) {
             throw new ApiException(ErrorCode.CONFLICT);
         }
+    }
+
+    private static boolean same(DailyTarget target, Integer value) {
+        return target != null && value != null && target.own() && target.value() == value;
     }
 
     private static Integer override(DailyTarget target) {

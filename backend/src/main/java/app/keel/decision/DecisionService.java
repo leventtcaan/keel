@@ -762,8 +762,24 @@ class DecisionService {
         if (calls.markUndone(account, id, clock.instant())) {
             calls.replace(account, call.planBefore());
             training.undo(account, id);
+            restoreOwnSteps(account, call);
         }
         return targetsAfter(account);
+    }
+
+    /**
+     * Taking back a "more movement" call that cleared the user's lower step number (ADR-110 Ek 1 #4) puts that number back, as the
+     * plan before goes back: the user is where they were before the call.
+     */
+    private void restoreOwnSteps(AccountId account, CallStore.Call call) {
+        if (call.appliedAt() == null || !(DecisionJson.action(call.decision()) instanceof Action.ChangeMovement)) {
+            return;
+        }
+        ownTargets.clearedAt(account, OwnTargets.Field.STEPS, call.appliedAt()).ifPresent(cleared -> {
+            OwnTargets.Values own = ownTargets.values(account);
+            ownTargets.save(account, new OwnTargets.Values(own.proteinG(), cleared.beforeValue()));
+            ownTargets.record(account, clock.instant(), OwnTargets.Field.STEPS, cleared.afterValue(), cleared.beforeValue(), true);
+        });
     }
 
     /**
@@ -786,8 +802,10 @@ class DecisionService {
         calls.lockTargets(account);
         consent.require(account, ConsentKind.HEALTH_DATA);
         CallStore.Call call = latest(account, id);
+        // Kept over once applied, the plan before goes back: never over a calorie number the user set since (ADR-110 Ek 1 #5).
+        // A pending call writes nothing back, so it can be kept over whatever the user set.
         if (SafetyCalls.restsOnTheSafetyNet(call.decision())
-                || (declinable(call, true) && caloriesChangedSince(account, call))) {
+                || (call.application() == CallStore.Application.APPLIED && caloriesChangedSince(account, call))) {
             throw new ApiException(ErrorCode.CONFLICT);
         }
         switch (call.application()) {
@@ -803,6 +821,7 @@ class DecisionService {
                 if (calls.markDeclined(account, id, clock.instant())) {
                     calls.replace(account, call.planBefore());
                     training.undo(account, id);
+                    restoreOwnSteps(account, call);
                 }
             }
             case NOT_NEEDED, UNDONE -> throw new ApiException(ErrorCode.CONFLICT);
@@ -821,7 +840,7 @@ class DecisionService {
     }
 
     boolean declinable(AccountId account, CallStore.Call call, boolean latest) {
-        return declinable(call, latest) && !caloriesChangedSince(account, call);
+        return declinable(call, latest) && !(call.application() == CallStore.Application.APPLIED && caloriesChangedSince(account, call));
     }
 
     private boolean caloriesChangedSince(AccountId account, CallStore.Call call) {
