@@ -1,33 +1,33 @@
 {
-  "about": "Food search evaluation set (K-1285). Each case: the query as a user types it, the region the app sends, and what a right answer is. A result is right when its folded name (lower case, Turkish letters plain) matches 'right' and does not match 'wrong' (Java regex, find). 'tr' (Turkish cases only): the same, for a right answer whose name is Turkish. Judged by hand on 30 Nov 2026: the food the query names, plain, not a product made with it (honey, not honey mustard). Run: ./gradlew foodSearchEval (reads the production database read only, see SearchEvaluation).",
+  "about": "Food search evaluation set (K-1285). Each case: the query as a user types it, the region the app sends, and what a right answer is. A result is right when its NAME (folded: lower case, Turkish letters plain; the brand is not read) matches 'right' and does not match 'wrong' (Java regex, find, as written). 'tr' (Turkish cases only): the right answer's name is Turkish, read on the name in lower case WITH its Turkish letters (so 'Yogurt, plain' is not Turkish, 'Sade yoğurt' is). Judged by hand on 30 Nov 2026: the food the query names, plain, not a product made with it (honey, not honey mustard; tomato, not tomato puree). Run: ./gradlew foodSearchEval (reads the production database read only, see SearchEvaluation).",
   "cases": [
     {
       "q": "bal",
       "region": "TR",
       "right": "^(cicek |suzme |cam |kestane |petek |organik )*(bal|bali|honey)\\b|\\b(cicek|suzme|kestane|petek|cam) bali\\b",
       "wrong": "balsam|hardal|mustard|nut|roast|kavrulmus|graham|bbq",
-      "tr": "\\b(bal|bali)\\b"
+      "tr": "\\b(bal|balı)\\b"
     },
     {
       "q": "yoğurt",
       "region": "TR",
       "right": "^(suzme |sade |tam yagli |yarim yagli |yagsiz )*(yogurt|yoghurt)(u)?\\b|\\b(yogurt|yogurdu)\\b",
       "wrong": "kaplam|coated|covered|bar\\b|dondurma",
-      "tr": "yogurt(u)?\\b|yogurdu"
+      "tr": "yoğurt(u)?\\b|yoğurdu"
     },
     {
       "q": "süt",
       "region": "TR",
       "right": "^(tam yagli |yarim yagli |yagsiz |light )*(sut|milk)\\b|\\b(inek|keci) sutu\\b",
-      "wrong": "cikolata|chocolate|tozu|powder|reçel|sutlu|shake",
-      "tr": "\\bsut(u)?\\b"
+      "wrong": "cikolata|chocolate|tozu|powder|recel|sutlu|shake",
+      "tr": "\\bsüt(ü)?\\b"
     },
     {
       "q": "ekmek",
       "region": "TR",
       "right": "\\b(ekmek|ekmegi|bread)\\b",
       "wrong": "kirinti|crumb|pudding|galeta",
-      "tr": "\\b(ekmek|ekmegi)\\b"
+      "tr": "\\b(ekmek|ekmeği)\\b"
     },
     {
       "q": "peynir",
@@ -48,7 +48,7 @@
       "region": "TR",
       "right": "\\b(kasar|kashar)\\b",
       "wrong": "",
-      "tr": "\\bkasar\\b"
+      "tr": "\\bkaşar\\b"
     },
     {
       "q": "yumurta",
@@ -62,14 +62,14 @@
       "region": "TR",
       "right": "tavuk gogs|chicken,? breast",
       "wrong": "nugget|schnitzel|sinitzel|piri|fume|jambon",
-      "tr": "tavuk gogs"
+      "tr": "tavuk ?göğs"
     },
     {
       "q": "pirinç",
       "region": "TR",
       "right": "^(baldo |osmancik |basmati |jasmine )?(pirinc|rice)\\b",
       "wrong": "patlak|cake|krispie|cracker|sirke|vinegar|milk|sut|unu|flour|pilav",
-      "tr": "\\bpirinc\\b"
+      "tr": "\\bpirinç\\b"
     },
     {
       "q": "bulgur",
@@ -83,7 +83,7 @@
       "region": "TR",
       "right": "\\b(makarna|makarnasi|pasta|spaghetti|spagetti)\\b",
       "wrong": "sos|sauce|salata",
-      "tr": "\\b(makarna|makarnasi|spagetti)\\b"
+      "tr": "\\b(makarna|makarnası|spagetti)\\b"
     },
     {
       "q": "mercimek",
@@ -125,20 +125,20 @@
       "region": "TR",
       "right": "^(sizma )?(zeytinyagi|zeytin yagi|olive oil)\\b|oil, olive",
       "wrong": "zeytinyagli",
-      "tr": "^(sizma )?zeytin ?yagi\\b"
+      "tr": "^(sızma )?zeytin ?yağı\\b"
     },
     {
       "q": "tereyağı",
       "region": "TR",
       "right": "^(tereyagi|butter)\\b",
       "wrong": "peanut|fistik|cookie|kurabiye|popcorn",
-      "tr": "^tereyagi\\b"
+      "tr": "^tereyağı\\b"
     },
     {
       "q": "domates",
       "region": "TR",
       "right": "^(domates|tomato)(es)?\\b",
-      "wrong": "salca|paste|ketcap|ketchup|sos|sauce|soup|corba|kurutulmus|sun.dried",
+      "wrong": "salca|paste|ketcap|ketchup|sos|sauce|soup|corba|kurutulmus|sun.dried|pure",
       "tr": "^domates\\b"
     },
     {
@@ -146,7 +146,7 @@
       "region": "TR",
       "right": "\\b(salatalik|cucumber)\\b",
       "wrong": "tursu|pickle",
-      "tr": "\\bsalatalik\\b"
+      "tr": "\\bsalatalık\\b"
     },
     {
       "q": "patates",
@@ -160,7 +160,7 @@
       "region": "TR",
       "right": "^(kuru |taze |kirmizi )?(sogan|onion)s?\\b",
       "wrong": "halka|ring|cips|chips",
-      "tr": "\\bsogan\\b"
+      "tr": "\\bsoğan\\b"
     },
     {
       "q": "elma",
@@ -180,7 +180,7 @@
       "q": "portakal",
       "region": "TR",
       "right": "^(portakal|orange)s?\\b",
-      "wrong": "suyu|juice|marmelat|marmalade|soda|aroma",
+      "wrong": "suyu|juice|marmelat|marmalade|soda|aroma|recel",
       "tr": "^portakal\\b"
     },
     {
@@ -188,7 +188,7 @@
       "region": "TR",
       "right": "^(cilek|strawberr(y|ies))\\b",
       "wrong": "recel|jam|aroma|dondurma|ice cream|yogurt|sut",
-      "tr": "^cilek\\b"
+      "tr": "^çilek\\b"
     },
     {
       "q": "karpuz",
@@ -209,7 +209,7 @@
       "region": "TR",
       "right": "\\b(findik|hazelnut|filbert)",
       "wrong": "ezme|krem|spread|cikolata|chocolate|gofret|goflet|coffee|kahve",
-      "tr": "\\bfindik"
+      "tr": "\\bfındık"
     },
     {
       "q": "badem",
@@ -244,14 +244,14 @@
       "region": "TR",
       "right": "mercimek corba|lentil soup",
       "wrong": "",
-      "tr": "mercimek corba"
+      "tr": "mercimek çorba"
     },
     {
       "q": "döner",
       "region": "TR",
       "right": "\\bdoner\\b",
       "wrong": "pizza|frysepizza",
-      "tr": "\\bdoner\\b"
+      "tr": "\\bdöner\\b"
     },
     {
       "q": "lahmacun",
@@ -272,7 +272,7 @@
       "region": "TR",
       "right": "\\b(kofte|meatballs?)\\b",
       "wrong": "",
-      "tr": "\\bkofte\\b"
+      "tr": "\\bköfte\\b"
     },
     {
       "q": "ayran",
@@ -314,7 +314,7 @@
       "region": "TR",
       "right": "\\b(recel|receli|jam)\\b",
       "wrong": "sut receli",
-      "tr": "\\b(recel|receli)\\b"
+      "tr": "\\b(reçel|reçeli)\\b"
     },
     {
       "q": "sucuk",
@@ -328,7 +328,7 @@
       "region": "TR",
       "right": "\\bton balig|\\btuna\\b",
       "wrong": "salad|salata|sandvic|sandwich",
-      "tr": "ton balig"
+      "tr": "ton balığ"
     },
     {
       "q": "somon",
@@ -342,7 +342,7 @@
       "region": "TR",
       "right": "\\bkiyma\\b|ground beef|beef, ground|minced",
       "wrong": "",
-      "tr": "\\bkiyma\\b"
+      "tr": "\\bkıyma\\b"
     },
     {
       "q": "hurma",

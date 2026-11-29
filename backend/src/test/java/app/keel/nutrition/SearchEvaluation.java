@@ -37,19 +37,20 @@ public final class SearchEvaluation {
     private static final String MARK = "###CASE ";
 
     record Case(String q, String region, Pattern right, Pattern wrong, Pattern tr) {
-        boolean isRight(String text) {
-            return right.matcher(text).find() && (wrong == null || !wrong.matcher(text).find());
+        /** Read on the folded name alone: a brand never makes a result right ("Maple syrup" by "Acme Honey" is not honey). */
+        boolean isRight(Found found) {
+            String name = FoodSearchTerms.fold(found.name());
+            return right.matcher(name).find() && (wrong == null || !wrong.matcher(name).find());
         }
 
-        boolean isTurkish(String text) {
-            return tr != null && tr.matcher(text).find() && isRight(text);
+        /** Right, and its name is Turkish: read on the name in lower case with its Turkish letters ("Yogurt, plain" is not, "Sade yoğurt" is). */
+        boolean isTurkish(Found found) {
+            String name = java.text.Normalizer.normalize(found.name(), java.text.Normalizer.Form.NFC).toLowerCase(Locale.forLanguageTag("tr"));
+            return tr != null && tr.matcher(name).find() && isRight(found);
         }
     }
 
     private record Found(String id, String name, String brand, String source, String region) {
-        String text() {
-            return FoodSearchTerms.fold(name + (brand.isEmpty() ? "" : " " + brand));
-        }
     }
 
     public static void main(String[] args) throws Exception {
@@ -96,9 +97,9 @@ public final class SearchEvaluation {
                     .toList();
             List<FoodStore.Food> ranked = FoodRanking.rank(hits, Map.of(), weights, limit);
             List<Found> top = ranked.stream().map(food -> pool.get(food.id())).toList();
-            boolean at1 = !top.isEmpty() && c.isRight(top.getFirst().text());
-            boolean at3 = top.stream().limit(3).anyMatch(f -> c.isRight(f.text()));
-            boolean tr1 = c.tr() != null && !top.isEmpty() && c.isTurkish(top.getFirst().text());
+            boolean at1 = !top.isEmpty() && c.isRight(top.getFirst());
+            boolean at3 = top.stream().limit(3).anyMatch(c::isRight);
+            boolean tr1 = c.tr() != null && !top.isEmpty() && c.isTurkish(top.getFirst());
             String lang = c.tr() != null ? "tr" : "en";
             int[] t = tally.computeIfAbsent(lang, k -> new int[5]);
             t[0]++;
@@ -142,7 +143,7 @@ public final class SearchEvaluation {
             FoodStore.Searcher searcher = new FoodStore.Searcher(Optional.empty(), Optional.ofNullable(c.region()));
             FoodStore.Statement statement = FoodStore.statement(FoodSearchTerms.of(c.q()), searcher, typos, weights.pool(), weights, true);
             String sql = render(statement).replace("select id, name, brand, source, region, kcal, protein_g, carbs_g, fat_g, grams_per_ml, score from (",
-                    "select concat_ws(chr(31), id, replace(name, chr(10), ' '), coalesce(brand, ''), source, region) from (");
+                    "select concat_ws(chr(31), id, " + flat("name") + ", " + flat("coalesce(brand, '')") + ", source, region) from (");
             script.append("\\echo '").append(MARK).append(i).append("'\n");
             if (typos) {
                 script.append("begin;\nselect set_config('pg_trgm.word_similarity_threshold', '").append(weights.typoSimilarity()).append("', true) \\g /dev/null\n");
@@ -183,6 +184,11 @@ public final class SearchEvaluation {
             pools.putIfAbsent(i, new ArrayList<>());
         }
         return pools;
+    }
+
+    /** A text column on one line and without the field separator: a line break or a separator inside a name or brand would split the row. */
+    private static String flat(String column) {
+        return "translate(" + column + ", chr(10) || chr(13) || chr(31), '   ')";
     }
 
     /** The statement with its named parameters written in as SQL literals (strings quoted, text arrays as ARRAY[...]). */
@@ -227,7 +233,7 @@ public final class SearchEvaluation {
     }
 
     private static Pattern pattern(JsonNode node) {
-        return node == null || node.isNull() || node.asString().isEmpty() ? null : Pattern.compile(node.asString().toLowerCase(Locale.ROOT));
+        return node == null || node.isNull() || node.asString().isEmpty() ? null : Pattern.compile(node.asString());
     }
 
     private static Binder binder(Path yaml) throws IOException {
