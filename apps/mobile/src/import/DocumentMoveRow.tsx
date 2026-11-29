@@ -68,7 +68,7 @@ export function DocumentMoveRow({ row, program, day, catalog, byId, onChange }: 
   const step = (field: string, label: string, value: number, change: (to: number) => (p: DocumentProgram) => DocumentProgram) => (
     <View style={styles.stepper}>
       <Text style={[styles.small, { color: color.muted }]}>{field}</Text>
-      <View style={styles.line}>
+      <View style={styles.stepLine}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('programDocument.stepDown', {
@@ -148,7 +148,7 @@ export function DocumentMoveRow({ row, program, day, catalog, byId, onChange }: 
         onPress={fill}
       />
     ) : (
-      <View style={styles.line}>
+      <View style={styles.steppers}>
         {step(t('programEditor.sets'), shown, sets, (to) => (p) => setSets(p, row.id, to))}
         {step(t('programEditor.repsMin'), shown, reps.min, (to) => (p) => setReps(p, row.id, { min: to, max: reps.max }))}
         {step(t('programEditor.repsMax'), shown, reps.max, (to) => (p) => setReps(p, row.id, { min: reps.min, max: to }))}
@@ -232,6 +232,9 @@ const styles = StyleSheet.create({
     borderWidth: tokens.border.outline,
   },
   stepper: { gap: tokens.space.xs },
+  // One stepper never breaks between its buttons; the three share the row and wrap as a whole when the row is narrow.
+  stepLine: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.xs },
+  steppers: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: tokens.space.sm },
   tap: {
     minWidth: tokens.size.touch,
     minHeight: tokens.size.touch,
