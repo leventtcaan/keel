@@ -34,7 +34,9 @@ Hedef değişince plan **hemen** yeni evreye geçer ve etkilediği her yer günc
 7. **Kendi sayın (ADR-110 ile):** yön değişikliği yeni bir başlangıçtır: kalori, kişinin kendi koyduğu sayı dahil, bugünkü bakım tahminine kurulur
    ve önizleme bunu eski → yeni gösterir. Kişinin kendi protein ve adım sayıları (`decision.own_target`) evreye bağlı değildir, dokunulmaz.
    ADR-110 Ek 1 #5'in "elle değişiklikten sonra karar geri alınmaz" koruması ile bu ADR'nin #5'i aynı ilkedir: kişinin sonraki eylemi eski kararla ezilmez.
-8. **Sert durdurma:** kesime dönüş de bakımdan başlar, açık yok; açığı yine motorun güvenlik kuralları açar ya da açmaz (ADR-020 L-1 korunur).
+8. **Eski istemci:** `PUT /v1/profile` hedefi bugünkü gibi yalnız yazar, planı döndürmez: 1.0'da onay ekranı yoktur ve onaysız dönüş kalori
+   hedefini kullanıcı görmeden değiştirirdi (Levent: "o an onayını alarak"). 1.0.1 hedefi yalnız `PUT /v1/plan/direction` ile yazar.
+9. **Sert durdurma:** kesime dönüş de bakımdan başlar, açık yok; açığı yine motorun güvenlik kuralları açar ya da açmaz (ADR-020 L-1 korunur).
 
 ## Diğer karar ayarları (taramada)
 Antrenman günleri, kontrol günü, boy (bel/boy yağ tahmini, dinlenme enerjisi), doğum yılı (yaş) her hafta okunur: canlı. **Aktivite** yalnız
