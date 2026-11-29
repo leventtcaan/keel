@@ -28,7 +28,15 @@ onayından sonra Add for Review) · ASC abonelik açıklaması "Weekly calls and
 **Numara çakışması:** başka oturumların K-1291 #903, K-1292 #912 ve bildirim "ADR-101"i birleşmeden önce yeniden numaralanmalı (koordinatöre bildirildi).
 Ayrıntı ve ham araştırma: side-session-notes `local_92fcbd04…/abonelik/SONUC.md` (repo public, sayılar orada).
 
-## ▶ DEVAM NOKTASI (30 Kas gece — 1.0.1 derleme 14 BEKLİYOR: beş iş 1.0.1'e eklendi; Submit YOK)
+## ▶ DEVAM NOKTASI (30 Kas — ADR-110 günler + kendi hedefin, 1.0.1'e; Levent kararı)
+**Birleşti:** #925 K-1312 Antrenman › This week: satırda gün + tarih ("Thu / 3") ve ilk hareketler, dokununca yerinde açılır, "Edit this day" düzenleyiciyi o gün açık açar.
+**CI'da (auto-merge):** #933 K-1310 backend: PUT /v1/targets, DELETE /v1/targets/own/{field}, GET /v1/targets/daily; V67 `decision.target_change` + `own_target`; kendi kalori = planın sayısı, `plan_start` bugün; geri alma kişinin sayısını silmez; yön değişikliği (#927) defter satırı yazar.
+#934 K-1311 mobil: Bu hafta'da "Targets … Edit", Ayarlar › You › Daily targets, BMR altı uyarısı (#933'e yığılı; o birleşince tabanı main olur, **o zaman auto-merge aç**).
+**Levent kararları (30 Kas):** hedefte "senin sayın, motor devam" · BMR altı uyarıyla izin · günlerde A · hedeflerde B · hepsi 1.0.1.
+**K1 (Levent onayı bekler, gevşetmeyen):** train-screen eski "Thu · Lower A"/"1 move" beklentileri yeni satıra · ContractTests tek kalori listesine 3 ad · AccountFixture bir kendi hedef doldurur.
+**Sonra:** #933 + #934 birleşince üretime dağıtım (göç) + yeni 1.0.1 production derlemesi ([1.0.1 son adımlar] oturumu); sürüm notu cümlesi o oturuma gönderildi. Sim: keel-sim fixture.js'e üç uç eklendi (yedek `fixture.before-hedef-gunler.js`), önce/sonra paylaşılan not klasöründe `hedef-gunler/hedef-gunler-once-sonra.jpg`.
+
+## (önceki) ▶ DEVAM NOKTASI (30 Kas gece — 1.0.1 derleme 14 BEKLİYOR: beş iş 1.0.1'e eklendi; Submit YOK)
 **Derleme 13 ile Submit'e basılmaz.** Levent 30 Kas: "eksikler giderilmeden teslim etmeyelim". Derleme 14'ün kapısı (tek liste):
 side-session-notes `local_92fcbd04…/DERLEME-14-KAPISI.md`. Bu oturumdan: #895 K-1284 (kendi programında ağırlıklar gün gün), #903 K-1291 ("Mutfak
 tartısıyla" + "aralığı daraltır"), #912 K-1292 (koç kapalıyken Ayarlar'da Koç yok) auto-merge'de; #904 (Pazartesi CI testi, Levent K1 onayı) birleşti.

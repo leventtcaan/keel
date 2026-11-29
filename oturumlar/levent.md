@@ -387,3 +387,10 @@
 - sıradaki: Levent ADR-100 #4-7 → K-1287 (V68, adlar + marka kuralı)
 - AI: araştırma Codex (agy ikinci göz), bağımsız inceleme Codex (6 bulgu, hepsi düzeldi); ölçüm, kod, testler ve doğrulama Opus
 
+
+## 2026-11-30 · ADR-110 Antrenman günleri ve kendi günlük hedefin (Levent'in TestFlight gezintisi)
+- yaptım: koddan bugünkü durum (çıplak sayı = ayın günü; Ayarlar'da hedef düzenleme yok, sözleşmede uç yok), agy rakip araştırması (MacroFactor/Carbon resmîden doğrulandı), Codex yön taslakları, ADR-110 + K-1310…K-1312, #925 birleşti, #933 + #934 PR'da, simülatörde önce/sonra
+- karar: Levent — senin sayın + motor devam, BMR altı uyarıyla, günlerde A, hedeflerde B, hepsi 1.0.1. Agent — elle değişiklik defteri, geri alma kişinin sayısını silmez, sınırlar targets.yaml (motor kuralı değil)
+- takıldım: makine yeniden başladı (Codex yarıda; yarım işi bitirdim), Codex sandbox Docker'a erişemiyor (testleri ben koştum), Codex kotası %75'i geçti (inceleme Sonnet)
+- sıradaki: #933/#934 birleşince dağıtım + 1.0.1 derlemesi; K1 onayı
+- AI: araştırma agy, taslak ve backend gövdesi Codex, incelemeler Sonnet; testler, sözleşme, mobil hedef sayfası, düzeltmeler ve denetim Opus
