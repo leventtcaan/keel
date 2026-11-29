@@ -71,9 +71,11 @@ describe('the training days are the PROGRAM\'s (ADR-090 Ek 1)', () => {
     ]);
   });
 
-  test('seven days: a reminder for each', () => {
+  test('seven days: a reminder for each; today\'s weekday by date, today and the weeks after (ADR-120 #2)', () => {
     const week = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'] as const;
-    expect(planReminders({ ...base, programDays: [...week] }).filter((r) => r.kind === 'training')).toHaveLength(7);
+    const training = planReminders({ ...base, programDays: [...week] }).filter((r) => r.kind === 'training');
+    expect(training.filter((r) => 'weekday' in r.when)).toHaveLength(6);
+    expect(training.filter((r) => 'at' in r.when).map((r) => (r.when as { at: Date }).at)).toEqual([new Date(2026, 9, 2, 17, 30), new Date(2026, 9, 9, 17, 30), new Date(2026, 9, 16, 17, 30)]);
   });
 
   test("the program not read yet, or with no day on a weekday: the profile's days stand in", () => {
@@ -96,7 +98,7 @@ test('the check-in reminder: once a week, the check-in day, in the morning', () 
   const checkIn = planReminders({ ...base, schedule: { ...schedule, checkInDay: 'TUESDAY' } }).filter((r) => r.kind === 'check_in');
   expect(P.checkInTime).toBe('09:00');
   expect(checkIn).toEqual([
-    { id: expect.any(String), kind: 'check_in', when: { weekday: 3, hour: 9, minute: 0 }, title: t('reminders.checkIn.title'), body: t('reminders.checkIn.body') },
+    { id: expect.any(String), kind: 'check_in', when: { weekday: 3, hour: 9, minute: 0 }, title: t('reminders.checkIn.title'), body: t('reminders.checkIn.body'), opens: { pathname: '/check-in' } },
   ]);
 });
 
@@ -105,7 +107,7 @@ test('the quiet reminder: once, a quiet spell after the app was last opened, at 
   const quiet = planReminders({ ...base, lastOpened }).filter((r) => r.kind === 'quiet');
   expect(P.quietDays).toBe(7);
   expect(quiet).toEqual([
-    { id: expect.any(String), kind: 'quiet', when: { at: new Date(2026, 9, 8, 21, 15) }, title: t('reminders.quiet.title'), body: t('reminders.quiet.body') },
+    { id: expect.any(String), kind: 'quiet', when: { at: new Date(2026, 9, 8, 21, 15) }, title: t('reminders.quiet.title'), body: t('reminders.quiet.body'), opens: { pathname: '/' } },
   ]);
 });
 
@@ -123,12 +125,12 @@ test('a declared state mutes everything (K-516 feeds it)', () => {
   expect(planReminders({ ...base, muted: true })).toEqual([]);
 });
 
-test('three kinds and never more than one a day plus two: the week\'s count stays inside iOS\'s 64 pending', () => {
+test('three kinds, one a day plus today\'s weekday ahead by date plus two: the count stays inside iOS\'s 64 pending (ADR-120 #2)', () => {
   const every: Schedule = { ...schedule, trainingDays: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'] };
   const plan = planReminders({ ...base, schedule: every });
   expect(new Set(plan.map((r) => r.kind))).toEqual(new Set(['training', 'check_in', 'quiet']));
-  expect(plan).toHaveLength(9);
-  expect(new Set(plan.map((r) => r.id)).size).toBe(9);
+  expect(plan).toHaveLength(11);
+  expect(new Set(plan.map((r) => r.id)).size).toBe(11);
 });
 
 describe('a week off (ADR-037 › 51b): no training reminder until it ends; after it, they come back by date', () => {

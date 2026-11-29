@@ -157,6 +157,8 @@ const mockServices = {
       mockSkips = null;
     }),
   },
+  // A session begun marks today trained for the reminders (ADR-120 #2).
+  reminders: { sessionBegun: jest.fn(async () => undefined) },
   // The moves swapped in the open session, kept with its workout (K-972).
   sessionSwaps: {
     read: jest.fn(async (workout: string) => (mockSwaps?.workout === workout ? mockSwaps.swaps : {})),

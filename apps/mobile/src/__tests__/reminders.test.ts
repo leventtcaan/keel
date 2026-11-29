@@ -618,7 +618,7 @@ describe("the program's training days (ADR-090 Ek 1, K-1060)", () => {
     expect(trainingIds(device)).toEqual(['training-TUESDAY', 'training-THURSDAY']);
   });
 
-  test('a day added or moved in the program is planned at once; seven days are seven reminders', async () => {
+  test('a day added or moved in the program is planned at once; seven days are six weekly and today\'s weekday by date (ADR-120 #2)', async () => {
     const { reminders, device } = await make();
     await reminders.keepSchedule(schedule);
     await reminders.turnOn();
@@ -627,7 +627,7 @@ describe("the program's training days (ADR-090 Ek 1, K-1060)", () => {
     expect(trainingIds(device)).toEqual(['training-MONDAY', 'training-WEDNESDAY', 'training-THURSDAY']);
 
     await reminders.keepProgramDays(['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY']);
-    expect(trainingIds(device)).toHaveLength(7);
+    expect(trainingIds(device)).toEqual(['training-SUNDAY', 'training-MONDAY', 'training-TUESDAY', 'training-WEDNESDAY', 'training-THURSDAY', 'training-SATURDAY', 'training-2026-10-02', 'training-2026-10-09', 'training-2026-10-16']);
   });
 
   test('the same days again change nothing: no rebuild of what is scheduled', async () => {
