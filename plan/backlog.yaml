@@ -6837,6 +6837,22 @@ tasks:
     tests: ["jest stepper", "simülatör"]
     refs: ["plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md"]
 
+  - id: K-1282
+    title: "Model kapalıyken koçun serbest yazı kutuları görünmez"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: todo
+    depends_on: [K-1268]
+    why: "Levent 29 Kas: koç 1.0.1'de kapalı, kutu gizlensin. 'Koça mesaj yaz' üretimde verilemeyen AI iznini istiyor (çıkmaz, 2.3.1)"
+    acceptance:
+      - "ai-offer okunmazsa ya da 404 ise CoachRow (Bu hafta, Beslenme) görünmez; koç ekranında serbest yazı çubuğu ve yazıdan öğün modu yok; hazır sorular, eylem kartları, 'Bu kararı sor' kalır (test)"
+      - "Model açılınca kod değişmeden kutular döner (test)"
+      - "Simülatörde Levent'e önce/sonra"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-092-konusan-koc.md", "plan/kararlar/ADR-098-iskelet-ve-veri-durustlugu.md"]
+
   - id: K-1261
     title: "Fotoğraf: istediğin iki günü karşılaştırma ve zaman şeridi abonelikle; çekim, görme, silme ve bugünkü karşılaştırma ücretsiz"
     milestone: M12
