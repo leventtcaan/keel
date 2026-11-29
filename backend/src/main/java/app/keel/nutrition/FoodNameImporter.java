@@ -37,7 +37,8 @@ class FoodNameImporter {
     Imported load(List<FoodNames.Entry> entries, String release) {
         String[] ids = entries.stream().map(FoodNames.Entry::food).toArray(String[]::new);
         jdbc.update("delete from nutrition.food_name where not (food_id = any (cast(:ids as text[])))", Map.of("ids", ids));
-        jdbc.update("update nutrition.food set localized = null where localized is not null and not (id = any (cast(:ids as text[])))", Map.of("ids", ids));
+        jdbc.update("update nutrition.food set localized = null, name = name where localized is not null and not (id = any (cast(:ids as text[])))",
+                Map.of("ids", ids));
         int named = 0;
         for (FoodNames.Entry entry : entries) {
             Integer there = jdbc.queryForObject("select count(*) from nutrition.food where id = :id", Map.of("id", entry.food()), Integer.class);
@@ -50,8 +51,9 @@ class FoodNameImporter {
                         new MapSqlParameterSource("id", entry.food()).addValue("lang", name.getKey()).addValue("name", name.getValue().name())
                                 .addValue("aliases", String.join(" | ", name.getValue().aliases())));
             }
-            // Written only when it changed: an unchanged text does not fire the fold trigger again on every start.
-            jdbc.update("update nutrition.food set localized = :localized where id = :id and localized is distinct from :localized",
+            // Written only when it changed: an unchanged text does not fire the fold trigger again on every start. "name = name" fires it (V64's
+            // trigger is on update of name, brand or aliases), so the search text takes the names.
+            jdbc.update("update nutrition.food set localized = :localized, name = name where id = :id and localized is distinct from :localized",
                     new MapSqlParameterSource("id", entry.food()).addValue("localized", entry.localized()));
             named++;
         }

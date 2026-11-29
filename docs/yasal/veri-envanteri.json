@@ -941,7 +941,28 @@
     "import_release",
     "search_text",
     "aliases",
-    "search_folded"
+    "search_folded",
+    "localized"
+   ],
+   "basis": "not personal data",
+   "gated_by": null,
+   "erased_by": [
+    "never"
+   ],
+   "exported": false,
+   "policy": "data-reference",
+   "app_privacy": []
+  },
+  {
+   "table": "nutrition.food_name",
+   "module": "nutrition",
+   "class": "reference",
+   "purpose": "A generic food's name and aliases by language (K-1287, ADR-100: the project's own names file, data/food/names.json), searched and shown in the request's language. No nutrient value.",
+   "columns": [
+    "food_id",
+    "lang",
+    "name",
+    "aliases"
    ],
    "basis": "not personal data",
    "gated_by": null,

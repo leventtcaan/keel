@@ -15,6 +15,7 @@ create table nutrition.food_name
 alter table nutrition.food
     add column localized text;
 
+-- The fold trigger (V64, on insert and on update of name, brand or aliases) adds the names; the importer sets them with name = name, which fires it.
 create or replace function nutrition.food_fold_search() returns trigger
     language plpgsql as
 $$
@@ -25,13 +26,6 @@ begin
     return new;
 end
 $$;
-
-drop trigger food_fold_search on nutrition.food;
-create trigger food_fold_search
-    before insert or update of name, brand, aliases, localized
-    on nutrition.food
-    for each row
-execute function nutrition.food_fold_search();
 
 -- The names file recorded as the other imports are (release = its version; foods = foods named, skipped = ids the database lacks).
 alter table nutrition.food_import
