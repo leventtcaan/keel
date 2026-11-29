@@ -290,6 +290,7 @@ class FoodStore {
         params.put("pool", pool);
         String foldedName = folded ? "nutrition.fold_text(f.name)" : "lower(translate(f.name, 'ıİ', 'ii'))";
         String foldedLocal = folded ? "nutrition.fold_text(fn.name)" : "lower(translate(fn.name, 'ıİ', 'ii'))";
+        String foldedAll = folded ? "nutrition.fold_text(matching.localized)" : "lower(translate(matching.localized, 'ıİ', 'ii'))";
         String foldedBrand = folded ? "nutrition.fold_text(coalesce(f.brand, ''))" : "lower(translate(coalesce(f.brand, ''), 'ıİ', 'ii'))";
         String sql = """
                 with matching as (
@@ -300,7 +301,9 @@ class FoodStore {
                     where {matches}),
                 named as (
                     -- the name in the searcher's language (K-1287), folded as the own name is
-                    select matching.*, {folded_local} as folded_local
+                    select matching.*, {folded_local} as folded_local,
+                           -- every language's names and aliases, each between bars: "| honey | bal | suzme bal |"
+                           '| ' || coalesce({folded_all}, '') || ' |' as barred_names
                     from matching left join nutrition.food_name fn on fn.food_id = matching.id and fn.lang = cast(:lang as text)),
                 spaced as (
                     select named.*,
@@ -310,7 +313,7 @@ class FoodStore {
                     from named),
                 ranked as (
                     select spaced.*,
-                           least({rank}, {rankS}, {rankL}, {rankLS}) as word_rank,
+                           least({rank}, {rankS}, {rankL}, {rankLS}, {rankA}, {rankAS}) as word_rank,
                            case source when 'FOUNDATION' then 0 when 'SR_LEGACY' then 1 when 'FNDDS' then 2 else 3 end as source_rank
                     from spaced),
                 scored as (
@@ -333,6 +336,7 @@ class FoodStore {
                 .replace("{folded_name}", foldedName).replace("{folded_brand}", foldedBrand).replace("{matches}", matches).replace("{started}", started).replace("{alike}", alike).replace("{rank}", rankCase("whole", "first", "firstLike"))
                 .replace("{rankS}", rankCase("wholeS", "firstS", "firstLikeS")).replace("{rankL}", rankCase("whole", "first", "firstLike", "folded_local", "spaced_local"))
                 .replace("{rankLS}", rankCase("wholeS", "firstS", "firstLikeS", "folded_local", "spaced_local")).replace("{folded_local}", foldedLocal)
+                .replace("{rankA}", rankNames("whole", "firstLike")).replace("{rankAS}", rankNames("wholeS", "firstLikeS")).replace("{folded_all}", foldedAll)
                 .replace("{columns}", COLUMNS);
         return new Statement(sql, params);
     }
@@ -349,6 +353,19 @@ class FoodStore {
                 + " when " + spaced + " = ' ' || cast(:" + first + " as text) or " + spaced + " like ' ' || cast(:" + firstLike + " as text) || ' %' then 2"
                 + " when " + name + " like cast(:" + firstLike + " as text) || '%' then 3"
                 + " when " + spaced + " like '% ' || cast(:" + firstLike + " as text) || '%' then 4"
+                + " else 5 end)";
+    }
+
+    /**
+     * How well any of the food's names in any language holds the query, the same steps (review of #936: a food found only by another language's
+     * name, "bal" for an English user, must not be cut from the pool before {@link FoodScoring#best} reads all its names): 0 a name is the query,
+     * 2 a name starts with the word and goes on, 3 a name starts with it, 4 a word of a name does, else 5.
+     */
+    private static String rankNames(String whole, String firstLike) {
+        return "(case when barred_names like '%| ' || cast(:" + whole + " as text) || ' |%' then 0"
+                + " when barred_names like '%| ' || cast(:" + firstLike + " as text) || ' %' then 2"
+                + " when barred_names like '%| ' || cast(:" + firstLike + " as text) || '%' then 3"
+                + " when barred_names like '% ' || cast(:" + firstLike + " as text) || '%' then 4"
                 + " else 5 end)";
     }
 

@@ -82,6 +82,17 @@ class FoodNamesSearchTests {
     }
 
     @Test
+    void aFoodFoundOnlyByAnotherLanguagesNameIsNotCutFromThePool() throws Exception {
+        // Review of #936: more than a pool of names that start with "bal", and an English user typing the Turkish word: honey is still found first.
+        for (int i = 0; i < 120; i++) {
+            food("bal-" + i, "Balance bar " + i, "Brand", "BRANDED", "US");
+        }
+
+        assertThat(mine(found("bal", "en-US"))).extracting(food -> food.get("id")).first().isEqualTo(MINE + "honey");
+        assertThat(mine(found("süzme bal", "en-US"))).extracting(food -> food.get("id")).first().isEqualTo(MINE + "honey");
+    }
+
+    @Test
     void theLabelChangesButNotThePortionsTheStoredNameGives() throws Exception {
         // Review of #936: the measures are read off the stored name ("Mercimek çorbası"), not the English label.
         Map<String, Object> english = mine(found("lentil soup", "en-US")).getFirst();
