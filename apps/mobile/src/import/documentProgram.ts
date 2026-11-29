@@ -67,12 +67,13 @@ export function buildProgram(document: DocumentRead, catalog: Move[], newId: () 
   const exact = new Map(matchNames(names, catalog, options).map((m) => [m.name, m.sure]));
   const close = new Map(matchNames(names, catalog, { ...options, sureMin: importParams.document.matchSureMin, sureMargin: importParams.document.matchSureMargin }).map((m) => [m.name, m.sure]));
   const moves: Record<string, Field<MoveChoice>> = {};
-  const choose = (name: string, joined: boolean): string => {
+  const choose = (name: string): string => {
     const key = sameName(name);
     if (moves[key] !== undefined) return key;
     const sure = exact.get(name);
     const near = close.get(name);
-    if (typeof sure === 'string') moves[key] = { value: { kind: 'catalog', exerciseId: sure }, state: joined ? 'inferred' : 'read' };
+    // A name joined from two lines that is a catalog name exactly is that move: the match is the proof the lines belong together.
+    if (typeof sure === 'string') moves[key] = read({ kind: 'catalog', exerciseId: sure });
     else if (typeof near === 'string') moves[key] = { value: { kind: 'catalog', exerciseId: near }, state: 'inferred' };
     else moves[key] = { value: { kind: 'own', clientId: newId(), own: guessOwnMove(name) }, state: 'inferred' };
     return key;
@@ -84,7 +85,7 @@ export function buildProgram(document: DocumentRead, catalog: Move[], newId: () 
       return {
         kind: 'move',
         id,
-        key: choose(row.name, inferred.has('name')),
+        key: choose(row.name),
         read: row.name,
         sets: { value: row.sets, state: inferred.has('sets') ? 'inferred' : 'read' },
         reps: { value: row.reps, state: inferred.has('reps') ? 'inferred' : 'read' },
@@ -95,7 +96,7 @@ export function buildProgram(document: DocumentRead, catalog: Move[], newId: () 
     }
     const partial = row.partial;
     if (partial === undefined) return { kind: 'unused', id, text: row.text };
-    const key = partial.name === undefined ? ownKey(id) : choose(partial.name, false);
+    const key = partial.name === undefined ? ownKey(id) : choose(partial.name);
     if (partial.name === undefined) moves[key] = missing();
     return {
       kind: 'move',
