@@ -1,0 +1,253 @@
+package app.keel.nutrition;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.env.YamlPropertySourceLoader;
+import org.springframework.core.env.StandardEnvironment;
+import org.springframework.core.io.FileSystemResource;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * The food search measured on the real food table (K-1285): every case of {@code search-eval.json} searched as the app searches it
+ * for a user with no logs (FoodStore.statement for the SQL, FoodScoring and FoodRanking for the order, the weights of application.yml),
+ * the SQL run READ ONLY on the production database over SSH (psql inside the database container; no password leaves the server, no
+ * user data is read: only nutrition.food). Not a test: a tool, run by hand ({@code ./gradlew foodSearchEval}), because the table it
+ * measures is the production one. What it leaves out: the searcher's own logs, favorites and own foods (an account with none), and
+ * other accounts' logs (no food has the 20 distinct accounts that make them count today).
+ *
+ * <p>Writes a report (Markdown) with hit@1 and hit@3 per language and, for Turkish queries, how often the first answer has a Turkish name.
+ */
+public final class SearchEvaluation {
+
+    private static final char FIELD = (char) 31;
+    private static final String MARK = "###CASE ";
+
+    record Case(String q, String region, Pattern right, Pattern wrong, Pattern tr) {
+        /** Read on the folded name alone: a brand never makes a result right ("Maple syrup" by "Acme Honey" is not honey). */
+        boolean isRight(Found found) {
+            String name = FoodSearchTerms.fold(found.name());
+            return right.matcher(name).find() && (wrong == null || !wrong.matcher(name).find());
+        }
+
+        /** Right, and its name is Turkish: read on the name in lower case with its Turkish letters ("Yogurt, plain" is not, "Sade yoğurt" is). */
+        boolean isTurkish(Found found) {
+            String name = java.text.Normalizer.normalize(found.name(), java.text.Normalizer.Form.NFC).toLowerCase(Locale.forLanguageTag("tr"));
+            return tr != null && tr.matcher(name).find() && isRight(found);
+        }
+    }
+
+    private record Found(String id, String name, String brand, String source, String region) {
+    }
+
+    public static void main(String[] args) throws Exception {
+        Path cases = Path.of(args.length > 0 ? args[0] : "src/test/resources/nutrition/search-eval.json");
+        Path report = Path.of(args.length > 1 ? args[1] : "build/search-eval.md");
+        String host = System.getProperty("keel.eval.ssh", "keel-vps");
+        Binder binder = binder(Path.of("src/main/resources/application.yml"));
+        FoodRanking.Weights weights = binder.bind("keel.nutrition.search", FoodRanking.Weights.class).get();
+        FoodScoring.Settings scoring = binder.bind("keel.nutrition.search.score", FoodScoring.Settings.class).get();
+        int limit = binder.bind("keel.nutrition.default-search-results", Integer.class).get();
+        List<Case> all = read(cases);
+
+        Map<Integer, List<Found>> exact = run(host, all.stream().map(c -> FoodSearchTerms.of(c.q())).toList(), all, weights, false);
+        // As FoodStore.search: the words the generic exact finds hold whole are known, no typo is read or scored for them.
+        List<FoodSearchTerms> read = new ArrayList<>();
+        for (int i = 0; i < all.size(); i++) {
+            FoodSearchTerms terms = FoodSearchTerms.of(all.get(i).q());
+            read.add(terms.withKnown(FoodScoring.knownWords(terms, exact.get(i).stream().filter(f -> !"BRANDED".equals(f.source())).map(Found::name).toList(), weights.typoKnownWordHits())));
+        }
+        List<Integer> needTypos = new ArrayList<>();
+        for (int i = 0; i < all.size(); i++) {
+            Case c = all.get(i);
+            FoodSearchTerms terms = read.get(i);
+            double best = exact.get(i).stream().mapToDouble(f -> score(f, c, terms, scoring, weights)).max().orElse(0);
+            boolean worth = java.util.stream.IntStream.range(0, terms.words().size()).anyMatch(terms::fuzzy);
+            if (worth && (exact.get(i).size() < scoring.typoBelowExactHits() || best < scoring.typoWeakScore())) {
+                needTypos.add(i);
+            }
+        }
+        Map<Integer, List<Found>> typos = needTypos.isEmpty() ? Map.of()
+                : run(host, needTypos.stream().map(read::get).toList(), needTypos.stream().map(all::get).toList(), weights, true).entrySet().stream()
+                        .collect(java.util.stream.Collectors.toMap(e -> needTypos.get(e.getKey()), Map.Entry::getValue));
+
+        StringBuilder out = new StringBuilder("# Food search evaluation\n\n");
+        StringBuilder rows = new StringBuilder();
+        Map<String, int[]> tally = new LinkedHashMap<>();
+        for (int i = 0; i < all.size(); i++) {
+            Case c = all.get(i);
+            FoodSearchTerms terms = read.get(i);
+            Map<String, Found> pool = new LinkedHashMap<>();
+            Set<String> names = new HashSet<>();
+            for (Found f : concat(exact.get(i), typos.getOrDefault(i, List.of()))) {
+                if (names.add(FoodSearchTerms.fold(f.name()) + "\0" + FoodSearchTerms.fold(f.brand()))) {
+                    pool.putIfAbsent(f.id(), f);
+                }
+            }
+            List<FoodRanking.Hit> hits = pool.values().stream()
+                    .map(f -> new FoodRanking.Hit(new FoodStore.Food(f.id(), f.name(), f.brand().isEmpty() ? null : f.brand(), null, null, null, List.of()),
+                            score(f, c, terms, scoring, weights)))
+                    .toList();
+            List<FoodStore.Food> ranked = FoodRanking.rank(hits, Map.of(), weights, limit);
+            List<Found> top = ranked.stream().map(food -> pool.get(food.id())).toList();
+            boolean at1 = !top.isEmpty() && c.isRight(top.getFirst());
+            boolean at3 = top.stream().limit(3).anyMatch(c::isRight);
+            boolean tr1 = c.tr() != null && !top.isEmpty() && c.isTurkish(top.getFirst());
+            String lang = c.tr() != null ? "tr" : "en";
+            int[] t = tally.computeIfAbsent(lang, k -> new int[5]);
+            t[0]++;
+            t[1] += at1 ? 1 : 0;
+            t[2] += at3 ? 1 : 0;
+            t[3] += tr1 ? 1 : 0;
+            // A generic food (USDA analysed, a survey food, a home dish) first, not a product: informational, a product may be the right answer.
+            boolean generic1 = at1 && !"BRANDED".equals(top.getFirst().source());
+            t[4] += generic1 ? 1 : 0;
+            rows.append("| ").append(c.q()).append(" | ").append(c.region()).append(" | ").append(at1 ? "✓" : "✗").append(" | ").append(at3 ? "✓" : "✗")
+                    .append(c.tr() != null ? (tr1 ? " | ✓" : " | ✗") : " | ").append(" | ").append(generic1 ? "G" : "").append(" | ")
+                    .append(String.join(" · ", top.stream().limit(3).map(f -> (f.name() + (f.brand().isEmpty() ? "" : " (" + f.brand() + ")")).replace("|", "/")).toList()))
+                    .append(" |\n");
+        }
+        out.append("| set | cases | hit@1 | hit@3 | Turkish name @1 | generic food @1 |\n|---|---|---|---|---|---|\n");
+        tally.forEach((lang, t) -> out.append("| ").append(lang).append(" | ").append(t[0]).append(" | ").append(t[1]).append(" | ").append(t[2])
+                .append(" | ").append(lang.equals("tr") ? String.valueOf(t[3]) : "").append(" | ").append(t[4]).append(" |\n"));
+        out.append("\n| query | region | @1 | @3 | TR@1 | generic | first three |\n|---|---|---|---|---|---|---|\n").append(rows);
+        Files.createDirectories(report.toAbsolutePath().getParent());
+        Files.writeString(report, out);
+        System.out.println(out.substring(0, out.indexOf("\n| query")));
+        System.out.println("report: " + report.toAbsolutePath());
+    }
+
+    private static double score(Found f, Case c, FoodSearchTerms terms, FoodScoring.Settings scoring, FoodRanking.Weights weights) {
+        return FoodScoring.score(f.name(), f.brand().isEmpty() ? null : f.brand(), f.source(), c.region() != null && c.region().equals(f.region()), terms,
+                scoring, weights);
+    }
+
+    private static List<Found> concat(List<Found> a, List<Found> b) {
+        List<Found> all = new ArrayList<>(a);
+        all.addAll(b);
+        return all;
+    }
+
+    /** Every case's pool, as the database cuts it, in one psql session (read only, with a time limit per statement). */
+    private static Map<Integer, List<Found>> run(String host, List<FoodSearchTerms> terms, List<Case> cases, FoodRanking.Weights weights, boolean typos) throws IOException, InterruptedException {
+        StringBuilder script = new StringBuilder("set default_transaction_read_only = on;\nset statement_timeout = '60s';\n");
+        for (int i = 0; i < cases.size(); i++) {
+            Case c = cases.get(i);
+            FoodStore.Searcher searcher = new FoodStore.Searcher(Optional.empty(), Optional.ofNullable(c.region()));
+            FoodStore.Statement statement = FoodStore.statement(terms.get(i), searcher, typos, weights.pool(), weights, true);
+            String sql = render(statement).replace("select id, name, brand, source, region, kcal, protein_g, carbs_g, fat_g, grams_per_ml, score from (",
+                    "select concat_ws(chr(31), id, " + flat("name") + ", " + flat("coalesce(brand, '')") + ", source, region) from (");
+            script.append("\\echo '").append(MARK).append(i).append("'\n");
+            if (typos) {
+                script.append("begin;\nselect set_config('pg_trgm.word_similarity_threshold', '").append(weights.typoSimilarity()).append("', true) \\g /dev/null\n");
+            }
+            script.append(sql).append(";\n");
+            if (typos) {
+                script.append("commit;\n");
+            }
+        }
+        Process psql = new ProcessBuilder("ssh", host,
+                "docker exec -i keel-postgres-1 sh -c 'psql -X -q -At -v ON_ERROR_STOP=1 -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\"'")
+                .redirectError(ProcessBuilder.Redirect.INHERIT).start();
+        Thread writer = new Thread(() -> {
+            try (var in = psql.getOutputStream()) {
+                in.write(script.toString().getBytes(StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        });
+        writer.start();
+        String output = new String(psql.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        writer.join();
+        if (psql.waitFor() != 0) {
+            throw new IllegalStateException("psql failed");
+        }
+        Map<Integer, List<Found>> pools = new LinkedHashMap<>();
+        int at = -1;
+        for (String line : output.split("\n")) {
+            if (line.startsWith(MARK)) {
+                at = Integer.parseInt(line.substring(MARK.length()).strip());
+                pools.put(at, new ArrayList<>());
+            } else if (at >= 0 && line.indexOf(FIELD) >= 0) {
+                String[] f = line.split(String.valueOf(FIELD), -1);
+                pools.get(at).add(new Found(f[0], f[1], f[2], f[3], f[4]));
+            }
+        }
+        for (int i = 0; i < cases.size(); i++) {
+            pools.putIfAbsent(i, new ArrayList<>());
+        }
+        return pools;
+    }
+
+    /** A text column on one line and without the field separator: a line break or a separator inside a name or brand would split the row. */
+    private static String flat(String column) {
+        return "translate(" + column + ", chr(10) || chr(13) || chr(31), '   ')";
+    }
+
+    /** The statement with its named parameters written in as SQL literals (strings quoted, text arrays as ARRAY[...]). */
+    static String render(FoodStore.Statement statement) {
+        Matcher m = Pattern.compile("(?<![:\\w]):([A-Za-z]\\w*)").matcher(statement.sql());
+        StringBuilder sql = new StringBuilder();
+        while (m.find()) {
+            String name = m.group(1);
+            if (!statement.params().containsKey(name)) {
+                // Not a parameter: a POSIX class of a regular expression ("[[:space:]]").
+                m.appendReplacement(sql, Matcher.quoteReplacement(m.group()));
+                continue;
+            }
+            m.appendReplacement(sql, Matcher.quoteReplacement(literal(statement.params().get(name))));
+        }
+        m.appendTail(sql);
+        return sql.toString();
+    }
+
+    private static String literal(Object value) {
+        if (value instanceof String[] array) {
+            return "ARRAY[" + String.join(", ", java.util.Arrays.stream(array).map(SearchEvaluation::quote).toList()) + "]::text[]";
+        }
+        if (value instanceof Number number) {
+            return number.toString();
+        }
+        return quote(String.valueOf(value));
+    }
+
+    private static String quote(String text) {
+        return "'" + text.replace("'", "''") + "'";
+    }
+
+    private static List<Case> read(Path file) throws IOException {
+        JsonNode root = JsonMapper.builder().build().readTree(Files.readString(file));
+        List<Case> cases = new ArrayList<>();
+        for (JsonNode c : root.get("cases")) {
+            cases.add(new Case(c.get("q").asString(), c.hasNonNull("region") ? c.get("region").asString() : null, pattern(c.get("right")),
+                    pattern(c.get("wrong")), pattern(c.get("tr"))));
+        }
+        return cases;
+    }
+
+    private static Pattern pattern(JsonNode node) {
+        return node == null || node.isNull() || node.asString().isEmpty() ? null : Pattern.compile(node.asString());
+    }
+
+    private static Binder binder(Path yaml) throws IOException {
+        StandardEnvironment environment = new StandardEnvironment();
+        new YamlPropertySourceLoader().load("application", new FileSystemResource(yaml)).forEach(environment.getPropertySources()::addLast);
+        return Binder.get(environment);
+    }
+
+    private SearchEvaluation() {
+    }
+}

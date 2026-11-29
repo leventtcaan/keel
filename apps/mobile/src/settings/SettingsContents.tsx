@@ -62,7 +62,7 @@ export function SettingsContents() {
   const { data } = useReadOnFocus(read);
   const settings = useSyncExternalStore(reminders.subscribe, reminders.current);
   const permission = useNotificationPermission();
-  // The Coach chapter (its AI consent, what it remembers) only while the server's model is on (K-1282, K-1292): off, it would
+  // The Coach chapter (its AI consent, what it remembers) only while the server's model is on (K-1282, K-1325): off, it would
   // open a consent nobody can give.
   const coachOffered = useCoachOffered();
   const sections = SECTIONS.filter((section) => section !== 'coach' || coachOffered);

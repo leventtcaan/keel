@@ -1,11 +1,42 @@
 ---
-guncelleme: 2026-11-29
+guncelleme: 2026-11-30
 ---
 # DURUM
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
 
-## ▶ DEVAM NOKTASI (29 Kas gece — 1.0.1 SUBMIT'E HAZIR, derleme 13)
+## ▶ YEMEK ARAMASI (30 Kas gece — ADR-100 BEKLİYOR: 4 veri kararı Levent'te; ayrı oturum)
+**Neden:** Levent: "bal" bal getirmedi, "Balsamic" getirdi. Üretimde 2.098.991 satır; 13.657 genel gıdanın hepsi İngilizce adlı, Türkçe ad yalnız 2.848 OFF ürünü + 57 yemekte,
+İngiltere 0 satır. Değerlendirme seti (50 TR + 52 EN) ve araç `./gradlew foodSearchEval` (üretim tablosu, salt okuma, SSH) **#901 birleşti** (K-1285).
+**Taban:** tr isabet@1 28/50, @3 34, Türkçe ad @1 25; en @1 50/52, genel gıda @1 12/52.
+**#918 (K-1286, otomatik birleşmede):** genel gıdaların kullandığı kelimeye yazım hatası aranmaz ("pide" artık "Pie" değil); tr @1 29, @3 36, gerileme yok. Marka kuralı
+denendi, tek başına USDA'nın zayıf genel sırasını açtı ("milk" → "Milk, sheep, fluid"), K-1287'ye taşındı (ADR-100 Ek 1).
+**Levent'te (ADR-100 #4-7):** genel gıdalara kendi sözlüğümüzle Türkçe ad + temiz İngilizce ad (Wikidata CC0 denetimi) · İngiltere OFF GB + CoFID 2021 (OGL v3.0) ·
+ODbL: OFF dosyaları ücretsiz indirme · TürKomp yok. Kartlar K-1287 #898, K-1288 #899, K-1289 #900. K-1287 göçü V68 (V67 "uzak durduğun yiyecekler" oturumunun).
+**Takip:** `ConsistencyApiTests.theBlockTheNextCallReadsIsThereEveryWeekAfterTheFirstCall` Pazar 21:30 UTC'de (İstanbul Pazartesi 00:30) kırıldı (#901 CI'ı); tartı haftası
+İstanbul gece yarısından sonra boş dönüyor olabilir, gerçek hata olabilir, kart açılmadı.
+
+## ▶ ABONELİK (30 Kas gece — ADR-101 KABUL, Levent otonom onay; ayrı oturum)
+**Uygulandı:** ASC fiyatı 1 Ara 2026'dan iner (iki plan, 175 bölge): ABD $9.99/$39.99, UK £8.99/£34.99, TR ₺129,99/₺699,99, kalanlar eşitleme
+(önce $12.99/$59.99, £12.99/£59.99, ₺699,99/₺2.999,99). Geri kazanma teklifleri kurulu (1 Ara 2026 - 31 Ara 2028, %50: yıllık ilk yıl peşin,
+aylık ilk 3 ay). #909 birleşti (Ayarlar › Abonelik ücretlinin açtıklarını adıyla söyler, K-1291 #907). #894 paywall örneği kişinin verisi gibi
+okunuyordu (K-1290 #893), otomatik birleşmede. Tek katman, reklam yok, lifetime koç kararına bağlı, koç kapalı.
+**Açık:** K-1292 #908 ölçülen bakım kalorisi · K-1293 #916 uygulama içi geri kazanma teklifi · K-1294 #917 iptal ekranı tutma mesajı (1.0.1
+onayından sonra Add for Review) · ASC abonelik açıklaması "Weekly calls and full tracking" yanıltıcı (kayıt ücretsiz), 1.0.2 ile düzelt.
+**Numara çakışması:** başka oturumların K-1291 #903, K-1292 #912 ve bildirim "ADR-101"i birleşmeden önce yeniden numaralanmalı (koordinatöre bildirildi).
+Ayrıntı ve ham araştırma: side-session-notes `local_92fcbd04…/abonelik/SONUC.md` (repo public, sayılar orada).
+
+## ▶ DEVAM NOKTASI (30 Kas gece — 1.0.1 derleme 14 BEKLİYOR: beş iş 1.0.1'e eklendi; Submit YOK)
+**Derleme 13 ile Submit'e basılmaz.** Levent 30 Kas: "eksikler giderilmeden teslim etmeyelim". Derleme 14'ün kapısı (tek liste):
+side-session-notes `local_92fcbd04…/DERLEME-14-KAPISI.md`. Bu oturumdan: #895 K-1284 (kendi programında ağırlıklar gün gün), #903 K-1291 ("Mutfak
+tartısıyla" + "aralığı daraltır"), #912 K-1292 (koç kapalıyken Ayarlar'da Koç yok) auto-merge'de; #904 (Pazartesi CI testi, Levent K1 onayı) birleşti.
+Başka oturumlardan: #894 paywall metni, #911 rutin çipleri (birleşti), bildirim sistemi B (ADR-101), hedef değişince yeni evre + önizleme (sunucu
+dağıtımı gerekir), antrenman günleri + günlük hedef düzenleme, "Foods you avoid" kalkar (HEALTH_DATA v6). Hepsi birleşince: sunucu dağıtımı doğrulanır →
+EAS production 14 → ASC 1.0.1'e bağla (13 çıkar) → Levent TestFlight 14 sıfır hesap → Submit (Levent).
+**Takip:** `tools/sync_backlog.py` GitHub Project "Size" alanında XS seçeneği olmadığı için kart açmadan çıkıyor (Levent proje arayüzünde XS ekler);
+K-1291 (#902), K-1292 (#905) elle açıldı. K-1290 numarası iki kartta (#893 paywall; benimki K-1291'e taşındı).
+
+## (önceki) ▶ DEVAM NOKTASI (29 Kas gece — 1.0.1 SUBMIT'E HAZIR, derleme 13)
 **ASC (ego lite ile denetlendi):** 1.0.1 Prepare for Submission, derleme **13** bağlı (main bed8e337: K-1283 belgeden program dahil). Üç yerel (en-US, en-GB, tr):
 açıklama, anahtar kelime, promosyon, sürüm notu, destek adresi repoyla birebir; 7'şer ekran görüntüsü COMPLETE; ad/alt başlık doğru; gizlilik adresi üç yerelde
 (en-GB, tr boştu, dolduruldu); inceleme notu birebir (belgeden program paragrafı dahil); yaş derecelendirmesi yeni iki soru (flört, konum paylaşımı) "yok" (17+ aynen);

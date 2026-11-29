@@ -75,7 +75,7 @@ const api = createApiClient({
     if (path === '/v1/program') return json(PROGRAM);
     if (path === '/v1/subscription') return json(SUBSCRIPTION);
     if (path === '/v1/profile') return json(PROFILE);
-    // The coach's model on (K-1282); K-1292 turns it off to see Settings without the Coach chapter.
+    // The coach's model on (K-1282); K-1325 turns it off to see Settings without the Coach chapter.
     if (path === '/v1/consents/ai-offer') return mockCoachOn ? json({ provider: 'OpenAI', dataTypes: ['COACH_QUESTION'] }) : json({ code: 'NOT_FOUND' }, 404);
     if (path === '/v1/consents') return json([{ kind: 'HEALTH_DATA', status: 'GRANTED', textVersion: t('consent.health_data.version') }]);
     return json({ code: 'NOT_FOUND' }, 404);
@@ -181,7 +181,7 @@ describe('the contents page', () => {
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/settings-section', params: { section: 'week' } });
   });
 
-  test('without the coach\'s model (ai-offer 404) there is no Coach chapter; the other eight keep their order (K-1292)', async () => {
+  test('without the coach\'s model (ai-offer 404) there is no Coach chapter; the other eight keep their order (K-1325)', async () => {
     mockCoachOn = false;
     await show(<SettingsScreen />);
     const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string);

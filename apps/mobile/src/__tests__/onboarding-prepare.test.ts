@@ -136,6 +136,12 @@ describe('the steps, in order', () => {
     expect(f.api.PUT).not.toHaveBeenCalled();
   });
 
+  test('a weight given for a move outside the template is not sent if the user switches to the template', async () => {
+    const f = fakes();
+    await run(f, { ...DRAFT, startingWeights: { squat: 100, lat_pulldown: 60 } });
+    expect(f.api.PUT).toHaveBeenCalledWith('/v1/program/starting-weights', { body: { weights: [{ exerciseId: 'squat', kg: 100 }] } });
+  });
+
   test('whether there will be calls (the health data consent) is kept with the plan', async () => {
     const f = fakes();
     f.consented.mockResolvedValueOnce(false);
@@ -206,7 +212,9 @@ describe('an own program brought in (K-968): never built over (ADR-073)', () => 
     source: 'OWN',
     days: [{ id: '6a0c9d3e-0000-4000-8000-00000000000a', name: 'Push', weekday: 'MONDAY', exercises: [move('bench_press'), move('custom:8a1d')] }],
   };
-  const OWN_DRAFT: Draft = { ...DRAFT, programChoice: 'BRING_MY_OWN', ownProgram: OWN, reviewed: true, startingWeights: { bench_press: 80 } };
+  const OWN_DRAFT: Draft = {
+    ...DRAFT, programChoice: 'BRING_MY_OWN', ownProgram: OWN, ownProgramCatalog: CATALOG, reviewed: true, startingWeights: { bench_press: 80 },
+  };
 
   test('the program kept at the import is read after the profile and used: none built; the weights go onto it', async () => {
     const f = fakes({ onServer: OWN });

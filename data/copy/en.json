@@ -3377,9 +3377,9 @@
       "tag": "Example",
       "arrow": "→",
       "weight": {
-        "label": "Example of a weekly call: your weight has held for 3 weeks, so 250 kcal less a day",
-        "eyebrow": "This week's call",
-        "title": "Your weight has held for 3 weeks",
+        "label": "Example, not your data: weight held for 3 weeks, so the call is 250 kcal less a day",
+        "eyebrow": "A sample week",
+        "title": "Weight held for 3 weeks",
         "change": "{change} in 3 weeks",
         "call": "The call",
         "step": "250 kcal less a day"
@@ -3393,7 +3393,7 @@
         "to": "180 × 8",
         "unit": "kg",
         "spoken": "Set 2 of 3, from 180 × 7 to 180 × 8 kg.",
-        "why": "Your last session: 180 kg × 7.",
+        "why": "Last session: 180 kg × 7.",
         "step": "Aim for one more rep."
       }
     },
@@ -3501,7 +3501,17 @@
       "manageNote": "Opens your App Store subscription, where you can cancel or switch plans.",
       "unavailable": "Managing the subscription works in the App Store build of the app.",
       "failed": "Couldn't read your subscription. Try again in a moment.",
-      "manageFailed": "Couldn't open your App Store subscription. Try again in a moment."
+      "manageFailed": "Couldn't open your App Store subscription. Try again in a moment.",
+      "opens": {
+        "titleActive": "Your subscription keeps these open",
+        "titleNone": "A subscription opens",
+        "weeklyCall": "Each week's call after your first, with its reasons",
+        "charts": "Weight past a year, strength past 3 months, two periods side by side",
+        "photos": "Any two photo days side by side, and the timeline",
+        "walkMap": "The walk map and its routes",
+        "coach": "Questions to the coach, about your own week",
+        "footer": "Calls also need your consent to use your health data."
+      }
     },
     "title": "Settings",
     "entry": "Settings",
@@ -3567,10 +3577,10 @@
         "label": "Your routine, in your words",
         "hint": "The training reminder says this.",
         "options": {
-          "afterWork": "After work, straight to the gym.",
-          "beforeWork": "Before work, while it's quiet.",
-          "lunch": "On my lunch break.",
-          "morning": "First thing in the morning."
+          "bagReady": "Bag's packed, shoes by the door.",
+          "shortCounts": "Even a short session counts.",
+          "planReady": "The plan's ready. Just show up.",
+          "gearOn": "Water bottle filled, headphones in."
         },
         "save": "Save",
         "saveLabel": "Save your routine"

@@ -23,8 +23,11 @@ Türkçe ad yalnız 2.848 OFF ürününde ve 57 yemekte. Yemeklerin İngilizce a
 araç `./gradlew foodSearchEval` (üretim tablosu, salt okuma, SSH; uygulamanın SQL'i ve sıralaması). Taban (30 Kas):
 | set | isabet@1 | isabet@3 | ilk sonuç Türkçe adlı | ilk sonuç genel gıda |
 |---|---|---|---|---|
-| tr (50) | 28 | 36 | 28 | 8 |
-| en (52) | 51 | 51 | — | 12 |
+| tr (50) | 28 | 34 | 25 | 8 |
+| en (52) | 50 | 51 | — | 12 |
+
+(Puanlayıcı Codex incelemesinden sonra düzeltildi: isabet yalnız addan okunur, marka okunmaz; Türkçe ad, adın Türkçe harfleriyle okunur. İlk ölçümün
+tr 28/36/28, en 51/51 sayıları bu yüzden biraz iyimserdi.)
 
 **Kök nedenler (kodda ve ölçümde doğrulandı):**
 1. **Türkçe ad yok.** USDA'nın "Honey"si Türkçe "bal" ile eşleşmez; eşleşenler adı "bal" ile başlayanlar ("Balsamic", ad eşleşmesi basamak 3 = 40 puan)
@@ -55,6 +58,7 @@ araç `./gradlew foodSearchEval` (üretim tablosu, salt okuma, SSH; uygulamanın
 2. **Sıralama düzeltmeleri (K-1286):** (a) bir sorgu kelimesi kesin eşleşmelerde en az `typo-known-word-hits` adın tam kelimesiyse gerçek bir kelimedir,
    onun için yazım hatası aranmaz (o kelime için benzer yazılış getirilmez); (b) marka puanı yalnız kelime markada olup adda **yokken** (kelime üreticiyi
    söylüyor, yiyeceği değil): "chobani yogurt" aynen, "Honey (… Honey, LLC)" puan almaz. SQL havuz puanı ve `FoodScoring` aynı kuralla.
+   **(b) K-1287'ye taşındı** (Ek 1).
 3. **İngiltere bölgesi:** `en-GB` → `GB` bölgesi (`FoodRegion.KNOWN`), veri gelince bölge puanı çalışır; veri yokken tercih yoktur (bugünkü gibi).
 
 ### Levent'e (ürün/veri)
@@ -77,3 +81,13 @@ Kaçakların üçü kod hatası (2, 3) ya da ölçülmüş eksik veri (1); hepsi
 ## Sonuçlar
 Kartlar K-1285 (ölçüm), K-1286 (sıralama), K-1287 (adlar; 4'e bağlı), K-1288 (İngiltere; 5'e bağlı), K-1289 (ODbL; 6'ya bağlı).
 Yeni tablo `nutrition.food_name` (K-1287, göç). Önce/sonra sonuçları bu ADR'ye ek olarak yazılır.
+
+## Ek 1 · K-1286 ölçüldü, marka kuralı K-1287'ye (agent, 30 Kas 2026)
+- **(a) uygulandı (#918):** "bilinen kelime" yalnız kesin eşleşmelerdeki **genel** (markasız) gıdalardan sayılır (`typo-known-word-hits: 1`). Ürün sayılmaz: mevcut
+  test, 40 ürün "chiken" yazarken genel "chicken"ın öne çıkmasını istiyor (`FoodUsSearchTests.theTypoPassRunsAlthoughManyFoodsHoldTheWordsAsTyped`) ve yeşil kaldı.
+  Ölçüm: tr isabet@1 28 → 29, @3 34 → 36, Türkçe ad @1 25 → 26; en aynen (50/51/12). Değişen: pide ✗→✓, köfte @3 ✗→✓; gerileme yok.
+- **(b) tek başına gönderilmedi:** denendi ve ölçüldü; en genel gıda @1 12 → 35'e çıktı ama USDA'nın genel listesinin zayıf sırası açığa çıktı ("milk" → "Milk, sheep,
+  fluid", "egg" → "Egg, yolk, dried", "bread" → "Bread, egg"); en isabet@1 51 → 49. Genel gıdalara temiz görünen ad (K-1287, #4) bu sırayı düzeltir; marka kuralı
+  onunla birlikte gelir.
+- **Bağımsız inceleme (Codex):** 6 bulgu, hepsi düzeltildi (eski katlama yolunda bilinen kelime; puanlayıcı markayı, Türkçe olmayan adı ve türetilmiş ürünü isabet sayıyordu).
+

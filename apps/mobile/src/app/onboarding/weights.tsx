@@ -4,19 +4,19 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { t } from '@/copy';
+import { startingWeightGroups } from '@/onboarding/flow';
 import { LoadRow } from '@/onboarding/LoadRow';
 import { useDraft } from '@/onboarding/OnboardingContext';
 import { onboardingParams as P } from '@/onboarding/params';
-import { startingWeightMoves } from '@/onboarding/flow';
 import { StepFrame, routeAfter } from '@/onboarding/StepFrame';
 import { useUnits } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
-import { exerciseName } from '@/train/program';
+import { dayName, exerciseName } from '@/train/program';
 
 /**
  * #ob-weights (ADR-072 #3, #5; prototype section 11 frame 7, K-1058): the experienced lifter's working weights, the load lifted
- * about `starting_weight_reps` times, for three moves (on a program brought in, those of them it has). A tap on a lift opens its
+ * about `starting_weight_reps` times, for three template moves or the eligible moves of a program brought in. A tap on a lift opens its
  * wheel under the row, one at a time; flicked to a number, the load reaches the draft in kg as the stepper's taps did. Each is
  * skippable: one left unset finds its load in session 1, none is derived from another (the wheel starts on the empty bar, a
  * place, not a suggestion). Only for the experienced and an own program (flow.ts); the last question, so Continue prepares the
@@ -38,7 +38,8 @@ export default function WeightsStep() {
     update({ startingWeights: {} });
     router.push(routeAfter(null));
   };
-  const anySet = Object.keys(draft.startingWeights).length > 0;
+  const groups = startingWeightGroups(draft);
+  const anySet = groups.some(({ moves }) => moves.some((move) => draft.startingWeights[move] !== undefined));
   return (
     <StepFrame
       step="weights"
@@ -52,19 +53,32 @@ export default function WeightsStep() {
           <Button label={t('onboarding.weights.skip')} onPress={skip} />
         )
       }>
-      <View>
-        {startingWeightMoves(draft).map((move) => (
-          <LoadRow
-            key={move}
-            name={exerciseName(move)}
-            kg={draft.startingWeights[move]}
-            units={units}
-            open={open === move}
-            onToggle={() => setOpen(open === move ? null : move)}
-            onChange={(kg) => set(move, kg)}
-            onClear={() => clear(move)}
-          />
-        ))}
+      <View style={styles.groups}>
+        {groups.map(({ day, moves }) => {
+          const heading =
+            day === undefined ? null : (
+              <Text accessibilityRole="header" style={[styles.day, { color: color.text }]}>
+                {dayName(day.programDay) || t('programEditor.defaultName', { number: day.number })}
+              </Text>
+            );
+          return (
+            <View key={day?.programDay.id ?? 'template'} testID={day && `weights-day-${day.programDay.id}`}>
+              {heading}
+              {moves.map((move) => (
+                <LoadRow
+                  key={move}
+                  name={exerciseName(move)}
+                  kg={draft.startingWeights[move]}
+                  units={units}
+                  open={open === move}
+                  onToggle={() => setOpen(open === move ? null : move)}
+                  onChange={(kg) => set(move, kg)}
+                  onClear={() => clear(move)}
+                />
+              ))}
+            </View>
+          );
+        })}
       </View>
       <Text style={[styles.tap, { color: color.muted }]}>{t('onboarding.weights.tap')}</Text>
     </StepFrame>
@@ -72,5 +86,7 @@ export default function WeightsStep() {
 }
 
 const styles = StyleSheet.create({
+  groups: { gap: tokens.space.lg },
+  day: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold, marginBottom: tokens.space.xs },
   tap: { fontSize: tokens.type.bodySmall },
 });

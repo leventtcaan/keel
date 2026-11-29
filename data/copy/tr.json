@@ -3634,9 +3634,9 @@
       "tag": "Örnek",
       "arrow": "→",
       "weight": {
-        "label": "Haftalık karar örneği: kilon 3 haftadır yerinde, günde 250 kcal daha az",
-        "eyebrow": "Bu haftanın kararı",
-        "title": "Kilon 3 haftadır yerinde",
+        "label": "Örnek, senin verin değil: kilo 3 haftadır yerinde, karar günde 250 kcal daha az",
+        "eyebrow": "Örnek bir hafta",
+        "title": "Kilo 3 haftadır yerinde",
         "change": "3 haftada {change}",
         "call": "Karar",
         "step": "Günde 250 kcal daha az"
@@ -3650,7 +3650,7 @@
         "to": "180 × 8",
         "unit": "kg",
         "spoken": "Set 2 / 3, 180 × 7'den 180 × 8 kg'a.",
-        "why": "Son antrenmanın: 180 kg × 7.",
+        "why": "Son antrenman: 180 kg × 7.",
         "step": "Bir tekrar fazlasını hedefle."
       }
     },
@@ -3758,7 +3758,17 @@
       "manageNote": "App Store aboneliğini açar; oradan iptal edebilir ya da plan değiştirebilirsin.",
       "unavailable": "Aboneliği yönetmek, uygulamanın App Store sürümünde çalışır.",
       "failed": "Aboneliğin okunamadı. Birazdan tekrar dene.",
-      "manageFailed": "App Store aboneliğin açılamadı. Birazdan tekrar dene."
+      "manageFailed": "App Store aboneliğin açılamadı. Birazdan tekrar dene.",
+      "opens": {
+        "titleActive": "Aboneliğin bunları açık tutuyor",
+        "titleNone": "Abonelik bunları açar",
+        "weeklyCall": "İlkinden sonra her haftanın kararı, gerekçesiyle",
+        "charts": "Bir yıldan eski kilo, 3 aydan eski güç, iki dönem yan yana",
+        "photos": "İstediğin iki fotoğraf günü yan yana ve zaman şeridi",
+        "walkMap": "Yürüyüş haritası ve rotaları",
+        "coach": "Koça kendi haftanla ilgili sorular",
+        "footer": "Kararlar için sağlık verini kullanma onayın da gerekir."
+      }
     },
     "title": "Ayarlar",
     "entry": "Ayarlar",
@@ -3824,10 +3834,10 @@
         "label": "Rutinin, kendi sözlerinle",
         "hint": "Antrenman hatırlatıcısı bunu söyler.",
         "options": {
-          "afterWork": "İşten sonra doğru spora.",
-          "beforeWork": "İşten önce, ortalık sessizken.",
-          "lunch": "Öğle arasında.",
-          "morning": "Sabah ilk iş."
+          "bagReady": "Çanta hazır, ayakkabılar kapıda.",
+          "shortCounts": "Kısa bir seans da sayılır.",
+          "planReady": "Plan hazır, gelmen yeter.",
+          "gearOn": "Matara dolu, kulaklık takılı."
         },
         "save": "Kaydet",
         "saveLabel": "Rutinini kaydet"
