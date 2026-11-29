@@ -243,6 +243,8 @@ const styles = StyleSheet.create({
   input: {
     ...tokens.face.display,
     fontSize: tokens.type.stepperValue,
+    // Figures of one width (ADR-094 §2): the box sized for the number fits every digit, a 5 as well as a 1 (K-1281).
+    fontVariant: ['tabular-nums'],
     textAlign: 'center',
     minWidth: tokens.size.touch,
     paddingVertical: tokens.space.xs,

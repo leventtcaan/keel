@@ -236,8 +236,11 @@ export const tokens = {
     setRowNameSided: 136,
     /** How many characters of the stepper's number fit at full size; more, and the number is set smaller (see `fitValue`). */
     stepperFitChars: 5,
-    /** A display-face character is this many times its font size wide, at most (the box the number is given). */
-    stepperCharEm: 0.62,
+    /**
+     * A display-face character is this many times its font size wide, at most (the box the number is given). The figures are
+     * tabular (Stepper), and 0.62 cut the last of three wide digits in the rounded face ("395 lb" read "39", K-1281).
+     */
+    stepperCharEm: 0.7,
     /** The undo banner's least height (prototype `.bnr`). */
     banner: 52,
     /** The progress photo intro's drawing of the two outlines (K-1055). */
