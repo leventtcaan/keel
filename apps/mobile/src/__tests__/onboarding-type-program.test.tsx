@@ -154,6 +154,10 @@ async function step(label: string, actionName: 'increment' | 'decrement', times 
 const puts = () => mockApi.PUT.mock.calls.filter(([route]) => route === '/v1/program');
 const confirm = () => screen.getByRole('button', { name: t('onboarding.typeProgram.confirm') });
 
+// Seven moves typed in, the review and the whole onboarding to the weights: about 4 s on a laptop, past jest's 5 s default on a CI
+// runner (#912's run, 30 Nov). The time it is given, not what it checks.
+const WALK_MS = 20_000;
+
 test('working weights follow the program order, once per loaded move under its first day', async () => {
   mockApi.PUT.mockImplementationOnce(async (_route, init) => {
     const program = kept(init.body as Schemas['OwnProgram']);
@@ -190,7 +194,7 @@ test('working weights follow the program order, once per loaded move under its f
   const labelsIn = (id: string) => within(screen.getByTestId(`weights-day-${id}`)).getAllByRole('button').map((node) => node.props.accessibilityLabel);
   expect(labelsIn('d0')).toEqual([unset('lat_pulldown'), unset('bench_press')]);
   expect(labelsIn('d1')).toEqual([unset('pull_up')]);
-});
+}, WALK_MS);
 
 test('#ob-own offers typing it in beside the import; it opens the editor with one empty day', async () => {
   const router = await toEditor();
