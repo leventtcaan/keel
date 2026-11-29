@@ -62,3 +62,8 @@ Levent, iki adımlı ilk ekranı (önce adlar, sonra set/tekrar) gördü: "Neden
 A1/A2 ve 2a/2b süperset grupları, RPE → RIR (not olarak da), yük/dinlenme/tempo/taraf notları (ada karışmaz), reddedilenler (5/3/1, salt AMRAP, EMOM,
 myo-reps, rest-pause, drop set zinciri, süreli/kardiyo), belge kalıntısı (tarih, sayfa no, @, URL, telefon, durum çubuğu) sessizce düşer.
 Araştırma (agy, kaynaklı) not klasöründe `k1283/formats-research.md`. İlk iki adımlı ekran (#887) bu tek ekranla değişir.
+
+## Ek 3 · Tek ekranın yönü: gün sekmeleri (Levent, 29 Kas 2026, KABUL)
+Üç yön Levent'in PDF'iyle simülatörde çizildi (A tek defter sayfası, B gün sekmeleri, C katlanan günler; not klasöründe `k1283/tek-ekran-yonler.jpg`).
+Agent A'yı önerdi; **Levent B'yi seçti:** üstte şerit ("N hareket · n bakılacak · n eksik"), altında gün çipleri (hareket sayısı, eksik için mercan,
+bakılacak için petrol nokta), bir anda tek gün; satırda set/min/maks ayarları hep açık; sıra ▲▼, başka güne "Taşı" (sürükleme yok, bu yönde).
