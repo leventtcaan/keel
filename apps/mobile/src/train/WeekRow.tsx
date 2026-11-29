@@ -51,6 +51,9 @@ export function WeekRow({ row, moves, divided, expanded, past, done, cardio, onT
   const badgeInk = done ? color.onAccent : quiet ? color.muted : expanded ? color.accent : color.text;
   const divider = { borderTopWidth: tokens.border.hairline, borderColor: color.line };
 
+  // The moves are part of the row's name, not a hint: VoiceOver can be set to skip hints.
+  const rowName = t('train.dayRowLabel', { weekday, date, day });
+  const spoken = t('train.dayRowMoves', { row: rowName, moves: preview });
   // Built outside the JSX (the raw-text guard reads what is inside it).
   const tick = done ? (
     <View accessible accessibilityLabel={t('train.doneTag')} style={styles.doneMark}>
@@ -66,8 +69,7 @@ export function WeekRow({ row, moves, divided, expanded, past, done, cardio, onT
       <View style={styles.header}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('train.dayRowLabel', { weekday, date, day })}
-          accessibilityHint={preview}
+          accessibilityLabel={spoken}
           accessibilityState={{ expanded }}
           onPress={onToggle}
           style={({ pressed }) => [styles.toggle, pressed && styles.dim]}>
@@ -92,7 +94,7 @@ export function WeekRow({ row, moves, divided, expanded, past, done, cardio, onT
       {expanded && (
         <View style={styles.details}>
           {exercises.map(({ planned, name }, index) => (
-            <View key={planned.exerciseId} style={[styles.move, index > 0 && divider]}>
+            <View key={`${planned.exerciseId}-${index}`} style={[styles.move, index > 0 && divider]}>
               <Text style={[styles.name, styles.moveName, { color: color.text }]}>{name}</Text>
               <Text style={[styles.small, styles.moveReps, { color: color.textSecondary }]}>
                 {t('train.setsReps', { sets: planned.sets, reps: repCount(planned.reps) })}

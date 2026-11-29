@@ -585,6 +585,7 @@
     "continueWorkout": "Continue workout",
     "thisWeek": "This week",
     "dayRowLabel": "{weekday} {date}, {day}",
+    "dayRowMoves": "{row}, {moves}",
     "weekRow": "{weekday} · {day}",
     "weekRowCardio": "{moves} · Cardio",
     "weekMovesOne": "{first}",

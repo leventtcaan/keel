@@ -264,7 +264,7 @@ describe('days on no weekday ("any day"): each is started from its own row', () 
     mockData = withProgram({ days: [...PROGRAM.days, ANY[0]] });
     await show();
     await screen.findByText('Push day');
-    expect(screen.getByRole('button', { name: t('train.dayRowLabel', { weekday: 'Thursday', date: 1, day: 'Lower A' }) })).toBeTruthy();
+    expect(screen.getByRole('button', { name: new RegExp(`^${t('train.dayRowLabel', { weekday: 'Thursday', date: 1, day: 'Lower A' })}, `) })).toBeTruthy();
   });
 });
 
@@ -283,7 +283,7 @@ describe("this week's rows open in place (ADR-110 #1)", () => {
   };
   const THREE_WEEK = { programDayId: 'b', date: '2026-10-01', exerciseIds: ['squat', 'bench_press', 'dip'] };
   const withThree = () => withProgram({ days: [PROGRAM.days[0], THREE], week: [PROGRAM.week![0], THREE_WEEK] });
-  const row = () => screen.getByRole('button', { name: t('train.dayRowLabel', { weekday: 'Thursday', date: 1, day: 'Lower A' }) });
+  const row = () => screen.getByRole('button', { name: new RegExp(`^${t('train.dayRowLabel', { weekday: 'Thursday', date: 1, day: 'Lower A' })}, `) });
 
   test('the row says the weekday beside the date, and its first two moves with how many more', async () => {
     mockData = withThree();
@@ -334,7 +334,7 @@ describe("this week's rows open in place (ADR-110 #1)", () => {
     mockData = withProgram({ days: [PROGRAM.days[0], THREE, friday], week: [PROGRAM.week![0], THREE_WEEK, FRIDAY] });
     await show();
     await screen.findByText(t('train.thisWeek'));
-    const fridayRow = () => screen.getByRole('button', { name: t('train.dayRowLabel', { weekday: 'Friday', date: 2, day: 'Full body A' }) });
+    const fridayRow = () => screen.getByRole('button', { name: new RegExp(`^${t('train.dayRowLabel', { weekday: 'Friday', date: 2, day: 'Full body A' })}, `) });
     await fireEvent.press(row());
     await fireEvent.press(fridayRow());
     expect(fridayRow()).toHaveProp('accessibilityState', expect.objectContaining({ expanded: true }));
@@ -470,7 +470,7 @@ test("today's card is the session the server put on today, by its day's name: ea
   // The split from the days' names, and how many days.
   expect(screen.getByText('Upper / Lower · 2 days')).toBeTruthy();
   // The rest of the week below, on the weekday of its date; the other day's moves are not today's.
-  expect(screen.getByRole('button', { name: t('train.dayRowLabel', { weekday: 'Thursday', date: 1, day: 'Lower A' }) })).toBeTruthy();
+  expect(screen.getByRole('button', { name: new RegExp(`^${t('train.dayRowLabel', { weekday: 'Thursday', date: 1, day: 'Lower A' })}, `) })).toBeTruthy();
   // Its row names its moves (ADR-110 #1); they are not today's: Squat once, on the row, not on the card.
   expect(screen.getAllByText('Squat')).toHaveLength(1);
 });
@@ -603,7 +603,7 @@ test('moved sessions are marked in the week; today is rest, and the card does no
   await show();
   expect(await screen.findByText('Rest')).toBeTruthy();
   expect(screen.getAllByText(t('train.moved'))).toHaveLength(2);
-  expect(screen.getByRole('button', { name: t('train.dayRowLabel', { weekday: 'Wednesday', date: 30, day: 'Upper A' }) })).toBeTruthy();
+  expect(screen.getByRole('button', { name: new RegExp(`^${t('train.dayRowLabel', { weekday: 'Wednesday', date: 30, day: 'Upper A' })}, `) })).toBeTruthy();
   expect(screen.queryByText(/Moved to/)).toBeNull();
   expect(screen.queryByText(/Then:/)).toBeNull();
   expect(screen.queryByText('Start workout')).toBeNull();

@@ -63,9 +63,12 @@ export default function TrainScreen() {
     { afterSaves: true },
   );
 
+  // The row of the week opened in place (ADR-110 #1): closed again when the week is read again, so a day the program no
+  // longer has (or one put back later) never opens by itself.
+  const [opened, setOpened] = useState<{ day: string; over: typeof data } | null>(null);
+  const openWeekDay = opened !== null && opened.over === data ? opened.day : null;
   // The program the server just answered (an undo, the full workout back), shown until the tab reads again.
   const [answered, setAnswered] = useState<{ program: Schemas['Program']; over: typeof data } | null>(null);
-  const [openWeekDay, setOpenWeekDay] = useState<string | null>(null);
   const read = data?.program.state === 'ready' ? data.program.value : null;
   const program = answered !== null && answered.over === data ? answered.program : read;
   const moves = movesOf(data, data?.own ?? []);
@@ -255,7 +258,7 @@ export default function TrainScreen() {
               past={program.today !== undefined && row.session.date < program.today}
               done={sessionDone(program, row, data?.records ?? [])}
               cardio={program.cardio?.sessions.some((s) => s.weekday === row.weekday) === true}
-              onToggle={() => setOpenWeekDay((open) => (open === row.day.id ? null : row.day.id))}
+              onToggle={() => setOpened(openWeekDay === row.day.id ? null : { day: row.day.id, over: data })}
               onEdit={() => editDay(row.day.id)}
               onStart={pick && startable(program, row, data?.records ?? []) ? () => start(row.day.id) : undefined}
             />
