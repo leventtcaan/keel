@@ -7092,6 +7092,23 @@ tasks:
       - "Değerlendirme seti önce/sonra PR'da"
     tests: ["./gradlew test", "./gradlew foodSearchEval"]
     refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md"]
+  - id: K-1330
+    title: "\"Foods you avoid\" kalkar: Ayarlar satırı, arama işareti, öneri süzmesi; saklı listeler silinir, onay metni 6"
+    milestone: M12
+    module: nutrition
+    type: chore
+    size: M
+    status: doing
+    depends_on: []
+    why: "Levent 30 Kas: bölüm dağınık, bağlı mı belli değil. Kodda: motor okumuyor, öneriler kullanıcının kendi geçmişinden, arama işareti düz metin eşlemesiyle ters sonuç veriyor (ADR-130, ADR-098 #4)"
+    acceptance:
+      - "Profil PUT'u food.avoid taşısa da saklamaz, GET döndürmez; göç kolonu düşürür (test)"
+      - "Arama/barkod/kendi yiyecek yanıtında avoided yok; sık/son yenenler ve Kalana uyanlar profil okumaz (test)"
+      - "Ayarlar'da Foods you avoid satırı ve sayfası yok; arama satırında işaret yok (test)"
+      - "HEALTH_DATA metni sürüm 6, foods you avoid saymaz, covers [5]; privacy.md ve veri envanteri güncel (test)"
+      - "Simülatörde önce/sonra Ayarlar; 1.0.1'e girer (yeni production derlemesi)"
+    tests: ["./gradlew test", "jest", "tools/anayasa-denetimi.sh", "simülatör"]
+    refs: ["plan/kararlar/ADR-130-uzak-durulan-yiyecekler-kalkar.md", "plan/kararlar/ADR-098-iskelet-ve-veri-durustlugu.md"]
 
   - id: K-1261
     title: "Fotoğraf: istediğin iki günü karşılaştırma ve zaman şeridi abonelikle; çekim, görme, silme ve bugünkü karşılaştırma ücretsiz"

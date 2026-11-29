@@ -262,7 +262,8 @@ class MealLoggingApiTests {
     }
 
     @Test
-    void aFoodTheProfileAvoidsIsMarkedInTheSearchNotHidden() throws Exception {
+    void aListOfFoodsToAvoidFromAnOlderAppMarksNothingInTheSearch() throws Exception {
+        // ADR-130: the mark went with the list; an older app may still send one.
         AccountId account = consenting();
         assertThat(send(account, "PUT", "/v1/profile", Map.of("goal", "LOSE_FAT", "sex", "MALE", "heightCm", 180, "birthYear", 1996,
                 "programChoice", "BUILD_ONE_FOR_ME", "units", "METRIC", "food", Map.of("avoid", List.of("cereal")),
@@ -271,8 +272,7 @@ class MealLoggingApiTests {
         List<Map<String, Object>> found = list(send(account, "POST", "/v1/foods/search", Map.of("q", "K1063 toasted")));
 
         assertThat(found).extracting(food -> food.get("id")).contains(CEREAL);
-        assertThat(found.stream().filter(food -> CEREAL.equals(food.get("id"))).findFirst().orElseThrow()).containsEntry("avoided", true);
-        assertThat(list(send(account, "POST", "/v1/foods/search", Map.of("q", "K1063 chicken"))).getFirst()).doesNotContainKey("avoided");
+        assertThat(found).allSatisfy(food -> assertThat(food).doesNotContainKey("avoided"));
     }
 
     // ── helpers ─────────────────────────────────────────────────────────────────────────────────────────

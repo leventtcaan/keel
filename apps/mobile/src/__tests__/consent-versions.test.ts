@@ -41,10 +41,15 @@ function serverCovers(): Record<string, string[]> {
 }
 
 test('the earlier Apple Health text still stands (Levent, 29 Nov): the new one asks for less, so no one is asked again', () => {
-  expect(serverCovers()).toEqual({ APPLE_HEALTH: ['1-draft'] });
+  expect(serverCovers()).toEqual({ HEALTH_DATA: ['5'], APPLE_HEALTH: ['1-draft'] });
   expect(coveredVersions('APPLE_HEALTH')).toEqual(['1-draft']);
-  expect(coveredVersions('HEALTH_DATA')).toEqual([]);
   expect(coveredVersions('THIRD_PARTY_AI')).toEqual([]);
+});
+
+test('the health data text 5 still stands for 6 (ADR-130): 6 no longer keeps the foods to avoid, so no one is asked again', () => {
+  expect(coveredVersions('HEALTH_DATA')).toEqual(['5']);
+  expect(t('consent.health_data.points.collected')).not.toMatch(/avoid/i);
+  expect(tr.consent.health_data.covers).toBe('5');
 });
 
 test('a grant to a covered earlier text reads as given, not OUTDATED; any other earlier text is OUTDATED', async () => {
@@ -110,7 +115,7 @@ test('the health data text: sick and pain are health data, traveling, a busy wee
 
 test('nothing of the paragraph is dropped: what is kept, what for, never sold, export and delete, imports, withdrawal (K-1032)', () => {
   const kept = t('consent.health_data.points.collected');
-  for (const what of ['weight', 'waist', 'steps', 'sleep', 'active energy', 'progress photos', 'the look you pick', 'meals and recipes', 'plan', 'check-in answers', 'foods you avoid']) {
+  for (const what of ['weight', 'waist', 'steps', 'sleep', 'active energy', 'progress photos', 'the look you pick', 'meals and recipes', 'plan', 'check-in answers']) {
     expect(kept).toContain(what);
   }
   expect(t('consent.health_data.points.scope')).toMatch(/importing past workouts[^.]*another app[^.]*consent[^.]*weight/i);
@@ -124,14 +129,14 @@ test('nothing of the paragraph is dropped: what is kept, what for, never sold, e
   expect(purpose).toMatch(/export or delete[^.]*any time/i);
 });
 
-test('a new text is a new version (GDPR Art. 7(1)): version 5, so a yes to version 4 is asked again', () => {
-  expect(consentVersion('HEALTH_DATA')).toBe('5');
+test('a new text is a new version (GDPR Art. 7(1)): version 6 (ADR-130), so a yes to version 4 is asked again', () => {
+  expect(consentVersion('HEALTH_DATA')).toBe('6');
 });
 
 test('a grant the server holds to version 4 reads OUTDATED: not given, asked again, to the text shown now', async () => {
   const answer = { data: [{ kind: 'HEALTH_DATA', status: 'GRANTED', textVersion: '4' }], response: new Response(null, { status: 200 }) };
   expect(await loadConsents({ GET: async () => answer } as never)).toEqual({ HEALTH_DATA: 'OUTDATED' });
-  const current = { data: [{ kind: 'HEALTH_DATA', status: 'GRANTED', textVersion: '5' }], response: new Response(null, { status: 200 }) };
+  const current = { data: [{ kind: 'HEALTH_DATA', status: 'GRANTED', textVersion: '6' }], response: new Response(null, { status: 200 }) };
   expect(await loadConsents({ GET: async () => current } as never)).toEqual({ HEALTH_DATA: 'GRANTED' });
 });
 

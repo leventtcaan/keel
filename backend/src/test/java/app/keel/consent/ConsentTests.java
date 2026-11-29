@@ -138,10 +138,22 @@ class ConsentTests {
         assertThat(list(account)).filteredOn(c -> "HEALTH_DATA".equals(c.get("kind"))).singleElement()
                 .satisfies(c -> assertThat(c).containsEntry("status", "GRANTED").containsEntry("textVersion", "4"));
         assertThat(put(account, "HEALTH_DATA", Map.of("textVersion", "4"))).hasStatus(400);
-        assertThat(put(account, "HEALTH_DATA", Map.of("textVersion", "5"))).hasStatusOk();
+        assertThat(put(account, "HEALTH_DATA", Map.of("textVersion", ConsentTextVersions.HEALTH_DATA))).hasStatusOk();
         assertThat(gate.granted(account, ConsentKind.HEALTH_DATA)).isTrue();
         assertThat(list(account)).filteredOn(c -> "HEALTH_DATA".equals(c.get("kind"))).singleElement()
-                .satisfies(c -> assertThat(c).containsEntry("textVersion", "5"));
+                .satisfies(c -> assertThat(c).containsEntry("textVersion", ConsentTextVersions.HEALTH_DATA));
+    }
+
+    @Test
+    void aYesToVersion5OfTheHealthTextStillHoldsForVersion6() throws Exception {
+        // ADR-130: version 6 no longer keeps the foods to avoid; 5 asked for more, so a yes to it stands (keel.consent.covers).
+        // A new yes still names the text shown now.
+        AccountId account = TestSessions.newAccount();
+        insert(account, "HEALTH_DATA", "5", null, null);
+
+        assertThat(gate.granted(account, ConsentKind.HEALTH_DATA)).isTrue();
+        assertThat(put(account, "HEALTH_DATA", Map.of("textVersion", "5"))).hasStatus(400);
+        assertThat(put(account, "HEALTH_DATA", Map.of("textVersion", "6"))).hasStatusOk();
     }
 
     @Test

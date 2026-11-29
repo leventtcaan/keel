@@ -121,8 +121,8 @@ describe('the walk: the screens a user goes through today', () => {
     expect([...walked].sort()).toEqual([...SCREENS].sort());
   });
 
-  test('the foods to avoid, photos, what to expect and Apple Health are off every walk (ADR-069 #3, ADR-072 #8)', () => {
-    expect(RETIRED_STEPS).toEqual(['foods', 'photos', 'expectations', 'appleHealth']);
+  test('photos, what to expect and Apple Health are off every walk (ADR-069 #3, ADR-072 #8); the foods to avoid went (ADR-130)', () => {
+    expect(RETIRED_STEPS).toEqual(['photos', 'expectations', 'appleHealth']);
     for (const step of RETIRED_STEPS) expect(SCREENS as readonly string[]).not.toContain(step);
   });
 });

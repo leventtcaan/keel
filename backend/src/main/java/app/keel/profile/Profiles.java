@@ -34,14 +34,6 @@ public class Profiles {
     }
 
     /**
-     * The foods the user said they cannot eat (K-507: never offered). May be health data — an allergy, coeliac disease
-     * (ADR-027 #14): read only behind the HEALTH_DATA consent, as the profile keeps it.
-     */
-    public List<String> foodsAvoided(AccountId account) {
-        return store.find(account).map(ProfileController.Profile::food).map(ProfileController.Food::avoid).map(List::copyOf).orElse(List.of());
-    }
-
-    /**
      * When onboarding finished (K-990, ADR-077 Ek 2): the profile's first save. Empty without a profile, and for a profile
      * saved before this was kept — the first week of those counts from the account's first sign-in.
      */

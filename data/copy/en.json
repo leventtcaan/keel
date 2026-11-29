@@ -1467,7 +1467,6 @@
       "clear": "Clear search",
       "createNamed": "Create \"{name}\"",
       "createNamedSpoken": "Create \"{name}\" as your own food",
-      "avoided": "You avoid this",
       "per100gSingle": "{kcal} kcal per 100 g",
       "per100gShort": "per 100 g",
       "portionLine": "{portion} · {numbers}",
@@ -2265,7 +2264,8 @@
       "fullText": "Read the full text"
     },
     "health_data": {
-      "version": "5",
+      "version": "6",
+      "covers": "5",
       "title": "Your health data, for your coaching",
       "headings": {
         "collected": "What we keep",
@@ -2274,7 +2274,7 @@
         "scope": "What it covers"
       },
       "points": {
-        "collected": "Your weight, waist, steps, sleep and active energy, what you conclude from your progress photos and the look you pick, your meals and recipes, your plan and check-in answers, what you tell the app about being sick or in pain, and the foods you avoid are health data.",
+        "collected": "Your weight, waist, steps, sleep and active energy, what you conclude from your progress photos and the look you pick, your meals and recipes, your plan and check-in answers, and what you tell the app about being sick or in pain are health data.",
         "purpose": "We use your health data to make your weekly calls and show your progress. We also count, in totals across all users and never per person or by value, whether the coaching works. We never sell it or use it for ads. You can export or delete it at any time.",
         "withdraw": "You can withdraw this consent in Settings: your health data is then deleted for good, with your past calls, except your training log, which isn't health data and stays. The calls stop until you allow it again.",
         "scope": "Importing past workouts from another app also needs this consent, as they can carry your weight. Telling the app you are traveling, in a busy week or at a new gym isn't health data and needs no consent: if you withdraw, it stays, and it goes only with your account."
@@ -3153,12 +3153,6 @@
       "ACTIVE": "On my feet a lot",
       "VERY_ACTIVE": "Physical work"
     },
-    "foods": {
-      "title": "Anything you don't eat?",
-      "label": "Foods you don't or can't eat",
-      "hint": "Optional. Separate them with commas.",
-      "note": "Kept with your health data, because a food you can't eat can say something about your health."
-    },
     "photos": {
       "title": "Your photos stay on your phone",
       "local": {
@@ -3711,32 +3705,6 @@
       "isolation": "Isolation moves",
       "lessLabel": "{what}: {seconds} seconds shorter",
       "moreLabel": "{what}: {seconds} seconds longer"
-    },
-    "food": {
-      "title": "Food",
-      "avoid": "Foods you avoid",
-      "none": "None",
-      "count": "{count} foods",
-      "locked": "Needs your OK for health data",
-      "unread": "Couldn't load",
-      "label": "A food you avoid",
-      "add": "Add",
-      "addOwn": "Add your own",
-      "save": "Save",
-      "failed": "Couldn't save that. Try again.",
-      "common": {
-        "pork": "Pork",
-        "beef": "Beef",
-        "shellfish": "Shellfish",
-        "fish": "Fish",
-        "dairy": "Dairy",
-        "eggs": "Eggs",
-        "gluten": "Gluten",
-        "nuts": "Nuts",
-        "peanuts": "Peanuts",
-        "soy": "Soy",
-        "alcohol": "Alcohol"
-      }
     },
     "profile": {
       "title": "About you",

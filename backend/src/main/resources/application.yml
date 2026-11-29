@@ -348,12 +348,14 @@ keel:
   # The consent texts the app shows now (data/copy/en.json › consent.*, K-204); "-draft" until the product owner approves (HEALTH_DATA: ADR-059).
   consent:
     versions:
-      HEALTH_DATA: 5
+      HEALTH_DATA: 6
       APPLE_HEALTH: 2
       THIRD_PARTY_AI: 2-draft
     # Earlier texts a grant still stands for: they asked for more than the current one (the product owner, 29 Nov; Apple Health 2 reads
-    # steps and weight only, 1-draft also sleep, active energy and workouts). The phone reads the same list (en.json › covers).
+    # steps and weight only, 1-draft also sleep, active energy and workouts; health data 6 no longer keeps the foods to avoid, 5 did,
+    # ADR-130). The phone reads the same list (en.json › covers).
     covers:
+      HEALTH_DATA: [5]
       APPLE_HEALTH: [1-draft]
 # V3 (K-215): failures are logged by SafeLog, by type and code location only. The container's and Spring MVC's own
 # loggers would print an exception's message, which may hold what the request carried; and the fallback error body

@@ -92,16 +92,16 @@ class ProfileStore {
         ProfileController.Food food = profile.food();
         jdbc.sql("""
                 insert into profile.profile (account_id, goal, sex, height_cm, birth_year, activity_level, experience, program_choice, units,
-                    training_days, usual_training_time, sessions_last_month, check_in_day, time_zone, food_avoid, budget_note, updated_at,
+                    training_days, usual_training_time, sessions_last_month, check_in_day, time_zone, budget_note, updated_at,
                     training_days_since, onboarded_at)
                 values (:account, :goal, :sex, :height, :born, :activity, :experience, :program, :units, :days, :time, :sessions, :checkIn, :zone,
-                    :avoid, :budget, :now, :now, :now)
+                    :budget, :now, :now, :now)
                 on conflict (account_id) do update set goal = excluded.goal, sex = excluded.sex, height_cm = excluded.height_cm,
                     birth_year = excluded.birth_year, activity_level = excluded.activity_level, experience = excluded.experience,
                     program_choice = excluded.program_choice,
                     units = excluded.units, training_days = excluded.training_days, usual_training_time = excluded.usual_training_time,
                     sessions_last_month = excluded.sessions_last_month, check_in_day = excluded.check_in_day,
-                    time_zone = excluded.time_zone, food_avoid = excluded.food_avoid, budget_note = excluded.budget_note,
+                    time_zone = excluded.time_zone, budget_note = excluded.budget_note,
                     updated_at = excluded.updated_at,
                     training_days_since = case
                         when array(select unnest(profile.training_days) order by 1) = array(select unnest(excluded.training_days) order by 1)
@@ -115,13 +115,11 @@ class ProfileStore {
                 .param("time", schedule.usualTrainingTime())
                 .param("sessions", schedule.sessionsLastMonth() == null ? null : schedule.sessionsLastMonth().name())
                 .param("checkIn", schedule.checkInDay().name()).param("zone", schedule.timeZone())
-                .param("avoid", food == null || food.avoid() == null ? null : food.avoid().toArray(String[]::new))
                 .param("budget", food == null ? null : food.budgetNote())
                 .param("now", clock.instant().atOffset(ZoneOffset.UTC)).update();
     }
 
     private static ProfileController.Profile read(ResultSet row) throws SQLException {
-        List<String> avoid = strings(row.getArray("food_avoid"));
         String budget = row.getString("budget_note");
         return new ProfileController.Profile(Goal.valueOf(row.getString("goal")), Sex.valueOf(row.getString("sex")),
                 row.getInt("height_cm"), row.getInt("birth_year"), optionalEnum(Activity.class, row.getString("activity_level")),
@@ -131,7 +129,7 @@ class ProfileStore {
                         row.getString("usual_training_time"),
                         optionalEnum(ProfileController.SessionsLastMonth.class, row.getString("sessions_last_month")),
                         DayOfWeek.valueOf(row.getString("check_in_day")), row.getString("time_zone")),
-                avoid == null && budget == null ? null : new ProfileController.Food(avoid, budget),
+                budget == null ? null : new ProfileController.Food(null, budget),
                 ProfileController.Units.valueOf(row.getString("units")));
     }
 

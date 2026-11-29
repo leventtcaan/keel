@@ -57,7 +57,7 @@ class ProfileApiTests {
                 "units", "METRIC",
                 "schedule", Map.of("trainingDays", List.of("MONDAY", "TUESDAY", "THURSDAY", "FRIDAY"), "usualTrainingTime", "18:30",
                         "sessionsLastMonth", "TWO_TO_THREE", "checkInDay", "MONDAY", "timeZone", "Europe/Istanbul"),
-                "food", Map.of("avoid", List.of("mushrooms"), "budgetNote", "student budget")));
+                "food", Map.of("budgetNote", "student budget")));
         profile.put("activityLevel", "LOW_ACTIVE");
         return profile;
     }
@@ -237,72 +237,22 @@ class ProfileApiTests {
     }
 
     @Test
-    void theFoodsOneCannotEatAreKeptAndReadOnlyWithTheHealthDataConsent() throws Exception {
-        // ADR-027 #14: an allergy or coeliac disease is health data (GDPR Art. 9).
+    void aListOfFoodsToAvoidFromAnOlderAppIsDroppedAndNeedsNoConsent() throws Exception {
+        // ADR-130: the foods to avoid are no longer kept. An app already out still sends them; the rest of the profile is kept.
+        Map<String, Object> olderApp = onboarding();
+        olderApp.put("food", Map.of("avoid", List.of("mushrooms"), "budgetNote", "student budget"));
         AccountId noConsent = TestSessions.newAccount();
-        assertThat(put(noConsent, onboarding())).hasStatus(403).bodyJson().extractingPath("$.code").isEqualTo("CONSENT_REQUIRED");
-        Map<String, Object> nothingToAvoid = onboarding();
-        nothingToAvoid.put("food", Map.of("budgetNote", "student budget"));
-        assertThat(put(noConsent, nothingToAvoid)).as("no foods to avoid, no health data").hasStatusOk();
-        Map<String, Object> emptyList = onboarding();
-        emptyList.put("food", Map.of("avoid", List.of(), "budgetNote", "student budget"));
-        assertThat(put(noConsent, emptyList)).as("an empty list is nothing to avoid").hasStatusOk();
+        assertThat(put(noConsent, olderApp)).hasStatusOk().bodyJson().extractingPath("$.food").isEqualTo(Map.of("budgetNote", "student budget"));
+        assertThat((Map<String, Object>) read(get(noConsent)).get("food")).doesNotContainKey("avoid").containsEntry("budgetNote", "student budget");
 
         AccountId account = consenting();
-        put(account, onboarding());
-        assertThat((Map<String, Object>) read(get(account)).get("food")).containsEntry("avoid", List.of("mushrooms"));
-        mvc.delete().uri("/v1/consents/HEALTH_DATA?confirmDataDeletion=true").header("Authorization", TestSessions.bearer(context, account))
-                .exchange();
-
+        assertThat(put(account, olderApp)).hasStatusOk();
         assertThat((Map<String, Object>) read(get(account)).get("food")).doesNotContainKey("avoid").containsEntry("budgetNote", "student budget");
-    }
 
-    @Test
-    void withoutTheConsentAPutLeavesTheStoredFoodsToAvoidAlone() throws Exception {
-        // ADR-030 #27: settings PUT the whole profile; a user whose consent is not in force cannot see the list, so a PUT
-        // without it is not a wish to empty it. Here the consent was given to a text since revised: closed, not withdrawn.
-        AccountId account = consenting();
-        put(account, onboarding());
-        jdbc.sql("""
-                insert into consent.consent_event (id, account_id, kind, action, text_version, occurred_at)
-                values (gen_random_uuid(), :account, 'HEALTH_DATA', 'GRANTED', '0-revised', now() + interval '1 second')""")
-                .param("account", account.value()).update();
-        Map<String, Object> noList = onboarding();
-        noList.put("food", Map.of("budgetNote", "student budget"));
-        Map<String, Object> emptyList = onboarding();
-        emptyList.put("food", Map.of("avoid", List.of(), "budgetNote", "student budget"));
-        Map<String, Object> noFood = onboarding();
-        noFood.remove("food");
-
-        assertThat(put(account, noList)).hasStatusOk();
-        assertThat(put(account, emptyList)).hasStatusOk();
-        assertThat(put(account, noFood)).hasStatusOk();
-
-        assertThat(mvc.put().uri("/v1/consents/HEALTH_DATA").header("Authorization", TestSessions.bearer(context, account))
-                .contentType(MediaType.APPLICATION_JSON).content("{\"textVersion\":\"" + ConsentTextVersions.HEALTH_DATA + "\"}").exchange()).hasStatusOk();
-        assertThat((Map<String, Object>) read(get(account)).get("food")).containsEntry("avoid", List.of("mushrooms"));
-    }
-
-    @Test
-    void withTheConsentAPutReplacesTheListAndAWithdrawalDeletesIt() throws Exception {
-        AccountId account = consenting();
-        put(account, onboarding());
-        Map<String, Object> emptyList = onboarding();
-        emptyList.put("food", Map.of("avoid", List.of(), "budgetNote", "student budget"));
-        assertThat(put(account, emptyList)).hasStatusOk();
-        assertThat((Map<String, Object>) read(get(account)).get("food")).containsEntry("avoid", List.of());
-
-        put(account, onboarding());
-        assertThat(mvc.delete().uri("/v1/consents/HEALTH_DATA?confirmDataDeletion=true").header("Authorization", TestSessions.bearer(context, account))
-                .exchange()).hasStatusOk();
-        consentAgain(account);
-
-        assertThat((Map<String, Object>) read(get(account)).get("food")).doesNotContainKey("avoid");
-    }
-
-    private void consentAgain(AccountId account) {
-        assertThat(mvc.put().uri("/v1/consents/HEALTH_DATA").header("Authorization", TestSessions.bearer(context, account))
-                .contentType(MediaType.APPLICATION_JSON).content("{\"textVersion\":\"" + ConsentTextVersions.HEALTH_DATA + "\"}").exchange()).hasStatusOk();
+        Map<String, Object> onlyAvoid = onboarding();
+        onlyAvoid.put("food", Map.of("avoid", List.of("mushrooms")));
+        assertThat(put(account, onlyAvoid)).hasStatusOk();
+        assertThat(read(get(account))).as("nothing of the food is kept").doesNotContainKey("food");
     }
 
     private AccountId consenting() {

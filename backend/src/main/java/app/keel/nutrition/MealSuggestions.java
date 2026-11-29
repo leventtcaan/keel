@@ -8,14 +8,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Function;
-import java.util.regex.Pattern;
 
 /**
  * What the day can still hold (K-507, Ö-17: not a number left — what to eat): the foods the user eats, from their own
- * meals, each in the amount they usually have — the most eaten first, then the most recent; never a food they said they
- * cannot eat: any name holding what they wrote, part of a word too ("nut" is in "Walnuts" and "Peanut butter" — an allergy
- * reads wide; leaving out an eggplant for "egg" costs a suggestion, nothing more). Pure: the meals and the list come in; the server estimates each from the
+ * meals, each in the amount they usually have — the most eaten first, then the most recent. They are the user's own
+ * foods, so none is held back (the foods to avoid went, ADR-130). Pure: the meals come in; the server estimates each from the
  * database (U1) and keeps those that fit.
  */
 final class MealSuggestions {
@@ -32,25 +29,17 @@ final class MealSuggestions {
     }
 
     /**
-     * The foods the user ate lately, each once, freshest first (K-1025); never one they cannot eat (as {@link #usual} reads it).
+     * The foods the user ate lately, each once, freshest first (K-1025).
      * With a slot, the foods last had in that slot come first, in the amount of that time and freshest of those, then the rest
      * by their latest time: the list is not short because of the slot.
      */
-    static List<Recent> recent(List<MealStore.Meal> meals, Optional<MealStore.Slot> slot, List<String> avoid, Function<String, List<String>> alsoNamed) {
-        Map<String, Boolean> left = new LinkedHashMap<>();
+    static List<Recent> recent(List<MealStore.Meal> meals, Optional<MealStore.Slot> slot) {
         Map<String, Seen> latest = new LinkedHashMap<>();
         Map<String, Seen> latestInSlot = new LinkedHashMap<>();
-        // Nothing to avoid, nothing to look up: a recipe's ingredients are not read for a list that can exclude nothing.
-        boolean somethingToAvoid = avoid.stream().anyMatch(word -> !word.isBlank());
         for (MealStore.Meal meal : meals) {
             for (FoodEstimator.EstimatedItem item : meal.items()) {
                 // A quick add has no food behind it: nothing to offer again.
                 if (FoodEstimator.QUICK.equals(item.foodId())) {
-                    continue;
-                }
-                boolean avoided = somethingToAvoid && left.computeIfAbsent(item.foodId(), id -> avoids(item.name(), avoid)
-                        || alsoNamed.apply(id).stream().anyMatch(name -> avoids(name, avoid)));
-                if (avoided) {
                     continue;
                 }
                 Seen seen = new Seen(item, meal.eatenAt());
@@ -77,21 +66,17 @@ final class MealSuggestions {
     private MealSuggestions() {
     }
 
-    /**
-     * The usual foods; {@code alsoNamed} gives the other names a food goes by — a recipe's ingredients (K-507 review: a
-     * recipe named "Morning bowl" holds walnuts) — each read against the list as its own name is.
-     */
-    static List<Usual> usual(List<MealStore.Meal> meals, List<String> avoid, Function<String, List<String>> alsoNamed) {
-        return usual(meals, Optional.empty(), avoid, alsoNamed);
+    /** The usual foods of every slot. */
+    static List<Usual> usual(List<MealStore.Meal> meals) {
+        return usual(meals, Optional.empty());
     }
 
     /**
      * The usual foods of one slot (Evre 7, "Usually at breakfast"): only the meals had in that slot count, so a food has the amount and
      * the times it had there. A slot nobody ate in has none (unlike {@link #recent}, nothing falls back to the other slots).
      */
-    static List<Usual> usual(List<MealStore.Meal> meals, Optional<MealStore.Slot> slot, List<String> avoid, Function<String, List<String>> alsoNamed) {
+    static List<Usual> usual(List<MealStore.Meal> meals, Optional<MealStore.Slot> slot) {
         Map<String, List<Seen>> byFood = new LinkedHashMap<>();
-        Map<String, Boolean> left = new LinkedHashMap<>();
         for (MealStore.Meal meal : meals) {
             if (slot.isPresent() && meal.slot() != slot.get()) {
                 continue;
@@ -101,25 +86,15 @@ final class MealSuggestions {
                 if (FoodEstimator.QUICK.equals(item.foodId())) {
                     continue;
                 }
-                boolean avoided = left.computeIfAbsent(item.foodId(), id -> avoids(item.name(), avoid)
-                        || alsoNamed.apply(id).stream().anyMatch(name -> avoids(name, avoid)));
-                if (!avoided) {
-                    byFood.computeIfAbsent(item.foodId(), id -> new ArrayList<>()).add(new Seen(item, meal.eatenAt()));
-                }
+                byFood.computeIfAbsent(item.foodId(), id -> new ArrayList<>()).add(new Seen(item, meal.eatenAt()));
             }
         }
-        return byFood.values().stream().map(MealSuggestions::usual)
+        return byFood.values().stream().map(MealSuggestions::usualOf)
                 .sorted(Comparator.comparingInt(Usual::times).reversed().thenComparing(Usual::last, Comparator.reverseOrder())).toList();
     }
 
-    /** Whether a name holds any of the words the user said they cannot eat — part of a word too, any case. */
-    static boolean avoids(String name, List<String> avoid) {
-        return avoid.stream().filter(word -> !word.isBlank())
-                .anyMatch(word -> Pattern.compile(Pattern.quote(word.strip()), Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE).matcher(name).find());
-    }
-
     /** One food's usual amount: the quantity and unit had most often, the latest of them on a tie; always as estimated. */
-    private static Usual usual(List<Seen> seen) {
+    private static Usual usualOf(List<Seen> seen) {
         Map<String, List<Seen>> byAmount = new LinkedHashMap<>();
         for (Seen one : seen) {
             byAmount.computeIfAbsent(one.item().amount().quantity().stripTrailingZeros().toPlainString() + " "

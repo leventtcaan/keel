@@ -267,13 +267,14 @@ describe('a result row', () => {
     expect(screen.getByLabelText(t('food.macro.spoken', { protein: 6, carbs: 0, fat: 5 }))).toBeOnTheScreen();
   });
 
-  test('a product says its brand with the portion; a food the profile avoids is marked, not hidden; a food of the person\'s own is badged', async () => {
+  test('a product says its brand with the portion; a food of the person\'s own is badged; no row is marked as avoided (ADR-130)', async () => {
+    // An older server could still send `avoided`: the phone shows no mark for it.
     mockSearch = async () => ok([{ ...LARGE_EGG, brand: 'Happy Hens', avoided: true, own: true }]);
     await show();
     await type('egg');
     await wait(DELAY);
     expect(screen.getByText('Happy Hens · 1 large')).toBeOnTheScreen();
-    expect(screen.getByText(t('meal.search.avoided'))).toBeOnTheScreen();
+    expect(screen.queryByText(/avoid/i)).toBeNull();
     expect(screen.getByText(t('meal.row.own'))).toBeOnTheScreen();
   });
 

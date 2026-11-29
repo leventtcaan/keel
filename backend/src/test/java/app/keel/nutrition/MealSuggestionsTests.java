@@ -38,7 +38,7 @@ class MealSuggestionsTests {
                 meal(9, item("rice", "Rice, white, cooked", "150", "g"), item("egg", "Egg, whole", "2", "piece")),
                 meal(5, item("rice", "Rice, white, cooked", "200", "g")),
                 meal(3, item("rice", "Rice, white, cooked", "150", "g"), item("yogurt", "Yogurt, greek", "1", "cup")),
-                meal(1, item("egg", "Egg, whole", "2", "piece"))), List.of(), id -> List.of());
+                meal(1, item("egg", "Egg, whole", "2", "piece"))));
 
         assertThat(usual).extracting(MealSuggestions.Usual::foodId).containsExactly("rice", "egg", "yogurt");
         assertThat(usual.getFirst().amount().quantity()).isEqualByComparingTo("150");
@@ -49,26 +49,18 @@ class MealSuggestionsTests {
     @Test
     void aTieInAmountsGoesToTheMostRecent() {
         List<MealSuggestions.Usual> usual = MealSuggestions.usual(List.of(
-                meal(6, item("oats", "Oats", "1", "cup")), meal(2, item("oats", "Oats", "80", "g"))), List.of(), id -> List.of());
+                meal(6, item("oats", "Oats", "1", "cup")), meal(2, item("oats", "Oats", "80", "g"))));
         assertThat(usual.getFirst().amount().unit()).isEqualTo("g");
     }
 
     @Test
-    void aFoodTheUserCannotEatIsNeverOfferedByAnyPartOfItsName() {
-        // An allergy reads wide: "nut" leaves out walnuts and peanut butter; a case or a plural changes nothing.
-        List<MealSuggestions.Usual> usual = MealSuggestions.usual(List.of(meal(1, item("pb", "Peanut butter, smooth", "2", "tablespoon"),
-                item("walnut", "Walnuts, chopped", "30", "g"), item("peas", "Peas, green", "80", "g"), item("milk", "Milk, whole", "200", "ml"))),
-                List.of("nut", "MILK", " "), id -> List.of());
-        assertThat(usual).extracting(MealSuggestions.Usual::foodId).containsExactly("peas");
-    }
+    void everyFoodTheUserAteIsOfferedWhateverItsNameARecipeToo() {
+        // ADR-130: the foods to avoid went; these are the user's own meals, so none is held back.
+        List<MealStore.Meal> meals = List.of(meal(1, item("pb", "Peanut butter, smooth", "2", "tablespoon"), item("recipe:1", "Morning bowl", "1", "portion"),
+                item("milk", "Milk, whole", "200", "ml")));
 
-    @Test
-    void aRecipeHoldingAFoodTheUserCannotEatIsNeverOfferedEither() {
-        // K-507 review: "Morning bowl" is its ingredients too.
-        List<MealSuggestions.Usual> usual = MealSuggestions.usual(List.of(meal(1, item("recipe:1", "Morning bowl", "1", "portion"),
-                item("rice", "Rice, white, cooked", "150", "g"))), List.of("nut"),
-                id -> id.equals("recipe:1") ? List.of("Oats, rolled", "Walnuts, chopped") : List.of());
-        assertThat(usual).extracting(MealSuggestions.Usual::foodId).containsExactly("rice");
+        assertThat(MealSuggestions.usual(meals)).extracting(MealSuggestions.Usual::foodId).containsExactlyInAnyOrder("pb", "recipe:1", "milk");
+        assertThat(ids(MealSuggestions.recent(meals, Optional.empty()))).containsExactlyInAnyOrder("pb", "recipe:1", "milk");
     }
 
     // ── recent foods (K-1025) ───────────────────────────────────────────────────────────────────────────────
@@ -88,7 +80,7 @@ class MealSuggestionsTests {
                 meal(9, item("rice", "Rice, white, cooked", "150", "g"), item("egg", "Egg, whole", "2", "piece")),
                 meal(5, item("rice", "Rice, white, cooked", "200", "g")),
                 meal(3, item("yogurt", "Yogurt, greek", "1", "cup")),
-                meal(1, item("egg", "Egg, whole", "3", "piece"))), Optional.empty(), List.of(), id -> List.of());
+                meal(1, item("egg", "Egg, whole", "3", "piece"))), Optional.empty());
 
         assertThat(ids(recent)).containsExactly("egg", "yogurt", "rice");
         assertThat(recent.getFirst().amount().quantity()).as("the last time, not the usual one").isEqualByComparingTo("3");
@@ -100,7 +92,7 @@ class MealSuggestionsTests {
     @Test
     void theMealsComeInAnyOrder() {
         List<MealSuggestions.Recent> recent = MealSuggestions.recent(List.of(meal(1, item("a", "A", "1", "g")), meal(7, item("b", "B", "1", "g")),
-                meal(3, item("c", "C", "1", "g"))), Optional.empty(), List.of(), id -> List.of());
+                meal(3, item("c", "C", "1", "g"))), Optional.empty());
 
         assertThat(ids(recent)).containsExactly("a", "c", "b");
     }
@@ -111,7 +103,7 @@ class MealSuggestionsTests {
                 meal(1, MealStore.Slot.DINNER, item("fish", "Fish", "150", "g")),
                 meal(2, MealStore.Slot.BREAKFAST, item("oats", "Oats", "60", "g")),
                 meal(4, MealStore.Slot.LUNCH, item("rice", "Rice", "150", "g")),
-                meal(6, MealStore.Slot.BREAKFAST, item("egg", "Egg", "2", "piece"))), Optional.of(MealStore.Slot.BREAKFAST), List.of(), id -> List.of());
+                meal(6, MealStore.Slot.BREAKFAST, item("egg", "Egg", "2", "piece"))), Optional.of(MealStore.Slot.BREAKFAST));
 
         // Breakfast foods first (oats 2 days ago, egg 6), then dinner and lunch by when they were last had.
         assertThat(ids(recent)).containsExactly("oats", "egg", "fish", "rice");
@@ -121,7 +113,7 @@ class MealSuggestionsTests {
     void aFoodHadInTheSlotIsOfferedInTheAmountOfItsLastTimeThereNotElsewhere() {
         List<MealSuggestions.Recent> recent = MealSuggestions.recent(List.of(
                 meal(1, MealStore.Slot.DINNER, item("yogurt", "Yogurt", "300", "g")),
-                meal(3, MealStore.Slot.BREAKFAST, item("yogurt", "Yogurt", "100", "g"))), Optional.of(MealStore.Slot.BREAKFAST), List.of(), id -> List.of());
+                meal(3, MealStore.Slot.BREAKFAST, item("yogurt", "Yogurt", "100", "g"))), Optional.of(MealStore.Slot.BREAKFAST));
 
         assertThat(recent).singleElement().satisfies(one -> {
             assertThat(one.amount().quantity()).isEqualByComparingTo("100");
@@ -129,7 +121,7 @@ class MealSuggestionsTests {
         });
         // Without a slot the same food is the dinner's, 300 g, a day ago.
         assertThat(MealSuggestions.recent(List.of(meal(1, MealStore.Slot.DINNER, item("yogurt", "Yogurt", "300", "g")),
-                meal(3, MealStore.Slot.BREAKFAST, item("yogurt", "Yogurt", "100", "g"))), Optional.empty(), List.of(), id -> List.of())
+                meal(3, MealStore.Slot.BREAKFAST, item("yogurt", "Yogurt", "100", "g"))), Optional.empty())
                 .getFirst().amount().quantity()).isEqualByComparingTo("300");
     }
 
@@ -137,7 +129,7 @@ class MealSuggestionsTests {
     void aSlotNobodyHasEatenInIsTheRecentFoodsAsWithoutOne() {
         List<MealStore.Meal> meals = List.of(meal(1, MealStore.Slot.LUNCH, item("rice", "Rice", "150", "g")), meal(2, MealStore.Slot.DINNER, item("fish", "Fish", "150", "g")));
 
-        assertThat(ids(MealSuggestions.recent(meals, Optional.of(MealStore.Slot.SNACK), List.of(), id -> List.of()))).containsExactly("rice", "fish");
+        assertThat(ids(MealSuggestions.recent(meals, Optional.of(MealStore.Slot.SNACK)))).containsExactly("rice", "fish");
     }
 
     @Test
@@ -148,26 +140,17 @@ class MealSuggestionsTests {
                 meal(3, MealStore.Slot.DINNER, item("rice", "Rice", "150", "g"), item("egg", "Egg", "3", "piece")),
                 meal(4, MealStore.Slot.DINNER, item("rice", "Rice", "150", "g")));
 
-        List<MealSuggestions.Usual> breakfast = MealSuggestions.usual(meals, Optional.of(MealStore.Slot.BREAKFAST), List.of(), id -> List.of());
+        List<MealSuggestions.Usual> breakfast = MealSuggestions.usual(meals, Optional.of(MealStore.Slot.BREAKFAST));
 
         assertThat(breakfast).extracting(MealSuggestions.Usual::foodId).as("only what was had at breakfast, the most often first").containsExactly("oats", "egg");
         assertThat(breakfast.get(1).amount().quantity()).as("the egg's amount at breakfast, not the dinner's 3").isEqualByComparingTo("2");
-        assertThat(MealSuggestions.usual(meals, Optional.of(MealStore.Slot.SNACK), List.of(), id -> List.of())).isEmpty();
-        assertThat(MealSuggestions.usual(meals, Optional.empty(), List.of(), id -> List.of())).hasSize(3);
+        assertThat(MealSuggestions.usual(meals, Optional.of(MealStore.Slot.SNACK))).isEmpty();
+        assertThat(MealSuggestions.usual(meals, Optional.empty())).hasSize(3);
     }
 
     @Test
     void noMealsIsNoRecentFoods() {
-        assertThat(MealSuggestions.recent(List.of(), Optional.of(MealStore.Slot.LUNCH), List.of(), id -> List.of())).isEmpty();
-    }
-
-    @Test
-    void recentFoodsNeverHoldOneTheUserCannotEatOrARecipeWithIt() {
-        List<MealSuggestions.Recent> recent = MealSuggestions.recent(List.of(meal(1, item("pb", "Peanut butter", "2", "tablespoon"),
-                item("recipe:1", "Morning bowl", "1", "portion"), item("peas", "Peas, green", "80", "g"))), Optional.empty(), List.of("NUT"),
-                id -> id.equals("recipe:1") ? List.of("Walnuts, chopped") : List.of());
-
-        assertThat(ids(recent)).containsExactly("peas");
+        assertThat(MealSuggestions.recent(List.of(), Optional.of(MealStore.Slot.LUNCH))).isEmpty();
     }
 
     @Test
@@ -175,25 +158,14 @@ class MealSuggestionsTests {
         // K-1063: a quick add has no food behind it; offering it would only fail when it is estimated again.
         List<MealStore.Meal> meals = List.of(meal(1, item("quick", "Quick add", "1", "serving"), item("rice", "Rice", "100", "g")));
 
-        assertThat(ids(MealSuggestions.recent(meals, Optional.empty(), List.of(), id -> List.of()))).containsExactly("rice");
-        assertThat(MealSuggestions.usual(meals, List.of(), id -> List.of())).extracting(MealSuggestions.Usual::foodId).containsExactly("rice");
-    }
-
-    @Test
-    void withNothingToAvoidNoRecipeIsLookedInto() {
-        java.util.function.Function<String, List<String>> never = id -> {
-            throw new AssertionError("a recipe's ingredients were read for a list that excludes nothing: " + id);
-        };
-        MealStore.Meal meals = meal(1, item("recipe:1", "Morning bowl", "1", "portion"));
-
-        assertThat(ids(MealSuggestions.recent(List.of(meals), Optional.empty(), List.of(), never))).containsExactly("recipe:1");
-        assertThat(ids(MealSuggestions.recent(List.of(meals), Optional.empty(), List.of(" ", ""), never))).containsExactly("recipe:1");
+        assertThat(ids(MealSuggestions.recent(meals, Optional.empty()))).containsExactly("rice");
+        assertThat(MealSuggestions.usual(meals)).extracting(MealSuggestions.Usual::foodId).containsExactly("rice");
     }
 
     @Test
     void aFoodTwiceInOneMealIsOfferedInTheAmountOfTheLastItem() {
         List<MealSuggestions.Recent> recent = MealSuggestions.recent(List.of(meal(1, item("rice", "Rice", "100", "g"), item("rice", "Rice", "150", "g"))),
-                Optional.empty(), List.of(), id -> List.of());
+                Optional.empty());
 
         assertThat(recent).singleElement().satisfies(one -> assertThat(one.amount().quantity()).isEqualByComparingTo("150"));
     }

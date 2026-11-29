@@ -2,8 +2,8 @@
  * Settings, grouped lists (K-982, K-1043, K-1062; ADR-070 #3, Ek 2 #2, #4; ADR-074 #4, ADR-036, ADR-069 #3, ADR-088 #3): the
  * groups in one order, each row going to the endpoint or the route that already does the work (Edit program, the workout
  * import, the profile, the consents, the subscription, the account), a chevron on a row only where it opens a page, and the
- * health rows locked while the health data consent is not given. The pages under Settings (`settings-detail`: foods you
- * avoid, your routine, the consents, Add to Apple Health, bringing in weigh-ins, data sources) are here too: they hold what
+ * health rows locked while the health data consent is not given. The pages under Settings (`settings-detail`: your
+ * routine, the consents, Add to Apple Health, bringing in weigh-ins, data sources) are here too: they hold what
  * Settings used to hold inline. The sections' own behaviour stays in their tests (settings-screen.test.tsx and the section files).
  */
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
@@ -15,6 +15,7 @@ import type { components } from '@/api/schema';
 import SettingsDetailScreen from '@/app/settings-detail';
 import SettingsSectionScreen from '@/app/settings-section';
 import { t } from '@/copy';
+import { isDetailPart } from '@/settings/detail';
 import { storeUnavailable } from '@/subscription/store';
 import type { Appearance } from '@/theme/appearance';
 import { ThemeProvider } from '@/theme/theme';
@@ -55,7 +56,7 @@ const PROFILE: Schemas['Profile'] = {
   activityLevel: 'LOW_ACTIVE',
   programChoice: 'BUILD_ONE_FOR_ME',
   schedule: { trainingDays: ['TUESDAY', 'THURSDAY'], checkInDay: 'MONDAY', timeZone: 'Europe/Istanbul' },
-  food: { avoid: ['peanuts', 'shellfish'], budgetNote: 'kept' },
+  food: { budgetNote: 'kept' },
   units: 'METRIC',
 };
 const SUBSCRIPTION: Schemas['Subscription'] = { active: true, appUserId: '0b6f2a8e-1c3d-4e5f-8a9b-0c1d2e3f4a5b', status: 'ACTIVE', accessUntil: '2026-10-26T12:00:00Z' };
@@ -213,9 +214,8 @@ async function press(name: string) {
 }
 // The groups that keep a title inside their chapter (K-1257): Food under You, Appearance and Units under App, Data sources under
 // About. Training, About you, Reminders, Health and data, Subscription and Account are the chapters' own titles now.
-const GROUPS = ['food', 'appearance', 'units', 'sources'] as const;
+const GROUPS = ['appearance', 'units', 'sources'] as const;
 const GROUP_TITLE: Record<(typeof GROUPS)[number], string> = {
-  food: t('settings.food.title'),
   appearance: t('settings.appearance.title'),
   units: t('settings.units.title'),
   sources: t('settings.sources.title'),
@@ -225,7 +225,7 @@ const profileReads = () => screen.getAllByTestId('decision-reads').find((group) 
 const headers = () => screen.getAllByRole('header').map((h) => within(h).queryByText(/./)?.props.children ?? h.props.children);
 
 describe('the groups', () => {
-  test('the groups, in their chapters\' order: Food (You), Appearance and Units (App), Data sources (About)', async () => {
+  test('the groups, in their chapters\' order: Appearance and Units (App), Data sources (About)', async () => {
     await show();
     const seen = headers().filter((name) => (Object.values(GROUP_TITLE) as string[]).includes(name));
     expect(seen).toEqual(GROUPS.map((g) => GROUP_TITLE[g]));
@@ -251,7 +251,6 @@ describe('the groups', () => {
     // Opens a page.
     for (const name of [
       new RegExp(`^${t('settings.training.days')},`),
-      new RegExp(`^${t('settings.food.avoid')},`),
       ...['goal', 'checkIn', 'height', 'activity', 'born'].map((row) => new RegExp(`^${t(`settings.profile.${row}`)},`)),
       new RegExp(`^${t('settings.reminders.routine')}`),
       new RegExp(`^${t('settings.health.consent')},`),
@@ -375,105 +374,11 @@ describe('training', () => {
   });
 });
 
-describe('food', () => {
-  test('the foods to avoid come from the profile, on the row; the row opens the page that edits them', async () => {
+describe('no foods to avoid (ADR-130)', () => {
+  test('no row says them, and no page holds them', async () => {
     await show();
-    await press(`${t('settings.food.avoid')}, Peanuts, Shellfish`);
-    expect(mockPush).toHaveBeenCalledWith({ pathname: '/settings-detail', params: { part: 'food' } });
-    // The editor is not inline: nothing to type into on Settings itself.
-    expect(screen.queryByLabelText(t('settings.food.label'))).toBeNull();
-  });
-
-  test('three or more foods say how many; the page has them all', async () => {
-    profile = { ...PROFILE, food: { avoid: ['peanuts', 'shellfish', 'Kiwi'] } };
-    await show();
-    expect(button(`${t('settings.food.avoid')}, ${t('settings.food.count', { count: 3 })}`)).toBeOnTheScreen();
-  });
-
-  test('none avoided says None', async () => {
-    profile = { ...PROFILE, food: {} };
-    await show();
-    expect(button(`${t('settings.food.avoid')}, ${t('settings.food.none')}`)).toBeOnTheScreen();
-  });
-
-  describe('the page Foods you avoid', () => {
-    const chip = (name: string) => screen.getByRole('button', { name });
-    const chipLabel = (food: string) => t(`settings.food.common.${food}`);
-
-    test('is titled by its row and holds the foods as chips: the common ones, the stored ones selected, no field to fill', async () => {
-      await showDetail('food');
-      expect(screen.getByRole('header', { name: t('settings.food.avoid') })).toBeOnTheScreen();
-      for (const food of ['pork', 'beef', 'shellfish', 'fish', 'dairy', 'eggs', 'gluten', 'nuts', 'peanuts', 'soy', 'alcohol']) {
-        expect(chip(chipLabel(food))).toBeOnTheScreen();
-      }
-      expect(chip(chipLabel('peanuts'))).toBeSelected();
-      expect(chip(chipLabel('shellfish'))).toBeSelected();
-      expect(chip(chipLabel('pork'))).not.toBeSelected();
-      expect(screen.queryByLabelText(t('settings.food.label'))).toBeNull();
-      expect(chip(t('settings.food.save'))).toBeDisabled(); // nothing is different yet
-    });
-
-    test('tapping chips then Save sends the whole profile back with the new list, keeping the rest, and closes the page', async () => {
-      await showDetail('food');
-      await fireEvent.press(chip(chipLabel('gluten')));
-      await fireEvent.press(chip(chipLabel('peanuts'))); // taken off
-      await press(t('settings.food.save'));
-      const put = calls.find((c) => c.method === 'PUT' && c.path === '/v1/profile');
-      expect(put?.body).toEqual({ ...PROFILE, food: { avoid: ['shellfish', 'gluten'], budgetNote: 'kept' } });
-      expect(mockBack).toHaveBeenCalledTimes(1);
-    });
-
-    test('"Add your own" opens one small field; what is added is a selected chip beside the common ones, once however it is written', async () => {
-      await showDetail('food');
-      await press(t('settings.food.addOwn'));
-      await fireEvent.changeText(screen.getByLabelText(t('settings.food.label')), ' Kiwi ');
-      await press(t('settings.food.add'));
-      expect(chip('Kiwi')).toBeSelected();
-      await press(t('settings.food.addOwn'));
-      await fireEvent.changeText(screen.getByLabelText(t('settings.food.label')), 'kiwi, PEANUTS');
-      await press(t('settings.food.add'));
-      await press(t('settings.food.save'));
-      expect(calls.find((c) => c.method === 'PUT' && c.path === '/v1/profile')?.body).toMatchObject({ food: { avoid: ['peanuts', 'shellfish', 'Kiwi'] } });
-    });
-
-    test('a food stored in other words is a chip of its own, taken off with a tap', async () => {
-      profile = { ...PROFILE, food: { avoid: ['Peanuts', 'kiwi'] } };
-      await showDetail('food');
-      expect(chip(chipLabel('peanuts'))).toBeSelected(); // case does not matter
-      await fireEvent.press(chip('kiwi'));
-      await press(t('settings.food.save'));
-      expect(calls.find((c) => c.method === 'PUT' && c.path === '/v1/profile')?.body).toMatchObject({ food: { avoid: ['Peanuts'] } });
-    });
-
-    test('taking every chip off saves an empty list', async () => {
-      await showDetail('food');
-      await fireEvent.press(chip(chipLabel('peanuts')));
-      await fireEvent.press(chip(chipLabel('shellfish')));
-      await press(t('settings.food.save'));
-      expect(calls.find((c) => c.method === 'PUT' && c.path === '/v1/profile')?.body).toMatchObject({ food: { avoid: [] } });
-    });
-
-    test('a save that does not reach the server says so, keeps the chips as they were set, and stays', async () => {
-      await showDetail('food');
-      await fireEvent.press(chip(chipLabel('eggs')));
-      profileRefused = true;
-      await press(t('settings.food.save'));
-      expect(screen.getByText(t('settings.food.failed'))).toBeOnTheScreen();
-      expect(profile.food?.avoid).toEqual(['peanuts', 'shellfish']);
-      expect(chip(chipLabel('eggs'))).toBeSelected();
-      expect(mockBack).not.toHaveBeenCalled();
-    });
-
-    test('without the health data consent the page says what it needs, gives the consent right there, and asks the profile for nothing', async () => {
-      consent = 'NEVER_ASKED';
-      await showDetail('food');
-      expect(screen.getByText(t('settings.food.locked'))).toBeOnTheScreen();
-      expect(screen.queryByRole('button', { name: t('settings.food.common.pork') })).toBeNull();
-      expect(calls.some((c) => c.path === '/v1/profile')).toBe(false);
-      // The button that grants it: the page then opens the chips, with the list read afresh.
-      await press(`${t('settings.consents.allow')} ${t('settings.consents.HEALTH_DATA')}`);
-      expect(chip(chipLabel('peanuts'))).toBeSelected();
-    });
+    expect(screen.queryByText(/avoid/i)).toBeNull();
+    expect(isDetailPart('food')).toBe(false);
   });
 });
 
@@ -739,16 +644,6 @@ describe('without the health data consent', () => {
     consent = 'NEVER_ASKED';
   });
 
-  test('Food says what it needs and still opens its page, where the consent is a button; the profile is not asked for the list', async () => {
-    await show();
-    const row = button(`${t('settings.food.avoid')}, ${t('settings.food.locked')}`);
-    expect(row).toBeEnabled();
-    await fireEvent.press(row);
-    expect(mockPush).toHaveBeenCalledWith({ pathname: '/settings-detail', params: { part: 'food' } });
-    // About you reads the profile, but it never asks for the foods: the server leaves them out without the consent.
-    expect(calls.filter((c) => c.path === '/v1/profile').every((c) => c.method === 'GET')).toBe(true);
-  });
-
   test('Health and data: the consent says Not allowed and opens its page, where it can be allowed; the weigh-in import row is locked', async () => {
     await show();
     await press(`${t('settings.health.consent')}, ${t('settings.consents.notAllowed')}`);
@@ -780,47 +675,18 @@ describe('without the health data consent', () => {
     expect(mockServices.healthWriting.turnOn).toHaveBeenCalledWith('workouts');
   });
 
-  test('allowing the consent on its page unlocks Food and the import when Settings is in view again', async () => {
+  test('allowing the consent on its page unlocks the import when Settings is in view again', async () => {
     await showDetail('consent');
     await press(`${t('settings.consents.allow')} ${t('settings.consents.HEALTH_DATA')}`);
     expect(screen.getAllByText(t('settings.consents.allowed'))).toHaveLength(1);
     await screen.unmount();
     await show();
-    expect(button(`${t('settings.food.avoid')}, Peanuts, Shellfish`)).toBeEnabled();
     expect(button(t('settings.import.title'))).toBeEnabled();
     await press(t('settings.import.title'));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/settings-detail', params: { part: 'import' } });
     await screen.unmount();
     await showDetail('import');
     expect(screen.getByText(t('settings.import.note'))).toBeOnTheScreen();
-  });
-
-  test('withdrawing on the consent page locks Food again; allowed again, the profile is read afresh, never the old list', async () => {
-    consent = 'GRANTED';
-    await showDetail('consent');
-    // The consent goes (the server deletes the list with it); the withdrawal path of the phone is stood in by the fake.
-    mockServices.withdrawHealthData.mockImplementationOnce(async () => {
-      consent = 'NEVER_ASKED';
-      profile = { ...PROFILE, food: {} };
-    });
-    await press(`${t('settings.consents.withdraw')} ${t('settings.consents.HEALTH_DATA')}`);
-    await press(t('settings.withdrawConfirm.confirm'));
-    await screen.unmount();
-    await show();
-    expect(button(`${t('settings.food.avoid')}, ${t('settings.food.locked')}`)).toBeEnabled();
-
-    // Allowed again, the new read is held back: until it answers, the old list must not be on the screen.
-    await screen.unmount();
-    consent = 'GRANTED';
-    profile = { ...PROFILE, food: { avoid: ['eggs'] } };
-    let release = () => {};
-    profileGate = new Promise<void>((resolve) => (release = resolve));
-    calls = [];
-    await show();
-    expect(screen.queryByText(/peanuts|shellfish/)).toBeNull();
-    expect(calls.some((c) => c.method === 'GET' && c.path === '/v1/profile')).toBe(true);
-    await act(async () => release());
-    expect(button(`${t('settings.food.avoid')}, Eggs`)).toBeOnTheScreen();
   });
 
   test('training, reminders, the subscription and the account do not wait for the consent', async () => {
@@ -975,7 +841,7 @@ describe('account', () => {
 describe('every row can be reached with a screen reader', () => {
   test('rows are buttons at least as tall as a touch target, named with their value', async () => {
     await show();
-    const rows = [t('settings.training.days'), t('editProgram.cardio.title'), t('settings.training.import'), t('settings.food.avoid'), t('settings.profile.goal'), t('settings.profile.checkIn')];
+    const rows = [t('settings.training.days'), t('editProgram.cardio.title'), t('settings.training.import'), t('settings.profile.goal'), t('settings.profile.checkIn')];
     for (const name of rows) {
       const row = screen.getByRole('button', { name: new RegExp(`^${name},`) });
       const flat = [row.props.style].flat(Infinity) as ({ minHeight?: number } | undefined)[];

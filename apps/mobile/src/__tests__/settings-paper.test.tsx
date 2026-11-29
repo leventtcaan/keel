@@ -54,7 +54,7 @@ const PROFILE: Schemas['Profile'] = {
   activityLevel: 'LOW_ACTIVE',
   programChoice: 'BUILD_ONE_FOR_ME',
   schedule: { trainingDays: ['TUESDAY', 'THURSDAY'], checkInDay: 'WEDNESDAY', timeZone: 'Europe/Istanbul' },
-  food: { avoid: [], budgetNote: 'kept' },
+  food: { budgetNote: 'kept' },
   units: 'METRIC',
 };
 const SUBSCRIPTION: Schemas['Subscription'] = { active: true, appUserId: '0b6f2a8e-1c3d-4e5f-8a9b-0c1d2e3f4a5b', status: 'TRIAL', accessUntil: '2026-12-12T12:00:00Z' };

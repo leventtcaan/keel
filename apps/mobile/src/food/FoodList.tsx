@@ -18,8 +18,6 @@ export type FoodRowData = {
   /** What one tap of the plus logs, as one number. Absent: the numbers are not known (a food read without portions). */
   kcal?: number;
   macros?: { protein: number; carbs?: number; fat?: number };
-  /** A small warning mark under the name ("You avoid this"); never hides the row. */
-  marker?: string;
   /** A quiet badge after the name ("Yours" for a food the user made). */
   badge?: string;
   /** Opens the portion step: the food with its natural portion chosen. */
@@ -61,13 +59,6 @@ export function FoodList({ title, rows, testID, dimmed }: { title?: string; rows
 function FoodRow({ row, first }: { row: FoodRowData; first: boolean }) {
   const { color } = useTheme();
   const id = (suffix: string) => (row.testID === undefined ? undefined : `${row.testID}-${suffix}`);
-  const marker =
-    row.marker === undefined ? null : (
-      <View style={styles.marker} testID={id('marker')}>
-        <Icon name="exclamationmark.triangle.fill" size="small" tone="warn" />
-        <Text style={[styles.markerText, { color: color.muted }]}>{row.marker}</Text>
-      </View>
-    );
   const badge =
     row.badge === undefined ? null : (
       <Text style={[styles.badge, { color: color.text, backgroundColor: color.accentSoft }]} testID={id('badge')}>
@@ -115,7 +106,6 @@ function FoodRow({ row, first }: { row: FoodRowData; first: boolean }) {
             </Text>
           )}
           {row.macros === undefined ? null : <MacroChips {...row.macros} />}
-          {marker}
         </View>
         {row.kcal === undefined ? null : (
           <Text style={[styles.kcal, { color: color.text }]} testID={id('kcal')}>
@@ -140,8 +130,6 @@ const styles = StyleSheet.create({
   name: { flexShrink: 1, fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
   sub: { fontSize: tokens.type.bodySmall },
   kcal: { fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.semibold, fontVariant: ['tabular-nums'] },
-  marker: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.xs },
-  markerText: { fontSize: tokens.type.label, fontWeight: tokens.weight.semibold },
   badge: { overflow: 'hidden', borderRadius: tokens.radius.chip, paddingHorizontal: tokens.space.sm, paddingVertical: 2, fontSize: tokens.type.min, fontWeight: tokens.weight.semibold },
   // A side button is a full touch target wide, the row's height tall.
   side: { minWidth: tokens.size.touch, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },

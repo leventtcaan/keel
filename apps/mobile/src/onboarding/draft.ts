@@ -14,11 +14,6 @@ type Schemas = components['schemas'];
 export type Weekday = Schemas['Weekday'];
 export type Profile = Schemas['Profile'];
 
-/** The foods typed, one per comma or line, trimmed; empty and repeated ones dropped. */
-export function avoidList(typed: string): string[] {
-  return [...new Set(typed.split(/[,\n]/).map((food) => food.trim()).filter((food) => food !== ''))];
-}
-
 export const WEEK: readonly Weekday[] = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
 
 export type Draft = {
@@ -35,7 +30,6 @@ export type Draft = {
   healthConsent: 'granted' | 'declined' | null;
   weight: string;
   waist: string;
-  avoid: string;
   /** The starting weights set, in kg by move (weights.ts); a move not here is skipped (ADR-072 #5). */
   startingWeights: StartingWeights;
   ids: { weighIn: string; waist: string };
@@ -62,7 +56,6 @@ export const emptyDraft: Draft = {
   healthConsent: null,
   weight: '',
   waist: '',
-  avoid: '',
   startingWeights: {},
   ids: { weighIn: '', waist: '' },
   ownProgram: null,
@@ -150,7 +143,6 @@ export function stepComplete(step: Step | RetiredStep, draft: Draft, system: Uni
     case 'weights':
       // Continue sends the weights set; with none, the step's own "Skip" goes on (each move skippable, ADR-072 #5).
       return Object.keys(draft.startingWeights).length > 0;
-    case 'foods':
     case 'photos':
     case 'expectations':
     case 'appleHealth':
@@ -194,7 +186,6 @@ export function toProfile(draft: Draft, { units, timeZone, thisYear }: Context):
   if (incomplete !== undefined) throw new Error(`onboarding step ${incomplete} is not complete`);
   // Checked by stepComplete above; the non-null reads below cannot fail. Last month's sessions and a usual time are no
   // longer asked, so none goes out (ADR-072 #4).
-  const avoid = draft.healthConsent === 'granted' ? avoidList(draft.avoid) : [];
   return {
     goal: draft.goal!,
     sex: draft.sex!,
@@ -209,6 +200,5 @@ export function toProfile(draft: Draft, { units, timeZone, thisYear }: Context):
       timeZone,
     },
     units,
-    ...(avoid.length > 0 ? { food: { avoid } } : {}),
   };
 }

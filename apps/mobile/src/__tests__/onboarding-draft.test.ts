@@ -3,7 +3,7 @@
  * becomes. Pure — no screen, no network — so every rule is checked here, fast.
  */
 import type { components } from '@/api/schema';
-import { avoidList, birthYearProblem, broughtProgram, emptyDraft, heightCm, startingAnswers, stepComplete, toProfile, type Draft } from '@/onboarding/draft';
+import { birthYearProblem, broughtProgram, emptyDraft, heightCm, startingAnswers, stepComplete, toProfile, type Draft } from '@/onboarding/draft';
 import { RETIRED_STEPS, SCREENS } from '@/onboarding/flow';
 import { defaultTrainingDays, onboardingParams } from '@/onboarding/params';
 
@@ -214,15 +214,9 @@ describe('health answers, only with the consent (ADR-027 #14, ADR-030 #25)', () 
     expect(stepComplete('about', complete({ weight: '', waist: 'x' }), 'METRIC', THIS_YEAR)).toBe(true);
   });
 
-  test('the foods to avoid: one per comma or line, trimmed, empty and repeated ones dropped', () => {
-    expect(avoidList(' peanuts, shellfish\n\nGluten ,peanuts,  ')).toEqual(['peanuts', 'shellfish', 'Gluten']);
-    expect(avoidList('')).toEqual([]);
-  });
-
-  test('the profile carries the foods to avoid only with the consent', () => {
-    expect(toProfile(granted({ avoid: 'peanuts' }), CONTEXT).food).toEqual({ avoid: ['peanuts'] });
-    expect(toProfile(complete({ avoid: 'peanuts' }), CONTEXT)).not.toHaveProperty('food');
-    expect(toProfile(granted({ avoid: '  ' }), CONTEXT)).not.toHaveProperty('food');
+  test('the profile never carries foods to avoid (ADR-130)', () => {
+    expect(toProfile(granted(), CONTEXT)).not.toHaveProperty('food');
+    expect(toProfile(complete(), CONTEXT)).not.toHaveProperty('food');
   });
 });
 

@@ -1694,7 +1694,6 @@
       "clear": "Aramayı temizle",
       "createNamed": "\"{name}\" oluştur",
       "createNamedSpoken": "\"{name}\" yiyeceğini kendi yiyeceğin olarak oluştur",
-      "avoided": "Bunu yemiyorsun",
       "per100gSingle": "100 g başına {kcal} kcal",
       "per100gShort": "100 g başına",
       "portionLine": "{portion} · {numbers}",
@@ -2509,7 +2508,8 @@
       "fullText": "Tam metni oku"
     },
     "health_data": {
-      "version": "5",
+      "version": "6",
+      "covers": "5",
       "title": "Sağlık verin, koçluğun için",
       "headings": {
         "collected": "Ne tutuyoruz",
@@ -2518,7 +2518,7 @@
         "scope": "Neleri kapsar"
       },
       "points": {
-        "collected": "Kilon, belin, adımların, uykun ve aktif enerjin; gelişim fotoğraflarından ve seçtiğin görünümden çıkardığın sonuç; öğünlerin ve tariflerin; planın ve haftalık kontrol cevapların; uygulamaya hasta ya da ağrılı olduğunu söylemen; kaçındığın yiyecekler sağlık verisidir.",
+        "collected": "Kilon, belin, adımların, uykun ve aktif enerjin; gelişim fotoğraflarından ve seçtiğin görünümden çıkardığın sonuç; öğünlerin ve tariflerin; planın ve haftalık kontrol cevapların; uygulamaya hasta ya da ağrılı olduğunu söylemen sağlık verisidir.",
         "purpose": "Sağlık verini haftalık kararlarını vermek ve gelişimini göstermek için kullanırız. Ayrıca koçluğun işe yarayıp yaramadığını yalnızca tüm kullanıcılar üzerinden toplamlar halinde sayarız; kişi ya da değer bazında asla. Verini satmayız, reklam için kullanmayız. İstediğin zaman dışa aktarabilir ya da silebilirsin.",
         "withdraw": "Bu onayı Ayarlar'dan geri çekebilirsin: sağlık verin geçmiş kararlarınla birlikte kalıcı olarak silinir. Sağlık verisi olmayan antrenman kaydın kalır. Yeniden izin verene kadar kararlar durur.",
         "scope": "Başka bir uygulamadan geçmiş antrenmanları aktarmak da bu onayı gerektirir, çünkü bunlar kilonu içerebilir. Uygulamaya seyahatte, yoğun bir haftada ya da yeni bir salonda olduğunu söylemek sağlık verisi değildir ve onay gerektirmez: onayı geri çekersen kalır, yalnızca hesabınla birlikte silinir."
@@ -3404,12 +3404,6 @@
       "ACTIVE": "Çok ayaktayım",
       "VERY_ACTIVE": "Fiziksel iş"
     },
-    "foods": {
-      "title": "Yemediğin bir şey var mı?",
-      "label": "Yemediğin ya da yiyemediğin yiyecekler",
-      "hint": "İsteğe bağlı. Virgülle ayır.",
-      "note": "Sağlık verinle birlikte saklanır, çünkü yiyemediğin bir yiyecek sağlığın hakkında bir şey söyleyebilir."
-    },
     "photos": {
       "title": "Fotoğrafların telefonunda kalır",
       "local": {
@@ -3968,32 +3962,6 @@
       "isolation": "İzolasyon hareketler",
       "lessLabel": "{what}: {seconds} saniye kısa",
       "moreLabel": "{what}: {seconds} saniye uzun"
-    },
-    "food": {
-      "title": "Beslenme",
-      "avoid": "Uzak durduğun yiyecekler",
-      "none": "Yok",
-      "count": "{count} yiyecek",
-      "locked": "Sağlık verisi için iznin gerekli",
-      "unread": "Yüklenemedi",
-      "label": "Uzak durduğun bir yiyecek",
-      "add": "Ekle",
-      "addOwn": "Kendin ekle",
-      "save": "Kaydet",
-      "failed": "Kaydedilemedi. Tekrar dene.",
-      "common": {
-        "pork": "Domuz eti",
-        "beef": "Sığır eti",
-        "shellfish": "Kabuklu deniz ürünleri",
-        "fish": "Balık",
-        "dairy": "Süt ürünleri",
-        "eggs": "Yumurta",
-        "gluten": "Gluten",
-        "nuts": "Kuruyemiş",
-        "peanuts": "Yer fıstığı",
-        "soy": "Soya",
-        "alcohol": "Alkol"
-      }
     },
     "profile": {
       "title": "Senin hakkında",
