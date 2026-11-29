@@ -218,7 +218,7 @@ describe('the routine page (RoutineEditor)', () => {
   test('no sentence to tap names a time of day: the training reminder rings at the training time, never at the chip\'s (#906)', async () => {
     await showPage();
     const timeWords = /morning|lunch|noon|evening|night|work|sabah|öğle|akşam|gece|iş/i;
-    for (const id of ['bagReady', 'shortCounts', 'planReady', 'gearOn']) {
+    for (const id of ['bagReady', 'shortCounts', 'planReady', 'gearOn'] as const) {
       expect(screen.getByRole('button', { name: t(`settings.reminders.cue.options.${id}`) })).toBeTruthy();
       expect(t(`settings.reminders.cue.options.${id}`)).not.toMatch(timeWords);
       expect(trCopy.settings.reminders.cue.options[id]).not.toMatch(timeWords);
