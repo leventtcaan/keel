@@ -71,9 +71,11 @@ describe('the training days are the PROGRAM\'s (ADR-090 Ek 1)', () => {
     ]);
   });
 
-  test('seven days: a reminder for each', () => {
+  test('seven days: a reminder for each; today\'s weekday by date, today and the weeks after (ADR-120 #2)', () => {
     const week = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'] as const;
-    expect(planReminders({ ...base, programDays: [...week] }).filter((r) => r.kind === 'training')).toHaveLength(7);
+    const training = planReminders({ ...base, programDays: [...week] }).filter((r) => r.kind === 'training');
+    expect(training.filter((r) => 'weekday' in r.when)).toHaveLength(6);
+    expect(training.filter((r) => 'at' in r.when).map((r) => (r.when as { at: Date }).at)).toEqual([new Date(2026, 9, 2, 17, 30), new Date(2026, 9, 9, 17, 30), new Date(2026, 9, 16, 17, 30)]);
   });
 
   test("the program not read yet, or with no day on a weekday: the profile's days stand in", () => {
@@ -96,7 +98,7 @@ test('the check-in reminder: once a week, the check-in day, in the morning', () 
   const checkIn = planReminders({ ...base, schedule: { ...schedule, checkInDay: 'TUESDAY' } }).filter((r) => r.kind === 'check_in');
   expect(P.checkInTime).toBe('09:00');
   expect(checkIn).toEqual([
-    { id: expect.any(String), kind: 'check_in', when: { weekday: 3, hour: 9, minute: 0 }, title: t('reminders.checkIn.title'), body: t('reminders.checkIn.body') },
+    { id: expect.any(String), kind: 'check_in', when: { weekday: 3, hour: 9, minute: 0 }, title: t('reminders.checkIn.title'), body: t('reminders.checkIn.body'), opens: { pathname: '/check-in' } },
   ]);
 });
 
@@ -105,7 +107,7 @@ test('the quiet reminder: once, a quiet spell after the app was last opened, at 
   const quiet = planReminders({ ...base, lastOpened }).filter((r) => r.kind === 'quiet');
   expect(P.quietDays).toBe(7);
   expect(quiet).toEqual([
-    { id: expect.any(String), kind: 'quiet', when: { at: new Date(2026, 9, 8, 21, 15) }, title: t('reminders.quiet.title'), body: t('reminders.quiet.body') },
+    { id: expect.any(String), kind: 'quiet', when: { at: new Date(2026, 9, 8, 21, 15) }, title: t('reminders.quiet.title'), body: t('reminders.quiet.body'), opens: { pathname: '/' } },
   ]);
 });
 
@@ -123,12 +125,12 @@ test('a declared state mutes everything (K-516 feeds it)', () => {
   expect(planReminders({ ...base, muted: true })).toEqual([]);
 });
 
-test('three kinds and never more than one a day plus two: the week\'s count stays inside iOS\'s 64 pending', () => {
+test('three kinds, one a day plus today\'s weekday ahead by date plus two: the count stays inside iOS\'s 64 pending (ADR-120 #2)', () => {
   const every: Schedule = { ...schedule, trainingDays: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'] };
   const plan = planReminders({ ...base, schedule: every });
   expect(new Set(plan.map((r) => r.kind))).toEqual(new Set(['training', 'check_in', 'quiet']));
-  expect(plan).toHaveLength(9);
-  expect(new Set(plan.map((r) => r.id)).size).toBe(9);
+  expect(plan).toHaveLength(11);
+  expect(new Set(plan.map((r) => r.id)).size).toBe(11);
 });
 
 describe('a week off (ADR-037 › 51b): no training reminder until it ends; after it, they come back by date', () => {
@@ -255,110 +257,66 @@ describe('the first call (K-992, ADR-077 Ek 2): no check-in morning before the s
   });
 });
 
-describe('the weigh-in line on the training reminder (ADR-089 Ek 2, K-1058)', () => {
+describe('the weigh-in morning (ADR-120 #5, K-1322; was a line on the training reminder, ADR-089 Ek 2)', () => {
   // Wednesday 7 Oct 2026, noon. The block runs Tuesday 6 Oct to the check-in Monday 12 Oct; training is Mon and Thu at 18:00.
   const wednesday = new Date(2026, 9, 7, 12, 0);
   const block = { from: '2026-10-06', to: '2026-10-12', weighed: 2, needed: 4, short: false };
   const plan = (extra: Partial<PlanInput> = {}) => planReminders({ ...base, now: wednesday, lastOpened: wednesday, weighInWeek: block, ...extra });
-  const training = (extra: Partial<PlanInput> = {}) => plan(extra).filter((r) => r.kind === 'training');
+  const weighIn = (extra: Partial<PlanInput> = {}) => plan(extra).filter((r) => r.kind === 'weigh_in');
   const line = (count: number) => t(count === 1 ? 'reminders.training.weighIns.one' : 'reminders.training.weighIns.other', { count, day: 'Monday' });
 
-  test("behind and still reachable: Thursday's reminder says how many more before the call, after its usual words", () => {
-    const thursday = training().find((r) => r.id === 'training-2026-10-08');
-    expect(thursday?.when).toEqual({ at: new Date(2026, 9, 8, 17, 30) });
-    expect(thursday?.body).toBe(`${t('reminders.training.body')}\n${line(2)}`);
+  test('behind and still reachable: the next morning, at the usual weigh-in time, says how many more before the call, and opens the weigh-in', () => {
+    expect(P.weighInReminderTime).toBe('08:00');
+    expect(weighIn()).toEqual([
+      { id: 'weigh-in-2026-10-08', kind: 'weigh_in', when: { at: new Date(2026, 9, 8, 8, 0) }, title: t('reminders.weighIn.title'), body: line(2), opens: { pathname: '/weigh-in' } },
+    ]);
     expect(line(2)).toBe("2 more weigh-ins before Monday's call.");
-  });
-
-  test('the line follows the user\'s own sentence, and the singular says "1 more weigh-in"', () => {
-    const own = training({ cue: 'After work, straight to the gym', weighInWeek: { ...block, weighed: 3 } }).find((r) => r.id === 'training-2026-10-08');
-    expect(own?.body).toBe(`After work, straight to the gym\n${line(1)}`);
     expect(line(1)).toBe("1 more weigh-in before Monday's call.");
   });
 
-  test("only the block's training days before the check-in day carry it; the check-in day's own and later weeks' reminders do not", () => {
-    const withLine = training().filter((r) => r.body.includes('\n'));
-    expect(withLine.map((r) => r.id)).toEqual(['training-2026-10-08']);
-    // The days after are still planned, by date, and say only their usual words.
-    const monday = training().find((r) => r.id === 'training-2026-10-12');
-    expect(monday?.body).toBe(t('reminders.training.body'));
+  test('one at a time: only the next morning is planned; the next open plans again from what the scale says', () => {
+    expect(weighIn()).toHaveLength(1);
   });
 
-  test('the training days stay what they were: the same moments, by date for the two weeks ahead (a weekly reminder cannot carry a line for one week)', () => {
-    expect(training().map((r) => r.when)).toEqual([
-      { at: new Date(2026, 9, 8, 17, 30) },
-      { at: new Date(2026, 9, 12, 17, 30) },
-      { at: new Date(2026, 9, 15, 17, 30) },
-      { at: new Date(2026, 9, 19, 17, 30) },
-    ]);
-    expect(training({ weighInWeek: null }).every((r) => 'weekday' in r.when)).toBe(true); // weekly again once there is no line
+  test("today's morning still ahead and today not weighed: today; weighed today: the morning after", () => {
+    const early = new Date(2026, 9, 7, 6, 0);
+    expect(weighIn({ now: early, lastOpened: early }).map((r) => r.id)).toEqual(['weigh-in-2026-10-07']);
+    const weighed = { day: '2026-10-07', weighedToday: true, minute: null, logs: 0 };
+    expect(weighIn({ now: early, lastOpened: early, weighIns: weighed }).map((r) => r.id)).toEqual(['weigh-in-2026-10-08']);
   });
 
-  test('enough: no line, the weekly reminders as before', () => {
-    expect(training({ weighInWeek: { ...block, weighed: 4 } })).toEqual(training({ weighInWeek: null }));
+  test('the usual weigh-in time is learned from the scale, once there are enough weigh-ins', () => {
+    expect(weighIn({ weighIns: { day: '2026-10-07', weighedToday: false, minute: 6 * 60 + 45, logs: 5 } })[0]?.when).toEqual({ at: new Date(2026, 9, 8, 6, 45) });
   });
 
-  test('a short week (the server gave a date the calls start): no line', () => {
-    expect(training({ weighInWeek: { ...block, weighed: 1, short: true } })).toEqual(training({ weighInWeek: null }));
+  test('the training reminders say only their own words again, and stay weekly', () => {
+    const training = plan().filter((r) => r.kind === 'training');
+    expect(training.every((r) => !r.body.includes('\n'))).toBe(true);
+    expect(training.every((r) => 'weekday' in r.when)).toBe(true);
   });
 
-  test('no weighInWeek (a call has read the scale): no line, nothing changes', () => {
-    expect(plan({ weighInWeek: null })).toEqual(plan({ weighInWeek: undefined }));
-    expect(training({ weighInWeek: null }).every((r) => !r.body.includes('weigh-in'))).toBe(true);
-  });
-
-  test('not reachable any more on that day: no line (Sunday with 4 to go and only Sunday and Monday left)', () => {
-    const sunday = { ...schedule, trainingDays: ['SUNDAY' as const] };
-    const saturday = new Date(2026, 9, 10, 12, 0);
-    expect(planReminders({ ...base, schedule: sunday, now: saturday, lastOpened: saturday, weighInWeek: { ...block, weighed: 0 } }).filter((r) => r.kind === 'training')).toEqual(
-      planReminders({ ...base, schedule: sunday, now: saturday, lastOpened: saturday, weighInWeek: null }).filter((r) => r.kind === 'training'),
-    );
-    // With 3 of 4 the same Sunday is reachable: Sunday and Monday are two mornings for one.
-    const reachable = planReminders({ ...base, schedule: sunday, now: saturday, lastOpened: saturday, weighInWeek: { ...block, weighed: 3 } });
-    expect(reachable.find((r) => r.id === 'training-2026-10-11')?.body).toBe(`${t('reminders.training.body')}\n${line(1)}`);
-  });
-
-  test('after the check-in day (the block is over): no line', () => {
+  test('enough, a short week, no weighInWeek, after the block, no calls at all: no weigh-in morning', () => {
+    expect(weighIn({ weighInWeek: { ...block, weighed: 4 } })).toEqual([]);
+    expect(weighIn({ weighInWeek: { ...block, weighed: 1, short: true } })).toEqual([]);
+    expect(weighIn({ weighInWeek: null })).toEqual([]);
     const tuesday = new Date(2026, 9, 13, 12, 0);
-    expect(planReminders({ ...base, now: tuesday, lastOpened: tuesday, weighInWeek: block }).filter((r) => r.kind === 'training')).toEqual(
-      planReminders({ ...base, now: tuesday, lastOpened: tuesday, weighInWeek: null }).filter((r) => r.kind === 'training'),
-    );
+    expect(weighIn({ now: tuesday, lastOpened: tuesday })).toEqual([]);
+    expect(weighIn({ firstCall: 'off' })).toEqual([]);
   });
 
-  test("a training day already past today (its reminder time gone): no line, and no reminder in the past", () => {
-    const thursdayNight = new Date(2026, 9, 8, 20, 0);
-    const list = planReminders({ ...base, now: thursdayNight, lastOpened: thursdayNight, weighInWeek: block }).filter((r) => r.kind === 'training');
-    expect(list.map((r) => r.id)).not.toContain('training-2026-10-08');
-    expect(list.filter((r) => r.body.includes('\n'))).toEqual([]);
+  test('not reachable any more: no morning (Saturday with 4 to go and only Sunday and Monday left)', () => {
+    const saturday = new Date(2026, 9, 10, 12, 0);
+    expect(weighIn({ now: saturday, lastOpened: saturday, weighInWeek: { ...block, weighed: 0 } })).toEqual([]);
+    expect(weighIn({ now: saturday, lastOpened: saturday, weighInWeek: { ...block, weighed: 3 } }).map((r) => r.id)).toEqual(['weigh-in-2026-10-11']);
   });
 
-  test('no usual time (the default one, K-1060): the training days carry the line as with a time the user gave', () => {
-    const { usualTrainingTime: _none, ...withoutTime } = schedule;
-    expect(plan({ schedule: withoutTime }).filter((r) => r.kind === 'training').map((r) => r.body)).toEqual(
-      plan({}).filter((r) => r.kind === 'training').map((r) => r.body),
-    );
-  });
-
-  test('the training reminders off (reminders off): nothing is planned at all; so no line', () => {
-    expect(planReminders({ ...base, schedule: null, now: wednesday, lastOpened: null, weighInWeek: null }).filter((r) => r.kind === 'training')).toEqual([]);
-  });
-
-  test('a week off or a state on that day: that day has no training reminder, so no line', () => {
-    expect(training({ restUntil: '2026-10-09' }).filter((r) => r.body.includes('\n'))).toEqual([]);
-    expect(training({ muted: true, mutedUntil: '2026-10-09' }).filter((r) => r.body.includes('\n'))).toEqual([]);
-  });
-
-  test('no first call at all (no health data consent): the line is not added', () => {
-    expect(training({ firstCall: 'off' })).toEqual(training({ firstCall: 'off', weighInWeek: null }));
-  });
-
-  test('check-in and quiet reminders are untouched, and no fourth kind is ever planned (ADR-036)', () => {
-    const kinds = new Set(plan().map((r) => r.kind));
-    expect([...kinds].sort()).toEqual(['check_in', 'quiet', 'training']);
-    expect(plan().filter((r) => r.kind !== 'training')).toEqual(planReminders({ ...base, now: wednesday, lastOpened: wednesday, weighInWeek: null }).filter((r) => r.kind !== 'training'));
+  test('a state still on that morning: the first morning after it, if still reachable; a week off does not stop it (the scale is not training)', () => {
+    expect(weighIn({ muted: true, mutedUntil: '2026-10-08' }).map((r) => r.id)).toEqual(['weigh-in-2026-10-09']);
+    expect(weighIn({ restUntil: '2026-10-09' }).map((r) => r.id)).toEqual(['weigh-in-2026-10-08']);
   });
 
   test('no blame and nothing to make up (U7)', () => {
     for (const count of [1, 2, 4]) expect(line(count)).not.toMatch(/make up|catch up|missed|failed|should|only|behind/i);
+    expect(t('reminders.weighIn.title')).not.toMatch(/make up|catch up|missed|failed|should|only|behind/i);
   });
 });

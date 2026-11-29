@@ -102,7 +102,7 @@ export default function WorkoutScreen() {
 }
 
 function Session() {
-  const { api, training, workoutRecords, workoutEdits, queue, report, restAlert, healthWriting, sessionPause, sessionSkips, sessionSwaps } = useAppServices();
+  const { api, training, workoutRecords, workoutEdits, queue, report, restAlert, healthWriting, sessionPause, sessionSkips, sessionSwaps, reminders } = useAppServices();
   const { day: opened } = useLocalSearchParams<{ day?: string }>();
   const units = useUnits();
   const { color } = useTheme();
@@ -415,6 +415,8 @@ function Session() {
   const start = async (programDayId: string): Promise<string> => {
     const clientId = newClientId();
     await queue.record({ kind: 'workout', body: { clientId, startedAt: new Date(openedAt).toISOString(), programDayId } });
+    // Today's training reminder is not for a day already trained (ADR-120 #2); a failure here never holds the session up.
+    void reminders.sessionBegun().catch(named);
     // A pause before the first set is the session's too.
     const before = pauseRef.current;
     if (before.pausedAt !== null || before.pausedMs > 0) await sessionPause.keep(clientId, before);

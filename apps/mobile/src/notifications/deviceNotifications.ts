@@ -20,7 +20,12 @@ async function clearReminders(): Promise<void> {
   }
 }
 
-const answer = ({ granted, canAskAgain }: NotificationPermission): NotificationPermission => ({ granted, canAskAgain });
+// Provisional (ADR-120 #7) is not `granted` in expo's answer (the 57.x docs check `ios.status === PROVISIONAL` beside it), but the
+// reminders do arrive, quietly: allowed, and said to be quiet.
+const answer = ({ granted, canAskAgain, ios }: Notifications.NotificationPermissionsStatus): NotificationPermission => {
+  const provisional = ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL;
+  return { granted: granted || provisional, canAskAgain, ...(provisional ? { provisional: true } : {}) };
+};
 
 // The installed 57.x types (Notifications.types.d.ts): WEEKLY counts weekday 1 = Sunday, as the plan does; DATE fires once.
 function triggerOf(when: Reminder['when']): Notifications.NotificationTriggerInput {
@@ -33,7 +38,8 @@ export function deviceNotifications(): NotificationAccess {
   return {
     permission: async () => answer(await Notifications.getPermissionsAsync()),
     // Alerts and sound; no badge — a red count on the icon is a nagging number (U7).
-    request: async () => answer(await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowSound: true, allowBadge: false } })),
+    request: async (options) =>
+      answer(await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowSound: true, allowBadge: false, ...(options?.provisional === true ? { allowProvisional: true } : {}) } })),
     replace: async (reminders) => {
       // The reminders first, then the plan: a slot that left it (a training day dropped) leaves the phone too.
       await clearReminders();

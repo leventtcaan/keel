@@ -11,6 +11,7 @@ import { learnRhythm } from '@/notifications/mealRhythm';
 import { type Schedule, planReminders } from '@/notifications/plan';
 
 jest.mock('expo-notifications', () => ({
+  IosAuthorizationStatus: { NOT_DETERMINED: 0, DENIED: 1, AUTHORIZED: 2, PROVISIONAL: 3, EPHEMERAL: 4 },
   SchedulableTriggerInputTypes: { WEEKLY: 'weekly', DATE: 'date' },
   getPermissionsAsync: jest.fn(),
   requestPermissionsAsync: jest.fn(),
@@ -28,13 +29,13 @@ const SCHEDULE = { trainingDays: ['MONDAY'], checkInDay: 'MONDAY', timeZone: 'UT
 beforeEach(() => jest.clearAllMocks());
 
 describe('the reminder knows where it opens', () => {
-  test('a meal reminder opens meal logging on its own slot; no other kind opens anything', () => {
+  test('a meal reminder opens meal logging on its own slot; no other kind opens meal logging (each its own place, ADR-120 #1)', () => {
     const plan = planReminders({ schedule: SCHEDULE, cue: null, lastOpened: now, now, muted: false, mutedUntil: null, restUntil: null, firstCall: 'weekly', meals: learnRhythm(lunches, now) });
     const meal = plan.filter((r) => r.kind === 'meal');
 
     expect(meal.length).toBeGreaterThan(0);
     for (const reminder of meal) expect(reminder.opens).toEqual({ pathname: '/meal', slot: 'LUNCH' });
-    expect(plan.filter((r) => r.kind !== 'meal').every((r) => r.opens === undefined)).toBe(true);
+    expect(plan.filter((r) => r.kind !== 'meal').every((r) => r.opens !== undefined && r.opens.pathname !== '/meal')).toBe(true);
   });
 
   test('the notification carries it as data, so a tap can read it', async () => {

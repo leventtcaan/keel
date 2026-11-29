@@ -7,6 +7,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 
 import { t } from '@/copy';
+import { formatTime } from '@/copy/format';
 import { notificationParams as P } from '@/notifications/params';
 import type { NotificationPermission, ReminderSettings } from '@/notifications/reminders';
 import { RemindersSection } from '@/settings/RemindersSection';
@@ -17,6 +18,19 @@ import trCopy from '../../../../data/copy/tr.json';
 
 let mockSettings: ReminderSettings = { enabled: false, cue: '' };
 let mockPermission: NotificationPermission = { granted: false, canAskAgain: true };
+let mockRoutine: { minute: number; source: 'yours' | 'learned' | 'usual'; days: string[] } = { minute: 7 * 60 + 10, source: 'learned', days: ['MONDAY', 'THURSDAY'] };
+// iOS's own time picker (SwiftUI, @expo/ui): a stand-in that shows the time it holds and lets a test pick one.
+jest.mock('@expo/ui/swift-ui', () => {
+  const { Pressable, Text } = jest.requireActual('react-native');
+  return {
+    Host: ({ children }: { children: unknown }) => children,
+    DatePicker: ({ selection, onDateChange, title }: { selection: Date; onDateChange: (d: Date) => void; title: string }) => (
+      <Pressable accessibilityLabel={title} onPress={() => onDateChange(new Date(2026, 0, 1, 19, 15))}>
+        <Text>{`${selection.getHours()}:${selection.getMinutes()}`}</Text>
+      </Pressable>
+    ),
+  };
+});
 const mockListeners = new Set<() => void>();
 const mockChange = (next: Partial<ReminderSettings>) => {
   mockSettings = { ...mockSettings, ...next };
@@ -37,6 +51,14 @@ const mockServices = {
     }),
     turnOff: jest.fn(async () => mockChange({ enabled: false })),
     setCue: jest.fn(async (text: string) => mockChange({ cue: text.trim() })),
+    routine: jest.fn(async () => mockRoutine),
+    showOnLockScreen: jest.fn(async (): Promise<NotificationPermission> => {
+      mockPermission = { granted: true, canAskAgain: false };
+      return mockPermission;
+    }),
+    setTrainingTime: jest.fn(async (minute: number | null) => {
+      mockRoutine = minute === null ? { ...mockRoutine, minute: 7 * 60 + 10, source: 'learned' } : { ...mockRoutine, minute, source: 'yours' };
+    }),
   },
   report: jest.fn(),
 };
@@ -61,6 +83,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockSettings = { enabled: false, cue: '' };
   mockPermission = { granted: false, canAskAgain: true };
+  mockRoutine = { minute: 7 * 60 + 10, source: 'learned', days: ['MONDAY', 'THURSDAY'] };
   mockListeners.clear();
 });
 
@@ -184,6 +207,17 @@ test('back from iOS Settings: the permission is read again — blocked becomes o
   expect(screen.getByText(t('settings.reminders.blocked'))).toBeTruthy();
 });
 
+test('delivered quietly (provisional, ADR-120 #7): on, said to be quiet, and the lock screen a tap away', async () => {
+  mockSettings = { enabled: true, cue: '' };
+  mockPermission = { granted: true, canAskAgain: true, provisional: true };
+  await show();
+  expect(reminders()).toHaveProp('value', true);
+  expect(screen.getByText(t('settings.reminders.quiet'))).toBeTruthy();
+  await press(t('settings.reminders.showOnLockScreen'));
+  expect(mockServices.reminders.showOnLockScreen).toHaveBeenCalledTimes(1);
+  expect(screen.getByText(t('settings.reminders.kinds'))).toBeTruthy();
+});
+
 test('an older answer does not overwrite a newer one', async () => {
   let answerFirst: (p: NotificationPermission) => void = () => {};
   mockServices.reminders.permission.mockImplementationOnce(() => new Promise((resolve) => (answerFirst = resolve)));
@@ -225,6 +259,32 @@ describe('the routine page (RoutineEditor)', () => {
     }
   });
 
+  test('when the training reminder comes: the time and the days, and where the time is from (ADR-120 #4)', async () => {
+    await showPage();
+    const time = formatTime(new Date(2026, 0, 1, 7, 10));
+    expect(screen.getByText(t('settings.reminders.time.summary', { time, days: 'Mon, Thu' }))).toBeTruthy();
+    expect(screen.getByText(t('settings.reminders.time.source.learned', { minutes: P.trainingLeadMinutes }))).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t('settings.reminders.time.learn') })).toBeNull();
+  });
+
+  test('a time picked is the user\'s own; then the way back to the learned one is offered', async () => {
+    await showPage();
+    await fireEvent.press(screen.getByLabelText(t('settings.reminders.time.label')));
+    expect(mockServices.reminders.setTrainingTime).toHaveBeenCalledWith(19 * 60 + 15);
+    await act(async () => {});
+    expect(screen.getByText(t('settings.reminders.time.source.yours', { minutes: P.trainingLeadMinutes }))).toBeTruthy();
+    // The time the user set is said as it is, not as "around" it.
+    expect(screen.getByText(t('settings.reminders.time.summaryYours', { time: formatTime(new Date(2026, 0, 1, 19, 15)), days: 'Mon, Thu' }))).toBeTruthy();
+    await press(t('settings.reminders.time.learn'));
+    expect(mockServices.reminders.setTrainingTime).toHaveBeenLastCalledWith(null);
+  });
+
+  test('nothing learned yet: said so, with the usual time', async () => {
+    mockRoutine = { minute: 18 * 60, source: 'usual', days: ['MONDAY'] };
+    await showPage();
+    expect(screen.getByText(t('settings.reminders.time.source.usual', { minutes: P.trainingLeadMinutes }))).toBeTruthy();
+  });
+
   test('tapping the chosen sentence again clears it', async () => {
     mockSettings = { enabled: true, cue: t('settings.reminders.cue.options.planReady') };
     await showPage();
@@ -264,14 +324,15 @@ describe('the routine page (RoutineEditor)', () => {
 describe('the meal reminder, the fourth kind', () => {
   const meals = () => screen.getByRole('switch', { name: t('settings.reminders.meals') });
 
-  test('the list says four kinds in one line, and the meal reminder has its own row', async () => {
+  test('the list says the kinds in one line (the weigh-in morning too, ADR-120 #5), and the meal reminder has its own row', async () => {
     // On: the line names the kinds and the meal row is there (off, neither is; ADR-094 Ek 9, K-1258).
     mockSettings = { enabled: true, cue: '' };
     mockPermission = { granted: true, canAskAgain: false };
     await show();
     expect(screen.getByText(t('settings.reminders.kinds'))).toBeTruthy();
     expect(t('settings.reminders.kinds')).toMatch(/meals/);
-    expect(t('settings.reminders.what', { minutes: P.trainingLeadMinutes })).toMatch(/^Four reminders/);
+    expect(t('settings.reminders.kinds')).toMatch(/weigh-in/);
+    expect(t('settings.reminders.what', { minutes: P.trainingLeadMinutes })).toMatch(/^Reminders: .*weigh-in/);
     expect(meals()).toBeTruthy();
   });
 
@@ -293,11 +354,11 @@ describe('the meal reminder, the fourth kind', () => {
     expect(reminders()).toHaveProp('value', true);
   });
 
-  test('"Turn on all four" names the kinds when the check-in morning was on alone', async () => {
+  test('"Turn on all of them" when the check-in morning was on alone', async () => {
     mockSettings = { enabled: true, cue: '', only: 'check_in' };
     mockPermission = { granted: true, canAskAgain: false };
     await show();
     expect(screen.getByRole('button', { name: t('settings.reminders.turnOnAll') })).toBeTruthy();
-    expect(t('settings.reminders.turnOnAll')).toBe('Turn on all four');
+    expect(t('settings.reminders.turnOnAll')).toBe('Turn on all of them');
   });
 });

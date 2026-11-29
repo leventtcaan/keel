@@ -52,6 +52,15 @@ class FoodSearchStatementTests {
     }
 
     @Test
+    void aProductOfAnotherRegionIsPushedDownInThePoolToo() {
+        // K-1325: the pool's cut reads the same rule, so foreign products do not fill the pool ahead of the region's own.
+        FoodStore.Statement statement = statement("ayran", false);
+
+        assertThat(statement.sql()).contains("case when source = 'BRANDED' and cast(:region as text) <> '' and region <> cast(:region as text) then cast(:foreignPenalty as int) else 0 end");
+        assertThat(statement.params()).containsEntry("foreignPenalty", WEIGHTS.foreignProductPenalty());
+    }
+
+    @Test
     void aTypoIsAskedForOnlyOnTheSecondRead() {
         FoodStore.Statement exact = statement("bananna", false);
         FoodStore.Statement typos = statement("bananna", true);

@@ -194,7 +194,8 @@ class MealLogTests {
     }
 
     @Test
-    void aFoodTheProfileAvoidsIsNeverSuggestedAndAFullDaySuggestsNothing() throws Exception {
+    void aListOfFoodsToAvoidFromAnOlderAppHoldsNothingBackAndAFullDaySuggestsNothing() throws Exception {
+        // ADR-130: the list is no longer kept; an older app may still send it, and the cereal is offered as any food eaten.
         AccountId account = consenting();
         Targets.WITH_TARGETS.add(account);
         assertThat(send(account, "PUT", "/v1/profile", Map.of("goal", "LOSE_FAT", "sex", "MALE", "heightCm", 180, "birthYear", 1996,
@@ -203,7 +204,7 @@ class MealLogTests {
         send(account, "POST", "/v1/meals", meal(UUID.randomUUID(), "2026-09-25T12:30:00Z", "LUNCH"));
 
         assertThat(list(send(account, "GET", "/v1/days/2026-09-30/suggestions", null))).extracting(item -> item.get("foodId"))
-                .containsExactly("fdc:171477");
+                .containsExactly("fdc:171477", "fdc:1897574");
 
         // Four such meals today: what is likely left is under nothing — no suggestion, and no word of it (U7).
         for (int i = 0; i < 4; i++) {

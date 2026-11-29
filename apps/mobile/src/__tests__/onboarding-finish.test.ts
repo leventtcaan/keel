@@ -66,7 +66,7 @@ test('no waist typed: only the weight', async () => {
 
 test('without the consent: nothing health is sent, whatever was typed before declining', async () => {
   const f = fakes();
-  await run(draft({ healthConsent: 'declined', avoid: 'peanuts' }), f);
+  await run(draft({ healthConsent: 'declined', weight: '82' }), f);
   expect(f.calls).toEqual(['save']);
   expect(f.profile.save).toHaveBeenCalledWith(expect.not.objectContaining({ food: expect.anything() }));
 });

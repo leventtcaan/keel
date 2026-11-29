@@ -26,11 +26,11 @@ public class Profiles {
     }
 
     /**
-     * The foods the user said they cannot eat (K-507: never offered). May be health data — an allergy, coeliac disease
-     * (ADR-027 #14): read only behind the HEALTH_DATA consent, as the profile keeps it.
+     * The user's goal changed after onboarding (K-1340, ADR-140): decision writes it with the plan's new direction, so the
+     * two never part. A no-op without a profile.
      */
-    public List<String> foodsAvoided(AccountId account) {
-        return store.find(account).map(ProfileController.Profile::food).map(ProfileController.Food::avoid).map(List::copyOf).orElse(List.of());
+    public void changeGoal(AccountId account, Goal goal) {
+        store.setGoal(account, goal);
     }
 
     /**

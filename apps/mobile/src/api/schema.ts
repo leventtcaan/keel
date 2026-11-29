@@ -258,7 +258,7 @@ export interface paths {
          * Withdraw a consent; the features it covers stop and the data it covered is deleted
          * @description The features behind the consent stop at once. Withdrawing HEALTH_DATA also deletes, irreversibly and in the
          *     same request, every health record it covered — weigh-ins, waist measurements, photo checks, looks, activity
-         *     days, meals, weekly calls and the plan, and the foods to avoid (K-231, ADR-028 #21); training and the profile
+         *     days, meals, weekly calls and the plan (K-231, ADR-028 #21); training and the profile
          *     stay. Because of that it must be confirmed (`confirmDataDeletion=true`, otherwise VALIDATION_FAILED); the app
          *     offers the export first. APPLE_HEALTH and THIRD_PARTY_AI cover no stored data and need no confirmation.
          *     Withdrawing a consent that is not given changes nothing.
@@ -578,7 +578,7 @@ export interface paths {
         /**
          * What the day can still hold — foods the user eats, in their usual amounts, that fit what is likely left (K-507)
          * @description From the user's own meals of the last weeks, each in the amount they have most often, estimated from the database
-         *     now (U1, U5); never a food in the profile's foods to avoid; kept while its high end fits the middle of what is
+         *     now (U1, U5); kept while its high end fits the middle of what is
          *     left; a few at most, the most eaten first. Empty when nothing fits (a day past its target says nothing of it, U7).
          *     NOT_FOUND until the user has a target; CONSENT_REQUIRED without the HEALTH_DATA consent.
          */
@@ -706,8 +706,8 @@ export interface paths {
         /**
          * The foods the user logs most often, each in its usual amount
          * @description From the meals of the last `suggestion-days` (28): the most logged first (then the latest), each food once, in the amount it
-         *     was most often had, with its kcal as the database estimates it now (a range, the phone shows the middle). Never a food in the
-         *     profile's foods to avoid. A few at most (`recent-foods`). With `slot`, only the meals had in that slot count ("Usually at
+         *     was most often had, with its kcal as the database estimates it now (a range, the phone shows the middle). A few at most
+         *     (`recent-foods`). With `slot`, only the meals had in that slot count ("Usually at
          *     breakfast"): each food with the amount and the times it had there; a slot nobody ate in has none (no fallback to the others).
          */
         get: operations["getFrequentFoods"];
@@ -730,7 +730,7 @@ export interface paths {
          * The foods the user ate most recently, each in the amount of its last time (K-1025)
          * @description For the meal screen's one-tap "Recent": from the user's own meals of the last `suggestion-days` (28), freshest first,
          *     each food once, in the amount it was last had, with its kcal as the database estimates it now (U1, U5: a range).
-         *     Never a food in the profile's foods to avoid. With `slot`, the foods last had in that slot come first (freshest of
+         *     With `slot`, the foods last had in that slot come first (freshest of
          *     those), then the others by freshness: the list is never short because of the slot. A few at most (`recent-foods`); a
          *     food or recipe gone since is skipped. Independent of the day's target: it answers with no target, and past one.
          *     A user with no meals gets an empty list. CONSENT_REQUIRED without the HEALTH_DATA consent; only the user's own meals.
@@ -1895,6 +1895,53 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/plan/direction/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * What changing the goal would do to the plan now (K-1340, ADR-140); nothing is written
+         * @description Settings › About you › Goal asks this before it saves, and shows it to be confirmed. The new phase is the goal's (Decide
+         *     for me: the phase gate on the fat estimate, a cut without one); the plan would turn as the engine turns it, from today at
+         *     the maintenance estimate, watched before the first calorie step. Each field is there only when it changes. `planned` false:
+         *     no plan yet (before the first check-in, or without the HEALTH_DATA consent), the goal alone is written and the first
+         *     check-in starts from it. CONFLICT without a profile; VALIDATION_FAILED for a goal that is not one. The goal goes in the
+         *     body, never the URL (V3).
+         */
+        post: operations["previewDirection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/plan/direction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change the goal, and turn the plan with it, in one go (K-1340, ADR-140)
+         * @description The same computation as the preview, on the plan as it is now. A goal whose phase is the plan's writes the goal alone (the
+         *     ladder and a mini cut are kept). After a turn, a call made for the old direction cannot be applied, and an applied one cannot
+         *     be undone or declined (CONFLICT). Answers what the same goal would change now: nothing.
+         */
+        put: operations["changeDirection"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/coach/messages": {
         parameters: {
             query?: never;
@@ -2224,11 +2271,9 @@ export interface components {
         };
         FoodPreferences: {
             /**
-             * @description Foods the user does not eat or cannot eat, in their own words. May be health data (an allergy, coeliac
-             *     disease; GDPR Art. 9): kept only with the HEALTH_DATA consent (CONSENT_REQUIRED without it), and absent from
-             *     responses while the consent is not given (K-225). While it is not given, a PUT leaves the stored list as it
-             *     is (the user cannot see it, so its absence is not a wish to empty it); withdrawing the consent deletes it
-             *     (K-231, ADR-030 #27).
+             * @deprecated
+             * @description No longer kept (ADR-130). The apps already out may still send it: it is accepted and dropped, needs no consent,
+             *     and is never in an answer. Its stored lists were deleted (V67).
              */
             avoid?: string[];
             budgetNote?: string;
@@ -2348,7 +2393,10 @@ export interface components {
              */
             portions?: components["schemas"]["Portion"][];
             defaultAmount?: components["schemas"]["Amount"];
-            /** @description Present (true) when the name or brand holds a word of the profile's foods to avoid. The app marks it; it is not hidden. */
+            /**
+             * @deprecated
+             * @description Never present since the foods to avoid went (ADR-130); kept so the apps already out still read the answer.
+             */
             avoided?: boolean;
             /** @description Present (true) for the user's own food (POST /v1/foods). */
             own?: boolean;
@@ -4228,6 +4276,58 @@ export interface components {
             fatG?: number;
             stepsPerDay: number;
             trainingSessionsPerWeek: number;
+        };
+        /**
+         * @description What the user wants; the phase itself is the engine's call (K-105).
+         * @enum {string}
+         */
+        Goal: "LOSE_FAT" | "BUILD_MUSCLE" | "DECIDE_FOR_ME";
+        DirectionChoice: {
+            goal: components["schemas"]["Goal"];
+        };
+        /** @description A target before and after; a side is left out when there is none (no calorie target yet). */
+        WholeChange: {
+            before?: number;
+            after?: number;
+        };
+        CardioWeekSize: {
+            /** @description One session's length. */
+            minutes: number;
+            sessionsPerWeek: number;
+        };
+        /**
+         * @description What a change of goal does to the plan (K-1340, ADR-140): the engine's numbers, each field only when it changes; the app
+         *     writes them and works none out (U1).
+         */
+        DirectionPreview: {
+            goal: components["schemas"]["Goal"];
+            /** @description Whether there is a plan to turn. */
+            planned: boolean;
+            /** @description The plan's phase now (the engine may have turned it since the goal was set); with a plan only. */
+            inForce?: components["schemas"]["Phase"];
+            phase?: {
+                before: components["schemas"]["Phase"];
+                after: components["schemas"]["Phase"];
+            };
+            targetKcal?: components["schemas"]["WholeChange"];
+            proteinG?: components["schemas"]["WholeChange"];
+            carbsG?: components["schemas"]["WholeChange"];
+            fatG?: components["schemas"]["WholeChange"];
+            /** @description The week's cardio as the program shows it; a side is left out when there is none. The user's own cardio never changes. */
+            cardio?: {
+                before?: components["schemas"]["CardioWeekSize"];
+                after?: components["schemas"]["CardioWeekSize"];
+            };
+            /** @description On a turn, the days the scale is watched at maintenance before the first calorie step (maintenance_observation_days). */
+            watchDays?: number;
+            /** @description This week's call was made for the old direction; once the plan turns it can no longer be used. */
+            callPassed: boolean;
+            /** @description On today's data the phase gate would turn the new direction back at a weekly call; the rule, no fat number (U4). */
+            turnsBack?: {
+                to: components["schemas"]["Phase"];
+                /** @enum {string} */
+                rule: "fat_first" | "bulk_ceiling" | "surplus_zone";
+            };
         };
         /**
          * @description Where the plan's calories start (K-114, ADR-072 #6): the target is one number (U5: a target may be), the maintenance
@@ -6862,6 +6962,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StartingTarget"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    previewDirection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DirectionChoice"];
+            };
+        };
+        responses: {
+            /** @description What would change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectionPreview"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    changeDirection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DirectionChoice"];
+            };
+        };
+        responses: {
+            /** @description Changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectionPreview"];
                 };
             };
             default: components["responses"]["Error"];

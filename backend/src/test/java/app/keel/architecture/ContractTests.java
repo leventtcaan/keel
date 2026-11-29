@@ -51,6 +51,8 @@ class ContractTests {
             "StartingTarget.targetKcal",
             // A call's change of the plan's daily target, old and new (K-1000, ADR-077 #3): the target, not an estimate.
             "ChangeValue.targetKcal",
+            // A change of goal's plan target, old and new (K-1340, ADR-140 #4): the plan's target as a call would set it, not an estimate.
+            "DirectionPreview.targetKcal",
             // A reason's calorie step, the call's own step (K-1000): a decision's step, not an estimate.
             "ReasonFacts.kcal",
             // A portion's single number on the logging screens (ADR-090 #5, K-1061): the middle of the range, the label value for a

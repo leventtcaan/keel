@@ -28,7 +28,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 /**
  * Withdrawing a consent deletes the data it covered (K-231, ADR-028 #21, GDPR Art. 17(1)(b)). The health data consent
- * covers every weigh-in, waist, photo check, look, activity day, meal, weekly call and plan, and the foods to avoid;
+ * covers every weigh-in, waist, photo check, look, activity day, meal, weekly call and plan (the foods to avoid went, ADR-130);
  * training is not health data (ADR-007) and stays, as do the account and the consent record itself. The withdrawal and
  * the deletion are one transaction: either both happen or neither, so a failure is simply tried again. Some minutes
  * later a second pass deletes what a write already in flight added — unless the consent was given again by then.
@@ -75,13 +75,11 @@ class ConsentWithdrawalDeletionTests {
             }
         });
         assertThat(after.get("training.workout")).as("training stays (ADR-007)").isPositive();
-        assertThat(after.get("profile.profile")).as("the profile stays, without the foods to avoid").isOne();
-        assertThat(foodsToAvoid(account)).isNull();
+        assertThat(after.get("profile.profile")).as("the profile stays").isOne();
         assertThat(budgetNote(account)).isEqualTo("student budget");
         assertThat(fixture().rowsOf(bystander)).as("another account").allSatisfy((table, rows) -> assertThat(rows).isPositive());
-        assertThat(foodsToAvoid(bystander)).isEqualTo("{peanuts}");
         // V3: the deletion leaves no health data in the log.
-        assertThat(output.getAll()).doesNotContain("82.4", "peanuts");
+        assertThat(output.getAll()).doesNotContain("82.4");
     }
 
     @Test
@@ -249,11 +247,6 @@ class ConsentWithdrawalDeletionTests {
     private int pendingSecondPasses(AccountId account) {
         return jdbc.sql("select count(*) from privacy.consent_withdrawal where withdrawn_account_id = :account")
                 .param("account", account.value()).query(Integer.class).single();
-    }
-
-    private String foodsToAvoid(AccountId account) {
-        return jdbc.sql("select food_avoid::text from profile.profile where account_id = :account").param("account", account.value())
-                .query(String.class).optional().orElse(null);
     }
 
     private String budgetNote(AccountId account) {

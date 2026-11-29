@@ -1302,6 +1302,7 @@
     "join": " · "
   },
   "workoutEnd": {
+    "lockScreen": {"body": "Hatırlatıcıların sessizce Bildirim Merkezi'ne geliyor. Kilit ekranında da gösterilsin mi?", "yes": "Göster", "no": "Sessiz kalsın"},
     "title": "Antrenman tamam",
     "minutes": {
       "one": "dakika",
@@ -1694,7 +1695,6 @@
       "clear": "Aramayı temizle",
       "createNamed": "\"{name}\" oluştur",
       "createNamedSpoken": "\"{name}\" yiyeceğini kendi yiyeceğin olarak oluştur",
-      "avoided": "Bunu yemiyorsun",
       "per100gSingle": "100 g başına {kcal} kcal",
       "per100gShort": "100 g başına",
       "portionLine": "{portion} · {numbers}",
@@ -2509,7 +2509,8 @@
       "fullText": "Tam metni oku"
     },
     "health_data": {
-      "version": "5",
+      "version": "6",
+      "covers": "5",
       "title": "Sağlık verin, koçluğun için",
       "headings": {
         "collected": "Ne tutuyoruz",
@@ -2518,7 +2519,7 @@
         "scope": "Neleri kapsar"
       },
       "points": {
-        "collected": "Kilon, belin, adımların, uykun ve aktif enerjin; gelişim fotoğraflarından ve seçtiğin görünümden çıkardığın sonuç; öğünlerin ve tariflerin; planın ve haftalık kontrol cevapların; uygulamaya hasta ya da ağrılı olduğunu söylemen; kaçındığın yiyecekler sağlık verisidir.",
+        "collected": "Kilon, belin, adımların, uykun ve aktif enerjin; gelişim fotoğraflarından ve seçtiğin görünümden çıkardığın sonuç; öğünlerin ve tariflerin; planın ve haftalık kontrol cevapların; uygulamaya hasta ya da ağrılı olduğunu söylemen sağlık verisidir.",
         "purpose": "Sağlık verini haftalık kararlarını vermek ve gelişimini göstermek için kullanırız. Ayrıca koçluğun işe yarayıp yaramadığını yalnızca tüm kullanıcılar üzerinden toplamlar halinde sayarız; kişi ya da değer bazında asla. Verini satmayız, reklam için kullanmayız. İstediğin zaman dışa aktarabilir ya da silebilirsin.",
         "withdraw": "Bu onayı Ayarlar'dan geri çekebilirsin: sağlık verin geçmiş kararlarınla birlikte kalıcı olarak silinir. Sağlık verisi olmayan antrenman kaydın kalır. Yeniden izin verene kadar kararlar durur.",
         "scope": "Başka bir uygulamadan geçmiş antrenmanları aktarmak da bu onayı gerektirir, çünkü bunlar kilonu içerebilir. Uygulamaya seyahatte, yoğun bir haftada ya da yeni bir salonda olduğunu söylemek sağlık verisi değildir ve onay gerektirmez: onayı geri çekersen kalır, yalnızca hesabınla birlikte silinir."
@@ -3404,12 +3405,6 @@
       "ACTIVE": "Çok ayaktayım",
       "VERY_ACTIVE": "Fiziksel iş"
     },
-    "foods": {
-      "title": "Yemediğin bir şey var mı?",
-      "label": "Yemediğin ya da yiyemediğin yiyecekler",
-      "hint": "İsteğe bağlı. Virgülle ayır.",
-      "note": "Sağlık verinle birlikte saklanır, çünkü yiyemediğin bir yiyecek sağlığın hakkında bir şey söyleyebilir."
-    },
     "photos": {
       "title": "Fotoğrafların telefonunda kalır",
       "local": {
@@ -3508,7 +3503,8 @@
       "callNote": "{when}, sonra her {day}",
       "more": "ve {count} tane daha",
       "tomorrow": "yarın",
-      "remind": "{day} sabahı haber ver",
+      "remind": "Hatırlatıcılar: antrenman, öğün, {day}",
+      "remindNoCalls": "Hatırlatıcılar: antrenman ve öğün",
       "finishFailed": "Bu telefonda tamamlanamadı. Tekrar dene."
     },
     "appleHealth": {
@@ -3526,6 +3522,7 @@
     "serverError": "Bizim tarafta bir şey ters gitti. Birazdan tekrar dene."
   },
   "reminders": {
+    "weighIn": { "title": "Sabah tartısı" },
     "walk": {
       "title": "Gün bitmeden bir yürüyüş"
     },
@@ -3547,7 +3544,7 @@
     },
     "meal": {
       "title": "{slot} zamanı mı?",
-      "body": "Birkaç dokunuşla kaydet."
+      "body": "Genelde bu saatlerde."
     }
   },
   "subscription": {
@@ -3821,16 +3818,31 @@
     },
     "reminders": {
       "title": "Hatırlatıcılar",
-      "kinds": "Antrenman günü, haftalık kontrol sabahı, öğünlerin, sessiz bir haftadan sonra bir not.",
-      "offLine": "Açınca antrenman günü, kontrol sabahı, öğünler ve sessiz haftalar için.",
+      "kinds": "Antrenman, tartı, haftalık kontrol sabahı, öğünler, sessiz bir hafta.",
+      "offLine": "Açınca antrenman günleri, tartı, kontrol sabahı, öğünler ve sessiz haftalar için.",
       "routine": "Rutinin",
-      "what": "Dört hatırlatıcı: antrenman ({minutes} dakika önce), haftalık kontrol sabahı, alışılmış öğün saatlerin ve sessiz bir haftadan sonra bir not. Hepsi bu telefonda kalır.",
+      "time": {
+        "label": "Olağan antrenman saati",
+        "summary": "{time} civarı · {days}",
+        "summaryNoDays": "{time} civarı",
+        "summaryYours": "Saat {time} · {days}",
+        "summaryYoursNoDays": "Saat {time}",
+        "source": {
+          "learned": "Son seanslarından öğrenildi. Hatırlatma {minutes} dakika önce gelir.",
+          "usual": "Birkaç seanstan sonra senin saatini izler. Hatırlatma {minutes} dakika önce gelir.",
+          "yours": "Senin koyduğun saat. Hatırlatma {minutes} dakika önce gelir."
+        },
+        "learn": "Seanslarımdan öğren"
+      },
+      "what": "Hatırlatıcılar: antrenman ({minutes} dakika önce), tartı sabahları, haftalık kontrol sabahı, alışılmış öğün saatlerin ve sessiz bir haftadan sonra bir not. Hepsi bu telefonda kalır.",
       "meals": "Öğün hatırlatıcıları",
       "walk": "Akşam yürüyüşü önerisi",
       "turnOn": "Hatırlatıcıları aç",
       "onlyCheckIn": "Yalnız haftalık kontrol sabahı hatırlatıcısı açık.",
       "noCalls": "Sağlık verisi iznin olmadan haftalık karar yok, bu yüzden haftalık kontrol sabahı hatırlatıcısı bekler.",
-      "turnOnAll": "Dördünü de aç",
+      "turnOnAll": "Hepsini aç",
+      "quiet": "Sessizce, Bildirim Merkezi'ne gelir.",
+      "showOnLockScreen": "Kilit ekranında da göster",
       "blocked": "Next Call için bildirimler iOS Ayarlar'da kapalı.",
       "openSettings": "iOS Ayarlar'ı aç",
       "failed": "Hatırlatıcılar değiştirilemedi. Tekrar dene.",
@@ -3957,32 +3969,6 @@
       "lessLabel": "{what}: {seconds} saniye kısa",
       "moreLabel": "{what}: {seconds} saniye uzun"
     },
-    "food": {
-      "title": "Beslenme",
-      "avoid": "Uzak durduğun yiyecekler",
-      "none": "Yok",
-      "count": "{count} yiyecek",
-      "locked": "Sağlık verisi için iznin gerekli",
-      "unread": "Yüklenemedi",
-      "label": "Uzak durduğun bir yiyecek",
-      "add": "Ekle",
-      "addOwn": "Kendin ekle",
-      "save": "Kaydet",
-      "failed": "Kaydedilemedi. Tekrar dene.",
-      "common": {
-        "pork": "Domuz eti",
-        "beef": "Sığır eti",
-        "shellfish": "Kabuklu deniz ürünleri",
-        "fish": "Balık",
-        "dairy": "Süt ürünleri",
-        "eggs": "Yumurta",
-        "gluten": "Gluten",
-        "nuts": "Kuruyemiş",
-        "peanuts": "Yer fıstığı",
-        "soy": "Soya",
-        "alcohol": "Alkol"
-      }
-    },
     "profile": {
       "title": "Senin hakkında",
       "goal": "Hedef",
@@ -3994,7 +3980,25 @@
       "notSet": "Ayarlanmadı",
       "save": "Kaydet",
       "failed": "Kaydedilemedi. Bağlantını kontrol edip tekrar dene.",
-      "unread": "Yüklenemedi"
+      "unread": "Yüklenemedi",
+      "activityNote": "Yeni bir hedefin başladığı bakım tahminini bu belirler. Plan sürerken kaloriyi haftalık karar kilona göre değiştirir."
+    },
+    "goalChange": {
+      "planNow": "Planın şu an: {phase}",
+      "title": "Bugün ne değişir",
+      "label": { "CALORIES": "Kalori", "PROTEIN": "Protein", "CARBS": "Karbonhidrat", "FAT": "Yağ", "CARDIO": "Kardiyo" },
+      "grams": "{g} g",
+      "cardio": "Haftada {sessions} × {minutes} dk",
+      "cardioNone": "Yok",
+      "watch": "Kalori bakım tahmininden başlar. Haftalık karar ilk adımı {days} günlük tartıdan sonra atar.",
+      "callPassed": "Bu haftanın kararı eski hedefin için verildi, artık geçerli değil.",
+      "turnsBack": {
+        "CUT": "Belin ve fotoğrafların seni kas kazanmanın başladığı yerin üstünde gösteriyor; haftalık karar bunu büyük ihtimalle yağ yakmaya geri çevirir.",
+        "BULK": "Belin ve fotoğrafların seni yağ yakmanın durduğu yerin altında gösteriyor; haftalık karar bunu büyük ihtimalle kas kazanmaya geri çevirir."
+      },
+      "phaseWord": { "CUT": "definasyon", "BULK": "bulk" },
+      "confirm": "Geç: {phase}",
+      "keep": "Kalsın: {phase}"
     },
     "legal": {
       "title": "Yasal"

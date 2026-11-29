@@ -12,6 +12,17 @@ import { nodeSqlite } from './support/nodeSqlite';
 
 jest.mock('expo-crypto', () => ({ randomUUID: () => jest.requireActual<typeof import('node:crypto')>('node:crypto').randomUUID() }));
 
+
+/**
+ * A clock on a Sunday (this week's or the next), at the real time of day: none of these tests' training days is a Sunday, so the
+ * training reminders stay weekly whatever day the tests run (ADR-120 #2: today's weekday is planned by date).
+ */
+const onASunday = () => {
+  const moment = new Date();
+  moment.setDate(moment.getDate() + ((7 - moment.getDay()) % 7));
+  return moment;
+};
+
 const BASE = 'https://api.example.test';
 const SESSION: StoredSession = { accessToken: 'a1', refreshToken: 'r1', accessTokenExpiresAt: '2026-09-30T12:15:00Z' };
 const WEIGH = {
@@ -1070,7 +1081,7 @@ describe('the reminders (K-410)', () => {
   test("the profile read at sign-in brings the account's schedule: turned on, its training day is scheduled", async () => {
     const device = phone();
     const services = await createAppServices({
-      baseUrl: BASE, storage: memoryStorage(), db: nodeSqlite(), fetch: profileServer(), report: () => {}, kv: memoryKv(), locale: 'en-US', notifications: device.notifications,
+      baseUrl: BASE, storage: memoryStorage(), db: nodeSqlite(), fetch: profileServer(), report: () => {}, kv: memoryKv(), locale: 'en-US', notifications: device.notifications, now: onASunday,
     });
     await services.reminders.turnOn();
     expect(device.latest().map((r) => r.kind)).toEqual([]);
@@ -1254,7 +1265,7 @@ describe("the program is where the training days are (ADR-090 Ek 1, K-1060)", ()
     };
     const fetch = jest.fn(async (request: Request) => answer(request));
     const kv = memoryKv();
-    const services = await createAppServices({ baseUrl: BASE, storage: memoryStorage(), db: nodeSqlite(), fetch, report: () => {}, kv, locale: 'en-US', notifications });
+    const services = await createAppServices({ baseUrl: BASE, storage: memoryStorage(), db: nodeSqlite(), fetch, report: () => {}, kv, locale: 'en-US', notifications, now: onASunday });
     await services.session.signIn(SESSION);
     await settle();
     // The profile's own list (what onboarding wrote): Monday. No usual time: onboarding no longer asks.

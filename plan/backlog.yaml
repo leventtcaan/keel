@@ -6911,7 +6911,7 @@ tasks:
     module: nutrition
     type: fix
     size: S
-    status: doing
+    status: done
     depends_on: [K-1285]
     why: "ADR-100 kök neden 2 ve 3: 'pide' → 'Pie', 'karpuz' → 'Karpedo'; 'Honey (Rice's Honey, LLC)' USDA'nın genel Honey'sini geçiyor"
     acceptance:
@@ -6941,20 +6941,19 @@ tasks:
     refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md"]
 
   - id: K-1288
-    title: "Ülke paketi standardı ve ilk uygulaması İngiltere: OFF GB alt kümesi, CoFID 2021, en-GB bölgesi, İngiltere değerlendirme seti"
+    title: "Ürünler bütün ülkelerden: Open Food Facts'in tüm ülke alt kümeleri, kullanıcının ülkesi veriden (sabit liste değil), İngiltere değerlendirme sorguları"
     milestone: M12
     module: nutrition
     type: feature
     size: M
     status: todo
     depends_on: [K-1286]
-    why: "ADR-100 #3 ve #5, Ek 2 (Levent 30 Kas: hitap edilen ülkelerde standart, pazarlama buna göre): İngiltere için 0 satır"
+    why: "ADR-100 Ek 4 (Levent 30 Kas: ülke değil dil, uygulama İngilizce ve Türkçe ile her yerde): İngiltere ve diğer ülkeler için 0 ürün"
     acceptance:
-      - "en-GB → GB bölgesi (test)"
-      - "OFF GB süzme ve içe aktarım bugünkü TR/US hattıyla (off-gb:, OFF_GB) (test)"
-      - "CoFID 2021 içe aktarımı (genel, 100 g), OGL atfı veri kaynakları satırında (test)"
-      - "Ülke paketi standardı (ADR-100 Ek 2) docs'ta: dört katman, ülke açma adımları, hedef; ülke ekleme bir veri dosyası + içe aktarıcı yapılandırması"
-      - "İngiltere değerlendirme seti (50 sorgu): isabet@1 ≥ 45/50, ilk sonuç İngiliz adlı ≥ 40/50"
+      - "fetch-off.sh / off_filter.py her ülkeyi kendi dosyasına süzer (ad + dört besin + makul değer), içe aktarıcı ülke başına off-<ülke>: ve OFF_<ÜLKE> (test)"
+      - "FoodRegion: Accept-Language'in ülke kodu veritabanında ürünü olan her ülke için bölge; liste sabit değil (test); en-GB → GB"
+      - "Ölçülen: ülke başına içe aktarılan ürün sayısı ADR-100'e; disk ve içe aktarım süresi"
+      - "Değerlendirme setinin İngiltere sorguları GB bölgesinde; İngilizce eş adlar (biscuit, crisps, porridge) K-1287 sözlüğünde"
     tests: ["./gradlew test", "./gradlew foodSearchEval"]
     refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md", "plan/kararlar/ADR-088-open-food-facts.md"]
 
@@ -7059,6 +7058,57 @@ tasks:
       - "1.0.1 onaylandıktan sonra Add for Review (bekleyen gönderime karışmaz)"
     tests: []
     refs: ["plan/kararlar/ADR-101-abonelik-fiyat-ve-gorunurluk.md"]
+
+  - id: K-1340
+    title: "Hedef değişince plan hemen yeni evreye geçer, önce ne değişeceği gösterilip onay alınır"
+    milestone: M12
+    module: decision
+    type: fix
+    size: M
+    status: done
+    depends_on: []
+    why: "Levent 30 Kas (TestFlight 1.0.1, 13): hedefi kas kazandan yağ yakmaya çevirdi, hiçbir şey değişmedi; sunucu hedefi yalnız ilk planda okuyordu (ADR-140)"
+    acceptance:
+      - "Plan varken hedef değişince önce önizleme: evre, kalori, makrolar, kardiyo eski → yeni; onaylanınca plan yeni evrede (PlanChange'in yön hesabı) (test)"
+      - "Aynı evreye düşen hedef planı değiştirmez; plan yokken yalnız hedef yazılır (test)"
+      - "Eski yön için yapılmış bekleyen karar uygulanamaz, uygulanmış karar geri alınamaz ya da reddedilemez (409) (test)"
+      - "Verideki evre kapısı yeni yönü döndürecekse önizleme bunu söyler; hedef sayfası planın bugünkü yönünü yazar (test)"
+      - "Aktivite sayfası neyi değiştirdiğini söyler (test)"
+    tests: ["./gradlew test (GoalDirectionApiTests)", "npm run check"]
+    refs: ["plan/kararlar/ADR-140-hedef-degisince-yeni-evre.md", "plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md"]
+
+  - id: K-1325
+    title: "Arama: başka bölgenin ürünü kullanıcının bölgesinin yiyeceklerinden ve genel gıdalardan sonra gelir, gizlenmez"
+    milestone: M12
+    module: nutrition
+    type: fix
+    size: S
+    status: doing
+    depends_on: [K-1286]
+    why: "Levent 30 Kas: Türkiye'den giren İngilizce/ABD ürünü görmesin; ABD'den giren Türk ürününü isterse bulsun (ADR-100 Ek 3)"
+    acceptance:
+      - "Bilinen bölgede başka bölgenin markalı ürünü foreign-product-penalty puan kaybeder; SQL havuzu ve FoodScoring aynı kural (test)"
+      - "Genel gıda ve kullanıcının kendi yemeği yabancı sayılmaz; bölge yoksa ceza yok (test)"
+      - "Değerlendirme seti önce/sonra PR'da"
+    tests: ["./gradlew test", "./gradlew foodSearchEval"]
+    refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md"]
+  - id: K-1330
+    title: "\"Foods you avoid\" kalkar: Ayarlar satırı, arama işareti, öneri süzmesi; saklı listeler silinir, onay metni 6"
+    milestone: M12
+    module: nutrition
+    type: chore
+    size: M
+    status: doing
+    depends_on: []
+    why: "Levent 30 Kas: bölüm dağınık, bağlı mı belli değil. Kodda: motor okumuyor, öneriler kullanıcının kendi geçmişinden, arama işareti düz metin eşlemesiyle ters sonuç veriyor (ADR-130, ADR-098 #4)"
+    acceptance:
+      - "Profil PUT'u food.avoid taşısa da saklamaz, GET döndürmez; göç kolonu düşürür (test)"
+      - "Arama/barkod/kendi yiyecek yanıtında avoided yok; sık/son yenenler ve Kalana uyanlar profil okumaz (test)"
+      - "Ayarlar'da Foods you avoid satırı ve sayfası yok; arama satırında işaret yok (test)"
+      - "HEALTH_DATA metni sürüm 6, foods you avoid saymaz, covers [5]; privacy.md ve veri envanteri güncel (test)"
+      - "Simülatörde önce/sonra Ayarlar; 1.0.1'e girer (yeni production derlemesi)"
+    tests: ["./gradlew test", "jest", "tools/anayasa-denetimi.sh", "simülatör"]
+    refs: ["plan/kararlar/ADR-130-uzak-durulan-yiyecekler-kalkar.md", "plan/kararlar/ADR-098-iskelet-ve-veri-durustlugu.md"]
 
   - id: K-1261
     title: "Fotoğraf: istediğin iki günü karşılaştırma ve zaman şeridi abonelikle; çekim, görme, silme ve bugünkü karşılaştırma ücretsiz"
@@ -7259,7 +7309,7 @@ tasks:
     module: decision
     type: feature
     size: L
-    status: todo
+    status: doing
     depends_on: []
     why: "ADR-110 #3-#4 ve Ek 1 (Levent, 30 Kas, 1.0.1): kişi önerilen hedefi değiştiremiyor; geri alma planBefore'u olduğu gibi yazıyor, adım geçmişi yalnız kararlardan kuruluyor"
     acceptance:
@@ -7281,7 +7331,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: todo
+    status: doing
     depends_on: [K-1310]
     why: "ADR-110 #2 ve #4 (Levent, 30 Kas, B · hedefler satırı): uygulamaya yabancı biri hedefini sayının göründüğü yerden değiştirebilmeli"
     acceptance:
@@ -7300,7 +7350,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: []
     why: "ADR-110 #1 (Levent, 30 Kas, A · satır yerinde açılır): satırdaki çıplak sayı (ayın günü) anlaşılmıyor, günün hareketleri görünmüyor, düzenleme bulunmuyor"
     acceptance:
@@ -7319,7 +7369,7 @@ tasks:
     module: mobile
     type: fix
     size: M
-    status: todo
+    status: done
     depends_on: []
     why: "ADR-120 #1-#2 (Levent, 30 Kas, B): haftalık tetikleyici seans yapılmış günde de çalıyor; check-in 'Open Next Call' diyor ama hiçbir yere gitmiyor"
     acceptance:
@@ -7336,7 +7386,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: [K-1320]
     why: "ADR-120 #3-#4: saati yazan ekran yok, herkese 17:30; 'Your routine' yalnız metin"
     acceptance:
@@ -7353,7 +7403,7 @@ tasks:
     module: mobile
     type: feature
     size: S
-    status: todo
+    status: done
     depends_on: [K-1320]
     why: "ADR-120 #5: tartı satırı akşam antrenman bildirimine biniyordu, sabah tartısına geç"
     acceptance:
@@ -7369,7 +7419,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: todo
+    status: doing
     depends_on: [K-1320]
     why: "ADR-120 #6-#8: tek onboarding teklifi yalnız check-in'i açıyor, rıza yoksa hiç yok"
     acceptance:

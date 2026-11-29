@@ -523,11 +523,12 @@ describe('the first call day (K-992), kept from the server\'s answer', () => {
   });
 });
 
-describe("the week's weigh-ins on the training reminder (ADR-089 Ek 2, K-1058)", () => {
+describe("the week's weigh-ins: the weigh-in morning (ADR-120 #5; was the training reminder's line, ADR-089 Ek 2, K-1058)", () => {
   // Friday 2 Oct; the block ends on the check-in Monday 5 Oct. Training on Saturday: one of the block's days before it.
   const saturdays: Schedule = { ...schedule, trainingDays: ['SATURDAY'] };
   const behind = { from: '2026-09-29', to: '2026-10-05', weighed: 2, needed: 4, short: false };
   const training = (device: Device) => device.scheduled.filter((r) => r.kind === 'training');
+  const weighIn = (device: Device) => device.scheduled.filter((r) => r.kind === 'weigh_in');
 
   async function on(kv = memoryKv(), device = fakeDevice()) {
     const made = await make(kv, device);
@@ -537,18 +538,17 @@ describe("the week's weigh-ins on the training reminder (ADR-089 Ek 2, K-1058)",
     return made;
   }
 
-  test('kept while behind, the training reminder takes the line; enough, it is weekly again, in the same turn as the read', async () => {
+  test('kept while behind, the next morning has the weigh-in reminder and training keeps its own words; enough, it goes, in the same turn as the read', async () => {
     const { reminders, device } = await on();
     expect(training(device).map((r) => r.when)).toEqual([{ weekday: 7, hour: 17, minute: 30 }]);
 
     await reminders.keepWeighInWeek(behind);
-    expect(training(device)[0].when).toEqual({ at: new Date(2026, 9, 3, 17, 30) });
-    expect(training(device)[0].body).toContain("2 more weigh-ins before Monday's call.");
-    expect(kinds(device.scheduled).filter((k) => k !== 'training')).toEqual(['check_in', 'quiet']); // still the three kinds
-
-    await reminders.keepWeighInWeek({ ...behind, weighed: 4 });
+    expect(weighIn(device).map((r) => [r.when, r.body])).toEqual([[{ at: new Date(2026, 9, 3, 8, 0) }, "2 more weigh-ins before Monday's call."]]);
     expect(training(device).map((r) => r.when)).toEqual([{ weekday: 7, hour: 17, minute: 30 }]);
     expect(training(device)[0].body).not.toContain('weigh-in');
+
+    await reminders.keepWeighInWeek({ ...behind, weighed: 4 });
+    expect(weighIn(device)).toEqual([]);
   });
 
   test('none (a call has read the scale) removes the line', async () => {
@@ -556,6 +556,7 @@ describe("the week's weigh-ins on the training reminder (ADR-089 Ek 2, K-1058)",
     await reminders.keepWeighInWeek(behind);
     await reminders.keepWeighInWeek(null);
     expect(training(device)[0].when).toEqual({ weekday: 7, hour: 17, minute: 30 });
+    expect(weighIn(device)).toEqual([]);
   });
 
   test('the same facts again change nothing (no rebuild)', async () => {
@@ -590,7 +591,7 @@ describe("the week's weigh-ins on the training reminder (ADR-089 Ek 2, K-1058)",
     const device = fakeDevice();
     const again = await make(kv, device);
     await again.reminders.refresh();
-    expect(training(device)[0].body).toContain('weigh-ins before Monday');
+    expect(weighIn(device)[0].body).toContain('weigh-ins before Monday');
     await again.reminders.forget();
     expect([...kv.items.keys()].filter((key) => key.includes('weighIn'))).toEqual([]);
   });
@@ -618,7 +619,7 @@ describe("the program's training days (ADR-090 Ek 1, K-1060)", () => {
     expect(trainingIds(device)).toEqual(['training-TUESDAY', 'training-THURSDAY']);
   });
 
-  test('a day added or moved in the program is planned at once; seven days are seven reminders', async () => {
+  test('a day added or moved in the program is planned at once; seven days are six weekly and today\'s weekday by date (ADR-120 #2)', async () => {
     const { reminders, device } = await make();
     await reminders.keepSchedule(schedule);
     await reminders.turnOn();
@@ -627,7 +628,7 @@ describe("the program's training days (ADR-090 Ek 1, K-1060)", () => {
     expect(trainingIds(device)).toEqual(['training-MONDAY', 'training-WEDNESDAY', 'training-THURSDAY']);
 
     await reminders.keepProgramDays(['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY']);
-    expect(trainingIds(device)).toHaveLength(7);
+    expect(trainingIds(device)).toEqual(['training-SUNDAY', 'training-MONDAY', 'training-TUESDAY', 'training-WEDNESDAY', 'training-THURSDAY', 'training-SATURDAY', 'training-2026-10-02', 'training-2026-10-09', 'training-2026-10-16']);
   });
 
   test('the same days again change nothing: no rebuild of what is scheduled', async () => {

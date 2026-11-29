@@ -87,7 +87,7 @@ export default function HealthDataStep() {
       () => update({ healthConsent: 'granted' }),
     );
   const withdraw = () =>
-    send(takeBack, () => update({ healthConsent: 'declined', weight: '', waist: '', avoid: '' }));
+    send(takeBack, () => update({ healthConsent: 'declined', weight: '', waist: '' }));
   // Declined with a grant from an earlier walk still held: taken back before going on (K-986).
   const continueWithout = () =>
     send(

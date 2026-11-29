@@ -1,7 +1,5 @@
 package app.keel.profile;
 
-import app.keel.consent.ConsentGate;
-import app.keel.consent.ConsentKind;
 import app.keel.shared.AccountId;
 import app.keel.shared.ApiException;
 import app.keel.shared.ErrorCode;
@@ -43,7 +41,10 @@ class ProfileController {
             DayOfWeek checkInDay, String timeZone) {
     }
 
-    /** Contract FoodPreferences. */
+    /**
+     * Contract FoodPreferences. `avoid` is no longer kept (ADR-130): the apps already out may still send it, so it is read
+     * and dropped, never stored and never in an answer.
+     */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record Food(List<String> avoid, String budgetNote) {
     }
@@ -62,36 +63,28 @@ class ProfileController {
     private final ProfileStore store;
     private final Clock clock;
     private final ProfileLimits limits;
-    private final ConsentGate consent;
     private final ObjectProvider<FirstCalls> firstCalls;
 
-    ProfileController(ProfileStore store, Clock clock, ProfileLimits limits, ConsentGate consent, ObjectProvider<FirstCalls> firstCalls) {
+    ProfileController(ProfileStore store, Clock clock, ProfileLimits limits, ObjectProvider<FirstCalls> firstCalls) {
         this.firstCalls = firstCalls;
         this.store = store;
         this.clock = clock;
         this.limits = limits;
-        this.consent = consent;
     }
 
     @GetMapping
     Profile get(AccountId account) {
-        return shown(account, store.find(account).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND)));
+        return store.find(account).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
     }
 
-    /**
-     * An adult's profile (K-225). The foods one cannot eat may be health data — an allergy, coeliac disease (GDPR Art.
-     * 9): kept and read only with the HEALTH_DATA consent (ADR-027 #14).
-     */
+    /** An adult's profile (K-225). A list of foods to avoid from an older app is dropped, so it needs no consent (ADR-130). */
     @PutMapping
     Profile put(AccountId account, @RequestBody Profile profile) {
         if (!valid(profile)) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED);
         }
-        if (profile.food() != null && profile.food().avoid() != null && !profile.food().avoid().isEmpty()) {
-            consent.require(account, ConsentKind.HEALTH_DATA);
-        }
-        store.save(account, consent.granted(account, ConsentKind.HEALTH_DATA) ? profile : keepingTheStoredAvoid(account, profile));
-        return shown(account, store.find(account).orElseThrow()); // what was stored, so the answer is what a GET returns
+        store.save(account, withoutFoodsToAvoid(profile));
+        return store.find(account).orElseThrow(); // what was stored, so the answer is what a GET returns
     }
 
     /**
@@ -111,24 +104,8 @@ class ProfileController {
         }
     }
 
-    /**
-     * Without the consent the user cannot see the stored list, so a PUT that leaves it out (settings PUT the whole
-     * profile) is not a wish to empty it: it stays as stored (ADR-030 #27). Withdrawing the consent deletes it (K-231),
-     * so what stays here is a list kept under a consent closed by a revised text, not withdrawn.
-     */
-    private Profile keepingTheStoredAvoid(AccountId account, Profile profile) {
-        List<String> stored = store.find(account).map(Profile::food).map(Food::avoid).orElse(null);
-        if (stored == null) {
-            return profile;
-        }
-        Food food = new Food(stored, profile.food() == null ? null : profile.food().budgetNote());
-        return new Profile(profile.goal(), profile.sex(), profile.heightCm(), profile.birthYear(), profile.activityLevel(), profile.experience(),
-                profile.programChoice(), profile.schedule(), food, profile.units());
-    }
-
-    // Without the consent (never given, or taken back) the foods to avoid are not read out.
-    private Profile shown(AccountId account, Profile profile) {
-        if (profile.food() == null || profile.food().avoid() == null || consent.granted(account, ConsentKind.HEALTH_DATA)) {
+    private static Profile withoutFoodsToAvoid(Profile profile) {
+        if (profile.food() == null || profile.food().avoid() == null) {
             return profile;
         }
         Food food = profile.food().budgetNote() == null ? null : new Food(null, profile.food().budgetNote());

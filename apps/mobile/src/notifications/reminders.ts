@@ -11,16 +11,20 @@ import type { KeyValue } from '@/units/preference';
 
 import { notificationParams as P } from './params';
 import type { MealRhythm } from './mealRhythm';
-import { type FirstCall, type Reminder, type ReminderKind, type Schedule, type WalkNudgeFacts, type WeighInFacts, dayOf, minutesOf, planReminders } from './plan';
+import type { TrainingRhythm, WeighInRhythm } from './trainingRhythm';
+import { type FirstCall, type Reminder, type ReminderKind, type Schedule, type TrainingTimeSource, type WalkNudgeFacts, type WeighInFacts, dayOf, minutesOf, planReminders, trainingTimeOf } from './plan';
 
-/** What iOS answers about notifications: allowed or not, and whether its sheet can still be shown. */
-export type NotificationPermission = { granted: boolean; canAskAgain: boolean };
+/**
+ * What iOS answers about notifications: allowed or not, and whether its sheet can still be shown. `provisional`: allowed quietly, in
+ * Notification Center only (ADR-120 #7); `granted` is true then too, since the reminders do arrive.
+ */
+export type NotificationPermission = { granted: boolean; canAskAgain: boolean; provisional?: boolean };
 
 /** The phone's notifications; the screens and this service never see the library (notificationAccess.ts). */
 export type NotificationAccess = {
   permission(): Promise<NotificationPermission>;
-  /** Shows iOS's permission sheet when it still can; the answer either way. */
-  request(): Promise<NotificationPermission>;
+  /** Shows iOS's permission sheet when it still can; the answer either way. `provisional`: no sheet, quiet delivery (ADR-120 #7). */
+  request(options?: { provisional?: true }): Promise<NotificationPermission>;
   /** Everything this app scheduled is replaced by these. */
   replace(reminders: Reminder[]): Promise<void>;
   clear(): Promise<void>;
@@ -63,7 +67,20 @@ const KEY = {
   walkNudge: 'reminders.walkNudge',
   walkOn: 'reminders.walkOn',
   walkToday: 'reminders.walkToday',
+  training: 'reminders.training',
+  trainingTime: 'reminders.trainingTime',
+  weighInRhythm: 'reminders.weighInRhythm',
+  quietAsked: 'reminders.quietAsked',
+  lockScreenOffered: 'reminders.lockScreenOffered',
 };
+
+const WEEK: Schedule['trainingDays'] = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
+const clock = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
+
+/** The user's own training time kept by an earlier run ("HH:mm"), as minutes; anything else counts as none. */
+function ownTimeOf(kept: string | null): number | null {
+  return kept !== null && /^([01]\d|2[0-3]):[0-5]\d$/.test(kept) ? minutesOf(kept) : null;
+}
 const ON = 'on';
 
 /** A schedule kept by an earlier run; anything that is not one counts as none. */
@@ -114,6 +131,30 @@ function rhythmOf(kept: string | null): MealRhythm | null {
   try {
     const v = JSON.parse(kept) as Partial<MealRhythm> | null;
     return v !== null && typeof v.day === 'string' && Array.isArray(v.slots) && Array.isArray(v.loggedToday) ? (v as MealRhythm) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The training rhythm kept by an earlier run (ADR-120); anything that is not one counts as none. */
+function trainingOf(kept: string | null): TrainingRhythm | null {
+  if (kept === null) return null;
+  try {
+    const v = JSON.parse(kept) as Partial<TrainingRhythm> | null;
+    const ok = v !== null && typeof v.day === 'string' && typeof v.trainedToday === 'boolean' && (v.minute === null || typeof v.minute === 'number') && typeof v.sessions === 'number';
+    return ok ? (v as TrainingRhythm) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The weigh-in rhythm kept by an earlier run (ADR-120 #5); anything that is not one counts as none. */
+function weighInRhythmOf(kept: string | null): WeighInRhythm | null {
+  if (kept === null) return null;
+  try {
+    const v = JSON.parse(kept) as Partial<WeighInRhythm> | null;
+    const ok = v !== null && typeof v.day === 'string' && typeof v.weighedToday === 'boolean' && (v.minute === null || typeof v.minute === 'number') && typeof v.logs === 'number';
+    return ok ? (v as WeighInRhythm) : null;
   } catch {
     return null;
   }
@@ -202,6 +243,9 @@ export async function createReminders({ kv, access, now, report, muted = async (
       weighInWeek: weighInsOf(await kv.getItemAsync(KEY.weighIns)),
       meals: rhythmOf(await kv.getItemAsync(KEY.meals)),
       mealsOff: settings.mealsOff === true,
+      training: trainingOf(await kv.getItemAsync(KEY.training)),
+      ownTime: ownTimeOf(await kv.getItemAsync(KEY.trainingTime)),
+      weighIns: weighInRhythmOf(await kv.getItemAsync(KEY.weighInRhythm)),
       walkNudge: walkNudge && (settings.walkOn === true || (await walkPlannedToday())) ? walkNudgeOf(await kv.getItemAsync(KEY.walkNudge)) : null,
     });
     return settings.only === undefined ? plan : plan.filter((reminder) => reminder.kind === settings.only);
@@ -362,6 +406,104 @@ export async function createReminders({ kv, access, now, report, muted = async (
         if ((await kv.getItemAsync(KEY.meals)) === kept) return;
         if (kept === null) await kv.removeItemAsync(KEY.meals);
         else await kv.setItemAsync(KEY.meals, kept);
+        await reschedule();
+      }),
+
+    /**
+     * The sessions' rhythm (ADR-120 #2-#3), learned from the sessions read and kept at each read of Today: the learned training time and
+     * whether today has a session. No permission asked and nothing sent. `era` as keepRestUntil's; the same facts again change nothing.
+     */
+    keepTrainingRhythm: (rhythm: TrainingRhythm, era: number = generation): Promise<void> =>
+      inTurn(async () => {
+        if (era !== generation) return;
+        const kept = JSON.stringify(rhythm);
+        if ((await kv.getItemAsync(KEY.training)) === kept) return;
+        await kv.setItemAsync(KEY.training, kept);
+        await reschedule();
+      }),
+
+    /**
+     * The end of onboarding with the reminders not turned on (ADR-120 #7): iOS is asked for quiet delivery (provisional: no sheet,
+     * Notification Center only) and the reminders are on. Once only, whatever came of it, so a user who turns them off is never asked
+     * quietly again; never when iOS has already decided (allowed fully, or said no).
+     */
+    turnOnQuietly: (): Promise<void> =>
+      inTurn(async () => {
+        if (settings.enabled || (await kv.getItemAsync(KEY.quietAsked)) === ON) return;
+        const before = await access.permission();
+        if (before.granted || !before.canAskAgain) return;
+        await kv.setItemAsync(KEY.quietAsked, ON);
+        const startedIn = generation;
+        const answer = await access.request({ provisional: true });
+        if (answer.granted && startedIn === generation) {
+          await kv.setItemAsync(KEY.enabled, ON);
+          await kv.removeItemAsync(KEY.only);
+          const { only: _, ...rest } = settings;
+          become({ ...rest, enabled: true });
+        }
+        await quietly(reschedule());
+      }),
+
+    /** Whether to offer the lock screen (ADR-120 #7): on, delivered quietly, and not offered before. */
+    lockScreenOffer: async (): Promise<boolean> =>
+      settings.enabled && (await access.permission()).provisional === true && (await kv.getItemAsync(KEY.lockScreenOffered)) !== ON,
+
+    /** The offer taken: iOS's sheet for full delivery (alerts and sound, no badge). Offered no more, whatever the answer. */
+    showOnLockScreen: async (): Promise<NotificationPermission> => {
+      await kv.setItemAsync(KEY.lockScreenOffered, ON);
+      const answer = await access.request();
+      await inTurn(() => quietly(reschedule()));
+      return answer;
+    },
+
+    /** The offer let go: offered no more; the quiet delivery stays. */
+    notOnLockScreen: (): Promise<void> => kv.setItemAsync(KEY.lockScreenOffered, ON),
+
+    /**
+     * The weigh-ins' rhythm (ADR-120 #5), learned from the weigh-ins read and kept at each read of Today: the usual weigh-in time and
+     * whether today has one. `era` as keepRestUntil's; the same facts again change nothing.
+     */
+    keepWeighInRhythm: (rhythm: WeighInRhythm, era: number = generation): Promise<void> =>
+      inTurn(async () => {
+        if (era !== generation) return;
+        const kept = JSON.stringify(rhythm);
+        if ((await kv.getItemAsync(KEY.weighInRhythm)) === kept) return;
+        await kv.setItemAsync(KEY.weighInRhythm, kept);
+        await reschedule();
+      }),
+
+    /**
+     * Your routine (ADR-120 #4): the training time the reminder goes by and where it is from, and the training days (the program's, else
+     * the profile's), Monday first. No schedule kept yet: the default time and no days.
+     */
+    routine: async (): Promise<{ minute: number; source: TrainingTimeSource; days: Schedule['trainingDays'] }> => {
+      const schedule = scheduleOf(await kv.getItemAsync(KEY.schedule));
+      const program = programDaysOf(await kv.getItemAsync(KEY.programDays));
+      const kept = program !== null && program.length > 0 ? program : (schedule?.trainingDays ?? []);
+      const time = trainingTimeOf(ownTimeOf(await kv.getItemAsync(KEY.trainingTime)), trainingOf(await kv.getItemAsync(KEY.training)), schedule?.usualTrainingTime);
+      return { ...time, days: WEEK.filter((day) => kept.includes(day)) };
+    },
+
+    /** The user's own training time (minutes after midnight), kept on the phone; null goes back to the learned one (ADR-120 #4). */
+    setTrainingTime: (minute: number | null): Promise<void> =>
+      inTurn(
+        async () => {
+          if (minute === null) await kv.removeItemAsync(KEY.trainingTime);
+          else await kv.setItemAsync(KEY.trainingTime, clock(minute));
+          await quietly(reschedule());
+        },
+        { rethrow: true },
+      ),
+
+    /**
+     * A session begun (ADR-120 #2): today counts as trained at once, so today's training reminder leaves the phone without waiting for
+     * Today to be read again. The learned time stays as kept.
+     */
+    sessionBegun: (): Promise<void> =>
+      inTurn(async () => {
+        const kept = trainingOf(await kv.getItemAsync(KEY.training));
+        const day = dayOf(now());
+        await kv.setItemAsync(KEY.training, JSON.stringify({ day, trainedToday: true, minute: kept?.minute ?? null, sessions: kept?.sessions ?? 0 }));
         await reschedule();
       }),
 

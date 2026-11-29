@@ -11,7 +11,8 @@ guncelleme: 2026-11-30
 **Taban:** tr isabet@1 28/50, @3 34, Türkçe ad @1 25; en @1 50/52, genel gıda @1 12/52.
 **#918 (K-1286, otomatik birleşmede):** genel gıdaların kullandığı kelimeye yazım hatası aranmaz ("pide" artık "Pie" değil); tr @1 29, @3 36, gerileme yok. Marka kuralı
 denendi, tek başına USDA'nın zayıf genel sırasını açtı ("milk" → "Milk, sheep, fluid"), K-1287'ye taşındı (ADR-100 Ek 1).
-**Levent KABUL (30 Kas, ADR-100 Ek 2):** adlar kendi sözlüğümüz; İngiltere → **ülke paketi standardı** (ulusal genel kaynak + OFF ülke alt kümesi + yerel ad sözlüğü +
+**Levent (30 Kas, ADR-100 Ek 4):** ülke paketi ve reklamla talep testi kalktı; **dil** (en her yer + tr) adları, **ülke** ürünleri belirler; OFF bütün ülkeler (K-1288).
+K-1325 birleşti (#930, #932): başka ülkenin ürünü kullanıcının ülkesinin yiyeceklerinden ve genel gıdalardan sonra. **Önceki (Ek 2):** adlar kendi sözlüğümüz; İngiltere → **ülke paketi standardı** (ulusal genel kaynak + OFF ülke alt kümesi + yerel ad sözlüğü +
 ülke değerlendirme seti, pazarlama yalnız tamamlanmış ülke için); ODbL dosyaları sun; TürKomp yok. Eski öneri metni: genel gıdalara kendi sözlüğümüzle Türkçe ad + temiz İngilizce ad (Wikidata CC0 denetimi) · İngiltere OFF GB + CoFID 2021 (OGL v3.0) ·
 ODbL: OFF dosyaları ücretsiz indirme · TürKomp yok. Kartlar K-1287 #898, K-1288 #899, K-1289 #900. K-1287 göçü V68 (V67 "uzak durduğun yiyecekler" oturumunun).
 **Takip:** `ConsistencyApiTests.theBlockTheNextCallReadsIsThereEveryWeekAfterTheFirstCall` Pazar 21:30 UTC'de (İstanbul Pazartesi 00:30) kırıldı (#901 CI'ı); tartı haftası
@@ -27,7 +28,15 @@ onayından sonra Add for Review) · ASC abonelik açıklaması "Weekly calls and
 **Numara çakışması:** başka oturumların K-1291 #903, K-1292 #912 ve bildirim "ADR-101"i birleşmeden önce yeniden numaralanmalı (koordinatöre bildirildi).
 Ayrıntı ve ham araştırma: side-session-notes `local_92fcbd04…/abonelik/SONUC.md` (repo public, sayılar orada).
 
-## ▶ DEVAM NOKTASI (30 Kas gece — 1.0.1 derleme 14 BEKLİYOR: beş iş 1.0.1'e eklendi; Submit YOK)
+## ▶ DEVAM NOKTASI (30 Kas — ADR-110 günler + kendi hedefin, 1.0.1'e; Levent kararı)
+**Birleşti:** #925 K-1312 Antrenman › This week: satırda gün + tarih ("Thu / 3") ve ilk hareketler, dokununca yerinde açılır, "Edit this day" düzenleyiciyi o gün açık açar.
+**CI'da (auto-merge):** #933 K-1310 backend: PUT /v1/targets, DELETE /v1/targets/own/{field}, GET /v1/targets/daily; V67 `decision.target_change` + `own_target`; kendi kalori = planın sayısı, `plan_start` bugün; geri alma kişinin sayısını silmez; yön değişikliği (#927) defter satırı yazar.
+#934 K-1311 mobil: Bu hafta'da "Targets … Edit", Ayarlar › You › Daily targets, BMR altı uyarısı (#933'e yığılı; o birleşince tabanı main olur, **o zaman auto-merge aç**).
+**Levent kararları (30 Kas):** hedefte "senin sayın, motor devam" · BMR altı uyarıyla izin · günlerde A · hedeflerde B · hepsi 1.0.1.
+**K1 (Levent onayı bekler, gevşetmeyen):** train-screen eski "Thu · Lower A"/"1 move" beklentileri yeni satıra · ContractTests tek kalori listesine 3 ad · AccountFixture bir kendi hedef doldurur.
+**Sonra:** #933 + #934 birleşince üretime dağıtım (göç) + yeni 1.0.1 production derlemesi ([1.0.1 son adımlar] oturumu); sürüm notu cümlesi o oturuma gönderildi. Sim: keel-sim fixture.js'e üç uç eklendi (yedek `fixture.before-hedef-gunler.js`), önce/sonra paylaşılan not klasöründe `hedef-gunler/hedef-gunler-once-sonra.jpg`.
+
+## (önceki) ▶ DEVAM NOKTASI (30 Kas gece — 1.0.1 derleme 14 BEKLİYOR: beş iş 1.0.1'e eklendi; Submit YOK)
 **Derleme 13 ile Submit'e basılmaz.** Levent 30 Kas: "eksikler giderilmeden teslim etmeyelim". Derleme 14'ün kapısı (tek liste):
 side-session-notes `local_92fcbd04…/DERLEME-14-KAPISI.md`. Bu oturumdan: #895 K-1284 (kendi programında ağırlıklar gün gün), #903 K-1291 ("Mutfak
 tartısıyla" + "aralığı daraltır"), #912 K-1292 (koç kapalıyken Ayarlar'da Koç yok) auto-merge'de; #904 (Pazartesi CI testi, Levent K1 onayı) birleşti.

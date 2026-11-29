@@ -1115,6 +1115,7 @@
     "join": " · "
   },
   "workoutEnd": {
+    "lockScreen": {"body": "Your reminders arrive quietly in Notification Center. Show them on the lock screen too?", "yes": "Show them", "no": "Keep them quiet"},
     "title": "Workout complete",
     "minutes": { "one": "minute", "other": "minutes" },
     "liftedKg": "kg lifted",
@@ -1467,7 +1468,6 @@
       "clear": "Clear search",
       "createNamed": "Create \"{name}\"",
       "createNamedSpoken": "Create \"{name}\" as your own food",
-      "avoided": "You avoid this",
       "per100gSingle": "{kcal} kcal per 100 g",
       "per100gShort": "per 100 g",
       "portionLine": "{portion} · {numbers}",
@@ -2265,7 +2265,8 @@
       "fullText": "Read the full text"
     },
     "health_data": {
-      "version": "5",
+      "version": "6",
+      "covers": "5",
       "title": "Your health data, for your coaching",
       "headings": {
         "collected": "What we keep",
@@ -2274,7 +2275,7 @@
         "scope": "What it covers"
       },
       "points": {
-        "collected": "Your weight, waist, steps, sleep and active energy, what you conclude from your progress photos and the look you pick, your meals and recipes, your plan and check-in answers, what you tell the app about being sick or in pain, and the foods you avoid are health data.",
+        "collected": "Your weight, waist, steps, sleep and active energy, what you conclude from your progress photos and the look you pick, your meals and recipes, your plan and check-in answers, and what you tell the app about being sick or in pain are health data.",
         "purpose": "We use your health data to make your weekly calls and show your progress. We also count, in totals across all users and never per person or by value, whether the coaching works. We never sell it or use it for ads. You can export or delete it at any time.",
         "withdraw": "You can withdraw this consent in Settings: your health data is then deleted for good, with your past calls, except your training log, which isn't health data and stays. The calls stop until you allow it again.",
         "scope": "Importing past workouts from another app also needs this consent, as they can carry your weight. Telling the app you are traveling, in a busy week or at a new gym isn't health data and needs no consent: if you withdraw, it stays, and it goes only with your account."
@@ -3153,12 +3154,6 @@
       "ACTIVE": "On my feet a lot",
       "VERY_ACTIVE": "Physical work"
     },
-    "foods": {
-      "title": "Anything you don't eat?",
-      "label": "Foods you don't or can't eat",
-      "hint": "Optional. Separate them with commas.",
-      "note": "Kept with your health data, because a food you can't eat can say something about your health."
-    },
     "photos": {
       "title": "Your photos stay on your phone",
       "local": {
@@ -3251,7 +3246,8 @@
       "callNote": "{when}, then every {day}",
       "more": "and {count} more",
       "tomorrow": "tomorrow",
-      "remind": "Tell me {day} morning",
+      "remind": "Reminders: training, meals, {day}",
+      "remindNoCalls": "Reminders: training and meals",
       "finishFailed": "Couldn't finish on this phone. Try again."
     },
     "appleHealth": {
@@ -3269,6 +3265,7 @@
     "serverError": "Something went wrong on our side. Try again in a moment."
   },
   "reminders": {
+    "weighIn": { "title": "Morning weigh-in" },
     "walk": {
       "title": "A walk before the day ends"
     },
@@ -3290,7 +3287,7 @@
     },
     "meal": {
       "title": "{slot} time?",
-      "body": "Log it in a few taps."
+      "body": "Usually around now for you."
     }
   },
   "subscription": {
@@ -3564,16 +3561,31 @@
     },
     "reminders": {
       "title": "Reminders",
-      "kinds": "Training day, check-in morning, your meals, a note after a quiet week.",
-      "offLine": "Turn on for training days, check-in mornings, meals and quiet weeks.",
+      "kinds": "Training, weigh-ins, the check-in morning, meals, a quiet week.",
+      "offLine": "Turn on for training days, weigh-ins, check-in mornings, meals and quiet weeks.",
       "routine": "Your routine",
-      "what": "Four reminders: training ({minutes} minutes before), the check-in morning, your usual meal times, and a note after a quiet week. All stay on this phone.",
+      "time": {
+        "label": "Usual training time",
+        "summary": "Around {time} · {days}",
+        "summaryNoDays": "Around {time}",
+        "summaryYours": "At {time} · {days}",
+        "summaryYoursNoDays": "At {time}",
+        "source": {
+          "learned": "Learned from your recent sessions. The reminder comes {minutes} minutes before.",
+          "usual": "After a few sessions this follows your own time. The reminder comes {minutes} minutes before.",
+          "yours": "The time you set. The reminder comes {minutes} minutes before."
+        },
+        "learn": "Learn it from my sessions"
+      },
+      "what": "Reminders: training ({minutes} minutes before), weigh-in mornings, the check-in morning, your usual meal times, and a note after a quiet week. All stay on this phone.",
       "meals": "Meal reminders",
       "walk": "Evening walk idea",
       "turnOn": "Turn on reminders",
     "onlyCheckIn": "Only the check-in morning reminder is on.",
     "noCalls": "No weekly calls without your OK for health data, so the check-in morning reminder waits.",
-    "turnOnAll": "Turn on all four",
+    "turnOnAll": "Turn on all of them",
+      "quiet": "They arrive quietly, in Notification Center.",
+      "showOnLockScreen": "Show them on the lock screen",
       "blocked": "Notifications for Next Call are off in iOS Settings.",
       "openSettings": "Open iOS Settings",
       "failed": "Couldn't change reminders. Try again.",
@@ -3700,32 +3712,6 @@
       "lessLabel": "{what}: {seconds} seconds shorter",
       "moreLabel": "{what}: {seconds} seconds longer"
     },
-    "food": {
-      "title": "Food",
-      "avoid": "Foods you avoid",
-      "none": "None",
-      "count": "{count} foods",
-      "locked": "Needs your OK for health data",
-      "unread": "Couldn't load",
-      "label": "A food you avoid",
-      "add": "Add",
-      "addOwn": "Add your own",
-      "save": "Save",
-      "failed": "Couldn't save that. Try again.",
-      "common": {
-        "pork": "Pork",
-        "beef": "Beef",
-        "shellfish": "Shellfish",
-        "fish": "Fish",
-        "dairy": "Dairy",
-        "eggs": "Eggs",
-        "gluten": "Gluten",
-        "nuts": "Nuts",
-        "peanuts": "Peanuts",
-        "soy": "Soy",
-        "alcohol": "Alcohol"
-      }
-    },
     "profile": {
       "title": "About you",
       "goal": "Goal",
@@ -3737,7 +3723,25 @@
       "notSet": "Not set",
       "save": "Save",
       "failed": "Couldn't save that. Check your connection and try again.",
-      "unread": "Couldn't load"
+      "unread": "Couldn't load",
+      "activityNote": "This sets the maintenance estimate a new goal starts from. While a plan runs, your weekly call moves the calories by your weight."
+    },
+    "goalChange": {
+      "planNow": "Your plan now: {phase}",
+      "title": "What changes today",
+      "label": { "CALORIES": "Calories", "PROTEIN": "Protein", "CARBS": "Carbs", "FAT": "Fat", "CARDIO": "Cardio" },
+      "grams": "{g} g",
+      "cardio": "{sessions} × {minutes} min a week",
+      "cardioNone": "None",
+      "watch": "Calories start at your maintenance estimate. Your weekly call takes the first step after {days} days of weigh-ins.",
+      "callPassed": "This week's call was made for your old goal, so it no longer applies.",
+      "turnsBack": {
+        "CUT": "Your waist and photos put you above where building starts, so a weekly call will likely turn this back to cutting.",
+        "BULK": "Your waist and photos put you below where cutting stops, so a weekly call will likely turn this back to building."
+      },
+      "phaseWord": { "CUT": "cutting", "BULK": "building" },
+      "confirm": "Switch to {phase}",
+      "keep": "Keep {phase}"
     },
     "legal": {
       "title": "Legal"

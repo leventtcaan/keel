@@ -63,6 +63,16 @@ final class FoodScoring {
      * the first (it is added as a thousandth, always under the smallest step), so the log bonuses of {@link FoodRanking} still weigh against whole steps.
      */
     static double score(String name, String brand, String source, boolean sameRegion, FoodSearchTerms terms, Settings s, FoodRanking.Weights w) {
+        return score(name, brand, source, sameRegion, false, terms, s, w);
+    }
+
+    /**
+     * {@code foreign}: a product of another region than the searcher's (K-1325, product decision 30 Nov): {@code foreign-product-penalty} whole points off, so it
+     * comes after every food of the user's region and every generic food (the user's own logs and stars, added later, may still lift it), and is still
+     * found by whoever names it.
+     */
+    static double score(String name, String brand, String source, boolean sameRegion, boolean foreign, FoodSearchTerms terms, Settings s,
+            FoodRanking.Weights w) {
         String folded = FoodSearchTerms.fold(name);
         List<String> nameWords = words(folded);
         int n = terms.words().size();
@@ -127,7 +137,8 @@ final class FoodScoring {
         int whole = (5 - tier) * w.rankStep()
                 + (!branded && tier <= 2 ? w.genericBonus() : 0)
                 + (!foldedBrand.isEmpty() && (" " + foldedBrand).contains(" " + spelled.getFirst()) ? w.brandBonus() : 0)
-                + (sameRegion ? w.regionBonus() : 0);
+                + (sameRegion ? w.regionBonus() : 0)
+                - (foreign ? w.foreignProductPenalty() : 0);
         return whole + points / TIE_BREAK_DIVISOR;
     }
 

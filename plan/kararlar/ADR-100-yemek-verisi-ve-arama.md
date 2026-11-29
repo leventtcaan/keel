@@ -105,3 +105,26 @@ Yeni tablo `nutrition.food_name` (K-1287, göç). Önce/sonra sonuçları bu ADR
 - **#6 ODbL:** "Evet, dosyaları sun". K-1289.
 - **#7 TürKomp:** bırakıldı.
 
+## Ek 3 · Başka bölgenin ürünü (Levent, 30 Kas 2026; uygulama agent, K-1325 #929)
+- **Levent:** "TR'den giren biri İngilizce görmesin; ABD'den appi açan biri TR marka bir şeyi çok isterse tamam görsün." Gizleme yok, aşağı itme var.
+- **Kural:** kullanıcının bölgesi biliniyorsa (`Accept-Language`, yoksa saat dilimi), başka bölgenin **markalı** ürünü `foreign-product-penalty` (150) tam puan
+  kaybeder: herhangi bir ad eşleşmesinin kazandığından fazla (5 basamak × 20 + marka 30). Bu yüzden kullanıcının bölgesinin her yiyeceğinden ve her genel gıdadan
+  sonra gelir. Genel gıda (USDA genel, anket, ev yemekleri) ve kullanıcının kendi yemeği bölgesizdir, itilmez. Bölge yoksa değişiklik yok. SQL havuzu aynı kuralla.
+- **Ölçüm:** tr isabet@1 29 → 30, Türkçe ad @1 26 → 27, @3 36 → 35 (düşen sonuç Fransızca adlı "Patates précoces"); en aynen. "yoğurt" ilk üçünde ABD ürünü yok artık.
+- **Ülke seçimi araştırması (agy, 30 Kas):** paylaşılan not klasöründe `yemek-verisi/agy-ulke-secimi.md`. Çerçeve: iOS × salon pazarı, ödeme isteği, İngilizce yeterliliği,
+  gıda veritabanı lisansı, rekabet; önce mağaza + Search Ads ile ucuz talep testi, sonra ülke paketi. Sayılar Opus tarafından henüz doğrulanmadı; karar verilmedi.
+
+## Ek 4 · Ülke değil dil: uygulama İngilizce ve Türkçe ile her yerde (Levent, 30 Kas 2026)
+- **Levent:** deneme için reklam parası yakılmaz; diller belirlenir, İngilizce dünya dili, uygulama dünyanın her yerine çıkar. Ek 2'deki "ülke paketi" ve Ek 3'teki
+  agy talep testi önerisi (Search Ads) bu yüzden **kalktı**.
+- **Yeni model (agent, teknik):** iki eksen ayrılır.
+  1. **Dil** = adlar: genel gıdaların görünen adı ve eş adları dil sözlüğünden (`data/foods/names.<dil>.csv`). Diller bugün **en** (her yer) ve **tr**. İngilizce yazım
+     farkları (en-GB "biscuit", "crisps", "porridge"; en-AU) aynı İngilizce sözlükte eş ad olarak. Yeni dil, uygulamanın kendi verisi (App Store Connect'te bölge başına
+     sayfa görüntüleme, indirme ve satın alma; ücretsiz, uygulama 175 bölgede yayında) bir dilin İngilizceyle yetinmediğini gösterirse açılır.
+  2. **Ülke** = ürünler: cihazın ülkesi (`Accept-Language` bölge kodu, yoksa saat dilimi) o ülkenin markalı ürünlerini öne alır (K-1325 kuralı, `FoodRegion.KNOWN`
+     sabit liste değil veriden: veritabanında ürünü olan her ülke). Ürünler **Open Food Facts'in bütün ülkeleri** için içe aktarılır (bugünkü TR/US hattı, ülke başına
+     `off-<ülke>:`), ABD'de USDA Branded ek olarak. Genel gıdalar her ülkede aynı (USDA genel + Türk ev yemekleri).
+- **Bedel:** VPS diski 72 GB, 60 GB boş; `nutrition.food` bugün 1,4 GB. OFF'un tamamından besin değeri dolu ürünler [ölçülecek: süzme betiği sayar].
+- **CoFID:** zorunlu değil, İngiliz genel gıdası için sonra (İngiltere verisi bunu gösterirse); İngilizce eş adlar önce.
+- **Kartlar:** K-1287 (dil sözlüğü, en + tr) aynen; K-1288 "OFF bütün ülkeler + ülke veriden" olur.
+

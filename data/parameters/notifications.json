@@ -111,6 +111,62 @@
       "tag": "urun",
       "source": "arastirma/ham/rakip-ozellik-2026-11-24.md#9.",
       "note": "The nudge is planned only when at least this many steps are left of the engine's target at the last read; fewer is not worth a ring."
+    },
+    {
+      "key": "plan_days_ahead",
+      "value": 14,
+      "unit": "days",
+      "tag": "urun",
+      "source": "arastirma/04-faz3-urun.md#7.4",
+      "note": "ADR-120 #2: the training day that is today's weekday is planned by date this many days ahead (today, unless a session is done, and the same weekday after), so a day already trained is skipped; the other training days stay weekly."
+    },
+    {
+      "key": "training_rhythm_window_days",
+      "value": 28,
+      "unit": "days",
+      "tag": "urun",
+      "source": "arastirma/04-faz3-urun.md#7.4",
+      "note": "ADR-120 #3: the training time is learned from the start of the finished sessions in this many calendar days up to today (median)."
+    },
+    {
+      "key": "training_rhythm_min_sessions",
+      "value": 3,
+      "unit": "sessions",
+      "tag": "urun",
+      "source": "arastirma/04-faz3-urun.md#7.4",
+      "note": "ADR-120 #3: fewer finished sessions in the window learn no time; the profile time or the default stays."
+    },
+    {
+      "key": "weigh_in_rhythm_window_days",
+      "value": 14,
+      "unit": "days",
+      "tag": "urun",
+      "source": "arastirma/04-faz3-urun.md#7.4",
+      "note": "ADR-120 #5: the usual weigh-in time is learned from the weigh-ins of this many calendar days up to today (median)."
+    },
+    {
+      "key": "weigh_in_rhythm_min_logs",
+      "value": 3,
+      "unit": "weigh-ins",
+      "tag": "urun",
+      "source": "arastirma/04-faz3-urun.md#7.4",
+      "note": "ADR-120 #5: fewer weigh-ins in the window learn no time; weigh_in_reminder_time stays."
+    },
+    {
+      "key": "weigh_in_reminder_time",
+      "value": "08:00",
+      "unit": "time",
+      "tag": "urun",
+      "source": "arastirma/03-guray-karar-omurgasi.md#8",
+      "note": "ADR-120 #5: the weigh-in morning, while the week's weigh-ins are behind and reachable, when no usual time is learned yet. Morning, as the source's 'every morning' weigh-in; the hour is a product choice."
+    },
+    {
+      "key": "rhythm_round_minutes",
+      "value": 5,
+      "unit": "minutes",
+      "tag": "urun",
+      "source": "arastirma/04-faz3-urun.md#7.4",
+      "note": "ADR-120 #3-#5: a learned training or weigh-in time is rounded to this many minutes (a median of 18:07 reads as 18:05), so the reminder and Your routine say a plain time."
     }
   ]
 }

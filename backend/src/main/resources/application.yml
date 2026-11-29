@@ -209,6 +209,12 @@ keel:
       # (K-1286, ADR-100 #2a): no look-alike is read or scored for it ("pide", the dish "Kıymalı pide", is not "Pie"; "chiken" in forty
       # products' names is still a typo of "chicken"). A product choice tuned on the evaluation set (K-1285), no research value.
       typo-known-word-hits: 1
+      # A product of another region than the user's (K-1325, product decision 30 Nov: a user in Turkey does not see an American product ahead of a Turkish
+      # one; an American who wants the Turkish product still finds it). Points off its whole score: more than the most a name match earns
+      # (5 steps of 20 + brand 30 = 130), so it comes after every food of the user's region and every generic food, unless the user logged or
+      # starred it. The typo pass ignores the penalty (a query answered by foreign products is answered). Only with a known region;
+      # a generic food and a food the user made have no region of their own. A product choice, no research value.
+      foreign-product-penalty: 150
       # The text score read off every word of the query (K-1208, FoodScoring; the weights are product choices tuned on FoodScoringTests and
       # FoodUsSearchTests, no source gives a number, tag "urun"). Per query word: the same word 20, a word it starts 8, somewhere inside a
       # word 2, a look-alike (at most min(2, letters / 4) edits) 6 and 30 off. Name: first word is the query's first 24, USDA's headline
@@ -342,12 +348,14 @@ keel:
   # The consent texts the app shows now (data/copy/en.json › consent.*, K-204); "-draft" until the product owner approves (HEALTH_DATA: ADR-059).
   consent:
     versions:
-      HEALTH_DATA: 5
+      HEALTH_DATA: 6
       APPLE_HEALTH: 2
       THIRD_PARTY_AI: 2-draft
     # Earlier texts a grant still stands for: they asked for more than the current one (the product owner, 29 Nov; Apple Health 2 reads
-    # steps and weight only, 1-draft also sleep, active energy and workouts). The phone reads the same list (en.json › covers).
+    # steps and weight only, 1-draft also sleep, active energy and workouts; health data 6 no longer keeps the foods to avoid, 5 did,
+    # ADR-130). The phone reads the same list (en.json › covers).
     covers:
+      HEALTH_DATA: [5]
       APPLE_HEALTH: [1-draft]
 # V3 (K-215): failures are logged by SafeLog, by type and code location only. The container's and Spring MVC's own
 # loggers would print an exception's message, which may hold what the request carried; and the fallback error body

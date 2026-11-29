@@ -9,6 +9,7 @@ import { deviceAlerts, deviceNotifications } from '@/notifications/deviceNotific
 import type { Reminder } from '@/notifications/plan';
 
 jest.mock('expo-notifications', () => ({
+  IosAuthorizationStatus: { NOT_DETERMINED: 0, DENIED: 1, AUTHORIZED: 2, PROVISIONAL: 3, EPHEMERAL: 4 },
   SchedulableTriggerInputTypes: { WEEKLY: 'weekly', DATE: 'date' },
   getPermissionsAsync: jest.fn(),
   requestPermissionsAsync: jest.fn(),
@@ -51,6 +52,14 @@ test("iOS's answer is passed on as allowed or not, and whether its sheet can sho
   expect(await deviceNotifications().request()).toEqual({ granted: true, canAskAgain: true });
   // Alerts and sound; no badge (a red count is a nagging number, U7).
   expect(N.requestPermissionsAsync).toHaveBeenCalledWith({ ios: { allowAlert: true, allowSound: true, allowBadge: false } });
+});
+
+test('quiet delivery (provisional, ADR-120 #7): asked without a sheet; allowed, and said to be quiet', async () => {
+  N.requestPermissionsAsync.mockResolvedValue({ granted: false, canAskAgain: true, status: 'undetermined', expires: 'never', ios: { status: 3 } } as never);
+  expect(await deviceNotifications().request({ provisional: true })).toEqual({ granted: true, canAskAgain: true, provisional: true });
+  expect(N.requestPermissionsAsync).toHaveBeenCalledWith({ ios: { allowAlert: true, allowSound: true, allowBadge: false, allowProvisional: true } });
+  N.getPermissionsAsync.mockResolvedValue({ granted: true, canAskAgain: false, status: 'granted', expires: 'never', ios: { status: 2 } } as never);
+  expect(await deviceNotifications().permission()).toEqual({ granted: true, canAskAgain: false });
 });
 
 test("clearing removes the reminders and nothing else (the rest timer's stays, K-411)", async () => {

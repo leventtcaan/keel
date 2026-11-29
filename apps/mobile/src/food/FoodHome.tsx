@@ -88,7 +88,6 @@ export function FoodHome({ slot, favorites, favoriteIds, usual, recent, again, t
       sub: row.sub,
       kcal: row.kcal,
       macros: row.macros,
-      ...(food.avoided === true ? { marker: t('meal.search.avoided') } : {}),
       onOpen: () => onOpenFood(food),
       onLog: () => onLogFood(food),
       openLabel: t('meal.search.add', { name: food.name }),

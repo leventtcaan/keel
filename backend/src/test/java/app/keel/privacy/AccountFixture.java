@@ -52,7 +52,7 @@ final class AccountFixture {
         send(account, "PUT", "/v1/profile", Map.of("goal", "LOSE_FAT", "sex", "MALE", "heightCm", 180, "birthYear", 1996,
                 "programChoice", "BUILD_ONE_FOR_ME", "units", "METRIC",
                 "schedule", Map.of("trainingDays", List.of("MONDAY"), "checkInDay", "MONDAY", "timeZone", "UTC"),
-                "food", Map.of("avoid", List.of("peanuts"), "budgetNote", "student budget")));
+                "food", Map.of("budgetNote", "student budget")));
         TestOnboarding.finishedTwoWeeksAgo(context, account);
         send(account, "POST", "/v1/weigh-ins", Map.of("clientId", UUID.randomUUID(), "measuredAt", "2026-09-30T05:00:00Z", "kg", 82.4,
                 "source", "MANUAL"));

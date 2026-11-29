@@ -68,7 +68,7 @@ class FoodController {
     /** Contract Food. */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record Food(String id, String name, String brand, FoodRanges.Nutrients per100g, List<FoodStore.Serving> servings,
-            List<FoodPortions.Portion> portions, FoodEstimator.Amount defaultAmount, Boolean avoided, Boolean own) {
+            List<FoodPortions.Portion> portions, FoodEstimator.Amount defaultAmount, Boolean own) {
     }
 
     /** Contract FoodEstimate. */
@@ -121,11 +121,10 @@ class FoodController {
         int limit = search.limit() == null ? limits.defaultSearchResults() : search.limit();
         require(query.length() >= MIN_QUERY && query.length() <= limits.maxQueryLength() && limit >= 1 && limit <= limits.maxSearchResults());
         Parameters p = estimator.parametersFor(account);
-        List<String> avoid = profiles.foodsAvoided(account);
         // The user's own foods are scored with the database's (K-1208): a bonus for being theirs, not a place before a better match.
         List<FoodStore.Food> made = ownFoods.search(account, FoodSearchTerms.of(query), limits.maxOwnFoods());
         List<FoodStore.Food> found = foods.search(query, limit, new FoodStore.Searcher(Optional.of(account.value()), regionOf(account, acceptLanguage)), made);
-        return found.stream().map(food -> view(food, p, portions, avoid)).toList();
+        return found.stream().map(food -> view(food, p, portions)).toList();
     }
 
     @PostMapping("/v1/foods/barcode-lookup")
@@ -138,7 +137,7 @@ class FoodController {
         // NOT_FOUND, the app offers to add the product or to search instead.
         return gtins.stream().map(gtin -> ownFoods.byGtin(account, gtin)).flatMap(Optional::stream).findFirst()
                 .or(() -> gtins.stream().map(gtin -> foods.byGtin(gtin, region)).flatMap(Optional::stream).findFirst())
-                .map(food -> view(food, estimator.parametersFor(account), portions, profiles.foodsAvoided(account)))
+                .map(food -> view(food, estimator.parametersFor(account), portions))
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
     }
 
@@ -163,7 +162,7 @@ class FoodController {
                 && ownFoods.count(account) < limits.maxOwnFoods());
         FoodStore.Food stored = ownFoods.create(account, new OwnFoods.NewOwn(name, brand, null, food.servingGrams(), food.kcal(), food.proteinG(),
                 food.carbsG(), food.fatG()), gtin);
-        return ResponseEntity.status(HttpStatus.CREATED).body(view(stored, estimator.parametersFor(account), portions, profiles.foodsAvoided(account)));
+        return ResponseEntity.status(HttpStatus.CREATED).body(view(stored, estimator.parametersFor(account), portions));
     }
 
     /**
@@ -181,7 +180,7 @@ class FoodController {
     /** One food with its portions: the app changes the portion of a logged item with it. */
     @GetMapping("/v1/foods/{id}")
     Food one(AccountId account, @PathVariable String id) {
-        return estimator.food(account, id).map(food -> view(food, estimator.parametersFor(account), portions, profiles.foodsAvoided(account)))
+        return estimator.food(account, id).map(food -> view(food, estimator.parametersFor(account), portions))
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
     }
 
@@ -190,9 +189,8 @@ class FoodController {
     List<Food> favorites(AccountId account) {
         consent.require(account, ConsentKind.HEALTH_DATA);
         Parameters p = estimator.parametersFor(account);
-        List<String> avoid = profiles.foodsAvoided(account);
         return favorites.ids(account).stream().map(id -> estimator.food(account, id)).flatMap(Optional::stream)
-                .map(food -> view(food, p, portions, avoid)).toList();
+                .map(food -> view(food, p, portions)).toList();
     }
 
     @PutMapping("/v1/foods/{id}/favorite")
@@ -223,12 +221,10 @@ class FoodController {
                 estimate.total().fatG(), estimate.question().orElse(null));
     }
 
-    private static Food view(FoodStore.Food food, Parameters p, FoodPortions.Settings settings, List<String> avoid) {
+    private static Food view(FoodStore.Food food, Parameters p, FoodPortions.Settings settings) {
         FoodPortions.Portions ways = FoodPortions.of(food, settings);
-        // The mark is only ever "true": an absent field is "not avoided". The word is read against name and brand, as for Recent.
-        boolean avoided = MealSuggestions.avoids(food.brand() == null ? food.name() : food.name() + " " + food.brand(), avoid);
         return new Food(food.id(), food.name(), food.brand(), FoodRanges.per100g(food.per100g(), food.source(), p), food.servings(), ways.portions(),
-                ways.defaultAmount(), avoided ? Boolean.TRUE : null, food.id().startsWith(OwnFoods.PREFIX) ? Boolean.TRUE : null);
+                ways.defaultAmount(), food.id().startsWith(OwnFoods.PREFIX) ? Boolean.TRUE : null);
     }
 
     private static void require(boolean valid) {
