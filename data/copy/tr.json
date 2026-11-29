@@ -3831,6 +3831,8 @@
         "label": "Olağan antrenman saati",
         "summary": "{time} civarı · {days}",
         "summaryNoDays": "{time} civarı",
+        "summaryYours": "Saat {time} · {days}",
+        "summaryYoursNoDays": "Saat {time}",
         "source": {
           "learned": "Son seanslarından öğrenildi. Hatırlatma {minutes} dakika önce gelir.",
           "usual": "Birkaç seanstan sonra senin saatini izler. Hatırlatma {minutes} dakika önce gelir.",

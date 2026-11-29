@@ -15,6 +15,9 @@ import { notificationParams as P } from './params';
 export type ReadWorkout = Pick<components['schemas']['Workout'], 'startedAt' | 'endedAt'>;
 
 /** The phone's day these facts are about; `trainedToday` is only trusted on that day. `minute`: none until enough sessions say so. */
+/** The median, rounded to `rhythm_round_minutes` (a day's last minutes stay in the day). */
+const learned = (minutes: number[]) => Math.min(Math.round(median(minutes) / P.rhythmRoundMinutes) * P.rhythmRoundMinutes, 24 * 60 - P.rhythmRoundMinutes);
+
 export type TrainingRhythm = { day: string; trainedToday: boolean; minute: number | null; sessions: number };
 
 export function learnTraining(workouts: ReadWorkout[], now: Date): TrainingRhythm {
@@ -31,7 +34,7 @@ export function learnTraining(workouts: ReadWorkout[], now: Date): TrainingRhyth
     if (day === today) trainedToday = true;
     if (workout.endedAt !== undefined) minutes.push(at.getHours() * 60 + at.getMinutes());
   }
-  return { day: today, trainedToday, minute: minutes.length >= P.trainingRhythmMinSessions ? median(minutes) : null, sessions: minutes.length };
+  return { day: today, trainedToday, minute: minutes.length >= P.trainingRhythmMinSessions ? learned(minutes) : null, sessions: minutes.length };
 }
 
 /** What a weigh-in needs to be learned from: when it was measured. */
@@ -53,5 +56,5 @@ export function learnWeighIns(weighIns: ReadWeighIn[], now: Date): WeighInRhythm
     if (day === today) weighedToday = true;
     minutes.push(at.getHours() * 60 + at.getMinutes());
   }
-  return { day: today, weighedToday, minute: minutes.length >= P.weighInRhythmMinLogs ? median(minutes) : null, logs: minutes.length };
+  return { day: today, weighedToday, minute: minutes.length >= P.weighInRhythmMinLogs ? learned(minutes) : null, logs: minutes.length };
 }

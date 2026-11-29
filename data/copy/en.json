@@ -3574,6 +3574,8 @@
         "label": "Usual training time",
         "summary": "Around {time} · {days}",
         "summaryNoDays": "Around {time}",
+        "summaryYours": "At {time} · {days}",
+        "summaryYoursNoDays": "At {time}",
         "source": {
           "learned": "Learned from your recent sessions. The reminder comes {minutes} minutes before.",
           "usual": "After a few sessions this follows your own time. The reminder comes {minutes} minutes before.",

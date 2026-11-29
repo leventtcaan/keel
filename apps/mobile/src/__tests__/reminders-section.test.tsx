@@ -273,6 +273,8 @@ describe('the routine page (RoutineEditor)', () => {
     expect(mockServices.reminders.setTrainingTime).toHaveBeenCalledWith(19 * 60 + 15);
     await act(async () => {});
     expect(screen.getByText(t('settings.reminders.time.source.yours', { minutes: P.trainingLeadMinutes }))).toBeTruthy();
+    // The time the user set is said as it is, not as "around" it.
+    expect(screen.getByText(t('settings.reminders.time.summaryYours', { time: formatTime(new Date(2026, 0, 1, 19, 15)), days: 'Mon, Thu' }))).toBeTruthy();
     await press(t('settings.reminders.time.learn'));
     expect(mockServices.reminders.setTrainingTime).toHaveBeenLastCalledWith(null);
   });
