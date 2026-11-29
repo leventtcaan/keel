@@ -293,7 +293,7 @@ function OpenItem({
   // Weighing means something only on a scale (g, oz); a recipe's portion is never weighed (ADR-034).
   const weighedRow =
     portions || item.quick !== undefined || !isWeight(item.unit) ? null : (
-      <ListGroup>
+      <ListGroup footer={t('meal.item.weighedHint')}>
         <ListRow
           label={t('meal.item.weighed')}
           accessibilityLabel={t('meal.item.weighedSpoken', { name: item.name })}

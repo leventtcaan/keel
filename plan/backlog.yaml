@@ -7163,3 +7163,18 @@ tasks:
     tests: ["cihaz"]
     refs: ["plan/evre-8-butun-urun.md", "plan/kararlar/ADR-091-evre-8-kararlari.md"]
 
+
+  - id: K-1291
+    title: "Yemek eklemede 'Tartıldı' düğmesi ne işe yaradığını söyler"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: todo
+    depends_on: []
+    why: "Levent 30 Kas: düğmenin anlamını sordu. Düğme miktar payını ±%50'den ±%5'e indirir ve 'kaç gram?' sorusunu susturur (FoodRanges); kararı değiştirmez (ADR-098 #4: metin ne yaptığını doğru söyler)"
+    acceptance:
+      - "Etiket 'On a kitchen scale' / 'Mutfak tartısıyla', altında tek satır 'A weighed amount narrows the range.' / 'Tartılan miktar aralığı daraltır.' (copy, iki yer: porsiyon adımı ve öğün satırı)"
+      - "Metin bütçesi ve copy testleri yeşil"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-098-iskelet-ve-veri-durustlugu.md", "data/parameters/nutrition.yaml"]

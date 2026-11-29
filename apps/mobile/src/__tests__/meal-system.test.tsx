@@ -307,6 +307,8 @@ describe('units are a track of their own, not the slot chips', () => {
     await add(EGG);
     const weighed = screen.getByRole('switch', { name: t('meal.item.weighedSpoken', { name: EGG.name }) });
     expect(weighed.props.value).toBe(false);
+    // K-1291 (ADR-098 #4): the row says what weighing does, under it.
+    expect(screen.getByText(t('meal.item.weighedHint'))).toBeOnTheScreen();
     await act(async () => fireEvent(weighed, 'valueChange', true));
     expect(lastItems()[0].amount.certainty).toBe('WEIGHED');
   });
