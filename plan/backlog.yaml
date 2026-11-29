@@ -6872,6 +6872,23 @@ tasks:
     tests: ["jest", "simülatör"]
     refs: ["plan/kararlar/ADR-099-belgeden-program.md"]
 
+  - id: K-1284
+    title: "Kendi programında çalışma ağırlıkları programın kendi hareketlerinden, gün gün"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: todo
+    depends_on: [K-1283]
+    why: "Levent 29 Kas: kendi programında yalnız Romanian deadlift soruluyordu (starting_weight_moves şablonun üç hareketi, programla kesişiyor)"
+    acceptance:
+      - "Kendi programında ağırlık adımı programın yük alan tüm hareketlerini gün başlıkları altında sorar, vücut ağırlığı yok, tekrar yok (test)"
+      - "Her biri atlanabilir, 'hepsini atla' tek dokunuş; atlanan ilk seansta kalibrasyonla (test)"
+      - "Şablon yolunda bugünkü üç hareket aynen (test)"
+      - "Simülatörde Levent'e önce/sonra"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-072-teklif-ve-onboarding.md", "plan/kararlar/ADR-099-belgeden-program.md"]
+
   - id: K-1261
     title: "Fotoğraf: istediğin iki günü karşılaştırma ve zaman şeridi abonelikle; çekim, görme, silme ve bugünkü karşılaştırma ücretsiz"
     milestone: M12
