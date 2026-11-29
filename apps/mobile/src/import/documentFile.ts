@@ -17,8 +17,14 @@ import { importParams } from './params';
 export type DocumentSource = 'file' | 'photo';
 export type PickedDocument = DocumentText | null | 'unavailable' | 'unreadable';
 
-/** The Files picker's PDF or image, or the photo library's image: its file URI and how to drop the copy afterwards. */
+/**
+ * The Files picker's PDF or image, or the photo library's image: its file URI and how to drop the copy afterwards. In a
+ * development build `EXPO_PUBLIC_DOCUMENT_PREVIEW` (a file:// URI in apps/mobile/.env) is read instead of opening a picker:
+ * on the simulator the pickers show the Mac's own files, which no check should open.
+ */
 async function pickUri(from: DocumentSource): Promise<{ uri: string; done: () => void } | null> {
+  const preview = process.env.EXPO_PUBLIC_DOCUMENT_PREVIEW;
+  if (__DEV__ && preview !== undefined && preview !== '') return { uri: preview, done: () => undefined };
   if (from === 'file') {
     const picked = await File.pickFileAsync({ mimeTypes: [...rules.pickTypes] });
     if (picked.canceled) return null;

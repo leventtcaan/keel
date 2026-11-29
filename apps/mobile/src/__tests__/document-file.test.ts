@@ -58,3 +58,16 @@ test('a file the reader cannot open: unreadable, and the copy deleted all the sa
   expect(await pickDocument('file', module)).toBe('unreadable');
   expect(mockDelete).toHaveBeenCalled();
 });
+
+test('a development build with a preview file set reads it, and no picker opens', async () => {
+  const module = reader();
+  process.env.EXPO_PUBLIC_DOCUMENT_PREVIEW = 'file:///sample/program.pdf';
+  try {
+    expect(await pickDocument('photo', module)).toBe(READ);
+  } finally {
+    delete process.env.EXPO_PUBLIC_DOCUMENT_PREVIEW;
+  }
+  expect(module.read).toHaveBeenCalledWith('file:///sample/program.pdf', expect.any(Number), expect.any(Array), expect.any(Number));
+  expect(mockLibrary).not.toHaveBeenCalled();
+  expect(mockPickFile).not.toHaveBeenCalled();
+});
