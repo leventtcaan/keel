@@ -82,7 +82,13 @@ class ConsistencyApiTests {
         Map<String, Object> block = (Map<String, Object>) read(get(account)).get("weighInWeek");
 
         assertThat(block).containsKeys("from", "to", "weighedDays", "needed");
-        assertThat((List<String>) block.get("weighedDays")).containsExactly(LocalDate.now(ISTANBUL).toString());
+        // The block is the seven days ending on the next call (WeighInWeek.of). On the check-in day (Monday here) the call made
+        // today has read this morning's weigh-in and the next block starts tomorrow: none of its days is weighed yet.
+        LocalDate today = LocalDate.now(ISTANBUL);
+        LocalDate to = LocalDate.parse((String) block.get("to"));
+        assertThat(LocalDate.parse((String) block.get("from"))).isEqualTo(to.minusDays(6));
+        List<String> weighedToday = today.getDayOfWeek() == DayOfWeek.MONDAY ? List.of() : List.of(today.toString());
+        assertThat((List<String>) block.get("weighedDays")).containsExactlyElementsOf(weighedToday);
         assertThat((int) block.get("needed")).isGreaterThanOrEqualTo(1);
     }
 

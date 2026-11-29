@@ -3758,7 +3758,17 @@
       "manageNote": "App Store aboneliğini açar; oradan iptal edebilir ya da plan değiştirebilirsin.",
       "unavailable": "Aboneliği yönetmek, uygulamanın App Store sürümünde çalışır.",
       "failed": "Aboneliğin okunamadı. Birazdan tekrar dene.",
-      "manageFailed": "App Store aboneliğin açılamadı. Birazdan tekrar dene."
+      "manageFailed": "App Store aboneliğin açılamadı. Birazdan tekrar dene.",
+      "opens": {
+        "titleActive": "Aboneliğin bunları açık tutuyor",
+        "titleNone": "Abonelik bunları açar",
+        "weeklyCall": "İlkinden sonra her haftanın kararı, gerekçesiyle",
+        "charts": "Bir yıldan eski kilo, 3 aydan eski güç, iki dönem yan yana",
+        "photos": "İstediğin iki fotoğraf günü yan yana ve zaman şeridi",
+        "walkMap": "Yürüyüş haritası ve rotaları",
+        "coach": "Koça kendi haftanla ilgili sorular",
+        "footer": "Kararlar için sağlık verini kullanma onayın da gerekir."
+      }
     },
     "title": "Ayarlar",
     "entry": "Ayarlar",
