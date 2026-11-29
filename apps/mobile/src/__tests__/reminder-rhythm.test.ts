@@ -5,6 +5,7 @@
 import { notificationParams as P } from '@/notifications/params';
 import { destinationOf, opensOf } from '@/notifications/openOnTap';
 import { type PlanInput, type Schedule, planReminders } from '@/notifications/plan';
+import { createReminders } from '@/notifications/reminders';
 import { learnTraining } from '@/notifications/trainingRhythm';
 
 const schedule: Schedule = { trainingDays: ['MONDAY', 'THURSDAY'], checkInDay: 'MONDAY', timeZone: 'Europe/Istanbul' };
@@ -78,5 +79,37 @@ describe('the training time is learned from the sessions (ADR-120 #3)', () => {
     const profile = training({ ...base, schedule: { ...schedule, usualTrainingTime: '12:00' }, training: { day: '2026-10-05', trainedToday: false, minute: null, sessions: 1 } });
     expect(profile.find((r) => !('at' in r.when))?.when).toEqual({ weekday: 5, hour: 11, minute: 30 });
     expect(training(base).find((r) => !('at' in r.when))?.when).toEqual({ weekday: 5, hour: 17, minute: 30 });
+  });
+});
+
+describe('a session begun marks today trained at once, without waiting for Today to be read again (ADR-120 #2)', () => {
+  test('the learned time stays; today\'s reminder leaves the phone', async () => {
+    const items = new Map<string, string>();
+    const kv = {
+      getItemAsync: async (key: string) => items.get(key) ?? null,
+      setItemAsync: async (key: string, value: string) => void items.set(key, value),
+      removeItemAsync: async (key: string) => void items.delete(key),
+    };
+    let scheduled: { id: string; kind: string }[] = [];
+    const reminders = await createReminders({
+      kv,
+      access: {
+        permission: async () => ({ granted: true, canAskAgain: true }),
+        request: async () => ({ granted: true, canAskAgain: true }),
+        replace: async (plan) => void (scheduled = plan),
+        clear: async () => void (scheduled = []),
+      },
+      now: () => monday,
+      report: jest.fn(),
+    });
+    await reminders.keepSchedule(schedule);
+    await reminders.turnOn();
+    await reminders.keepTrainingRhythm({ day: '2026-10-05', trainedToday: false, minute: 19 * 60, sessions: 3 });
+    expect(scheduled.map((r) => r.id)).toContain('training-2026-10-05');
+
+    await reminders.sessionBegun();
+
+    expect(scheduled.map((r) => r.id)).not.toContain('training-2026-10-05');
+    expect(JSON.parse(items.get('reminders.training') ?? 'null')).toEqual({ day: '2026-10-05', trainedToday: true, minute: 19 * 60, sessions: 3 });
   });
 });

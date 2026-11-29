@@ -41,6 +41,12 @@ push'u için rıza ister, hatırlatmalarımız pazarlama değil; `provisional` i
    arka planda kayıt yazmak uygulama açılmadan JS çalıştırmayı ister [Expo 57'de doğrulanmadı]; "Not today" yalnız kapatır ve iOS'un kaydırması
    zaten bunu yapar. Dokununca açılan ekran tek dokunuş uzaklıkta. Ayrı karar olarak döner.
 
+## Bilinen sınırlar (bağımsız inceleme, 30 Kas; kabul)
+- Bugün bir seans **başlayınca** (bitmesi beklenmez) bugünün antrenman bildirimi kalkar (`sessionBegun`); sabah açılıp bırakılan bir seans akşamki
+  bildirimi de susturur. Seans sürerken "Training in 30 minutes" çalmasından iyidir.
+- Uygulama 14 günden uzun açılmazsa yalnız son açılan günün hafta günü susar; öbürleri haftalık sürer, sessizlik notu 7. gün gelir.
+- Medyan gece yarısını aşan saatlerde (23:50 ve 00:10) yanılır; gece antrenmanı nadir, kişi kendi saatini koyabilir.
+
 ## Alternatifler
 | Alternatif | Neden değil |
 |---|---|

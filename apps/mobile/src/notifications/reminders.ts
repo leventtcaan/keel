@@ -394,6 +394,18 @@ export async function createReminders({ kv, access, now, report, muted = async (
       }),
 
     /**
+     * A session begun (ADR-120 #2): today counts as trained at once, so today's training reminder leaves the phone without waiting for
+     * Today to be read again. The learned time stays as kept.
+     */
+    sessionBegun: (): Promise<void> =>
+      inTurn(async () => {
+        const kept = trainingOf(await kv.getItemAsync(KEY.training));
+        const day = dayOf(now());
+        await kv.setItemAsync(KEY.training, JSON.stringify({ day, trainedToday: true, minute: kept?.minute ?? null, sessions: kept?.sessions ?? 0 }));
+        await reschedule();
+      }),
+
+    /**
      * The steps left today (K-1216), kept at each read of Today for the evening walk nudge: the day, how many, and the line. Nothing
      * while the flag is off (as shipped): nothing kept, nothing planned. No permission asked. `era` as keepRestUntil's; the same
      * facts again change nothing.
