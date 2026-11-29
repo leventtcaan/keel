@@ -1,5 +1,5 @@
 /**
- * Which cardio is today's (K-980, ADR-074 Ek 2): what "+ > Cardio" shows instead of asking again. The server's `loggedToday`
+ * Which cardio is today's (K-980, ADR-074 Ek 2; K-1274: read by the Train card's Plan / Done row, CardioRow): what it shows instead of asking again. The server's `loggedToday`
  * (the typed record if there is one, the watch's when that is all there is) and what this phone holds that the server may
  * not have yet. A typed record is what can be taken back, so it comes first, from whichever side has it; Apple Health's
  * record is shown and stays. A copy of the program kept for offline (`kept`) does not say what was done today — it was

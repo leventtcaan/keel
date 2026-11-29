@@ -71,9 +71,9 @@ test('it sits above the tab bar and above the "+": the home indicator, the bar, 
   );
   await save('80.2 kg');
   const bottom = StyleSheet.flatten(screen.getByTestId('undo-banner').props.style).bottom as number;
-  const plusTop = 34 + tokens.size.tabBar + tokens.space.sm + tokens.size.primaryButton; // the "+": its gap above the bar, then its own height
-  expect(bottom).toBe(plusTop + tokens.space.sm);
-  expect(bottom).toBeGreaterThan(plusTop); // clear of the button's top edge, so it stays visible and tappable
+  const barTop = 34 + tokens.size.tabBar; // the safe area, then the tab bar; no "+" to clear (K-1274)
+  expect(bottom).toBe(barTop + tokens.space.sm);
+  expect(bottom).toBeGreaterThan(barTop); // over the bar, never on it
 });
 
 test('Undo takes the save back through its own undo, once, and the banner goes', async () => {

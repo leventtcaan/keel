@@ -60,7 +60,7 @@ async function settled(target: Target | undefined): Promise<Frame | null> {
 /**
  * The first-use guide (K-1065): a short walk over This week, right after the plan and the paywall. The screen is dimmed except
  * the part a step is about, which is ringed in the accent; under or over it a card says what it is in a line. A tap anywhere,
- * or Next, goes on; Skip is on every step. The steps are the call, today's workout, the "+" and the tabs (Train, Progress);
+ * or Next, goes on; Skip is on every step. The steps are the call, today's workout and the tabs;
  * a part that is not on the screen is left out. Opened by `useGuide().arrive()` the first time and by Settings' "How it works".
  * The dim and the ring move from one part to the next with react-native-reanimated, and are simply there under Reduce Motion.
  */
@@ -86,11 +86,8 @@ function Walk({ targets, scroll, lines }: Props) {
     const id = ids[at];
     if (id === undefined) return;
     let live = true;
-    // Where the tab bar starts: just under the "+", which stands above it; without the "+", where the bottom inset says.
-    const tabTop = async (): Promise<number> => {
-      const plus = await settled(targets.plus);
-      return plus === null ? window.height - insets.bottom - tokens.size.tabBar : plus.y + plus.height + tokens.space.md;
-    };
+    // Where the tab bar starts: where the bottom inset says.
+    const tabTop = async (): Promise<number> => window.height - insets.bottom - tokens.size.tabBar;
     const find = async (): Promise<Frame | null> => {
       if (id === 'tabs') {
         const top = await tabTop();
@@ -100,7 +97,7 @@ function Walk({ targets, scroll, lines }: Props) {
       if (found === null) return null;
       const floor = (await tabTop()) - tokens.space.xl;
       // Below the fold: the screen scrolls up to it, as far as its top stays in view.
-      if (id !== 'plus' && found.y + found.height > floor && scroll?.ref.current != null) {
+      if (found.y + found.height > floor && scroll?.ref.current != null) {
         const by = Math.min(found.y + found.height - floor, found.y - (insets.top + tokens.space.lg));
         if (by > 0) {
           scroll.ref.current.scrollTo({ y: scroll.y.current + by, animated: false });
@@ -108,8 +105,8 @@ function Walk({ targets, scroll, lines }: Props) {
           if (found === null) return null;
         }
       }
-      // The "+" floats over the scroll, in view wherever it is; the rest is cut at the fold, above the "+" and the tab bar.
-      const seen = clipped(found, window, id === 'plus' ? 0 : window.height - floor);
+      // The part is cut at the fold, above the tab bar.
+      const seen = clipped(found, window, window.height - floor);
       return seen === null ? null : inflate(seen, tokens.space.sm);
     };
     void find().then((found) => {
@@ -135,7 +132,7 @@ function Walk({ targets, scroll, lines }: Props) {
         accessible={false}
         style={StyleSheet.absoluteFill}
         onPress={next}>
-        <Spotlight rect={rect} round={id === 'plus'} />
+        <Spotlight rect={rect} />
       </Pressable>
       <Card key={id} id={id} line={lines?.[id]} index={at} total={ids.length} rect={rect} last={last} onNext={next} onSkip={close} />
     </Modal>
@@ -143,7 +140,7 @@ function Walk({ targets, scroll, lines }: Props) {
 }
 
 /** The dim with a hole where the part is, and the ring round it; both ease to the next part. */
-function Spotlight({ rect, round }: { rect: Frame; round: boolean }) {
+function Spotlight({ rect, round = false }: { rect: Frame; round?: boolean }) {
   const { color } = useTheme();
   const window = useWindowDimensions();
   const reduce = useReduceMotion();

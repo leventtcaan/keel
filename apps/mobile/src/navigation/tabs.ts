@@ -1,7 +1,7 @@
 /**
  * The main tabs, in order (ADR-098 #1: This week, Train, Food, Progress; the app opens on This week). `name` is the route file in
- * app/(tabs)/, `titleKey` the en.json key, `icon` the SF Symbol for the unselected and selected tab. The one "+" sits on
- * every tab (components/PlusEntry), not in the bar.
+ * app/(tabs)/, `titleKey` the en.json key, `icon` the SF Symbol for the unselected and selected tab. There is no "+": every
+ * action has its own door on a tab (ADR-098 #2).
  */
 import type { SFSymbolIcon } from 'expo-router/unstable-native-tabs';
 

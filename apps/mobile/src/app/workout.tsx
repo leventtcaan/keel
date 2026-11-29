@@ -30,6 +30,7 @@ import { InsightLine } from '@/train/InsightLine';
 import { LoadNote } from '@/train/LoadNote';
 import { calibrationRead, lighterOffer } from '@/train/calibration';
 import { cardioAfterLift } from '@/train/cardio';
+import { recordCardio } from '@/train/cardioLog';
 import { moveInsight } from '@/train/insight';
 import { MoveDots } from '@/train/MoveDots';
 import { MoreSheet, type MoreRow } from '@/train/MoreSheet';
@@ -601,7 +602,7 @@ function Session() {
       const clientId = cardioId ?? newClientId();
       setCardioId(clientId);
       // Saved once: a clientId already on the phone (a try that said it failed) is not saved twice (queue.record).
-      await queue.record({ kind: 'cardio', body: { clientId, day: sessionDay, minutes: cardioMinutes, source: 'MANUAL' } });
+      await recordCardio(queue, { clientId, day: sessionDay, minutes: cardioMinutes });
       setCardioDone(true);
       setUndo(null);
       setProblem((said) => (said?.row === CARDIO ? null : said));
@@ -642,7 +643,7 @@ function Session() {
     saving.current = false;
     setBusy(false);
   };
-  // Later today and Skip today send nothing: no catch-up is made (U7, ADR-074 #3); a cardio done later is logged from "+".
+  // Later today and Skip today send nothing: no catch-up is made (U7, ADR-074 #3); a cardio done later is marked Done on the Train tab (K-1274).
   // A choice is said in the Undo bar, which takes it back (the step is as it was); a Done is said on the step, with its own Undo.
   const chooseCardio = (choice: 'later' | 'skipped') => {
     const said = t(choice === 'later' ? 'workout.cardio.laterSaid' : 'workout.cardio.skipSaid');

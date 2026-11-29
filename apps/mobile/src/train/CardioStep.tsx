@@ -47,6 +47,7 @@ export function CardioStep({ minutes, optional, said }: Props) {
       <Text style={[styles.small, { color: color.textSecondary }]}>{t('workout.cardio.after')}</Text>
       <Text style={[styles.small, { color: color.textSecondary }]}>{t('workout.cardio.forms')}</Text>
       {said !== null && <InsightLine text={said} />}
+      {said !== null && <Text style={[styles.small, { color: color.textSecondary }]}>{t('train.cardioGoes')}</Text>}
     </View>
   );
 }

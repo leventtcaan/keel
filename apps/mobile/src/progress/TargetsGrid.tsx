@@ -96,7 +96,7 @@ export function TargetsGrid({ targets }: { targets: Target[] }) {
         return (
           <Box key="cardio" kind="cardio" title={t('progress.targets.cardio')} value={String(target.done)} of={t('progress.targets.ofCardio', { count: target.count })}
             fill={share(target.done, target.count)} source={t('progress.targets.each', { minutes: target.minutes })}
-            label={t('progress.targets.label.cardio', { done: target.done, count: target.count, minutes: target.minutes })} hint={t('progress.targets.hint.cardio')} onPress={() => router.push('/cardio')} />
+            label={t('progress.targets.label.cardio', { done: target.done, count: target.count, minutes: target.minutes })} hint={t('progress.targets.hint.cardio')} onPress={() => router.navigate('/train')} />
         );
     }
   });

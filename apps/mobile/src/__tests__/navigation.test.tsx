@@ -1,6 +1,6 @@
 /**
  * Main navigation (K-953, ADR-069 #3-#4): four system tabs (This week, Train, Food, Progress; ADR-098), the app opens on This week, and
- * one "+" on every tab opens the log sheet over the tabs. The screens taken off the surface keep their code, and nothing
+ * no "+" (K-1274: every action has its own door on a tab). The screens taken off the surface keep their code, and nothing
  * opens them: no screen, and no link either. Routes are rendered from the real src/app folder.
  */
 import * as fs from 'fs';
@@ -9,7 +9,6 @@ import * as path from 'path';
 import { router as appRouter } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import type { ComponentType } from 'react';
-import { StyleSheet } from 'react-native';
 
 import TodayScreen from '@/app/(tabs)/index';
 import FoodScreen from '@/app/(tabs)/food';
@@ -195,7 +194,8 @@ const tabScreens: Record<TabRoute['name'], ComponentType> = {
   progress: ProgressScreen,
 };
 
-test.each(TABS.map((tab) => tab.name))('the %s tab shows the "+" and no coach entry', async (name) => {
+// K1 (K-1274, ADR-098 #2): was 'the %s tab shows the "+"' and 'from the %s tab, the "+" opens the log sheet over the tabs'; the "+" is gone.
+test.each(TABS.map((tab) => tab.name))('the %s tab shows no "+" and no coach entry', async (name) => {
   const Screen = tabScreens[name];
   // Inside a navigator, as in the app: Today reads again each time it comes into view (useFocusEffect, K-401 review).
   await renderRouter({
@@ -205,39 +205,19 @@ test.each(TABS.map((tab) => tab.name))('the %s tab shows the "+" and no coach en
       </ThemeProvider>
     ),
   });
-  expect(screen.getByRole('button', { name: t('plus.entry') })).toBeOnTheScreen();
+  expect(screen.queryByTestId('plus')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Log something' })).toBeNull();
   expect(screen.queryByRole('button', { name: t('coach.entry') })).toBeNull();
-  // The native tab bar overlays the screen; the bottom safe area keeps the "+" above it.
+  // The native tab bar overlays the screen; the bottom safe area keeps the content above it.
   expect(screen.getByTestId('screen').props.edges).toMatchObject({ top: 'additive', bottom: 'additive' });
-  // It floats over the rows (K-1050): no strip of its own beside it, and only the button takes touches.
-  const plus = screen.getByTestId('plus');
-  expect(StyleSheet.flatten(plus.props.style)).toMatchObject({ position: 'absolute' });
-  expect(plus.props.pointerEvents).toBe('box-none');
 });
 
-test.each(TABS.map((tab, position) => [tab.name, position] as const))(
-  'from the %s tab, the "+" opens the log sheet over the tabs',
-  async (name, position) => {
-    const start = name === 'index' ? '/' : `/${name}`;
-    const router = renderRouter(APP, { initialUrl: start });
-    await router;
-    // Native tabs keep every tab mounted (entries in tab order); only the focused tab's entry is live, as on a phone.
-    await fireEvent.press(screen.getAllByRole('button', { name: t('plus.entry') })[position]);
-    // renderRouter runs on fake timers; let the navigation's scheduled work finish.
-    await act(async () => {
-      jest.runAllTimers();
-    });
-    expect(router.getPathname()).toBe('/plus');
-    expect(screen.getByRole('header', { name: t('plus.title') })).toBeOnTheScreen();
-    // Over the tabs, not replacing them: closing the sheet returns to the same tab.
-    expect(appRouter.canGoBack()).toBe(true);
-    await act(async () => {
-      appRouter.back();
-      jest.runAllTimers();
-    });
-    expect(router.getPathname()).toBe(start);
-  },
-);
+test('there is no /plus route and no cardio sheet: the files are gone and the layout names neither', () => {
+  expect(fs.existsSync(path.join(__dirname, '../app/plus.tsx'))).toBe(false);
+  expect(fs.existsSync(path.join(__dirname, '../app/cardio.tsx'))).toBe(false);
+  const layout = fs.readFileSync(path.join(__dirname, '../app/_layout.tsx'), 'utf8');
+  expect(layout).not.toMatch(/name="(plus|cardio)"/);
+});
 
 test.each(RETIRED.map((name) => `/${name}`))('a link straight to %s opens This week, not the retired screen', async (url) => {
   const router = renderRouter(APP, { initialUrl: url });
@@ -290,22 +270,6 @@ test('from a screen pushed over the tabs, dismissTo(/food) lands on the Food tab
   expect(topHeader()).toMatchObject({ hidden: true });
 });
 
-// The "+" sheet's "Today's food" row (ADR-098: the "+" goes in K-1274): replacing the sheet with /food must land on the tab, not stack a second tabs screen.
-test('from the "+" sheet, "Today\'s food" lands on the Food tab', async () => {
-  const router = renderRouter(APP, { initialUrl: '/plus' });
-  await router;
-  await act(async () => {
-    jest.runAllTimers();
-  });
-  await fireEvent.press(screen.getByRole('button', { name: t('plus.diary') }));
-  await act(async () => {
-    jest.runAllTimers();
-  });
-  expect(router.getPathname()).toBe('/food');
-  expect(router.getSegments()).toEqual(['(tabs)', 'food']);
-  expect(topHeader()).toMatchObject({ hidden: true });
-});
-
 test('opened cold from a link (keel://settings), the tabs are underneath (the anchor)', async () => {
   const router = renderRouter(APP, { initialUrl: '/settings' });
   await router;
@@ -318,14 +282,11 @@ test('opened cold from a link (keel://settings), the tabs are underneath (the an
   expect(router.getPathname()).toBe('/');
 });
 
-test('"+" then "Life got in the way" opens the state sheet in its place; back returns to the tab', async () => {
-  const router = renderRouter(APP, { initialUrl: '/train' });
+// K1 (K-1274): was '"+" then "Life got in the way"'; the way in is the quiet text at the foot of This week.
+test('"Life got in the way?" at the foot of This week opens the state sheet; back returns to the tab', async () => {
+  const router = renderRouter(APP, { initialUrl: '/' });
   await router;
-  await fireEvent.press(screen.getAllByRole('button', { name: t('plus.entry') })[1]);
-  await act(async () => {
-    jest.runAllTimers();
-  });
-  await fireEvent.press(screen.getByRole('button', { name: t('plus.life') }));
+  await fireEvent.press(screen.getByRole('button', { name: t('today.state.declare') }));
   await act(async () => {
     jest.runAllTimers();
   });
@@ -334,7 +295,7 @@ test('"+" then "Life got in the way" opens the state sheet in its place; back re
     appRouter.back();
     jest.runAllTimers();
   });
-  expect(router.getPathname()).toBe('/train');
+  expect(router.getPathname()).toBe('/');
 });
 
 test.each(['/', '/train', '/coach'])('signed out, the app opens on sign-in, even from %s', async (url) => {

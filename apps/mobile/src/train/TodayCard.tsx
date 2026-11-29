@@ -11,6 +11,7 @@ import { tokens } from '@/theme/tokens';
 import { type UnitSystem, formatLoad } from '@/units/units';
 
 import { estimatedMinutes, lastTodayLine } from './beforeWorkout';
+import { CardioRow } from './CardioRow';
 import { MoveThumb } from './MoveThumb';
 import { OpenElsewhere } from './OpenElsewhere';
 import { dayName, exerciseName, rackNote } from './program';
@@ -18,6 +19,7 @@ import { workoutParams } from './params';
 import { repCount } from './reps';
 import { swapChoice } from './swap';
 import type { Move } from './trainData';
+import type { LocalRecord } from '@/sync/store';
 import { type Found, type TodayKind, sessionMoves, weekdayOf } from './week';
 
 type Schemas = components['schemas'];
@@ -53,6 +55,9 @@ type Props = {
   onChange: ((programDayId: string, change: 'UNDO' | 'FULL') => void) | null;
   /** What came of the last change, said under the card (an undo the server could not make, a failure). */
   notice: ReactNode;
+  /** The copy of the program is the one kept offline (it does not say what cardio was done today), and the phone's own records. */
+  kept: boolean;
+  records: LocalRecord[];
 };
 
 const weekdayShort = (date: string) => t(`programEditor.weekdayShort.${weekdayOf(date)}`);
@@ -75,7 +80,7 @@ export function TodayCard(props: Props) {
   );
 }
 
-function Body({ program, today, date, kind, stale, finishedDay, movedAway, moves, units, underWay, canPick, checkInDay, onStart, openWorkoutId, onReload, onChange, notice }: Props) {
+function Body({ program, today, date, kind, stale, finishedDay, movedAway, moves, units, underWay, canPick, checkInDay, onStart, openWorkoutId, onReload, onChange, notice, kept, records }: Props) {
   const { color } = useTheme();
   // The moves past the first ones, folded under "and N more" until tapped (ADR-094 Ek 2 › Uygulama #7, as This week's card).
   const [allShown, setAllShown] = useState(false);
@@ -222,15 +227,8 @@ function Body({ program, today, date, kind, stale, finishedDay, movedAway, moves
         );
       })}
       {more}
-      {session !== null && cardio !== undefined && program.cardio !== undefined && (
-        <View style={[styles.move, styles.cardio, { borderColor: color.line }]}>
-          <View style={styles.name}>
-            <Text style={[styles.text, styles.bold, { color: color.text }]}>{t('train.cardio')}</Text>
-            <Text style={[styles.small, { color: color.textSecondary }]}>{t(short ? 'train.cardioOptional' : 'train.cardioAfter')}</Text>
-          </View>
-          <Text style={[styles.text, { color: color.text }]}>{t('train.cardioMinutes', { minutes: program.cardio.minutes })}</Text>
-        </View>
-      )}
+      {/* Today's cardio, one flow Plan / Done (K-1274): on a lifting day and on an easy day, not in a week off. */}
+      {restWeek ? null : <CardioRow program={program} kept={kept} records={records} date={date} short={short} onChanged={onReload} />}
     </View>
   );
 }
@@ -243,7 +241,6 @@ const styles = StyleSheet.create({
   more: { minHeight: tokens.size.touch, justifyContent: 'center' },
   dim: { opacity: tokens.opacity.dim },
   move: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, minHeight: tokens.size.touch },
-  cardio: { borderTopWidth: tokens.border.hairline, paddingTop: tokens.space.sm },
   name: { flex: 1, gap: tokens.space.xs },
   load: { alignItems: 'flex-end' },
   swap: { width: tokens.size.touch, height: tokens.size.touch, borderRadius: tokens.radius.button, alignItems: 'center', justifyContent: 'center' },

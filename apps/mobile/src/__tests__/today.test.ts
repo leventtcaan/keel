@@ -46,6 +46,11 @@ const PROGRAM: Schemas['Program'] = {
     { id: 'a', nameKey: 'programDays.upper_a.name', weekday: 'TUESDAY', exercises: [] },
     { id: 'b', nameKey: 'programDays.lower_a.name', weekday: 'THURSDAY', exercises: [] },
   ],
+  // The server's calendar of the week (K-1274: today's session is the one the week puts on today's date, not the weekday's).
+  week: [
+    { programDayId: 'a', date: '2026-09-29', exerciseIds: [] },
+    { programDayId: 'b', date: '2026-10-01', exerciseIds: [] },
+  ],
 };
 
 describe('load', () => {
@@ -114,6 +119,32 @@ describe('programToday', () => {
     expect(programToday(PROGRAM, '2026-09-30')).toEqual({ kind: 'rest' }); // a Wednesday
     expect(programToday({ ...PROGRAM, restUntil: '2026-10-04' }, '2026-09-29')).toEqual({ kind: 'restWeek' });
     expect(programToday({ ...PROGRAM, restUntil: '2026-09-28' }, '2026-09-29')).toEqual({ kind: 'session', day: PROGRAM.days[0] });
+  });
+});
+
+describe('programToday: the one rule of today\'s session (K-1274)', () => {
+  test('a session moved off today is not today\'s, and the one moved onto today is', () => {
+    // Tuesday's Upper A moved to Wednesday; Thursday's Lower A moved up to Tuesday: the weekdays on the days say otherwise.
+    const moved: Schemas['Program'] = {
+      ...PROGRAM,
+      week: [
+        { programDayId: 'b', date: '2026-09-29', exerciseIds: [], moved: true },
+        { programDayId: 'a', date: '2026-09-30', exerciseIds: [], moved: true },
+      ],
+    };
+    expect(programToday(moved, '2026-09-29')).toEqual({ kind: 'session', day: PROGRAM.days[1] });
+    expect(programToday(moved, '2026-09-30')).toEqual({ kind: 'session', day: PROGRAM.days[0] });
+    expect(programToday(moved, '2026-10-01')).toEqual({ kind: 'rest' });
+  });
+
+  test('a session skipped today is not one to start or swap', () => {
+    const skipped: Schemas['Program'] = { ...PROGRAM, week: [{ programDayId: 'a', date: '2026-09-29', exerciseIds: [], skipped: true }] };
+    expect(programToday(skipped, '2026-09-29')).toEqual({ kind: 'rest' });
+  });
+
+  test('without the week the server laid out, no session is taken for today (it is the server\'s word, not a weekday\'s)', () => {
+    const { week: _week, ...bare } = PROGRAM;
+    expect(programToday(bare, '2026-09-29')).toEqual({ kind: 'rest' });
   });
 });
 

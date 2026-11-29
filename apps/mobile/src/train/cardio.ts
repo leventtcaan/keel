@@ -57,6 +57,18 @@ export function cardioAfterLift(program: Schemas['Program'] | null, date: string
   return cardio.sessions.some((s) => s.weekday === weekday && s.place === 'AFTER_LIFT') ? cardio.minutes : null;
 }
 
+/**
+ * The cardio the program plans on the weekday of `date`, whatever its place (after the weights, or an easy day), as the server
+ * sent it; none when the program has no cardio, has turned it off, or plans none that weekday. The Train card's Plan / Done
+ * row reads it (K-1274); the workout's last step reads the after-the-weights one (`cardioAfterLift`).
+ */
+export function cardioPlannedOn(program: Schemas['Program'] | null, date: string): { minutes: number; place: Schemas['PlannedCardio']['place'] } | null {
+  const cardio = program?.cardio;
+  if (cardio === undefined || cardio.sessionsPerWeek === 0) return null;
+  const planned = cardio.sessions.find((s) => s.weekday === weekdayOf(date));
+  return planned === undefined ? null : { minutes: cardio.minutes, place: planned.place };
+}
+
 const bounded = (minutes: number) => Math.min(P.cardioMinutesMax, Math.max(P.cardioMinutesStep, minutes));
 
 /** The minutes a step up or down, never under one step nor over the contract's most. */

@@ -9,7 +9,6 @@ import { StyleSheet } from 'react-native';
 import TodayScreen from '@/app/(tabs)/index';
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
-import { PLUS_CLEARANCE } from '@/components/PlusEntry';
 import { GuideProvider } from '@/guide/GuideProvider';
 import { ThemeProvider } from '@/theme/theme';
 import { palettes } from '@/theme/tokens';
@@ -298,7 +297,8 @@ describe('an ordinary week', () => {
     await show();
     expect(screen.queryByText(t('today.consistency.title'))).toBeNull();
     expect(screen.queryByText(t('today.consistency.percent', { percent: 84 }))).toBeNull();
-    expect(screen.queryByText(t('today.state.declare'))).toBeNull();
+    // K1 (K-1274): the way to say life got in the way is no card beside the hero: it is the quiet text at the foot, where the "+" row was.
+    expect(within(screen.getByTestId('week-foot')).getByText(t('today.state.declare'))).toBeOnTheScreen();
     expect(screen.queryByText(t('today.chips.why'))).toBeNull();
     expect(screen.getAllByTestId('hero')).toHaveLength(1);
   });
@@ -1186,12 +1186,12 @@ describe('the food line', () => {
     expect(mockNavigate).not.toHaveBeenCalledWith('/food');
   });
 
-  test('the card keeps no empty gutter for the "+"; the screen keeps its foot clear of it instead (gezinti Durak 1, replaces K-1066)', async () => {
+  test('the card keeps no empty gutter, and the screen no room for a "+": it is gone (K-1274, ADR-098 #2)', async () => {
     mockAnswers['/v1/days/{day}/budget'] = ok(BUDGET(1240, 1480));
     await show();
     expect(StyleSheet.flatten(screen.getByTestId('food-line').props.style).paddingRight).toBeUndefined();
-    // The "+" floats over content while scrolling; at the end of the screen the last row stands above it.
-    expect(StyleSheet.flatten(screen.getByTestId('this-week-scroll').props.contentContainerStyle)).toMatchObject({ paddingBottom: PLUS_CLEARANCE });
+    expect(StyleSheet.flatten(screen.getByTestId('this-week-scroll').props.contentContainerStyle).paddingBottom).toBeUndefined();
+    expect(screen.queryByTestId('plus')).toBeNull();
   });
 
   test("a meal logged, the number comes down with the server's range; the range itself is in a tap's detail", async () => {
@@ -1713,5 +1713,56 @@ describe("this week's weigh-ins before the first calls (ADR-089, K-1058, prototy
     mockAnswers['/v1/first-weeks'] = 'offline';
     await show();
     expect(mockServices.reminders.keepWeighInWeek).not.toHaveBeenCalled();
+  });
+});
+
+// K-1274 (ADR-098 #2): the floating "+" is gone, so each action has a door of its own on This week or a tab: the weigh-in and "life got in the
+// way" are at the foot of this one, whatever the week looks like; the meal stays in Food and the food line, the workout on today's card.
+describe('the doors the "+" held (K-1274)', () => {
+  const foot = () => within(screen.getByTestId('week-foot'));
+
+  test('there is no "+" on This week', async () => {
+    await show();
+    expect(screen.queryByRole('button', { name: 'Log something' })).toBeNull();
+    expect(screen.queryByTestId('plus')).toBeNull();
+  });
+
+  test('Weigh in is at the foot in an ordinary week, with no counter and no waiting tile: it opens the weigh-in sheet', async () => {
+    await show();
+    expect(screen.queryByTestId('weigh-in-counter')).toBeNull();
+    await fireEvent.press(foot().getByRole('button', { name: t('thisWeek.foot.weighIn') }));
+    expect(mockPush).toHaveBeenCalledWith('/weigh-in');
+  });
+
+  test('"Life got in the way?" is at the foot when no state is in force: it opens the state sheet', async () => {
+    await show();
+    await fireEvent.press(foot().getByRole('button', { name: t('today.state.declare') }));
+    expect(mockPush).toHaveBeenCalledWith('/state');
+  });
+
+  test('a state in force is the paused card on top, not a second entry; the weigh-in stays', async () => {
+    mockAnswers['/v1/state'] = ok({ kind: 'BUSY', since: '2026-12-22' });
+    await show();
+    expect(screen.getByRole('button', { name: t('today.state.back') })).toBeOnTheScreen();
+    expect(foot().queryByRole('button', { name: t('today.state.declare') })).toBeNull();
+    expect(foot().getByRole('button', { name: t('thisWeek.foot.weighIn') })).toBeOnTheScreen();
+  });
+
+  test('the Monday check-in is the one hero: no second ask beside it, and the weigh-in stays', async () => {
+    onPhone(new Date(2026, 11, 28, 9, 0));
+    mockAnswers['/v1/program'] = ok({ ...PROGRAM, today: '2026-12-28', weekOf: '2026-12-28' });
+    mockAnswers['/v1/check-ins/current'] = ok({ weekOf: '2026-12-28', questions: [{ kind: 'ADHERENCE' }], answered: false });
+    await show();
+    expect(screen.queryByRole('button', { name: t('today.state.declare') })).toBeNull();
+    expect(foot().getByRole('button', { name: t('thisWeek.foot.weighIn') })).toBeOnTheScreen();
+  });
+
+  test('the meal and the workout keep their doors: the food line opens the Food tab, the card starts the session', async () => {
+    mockAnswers['/v1/days/{day}/budget'] = ok(BUDGET(1240, 1480));
+    await show();
+    await press(t('thisWeek.food.logLabel'));
+    expect(mockPush).toHaveBeenCalledWith('/meal');
+    await press(t('thisWeek.today.startLabel', { session: t('programDays.full_body_a.name') }));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/workout', params: { day: 'c' } });
   });
 });

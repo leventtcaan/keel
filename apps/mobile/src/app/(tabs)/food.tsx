@@ -6,7 +6,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
-import { PlusEntry } from '@/components/PlusEntry';
 import { ProblemText } from '@/components/ProblemText';
 import { t } from '@/copy';
 import { CopyDay } from '@/food/CopyDay';
@@ -287,7 +286,6 @@ export default function FoodScreen() {
           {problem !== null && <ProblemText style={[styles.text, { color: color.text }]}>{problem}</ProblemText>}
         </ScrollView>
         {dock}
-        <PlusEntry />
       </View>
     </SafeAreaView>
   );
@@ -297,7 +295,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   frame: { flex: 1 },
   body: { padding: tokens.space.lg, gap: tokens.space.lg },
-  dock: { paddingLeft: tokens.space.lg, paddingRight: tokens.space.lg + tokens.size.primaryButton + tokens.space.md, paddingBottom: tokens.space.sm },
+  dock: { paddingLeft: tokens.space.lg, paddingRight: tokens.space.lg, paddingBottom: tokens.space.sm },
   note: { gap: tokens.space.sm },
   text: { fontSize: tokens.type.body },
 });

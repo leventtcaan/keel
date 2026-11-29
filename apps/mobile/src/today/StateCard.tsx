@@ -16,7 +16,7 @@ import { type Loaded, weekdayDate } from './today';
 type Props = {
   state: Loaded<components['schemas']['DeclaredState']> | undefined;
   onChanged: () => void;
-  /** The way to say life got in the way; off on This week, where it is in the "+" (ADR-077 #6). */
+  /** The way to say life got in the way, one quiet text button (ADR-098 #2: at the foot of This week, where the "+" was). */
   entry?: boolean;
 };
 
@@ -78,7 +78,7 @@ export function StateCard({ state, onChanged, entry = true }: Props) {
   return (
     <View style={styles.entry}>
       {note}
-      <Button label={t('today.state.declare')} variant="ghost" size="sm" onPress={() => router.push('/state')} />
+      <Button label={t('today.state.declare')} variant="text" size="sm" onPress={() => router.push('/state')} />
     </View>
   );
 }

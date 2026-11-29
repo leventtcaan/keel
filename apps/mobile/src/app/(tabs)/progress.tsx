@@ -7,7 +7,6 @@ import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
 import { DecisionBlock } from '@/components/DecisionBlock';
 import { ListGroup, ListRow } from '@/components/ListGroup';
-import { PLUS_CLEARANCE, PlusEntry } from '@/components/PlusEntry';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
 import { PhotoCard } from '@/photos/PhotoCard';
@@ -148,7 +147,6 @@ export default function ProgressScreen() {
           <ScreenTitle>{t('screens.progress.title')}</ScreenTitle>
           {body}
         </ScrollView>
-        <PlusEntry />
       </View>
     </SafeAreaView>
   );
@@ -165,7 +163,7 @@ function ShareEntry() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  body: { paddingHorizontal: tokens.space.lg, paddingTop: tokens.space.md, paddingBottom: PLUS_CLEARANCE, gap: tokens.space.md },
+  body: { paddingHorizontal: tokens.space.lg, paddingTop: tokens.space.md, paddingBottom: tokens.space.lg, gap: tokens.space.md },
   note: { gap: tokens.space.sm },
   text: { fontSize: tokens.type.body },
   sub: { fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.bold },

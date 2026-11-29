@@ -16,10 +16,11 @@ import { answerSheet } from './support/systemChoices';
 import { budget, consistency, decision, decisionPage, lift, liftWeeks, muscle, program, starting, summary, trendPoints, training, weeks } from './support/progressFixtures';
 
 const mockPush = jest.fn();
+const mockNavigate = jest.fn();
 const mockFocusEffects = new Set<() => void>();
 const mockFocus = () => mockFocusEffects.forEach((effect) => effect());
 jest.mock('expo-router', () => ({
-  router: { push: (to: unknown) => mockPush(to) },
+  router: { push: (to: unknown) => mockPush(to), navigate: (to: unknown) => mockNavigate(to) },
   useRouter: () => ({ push: (to: unknown) => mockPush(to) }),
   useFocusEffect: (effect: () => void) => {
     const React = jest.requireActual<typeof import('react')>('react');
@@ -216,12 +217,13 @@ describe('the first days (ADR-078 #1)', () => {
     expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/settings-detail', params: { part: 'apple' } });
   });
 
-  test("cardio opens the cardio log itself, the screen the '+' sheet's Cardio row opens (ADR-078 Ek 2), not the sheet or the Train tab", async () => {
+  // K1 (K-1274, ADR-098 #4): the cardio sheet and the "+" are gone; the cardio is done on the Train tab (Plan / Done), so its box opens that tab.
+  test('cardio opens the Train tab, where the cardio is done (Plan / Done), not a sheet', async () => {
     await show();
     await fireEvent.press(box('cardio'));
-    expect(mockPush).toHaveBeenCalledWith('/cardio');
+    expect(mockNavigate).toHaveBeenCalledWith('/train');
+    expect(mockPush).not.toHaveBeenCalledWith('/cardio');
     expect(mockPush).not.toHaveBeenCalledWith('/plus');
-    expect(mockPush).not.toHaveBeenCalledWith('/train');
   });
 
   test('the cardio count is the server\'s', async () => {
@@ -536,9 +538,10 @@ describe.each(['light', 'dark'] as const)('in the %s theme', (scheme) => {
 });
 
 describe('the tab keeps its other ways in', () => {
-  test('the "+" is still there', async () => {
+  // K1 (K-1274, ADR-098 #2): "the '+' is still there" -> it is gone.
+  test('there is no "+" here', async () => {
     await show();
-    expect(screen.getByRole('button', { name: t('plus.entry') })).toBeOnTheScreen();
+    expect(screen.queryByTestId('plus')).toBeNull();
   });
 
   test('share your progress: nothing to share yet, no entry (the Share page would be a dead end)', async () => {
