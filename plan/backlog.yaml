@@ -7369,7 +7369,7 @@ tasks:
     module: mobile
     type: fix
     size: M
-    status: todo
+    status: done
     depends_on: []
     why: "ADR-120 #1-#2 (Levent, 30 Kas, B): haftalık tetikleyici seans yapılmış günde de çalıyor; check-in 'Open Next Call' diyor ama hiçbir yere gitmiyor"
     acceptance:
@@ -7386,7 +7386,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: [K-1320]
     why: "ADR-120 #3-#4: saati yazan ekran yok, herkese 17:30; 'Your routine' yalnız metin"
     acceptance:
@@ -7403,7 +7403,7 @@ tasks:
     module: mobile
     type: feature
     size: S
-    status: todo
+    status: done
     depends_on: [K-1320]
     why: "ADR-120 #5: tartı satırı akşam antrenman bildirimine biniyordu, sabah tartısına geç"
     acceptance:
@@ -7419,7 +7419,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: todo
+    status: doing
     depends_on: [K-1320]
     why: "ADR-120 #6-#8: tek onboarding teklifi yalnız check-in'i açıyor, rıza yoksa hiç yok"
     acceptance:
