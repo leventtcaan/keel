@@ -66,6 +66,16 @@ export function RemindersSection() {
       'settings.reminders.failed',
     );
   const turnOff = () => void run(() => reminders.turnOff(), {}, 'settings.reminders.failed');
+  const showOnLockScreen = () =>
+    void run(
+      async () => {
+        const answer = await reminders.showOnLockScreen();
+        reads.current += 1; // the sheet's answer is the newest
+        setPermission(answer);
+      },
+      {},
+      'settings.reminders.failed',
+    );
 
   const waiting = waitingForCalls(settings);
   const on = remindersOn(settings, permission);
@@ -73,17 +83,21 @@ export function RemindersSection() {
 
   // What the line under the switch says, and the one step that goes with it. The switch cannot do these two things.
   let footer = t('settings.reminders.kinds');
-  let step: { label: string; opensSettings: boolean } | null = null;
+  let step: { label: string; does: 'turnOn' | 'openSettings' | 'lockScreen' } | null = null;
   if (waiting && permission?.granted === true) {
     footer = t('settings.reminders.noCalls');
-    step = { label: t('settings.reminders.turnOnAll'), opensSettings: false };
+    step = { label: t('settings.reminders.turnOnAll'), does: 'turnOn' };
   } else if (blocked) {
     footer = t('settings.reminders.blocked');
-    step = { label: t('settings.reminders.openSettings'), opensSettings: true };
+    step = { label: t('settings.reminders.openSettings'), does: 'openSettings' };
   } else if (on && settings.only !== undefined) {
     // Turned on from the plan for the check-in morning alone (K-967): said, and the other two a tap away.
     footer = t('settings.reminders.onlyCheckIn');
-    step = { label: t('settings.reminders.turnOnAll'), opensSettings: false };
+    step = { label: t('settings.reminders.turnOnAll'), does: 'turnOn' };
+  } else if (on && permission?.provisional === true) {
+    // Delivered quietly (ADR-120 #7, asked at onboarding's end): said, and the lock screen a tap away (iOS's sheet).
+    footer = t('settings.reminders.quiet');
+    step = { label: t('settings.reminders.showOnLockScreen'), does: 'lockScreen' };
   }
 
   // Off (once iOS has answered) with nothing to fix: the two switches that ride on it are not drawn, and one line says what turning it on brings (ADR-094 Ek 9).
@@ -92,7 +106,13 @@ export function RemindersSection() {
   // Built before the JSX: a literal inside a JSX child is read as text by the copy guard (copy-literals.test.ts).
   const stepButton =
     step === null ? null : (
-      <Button label={step.label} variant="text" size="sm" disabled={busy} onPress={step.opensSettings ? () => void Linking.openSettings() : turnOn} />
+      <Button
+        label={step.label}
+        variant="text"
+        size="sm"
+        disabled={busy}
+        onPress={step.does === 'openSettings' ? () => void Linking.openSettings() : step.does === 'lockScreen' ? showOnLockScreen : turnOn}
+      />
     );
   // The meal reminder (ADR-090 #2, the fourth kind): on with the rest, and off on its own. The evening walk nudge (K-1216, the
   // fifth kind): its own switch, off until the user turns it on. Neither is there while reminders are off (ADR-094 Ek 9).

@@ -34,4 +34,6 @@ export const notificationParams = {
   weighInRhythmWindowDays: param<number>('weigh_in_rhythm_window_days'),
   weighInRhythmMinLogs: param<number>('weigh_in_rhythm_min_logs'),
   weighInReminderTime: param<string>('weigh_in_reminder_time'),
+  /** A learned time is rounded to this many minutes (ADR-120). */
+  rhythmRoundMinutes: param<number>('rhythm_round_minutes'),
 };

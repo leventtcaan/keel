@@ -132,6 +132,7 @@ const mockTurnOn = jest.fn(async () => {
   return { granted: true, canAskAgain: false };
 });
 const mockKeepPreview = jest.fn();
+const mockTurnOnQuietly = jest.fn(async () => {});
 const mockTurnOff = jest.fn(async () => {
   mockReminderSettings = { enabled: false, cue: '' };
   mockReminderListeners.forEach((listener) => listener());
@@ -198,6 +199,7 @@ jest.mock('@/services/ServicesProvider', () => ({
       subscribe: (listener: () => void) => (mockReminderListeners.add(listener), () => mockReminderListeners.delete(listener)),
       turnOn: mockTurnOn,
       turnOff: mockTurnOff,
+      turnOnQuietly: mockTurnOnQuietly,
     },
     state: { keep: async () => {} }, // Today keeps the state it read, for the reminders (K-518)
     opens: { previous: async () => null }, // Today counts its open (K-521)
@@ -1740,21 +1742,29 @@ describe('#ob-plan: the starting call in U3\'s parts (ADR-072 #6)', () => {
     expect(mockKeepFirstCall).toHaveBeenLastCalledWith('off');
   });
 
-  test('without the health data consent there are no calls: no Monday morning switch (K-992, user test)', async () => {
+  test('without the health data consent there are no calls: the switch names no check-in morning, the others are offered (K-992, ADR-120 #6)', async () => {
     await toPlan({ experience: 'NEW' });
     expect(screen.queryByLabelText(t('onboarding.plan.remind', { day: t('onboarding.schedule.dayName.MONDAY') }))).toBeNull();
+    expect(screen.getByLabelText(t('onboarding.plan.remindNoCalls'))).toBeOnTheScreen();
   });
 
-  test('Monday morning: the switch turns on the check-in morning reminder alone, through the service Settings uses, and off again', async () => {
+  test('the switch turns on all the reminders (ADR-120 #6), through the service Settings uses, and off again', async () => {
     await toPlan({ experience: 'NEW', allow: true });
     const toggle = screen.getByLabelText(t('onboarding.plan.remind', { day: t('onboarding.schedule.dayName.MONDAY') }));
     expect(toggle.props.value).toBe(false);
     await act(async () => fireEvent(toggle, 'valueChange', true));
-    // The Monday morning one alone (product decision on review): not the other two kinds.
-    expect(mockTurnOn).toHaveBeenCalledWith({ only: 'check_in' });
+    // All of them (ADR-120 #6; was the Monday morning one alone).
+    expect(mockTurnOn).toHaveBeenCalledWith();
     expect(screen.getByLabelText(t('onboarding.plan.remind', { day: t('onboarding.schedule.dayName.MONDAY') })).props.value).toBe(true);
     await act(async () => fireEvent(toggle, 'valueChange', false));
     expect(mockTurnOff).toHaveBeenCalledTimes(1);
+  });
+
+  test('leaving the plan with the switch off asks for quiet delivery (ADR-120 #7); the service decides whether to ask', async () => {
+    await toPlan({ experience: 'NEW', allow: true });
+    mockTurnOnQuietly.mockClear();
+    await press(t('onboarding.continue'));
+    expect(mockTurnOnQuietly).toHaveBeenCalledTimes(1);
   });
 
   test('iOS saying no for good is said; the plan goes on', async () => {

@@ -57,7 +57,8 @@ jest.mock('@/theme/useReduceMotion', () => ({ useReduceMotion: () => mockReduce 
 const mockMap = jest.fn((_props: unknown) => null);
 jest.mock('@/components/MuscleMap', () => ({ MuscleMap: (props: unknown) => mockMap(props) }));
 const mockReview = { noteFinish: jest.fn(async () => {}), notePaywall: jest.fn(async () => {}), maybeAsk: jest.fn(async () => true) };
-const mockServices = { bodyFigure: async () => 'female', reviewPrompt: mockReview };
+// The lock screen offer (ADR-120 #7) is not offered here: the reminders are not quiet.
+const mockServices = { bodyFigure: async () => 'female', reviewPrompt: mockReview, reminders: { lockScreenOffer: async () => false }, report: jest.fn() };
 jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices, useUnits: () => 'METRIC' }));
 const mockPush = jest.fn();
 const mockDismiss = jest.fn();

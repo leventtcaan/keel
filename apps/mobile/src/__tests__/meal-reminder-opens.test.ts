@@ -11,6 +11,7 @@ import { learnRhythm } from '@/notifications/mealRhythm';
 import { type Schedule, planReminders } from '@/notifications/plan';
 
 jest.mock('expo-notifications', () => ({
+  IosAuthorizationStatus: { NOT_DETERMINED: 0, DENIED: 1, AUTHORIZED: 2, PROVISIONAL: 3, EPHEMERAL: 4 },
   SchedulableTriggerInputTypes: { WEEKLY: 'weekly', DATE: 'date' },
   getPermissionsAsync: jest.fn(),
   requestPermissionsAsync: jest.fn(),

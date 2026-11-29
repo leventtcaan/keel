@@ -14,14 +14,17 @@ import type { MealRhythm } from './mealRhythm';
 import type { TrainingRhythm, WeighInRhythm } from './trainingRhythm';
 import { type FirstCall, type Reminder, type ReminderKind, type Schedule, type TrainingTimeSource, type WalkNudgeFacts, type WeighInFacts, dayOf, minutesOf, planReminders, trainingTimeOf } from './plan';
 
-/** What iOS answers about notifications: allowed or not, and whether its sheet can still be shown. */
-export type NotificationPermission = { granted: boolean; canAskAgain: boolean };
+/**
+ * What iOS answers about notifications: allowed or not, and whether its sheet can still be shown. `provisional`: allowed quietly, in
+ * Notification Center only (ADR-120 #7); `granted` is true then too, since the reminders do arrive.
+ */
+export type NotificationPermission = { granted: boolean; canAskAgain: boolean; provisional?: boolean };
 
 /** The phone's notifications; the screens and this service never see the library (notificationAccess.ts). */
 export type NotificationAccess = {
   permission(): Promise<NotificationPermission>;
-  /** Shows iOS's permission sheet when it still can; the answer either way. */
-  request(): Promise<NotificationPermission>;
+  /** Shows iOS's permission sheet when it still can; the answer either way. `provisional`: no sheet, quiet delivery (ADR-120 #7). */
+  request(options?: { provisional?: true }): Promise<NotificationPermission>;
   /** Everything this app scheduled is replaced by these. */
   replace(reminders: Reminder[]): Promise<void>;
   clear(): Promise<void>;
@@ -67,6 +70,8 @@ const KEY = {
   training: 'reminders.training',
   trainingTime: 'reminders.trainingTime',
   weighInRhythm: 'reminders.weighInRhythm',
+  quietAsked: 'reminders.quietAsked',
+  lockScreenOffered: 'reminders.lockScreenOffered',
 };
 
 const WEEK: Schedule['trainingDays'] = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
@@ -416,6 +421,43 @@ export async function createReminders({ kv, access, now, report, muted = async (
         await kv.setItemAsync(KEY.training, kept);
         await reschedule();
       }),
+
+    /**
+     * The end of onboarding with the reminders not turned on (ADR-120 #7): iOS is asked for quiet delivery (provisional: no sheet,
+     * Notification Center only) and the reminders are on. Once only, whatever came of it, so a user who turns them off is never asked
+     * quietly again; never when iOS has already decided (allowed fully, or said no).
+     */
+    turnOnQuietly: (): Promise<void> =>
+      inTurn(async () => {
+        if (settings.enabled || (await kv.getItemAsync(KEY.quietAsked)) === ON) return;
+        const before = await access.permission();
+        if (before.granted || !before.canAskAgain) return;
+        await kv.setItemAsync(KEY.quietAsked, ON);
+        const startedIn = generation;
+        const answer = await access.request({ provisional: true });
+        if (answer.granted && startedIn === generation) {
+          await kv.setItemAsync(KEY.enabled, ON);
+          await kv.removeItemAsync(KEY.only);
+          const { only: _, ...rest } = settings;
+          become({ ...rest, enabled: true });
+        }
+        await quietly(reschedule());
+      }),
+
+    /** Whether to offer the lock screen (ADR-120 #7): on, delivered quietly, and not offered before. */
+    lockScreenOffer: async (): Promise<boolean> =>
+      settings.enabled && (await access.permission()).provisional === true && (await kv.getItemAsync(KEY.lockScreenOffered)) !== ON,
+
+    /** The offer taken: iOS's sheet for full delivery (alerts and sound, no badge). Offered no more, whatever the answer. */
+    showOnLockScreen: async (): Promise<NotificationPermission> => {
+      await kv.setItemAsync(KEY.lockScreenOffered, ON);
+      const answer = await access.request();
+      await inTurn(() => quietly(reschedule()));
+      return answer;
+    },
+
+    /** The offer let go: offered no more; the quiet delivery stays. */
+    notOnLockScreen: (): Promise<void> => kv.setItemAsync(KEY.lockScreenOffered, ON),
 
     /**
      * The weigh-ins' rhythm (ADR-120 #5), learned from the weigh-ins read and kept at each read of Today: the usual weigh-in time and

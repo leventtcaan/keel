@@ -16,6 +16,7 @@ import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { FocusMode, useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { useReduceMotion } from '@/theme/useReduceMotion';
+import { LockScreenOffer } from '@/train/LockScreenOffer';
 import type { Figure } from '@/train/demo';
 import { haptics } from '@/train/haptics';
 import { dayName, exerciseName } from '@/train/program';
@@ -141,6 +142,7 @@ function Body({ end, units, figure, workout, onRetry }: { end: WorkoutEnd | null
         <Hero dayName={day === null ? null : dayName(day)} />
         {rest}
         {ready !== null && <Worked muscles={ready.summary.muscles} figure={figure} />}
+        {ready !== null && <LockScreenOffer />}
       </ScrollView>
       {/* The screen's one primary is Done (ADR-070 Ek 2 #1), at the foot where the thumb is, with Share under it; the page scrolls above. */}
       <View testID="end-dock" style={styles.dock}>

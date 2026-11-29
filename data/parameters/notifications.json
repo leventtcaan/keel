@@ -159,6 +159,14 @@
       "tag": "urun",
       "source": "arastirma/03-guray-karar-omurgasi.md#8",
       "note": "ADR-120 #5: the weigh-in morning, while the week's weigh-ins are behind and reachable, when no usual time is learned yet. Morning, as the source's 'every morning' weigh-in; the hour is a product choice."
+    },
+    {
+      "key": "rhythm_round_minutes",
+      "value": 5,
+      "unit": "minutes",
+      "tag": "urun",
+      "source": "arastirma/04-faz3-urun.md#7.4",
+      "note": "ADR-120 #3-#5: a learned training or weigh-in time is rounded to this many minutes (a median of 18:07 reads as 18:05), so the reminder and Your routine say a plain time."
     }
   ]
 }

@@ -67,6 +67,12 @@ describe('the training time is learned from the sessions (ADR-120 #3)', () => {
     expect(few.minute).toBeNull();
   });
 
+  test('the learned time is said to the nearest few minutes, not to the minute (18:07 reads as 18:05)', () => {
+    expect(P.rhythmRoundMinutes).toBe(5);
+    expect(learnTraining([workout(at(1, 18, 7)), workout(at(2, 18, 6)), workout(at(3, 18, 8))], monday).minute).toBe(18 * 60 + 5);
+    expect(learnWeighIns([{ measuredAt: at(1, 6, 58) }, { measuredAt: at(2, 6, 59) }, { measuredAt: at(3, 7, 1) }], monday).minute).toBe(7 * 60);
+  });
+
   test('older than the window counts for nothing; a session today says trained today', () => {
     const old = [1, 2, 3].map((d) => workout(at(P.trainingRhythmWindowDays + d, 7)));
     expect(learnTraining(old, monday)).toEqual({ day: '2026-10-05', trainedToday: false, minute: null, sessions: 0 });
