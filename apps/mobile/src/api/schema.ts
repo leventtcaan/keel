@@ -484,7 +484,9 @@ export interface paths {
         /**
          * Match food and amounts to the database and answer ranges (U1, U5); nothing is stored
          * @description The estimate comes from the database, never from a language model's numbers. When one item dominates the
-         *     range, `question` asks the one thing that would narrow it (at most one question).
+         *     range, `question` asks the one thing that would narrow it (at most one question). Each item is named in the
+         *     language of `Accept-Language` where the names file has a name (K-1287); a logged meal (`POST /v1/meals`,
+         *     `PATCH /v1/meals/{id}`) stores that name, and the recent, frequent and day suggestions are named the same way.
          */
         post: operations["estimateFood"];
         delete?: never;
