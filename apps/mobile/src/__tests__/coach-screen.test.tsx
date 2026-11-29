@@ -126,14 +126,53 @@ async function send(text: string) {
 
 // K1 (Levent, 27 Nov): the coach opens calm; its ready questions are questions the day gives a reason for, shown in the box's use.
 test('on opening no ready questions; in the box, the questions the day gives (no weigh-in today), no command, no feature', async () => {
-  mockAnswers = { ...mockAnswers, '/v1/consents/ai-offer': refused(404, 'NOT_FOUND') };
   await show();
   expect(screen.queryByRole('button', { name: t('today.chips.why') })).toBeNull();
   await inBox();
   const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string);
-  expect(names.slice(0, 3)).toEqual([t('today.chips.why'), t('today.chips.weighIn'), t('today.chips.start')]);
+  expect(names.slice(0, 3)).toEqual([t('today.chips.why'), t('coach.starter.week'), t('coach.starter.whatif')]);
   for (const gone of ['today.chips.swap', 'coach.meal.chip', 'coach.starter.why']) expect(screen.queryByRole('button', { name: t(gone) })).toBeNull();
   expect(mockGET).toHaveBeenCalledWith('/v1/weigh-ins', { params: { query: { from: '2026-09-29', to: '2026-09-29' } } });
+});
+
+// K-1282 (Levent): while the server has no model the free-text box is not there; the engine's questions stand in its place.
+describe('no model on the server (K-1282): no box to write in', () => {
+  test.each([
+    ['its AI offer is 404', refused(404, 'NOT_FOUND')],
+    ['its AI offer could not be read', 'offline' as const],
+  ])("%s: no free-text box, no send; the engine's own questions are there at once", async (_, offer) => {
+    mockAnswers = { ...mockAnswers, '/v1/consents/ai-offer': offer };
+    await show();
+    expect(screen.queryByLabelText(t('coach.input'))).toBeNull();
+    expect(screen.queryByLabelText(t('coach.meal.input'))).toBeNull();
+    expect(screen.queryByRole('button', { name: t('coach.send') })).toBeNull();
+    const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string);
+    expect(names.slice(0, 3)).toEqual([t('today.chips.why'), t('today.chips.weighIn'), t('today.chips.start')]);
+    for (const gone of ['today.chips.swap', 'coach.meal.chip', 'coach.starter.why', 'coach.starter.week']) expect(screen.queryByRole('button', { name: t(gone) })).toBeNull();
+    expect(mockGET).toHaveBeenCalledWith('/v1/weigh-ins', { params: { query: { from: '2026-09-29', to: '2026-09-29' } } });
+  });
+
+  test('a ready question still answers on the phone', async () => {
+    mockAnswers = { ...mockAnswers, '/v1/consents/ai-offer': refused(404, 'NOT_FOUND') };
+    await show();
+    await press(t('today.chips.why'));
+    expect(mockPOST).not.toHaveBeenCalled();
+    expect(count(t('today.chips.why'))).toBeGreaterThan(0);
+  });
+
+  test('the link for a meal in words offers no meal mode', async () => {
+    mockAnswers = { ...mockAnswers, '/v1/consents/ai-offer': refused(404, 'NOT_FOUND') };
+    mockParams = { chip: 'coach.meal.chip' };
+    await show();
+    expect(screen.queryByText(t('coach.meal.prompt'))).toBeNull();
+    expect(screen.queryByLabelText(t('coach.meal.input'))).toBeNull();
+  });
+
+  test('with the model on the box is there, and the link for a meal in words opens its mode', async () => {
+    mockParams = { chip: 'coach.meal.chip' };
+    await show();
+    expect(screen.getByLabelText(t('coach.meal.input'))).toBeOnTheScreen();
+  });
 });
 
 test('the questions step aside while words are written, and when the box is left', async () => {
@@ -592,7 +631,8 @@ describe("the model's questions only with the model on and paid for", () => {
   ])('not offered when %s; "Why this call?" stays', async (_, answers) => {
     mockAnswers = { ...mockAnswers, ...answers };
     await show();
-    await inBox();
+    // Without the offer there is no box to use; the questions show at once (K-1282).
+    if (screen.queryByLabelText(t('coach.input')) !== null) await inBox();
     for (const key of ['coach.starter.week', 'coach.starter.whatif']) expect(screen.queryByRole('button', { name: t(key) })).toBeNull();
     expect(screen.getByRole('button', { name: t('today.chips.why') })).toBeOnTheScreen();
   });

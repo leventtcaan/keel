@@ -14,6 +14,7 @@ import { useGuide } from '@/guide/GuideProvider';
 import { workoutLine } from '@/guide/workoutLine';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
+import { useCoachOffered } from '@/coach/useCoachOffered';
 import { CoachRow } from '@/today/CoachRow';
 import { Hero } from '@/today/Hero';
 import { PromptCard } from '@/today/PromptCard';
@@ -60,6 +61,7 @@ export default function TodayScreen() {
     }, [arrive]),
   );
   const { day, data, reload } = useToday();
+  const coachOffered = useCoachOffered(data !== null);
   const units = useUnits();
   const [openDay, setOpenDay] = useState<string | null>(null);
   const loaded = data !== null;
@@ -123,7 +125,8 @@ export default function TodayScreen() {
         </View>
       );
     // The coach under the call (ADR-092 Ek 2 #1): only where there is a call to ask about, read or still locked.
-    const coach = hero.kind === 'call' ? <CoachRow decisionId={hero.decision.id} /> : hero.kind === 'locked' ? <CoachRow /> : null;
+    // Its box is free text, so it is there only while the server's model is on (K-1282).
+    const coach = !coachOffered ? null : hero.kind === 'call' ? <CoachRow decisionId={hero.decision.id} /> : hero.kind === 'locked' ? <CoachRow /> : null;
     const workout =
       card.kind === 'none' ? null : (
         <View ref={workoutRef} collapsable={false}>

@@ -192,6 +192,21 @@ test('the AI is off on this surface (ADR-069 #3, K-909): no coach bar, no meal f
 // same as This week's. Its ready questions are the coach's own (Ek 2 #4); none here.
 describe("the coach's line (K-1237)", () => {
   const line = () => screen.queryByRole('button', { name: t('coach.input') });
+  const OFFER_ANSWER = ok({ provider: 'OpenAI', dataTypes: ['COACH_QUESTION'] });
+  // The line is the coach's free-text box: only while the server has a model (K-1282); these tests are of a server that has one.
+  beforeEach(() => {
+    mockAnswers = { ...mockAnswers, '/v1/consents/ai-offer': OFFER_ANSWER };
+  });
+
+  test.each([
+    ['its AI offer is 404', refused(404, 'NOT_FOUND')],
+    ['its AI offer could not be read', 'offline' as const],
+  ])('no model (%s): no line (K-1282)', async (_, offer) => {
+    mockAnswers = { ...mockAnswers, '/v1/consents/ai-offer': offer as never };
+    await show();
+    expect(line()).toBeNull();
+    expect(screen.getByRole('button', { name: t('food.log') })).toBeOnTheScreen();
+  });
 
   test("today: one line under what is left, opening the coach with its box ready; no ready questions here", async () => {
     await show();
@@ -209,7 +224,7 @@ describe("the coach's line (K-1237)", () => {
   });
 
   test('without the health data consent: no line (nothing of the day to ask about)', async () => {
-    mockAnswers = { '/v1/days/{day}/budget': refused(403, 'CONSENT_REQUIRED'), '/v1/targets': refused(403, 'CONSENT_REQUIRED') };
+    mockAnswers = { '/v1/consents/ai-offer': OFFER_ANSWER, '/v1/days/{day}/budget': refused(403, 'CONSENT_REQUIRED'), '/v1/targets': refused(403, 'CONSENT_REQUIRED') };
     await show();
     expect(line()).toBeNull();
   });

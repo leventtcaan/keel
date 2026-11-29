@@ -24,6 +24,7 @@ import { useFoodDay } from '@/food/useFoodDay';
 import { useSaved } from '@/saved/saved';
 import { useAppServices } from '@/services/ServicesProvider';
 import { newClientId } from '@/sync/send';
+import { useCoachOffered } from '@/coach/useCoachOffered';
 import { CoachRow } from '@/today/CoachRow';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -43,6 +44,7 @@ type Schemas = components['schemas'];
 export default function FoodScreen() {
   const { color } = useTheme();
   const { api, queue, consents, report, forgetRecord, takeBack } = useAppServices();
+  const coachOffered = useCoachOffered();
   const saved = useSaved();
   const [selected, setSelected] = useState<string | null>(null);
   const { today, day, data: read, reload } = useFoodDay(selected);
@@ -259,7 +261,8 @@ export default function FoodScreen() {
         });
   // The coach beside what the user looks at (ADR-092 Ek 2 #1, K-1237): today's food, one line under what is left; not a past day (the coach
   // speaks of today), not without the consent (nothing of the day to ask about).
-  const coach = data !== null && isToday && !needsConsent ? <CoachRow /> : null;
+  // Free text, so only while the server's model is on (K-1282).
+  const coach = coachOffered && data !== null && isToday && !needsConsent ? <CoachRow /> : null;
   const fits = fitRows.length === 0 ? null : <FoodList title={t('food.suggestions.title')} rows={fitRows} testID="fits" />;
   const dock =
     !needsConsent && data !== null ? (

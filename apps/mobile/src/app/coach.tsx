@@ -12,6 +12,7 @@ import { MEAL_CHIP, ask, chipAnswer, isChip, loadHistory, modelOn, readMeal, rea
 import { t } from '@/copy';
 import { MealCard, WalkCard, type WalkToday } from '@/coach/ActionCards';
 import { weeklyNote } from '@/coach/note';
+import { useCoachOffered } from '@/coach/useCoachOffered';
 import { amountLine } from '@/food/amountText';
 import { DraftPicks, anyMatched } from '@/food/DraftPicks';
 import { handOffMeal, type HandedMeal } from '@/food/handoff';
@@ -70,6 +71,9 @@ export default function CoachScreen() {
   const opened = useRef(false);
   // Whether "Explain this call" is on offer (ADR-092 Ek 2 #3): only when the server says the model is there and paid for. Until it has
   // answered (null) the starters wait, so none is put in front of the others under a finger.
+  // The free-text box and the meal in words (K-1282) are there only while the server's model is on; without it the engine's ready questions
+  // stand in the box's place.
+  const typing = useCoachOffered();
   const [explains, setExplains] = useState<boolean | null>(null);
   useEffect(() => {
     let live = true;
@@ -87,9 +91,10 @@ export default function CoachScreen() {
   // A meal in words (K-504): the box sends the next message to the meal reader. Reached by a link (`chip=coach.meal.chip`), no
   // longer by a ready question: it is a feature, not a question (ADR-092 Ek 2 #4).
   const startMeal = useCallback(() => {
+    if (!typing) return;
     setMode('meal');
     setMessages((said) => [...said, { from: 'user', text: t(MEAL_CHIP) }, { from: 'coach', said: { lines: [{ key: 'coach.meal.prompt' }] }, standard: false }]);
-  }, [setMessages]);
+  }, [setMessages, typing]);
 
   // The day's parts the chips are made of: the call, the program, today's weigh-ins.
   useEffect(() => {
@@ -121,11 +126,6 @@ export default function CoachScreen() {
         if (fits !== undefined) start.push({ from: 'coach', action: 'meal', suggestion: fits });
         if (start.length > 0) setMessages((said) => [...start, ...said]);
       }
-      // Opened for a meal in words: after the opening, the box asks for the meal.
-      if (live && chip === MEAL_CHIP && !opened.current) {
-        opened.current = true;
-        startMeal();
-      }
       if (live)
         setToday({
           decision,
@@ -139,7 +139,14 @@ export default function CoachScreen() {
     return () => {
       live = false;
     };
-  }, [api, reminders, day, chip, setMessages, startMeal]);
+  }, [api, reminders, day, setMessages]);
+
+  // Opened for a meal in words: after the opening, the box asks for the meal, once the day is read and the model is known to be on.
+  useEffect(() => {
+    if (today === null || !typing || opened.current || chip !== MEAL_CHIP) return;
+    opened.current = true;
+    startMeal();
+  }, [today, typing, chip, startMeal]);
 
   const answerChip = useCallback(
     (key: string) => {
@@ -257,12 +264,13 @@ export default function CoachScreen() {
             // The ready questions only while the box is in use, and not once words are being written (ADR-092 Ek 2 #4: the coach opens
             // calm, the engine's cards first): one row, the day's own questions, a starter only with the model on and paid for.
             ready={
-              !focused || text !== '' || today === null || explains === null
+              (typing && (!focused || text !== '')) || today === null || explains === null
                 ? []
                 : [{ keys: readyQuestions(today, day, explains), onChip: (key: string) => (key.startsWith('coach.starter.') ? onStarter(key) : onChip(key)) }]
             }
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
+            typing={typing}
             label={t(mode === 'meal' ? 'coach.meal.input' : 'coach.input')}
             focus={write === '1'}
             text={text}
@@ -471,40 +479,43 @@ const BOX_LINES = 3;
  * and the petrol send, the screen's one fill. The field's name and the dictation hint (the keyboard's own microphone) are read
  * by VoiceOver; the name is also the words inside the empty box.
  */
-function Bar({ ready, label, focus, onFocus, onBlur, text, onChangeText, canSend, onSend }: { ready: Ready[]; label: string; focus: boolean; onFocus: () => void; onBlur: () => void; text: string; onChangeText: (text: string) => void; canSend: boolean; onSend: () => void }) {
+function Bar({ ready, typing, label, focus, onFocus, onBlur, text, onChangeText, canSend, onSend }: { ready: Ready[]; typing: boolean; label: string; focus: boolean; onFocus: () => void; onBlur: () => void; text: string; onChangeText: (text: string) => void; canSend: boolean; onSend: () => void }) {
   const { color } = useTheme();
   // The box grows to three lines at the reader's text size (Dynamic Type), then scrolls.
   const { fontScale } = useWindowDimensions();
+  const line = (
+    <View style={styles.line}>
+      <TextInput
+        accessibilityLabel={label}
+        accessibilityHint={t('coach.dictate')}
+        placeholder={label}
+        autoFocus={focus}
+        onFocus={onFocus}
+        onBlur={onBlur}
+        placeholderTextColor={color.muted}
+        value={text}
+        onChangeText={onChangeText}
+        multiline
+        // The box's edge in the control edge (3:1, WCAG 1.4.11, K-816): its words are only a placeholder.
+        style={[styles.box, { backgroundColor: color.tintDay, borderColor: color.edge, color: color.text, maxHeight: tokens.size.touch * BOX_LINES * fontScale }]}
+      />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('coach.send')}
+        accessibilityState={{ disabled: !canSend }}
+        disabled={!canSend}
+        onPress={onSend}
+        style={({ pressed }) => [styles.send, { backgroundColor: color.cta }, (!canSend || pressed) && styles.dim]}>
+        <Icon name="arrow.up" tone="onCta" />
+      </Pressable>
+    </View>
+  );
   return (
     <View testID="coach-bar" style={styles.bar}>
       {ready.map((row) => (
         <CoachChips key={row.keys.join()} keys={row.keys} onChip={row.onChip} />
       ))}
-      <View style={styles.line}>
-        <TextInput
-          accessibilityLabel={label}
-          accessibilityHint={t('coach.dictate')}
-          placeholder={label}
-          autoFocus={focus}
-          onFocus={onFocus}
-          onBlur={onBlur}
-          placeholderTextColor={color.muted}
-          value={text}
-          onChangeText={onChangeText}
-          multiline
-          // The box's edge in the control edge (3:1, WCAG 1.4.11, K-816): its words are only a placeholder.
-          style={[styles.box, { backgroundColor: color.tintDay, borderColor: color.edge, color: color.text, maxHeight: tokens.size.touch * BOX_LINES * fontScale }]}
-        />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('coach.send')}
-          accessibilityState={{ disabled: !canSend }}
-          disabled={!canSend}
-          onPress={onSend}
-          style={({ pressed }) => [styles.send, { backgroundColor: color.cta }, (!canSend || pressed) && styles.dim]}>
-          <Icon name="arrow.up" tone="onCta" />
-        </Pressable>
-      </View>
+      {typing ? line : null}
     </View>
   );
 }
