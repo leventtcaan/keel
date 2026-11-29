@@ -211,6 +211,12 @@ describe('the moves read', () => {
     expect(mockApi.POST).not.toHaveBeenCalled();
   });
 
+  test('the names still to be picked come first, before those taken', async () => {
+    await toMoves();
+    const names = screen.getAllByText(/^(Bench press|Barbell row|Face pull|Squat|Romanian deadlift)$/).map((node) => node.props.children);
+    expect(names[0]).toBe('Face pull');
+  });
+
   test('a line not read is shown as written, under its heading, never guessed into a move', async () => {
     await toMoves();
     expect(screen.getByText(t('programDocument.unreadTitle'))).toBeOnTheScreen();

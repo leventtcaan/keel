@@ -147,7 +147,8 @@ export function DocumentImport({ mode, save, children }: Props) {
   const { matched, read } = stage;
   const chooseAnother = another('secondary');
   const rows = read.days.flatMap((day) => day.rows.filter((row) => row.kind === 'move'));
-  const visible = matched.filter(({ name }) => !leftOut.has(name));
+  // The names still to be picked first, as first read (not as now chosen): a row the user answers does not jump away.
+  const visible = [...matched.filter(({ sure }) => sure === null), ...matched.filter(({ sure }) => sure !== null)].filter(({ name }) => !leftOut.has(name));
   const ready = visible.every(({ name }) => choices.get(name) != null || answered.has(sameName(name)));
   const fileNames = matched.map(({ name }) => name);
   const byId = new Map(known.map((move) => [move.id, move]));
