@@ -1,0 +1,667 @@
+{
+  "about": "Food search evaluation set (K-1285). Each case: the query as a user types it, the region the app sends, and what a right answer is. A result is right when its folded name (lower case, Turkish letters plain) matches 'right' and does not match 'wrong' (Java regex, find). 'tr' (Turkish cases only): the same, for a right answer whose name is Turkish. Judged by hand on 30 Nov 2026: the food the query names, plain, not a product made with it (honey, not honey mustard). Run: ./gradlew foodSearchEval (reads the production database read only, see SearchEvaluation).",
+  "cases": [
+    {
+      "q": "bal",
+      "region": "TR",
+      "right": "^(cicek |suzme |cam |kestane |petek |organik )*(bal|bali|honey)\\b|\\b(cicek|suzme|kestane|petek|cam) bali\\b",
+      "wrong": "balsam|hardal|mustard|nut|roast|kavrulmus|graham|bbq",
+      "tr": "\\b(bal|bali)\\b"
+    },
+    {
+      "q": "yoğurt",
+      "region": "TR",
+      "right": "^(suzme |sade |tam yagli |yarim yagli |yagsiz )*(yogurt|yoghurt)(u)?\\b|\\b(yogurt|yogurdu)\\b",
+      "wrong": "kaplam|coated|covered|bar\\b|dondurma",
+      "tr": "yogurt(u)?\\b|yogurdu"
+    },
+    {
+      "q": "süt",
+      "region": "TR",
+      "right": "^(tam yagli |yarim yagli |yagsiz |light )*(sut|milk)\\b|\\b(inek|keci) sutu\\b",
+      "wrong": "cikolata|chocolate|tozu|powder|reçel|sutlu|shake",
+      "tr": "\\bsut(u)?\\b"
+    },
+    {
+      "q": "ekmek",
+      "region": "TR",
+      "right": "\\b(ekmek|ekmegi|bread)\\b",
+      "wrong": "kirinti|crumb|pudding|galeta",
+      "tr": "\\b(ekmek|ekmegi)\\b"
+    },
+    {
+      "q": "peynir",
+      "region": "TR",
+      "right": "\\b(peynir|peyniri|cheese)\\b",
+      "wrong": "cake|kek|cips|cracker|kraker|helva|top|aromal|cheetos|kek",
+      "tr": "\\b(peynir|peyniri)\\b"
+    },
+    {
+      "q": "beyaz peynir",
+      "region": "TR",
+      "right": "beyaz peynir|feta|white cheese",
+      "wrong": "",
+      "tr": "beyaz peynir"
+    },
+    {
+      "q": "kaşar",
+      "region": "TR",
+      "right": "\\b(kasar|kashar)\\b",
+      "wrong": "",
+      "tr": "\\bkasar\\b"
+    },
+    {
+      "q": "yumurta",
+      "region": "TR",
+      "right": "^(yumurta|eggs?)\\b|\\byumurta\\b",
+      "wrong": "noodle|eriste|makarna|pasta|salad|kinder|cikolata",
+      "tr": "\\byumurta\\b"
+    },
+    {
+      "q": "tavuk göğsü",
+      "region": "TR",
+      "right": "tavuk gogs|chicken,? breast",
+      "wrong": "nugget|schnitzel|sinitzel|piri|fume|jambon",
+      "tr": "tavuk gogs"
+    },
+    {
+      "q": "pirinç",
+      "region": "TR",
+      "right": "^(baldo |osmancik |basmati |jasmine )?(pirinc|rice)\\b",
+      "wrong": "patlak|cake|krispie|cracker|sirke|vinegar|milk|sut|unu|flour|pilav",
+      "tr": "\\bpirinc\\b"
+    },
+    {
+      "q": "bulgur",
+      "region": "TR",
+      "right": "\\bbulgur\\b",
+      "wrong": "pilav|kofte",
+      "tr": "\\bbulgur\\b"
+    },
+    {
+      "q": "makarna",
+      "region": "TR",
+      "right": "\\b(makarna|makarnasi|pasta|spaghetti|spagetti)\\b",
+      "wrong": "sos|sauce|salata",
+      "tr": "\\b(makarna|makarnasi|spagetti)\\b"
+    },
+    {
+      "q": "mercimek",
+      "region": "TR",
+      "right": "\\b(mercimek|lentil)",
+      "wrong": "cips|chips|corba|soup|kofte",
+      "tr": "\\bmercimek"
+    },
+    {
+      "q": "nohut",
+      "region": "TR",
+      "right": "\\b(nohut|chickpeas?|garbanzo)\\b",
+      "wrong": "pilav|yemegi|cips",
+      "tr": "\\bnohut\\b"
+    },
+    {
+      "q": "fasulye",
+      "region": "TR",
+      "right": "\\b(fasulye|fasulyesi|beans?)\\b",
+      "wrong": "pilaki",
+      "tr": "\\b(fasulye|fasulyesi)\\b"
+    },
+    {
+      "q": "kuru fasulye",
+      "region": "TR",
+      "right": "kuru fasulye|white bean|navy bean|haricot",
+      "wrong": "",
+      "tr": "kuru fasulye"
+    },
+    {
+      "q": "zeytin",
+      "region": "TR",
+      "right": "^(siyah |yesil )?(zeytin|zeytini|olive)s?\\b|\\b(siyah|yesil) zeytin\\b",
+      "wrong": "yag|oil|ezme|tofu",
+      "tr": "\\b(zeytin|zeytini)\\b"
+    },
+    {
+      "q": "zeytinyağı",
+      "region": "TR",
+      "right": "^(sizma )?(zeytinyagi|zeytin yagi|olive oil)\\b|oil, olive",
+      "wrong": "zeytinyagli",
+      "tr": "^(sizma )?zeytin ?yagi\\b"
+    },
+    {
+      "q": "tereyağı",
+      "region": "TR",
+      "right": "^(tereyagi|butter)\\b",
+      "wrong": "peanut|fistik|cookie|kurabiye|popcorn",
+      "tr": "^tereyagi\\b"
+    },
+    {
+      "q": "domates",
+      "region": "TR",
+      "right": "^(domates|tomato)(es)?\\b",
+      "wrong": "salca|paste|ketcap|ketchup|sos|sauce|soup|corba|kurutulmus|sun.dried",
+      "tr": "^domates\\b"
+    },
+    {
+      "q": "salatalık",
+      "region": "TR",
+      "right": "\\b(salatalik|cucumber)\\b",
+      "wrong": "tursu|pickle",
+      "tr": "\\bsalatalik\\b"
+    },
+    {
+      "q": "patates",
+      "region": "TR",
+      "right": "^(patates|potato)(es)?\\b",
+      "wrong": "cips|chips|crisps|kizartma|fries|puree|pure",
+      "tr": "^patates\\b"
+    },
+    {
+      "q": "soğan",
+      "region": "TR",
+      "right": "^(kuru |taze |kirmizi )?(sogan|onion)s?\\b",
+      "wrong": "halka|ring|cips|chips",
+      "tr": "\\bsogan\\b"
+    },
+    {
+      "q": "elma",
+      "region": "TR",
+      "right": "^(elma|apple)s?\\b",
+      "wrong": "suyu|juice|sirke|vinegar|chips|cips|pie|turta|sauce|patates|dilim|pure",
+      "tr": "\\belma\\b"
+    },
+    {
+      "q": "muz",
+      "region": "TR",
+      "right": "^(muz|banana)s?\\b",
+      "wrong": "chips|cips|bread|kek|sut|milk|aroma|cikolata|&",
+      "tr": "\\bmuz\\b"
+    },
+    {
+      "q": "portakal",
+      "region": "TR",
+      "right": "^(portakal|orange)s?\\b",
+      "wrong": "suyu|juice|marmelat|marmalade|soda|aroma",
+      "tr": "^portakal\\b"
+    },
+    {
+      "q": "çilek",
+      "region": "TR",
+      "right": "^(cilek|strawberr(y|ies))\\b",
+      "wrong": "recel|jam|aroma|dondurma|ice cream|yogurt|sut",
+      "tr": "^cilek\\b"
+    },
+    {
+      "q": "karpuz",
+      "region": "TR",
+      "right": "\\b(karpuz|watermelon)\\b",
+      "wrong": "",
+      "tr": "\\bkarpuz\\b"
+    },
+    {
+      "q": "ceviz",
+      "region": "TR",
+      "right": "\\b(ceviz|walnuts?)\\b",
+      "wrong": "",
+      "tr": "\\bceviz\\b"
+    },
+    {
+      "q": "fındık",
+      "region": "TR",
+      "right": "\\b(findik|hazelnut|filbert)",
+      "wrong": "ezme|krem|spread|cikolata|chocolate|gofret|goflet|coffee|kahve",
+      "tr": "\\bfindik"
+    },
+    {
+      "q": "badem",
+      "region": "TR",
+      "right": "\\b(badem|almonds?)\\b",
+      "wrong": "sut|milk|ezme|butter",
+      "tr": "\\bbadem\\b"
+    },
+    {
+      "q": "yulaf",
+      "region": "TR",
+      "right": "\\b(yulaf|oats?|oatmeal)\\b",
+      "wrong": "bar\\b|biskuvi|cookie|sut|milk|unu|flour",
+      "tr": "\\byulaf\\b"
+    },
+    {
+      "q": "simit",
+      "region": "TR",
+      "right": "\\bsimit\\b",
+      "wrong": "",
+      "tr": "\\bsimit\\b"
+    },
+    {
+      "q": "menemen",
+      "region": "TR",
+      "right": "\\bmenemen\\b",
+      "wrong": "",
+      "tr": "\\bmenemen\\b"
+    },
+    {
+      "q": "mercimek çorbası",
+      "region": "TR",
+      "right": "mercimek corba|lentil soup",
+      "wrong": "",
+      "tr": "mercimek corba"
+    },
+    {
+      "q": "döner",
+      "region": "TR",
+      "right": "\\bdoner\\b",
+      "wrong": "pizza|frysepizza",
+      "tr": "\\bdoner\\b"
+    },
+    {
+      "q": "lahmacun",
+      "region": "TR",
+      "right": "\\blahmacun\\b",
+      "wrong": "",
+      "tr": "\\blahmacun\\b"
+    },
+    {
+      "q": "pide",
+      "region": "TR",
+      "right": "\\bpide\\b",
+      "wrong": "",
+      "tr": "\\bpide\\b"
+    },
+    {
+      "q": "köfte",
+      "region": "TR",
+      "right": "\\b(kofte|meatballs?)\\b",
+      "wrong": "",
+      "tr": "\\bkofte\\b"
+    },
+    {
+      "q": "ayran",
+      "region": "TR",
+      "right": "\\bayran\\b",
+      "wrong": "",
+      "tr": "\\bayran\\b"
+    },
+    {
+      "q": "kefir",
+      "region": "TR",
+      "right": "\\bkefir\\b",
+      "wrong": "",
+      "tr": "\\bkefir\\b"
+    },
+    {
+      "q": "lor",
+      "region": "TR",
+      "right": "\\blor\\b|ricotta|cottage",
+      "wrong": "",
+      "tr": "\\blor\\b"
+    },
+    {
+      "q": "tahin",
+      "region": "TR",
+      "right": "\\b(tahin|tahini)\\b",
+      "wrong": "helva|halva|pekmez",
+      "tr": "\\btahin\\b"
+    },
+    {
+      "q": "pekmez",
+      "region": "TR",
+      "right": "\\bpekmez(i)?\\b|molasses",
+      "wrong": "tahin|kajsije",
+      "tr": "\\bpekmez(i)?\\b"
+    },
+    {
+      "q": "reçel",
+      "region": "TR",
+      "right": "\\b(recel|receli|jam)\\b",
+      "wrong": "sut receli",
+      "tr": "\\b(recel|receli)\\b"
+    },
+    {
+      "q": "sucuk",
+      "region": "TR",
+      "right": "\\bsucuk\\b|sujuk",
+      "wrong": "",
+      "tr": "\\bsucuk\\b"
+    },
+    {
+      "q": "ton balığı",
+      "region": "TR",
+      "right": "\\bton balig|\\btuna\\b",
+      "wrong": "salad|salata|sandvic|sandwich",
+      "tr": "ton balig"
+    },
+    {
+      "q": "somon",
+      "region": "TR",
+      "right": "\\b(somon|salmon)\\b",
+      "wrong": "",
+      "tr": "\\bsomon\\b"
+    },
+    {
+      "q": "kıyma",
+      "region": "TR",
+      "right": "\\bkiyma\\b|ground beef|beef, ground|minced",
+      "wrong": "",
+      "tr": "\\bkiyma\\b"
+    },
+    {
+      "q": "hurma",
+      "region": "TR",
+      "right": "\\bhurma\\b|\\bdates?\\b",
+      "wrong": "topu|mamul",
+      "tr": "\\bhurma\\b"
+    },
+    {
+      "q": "honey",
+      "region": "US",
+      "right": "^honey\\b|\\bhoney$|\\bpure honey|raw honey|clover honey",
+      "wrong": "nut|mustard|ham|roast|graham|bbq|turkey|chicken|glaze|cereal|oat|bun"
+    },
+    {
+      "q": "yogurt",
+      "region": "US",
+      "right": "\\byogurt\\b",
+      "wrong": "coated|covered|bar\\b|raisin|pretzel|frozen|melts|bites"
+    },
+    {
+      "q": "greek yogurt",
+      "region": "US",
+      "right": "greek.*yogurt|yogurt, greek",
+      "wrong": "coated|covered|bar\\b|frozen|bites"
+    },
+    {
+      "q": "milk",
+      "region": "US",
+      "right": "^milk\\b|\\bmilk$|\\b(whole|skim|reduced fat|lowfat|2%) milk",
+      "wrong": "chocolate|coconut|almond|oat|soy|powder|condensed|evaporated|shake|cereal"
+    },
+    {
+      "q": "whole milk",
+      "region": "US",
+      "right": "whole milk|milk, whole",
+      "wrong": "chocolate|powder|yogurt|cheese"
+    },
+    {
+      "q": "bread",
+      "region": "US",
+      "right": "^bread\\b|\\bbread$|\\b(white|wheat|whole.wheat|sourdough|rye|multigrain) bread",
+      "wrong": "crumb|pudding|stuffing|banana|zucchini|corn bread|cornbread|garlic"
+    },
+    {
+      "q": "cheddar",
+      "region": "US",
+      "right": "\\bcheddar\\b",
+      "wrong": "cracker|chips|crisps|popcorn|goldfish|soup|sauce|biscuit"
+    },
+    {
+      "q": "egg",
+      "region": "US",
+      "right": "^egg\\b|\\beggs?$|\\begg, whole|large eggs?",
+      "wrong": "noodle|roll|nog|salad|substitute|white|yolk|plant|sandwich"
+    },
+    {
+      "q": "eggs",
+      "region": "US",
+      "right": "^eggs?\\b|\\beggs?$|\\begg, whole|large eggs?",
+      "wrong": "noodle|roll|nog|salad|substitute|white|yolk|plant|sandwich"
+    },
+    {
+      "q": "chicken breast",
+      "region": "US",
+      "right": "chicken,? breast|chicken breast",
+      "wrong": "nugget|tender|strip|sandwich|salad|soup|breaded|patty"
+    },
+    {
+      "q": "rice",
+      "region": "US",
+      "right": "^rice\\b|\\brice$|\\b(white|brown|jasmine|basmati|long.grain) rice",
+      "wrong": "cake|cracker|krispie|milk|vinegar|noodle|pudding|flour|bran|cereal|wine"
+    },
+    {
+      "q": "brown rice",
+      "region": "US",
+      "right": "brown rice|rice, brown",
+      "wrong": "cake|cracker|milk|syrup|pasta|crisp"
+    },
+    {
+      "q": "pasta",
+      "region": "US",
+      "right": "^pasta\\b|\\bpasta$|\\b(spaghetti|penne|macaroni|fusilli|rotini)\\b",
+      "wrong": "sauce|salad|soup|cheese"
+    },
+    {
+      "q": "oats",
+      "region": "US",
+      "right": "\\boats?\\b|oatmeal",
+      "wrong": "bar\\b|cookie|milk|bread|crunch|cereal|granola"
+    },
+    {
+      "q": "oatmeal",
+      "region": "US",
+      "right": "\\boatmeal\\b|\\boats?\\b",
+      "wrong": "cookie|bar\\b|bread|cream pie|raisin"
+    },
+    {
+      "q": "banana",
+      "region": "US",
+      "right": "^bananas?\\b|\\bbananas?$|bananas?, raw",
+      "wrong": "bread|chips|split|pudding|cream|nut|muffin|pepper|cake"
+    },
+    {
+      "q": "apple",
+      "region": "US",
+      "right": "^apples?\\b|\\bapples?$|apples?, raw|(gala|fuji|honeycrisp|granny smith) apple",
+      "wrong": "juice|sauce|pie|cider|vinegar|chips|butter|crisp|turnover|fritter|jacks|strudel"
+    },
+    {
+      "q": "orange",
+      "region": "US",
+      "right": "^oranges?\\b|\\boranges?$|oranges?, raw|navel",
+      "wrong": "juice|chicken|soda|marmalade|drink|zest|peel|roughy|sherbet|cranberry|chocolate"
+    },
+    {
+      "q": "strawberries",
+      "region": "US",
+      "right": "\\bstrawberr(y|ies)\\b",
+      "wrong": "jam|preserve|yogurt|milk|shortcake|ice cream|syrup|topping|cheesecake|drink|frozen dessert|pie|jelly|gummy"
+    },
+    {
+      "q": "blueberries",
+      "region": "US",
+      "right": "\\bblueberr(y|ies)\\b",
+      "wrong": "muffin|jam|preserve|yogurt|pie|bagel|pancake|waffle|bar\\b"
+    },
+    {
+      "q": "avocado",
+      "region": "US",
+      "right": "\\bavocados?\\b",
+      "wrong": "oil|toast|dressing|chips|mayo|ranch|sauce|spread"
+    },
+    {
+      "q": "peanut butter",
+      "region": "US",
+      "right": "peanut butter",
+      "wrong": "cookie|cup|bar\\b|cracker|cereal|candy|chocolate|filled|sandwich|pretzel|fudge|puffs|ice cream|crunch"
+    },
+    {
+      "q": "almonds",
+      "region": "US",
+      "right": "\\balmonds?\\b",
+      "wrong": "milk|butter|chocolate|flour|bar\\b|cookie|extract|joy|bark|cluster"
+    },
+    {
+      "q": "salmon",
+      "region": "US",
+      "right": "\\bsalmon\\b",
+      "wrong": "cake|patty|patties|burger|salad|dip|spread|cream cheese|roll|sushi"
+    },
+    {
+      "q": "tuna",
+      "region": "US",
+      "right": "\\btuna\\b",
+      "wrong": "salad|casserole|helper|sandwich|melt|noodle|sushi|roll"
+    },
+    {
+      "q": "ground beef",
+      "region": "US",
+      "right": "ground beef|beef, ground",
+      "wrong": "seasoning|helper|taco|patty mix|soup|chili"
+    },
+    {
+      "q": "steak",
+      "region": "US",
+      "right": "\\bsteak\\b",
+      "wrong": "sauce|seasoning|marinade|fries|sandwich|cheesesteak|salad|burrito|rub|spice|chips"
+    },
+    {
+      "q": "bacon",
+      "region": "US",
+      "right": "\\bbacon\\b",
+      "wrong": "bits|ranch|dressing|chips|cheddar|burger|sandwich|wrapped|jam|salad|seasoning|mac"
+    },
+    {
+      "q": "potato",
+      "region": "US",
+      "right": "^potato(es)?\\b|\\bpotato(es)?$|potato(es)?, (raw|baked|boiled|flesh)|russet|red potato|yukon",
+      "wrong": "chips|crisps|fries|salad|soup|sweet|skins|tots|bread|starch|flour|pancake"
+    },
+    {
+      "q": "sweet potato",
+      "region": "US",
+      "right": "sweet potato",
+      "wrong": "chips|fries|pie|casserole|tots|crisps"
+    },
+    {
+      "q": "broccoli",
+      "region": "US",
+      "right": "\\bbroccoli\\b",
+      "wrong": "soup|cheese|salad|rice|casserole|slaw|chicken"
+    },
+    {
+      "q": "spinach",
+      "region": "US",
+      "right": "\\bspinach\\b",
+      "wrong": "dip|pie|souffle|artichoke|pasta|wrap|tortilla|ravioli"
+    },
+    {
+      "q": "tomato",
+      "region": "US",
+      "right": "^tomato(es)?\\b|\\btomato(es)?$|tomato(es)?, (raw|red)|cherry tomato|roma|grape tomato",
+      "wrong": "sauce|soup|paste|juice|ketchup|sun.dried|salsa|basil"
+    },
+    {
+      "q": "olive oil",
+      "region": "US",
+      "right": "olive oil|oil, olive",
+      "wrong": "spray|dressing|bread|chips|crackers|popcorn|tuna|sardine|mayo"
+    },
+    {
+      "q": "butter",
+      "region": "US",
+      "right": "^butter\\b|\\bbutter$|butter, (salted|unsalted|without salt|stick)|\\b(salted|unsalted) butter",
+      "wrong": "peanut|almond|cookie|popcorn|apple|cashew|sunflower|nut|cracker|cream|milk|chicken|bean|lettuce|squash|toffee|pecan"
+    },
+    {
+      "q": "cottage cheese",
+      "region": "US",
+      "right": "cottage cheese|cheese, cottage",
+      "wrong": "pancake|pineapple|fruit"
+    },
+    {
+      "q": "tofu",
+      "region": "US",
+      "right": "\\btofu\\b",
+      "wrong": "dessert|pudding|burger|dog|scramble"
+    },
+    {
+      "q": "lentils",
+      "region": "US",
+      "right": "\\blentils?\\b",
+      "wrong": "soup|chips|pasta|curry|salad"
+    },
+    {
+      "q": "chickpeas",
+      "region": "US",
+      "right": "\\bchickpeas?\\b|garbanzo",
+      "wrong": "pasta|snack|chips|puffs|flour|curry|salad|roasted"
+    },
+    {
+      "q": "hummus",
+      "region": "US",
+      "right": "\\bhummus\\b",
+      "wrong": "chips|crackers|snack|wrap|sandwich"
+    },
+    {
+      "q": "protein bar",
+      "region": "US",
+      "right": "protein.*bar|bar.*protein",
+      "wrong": ""
+    },
+    {
+      "q": "whey protein",
+      "region": "US",
+      "right": "whey",
+      "wrong": ""
+    },
+    {
+      "q": "coke",
+      "region": "US",
+      "right": "\\bcoke\\b|coca.cola",
+      "wrong": ""
+    },
+    {
+      "q": "coffee",
+      "region": "US",
+      "right": "^coffee\\b|\\bcoffee$|coffee, (brewed|black)|brewed coffee|black coffee",
+      "wrong": "cake|creamer|ice cream|candy|cookie|liqueur|bean|beans|flavored|mocha|latte|frappuccino|chocolate|syrup|yogurt|cereal|bar\\b"
+    },
+    {
+      "q": "orange juice",
+      "region": "US",
+      "right": "orange juice|juice, orange|orange 100% juice",
+      "wrong": "cocktail|drink|beverage|soda|punch"
+    },
+    {
+      "q": "pizza",
+      "region": "US",
+      "right": "\\bpizza\\b",
+      "wrong": "sauce|rolls|bites|crust mix|seasoning|crackers|pretzel|dough|snacks|goldfish|chips"
+    },
+    {
+      "q": "burger",
+      "region": "US",
+      "right": "\\b(burger|hamburger|cheeseburger)\\b",
+      "wrong": "bun|seasoning|sauce|helper|mix|relish"
+    },
+    {
+      "q": "bagel",
+      "region": "US",
+      "right": "\\bbagels?\\b",
+      "wrong": "chips|bites|crisps|seasoning|pizza|dog|thins|pocket"
+    },
+    {
+      "q": "porridge",
+      "region": "GB",
+      "right": "\\bporridge\\b|oatmeal|\\boats?\\b",
+      "wrong": "bar\\b|biscuit|cookie|pot\\b"
+    },
+    {
+      "q": "baked beans",
+      "region": "GB",
+      "right": "baked beans|beans, baked",
+      "wrong": "sausage|pork|frank|burger|chips"
+    },
+    {
+      "q": "crisps",
+      "region": "GB",
+      "right": "\\bcrisps\\b|potato chips?|chips, potato",
+      "wrong": "apple|rice|pita|bagel|kale|corn|veggie|pork|cracker|crisp,|gourmet"
+    },
+    {
+      "q": "digestive biscuit",
+      "region": "GB",
+      "right": "digestive",
+      "wrong": ""
+    }
+  ]
+}
