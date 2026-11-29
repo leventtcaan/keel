@@ -35,7 +35,10 @@ const move = (id: string, equipment: Schemas['Equipment']): Move => ({
   unilateral: false,
   setupFields: [],
 });
-const mockCatalog = [move('bench_press', 'BARBELL'), move('barbell_row', 'BARBELL'), move('squat', 'BARBELL'), move('romanian_deadlift', 'BARBELL')];
+const mockCatalog = [
+  move('bench_press', 'BARBELL'), move('barbell_row', 'BARBELL'), move('squat', 'BARBELL'), move('romanian_deadlift', 'BARBELL'),
+  { ...move('push_up', 'BODYWEIGHT'), load: 'BODYWEIGHT' as const },
+];
 const fixture = (name: string) => fs.readFileSync(path.join(__dirname, 'fixtures/import', name), 'utf8');
 
 const ok = (data: unknown) => ({
@@ -545,21 +548,22 @@ describe('after the program', () => {
     );
   });
 
-  test('the program kept at the import is the plan: none built over it; the weights go onto it (K-967)', async () => {
+  test('the program kept at the import is the plan: only the weight entered for a non-template move is sent', async () => {
     await toDraft();
     await press(t('onboarding.programImport.leaveOutLabel', { name: 'Landmine Press' }));
     await press(t('onboarding.programImport.confirm'));
     await toActivityEnd();
-    await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${name('bench_press')}, `) }));
+    await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${name('barbell_row')}, `) }));
     await settle();
-    await fireEvent(screen.getByTestId(`wheel-${name('bench_press')}`), 'momentumScrollEnd', { nativeEvent: { contentOffset: { y: tokens.size.touch } } });
+    await fireEvent(screen.getByTestId(`wheel-${name('barbell_row')}`), 'momentumScrollEnd', { nativeEvent: { contentOffset: { y: tokens.size.touch } } });
     await settle();
+    expect(screen.getByRole('button', { name: `${name('bench_press')}, ${t('onboarding.weights.unset')}` })).toBeOnTheScreen();
     await press(t('onboarding.continue'));
     expect(mockApi.POST).not.toHaveBeenCalledWith('/v1/program/generate', expect.anything());
-    expect(mockApi.PUT).toHaveBeenCalledWith('/v1/program/starting-weights', { body: { weights: [expect.objectContaining({ exerciseId: 'bench_press' })] } });
+    expect(mockApi.PUT).toHaveBeenCalledWith('/v1/program/starting-weights', { body: { weights: [expect.objectContaining({ exerciseId: 'barbell_row' })] } });
   });
 
-  test('the weights asked are those of the starting moves the program has, and none when it has none', async () => {
+  test('the weights asked are only for moves in the program', async () => {
     mockFile = [
       fixture('strong-program.csv').split('\n')[0],
       '2025-03-03 18:00:00,"Upper",1h,"Bench Press (Barbell)",1,80,8,0,0,"","",',
@@ -620,14 +624,15 @@ describe('after the program', () => {
     expect(screen.getByRole('button', { name: t('onboarding.preparing.see') })).toBeEnabled();
   });
 
-  test('a program without any of the starting moves: no weights step, the plan is prepared after the activity', async () => {
+  test('a bodyweight-only program: no weights step, the plan is prepared after the activity', async () => {
     mockFile = [
       fixture('strong-program.csv').split('\n')[0],
-      '2025-03-03 18:00:00,"Upper",1h,"Bent Over Row (Barbell)",1,70,10,0,0,"","",',
-      '2025-03-10 18:00:00,"Upper",1h,"Bent Over Row (Barbell)",1,70,10,0,0,"","",',
+      '2025-03-03 18:00:00,"Upper",1h,"Push Up",1,0,10,0,0,"","",',
+      '2025-03-10 18:00:00,"Upper",1h,"Push Up",1,0,10,0,0,"","",',
     ].join('\n');
     const router = await toDraft();
     await press(t('onboarding.programImport.confirm'));
+    expect(mockServerProgram?.days[0].exercises.map((exercise) => exercise.exerciseId)).toEqual(['push_up']);
     await toActivityEnd();
     expect(router.getPathname()).toBe('/onboarding/preparing');
   });
@@ -643,7 +648,9 @@ describe('after the program', () => {
     await press(t('ownMove.save'));
     await press(t('onboarding.programImport.confirm'));
     await toActivityEnd();
+    expect(screen.queryByRole('button', { name: `Landmine Press, ${t('onboarding.weights.unset')}` })).toBeNull();
     await press(t('onboarding.weights.skip'));
+    expect(mockApi.PUT.mock.calls.filter(([route]) => route === '/v1/program/starting-weights')).toEqual([]);
     await press(t('onboarding.preparing.see'));
     expect(screen.getByText('Upper')).toBeOnTheScreen();
     expect(screen.getByText('Landmine Press')).toBeOnTheScreen();

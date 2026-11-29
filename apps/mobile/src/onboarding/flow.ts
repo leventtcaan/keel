@@ -14,8 +14,9 @@ type Schemas = components['schemas'];
 export type Answers = {
   experience: Schemas['Experience'] | null;
   programChoice: Schemas['Profile']['programChoice'] | null;
-  /** The program brought in (K-968): the starting weights are asked only for the moves it has. */
+  /** The program brought in (K-968) and the catalog it was built from. */
   ownProgram?: Schemas['Program'] | null;
+  ownProgramCatalog?: readonly Pick<Schemas['Exercise'], 'id' | 'kind' | 'load'>[];
 };
 
 export type Branch = 'newLifter' | 'experienced' | 'ownProgram';
@@ -85,18 +86,36 @@ const isStep = (question: Question): question is Question & Step => (SCREENS as 
 const STAND_IN: Record<Exclude<Question, Step>, Step | null> = {
 };
 
-/** The starting-weight moves to ask about: on an own program brought in, only those it has (none: no weights step). */
-export function startingWeightMoves(answers: Answers): string[] {
+type WeightGroup = { moves: string[]; day?: { programDay: Schemas['ProgramDay']; number: number } };
+
+/** The template asks its usual lifts. An own program asks each eligible move on its first day in program order. */
+export function startingWeightGroups(answers: Answers): WeightGroup[] {
+  const branch = branchOf(answers);
+  if (branch === 'newLifter') return [];
   const own = answers.ownProgram;
-  if (branchOf(answers) !== 'ownProgram' || own === undefined || own === null) return P.startingWeightMoves;
-  const planned = new Set(own.days.flatMap((day) => day.exercises.map((move) => move.exerciseId)));
-  return P.startingWeightMoves.filter((move) => planned.has(move));
+  // Before an own program is chosen, keep the prospective step in the walk for the indicator.
+  if (branch === 'experienced' || own == null) return [{ moves: P.startingWeightMoves }];
+
+  // StartingWeights accepts load-tracked catalog moves. The server excludes isolation and custom moves.
+  const eligible = new Set(
+    (answers.ownProgramCatalog ?? [])
+      .filter(({ kind, load }) => kind === 'COMPOUND' && (load === 'EXTERNAL' || load === 'BODYWEIGHT_PLUS_EXTERNAL'))
+      .map(({ id }) => id),
+  );
+  return own.days.flatMap((programDay, index) => {
+    const moves = programDay.exercises.map(({ exerciseId }) => exerciseId).filter((id) => eligible.delete(id));
+    return moves.length === 0 ? [] : [{ day: { programDay, number: index + 1 }, moves }];
+  });
+}
+
+export function startingWeightMoves(answers: Answers): string[] {
+  return startingWeightGroups(answers).flatMap(({ moves }) => moves);
 }
 
 /** The screens this user goes through, in order. The last one ends the walk: the plan is prepared next (K-967). */
 export function walk(answers: Answers): Step[] {
   const steps = questionsOf(branchOf(answers)).flatMap((question) => {
-    if (question === 'weights' && startingWeightMoves(answers).length === 0) return [];
+    if (question === 'weights' && startingWeightGroups(answers).length === 0) return [];
     const step = isStep(question) ? question : STAND_IN[question];
     return step === null ? [] : [step];
   });

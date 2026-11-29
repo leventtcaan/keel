@@ -1188,6 +1188,10 @@ describe('#ob-weights: the starting weights (ADR-072 #3, #5)', () => {
     for (const move of onboardingParams.startingWeightMoves) {
       expect(screen.getByLabelText(`${name(move)}, ${t('onboarding.weights.unset')}`)).toBeOnTheScreen();
     }
+    expect(screen.getAllByRole('button', { name: new RegExp(`${t('onboarding.weights.unset')}$`) }).map((row) => row.props.accessibilityLabel)).toEqual(
+      ['squat', 'bench_press', 'romanian_deadlift'].map((move) => `${name(move)}, ${t('onboarding.weights.unset')}`),
+    );
+    expect(screen.getAllByRole('header')).toHaveLength(1);
     expect(screen.queryByRole('adjustable')).toBeNull();
     const [first, second] = onboardingParams.startingWeightMoves;
     await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${name(first)}, `) }));

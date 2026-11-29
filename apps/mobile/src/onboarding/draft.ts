@@ -6,7 +6,7 @@
 import type { components } from '@/api/schema';
 import { type UnitSystem, heightCmFromImperial, parseWaistCm, parseWeightKg, roundTo } from '@/units/units';
 
-import { type RetiredStep, type Step, walk } from './flow';
+import { type Answers, type RetiredStep, type Step, walk } from './flow';
 import { defaultTrainingDays, onboardingParams as P } from './params';
 import type { StartingWeights } from './weights';
 
@@ -44,6 +44,8 @@ export type Draft = {
    * rides on it. Set, it is the user's program on the server already: the end of the walk keeps it and builds none.
    */
   ownProgram: Schemas['Program'] | null;
+  /** The catalog's load types and movement kinds, also available for any changes made by the review. */
+  ownProgramCatalog: NonNullable<Answers['ownProgramCatalog']>;
   /** The user decided on that program's review: changes applied, or kept as it is (ADR-073 #3). */
   reviewed: boolean;
 };
@@ -64,6 +66,7 @@ export const emptyDraft: Draft = {
   startingWeights: {},
   ids: { weighIn: '', waist: '' },
   ownProgram: null,
+  ownProgramCatalog: [],
   reviewed: false,
 };
 

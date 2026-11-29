@@ -166,7 +166,7 @@ export function DocumentImport({ mode, save, children }: Props) {
         label={t('programDocument.confirm')}
         disabled={ready === null || save.saving || reading}
         busy={save.saving}
-        onPress={() => ready && void save.send(ready.own, ready.build)}
+        onPress={() => ready && void save.send(ready.own, ready.build, known)}
       />
       {another('secondary')}
     </View>,
