@@ -28,13 +28,23 @@ export type ReadMove = {
   effort?: Effort;
   superset?: number;
   notes?: string[];
+  /** The fields read by a loose rule (ADR-099 Ek 2 #2): a name joined from two lines, a pyramid's range, a set range, RPE as RIR. */
+  inferred?: InferredField[];
 };
-/** A line of a day that is not a move the reader is sure of, as written: shown to the user, never guessed at (U3). */
-export type UnreadLine = { kind: 'unread'; text: string };
+export type InferredField = 'name' | 'sets' | 'reps' | 'effort';
+/**
+ * A line of a day that is not a move the reader is sure of, as written: shown to the user, never guessed at (U3).
+ * `partial`: the line tried to be a move (it has a sets-like token, or sets with no name) and this is what it has; the screen
+ * puts it in the program with the rest to fill. No partial: the line is no move (a note, cardio, 5/3/1).
+ */
+export type UnreadLine = { kind: 'unread'; text: string; partial?: { name?: string; sets?: number; reps?: components['schemas']['RepRange'] } };
 export type ReadRow = ReadMove | UnreadLine;
 
-/** `heading`: the day's heading as written (tidied), null when the document has none; `weekday`: when the heading names one. */
-export type ReadDay = { heading: string | null; weekday?: Weekday; rows: ReadRow[] };
+/**
+ * `heading`: the day's heading as written (tidied), null when the document has none; `weekday`: when the heading names one;
+ * `inferred`: the heading is a split label without a day word ("Push A", "Göğüs - Arka Kol").
+ */
+export type ReadDay = { heading: string | null; weekday?: Weekday; rows: ReadRow[]; inferred?: true };
 
 /** `unread`: lines outside every day (a footnote under the cards), as written. No day has a move: nothing was read. */
 export type DocumentRead = { days: ReadDay[]; unread: string[] };

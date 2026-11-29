@@ -12,18 +12,18 @@
 import { workoutParams as limits } from '@/train/params';
 
 import rules from '../../../../data/import/document-rules.json';
-import type { DocumentRead, DocumentText, Effort, ReadDay, ReadMove, ReadRow } from './documentText';
+import type { DocumentRead, DocumentText, Effort, InferredField, ReadDay, ReadMove, ReadRow, UnreadLine } from './documentText';
 import { foldText } from './match';
 import { importParams } from './params';
 
 /** What one line (or one table row) says: `read` on a piece is a row already read cell by cell. */
-type LineRead = { name: string; hasSets: boolean; target?: SetTarget; effort?: Effort; marker: boolean; notes: string[]; key?: string; refuse: boolean };
+type LineRead = { name: string; hasSets: boolean; target?: SetTarget; effort?: Effort; marker: boolean; notes: string[]; key?: string; refuse: boolean; inferred: InferredField[] };
 type Piece = { text: string; x: number; y: number; right: number; bottom: number; height: number; read?: LineRead };
 type Weekday = NonNullable<ReadDay['weekday']>;
-type Heading = Pick<ReadDay, 'heading' | 'weekday'> & { rest?: boolean };
+type Heading = Pick<ReadDay, 'heading' | 'weekday' | 'inferred'> & { rest?: boolean };
 type SetTarget = Pick<ReadMove, 'sets' | 'reps'>;
 type Card = Piece & Heading & { pieces: Piece[] };
-type Hit = { index: number; length: number; note?: string; effort?: Effort; marker?: boolean; sets?: boolean; target?: SetTarget; key?: string; timed?: boolean; refuse?: boolean; filler?: boolean };
+type Hit = { index: number; length: number; note?: string; effort?: Effort; marker?: boolean; sets?: boolean; target?: SetTarget; key?: string; timed?: boolean; refuse?: boolean; filler?: boolean; inferred?: InferredField };
 type Band = { kind: string; piece: Piece };
 
 const p = importParams.document;
@@ -143,7 +143,9 @@ function headingOf(piece: Piece): Heading | null {
     if (heading.length + character.length > limits.programDayNameMaxChars) break;
     heading += character;
   }
-  return { heading: heading.trim(), weekday, rest };
+  // A split label without a weekday or a day word ("Push A") is a heading the reader inferred (ADR-099 Ek 2 #2).
+  const inferred = !rest && match?.index !== 0 && !dayLabels.some((label) => label.test(folded));
+  return { heading: heading.trim(), weekday, rest, ...(inferred && { inferred: true as const }) };
 }
 
 type Source = (from: number, to: number) => string;
@@ -200,7 +202,7 @@ const tokenRules: [RegExp, (match: RegExpMatchArray, source: Source) => Reading]
   [g(tokens.effortAfter), reserve],
   [g(tokens.repsLeft), reserve],
   [g(tokens.failureLeft), reserve],
-  [g(tokens.rpe), (match, source) => ({ ...noted(match, source), effort: rpeEffort(...([match[1], match[2] ?? match[1]].map((n) => Number(n.replace(',', '.'))) as [number, number])) })],
+  [g(tokens.rpe), (match, source) => ({ ...noted(match, source), inferred: 'effort', effort: rpeEffort(...([match[1], match[2] ?? match[1]].map((n) => Number(n.replace(',', '.'))) as [number, number])) })],
   [g(tokens.qualifiedEffort), noted],
   [g(rules.failure), () => ({ effort: { rirMin: 0, rirMax: 0 } })],
   [g(tokens.load), noted],
@@ -211,20 +213,20 @@ const tokenRules: [RegExp, (match: RegExpMatchArray, source: Source) => Reading]
     const reps = match[2].split('/').map(Number);
     const found = reps.length === Number(match[1]) ? target(reps.length, Math.min(...reps), Math.max(...reps)) : undefined;
     const end = match.index! + match[0].length;
-    return found ? { sets: true, target: found, note: source(end - match[2].length, end).trim() } : { sets: true, refuse: true };
+    return found ? { sets: true, target: found, inferred: 'reps', note: source(end - match[2].length, end).trim() } : { sets: true, refuse: true };
   }],
   [g(tokens.setRange), (match, source) => {
     const found = Number(match[1]) < Number(match[2]) ? target(Number(match[1]), Number(match[3]), Number(match[4] ?? match[3])) : undefined;
-    return { sets: true, target: found, ...(found && { note: asWritten(match, source) }) };
+    return { sets: true, target: found, ...(found && { note: asWritten(match, source), inferred: 'sets' as const }) };
   }],
-  [g(tokens.warmup), (match, source) => ({ sets: true, target: target(Number(match[2]), Number(match[3]), Number(match[4] ?? match[3])), note: source(match.index!, match.index! + match[1].length).trim() })],
+  [g(tokens.warmup), (match, source) => ({ sets: true, inferred: 'sets', target: target(Number(match[2]), Number(match[3]), Number(match[4] ?? match[3])), note: source(match.index!, match.index! + match[1].length).trim() })],
   [setsPattern, (match) => ({ sets: true, target: setTarget(match) })],
   [setsWordsPattern, (match) => ({ sets: true, target: setTarget(match) })],
   [g(tokens.filler), () => ({ filler: true })],
   [g(rules.superset), () => ({ marker: true })],
 ];
 
-const unreadLine: LineRead = { name: '', hasSets: false, marker: false, notes: [], refuse: true };
+const unreadLine: LineRead = { name: '', hasSets: false, marker: false, notes: [], refuse: true, inferred: [] };
 
 /** One line read: its name with what it carries cut out, sets and reps, effort, notes; or refused whole. */
 function readLine(text: string): LineRead {
@@ -255,6 +257,7 @@ function readLine(text: string): LineRead {
     notes: used.sort((a, b) => a.index - b.index).flatMap(({ note }) => (note === undefined ? [] : [note])),
     key: hits.find((hit) => hit.key)?.key,
     refuse: false,
+    inferred: [...new Set(hits.flatMap((hit) => (hit.inferred === undefined || (hit.inferred === 'effort' && !hit.effort) ? [] : [hit.inferred])))],
   };
 }
 
@@ -299,7 +302,7 @@ function cellsOf(line: Piece[], bands: Band[]): string[] {
 
 /** A table row read cell by cell: Sets, Reps, RIR and RPE by their column, rest, tempo, load and notes kept whole as notes, any other column read like a line. */
 function readCells(bands: Band[], cells: string[]): LineRead {
-  const read: LineRead = { name: '', hasSets: false, marker: false, notes: [], refuse: false };
+  const read: LineRead = { name: '', hasSets: false, marker: false, notes: [], refuse: false, inferred: [] };
   const firstWeek = bands.findIndex(({ kind }) => kind === 'week');
   let sets: number | undefined;
   let reps: SetTarget['reps'] | undefined;
@@ -325,6 +328,7 @@ function readCells(bands: Band[], cells: string[]): LineRead {
       const [low, high] = [Number(range?.[1]), Number(range?.[2] ?? range?.[1])];
       const effort = kind === 'rir' ? effortOf(low, high) : rpeEffort(low, high);
       if (kind === 'rpe') read.notes.push(`${piece.text} ${whole}`);
+      if (effort && kind === 'rpe') read.inferred.push('effort');
       if (effort) read.effort ??= effort;
       else if (kind === 'rir' && /^(?:failure|fail|tukenis)$/.test(folded)) read.effort ??= { rirMin: 0, rirMax: 0 };
       else if (kind === 'rir') read.notes.push(whole);
@@ -340,6 +344,7 @@ function readCells(bands: Band[], cells: string[]): LineRead {
       read.marker = read.marker || line.marker;
       read.key ??= line.key;
       found ??= line.target;
+      read.inferred.push(...line.inferred);
     }
   });
   read.target = sets !== undefined && reps ? target(sets, reps.min, reps.max) : found;
@@ -402,6 +407,8 @@ function readRows(pieces: Piece[], newGroup: () => number): ReadRow[] {
   });
   // What the app cannot hold is shown as written, whole (U3).
   const unread: Piece[] = parts.filter((piece) => piece.refuse);
+  // What a line that tried to be a move has, kept beside its text: the screen puts it in the program with the rest to fill.
+  const partials = new Map<Piece, NonNullable<UnreadLine['partial']>>();
   const live = parts.filter((piece) => !piece.refuse);
   // A malformed set token can keep its line's name with it in the unread text.
   const anchors = live.filter((piece) => piece.hasSets).map((piece) => ({ piece, attached: [] as typeof parts }));
@@ -437,6 +444,8 @@ function readRows(pieces: Piece[], newGroup: () => number): ReadRow[] {
     const effort = piece.effort ?? attached.find(({ effort }) => effort)?.effort;
     if (!target || names.length === 0 || moves === limits.programDayMovesMax) {
       chain = undefined;
+      if (moves < limits.programDayMovesMax && !target && names.length > 0) partials.set(piece, { name: names.map(({ name }) => name).join(' ') });
+      if (moves < limits.programDayMovesMax && target && names.length === 0) partials.set(piece, { ...target });
       unread.push(piece, ...attached);
       continue;
     }
@@ -448,13 +457,18 @@ function readRows(pieces: Piece[], newGroup: () => number): ReadRow[] {
     const moveNames = split ? names.map(({ name }) => name) : [names.map(({ name }) => name).join(' ')];
     const notes = [...attached.filter(({ name }) => name), piece, ...attached.filter(({ name }) => !name)].flatMap((part) => part.notes);
     const available = limits.programDayMovesMax - moves;
+    const own = [piece, ...attached];
+    const inferred = [...new Set([...(!split && names.length > 1 ? (['name'] as const) : []), ...own.flatMap((part) => part.inferred)])];
     for (const name of moveNames.slice(0, available)) {
-      rows.push({ at, row: { kind: 'move', name, ...target, ...(effort && { effort }), ...(superset !== undefined && { superset }), ...(notes.length > 0 && { notes }) } });
+      rows.push({ at, row: { kind: 'move', name, ...target, ...(effort && { effort }), ...(superset !== undefined && { superset }), ...(notes.length > 0 && { notes }), ...(inferred.length > 0 && { inferred }) } });
       moves++;
     }
     if (moveNames.length > available) unread.push(...names.slice(available), piece, ...attached.filter(({ name }) => !name));
   }
-  for (const line of lines(unread)) rows.push({ at: topOf(line), row: { kind: 'unread', text: lineText(line) } });
+  for (const line of lines(unread)) {
+    const partial = line.map((piece) => partials.get(piece)).find((found) => found !== undefined);
+    rows.push({ at: topOf(line), row: { kind: 'unread', text: lineText(line), ...(partial && { partial }) } });
+  }
   return rows.sort((a, b) => byPosition(a.at, b.at)).map(({ row }) => row);
 }
 
@@ -486,7 +500,7 @@ export function readDocument(text: DocumentText): DocumentRead {
   let group = 0;
   const notRead: string[] = [];
   const used = new Set<Weekday>();
-  const days = cards.flatMap(({ heading, weekday, rest, pieces: cardPieces }) => {
+  const days = cards.flatMap(({ heading, weekday, rest, inferred, pieces: cardPieces }) => {
     // A rest day ends the day before and starts none.
     if (rest) unread.push(...cardPieces);
     if (rest || cardPieces.length === 0) return [];
@@ -504,9 +518,10 @@ export function readDocument(text: DocumentText): DocumentRead {
     const rows = readRows(end < 0 ? pieces : pieces.slice(0, end), () => ++group);
     if (end >= 0) unread.push(...pieces.slice(end));
     if (rows.length === 0) return [];
-    if (weekday === undefined || used.has(weekday)) return [{ heading, rows }];
+    const marked = inferred ? { inferred } : {};
+    if (weekday === undefined || used.has(weekday)) return [{ heading, rows, ...marked }];
     used.add(weekday);
-    return [{ heading, weekday, rows }];
+    return [{ heading, weekday, rows, ...marked }];
   });
   if (!days.some(({ rows }) => rows.some(({ kind }) => kind === 'move'))) {
     return { days: [], unread: [...unreadText([...new Set([...unread, ...cards.flatMap(({ pieces }) => pieces)])]), ...notRead] };
