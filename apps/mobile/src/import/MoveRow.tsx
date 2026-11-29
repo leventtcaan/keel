@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { components } from '@/api/schema';
@@ -31,6 +31,8 @@ type Props = {
   detail?: string;
   /** In place of "not brought in", what no move means on the screen (the program draft: not yet a move). Already translated. */
   unmatched?: string;
+  /** The document preview has a leave-out action even before a name has a match. */
+  leaveOut?: ReactNode;
   /**
    * Given, an own move's answers are handed back instead of saved: the screen sends them later (the program draft sends
    * them only with the program the user confirms, ADR-073 Ek 2).
@@ -43,7 +45,7 @@ type Props = {
  * moves are offered one tap each; "Other" finds any move by name; "My own move" makes one (K-416, the engine's questions
  * asked, never assumed). Left out, its sets stay in the file.
  */
-export function MoveRow({ matched, chosen, moves, byId, onPick, onSavedOwn, detail, unmatched, onOwnAnswered }: Props) {
+export function MoveRow({ matched, chosen, moves, byId, onPick, onSavedOwn, detail, unmatched, leaveOut, onOwnAnswered }: Props) {
   const { api, training, report } = useAppServices();
   const { color } = useTheme();
   const [mode, setMode] = useState<'view' | 'search' | 'own'>('view');
@@ -90,7 +92,7 @@ export function MoveRow({ matched, chosen, moves, byId, onPick, onSavedOwn, deta
         onBack={() => setMode('view')}
       />
     ) : (
-      <Actions file={file} chosen={chosen} searching={searching} onOther={() => setMode(searching ? 'view' : 'search')} onOwn={() => setMode('own')} onSkip={() => take(null)} />
+      <Actions file={file} chosen={chosen} searching={searching} onOther={() => setMode(searching ? 'view' : 'search')} onOwn={() => setMode('own')} onSkip={leaveOut === undefined ? () => take(null) : undefined} />
     );
   return (
     <View style={[styles.row, { borderColor: color.line }]}>
@@ -100,6 +102,7 @@ export function MoveRow({ matched, chosen, moves, byId, onPick, onSavedOwn, deta
       {offers && <Offers file={file} ids={matched.suggestions} byId={byId} onPick={(id) => take(id)} />}
       {searching && <Search file={file} query={query} onQuery={setQuery} moves={moves} byId={byId} onPick={(id) => take(id)} />}
       {below}
+      {leaveOut}
     </View>
   );
 }
@@ -150,9 +153,9 @@ function Search(props: {
   );
 }
 
-function Actions(props: { file: string; chosen: string | null; searching: boolean; onOther: () => void; onOwn: () => void; onSkip: () => void }) {
+function Actions(props: { file: string; chosen: string | null; searching: boolean; onOther: () => void; onOwn: () => void; onSkip?: () => void }) {
   const skip =
-    props.chosen === null ? null : (
+    props.chosen === null || props.onSkip === undefined ? null : (
       <Button label={t('import.skip')} accessibilityLabel={t('import.skipLabel', { file: props.file })} variant="ghost" size="sm" onPress={props.onSkip} />
     );
   return (

@@ -1148,10 +1148,10 @@ describe('icons on the answers (prototype #ob-exp, #ob-activity, #ob-consent; AD
     expect(screen.queryAllByTestId(/^symbol-/)).toEqual([]);
   });
 
-  test('bringing a program: importing and typing each have theirs', async () => {
+  test('bringing a program: importing, typing and reading a document each have theirs (K-1283)', async () => {
     await walkTo('program');
     await choose(t('onboarding.program.bring_my_own.title'));
-    expect(icons()).toEqual(['square.and.arrow.down', 'square.and.pencil']);
+    expect(icons()).toEqual(['square.and.arrow.down', 'square.and.pencil', 'doc.text.viewfinder']);
   });
 });
 

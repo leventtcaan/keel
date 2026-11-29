@@ -8,8 +8,8 @@ import { StepFrame } from '@/onboarding/StepFrame';
 
 /**
  * #ob-own (ADR-073 #1, ADR-072 #2): the program the user brings comes in from another app's export, read on this phone
- * into a draft they confirm (program-import), or typed in (program-type). Once it is kept on the server, Continue goes
- * on with it; until then the way on is bringing it in.
+ * into a draft they confirm (program-import), from a PDF or photo (program-document, K-1283), or typed in (program-type).
+ * Once it is kept on the server, Continue goes on with it; until then the way on is bringing it in.
  */
 export default function OwnProgramStep() {
   const { draft } = useDraft();
@@ -41,6 +41,12 @@ export default function OwnProgramStep() {
         body={t('onboarding.own.type.body')}
         selected={false}
         onPress={() => open('/onboarding/program-type')}
+      />
+      <OptionCard
+        title={t('onboarding.own.document.title')}
+        icon="doc.text.viewfinder"
+        selected={false}
+        onPress={() => open('/onboarding/program-document')}
       />
     </StepFrame>
   );

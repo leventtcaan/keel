@@ -763,6 +763,8 @@
     },
     "rebuild": "Benim için yeniden kur",
     "rebuildRow": "Antrenman günlerinden yeni bir program",
+    "documentRow": "PDF'ten ya da fotoğraftan",
+    "documentRowDetail": "Programını telefondaki bir dosyadan oku",
     "anyDay": "Herhangi bir gün",
     "dayList": " · ",
     "moveCount": {
@@ -3265,7 +3267,8 @@
       "type": {
         "title": "Elle gir",
         "body": "Günler, hareketler, set ve tekrar"
-      }
+      },
+      "document": { "title": "PDF, ekran görüntüsü ya da fotoğraf" }
     },
     "typeProgram": {
       "title": "Programını yaz",
@@ -4389,6 +4392,32 @@
     "rowLabel": "{name}, {about}. Ayrıntılar",
     "empty": "Eşleşen hareket yok.",
     "clear": "Filtreleri temizle"
+  },
+  "programDocument": {
+    "title": "Programın PDF'ten ya da fotoğraftan",
+    "intro": "Programını PDF, ekran görüntüsü ya da sayfanın fotoğrafı olarak seç. Her gün başlığı bir gün, set ve tekrarı olan her satır bir hareket olur.",
+    "privacy": "Bu telefonda okunur. Dosya hiçbir yere gitmez; yalnız onayladığın program gönderilir.",
+    "chooseFile": "PDF ya da görsel seç",
+    "choosePhoto": "Ekran görüntüsü ya da fotoğraf seç",
+    "reading": "Programın okunuyor…",
+    "unavailable": "Bu sürüm belge okuyamıyor. Uygulamayı güncelle ya da programını elle gir.",
+    "unreadable": "Bu dosya açılamadı. Bir PDF ya da görsel dene.",
+    "nothing": "İçinde program bulunamadı. Bir hareketin satırında seti ve tekrarı olmalı, 3x8-10 gibi.",
+    "summary": "Gün: {days} · hareket: {moves}",
+    "movesTitle": "Hareketlere bak",
+    "detail": "{sets} × {reps}",
+    "rir": "RIR {rir}",
+    "superset": "süperset",
+    "effortNote": "RIR ve süpersetler okunduğu gibi gösterilir. Her setin zorluğunu uygulama kaydettiklerinden belirler; süpersetleri antrenmanda eşlersin.",
+    "unreadTitle": "Okunamayan satırlar",
+    "unreadBody": "Bunlardan hiçbir şey tahmin edilmedi. Eksik olanı sonraki adımda ekle.",
+    "next": "Sıradaki: set ve tekrar",
+    "waiting": "Önce yukarıdaki her hareketi seç, kendin oluştur ya da çıkar.",
+    "editTitle": "Programın",
+    "editWhy": "Yanlış okunanı düzelt, sonra kullan.",
+    "backToMoves": "Hareketlere dön",
+    "confirm": "Bu programı kullan",
+    "replaces": "Bu, şu anki programının yerini alır."
   },
   "programEditor": {
     "dayName": "Gün adı",

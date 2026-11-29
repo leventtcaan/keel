@@ -244,6 +244,13 @@ describe('the page', () => {
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/edit-program', params: { part } });
   });
 
+  test('a program from a PDF or a photo (K-1283, ADR-099 #5): its own row, opening the document reader', async () => {
+    await show();
+    expect(await screen.findByText(t('editProgram.documentRowDetail'))).toBeTruthy();
+    await fireEvent.press(screen.getByText(t('editProgram.documentRow')));
+    expect(mockPush).toHaveBeenCalledWith('/program-document');
+  });
+
   test('the applied changes row says what it does (Review), not Undo, which it does not do', async () => {
     await show();
     expect(await screen.findByText(t('editProgram.reviewChanges'))).toBeTruthy();
