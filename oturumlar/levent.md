@@ -351,3 +351,10 @@
 - takıldım: Codex 5 saatlik kota; yedek ajanın 4. turu kusurlu; oturum iki kez kapandı; alt ajan yanlışlıkla "Add for Review"a bastı (ASC reddetti, gönderim yok)
 - sıradaki: Levent TestFlight'ta 5 dk → Submit for Review
 - AI: ekran çizimi Codex (5-6. tur) ve Sonnet yedeği (4. tur), inceleme Codex + agy, çekim ve ASC Sonnet alt ajan; Opus her turu ve ASC'yi doğruladı
+
+## 2026-11-29 · K-1283 belgeden program (ADR-099), okuyucu + yerel modül + biçimler
+- yaptım: #885 okuyucu (konumlu sözcük → gün/satır/RIR/süperset, eşleme), #886 Swift modülü (PDFKit sözcük kutuları + Vision) + seçici (yeni paket yok), #888 biçim genişletmesi (agy araştırması: 16 biçim), dev build + kendi simülatörüm keel-884; Levent'in PDF'i yerelde ve simülatörde 5 gün / 33 hareket
+- karar: Levent — tek ekran, alan başına okundu/çıkarıldı/eksik, eşleşmeyen ad kendi hareket (ADR-099 Ek 2 KABUL). Agent — Ek 1 okuma kuralları, RIR/süperset gösterilir kaydedilmez (sözleşme)
+- takıldım: tasarımda harness kullanılmadan iki adımlı ekran çıktı (Levent yakaladı); paylaşılan simülatörü NutriScan oturumu kullanıyor; Codex 5 saatlik kotası doldu (Sonnet yedeği)
+- sıradaki: plan/oturum-promptlari/k1283-tek-ekran-devam.md (taslak modeli → kendi hareket çıkarımı → tek ekran yönleri → kod → simülatör)
+- AI: okuyucu ve ilk ekran gövdesi Codex, biçimler ve yön çizimleri Sonnet, araştırma agy; testler, Swift modülü, gerçek belge düzeltmeleri ve denetim Opus

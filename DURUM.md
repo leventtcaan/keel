@@ -5,7 +5,13 @@ guncelleme: 2026-11-29
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
 
-## ▶ DEVAM NOKTASI (29 Kas gece — 1.0.1'e K-1283 eklendi; Submit bekler)
+## ▶ DEVAM NOKTASI (29 Kas gece — K-1283: okuyucu + yerel modül birleşti; tek ekran ADR-099 Ek 2 KABUL, uygulama sürüyor)
+**Birleşti:** #885 okuyucu, #886 Swift modülü (PDFKit + Vision) + seçici. **Otomatik birleşmede:** #888 biçim genişletmesi + Ek 2.
+**Bekletilen:** #887 iki adımlı ekran (Levent: "neden iki parça?" → tek ekran, alan başına okundu/çıkarıldı/eksik, eşleşmeyen ad kendi hareket).
+Levent'in PDF'iyle simülatörde (kendi simülatörüm `keel-884`): 5 gün, 33 hareket okundu ve kaydedildi (eski akışla).
+**Sıradaki:** `plan/oturum-promptlari/k1283-tek-ekran-devam.md`. Bitince 1.0.1 için yeni production derlemesi (build 12'nin yerine).
+
+## (önceki) ▶ DEVAM NOKTASI (29 Kas gece — 1.0.1'e K-1283 eklendi; Submit bekler)
 **Levent kararı → ADR-099 (KABUL):** programı belgeden içe aktarma 1.0.1'de: metinli PDF + fotoğraf/ekran görüntüsü, telefonda, LLM'siz; giriş onboarding + Antrenman.
 Kart K-1283 #884 (ayrı oturum önerildi). Bitince yeni production derlemesi (build 12'nin yerine) ASC'ye bağlanır; ASC metinleri ve görseller hazır.
 Levent'in örnek PDF'i repoya girmez (kişi adı, başkasının programı).
