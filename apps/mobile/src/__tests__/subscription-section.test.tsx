@@ -4,7 +4,7 @@
  * Apple's own page — no screen in between, no "are you sure", nothing to lose said (U7). Without a subscription, the way to
  * the plans; restore is always there.
  */
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
@@ -21,7 +21,10 @@ const ID = '0b6f2a8e-1c3d-4e5f-8a9b-0c1d2e3f4a5b';
 const UNTIL = '2026-10-11T12:00:00Z';
 
 let mockAnswers: (Answer | 'offline')[] = [];
-const mockGET = jest.fn(async (_path: string) => {
+// The coach's AI offer (K-1268): 404 while the server's model is off (production today), the subscription's answers otherwise.
+let mockCoachOn = false;
+const mockGET = jest.fn(async (path: string) => {
+  if (path === '/v1/consents/ai-offer') return mockCoachOn ? ok({ provider: 'OpenAI' }) : { error: { code: 'NOT_FOUND' }, response: new Response(null, { status: 404 }) };
   const answer = mockAnswers.length > 1 ? mockAnswers.shift()! : mockAnswers[0];
   if (answer === 'offline') throw new TypeError('Network request failed');
   return answer;
@@ -69,6 +72,7 @@ function store(): SubscriptionStore & { calls: string[] } {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockCoachOn = false;
   mockStore = store();
 });
 
@@ -196,4 +200,53 @@ test('during a trial the reminder is not offered under Subscription: all the rem
 test('renewing: no reminder offer', async () => {
   await show(sub('ACTIVE', true));
   expect(screen.queryByRole('button', { name: t('subscription.reminder.ask') })).toBeNull();
+});
+
+// ADR-101 #6 (K-1291): what the subscription opens is named, never only felt. The list is ADR-096's map, only what works today:
+// no coach and no meal from a photo while the model is off, so neither is listed here (the paywall says the coach only when sold).
+const OPENS = ['weeklyCall', 'charts', 'photos', 'walkMap'].map((key) => t(`settings.subscription.opens.${key}`));
+
+test.each([
+  ['TRIAL', true],
+  ['ACTIVE', true],
+  ['CANCELLED', true],
+] as const)('%s: "Your subscription keeps these open" and each thing it opens', async (status, active) => {
+  await show(sub(status, active));
+  const group = screen.getByTestId('group-subscription-opens');
+  expect(within(group).getByText(t('settings.subscription.opens.titleActive'))).toBeOnTheScreen();
+  for (const words of OPENS) expect(within(group).getByText(words)).toBeOnTheScreen();
+  expect(within(group).queryByText(t('settings.subscription.opens.titleNone'))).toBeNull();
+});
+
+test.each([
+  ['never subscribed', { active: false, appUserId: ID }],
+  ['expired', sub('EXPIRED', false)],
+] as const)('%s: "A subscription opens" the same list, the plans one tap away', async (_name, subscription) => {
+  await show(subscription);
+  const group = screen.getByTestId('group-subscription-opens');
+  expect(within(group).getByText(t('settings.subscription.opens.titleNone'))).toBeOnTheScreen();
+  for (const words of OPENS) expect(within(group).getByText(words)).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: t('subscription.seePlans') })).toBeOnTheScreen();
+});
+
+test('the list never names the coach or a meal from a photo while the model is off', async () => {
+  await show(sub('ACTIVE', true));
+  const group = screen.getByTestId('group-subscription-opens');
+  expect(within(group).queryByText(/coach|photo of a meal|from a photo/i)).toBeNull();
+});
+
+test('the subscription cannot be read: no list (nothing is claimed)', async () => {
+  await show('offline');
+  expect(screen.queryByTestId('group-subscription-opens')).toBeNull();
+});
+
+test('every list says that calls need the health data consent (the subscription alone does not make them)', async () => {
+  await show(sub('ACTIVE', true));
+  expect(within(screen.getByTestId('group-subscription-opens')).getByText(t('settings.subscription.opens.footer'))).toBeOnTheScreen();
+});
+
+test("the server's coach model on: the coach is named too", async () => {
+  mockCoachOn = true;
+  await show(sub('ACTIVE', true));
+  expect(within(screen.getByTestId('group-subscription-opens')).getByText(t('settings.subscription.opens.coach'))).toBeOnTheScreen();
 });

@@ -70,10 +70,10 @@
         {
           "id": "preview_annual",
           "period": "annual",
-          "price": "$59.99",
-          "amount": 59.99,
+          "price": "$39.99",
+          "amount": 39.99,
           "currency": "USD",
-          "pricePerMonth": "$4.99",
+          "pricePerMonth": "$3.33",
           "trial": {
             "count": 2,
             "unit": "week"
@@ -82,8 +82,8 @@
         {
           "id": "preview_monthly",
           "period": "monthly",
-          "price": "$12.99",
-          "amount": 12.99,
+          "price": "$9.99",
+          "amount": 9.99,
           "currency": "USD",
           "pricePerMonth": null,
           "trial": {
@@ -95,7 +95,7 @@
       "unit": "plans",
       "tag": "urun",
       "source": "plan/evre-9-tasarim.md#9b",
-      "note": "Sample plans for the paywall's preview (src/subscription/preview.ts): only a development build with EXPO_PUBLIC_PAYWALL_PREVIEW=1 shows them, so the paywall can be designed on the simulator, where the App Store is not. A release build never reads them; there the store's own plans and prices are shown (ADR-057 D3). The prices are ADR-012's ($59.99 a year, $12.99 a month), the trial ADR-071's (two weeks); changing them here changes nothing anyone is charged."
+      "note": "Sample plans for the paywall's preview (src/subscription/preview.ts): only a development build with EXPO_PUBLIC_PAYWALL_PREVIEW=1 shows them, so the paywall can be designed on the simulator, where the App Store is not. A release build never reads them; there the store's own plans and prices are shown (ADR-057 D3). The prices are ADR-101's ($39.99 a year, $9.99 a month), the trial ADR-071's (two weeks); changing them here changes nothing anyone is charged."
     },
     {
       "key": "paywall_example_weight_kg",
