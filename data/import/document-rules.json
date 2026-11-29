@@ -1,0 +1,144 @@
+{
+  "about": "How a training program is read from a document on the phone (K-1283, ADR-099 Ek 1): the words a day's heading is written with, the patterns of a move's sets, reps and effort, and the spellings a move's name is matched by. Read by apps/mobile/src/import/documentRead.ts and documentDraft.ts. Patterns are JavaScript regular expressions, matched case-insensitively on text folded to plain letters (Turkish letters to their Latin base: ç c, ğ g, ı i, İ i, ö o, ş s, ü u). Cyrillic х is in the sets pattern because Vision reads a printed x so at times. Kept here, not in code (anayasa K2).",
+  "weekdays": {
+    "MONDAY": [
+      "monday",
+      "mon",
+      "pazartesi",
+      "pzt"
+    ],
+    "TUESDAY": [
+      "tuesday",
+      "tue",
+      "tues",
+      "sali"
+    ],
+    "WEDNESDAY": [
+      "wednesday",
+      "wed",
+      "carsamba",
+      "crs"
+    ],
+    "THURSDAY": [
+      "thursday",
+      "thu",
+      "thur",
+      "thurs",
+      "persembe",
+      "prs"
+    ],
+    "FRIDAY": [
+      "friday",
+      "fri",
+      "cuma"
+    ],
+    "SATURDAY": [
+      "saturday",
+      "sat",
+      "cumartesi",
+      "cmt"
+    ],
+    "SUNDAY": [
+      "sunday",
+      "sun",
+      "pazar",
+      "paz"
+    ]
+  },
+  "dayWords": [
+    "day",
+    "gun",
+    "workout",
+    "antrenman",
+    "session",
+    "seans"
+  ],
+  "dayLabel": "^(?:{dayWord})\\s*(?:\\d{1,2}|[a-g])\\b",
+  "headingSeparator": "\\s*[-–—:|·/]\\s*",
+  "headingMaxWords": 6,
+  "sets": "(?<![\\p{L}\\d.,−-])(\\d{1,2})\\s*[x×*х]\\s*(\\d{1,3})(?:\\s*[-–—]\\s*(\\d{1,3}))?(?!\\d|[.,]\\d|\\s*[x×*х]|\\s*[-–—]\\s*(?:[\\s+−–—-]*\\d|$))|(?<![\\p{L}\\d])\\d+(?:[.,]\\d+)?\\s*[x×*х](?![\\p{L}])\\s*\\d*",
+  "rir": "\\b(?:rir|rır)\\s*(\\d)(?:\\s*[-–—]\\s*(?:(\\d)|(failure|fail|tukenis)))?\\b",
+  "failure": "\\b(?:failure|fail|to failure|tukenis|tukenise kadar)\\b",
+  "superset": "\\(?\\s*\\b(?:super\\s*-?\\s*set|superset|supers|ss)\\b\\s*\\)?",
+  "pieceSeparators": "\\s*[/,;]\\s*",
+  "nameStrip": "^[\\s\\-–—•·*:.,;|()]+|[\\s\\-–—•·*:.,;|()]+$",
+  "spellings": {
+    "dumbell": "dumbbell",
+    "dumbel": "dumbbell",
+    "dumbbel": "dumbbell",
+    "extansion": "extension",
+    "extention": "extension",
+    "tricep": "triceps",
+    "bicep": "biceps",
+    "raises": "raise",
+    "lats": "lat"
+  },
+  "synonyms": {
+    "machine_chest_press": [
+      "Plate loaded chest press",
+      "Chest press machine",
+      "Gogus press makinesi"
+    ],
+    "pec_deck": [
+      "Chest fly machine",
+      "Pec fly",
+      "Butterfly machine"
+    ],
+    "chest_supported_row": [
+      "Plate loaded row",
+      "Machine row",
+      "Plate loaded wide grip row"
+    ],
+    "overhead_triceps_extension": [
+      "Overhead rope extension",
+      "Overhead cable extension"
+    ],
+    "triceps_pushdown": [
+      "Tricep pushdown",
+      "Rope pushdown"
+    ],
+    "lat_pulldown": [
+      "Lat pull down",
+      "Wide grip pulldown"
+    ],
+    "leg_extension": [
+      "Leg extension machine"
+    ],
+    "seated_leg_curl": [
+      "Seated hamstring curl"
+    ],
+    "lying_leg_curl": [
+      "Lying hamstring curl"
+    ],
+    "squat": [
+      "Barbell back squat"
+    ],
+    "romanian_deadlift": [
+      "Rumen deadlift"
+    ]
+  },
+  "ocrFixes": [
+    {
+      "pattern": "(?<=\\br[iı]r\\s*)[l|]",
+      "replace": "1",
+      "note": "Vision reads the 1 of 'Rir1' as an l or a bar"
+    }
+  ],
+  "weekdayDisplay": {
+    "pazartesi": "Pazartesi",
+    "sali": "Salı",
+    "carsamba": "Çarşamba",
+    "persembe": "Perşembe",
+    "cuma": "Cuma",
+    "cumartesi": "Cumartesi",
+    "pazar": "Pazar"
+  },
+  "pickTypes": [
+    "application/pdf",
+    "image/*"
+  ],
+  "ocrLanguages": [
+    "tr-TR",
+    "en-US"
+  ]
+}
