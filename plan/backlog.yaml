@@ -6929,7 +6929,7 @@ tasks:
     size: M
     status: todo
     depends_on: [K-1286]
-    why: "ADR-100 kök neden 1 ve #4 (Levent kararı bekliyor): 'bal' honey'i bulmuyor, Türkçe arayüzde katalog adları İngilizce"
+    why: "ADR-100 kök neden 1 ve #4 (Levent KABUL 30 Kas): 'bal' honey'i bulmuyor, Türkçe arayüzde katalog adları İngilizce"
     acceptance:
       - "nutrition.food_name (gıda, dil, ad, tür) göçle; data/foods/names.tr.csv içe aktarılır, her satır Wikidata etiketiyle ya da elle denetlendi notuyla"
       - "Arama ve puan adın ve o dildeki adların en iyisini okur; 'bal' TR bölgesinde ilk sonuç bal (test)"
@@ -6941,19 +6941,20 @@ tasks:
     refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md"]
 
   - id: K-1288
-    title: "İngiltere yemek verisi: Open Food Facts GB alt kümesi ve CoFID 2021, en-GB bölgesi"
+    title: "Ülke paketi standardı ve ilk uygulaması İngiltere: OFF GB alt kümesi, CoFID 2021, en-GB bölgesi, İngiltere değerlendirme seti"
     milestone: M12
     module: nutrition
     type: feature
     size: M
     status: todo
     depends_on: [K-1286]
-    why: "ADR-100 #3 ve #5 (Levent kararı bekliyor): İngiltere için 0 satır"
+    why: "ADR-100 #3 ve #5, Ek 2 (Levent 30 Kas: hitap edilen ülkelerde standart, pazarlama buna göre): İngiltere için 0 satır"
     acceptance:
       - "en-GB → GB bölgesi (test)"
       - "OFF GB süzme ve içe aktarım bugünkü TR/US hattıyla (off-gb:, OFF_GB) (test)"
       - "CoFID 2021 içe aktarımı (genel, 100 g), OGL atfı veri kaynakları satırında (test)"
-      - "Değerlendirme setine GB sorguları ve ölçüm"
+      - "Ülke paketi standardı (ADR-100 Ek 2) docs'ta: dört katman, ülke açma adımları, hedef; ülke ekleme bir veri dosyası + içe aktarıcı yapılandırması"
+      - "İngiltere değerlendirme seti (50 sorgu): isabet@1 ≥ 45/50, ilk sonuç İngiliz adlı ≥ 40/50"
     tests: ["./gradlew test", "./gradlew foodSearchEval"]
     refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md", "plan/kararlar/ADR-088-open-food-facts.md"]
 
@@ -6965,7 +6966,7 @@ tasks:
     size: S
     status: todo
     depends_on: []
-    why: "ADR-100 #6 (Levent kararı bekliyor): ODbL §4.6 sunulan türetilmiş veritabanını ister; ADR-088'in betik yaklaşımı sunulan sürümü birebir üretmeyebilir"
+    why: "ADR-100 #6 (Levent KABUL 30 Kas): ODbL §4.6 sunulan türetilmiş veritabanını ister; ADR-088'in betik yaklaşımı sunulan sürümü birebir üretmeyebilir"
     acceptance:
       - "Her OFF dosyası (TR, US, GB) ODbL bildirimiyle sabit adresten iner; kullanıcı verisi yok"
       - "Ayarlar › veri kaynakları satırı bağlantıyı gösterir (test)"
@@ -7380,6 +7381,9 @@ tasks:
     tests: ["jest", "simülatör"]
     refs: ["plan/kararlar/ADR-120-bildirimler-ogrenen-ritim.md"]
 
+  - id: K-1324
+    title: "Yemek eklemede 'Tartıldı' düğmesi kalkar: gramı kullanıcı verdiyse tartılmış sayılır"
+
   - id: K-1325
     title: "Ayarlar'da Koç bölümü koç modeli kapalıyken görünmez"
     milestone: M12
@@ -7387,10 +7391,12 @@ tasks:
     type: fix
     size: S
     status: todo
-    depends_on: [K-1282]
-    why: "Levent 30 Kas: üretimde koç kapalı (ai-offer 404) ama Ayarlar'da 'Koç' bölümü (yapay zekâ izni, ne hatırladığı) duruyor; verilemeyecek bir izne kapı açar (App Review 2.3.1)"
+    depends_on: []
+    why: "Levent 30 Kas: 60 g'ı zaten ben yazıyorsam neden ayrıca tarttım diyeyim? Düğme karara girmiyordu (ADR-098 Ek 1)"
     acceptance:
-      - "ai-offer 404 ya da hata: Ayarlar içindekilerinde Koç satırı yok, öteki sekiz bölüm aynı sırada (test)"
-      - "ai-offer hazır: Koç satırı bugünkü yerinde (test)"
-    tests: ["jest"]
-    refs: ["plan/kararlar/ADR-098-iskelet-ve-veri-durustlugu.md"]
+      - "Yemek eklemede ve düzeltmede anahtar yok (test)"
+      - "Kullanıcının g/oz verdiği miktar WEIGHED gider; dolu varsayılan, birim değişince hesaplanan gram, porsiyon, tarif ESTIMATED (test)"
+      - "Gram sorusu dolu varsayılanda görünür, kullanıcı gram verince kalkar (test)"
+      - "Simülatörde Levent'e önce/sonra"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-098-iskelet-ve-veri-durustlugu.md", "data/parameters/nutrition.yaml"]

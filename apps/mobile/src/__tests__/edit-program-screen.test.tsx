@@ -297,6 +297,20 @@ describe('training days and moves: edited here (ADR-073 #4)', () => {
     expect(screen.queryByText(/can't be changed here/)).toBeNull();
   });
 
+  test("opened from a day of Train's week (ADR-110 #1): that day is the open one", async () => {
+    mockParams = { part: 'days', day: 'b' };
+    await show();
+    expect(await screen.findByText('Upper')).toBeTruthy();
+    expect(screen.getByLabelText(t('programEditor.dayName'))).toHaveProp('value', 'Lower');
+  });
+
+  test('a day the program no longer has: the first day is open, as before', async () => {
+    mockParams = { part: 'days', day: 'gone' };
+    await show();
+    expect(await screen.findByText('Upper')).toBeTruthy();
+    expect(screen.getByLabelText(t('programEditor.dayName'))).toHaveProp('value', 'Upper');
+  });
+
   test('each day on its weekday, with its moves', async () => {
     mockParams = { part: 'days' };
     await show();

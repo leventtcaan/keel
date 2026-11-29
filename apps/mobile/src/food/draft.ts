@@ -11,6 +11,7 @@ import { t } from '@/copy';
 import type { HandedMeal } from './handoff';
 import { amountGrams, parseQuantity } from './meals';
 import { foodParams } from './params';
+import { isWeight } from './portions';
 import { isOffered } from './turkishMeasures';
 import { mid } from './single';
 
@@ -114,6 +115,19 @@ export function itemsHanded(handed: HandedMeal | null): DraftItem[] {
   }));
 }
 
+
+/**
+ * An item with the user's change (K-1324, ADR-098 Ek 1): how well the amount is known follows what the user did, not a switch. An
+ * amount the user gives in g or oz is weighed (a scale's ±5 %); a serving is its own measure; the amount filled when the food came
+ * in, grams worked out when the unit changes, an empty field and a photo's or the coach's estimate are not weighed.
+ */
+export function withChange(item: DraftItem, part: Partial<DraftItem>): DraftItem {
+  const next = { ...item, ...part };
+  const unitChanged = part.unit !== undefined && part.unit !== item.unit;
+  const given = part.quantity !== undefined && !unitChanged;
+  const weighed = unitChanged ? false : given ? isWeight(next.unit) && next.quantity.trim() !== '' : item.weighed;
+  return { ...next, weighed };
+}
 
 /** A recipe's unit in a meal (ADR-034 #2): portions — never grams, the recipe's weight is not known. */
 export const PORTION = 'portion';

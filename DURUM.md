@@ -5,13 +5,14 @@ guncelleme: 2026-11-30
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
 
-## ▶ YEMEK ARAMASI (30 Kas gece — ADR-100 BEKLİYOR: 4 veri kararı Levent'te; ayrı oturum)
+## ▶ YEMEK ARAMASI (30 Kas gece — ADR-100 KABUL; sıradaki K-1287 Türkçe adlar; ayrı oturum)
 **Neden:** Levent: "bal" bal getirmedi, "Balsamic" getirdi. Üretimde 2.098.991 satır; 13.657 genel gıdanın hepsi İngilizce adlı, Türkçe ad yalnız 2.848 OFF ürünü + 57 yemekte,
 İngiltere 0 satır. Değerlendirme seti (50 TR + 52 EN) ve araç `./gradlew foodSearchEval` (üretim tablosu, salt okuma, SSH) **#901 birleşti** (K-1285).
 **Taban:** tr isabet@1 28/50, @3 34, Türkçe ad @1 25; en @1 50/52, genel gıda @1 12/52.
 **#918 (K-1286, otomatik birleşmede):** genel gıdaların kullandığı kelimeye yazım hatası aranmaz ("pide" artık "Pie" değil); tr @1 29, @3 36, gerileme yok. Marka kuralı
 denendi, tek başına USDA'nın zayıf genel sırasını açtı ("milk" → "Milk, sheep, fluid"), K-1287'ye taşındı (ADR-100 Ek 1).
-**Levent'te (ADR-100 #4-7):** genel gıdalara kendi sözlüğümüzle Türkçe ad + temiz İngilizce ad (Wikidata CC0 denetimi) · İngiltere OFF GB + CoFID 2021 (OGL v3.0) ·
+**Levent KABUL (30 Kas, ADR-100 Ek 2):** adlar kendi sözlüğümüz; İngiltere → **ülke paketi standardı** (ulusal genel kaynak + OFF ülke alt kümesi + yerel ad sözlüğü +
+ülke değerlendirme seti, pazarlama yalnız tamamlanmış ülke için); ODbL dosyaları sun; TürKomp yok. Eski öneri metni: genel gıdalara kendi sözlüğümüzle Türkçe ad + temiz İngilizce ad (Wikidata CC0 denetimi) · İngiltere OFF GB + CoFID 2021 (OGL v3.0) ·
 ODbL: OFF dosyaları ücretsiz indirme · TürKomp yok. Kartlar K-1287 #898, K-1288 #899, K-1289 #900. K-1287 göçü V68 (V67 "uzak durduğun yiyecekler" oturumunun).
 **Takip:** `ConsistencyApiTests.theBlockTheNextCallReadsIsThereEveryWeekAfterTheFirstCall` Pazar 21:30 UTC'de (İstanbul Pazartesi 00:30) kırıldı (#901 CI'ı); tartı haftası
 İstanbul gece yarısından sonra boş dönüyor olabilir, gerçek hata olabilir, kart açılmadı.

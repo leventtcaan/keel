@@ -18,7 +18,7 @@ import { tokens } from '@/theme/tokens';
 import { load, localDay } from '@/today/today';
 
 import { eatenAtFor } from './dayLabel';
-import { type DraftItem, type KnownFoods, type KnownRecipes, PORTION, draftOf, itemsHanded, recipeItemId, requestsOf } from './draft';
+import { type DraftItem, type KnownFoods, type KnownRecipes, PORTION, draftOf, itemsHanded, recipeItemId, requestsOf, withChange } from './draft';
 import { EstimateCard } from './EstimateCard';
 import { clearMeal, handedFrom, peekMeal } from './handoff';
 import { foldedAmount, numbersOf } from './ItemRows';
@@ -137,7 +137,7 @@ export function MealItems({ edit, day, item: itemParam }: Props) {
   const checked = !fromCoach || shown !== null;
 
   const change = (index: number, part: Partial<DraftItem>) => {
-    setItems((before) => before.map((one, i) => (i === index ? { ...one, ...part } : one)));
+    setItems((before) => before.map((one, i) => (i === index ? withChange(one, part) : one)));
     setProblem(null);
   };
 

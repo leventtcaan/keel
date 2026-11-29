@@ -5,7 +5,7 @@
  * (ADR-085 #5); an amount the user then empties stays empty and nothing is guessed for it.
  */
 import type { components } from '@/api/schema';
-import { type DraftItem, addFood, draftOf, itemProblem, itemsHanded, requestsOf } from '@/food/draft';
+import { type DraftItem, addFood, draftOf, itemProblem, itemsHanded, requestsOf, withChange } from '@/food/draft';
 import { foodParams } from '@/food/params';
 
 type Schemas = components['schemas'];
@@ -165,5 +165,32 @@ describe('itemsHanded (K-509)', () => {
     expect(itemsHanded([{ foodId: 'recipe:1', name: 'Morning bowl', quantity: 1, unit: 'portion' }])[0].units).toEqual(['portion']);
     const many = Array.from({ length: foodParams.itemsMax + 3 }, (_, i) => ({ foodId: String(i), name: 'x', quantity: 1, unit: 'g' }));
     expect(itemsHanded(many)).toHaveLength(foodParams.itemsMax);
+  });
+});
+
+describe('withChange: an amount the user gives in g or oz is weighed (K-1324, ADR-098 Ek 1)', () => {
+  const egg: DraftItem = { foodId: 'fdc-5', name: 'Egg', units: ['1 large', 'g', 'oz'], quantity: '1', unit: '1 large', weighed: false };
+  const grams: DraftItem = { ...egg, quantity: '100', unit: 'g' };
+
+  test('the filled 100 g is not weighed; the user setting the grams is', () => {
+    expect(grams.weighed).toBe(false);
+    expect(withChange(grams, { quantity: '60' })).toEqual({ ...grams, quantity: '60', weighed: true });
+    expect(withChange({ ...grams, unit: 'oz' }, { quantity: '2' }).weighed).toBe(true);
+  });
+
+  test('a serving set is never weighed: its own measure says how well it is known', () => {
+    expect(withChange(egg, { quantity: '2' })).toEqual({ ...egg, quantity: '2', weighed: false });
+  });
+
+  test('another unit starts over: grams worked out from a serving are not weighed', () => {
+    const weighed = { ...grams, quantity: '60', weighed: true };
+    expect(withChange(weighed, { unit: '1 large', quantity: '1' }).weighed).toBe(false);
+    expect(withChange(egg, { unit: 'g', quantity: '50' }).weighed).toBe(false);
+  });
+
+  test('an amount emptied is not weighed; a quick add or a recipe portion never is', () => {
+    expect(withChange({ ...grams, weighed: true }, { quantity: '' }).weighed).toBe(false);
+    const recipe: DraftItem = { foodId: 'recipe:r1', name: 'Soup', units: ['portion'], quantity: '', unit: 'portion', weighed: false };
+    expect(withChange(recipe, { quantity: '1' }).weighed).toBe(false);
   });
 });

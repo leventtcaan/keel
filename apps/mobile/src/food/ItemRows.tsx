@@ -5,7 +5,6 @@ import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
-import { ListGroup, ListRow } from '@/components/ListGroup';
 import { Stepper } from '@/components/Stepper';
 import { TextField } from '@/components/TextField';
 import { t } from '@/copy';
@@ -17,7 +16,7 @@ import { amountPhrase, portionLabel, unitAfterNumber, unitLabel } from './amount
 import { type DraftItem, type KnownFoods, type KnownRecipes, PORTION, itemProblem } from './draft';
 import { parseQuantity } from './meals';
 import { foodParams } from './params';
-import { isCounted, isWeight, portionOf, quantityInPortion, stepOf } from './portions';
+import { isCounted, portionOf, quantityInPortion, stepOf } from './portions';
 import { type Macros, kcalText, macroText, macrosOf, macrosOfPortion, rangeText } from './single';
 
 type Schemas = components['schemas'];
@@ -290,17 +289,6 @@ function OpenItem({
   const detailBlock = detailOpen ? <Text style={[styles.small, { color: color.textSecondary }]}>{detailText}</Text> : null;
   const brandLine = brand === undefined ? null : <Text style={[styles.small, { color: color.muted }]}>{brand}</Text>;
   const problemLine = issueText === null ? null : <Text style={[styles.small, { color: color.text }]}>{issueText}</Text>;
-  // Weighing means something only on a scale (g, oz); a recipe's portion is never weighed (ADR-034).
-  const weighedRow =
-    portions || item.quick !== undefined || !isWeight(item.unit) ? null : (
-      <ListGroup>
-        <ListRow
-          label={t('meal.item.weighed')}
-          accessibilityLabel={t('meal.item.weighedSpoken', { name: item.name })}
-          switch={{ value: item.weighed, onValueChange: (weighed) => onChange(index, { weighed }) }}
-        />
-      </ListGroup>
-    );
   return (
     <View testID={`item-${index}`} style={[styles.open, { backgroundColor: color.surface }]}>
       <View style={styles.head}>
@@ -319,7 +307,6 @@ function OpenItem({
       {problemLine}
       {detailsRow}
       {detailBlock}
-      {weighedRow}
     </View>
   );
 }

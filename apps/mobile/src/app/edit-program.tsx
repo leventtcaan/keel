@@ -61,7 +61,7 @@ export default function EditProgramScreen() {
   const { api, training, workoutRecords, report } = useAppServices();
   const { color } = useTheme();
   const saved = useSaved();
-  const params = useLocalSearchParams<{ part?: string }>();
+  const params = useLocalSearchParams<{ part?: string; day?: string | string[] }>();
   // Set when the page is left on purpose ("Leave without saving", a rebuild that moves on). It is state, not a ref: the stop on
   // unsaved edits is registered with the navigator on render, so it is lifted first and the way out is taken after (the effect below).
   const [exit, setExit] = useState<'back' | 'train' | null>(null);
@@ -377,7 +377,14 @@ export default function EditProgramScreen() {
     // The warning about targets, the reason a day is not ready and Save are in the dock under the page (always on the screen).
     const editor = (
       <View style={styles.rows}>
-        <ProgramEditor days={days} onChange={onEdit} moves={catalog} makeOwn={makeOwn} onAddDay={addDayHere} />
+        <ProgramEditor
+          days={days}
+          initialOpen={typeof params.day === 'string' ? params.day : undefined}
+          onChange={onEdit}
+          moves={catalog}
+          makeOwn={makeOwn}
+          onAddDay={addDayHere}
+        />
       </View>
     );
     dockEditor = (
