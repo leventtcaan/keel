@@ -10,6 +10,16 @@ import org.junit.jupiter.api.Test;
 class FoodRegionTests {
 
     @Test
+    void theNamesAreShownInTheFirstLanguage() {
+        // K-1287: the two-letter code of the first language by weight; none without a header.
+        assertThat(FoodRegion.language("tr-TR")).contains("tr");
+        assertThat(FoodRegion.language("en-GB, en;q=0.8")).contains("en");
+        assertThat(FoodRegion.language("de;q=0.2, tr;q=0.9")).contains("tr");
+        assertThat(FoodRegion.language(null)).isEmpty();
+        assertThat(FoodRegion.language("??")).isEmpty();
+    }
+
+    @Test
     void theCountryOfTheFirstLanguageDecides() {
         assertThat(FoodRegion.of("en-US", Optional.empty())).contains("US");
         assertThat(FoodRegion.of("tr-TR,tr;q=0.9,en;q=0.8", Optional.empty())).contains("TR");

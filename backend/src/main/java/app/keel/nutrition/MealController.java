@@ -15,6 +15,8 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.http.HttpHeaders;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
@@ -84,7 +86,8 @@ class MealController {
     }
 
     @PostMapping("/v1/meals")
-    ResponseEntity<Meal> log(AccountId account, @RequestBody NewMeal meal) {
+    ResponseEntity<Meal> log(AccountId account, @RequestBody NewMeal meal,
+            @RequestHeader(name = HttpHeaders.ACCEPT_LANGUAGE, required = false) String acceptLanguage) {
         consent.require(account, ConsentKind.HEALTH_DATA);
         require(meal.clientId() != null && api.moment(meal.eatenAt()) && meal.slot() != null && (meal.items() == null) != (meal.repeatOf() == null));
         // A replay answers with what was stored (ADR-024), before anything is estimated or looked up again: the meal it
@@ -94,7 +97,7 @@ class MealController {
             return ResponseEntity.ok(view(replayed.get()));
         }
         List<FoodEstimator.EstimatedItem> items = meal.items() != null
-                ? estimator.estimate(account, meal.items()).items()
+                ? estimator.estimate(account, meal.items(), FoodRegion.language(acceptLanguage)).items()
                 // "Same as yesterday": the earlier meal's items as they were logged — only the user's own meals.
                 : store.find(account, meal.repeatOf()).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND)).items();
         LocalDate day = meal.eatenAt().atZone(zoneOf(account)).toLocalDate();
@@ -136,12 +139,13 @@ class MealController {
      * its local day). Nothing is deleted and logged again: the meal keeps its id and clientId.
      */
     @PatchMapping("/v1/meals/{id}")
-    Meal change(AccountId account, @PathVariable UUID id, @RequestBody MealChange change) {
+    Meal change(AccountId account, @PathVariable UUID id, @RequestBody MealChange change,
+            @RequestHeader(name = HttpHeaders.ACCEPT_LANGUAGE, required = false) String acceptLanguage) {
         consent.require(account, ConsentKind.HEALTH_DATA);
         require(change.items() != null || change.slot() != null || change.eatenAt() != null);
         require(change.eatenAt() == null || api.moment(change.eatenAt()));
         Optional<List<FoodEstimator.EstimatedItem>> items = change.items() == null ? Optional.empty()
-                : Optional.of(estimator.estimate(account, change.items()).items());
+                : Optional.of(estimator.estimate(account, change.items(), FoodRegion.language(acceptLanguage)).items());
         Optional<LocalDate> day = Optional.ofNullable(change.eatenAt()).map(at -> at.atZone(zoneOf(account)).toLocalDate());
         return store.update(account, id, items, Optional.ofNullable(change.slot()), Optional.ofNullable(change.eatenAt()), day)
                 .map(MealController::view).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
@@ -169,7 +173,8 @@ class MealController {
      * likely left, the most eaten first, a few at most. A day past its target offers none, and says nothing of it (U7).
      */
     @GetMapping("/v1/days/{day}/suggestions")
-    List<Suggestion> suggestions(AccountId account, @PathVariable LocalDate day) {
+    List<Suggestion> suggestions(AccountId account, @PathVariable LocalDate day,
+            @RequestHeader(name = HttpHeaders.ACCEPT_LANGUAGE, required = false) String acceptLanguage) {
         consent.require(account, ConsentKind.HEALTH_DATA);
         require(api.day(day));
         DayBudget.Balance left = budgetOf(account, day).left().kcal();
@@ -185,7 +190,7 @@ class MealController {
             if (fitting.size() == limits.suggestions()) {
                 break;
             }
-            estimated(account, candidate).filter(suggestion -> MealSuggestions.fits(suggestion.kcal(), left)).ifPresent(fitting::add);
+            estimated(account, candidate, FoodRegion.language(acceptLanguage)).filter(suggestion -> MealSuggestions.fits(suggestion.kcal(), left)).ifPresent(fitting::add);
         }
         return List.copyOf(fitting);
     }
@@ -197,7 +202,8 @@ class MealController {
      * Not tied to the day's target: it answers with no target, and past one (that is the day's suggestions).
      */
     @GetMapping("/v1/foods/recent")
-    List<Suggestion> recent(AccountId account, @RequestParam(required = false) MealStore.Slot slot) {
+    List<Suggestion> recent(AccountId account, @RequestParam(required = false) MealStore.Slot slot,
+            @RequestHeader(name = HttpHeaders.ACCEPT_LANGUAGE, required = false) String acceptLanguage) {
         consent.require(account, ConsentKind.HEALTH_DATA);
         LocalDate today = LocalDate.now(clock.withZone(zoneOf(account)));
         List<MealStore.Meal> eaten = store.days(account, today.minusDays(limits.suggestionDays()), today);
@@ -209,7 +215,7 @@ class MealController {
             if (shown.size() == limits.recentFoods()) {
                 break;
             }
-            estimated(account, candidate.foodId(), candidate.amount()).ifPresent(shown::add);
+            estimated(account, candidate.foodId(), candidate.amount(), FoodRegion.language(acceptLanguage)).ifPresent(shown::add);
         }
         return List.copyOf(shown);
     }
@@ -220,7 +226,8 @@ class MealController {
      * only the meals had in that slot count ("Usually at breakfast"): a slot nobody ate in has none.
      */
     @GetMapping("/v1/foods/frequent")
-    List<Suggestion> frequent(AccountId account, @RequestParam(required = false) MealStore.Slot slot) {
+    List<Suggestion> frequent(AccountId account, @RequestParam(required = false) MealStore.Slot slot,
+            @RequestHeader(name = HttpHeaders.ACCEPT_LANGUAGE, required = false) String acceptLanguage) {
         consent.require(account, ConsentKind.HEALTH_DATA);
         LocalDate today = LocalDate.now(clock.withZone(zoneOf(account)));
         List<MealStore.Meal> eaten = store.days(account, today.minusDays(limits.suggestionDays()), today);
@@ -230,19 +237,20 @@ class MealController {
             if (shown.size() == limits.recentFoods()) {
                 break;
             }
-            estimated(account, candidate).ifPresent(shown::add);
+            estimated(account, candidate, FoodRegion.language(acceptLanguage)).ifPresent(shown::add);
         }
         return List.copyOf(shown);
     }
 
     /** A usual amount as the database estimates it now; a food or recipe gone since (or now refused) is not offered. */
-    private Optional<Suggestion> estimated(AccountId account, MealSuggestions.Usual usual) {
-        return estimated(account, usual.foodId(), usual.amount());
+    private Optional<Suggestion> estimated(AccountId account, MealSuggestions.Usual usual, Optional<String> language) {
+        return estimated(account, usual.foodId(), usual.amount(), language);
     }
 
-    private Optional<Suggestion> estimated(AccountId account, String foodId, FoodEstimator.Amount amount) {
+    /** {@code language}: the suggestion is named in it where the names file has a name (K-1287), whatever name the meal was logged with. */
+    private Optional<Suggestion> estimated(AccountId account, String foodId, FoodEstimator.Amount amount, Optional<String> language) {
         try {
-            FoodEstimator.EstimatedItem item = estimator.estimate(account, List.of(new FoodEstimator.ItemRequest(foodId, amount))).items().getFirst();
+            FoodEstimator.EstimatedItem item = estimator.estimate(account, List.of(new FoodEstimator.ItemRequest(foodId, amount)), language).items().getFirst();
             return Optional.of(new Suggestion(item.foodId(), item.name(), item.amount(), item.kcal(), item.proteinG(), item.carbsG(), item.fatG()));
         } catch (ApiException gone) {
             return Optional.empty();

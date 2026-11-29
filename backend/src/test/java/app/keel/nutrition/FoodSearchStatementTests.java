@@ -61,6 +61,20 @@ class FoodSearchStatementTests {
     }
 
     @Test
+    void theNameInTheSearchersLanguageRanksThePoolAndTheBrandBonusReadsIt() {
+        // K-1287: the pool's coarse rank is the best of the own name and the name in the searcher's language.
+        FoodStore.Statement statement = FoodStore.statement(FoodSearchTerms.of("bal"),
+                new FoodStore.Searcher(Optional.empty(), Optional.of("TR"), Optional.of("tr")), false, 100, WEIGHTS, true);
+
+        assertThat(statement.params()).containsEntry("lang", "tr");
+        assertThat(statement.sql()).contains("left join nutrition.food_name fn on fn.food_id = matching.id and fn.lang = cast(:lang as text)")
+                .contains("nutrition.fold_text(fn.name) as folded_local").contains("when folded_local = cast(:whole as text)")
+                .contains("and spaced_local not like '% ' || cast(:firstLike as text) || '%' then cast(:brandBonus as int)");
+        assertThat(placeholders(statement.sql())).isEqualTo(statement.params().keySet());
+        assertThat(statement("bal", false).params()).as("no language").containsEntry("lang", "");
+    }
+
+    @Test
     void aTypoIsAskedForOnlyOnTheSecondRead() {
         FoodStore.Statement exact = statement("bananna", false);
         FoodStore.Statement typos = statement("bananna", true);

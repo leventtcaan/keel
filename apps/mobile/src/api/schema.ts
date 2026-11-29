@@ -440,7 +440,9 @@ export interface paths {
          * @description A POST so the search words stay out of URLs and access logs (V3). Forgiving: a prefix, a plural ("eggs") and a
          *     small typo ("bananna") all find the food. Best first: the food itself for a generic word ("egg", "rice"), the
          *     product for a brand word, the user's own and the most logged foods ahead of the rest, and the foods of the user's
-         *     region first (from `Accept-Language`, e.g. `en-US`; without it, from the profile's time zone; else no preference).
+         *     region first (from `Accept-Language`, e.g. `en-US`; without it, from the profile's time zone; else no preference);
+         *     another region's products after those and after the generic foods (K-1325). A generic food is found by its
+         *     names in every language ("bal" finds honey) and named in the language of `Accept-Language` (K-1287).
          */
         post: operations["searchFoods"];
         delete?: never;
@@ -482,7 +484,9 @@ export interface paths {
         /**
          * Match food and amounts to the database and answer ranges (U1, U5); nothing is stored
          * @description The estimate comes from the database, never from a language model's numbers. When one item dominates the
-         *     range, `question` asks the one thing that would narrow it (at most one question).
+         *     range, `question` asks the one thing that would narrow it (at most one question). Each item is named in the
+         *     language of `Accept-Language` where the names file has a name (K-1287); a logged meal (`POST /v1/meals`,
+         *     `PATCH /v1/meals/{id}`) stores that name, and the recent, frequent and day suggestions are named the same way.
          */
         post: operations["estimateFood"];
         delete?: never;
@@ -645,7 +649,7 @@ export interface paths {
         };
         /**
          * The foods the user starred, newest star first
-         * @description CONSENT_REQUIRED without the HEALTH_DATA consent; a food gone from the database is left out.
+         * @description CONSENT_REQUIRED without the HEALTH_DATA consent; a food gone from the database is left out. Named in the language of `Accept-Language` (K-1287).
          */
         get: operations["listFavoriteFoods"];
         put?: never;
@@ -665,7 +669,7 @@ export interface paths {
         };
         /**
          * One food with its portions (to change the portion of a logged item)
-         * @description A database food, or the user's own ("own:<id>"). NOT_FOUND for a food that is not there, and for another user's own food.
+         * @description A database food, or the user's own ("own:<id>"). NOT_FOUND for a food that is not there, and for another user's own food. Named in the language of `Accept-Language` (K-1287).
          */
         get: operations["getFood"];
         put?: never;
@@ -2440,6 +2444,7 @@ export interface components {
         Food: {
             /** @description The database's identifier (USDA FoodData Central, ADR-008; Open Food Facts, ADR-088). */
             id: string;
+            /** @description The food's name in the request's language where the project's names file has one (K-1287, ADR-100), else its own name (a product's as on its label). */
             name: string;
             brand?: string;
             per100g: components["schemas"]["Nutrients"];

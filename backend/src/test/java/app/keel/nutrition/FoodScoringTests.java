@@ -145,6 +145,30 @@ class FoodScoringTests {
     }
 
     @Test
+    void aFoodIsScoredByTheBestOfItsNames() {
+        // K-1287: USDA's Honey named "Bal" in Turkish is the thing "bal" asks for, ahead of every name that only starts with it.
+        java.util.List<String> honey = java.util.List.of("Honey", "Bal", "süzme bal");
+        FoodSearchTerms bal = FoodSearchTerms.of("bal");
+
+        assertThat(FoodScoring.best(honey, null, "SR_LEGACY", false, false, bal, SETTINGS, WEIGHTS))
+                .isGreaterThan(score("bal", "Balsamic vinegar", null, "SR_LEGACY"))
+                .isGreaterThan(FoodScoring.score("Çiçek Balı", "Balparmak", "BRANDED", true, bal, SETTINGS, WEIGHTS));
+        assertThat(FoodScoring.best(honey, null, "SR_LEGACY", false, false, FoodSearchTerms.of("honey"), SETTINGS, WEIGHTS))
+                .isEqualTo(score("honey", "Honey", null, "SR_LEGACY"));
+    }
+
+    @Test
+    void aBrandThatRepeatsTheFoodWordEarnsNoBrandBonus() {
+        // ADR-100 #2b (moved to K-1287): "Honey (Rice's Honey, LLC)" was put ahead of USDA's Honey by the brand bonus; the word names the food.
+        double repeating = score("honey", "Honey", "Rice's Honey, LLC", "BRANDED");
+        double plain = score("honey", "Honey", "Acme", "BRANDED");
+
+        assertThat(repeating).isCloseTo(plain, org.assertj.core.data.Offset.offset(1e-9));
+        assertThat(score("honey", "Honey", null, "SR_LEGACY")).isGreaterThan(repeating);
+        assertThat(FoodScoring.brandNamed(java.util.List.of("Greek Yogurt, Strawberry"), "chobani", "chobani")).as("a brand word still wins").isTrue();
+    }
+
+    @Test
     void aQueryWordThatNamesFoodsIsKnownAndAMisspellingIsNot() {
         // K-1286, ADR-100 #2a: "pide" is a word of the generic foods found, so "Pie" is not offered as its look-alike; "chiken" is one junk name's word.
         assertThat(FoodScoring.knownWords(FoodSearchTerms.of("pide"), java.util.List.of("Kıymalı pide", "Kiymali Mini Pide", "Pide, cheese"), 2))
