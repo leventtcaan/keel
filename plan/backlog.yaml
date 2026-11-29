@@ -6970,6 +6970,22 @@ tasks:
       - "Ayarlar › veri kaynakları satırı bağlantıyı gösterir (test)"
     tests: ["./gradlew test", "jest"]
     refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md", "plan/kararlar/ADR-088-open-food-facts.md"]
+  - id: K-1290
+    title: "Abonelik ekranı örnekleri kişinin kendi verisi gibi okunuyordu"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: XS
+    status: done
+    depends_on: []
+    issue: 893
+    why: "Levent 30 Kas: plan ekranında 'kilon 3 haftadır yerinde' olmayan verisiyle göründü. WeightExample ikinci şahıs ve 'Bu haftanın kararı' başlığıyla, kişinin biriminde; tek ayırt edici küçük Örnek etiketi (U1, U3; Apple 3.1.2, 2.3.1)"
+    acceptance:
+      - "Örneklerin görünen satırları your / this week ve kilon / antrenmanın / senin / bu hafta demez (test)"
+      - "Sesli etiket 'Example, not your data' / 'Örnek, senin verin değil' ile başlar (test)"
+      - "Gerçek veri kahramanları (ReadyCallHero, YourPlanCard) aynen"
+    tests: ["jest"]
+    refs: ["docs/anayasa.md"]
 
   - id: K-1291
     title: "Ayarlar › Abonelik: aboneliğin açtıkları adıyla görünür"

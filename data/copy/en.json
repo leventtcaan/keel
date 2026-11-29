@@ -3377,9 +3377,9 @@
       "tag": "Example",
       "arrow": "→",
       "weight": {
-        "label": "Example of a weekly call: your weight has held for 3 weeks, so 250 kcal less a day",
-        "eyebrow": "This week's call",
-        "title": "Your weight has held for 3 weeks",
+        "label": "Example, not your data: weight held for 3 weeks, so the call is 250 kcal less a day",
+        "eyebrow": "A sample week",
+        "title": "Weight held for 3 weeks",
         "change": "{change} in 3 weeks",
         "call": "The call",
         "step": "250 kcal less a day"
@@ -3393,7 +3393,7 @@
         "to": "180 × 8",
         "unit": "kg",
         "spoken": "Set 2 of 3, from 180 × 7 to 180 × 8 kg.",
-        "why": "Your last session: 180 kg × 7.",
+        "why": "Last session: 180 kg × 7.",
         "step": "Aim for one more rep."
       }
     },
