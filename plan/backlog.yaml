@@ -7292,7 +7292,7 @@ tasks:
     module: decision
     type: feature
     size: L
-    status: in_progress
+    status: doing
     depends_on: []
     why: "ADR-110 #3-#4 ve Ek 1 (Levent, 30 Kas, 1.0.1): kişi önerilen hedefi değiştiremiyor; geri alma planBefore'u olduğu gibi yazıyor, adım geçmişi yalnız kararlardan kuruluyor"
     acceptance:
@@ -7314,7 +7314,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: in_progress
+    status: doing
     depends_on: [K-1310]
     why: "ADR-110 #2 ve #4 (Levent, 30 Kas, B · hedefler satırı): uygulamaya yabancı biri hedefini sayının göründüğü yerden değiştirebilmeli"
     acceptance:
