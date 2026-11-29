@@ -205,6 +205,10 @@ keel:
       # (k-anonymity style), a product choice, not a research value: no source in arastirma/; it lives here with the other search
       # weights, not in data/parameters (those are the engine's, each tied to a research anchor, ParameterProvenanceTests).
       popularity-min-accounts: 20
+      # A query word held whole by at least this many GENERIC foods (not products) among the exact finds is a word of food names, not a typo
+      # (K-1286, ADR-100 #2a): no look-alike is read or scored for it ("pide", the dish "Kıymalı pide", is not "Pie"; "chiken" in forty
+      # products' names is still a typo of "chicken"). A product choice tuned on the evaluation set (K-1285), no research value.
+      typo-known-word-hits: 1
       # The text score read off every word of the query (K-1208, FoodScoring; the weights are product choices tuned on FoodScoringTests and
       # FoodUsSearchTests, no source gives a number, tag "urun"). Per query word: the same word 20, a word it starts 8, somewhere inside a
       # word 2, a look-alike (at most min(2, letters / 4) edits) 6 and 30 off. Name: first word is the query's first 24, USDA's headline

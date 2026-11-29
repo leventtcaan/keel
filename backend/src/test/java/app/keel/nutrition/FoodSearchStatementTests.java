@@ -43,6 +43,15 @@ class FoodSearchStatementTests {
     }
 
     @Test
+    void aKnownWordIsNotAskedAboutForTypos() {
+        // K-1286: "pide" named enough exact finds; the typo read asks only about the other word.
+        FoodStore.Statement statement = FoodStore.statement(FoodSearchTerms.of("pide chiken").withKnown(Set.of(0)), US, true, 100, WEIGHTS);
+
+        assertThat(statement.sql()).doesNotContain(":t0").contains("cast(:t1 as text) <% f.search_text");
+        assertThat(placeholders(statement.sql())).isEqualTo(statement.params().keySet());
+    }
+
+    @Test
     void aTypoIsAskedForOnlyOnTheSecondRead() {
         FoodStore.Statement exact = statement("bananna", false);
         FoodStore.Statement typos = statement("bananna", true);

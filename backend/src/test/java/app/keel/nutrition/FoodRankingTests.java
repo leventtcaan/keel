@@ -95,10 +95,11 @@ class FoodRankingTests {
 
     @Test
     void weightsThatCannotRankAreRefusedAtStart() {
-        assertThatThrownBy(() -> new FoodRanking.Weights(20, 25, 30, 15, 8, 5, 4, 100, 0.45, 0)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new FoodRanking.Weights(0, 25, 30, 15, 8, 5, 4, 100, 0.45, 20)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new FoodRanking.Weights(20, 25, 30, 15, 8, 5, 4, 0, 0.45, 20)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new FoodRanking.Weights(20, 25, 30, 15, 8, 5, 4, 100, 0, 20)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new FoodRanking.Weights(20, 25, 30, 15, 8, -1, 4, 100, 0.45, 20)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new FoodRanking.Weights(20, 25, 30, 15, 8, 5, 4, 100, 0.45, 0, 2)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new FoodRanking.Weights(0, 25, 30, 15, 8, 5, 4, 100, 0.45, 20, 2)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new FoodRanking.Weights(20, 25, 30, 15, 8, 5, 4, 0, 0.45, 20, 2)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new FoodRanking.Weights(20, 25, 30, 15, 8, 5, 4, 100, 0, 20, 2)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new FoodRanking.Weights(20, 25, 30, 15, 8, -1, 4, 100, 0.45, 20, 2)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new FoodRanking.Weights(20, 25, 30, 15, 8, 5, 4, 100, 0.45, 20, 0)).as("typo-known-word-hits").isInstanceOf(IllegalArgumentException.class);
     }
 }

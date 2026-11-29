@@ -63,11 +63,17 @@ public final class SearchEvaluation {
         int limit = binder.bind("keel.nutrition.default-search-results", Integer.class).get();
         List<Case> all = read(cases);
 
-        Map<Integer, List<Found>> exact = run(host, all, weights, false);
+        Map<Integer, List<Found>> exact = run(host, all.stream().map(c -> FoodSearchTerms.of(c.q())).toList(), all, weights, false);
+        // As FoodStore.search: the words the generic exact finds hold whole are known, no typo is read or scored for them.
+        List<FoodSearchTerms> read = new ArrayList<>();
+        for (int i = 0; i < all.size(); i++) {
+            FoodSearchTerms terms = FoodSearchTerms.of(all.get(i).q());
+            read.add(terms.withKnown(FoodScoring.knownWords(terms, exact.get(i).stream().filter(f -> !"BRANDED".equals(f.source())).map(Found::name).toList(), weights.typoKnownWordHits())));
+        }
         List<Integer> needTypos = new ArrayList<>();
         for (int i = 0; i < all.size(); i++) {
             Case c = all.get(i);
-            FoodSearchTerms terms = FoodSearchTerms.of(c.q());
+            FoodSearchTerms terms = read.get(i);
             double best = exact.get(i).stream().mapToDouble(f -> score(f, c, terms, scoring, weights)).max().orElse(0);
             boolean worth = java.util.stream.IntStream.range(0, terms.words().size()).anyMatch(terms::fuzzy);
             if (worth && (exact.get(i).size() < scoring.typoBelowExactHits() || best < scoring.typoWeakScore())) {
@@ -75,7 +81,7 @@ public final class SearchEvaluation {
             }
         }
         Map<Integer, List<Found>> typos = needTypos.isEmpty() ? Map.of()
-                : run(host, needTypos.stream().map(all::get).toList(), weights, true).entrySet().stream()
+                : run(host, needTypos.stream().map(read::get).toList(), needTypos.stream().map(all::get).toList(), weights, true).entrySet().stream()
                         .collect(java.util.stream.Collectors.toMap(e -> needTypos.get(e.getKey()), Map.Entry::getValue));
 
         StringBuilder out = new StringBuilder("# Food search evaluation\n\n");
@@ -83,7 +89,7 @@ public final class SearchEvaluation {
         Map<String, int[]> tally = new LinkedHashMap<>();
         for (int i = 0; i < all.size(); i++) {
             Case c = all.get(i);
-            FoodSearchTerms terms = FoodSearchTerms.of(c.q());
+            FoodSearchTerms terms = read.get(i);
             Map<String, Found> pool = new LinkedHashMap<>();
             Set<String> names = new HashSet<>();
             for (Found f : concat(exact.get(i), typos.getOrDefault(i, List.of()))) {
@@ -136,12 +142,12 @@ public final class SearchEvaluation {
     }
 
     /** Every case's pool, as the database cuts it, in one psql session (read only, with a time limit per statement). */
-    private static Map<Integer, List<Found>> run(String host, List<Case> cases, FoodRanking.Weights weights, boolean typos) throws IOException, InterruptedException {
+    private static Map<Integer, List<Found>> run(String host, List<FoodSearchTerms> terms, List<Case> cases, FoodRanking.Weights weights, boolean typos) throws IOException, InterruptedException {
         StringBuilder script = new StringBuilder("set default_transaction_read_only = on;\nset statement_timeout = '60s';\n");
         for (int i = 0; i < cases.size(); i++) {
             Case c = cases.get(i);
             FoodStore.Searcher searcher = new FoodStore.Searcher(Optional.empty(), Optional.ofNullable(c.region()));
-            FoodStore.Statement statement = FoodStore.statement(FoodSearchTerms.of(c.q()), searcher, typos, weights.pool(), weights, true);
+            FoodStore.Statement statement = FoodStore.statement(terms.get(i), searcher, typos, weights.pool(), weights, true);
             String sql = render(statement).replace("select id, name, brand, source, region, kcal, protein_g, carbs_g, fat_g, grams_per_ml, score from (",
                     "select concat_ws(chr(31), id, " + flat("name") + ", " + flat("coalesce(brand, '')") + ", source, region) from (");
             script.append("\\echo '").append(MARK).append(i).append("'\n");

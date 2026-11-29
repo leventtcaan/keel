@@ -85,8 +85,6 @@ class FoodStore {
         }
         int pool = Math.max(limit, weights.pool());
         String region = searcher.region().orElse(NO_REGION);
-        java.util.function.ToDoubleFunction<Row> text = row -> FoodScoring.score(row.food().name(), row.food().brand(), row.source(),
-                !region.isEmpty() && row.region().equals(region), terms, scoring, weights);
         // One food once: the same folded name and brand is one row, and the id the user logged comes first (their logs, then the pool).
         Map<String, Row> rows = new LinkedHashMap<>();
         java.util.Set<String> names = new java.util.HashSet<>();
@@ -99,11 +97,17 @@ class FoodStore {
         List<Row> exact = candidates(terms, searcher, false, pool, folded);
         exact.forEach(add);
         made.forEach(food -> rows.put(food.id(), new Row(food, "BRANDED", NO_REGION, true)));
-        boolean typoWorthLookingFor = java.util.stream.IntStream.range(0, terms.words().size()).anyMatch(terms::fuzzy);
+        // A word that generic foods among the exact finds hold whole is a word of food names, not a typo (K-1286): no look-alike is read or
+        // scored for it. Products do not count: forty products spelled "chiken" do not make it a word.
+        FoodSearchTerms read = terms.withKnown(FoodScoring.knownWords(terms,
+                exact.stream().filter(row -> !"BRANDED".equals(row.source())).map(row -> row.food().name()).toList(), weights.typoKnownWordHits()));
+        java.util.function.ToDoubleFunction<Row> text = row -> FoodScoring.score(row.food().name(), row.food().brand(), row.source(),
+                !region.isEmpty() && row.region().equals(region), read, scoring, weights);
+        boolean typoWorthLookingFor = java.util.stream.IntStream.range(0, read.words().size()).anyMatch(read::fuzzy);
         // Typos are looked for (a costly read) when the exact search found few foods, or none that answers the query well.
         boolean exactIsPoor = exact.size() < scoring.typoBelowExactHits() || exact.stream().mapToDouble(text).max().orElse(0) < scoring.typoWeakScore();
         if (typoWorthLookingFor && exactIsPoor) {
-            typos(terms, searcher, pool, folded).forEach(add);
+            typos(read, searcher, pool, folded).forEach(add);
         }
         List<String> ids = List.copyOf(rows.keySet());
         Set<String> starred = favorites(ids, searcher.account());
