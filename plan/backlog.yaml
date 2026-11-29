@@ -7294,3 +7294,71 @@ tasks:
       - "Simülatörde önce/sonra Levent'e"
     tests: ["jest", "simülatör"]
     refs: ["plan/kararlar/ADR-110-gunler-ve-kendi-hedefin.md", "prototip/gorsel-yon/hedef-gunler/gunler-yonler.jpg"]
+
+  - id: K-1320
+    title: "Bildirim: antrenman ve check-in tarihli planlanır, o gün seans bittiyse antrenman çalmaz; her bildirim kendi yerini açar"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: M
+    status: todo
+    depends_on: []
+    why: "ADR-120 #1-#2 (Levent, 30 Kas, B): haftalık tetikleyici seans yapılmış günde de çalıyor; check-in 'Open Next Call' diyor ama hiçbir yere gitmiyor"
+    acceptance:
+      - "Antrenman ve check-in plan_days_ahead gün tarihli kurulur; haftalık tetikleyici kalmaz (test)"
+      - "Bugün bitmiş bir seans varsa bugünün antrenman bildirimi yok, yarınki var (test)"
+      - "Her türün opens'ı: training /train, check_in /check-in, quiet /, walk /walk, meal /meal?slot (test); listede olmayan veri hiçbir yeri açmaz (test)"
+      - "Mola, durum ve ilk karar günü kuralları aynen geçer (mevcut testler)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-120-bildirimler-ogrenen-ritim.md", "plan/kararlar/ADR-036-bildirimler.md"]
+
+  - id: K-1321
+    title: "Bildirim: antrenman saati seanslardan öğrenilir; Your routine saati ve günleri söyler, kişi kendi saatini koyabilir"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1320]
+    why: "ADR-120 #3-#4: saati yazan ekran yok, herkese 17:30; 'Your routine' yalnız metin"
+    acceptance:
+      - "Son 28 günün bitmiş seanslarının başlangıç medyanı, en az 3 seans; öncelik kendi saati › öğrenilen › profil › varsayılan (test)"
+      - "Your routine: saat + günler + kaynağı (learned / default / yours), saat seçici, 'Learn from my sessions', cümle aynen (test)"
+      - "Kendi saati telefonda; çıkışta silinir (test)"
+      - "Simülatörde önce/sonra"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-120-bildirimler-ogrenen-ritim.md"]
+
+  - id: K-1322
+    title: "Bildirim: tartı geride kalınca kendi sabahı, öğrenilmiş tartı saatinde; antrenmandaki tartı satırı kalkar"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: todo
+    depends_on: [K-1320]
+    why: "ADR-120 #5: tartı satırı akşam antrenman bildirimine biniyordu, sabah tartısına geç"
+    acceptance:
+      - "Yetişebilir ve geride iken bloğun check-in öncesi sabahları, o gün tartılmadıysa, öğrenilmiş saatte (yoksa 08:00) tek bildirim (test)"
+      - "Yeterli, kısa hafta, çağrı yok: bildirim yok (test); dokununca /weigh-in (test)"
+      - "Antrenman bildiriminde tartı satırı yok (test, ADR-120 Ek değişikliği K1 listesinde)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-120-bildirimler-ogrenen-ritim.md", "plan/kararlar/ADR-089-ilk-haftalar-tarti-sayaci.md"]
+
+  - id: K-1323
+    title: "Bildirim: plan ekranında tek teklif bütün türleri açar; açılmadıysa provisional; ilk seans sonunda kilit ekranı teklifi; öğün metni bilgi verir"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1320]
+    why: "ADR-120 #6-#8: tek onboarding teklifi yalnız check-in'i açıyor, rıza yoksa hiç yok"
+    acceptance:
+      - "Plan ekranı anahtarı bütün türleri açar, rıza olmadan da görünür (test)"
+      - "Onboarding bitince anahtar kapalıysa ve daha önce istenmediyse allowProvisional ile istenir, sayfa yok (test)"
+      - "İlk bitmiş seansta, izin provisional ise bir kez kilit ekranı teklifi; tam izin istenir (test)"
+      - "Öğün metni görev buyurmaz; Ayarlar satırı türleri doğru sayar (test)"
+      - "Simülatörde önce/sonra"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-120-bildirimler-ogrenen-ritim.md"]
