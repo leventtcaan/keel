@@ -131,8 +131,14 @@ public final class SearchEvaluation {
     }
 
     private static double score(Found f, Case c, FoodSearchTerms terms, FoodScoring.Settings scoring, FoodRanking.Weights weights) {
-        return FoodScoring.score(f.name(), f.brand().isEmpty() ? null : f.brand(), f.source(), c.region() != null && c.region().equals(f.region()), terms,
-                scoring, weights);
+        String region = region(c);
+        return FoodScoring.score(f.name(), f.brand().isEmpty() ? null : f.brand(), f.source(), region != null && region.equals(f.region()),
+                region != null && "BRANDED".equals(f.source()) && !f.region().isEmpty() && !region.equals(f.region()), terms, scoring, weights);
+    }
+
+    /** The region the app's search reads for the case: only a region the database has foods for (FoodRegion.KNOWN); "GB" is none today. */
+    private static String region(Case c) {
+        return c.region() != null && FoodRegion.KNOWN.contains(c.region()) ? c.region() : null;
     }
 
     private static List<Found> concat(List<Found> a, List<Found> b) {
@@ -146,7 +152,7 @@ public final class SearchEvaluation {
         StringBuilder script = new StringBuilder("set default_transaction_read_only = on;\nset statement_timeout = '60s';\n");
         for (int i = 0; i < cases.size(); i++) {
             Case c = cases.get(i);
-            FoodStore.Searcher searcher = new FoodStore.Searcher(Optional.empty(), Optional.ofNullable(c.region()));
+            FoodStore.Searcher searcher = new FoodStore.Searcher(Optional.empty(), Optional.ofNullable(region(c)));
             FoodStore.Statement statement = FoodStore.statement(terms.get(i), searcher, typos, weights.pool(), weights, true);
             String sql = render(statement).replace("select id, name, brand, source, region, kcal, protein_g, carbs_g, fat_g, grams_per_ml, score from (",
                     "select concat_ws(chr(31), id, " + flat("name") + ", " + flat("coalesce(brand, '')") + ", source, region) from (");

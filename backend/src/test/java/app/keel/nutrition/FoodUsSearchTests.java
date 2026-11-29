@@ -104,6 +104,19 @@ class FoodUsSearchTests {
     }
 
     @Test
+    void aProductOfAnotherRegionComesAfterEveryFoodOfTheUsersOwnButIsStillFound() throws Exception {
+        // K-1325 (product decision 30 Nov): a user in Turkey does not see an American product ahead of a Turkish one, however well its name matches;
+        // an American who wants the Turkish product still finds it, last. A generic food has no region of its own and is not pushed down.
+        food("ayran-us", "Ayran", "Brooklyn Brand", "BRANDED", "US", null, "40");
+        food("ayran-tr", "Ayranlı soğuk çorba", "Sütaş", "BRANDED", "TR", null, "40");
+        food("ayran-generic", "Ayran, yogurt drink", null, "FNDDS", "US", null, "40");
+
+        assertThat(ids(found("ayran", "tr-TR", account()))).as("a generic food is nobody's import").containsExactly("ayran-generic", "ayran-tr", "ayran-us");
+        assertThat(ids(found("ayran", "en-US", account()))).containsExactly("ayran-generic", "ayran-us", "ayran-tr");
+        assertThat(ids(found("ayran", null, account()))).as("no region: the text decides").containsExactly("ayran-generic", "ayran-us", "ayran-tr");
+    }
+
+    @Test
     void theUsersRegionComesFirst() throws Exception {
         assertThat(ids(found("kefir", "en-US", account()))).containsExactly("kefir-us", "kefir-tr");
         assertThat(ids(found("kefir", "tr-TR", account()))).containsExactly("kefir-tr", "kefir-us");

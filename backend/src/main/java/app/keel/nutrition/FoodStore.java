@@ -101,8 +101,10 @@ class FoodStore {
         // scored for it. Products do not count: forty products spelled "chiken" do not make it a word.
         FoodSearchTerms read = terms.withKnown(FoodScoring.knownWords(terms,
                 exact.stream().filter(row -> !"BRANDED".equals(row.source())).map(row -> row.food().name()).toList(), weights.typoKnownWordHits()));
+        // A product of another region than the user's comes after their region's foods and the generic ones (K-1325); a food the user made has none.
         java.util.function.ToDoubleFunction<Row> text = row -> FoodScoring.score(row.food().name(), row.food().brand(), row.source(),
-                !region.isEmpty() && row.region().equals(region), read, scoring, weights);
+                !region.isEmpty() && row.region().equals(region),
+                !region.isEmpty() && "BRANDED".equals(row.source()) && !row.region().isEmpty() && !row.region().equals(region), read, scoring, weights);
         boolean typoWorthLookingFor = java.util.stream.IntStream.range(0, read.words().size()).anyMatch(read::fuzzy);
         // Typos are looked for (a costly read) when the exact search found few foods, or none that answers the query well.
         boolean exactIsPoor = exact.size() < scoring.typoBelowExactHits() || exact.stream().mapToDouble(text).max().orElse(0) < scoring.typoWeakScore();
@@ -230,6 +232,7 @@ class FoodStore {
         params.put("brandBonus", weights.brandBonus());
         params.put("regionBonus", weights.regionBonus());
         params.put("region", searcher.region().orElse(NO_REGION));
+        params.put("foreignPenalty", weights.foreignProductPenalty());
         // Among the foods spelled alike, the likest first: the first word that may have a typo says how alike.
         String alike = "0";
         for (int i = 0; typos && i < terms.words().size(); i++) {
@@ -264,6 +267,7 @@ class FoodStore {
                            + case when source <> 'BRANDED' and word_rank <= 2 then cast(:genericBonus as int) else 0 end
                            + case when folded_brand <> '' and ' ' || folded_brand like '% ' || cast(:firstLike as text) || '%' then cast(:brandBonus as int) else 0 end
                            + case when region = cast(:region as text) then cast(:regionBonus as int) else 0 end
+                           - case when source = 'BRANDED' and cast(:region as text) <> '' and region <> cast(:region as text) then cast(:foreignPenalty as int) else 0 end
                            + (cast(:rankStep as int) * ({started})) / 2
                            + {alike} as score
                     from ranked)
