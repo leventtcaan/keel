@@ -18,7 +18,7 @@ import type { Draft } from './draft';
 import { finishOnboarding } from './finish';
 import { type Move, ownMove } from '@/train/trainData';
 
-import { walk } from './flow';
+import { startingWeightMoves } from './flow';
 import { weightsToSend } from './weights';
 
 type Schemas = components['schemas'];
@@ -130,8 +130,9 @@ export async function preparePlan(options: Options): Promise<Prepared> {
           : await answer(() => api.POST('/v1/program/generate', { body: { trainingDays: held.schedule.trainingDays } }));
       advance({ built: program });
     }
-    // Only a walk that asked for them sends them: an answer changed to "just starting" leaves no weights behind.
-    const weights = walk(draft).includes('weights') ? weightsToSend(draft.startingWeights, program) : [];
+    // A changed branch or program can leave answers from rows the current walk no longer asks.
+    const asked = new Set(startingWeightMoves(draft));
+    const weights = weightsToSend(draft.startingWeights, program).filter(({ exerciseId }) => asked.has(exerciseId));
     if (weights.length > 0) program = await answer(() => api.PUT('/v1/program/starting-weights', { body: { weights } }));
     advance({ program });
   }

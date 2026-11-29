@@ -7,7 +7,7 @@
 import * as path from 'node:path';
 
 import { AccessibilityInfo } from 'react-native';
-import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
@@ -32,7 +32,12 @@ const move = (id: string, kind: Schemas['Exercise']['kind']): Move => ({
   unilateral: false,
   setupFields: [],
 });
-const mockCatalog = [move('squat', 'COMPOUND'), move('bench_press', 'COMPOUND'), move('barbell_curl', 'ISOLATION')];
+const mockCatalog = [
+  move('squat', 'COMPOUND'), move('bench_press', 'COMPOUND'), move('barbell_curl', 'ISOLATION'),
+  { ...move('lat_pulldown', 'COMPOUND'), equipment: 'CABLE' as const },
+  { ...move('push_up', 'COMPOUND'), load: 'BODYWEIGHT' as const, equipment: 'BODYWEIGHT' as const },
+  { ...move('pull_up', 'COMPOUND'), load: 'BODYWEIGHT_PLUS_EXTERNAL' as const, equipment: 'BODYWEIGHT' as const },
+];
 
 const ok = (data: unknown) => ({ data, response: new Response(null, { status: 200 }) });
 /** The server keeps the program it is sent, each day with an id (PUT /v1/program). */
@@ -62,7 +67,7 @@ const mockServices = {
   queue: { record: jest.fn(async () => true), drain: jest.fn(async () => {}) },
   report: jest.fn(),
   withdrawHealthData: jest.fn(async () => {}),
-  consents: { remember: jest.fn(async () => {}) },
+  consents: { remember: jest.fn(async () => {}), held: jest.fn(async () => false) },
   units: { current: () => 'METRIC', keepOnPhone: jest.fn(async () => {}) },
   importFile: { pick: jest.fn(async () => null) },
   training: {
@@ -148,6 +153,44 @@ async function step(label: string, actionName: 'increment' | 'decrement', times 
 }
 const puts = () => mockApi.PUT.mock.calls.filter(([route]) => route === '/v1/program');
 const confirm = () => screen.getByRole('button', { name: t('onboarding.typeProgram.confirm') });
+
+test('working weights follow the program order, once per loaded move under its first day', async () => {
+  mockApi.PUT.mockImplementationOnce(async (_route, init) => {
+    const program = kept(init.body as Schemas['OwnProgram']);
+    const [upper, lower, ...rest] = program.days;
+    return ok({
+      ...program,
+      days: [upper, { ...lower, name: undefined }, ...rest],
+      review: { id: 'r1', notReviewedMoves: 0, suggestions: [], applied: [] },
+    });
+  });
+  const router = await toEditor();
+  await fireEvent.changeText(screen.getByLabelText(t('programEditor.dayName')), 'Upper');
+  await addMove('lat pulldown', 'lat_pulldown');
+  await addMove('bench press', 'bench_press');
+  await addMove('push-up', 'push_up');
+  await addMove('barbell curl', 'barbell_curl');
+  await press(t('programEditor.addDay'));
+  await addMove('bench press', 'bench_press');
+  await addMove('pull-up', 'pull_up');
+  await press(t('programEditor.addDay'));
+  await addMove('bench press', 'bench_press');
+  await press(t('onboarding.typeProgram.confirm'));
+  await press(t('onboarding.review.keep'));
+  await press(t('onboarding.healthData.notNow'));
+  await press(t('onboarding.consent.continueWithout'));
+  await press(t('onboarding.about.male'));
+  await press(t('onboarding.continue'));
+  await choose(t('onboarding.activity.ACTIVE'));
+
+  expect(router.getPathname()).toBe('/onboarding/weights');
+  expect(screen.getByRole('header', { name: t('onboarding.weights.title') })).toBeOnTheScreen();
+  expect(screen.getAllByRole('header').slice(1).map((header) => header.props.children)).toEqual(['Upper', day(2)]);
+  const unset = (id: string) => `${name(id)}, ${t('onboarding.weights.unset')}`;
+  const labelsIn = (id: string) => within(screen.getByTestId(`weights-day-${id}`)).getAllByRole('button').map((node) => node.props.accessibilityLabel);
+  expect(labelsIn('d0')).toEqual([unset('lat_pulldown'), unset('bench_press')]);
+  expect(labelsIn('d1')).toEqual([unset('pull_up')]);
+});
 
 test('#ob-own offers typing it in beside the import; it opens the editor with one empty day', async () => {
   const router = await toEditor();

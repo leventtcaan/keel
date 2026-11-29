@@ -10,6 +10,7 @@ import type { components } from '@/api/schema';
 import { useProblem } from '@/components/ProblemText';
 import { t } from '@/copy';
 import { useAppServices } from '@/services/ServicesProvider';
+import type { Move } from '@/train/trainData';
 
 import { sendWithOwnMoves } from './bringProgram';
 import { broughtProgram } from './draft';
@@ -19,11 +20,15 @@ type Schemas = components['schemas'];
 
 export function useSendOwnProgram() {
   const choose = useChoose('ownProgram');
-  return useSaveOwnProgram((program) => choose(broughtProgram(program)));
+  return useSaveOwnProgram((program, known) => {
+    // trainData.ownMove uses an empty name key for custom moves. Keep the catalog across the review.
+    const ownProgramCatalog = known.filter(({ nameKey }) => nameKey !== '').map(({ id, kind, load }) => ({ id, kind, load }));
+    choose({ ...broughtProgram(program), ownProgramCatalog });
+  });
 }
 
 /** Saves a confirmed own program from onboarding or Train. The caller chooses where to go once it is kept. */
-export function useSaveOwnProgram(onKept: (program: Schemas['Program']) => void) {
+export function useSaveOwnProgram(onKept: (program: Schemas['Program'], known: readonly Move[]) => void) {
   const { api, training, report } = useAppServices();
   const [saving, setSaving] = useState(false);
   const [problem, setProblem, occurrence] = useProblem();
@@ -31,13 +36,13 @@ export function useSaveOwnProgram(onKept: (program: Schemas['Program']) => void)
   const sending = useRef(false);
 
   /** `own`: the own moves' answers, in order; `build`: the program from their ids, in that order. */
-  async function send(own: Schemas['NewCustomExercise'][], build: (ids: string[]) => Schemas['OwnProgram'] | null): Promise<void> {
+  async function send(own: Schemas['NewCustomExercise'][], build: (ids: string[]) => Schemas['OwnProgram'] | null, known: readonly Move[]): Promise<void> {
     if (sending.current) return;
     sending.current = true;
     setSaving(true);
     setProblem(null);
     try {
-      onKept(await sendWithOwnMoves(api, (move) => training.saved(move), own, build));
+      onKept(await sendWithOwnMoves(api, (move) => training.saved(move), own, build), known);
     } catch (error) {
       const name = error instanceof Error ? error.name : 'Unknown';
       report({ name });

@@ -271,7 +271,24 @@
         "onboarding.weights.tap",
         ["onboarding.weights.skip", "onboarding.continue"]
       ],
-      "notFirstView": ["onboarding.weights.rowHint", "onboarding.weights.clear", "onboarding.weights.clearLabel", "units.kgUnit", "units.lbUnit"]
+      "notFirstView": ["onboarding.weights.rowHint", "onboarding.weights.clear", "onboarding.weights.clearLabel", "units.kgUnit", "units.lbUnit"],
+      "faces": [
+        {
+          "face": "own program, two days with one eligible lift each",
+          "keys": [
+            "onboarding.weights.title",
+            "onboarding.weights.why",
+            "programEditor.defaultName",
+            "exercises.lat_pulldown.name",
+            "onboarding.weights.unset",
+            "programEditor.defaultName",
+            "exercises.bench_press.name",
+            "onboarding.weights.unset",
+            "onboarding.weights.tap",
+            ["onboarding.weights.skip", "onboarding.continue"]
+          ]
+        }
+      ]
     },
     {
       "screen": "ob-preparing",
