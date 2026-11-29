@@ -52,6 +52,7 @@
     "settings.sources.off.licenseUrl",
     "projection.support.GB",
     "progress.targets.protein",
+    "dailyTargets.protein",
     "progress.targets.appleHealth"
   ]
 }

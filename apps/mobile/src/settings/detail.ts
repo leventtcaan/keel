@@ -10,6 +10,7 @@ import { t } from '@/copy';
  */
 export const DETAIL_PARTS = {
   goal: 'settings.profile.goal',
+  targets: 'dailyTargets.title',
   checkin: 'settings.profile.checkIn',
   height: 'settings.profile.height',
   activity: 'settings.profile.activity',
