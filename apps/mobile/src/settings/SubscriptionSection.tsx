@@ -19,6 +19,24 @@ import { Section } from './Section';
 import { useAction } from './useAction';
 
 type Subscription = components['schemas']['Subscription'];
+
+/**
+ * What a subscription opens, by name (ADR-101 #6, K-1291): ADR-096's map, only what works today. The coach and a meal from a photo
+ * are not listed: the model is off in production (K-1282), and the paywall names the coach only when the server sells it (K-1268).
+ */
+const OPENS = ['weeklyCall', 'charts', 'photos', 'walkMap'] as const;
+
+/** The list under the status: "keeps these open" while access lasts, "opens" without it; the same four things either way. */
+function Opens({ active }: { active: boolean }) {
+  const title = t(active ? 'settings.subscription.opens.titleActive' : 'settings.subscription.opens.titleNone');
+  return (
+    <ListGroup title={title} testID="group-subscription-opens">
+      {OPENS.map((key) => (
+        <ListRow key={key} label={t(`settings.subscription.opens.${key}`)} />
+      ))}
+    </ListGroup>
+  );
+}
 type Read = { state: 'loading' } | { state: 'ready'; subscription: Subscription } | { state: 'failed' };
 
 /** What the server keeps, in words: none, or the status with the day its access ends (or ended). */
@@ -35,6 +53,7 @@ export function stateWords(subscription: Subscription): string {
  * visible). It leaves the app, so it is a row with no chevron. No pause button: the App Store has no pause (ADR-057). Without
  * a subscription, the way to the plans. Restore always, where the store is in the build, as a text button under the list;
  * nothing is pressed under an account the server did not name. The free trial's reminder is in Settings › Reminders (K-1062).
+ * Under it, what the subscription opens, named (ADR-101 #6); nothing is listed while the subscription cannot be read.
  */
 export function SubscriptionSection() {
   const { api, purchases } = useAppServices();
@@ -108,6 +127,7 @@ export function SubscriptionSection() {
         {manageRow}
         {plansRow}
       </ListGroup>
+      <Opens active={subscription.active} />
       {restoreButton}
       {restoreWaiting && note(t('subscription.restoreWaiting'), 'text')}
       {problem !== null && <ProblemText style={[styles.note, { color: color.text }]}>{problem}</ProblemText>}

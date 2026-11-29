@@ -4,7 +4,7 @@
  * Apple's own page — no screen in between, no "are you sure", nothing to lose said (U7). Without a subscription, the way to
  * the plans; restore is always there.
  */
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
@@ -196,4 +196,42 @@ test('during a trial the reminder is not offered under Subscription: all the rem
 test('renewing: no reminder offer', async () => {
   await show(sub('ACTIVE', true));
   expect(screen.queryByRole('button', { name: t('subscription.reminder.ask') })).toBeNull();
+});
+
+// ADR-101 #6 (K-1291): what the subscription opens is named, never only felt. The list is ADR-096's map, only what works today:
+// no coach and no meal from a photo while the model is off, so neither is listed here (the paywall says the coach only when sold).
+const OPENS = ['weeklyCall', 'charts', 'photos', 'walkMap'].map((key) => t(`settings.subscription.opens.${key}`));
+
+test.each([
+  ['TRIAL', true],
+  ['ACTIVE', true],
+  ['CANCELLED', true],
+] as const)('%s: "Your subscription keeps these open" and each thing it opens', async (status, active) => {
+  await show(sub(status, active));
+  const group = screen.getByTestId('group-subscription-opens');
+  expect(within(group).getByText(t('settings.subscription.opens.titleActive'))).toBeOnTheScreen();
+  for (const words of OPENS) expect(within(group).getByText(words)).toBeOnTheScreen();
+  expect(within(group).queryByText(t('settings.subscription.opens.titleNone'))).toBeNull();
+});
+
+test.each([
+  ['never subscribed', { active: false, appUserId: ID }],
+  ['expired', sub('EXPIRED', false)],
+] as const)('%s: "A subscription opens" the same list, the plans one tap away', async (_name, subscription) => {
+  await show(subscription);
+  const group = screen.getByTestId('group-subscription-opens');
+  expect(within(group).getByText(t('settings.subscription.opens.titleNone'))).toBeOnTheScreen();
+  for (const words of OPENS) expect(within(group).getByText(words)).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: t('subscription.seePlans') })).toBeOnTheScreen();
+});
+
+test('the list never names the coach or a meal from a photo while the model is off', async () => {
+  await show(sub('ACTIVE', true));
+  const group = screen.getByTestId('group-subscription-opens');
+  expect(within(group).queryByText(/coach|photo of a meal|from a photo/i)).toBeNull();
+});
+
+test('the subscription cannot be read: no list (nothing is claimed)', async () => {
+  await show('offline');
+  expect(screen.queryByTestId('group-subscription-opens')).toBeNull();
 });

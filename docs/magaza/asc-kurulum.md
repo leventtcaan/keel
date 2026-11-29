@@ -97,7 +97,10 @@
    | Reference Name | `Next Call Monthly` | `Next Call Yearly` |
    | **Product ID** | `nextcall.premium.monthly` | `nextcall.premium.yearly` |
    | Subscription Duration | 1 Month | 1 Year |
-   | Price (ABD, USD) | **12.99** | **59.99** |
+   | Price (ABD, USD) | **9.99** | **39.99** |
+
+   1 Aralık 2026'dan beri (ADR-101): ABD $9.99 / $39.99, İngiltere £8.99 / £34.99, Türkiye ₺129,99 / ₺699,99 elle; diğer bölgeler ABD fiyatından eşitleme.
+   (Önce $12.99 / $59.99, ADR-012.)
 
    Fiyat: **Subscription Prices › Add Subscription Price** › ülke United States › fiyat. Apple diğer 174 mağaza için karşılaştırılabilir fiyatı vergi ve kura göre
    kendisi doldurur; istersen tek tek değiştirirsin. $12.99 ve $59.99'un fiyat listesinde olduğunu ASC'de gör `[doğrulanmadı: 800 fiyat noktası var, listeyi Apple göstermiyor]`.
