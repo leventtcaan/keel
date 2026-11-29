@@ -5,7 +5,12 @@ guncelleme: 2026-11-29
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
 
-## ▶ DEVAM NOKTASI (29 Kas akşam — 1.0.1 HAZIR: Levent telefonda bakar, sonra Submit)
+## ▶ DEVAM NOKTASI (29 Kas gece — 1.0.1'e K-1283 eklendi; Submit bekler)
+**Levent kararı → ADR-099 (KABUL):** programı belgeden içe aktarma 1.0.1'de: metinli PDF + fotoğraf/ekran görüntüsü, telefonda, LLM'siz; giriş onboarding + Antrenman.
+Kart K-1283 #884 (ayrı oturum önerildi). Bitince yeni production derlemesi (build 12'nin yerine) ASC'ye bağlanır; ASC metinleri ve görseller hazır.
+Levent'in örnek PDF'i repoya girmez (kişi adı, başkasının programı).
+
+## (önceki) ▶ DEVAM NOKTASI (29 Kas akşam — 1.0.1 HAZIR: Levent telefonda bakar, sonra Submit)
 **ASC (1.0.1, Prepare for Submission):** en-US + en-GB + tr yerelleri (metin, sürüm notu, 7'şer ekran görüntüsü 6.9"; eski 6.1" kareler taslaktan silindi),
 inceleme notu `docs/magaza/1.0.1.md`, derleme **1.0.1 (12)** bağlı (main e56a285b; api.getlure.xyz; TestFlight dahili testte). App Privacy değişmedi (Health, Fitness,
 User ID, Purchases, Product Interaction yeni durumu kapsıyor). Alt ajan bir kez yanlışlıkla "Add for Review"a bastı; ASC reddetti, gönderim yok (App Review
