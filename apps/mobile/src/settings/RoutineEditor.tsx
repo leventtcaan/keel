@@ -15,7 +15,7 @@ import { tokens } from '@/theme/tokens';
 import { useAction } from './useAction';
 
 /** The sentences offered to tap (copy `settings.reminders.cue.options.<id>`); the field below holds whichever is chosen or typed. */
-const SUGGESTIONS = ['afterWork', 'beforeWork', 'lunch', 'morning'] as const;
+const SUGGESTIONS = ['bagReady', 'shortCounts', 'planReady', 'gearOn'] as const;
 
 /**
  * Settings › Your routine (K-410, ADR-036, I1 C3; chips, K-1062): the page behind the reminders row. One line on what the
