@@ -1,5 +1,5 @@
 {
-  "about": "How a training program is read from a document on the phone (K-1283, ADR-099 Ek 1): the words a day's heading is written with, the patterns of a move's sets, reps and effort, and the spellings a move's name is matched by. Read by apps/mobile/src/import/documentRead.ts and documentDraft.ts. Patterns are JavaScript regular expressions, matched case-insensitively on text folded to plain letters (Turkish letters to their Latin base: ç c, ğ g, ı i, İ i, ö o, ş s, ü u). Cyrillic х is in the sets pattern because Vision reads a printed x so at times. Kept here, not in code (anayasa K2).",
+  "about": "How a training program is read from a document on the phone (K-1283, ADR-099 Ek 1): the words a day's heading is written with, the patterns of a move's sets, reps and effort, and the spellings a move's name is matched by. Read by apps/mobile/src/import/documentRead.ts and documentDraft.ts. Patterns are JavaScript regular expressions, matched case-insensitively on text folded to plain letters (Turkish letters to their Latin base: ç c, ğ g, ı i, İ i, ö o, ş s, ü u). Cyrillic х is in the sets pattern because Vision reads a printed x so at times. Kept here, not in code (anayasa K2). ADR-099 Ek 2 adds the formats people bring: tokens (notes a line carries, in the order they claim words), refuse (what the app cannot hold), chrome (not the program), heading vocabularies, and table header and cell patterns.",
   "weekdays": {
     "MONDAY": [
       "monday",
@@ -61,7 +61,7 @@
   "failure": "\\b(?:failure|fail|to failure|tukenis|tukenise kadar)\\b",
   "superset": "\\(?\\s*\\b(?:super\\s*-?\\s*set|superset|supers|ss)\\b\\s*\\)?",
   "pieceSeparators": "\\s*[/,;]\\s*",
-  "nameStrip": "^[\\s\\-–—•·*:.,;|()]+|[\\s\\-–—•·*:.,;|()]+$",
+  "nameStrip": "^[\\s\\-–—•·*:.,;|)]+|[\\s\\-–—•·*:.,;|(]+$",
   "spellings": {
     "dumbell": "dumbbell",
     "dumbel": "dumbbell",
@@ -140,5 +140,168 @@
   "ocrLanguages": [
     "tr-TR",
     "en-US"
-  ]
+  ],
+  "emptyGroup": "\\(\\s*\\)",
+  "dayLabelMore": [
+    "^\\d{1,2}\\s*\\.\\s*(?:{dayWord})\\b",
+    "^(?:week|hafta)\\s*\\d+\\s*[-,:]?\\s*(?:{dayWord})\\s*\\d+\\b"
+  ],
+  "splitLabels": {
+    "en": [
+      "push day",
+      "pull day",
+      "leg day",
+      "full body",
+      "upper body",
+      "lower body",
+      "push",
+      "pull",
+      "legs",
+      "leg",
+      "upper",
+      "lower",
+      "chest",
+      "back",
+      "shoulders",
+      "arms"
+    ],
+    "tr": [
+      "itis",
+      "cekis",
+      "bacak",
+      "gogus",
+      "sirt",
+      "omuz",
+      "arka kol",
+      "on kol",
+      "kol",
+      "ust vucut",
+      "alt vucut",
+      "tum vucut"
+    ]
+  },
+  "splitSuffix": "(?:\\s+[ab12])?",
+  "splitSeparator": "\\s*[&/+-]\\s*",
+  "restDays": [
+    "rest day",
+    "off day",
+    "dinlenme gunu",
+    "rest",
+    "off",
+    "dinlenme"
+  ],
+  "turkishWords": [
+    "gun"
+  ],
+  "rpeScaleTop": 10,
+  "chrome": [
+    "^\\d{1,2}:\\d{2}(?:\\s+(?:\\dg|lte|wi-?fi))?\\s+\\d{1,3}%$",
+    "(?:https?:\\/\\/|www\\.)\\S+",
+    "\\b[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+\\b",
+    "(?<![\\w@])@(?!rpe\\b|rir\\b)[a-z_][\\w.]*",
+    "(?<![\\d+])\\+?\\d(?:[\\s.-]?\\d){8,}(?!\\d)",
+    "(?<![\\d/])(?:\\d{1,2}[./]\\d{1,2}[./]\\d{2,4}|\\d{1,2}-\\d{1,2}-\\d{4}|\\d{4}-\\d{2}-\\d{2})(?![\\d/])",
+    "\\b(?:page|sayfa)\\s*\\d+(?:\\s*\\/\\s*\\d+)?\\b",
+    "^\\s*\\d{1,2}\\s*\\/\\s*\\d{1,2}\\s*$"
+  ],
+  "refuse": [
+    "(?<![\\d/.])5\\s*/\\s*3\\s*/\\s*1(?![\\d/])",
+    "\\bemom\\b",
+    "\\bmyo\\b|\\bdrop\\s*-?\\s*sets?\\b|rest\\s*-?\\s*pause|\\+\\s*\\d+\\s*\\+\\s*\\d+",
+    "→|->|=>|⇒",
+    "\\b(?:walk|run|liss|cardio|kardiyo|kosu|bisiklet|eliptik)\\b",
+    "(?<![\\p{L}\\d.,])\\d+(?:[.,]\\d+)?\\s*(?:kg|kilo|lbs|lb)\\s*[x×*х]\\s*\\d",
+    "\\d\\s*[x×*х]\\s*\\d+(?:\\s*[-–—]\\s*\\d+)?\\s*(?:minutes|minute|mins|min|dakika|dk|saniye|sn|seconds|second|secs|sec|s)\\b"
+  ],
+  "refuseWithoutSets": [
+    "amrap"
+  ],
+  "tokens": {
+    "listPrefix": "^\\s*\\d{1,2}\\s*[-.)]\\s+",
+    "groupPrefix": "^\\s*(?:([a-d])(\\d)|(\\d)([a-d]))(?![\\p{L}\\d])\\s*[.):-]?\\s*",
+    "restLabelled": "(?:\\brest(?:\\s*time)?|\\bdinlenme(?:\\s*suresi)?)\\s*:?\\s*\\d+(?:[.,]\\d+)?(?:\\s*[-–—]\\s*\\d+(?:[.,]\\d+)?)?\\s*(?:minutes|minute|mins|min|dakika|dk|saniye|sn|seconds|second|secs|sec|s)\\b",
+    "restBare": "(?<![\\p{L}\\d.,])\\d+(?:[.,]\\d+)?(?:\\s*[-–—]\\s*\\d+(?:[.,]\\d+)?)?\\s*(?:minutes|minute|mins|min|dakika|dk|saniye|sn|seconds|second|secs|sec|s)\\b",
+    "tempo": "\\btempo\\s*:?\\s*[\\dx](?:\\s*-\\s*[\\dx]){2,3}(?![\\d-])|(?<![\\p{L}\\d.,-])\\d(?:\\s*-\\s*[\\dx]){3}(?![\\d-])",
+    "rpe": "(?:@\\s*)?\\brpe\\s*(\\d+(?:[.,]\\d)?)(?:\\s*[-–—]\\s*(\\d+(?:[.,]\\d)?))?(?![\\d.,])",
+    "effortAfter": "\\b(\\d)(?:\\s*[-–—]\\s*(\\d))?\\s*(?:rir|rır)\\b",
+    "repsLeft": "\\b(\\d)(?:\\s*[-–—]\\s*(\\d))?\\s*tekrar\\s*cepte\\b",
+    "failureLeft": "\\btukenise\\s*(\\d)\\s*tekrar\\s*kala\\b",
+    "qualifiedEffort": "\\b(?:son\\s*set(?:te|i)?|last\\s*set)\\s*(?:to\\s*)?(?:failure|fail|tukenis(?:e\\s*kadar)?)\\b",
+    "load": "(?:@\\s*)?(?<![\\p{L}\\d.,])\\d+(?:[.,]\\d+)?\\s*(?:kg|kilo|lbs|lb)\\b|(?:@\\s*)?(?<![\\p{L}\\d.,])\\d{1,3}\\s*%(?:\\s*(?:of\\s*)?1\\s*rm)?",
+    "sides": "\\bher\\s+(?:kol|bacak)\\b|\\bper\\s+(?:side|leg|arm)\\b|\\beach(?:\\s+(?:side|leg|arm))?\\b",
+    "plus": "(?<=\\d)\\+(?!\\s*\\d)",
+    "pyramid": "(?<![\\p{L}\\d.,−-])(\\d{1,2})\\s*[x×*х]\\s*(\\d{1,3}(?:\\s*\\/\\s*\\d{1,3})+)(?![\\d/])",
+    "setRange": "(?<![\\p{L}\\d.,−-])(\\d{1,2})\\s*[-–—]\\s*(\\d{1,2})\\s*[x×*х]\\s*(\\d{1,3})(?:\\s*[-–—]\\s*(\\d{1,3}))?(?![\\d.,])",
+    "warmup": "(\\d{1,2}\\s*warm\\s*-?\\s*ups?)\\s*\\+\\s*(\\d{1,2})\\s*(?:working|work|main)(?:\\s*sets?)?\\s*[x×*х]\\s*(\\d{1,3})(?:\\s*[-–—]\\s*(\\d{1,3}))?(?![\\d.,])",
+    "setsWords": "(?<![\\p{L}\\d.,−-])(\\d{1,2})\\s*(?:sets?|seri)\\s*(?:of|x|×|\\*|х)?\\s*(\\d{1,3})(?:\\s*[-–—]\\s*(\\d{1,3}))?(?:\\s*(?:tekrar|tkr|reps?)\\b)?(?![\\d.,])",
+    "filler": "\\b(?:tekrar|tkr|reps?)\\b(?!\\s*cepte)"
+  },
+  "tableHeaders": {
+    "name": [
+      "exercise",
+      "exercises",
+      "egzersiz",
+      "hareket",
+      "movement",
+      "move"
+    ],
+    "sets": [
+      "sets",
+      "set",
+      "seri"
+    ],
+    "reps": [
+      "reps",
+      "rep",
+      "tekrar"
+    ],
+    "rir": [
+      "rir"
+    ],
+    "rpe": [
+      "rpe"
+    ],
+    "rest": [
+      "rest",
+      "dinlenme"
+    ],
+    "tempo": [
+      "tempo"
+    ],
+    "notes": [
+      "notes",
+      "note",
+      "not",
+      "notlar"
+    ],
+    "order": [
+      "order",
+      "#",
+      "no",
+      "sira"
+    ],
+    "load": [
+      "load",
+      "kg",
+      "weight",
+      "agirlik"
+    ],
+    "technique": [
+      "teknik / siddet",
+      "teknik",
+      "siddet"
+    ],
+    "previous": [
+      "previous",
+      "onceki"
+    ]
+  },
+  "weekHeader": "^(?:week|hafta)\\s*\\d+$",
+  "cells": {
+    "sets": "^\\d{1,2}$",
+    "reps": "^(\\d{1,3})(?:\\s*[-–—]\\s*(\\d{1,3}))?(?:\\s*\\/\\s*\\p{L}+)?$",
+    "effort": "^(\\d+)(?:\\s*[-–—]\\s*(\\d+))?$",
+    "order": "^(?:([a-d])\\s*(\\d)|(\\d)\\s*([a-d]))$",
+    "appSet": "^(?:(\\d{1,2})|(w))$"
+  }
 }

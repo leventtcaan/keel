@@ -16,7 +16,19 @@ type Weekday = components['schemas']['Weekday'];
 export type Effort = { rirMin: number; rirMax: number };
 
 /** A move read from a row: its name as written, its sets and rep range; `superset`: the group of moves done back to back. */
-export type ReadMove = { kind: 'move'; name: string; sets: number; reps: components['schemas']['RepRange']; effort?: Effort; superset?: number };
+/**
+ * `notes`: what the line adds that the program does not hold, each as written (a load, a rest, a tempo, a side, a pyramid's
+ * reps, a range of sets, an RPE turned into RIR): shown beside the move in the preview, never part of its name, never saved.
+ */
+export type ReadMove = {
+  kind: 'move';
+  name: string;
+  sets: number;
+  reps: components['schemas']['RepRange'];
+  effort?: Effort;
+  superset?: number;
+  notes?: string[];
+};
 /** A line of a day that is not a move the reader is sure of, as written: shown to the user, never guessed at (U3). */
 export type UnreadLine = { kind: 'unread'; text: string };
 export type ReadRow = ReadMove | UnreadLine;
