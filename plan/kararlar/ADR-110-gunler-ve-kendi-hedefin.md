@@ -83,14 +83,14 @@ sayısını sessizce silmesi ve adım değişikliğinin geçmiş haftaları yeni
 
 ## Sonuçlar
 - Olumlu: sayı göründüğü yerden değişir; motor ve kişi aynı sayıda buluşur; geri alma ve geçmiş uyum dürüst kalır.
-- Olumsuz: yeni göç (V67), yeni uç, motorun okuduğu üç yer (plan, protein uyumu, adım geçmişi) değişir; 1.0.1 yeni production derlemesi bekler.
+- Olumsuz: yeni göç (V68), yeni uç, motorun okuduğu üç yer (plan, protein uyumu, adım geçmişi) değişir; 1.0.1 yeni production derlemesi bekler.
 - İlk kontrolden önce kalori yazılamaz (en çok 7 gün); satır bunu söyler.
 
 ## Geri dönmenin maliyeti
 Orta: tablo ve uç kalır, arayüz satırı gizlenebilir; kişilerin koyduğu sayılar silinirse önerilene dönerler.
 
 ## Etkilenen
-`backend/.../decision` (DecisionService, CallStore, PlanTargets, WeekLogs, yeni OwnTargets), `V67__decision_own_targets.sql` (`target_change` + `own_target`), `contracts/openapi.yaml`,
+`backend/.../decision` (DecisionService, CallStore, PlanTargets, WeekLogs, yeni OwnTargets), `V68__decision_own_targets.sql` (`target_change` + `own_target`), `contracts/openapi.yaml`,
 `data/parameters/targets.yaml` (sınırlar), mobil `(tabs)/train.tsx`, `train/week.ts`, `edit-program`, `today/TodayBlock`/`TodayNumbers`,
 yeni `daily-targets` ekranı, `settings/YouSection.tsx`, `data/copy/*.json`. ADR-073 #4 (düzenleyici), ADR-077 #3 (Keep/Use), ADR-020 L-13, K-107, K-216.
 
