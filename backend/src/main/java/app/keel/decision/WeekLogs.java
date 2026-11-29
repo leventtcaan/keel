@@ -20,7 +20,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.TemporalAdjusters;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
@@ -48,9 +47,11 @@ class WeekLogs {
     private final StateStore states;
     private final PlannedSessions planned;
     private final TrainingStatusReader statuses;
+    private final OwnTargets ownTargets;
 
     WeekLogs(TrainingLog training, Measurements measurements, MealTotals meals, CallStore calls, StateStore states, PlannedSessions planned,
-            TrainingStatusReader statuses) {
+            TrainingStatusReader statuses, OwnTargets ownTargets) {
+        this.ownTargets = ownTargets;
         this.statuses = statuses;
         this.planned = planned;
         this.states = states;
@@ -168,27 +169,24 @@ class WeekLogs {
     private WeekTallies.Plan asked(AccountId account, ProfileFacts profile, CallStore.Plan plan, Optional<BigDecimal> bodyweight, int ageYears,
             Parameters parameters) {
         int proteinG = bodyweight.map(kg -> MacroTargets.proteinG(kg, Sex.valueOf(profile.sex().name()), ageYears, parameters)).orElse(0);
-        return new WeekTallies.Plan(planned.byWeek(account, profile), parameters.wholeNumber(ParameterKey.MIN_WEIGHINS_PER_WEEK), proteinG,
+        var ownProtein = ownTargets.overridesByDay(account, OwnTargets.Field.PROTEIN, profile.timeZone());
+        return new WeekTallies.Plan(planned.byWeek(account, profile), parameters.wholeNumber(ParameterKey.MIN_WEIGHINS_PER_WEEK),
+                day -> ownProtein.apply(day).orElse(proteinG),
                 stepTargets(account, plan, profile.timeZone(), parameters));
     }
 
     /**
      * The step target of each day: a step day is judged against the target in force that day, not today's (K-220
-     * review — else raising it would call the weeks before a miss). Changed only by applied calls; an undone one is as
-     * if never applied.
+     * review — else raising it would call the weeks before a miss). Applied calls move the suggested target, and the
+     * user's number takes precedence until it is cleared. An undone call is as if never applied.
      */
     Function<LocalDate, Integer> stepTargets(AccountId account, CallStore.Plan plan, ZoneId zone, Parameters parameters) {
-        List<CallStore.Call> changes = calls.all(account).stream()
-                .filter(call -> call.application() == CallStore.Application.APPLIED
-                        && !Objects.equals(call.planBefore().stepsPerDay(), call.planAfter().stepsPerDay()))
-                .sorted(Comparator.comparing(CallStore.Call::appliedAt)).toList();
-        if (changes.isEmpty()) {
-            int steps = PlanChange.steps(plan, parameters);
-            return day -> steps;
-        }
+        List<CallStore.PlanStep> changes = calls.planSteps(account).stream()
+                .filter(change -> !Objects.equals(change.before().stepsPerDay(), change.after().stepsPerDay())).toList();
         NavigableMap<LocalDate, Integer> from = new TreeMap<>();
-        changes.forEach(change -> from.put(change.appliedAt().atZone(zone).toLocalDate(), PlanChange.steps(change.planAfter(), parameters)));
-        int before = PlanChange.steps(changes.getFirst().planBefore(), parameters);
-        return day -> Optional.ofNullable(from.floorEntry(day)).map(Map.Entry::getValue).orElse(before);
+        changes.forEach(change -> from.put(change.appliedAt().atZone(zone).toLocalDate(), PlanChange.steps(change.after(), parameters)));
+        int before = PlanChange.steps(changes.isEmpty() ? plan : changes.getFirst().before(), parameters);
+        var ownSteps = ownTargets.overridesByDay(account, OwnTargets.Field.STEPS, zone);
+        return day -> ownSteps.apply(day).orElseGet(() -> Optional.ofNullable(from.floorEntry(day)).map(Map.Entry::getValue).orElse(before));
     }
 }

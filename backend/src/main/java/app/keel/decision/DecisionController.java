@@ -83,7 +83,7 @@ class DecisionController {
                     if (locked.contains(call.id())) {
                         return lockedView(call, nextCall, client);
                     }
-                    Map<String, Object> view = sent(call, latest, decisions, nextCall);
+                    Map<String, Object> view = sent(account, call, latest, nextCall);
                     decisions.trendRead(call).ifPresent(kg -> view.put("readTrendKg", kg));
                     return view;
                 }).toList(),
@@ -225,26 +225,21 @@ class DecisionController {
         if (decisions.locked(account, call)) {
             return lockedView(call, nextCall, client);
         }
-        return sent(call, decisions.latestId(account), decisions, nextCall);
-    }
-
-    private static Map<String, Object> sent(CallStore.Call call, Optional<UUID> latest) {
-        Map<String, Object> view = view(call);
-        view.put("declinable", DecisionService.declinable(call, latest.filter(call.id()::equals).isPresent()));
-        return view;
+        return sent(account, call, decisions.latestId(account), nextCall);
     }
 
     /**
      * As sent, with the day the next call opens (K-1024: the one function, not the engine's nextReview) and the first week's
      * watch days on the call that closes it (K-1000, ADR-077 #4).
      */
-    private Map<String, Object> sent(CallStore.Call call, Optional<UUID> latest, DecisionService decisions,
+    private Map<String, Object> sent(AccountId account, CallStore.Call call, Optional<UUID> latest,
             Function<CallStore.Call, LocalDate> nextCall) {
-        Map<String, Object> view = sent(call, latest);
+        Map<String, Object> view = view(call);
+        view.put("declinable", decisions.declinable(account, call, latest.filter(call.id()::equals).isPresent()));
         view.put("nextCallOn", nextCall.apply(call));
         decisions.observationDays(call).ifPresent(days -> view.put("observationDays", days));
         // What it changed, old to new, from the plan before and after it (K-1000); a hold of the load, the move it changes (K-1009).
-        view.put("changes", decisions.changes(call));
+        view.put("changes", decisions.changes(account, call));
         // The numbers it read, for the line under a call that changes nothing (K-1278).
         decisions.evidence(call).ifPresent(evidence -> view.put("evidence", evidence));
         view.put("reasons", decisions.withFacts(call, castReasons(view.get("reasons"))));

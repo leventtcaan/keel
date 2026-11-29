@@ -73,6 +73,9 @@ class OwnTargetsApiTests {
     @Autowired
     WeekLogs logs;
 
+    @Autowired
+    OwnTargetLimits limits;
+
     @Test
     void theDailyTargetsShowEachNumberInForceBesideTheEnginesSuggestion() throws Exception {
         AccountId account = onAPlanOf(2600);
@@ -142,11 +145,11 @@ class OwnTargetsApiTests {
     @Test
     void aNumberOutsideTheBoundsIsRefusedAndOneUnderTheRestingEstimateIsTheUsersToKeep() throws Exception {
         AccountId account = onAPlanOf(2600);
-        int min = parameters.forSex(Sex.MALE).wholeNumber(ParameterKey.OWN_TARGET_KCAL_MIN);
+        int min = limits.kcal().min();
 
         MvcTestResult tooLow = send(account, "PUT", "/v1/targets", Map.of("targetKcal", min - 1));
         assertThat(tooLow.getResponse().getStatus()).isEqualTo(400);
-        assertThat(map(tooLow)).containsEntry("code", "VALIDATION");
+        assertThat(map(tooLow)).containsEntry("code", "VALIDATION_FAILED");
         assertThat(send(account, "PUT", "/v1/targets", Map.of())).as("at least one field").matches(r -> r.getResponse().getStatus() == 400);
 
         Map<String, Object> daily = map(send(account, "PUT", "/v1/targets", Map.of("targetKcal", min)));
@@ -214,6 +217,19 @@ class OwnTargetsApiTests {
         send(lower, "PUT", "/v1/targets", Map.of("stepsPerDay", 2000));
         send(lower, "POST", "/v1/decisions/" + pending(lower, new Action.ChangeMovement(), 2600) + "/apply");
         assertThat((Map<String, Object>) map(send(lower, "GET", "/v1/targets/daily")).get("steps")).containsEntry("value", raised);
+    }
+
+    @Test
+    void aChangeOfDirectionPutsTheEnginesCaloriesBackInForce() throws Exception {
+        AccountId account = onAPlanOf(2600);
+        send(account, "PUT", "/v1/targets", Map.of("targetKcal", 2300));
+
+        assertThat(send(account, "PUT", "/v1/plan/direction", Map.of("goal", "BUILD_MUSCLE"))).hasStatusOk();
+
+        CallStore.Plan plan = store.plan(account).orElseThrow();
+        assertThat(plan.phase()).isEqualTo(Phase.BULK);
+        assertThat((Map<String, Object>) map(send(account, "GET", "/v1/targets/daily")).get("calories")).as("the new direction's number is the engine's")
+                .containsEntry("value", plan.targetKcal()).containsEntry("suggested", plan.targetKcal()).containsEntry("own", false);
     }
 
     @Test

@@ -53,6 +53,9 @@ class ContractTests {
             "ChangeValue.targetKcal",
             // A change of goal's plan target, old and new (K-1340, ADR-140 #4): the plan's target as a call would set it, not an estimate.
             "DirectionPreview.targetKcal",
+            // The user's own daily target, typed in, and the daily targets page's numbers (ADR-110): the plan's target, not an
+            // estimate; bmrKcal is the engine's resting floor its own calls never go under (SafetyNet BMR floor), a rule's threshold.
+            "OwnTargetsEdit.targetKcal", "DailyTargets.calories", "DailyTargets.bmrKcal",
             // A reason's calorie step, the call's own step (K-1000): a decision's step, not an estimate.
             "ReasonFacts.kcal",
             // A portion's single number on the logging screens (ADR-090 #5, K-1061): the middle of the range, the label value for a

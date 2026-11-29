@@ -1,0 +1,37 @@
+parameters:
+  - key: own_target_kcal_min
+    value: 800
+    unit: kcal_per_day
+    tag: urun
+    source: "plan/kararlar/ADR-110-gunler-ve-kendi-hedefin.md#Ek 1"
+    note: "Kişinin kendi kalori hedefinin alt sınırı: yazım hatasını durdurur. BMR altı uyarıyla kabul (ADR-110 #4); bu sınır BMR tabanı değildir."
+  - key: own_target_kcal_max
+    value: 6000
+    unit: kcal_per_day
+    tag: urun
+    source: "plan/kararlar/ADR-110-gunler-ve-kendi-hedefin.md#Ek 1"
+    note: "Kişinin kendi kalori hedefinin üst sınırı (yazım hatası)."
+  - key: own_target_protein_g_min
+    value: 30
+    unit: g_per_day
+    tag: urun
+    source: "plan/kararlar/ADR-110-gunler-ve-kendi-hedefin.md#Ek 1"
+    note: "Kişinin kendi protein hedefinin alt sınırı (yazım hatası)."
+  - key: own_target_protein_g_max
+    value: 400
+    unit: g_per_day
+    tag: urun
+    source: "plan/kararlar/ADR-110-gunler-ve-kendi-hedefin.md#Ek 1"
+    note: "Kişinin kendi protein hedefinin üst sınırı (yazım hatası)."
+  - key: own_target_steps_min
+    value: 1000
+    unit: steps_per_day
+    tag: urun
+    source: "plan/kararlar/ADR-110-gunler-ve-kendi-hedefin.md#Ek 1"
+    note: "Kişinin kendi adım hedefinin alt sınırı (yazım hatası)."
+  - key: own_target_steps_max
+    value: 50000
+    unit: steps_per_day
+    tag: urun
+    source: "plan/kararlar/ADR-110-gunler-ve-kendi-hedefin.md#Ek 1"
+    note: "Kişinin kendi adım hedefinin üst sınırı (yazım hatası)."

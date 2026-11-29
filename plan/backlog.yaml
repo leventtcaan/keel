@@ -7321,7 +7321,7 @@ tasks:
       - "Adım geçmişi elle değişikliklerle zaman sırasıyla kurulur: değişiklik geçmiş günlerin hedefini değiştirmez (test)"
       - "Elle kalori değişikliğinden sonra en son karar geri alınamaz ve reddedilemez (CONFLICT) (test)"
       - "BMR altı sayı kabul edilir; motorun kendi kararı BMR altına inmez (test); sınırlar parametre dosyasında (K2)"
-      - "V68 göçü target_change + own_target; dışa aktarma ve hesap silme bu tabloları kapsar (test)"
+      - "Göç (V67) target_change + own_target; dışa aktarma ve hesap silme bu tabloları kapsar (test)"
     tests: ["./gradlew test"]
     refs: ["plan/kararlar/ADR-110-gunler-ve-kendi-hedefin.md", "plan/kararlar/ADR-077-bu-hafta-ve-pazartesi-karari.md"]
 

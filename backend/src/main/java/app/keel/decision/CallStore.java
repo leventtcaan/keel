@@ -73,6 +73,12 @@ class CallStore {
         this.json = json;
     }
 
+    /** Serializes plan and target writes, also before the first plan exists. */
+    void lockTargets(AccountId account) {
+        jdbc.sql("select 1 from pg_advisory_xact_lock(hashtextextended(:scope, 0))")
+                .param("scope", "decision.targets/" + account.value()).query(Integer.class).single();
+    }
+
     Optional<Plan> plan(AccountId account) {
         return plan(account, "");
     }

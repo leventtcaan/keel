@@ -38,6 +38,13 @@ final class CallChanges {
             new Target("PHASE", "phase", (plan, parameters) -> plan.phase().name()));
 
     static List<Map<String, Object>> of(CallStore.Call call, Parameters parameters) {
+        return of(call, parameters, null);
+    }
+
+    record StepOverrides(Integer before, Integer after, Integer restored) {
+    }
+
+    static List<Map<String, Object>> of(CallStore.Call call, Parameters parameters, StepOverrides steps) {
         CallStore.Plan before = call.planBefore();
         CallStore.Plan after = call.planAfter();
         if (before == null || after == null) {
@@ -48,6 +55,12 @@ final class CallChanges {
         for (Target target : TARGETS) {
             Object old = target.value().apply(before, parameters);
             Object now = target.value().apply(after, parameters);
+            Object restored = old;
+            if (steps != null && target.what().equals("STEPS")) {
+                restored = Objects.requireNonNullElse(steps.restored(), old);
+                old = Objects.requireNonNullElse(steps.before(), old);
+                now = Objects.requireNonNullElse(steps.after(), now);
+            }
             if (now == null || Objects.equals(old, now)) {
                 continue;
             }
@@ -56,7 +69,7 @@ final class CallChanges {
             change.put("before", value(target, old));
             change.put("after", value(target, now));
             if (planPutBack) {
-                change.put("inForce", value(target, old)); // last week's plan, the one kept (K-963)
+                change.put("inForce", value(target, restored)); // last week's plan, the one kept (K-963)
             }
             changes.add(change);
         }

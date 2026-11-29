@@ -29,8 +29,11 @@ class DecisionAccountData implements AccountDataExport {
     private final TrainingCalls training;
     private final StateStore states;
     private final PromptStore prompts;
+    private final OwnTargets ownTargets;
 
-    DecisionAccountData(JdbcClient jdbc, CallStore calls, JsonMapper json, TrainingCalls training, StateStore states, PromptStore prompts) {
+    DecisionAccountData(JdbcClient jdbc, CallStore calls, JsonMapper json, TrainingCalls training, StateStore states, PromptStore prompts,
+            OwnTargets ownTargets) {
+        this.ownTargets = ownTargets;
         this.prompts = prompts;
         this.jdbc = jdbc;
         this.calls = calls;
@@ -63,6 +66,9 @@ class DecisionAccountData implements AccountDataExport {
     }
 
     private void deleteHealthData(AccountId account) {
+        calls.lockTargets(account);
+        jdbc.sql("delete from decision.target_change where account_id = :account").param("account", account.value()).update();
+        jdbc.sql("delete from decision.own_target where account_id = :account").param("account", account.value()).update();
         jdbc.sql("delete from decision.weekly_call where account_id = :account").param("account", account.value()).update();
         jdbc.sql("delete from decision.plan where account_id = :account").param("account", account.value()).update();
         jdbc.sql("delete from decision.declared_state where account_id = :account and kind in (:health)").param("account", account.value())
@@ -106,6 +112,8 @@ class DecisionAccountData implements AccountDataExport {
             return entry;
         }).toList());
         decision.put("promptAnswers", prompts.all(account));
+        decision.put("targetChanges", ownTargets.changes(account, null));
+        decision.put("ownTargets", ownTargets.values(account));
         return decision;
     }
 }

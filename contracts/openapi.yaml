@@ -2176,8 +2176,8 @@ paths:
         `bmrKcal` is accepted (the user's choice, ADR-110 #4); the engine's own calls never go under it. Each change is kept
         with when it was made, so the days before it are judged against the target they had. After an own calorie target, the
         latest call can no longer be undone or kept over (CONFLICT): its plan before would put an older number back over the
-        user's. CONFLICT for calories before the plan has a calorie target. VALIDATION outside the bounds of
-        data/parameters/nutrition.yaml (own_target_*). Health data: CONSENT_REQUIRED without the HEALTH_DATA consent.
+        user's. CONFLICT for calories before the plan has a calorie target. VALIDATION_FAILED outside the bounds of
+        data/parameters/targets.yaml (own_target_*). Health data: CONSENT_REQUIRED without the HEALTH_DATA consent.
       requestBody:
         required: true
         content:

@@ -143,6 +143,8 @@ final class AccountFixture {
         // This week's check-in (Mondays, UTC): the plan and the call (K-212).
         send(account, "POST", "/v1/check-ins/current/answers", Map.of("clientId", UUID.randomUUID(), "answers", List.of(),
                 "weekOf", LocalDate.now(ZoneOffset.UTC).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).toString()));
+        // A daily target of the user's own (ADR-110): the number and the change kept, health data with the plan.
+        assertThat(send(account, "PUT", "/v1/targets", Map.of("proteinG", 170)).getResponse().getStatus()).isEqualTo(200);
         MvcTestResult workout = send(account, "POST", "/v1/workouts", Map.of("clientId", UUID.randomUUID(), "startedAt", "2026-09-30T15:00:00Z"));
         String id = (String) JSON.readValue(workout.getResponse().getContentAsString(), Map.class).get("id");
         send(account, "POST", "/v1/workouts/" + id + "/sets", Map.of("clientId", UUID.randomUUID(), "exerciseId", "bench_press",

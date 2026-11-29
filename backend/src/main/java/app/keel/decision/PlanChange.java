@@ -79,7 +79,7 @@ final class PlanChange {
 
     /** The step target in force: the plan's, or the starting one before any was set. */
     static int steps(CallStore.Plan plan, Parameters parameters) {
-        return plan.stepsPerDay() != null ? plan.stepsPerDay() : parameters.wholeNumber(ParameterKey.STEPS_TARGET_START);
+        return plan != null && plan.stepsPerDay() != null ? plan.stepsPerDay() : parameters.wholeNumber(ParameterKey.STEPS_TARGET_START);
     }
 
     // The engine makes a calorie call only on a plan with a target (DecisionPipeline: plan_target_needed), and its floors
