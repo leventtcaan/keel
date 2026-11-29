@@ -74,7 +74,19 @@ class CallStore {
     }
 
     Optional<Plan> plan(AccountId account) {
-        return jdbc.sql("select * from decision.plan where account_id = :account").param("account", account.value())
+        return plan(account, "");
+    }
+
+    /**
+     * The plan, its row locked until the transaction ends (K-1340): a change of direction and a call applied at the same moment
+     * do not both write the plan from the same one.
+     */
+    Optional<Plan> lockedPlan(AccountId account) {
+        return plan(account, " for update");
+    }
+
+    private Optional<Plan> plan(AccountId account, String lock) {
+        return jdbc.sql("select * from decision.plan where account_id = :account" + lock).param("account", account.value())
                 .query((row, n) -> new Plan(Phase.valueOf(row.getString("phase")), row.getObject("phase_start", LocalDate.class),
                         row.getObject("plan_start", LocalDate.class), row.getObject("target_kcal", Integer.class),
                         row.getBoolean("observing_maintenance"), row.getObject("steps_per_day", Integer.class),

@@ -709,7 +709,7 @@ class ApplyDecisionApiTests {
         return pending(account, action, weekOf, at, 2600);
     }
 
-    /** A call as the engine would have kept it, made on a plan of {@code judgedKcal}. */
+    /** A call as the engine would have kept it, made on a plan of {@code judgedKcal}, on the plan's phase (as the engine makes it). */
     private UUID pending(AccountId account, Action action, LocalDate weekOf, Instant at, int judgedKcal) {
         return pending(account, action, weekOf, at, judgedKcal, "r");
     }
@@ -718,8 +718,8 @@ class ApplyDecisionApiTests {
         Decision decision = new Decision(action, List.of(new Reason(new RuleId(rule), new Source("arastirma/x.md#1", SourceTag.LITERATURE))),
                 Confidence.MEDIUM, TODAY.plusDays(7), new CopyKey("decision.continue"));
         CallStore.Call call = new CallStore.Call(UUID.randomUUID(), UUID.randomUUID(), weekOf, TODAY, at, parameters.versionHash(),
-                StoredSnapshot.of(new Snapshot(TODAY, Sex.MALE, Phase.CUT, PLAN_START, new WeightSeries(List.of()))
-                        .withEnergy(app.keel.engine.EnergyBudget.exerciseUnknown(judgedKcal))), DecisionJson.of(decision),
+                StoredSnapshot.of(new Snapshot(TODAY, Sex.MALE, store.plan(account).map(CallStore.Plan::phase).orElse(Phase.CUT), PLAN_START,
+                        new WeightSeries(List.of())).withEnergy(app.keel.engine.EnergyBudget.exerciseUnknown(judgedKcal))), DecisionJson.of(decision),
                 DecisionService.application(decision));
         assertThat(store.keep(account, call)).isTrue();
         return call.id();

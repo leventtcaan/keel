@@ -67,6 +67,8 @@ let profile: Schemas['Profile'];
 let consent: 'GRANTED' | 'NEVER_ASKED';
 let profileRefused = false;
 let profileGate: Promise<void> | null = null; // a profile read waits for it, where a test holds the answer back
+// What the server says a change of goal does (K-1340): by default no plan yet, so nothing turns.
+let direction: (goal: Schemas['Goal']) => Schemas['DirectionPreview'] = (goal) => ({ goal, planned: false, callPassed: false });
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const api = createApiClient({
   baseUrl: 'https://api.example.test',
@@ -85,6 +87,13 @@ const api = createApiClient({
       if (profileRefused) return json({ code: 'INTERNAL' }, 500);
       profile = JSON.parse(text);
       return json(profile);
+    }
+    if (path === '/v1/plan/direction/preview' && request.method === 'POST') return json(direction(JSON.parse(text).goal));
+    if (path === '/v1/plan/direction' && request.method === 'PUT') {
+      if (profileRefused) return json({ code: 'INTERNAL' }, 500);
+      const goal = JSON.parse(text).goal as Schemas['Goal'];
+      profile = { ...profile, goal };
+      return json({ goal, planned: direction(goal).planned, callPassed: false });
     }
     if (path === '/v1/consents' && request.method === 'GET') {
       return json([{ kind: 'HEALTH_DATA', status: consent, ...(consent === 'GRANTED' ? { textVersion: t('consent.health_data.version') } : {}) }]);
@@ -165,6 +174,7 @@ beforeEach(() => {
   consent = 'GRANTED';
   profileRefused = false;
   profileGate = null;
+  direction = (goal) => ({ goal, planned: false, callPassed: false });
   mockUnits = 'METRIC';
   mockAppearance = 'light';
   mockServices.health.available = true;
@@ -506,9 +516,8 @@ describe('about you (K-1062)', () => {
   });
 
   test.each([
-    ['goal', 'onboarding.goal.lose_fat.title', { goal: 'LOSE_FAT' }],
-    ['goal', 'onboarding.goal.decide_for_me.title', { goal: 'DECIDE_FOR_ME' }],
     ['activity', 'onboarding.activity.VERY_ACTIVE', { activityLevel: 'VERY_ACTIVE' }],
+    ['activity', 'onboarding.activity.INACTIVE', { activityLevel: 'INACTIVE' }],
   ])('the %s page: a choice, then Save writes it into the profile as it stands now, and closes the page', async (part, choice, change) => {
     await showDetail(part);
     expect(button(t('settings.profile.save'))).toBeDisabled(); // nothing is different yet
@@ -531,25 +540,119 @@ describe('about you (K-1062)', () => {
   });
 
   test('a change never writes from a copy the page read earlier: the profile is read again at Save, so another edit made meanwhile is kept', async () => {
-    await showDetail('goal');
-    await fireEvent.press(screen.getByRole('radio', { name: new RegExp(`^${t('onboarding.goal.lose_fat.title')}`) }));
+    await showDetail('activity');
+    await fireEvent.press(screen.getByRole('radio', { name: new RegExp(`^${t('onboarding.activity.VERY_ACTIVE')}`) }));
     // Meanwhile the training days (the program's owner), the foods and the units changed on the server.
     profile = { ...PROFILE, units: 'IMPERIAL', food: { avoid: ['eggs'] }, schedule: { ...PROFILE.schedule, trainingDays: ['MONDAY', 'FRIDAY', 'SUNDAY'] } };
     await press(t('settings.profile.save'));
-    expect(put()[0].body).toEqual({ ...profileBefore(), goal: 'LOSE_FAT' });
+    expect(put()[0].body).toEqual({ ...profileBefore(), activityLevel: 'VERY_ACTIVE' });
   });
 
   const profileBefore = () => ({ ...PROFILE, units: 'IMPERIAL', food: { avoid: ['eggs'] }, schedule: { ...PROFILE.schedule, trainingDays: ['MONDAY', 'FRIDAY', 'SUNDAY'] } });
 
   test('Save is off while it works, and a save the server refuses says so, keeps the choice and stays', async () => {
-    await showDetail('goal');
-    await fireEvent.press(screen.getByRole('radio', { name: new RegExp(`^${t('onboarding.goal.lose_fat.title')}`) }));
-    profileRefused = true;
-    await press(t('settings.profile.save'));
-    expect(screen.getByText(t('settings.profile.failed'))).toBeOnTheScreen();
-    expect(screen.getByRole('radio', { name: new RegExp(`^${t('onboarding.goal.lose_fat.title')}`) })).toBeChecked();
-    expect(profile.goal).toBe('BUILD_MUSCLE');
-    expect(mockBack).not.toHaveBeenCalled();
+    for (const [part, choice, kept] of [
+      ['activity', 'onboarding.activity.VERY_ACTIVE', () => expect(profile.activityLevel).toBe('LOW_ACTIVE')],
+      ['goal', 'onboarding.goal.lose_fat.title', () => expect(profile.goal).toBe('BUILD_MUSCLE')],
+    ] as const) {
+      profileRefused = false;
+      await showDetail(part);
+      await fireEvent.press(screen.getByRole('radio', { name: new RegExp(`^${t(choice)}`) }));
+      profileRefused = true;
+      await press(t('settings.profile.save'));
+      expect(screen.getByText(t('settings.profile.failed'))).toBeOnTheScreen();
+      expect(screen.getByRole('radio', { name: new RegExp(`^${t(choice)}`) })).toBeChecked();
+      kept();
+      expect(mockBack).not.toHaveBeenCalled();
+      await screen.unmount();
+    }
+  });
+
+  describe('the goal turns the plan now, once confirmed (K-1340, ADR-140)', () => {
+    const directionPuts = () => calls.filter((c) => c.method === 'PUT' && c.path === '/v1/plan/direction');
+    const TURN: Schemas['DirectionPreview'] = {
+      goal: 'LOSE_FAT',
+      planned: true,
+      inForce: 'BULK',
+      phase: { before: 'BULK', after: 'CUT' },
+      targetKcal: { before: 3000, after: 2848 },
+      carbsG: { before: 410, after: 372 },
+      cardio: { before: { minutes: 20, sessionsPerWeek: 1 }, after: { minutes: 30, sessionsPerWeek: 3 } },
+      watchDays: 14,
+      callPassed: true,
+    };
+    const onABulk = () => {
+      direction = (goal) => (goal === 'LOSE_FAT' ? TURN : { goal, planned: true, inForce: 'BULK', callPassed: false });
+    };
+
+    test('the page says the plan\'s phase now', async () => {
+      onABulk();
+      await showDetail('goal');
+      expect(screen.getByText(t('settings.goalChange.planNow', { phase: t('callScreen.changes.phase.BULK') }))).toBeOnTheScreen();
+    });
+
+    test('Save shows what changes, old to new, with what it means, and writes nothing yet', async () => {
+      onABulk();
+      await showDetail('goal');
+      await fireEvent.press(screen.getByRole('radio', { name: new RegExp(`^${t('onboarding.goal.lose_fat.title')}`) }));
+      await press(t('settings.profile.save'));
+      const review = within(screen.getByTestId('goal-change'));
+      expect(review.getByRole('header', { name: t('settings.goalChange.title') })).toBeOnTheScreen();
+      const spoken = review.getAllByLabelText(/.+/).map((row) => row.props.accessibilityLabel);
+      expect(spoken).toEqual(expect.arrayContaining([
+        t('callScreen.changes.spoken', { what: t('callScreen.changes.label.PHASE'), from: t('callScreen.changes.phase.BULK'), to: t('callScreen.changes.phase.CUT') }),
+        t('callScreen.changes.spoken', { what: t('settings.goalChange.label.CALORIES'), from: '3,000', to: t('callScreen.changes.kcal', { kcal: '2,848' }) }),
+        t('callScreen.changes.spoken', { what: t('settings.goalChange.label.CARBS'), from: '410', to: t('settings.goalChange.grams', { g: '372' }) }),
+        t('callScreen.changes.spoken', {
+          what: t('settings.goalChange.label.CARDIO'),
+          from: t('settings.goalChange.cardio', { sessions: 1, minutes: 20 }),
+          to: t('settings.goalChange.cardio', { sessions: 3, minutes: 30 }),
+        }),
+      ]));
+      expect(review.getByText(t('settings.goalChange.watch', { days: 14 }))).toBeOnTheScreen();
+      expect(review.getByText(t('settings.goalChange.callPassed'))).toBeOnTheScreen();
+      expect(directionPuts()).toHaveLength(0);
+      expect(put()).toHaveLength(0);
+      expect(mockBack).not.toHaveBeenCalled();
+    });
+
+    test('Switch writes the goal and the plan in one go and closes the page; Keep goes back to the choices and writes nothing', async () => {
+      onABulk();
+      await showDetail('goal');
+      await fireEvent.press(screen.getByRole('radio', { name: new RegExp(`^${t('onboarding.goal.lose_fat.title')}`) }));
+      await press(t('settings.profile.save'));
+      await press(t('settings.goalChange.keep', { phase: t('settings.goalChange.phaseWord.BULK') }));
+      expect(screen.queryByTestId('goal-change')).toBeNull();
+      expect(directionPuts()).toHaveLength(0);
+      await press(t('settings.profile.save'));
+      await press(t('settings.goalChange.confirm', { phase: t('settings.goalChange.phaseWord.CUT') }));
+      expect(directionPuts().map((c) => c.body)).toEqual([{ goal: 'LOSE_FAT' }]);
+      expect(put()).toHaveLength(0); // the goal is never written apart from the plan
+      expect(mockBack).toHaveBeenCalledTimes(1);
+    });
+
+    test('the engine turning it back on today\'s data is said before the switch', async () => {
+      direction = (goal) => ({ ...TURN, goal, phase: { before: 'CUT', after: 'BULK' }, inForce: 'CUT', turnsBack: { to: 'CUT', rule: 'fat_first' } });
+      await showDetail('goal');
+      await fireEvent.press(screen.getByRole('radio', { name: new RegExp(`^${t('onboarding.goal.lose_fat.title')}`) }));
+      await press(t('settings.profile.save'));
+      expect(screen.getByText(t('settings.goalChange.turnsBack.CUT'))).toBeOnTheScreen();
+    });
+
+    test.each(['LOSE_FAT', 'DECIDE_FOR_ME'] as const)('where nothing turns (no plan yet, or the same phase), Save writes %s at once', async (goal) => {
+      await showDetail('goal');
+      await fireEvent.press(screen.getByRole('radio', { name: new RegExp(`^${t(`onboarding.goal.${goal.toLowerCase()}.title`)}`) }));
+      await press(t('settings.profile.save'));
+      expect(screen.queryByTestId('goal-change')).toBeNull();
+      expect(directionPuts().map((c) => c.body)).toEqual([{ goal }]);
+      expect(put()).toHaveLength(0);
+      expect(mockBack).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  test('the activity page says what the activity changes', async () => {
+    await showDetail('activity');
+    expect(screen.getByText(t('settings.profile.activityNote'))).toBeOnTheScreen();
   });
 
   test('the height page: a wheel in the user\'s units; Save stays off until the wheel is moved; metric saves whole centimetres', async () => {

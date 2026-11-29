@@ -11,12 +11,15 @@ import { t } from '@/copy';
 import { Wheel } from '@/onboarding/Wheel';
 import { heightCm } from '@/onboarding/draft';
 import { heightFromWheel, heightOnWheel, heightValues, yearValues } from '@/onboarding/wheels';
+import { useSavedSignal } from '@/saved/saved';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
+import { ChangeRows } from '@/today/ChangeRows';
 import { load } from '@/today/today';
 import { CM_PER_IN, INCHES_PER_FOOT, type UnitSystem } from '@/units/units';
 
+import { type DirectionPreview, changeDirection, directionNotes, directionRows, previewDirection, turns } from './goalDirection';
 import { type Profile, useProfileEdit } from './profileEdit';
 import { ACTIVITY_VALUES, DAY_VALUES, GOAL_VALUES, activityName, dayName, goalName } from './profileWords';
 import { useAction } from './useAction';
@@ -73,13 +76,84 @@ function Page({ page, changed, onSave, children }: { page: ReturnType<typeof use
   );
 }
 
+/**
+ * The goal (K-1340, ADR-140): it turns the plan now. Save asks the server what the new goal would change; where the plan turns,
+ * the page shows it old to new with what it means, and only "Switch" writes it (the goal and the plan in one go). Where nothing
+ * turns (no plan yet, or the plan already on that phase) Save writes the goal at once. The plan's phase now is said above the
+ * choices: the engine may have turned it since the goal was set.
+ */
 export function GoalEditor() {
   const page = useProfilePage();
+  const { api } = useAppServices();
+  const changed = useSavedSignal();
+  const { color } = useTheme();
+  const { busy, problem, run } = useAction();
   const [chosen, setChosen] = useState<Schemas['Profile']['goal'] | null>(null);
+  const [review, setReview] = useState<DirectionPreview | null>(null);
+  const [inForce, setInForce] = useState<Schemas['Phase'] | null>(null);
   const current = page.profile?.goal;
   const picked = chosen ?? current;
+
+  useEffect(() => {
+    if (current === undefined) return;
+    let live = true;
+    // The plan's phase now; a read that fails only leaves the line out.
+    void previewDirection(api, current)
+      .then((now) => live && setInForce(now.inForce ?? null))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [api, current]);
+
+  const write = async (goal: Schemas['Goal']) => {
+    await changeDirection(api, goal);
+    changed();
+    router.back();
+  };
+  const save = () =>
+    picked !== undefined &&
+    void run(
+      async () => {
+        const preview = await previewDirection(api, picked);
+        if (turns(preview)) setReview(preview);
+        else await write(picked);
+      },
+      {},
+      'settings.profile.failed',
+    );
+  const confirm = () => picked !== undefined && void run(() => write(picked), {}, 'settings.profile.failed');
+
+  if (review?.phase !== undefined) {
+    const { before, after } = review.phase;
+    return (
+      <View style={styles.stack} testID="goal-change">
+        <Text accessibilityRole="header" style={[styles.heading, { color: color.text }]}>
+          {t('settings.goalChange.title')}
+        </Text>
+        <ChangeRows rows={directionRows(review)} />
+        {directionNotes(review).map((note) => (
+          <Text key={note} style={[styles.note, { color: color.textSecondary }]}>
+            {note}
+          </Text>
+        ))}
+        <Button label={t('settings.goalChange.confirm', { phase: t(`settings.goalChange.phaseWord.${after}`) })} disabled={busy} onPress={confirm} />
+        <Button
+          label={t('settings.goalChange.keep', { phase: t(`settings.goalChange.phaseWord.${before}`) })}
+          variant="ghost"
+          disabled={busy}
+          onPress={() => setReview(null)}
+        />
+        {problem !== null && <ProblemText style={[styles.note, { color: color.text }]}>{problem}</ProblemText>}
+      </View>
+    );
+  }
+  const frame = { ...page, busy: page.busy || busy, problem: problem ?? page.problem };
   return (
-    <Page page={page} changed={picked !== current} onSave={() => picked !== undefined && page.save((p) => ({ ...p, goal: picked }))}>
+    <Page page={frame} changed={picked !== current} onSave={save}>
+      {inForce !== null && (
+        <Text style={[styles.note, { color: color.muted }]}>{t('settings.goalChange.planNow', { phase: t(`callScreen.changes.phase.${inForce}`) })}</Text>
+      )}
       {GOAL_VALUES.map((goal) => (
         <OptionCard
           key={goal}
@@ -114,6 +188,12 @@ export function CheckInEditor() {
   );
 }
 
+/** What the activity changes (ADR-140, ADR-094 Ek 9): the maintenance estimate a new direction starts from, not a running plan's calories. */
+function ActivityNote() {
+  const { color } = useTheme();
+  return <Text style={[styles.note, { color: color.muted }]}>{t('settings.profile.activityNote')}</Text>;
+}
+
 export function ActivityEditor() {
   const page = useProfilePage();
   const [chosen, setChosen] = useState<Schemas['ActivityLevel'] | null>(null);
@@ -124,6 +204,7 @@ export function ActivityEditor() {
       page={page}
       changed={chosen !== null && chosen !== current}
       onSave={() => picked !== undefined && page.save((p) => ({ ...p, activityLevel: picked }))}>
+      <ActivityNote />
       {ACTIVITY_VALUES.map((level) => (
         <OptionCard key={level} title={activityName(level)} selected={picked === level} onPress={() => setChosen(level)} />
       ))}
@@ -186,4 +267,5 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
   wheels: { flexDirection: 'row' },
   note: { fontSize: tokens.type.bodySmall },
+  heading: { ...tokens.face.display, fontSize: tokens.type.heading },
 });
