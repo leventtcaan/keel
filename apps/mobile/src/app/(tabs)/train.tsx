@@ -20,10 +20,11 @@ import { AnyDayRows } from '@/train/AnyDayRows';
 import { BuildProgramPrompt } from '@/train/BuildProgramPrompt';
 import { CallRow } from '@/train/CallRow';
 import { changeToday } from '@/train/changes';
-import { dayName, programNotes, restNote } from '@/train/program';
+import { programNotes, restNote } from '@/train/program';
 import { TodayCard } from '@/train/TodayCard';
 import { movesOf } from '@/train/trainData';
-import { type WeekRow, anyDayRows, finishedDay, movedOffToday, sessionDone, sessionMoves, sessionState, splitName, todayKind, weekRows } from '@/train/week';
+import { WeekRow } from '@/train/WeekRow';
+import { type WeekRow as WeekSessionRow, anyDayRows, finishedDay, movedOffToday, sessionDone, sessionState, splitName, todayKind, weekRows } from '@/train/week';
 
 type Schemas = components['schemas'];
 
@@ -62,6 +63,10 @@ export default function TrainScreen() {
     { afterSaves: true },
   );
 
+  // The row of the week opened in place (ADR-110 #1): closed again when the week is read again, so a day the program no
+  // longer has (or one put back later) never opens by itself.
+  const [opened, setOpened] = useState<{ day: string; over: typeof data } | null>(null);
+  const openWeekDay = opened !== null && opened.over === data ? opened.day : null;
   // The program the server just answered (an undo, the full workout back), shown until the tab reads again.
   const [answered, setAnswered] = useState<{ program: Schemas['Program']; over: typeof data } | null>(null);
   const read = data?.program.state === 'ready' ? data.program.value : null;
@@ -106,6 +111,11 @@ export default function TrainScreen() {
     if (opening.current) return;
     opening.current = true;
     router.push({ pathname: '/workout', params: { day: programDayId } });
+  };
+  const editDay = (programDayId: string) => {
+    if (opening.current) return;
+    opening.current = true;
+    router.push({ pathname: '/edit-program', params: { part: 'days', day: programDayId } });
   };
 
   const problem =
@@ -238,49 +248,21 @@ export default function TrainScreen() {
         {weekHeading}
         {/* One card, a row per session (K-1053): the date on a badge, the session, its state; as the app's grouped lists. */}
         <View style={[styles.weekCard, { backgroundColor: color.surface }, rows.length === 0 && styles.hidden]}>
-          {rows.map((row, index) => {
-            const done = sessionDone(program, row, data?.records ?? []);
-            const skipped = row.session.skipped === true;
-            // A day gone by without its session is only quieter, never marked (U7: no blame).
-            const past = program.today !== undefined && row.session.date < program.today && !done;
-            const tag = skipped ? t('train.skippedTag') : row.session.moved === true ? t('train.moved') : null;
-            const label = t('train.startDay', { day: dayName(row.day) });
-            const startRow =
-              pick && startable(program, row, data?.records ?? []) ? (
-                <Button label={t('train.startThis')} accessibilityLabel={label} variant="text" onPress={() => start(row.day.id)} />
-              ) : null;
-            // A session done carries its tick, as the week strip's day does (the same words: it is done).
-            const tick = done ? (
-              <View accessible accessibilityLabel={t('train.doneTag')} style={styles.doneMark}>
-                <SymbolView name="checkmark.circle.fill" size={tokens.icon.small} tintColor={color.accent} />
-                <Text style={[styles.small, styles.bold, { color: color.accent }]}>{t('train.doneTag')}</Text>
-              </View>
-            ) : null;
-            // The session's size at a glance: its moves, and Cardio when the program puts cardio on its day (T-7).
-            const count = sessionMoves(row.day, row.session).length;
-            const moves = t(count === 1 ? 'train.moveCount.one' : 'train.moveCount.other', { count });
-            const cardio = program.cardio?.sessions.some((s) => s.weekday === row.weekday) === true;
-            const quiet = past || skipped;
-            const badge = done
-              ? { backgroundColor: color.accent, color: color.onAccent }
-              : { backgroundColor: quiet ? color.track : color.raise, color: quiet ? color.muted : color.text };
-            return (
-              <View key={row.day.id} style={[styles.row, index > 0 && { borderTopWidth: tokens.border.hairline, borderColor: color.line }]}>
-                <View style={[styles.badge, { backgroundColor: badge.backgroundColor }]} accessible={false}>
-                  <Text style={[styles.badgeNumber, { color: badge.color }]}>{Number(row.session.date.slice(8, 10))}</Text>
-                </View>
-                <View style={styles.grow}>
-                  <Text style={[styles.text, styles.bold, { color: quiet ? color.textSecondary : color.text }]}>
-                    {t('train.weekRow', { weekday: t(`programEditor.weekdayShort.${row.weekday}`), day: dayName(row.day) })}
-                  </Text>
-                  <Text style={[styles.small, { color: color.muted }]}>{cardio ? t('train.weekRowCardio', { moves }) : moves}</Text>
-                </View>
-                {tag !== null && <Text style={[styles.small, { color: color.muted }]}>{tag}</Text>}
-                {tick}
-                {startRow}
-              </View>
-            );
-          })}
+          {rows.map((row, index) => (
+            <WeekRow
+              key={row.day.id}
+              row={row}
+              moves={moves}
+              divided={index > 0}
+              expanded={openWeekDay === row.day.id}
+              past={program.today !== undefined && row.session.date < program.today}
+              done={sessionDone(program, row, data?.records ?? [])}
+              cardio={program.cardio?.sessions.some((s) => s.weekday === row.weekday) === true}
+              onToggle={() => setOpened(openWeekDay === row.day.id ? null : { day: row.day.id, over: data })}
+              onEdit={() => editDay(row.day.id)}
+              onStart={pick && startable(program, row, data?.records ?? []) ? () => start(row.day.id) : undefined}
+            />
+          ))}
         </View>
         {anyBlock}
         {addDay}
@@ -303,7 +285,7 @@ function undone(before: Schemas['Program'], after: Schemas['Program'], programDa
 }
 
 /** A session of the week that can be started from its row: not skipped, not done already (the one rule of its tick, sessionDone). */
-const startable = (program: Schemas['Program'], row: WeekRow, records: LocalRecord[]) => row.session.skipped !== true && !sessionDone(program, row, records);
+const startable = (program: Schemas['Program'], row: WeekSessionRow, records: LocalRecord[]) => row.session.skipped !== true && !sessionDone(program, row, records);
 
 const SAID = { conflict: 'todayChange.conflict', offline: 'todayChange.offline', failed: 'todayChange.failed' } as const;
 
@@ -343,12 +325,7 @@ const styles = StyleSheet.create({
   note: { gap: tokens.space.sm },
   week: { gap: tokens.space.sm },
   weekCard: { borderRadius: tokens.radius.card, paddingHorizontal: tokens.space.md },
-  row: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.md, minHeight: tokens.size.row + tokens.space.md, paddingVertical: tokens.space.sm },
-  badge: { width: tokens.size.touch, height: tokens.size.touch, borderRadius: tokens.radius.button, alignItems: 'center', justifyContent: 'center' },
-  // A large number, in the display face (ADR-070 #5).
-  badgeNumber: { ...tokens.face.display, fontSize: tokens.type.heading, fontVariant: ['tabular-nums'] },
   grow: { flex: 1 },
-  doneMark: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.xs },
   loading: { alignSelf: 'flex-start', minHeight: tokens.size.touch },
   top: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
   edit: { minHeight: tokens.size.touch, minWidth: tokens.size.touch, alignItems: 'center', justifyContent: 'center' },

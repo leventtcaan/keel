@@ -42,6 +42,7 @@ type Update = (change: (days: EditedDay[]) => EditedDay[]) => void;
 
 type Props = {
   days: EditedDay[];
+  initialOpen?: string;
   /** Each change is a function of the days as they are then: two in one frame both count. */
   onChange: Update;
   /** The catalog's moves and the user's own (pending ones too): what a day's moves are found among, and named by. */
@@ -80,10 +81,10 @@ const movesWord = (count: number) => t(count === 1 ? 'programEditor.moves.one' :
  * can be put back (Undo). A new day opens; under the cards, "Add a day" while there are fewer than a program has. The
  * rules are programEdit.ts; what is done with the program, and with an own move, is the screen's.
  */
-export function ProgramEditor({ days, onChange, moves, makeOwn, onAddDay, needMoves = true }: Props) {
+export function ProgramEditor({ days, initialOpen, onChange, moves, makeOwn, onAddDay, needMoves = true }: Props) {
   const { color } = useTheme();
   const byId = useMemo(() => new Map(moves.map((m) => [m.id, m])), [moves]);
-  const [open, setOpen] = useState<string | null>(days[0]?.id ?? null);
+  const [open, setOpen] = useState<string | null>(() => days.find((day) => day.id === initialOpen)?.id ?? days[0]?.id ?? null);
   const [adding, setAdding] = useState<EditedDay | null>(null);
   const [removed, setRemoved] = useState<Removed | null>(null);
 
