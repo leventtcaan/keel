@@ -7199,3 +7199,63 @@ tasks:
     tests: ["cihaz"]
     refs: ["plan/evre-8-butun-urun.md", "plan/kararlar/ADR-091-evre-8-kararlari.md"]
 
+
+  - id: K-1310
+    title: "Kendi hedefin (backend): kalori, protein, adım kişinin sayısı; motor onun sayısından devam eder; değişiklik defteri"
+    milestone: M12
+    module: decision
+    type: feature
+    size: L
+    status: todo
+    depends_on: []
+    why: "ADR-110 #3-#4 ve Ek 1 (Levent, 30 Kas, 1.0.1): kişi önerilen hedefi değiştiremiyor; geri alma planBefore'u olduğu gibi yazıyor, adım geçmişi yalnız kararlardan kuruluyor"
+    acceptance:
+      - "PUT /v1/targets ve DELETE /v1/targets/{field} sözleşmede; cevap her alanın geçerli, önerilen ve kişinin sayısını, kalori için BMR tahminini taşır (test)"
+      - "Elle kalori: target_kcal kişinin sayısı, plan_start bugün, observing_maintenance false, evre ve phase_start aynen; plan satırı yokken CONFLICT (test)"
+      - "Protein ve adım plan satırı yokken de yazılır; yemek bütçesi, PlanTargets ve protein uyumu kişinin proteinini okur (test)"
+      - "Sonraki kalori kararı kişinin sayısından bir adım (K-107) atar (test)"
+      - "Daha fazla hareket kararı kişinin daha yüksek adım sayısını düşürmez (test)"
+      - "Adım geçmişi elle değişikliklerle zaman sırasıyla kurulur: değişiklik geçmiş günlerin hedefini değiştirmez (test)"
+      - "Elle kalori değişikliğinden sonra en son karar geri alınamaz ve reddedilemez (CONFLICT) (test)"
+      - "BMR altı sayı kabul edilir; motorun kendi kararı BMR altına inmez (test); sınırlar parametre dosyasında (K2)"
+      - "V68 göçü target_change + own_target; dışa aktarma ve hesap silme bu tabloları kapsar (test)"
+    tests: ["./gradlew test"]
+    refs: ["plan/kararlar/ADR-110-gunler-ve-kendi-hedefin.md", "plan/kararlar/ADR-077-bu-hafta-ve-pazartesi-karari.md"]
+
+  - id: K-1311
+    title: "Kendi hedefin (mobil): Bu hafta'da hedefler satırı, Daily targets sayfası, Ayarlar › You satırı, BMR altı uyarısı"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1310]
+    why: "ADR-110 #2 ve #4 (Levent, 30 Kas, B · hedefler satırı): uygulamaya yabancı biri hedefini sayının göründüğü yerden değiştirebilmeli"
+    acceptance:
+      - "Bu hafta sayıların altında 'Targets … Edit' satırı; dokununca Daily targets (test)"
+      - "Her satırda geçerli sayı, 'Suggested …', kişinin sayısında 'Yours'; 'Back to suggested' tek dokunuş (test)"
+      - "Plan yokken kalori satırı 'Set from your first check-in' der, düzenlenmez; protein ve adım düzenlenir (test)"
+      - "BMR altı kaloride uyarı ve iki seçenek (kendi sayısı / BMR); sayı sunucudan (test)"
+      - "Ayarlar › You › Daily targets aynı sayfayı açar (test); kaydedince Bu hafta yeni sayıyı okur"
+      - "Simülatörde önce/sonra Levent'e"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-110-gunler-ve-kendi-hedefin.md", "prototip/gorsel-yon/hedef-gunler/hedefler-yonler.jpg"]
+
+  - id: K-1312
+    title: "Antrenman › This week: satırda gün + tarih ve ilk hareketler; dokununca satır yerinde açılır, günün hareketleri ve 'Edit this day'"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: []
+    why: "ADR-110 #1 (Levent, 30 Kas, A · satır yerinde açılır): satırdaki çıplak sayı (ayın günü) anlaşılmıyor, günün hareketleri görünmüyor, düzenleme bulunmuyor"
+    acceptance:
+      - "Satırın solunda gün kısaltması + ayın günü; altında ilk iki hareket ve '+N' (kardiyo günü 'Cardio' aynen) (test)"
+      - "Satıra dokununca yerinde açılır: hareketler (ad + set × tekrar), 'Edit this day', 'Changes this day every week'; ikinci dokunuş kapatır; bir seferde bir satır açık (test)"
+      - "'Edit this day' düzenleyiciyi o gün açık olarak açar (edit-program ?day=) (test)"
+      - "Bugün seans yoksa açık satırda Start, bugünkü startable kuralıyla (test)"
+      - "Erişilebilirlik: satır düğme, açık/kapalı durumu söylenir; büyük yazıda kesilmez (test)"
+      - "Simülatörde önce/sonra Levent'e"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-110-gunler-ve-kendi-hedefin.md", "prototip/gorsel-yon/hedef-gunler/gunler-yonler.jpg"]
