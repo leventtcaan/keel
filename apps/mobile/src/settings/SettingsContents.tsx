@@ -2,6 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useCoachOffered } from '@/coach/useCoachOffered';
 import { Icon } from '@/components/Icon';
 import type { NotificationPermission } from '@/notifications/reminders';
 import { useAppearance, useAppServices, useLanguage, useUnits } from '@/services/ServicesProvider';
@@ -61,6 +62,10 @@ export function SettingsContents() {
   const { data } = useReadOnFocus(read);
   const settings = useSyncExternalStore(reminders.subscribe, reminders.current);
   const permission = useNotificationPermission();
+  // The Coach chapter (its AI consent, what it remembers) only while the server's model is on (K-1282, K-1325): off, it would
+  // open a consent nobody can give.
+  const coachOffered = useCoachOffered();
+  const sections = SECTIONS.filter((section) => section !== 'coach' || coachOffered);
   const lines = contentsLines({
     ...(data ?? {}),
     remindersOn: permission === null ? null : remindersOn(settings, permission),
@@ -70,7 +75,7 @@ export function SettingsContents() {
   });
   return (
     <View>
-      {SECTIONS.map((section, index) => {
+      {sections.map((section, index) => {
         const title = sectionTitle(section);
         const line = lines[section];
         return (

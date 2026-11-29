@@ -7433,6 +7433,9 @@ tasks:
 
   - id: K-1324
     title: "Yemek eklemede 'Tartıldı' düğmesi kalkar: gramı kullanıcı verdiyse tartılmış sayılır"
+
+  - id: K-1325
+    title: "Ayarlar'da Koç bölümü koç modeli kapalıyken görünmez"
     milestone: M12
     module: mobile
     type: fix
