@@ -372,3 +372,11 @@
 - takıldım: sync_backlog Size XS eksik → elle issue; K-1290 numara çakışması; tam yerel jest'te onboarding paketleri yük altında zaman aşımı (CI temiz bekleniyor)
 - sıradaki: DERLEME-14-KAPISI.md'deki her satır birleşince EAS production 14 → ASC bağla → Levent TestFlight + Submit
 - AI: K-1284 gövdesi Codex; denetim, testler, etiket, Ayarlar, CI testi, simülatör ve koordinasyon Opus
+
+## 2026-11-30 gece · Abonelik baştan (ADR-101), Levent otonom onay
+- yaptım: paywall örneği hatası (#894, K-1290); bugünkü harita; araştırma Codex + agy aynı brif, fiyatlar mağaza sayfalarında teyit; konsey (savunucu, eleştirmen, olgu denetçisi); ASC fiyat indirimi ve iki geri kazanma teklifi; #909 Ayarlar listesi (Codex incelemesinin 4 bulgusu düzeldi); ADR-101 + Ek 1; kartlar K-1292…K-1294
+- karar: agent (Levent'in önceden onayı) — tek katman, fiyat iner, reklam yok, lifetime koç kararına bağlı, koç kapalı, ölçülen bakım kalorisi sıradaki değer, iptalde uygulama içinde araya girme yok
+- takıldım: agy plan modunda soru sordu (konuşma sürdürüldü); #909 son commit'ler itilmeden birleşti (Ek 1 main'e doğrudan); başka oturumlarla kart/ADR numarası çakışması
+- sıradaki: K-1294 1.0.1 onayından sonra; K-1292 ayrı oturum
+- AI: araştırma Codex + agy, konsey Sonnet, inceleme Codex; ASC işleri, kod, testler ve doğrulama Opus
+

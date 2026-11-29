@@ -5,6 +5,16 @@ guncelleme: 2026-11-30
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
 
+## ▶ ABONELİK (30 Kas gece — ADR-101 KABUL, Levent otonom onay; ayrı oturum)
+**Uygulandı:** ASC fiyatı 1 Ara 2026'dan iner (iki plan, 175 bölge): ABD $9.99/$39.99, UK £8.99/£34.99, TR ₺129,99/₺699,99, kalanlar eşitleme
+(önce $12.99/$59.99, £12.99/£59.99, ₺699,99/₺2.999,99). Geri kazanma teklifleri kurulu (1 Ara 2026 - 31 Ara 2028, %50: yıllık ilk yıl peşin,
+aylık ilk 3 ay). #909 birleşti (Ayarlar › Abonelik ücretlinin açtıklarını adıyla söyler, K-1291 #907). #894 paywall örneği kişinin verisi gibi
+okunuyordu (K-1290 #893), otomatik birleşmede. Tek katman, reklam yok, lifetime koç kararına bağlı, koç kapalı.
+**Açık:** K-1292 #908 ölçülen bakım kalorisi · K-1293 #916 uygulama içi geri kazanma teklifi · K-1294 #917 iptal ekranı tutma mesajı (1.0.1
+onayından sonra Add for Review) · ASC abonelik açıklaması "Weekly calls and full tracking" yanıltıcı (kayıt ücretsiz), 1.0.2 ile düzelt.
+**Numara çakışması:** başka oturumların K-1291 #903, K-1292 #912 ve bildirim "ADR-101"i birleşmeden önce yeniden numaralanmalı (koordinatöre bildirildi).
+Ayrıntı ve ham araştırma: side-session-notes `local_92fcbd04…/abonelik/SONUC.md` (repo public, sayılar orada).
+
 ## ▶ DEVAM NOKTASI (30 Kas gece — 1.0.1 derleme 14 BEKLİYOR: beş iş 1.0.1'e eklendi; Submit YOK)
 **Derleme 13 ile Submit'e basılmaz.** Levent 30 Kas: "eksikler giderilmeden teslim etmeyelim". Derleme 14'ün kapısı (tek liste):
 side-session-notes `local_92fcbd04…/DERLEME-14-KAPISI.md`. Bu oturumdan: #895 K-1284 (kendi programında ağırlıklar gün gün), #903 K-1291 ("Mutfak
