@@ -1,0 +1,15 @@
+{
+  "about": "How a move the catalog does not have is made the user's own from its name alone (K-1283, ADR-099 Ek 2 #4): the words that say its equipment, whether it works one joint or several, and whether it is done one side at a time. Matched as whole words on the name folded to plain letters (as data/import/document-rules.json). Equipment is the first of this order whose word the name has (a Smith machine press is a machine). A field no word says is left for the user (missing), never guessed. Read by apps/mobile/src/import/ownMoveGuess.ts.",
+  "equipment": [
+    ["PLATE_LOADED", ["plate loaded", "plate-loaded", "hammer strength"]],
+    ["MACHINE", ["machine", "smith", "makine", "makinesi", "pec deck", "leg press", "hack", "leg extension", "leg curl", "selectorized"]],
+    ["CABLE", ["cable", "rope", "kablo", "halat", "pulldown", "pushdown", "face pull"]],
+    ["DUMBBELL", ["dumbbell", "db", "dumbell", "dambil", "dumbel"]],
+    ["BARBELL", ["barbell", "bb", "ez bar", "ez-bar", "olympic bar", "trap bar", "landmine"]],
+    ["BODYWEIGHT", ["bodyweight", "push-up", "push up", "pushup", "pull-up", "pull up", "pullup", "chin-up", "chin up", "dip", "dips", "plank", "sinav", "barfiks", "vucut agirligi"]]
+  ],
+  "isolation": ["curl", "raise", "fly", "flye", "extension", "pushdown", "kickback", "shrug", "crunch", "calf", "pullover", "pec deck", "lateral", "face pull", "rear delt"],
+  "compound": ["press", "row", "squat", "deadlift", "pulldown", "pull-up", "pull up", "chin-up", "lunge", "dip", "dips", "thrust", "clean", "snatch", "push-up", "push up", "step-up", "step up", "rdl"],
+  "unilateral": ["one arm", "one-arm", "single arm", "single-arm", "single leg", "single-leg", "unilateral", "bulgarian", "split squat", "lunge", "step-up", "step up", "her kol", "tek kol", "tek bacak", "her bacak", "each side", "per side"],
+  "weighted": ["weighted", "agirlikli"]
+}
