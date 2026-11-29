@@ -131,6 +131,24 @@ final class FoodScoring {
         return whole + points / TIE_BREAK_DIVISOR;
     }
 
+    /**
+     * The indexes of the query words that are words of food names as typed (K-1286, ADR-100 #2a): at least {@code minHits} of {@code names} hold the
+     * word whole (or its singular), so it is no typo and no look-alike is looked for. The search gives the names of the generic foods it found
+     * exactly: "pide" in the dish "Kıymalı pide" is not a misspelling of "Pie"; "chiken" in forty products' names still is one of "chicken".
+     */
+    static java.util.Set<Integer> knownWords(FoodSearchTerms terms, List<String> names, int minHits) {
+        java.util.Set<Integer> known = new java.util.LinkedHashSet<>();
+        List<List<String>> read = names.stream().map(name -> words(FoodSearchTerms.fold(name))).toList();
+        for (int i = 0; i < terms.words().size(); i++) {
+            int index = i;
+            long hits = read.stream().filter(nameWords -> nameWords.stream().anyMatch(word -> exact(word, terms, index))).count();
+            if (hits >= minHits) {
+                known.add(i);
+            }
+        }
+        return java.util.Set.copyOf(known);
+    }
+
     /** The finer points are divided by this: a few hundred at most become less than one, under the smallest whole step. */
     private static final double TIE_BREAK_DIVISOR = 1000.0;
 
@@ -168,7 +186,7 @@ final class FoodScoring {
     private static Kind kind(String word, FoodSearchTerms terms, int i, Settings s) {
         String typed = terms.words().get(i);
         String singular = FoodSearchTerms.singular(typed);
-        if (word.equals(typed) || word.equals(singular) || FoodSearchTerms.singular(word).equals(singular)) {
+        if (exact(word, terms, i)) {
             return Kind.EXACT;
         }
         if (word.startsWith(typed) || word.startsWith(singular)) {
@@ -182,6 +200,12 @@ final class FoodScoring {
             return Kind.FUZZY;
         }
         return Kind.NONE;
+    }
+
+    /** Whether one word of a name is query word {@code i} itself (a plural is its singular). */
+    private static boolean exact(String word, FoodSearchTerms terms, int i) {
+        String singular = FoodSearchTerms.singular(terms.words().get(i));
+        return word.equals(terms.words().get(i)) || word.equals(singular) || FoodSearchTerms.singular(word).equals(singular);
     }
 
     private static List<String> words(String folded) {

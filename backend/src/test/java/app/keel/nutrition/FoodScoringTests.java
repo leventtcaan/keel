@@ -145,6 +145,26 @@ class FoodScoringTests {
     }
 
     @Test
+    void aQueryWordThatNamesFoodsIsKnownAndAMisspellingIsNot() {
+        // K-1286, ADR-100 #2a: "pide" is a word of the generic foods found, so "Pie" is not offered as its look-alike; "chiken" is one junk name's word.
+        assertThat(FoodScoring.knownWords(FoodSearchTerms.of("pide"), java.util.List.of("Kıymalı pide", "Kiymali Mini Pide", "Pide, cheese"), 2))
+                .containsExactly(0);
+        assertThat(FoodScoring.knownWords(FoodSearchTerms.of("chiken breast"), java.util.List.of("Chiken breast fillet", "Chicken breast, raw"), 2))
+                .containsExactly(1);
+        assertThat(FoodScoring.knownWords(FoodSearchTerms.of("pide"), java.util.List.of("Kıymalı pide"), 2)).isEmpty();
+    }
+
+    @Test
+    void aKnownWordIsNotMatchedByALookAlike() {
+        FoodSearchTerms known = FoodSearchTerms.of("pide").withKnown(java.util.Set.of(0));
+
+        assertThat(known.fuzzy(0)).isFalse();
+        assertThat(FoodScoring.score("Pie", null, "SR_LEGACY", false, known, SETTINGS, WEIGHTS))
+                .isLessThan(FoodScoring.score("Kıymalı pide", null, "RECIPE", false, known, SETTINGS, WEIGHTS));
+        assertThat(known.singulars().fuzzy(0)).as("the singular reading keeps the word known").isFalse();
+    }
+
+    @Test
     void aTypoCostsButAGenericFoodSpelledAlikeStillBeatsSloppyExactNames() {
         double alike = score("chiken breast", "Chicken, breast, raw", null, "FOUNDATION");
         double exactJunk = score("chiken breast", "Chiken breast fillet", "X", "BRANDED");

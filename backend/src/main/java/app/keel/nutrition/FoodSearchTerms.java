@@ -13,7 +13,25 @@ import java.util.Set;
  * {@link #PLAIN_LETTERS}, then lower), see FoodStore.search. A plural is read as its singular too ("eggs" finds
  * "Egg, whole"): the words as typed and the words made singular are both what a name may hold.
  */
-record FoodSearchTerms(List<String> words) {
+record FoodSearchTerms(List<String> words, Set<Integer> known) {
+
+    /**
+     * {@code known}: the indexes of the words that are words of food names as typed (K-1286, ADR-100 #2a: enough exact finds hold them
+     * whole, {@link FoodScoring#knownWords}); such a word is never read as a typo of another ("pide" is not a misspelling of "pie").
+     */
+    FoodSearchTerms {
+        words = List.copyOf(words);
+        known = Set.copyOf(known);
+    }
+
+    FoodSearchTerms(List<String> words) {
+        this(words, Set.of());
+    }
+
+    /** The same words, these of them known as words of food names: no look-alike is searched or scored for them. */
+    FoodSearchTerms withKnown(Set<Integer> indexes) {
+        return new FoodSearchTerms(words, indexes);
+    }
 
     /**
      * The Turkish letters the SQL's translate() turns into the plain ones (the same position in {@link #PLAIN_LETTERS}) before it
@@ -82,7 +100,7 @@ record FoodSearchTerms(List<String> words) {
 
     /** The same words, each in its singular. */
     FoodSearchTerms singulars() {
-        return new FoodSearchTerms(words.stream().map(FoodSearchTerms::singular).toList());
+        return new FoodSearchTerms(words.stream().map(FoodSearchTerms::singular).toList(), known);
     }
 
     /** What the word may be in a name: as typed, and in the singular. */
@@ -95,11 +113,11 @@ record FoodSearchTerms(List<String> words) {
 
     /**
      * Whether a typo in this word is worth looking for: four letters or more, and only letters — trigram matching ignores
-     * punctuation, so "egg_" (the user's underscore is text, not a pattern) would otherwise be a typo of "egg".
+     * punctuation, so "egg_" (the user's underscore is text, not a pattern) would otherwise be a typo of "egg". A known word is no typo.
      */
     boolean fuzzy(int index) {
         String word = words.get(index);
-        return word.length() >= MIN_FUZZY_LENGTH && word.codePoints().allMatch(Character::isLetter);
+        return !known.contains(index) && word.length() >= MIN_FUZZY_LENGTH && word.codePoints().allMatch(Character::isLetter);
     }
 
     String first() {
