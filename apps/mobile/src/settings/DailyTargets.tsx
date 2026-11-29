@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { ProblemText } from '@/components/ProblemText';
 import { TextField } from '@/components/TextField';
 import { t } from '@/copy';
@@ -133,6 +134,7 @@ export function DailyTargetsEditor() {
                 </View>
               )}
               <Text style={[styles.value, { color: color.text }]}>{value}</Text>
+              <Icon name={expanded ? 'chevron.up' : 'chevron.down'} size="small" tone="muted" />
             </Pressable>
             {expanded && (
               <RowEditor
