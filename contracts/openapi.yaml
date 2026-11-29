@@ -2165,27 +2165,6 @@ paths:
                 $ref: "#/components/schemas/Targets"
         default:
           $ref: "#/components/responses/Error"
-  /v1/targets/daily:
-    get:
-      tags: [decision]
-      operationId: getDailyTargets
-      summary: The daily targets page (ADR-110) - each target in force, the engine's suggestion beside it, and whose it is
-      description: |
-        Calories, protein and steps, each with the number in force, the engine's suggested number and whether the number in
-        force is the user's own. Calories are there once the plan has a calorie target (from the first check-in, with a
-        weigh-in); before that `calories` is absent and only protein and steps can be set. `bmrKcal` is the engine's resting
-        energy estimate (the safety floor its own calls never go under, SafetyNet BMR floor) at today's bodyweight; absent
-        without a weigh-in. Health data: CONSENT_REQUIRED without the HEALTH_DATA consent. NOT_FOUND without a profile the
-        engine can read (no profile, or no weigh-in ever: no protein can be worked out).
-      responses:
-        "200":
-          description: The daily targets
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/DailyTargets"
-        default:
-          $ref: "#/components/responses/Error"
     put:
       tags: [decision]
       operationId: setOwnTargets
@@ -2208,6 +2187,27 @@ paths:
       responses:
         "200":
           description: The daily targets after the change
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyTargets"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/targets/daily:
+    get:
+      tags: [decision]
+      operationId: getDailyTargets
+      summary: The daily targets page (ADR-110) - each target in force, the engine's suggestion beside it, and whose it is
+      description: |
+        Calories, protein and steps, each with the number in force, the engine's suggested number and whether the number in
+        force is the user's own. Calories are there once the plan has a calorie target (from the first check-in, with a
+        weigh-in); before that `calories` is absent and only protein and steps can be set. `bmrKcal` is the engine's resting
+        energy estimate (the safety floor its own calls never go under, SafetyNet BMR floor) at today's bodyweight; absent
+        without a weigh-in. Health data: CONSENT_REQUIRED without the HEALTH_DATA consent. NOT_FOUND without a profile the
+        engine can read (no profile, or no weigh-in ever: no protein can be worked out).
+      responses:
+        "200":
+          description: The daily targets
           content:
             application/json:
               schema:

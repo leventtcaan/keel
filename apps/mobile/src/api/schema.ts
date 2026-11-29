@@ -1862,7 +1862,18 @@ export interface paths {
          *     same targets.
          */
         get: operations["getTargets"];
-        put?: never;
+        /**
+         * The user's own number for one or more daily targets (ADR-110
+         * @description Each field sent becomes the number in force from now; fields not sent stay as they are. The engine goes on from the
+         *     user's number: an own calorie target restarts the wait of the next calorie call (the plan starts again today, not
+         *     watched as a maintenance estimate), and that call steps from the user's number (K-107). A calorie number under
+         *     `bmrKcal` is accepted (the user's choice, ADR-110 #4); the engine's own calls never go under it. Each change is kept
+         *     with when it was made, so the days before it are judged against the target they had. After an own calorie target, the
+         *     latest call can no longer be undone or kept over (CONFLICT): its plan before would put an older number back over the
+         *     user's. CONFLICT for calories before the plan has a calorie target. VALIDATION outside the bounds of
+         *     data/parameters/nutrition.yaml (own_target_*). Health data: CONSENT_REQUIRED without the HEALTH_DATA consent.
+         */
+        put: operations["setOwnTargets"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1887,18 +1898,7 @@ export interface paths {
          *     engine can read (no profile, or no weigh-in ever: no protein can be worked out).
          */
         get: operations["getDailyTargets"];
-        /**
-         * The user's own number for one or more daily targets (ADR-110
-         * @description Each field sent becomes the number in force from now; fields not sent stay as they are. The engine goes on from the
-         *     user's number: an own calorie target restarts the wait of the next calorie call (the plan starts again today, not
-         *     watched as a maintenance estimate), and that call steps from the user's number (K-107). A calorie number under
-         *     `bmrKcal` is accepted (the user's choice, ADR-110 #4); the engine's own calls never go under it. Each change is kept
-         *     with when it was made, so the days before it are judged against the target they had. After an own calorie target, the
-         *     latest call can no longer be undone or kept over (CONFLICT): its plan before would put an older number back over the
-         *     user's. CONFLICT for calories before the plan has a calorie target. VALIDATION outside the bounds of
-         *     data/parameters/nutrition.yaml (own_target_*). Health data: CONSENT_REQUIRED without the HEALTH_DATA consent.
-         */
-        put: operations["setOwnTargets"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -7030,27 +7030,6 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
-    getDailyTargets: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The daily targets */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DailyTargets"];
-                };
-            };
-            default: components["responses"]["Error"];
-        };
-    };
     setOwnTargets: {
         parameters: {
             query?: never;
@@ -7065,6 +7044,27 @@ export interface operations {
         };
         responses: {
             /** @description The daily targets after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyTargets"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getDailyTargets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The daily targets */
             200: {
                 headers: {
                     [name: string]: unknown;
