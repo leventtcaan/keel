@@ -6859,7 +6859,7 @@ tasks:
     module: mobile
     type: feature
     size: L
-    status: todo
+    status: done
     depends_on: []
     why: "Levent 29 Kas: 1.0.1'de, geçiş ve ikna anı; programını PDF/ekran görüntüsünden okuyan kişi elle kurmak zorunda kalmasın"
     acceptance:
