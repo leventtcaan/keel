@@ -12,7 +12,7 @@ import type { KeyValue } from '@/units/preference';
 import { notificationParams as P } from './params';
 import type { MealRhythm } from './mealRhythm';
 import type { TrainingRhythm } from './trainingRhythm';
-import { type FirstCall, type Reminder, type ReminderKind, type Schedule, type WalkNudgeFacts, type WeighInFacts, dayOf, minutesOf, planReminders } from './plan';
+import { type FirstCall, type Reminder, type ReminderKind, type Schedule, type TrainingTimeSource, type WalkNudgeFacts, type WeighInFacts, dayOf, minutesOf, planReminders, trainingTimeOf } from './plan';
 
 /** What iOS answers about notifications: allowed or not, and whether its sheet can still be shown. */
 export type NotificationPermission = { granted: boolean; canAskAgain: boolean };
@@ -65,7 +65,16 @@ const KEY = {
   walkOn: 'reminders.walkOn',
   walkToday: 'reminders.walkToday',
   training: 'reminders.training',
+  trainingTime: 'reminders.trainingTime',
 };
+
+const WEEK: Schedule['trainingDays'] = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
+const clock = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
+
+/** The user's own training time kept by an earlier run ("HH:mm"), as minutes; anything else counts as none. */
+function ownTimeOf(kept: string | null): number | null {
+  return kept !== null && /^([01]\d|2[0-3]):[0-5]\d$/.test(kept) ? minutesOf(kept) : null;
+}
 const ON = 'on';
 
 /** A schedule kept by an earlier run; anything that is not one counts as none. */
@@ -217,6 +226,7 @@ export async function createReminders({ kv, access, now, report, muted = async (
       meals: rhythmOf(await kv.getItemAsync(KEY.meals)),
       mealsOff: settings.mealsOff === true,
       training: trainingOf(await kv.getItemAsync(KEY.training)),
+      ownTime: ownTimeOf(await kv.getItemAsync(KEY.trainingTime)),
       walkNudge: walkNudge && (settings.walkOn === true || (await walkPlannedToday())) ? walkNudgeOf(await kv.getItemAsync(KEY.walkNudge)) : null,
     });
     return settings.only === undefined ? plan : plan.filter((reminder) => reminder.kind === settings.only);
@@ -392,6 +402,29 @@ export async function createReminders({ kv, access, now, report, muted = async (
         await kv.setItemAsync(KEY.training, kept);
         await reschedule();
       }),
+
+    /**
+     * Your routine (ADR-120 #4): the training time the reminder goes by and where it is from, and the training days (the program's, else
+     * the profile's), Monday first. No schedule kept yet: the default time and no days.
+     */
+    routine: async (): Promise<{ minute: number; source: TrainingTimeSource; days: Schedule['trainingDays'] }> => {
+      const schedule = scheduleOf(await kv.getItemAsync(KEY.schedule));
+      const program = programDaysOf(await kv.getItemAsync(KEY.programDays));
+      const kept = program !== null && program.length > 0 ? program : (schedule?.trainingDays ?? []);
+      const time = trainingTimeOf(ownTimeOf(await kv.getItemAsync(KEY.trainingTime)), trainingOf(await kv.getItemAsync(KEY.training)), schedule?.usualTrainingTime);
+      return { ...time, days: WEEK.filter((day) => kept.includes(day)) };
+    },
+
+    /** The user's own training time (minutes after midnight), kept on the phone; null goes back to the learned one (ADR-120 #4). */
+    setTrainingTime: (minute: number | null): Promise<void> =>
+      inTurn(
+        async () => {
+          if (minute === null) await kv.removeItemAsync(KEY.trainingTime);
+          else await kv.setItemAsync(KEY.trainingTime, clock(minute));
+          await quietly(reschedule());
+        },
+        { rethrow: true },
+      ),
 
     /**
      * A session begun (ADR-120 #2): today counts as trained at once, so today's training reminder leaves the phone without waiting for

@@ -151,6 +151,9 @@ const mockServices = {
     turnOn: jest.fn(async () => ({ granted: true, canAskAgain: false })),
     turnOff: jest.fn(async () => {}),
     setCue: jest.fn(async (_text: string) => {}),
+    // When the training reminder comes (ADR-120 #4).
+    routine: jest.fn(async () => ({ minute: 18 * 60, source: 'usual', days: ['MONDAY'] })),
+    setTrainingTime: jest.fn(async (_minute: number | null) => {}),
     keepSchedule: jest.fn(async (_schedule: unknown) => {}),
   },
   healthWriting: { current: () => mockHealthWriteOff, subscribe: () => () => {}, shown: () => 'off', turnOn: jest.fn(async (_which: string) => true), turnOff: jest.fn(async (_which: string) => {}) },
