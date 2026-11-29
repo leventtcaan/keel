@@ -3994,7 +3994,25 @@
       "notSet": "Ayarlanmadı",
       "save": "Kaydet",
       "failed": "Kaydedilemedi. Bağlantını kontrol edip tekrar dene.",
-      "unread": "Yüklenemedi"
+      "unread": "Yüklenemedi",
+      "activityNote": "Yeni bir hedefin başladığı bakım tahminini bu belirler. Plan sürerken kaloriyi haftalık karar kilona göre değiştirir."
+    },
+    "goalChange": {
+      "planNow": "Planın şu an: {phase}",
+      "title": "Bugün ne değişir",
+      "label": { "CALORIES": "Kalori", "PROTEIN": "Protein", "CARBS": "Karbonhidrat", "FAT": "Yağ", "CARDIO": "Kardiyo" },
+      "grams": "{g} g",
+      "cardio": "Haftada {sessions} × {minutes} dk",
+      "cardioNone": "Yok",
+      "watch": "Kalori bakım tahmininden başlar. Haftalık karar ilk adımı {days} günlük tartıdan sonra atar.",
+      "callPassed": "Bu haftanın kararı eski hedefin için verildi, artık geçerli değil.",
+      "turnsBack": {
+        "CUT": "Belin ve fotoğrafların seni kas kazanmanın başladığı yerin üstünde gösteriyor; haftalık karar bunu büyük ihtimalle yağ yakmaya geri çevirir.",
+        "BULK": "Belin ve fotoğrafların seni yağ yakmanın durduğu yerin altında gösteriyor; haftalık karar bunu büyük ihtimalle kas kazanmaya geri çevirir."
+      },
+      "phaseWord": { "CUT": "definasyon", "BULK": "bulk" },
+      "confirm": "Geç: {phase}",
+      "keep": "Kalsın: {phase}"
     },
     "legal": {
       "title": "Yasal"

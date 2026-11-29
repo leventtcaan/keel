@@ -37,6 +37,7 @@ import app.keel.engine.WeightSeries;
 import app.keel.engine.WeightTrend;
 import app.keel.identity.AccountDates;
 import app.keel.measurement.Measurements;
+import app.keel.profile.Goal;
 import app.keel.profile.ProfileFacts;
 import app.keel.profile.Profiles;
 import app.keel.shared.AccountId;
@@ -47,6 +48,7 @@ import app.keel.subscription.FreeCallUse;
 import app.keel.training.TrainingCalls;
 import app.keel.training.TrainingMoveTargets;
 import app.keel.training.HeldMove;
+import app.keel.training.PhaseCardio;
 import app.keel.training.PlannedDays;
 import app.keel.training.TrainingStatusReader;
 import java.math.BigDecimal;
@@ -102,12 +104,15 @@ class DecisionService {
     private final Entitlements entitlements;
     private final FreeCalls freeCalls;
     private final FreeCallUse freeCallUse;
+    private final PhaseCardio phaseCardio;
 
     private static final int DAYS_PER_WEEK = 7;
 
     DecisionService(CallStore calls, Profiles profiles, Measurements measurements, ConsentGate consent, ParameterSet parameters,
             QuestionBudget budget, Clock clock, WeekLogs logs, TrainingCalls training, TrainingStatusReader statuses, StateStore states,
-            AccountDates accounts, PlannedSessions planned, TrainingMoveTargets moves, Entitlements entitlements, FreeCalls freeCalls, FreeCallUse freeCallUse) {
+            AccountDates accounts, PlannedSessions planned, TrainingMoveTargets moves, Entitlements entitlements, FreeCalls freeCalls, FreeCallUse freeCallUse,
+            PhaseCardio phaseCardio) {
+        this.phaseCardio = phaseCardio;
         this.freeCallUse = freeCallUse;
         this.entitlements = entitlements;
         this.freeCalls = freeCalls;
@@ -458,7 +463,12 @@ class DecisionService {
 
     /** The direction the user chose; "Decide for me", the phase gate on the fat estimate — without one, a cut (ADR-027 #17, G4 K-4). */
     private static Phase startingPhase(ProfileFacts profile, Optional<FatEstimate.Estimate> fat, Parameters p) {
-        return switch (profile.goal()) {
+        return phaseFor(profile.goal(), fat, p);
+    }
+
+    /** The phase a goal asks for: the user's direction, or "Decide for me"'s phase gate on the fat estimate (ADR-027 #17). */
+    private static Phase phaseFor(Goal goal, Optional<FatEstimate.Estimate> fat, Parameters p) {
+        return switch (goal) {
             case LOSE_FAT -> Phase.CUT;
             case BUILD_MUSCLE -> Phase.BULK;
             case DECIDE_FOR_ME -> PhaseGate.startingPhase(fat.map(FatEstimate.Estimate::lowerPct), fat.map(FatEstimate.Estimate::higherPct), p);
@@ -481,6 +491,94 @@ class DecisionService {
             FatInputs fat = fatInputs(account, profile, LocalDate.now(clock.withZone(profile.timeZone())), p);
             return startingPhase(profile, FatEstimate.of(fat.fromLook(), fat.fromWaist()), p);
         });
+    }
+
+    /** What changing the goal to {@code goal} would do now (K-1293, ADR-101 #4): nothing is written. */
+    @Transactional(readOnly = true)
+    Direction direction(AccountId account, Goal goal) {
+        return turn(account, goal, false);
+    }
+
+    /**
+     * The goal changed, and the plan with it, in one go (ADR-101): the engine's own change of direction (PlanChange, from today
+     * at the maintenance estimate, watched); a goal whose phase is the plan's, or no plan, writes the goal alone. Answers what
+     * a change to the same goal would do now, which is nothing.
+     */
+    @Transactional
+    Direction changeDirection(AccountId account, Goal goal) {
+        turn(account, goal, true);
+        return turn(account, goal, false);
+    }
+
+    private Direction turn(AccountId account, Goal goal, boolean write) {
+        ProfileFacts profile = profiles.of(account).orElseThrow(() -> new ApiException(ErrorCode.CONFLICT));
+        // Without the health data consent there is no plan to read (K-231): the goal is the first plan's, as before it.
+        Optional<CallStore.Plan> plan = !consent.granted(account, ConsentKind.HEALTH_DATA) ? Optional.empty()
+                : write ? calls.lockedPlan(account) : calls.plan(account);
+        if (plan.isEmpty()) {
+            if (write) {
+                profiles.changeGoal(account, goal);
+            }
+            return Direction.nothing(goal, Optional.empty());
+        }
+        Week week = week(account);
+        Parameters p = week.parameters();
+        CallStore.Plan before = plan.get();
+        Phase to = phaseFor(goal, week.fatEstimate(), p);
+        if (to == before.phase()) {
+            if (write) {
+                profiles.changeGoal(account, goal);
+            }
+            return Direction.nothing(goal, Optional.of(to));
+        }
+        CallStore.Plan after = PlanChange.after(before, new app.keel.engine.Action.ChangePhase(to), week.today(), p, maintenance(account, week))
+                .orElseThrow();
+        if (write) {
+            profiles.changeGoal(account, goal);
+            calls.replace(account, after);
+            return Direction.nothing(goal, Optional.of(to));
+        }
+        Optional<PlanTargets> old = planTargets(account, week, before);
+        Optional<PlanTargets> now = planTargets(account, week, after);
+        Optional<ActivityLevel> activity = profile.activity().map(level -> ActivityLevel.valueOf(level.name()));
+        Optional<Direction.CardioWeek> cardioBefore = cardioWeek(account, before.phase(), profile, activity, p);
+        Optional<Direction.CardioWeek> cardioAfter = cardioWeek(account, to, profile, activity, p);
+        // This week's call was judged on the old direction: once the plan turns it cannot be used (apply: CONFLICT).
+        boolean callPassed = calls.newestFirst(account, Optional.empty(), 1).stream().findFirst()
+                .filter(call -> call.application() == CallStore.Application.PENDING || call.application() == CallStore.Application.DECLINED)
+                .isPresent();
+        Optional<Direction.TurnBack> turnsBack = PhaseGate.check(snapshot(week, after, CheckIn.NONE, false, false, Optional.empty()), p)
+                .filter(decision -> decision.action() instanceof app.keel.engine.Action.ChangePhase)
+                .map(decision -> new Direction.TurnBack(((app.keel.engine.Action.ChangePhase) decision.action()).to(),
+                        decision.reasons().getFirst().rule().value()));
+        return new Direction(goal, Optional.of(before.phase()), Direction.Change.of(before.phase(), to), Direction.Change.of(before.targetKcal(), after.targetKcal()),
+                Direction.Change.of(old.map(PlanTargets::proteinG).orElse(null), now.map(PlanTargets::proteinG).orElse(null)),
+                Direction.Change.of(old.map(PlanTargets::carbsG).orElse(null), now.map(PlanTargets::carbsG).orElse(null)),
+                Direction.Change.of(old.map(PlanTargets::fatG).orElse(null), now.map(PlanTargets::fatG).orElse(null)),
+                Direction.Change.of(cardioBefore.orElse(null), cardioAfter.orElse(null)),
+                after.observingMaintenance() ? Optional.of(p.wholeNumber(ParameterKey.MAINTENANCE_OBSERVATION_DAYS)) : Optional.empty(),
+                callPassed, turnsBack);
+    }
+
+    /** The targets a plan has at today's bodyweight (PlanTargets, the one computation); none without a target or a weight. */
+    private Optional<PlanTargets> planTargets(AccountId account, Week week, CallStore.Plan plan) {
+        return bodyweight(account, week).flatMap(kg -> PlanTargets.of(plan, kg, week.sex(), week.body().ageYears(),
+                planned.perWeek(account, week.profile()), week.parameters()));
+    }
+
+    /** The week's cardio on a phase as the program would show it (training's PhaseCardio). */
+    private Optional<Direction.CardioWeek> cardioWeek(AccountId account, Phase phase, ProfileFacts profile, Optional<ActivityLevel> activity,
+            Parameters p) {
+        return phaseCardio.on(account, phase, profile.trainingDays(), activity, p)
+                .map(week -> new Direction.CardioWeek(week.minutes(), week.sessions().size()));
+    }
+
+    /**
+     * Whether the plan turned since an applied call (K-1293, ADR-101 #5): taken back, the call would put the old direction back
+     * over the user's own change of goal.
+     */
+    private boolean turnedSince(AccountId account, CallStore.Call call) {
+        return call.planAfter() != null && calls.plan(account).map(CallStore.Plan::phase).filter(phase -> phase != call.planAfter().phase()).isPresent();
     }
 
     /** The maintenance estimate at the last weigh-in of the window (K-114); none without one. */
@@ -576,7 +674,11 @@ class DecisionService {
             throw new ApiException(ErrorCode.CONFLICT);
         }
         Week week = week(account);
-        CallStore.Plan before = calls.plan(account).orElseThrow(() -> new ApiException(ErrorCode.CONFLICT));
+        CallStore.Plan before = calls.lockedPlan(account).orElseThrow(() -> new ApiException(ErrorCode.CONFLICT));
+        // A call made for another direction is past: the user turned the plan since (K-1293, ADR-101 #5).
+        if (call.snapshot().phase() != before.phase()) {
+            throw new ApiException(ErrorCode.CONFLICT);
+        }
         // The call judged a target; if the plan holds another one now (a call applied while this one was being made), its
         // step would land on top of that one (K-216 review).
         Integer judged = call.snapshot().energy() == null ? null : call.snapshot().energy().targetKcal();
@@ -622,7 +724,7 @@ class DecisionService {
         if (call.application() == CallStore.Application.UNDONE) {
             return targetsAfter(account);
         }
-        if (call.application() != CallStore.Application.APPLIED || !undoable(call)) {
+        if (call.application() != CallStore.Application.APPLIED || !undoable(call) || turnedSince(account, call)) {
             throw new ApiException(ErrorCode.CONFLICT);
         }
         if (calls.markUndone(account, id, clock.instant())) {
@@ -661,7 +763,7 @@ class DecisionService {
             case PENDING -> calls.markDeclined(account, id, clock.instant());
             case APPLIED -> {
                 // The hard stop is the only call not taken back (ADR-020 L-1), and it rests on the safety net: kept as a guard.
-                if (!PlanChange.undoable(DecisionJson.action(call.decision()))) {
+                if (!PlanChange.undoable(DecisionJson.action(call.decision())) || turnedSince(account, call)) {
                     throw new ApiException(ErrorCode.CONFLICT);
                 }
                 if (calls.markDeclined(account, id, clock.instant())) {

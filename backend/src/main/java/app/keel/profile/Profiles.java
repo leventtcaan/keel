@@ -26,6 +26,14 @@ public class Profiles {
     }
 
     /**
+     * The user's goal changed after onboarding (K-1293, ADR-101): decision writes it with the plan's new direction, so the
+     * two never part. A no-op without a profile.
+     */
+    public void changeGoal(AccountId account, Goal goal) {
+        store.setGoal(account, goal);
+    }
+
+    /**
      * The foods the user said they cannot eat (K-507: never offered). May be health data — an allergy, coeliac disease
      * (ADR-027 #14): read only behind the HEALTH_DATA consent, as the profile keeps it.
      */

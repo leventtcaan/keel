@@ -3737,7 +3737,25 @@
       "notSet": "Not set",
       "save": "Save",
       "failed": "Couldn't save that. Check your connection and try again.",
-      "unread": "Couldn't load"
+      "unread": "Couldn't load",
+      "activityNote": "This sets the maintenance estimate a new goal starts from. While a plan runs, your weekly call moves the calories by your weight."
+    },
+    "goalChange": {
+      "planNow": "Your plan now: {phase}",
+      "title": "What changes today",
+      "label": { "CALORIES": "Calories", "PROTEIN": "Protein", "CARBS": "Carbs", "FAT": "Fat", "CARDIO": "Cardio" },
+      "grams": "{g} g",
+      "cardio": "{sessions} × {minutes} min a week",
+      "cardioNone": "None",
+      "watch": "Calories start at your maintenance estimate. Your weekly call takes the first step after {days} days of weigh-ins.",
+      "callPassed": "This week's call was made for your old goal, so it no longer applies.",
+      "turnsBack": {
+        "CUT": "Your waist and photos put you above where building starts, so a weekly call will likely turn this back to cutting.",
+        "BULK": "Your waist and photos put you below where cutting stops, so a weekly call will likely turn this back to building."
+      },
+      "phaseWord": { "CUT": "cutting", "BULK": "building" },
+      "confirm": "Switch to {phase}",
+      "keep": "Keep {phase}"
     },
     "legal": {
       "title": "Legal"

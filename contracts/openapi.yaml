@@ -2187,6 +2187,57 @@ paths:
         default:
           $ref: "#/components/responses/Error"
 
+  /v1/plan/direction/preview:
+    post:
+      tags: [decision]
+      operationId: previewDirection
+      summary: What changing the goal would do to the plan now (K-1293, ADR-101); nothing is written
+      description: |
+        Settings › About you › Goal asks this before it saves, and shows it to be confirmed. The new phase is the goal's (Decide
+        for me: the phase gate on the fat estimate, a cut without one); the plan would turn as the engine turns it, from today at
+        the maintenance estimate, watched before the first calorie step. Each field is there only when it changes. `planned` false:
+        no plan yet (before the first check-in, or without the HEALTH_DATA consent), the goal alone is written and the first
+        check-in starts from it. CONFLICT without a profile; VALIDATION_FAILED for a goal that is not one. The goal goes in the
+        body, never the URL (V3).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DirectionChoice"
+      responses:
+        "200":
+          description: What would change
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DirectionPreview"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/plan/direction:
+    put:
+      tags: [decision]
+      operationId: changeDirection
+      summary: Change the goal, and turn the plan with it, in one go (K-1293, ADR-101)
+      description: |
+        The same computation as the preview, on the plan as it is now. A goal whose phase is the plan's writes the goal alone (the
+        ladder and a mini cut are kept). After a turn, a call made for the old direction cannot be applied, and an applied one cannot
+        be undone or declined (CONFLICT). Answers what the same goal would change now: nothing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DirectionChoice"
+      responses:
+        "200":
+          description: Changed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DirectionPreview"
+        default:
+          $ref: "#/components/responses/Error"
   # ── coach (M5, ADR-004) ────────────────────────────────────────────────────────────────────────────────────
   /v1/coach/messages:
     post:
@@ -5955,6 +6006,95 @@ components:
           type: integer
         trainingSessionsPerWeek:
           type: integer
+    Goal:
+      type: string
+      enum: [LOSE_FAT, BUILD_MUSCLE, DECIDE_FOR_ME]
+      description: What the user wants; the phase itself is the engine's call (K-105).
+    DirectionChoice:
+      type: object
+      additionalProperties: false
+      required: [goal]
+      properties:
+        goal:
+          $ref: "#/components/schemas/Goal"
+    WholeChange:
+      description: A target before and after; a side is left out when there is none (no calorie target yet).
+      type: object
+      additionalProperties: false
+      properties:
+        before:
+          type: integer
+        after:
+          type: integer
+    CardioWeekSize:
+      type: object
+      additionalProperties: false
+      required: [minutes, sessionsPerWeek]
+      properties:
+        minutes:
+          type: integer
+          description: One session's length.
+        sessionsPerWeek:
+          type: integer
+    DirectionPreview:
+      description: |
+        What a change of goal does to the plan (K-1293, ADR-101): the engine's numbers, each field only when it changes; the app
+        writes them and works none out (U1).
+      type: object
+      additionalProperties: false
+      required: [goal, planned, callPassed]
+      properties:
+        goal:
+          $ref: "#/components/schemas/Goal"
+        planned:
+          type: boolean
+          description: Whether there is a plan to turn.
+        inForce:
+          description: The plan's phase now (the engine may have turned it since the goal was set); with a plan only.
+          $ref: "#/components/schemas/Phase"
+        phase:
+          type: object
+          additionalProperties: false
+          required: [before, after]
+          properties:
+            before:
+              $ref: "#/components/schemas/Phase"
+            after:
+              $ref: "#/components/schemas/Phase"
+        targetKcal:
+          $ref: "#/components/schemas/WholeChange"
+        proteinG:
+          $ref: "#/components/schemas/WholeChange"
+        carbsG:
+          $ref: "#/components/schemas/WholeChange"
+        fatG:
+          $ref: "#/components/schemas/WholeChange"
+        cardio:
+          description: The week's cardio as the program shows it; a side is left out when there is none. The user's own cardio never changes.
+          type: object
+          additionalProperties: false
+          properties:
+            before:
+              $ref: "#/components/schemas/CardioWeekSize"
+            after:
+              $ref: "#/components/schemas/CardioWeekSize"
+        watchDays:
+          type: integer
+          description: On a turn, the days the scale is watched at maintenance before the first calorie step (maintenance_observation_days).
+        callPassed:
+          type: boolean
+          description: This week's call was made for the old direction; once the plan turns it can no longer be used.
+        turnsBack:
+          description: On today's data the phase gate would turn the new direction back at a weekly call; the rule, no fat number (U4).
+          type: object
+          additionalProperties: false
+          required: [to, rule]
+          properties:
+            to:
+              $ref: "#/components/schemas/Phase"
+            rule:
+              type: string
+              enum: [fat_first, bulk_ceiling, surplus_zone]
     StartingTarget:
       type: object
       description: |
