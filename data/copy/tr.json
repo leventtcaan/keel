@@ -1302,6 +1302,7 @@
     "join": " · "
   },
   "workoutEnd": {
+    "lockScreen": {"body": "Hatırlatıcıların sessizce Bildirim Merkezi'ne geliyor. Kilit ekranında da gösterilsin mi?", "yes": "Göster", "no": "Sessiz kalsın"},
     "title": "Antrenman tamam",
     "minutes": {
       "one": "dakika",
@@ -3508,7 +3509,8 @@
       "callNote": "{when}, sonra her {day}",
       "more": "ve {count} tane daha",
       "tomorrow": "yarın",
-      "remind": "{day} sabahı haber ver",
+      "remind": "Hatırlatıcılar: antrenman, öğün, {day}",
+      "remindNoCalls": "Hatırlatıcılar: antrenman ve öğün",
       "finishFailed": "Bu telefonda tamamlanamadı. Tekrar dene."
     },
     "appleHealth": {
@@ -3548,7 +3550,7 @@
     },
     "meal": {
       "title": "{slot} zamanı mı?",
-      "body": "Birkaç dokunuşla kaydet."
+      "body": "Genelde bu saatlerde."
     }
   },
   "subscription": {
@@ -3822,8 +3824,8 @@
     },
     "reminders": {
       "title": "Hatırlatıcılar",
-      "kinds": "Antrenman günü, haftalık kontrol sabahı, öğünlerin, sessiz bir haftadan sonra bir not.",
-      "offLine": "Açınca antrenman günü, kontrol sabahı, öğünler ve sessiz haftalar için.",
+      "kinds": "Antrenman, tartı, haftalık kontrol sabahı, öğünler, sessiz bir hafta.",
+      "offLine": "Açınca antrenman günleri, tartı, kontrol sabahı, öğünler ve sessiz haftalar için.",
       "routine": "Rutinin",
       "time": {
         "label": "Olağan antrenman saati",
@@ -3836,13 +3838,15 @@
         },
         "learn": "Seanslarımdan öğren"
       },
-      "what": "Dört hatırlatıcı: antrenman ({minutes} dakika önce), haftalık kontrol sabahı, alışılmış öğün saatlerin ve sessiz bir haftadan sonra bir not. Hepsi bu telefonda kalır.",
+      "what": "Hatırlatıcılar: antrenman ({minutes} dakika önce), tartı sabahları, haftalık kontrol sabahı, alışılmış öğün saatlerin ve sessiz bir haftadan sonra bir not. Hepsi bu telefonda kalır.",
       "meals": "Öğün hatırlatıcıları",
       "walk": "Akşam yürüyüşü önerisi",
       "turnOn": "Hatırlatıcıları aç",
       "onlyCheckIn": "Yalnız haftalık kontrol sabahı hatırlatıcısı açık.",
       "noCalls": "Sağlık verisi iznin olmadan haftalık karar yok, bu yüzden haftalık kontrol sabahı hatırlatıcısı bekler.",
-      "turnOnAll": "Dördünü de aç",
+      "turnOnAll": "Hepsini aç",
+      "quiet": "Sessizce, Bildirim Merkezi'ne gelir.",
+      "showOnLockScreen": "Kilit ekranında da göster",
       "blocked": "Next Call için bildirimler iOS Ayarlar'da kapalı.",
       "openSettings": "iOS Ayarlar'ı aç",
       "failed": "Hatırlatıcılar değiştirilemedi. Tekrar dene.",

@@ -1,7 +1,7 @@
 /**
- * The Monday morning offer on the plan (ADR-072 #6, K-434's place): one switch for the check-in morning reminder alone
- * (K-410, ADR-036; the other two kinds stay off, Settings turns them on), through
- * the same service as Settings — iOS is asked on the switch, never before. iOS saying no is said (only iOS
+ * The reminders offered on the plan (ADR-072 #6, K-434's place; ADR-120 #6): one switch for all of them, named in its label (the check-in
+ * morning only where there are calls: without the health data consent there are none), through the same service as Settings — iOS is
+ * asked on the switch, never before. Left off, onboarding's end turns them on quietly (ADR-120 #7). iOS saying no is said (only iOS
  * Settings can allow them then), with a way there; a failure is said and reported, and never holds the plan up. Already on: shown on.
  */
 import { useRef, useState, useSyncExternalStore } from 'react';
@@ -15,7 +15,7 @@ import { tokens } from '@/theme/tokens';
 
 const nameOf = (error: unknown) => (error instanceof Error ? error.name : 'Unknown');
 
-export function MondayReminder({ day }: { day: string }) {
+export function MondayReminder({ day, calls }: { day: string; calls: boolean }) {
   const { reminders, report } = useAppServices();
   const settings = useSyncExternalStore(reminders.subscribe, reminders.current);
   const { color } = useTheme();
@@ -32,7 +32,7 @@ export function MondayReminder({ day }: { day: string }) {
     try {
       if (!on) await reminders.turnOff();
       else {
-        const answer = await reminders.turnOn({ only: 'check_in' });
+        const answer = await reminders.turnOn();
         // Not allowed is said, whether or not iOS could be asked again: a switch that snaps back with no word looks broken.
         if (!answer.granted) setNote('refused');
       }
@@ -45,7 +45,7 @@ export function MondayReminder({ day }: { day: string }) {
     }
   }
 
-  const label = t('onboarding.plan.remind', { day });
+  const label = calls ? t('onboarding.plan.remind', { day }) : t('onboarding.plan.remindNoCalls');
   const said = note === null ? null : (
     <Text style={[styles.note, { color: color.muted }]}>{t(note === 'refused' ? 'onboarding.reminders.refused' : 'settings.reminders.failed')}</Text>
   );

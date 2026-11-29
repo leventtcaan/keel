@@ -1115,6 +1115,7 @@
     "join": " · "
   },
   "workoutEnd": {
+    "lockScreen": {"body": "Your reminders arrive quietly in Notification Center. Show them on the lock screen too?", "yes": "Show them", "no": "Keep them quiet"},
     "title": "Workout complete",
     "minutes": { "one": "minute", "other": "minutes" },
     "liftedKg": "kg lifted",
@@ -3251,7 +3252,8 @@
       "callNote": "{when}, then every {day}",
       "more": "and {count} more",
       "tomorrow": "tomorrow",
-      "remind": "Tell me {day} morning",
+      "remind": "Reminders: training, meals, {day}",
+      "remindNoCalls": "Reminders: training and meals",
       "finishFailed": "Couldn't finish on this phone. Try again."
     },
     "appleHealth": {
@@ -3291,7 +3293,7 @@
     },
     "meal": {
       "title": "{slot} time?",
-      "body": "Log it in a few taps."
+      "body": "Usually around now for you."
     }
   },
   "subscription": {
@@ -3565,8 +3567,8 @@
     },
     "reminders": {
       "title": "Reminders",
-      "kinds": "Training day, check-in morning, your meals, a note after a quiet week.",
-      "offLine": "Turn on for training days, check-in mornings, meals and quiet weeks.",
+      "kinds": "Training, weigh-ins, the check-in morning, meals, a quiet week.",
+      "offLine": "Turn on for training days, weigh-ins, check-in mornings, meals and quiet weeks.",
       "routine": "Your routine",
       "time": {
         "label": "Usual training time",
@@ -3579,13 +3581,15 @@
         },
         "learn": "Learn it from my sessions"
       },
-      "what": "Four reminders: training ({minutes} minutes before), the check-in morning, your usual meal times, and a note after a quiet week. All stay on this phone.",
+      "what": "Reminders: training ({minutes} minutes before), weigh-in mornings, the check-in morning, your usual meal times, and a note after a quiet week. All stay on this phone.",
       "meals": "Meal reminders",
       "walk": "Evening walk idea",
       "turnOn": "Turn on reminders",
     "onlyCheckIn": "Only the check-in morning reminder is on.",
     "noCalls": "No weekly calls without your OK for health data, so the check-in morning reminder waits.",
-    "turnOnAll": "Turn on all four",
+    "turnOnAll": "Turn on all of them",
+      "quiet": "They arrive quietly, in Notification Center.",
+      "showOnLockScreen": "Show them on the lock screen",
       "blocked": "Notifications for Next Call are off in iOS Settings.",
       "openSettings": "Open iOS Settings",
       "failed": "Couldn't change reminders. Try again.",

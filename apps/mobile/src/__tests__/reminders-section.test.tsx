@@ -52,6 +52,10 @@ const mockServices = {
     turnOff: jest.fn(async () => mockChange({ enabled: false })),
     setCue: jest.fn(async (text: string) => mockChange({ cue: text.trim() })),
     routine: jest.fn(async () => mockRoutine),
+    showOnLockScreen: jest.fn(async (): Promise<NotificationPermission> => {
+      mockPermission = { granted: true, canAskAgain: false };
+      return mockPermission;
+    }),
     setTrainingTime: jest.fn(async (minute: number | null) => {
       mockRoutine = minute === null ? { ...mockRoutine, minute: 7 * 60 + 10, source: 'learned' } : { ...mockRoutine, minute, source: 'yours' };
     }),
@@ -203,6 +207,17 @@ test('back from iOS Settings: the permission is read again — blocked becomes o
   expect(screen.getByText(t('settings.reminders.blocked'))).toBeTruthy();
 });
 
+test('delivered quietly (provisional, ADR-120 #7): on, said to be quiet, and the lock screen a tap away', async () => {
+  mockSettings = { enabled: true, cue: '' };
+  mockPermission = { granted: true, canAskAgain: true, provisional: true };
+  await show();
+  expect(reminders()).toHaveProp('value', true);
+  expect(screen.getByText(t('settings.reminders.quiet'))).toBeTruthy();
+  await press(t('settings.reminders.showOnLockScreen'));
+  expect(mockServices.reminders.showOnLockScreen).toHaveBeenCalledTimes(1);
+  expect(screen.getByText(t('settings.reminders.kinds'))).toBeTruthy();
+});
+
 test('an older answer does not overwrite a newer one', async () => {
   let answerFirst: (p: NotificationPermission) => void = () => {};
   mockServices.reminders.permission.mockImplementationOnce(() => new Promise((resolve) => (answerFirst = resolve)));
@@ -307,14 +322,15 @@ describe('the routine page (RoutineEditor)', () => {
 describe('the meal reminder, the fourth kind', () => {
   const meals = () => screen.getByRole('switch', { name: t('settings.reminders.meals') });
 
-  test('the list says four kinds in one line, and the meal reminder has its own row', async () => {
+  test('the list says the kinds in one line (the weigh-in morning too, ADR-120 #5), and the meal reminder has its own row', async () => {
     // On: the line names the kinds and the meal row is there (off, neither is; ADR-094 Ek 9, K-1258).
     mockSettings = { enabled: true, cue: '' };
     mockPermission = { granted: true, canAskAgain: false };
     await show();
     expect(screen.getByText(t('settings.reminders.kinds'))).toBeTruthy();
     expect(t('settings.reminders.kinds')).toMatch(/meals/);
-    expect(t('settings.reminders.what', { minutes: P.trainingLeadMinutes })).toMatch(/^Four reminders/);
+    expect(t('settings.reminders.kinds')).toMatch(/weigh-in/);
+    expect(t('settings.reminders.what', { minutes: P.trainingLeadMinutes })).toMatch(/^Reminders: .*weigh-in/);
     expect(meals()).toBeTruthy();
   });
 
@@ -336,11 +352,11 @@ describe('the meal reminder, the fourth kind', () => {
     expect(reminders()).toHaveProp('value', true);
   });
 
-  test('"Turn on all four" names the kinds when the check-in morning was on alone', async () => {
+  test('"Turn on all of them" when the check-in morning was on alone', async () => {
     mockSettings = { enabled: true, cue: '', only: 'check_in' };
     mockPermission = { granted: true, canAskAgain: false };
     await show();
     expect(screen.getByRole('button', { name: t('settings.reminders.turnOnAll') })).toBeTruthy();
-    expect(t('settings.reminders.turnOnAll')).toBe('Turn on all four');
+    expect(t('settings.reminders.turnOnAll')).toBe('Turn on all of them');
   });
 });

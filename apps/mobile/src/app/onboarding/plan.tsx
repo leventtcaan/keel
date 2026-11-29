@@ -104,6 +104,8 @@ export default function PlanScreen() {
     leaving.current = true;
     setBusy(true);
     setProblem(null);
+    // The reminders left off on this screen arrive quietly, asked once (ADR-120 #7); never holds the plan up.
+    void reminders.turnOnQuietly().catch((error: unknown) => report({ name: error instanceof Error ? error.name : 'Unknown' }));
     // First: the paywall that takes this screen's place reads it as it opens.
     planPreviews.keep({
       own: program.source === 'OWN',
@@ -227,8 +229,8 @@ export default function PlanScreen() {
             t('onboarding.plan.cardioDose', { sessions: cardio.sessionsPerWeek, minutes: cardio.minutes }),
             t(afterLift ? 'onboarding.plan.cardioAfter' : 'onboarding.plan.cardioMixed'),
           )}
-        {/* Without the consent there are no calls, so no morning to be told of one (K-992, user test). */}
-        {progress.consented === true && <MondayReminder day={t(`onboarding.schedule.dayName.${schedule.checkInDay}`)} />}
+        {/* All the reminders on one switch (ADR-120 #6); without the consent there are no calls, so no morning named (K-992, user test). */}
+        <MondayReminder day={t(`onboarding.schedule.dayName.${schedule.checkInDay}`)} calls={progress.consented === true} />
       </ScrollView>
       <View style={styles.bottom}>
         {problem !== null && (

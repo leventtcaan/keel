@@ -49,6 +49,7 @@ const mockReminders = {
   current: () => mockSettings,
   turnOn: jest.fn(async (_options?: unknown) => mockPermission()),
   turnOff: jest.fn(async () => {}),
+  turnOnQuietly: jest.fn(async () => {}),
   keepFirstCall: jest.fn(),
 };
 const mockServices = {
