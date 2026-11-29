@@ -135,6 +135,30 @@
       "tag": "urun",
       "source": "arastirma/04-faz3-urun.md#7.4",
       "note": "ADR-120 #3: fewer finished sessions in the window learn no time; the profile time or the default stays."
+    },
+    {
+      "key": "weigh_in_rhythm_window_days",
+      "value": 14,
+      "unit": "days",
+      "tag": "urun",
+      "source": "arastirma/04-faz3-urun.md#7.4",
+      "note": "ADR-120 #5: the usual weigh-in time is learned from the weigh-ins of this many calendar days up to today (median)."
+    },
+    {
+      "key": "weigh_in_rhythm_min_logs",
+      "value": 3,
+      "unit": "weigh-ins",
+      "tag": "urun",
+      "source": "arastirma/04-faz3-urun.md#7.4",
+      "note": "ADR-120 #5: fewer weigh-ins in the window learn no time; weigh_in_reminder_time stays."
+    },
+    {
+      "key": "weigh_in_reminder_time",
+      "value": "08:00",
+      "unit": "time",
+      "tag": "urun",
+      "source": "arastirma/03-guray-karar-omurgasi.md#8",
+      "note": "ADR-120 #5: the weigh-in morning, while the week's weigh-ins are behind and reachable, when no usual time is learned yet. Morning, as the source's 'every morning' weigh-in; the hour is a product choice."
     }
   ]
 }

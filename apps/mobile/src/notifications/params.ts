@@ -30,4 +30,8 @@ export const notificationParams = {
   planDaysAhead: param<number>('plan_days_ahead'),
   trainingRhythmWindowDays: param<number>('training_rhythm_window_days'),
   trainingRhythmMinSessions: param<number>('training_rhythm_min_sessions'),
+  /** ADR-120 #5: the weigh-in morning; its time learned from the weigh-ins of a window, else this one. */
+  weighInRhythmWindowDays: param<number>('weigh_in_rhythm_window_days'),
+  weighInRhythmMinLogs: param<number>('weigh_in_rhythm_min_logs'),
+  weighInReminderTime: param<string>('weigh_in_reminder_time'),
 };
