@@ -189,7 +189,31 @@
       }
     }
   },
+  "dailyTargets": {
+    "title": "Daily targets",
+    "intro": "The coach suggests these from your weight and your plan. If another number suits you better, set your own: the coach goes on from it.",
+    "calories": "Calories",
+    "protein": "Protein",
+    "steps": "Steps",
+    "kcal": "{value} kcal",
+    "grams": "{value} g",
+    "stepsValue": "{value} steps",
+    "suggested": "Suggested {value}",
+    "yours": "Yours",
+    "caloriesLater": "Set from your first check-in",
+    "caloriesNote": "Your number is in force from today. The coach watches your weight from here and makes its next call from your number.",
+    "inputLabel": "{what}, your number",
+    "save": "Save",
+    "back": "Back to suggested",
+    "backLabel": "Back to the suggested {what}",
+    "underRest": "{value} kcal is under what your body uses at rest (about {rest}). You can keep it; the coach's own calls do not go under {rest}, and it may raise it after a check-in.",
+    "keepOwn": "Keep {value}",
+    "useRest": "Use {value}",
+    "failed": "That number was not saved. Check it and try again.",
+    "unread": "Your targets could not be read. Try again in a moment."
+  },
   "thisWeek": {
+    "targets": {"label": "Targets", "values": "{kcal} kcal · {protein} g · {steps} steps", "valuesNoKcal": "{protein} g · {steps} steps", "edit": "Edit", "editLabel": "Edit your daily targets"},
     "settings": "Settings",
     "week": "Week {week}",
     "onTrack": "{onTrack}/{counted} weeks on track",

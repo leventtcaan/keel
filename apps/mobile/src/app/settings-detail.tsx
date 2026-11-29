@@ -8,6 +8,7 @@ import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
 import { CoachSettings } from '@/settings/CoachSettings';
 import { ConsentsSection } from '@/settings/ConsentsSection';
+import { DailyTargetsEditor } from '@/settings/DailyTargets';
 import { DataSourcesPage } from '@/settings/DataSources';
 import { type DetailPart, detailTitle, isDetailPart } from '@/settings/detail';
 import { ActivityEditor, BornEditor, CheckInEditor, GoalEditor, HeightEditor } from '@/settings/ProfileEditors';
@@ -37,6 +38,7 @@ export default function SettingsDetailScreen() {
 
   const body: Record<DetailPart, ReactNode> = {
     goal: <GoalEditor />,
+    targets: <DailyTargetsEditor />,
     checkin: <CheckInEditor />,
     height: <HeightEditor />,
     // My walks left Settings (K-1251, ADR-094 Ek 6): they are reached from Today's walk.

@@ -285,7 +285,31 @@
       }
     }
   },
+  "dailyTargets": {
+    "title": "Günlük hedefler",
+    "intro": "Koç bunları kilona ve planına göre önerir. Sana başka bir sayı daha uygun geliyorsa kendininkini koy: koç oradan devam eder.",
+    "calories": "Kalori",
+    "protein": "Protein",
+    "steps": "Adım",
+    "kcal": "{value} kcal",
+    "grams": "{value} g",
+    "stepsValue": "{value} adım",
+    "suggested": "Önerilen {value}",
+    "yours": "Senin",
+    "caloriesLater": "İlk kontrolünden itibaren ayarlanır",
+    "caloriesNote": "Sayın bugünden itibaren geçerli. Koç kilonu buradan izler ve sonraki kararını senin sayından verir.",
+    "inputLabel": "{what}, senin sayın",
+    "save": "Kaydet",
+    "back": "Önerilene dön",
+    "backLabel": "Önerilen {what} değerine dön",
+    "underRest": "{value} kcal, vücudunun dinlenirken harcadığının altında (yaklaşık {rest}). Bunu tutabilirsin; koçun kendi kararları {rest} altına inmez ve bir kontrolden sonra artırabilir.",
+    "keepOwn": "{value} kalsın",
+    "useRest": "{value} kullan",
+    "failed": "Bu sayı kaydedilmedi. Kontrol edip yeniden dene.",
+    "unread": "Hedeflerin okunamadı. Birazdan yeniden dene."
+  },
   "thisWeek": {
+    "targets": {"label": "Hedefler", "values": "{kcal} kcal · {protein} g · {steps} adım", "valuesNoKcal": "{protein} g · {steps} adım", "edit": "Düzenle", "editLabel": "Günlük hedeflerini düzenle"},
     "settings": "Ayarlar",
     "week": "{week}. hafta",
     "onTrack": "{onTrack}/{counted} hafta hedefte",

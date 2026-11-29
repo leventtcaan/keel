@@ -258,7 +258,7 @@ describe('a chapter page', () => {
     expect(StyleSheet.flatten(reads.props.style).backgroundColor).toBe(palettes.light.tintTime);
   });
 
-  test('You: the call reads the goal, the height, the activity and the year of birth; nothing else is on the page (ADR-130)', async () => {
+  test('You: the call reads the goal, the height, the activity and the year of birth; and, outside them, the daily targets (ADR-130, ADR-110 #2)', async () => {
     await showSection('you');
     const reads = screen.getByTestId('decision-reads');
     for (const name of [
@@ -269,7 +269,11 @@ describe('a chapter page', () => {
     ]) {
       expect(within(reads).getByRole('button', { name })).toBeTruthy();
     }
-    expect(screen.getAllByRole('button')).toHaveLength(4);
+    // The daily targets the user may set (ADR-110 #2) are the one other row, outside what the call reads.
+    const targets = screen.getByRole('button', { name: t('dailyTargets.title') });
+    expect(within(reads).queryByRole('button', { name: t('dailyTargets.title') })).toBeNull();
+    expect(targets).toBeTruthy();
+    expect(screen.getAllByRole('button')).toHaveLength(5);
   });
 
   test('every row Settings had is on one of the pages', async () => {

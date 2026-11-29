@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 
-import { ListRow } from '@/components/ListGroup';
+import { ListRow, ListRows } from '@/components/ListGroup';
 import { t } from '@/copy';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { load } from '@/today/today';
@@ -34,6 +34,10 @@ export function YouSection() {
         <ListRow label={t('settings.profile.born')} value={profile ? String(profile.birthYear) : ''} navigates onPress={() => openDetail('born')} />
         {unread}
       </DecisionReads>
+      {/* The daily targets the user may set their own of (ADR-110 #2): outside what the call reads, as protein and steps are not its inputs. */}
+      <ListRows>
+        <ListRow label={t('dailyTargets.title')} navigates onPress={() => openDetail('targets')} />
+      </ListRows>
     </>
   );
 }

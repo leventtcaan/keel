@@ -15,6 +15,7 @@ import app.keel.engine.FatEstimate;
 import app.keel.engine.FirstWeekAdjustment;
 import app.keel.engine.FirstWeeks;
 import app.keel.engine.InitialTarget;
+import app.keel.engine.MacroTargets;
 import app.keel.engine.MiniCutGate;
 import app.keel.engine.ParameterKey;
 import app.keel.engine.ParameterSet;
@@ -55,6 +56,7 @@ import java.math.BigDecimal;
 import java.math.MathContext;
 import java.time.Clock;
 import java.time.DayOfWeek;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -105,14 +107,16 @@ class DecisionService {
     private final FreeCalls freeCalls;
     private final FreeCallUse freeCallUse;
     private final PhaseCardio phaseCardio;
+    private final OwnTargets ownTargets;
 
     private static final int DAYS_PER_WEEK = 7;
 
     DecisionService(CallStore calls, Profiles profiles, Measurements measurements, ConsentGate consent, ParameterSet parameters,
             QuestionBudget budget, Clock clock, WeekLogs logs, TrainingCalls training, TrainingStatusReader statuses, StateStore states,
             AccountDates accounts, PlannedSessions planned, TrainingMoveTargets moves, Entitlements entitlements, FreeCalls freeCalls, FreeCallUse freeCallUse,
-            PhaseCardio phaseCardio) {
+            PhaseCardio phaseCardio, OwnTargets ownTargets) {
         this.phaseCardio = phaseCardio;
+        this.ownTargets = ownTargets;
         this.freeCallUse = freeCallUse;
         this.entitlements = entitlements;
         this.freeCalls = freeCalls;
@@ -208,6 +212,7 @@ class DecisionService {
     /** {@code enforced}: the lock applies to this client (ClientFeatures.enforced, ADR-091 Ek 1); only then may the call be held back. */
     @Transactional
     CallStore.Call checkIn(AccountId account, UUID clientId, LocalDate weekOf, List<Answers.Answer> answered, boolean enforced) {
+        calls.lockTargets(account);
         consent.require(account, ConsentKind.HEALTH_DATA);
         Optional<CallStore.Call> replay = calls.byClient(account, clientId);
         if (replay.isPresent()) {
@@ -306,13 +311,17 @@ class DecisionService {
 
     /** The profile, today and the week on the user's calendar, the body, the weights, and what the data says (look, waist). */
     private Week week(AccountId account) {
+        return week(account, ErrorCode.CONFLICT);
+    }
+
+    private Week week(AccountId account, ErrorCode unreadable) {
         // The Snapshot needs the user's sex, height, birth year and check-in day.
-        ProfileFacts profile = profiles.of(account).orElseThrow(() -> new ApiException(ErrorCode.CONFLICT));
+        ProfileFacts profile = profiles.of(account).orElseThrow(() -> new ApiException(unreadable));
         LocalDate today = LocalDate.now(clock.withZone(profile.timeZone()));
         int age = today.getYear() - profile.birthYear();
         if (age < 1) {
             // Born this year (or next, on a calendar behind UTC): no body the engine can read (K-212 review).
-            throw new ApiException(ErrorCode.CONFLICT);
+            throw new ApiException(unreadable);
         }
         Sex sex = Sex.valueOf(profile.sex().name());
         Parameters p = parameters.forSex(sex);
@@ -513,6 +522,10 @@ class DecisionService {
     private Direction turn(AccountId account, Goal goal, boolean write) {
         ProfileFacts profile = profiles.of(account).orElseThrow(() -> new ApiException(ErrorCode.CONFLICT));
         // Without the health data consent there is no plan to read (K-231): the goal is the first plan's, as before it.
+        if (write) {
+            // A change of goal moves the plan's calories as a target edit would: one at a time (ADR-110 Ek 1, the same lock first).
+            calls.lockTargets(account);
+        }
         Optional<CallStore.Plan> plan = !consent.granted(account, ConsentKind.HEALTH_DATA) ? Optional.empty()
                 : write ? calls.lockedPlan(account) : calls.plan(account);
         if (plan.isEmpty()) {
@@ -536,6 +549,10 @@ class DecisionService {
         if (write) {
             profiles.changeGoal(account, goal);
             calls.replace(account, after);
+            // The new direction's calories are the engine's again, not the user's own (ADR-110 Ek 1 #1, ADR-140): kept as a change.
+            if (before.targetKcal() != null && after.targetKcal() != null && !before.targetKcal().equals(after.targetKcal())) {
+                ownTargets.record(account, clock.instant(), OwnTargets.Field.CALORIES, before.targetKcal(), after.targetKcal(), false);
+            }
             return Direction.nothing(goal, Optional.of(to));
         }
         Optional<PlanTargets> old = planTargets(account, week, before);
@@ -665,6 +682,7 @@ class DecisionService {
      */
     @Transactional
     PlanTargets apply(AccountId account, UUID id) {
+        calls.lockTargets(account);
         consent.require(account, ConsentKind.HEALTH_DATA);
         CallStore.Call call = latest(account, id);
         if (call.application() == CallStore.Application.APPLIED) {
@@ -694,9 +712,22 @@ class DecisionService {
                 ? Optional.of(before)
                 : PlanChange.after(before, action, week.today(), week.parameters(), maintenance, miniCutTarget(action, week, before, maintenance)))
                 .orElseThrow(() -> new ApiException(ErrorCode.CONFLICT));
+        // A manual edit restarts the wait even when it leaves the same number in force.
+        if (!Objects.equals(before.targetKcal(), after.targetKcal()) && ownTargets.caloriesChangedAfter(account, call.decidedAt())) {
+            throw new ApiException(ErrorCode.CONFLICT);
+        }
         // Only the request that moved the call from PENDING (or DECLINED) changes the plan; another one at the same moment reads it.
-        if (calls.markApplied(account, id, clock.instant(), before, after, held)) {
+        Instant appliedAt = clock.instant();
+        if (calls.markApplied(account, id, appliedAt, before, after, held)) {
             calls.replace(account, after);
+            if (action instanceof Action.ChangeMovement) {
+                var own = ownTargets.values(account);
+                int raised = PlanChange.steps(after, week.parameters());
+                if (own.stepsPerDay() != null && own.stepsPerDay() < raised) {
+                    ownTargets.save(account, new OwnTargets.Values(own.proteinG(), null));
+                    ownTargets.record(account, appliedAt, OwnTargets.Field.STEPS, own.stepsPerDay(), raised, false);
+                }
+            }
         }
         return targetsAfter(account);
     }
@@ -719,19 +750,36 @@ class DecisionService {
      */
     @Transactional
     PlanTargets undo(AccountId account, UUID id) {
+        calls.lockTargets(account);
         consent.require(account, ConsentKind.HEALTH_DATA);
         CallStore.Call call = latest(account, id);
         if (call.application() == CallStore.Application.UNDONE) {
             return targetsAfter(account);
         }
-        if (call.application() != CallStore.Application.APPLIED || !undoable(call) || turnedSince(account, call)) {
+        if (call.application() != CallStore.Application.APPLIED || !undoable(call) || turnedSince(account, call) || caloriesChangedSince(account, call)) {
             throw new ApiException(ErrorCode.CONFLICT);
         }
         if (calls.markUndone(account, id, clock.instant())) {
             calls.replace(account, call.planBefore());
             training.undo(account, id);
+            restoreOwnSteps(account, call);
         }
         return targetsAfter(account);
+    }
+
+    /**
+     * Taking back a "more movement" call that cleared the user's lower step number (ADR-110 Ek 1 #4) puts that number back, as the
+     * plan before goes back: the user is where they were before the call.
+     */
+    private void restoreOwnSteps(AccountId account, CallStore.Call call) {
+        if (call.appliedAt() == null || !(DecisionJson.action(call.decision()) instanceof Action.ChangeMovement)) {
+            return;
+        }
+        ownTargets.clearedAt(account, OwnTargets.Field.STEPS, call.appliedAt()).ifPresent(cleared -> {
+            OwnTargets.Values own = ownTargets.values(account);
+            ownTargets.save(account, new OwnTargets.Values(own.proteinG(), cleared.beforeValue()));
+            ownTargets.record(account, clock.instant(), OwnTargets.Field.STEPS, cleared.afterValue(), cleared.beforeValue(), true);
+        });
     }
 
     /**
@@ -751,9 +799,13 @@ class DecisionService {
      */
     @Transactional
     PlanTargets decline(AccountId account, UUID id) {
+        calls.lockTargets(account);
         consent.require(account, ConsentKind.HEALTH_DATA);
         CallStore.Call call = latest(account, id);
-        if (SafetyCalls.restsOnTheSafetyNet(call.decision())) {
+        // Kept over once applied, the plan before goes back: never over a calorie number the user set since (ADR-110 Ek 1 #5).
+        // A pending call writes nothing back, so it can be kept over whatever the user set.
+        if (SafetyCalls.restsOnTheSafetyNet(call.decision())
+                || (call.application() == CallStore.Application.APPLIED && caloriesChangedSince(account, call))) {
             throw new ApiException(ErrorCode.CONFLICT);
         }
         switch (call.application()) {
@@ -769,6 +821,7 @@ class DecisionService {
                 if (calls.markDeclined(account, id, clock.instant())) {
                     calls.replace(account, call.planBefore());
                     training.undo(account, id);
+                    restoreOwnSteps(account, call);
                 }
             }
             case NOT_NEEDED, UNDONE -> throw new ApiException(ErrorCode.CONFLICT);
@@ -784,6 +837,14 @@ class DecisionService {
     static boolean declinable(CallStore.Call call, boolean latest) {
         boolean open = call.application() == CallStore.Application.PENDING || call.application() == CallStore.Application.APPLIED;
         return latest && open && !SafetyCalls.restsOnTheSafetyNet(call.decision());
+    }
+
+    boolean declinable(AccountId account, CallStore.Call call, boolean latest) {
+        return declinable(call, latest) && !(call.application() == CallStore.Application.APPLIED && caloriesChangedSince(account, call));
+    }
+
+    private boolean caloriesChangedSince(AccountId account, CallStore.Call call) {
+        return ownTargets.caloriesChangedAfter(account, call.appliedAt() == null ? call.decidedAt() : call.appliedAt());
     }
 
     /**
@@ -816,11 +877,13 @@ class DecisionService {
      * What the call changed in the plan, old to new (K-1000), the step target read as the plan holds it (the starting one before
      * any is set), and for a hold of the load the move whose target it changed (K-1009), as kept when the call was applied.
      */
-    List<Map<String, Object>> changes(CallStore.Call call) {
+    List<Map<String, Object>> changes(AccountId account, CallStore.Call call) {
         if (call.snapshot() == null) {
             return List.of();
         }
-        return CallChanges.of(call, parameters.forSex(call.snapshot().sex()));
+        CallChanges.StepOverrides steps = call.appliedAt() != null && DecisionJson.action(call.decision()) instanceof Action.ChangeMovement
+                ? ownTargets.stepOverrides(account, call) : null;
+        return CallChanges.of(call, parameters.forSex(call.snapshot().sex()), steps);
     }
 
     /** The first week's watch days, on the call that closes it (K-1000, ADR-077 #4): the user's sex's, as the call read it. */
@@ -1008,6 +1071,25 @@ class DecisionService {
         return targetsOf(account);
     }
 
+    record TargetInputs(LocalDate today, Sex sex, Parameters parameters, Profile body, Optional<BigDecimal> weight) {
+        int proteinG() {
+            return MacroTargets.proteinG(requiredWeight(), sex, body.ageYears(), parameters);
+        }
+
+        int bmrKcal() {
+            return InitialTarget.restingKcal(sex, requiredWeight(), body, parameters);
+        }
+
+        private BigDecimal requiredWeight() {
+            return weight.orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+        }
+    }
+
+    TargetInputs targetInputs(AccountId account) {
+        Week week = week(account, ErrorCode.NOT_FOUND);
+        return new TargetInputs(week.today(), week.sex(), week.parameters(), week.body(), bodyweight(account, week));
+    }
+
     /** The day's targets for the food budget (DailyTargets); the caller has checked consent. Empty before the first estimate. */
     @Transactional(readOnly = true)
     Optional<PlanTargets> targetsNow(AccountId account) {
@@ -1020,7 +1102,7 @@ class DecisionService {
         // targets and take a call back (K-216 review). A target exists only after a weigh-in, so there is always one.
         BigDecimal bodyweight = bodyweight(account, week).orElseThrow(() -> new ApiException(ErrorCode.CONFLICT));
         return Optional.of(PlanTargets.of(plan.get(), bodyweight, week.sex(), week.body().ageYears(), planned.perWeek(account, week.profile()),
-                week.parameters())
+                week.parameters(), ownTargets.values(account))
                 .orElseThrow(() -> new ApiException(ErrorCode.CONFLICT)));
     }
 
@@ -1051,7 +1133,7 @@ class DecisionService {
      */
     private Optional<PlanTargets> startingPlanTargets(AccountId account, Week week, Starting first) {
         return bodyweight(account, week).flatMap(kg -> PlanTargets.of(first.plan(), kg, week.sex(), week.body().ageYears(),
-                planned.perWeek(account, week.profile()), week.parameters()));
+                planned.perWeek(account, week.profile()), week.parameters(), ownTargets.values(account)));
     }
 
     /**
@@ -1062,7 +1144,7 @@ class DecisionService {
         return targetsNow(account).orElseGet(() -> {
             Week week = week(account);
             return PlanTargets.withoutCalories(calls.plan(account).orElseThrow(() -> new ApiException(ErrorCode.CONFLICT)), planned.perWeek(account, week.profile()),
-                    week.parameters());
+                    week.parameters(), ownTargets.values(account));
         });
     }
 
@@ -1112,6 +1194,7 @@ class DecisionService {
         if (held.isEmpty() || !entitlements.active(account, clock.instant())) {
             return;
         }
+        calls.lockTargets(account);
         consent.require(account, ConsentKind.HEALTH_DATA);
         Optional<CallStore.Call> newest = calls.newestFirst(account, Optional.empty(), 1).stream().findFirst().filter(call -> held.contains(call.id()));
         calls.releaseHeldBack(account);

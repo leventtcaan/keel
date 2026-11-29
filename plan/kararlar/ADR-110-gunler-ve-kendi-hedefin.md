@@ -91,7 +91,7 @@ Orta: tablo ve uç kalır, arayüz satırı gizlenebilir; kişilerin koyduğu sa
 
 ## Etkilenen
 `backend/.../decision` (DecisionService, CallStore, PlanTargets, WeekLogs, yeni OwnTargets), `V68__decision_own_targets.sql` (`target_change` + `own_target`), `contracts/openapi.yaml`,
-`data/parameters/nutrition.yaml` (sınırlar), mobil `(tabs)/train.tsx`, `train/week.ts`, `edit-program`, `today/TodayBlock`/`TodayNumbers`,
+`data/parameters/targets.yaml` (sınırlar), mobil `(tabs)/train.tsx`, `train/week.ts`, `edit-program`, `today/TodayBlock`/`TodayNumbers`,
 yeni `daily-targets` ekranı, `settings/YouSection.tsx`, `data/copy/*.json`. ADR-073 #4 (düzenleyici), ADR-077 #3 (Keep/Use), ADR-020 L-13, K-107, K-216.
 
 ## Doğrulama

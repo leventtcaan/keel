@@ -31,7 +31,8 @@ public final class MacroTargets {
     private static final Source FAT_FLOOR = new Source("arastirma/ham/guray/G2-kilo-verme.md#K-22", SourceTag.EXPERIENCE);
 
     // Atwater general factors: energy per gram. A unit conversion, not a tunable threshold.
-    private static final int KCAL_PER_G_PROTEIN = 4;
+    /** Atwater general factor; also what a user-set protein moves between protein and the rest (ADR-110 Ek 1 #3). */
+    public static final int KCAL_PER_G_PROTEIN = 4;
     private static final int KCAL_PER_G_FAT = 9;
     private static final int KCAL_PER_G_CARBS = 4;
 

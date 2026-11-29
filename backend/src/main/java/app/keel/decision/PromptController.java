@@ -4,7 +4,6 @@ import app.keel.consent.ConsentGate;
 import app.keel.consent.ConsentKind;
 import app.keel.engine.Consistency;
 import app.keel.engine.CopyKey;
-import app.keel.engine.ParameterKey;
 import app.keel.engine.ParameterSet;
 import app.keel.engine.Parameters;
 import app.keel.engine.Prompts;
@@ -123,8 +122,7 @@ class PromptController {
         boolean loadsDropped = statuses.status(account, weekBefore.plusWeeks(2).minusDays(1), zone, profile.checkInDay())
                 .map(TrainingStatus::loadsBelowLastWeek).orElse(false);
         // Each day's step target as it was (K-220 review): a raised target does not make the weeks before a drop.
-        Function<LocalDate, Integer> stepTarget = plan.map(current -> weeks.stepTargets(account, current, zone, p))
-                .orElseGet(() -> day -> p.wholeNumber(ParameterKey.STEPS_TARGET_START));
+        Function<LocalDate, Integer> stepTarget = weeks.stepTargets(account, plan.orElse(null), zone, p);
         Prompts.Facts facts = new Prompts.Facts(today, plan.map(CallStore.Plan::phase), measurements.stepsByDay(account, weekBefore, today.minusDays(1)),
                 stepTarget, planned::on, since, sessions, Set.copyOf(paused), breaks.lighter(), loadsDropped,
                 plan.flatMap(current -> DeficitStart.of(current, calls.planSteps(account))), states.current(account, today).isPresent());

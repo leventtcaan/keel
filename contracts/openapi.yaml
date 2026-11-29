@@ -2165,6 +2165,78 @@ paths:
                 $ref: "#/components/schemas/Targets"
         default:
           $ref: "#/components/responses/Error"
+    put:
+      tags: [decision]
+      operationId: setOwnTargets
+      summary: The user's own number for one or more daily targets (ADR-110 #3)
+      description: |
+        Each field sent becomes the number in force from now; fields not sent stay as they are. The engine goes on from the
+        user's number: an own calorie target restarts the wait of the next calorie call (the plan starts again today, not
+        watched as a maintenance estimate), and that call steps from the user's number (K-107). A calorie number under
+        `bmrKcal` is accepted (the user's choice, ADR-110 #4); the engine's own calls never go under it. Each change is kept
+        with when it was made, so the days before it are judged against the target they had. After an own calorie target, the
+        latest call can no longer be undone or kept over (CONFLICT): its plan before would put an older number back over the
+        user's. CONFLICT for calories before the plan has a calorie target. VALIDATION_FAILED outside the bounds of
+        data/parameters/targets.yaml (own_target_*). Health data: CONSENT_REQUIRED without the HEALTH_DATA consent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OwnTargetsEdit"
+      responses:
+        "200":
+          description: The daily targets after the change
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyTargets"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/targets/daily:
+    get:
+      tags: [decision]
+      operationId: getDailyTargets
+      summary: The daily targets page (ADR-110) - each target in force, the engine's suggestion beside it, and whose it is
+      description: |
+        Calories, protein and steps, each with the number in force, the engine's suggested number and whether the number in
+        force is the user's own. Calories are there once the plan has a calorie target (from the first check-in, with a
+        weigh-in); before that `calories` is absent and only protein and steps can be set. `bmrKcal` is the engine's resting
+        energy estimate (the safety floor its own calls never go under, SafetyNet BMR floor) at today's bodyweight. Health data: CONSENT_REQUIRED without the HEALTH_DATA consent. NOT_FOUND without a profile the
+        engine can read (no profile, or no weigh-in ever: no protein can be worked out).
+      responses:
+        "200":
+          description: The daily targets
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyTargets"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/targets/own/{field}:
+    parameters:
+      - name: field
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/TargetField"
+    delete:
+      tags: [decision]
+      operationId: backToSuggested
+      summary: Back to the suggested number for one daily target (ADR-110 Ek 1 #6)
+      description: |
+        The engine's suggested number is in force again from now (for calories the plan starts again today, as for an own
+        number); kept as a change like any other. Nothing own: nothing changes, 200. CONFLICT for calories before the plan has
+        a calorie target. Health data: CONSENT_REQUIRED without the HEALTH_DATA consent.
+      responses:
+        "200":
+          description: The daily targets after the change
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyTargets"
+        default:
+          $ref: "#/components/responses/Error"
   /v1/targets/starting:
     get:
       tags: [decision]
@@ -5984,6 +6056,46 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Weekday"
+    TargetField:
+      type: string
+      enum: [CALORIES, PROTEIN, STEPS]
+    OwnTargetsEdit:
+      type: object
+      description: The user's own numbers; at least one field. A field not sent is not changed.
+      minProperties: 1
+      properties:
+        targetKcal:
+          type: integer
+        proteinG:
+          type: integer
+        stepsPerDay:
+          type: integer
+    DailyTarget:
+      type: object
+      description: |
+        A daily target as the page shows it: `value` in force, `suggested` the engine's number, `own` whether `value` is the
+        user's. With `own` false the two are equal.
+      required: [value, suggested, own]
+      properties:
+        value:
+          type: integer
+        suggested:
+          type: integer
+        own:
+          type: boolean
+    DailyTargets:
+      type: object
+      description: The daily targets page (ADR-110); `calories` absent before the plan has a calorie target.
+      required: [protein, steps, bmrKcal]
+      properties:
+        calories:
+          $ref: "#/components/schemas/DailyTarget"
+        protein:
+          $ref: "#/components/schemas/DailyTarget"
+        steps:
+          $ref: "#/components/schemas/DailyTarget"
+        bmrKcal:
+          type: integer
     Targets:
       type: object
       description: |

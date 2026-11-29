@@ -44,9 +44,14 @@ final class WeekTallies {
 
     /**
      * What the plan asks of a week: the sessions of each week by its Monday (the program it had, K-535), the step target of
-     * each day (it can change mid-window, K-216).
+     * each day, and its protein target (both can change mid-window, ADR-110).
      */
-    record Plan(Function<LocalDate, Integer> trainingSessionsIn, int weighInsPerWeek, int proteinG, Function<LocalDate, Integer> stepsOn) {
+    record Plan(Function<LocalDate, Integer> trainingSessionsIn, int weighInsPerWeek, Function<LocalDate, Integer> proteinOn,
+            Function<LocalDate, Integer> stepsOn) {
+
+        Plan(Function<LocalDate, Integer> trainingSessionsIn, int weighInsPerWeek, int proteinG, Function<LocalDate, Integer> stepsOn) {
+            this(trainingSessionsIn, weighInsPerWeek, day -> proteinG, stepsOn);
+        }
     }
 
     private static final int DAYS_PER_WEEK = 7;
@@ -111,10 +116,11 @@ final class WeekTallies {
             // Two workouts on one day are that day's session (one abandoned and started again).
             int workouts = (int) logs.workoutDays().stream().filter(inWeek).distinct().count();
             int weighed = (int) logs.weighInDays().stream().filter(inWeek).count();
-            List<ProteinLogged> protein = logs.protein().entrySet().stream().filter(day -> inWeek.test(day.getKey())).map(Map.Entry::getValue).toList();
+            List<Map.Entry<LocalDate, ProteinLogged>> protein = logs.protein().entrySet().stream().filter(day -> inWeek.test(day.getKey())).toList();
             List<Map.Entry<LocalDate, Integer>> steps = logs.steps().entrySet().stream().filter(day -> inWeek.test(day.getKey())).toList();
             // The middle of the range reaches the target: low + high ≥ 2 × target, whole grams, no rounding.
-            int proteinDone = (int) protein.stream().filter(day -> day.lowG() + day.highG() >= 2 * plan.proteinG()).count();
+            int proteinDone = (int) protein.stream()
+                    .filter(day -> day.getValue().lowG() + day.getValue().highG() >= 2 * plan.proteinOn().apply(day.getKey())).count();
             int stepsDone = (int) steps.stream().filter(day -> day.getValue() >= plan.stepsOn().apply(day.getKey())).count();
             return new WeekTally(week, new ActionTally(plan.trainingSessionsIn().apply(week), workouts), new ActionTally(protein.size(), proteinDone),
                     new ActionTally(steps.size(), stepsDone), new ActionTally(plan.weighInsPerWeek(), weighed));
