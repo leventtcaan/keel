@@ -6911,7 +6911,7 @@ tasks:
     module: nutrition
     type: fix
     size: S
-    status: doing
+    status: done
     depends_on: [K-1285]
     why: "ADR-100 kök neden 2 ve 3: 'pide' → 'Pie', 'karpuz' → 'Karpedo'; 'Honey (Rice's Honey, LLC)' USDA'nın genel Honey'sini geçiyor"
     acceptance:
@@ -7077,6 +7077,22 @@ tasks:
       - "Aktivite sayfası neyi değiştirdiğini söyler (test)"
     tests: ["./gradlew test (GoalDirectionApiTests)", "npm run check"]
     refs: ["plan/kararlar/ADR-140-hedef-degisince-yeni-evre.md", "plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md"]
+
+  - id: K-1325
+    title: "Arama: başka bölgenin ürünü kullanıcının bölgesinin yiyeceklerinden ve genel gıdalardan sonra gelir, gizlenmez"
+    milestone: M12
+    module: nutrition
+    type: fix
+    size: S
+    status: doing
+    depends_on: [K-1286]
+    why: "Levent 30 Kas: Türkiye'den giren İngilizce/ABD ürünü görmesin; ABD'den giren Türk ürününü isterse bulsun (ADR-100 Ek 3)"
+    acceptance:
+      - "Bilinen bölgede başka bölgenin markalı ürünü foreign-product-penalty puan kaybeder; SQL havuzu ve FoodScoring aynı kural (test)"
+      - "Genel gıda ve kullanıcının kendi yemeği yabancı sayılmaz; bölge yoksa ceza yok (test)"
+      - "Değerlendirme seti önce/sonra PR'da"
+    tests: ["./gradlew test", "./gradlew foodSearchEval"]
+    refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md"]
 
   - id: K-1261
     title: "Fotoğraf: istediğin iki günü karşılaştırma ve zaman şeridi abonelikle; çekim, görme, silme ve bugünkü karşılaştırma ücretsiz"

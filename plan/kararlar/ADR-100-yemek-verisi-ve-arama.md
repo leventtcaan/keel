@@ -105,3 +105,12 @@ Yeni tablo `nutrition.food_name` (K-1287, göç). Önce/sonra sonuçları bu ADR
 - **#6 ODbL:** "Evet, dosyaları sun". K-1289.
 - **#7 TürKomp:** bırakıldı.
 
+## Ek 3 · Başka bölgenin ürünü (Levent, 30 Kas 2026; uygulama agent, K-1325 #929)
+- **Levent:** "TR'den giren biri İngilizce görmesin; ABD'den appi açan biri TR marka bir şeyi çok isterse tamam görsün." Gizleme yok, aşağı itme var.
+- **Kural:** kullanıcının bölgesi biliniyorsa (`Accept-Language`, yoksa saat dilimi), başka bölgenin **markalı** ürünü `foreign-product-penalty` (150) tam puan
+  kaybeder: herhangi bir ad eşleşmesinin kazandığından fazla (5 basamak × 20 + marka 30). Bu yüzden kullanıcının bölgesinin her yiyeceğinden ve her genel gıdadan
+  sonra gelir. Genel gıda (USDA genel, anket, ev yemekleri) ve kullanıcının kendi yemeği bölgesizdir, itilmez. Bölge yoksa değişiklik yok. SQL havuzu aynı kuralla.
+- **Ölçüm:** tr isabet@1 29 → 30, Türkçe ad @1 26 → 27, @3 36 → 35 (düşen sonuç Fransızca adlı "Patates précoces"); en aynen. "yoğurt" ilk üçünde ABD ürünü yok artık.
+- **Ülke seçimi araştırması (agy, 30 Kas):** paylaşılan not klasöründe `yemek-verisi/agy-ulke-secimi.md`. Çerçeve: iOS × salon pazarı, ödeme isteği, İngilizce yeterliliği,
+  gıda veritabanı lisansı, rekabet; önce mağaza + Search Ads ile ucuz talep testi, sonra ülke paketi. Sayılar Opus tarafından henüz doğrulanmadı; karar verilmedi.
+
