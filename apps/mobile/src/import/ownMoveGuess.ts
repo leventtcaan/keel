@@ -16,7 +16,9 @@ export type FieldState = 'read' | 'inferred' | 'missing';
 export type Field<T> = { value: T | undefined; state: FieldState };
 export type OwnGuess = { name: string; kind: Field<Own['kind']>; load: Field<Own['load']>; equipment: Field<Own['equipment']>; unilateral: Field<boolean> };
 
-const known = <T>(value: T | undefined): Field<T> => (value === undefined ? { value, state: 'missing' } : { value, state: 'inferred' });
+function known<T>(value: T | undefined): Field<T> {
+  return value === undefined ? { value, state: 'missing' } : { value, state: 'inferred' };
+}
 /** Whether the folded name has the phrase as whole words. */
 const says = (name: string, phrases: string[]) => phrases.some((phrase) => ` ${name} `.includes(` ${foldText(phrase)} `));
 

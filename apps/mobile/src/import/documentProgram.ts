@@ -52,8 +52,12 @@ export type Blocker =
   | { kind: 'weekdayTwice'; weekday: Weekday }
   | { kind: 'noDay' };
 
-const read = <T>(value: T): Field<T> => ({ value, state: 'read' });
-const missing = <T>(): Field<T> => ({ value: undefined, state: 'missing' });
+function read<T>(value: T): Field<T> {
+  return { value, state: 'read' };
+}
+function missing<T>(): Field<T> {
+  return { value: undefined, state: 'missing' };
+}
 const ownKey = (id: string) => `row ${id}`;
 
 /** The day a document gave, its rows and their moves: a name the catalog has exactly is read, a close one inferred, any other the user's own. */
