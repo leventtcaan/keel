@@ -25,3 +25,17 @@ LLM'siz, telefonda: maliyet sıfır, gizlilik tam, sonuç tekrarlanabilir ve tes
 
 ## Sonuçlar
 Yeni yerel modül (Swift: PDFKit sözcük konumları + Vision metin tanıma) ve belge seçici; yeni derleme (1.0.1 zaten yeni derleme). Kart K-1283.
+
+## Ek 1 · Okuma kuralları, eşikler ve sözleşmenin taşımadığı (agent, 29 Kas 2026, teknik, ADR-019)
+- **Girdi tek biçim:** yerel modül her sayfanın sözcüklerini kutularıyla verir (sol üst köşe başlangıç; PDFKit'te satır seçimi sözcüklere bölünür ve her
+  sözcüğün kutusu kendi seçiminden okunur, çünkü `characterBounds(at:)` gölge katmanlı Canva PDF'inde metin sırasıyla kayıyor; Vision'da her satırın
+  sözcükleri `boundingBox(for:)` ile). Ayrıştırıcı yalnız bunu görür: PDF ve görüntü aynı kuralla okunur.
+- **Sıra:** aynı sözcüğün gölge kopyası tek sözcük → satırlar ve parçalar (sütun arası boşlukla) → gün başlıkları → her parça üstündeki en yakın,
+  solundaki başlığın kartına → kartın son satırından sonra büyük boşluk kartı bitirir (dipnot okunmadı listesine) → set kalıbı olan parça satırın
+  çapası; adı yanında yazılı değilse solundaki ad satırları (iki satıra kırılmış ad tek ad) ona bağlanır; süperset işaretli çapanın her ad satırı ayrı
+  harekettir, aynı süperset grubunda.
+- **Eşikler** `data/parameters/import.json` (`document_*`), sözcükler ve kalıplar `data/import/document-rules.json` (K2). Bulanık eşleme eşiği 0,8 ve
+  0,15 fark: önizleme okunan adı ve alınan hareketi yan yana gösterir, kullanıcı kaydetmeden değiştirir.
+- **Sözleşme RIR ve süpersetini taşımaz:** `OwnProgram` hareket başına yalnız set ve tekrar aralığı alır; hedef RIR'i motor verir (G1), süperset seansta
+  kurulur (K-424). Okunan RIR / Failure / Super Set önizlemede okundu diye gösterilir, programa yazılmaz; ekranda bunu tek satır söyler. Sözleşmeye
+  RIR eklemek motorun hedef kuralını değiştirir: ürün kararı, ayrı kart gerekirse Levent'te.

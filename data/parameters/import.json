@@ -79,6 +79,70 @@
       "tag": "urun",
       "source": "plan/kararlar/ADR-073-program-incelemesi-ve-degistirme.md#D1",
       "note": "The draft's rep range is at least this wide (K-957), opened at the top: double progression needs room to climb (K-109), and the reps seen stay the bottom, so the first session's load does not jump. Only where the reps varied: every working set at one count is a fixed target, always 5 is 5 x 5 (K-991, ADR-073 Ek 4, a product decision of 2026-10-08); 5, 5, 6 becomes 5-7."
+    },
+    {
+      "key": "document_same_word_ratio",
+      "value": 0.25,
+      "unit": "ratio",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-099-belgeden-program.md#Ek 1",
+      "note": "Two words with the same text this close (in both directions, as a share of the word's height) are one word drawn twice: a design tool's shadow or outline layer (K-1283). Canva draws a heading twice ~1-2 pt apart at 18-57 pt; text a quarter of its height apart is not two words a reader sees."
+    },
+    {
+      "key": "document_word_gap_ratio",
+      "value": 1.0,
+      "unit": "ratio",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-099-belgeden-program.md#Ek 1",
+      "note": "Words on one line further apart than this (a share of the line's height) are separate pieces: a card's name column and its sets column, or two cards side by side (K-1283). A space between words is about a third of the height; the gap to the next column is several heights."
+    },
+    {
+      "key": "document_card_gap_ratio",
+      "value": 2.0,
+      "unit": "ratio",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-099-belgeden-program.md#Ek 1",
+      "note": "Below a day's last line, a gap taller than this many line heights ends the day: what follows (a footnote under the cards) is not one of its moves but a line the user is shown as not read (K-1283). The rows of a card are about one height apart."
+    },
+    {
+      "key": "document_name_reach_ratio",
+      "value": 2.0,
+      "unit": "ratio",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-099-belgeden-program.md#Ek 1",
+      "note": "How far (in line heights, top to top) a name line may be from the sets it belongs to: a name wrapped onto two lines sits beside its sets; a line further than this from every set is not read (K-1283)."
+    },
+    {
+      "key": "document_match_sure_min",
+      "value": 0.8,
+      "unit": "ratio",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-099-belgeden-program.md#Ek 1",
+      "note": "A document's move name is taken as a catalog move without a tap when its words are this alike (Dice, as import_match_suggest_min) and no other move comes within document_match_sure_margin (K-1283, ADR-099 #3). The preview shows the name as read beside the move it was taken as, and the user can change it before anything is saved."
+    },
+    {
+      "key": "document_match_sure_margin",
+      "value": 0.15,
+      "unit": "ratio",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-099-belgeden-program.md#Ek 1",
+      "note": "How far ahead of the next closest move the closest must be to be taken without a tap (K-1283): 'Cable rear delt fly' is the rear delt fly (0.86) well ahead of the cable fly (0.67); two moves about as alike as each other leave the pick to the user, the closest offered first."
+    },
+    {
+      "key": "document_pages_max",
+      "value": 10,
+      "unit": "pages",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-099-belgeden-program.md#Ek 1",
+      "note": "The most pages of a document read (K-1283): a program is one to a few pages; a long PDF (a book) is not read past this, so the phone does not work through it for nothing."
+    },
+    {
+      "key": "document_scan_scale",
+      "value": 2,
+      "unit": "ratio",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-099-belgeden-program.md#Ek 1",
+      "note": "A PDF page with no text (a scan) is drawn this many times its size in points before Vision reads it (K-1283): at 1 a 10 pt line is ~10 px, too small to read reliably; 2 reads an A4 scan's body text in the local check."
     }
   ]
 }
