@@ -94,7 +94,7 @@ describe('the page', () => {
   });
 
   test('before the first check-in calories are not set here: the row says when, and does not open', async () => {
-    mockDaily = { protein: DAILY.protein, steps: DAILY.steps };
+    mockDaily = { protein: DAILY.protein, steps: DAILY.steps, bmrKcal: DAILY.bmrKcal };
     await show();
     expect(screen.getByText(t('dailyTargets.caloriesLater'))).toBeTruthy();
     expect(screen.queryByRole('button', { name: new RegExp(`^${t('dailyTargets.calories')}`) })).toBeNull();
