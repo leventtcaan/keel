@@ -6895,30 +6895,29 @@ tasks:
     module: nutrition
     type: chore
     size: S
-    status: doing
+    status: done
     depends_on: []
     why: "Levent 30 Kas: 'bal' bal getirmedi. ADR-100 #1: her arama değişikliği önce/sonra aynı setle ölçülür"
     acceptance:
       - "search-eval.json: sorgu, bölge, doğru cevap ve Türkçe ad kalıbı; elle yargılanmış (30 Kas)"
       - "./gradlew foodSearchEval uygulamanın SQL'i (FoodStore.statement) ve sıralamasıyla (FoodScoring, FoodRanking) ölçer; salt okuma; build ve CI'ya girmez"
-      - "Taban ADR-100'de: tr @1 28/50, @3 36/50, Türkçe ad @1 28; en @1 51/52, genel gıda @1 12/52"
+      - "Taban ADR-100'de: tr @1 28/50, @3 34/50, Türkçe ad @1 25; en @1 50/52, genel gıda @1 12/52 (puanlayıcı düzeltmesinden sonra)"
     tests: ["./gradlew compileTestJava", "./gradlew foodSearchEval"]
     refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md"]
 
   - id: K-1286
-    title: "Arama sıralaması: gerçek kelimeye yazım hatası aranmaz, ürün adını tekrarlayan markaya marka puanı yok"
+    title: "Arama sıralaması: genel gıdaların kullandığı kelimeye yazım hatası aranmaz"
     milestone: M12
     module: nutrition
     type: fix
     size: S
-    status: todo
+    status: doing
     depends_on: [K-1285]
     why: "ADR-100 kök neden 2 ve 3: 'pide' → 'Pie', 'karpuz' → 'Karpedo'; 'Honey (Rice's Honey, LLC)' USDA'nın genel Honey'sini geçiyor"
     acceptance:
       - "Kesin eşleşmelerde en az typo-known-word-hits adın tam kelimesi olan sorgu kelimesine benzer yazılış getirilmez (test)"
       - "'chiken breast' gibi gerçek yazım hatası düzeltilmeye devam eder (mevcut testler aynen)"
-      - "Marka puanı yalnız kelime markada olup adda yokken; SQL havuzu ve FoodScoring aynı kural (test); 'chobani yogurt' aynen"
-      - "Değerlendirme seti önce/sonra PR'da; en genel gıda @1 artar, hiçbir set geriler"
+      - "Değerlendirme seti önce/sonra PR'da; hiçbir set geriler (marka kuralı K-1287'ye taşındı, ADR-100 Ek 1)"
     tests: ["./gradlew test", "./gradlew foodSearchEval"]
     refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md", "plan/kararlar/ADR-085-yemek-aramasi.md"]
 
@@ -6935,6 +6934,8 @@ tasks:
       - "nutrition.food_name (gıda, dil, ad, tür) göçle; data/foods/names.tr.csv içe aktarılır, her satır Wikidata etiketiyle ya da elle denetlendi notuyla"
       - "Arama ve puan adın ve o dildeki adların en iyisini okur; 'bal' TR bölgesinde ilk sonuç bal (test)"
       - "Accept-Language tr iken yanıt adı Türkçe (varsa), en iken İngilizce; yemeklerde tersi (test)"
+      - "Marka puanı yalnız kelime markada olup adda yokken (ADR-100 #2b, K-1286'dan); SQL havuzu ve FoodScoring aynı kural (test); 'chobani yogurt' aynen"
+      - "Genel gıdalara temiz İngilizce görünen ad ('Egg', 'Milk'); en isabet@1 ≥ 50/52, genel gıda @1 ≥ 35/52"
       - "Değerlendirme: tr @1 ≥ 45/50, Türkçe ad @1 ≥ 40/50; simülatörde 'bal' Levent'e"
     tests: ["./gradlew test", "./gradlew foodSearchEval", "simülatör"]
     refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md"]

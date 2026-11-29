@@ -380,3 +380,10 @@
 - sıradaki: K-1294 1.0.1 onayından sonra; K-1292 ayrı oturum
 - AI: araştırma Codex + agy, konsey Sonnet, inceleme Codex; ASC işleri, kod, testler ve doğrulama Opus
 
+## 2026-11-30 · Yemek araması denetimi (ADR-100), ayrı oturum
+- yaptım: üretim veri envanteri (salt okuma), kök neden (Türkçe ad yok, yazım hatası tam puan, ürün adını tekrarlayan marka), 102 sorguluk değerlendirme seti + araç (#901 birleşti), K-1286 yazım hatası düzeltmesi (#918), ADR-100 + 5 kart
+- karar: agent — bilinen kelime yalnız genel gıdalardan; marka kuralı tek başına gerilettiği için K-1287'ye. Levent — 4 veri kararı bekliyor (adlar, İngiltere, ODbL, TürKomp)
+- takıldım: TürKomp sayfası açılmadı (ücret [doğrulanmadı]); #901 CI'ı hafta sınırı testinde kırıldı (benim değişikliğim değil); bilgisayar kapanıp açıldı, doküman yazımı yarım kaldı, yeniden yapıldı
+- sıradaki: Levent ADR-100 #4-7 → K-1287 (V68, adlar + marka kuralı)
+- AI: araştırma Codex (agy ikinci göz), bağımsız inceleme Codex (6 bulgu, hepsi düzeldi); ölçüm, kod, testler ve doğrulama Opus
+
