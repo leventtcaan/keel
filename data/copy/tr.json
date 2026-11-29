@@ -3634,9 +3634,9 @@
       "tag": "Örnek",
       "arrow": "→",
       "weight": {
-        "label": "Haftalık karar örneği: kilon 3 haftadır yerinde, günde 250 kcal daha az",
-        "eyebrow": "Bu haftanın kararı",
-        "title": "Kilon 3 haftadır yerinde",
+        "label": "Örnek, senin verin değil: kilo 3 haftadır yerinde, karar günde 250 kcal daha az",
+        "eyebrow": "Örnek bir hafta",
+        "title": "Kilo 3 haftadır yerinde",
         "change": "3 haftada {change}",
         "call": "Karar",
         "step": "Günde 250 kcal daha az"
@@ -3650,7 +3650,7 @@
         "to": "180 × 8",
         "unit": "kg",
         "spoken": "Set 2 / 3, 180 × 7'den 180 × 8 kg'a.",
-        "why": "Son antrenmanın: 180 kg × 7.",
+        "why": "Son antrenman: 180 kg × 7.",
         "step": "Bir tekrar fazlasını hedefle."
       }
     },
