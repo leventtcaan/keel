@@ -264,7 +264,7 @@ describe('days on no weekday ("any day"): each is started from its own row', () 
     mockData = withProgram({ days: [...PROGRAM.days, ANY[0]] });
     await show();
     await screen.findByText('Push day');
-    expect(screen.getByText(t('train.weekRow', { weekday: 'Thu', day: 'Lower A' }))).toBeTruthy();
+    expect(screen.getByRole('button', { name: t('train.dayRowLabel', { weekday: 'Thursday', date: 1, day: 'Lower A' }) })).toBeTruthy();
   });
 });
 
@@ -291,7 +291,7 @@ describe("this week's rows open in place (ADR-110 #1)", () => {
     await screen.findByText(t('train.thisWeek'));
     expect(screen.getByText(t('programEditor.weekdayShort.THURSDAY'))).toBeTruthy();
     expect(screen.getByText('1')).toBeTruthy();
-    expect(screen.getByText(t('train.weekMoves.more', { first: 'Squat', second: 'Bench press', count: 1 }))).toBeTruthy();
+    expect(screen.getByText(t('train.weekMovesMore', { first: 'Squat', second: 'Bench press', count: 1 }))).toBeTruthy();
     // The day's name alone on the row: the weekday is on the badge.
     expect(screen.getByText('Lower A')).toBeTruthy();
   });
@@ -299,23 +299,23 @@ describe("this week's rows open in place (ADR-110 #1)", () => {
   test('one or two moves are named without a count', async () => {
     await show();
     await screen.findByText(t('train.thisWeek'));
-    expect(screen.getByText(t('train.weekMoves.one', { first: 'Squat' }))).toBeTruthy();
+    expect(screen.getByText(t('train.weekMovesOne', { first: 'Squat' }))).toBeTruthy();
   });
 
   test('a tap opens the row in place: each move with its sets × reps, Edit this day and what it changes; a second tap closes it', async () => {
     mockData = withThree();
     await show();
     await screen.findByText(t('train.thisWeek'));
-    expect(row()).toHaveAccessibilityState({ expanded: false });
+    expect(row()).toHaveProp('accessibilityState', expect.objectContaining({ expanded: false }));
     expect(screen.queryByText(t('train.editThisDay'))).toBeNull();
     await fireEvent.press(row());
-    expect(row()).toHaveAccessibilityState({ expanded: true });
+    expect(row()).toHaveProp('accessibilityState', expect.objectContaining({ expanded: true }));
     expect(screen.getByText('Squat')).toBeTruthy();
-    expect(screen.getByText(t('train.setsReps', { sets: 3, reps: '6–8' }))).toBeTruthy();
-    expect(screen.getByText(t('train.setsReps', { sets: 2, reps: '10–12' }))).toBeTruthy();
+    expect(screen.getByText(t('train.setsReps', { sets: 3, reps: t('format.range', { low: 6, high: 8 }) }))).toBeTruthy();
+    expect(screen.getByText(t('train.setsReps', { sets: 2, reps: t('format.range', { low: 10, high: 12 }) }))).toBeTruthy();
     expect(screen.getByText(t('train.everyWeek'))).toBeTruthy();
     await fireEvent.press(row());
-    expect(row()).toHaveAccessibilityState({ expanded: false });
+    expect(row()).toHaveProp('accessibilityState', expect.objectContaining({ expanded: false }));
     expect(screen.queryByText(t('train.editThisDay'))).toBeNull();
   });
 
@@ -337,8 +337,8 @@ describe("this week's rows open in place (ADR-110 #1)", () => {
     const fridayRow = () => screen.getByRole('button', { name: t('train.dayRowLabel', { weekday: 'Friday', date: 2, day: 'Full body A' }) });
     await fireEvent.press(row());
     await fireEvent.press(fridayRow());
-    expect(fridayRow()).toHaveAccessibilityState({ expanded: true });
-    expect(row()).toHaveAccessibilityState({ expanded: false });
+    expect(fridayRow()).toHaveProp('accessibilityState', expect.objectContaining({ expanded: true }));
+    expect(row()).toHaveProp('accessibilityState', expect.objectContaining({ expanded: false }));
     expect(screen.getAllByText(t('train.editThisDay'))).toHaveLength(1);
   });
 
@@ -470,8 +470,9 @@ test("today's card is the session the server put on today, by its day's name: ea
   // The split from the days' names, and how many days.
   expect(screen.getByText('Upper / Lower · 2 days')).toBeTruthy();
   // The rest of the week below, on the weekday of its date; the other day's moves are not today's.
-  expect(screen.getByText('Thu · Lower A')).toBeTruthy();
-  expect(screen.queryByText('Squat')).toBeNull();
+  expect(screen.getByRole('button', { name: t('train.dayRowLabel', { weekday: 'Thursday', date: 1, day: 'Lower A' }) })).toBeTruthy();
+  // Its row names its moves (ADR-110 #1); they are not today's: Squat once, on the row, not on the card.
+  expect(screen.getAllByText('Squat')).toHaveLength(1);
 });
 
 // 9c-7 (ADR-094 Ek 2 › Uygulama #7, the founder chose "the first 3 and N more"): today's card speaks as This week's does.
@@ -602,7 +603,7 @@ test('moved sessions are marked in the week; today is rest, and the card does no
   await show();
   expect(await screen.findByText('Rest')).toBeTruthy();
   expect(screen.getAllByText(t('train.moved'))).toHaveLength(2);
-  expect(screen.getByText('Wed · Upper A')).toBeTruthy();
+  expect(screen.getByRole('button', { name: t('train.dayRowLabel', { weekday: 'Wednesday', date: 30, day: 'Upper A' }) })).toBeTruthy();
   expect(screen.queryByText(/Moved to/)).toBeNull();
   expect(screen.queryByText(/Then:/)).toBeNull();
   expect(screen.queryByText('Start workout')).toBeNull();
@@ -1396,18 +1397,18 @@ describe('on the system (K-1045, T-7, T-18, ADR-070 Ek 2 #1, #8)', () => {
   describe('the rest of the week', () => {
     const THURSDAY_CARDIO = { ...CARDIO, sessions: [{ weekday: 'THURSDAY' as const, place: 'AFTER_LIFT' as const }] };
 
-    test('each row: the session, its move count, and Cardio when it has cardio', async () => {
+    test('each row: the session, its first moves, and Cardio when it has cardio', async () => {
       mockData = withProgram({ cardio: THURSDAY_CARDIO });
       await show();
-      expect(await screen.findByText('Thu · Lower A')).toBeTruthy();
-      expect(screen.getByText(t('train.weekRowCardio', { moves: t('train.moveCount.one', { count: 1 }) }))).toBeTruthy();
+      expect(await screen.findByText('Lower A')).toBeTruthy();
+      expect(screen.getByText(t('train.weekRowCardio', { moves: t('train.weekMovesOne', { first: 'Squat' }) }))).toBeTruthy();
     });
 
-    test('a row without cardio: only the move count', async () => {
+    test('a row without cardio: only its moves', async () => {
       mockData = withProgram({ cardio: { ...CARDIO, sessions: [{ weekday: 'MONDAY', place: 'AFTER_LIFT' }] } });
       await show();
-      await screen.findByText('Thu · Lower A');
-      expect(screen.getByText(t('train.moveCount.one', { count: 1 }))).toBeTruthy();
+      await screen.findByText('Lower A');
+      expect(screen.getByText(t('train.weekMovesOne', { first: 'Squat' }))).toBeTruthy();
       expect(screen.queryByText(/Cardio$/)).toBeNull();
     });
 
