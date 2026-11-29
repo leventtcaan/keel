@@ -5,7 +5,18 @@ guncelleme: 2026-11-29
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
 
-## ▶ DEVAM NOKTASI (29 Kas gece — Evre 10 BİTTİ: K-1271…K-1278 birleşti; sıradaki dev build + gezinti, sonra K-1279)
+## ▶ DEVAM NOKTASI (29 Kas öğleden sonra — K-1279 1.0.1 mağaza + derleme sürüyor)
+**Birleşenler:** #878/#879 mağaza metni (tarif/salon iddiası çıktı, EN Türk yemeği vurgusu yok, en-GB + tr yereli, `docs/magaza/1.0.1.md` sürüm + inceleme notu) ·
+#824 API `api.getlure.xyz` (Levent onayı; üretime dağıtıldı, iki adres de /health 200) · EAS production `EXPO_PUBLIC_API_URL=https://api.getlure.xyz` ·
+#881 K-1281 libre 3 haneli yük set kutusunda kesiliyordu (395 lb → 39; tabular-nums + 0,7 em; 1.0'da da vardı) otomatik birleşmede.
+**Ekran görüntüleri:** rakiplerin (10 uygulama) ilk 5 karesi + Codex/agy bağımsız incelemesi → sentez (1. kare "Not more data. / A weekly decision.", telefon %80
+alttan taşar, koç girişi kadraj dışı, sıra karar → set → yemek → tek dokunuş/Türk yemekleri → plan kalır → güç → tartı sayacı; TR, en-US lb, en-GB kg).
+Ham kareler `../keel-sim/.sim/shots/store-101c/` (fikstür store3-*; yedek fixture.js.before-store3.js). 4. tur (Sonnet yedeği) kusurlu; 5. tur Codex'te
+(scratchpad ss-v4/BRIEF5.md). Levent onayından sonra `docs/magaza/screenshots/1.0.1/` repoya.
+**Kalan:** set onayı → EAS production build + TestFlight → ASC (Levent girişi: yereller en-GB/tr, metinler, görseller, App Privacy yalnız adım+kilo+hareket,
+inceleme notu) → Levent telefonda 5 dk → Submit (Levent). Takip: RevenueCat webhook adresi hâlâ duckdns (çalışıyor); Türkçe arayüzde katalog yemek adları İngilizce.
+
+## (önceki) ▶ DEVAM NOKTASI (29 Kas gece — Evre 10 BİTTİ: K-1271…K-1278 birleşti; sıradaki dev build + gezinti, sonra K-1279)
 **Birleşenler:** #872 bel (K-1272) · #870 ölü kod (K-1277) · #869 telefon adım sayacı, ölçüm yokken "Goal 10,000", ana ekran bütçesi 78 (K-1275) ·
 #868 Yemek sekmesi (K-1273) · #871 Health yalnız adım+kilo, eski Apple Health onayı (1-draft) 2 için geçerli (`keel.consent.covers`), gizlilik
 politikasında telefon sayacı (K-1271) · #873 "+" yok, kapılar Bu hafta'nın altında, kardiyo Plan/Bitti Antrenman'da, tek seans kuralı (K-1274) ·
