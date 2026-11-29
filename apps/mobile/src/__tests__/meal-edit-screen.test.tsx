@@ -133,7 +133,8 @@ test('the meal opens as it was logged on the item tapped: its amount, unit and w
   expect(screen.queryByLabelText(t('meal.search.label'))).toBeNull();
   expect(screen.queryByTestId('meal-picker')).toBeNull();
   expect(amountField('Oats, rolled').props.value).toBe('80');
-  expect(screen.getByRole('switch', { name: t('meal.item.weighedSpoken', { name: 'Oats, rolled' }) }).props.value).toBe(true);
+  // K-1324 (ADR-098 Ek 1): no weighed switch; a weighed amount stays weighed until the user changes it.
+  expect(screen.queryByRole('switch')).toBeNull();
   expect(screen.queryByLabelText(t('meal.item.amount', { name: 'Milk, whole' }))).toBeNull();
   await openItem('Milk, whole');
   expect(amountField('Milk, whole').props.value).toBe('1');

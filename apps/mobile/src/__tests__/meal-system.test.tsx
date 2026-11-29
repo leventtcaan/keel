@@ -242,9 +242,11 @@ describe('units are a track of their own, not the slot chips', () => {
     // K1: the amount used to empty ("1" of a bowl is not 1 g); it is a sensible one now, never typed (a bowl is 158 g only where the portions are known).
     expect(amountField(RICE).props.value).toBe(String(foodParams.defaultGrams));
     expect(estimates()).toHaveLength(asked + 1);
+    // K-1324 (ADR-098 Ek 1): grams worked out from the unit are not weighed; grams the user types are.
+    expect(lastItems()).toEqual([{ foodId: 'fdc-3', amount: { quantity: foodParams.defaultGrams, unit: 'g', certainty: 'ESTIMATED' } }]);
     await typeAmount(RICE, '200');
     expect(estimates()).toHaveLength(asked + 2);
-    expect(lastItems()).toEqual([{ foodId: 'fdc-3', amount: { quantity: 200, unit: 'g', certainty: 'ESTIMATED' } }]);
+    expect(lastItems()).toEqual([{ foodId: 'fdc-3', amount: { quantity: 200, unit: 'g', certainty: 'WEIGHED' } }]);
   });
 
   test('with the portions known, another portion keeps the weight: 1 large egg (50 g) is 50 g, then 2 oz (rounded to the half)', async () => {
@@ -301,16 +303,12 @@ describe('units are a track of their own, not the slot chips', () => {
     expect(button(t('meal.item.unitSpoken', { name: RICE.name, unit: '1 bowl' }))).toBeSelected();
   });
 
-  test('weighed is a switch row, not a chip', async () => {
+  test('no weighed switch: the amount the food came in with is not weighed (K-1324, ADR-098 Ek 1)', async () => {
     await show();
     await search('egg');
     await add(EGG);
-    const weighed = screen.getByRole('switch', { name: t('meal.item.weighedSpoken', { name: EGG.name }) });
-    expect(weighed.props.value).toBe(false);
-    // K-1291 (ADR-098 #4): the row says what weighing does, under it.
-    expect(screen.getByText(t('meal.item.weighedHint'))).toBeOnTheScreen();
-    await act(async () => fireEvent(weighed, 'valueChange', true));
-    expect(lastItems()[0].amount.certainty).toBe('WEIGHED');
+    expect(screen.queryByRole('switch')).toBeNull();
+    expect(lastItems()[0].amount.certainty).toBe('ESTIMATED');
   });
 });
 

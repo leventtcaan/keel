@@ -1375,7 +1375,6 @@
       "close": "Close",
       "closeSpoken": "Close the portion step",
       "detail": "Details",
-      "weighed": "On a kitchen scale",
       "of": "{name}, portion"
     },
     "done": "Done",
@@ -1508,9 +1507,6 @@
       },
       "grams": "g",
       "unitSpoken": "{name} in {unit}",
-      "weighed": "On a kitchen scale",
-      "weighedSpoken": "{name} was weighed",
-      "weighedHint": "A weighed amount narrows the range.",
       "remove": "Remove",
       "removeSpoken": "Remove {name}",
       "invalid": "That doesn't look like an amount. Check the number.",

@@ -356,15 +356,14 @@ describe('the portion step: amounts and the estimate', () => {
     expect(screen.getByText(t('meal.item.detailRange', { kcal: kcal(170, 240), protein: `${t('format.range', { low: 3, high: 5 })} ${t('food.budget.proteinUnit')}` }))).toBeOnTheScreen();
   });
 
-  test("the estimate's one question, and weighing answers it: the item goes as weighed", async () => {
+  test("the estimate's one question, and the grams the user gives answer it: the item goes as weighed (K-1324)", async () => {
     await show();
     await search('chicken');
     await add(CHICKEN);
-    await amount(CHICKEN, '150');
     // K1 (K-1247, ADR-094 Ek 4 #6): the question stands under the food's name in the step, without saying the name again.
     const question = t('foodEstimate.question.grams');
     expect(screen.getByText(question)).toBeOnTheScreen();
-    await act(async () => fireEvent(screen.getByRole('switch', { name: t('meal.item.weighedSpoken', { name: CHICKEN.name }) }), 'valueChange', true));
+    await amount(CHICKEN, '150');
     expect(estimates().at(-1)?.[1]).toEqual({ body: { items: [{ foodId: 'fdc-4', amount: { quantity: 150, unit: 'g', certainty: 'WEIGHED' } }] } });
     expect(screen.queryByText(question)).toBeNull();
   });
@@ -377,7 +376,8 @@ describe('the portion step: amounts and the estimate', () => {
       fireEvent.press(screen.getByRole('button', { name: t('meal.item.unitSpoken', { name: RICE.name, unit: t('meal.item.grams') }) })),
     );
     await amount(RICE, '200');
-    expect(estimates().at(-1)?.[1]).toEqual({ body: { items: [{ foodId: 'fdc-3', amount: { quantity: 200, unit: 'g', certainty: 'ESTIMATED' } }] } });
+    // K-1324 (ADR-098 Ek 1): grams the user gives are weighed.
+    expect(estimates().at(-1)?.[1]).toEqual({ body: { items: [{ foodId: 'fdc-3', amount: { quantity: 200, unit: 'g', certainty: 'WEIGHED' } }] } });
   });
 
   test('another unit never leaves the amount empty or wrong: "1" of a bowl is not 1 g (simulator: it became 15 g), so grams open on 100 g (K-1063)', async () => {

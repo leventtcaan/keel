@@ -8,7 +8,6 @@ import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { useKeyboardLift } from '@/components/KeyboardFrame';
-import { ListGroup, ListRow } from '@/components/ListGroup';
 import { Stepper } from '@/components/Stepper';
 import { TextField } from '@/components/TextField';
 import { t } from '@/copy';
@@ -22,7 +21,7 @@ import { type DraftItem, type KnownFoods, type KnownRecipes, PORTION, itemProble
 import { PROBLEM_KEYS, numbersOf } from './ItemRows';
 import { MacroBar } from './MacroBar';
 import { foodParams } from './params';
-import { isCounted, isWeight, portionOf, quantityInPortion, stepOf } from './portions';
+import { isCounted, portionOf, quantityInPortion, stepOf } from './portions';
 import { kcalText, rangeText } from './single';
 import { isShownUnit } from './turkishMeasures';
 
@@ -213,17 +212,6 @@ export function PortionSheet({ item, index, known, recipes, estimate, logged, sl
         </View>
       </View>
     );
-  // Weighing means something only on a scale (g, oz); a recipe's portion is never weighed (ADR-034).
-  const weighed =
-    portions || quick !== undefined || !isWeight(item.unit) ? null : (
-      <ListGroup footer={t('meal.item.weighedHint')}>
-        <ListRow
-          label={t('meal.sheet.weighed')}
-          accessibilityLabel={t('meal.item.weighedSpoken', { name: item.name })}
-          switch={{ value: item.weighed, onValueChange: (value) => onChange({ weighed: value }) }}
-        />
-      </ListGroup>
-    );
   const detailText =
     estimate === undefined
       ? t('meal.item.detailWaiting')
@@ -259,7 +247,6 @@ export function PortionSheet({ item, index, known, recipes, estimate, logged, sl
             {quickChips}
             {stepper}
             {quickFields}
-            {weighed}
             {questionLine}
             {problemLine}
             {details}
