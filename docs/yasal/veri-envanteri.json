@@ -1284,6 +1284,58 @@
    ]
   },
   {
+   "table": "decision.target_change",
+   "module": "decision",
+   "class": "health",
+   "purpose": "When you changed a daily target (calories, protein, steps) yourself, from what to what.",
+   "columns": [
+    "id",
+    "account_id",
+    "changed_at",
+    "field",
+    "before_value",
+    "after_value",
+    "own"
+   ],
+   "basis": "explicit consent (GDPR Art. 9(2)(a)) — HEALTH_DATA",
+   "gated_by": "HEALTH_DATA",
+   "erased_by": [
+    "account_deletion",
+    "withdraw:HEALTH_DATA"
+   ],
+   "exported": true,
+   "export_key": "targetChanges",
+   "policy": "data-health",
+   "app_privacy": [
+    "Health & Fitness › Health"
+   ],
+   "note": "ADR-110: kept so each day is judged against the target it had; goes with the HEALTH_DATA withdrawal like the plan."
+  },
+  {
+   "table": "decision.own_target",
+   "module": "decision",
+   "class": "health",
+   "purpose": "The protein and step targets you set yourself (empty: the suggested ones).",
+   "columns": [
+    "account_id",
+    "protein_g",
+    "steps_per_day"
+   ],
+   "basis": "explicit consent (GDPR Art. 9(2)(a)) — HEALTH_DATA",
+   "gated_by": "HEALTH_DATA",
+   "erased_by": [
+    "account_deletion",
+    "withdraw:HEALTH_DATA"
+   ],
+   "exported": true,
+   "export_key": "ownTargets",
+   "policy": "data-health",
+   "app_privacy": [
+    "Health & Fitness › Health"
+   ],
+   "note": "ADR-110: calories you set are the plan's own number (decision.plan)."
+  },
+  {
    "table": "subscription.daily_use",
    "module": "subscription",
    "class": "subscription",
