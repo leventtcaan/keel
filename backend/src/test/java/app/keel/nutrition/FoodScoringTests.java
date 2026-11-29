@@ -152,6 +152,8 @@ class FoodScoringTests {
         assertThat(FoodScoring.knownWords(FoodSearchTerms.of("chiken breast"), java.util.List.of("Chiken breast fillet", "Chicken breast, raw"), 2))
                 .containsExactly(1);
         assertThat(FoodScoring.knownWords(FoodSearchTerms.of("pide"), java.util.List.of("Kıymalı pide"), 2)).isEmpty();
+        // Before the folded text is filled the query keeps its Turkish letters (ofLegacy); the word is still known.
+        assertThat(FoodScoring.knownWords(FoodSearchTerms.ofLegacy("köfte"), java.util.List.of("Çiğ köfte"), 1)).containsExactly(0);
     }
 
     @Test

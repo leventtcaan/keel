@@ -138,10 +138,12 @@ final class FoodScoring {
      */
     static java.util.Set<Integer> knownWords(FoodSearchTerms terms, List<String> names, int minHits) {
         java.util.Set<Integer> known = new java.util.LinkedHashSet<>();
+        // Both sides folded alike: before the folded search text is filled the query keeps ş ğ ç ö ü (FoodSearchTerms.ofLegacy), the names here are folded.
+        FoodSearchTerms folded = new FoodSearchTerms(terms.words().stream().map(FoodSearchTerms::fold).toList());
         List<List<String>> read = names.stream().map(name -> words(FoodSearchTerms.fold(name))).toList();
         for (int i = 0; i < terms.words().size(); i++) {
             int index = i;
-            long hits = read.stream().filter(nameWords -> nameWords.stream().anyMatch(word -> exact(word, terms, index))).count();
+            long hits = read.stream().filter(nameWords -> nameWords.stream().anyMatch(word -> exact(word, folded, index))).count();
             if (hits >= minHits) {
                 known.add(i);
             }
