@@ -7163,3 +7163,18 @@ tasks:
     tests: ["cihaz"]
     refs: ["plan/evre-8-butun-urun.md", "plan/kararlar/ADR-091-evre-8-kararlari.md"]
 
+
+  - id: K-1292
+    title: "Ayarlar'da Koç bölümü koç modeli kapalıyken görünmez"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: todo
+    depends_on: [K-1282]
+    why: "Levent 30 Kas: üretimde koç kapalı (ai-offer 404) ama Ayarlar'da 'Koç' bölümü (yapay zekâ izni, ne hatırladığı) duruyor; verilemeyecek bir izne kapı açar (App Review 2.3.1)"
+    acceptance:
+      - "ai-offer 404 ya da hata: Ayarlar içindekilerinde Koç satırı yok, öteki sekiz bölüm aynı sırada (test)"
+      - "ai-offer hazır: Koç satırı bugünkü yerinde (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-098-iskelet-ve-veri-durustlugu.md"]

@@ -75,11 +75,14 @@ const api = createApiClient({
     if (path === '/v1/program') return json(PROGRAM);
     if (path === '/v1/subscription') return json(SUBSCRIPTION);
     if (path === '/v1/profile') return json(PROFILE);
+    // The coach's model on (K-1282); K-1292 turns it off to see Settings without the Coach chapter.
+    if (path === '/v1/consents/ai-offer') return mockCoachOn ? json({ provider: 'OpenAI', dataTypes: ['COACH_QUESTION'] }) : json({ code: 'NOT_FOUND' }, 404);
     if (path === '/v1/consents') return json([{ kind: 'HEALTH_DATA', status: 'GRANTED', textVersion: t('consent.health_data.version') }]);
     return json({ code: 'NOT_FOUND' }, 404);
   },
 });
 
+let mockCoachOn = true;
 let mockReminders: { enabled: boolean; cue: string } = { enabled: false, cue: '' };
 let mockPermission = { granted: false, canAskAgain: true };
 const mockNoWalks: never[] = [];
@@ -124,6 +127,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockParams = {};
   mockFocusEffects.clear();
+  mockCoachOn = true;
   mockReminders = { enabled: false, cue: '' };
   mockPermission = { granted: false, canAskAgain: true };
 });
@@ -175,6 +179,17 @@ describe('the contents page', () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     await fireEvent.press(chapter('week'));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/settings-section', params: { section: 'week' } });
+  });
+
+  test('without the coach\'s model (ai-offer 404) there is no Coach chapter; the other eight keep their order (K-1292)', async () => {
+    mockCoachOn = false;
+    await show(<SettingsScreen />);
+    const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string);
+    const at = (id: keyof typeof TITLES) => names.findIndex((name) => new RegExp(`^${escape(TITLES[id])}(,|$)`).test(name));
+    expect(at('coach')).toBe(-1);
+    const others = SECTIONS.filter((id) => id !== 'coach').map(at);
+    expect(others.every((index) => index >= 0)).toBe(true);
+    expect([...others].sort((a, b) => a - b)).toEqual(others);
   });
 
   test('each chapter says what it holds today', async () => {
