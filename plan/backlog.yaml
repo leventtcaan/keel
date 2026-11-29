@@ -7007,6 +7007,41 @@ tasks:
     tests: ["gradle", "jest", "simülatör"]
     refs: ["plan/kararlar/ADR-101-abonelik-fiyat-ve-gorunurluk.md", "backend/src/main/java/app/keel/engine/IntakeCalibration.java"]
 
+  - id: K-1293
+    title: "Paywall: bırakmış aboneye Apple'ın geri kazanma teklifi uygulama içinde (iOS 18+)"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: todo
+    depends_on: []
+    issue: 916
+    why: "ADR-101 Ek 1 #3: geri kazanma teklifleri ASC'de kurulu (1 Ara 2026'dan); uygulama içinde görünmesi StoreKit ister"
+    acceptance:
+      - "Paywall seçili plan için RevenueCat getEligibleWinBackOffersForPackage okur; uygun teklif varsa fiyatı, süresi ve sonra yenilenen fiyat mağazanın metniyle (Apple 3.1.2) (test)"
+      - "Satın alma purchasePackageWithWinBackOffer ile; okunamazsa ya da iOS 18 altıysa bugünkü paywall aynen (test)"
+      - "Teklif metni kayıp dili, geri sayım içermez (U7) (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-101-abonelik-fiyat-ve-gorunurluk.md"]
+
+  - id: K-1294
+    title: "ASC: iptal ekranında tutma mesajı (yalnız metin), 1.0.1 onayından sonra incelemeye"
+    milestone: M12
+    module: subscription
+    type: chore
+    size: XS
+    status: todo
+    depends_on: []
+    issue: 917
+    why: "ADR-101 Ek 1 #4: ayrılmak isteyene Apple'ın kendi iptal ekranında dürüst bir cümle; uygulama içinde araya girilmez (U7)"
+    acceptance:
+      - "İki abonelikte yalnız metin mesajı; başlık ve gövde teklif ya da fiyat söylemez (Apple kuralı); en-US, en-GB, tr"
+      - "Taslak en: başlık 'What stays open with a subscription', gövde 'A call every week from your own log, charts past a year, any two photo days side by side. Your log, your program and your first call stay free either way.'"
+      - "Taslak tr: başlık 'Abonelikle açık kalanlar', gövde 'Kendi kaydından her hafta bir karar, bir yıldan uzun grafikler, istediğin iki fotoğraf günü yan yana. Kaydın, programın ve ilk kararın her durumda ücretsiz.'"
+      - "1.0.1 onaylandıktan sonra Add for Review (bekleyen gönderime karışmaz)"
+    tests: []
+    refs: ["plan/kararlar/ADR-101-abonelik-fiyat-ve-gorunurluk.md"]
+
   - id: K-1261
     title: "Fotoğraf: istediğin iki günü karşılaştırma ve zaman şeridi abonelikle; çekim, görme, silme ve bugünkü karşılaştırma ücretsiz"
     milestone: M12

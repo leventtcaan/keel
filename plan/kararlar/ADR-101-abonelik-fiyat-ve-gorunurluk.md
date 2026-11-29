@@ -85,3 +85,23 @@ Düşük (bugün): abone yok, fiyat ASC'de değişir. Abone oluştuktan sonra za
 - ASC fiyat API'si yeni fiyatları üç bölgede döndürür (bu turda okundu).
 - Paywall mağazanın fiyatını okur; kodda fiyat yok (K2, ADR-012).
 - Üç ay sonra RevenueCat: paywall → deneme ve deneme → ücretli; deneme → ücretli medyanın (%37,7) çok altındaysa sorun fiyat değil değerdir.
+
+## Ek 1 · Teklifler: abone olmayana, aboneye, ayrılana (30 Kas 2026; Levent'in ek kapsamı, aynı otonom onay)
+Levent: Ayarlar › Abonelik'te abone olmayanı abone olmaya, aboneyi devama götüren bir şey yok; bırakana indirimli geri kazanma teklifi
+yapıyor muyuz? Doğrulanan araçlar (K6): Apple geri kazanma teklifi (developer.apple.com/help/app-store-connect/manage-subscriptions/
+set-up-win-back-offers; sistem Abonelikleri Yönet sayfası iOS 14.3+, uygulama içi sayfa ve App Store tanıtımı iOS 18+), tutma mesajı ve tutma
+teklifi (…/configure-retention-messages; iptal başlatılınca görünür, başlık ve gövde teklif ya da fiyat söyleyemez, incelemeye gider),
+promosyon teklifi (…/set-up-promotional-offers-for-auto-renewable-subscriptions), teklif kodu. Kurulu `react-native-purchases` 10.11.0:
+`getEligibleWinBackOffersForPackage`, `purchasePackageWithWinBackOffer`, `getPromotionalOffer`, `presentCodeRedemptionSheet` var (tip dosyası).
+
+1. **Abone olmayan:** görünür değer Ayarlar listesi (#6) + "Planları gör"; teklif ilk kilitli karardaki 2 hafta deneme (ADR-091 Ek 7).
+   Ek indirim yok: giriş teklifi grupta bir kez; deneme zaten var.
+2. **Abone:** "aboneliğin bunları açık tutuyor" listesi (#6). Rozet, sayaç, "kaybedeceklerin" dili yok (U7).
+3. **Bırakmış (geri kazanma), ASC'de bu turda kuruldu, 1 Ara 2026 - 31 Ara 2028:** en az 1 ay ödemiş, 1-24 ay önce bitmiş, iki teklif
+   arası 12 ay. Yıllık: ilk yıl peşin $19.99 / £17.49 / ₺349,99 (%50). Aylık: ilk 3 ay $4.99 / £4.49 / ₺64,99 (%50). Diğer bölgeler
+   eşitleme. Uygulama kodu gerekmeden Apple'ın abonelik sayfasında görünür; uygulama içi gösterim kartı K-1293.
+4. **Ayrılmak isteyen:** uygulama içinde araya girilmez: "Cancel or change plan" doğrudan Apple'ın sayfasını açar (ADR-057, U7). Tutma
+   mesajı Apple'ın iptal ekranında, metin yalnız (teklif yok): ne açık kaldığını ve kaydın ücretsiz kaldığını söyler. İncelemeye gittiği
+   için 1.0.1 onaylandıktan sonra gönderilir (kart K-1294, metin kartta).
+5. **Promosyon teklifi ve teklif kodu şimdilik yok:** promosyon teklifi uygulama içinde iptali bekleten bir ekran ister (U7'ye ters);
+   teklif kodu pazarlama başlayınca (mikro influencer) açılır.
