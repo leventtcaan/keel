@@ -123,7 +123,8 @@ class FoodController {
         Parameters p = estimator.parametersFor(account);
         // The user's own foods are scored with the database's (K-1208): a bonus for being theirs, not a place before a better match.
         List<FoodStore.Food> made = ownFoods.search(account, FoodSearchTerms.of(query), limits.maxOwnFoods());
-        List<FoodStore.Food> found = foods.search(query, limit, new FoodStore.Searcher(Optional.of(account.value()), regionOf(account, acceptLanguage)), made);
+        List<FoodStore.Food> found = foods.search(query, limit, new FoodStore.Searcher(Optional.of(account.value()), regionOf(account, acceptLanguage),
+                FoodRegion.language(acceptLanguage)), made);
         return found.stream().map(food -> view(food, p, portions)).toList();
     }
 
@@ -179,18 +180,20 @@ class FoodController {
 
     /** One food with its portions: the app changes the portion of a logged item with it. */
     @GetMapping("/v1/foods/{id}")
-    Food one(AccountId account, @PathVariable String id) {
-        return estimator.food(account, id).map(food -> view(food, estimator.parametersFor(account), portions))
+    Food one(AccountId account, @PathVariable String id,
+            @RequestHeader(name = HttpHeaders.ACCEPT_LANGUAGE, required = false) String acceptLanguage) {
+        return estimator.food(account, id).map(food -> foods.shown(List.of(food), FoodRegion.language(acceptLanguage)).getFirst())
+                .map(food -> view(food, estimator.parametersFor(account), portions))
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
     }
 
     /** The foods the user starred, newest star first, each with its portions; one gone from the database is left out. */
     @GetMapping("/v1/foods/favorites")
-    List<Food> favorites(AccountId account) {
+    List<Food> favorites(AccountId account, @RequestHeader(name = HttpHeaders.ACCEPT_LANGUAGE, required = false) String acceptLanguage) {
         consent.require(account, ConsentKind.HEALTH_DATA);
         Parameters p = estimator.parametersFor(account);
-        return favorites.ids(account).stream().map(id -> estimator.food(account, id)).flatMap(Optional::stream)
-                .map(food -> view(food, p, portions)).toList();
+        List<FoodStore.Food> starred = favorites.ids(account).stream().map(id -> estimator.food(account, id)).flatMap(Optional::stream).toList();
+        return foods.shown(starred, FoodRegion.language(acceptLanguage)).stream().map(food -> view(food, p, portions)).toList();
     }
 
     @PutMapping("/v1/foods/{id}/favorite")

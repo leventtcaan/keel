@@ -73,6 +73,20 @@ final class FoodScoring {
      */
     static double score(String name, String brand, String source, boolean sameRegion, boolean foreign, FoodSearchTerms terms, Settings s,
             FoodRanking.Weights w) {
+        return score(name, brand, source, sameRegion, foreign, List.of(name), terms, s, w);
+    }
+
+    /**
+     * The best score of a food's names (K-1287): its own name and, for a named generic food, every language's name and alias ("Honey", "Bal",
+     * "süzme bal"). The brand bonus reads all of them: a word one of the names holds names the food, not its maker.
+     */
+    static double best(List<String> names, String brand, String source, boolean sameRegion, boolean foreign, FoodSearchTerms terms, Settings s,
+            FoodRanking.Weights w) {
+        return names.stream().mapToDouble(name -> score(name, brand, source, sameRegion, foreign, names, terms, s, w)).max().orElse(0);
+    }
+
+    private static double score(String name, String brand, String source, boolean sameRegion, boolean foreign, List<String> names, FoodSearchTerms terms,
+            Settings s, FoodRanking.Weights w) {
         String folded = FoodSearchTerms.fold(name);
         List<String> nameWords = words(folded);
         int n = terms.words().size();
@@ -136,7 +150,7 @@ final class FoodScoring {
         String foldedBrand = FoodSearchTerms.fold(brand == null ? "" : brand);
         int whole = (5 - tier) * w.rankStep()
                 + (!branded && tier <= 2 ? w.genericBonus() : 0)
-                + (!foldedBrand.isEmpty() && (" " + foldedBrand).contains(" " + spelled.getFirst()) ? w.brandBonus() : 0)
+                + (brandNamed(names, foldedBrand, spelled.getFirst()) ? w.brandBonus() : 0)
                 + (sameRegion ? w.regionBonus() : 0)
                 - (foreign ? w.foreignProductPenalty() : 0);
         return whole + points / TIE_BREAK_DIVISOR;
@@ -160,6 +174,20 @@ final class FoodScoring {
             }
         }
         return java.util.Set.copyOf(known);
+    }
+
+    /**
+     * Whether the first word names the brand and not the food (ADR-085, K-1286, ADR-100 #2b): a word of the brand starts with it and no word of any of
+     * the food's names does. "chobani yogurt" names Chobani's yogurt; "honey" does not name the maker of "Honey (Rice's Honey, LLC)". The SQL's pool reads the same.
+     */
+    static boolean brandNamed(List<String> names, String foldedBrand, String word) {
+        return !foldedBrand.isEmpty() && (" " + foldedBrand).contains(" " + word)
+                && names.stream().noneMatch(name -> spaced(FoodSearchTerms.fold(name)).contains(" " + word));
+    }
+
+    /** The name as words behind a space, as the SQL's spaced_name: commas, brackets, slashes, hyphens and runs of spaces as one space. */
+    private static String spaced(String folded) {
+        return " " + folded.replaceAll("[\\s,;:()/\"-]+", " ");
     }
 
     /** The finer points are divided by this: a few hundred at most become less than one, under the smallest whole step. */

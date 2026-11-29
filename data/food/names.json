@@ -1,0 +1,2247 @@
+{
+ "version": "1",
+ "source": "Written by the project (ADR-100 #4, K-1287): a generic food's name and the words a user types for it, per language. 'check' is a Wikidata item whose Turkish and English labels both matched (labels are CC0), or 'manual': checked by hand. Names only; no nutrient value comes from here. The USDA ids are FoodData Central SR Legacy foods; the 'tr:' ids are the home dishes of tr-dishes.json.",
+ "foods": [
+  {
+   "food": "fdc:169640",
+   "check": "Q10987",
+   "names": {
+    "en": {
+     "name": "Honey",
+     "aliases": []
+    },
+    "tr": {
+     "name": "Bal",
+     "aliases": [
+      "süzme bal",
+      "çiçek balı"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:171287",
+   "check": "Q93189",
+   "names": {
+    "en": {
+     "name": "Egg",
+     "aliases": [
+      "eggs",
+      "whole egg"
+     ]
+    },
+    "tr": {
+     "name": "Yumurta",
+     "aliases": [
+      "tavuk yumurtası"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:171265",
+   "check": "Q8495",
+   "names": {
+    "en": {
+     "name": "Whole milk",
+     "aliases": [
+      "milk"
+     ]
+    },
+    "tr": {
+     "name": "Süt",
+     "aliases": [
+      "tam yağlı süt",
+      "inek sütü"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:171267",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Semi-skimmed milk",
+     "aliases": [
+      "2% milk",
+      "reduced fat milk",
+      "low fat milk"
+     ]
+    },
+    "tr": {
+     "name": "Yarım yağlı süt",
+     "aliases": [
+      "light süt"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:174924",
+   "check": "Q7802",
+   "names": {
+    "en": {
+     "name": "White bread",
+     "aliases": [
+      "bread"
+     ]
+    },
+    "tr": {
+     "name": "Ekmek",
+     "aliases": [
+      "beyaz ekmek",
+      "francala"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:172688",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Whole wheat bread",
+     "aliases": [
+      "wholemeal bread",
+      "brown bread"
+     ]
+    },
+    "tr": {
+     "name": "Tam buğday ekmeği",
+     "aliases": [
+      "kepekli ekmek"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:171284",
+   "check": "Q13317",
+   "names": {
+    "en": {
+     "name": "Plain yogurt",
+     "aliases": [
+      "yogurt",
+      "yoghurt",
+      "natural yogurt"
+     ]
+    },
+    "tr": {
+     "name": "Yoğurt",
+     "aliases": [
+      "sade yoğurt"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:171304",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Greek yogurt",
+     "aliases": [
+      "greek yoghurt"
+     ]
+    },
+    "tr": {
+     "name": "Süzme yoğurt",
+     "aliases": [
+      "yunan yoğurdu"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:173420",
+   "check": "Q182760",
+   "names": {
+    "en": {
+     "name": "Feta cheese",
+     "aliases": [
+      "feta"
+     ]
+    },
+    "tr": {
+     "name": "Beyaz peynir",
+     "aliases": [
+      "peynir",
+      "feta peyniri"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:173414",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Cheddar cheese",
+     "aliases": [
+      "cheddar"
+     ]
+    },
+    "tr": {
+     "name": "Çedar peyniri",
+     "aliases": [
+      "çedar"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:171077",
+   "check": "Q2607161",
+   "names": {
+    "en": {
+     "name": "Chicken breast",
+     "aliases": [
+      "chicken breast raw"
+     ]
+    },
+    "tr": {
+     "name": "Tavuk göğsü",
+     "aliases": [
+      "tavuk göğüs",
+      "tavuk fileto"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:168877",
+   "check": "Q5090",
+   "names": {
+    "en": {
+     "name": "White rice",
+     "aliases": [
+      "rice",
+      "long grain rice"
+     ]
+    },
+    "tr": {
+     "name": "Pirinç",
+     "aliases": [
+      "beyaz pirinç"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:169703",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Brown rice",
+     "aliases": []
+    },
+    "tr": {
+     "name": "Esmer pirinç",
+     "aliases": [
+      "kepekli pirinç"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:170688",
+   "check": "Q250432",
+   "names": {
+    "en": {
+     "name": "Bulgur",
+     "aliases": [
+      "bulgur wheat"
+     ]
+    },
+    "tr": {
+     "name": "Bulgur",
+     "aliases": [
+      "pilavlık bulgur"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:172420",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Lentils",
+     "aliases": [
+      "lentil"
+     ]
+    },
+    "tr": {
+     "name": "Mercimek",
+     "aliases": [
+      "kırmızı mercimek",
+      "yeşil mercimek"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:173756",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Chickpeas",
+     "aliases": [
+      "garbanzo beans",
+      "chickpea"
+     ]
+    },
+    "tr": {
+     "name": "Nohut",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:175202",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "White beans",
+     "aliases": [
+      "haricot beans",
+      "navy beans"
+     ]
+    },
+    "tr": {
+     "name": "Kuru fasulye",
+     "aliases": [
+      "fasulye"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:169094",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Olives",
+     "aliases": [
+      "black olives"
+     ]
+    },
+    "tr": {
+     "name": "Zeytin",
+     "aliases": [
+      "siyah zeytin"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:171413",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Olive oil",
+     "aliases": [
+      "extra virgin olive oil"
+     ]
+    },
+    "tr": {
+     "name": "Zeytinyağı",
+     "aliases": [
+      "zeytin yağı",
+      "sızma zeytinyağı"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:173430",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Butter",
+     "aliases": [
+      "unsalted butter"
+     ]
+    },
+    "tr": {
+     "name": "Tereyağı",
+     "aliases": [
+      "tereyağ"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:170457",
+   "check": "Q23501",
+   "names": {
+    "en": {
+     "name": "Tomato",
+     "aliases": [
+      "tomatoes"
+     ]
+    },
+    "tr": {
+     "name": "Domates",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:168409",
+   "check": "Q23425",
+   "names": {
+    "en": {
+     "name": "Cucumber",
+     "aliases": []
+    },
+    "tr": {
+     "name": "Salatalık",
+     "aliases": [
+      "hıyar"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:170026",
+   "check": "Q10998",
+   "names": {
+    "en": {
+     "name": "Potato",
+     "aliases": [
+      "potatoes"
+     ]
+    },
+    "tr": {
+     "name": "Patates",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:170000",
+   "check": "Q23485",
+   "names": {
+    "en": {
+     "name": "Onion",
+     "aliases": [
+      "onions"
+     ]
+    },
+    "tr": {
+     "name": "Soğan",
+     "aliases": [
+      "kuru soğan"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:171688",
+   "check": "Q89",
+   "names": {
+    "en": {
+     "name": "Apple",
+     "aliases": [
+      "apples"
+     ]
+    },
+    "tr": {
+     "name": "Elma",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:173944",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Banana",
+     "aliases": [
+      "bananas"
+     ]
+    },
+    "tr": {
+     "name": "Muz",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:169097",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Orange",
+     "aliases": [
+      "oranges"
+     ]
+    },
+    "tr": {
+     "name": "Portakal",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:167762",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Strawberries",
+     "aliases": [
+      "strawberry"
+     ]
+    },
+    "tr": {
+     "name": "Çilek",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:167765",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Watermelon",
+     "aliases": []
+    },
+    "tr": {
+     "name": "Karpuz",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:170187",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Walnuts",
+     "aliases": [
+      "walnut"
+     ]
+    },
+    "tr": {
+     "name": "Ceviz",
+     "aliases": [
+      "ceviz içi"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:170581",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Hazelnuts",
+     "aliases": [
+      "hazelnut",
+      "filberts"
+     ]
+    },
+    "tr": {
+     "name": "Fındık",
+     "aliases": [
+      "fındık içi"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:170567",
+   "check": "Q39918",
+   "names": {
+    "en": {
+     "name": "Almonds",
+     "aliases": [
+      "almond"
+     ]
+    },
+    "tr": {
+     "name": "Badem",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:173904",
+   "check": "Q2089240",
+   "names": {
+    "en": {
+     "name": "Oats",
+     "aliases": [
+      "rolled oats",
+      "porridge oats",
+      "oatmeal",
+      "porridge"
+     ]
+    },
+    "tr": {
+     "name": "Yulaf",
+     "aliases": [
+      "yulaf ezmesi"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:169736",
+   "check": "Q178",
+   "names": {
+    "en": {
+     "name": "Pasta",
+     "aliases": [
+      "spaghetti",
+      "penne",
+      "macaroni"
+     ]
+    },
+    "tr": {
+     "name": "Makarna",
+     "aliases": [
+      "spagetti"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:174036",
+   "check": "Q13400960",
+   "names": {
+    "en": {
+     "name": "Ground beef",
+     "aliases": [
+      "minced beef",
+      "mince",
+      "beef mince"
+     ]
+    },
+    "tr": {
+     "name": "Kıyma",
+     "aliases": [
+      "dana kıyma",
+      "kırmızı et kıyma"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:175167",
+   "check": "Q188879",
+   "names": {
+    "en": {
+     "name": "Salmon",
+     "aliases": [
+      "atlantic salmon"
+     ]
+    },
+    "tr": {
+     "name": "Somon",
+     "aliases": [
+      "somon balığı"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:173709",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Tuna",
+     "aliases": [
+      "canned tuna",
+      "tuna in water"
+     ]
+    },
+    "tr": {
+     "name": "Ton balığı",
+     "aliases": [
+      "konserve ton balığı"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:168191",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Dates",
+     "aliases": [
+      "medjool dates",
+      "date"
+     ]
+    },
+    "tr": {
+     "name": "Hurma",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:168820",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Molasses",
+     "aliases": [
+      "treacle"
+     ]
+    },
+    "tr": {
+     "name": "Pekmez",
+     "aliases": [
+      "üzüm pekmezi"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:168604",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Tahini",
+     "aliases": [
+      "sesame paste"
+     ]
+    },
+    "tr": {
+     "name": "Tahin",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:169641",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Jam",
+     "aliases": [
+      "jams and preserves",
+      "preserves"
+     ]
+    },
+    "tr": {
+     "name": "Reçel",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:170851",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Ricotta",
+     "aliases": [
+      "ricotta cheese"
+     ]
+    },
+    "tr": {
+     "name": "Ricotta peyniri",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:172179",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Cottage cheese",
+     "aliases": []
+    },
+    "tr": {
+     "name": "Cottage peynir",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:171711",
+   "check": "Q13178",
+   "names": {
+    "en": {
+     "name": "Blueberries",
+     "aliases": [
+      "blueberry"
+     ]
+    },
+    "tr": {
+     "name": "Yaban mersini",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:171705",
+   "check": "Q37153",
+   "names": {
+    "en": {
+     "name": "Avocado",
+     "aliases": [
+      "avocados"
+     ]
+    },
+    "tr": {
+     "name": "Avokado",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:172470",
+   "check": "Q147651",
+   "names": {
+    "en": {
+     "name": "Peanut butter",
+     "aliases": []
+    },
+    "tr": {
+     "name": "Fıstık ezmesi",
+     "aliases": [
+      "yer fıstığı ezmesi"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:168482",
+   "check": "Q37937",
+   "names": {
+    "en": {
+     "name": "Sweet potato",
+     "aliases": [
+      "sweet potatoes"
+     ]
+    },
+    "tr": {
+     "name": "Tatlı patates",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:170379",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Broccoli",
+     "aliases": []
+    },
+    "tr": {
+     "name": "Brokoli",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:168462",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Spinach",
+     "aliases": []
+    },
+    "tr": {
+     "name": "Ispanak",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:172475",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Tofu",
+     "aliases": []
+    },
+    "tr": {
+     "name": "Tofu",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:174289",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Hummus",
+     "aliases": []
+    },
+    "tr": {
+     "name": "Humus",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:171890",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Coffee",
+     "aliases": [
+      "black coffee",
+      "brewed coffee"
+     ]
+    },
+    "tr": {
+     "name": "Kahve",
+     "aliases": [
+      "filtre kahve",
+      "sade kahve"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:169098",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Orange juice",
+     "aliases": []
+    },
+    "tr": {
+     "name": "Portakal suyu",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:173227",
+   "check": "Q101815",
+   "names": {
+    "en": {
+     "name": "Tea",
+     "aliases": [
+      "black tea"
+     ]
+    },
+    "tr": {
+     "name": "Çay",
+     "aliases": [
+      "siyah çay"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:170393",
+   "check": "Q81",
+   "names": {
+    "en": {
+     "name": "Carrot",
+     "aliases": [
+      "carrots"
+     ]
+    },
+    "tr": {
+     "name": "Havuç",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:169230",
+   "check": "Q23400",
+   "names": {
+    "en": {
+     "name": "Garlic",
+     "aliases": []
+    },
+    "tr": {
+     "name": "Sarımsak",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:167746",
+   "check": "Q500",
+   "names": {
+    "en": {
+     "name": "Lemon",
+     "aliases": [
+      "lemons"
+     ]
+    },
+    "tr": {
+     "name": "Limon",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:174683",
+   "check": "Q10978",
+   "names": {
+    "en": {
+     "name": "Grapes",
+     "aliases": [
+      "grape"
+     ]
+    },
+    "tr": {
+     "name": "Üzüm",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:169928",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Peach",
+     "aliases": [
+      "peaches"
+     ]
+    },
+    "tr": {
+     "name": "Şeftali",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:169118",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Pear",
+     "aliases": [
+      "pears"
+     ]
+    },
+    "tr": {
+     "name": "Armut",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:171719",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Cherries",
+     "aliases": [
+      "cherry"
+     ]
+    },
+    "tr": {
+     "name": "Kiraz",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:173021",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Figs",
+     "aliases": [
+      "fig"
+     ]
+    },
+    "tr": {
+     "name": "İncir",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:171697",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Apricots",
+     "aliases": [
+      "apricot"
+     ]
+    },
+    "tr": {
+     "name": "Kayısı",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:169228",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Aubergine",
+     "aliases": [
+      "eggplant"
+     ]
+    },
+    "tr": {
+     "name": "Patlıcan",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:169247",
+   "check": "Q83193",
+   "names": {
+    "en": {
+     "name": "Lettuce",
+     "aliases": [
+      "romaine lettuce",
+      "cos lettuce"
+     ]
+    },
+    "tr": {
+     "name": "Marul",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:170416",
+   "check": "Q25284",
+   "names": {
+    "en": {
+     "name": "Parsley",
+     "aliases": []
+    },
+    "tr": {
+     "name": "Maydanoz",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:169975",
+   "check": "Q14328596",
+   "names": {
+    "en": {
+     "name": "Cabbage",
+     "aliases": []
+    },
+    "tr": {
+     "name": "Lahana",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:169986",
+   "check": "Q7537",
+   "names": {
+    "en": {
+     "name": "Cauliflower",
+     "aliases": []
+    },
+    "tr": {
+     "name": "Karnabahar",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:169251",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Mushrooms",
+     "aliases": [
+      "mushroom"
+     ]
+    },
+    "tr": {
+     "name": "Mantar",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:169998",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Sweetcorn",
+     "aliases": [
+      "corn",
+      "sweet corn"
+     ]
+    },
+    "tr": {
+     "name": "Mısır",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:170419",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Peas",
+     "aliases": [
+      "green peas",
+      "garden peas"
+     ]
+    },
+    "tr": {
+     "name": "Bezelye",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:170427",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Green pepper",
+     "aliases": [
+      "bell pepper"
+     ]
+    },
+    "tr": {
+     "name": "Yeşil biber",
+     "aliases": [
+      "biber"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:170108",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Red pepper",
+     "aliases": [
+      "red bell pepper"
+     ]
+    },
+    "tr": {
+     "name": "Kırmızı kapya biber",
+     "aliases": [
+      "kapya biber"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:175193",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Kidney beans",
+     "aliases": []
+    },
+    "tr": {
+     "name": "Kırmızı fasulye",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:170184",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Pistachios",
+     "aliases": [
+      "pistachio"
+     ]
+    },
+    "tr": {
+     "name": "Antep fıstığı",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:170562",
+   "check": "Q1076906",
+   "names": {
+    "en": {
+     "name": "Sunflower seeds",
+     "aliases": []
+    },
+    "tr": {
+     "name": "Ay çekirdeği",
+     "aliases": [
+      "çekirdek"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:168165",
+   "check": "Q13186",
+   "names": {
+    "en": {
+     "name": "Raisins",
+     "aliases": []
+    },
+    "tr": {
+     "name": "Kuru üzüm",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:169655",
+   "check": "Q11002",
+   "names": {
+    "en": {
+     "name": "Sugar",
+     "aliases": [
+      "white sugar",
+      "granulated sugar"
+     ]
+    },
+    "tr": {
+     "name": "Şeker",
+     "aliases": [
+      "toz şeker"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:170845",
+   "check": "Q14088",
+   "names": {
+    "en": {
+     "name": "Mozzarella",
+     "aliases": [
+      "mozzarella cheese"
+     ]
+    },
+    "tr": {
+     "name": "Mozzarella",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:170848",
+   "check": "Q155922",
+   "names": {
+    "en": {
+     "name": "Parmesan",
+     "aliases": [
+      "parmesan cheese"
+     ]
+    },
+    "tr": {
+     "name": "Parmesan",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:171505",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Ground turkey",
+     "aliases": [
+      "turkey mince"
+     ]
+    },
+    "tr": {
+     "name": "Hindi kıyma",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:174370",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Ground lamb",
+     "aliases": [
+      "lamb mince"
+     ]
+    },
+    "tr": {
+     "name": "Kuzu kıyma",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:171955",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Cod",
+     "aliases": []
+    },
+    "tr": {
+     "name": "Morina",
+     "aliases": [
+      "morina balığı"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:175179",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Shrimp",
+     "aliases": [
+      "prawns",
+      "prawn"
+     ]
+    },
+    "tr": {
+     "name": "Karides",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:174915",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Pita bread",
+     "aliases": [
+      "pitta"
+     ]
+    },
+    "tr": {
+     "name": "Pita ekmeği",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:169699",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Couscous",
+     "aliases": []
+    },
+    "tr": {
+     "name": "Kuskus",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:168874",
+   "check": "Q139925",
+   "names": {
+    "en": {
+     "name": "Quinoa",
+     "aliases": []
+    },
+    "tr": {
+     "name": "Kinoa",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:168894",
+   "check": "Q36465",
+   "names": {
+    "en": {
+     "name": "Flour",
+     "aliases": [
+      "plain flour",
+      "all-purpose flour",
+      "wheat flour"
+     ]
+    },
+    "tr": {
+     "name": "Un",
+     "aliases": [
+      "buğday unu"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:170273",
+   "check": "Q277628",
+   "names": {
+    "en": {
+     "name": "Dark chocolate",
+     "aliases": []
+    },
+    "tr": {
+     "name": "Bitter çikolata",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:167575",
+   "check": "Q13233",
+   "names": {
+    "en": {
+     "name": "Vanilla ice cream",
+     "aliases": [
+      "ice cream"
+     ]
+    },
+    "tr": {
+     "name": "Dondurma",
+     "aliases": [
+      "vanilyalı dondurma"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:170859",
+   "check": "Q13228",
+   "names": {
+    "en": {
+     "name": "Double cream",
+     "aliases": [
+      "heavy cream",
+      "cream"
+     ]
+    },
+    "tr": {
+     "name": "Krema",
+     "aliases": [
+      "sıvı krema"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:168878",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Cooked white rice",
+     "aliases": [
+      "boiled rice"
+     ]
+    },
+    "tr": {
+     "name": "Pirinç (pişmiş)",
+     "aliases": [
+      "haşlanmış pirinç"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:170093",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Baked potato",
+     "aliases": [
+      "jacket potato"
+     ]
+    },
+    "tr": {
+     "name": "Fırın patates",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:170459",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Tomato paste",
+     "aliases": [
+      "tomato puree"
+     ]
+    },
+    "tr": {
+     "name": "Domates salçası",
+     "aliases": [
+      "salça"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:171251",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Swiss cheese",
+     "aliases": [
+      "emmental"
+     ]
+    },
+    "tr": {
+     "name": "İsviçre peyniri",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "tr:mercimek-corbasi",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Lentil soup",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "tr:ezogelin-corbasi",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Ezogelin soup",
+     "aliases": [
+      "red lentil bulgur soup"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:domates-corbasi",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Tomato soup",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "tr:tarhana-corbasi",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Tarhana soup",
+     "aliases": [
+      "fermented yogurt and grain soup"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:yayla-corbasi",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Yogurt soup",
+     "aliases": [
+      "rice yogurt soup"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:kuru-fasulye",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "White bean stew",
+     "aliases": [
+      "dried beans"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:nohut-yemegi",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Chickpea stew",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "tr:taze-fasulye",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Green beans in olive oil",
+     "aliases": [
+      "taze fasulye"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:karniyarik",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Stuffed eggplant with minced meat",
+     "aliases": [
+      "karniyarik"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:imam-bayildi",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Imam bayildi",
+     "aliases": [
+      "eggplant stuffed with onion and tomato"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:yaprak-sarma",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Stuffed grape leaves",
+     "aliases": [
+      "dolma",
+      "yaprak sarma"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:biber-dolmasi",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Stuffed peppers",
+     "aliases": [
+      "dolma"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:lahana-sarmasi",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Stuffed cabbage rolls",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "tr:manti",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Turkish dumplings with yogurt",
+     "aliases": [
+      "manti"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:menemen",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Turkish scrambled eggs with tomato and pepper",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "tr:peynirli-omlet",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Cheese omelette",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "tr:bulgur-pilavi",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Bulgur pilaf",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "tr:pirinc-pilavi",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Rice pilaf",
+     "aliases": [
+      "sade pilav"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:sehriyeli-pilav",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Rice pilaf with vermicelli",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "tr:domatesli-makarna",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Pasta with tomato sauce",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "tr:ispanak-yemegi",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Spinach stew",
+     "aliases": [
+      "spinach with rice"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:musakka",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Moussaka",
+     "aliases": [
+      "eggplant and minced meat stew"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:bamya-yemegi",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Okra stew",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "tr:kabak-mucver",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Zucchini fritters",
+     "aliases": [
+      "mucver"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:patates-kizartmasi",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "French fries",
+     "aliases": [
+      "fried potatoes"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:izgara-kofte",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Grilled meatballs",
+     "aliases": [
+      "kofte"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:izmir-kofte",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Izmir meatballs with potatoes",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "tr:tavuk-sis",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Chicken skewers",
+     "aliases": [
+      "chicken shish"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:tavuk-sote",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Chicken saute with peppers and tomato",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "tr:doner",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Doner kebab",
+     "aliases": [
+      "doner meat",
+      "beef doner"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:tavuk-doner",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Chicken doner",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "tr:iskender",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Iskender kebab",
+     "aliases": [
+      "doner on bread with tomato sauce and yogurt"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:adana-kebap",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Adana kebab",
+     "aliases": [
+      "minced lamb kebab"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:lahmacun",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Turkish flatbread with minced meat",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "tr:kiymali-pide",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Pide with minced meat",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "tr:kasarli-pide",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Pide with cheese",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "tr:simit",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Turkish bagel",
+     "aliases": [
+      "sesame bread ring"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:pogaca",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Turkish savory pastry",
+     "aliases": [
+      "cheese pogaca"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:su-boregi",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Water borek",
+     "aliases": [
+      "layered cheese pastry"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:sigara-boregi",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Cheese rolls",
+     "aliases": [
+      "fried cheese pastry roll"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:ispanakli-borek",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Spinach borek",
+     "aliases": [
+      "spinach pastry"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:peynirli-gozleme",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Cheese gozleme",
+     "aliases": [
+      "stuffed flatbread"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:kasarli-tost",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Toasted cheese sandwich",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "tr:cig-kofte",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Raw kofte",
+     "aliases": [
+      "bulgur kofte"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:mercimek-koftesi",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Lentil balls",
+     "aliases": [
+      "lentil kofte"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:ayran",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Yogurt drink",
+     "aliases": [
+      "buttermilk",
+      "turkish yogurt drink"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:cacik",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Tzatziki",
+     "aliases": [
+      "yogurt with cucumber"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:coban-salata",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Shepherd salad",
+     "aliases": [
+      "tomato cucumber salad"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:humus",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Hummus",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "tr:patlican-salatasi",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Eggplant salad",
+     "aliases": [
+      "smoked eggplant salad"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:haydari",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Yogurt and cheese dip",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "tr:kisir",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Bulgur salad",
+     "aliases": [
+      "kisir"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:sutlac",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Rice pudding",
+     "aliases": [
+      "turkish rice pudding"
+     ]
+    }
+   }
+  },
+  {
+   "food": "tr:muhallebi",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Milk pudding",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "tr:irmik-helvasi",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Semolina halva",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "tr:revani",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Semolina cake in syrup",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "tr:baklava",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Pistachio baklava",
+     "aliases": [
+      "walnut baklava"
+     ]
+    }
+   }
+  }
+ ]
+}

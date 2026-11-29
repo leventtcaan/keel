@@ -28,3 +28,12 @@ Yeni yemek: dosyaya ekle, `TurkishDishesTests` biçimi doğrular.
 yazılmaz); eski satırları açılıştan sonra arka planda `SearchFoldBackfill` doldurur (yığın boyutu ve bekleme `keel.nutrition.search.fold-backfill`),
 V65 indeksi `CONCURRENTLY` kurar. Dolum bitene kadar arama eski `search_text`'i kullanır (yalnız ı İ katlı); bitince `food_import`'a
 (`SEARCH_FOLDED`, `done`) yazılır ve arama `search_folded`'a geçer.
+
+## names.json — dillere göre adlar (K-1287, ADR-100 #4)
+Genel gıdanın bir dildeki görünen adı ve kullanıcının yazabileceği eş adlar: USDA genelleri (`fdc:<id>`, SR Legacy) için İngilizce temiz ad
+("Honey", "Whole milk") ve Türkçe ad ("Bal", "Süt"); ev yemekleri (`tr:<id>`) için İngilizce ad. Adları proje yazar; besin değeri buradan gelmez.
+`check`: Türkçe ve İngilizce etiketi ikisi de tutan Wikidata öğesi (etiketler CC0) ya da `manual` (elle denetlendi). Açılışta `FoodNameRunner`
+(`keel.fdc.import-dir` açıkken) `FoodNameImporter` ile `nutrition.food_name`'e yazar; her gıdanın bütün adları `nutrition.food.localized`'a girer,
+arama metni (`search_folded`) onları da tutar. Arama bir gıdayı adlarının en iyisiyle puanlar; yanıt adı isteğin dilinde (Accept-Language), o
+dilde ad yoksa gıdanın kendi adı. Veritabanında olmayan kimlik atlanır ve `food_import` (`NAMES`, `skipped`) kaydında sayılır.
+Yeni ad: dosyaya ekle, `FoodNamesTests` biçimi doğrular; değerlendirme setiyle (`./gradlew foodSearchEval`) önce/sonra ölç.

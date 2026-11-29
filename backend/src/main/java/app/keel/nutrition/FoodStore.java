@@ -27,8 +27,13 @@ class FoodStore {
     }
 
     /** Who is searching: their own logs rank first, their region's foods ahead of the rest. Either may be unknown. */
-    record Searcher(Optional<UUID> account, Optional<String> region) {
+    record Searcher(Optional<UUID> account, Optional<String> region, Optional<String> language) {
         static final Searcher ANYONE = new Searcher(Optional.empty(), Optional.empty());
+
+        /** {@code language}: the two-letter code the names are shown in (K-1287); none shows a food's own name. */
+        Searcher(Optional<UUID> account, Optional<String> region) {
+            this(account, region, Optional.empty());
+        }
     }
 
     private static final String NO_REGION = "";
@@ -37,7 +42,8 @@ class FoodStore {
     private static final String FOLDED = "search_folded";
     private static final UUID NOBODY = new UUID(0, 0);
     // The columns a Food is read from; the search adds its score.
-    private static final String COLUMNS = "id, name, brand, source, region, kcal, protein_g, carbs_g, fat_g, grams_per_ml";
+    // The columns a Food is read from (and localized: every language's names, K-1287, scored as names too); the search adds its score.
+    static final String COLUMNS = "id, name, brand, source, region, kcal, protein_g, carbs_g, fat_g, grams_per_ml, localized";
 
     private final JdbcClient jdbc;
     private final FoodRanking.Weights weights;
@@ -56,7 +62,16 @@ class FoodStore {
     }
 
     /** A candidate as the database read it: the food, its source and region, and whether the user made it (own_food). */
-    private record Row(Food food, String source, String region, boolean made) {
+    private record Row(Food food, String source, String region, boolean made, String localized) {
+
+        /** The names the row is scored by: its own, then every language's names and aliases (K-1287). */
+        List<String> names() {
+            List<String> names = new java.util.ArrayList<>(List.of(food.name()));
+            if (localized != null && !localized.isBlank()) {
+                java.util.Arrays.stream(localized.split(" \\| ")).map(String::strip).filter(name -> !name.isEmpty()).forEach(names::add);
+            }
+            return names;
+        }
     }
 
     /** The search without a user: the order by the text alone. */
@@ -96,21 +111,22 @@ class FoodStore {
         searcher.account().ifPresent(account -> ownLogged(terms, account, folded).forEach(add));
         List<Row> exact = candidates(terms, searcher, false, pool, folded);
         exact.forEach(add);
-        made.forEach(food -> rows.put(food.id(), new Row(food, "BRANDED", NO_REGION, true)));
+        made.forEach(food -> rows.put(food.id(), new Row(food, "BRANDED", NO_REGION, true, null)));
         // A word that generic foods among the exact finds hold whole is a word of food names, not a typo (K-1286): no look-alike is read or
         // scored for it. Products do not count: forty products spelled "chiken" do not make it a word.
         FoodSearchTerms read = terms.withKnown(FoodScoring.knownWords(terms,
-                exact.stream().filter(row -> !"BRANDED".equals(row.source())).map(row -> row.food().name()).toList(), weights.typoKnownWordHits()));
+                exact.stream().filter(row -> !"BRANDED".equals(row.source())).flatMap(row -> row.names().stream()).toList(), weights.typoKnownWordHits()));
         // A product of another region than the user's comes after their region's foods and the generic ones (K-1325), unless the user logged or starred it
         // (their own logs and stars still lift it); a food the user made has no region.
-        java.util.function.ToDoubleFunction<Row> text = row -> FoodScoring.score(row.food().name(), row.food().brand(), row.source(),
+        // Each row is scored by the best of its names: its own and, for a named generic food, every language's (K-1287: "bal" is USDA's Honey).
+        java.util.function.ToDoubleFunction<Row> text = row -> FoodScoring.best(row.names(), row.food().brand(), row.source(),
                 !region.isEmpty() && row.region().equals(region),
                 !region.isEmpty() && "BRANDED".equals(row.source()) && !row.region().isEmpty() && !row.region().equals(region), read, scoring, weights);
         boolean typoWorthLookingFor = java.util.stream.IntStream.range(0, read.words().size()).anyMatch(read::fuzzy);
         // Typos are looked for (a costly read) when the exact search found few foods, or none that answers the query well.
         // How well the text answers, the foreign-product penalty left out (K-1325): a query whose exact finds are another region's products is answered.
-        java.util.function.ToDoubleFunction<Row> answers = row -> FoodScoring.score(row.food().name(), row.food().brand(), row.source(),
-                !region.isEmpty() && row.region().equals(region), read, scoring, weights);
+        java.util.function.ToDoubleFunction<Row> answers = row -> FoodScoring.best(row.names(), row.food().brand(), row.source(),
+                !region.isEmpty() && row.region().equals(region), false, read, scoring, weights);
         boolean exactIsPoor = exact.size() < scoring.typoBelowExactHits() || exact.stream().mapToDouble(answers).max().orElse(0) < scoring.typoWeakScore();
         if (typoWorthLookingFor && exactIsPoor) {
             typos(read, searcher, pool, folded).forEach(add);
@@ -119,7 +135,20 @@ class FoodStore {
         Set<String> starred = favorites(ids, searcher.account());
         List<FoodRanking.Hit> hits = rows.values().stream().map(row -> new FoodRanking.Hit(row.food(), text.applyAsDouble(row)
                 + (row.made() ? scoring.ownFoodBonus() : 0) + (starred.contains(row.food().id()) ? scoring.favoriteBonus() : 0))).toList();
-        return withServings(FoodRanking.rank(hits, popularity(ids, searcher.account()), weights, limit));
+        return shown(withServings(FoodRanking.rank(hits, popularity(ids, searcher.account()), weights, limit)), searcher.language());
+    }
+
+    /** The foods with the name of the language where the names file has one (K-1287: "Bal" for a Turkish user, "Honey" otherwise). */
+    List<Food> shown(List<Food> foods, Optional<String> language) {
+        if (foods.isEmpty() || language.isEmpty()) {
+            return foods;
+        }
+        Map<String, String> names = new java.util.HashMap<>();
+        jdbc.sql("select food_id, name from nutrition.food_name where lang = :lang and food_id = any (cast(:ids as text[]))")
+                .param("lang", language.get()).param("ids", foods.stream().map(Food::id).toArray(String[]::new))
+                .query((row, n) -> names.put(row.getString("food_id"), row.getString("name"))).list();
+        return foods.stream().map(food -> names.containsKey(food.id())
+                ? new Food(food.id(), names.get(food.id()), food.brand(), food.source(), food.per100g(), food.gramsPerMl(), food.servings()) : food).toList();
     }
 
     /**
@@ -142,7 +171,7 @@ class FoodStore {
 
     private static Row row(java.sql.ResultSet row) throws java.sql.SQLException {
         String region = row.getString("region");
-        return new Row(food(row), row.getString("source"), region == null ? NO_REGION : region, false);
+        return new Row(food(row), row.getString("source"), region == null ? NO_REGION : region, false, row.getString("localized"));
     }
 
     /** One log's weight: 1 now, a half every half-life (numeric, so a very old log is a very small number, not an error; a meal dated in the future weighs 1, not more). */
@@ -201,6 +230,14 @@ class FoodStore {
                 matches.append(like);
             }
         }
+        if (LEGACY.equals(column)) {
+            // The old generated text has no names (K-1287): until the folded text is filled, a food whose names hold every word matches too.
+            StringBuilder named = new StringBuilder();
+            for (int i = 0; i < terms.words().size(); i++) {
+                named.append(i > 0 ? " and " : "").append("lower(translate(coalesce(f.localized, ''), 'ıİ', 'ii')) like any (cast(:w").append(i).append(" as text[]))");
+            }
+            return "((" + matches + ") or (" + named + "))";
+        }
         return matches.toString();
     }
 
@@ -236,6 +273,7 @@ class FoodStore {
         params.put("brandBonus", weights.brandBonus());
         params.put("regionBonus", weights.regionBonus());
         params.put("region", searcher.region().orElse(NO_REGION));
+        params.put("lang", searcher.language().orElse(""));
         params.put("foreignPenalty", weights.foreignProductPenalty());
         // Among the foods spelled alike, the likest first: the first word that may have a typo says how alike.
         String alike = "0";
@@ -247,6 +285,7 @@ class FoodStore {
         }
         params.put("pool", pool);
         String foldedName = folded ? "nutrition.fold_text(f.name)" : "lower(translate(f.name, 'ıİ', 'ii'))";
+        String foldedLocal = folded ? "nutrition.fold_text(fn.name)" : "lower(translate(fn.name, 'ıİ', 'ii'))";
         String foldedBrand = folded ? "nutrition.fold_text(coalesce(f.brand, ''))" : "lower(translate(coalesce(f.brand, ''), 'ıİ', 'ii'))";
         String sql = """
                 with matching as (
@@ -255,21 +294,27 @@ class FoodStore {
                            {folded_brand} as folded_brand
                     from nutrition.food f
                     where {matches}),
+                named as (
+                    -- the name in the searcher's language (K-1287), folded as the own name is
+                    select matching.*, {folded_local} as folded_local
+                    from matching left join nutrition.food_name fn on fn.food_id = matching.id and fn.lang = cast(:lang as text)),
                 spaced as (
-                    select matching.*,
+                    select named.*,
                            -- the name as words behind a space: commas, brackets, slashes, hyphens, runs of spaces become one space
-                           ' ' || regexp_replace(folded_name, '[[:space:],;:()/"-]+', ' ', 'g') as spaced_name
-                    from matching),
+                           ' ' || regexp_replace(folded_name, '[[:space:],;:()/"-]+', ' ', 'g') as spaced_name,
+                           ' ' || regexp_replace(coalesce(folded_local, ''), '[[:space:],;:()/"-]+', ' ', 'g') as spaced_local
+                    from named),
                 ranked as (
                     select spaced.*,
-                           least({rank}, {rankS}) as word_rank,
+                           least({rank}, {rankS}, {rankL}, {rankLS}) as word_rank,
                            case source when 'FOUNDATION' then 0 when 'SR_LEGACY' then 1 when 'FNDDS' then 2 else 3 end as source_rank
                     from spaced),
                 scored as (
                     select ranked.*,
                            (5 - word_rank) * cast(:rankStep as int)
                            + case when source <> 'BRANDED' and word_rank <= 2 then cast(:genericBonus as int) else 0 end
-                           + case when folded_brand <> '' and ' ' || folded_brand like '% ' || cast(:firstLike as text) || '%' then cast(:brandBonus as int) else 0 end
+                           + case when folded_brand <> '' and ' ' || folded_brand like '% ' || cast(:firstLike as text) || '%' and spaced_name not like '% ' || cast(:firstLike as text) || '%'
+                                  and spaced_local not like '% ' || cast(:firstLike as text) || '%' then cast(:brandBonus as int) else 0 end
                            + case when region = cast(:region as text) then cast(:regionBonus as int) else 0 end
                            - case when source = 'BRANDED' and cast(:region as text) <> '' and region <> cast(:region as text) then cast(:foreignPenalty as int) else 0 end
                            + (cast(:rankStep as int) * ({started})) / 2
@@ -282,17 +327,24 @@ class FoodStore {
                 order by score desc, source_rank, length(name), name, id
                 limit :pool"""
                 .replace("{folded_name}", foldedName).replace("{folded_brand}", foldedBrand).replace("{matches}", matches).replace("{started}", started).replace("{alike}", alike).replace("{rank}", rankCase("whole", "first", "firstLike"))
-                .replace("{rankS}", rankCase("wholeS", "firstS", "firstLikeS")).replace("{columns}", COLUMNS);
+                .replace("{rankS}", rankCase("wholeS", "firstS", "firstLikeS")).replace("{rankL}", rankCase("whole", "first", "firstLike", "folded_local", "spaced_local"))
+                .replace("{rankLS}", rankCase("wholeS", "firstS", "firstLikeS", "folded_local", "spaced_local")).replace("{folded_local}", foldedLocal)
+                .replace("{columns}", COLUMNS);
         return new Statement(sql, params);
     }
 
     /** How well the folded name holds the query, 0 to 5 (see {@link #search}); the parameters are the query's whole, first word and first word as LIKE text. */
     private static String rankCase(String whole, String first, String firstLike) {
-        return "(case when folded_name = cast(:" + whole + " as text) or folded_name = cast(:" + whole + " as text) || 's' then 0"
-                + " when folded_name like cast(:" + firstLike + " as text) || ',%' then 1"
-                + " when spaced_name = ' ' || cast(:" + first + " as text) or spaced_name like ' ' || cast(:" + firstLike + " as text) || ' %' then 2"
-                + " when folded_name like cast(:" + firstLike + " as text) || '%' then 3"
-                + " when spaced_name like '% ' || cast(:" + firstLike + " as text) || '%' then 4"
+        return rankCase(whole, first, firstLike, "folded_name", "spaced_name");
+    }
+
+    /** The same, of the given name columns: the own name, or the name in the searcher's language (K-1287; null there is rank 5). */
+    private static String rankCase(String whole, String first, String firstLike, String name, String spaced) {
+        return "(case when " + name + " = cast(:" + whole + " as text) or " + name + " = cast(:" + whole + " as text) || 's' then 0"
+                + " when " + name + " like cast(:" + firstLike + " as text) || ',%' then 1"
+                + " when " + spaced + " = ' ' || cast(:" + first + " as text) or " + spaced + " like ' ' || cast(:" + firstLike + " as text) || ' %' then 2"
+                + " when " + name + " like cast(:" + firstLike + " as text) || '%' then 3"
+                + " when " + spaced + " like '% ' || cast(:" + firstLike + " as text) || '%' then 4"
                 + " else 5 end)";
     }
 

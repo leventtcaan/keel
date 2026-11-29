@@ -39,18 +39,32 @@ public final class SearchEvaluation {
     record Case(String q, String region, Pattern right, Pattern wrong, Pattern tr) {
         /** Read on the folded name alone: a brand never makes a result right ("Maple syrup" by "Acme Honey" is not honey). */
         boolean isRight(Found found) {
-            String name = FoodSearchTerms.fold(found.name());
+            String name = FoodSearchTerms.fold(found.display());
             return right.matcher(name).find() && (wrong == null || !wrong.matcher(name).find());
         }
 
         /** Right, and its name is Turkish: read on the name in lower case with its Turkish letters ("Yogurt, plain" is not, "Sade yoğurt" is). */
         boolean isTurkish(Found found) {
-            String name = java.text.Normalizer.normalize(found.name(), java.text.Normalizer.Form.NFC).toLowerCase(Locale.forLanguageTag("tr"));
+            String name = java.text.Normalizer.normalize(found.display(), java.text.Normalizer.Form.NFC).toLowerCase(Locale.forLanguageTag("tr"));
             return tr != null && tr.matcher(name).find() && isRight(found);
         }
     }
 
-    private record Found(String id, String name, String brand, String source, String region) {
+    /** {@code localized}: every language's names (K-1287); {@code shown}: the name in the case's language, or "" for none. */
+    private record Found(String id, String name, String brand, String source, String region, String localized, String shown) {
+
+        /** The name the app shows. */
+        String display() {
+            return shown.isEmpty() ? name : shown;
+        }
+
+        List<String> names() {
+            List<String> names = new ArrayList<>(List.of(name));
+            if (!localized.isBlank()) {
+                java.util.Arrays.stream(localized.split(" \\| ")).map(String::strip).filter(n -> !n.isEmpty()).forEach(names::add);
+            }
+            return names;
+        }
     }
 
     public static void main(String[] args) throws Exception {
@@ -68,7 +82,7 @@ public final class SearchEvaluation {
         List<FoodSearchTerms> read = new ArrayList<>();
         for (int i = 0; i < all.size(); i++) {
             FoodSearchTerms terms = FoodSearchTerms.of(all.get(i).q());
-            read.add(terms.withKnown(FoodScoring.knownWords(terms, exact.get(i).stream().filter(f -> !"BRANDED".equals(f.source())).map(Found::name).toList(), weights.typoKnownWordHits())));
+            read.add(terms.withKnown(FoodScoring.knownWords(terms, exact.get(i).stream().filter(f -> !"BRANDED".equals(f.source())).flatMap(f -> f.names().stream()).toList(), weights.typoKnownWordHits())));
         }
         List<Integer> needTypos = new ArrayList<>();
         for (int i = 0; i < all.size(); i++) {
@@ -118,7 +132,7 @@ public final class SearchEvaluation {
             t[4] += generic1 ? 1 : 0;
             rows.append("| ").append(c.q()).append(" | ").append(c.region()).append(" | ").append(at1 ? "✓" : "✗").append(" | ").append(at3 ? "✓" : "✗")
                     .append(c.tr() != null ? (tr1 ? " | ✓" : " | ✗") : " | ").append(" | ").append(generic1 ? "G" : "").append(" | ")
-                    .append(String.join(" · ", top.stream().limit(3).map(f -> (f.name() + (f.brand().isEmpty() ? "" : " (" + f.brand() + ")")).replace("|", "/")).toList()))
+                    .append(String.join(" · ", top.stream().limit(3).map(f -> (f.display() + (f.brand().isEmpty() ? "" : " (" + f.brand() + ")")).replace("|", "/")).toList()))
                     .append(" |\n");
         }
         out.append("| set | cases | hit@1 | hit@3 | Turkish name @1 | generic food @1 |\n|---|---|---|---|---|---|\n");
@@ -137,8 +151,13 @@ public final class SearchEvaluation {
 
     private static double score(Found f, Case c, FoodSearchTerms terms, FoodScoring.Settings scoring, FoodRanking.Weights weights, boolean penalty) {
         String region = region(c);
-        return FoodScoring.score(f.name(), f.brand().isEmpty() ? null : f.brand(), f.source(), region != null && region.equals(f.region()),
+        return FoodScoring.best(f.names(), f.brand().isEmpty() ? null : f.brand(), f.source(), region != null && region.equals(f.region()),
                 penalty && region != null && "BRANDED".equals(f.source()) && !f.region().isEmpty() && !region.equals(f.region()), terms, scoring, weights);
+    }
+
+    /** The language the names are shown in: Turkish for a Turkish case, English otherwise (the app sends the device's language). */
+    private static String language(Case c) {
+        return c.tr() != null ? "tr" : "en";
     }
 
     /** The region the app's search reads for the case: only a region the database has foods for (FoodRegion.KNOWN); "GB" is none today. */
@@ -157,10 +176,11 @@ public final class SearchEvaluation {
         StringBuilder script = new StringBuilder("set default_transaction_read_only = on;\nset statement_timeout = '60s';\n");
         for (int i = 0; i < cases.size(); i++) {
             Case c = cases.get(i);
-            FoodStore.Searcher searcher = new FoodStore.Searcher(Optional.empty(), Optional.ofNullable(region(c)));
+            FoodStore.Searcher searcher = new FoodStore.Searcher(Optional.empty(), Optional.ofNullable(region(c)), Optional.of(language(c)));
             FoodStore.Statement statement = FoodStore.statement(terms.get(i), searcher, typos, weights.pool(), weights, true);
-            String sql = render(statement).replace("select id, name, brand, source, region, kcal, protein_g, carbs_g, fat_g, grams_per_ml, score from (",
-                    "select concat_ws(chr(31), id, " + flat("name") + ", " + flat("coalesce(brand, '')") + ", source, region) from (");
+            String sql = render(statement).replace("select " + FoodStore.COLUMNS + ", score from (",
+                    "select concat_ws(chr(31), id, " + flat("name") + ", " + flat("coalesce(brand, '')") + ", source, region, " + flat("coalesce(localized, '')")
+                            + ", " + flat("coalesce((select n.name from nutrition.food_name n where n.food_id = best.id and n.lang = '" + language(c) + "'), '')") + ") from (");
             script.append("\\echo '").append(MARK).append(i).append("'\n");
             if (typos) {
                 script.append("begin;\nselect set_config('pg_trgm.word_similarity_threshold', '").append(weights.typoSimilarity()).append("', true) \\g /dev/null\n");
@@ -194,7 +214,7 @@ public final class SearchEvaluation {
                 pools.put(at, new ArrayList<>());
             } else if (at >= 0 && line.indexOf(FIELD) >= 0) {
                 String[] f = line.split(String.valueOf(FIELD), -1);
-                pools.get(at).add(new Found(f[0], f[1], f[2], f[3], f[4]));
+                pools.get(at).add(new Found(f[0], f[1], f[2], f[3], f[4], f[5], f[6]));
             }
         }
         for (int i = 0; i < cases.size(); i++) {

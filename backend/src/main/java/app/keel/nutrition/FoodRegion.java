@@ -44,6 +44,22 @@ final class FoodRegion {
                 .map(range -> region(Locale.forLanguageTag(range.getRange()))).flatMap(Optional::stream).findFirst();
     }
 
+    /**
+     * The language the food names are shown in (K-1287): the first language of the header, by weight, as its two-letter code ("tr-TR" → "tr",
+     * "en-GB, en;q=0.8" → "en"); none for no header or a malformed one, which shows each food's own name.
+     */
+    static Optional<String> language(String header) {
+        if (header == null || header.isBlank()) {
+            return Optional.empty();
+        }
+        try {
+            return Locale.LanguageRange.parse(header.strip()).stream().sorted(Comparator.comparingDouble(Locale.LanguageRange::getWeight).reversed())
+                    .map(range -> Locale.forLanguageTag(range.getRange()).getLanguage()).filter(code -> code.matches("^[a-z]{2}$")).findFirst();
+        } catch (IllegalArgumentException malformed) {
+            return Optional.empty();
+        }
+    }
+
     private static Optional<String> region(Locale locale) {
         String country = locale.getCountry();
         if (KNOWN.contains(country)) {

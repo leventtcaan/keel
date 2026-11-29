@@ -1,0 +1,127 @@
+package app.keel.nutrition;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import app.keel.identity.TestSessions;
+import app.keel.persistence.PostgresTestConfiguration;
+import app.keel.shared.AccountId;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Food names by language (K-1287, ADR-100 #4): the names file's names are searched and shown in the request's language. "bal" in Turkish is USDA's
+ * Honey, shown as "Bal", ahead of names that only start with the word; in English the same food is "Honey". Only this class's foods are looked at.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@Import(PostgresTestConfiguration.class)
+class FoodNamesSearchTests {
+
+    private static final JsonMapper JSON = JsonMapper.builder().build();
+    private static final String MINE = "k1287:";
+
+    @Autowired
+    MockMvcTester mvc;
+
+    @Autowired
+    ApplicationContext context;
+
+    @Autowired
+    JdbcClient jdbc;
+
+    @Autowired
+    FoodNameImporter importer;
+
+    @BeforeEach
+    void foods() {
+        food("honey", "Honey", null, "SR_LEGACY", "US");
+        food("balsamic", "Balsamic vinegar", null, "SR_LEGACY", "US");
+        food("cicek", "Çiçek Balı", "Balparmak", "BRANDED", "TR");
+        food("soup", "Mercimek çorbası", null, "RECIPE", "TR");
+        importer.load(FoodNames.read("""
+                {"version": "test", "foods": [
+                  {"food": "k1287:honey", "check": "Q10987", "names": {"en": {"name": "Honey"}, "tr": {"name": "Bal", "aliases": ["süzme bal"]}}},
+                  {"food": "k1287:soup", "check": "manual", "names": {"en": {"name": "Lentil soup"}}},
+                  {"food": "k1287:gone", "check": "manual", "names": {"tr": {"name": "Yok"}}}
+                ]}"""), "test");
+    }
+
+    @AfterEach
+    void noFoodLeftForOtherTests() {
+        jdbc.sql("delete from nutrition.food where id like 'k1287:%'").update();
+    }
+
+    @Test
+    void balInTurkishIsTheHoneyShownAsBalAheadOfEveryNameThatOnlyStartsWithIt() throws Exception {
+        List<Map<String, Object>> found = mine(found("bal", "tr-TR"));
+
+        assertThat(found).extracting(food -> food.get("id")).first().isEqualTo(MINE + "honey");
+        assertThat(found.getFirst()).containsEntry("name", "Bal");
+        assertThat(mine(found("süzme bal", "tr-TR"))).extracting(food -> food.get("id")).first().as("an alias finds it too").isEqualTo(MINE + "honey");
+    }
+
+    @Test
+    void inEnglishTheSameFoodIsHoneyAndADishHasItsEnglishName() throws Exception {
+        assertThat(mine(found("honey", "en-US")).getFirst()).containsEntry("id", MINE + "honey").containsEntry("name", "Honey");
+        assertThat(mine(found("bal", "en-US"))).extracting(food -> food.get("name")).as("a Turkish word still finds it, shown in English").contains("Honey");
+        assertThat(mine(found("lentil soup", "en-US")).getFirst()).containsEntry("id", MINE + "soup").containsEntry("name", "Lentil soup");
+        assertThat(mine(found("mercimek", "tr-TR")).getFirst()).as("no Turkish name: its own").containsEntry("name", "Mercimek çorbası");
+    }
+
+    @Test
+    void oneFoodIsShownInTheLanguageToo() throws Exception {
+        var result = mvc.get().uri("/v1/foods/" + MINE + "honey").header("Authorization", TestSessions.bearer(context, account()))
+                .header("Accept-Language", "tr-TR").exchange();
+        assertThat(result).hasStatusOk();
+        assertThat(JSON.readValue(result.getResponse().getContentAsString(), Map.class)).containsEntry("name", "Bal");
+    }
+
+    @Test
+    void theFileIsLoadedExactlyAgainAndAnIdTheDatabaseLacksIsCounted() {
+        FoodNameImporter.Imported again = importer.load(FoodNames.read("""
+                {"version": "test", "foods": [{"food": "k1287:soup", "check": "manual", "names": {"en": {"name": "Lentil soup"}}},
+                  {"food": "k1287:gone", "check": "manual", "names": {"tr": {"name": "Yok"}}}]}"""), "test");
+
+        assertThat(again).isEqualTo(new FoodNameImporter.Imported(1, 1));
+        assertThat(jdbc.sql("select count(*) from nutrition.food_name where food_id = 'k1287:honey'").query(Integer.class).single()).isZero();
+        assertThat(jdbc.sql("select localized from nutrition.food where id = 'k1287:honey'").query(String.class).optional()).isEmpty();
+        assertThat(jdbc.sql("select search_folded from nutrition.food where id = 'k1287:soup'").query(String.class).single()).contains("lentil soup");
+    }
+
+    private void food(String number, String name, String brand, String source, String region) {
+        jdbc.sql("""
+                insert into nutrition.food (id, name, brand, source, kcal, protein_g, carbs_g, fat_g, region, dataset)
+                values (:id, :name, :brand, :source, 300, 1, 80, 0, :region, :dataset) on conflict (id) do nothing""")
+                .param("id", MINE + number).param("name", name).param("brand", brand).param("source", source).param("region", region)
+                .param("dataset", "RECIPE".equals(source) ? "RECIPE" : "FDC").update();
+    }
+
+    private static AccountId account() {
+        return TestSessions.newAccount();
+    }
+
+    private List<Map<String, Object>> mine(List<Map<String, Object>> foods) {
+        return foods.stream().filter(food -> ((String) food.get("id")).startsWith(MINE)).toList();
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<Map<String, Object>> found(String query, String language) throws Exception {
+        var result = mvc.post().uri("/v1/foods/search").header("Authorization", TestSessions.bearer(context, account())).header("Accept-Language", language)
+                .contentType(MediaType.APPLICATION_JSON).content(JSON.writeValueAsString(Map.of("q", query, "limit", 50))).exchange();
+        assertThat(result).hasStatusOk();
+        return JSON.readValue(result.getResponse().getContentAsString(), List.class);
+    }
+}
