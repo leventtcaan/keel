@@ -18,7 +18,7 @@ import { load, localDay } from '@/today/today';
 
 import { amountPhrase } from './amountText';
 import { dayLabel, eatenAtFor } from './dayLabel';
-import { type DraftItem, type KnownFoods, PORTION, QUICK, addFood, addQuick, requestsOf } from './draft';
+import { type DraftItem, type KnownFoods, PORTION, QUICK, addFood, addQuick, requestsOf, withChange } from './draft';
 import { FoodHome } from './FoodHome';
 import { FoodPicker } from './FoodPicker';
 import { foodRow, suggestionRow } from './foodRows';
@@ -252,7 +252,7 @@ export function LogMeal({ day, slotParam }: Props) {
           : {})}
         busy={false}
         blocked={requests === null}
-        onChange={(part) => setItems((before) => before.map((one, i) => (i === 0 ? { ...one, ...part } : one)))}
+        onChange={(part) => setItems((before) => before.map((one, i) => (i === 0 ? withChange(one, part) : one)))}
         onSubmit={() => void submit()}
         onClose={() => setItems([])}
       />

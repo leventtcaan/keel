@@ -7379,3 +7379,20 @@ tasks:
       - "Simülatörde önce/sonra"
     tests: ["jest", "simülatör"]
     refs: ["plan/kararlar/ADR-120-bildirimler-ogrenen-ritim.md"]
+
+  - id: K-1324
+    title: "Yemek eklemede 'Tartıldı' düğmesi kalkar: gramı kullanıcı verdiyse tartılmış sayılır"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: todo
+    depends_on: []
+    why: "Levent 30 Kas: 60 g'ı zaten ben yazıyorsam neden ayrıca tarttım diyeyim? Düğme karara girmiyordu (ADR-098 Ek 1)"
+    acceptance:
+      - "Yemek eklemede ve düzeltmede anahtar yok (test)"
+      - "Kullanıcının g/oz verdiği miktar WEIGHED gider; dolu varsayılan, birim değişince hesaplanan gram, porsiyon, tarif ESTIMATED (test)"
+      - "Gram sorusu dolu varsayılanda görünür, kullanıcı gram verince kalkar (test)"
+      - "Simülatörde Levent'e önce/sonra"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-098-iskelet-ve-veri-durustlugu.md", "data/parameters/nutrition.yaml"]

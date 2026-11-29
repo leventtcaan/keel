@@ -1375,7 +1375,6 @@
       "close": "Close",
       "closeSpoken": "Close the portion step",
       "detail": "Details",
-      "weighed": "Weighed",
       "of": "{name}, portion"
     },
     "done": "Done",
@@ -1508,8 +1507,6 @@
       },
       "grams": "g",
       "unitSpoken": "{name} in {unit}",
-      "weighed": "Weighed",
-      "weighedSpoken": "{name} was weighed",
       "remove": "Remove",
       "removeSpoken": "Remove {name}",
       "invalid": "That doesn't look like an amount. Check the number.",

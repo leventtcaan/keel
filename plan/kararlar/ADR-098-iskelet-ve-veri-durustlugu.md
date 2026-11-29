@@ -43,3 +43,16 @@ okunmayan veriyi toplamak tezin tersidir.
 
 ## Sonuçlar
 ADR-069 #4 ve ADR-086 #2 (food sekme değil) YERİNİ ALDI. Kartlar K-1271…K-1279. 1.0.1 derlemesi bu kartlar bitince alınır.
+
+## Ek 1 · "Tartıldı" düğmesi kalkar; miktarın kesinliği kullanıcının yaptığından gelir (30 Kas 2026, KABUL: Levent, "Evet, kaldır")
+**Bağlam.** Yemek eklemede gram ya da ons biriminde bir "Weighed / Tartıldı" anahtarı vardı. Açılınca miktar payı ±%50'den (göz kararı,
+`amount_error_estimated_ratio`) ±%5'e (`amount_error_weighed_ratio`) iniyor ve "kaç gram?" sorusu o kalemde susuyordu (`FoodRanges.question`).
+Tek sayıyı ve kararı değiştirmiyordu (aralık tek sayının etrafında, ADR-090 Ek 8; protein orta noktayı okur; kalori tartı eğiliminden).
+Levent sordu: 60 g'ı zaten ben yazıyorsam neden ayrıca "tarttım" diyeyim? Simülatörde 60 g yazılıyken altında "Kaç gramdı?" duruyordu.
+**Karar.** Anahtar kalkar. Kullanıcı miktarı g ya da oz biriminde kendisi girer ya da değiştirirse kalem tartılmış sayılır (WEIGHED). Porsiyon
+adı (su bardağı, 1 cup, 1 large) kendi ölçüsüdür (MEASURED, ±%25). Yiyecek gelirken dolan miktar, birim değişince hesaplanan gram, boş alan,
+fotoğraf ve koç tahmini tartılmış sayılmaz (ESTIMATED). Kural tek yerde: `apps/mobile/src/food/draft.ts › withChange`. Sunucu ve sözleşme aynen.
+**Neden.** Birim seçimi kesinliği zaten söylüyor; aynı bilgiyi ikinci kez sormak kullanıcıyı kendi verisinden şüphe ettirir ve karara bir şey
+katmaz (bu ADR'nin #4'ü). Gram sorusu yalnız porsiyonla ya da dolu varsayılanla girilmiş kalemlerde kalır; orada cevabı olan bir sorudur.
+**Seçilmeyen.** Anahtar + açıklama satırı (#903'ün ilk hâli): anlamı söyler ama gereksiz adımı bırakır. Gram ±%25: gram yazanı kaşıkla ölçenle bir
+tutar. **Kart:** K-1324 (#902).

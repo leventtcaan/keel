@@ -1602,7 +1602,6 @@
       "close": "Kapat",
       "closeSpoken": "Porsiyon adımını kapat",
       "detail": "Ayrıntı",
-      "weighed": "Tartıldı",
       "of": "{name}, porsiyon"
     },
     "done": "Bitti",
@@ -1735,8 +1734,6 @@
       },
       "grams": "g",
       "unitSpoken": "{name}, birim: {unit}",
-      "weighed": "Tartıldı",
-      "weighedSpoken": "{name} tartıldı",
       "remove": "Çıkar",
       "removeSpoken": "{name} çıkar",
       "invalid": "Bu bir miktara benzemiyor. Sayıyı kontrol et.",
