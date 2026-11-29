@@ -1,0 +1,79 @@
+# ADR-100 · Yemek verisi ve arama: ölçülen kaçaklar, çok dilli adlar, İngiltere verisi, ODbL
+- **Durum:** BEKLİYOR (teknik maddeler 1-3 agent KABUL, ADR-019; ürün/veri maddeleri 4-7 Levent'te)
+- **Tarih:** 2026-11-30 · **Karar veren:** agent (1-3), Levent (4-7) · **Öneren:** agent
+
+## Bağlam
+Levent 30 Kas: Türkçe "bal" araması bal getirmedi, "Balsamic" getirdi. Bütün yemek araması ve içeriği baştan denetlendi.
+
+**Bugün üretimde (30 Kas, salt okuma sorgusu):** `nutrition.food` 2.098.991 satır.
+| dataset · kaynak · bölge | satır |
+|---|---|
+| FDC · BRANDED · US (2026-04-30) | 1.796.355 |
+| OFF · BRANDED · US | 286.131 |
+| FDC · SR_LEGACY · US (2018-04) | 7.793 |
+| FDC · FNDDS · US (2024-10-31) | 5.431 |
+| OFF · BRANDED · TR | 2.848 |
+| FDC · FOUNDATION · US (2025-12-18) | 376 |
+| RECIPE · RECIPE · TR (Türk ev yemekleri, K-1213) | 57 |
+
+İngiltere için 0 satır; `en-GB` cihazı bölge tercihi almıyor (`FoodRegion.KNOWN` = US, TR). Genel (markasız) 13.657 gıdanın hepsi İngilizce adlı;
+Türkçe ad yalnız 2.848 OFF ürününde ve 57 yemekte. Yemeklerin İngilizce adları aranır ama gösterilmez (V64 `aliases`).
+
+**Değerlendirme seti (K-1285):** 50 Türkçe + 52 İngilizce (ABD 48, İngiltere 4) yaygın sorgu, `backend/src/test/resources/nutrition/search-eval.json`;
+araç `./gradlew foodSearchEval` (üretim tablosu, salt okuma, SSH; uygulamanın SQL'i ve sıralaması). Taban (30 Kas):
+| set | isabet@1 | isabet@3 | ilk sonuç Türkçe adlı | ilk sonuç genel gıda |
+|---|---|---|---|---|
+| tr (50) | 28 | 36 | 28 | 8 |
+| en (52) | 51 | 51 | — | 12 |
+
+**Kök nedenler (kodda ve ölçümde doğrulandı):**
+1. **Türkçe ad yok.** USDA'nın "Honey"si Türkçe "bal" ile eşleşmez; eşleşenler adı "bal" ile başlayanlar ("Balsamic", ad eşleşmesi basamak 3 = 40 puan)
+   ve "Çiçek Balı" gibi ürünler (basamak 4 = 20 + bölge 15 = 35). "Türkçe arayüzde katalog adları İngilizce" aynı kökten: tek `name` sütunu var.
+2. **Yazım hatası eşleşmesi tam puan alıyor.** `FoodScoring.score` ad basamağını kelimenin adın yazdığı haliyle okuyor; "pide" → "Pie" basamak 0 (100 puan),
+   gerçek eşleşme "Kıymalı pide" basamak 4 (20). Aynısı "karpuz" → "Karpedo", "badem" → "Bader", "portakal" → "Portal", "köfte" → "Kofta".
+3. **Marka puanı ürün adını tekrarlayan markaya da veriliyor.** "Honey (Rice's Honey, LLC)": marka "honey" içeriyor → +30, USDA'nın genel "Honey"sini
+   (125 + bölge 15) geçiyor. İngilizcede ilk sonuç 52 sorgunun 40'ında bir marka ürünü (genel gıda değil).
+4. **Türkçe ek:** "zeytin" → "Zeytinyağlı taze fasulye", "kıyma" → "Kıymalı pide": genel "Zeytin"/"Kıyma" olmadığı için ekli bileşik önde.
+
+**Araştırma (Codex, 30 Kas; agy ikinci göz; Opus doğruladı):** ham rapor paylaşılan not klasöründe `yemek-verisi/codex-kaynaklar.md`.
+| kaynak | kapsam | Türkçe ad | lisans | doğrulama |
+|---|---|---|---|---|
+| USDA FDC (4 küme) | ABD genel + 2 milyon marka | yok | CC0, atıf istenir | ADR-008 |
+| Open Food Facts | TR ≈12 bin, GB ≈201 bin, US ≈1 milyon (arama API sayaçları) | `product_name_tr` ürün bazında | ODbL (veritabanı) + DbCL (içerik) | ADR-088 |
+| CoFID 2021 (GOV.UK) | 2.887 İngiliz genel gıda ve tarif | yok | Open Government Licence v3.0 (GOV.UK sayfası: "All content is available under the Open Government Licence v3.0, except where otherwise stated"; OGL: ticari kullanım serbest, kaynak belirtilir) | Opus, GOV.UK sayfası ve OGL metni |
+| Wikidata | çok dilli gıda öğeleri | etiket (Q10987 tr "bal", en "honey") | CC0 | Opus, Q10987 |
+| TürKomp | 645 gıda | TR + EN | ticari kullanım ayrı sözleşme, yıllık ücret; yeniden dağıtım yazılı izin `[doğrulanmadı: sayfa bizden açılmadı, Codex okudu]` | ADR-088: lisans yok |
+| EuroFIR, NEVO, Quadram CoFID API | — | — | yazılı izin / ücretli ürün yasağı | Codex |
+| BLS 4.0 (DE), Ciqual 2025 (FR), Frida (DK), CNF (CA), AUSNUT (AU) | ülke genel gıdaları | yok | CC BY 4.0 / Etalab 2.0 / OGL-Canada | global genişleme için, şimdi değil |
+| OFF taksonomisi, AGROVOC Türkçe | eş adlar | var | dosyaya özel lisans beyanı yok / Türkçe hakları çevirmende | kullanılmaz |
+
+## Karar
+### Teknik (agent, KABUL)
+1. **Ölçüm önce (K-1285):** değerlendirme seti ve araç depoda; her arama değişikliği önce/sonra bu setle ölçülür, sonuç PR'da. Hedef (bu ADR'nin kartları
+   bitince): tr isabet@1 ≥ 45/50, ilk sonuç Türkçe adlı ≥ 40/50; en isabet@1 ≥ 50/52, ilk sonuç genel gıda ≥ 35/52 (ürün sorguları: coke, protein bar, whey,
+   digestive hariç tutulmaz, hedef bunu kaldırır).
+2. **Sıralama düzeltmeleri (K-1286):** (a) bir sorgu kelimesi kesin eşleşmelerde en az `typo-known-word-hits` adın tam kelimesiyse gerçek bir kelimedir,
+   onun için yazım hatası aranmaz (o kelime için benzer yazılış getirilmez); (b) marka puanı yalnız kelime markada olup adda **yokken** (kelime üreticiyi
+   söylüyor, yiyeceği değil): "chobani yogurt" aynen, "Honey (… Honey, LLC)" puan almaz. SQL havuz puanı ve `FoodScoring` aynı kuralla.
+3. **İngiltere bölgesi:** `en-GB` → `GB` bölgesi (`FoodRegion.KNOWN`), veri gelince bölge puanı çalışır; veri yokken tercih yoktur (bugünkü gibi).
+
+### Levent'e (ürün/veri)
+4. **Çok dilli adlar (K-1287):** genel gıdalara (USDA genel, Türk yemekleri) **Türkçe ad ve eş anlamlılar**, yemeklere İngilizce görünen ad; arayüz dilinde
+   gösterilir, iki dilde aranır. Kaynak: **kendi yazdığımız sözlük** (`data/foods/names.tr.csv`, gıda kimliği → Türkçe ad + eş adlar) Wikidata (CC0) etiketleriyle
+   denetlenir; OFF taksonomisi ve AGROVOC Türkçesi alınmaz (lisans belirsiz). Kapsam önce en çok aranan ~600 genel gıda (değerlendirme seti + temel gıda listesi),
+   sonra kayıt verisinden genişler. Besin değeri değişmez; yalnız ad.
+5. **İngiltere verisi (K-1288):** Open Food Facts İngiltere alt kümesi (barkod, market ürünleri; bugünkü TR/US hattı) ve **CoFID 2021** (İngiliz genel gıdaları,
+   OGL v3.0, Ayarlar'daki veri kaynakları satırına "Contains public sector information licensed under the Open Government Licence v3.0").
+6. **ODbL paylaşımı (K-1289):** Codex'in bulgusu: ODbL §4.6 kamuya sunulan türetilmiş veritabanının tamamını ya da değişikliklerini ister; ADR-088'deki "süzme
+   betiği + kaynak bağlantısı" güncel dökümü çeker, sunduğumuz sürümü birebir üretmeyebilir (USDA'da aynı barkod varsa OFF satırı atlanıyor). Öneri: sunucunun
+   içe aktardığı her OFF dosyası (TR, US, GB; JSONL, ODbL bildirimiyle) ücretsiz indirilebilir bağlantıda (ör. `https://api.getlure.xyz/data/off/…`), Ayarlar'daki
+   satırdan bağlantı. Kullanıcı verisi içermez.
+7. **TürKomp alınmaz** (ticari kullanım ücretli sözleşme, yeniden dağıtım yazılı izin); Avrupa kaynakları (BLS, Ciqual, Frida) yeni ülke açılınca, o ülkenin kararıyla.
+
+## Neden
+Kaçakların üçü kod hatası (2, 3) ya da ölçülmüş eksik veri (1); hepsi ölçülebilir ve setle kanıtlanır. Adları kendimiz yazmak lisans riskini sıfırlar ve
+"bal" gibi temel gıdaları kesin kapsar; Wikidata denetimi uydurma adı yakalar. CoFID ve OFF GB lisansı ürüne uygun, İngiltere bugün boş.
+
+## Sonuçlar
+Kartlar K-1285 (ölçüm), K-1286 (sıralama), K-1287 (adlar; 4'e bağlı), K-1288 (İngiltere; 5'e bağlı), K-1289 (ODbL; 6'ya bağlı).
+Yeni tablo `nutrition.food_name` (K-1287, göç). Önce/sonra sonuçları bu ADR'ye ek olarak yazılır.

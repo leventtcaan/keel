@@ -6889,6 +6889,88 @@ tasks:
     tests: ["jest", "simülatör"]
     refs: ["plan/kararlar/ADR-072-teklif-ve-onboarding.md", "plan/kararlar/ADR-099-belgeden-program.md"]
 
+  - id: K-1285
+    title: "Yemek araması değerlendirme seti ve ölçüm aracı (50 TR + 52 EN sorgu, üretim tablosu salt okuma)"
+    milestone: M12
+    module: nutrition
+    type: chore
+    size: S
+    status: doing
+    depends_on: []
+    why: "Levent 30 Kas: 'bal' bal getirmedi. ADR-100 #1: her arama değişikliği önce/sonra aynı setle ölçülür"
+    acceptance:
+      - "search-eval.json: sorgu, bölge, doğru cevap ve Türkçe ad kalıbı; elle yargılanmış (30 Kas)"
+      - "./gradlew foodSearchEval uygulamanın SQL'i (FoodStore.statement) ve sıralamasıyla (FoodScoring, FoodRanking) ölçer; salt okuma; build ve CI'ya girmez"
+      - "Taban ADR-100'de: tr @1 28/50, @3 36/50, Türkçe ad @1 28; en @1 51/52, genel gıda @1 12/52"
+    tests: ["./gradlew compileTestJava", "./gradlew foodSearchEval"]
+    refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md"]
+
+  - id: K-1286
+    title: "Arama sıralaması: gerçek kelimeye yazım hatası aranmaz, ürün adını tekrarlayan markaya marka puanı yok"
+    milestone: M12
+    module: nutrition
+    type: fix
+    size: S
+    status: todo
+    depends_on: [K-1285]
+    why: "ADR-100 kök neden 2 ve 3: 'pide' → 'Pie', 'karpuz' → 'Karpedo'; 'Honey (Rice's Honey, LLC)' USDA'nın genel Honey'sini geçiyor"
+    acceptance:
+      - "Kesin eşleşmelerde en az typo-known-word-hits adın tam kelimesi olan sorgu kelimesine benzer yazılış getirilmez (test)"
+      - "'chiken breast' gibi gerçek yazım hatası düzeltilmeye devam eder (mevcut testler aynen)"
+      - "Marka puanı yalnız kelime markada olup adda yokken; SQL havuzu ve FoodScoring aynı kural (test); 'chobani yogurt' aynen"
+      - "Değerlendirme seti önce/sonra PR'da; en genel gıda @1 artar, hiçbir set geriler"
+    tests: ["./gradlew test", "./gradlew foodSearchEval"]
+    refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md", "plan/kararlar/ADR-085-yemek-aramasi.md"]
+
+  - id: K-1287
+    title: "Çok dilli yemek adları: genel gıdalara Türkçe ad ve eş adlar, yemeklere İngilizce ad; arayüz dilinde gösterilir, iki dilde aranır"
+    milestone: M12
+    module: nutrition
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1286]
+    why: "ADR-100 kök neden 1 ve #4 (Levent kararı bekliyor): 'bal' honey'i bulmuyor, Türkçe arayüzde katalog adları İngilizce"
+    acceptance:
+      - "nutrition.food_name (gıda, dil, ad, tür) göçle; data/foods/names.tr.csv içe aktarılır, her satır Wikidata etiketiyle ya da elle denetlendi notuyla"
+      - "Arama ve puan adın ve o dildeki adların en iyisini okur; 'bal' TR bölgesinde ilk sonuç bal (test)"
+      - "Accept-Language tr iken yanıt adı Türkçe (varsa), en iken İngilizce; yemeklerde tersi (test)"
+      - "Değerlendirme: tr @1 ≥ 45/50, Türkçe ad @1 ≥ 40/50; simülatörde 'bal' Levent'e"
+    tests: ["./gradlew test", "./gradlew foodSearchEval", "simülatör"]
+    refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md"]
+
+  - id: K-1288
+    title: "İngiltere yemek verisi: Open Food Facts GB alt kümesi ve CoFID 2021, en-GB bölgesi"
+    milestone: M12
+    module: nutrition
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1286]
+    why: "ADR-100 #3 ve #5 (Levent kararı bekliyor): İngiltere için 0 satır"
+    acceptance:
+      - "en-GB → GB bölgesi (test)"
+      - "OFF GB süzme ve içe aktarım bugünkü TR/US hattıyla (off-gb:, OFF_GB) (test)"
+      - "CoFID 2021 içe aktarımı (genel, 100 g), OGL atfı veri kaynakları satırında (test)"
+      - "Değerlendirme setine GB sorguları ve ölçüm"
+    tests: ["./gradlew test", "./gradlew foodSearchEval"]
+    refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md", "plan/kararlar/ADR-088-open-food-facts.md"]
+
+  - id: K-1289
+    title: "ODbL: sunucunun içe aktardığı Open Food Facts dosyaları ücretsiz indirilebilir, Ayarlar'dan bağlantı"
+    milestone: M12
+    module: nutrition
+    type: chore
+    size: S
+    status: todo
+    depends_on: []
+    why: "ADR-100 #6 (Levent kararı bekliyor): ODbL §4.6 sunulan türetilmiş veritabanını ister; ADR-088'in betik yaklaşımı sunulan sürümü birebir üretmeyebilir"
+    acceptance:
+      - "Her OFF dosyası (TR, US, GB) ODbL bildirimiyle sabit adresten iner; kullanıcı verisi yok"
+      - "Ayarlar › veri kaynakları satırı bağlantıyı gösterir (test)"
+    tests: ["./gradlew test", "jest"]
+    refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md", "plan/kararlar/ADR-088-open-food-facts.md"]
+
   - id: K-1261
     title: "Fotoğraf: istediğin iki günü karşılaştırma ve zaman şeridi abonelikle; çekim, görme, silme ve bugünkü karşılaştırma ücretsiz"
     milestone: M12
