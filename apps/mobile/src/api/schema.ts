@@ -1870,8 +1870,8 @@ export interface paths {
          *     `bmrKcal` is accepted (the user's choice, ADR-110 #4); the engine's own calls never go under it. Each change is kept
          *     with when it was made, so the days before it are judged against the target they had. After an own calorie target, the
          *     latest call can no longer be undone or kept over (CONFLICT): its plan before would put an older number back over the
-         *     user's. CONFLICT for calories before the plan has a calorie target. VALIDATION outside the bounds of
-         *     data/parameters/nutrition.yaml (own_target_*). Health data: CONSENT_REQUIRED without the HEALTH_DATA consent.
+         *     user's. CONFLICT for calories before the plan has a calorie target. VALIDATION_FAILED outside the bounds of
+         *     data/parameters/targets.yaml (own_target_*). Health data: CONSENT_REQUIRED without the HEALTH_DATA consent.
          */
         put: operations["setOwnTargets"];
         post?: never;
@@ -1893,8 +1893,7 @@ export interface paths {
          * @description Calories, protein and steps, each with the number in force, the engine's suggested number and whether the number in
          *     force is the user's own. Calories are there once the plan has a calorie target (from the first check-in, with a
          *     weigh-in); before that `calories` is absent and only protein and steps can be set. `bmrKcal` is the engine's resting
-         *     energy estimate (the safety floor its own calls never go under, SafetyNet BMR floor) at today's bodyweight; absent
-         *     without a weigh-in. Health data: CONSENT_REQUIRED without the HEALTH_DATA consent. NOT_FOUND without a profile the
+         *     energy estimate (the safety floor its own calls never go under, SafetyNet BMR floor) at today's bodyweight. Health data: CONSENT_REQUIRED without the HEALTH_DATA consent. NOT_FOUND without a profile the
          *     engine can read (no profile, or no weigh-in ever: no protein can be worked out).
          */
         get: operations["getDailyTargets"];
@@ -4340,12 +4339,12 @@ export interface components {
             suggested: number;
             own: boolean;
         };
-        /** @description The daily targets page (ADR-110); `calories` absent before the plan has a calorie target, `bmrKcal` without a weigh-in. */
+        /** @description The daily targets page (ADR-110); `calories` absent before the plan has a calorie target. */
         DailyTargets: {
             calories?: components["schemas"]["DailyTarget"];
             protein: components["schemas"]["DailyTarget"];
             steps: components["schemas"]["DailyTarget"];
-            bmrKcal?: number;
+            bmrKcal: number;
         };
         /**
          * @description What the user follows today; each a plan number set by calls (ADR-020 L-13). Protein does not depend on calories
