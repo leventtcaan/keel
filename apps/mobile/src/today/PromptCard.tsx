@@ -52,7 +52,7 @@ export function PromptCard({ read }: { read: { state: 'ready'; value: Prompt[] }
   const reply = here !== null && 'reply' in here ? here.reply : null;
   const failed = here !== null && 'failed' in here && here.read === read ? here.failed : null;
   return (
-    <Card>
+    <Card testID="coach-question">
       <Text style={[styles.title, { color: color.text }]}>{t(`${prompt.copyKey}.title`)}</Text>
       <Text style={[styles.text, { color: color.textSecondary }]}>{t(`${prompt.copyKey}.body`)}</Text>
       {reply !== null ? (
