@@ -1,11 +1,21 @@
 ---
-guncelleme: 2026-11-29
+guncelleme: 2026-11-30
 ---
 # DURUM
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
 
-## ▶ DEVAM NOKTASI (29 Kas gece — 1.0.1 SUBMIT'E HAZIR, derleme 13)
+## ▶ DEVAM NOKTASI (30 Kas gece — 1.0.1 derleme 14 BEKLİYOR: beş iş 1.0.1'e eklendi; Submit YOK)
+**Derleme 13 ile Submit'e basılmaz.** Levent 30 Kas: "eksikler giderilmeden teslim etmeyelim". Derleme 14'ün kapısı (tek liste):
+side-session-notes `local_92fcbd04…/DERLEME-14-KAPISI.md`. Bu oturumdan: #895 K-1284 (kendi programında ağırlıklar gün gün), #903 K-1291 ("Mutfak
+tartısıyla" + "aralığı daraltır"), #912 K-1292 (koç kapalıyken Ayarlar'da Koç yok) auto-merge'de; #904 (Pazartesi CI testi, Levent K1 onayı) birleşti.
+Başka oturumlardan: #894 paywall metni, #911 rutin çipleri (birleşti), bildirim sistemi B (ADR-101), hedef değişince yeni evre + önizleme (sunucu
+dağıtımı gerekir), antrenman günleri + günlük hedef düzenleme, "Foods you avoid" kalkar (HEALTH_DATA v6). Hepsi birleşince: sunucu dağıtımı doğrulanır →
+EAS production 14 → ASC 1.0.1'e bağla (13 çıkar) → Levent TestFlight 14 sıfır hesap → Submit (Levent).
+**Takip:** `tools/sync_backlog.py` GitHub Project "Size" alanında XS seçeneği olmadığı için kart açmadan çıkıyor (Levent proje arayüzünde XS ekler);
+K-1291 (#902), K-1292 (#905) elle açıldı. K-1290 numarası iki kartta (#893 paywall; benimki K-1291'e taşındı).
+
+## (önceki) ▶ DEVAM NOKTASI (29 Kas gece — 1.0.1 SUBMIT'E HAZIR, derleme 13)
 **ASC (ego lite ile denetlendi):** 1.0.1 Prepare for Submission, derleme **13** bağlı (main bed8e337: K-1283 belgeden program dahil). Üç yerel (en-US, en-GB, tr):
 açıklama, anahtar kelime, promosyon, sürüm notu, destek adresi repoyla birebir; 7'şer ekran görüntüsü COMPLETE; ad/alt başlık doğru; gizlilik adresi üç yerelde
 (en-GB, tr boştu, dolduruldu); inceleme notu birebir (belgeden program paragrafı dahil); yaş derecelendirmesi yeni iki soru (flört, konum paylaşımı) "yok" (17+ aynen);

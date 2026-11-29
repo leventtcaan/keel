@@ -365,3 +365,10 @@
 - takıldım: Codex 5 saatlik kota doluydu (Sonnet yedeği); paylaşılan simülatörde "booted" iki cihazı gösteriyor, yeniden başlatmayı keel-884'te elle yaptım
 - sıradaki: #890 birleşince 1.0.1 production derlemesi (üst oturum); K1 onayı (onboarding-flow 3 simge)
 - AI: ekran ve yön çizimleri Sonnet, inceleme Sonnet; model, testler, Swift, gün düzenleme, hata düzeltmeleri ve denetim Opus
+
+## 2026-11-30 gece · 1.0.1 son düzeltmeler, derleme 14 kapısı (devredilen oturum)
+- yaptım: K-1284 Codex işi denetlendi + simülatör önce/sonra, PR #895; Tartıldı sorusu (karara girmez, aralığı ±%50→±%5 daraltır, gram sorusunu susturur) → K-1291 #903; K-1292 #912 (koç kapalıyken Ayarlar'da Koç yok, TDD); Pazartesi kırılgan backend testi #904 (birleşti)
+- karar: Levent — Tartıldı etiketi netleşsin; Pazartesi testi beklentisi takvime göre kesin (K1); 1.0.1'e beş iş daha (hedef evresi, günler/hedef düzenleme, bildirimler B, yiyecek kaçınma kalkar, paywall metni). Agent — ağırlık adımı yalnız sunucunun kabul ettiği hareketler (katalog, bileşik)
+- takıldım: sync_backlog Size XS eksik → elle issue; K-1290 numara çakışması; tam yerel jest'te onboarding paketleri yük altında zaman aşımı (CI temiz bekleniyor)
+- sıradaki: DERLEME-14-KAPISI.md'deki her satır birleşince EAS production 14 → ASC bağla → Levent TestFlight + Submit
+- AI: K-1284 gövdesi Codex; denetim, testler, etiket, Ayarlar, CI testi, simülatör ve koordinasyon Opus
