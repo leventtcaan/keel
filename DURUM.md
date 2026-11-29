@@ -11,7 +11,8 @@ guncelleme: 2026-11-30
 **Taban:** tr isabet@1 28/50, @3 34, Türkçe ad @1 25; en @1 50/52, genel gıda @1 12/52.
 **#918 (K-1286, otomatik birleşmede):** genel gıdaların kullandığı kelimeye yazım hatası aranmaz ("pide" artık "Pie" değil); tr @1 29, @3 36, gerileme yok. Marka kuralı
 denendi, tek başına USDA'nın zayıf genel sırasını açtı ("milk" → "Milk, sheep, fluid"), K-1287'ye taşındı (ADR-100 Ek 1).
-**Levent KABUL (30 Kas, ADR-100 Ek 2):** adlar kendi sözlüğümüz; İngiltere → **ülke paketi standardı** (ulusal genel kaynak + OFF ülke alt kümesi + yerel ad sözlüğü +
+**Levent (30 Kas, ADR-100 Ek 4):** ülke paketi ve reklamla talep testi kalktı; **dil** (en her yer + tr) adları, **ülke** ürünleri belirler; OFF bütün ülkeler (K-1288).
+K-1325 birleşti (#930, #932): başka ülkenin ürünü kullanıcının ülkesinin yiyeceklerinden ve genel gıdalardan sonra. **Önceki (Ek 2):** adlar kendi sözlüğümüz; İngiltere → **ülke paketi standardı** (ulusal genel kaynak + OFF ülke alt kümesi + yerel ad sözlüğü +
 ülke değerlendirme seti, pazarlama yalnız tamamlanmış ülke için); ODbL dosyaları sun; TürKomp yok. Eski öneri metni: genel gıdalara kendi sözlüğümüzle Türkçe ad + temiz İngilizce ad (Wikidata CC0 denetimi) · İngiltere OFF GB + CoFID 2021 (OGL v3.0) ·
 ODbL: OFF dosyaları ücretsiz indirme · TürKomp yok. Kartlar K-1287 #898, K-1288 #899, K-1289 #900. K-1287 göçü V68 (V67 "uzak durduğun yiyecekler" oturumunun).
 **Takip:** `ConsistencyApiTests.theBlockTheNextCallReadsIsThereEveryWeekAfterTheFirstCall` Pazar 21:30 UTC'de (İstanbul Pazartesi 00:30) kırıldı (#901 CI'ı); tartı haftası
