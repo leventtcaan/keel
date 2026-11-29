@@ -41,7 +41,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The goal changed in Settings turns the plan now (K-1293, ADR-101): POST /v1/plan/direction/preview says what would change and
+ * The goal changed in Settings turns the plan now (K-1340, ADR-140): POST /v1/plan/direction/preview says what would change and
  * writes nothing; PUT /v1/plan/direction writes the goal and the plan in one go, by the engine's own change of direction
  * (PlanChange: from today, at the maintenance estimate, watched). Calls made for the old direction are past.
  */

@@ -493,14 +493,14 @@ class DecisionService {
         });
     }
 
-    /** What changing the goal to {@code goal} would do now (K-1293, ADR-101 #4): nothing is written. */
+    /** What changing the goal to {@code goal} would do now (K-1340, ADR-140 #4): nothing is written. */
     @Transactional(readOnly = true)
     Direction direction(AccountId account, Goal goal) {
         return turn(account, goal, false);
     }
 
     /**
-     * The goal changed, and the plan with it, in one go (ADR-101): the engine's own change of direction (PlanChange, from today
+     * The goal changed, and the plan with it, in one go (ADR-140): the engine's own change of direction (PlanChange, from today
      * at the maintenance estimate, watched); a goal whose phase is the plan's, or no plan, writes the goal alone. Answers what
      * a change to the same goal would do now, which is nothing.
      */
@@ -574,7 +574,7 @@ class DecisionService {
     }
 
     /**
-     * Whether the plan turned since an applied call (K-1293, ADR-101 #5): taken back, the call would put the old direction back
+     * Whether the plan turned since an applied call (K-1340, ADR-140 #5): taken back, the call would put the old direction back
      * over the user's own change of goal.
      */
     private boolean turnedSince(AccountId account, CallStore.Call call) {
@@ -675,7 +675,7 @@ class DecisionService {
         }
         Week week = week(account);
         CallStore.Plan before = calls.lockedPlan(account).orElseThrow(() -> new ApiException(ErrorCode.CONFLICT));
-        // A call made for another direction is past: the user turned the plan since (K-1293, ADR-101 #5).
+        // A call made for another direction is past: the user turned the plan since (K-1340, ADR-140 #5).
         if (call.snapshot().phase() != before.phase()) {
             throw new ApiException(ErrorCode.CONFLICT);
         }

@@ -2191,7 +2191,7 @@ paths:
     post:
       tags: [decision]
       operationId: previewDirection
-      summary: What changing the goal would do to the plan now (K-1293, ADR-101); nothing is written
+      summary: What changing the goal would do to the plan now (K-1340, ADR-140); nothing is written
       description: |
         Settings › About you › Goal asks this before it saves, and shows it to be confirmed. The new phase is the goal's (Decide
         for me: the phase gate on the fat estimate, a cut without one); the plan would turn as the engine turns it, from today at
@@ -2218,7 +2218,7 @@ paths:
     put:
       tags: [decision]
       operationId: changeDirection
-      summary: Change the goal, and turn the plan with it, in one go (K-1293, ADR-101)
+      summary: Change the goal, and turn the plan with it, in one go (K-1340, ADR-140)
       description: |
         The same computation as the preview, on the plan as it is now. A goal whose phase is the plan's writes the goal alone (the
         ladder and a mini cut are kept). After a turn, a call made for the old direction cannot be applied, and an applied one cannot
@@ -6038,7 +6038,7 @@ components:
           type: integer
     DirectionPreview:
       description: |
-        What a change of goal does to the plan (K-1293, ADR-101): the engine's numbers, each field only when it changes; the app
+        What a change of goal does to the plan (K-1340, ADR-140): the engine's numbers, each field only when it changes; the app
         writes them and works none out (U1).
       type: object
       additionalProperties: false

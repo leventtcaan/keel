@@ -77,7 +77,7 @@ function Page({ page, changed, onSave, children }: { page: ReturnType<typeof use
 }
 
 /**
- * The goal (K-1293, ADR-101): it turns the plan now. Save asks the server what the new goal would change; where the plan turns,
+ * The goal (K-1340, ADR-140): it turns the plan now. Save asks the server what the new goal would change; where the plan turns,
  * the page shows it old to new with what it means, and only "Switch" writes it (the goal and the plan in one go). Where nothing
  * turns (no plan yet, or the plan already on that phase) Save writes the goal at once. The plan's phase now is said above the
  * choices: the engine may have turned it since the goal was set.
@@ -188,7 +188,7 @@ export function CheckInEditor() {
   );
 }
 
-/** What the activity changes (ADR-101, ADR-094 Ek 9): the maintenance estimate a new direction starts from, not a running plan's calories. */
+/** What the activity changes (ADR-140, ADR-094 Ek 9): the maintenance estimate a new direction starts from, not a running plan's calories. */
 function ActivityNote() {
   const { color } = useTheme();
   return <Text style={[styles.note, { color: color.muted }]}>{t('settings.profile.activityNote')}</Text>;

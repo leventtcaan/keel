@@ -26,7 +26,7 @@ public class Profiles {
     }
 
     /**
-     * The user's goal changed after onboarding (K-1293, ADR-101): decision writes it with the plan's new direction, so the
+     * The user's goal changed after onboarding (K-1340, ADR-140): decision writes it with the plan's new direction, so the
      * two never part. A no-op without a profile.
      */
     public void changeGoal(AccountId account, Goal goal) {

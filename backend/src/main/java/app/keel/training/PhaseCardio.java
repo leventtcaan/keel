@@ -11,7 +11,7 @@ import java.util.Set;
 import org.springframework.stereotype.Component;
 
 /**
- * The week's cardio on a given phase (K-1293, ADR-101 #4): what the program screen would prescribe if the plan were on
+ * The week's cardio on a given phase (K-1340, ADR-140 #4): what the program screen would prescribe if the plan were on
  * {@code phase} — the same reading as its cardio (CardioWeek.prescription: the user's own whatever the phase, ADR-074 #4,
  * else the engine's default for the phase on the training days). Decision asks it for the before and after of a change of
  * direction, so the preview says the cardio the program will show, not a second rule.

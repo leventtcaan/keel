@@ -8,7 +8,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * What a change of goal does to the plan (K-1293, ADR-101; contract DirectionPreview): the phase, the targets and the week's
+ * What a change of goal does to the plan (K-1340, ADR-140; contract DirectionPreview): the phase, the targets and the week's
  * cardio before and after, each said only when it changes. The numbers are the engine's (PlanChange, PlanTargets, the
  * program's cardio); the phone writes them and works none out (U1).
  *

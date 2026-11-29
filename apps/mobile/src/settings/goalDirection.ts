@@ -1,5 +1,5 @@
 /**
- * The goal changed after onboarding turns the plan (K-1293, ADR-101): the server says what would change
+ * The goal changed after onboarding turns the plan (K-1340, ADR-140): the server says what would change
  * (`POST /v1/plan/direction/preview`), the page shows it old to new, and only a confirmed change is written
  * (`PUT /v1/plan/direction`: the goal and the plan in one go). The numbers are the server's; the phone works none out (U1).
  */

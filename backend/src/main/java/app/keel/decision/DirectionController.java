@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The goal changed after onboarding turns the plan (K-1293, ADR-101; contract /v1/plan/direction, /preview): what it would change,
+ * The goal changed after onboarding turns the plan (K-1340, ADR-140; contract /v1/plan/direction, /preview): what it would change,
  * then the change, confirmed. Settings › About you › Goal is the only caller.
  */
 @RestController

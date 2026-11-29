@@ -1905,7 +1905,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * What changing the goal would do to the plan now (K-1293, ADR-101); nothing is written
+         * What changing the goal would do to the plan now (K-1340, ADR-140); nothing is written
          * @description Settings › About you › Goal asks this before it saves, and shows it to be confirmed. The new phase is the goal's (Decide
          *     for me: the phase gate on the fat estimate, a cut without one); the plan would turn as the engine turns it, from today at
          *     the maintenance estimate, watched before the first calorie step. Each field is there only when it changes. `planned` false:
@@ -1929,7 +1929,7 @@ export interface paths {
         };
         get?: never;
         /**
-         * Change the goal, and turn the plan with it, in one go (K-1293, ADR-101)
+         * Change the goal, and turn the plan with it, in one go (K-1340, ADR-140)
          * @description The same computation as the preview, on the plan as it is now. A goal whose phase is the plan's writes the goal alone (the
          *     ladder and a mini cut are kept). After a turn, a call made for the old direction cannot be applied, and an applied one cannot
          *     be undone or declined (CONFLICT). Answers what the same goal would change now: nothing.
@@ -4295,7 +4295,7 @@ export interface components {
             sessionsPerWeek: number;
         };
         /**
-         * @description What a change of goal does to the plan (K-1293, ADR-101): the engine's numbers, each field only when it changes; the app
+         * @description What a change of goal does to the plan (K-1340, ADR-140): the engine's numbers, each field only when it changes; the app
          *     writes them and works none out (U1).
          */
         DirectionPreview: {

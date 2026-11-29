@@ -1,7 +1,7 @@
-# ADR-101 · Hedef değişince plan hemen yeni evreye geçer, önce ne değişeceği gösterilir
+# ADR-140 · Hedef değişince plan hemen yeni evreye geçer, önce ne değişeceği gösterilir
 
 - **Durum:** KABUL (ürün davranışı Levent, 30 Kas 2026; tasarım ve mantık agent)
-- **Kart:** K-1293 (#910) · **Sürüm:** 1.0.1
+- **Kart:** K-1340 (#910) · **Sürüm:** 1.0.1
 - **İlgili:** ADR-094 Ek 9 ("Kararın bunlara bakar"), ADR-074 (kardiyo evreden), ADR-077 #3 (değişen hedefler eski → yeni), K-114 (yeni yön bakımdan, izlenerek), K-222 (yön değişikliği), ADR-020 L-1 (sert durdurma)
 
 ## Sorun

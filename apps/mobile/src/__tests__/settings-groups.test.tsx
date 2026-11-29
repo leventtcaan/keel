@@ -67,7 +67,7 @@ let profile: Schemas['Profile'];
 let consent: 'GRANTED' | 'NEVER_ASKED';
 let profileRefused = false;
 let profileGate: Promise<void> | null = null; // a profile read waits for it, where a test holds the answer back
-// What the server says a change of goal does (K-1293): by default no plan yet, so nothing turns.
+// What the server says a change of goal does (K-1340): by default no plan yet, so nothing turns.
 let direction: (goal: Schemas['Goal']) => Schemas['DirectionPreview'] = (goal) => ({ goal, planned: false, callPassed: false });
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const api = createApiClient({
@@ -568,7 +568,7 @@ describe('about you (K-1062)', () => {
     }
   });
 
-  describe('the goal turns the plan now, once confirmed (K-1293, ADR-101)', () => {
+  describe('the goal turns the plan now, once confirmed (K-1340, ADR-140)', () => {
     const directionPuts = () => calls.filter((c) => c.method === 'PUT' && c.path === '/v1/plan/direction');
     const TURN: Schemas['DirectionPreview'] = {
       goal: 'LOSE_FAT',

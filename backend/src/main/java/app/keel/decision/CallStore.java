@@ -78,7 +78,7 @@ class CallStore {
     }
 
     /**
-     * The plan, its row locked until the transaction ends (K-1293): a change of direction and a call applied at the same moment
+     * The plan, its row locked until the transaction ends (K-1340): a change of direction and a call applied at the same moment
      * do not both write the plan from the same one.
      */
     Optional<Plan> lockedPlan(AccountId account) {
