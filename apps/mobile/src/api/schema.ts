@@ -1870,6 +1870,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/targets/daily": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The daily targets page (ADR-110) - each target in force, the engine's suggestion beside it, and whose it is
+         * @description Calories, protein and steps, each with the number in force, the engine's suggested number and whether the number in
+         *     force is the user's own. Calories are there once the plan has a calorie target (from the first check-in, with a
+         *     weigh-in); before that `calories` is absent and only protein and steps can be set. `bmrKcal` is the engine's resting
+         *     energy estimate (the safety floor its own calls never go under, SafetyNet BMR floor) at today's bodyweight; absent
+         *     without a weigh-in. Health data: CONSENT_REQUIRED without the HEALTH_DATA consent. NOT_FOUND without a profile the
+         *     engine can read (no profile, or no weigh-in ever: no protein can be worked out).
+         */
+        get: operations["getDailyTargets"];
+        /**
+         * The user's own number for one or more daily targets (ADR-110
+         * @description Each field sent becomes the number in force from now; fields not sent stay as they are. The engine goes on from the
+         *     user's number: an own calorie target restarts the wait of the next calorie call (the plan starts again today, not
+         *     watched as a maintenance estimate), and that call steps from the user's number (K-107). A calorie number under
+         *     `bmrKcal` is accepted (the user's choice, ADR-110 #4); the engine's own calls never go under it. Each change is kept
+         *     with when it was made, so the days before it are judged against the target they had. After an own calorie target, the
+         *     latest call can no longer be undone or kept over (CONFLICT): its plan before would put an older number back over the
+         *     user's. CONFLICT for calories before the plan has a calorie target. VALIDATION outside the bounds of
+         *     data/parameters/nutrition.yaml (own_target_*). Health data: CONSENT_REQUIRED without the HEALTH_DATA consent.
+         */
+        put: operations["setOwnTargets"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/targets/own/{field}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                field: components["schemas"]["TargetField"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Back to the suggested number for one daily target (ADR-110 Ek 1
+         * @description The engine's suggested number is in force again from now (for calories the plan starts again today, as for an own
+         *     number); kept as a change like any other. Nothing own: nothing changes, 200. CONFLICT for calories before the plan has
+         *     a calorie target. Health data: CONSENT_REQUIRED without the HEALTH_DATA consent.
+         */
+        delete: operations["backToSuggested"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/targets/starting": {
         parameters: {
             query?: never;
@@ -4262,6 +4322,30 @@ export interface components {
             type: "MOVE_MISSED_SESSIONS";
             missed: components["schemas"]["Weekday"][];
             suggested: components["schemas"]["Weekday"][];
+        };
+        /** @enum {string} */
+        TargetField: "CALORIES" | "PROTEIN" | "STEPS";
+        /** @description The user's own numbers; at least one field. A field not sent is not changed. */
+        OwnTargetsEdit: {
+            targetKcal?: number;
+            proteinG?: number;
+            stepsPerDay?: number;
+        };
+        /**
+         * @description A daily target as the page shows it: `value` in force, `suggested` the engine's number, `own` whether `value` is the
+         *     user's. With `own` false the two are equal.
+         */
+        DailyTarget: {
+            value: number;
+            suggested: number;
+            own: boolean;
+        };
+        /** @description The daily targets page (ADR-110); `calories` absent before the plan has a calorie target, `bmrKcal` without a weigh-in. */
+        DailyTargets: {
+            calories?: components["schemas"]["DailyTarget"];
+            protein: components["schemas"]["DailyTarget"];
+            steps: components["schemas"]["DailyTarget"];
+            bmrKcal?: number;
         };
         /**
          * @description What the user follows today; each a plan number set by calls (ADR-020 L-13). Protein does not depend on calories
@@ -6941,6 +7025,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Targets"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getDailyTargets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The daily targets */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyTargets"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    setOwnTargets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnTargetsEdit"];
+            };
+        };
+        responses: {
+            /** @description The daily targets after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyTargets"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    backToSuggested: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                field: components["schemas"]["TargetField"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The daily targets after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyTargets"];
                 };
             };
             default: components["responses"]["Error"];
