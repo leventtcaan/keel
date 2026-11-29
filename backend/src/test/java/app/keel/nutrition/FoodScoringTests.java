@@ -176,6 +176,19 @@ class FoodScoringTests {
     }
 
     @Test
+    void aProductOfAnotherRegionScoresUnderEveryMatchOfTheUsersOwn() {
+        // K-1325: the best name a foreign product can have, under the weakest match a product of the user's region can have.
+        FoodSearchTerms terms = FoodSearchTerms.of("yogurt");
+        double foreign = FoodScoring.score("Yogurt", "Blue Hill Yogurt", "BRANDED", false, true, terms, SETTINGS, WEIGHTS);
+        double weakLocal = FoodScoring.score("Meyveli yogurtlu icecek", "Sutas", "BRANDED", true, false, terms, SETTINGS, WEIGHTS);
+        double generic = FoodScoring.score("Yogurt, plain, whole milk", null, "SR_LEGACY", false, false, terms, SETTINGS, WEIGHTS);
+
+        assertThat(foreign).isLessThan(weakLocal).isLessThan(generic);
+        assertThat(FoodScoring.score("Yogurt", "Blue Hill Yogurt", "BRANDED", false, false, terms, SETTINGS, WEIGHTS) - foreign)
+                .isCloseTo(WEIGHTS.foreignProductPenalty(), org.assertj.core.data.Offset.offset(1e-9));
+    }
+
+    @Test
     void theUsersRegionAddsItsBonus() {
         FoodSearchTerms terms = FoodSearchTerms.of("kefir");
 
