@@ -91,7 +91,8 @@
         "onboarding.own.import.tag",
         "onboarding.own.import.body",
         "onboarding.own.type.title",
-        "onboarding.own.type.body"
+        "onboarding.own.type.body",
+        "onboarding.own.document.title"
       ],
       "notFirstView": []
     },

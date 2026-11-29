@@ -763,6 +763,8 @@
     },
     "rebuild": "Benim için yeniden kur",
     "rebuildRow": "Antrenman günlerinden yeni bir program",
+    "documentRow": "PDF'ten ya da fotoğraftan",
+    "documentRowDetail": "Programını telefondaki bir dosyadan oku",
     "anyDay": "Herhangi bir gün",
     "dayList": " · ",
     "moveCount": {
@@ -3265,7 +3267,8 @@
       "type": {
         "title": "Elle gir",
         "body": "Günler, hareketler, set ve tekrar"
-      }
+      },
+      "document": { "title": "PDF, ekran görüntüsü ya da fotoğraf" }
     },
     "typeProgram": {
       "title": "Programını yaz",
@@ -4389,6 +4392,43 @@
     "rowLabel": "{name}, {about}. Ayrıntılar",
     "empty": "Eşleşen hareket yok.",
     "clear": "Filtreleri temizle"
+  },
+  "programDocument": {
+    "title": "Programın PDF'ten ya da fotoğraftan",
+    "intro": "Programını PDF, ekran görüntüsü ya da sayfanın fotoğrafı olarak seç. Her gün başlığı bir gün, set ve tekrarı olan her satır bir hareket olur.",
+    "privacy": "Bu telefonda okunur. Dosya hiçbir yere gitmez; yalnız onayladığın program gönderilir.",
+    "chooseFile": "PDF ya da görsel seç",
+    "choosePhoto": "Ekran görüntüsü ya da fotoğraf seç",
+    "reading": "Programın okunuyor…",
+    "unavailable": "Bu sürüm belge okuyamıyor. Uygulamayı güncelle ya da programını elle gir.",
+    "unreadable": "Bu dosya açılamadı. Bir PDF ya da görsel dene.",
+    "nothing": "İçinde program bulunamadı. Bir hareketin satırında seti ve tekrarı olmalı, 3x8-10 gibi.",
+    "rir": "RIR {rir}",
+    "superset": "süperset",
+    "effortNote": "RIR, süperset ve notlar okunduğu gibi gösterilir. Program set ve tekrarı tutar; her setin zorluğunu uygulama kaydettiklerinden belirler.",
+    "confirm": "Bu programı kullan",
+    "replaces": "Bu, şu anki programının yerini alır.",
+    "strip": "{moves} hareket · {check} bakılacak · {missing} eksik",
+    "dayChipLabel": "{day}, {moves}",
+    "readAs": "Okunan: “{name}”",
+    "ownTag": "Senin hareketin",
+    "stepUp": "{move} için {field} artır",
+    "stepDown": "{move} için {field} azalt",
+    "moveUpLabel": "{move} yukarı",
+    "moveDownLabel": "{move} aşağı",
+    "moveTo": "Taşı",
+    "moveToLabel": "{move} başka güne taşı",
+    "moveToDay": "{day} gününe",
+    "removeLabel": "{move} çıkar",
+    "unused": "Hareket değil",
+    "addAsMove": "Hareket olarak ekle",
+    "addAsMoveLabel": "{text} hareket olarak ekle",
+    "fill": "Set ve tekrar?",
+    "fillLabel": "{move} için set ve tekrarı doldur",
+    "whichMove": "Hangi hareket?",
+    "fillFirst": "İşaretlileri doldur, sonra kullan.",
+    "emptyDay": "{day} gününde henüz hareket yok.",
+    "weekdayTwice": "İki gün {weekday} gününde."
   },
   "programEditor": {
     "dayName": "Gün adı",
