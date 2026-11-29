@@ -7,6 +7,7 @@
 import type { components } from '@/api/schema';
 import {
   type DocumentProgram,
+  addDay,
   addMove,
   blockers,
   buildProgram,
@@ -24,6 +25,10 @@ import {
 } from '@/import/documentProgram';
 import type { DocumentRead, ReadMove } from '@/import/documentText';
 import type { Move } from '@/train/trainData';
+
+jest.mock('expo-crypto', () => ({
+  randomUUID: () => jest.requireActual<typeof import('node:crypto')>('node:crypto').randomUUID(),
+}));
 
 type Equipment = components['schemas']['Equipment'];
 const move = (id: string, equipment: Equipment): Move => ({
@@ -166,6 +171,25 @@ describe('changing it', () => {
     expect(rowsOf(added, 1)).toHaveLength(3);
     expect(moveOf(added, 1, 2).row.sets.state).toBe('read');
     expect(rowsOf(removeRow(before, rowsOf(before, 0)[0].id), 0)).toHaveLength(4);
+  });
+});
+
+describe('days', () => {
+  test('a day added after the last, by the name given, with no move yet; none past the most a program has', () => {
+    const before = build();
+    const added = addDay(before, 'day-new', 'Legs');
+    expect(added.days.map((d) => d.name.value)).toEqual(['Pazartesi', 'Push A', 'Day 3', 'Legs']);
+    expect(added.days[3]).toMatchObject({ id: 'day-new', name: { state: 'read' }, rows: [] });
+    let full = before;
+    for (let i = 0; i < 10; i++) full = addDay(full, `d${i}`, `D${i}`);
+    expect(full.days).toHaveLength(7);
+  });
+});
+
+describe('own moves', () => {
+  test("an own move's client id is a UUID the server takes, not a row's id", () => {
+    const choice = moveOf(build(), 0, 2).choice.value;
+    expect(choice?.kind === 'own' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(choice.clientId)).toBe(true);
   });
 });
 

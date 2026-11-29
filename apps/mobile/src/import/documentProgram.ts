@@ -10,6 +10,7 @@
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
 import { workoutParams as limits } from '@/train/params';
+import { newClientId } from '@/sync/send';
 import type { Move } from '@/train/trainData';
 
 import rules from '../../../../data/import/document-rules.json';
@@ -61,7 +62,8 @@ function missing<T>(): Field<T> {
 const ownKey = (id: string) => `row ${id}`;
 
 /** The day a document gave, its rows and their moves: a name the catalog has exactly is read, a close one inferred, any other the user's own. */
-export function buildProgram(document: DocumentRead, catalog: Move[], newId: () => string): DocumentProgram {
+/** `newId`: the screen's ids for days and rows; `clientId`: an own move's id for the server (a UUID, ADR-024). */
+export function buildProgram(document: DocumentRead, catalog: Move[], newId: () => string, clientId: () => string = newClientId): DocumentProgram {
   // A broken line's name is matched as a whole line's is.
   const names = documentNames(document);
   for (const row of document.days.flatMap((day) => day.rows)) {
@@ -79,7 +81,7 @@ export function buildProgram(document: DocumentRead, catalog: Move[], newId: () 
     // A name joined from two lines that is a catalog name exactly is that move: the match is the proof the lines belong together.
     if (typeof sure === 'string') moves[key] = read({ kind: 'catalog', exerciseId: sure });
     else if (typeof near === 'string') moves[key] = { value: { kind: 'catalog', exerciseId: near }, state: 'inferred' };
-    else moves[key] = { value: { kind: 'own', clientId: newId(), own: guessOwnMove(name) }, state: 'inferred' };
+    else moves[key] = { value: { kind: 'own', clientId: clientId(), own: guessOwnMove(name) }, state: 'inferred' };
     return key;
   };
   const rowOf = (row: ReadRow): ProgramRow => {
@@ -194,6 +196,12 @@ export function setDayName(p: DocumentProgram, dayId: string, name: string): Doc
 /** A day on a weekday, or on none (undefined); two days on one weekday are said by `blockers`, never moved for the user. */
 export function setWeekday(p: DocumentProgram, dayId: string, weekday: Weekday | undefined): DocumentProgram {
   return withDay(p, dayId, ({ weekday: _was, ...day }) => (weekday === undefined ? day : { ...day, weekday }));
+}
+
+/** A day after the last, by the name given, with no move yet (it waits on one, `blockers`); none past the most a program has. */
+export function addDay(p: DocumentProgram, id: string, name: string): DocumentProgram {
+  if (p.days.length >= limits.programDaysMax) return p;
+  return { ...p, days: [...p.days, { id, name: read(name), rows: [] }] };
 }
 
 export function removeDay(p: DocumentProgram, dayId: string): DocumentProgram {

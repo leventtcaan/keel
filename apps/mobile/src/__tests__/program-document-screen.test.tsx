@@ -13,6 +13,7 @@ import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-librar
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
 import type { PickedDocument } from '@/import/documentFile';
+import { workoutParams } from '@/train/params';
 import { createTrainingCache, type Move } from '@/train/trainData';
 import type { KeyValue } from '@/units/preference';
 
@@ -266,6 +267,45 @@ describe('changing it', () => {
     expect(programPuts()).toHaveLength(1);
     expect(programPuts()[0][1]).toEqual({ body: AS_READ });
     expect(router.getPathname()).toBe('/onboarding/review');
+  });
+});
+
+describe('the days themselves', () => {
+  test('renamed, put on a weekday, a move added from the catalog; a day added and taken away; sent as left', async () => {
+    await toProgram();
+    await fireEvent.changeText(screen.getByLabelText(t('programEditor.dayName')), 'Upper');
+    await settle();
+    await press(t('programDocument.weekdayPick', { day: 'Upper' }));
+    await press(t('programEditor.weekdayName.MONDAY'));
+    await press(t('programEditor.addMove'));
+    await fireEvent.changeText(screen.getByLabelText(t('programEditor.search')), 'squ');
+    await settle();
+    await press(t('programDocument.addLabel', { move: name('squat'), day: 'Upper' }));
+    await press(t('programEditor.addDay'));
+    await press(t('programEditor.removeDayLabel', { day: t('programEditor.defaultName', { number: 3 }) }));
+    await press(t('programDocument.confirm'));
+    expect(programPuts()[0][1]).toEqual({
+      body: {
+        days: [
+          {
+            name: 'Upper',
+            weekday: 'MONDAY',
+            exercises: [
+              ...AS_READ.days[0].exercises,
+              { exerciseId: 'squat', sets: workoutParams.programNewMoveSets, reps: { ...workoutParams.programNewMoveReps.COMPOUND } },
+            ],
+          },
+          AS_READ.days[1],
+        ],
+      },
+    });
+  });
+
+  test("a loose reading's mark is said, not only seen; an own move goes with a UUID the server takes", async () => {
+    await toProgram();
+    expect(screen.getAllByLabelText(t('programDocument.lookAt')).length).toBeGreaterThan(0);
+    await press(t('programDocument.confirm'));
+    expect((ownPosts()[0][1] as { body: { clientId: string } }).body.clientId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
   });
 });
 

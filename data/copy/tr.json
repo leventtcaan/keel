@@ -4394,6 +4394,9 @@
     "clear": "Filtreleri temizle"
   },
   "programDocument": {
+    "weekdayPick": "{day} için haftanın günü",
+    "addLabel": "{move} hareketini {day} gününe ekle",
+    "lookAt": "Gevşek okundu: bak",
     "title": "Programın PDF'ten ya da fotoğraftan",
     "intro": "Programını PDF, ekran görüntüsü ya da sayfanın fotoğrafı olarak seç. Her gün başlığı bir gün, set ve tekrarı olan her satır bir hareket olur.",
     "privacy": "Bu telefonda okunur. Dosya hiçbir yere gitmez; yalnız onayladığın program gönderilir.",

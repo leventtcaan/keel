@@ -4128,6 +4128,9 @@
     "clear": "Clear filters"
   },
   "programDocument": {
+    "weekdayPick": "Day of the week for {day}",
+    "addLabel": "Add {move} to {day}",
+    "lookAt": "Read loosely: look at it",
     "title": "Your program from a PDF or a photo",
     "intro": "Choose your program as a PDF, a screenshot or a photo of the page. Each day heading becomes a day, each line with sets and reps a move.",
     "privacy": "It's read on this phone. The file goes nowhere; only the program you confirm is sent.",
