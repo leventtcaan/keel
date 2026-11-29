@@ -344,3 +344,10 @@
 - sıradaki: Levent K1 + 3 karar → birleştirme sırası → dev build → K-1279
 - AI: kod gövdeleri Sonnet alt ajan, Opus denetledi, düzeltti, commit/PR yaptı
 - (ek, 29 Kas gece) Levent K1 + 3 kararı verdi; eski Apple Health onayı geçerli (covers), "Goal" görünür; 8 PR sırayla yeniden kurulup birleşti. Takip: gece yarısı test kırılganlığı.
+
+## 2026-11-29 · K-1279 1.0.1 mağaza + derleme (Evre 10 sonrası), Remote Control açık
+- yaptım: mağaza metni #878/#879, ekran görüntüleri (rakip 10 uygulama + Codex/agy bağımsız inceleme + 6 tur; TR, en-US lb, en-GB), #881 libre set kutusu hatası, #883 model kapalıyken koç yazı kutuları gizli, #824 api.getlure.xyz + EAS env, EAS 1.0.1 (12) + TestFlight, ASC 1.0.1 üç yerel doldurulup derleme bağlandı
+- karar: Levent — set onaylı; koç 1.0.1'de kapalı, kutu gizli; #824 birleşsin; Codex kota kuralı bu seferlik esnetildi. Agent — 7. karede not/kart yok (tekrar), gerdirme yasak (2.3.3)
+- takıldım: Codex 5 saatlik kota; yedek ajanın 4. turu kusurlu; oturum iki kez kapandı; alt ajan yanlışlıkla "Add for Review"a bastı (ASC reddetti, gönderim yok)
+- sıradaki: Levent TestFlight'ta 5 dk → Submit for Review
+- AI: ekran çizimi Codex (5-6. tur) ve Sonnet yedeği (4. tur), inceleme Codex + agy, çekim ve ASC Sonnet alt ajan; Opus her turu ve ASC'yi doğruladı

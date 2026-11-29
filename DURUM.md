@@ -5,7 +5,17 @@ guncelleme: 2026-11-29
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
 
-## ▶ DEVAM NOKTASI (29 Kas öğleden sonra — K-1279 1.0.1 mağaza + derleme sürüyor)
+## ▶ DEVAM NOKTASI (29 Kas akşam — 1.0.1 HAZIR: Levent telefonda bakar, sonra Submit)
+**ASC (1.0.1, Prepare for Submission):** en-US + en-GB + tr yerelleri (metin, sürüm notu, 7'şer ekran görüntüsü 6.9"; eski 6.1" kareler taslaktan silindi),
+inceleme notu `docs/magaza/1.0.1.md`, derleme **1.0.1 (12)** bağlı (main e56a285b; api.getlure.xyz; TestFlight dahili testte). App Privacy değişmedi (Health, Fitness,
+User ID, Purchases, Product Interaction yeni durumu kapsıyor). Alt ajan bir kez yanlışlıkla "Add for Review"a bastı; ASC reddetti, gönderim yok (App Review
+sayfasında doğrulandı). **Levent:** TestFlight'tan 12'yi kur, 5 dk (`docs/magaza/1.0.1.md` › Göndermeden önce cihazda gör), sonra Submit for Review.
+**Bu turda birleşenler:** #878 #879 mağaza metni · #824 api alan adı · #881 K-1281 libre set kutusu · #883 K-1282 model kapalıyken koç yazı kutuları gizli ·
+ekran görüntüleri `docs/magaza/screenshots/1.0.1/` (rakip kıyası + Codex/agy incelemesi + 6 tur).
+**Açık/takip:** #770 onaylar (form görsel/döngüleri sunucu açar; 1.0.1 metni bunlara değinmiyor) · Türkçe arayüzde katalog yemek adları İngilizce ·
+RevenueCat webhook adresi duckdns (çalışıyor) · ASC yaş derecelendirmesi yeni soruları (15 Oca 2027'ye kadar) · Turkcell'den api.getlure.xyz testi (Levent).
+
+## (önceki) ▶ DEVAM NOKTASI (29 Kas öğleden sonra — K-1279 1.0.1 mağaza + derleme sürüyor)
 **Birleşenler:** #878/#879 mağaza metni (tarif/salon iddiası çıktı, EN Türk yemeği vurgusu yok, en-GB + tr yereli, `docs/magaza/1.0.1.md` sürüm + inceleme notu) ·
 #824 API `api.getlure.xyz` (Levent onayı; üretime dağıtıldı, iki adres de /health 200) · EAS production `EXPO_PUBLIC_API_URL=https://api.getlure.xyz` ·
 #881 K-1281 libre 3 haneli yük set kutusunda kesiliyordu (395 lb → 39; tabular-nums + 0,7 em; 1.0'da da vardı) otomatik birleşmede.
