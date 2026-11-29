@@ -39,3 +39,26 @@ Yeni yerel modül (Swift: PDFKit sözcük konumları + Vision metin tanıma) ve 
 - **Sözleşme RIR ve süpersetini taşımaz:** `OwnProgram` hareket başına yalnız set ve tekrar aralığı alır; hedef RIR'i motor verir (G1), süperset seansta
   kurulur (K-424). Okunan RIR / Failure / Super Set önizlemede okundu diye gösterilir, programa yazılmaz; ekranda bunu tek satır söyler. Sözleşmeye
   RIR eklemek motorun hedef kuralını değiştirir: ürün kararı, ayrı kart gerekirse Levent'te.
+
+## Ek 2 · Tek ekran, alan başına belirsizlik, okunmayan ad kendi hareket (Levent, 29 Kas 2026, KABUL)
+Levent, iki adımlı ilk ekranı (önce adlar, sonra set/tekrar) gördü: "Neden iki parça? Belgede günler, hareketler, tekrarlar zaten yazılı." Karar:
+1. **Tek ekran:** okunan program doğrudan program olarak açılır: belgedeki gibi gün kartları; her satır tam hareket satırı (ad, set × tekrar,
+   RIR ve notlar okunduğu gibi). Satır gün içinde ya da başka güne sürüklenir (erişilebilir yol: "başka güne taşı"); gün adı ve haftanın günü kartta
+   değişir; gün/hareket eklenir, silinir. Altta tek eylem "Bu programı kullan". Giriş onboarding "Programını getir" ve Antrenman › Düzenle (bu,
+   mevcut programın yerini aldığını söyler).
+2. **Her alanın durumu:** *okundu* (kesin kural) sade; *çıkarıldı* (bulanık eşleşme, piramit → aralık, set aralığı → alt sınır, RPE → RIR, gün kelimesiz
+   başlık, iki satıra kırılmış ad, haftanın günü yok) küçük işaretle, dokununca belgedeki metin ve seçenekler; onay istemez; *eksik* (zorunlu alan
+   okunamadı: adı var seti yok ya da tersi) satır programda, boş alan vurgulu, doldurulana ya da satır silinene kadar kayıt bekler.
+3. **Gün:** başlık yoksa "Gün n" (çıkarıldı); haftanın günü okunamazsa günsüz; aynı gün ikinci kez geçerse ikincisi günsüz ve işaretli; dinlenme günü
+   atlanır, üstte söylenir; çok haftalı programda 1. hafta alınır, sonrakiler "uygulama kendisi ilerletir" notuyla.
+4. **Hareket:** katalogda birebir okundu; belirgin benzerse çıkarıldı (okunan ad yanında, değiştirilebilir); **benzemiyorsa okunan adıyla kullanıcının
+   kendi hareketi olur, bloklamaz.** Kendi hareketin dört özelliği (tür, ekipman, yük, tek taraf) addan sözlükle çıkarılır (`data/import/`), çıkarılamayan
+   eksik olur (tek dokunuş). Aynı ad başka günlerde de geçiyorsa değişiklik hepsine uygulanır.
+5. **Set ve tekrar:** kesin yazım okundu, dönüştürülen çıkarıldı; bulunamazsa satır eksik alanla programda kalır (ayrı "okunamadı" listesi yok).
+6. **Hareket olmayan satır** (dipnot, kardiyo, 5/3/1, EMOM, myo-reps…): satır sayılmaz; belgede durduğu yerde "kullanılmadı" notu, "Hareket olarak ekle".
+7. **Üst şerit:** "N hareket okundu · n'ine bak · n'i eksik", dokununca ilk işaretliye. Kaydı yalnız eksik alanlar ve sunucunun reddedeceği durumlar
+   (hareketsiz gün, aynı haftanın günü iki günde) engeller.
+**Okuma kuralları (agent, teknik):** tablolar (sütun başlıkları, çok haftalı tabloda 1. hafta, uygulama set tabloları), Türkçe/İngilizce sözlü yazım,
+A1/A2 ve 2a/2b süperset grupları, RPE → RIR (not olarak da), yük/dinlenme/tempo/taraf notları (ada karışmaz), reddedilenler (5/3/1, salt AMRAP, EMOM,
+myo-reps, rest-pause, drop set zinciri, süreli/kardiyo), belge kalıntısı (tarih, sayfa no, @, URL, telefon, durum çubuğu) sessizce düşer.
+Araştırma (agy, kaynaklı) not klasöründe `k1283/formats-research.md`. İlk iki adımlı ekran (#887) bu tek ekranla değişir.
