@@ -392,6 +392,27 @@ describe("the first week (ADR-077 #1, Ek 2)", () => {
 // row with two and with three of the day's questions and kept the line alone: the questions read unrelated to a user here.
 describe("the coach's line under the call (ADR-092 Ek 2 #1)", () => {
   const line = () => screen.getByRole('button', { name: t('coach.input') });
+  // The line is the coach's free-text box: only while the server has a model (K-1282); these tests are of a server that has one.
+  beforeEach(() => {
+    mockAnswers['/v1/consents/ai-offer'] = ok({ provider: 'OpenAI', dataTypes: ['COACH_QUESTION'] });
+  });
+
+  test.each([
+    ['its AI offer is 404', refused(404, 'NOT_FOUND')],
+    ['its AI offer could not be read', 'offline' as const],
+  ])('no model (%s): no line under the call or the locked call (K-1282)', async (_, offer) => {
+    mockAnswers['/v1/consents/ai-offer'] = offer;
+    await show();
+    expect(screen.getByRole('button', { name: heroSpoken })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: t('coach.input') })).toBeNull();
+  });
+
+  test('no model, a call not unlocked: no line either (K-1282)', async () => {
+    mockAnswers['/v1/consents/ai-offer'] = refused(404, 'NOT_FOUND');
+    mockAnswers['/v1/decisions/current'] = ok(LOCKED);
+    await show();
+    expect(screen.queryByRole('button', { name: t('coach.input') })).toBeNull();
+  });
 
   test('one line under the call, in the words of the coach\'s own box; no ready questions beside it', async () => {
     await show();
