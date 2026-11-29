@@ -1,5 +1,5 @@
 # ADR-100 · Yemek verisi ve arama: ölçülen kaçaklar, çok dilli adlar, İngiltere verisi, ODbL
-- **Durum:** BEKLİYOR (teknik maddeler 1-3 agent KABUL, ADR-019; ürün/veri maddeleri 4-7 Levent'te)
+- **Durum:** KABUL (teknik 1-3 agent, ADR-019; 4-7 Levent, 30 Kas 2026, Ek 2)
 - **Tarih:** 2026-11-30 · **Karar veren:** agent (1-3), Levent (4-7) · **Öneren:** agent
 
 ## Bağlam
@@ -90,4 +90,18 @@ Yeni tablo `nutrition.food_name` (K-1287, göç). Önce/sonra sonuçları bu ADR
   fluid", "egg" → "Egg, yolk, dried", "bread" → "Bread, egg"); en isabet@1 51 → 49. Genel gıdalara temiz görünen ad (K-1287, #4) bu sırayı düzeltir; marka kuralı
   onunla birlikte gelir.
 - **Bağımsız inceleme (Codex):** 6 bulgu, hepsi düzeltildi (eski katlama yolunda bilinen kelime; puanlayıcı markayı, Türkçe olmayan adı ve türetilmiş ürünü isabet sayıyordu).
+
+## Ek 2 · Levent'in kararları (30 Kas 2026)
+- **#4 Adlar:** "Evet, kendi sözlüğümüz": genel gıdalara Türkçe ad + eş adlar ve temiz İngilizce görünen ad, Wikidata (CC0) denetimiyle. K-1287.
+- **#5 İngiltere → ülke paketi standardı.** Levent: "hitap ettiğimiz ülkelerce bu işi olabildiğince standarta oturtmak gerekli; marketing stratejimizi de buna
+  göre güdebiliriz, o nedenle kritik." Okuma (agent): her pazar aynı katmanlarla açılır ve aynı ölçütle ölçülür:
+  1. **Ulusal genel gıda kaynağı**, lisansı ürüne uygun olan (ABD USDA FDC; İngiltere CoFID 2021, OGL v3.0; Türkiye kendi adlarımız USDA genelleri üstünde + Türk
+     ev yemekleri, TürKomp yok; sonraki ülkeler Ek'teki tablodan: DE BLS, FR Ciqual, DK Frida, CA CNF, AU AUSNUT).
+  2. **Open Food Facts ülke alt kümesi** (barkod, market ürünleri; bugünkü TR/US hattı, `off-<ülke>:` kimliği, `OFF_<ÜLKE>` kaydı).
+  3. **Yerel ad sözlüğü** (`data/foods/names.<dil>.csv`: görünen ad + eş adlar, Wikidata denetimi) ve dil ile bölge eşlemesi (`FoodRegion`).
+  4. **Ülke değerlendirme seti** (o ülkenin yaygın 50 sorgusu, aynı araç) ve aynı hedef: isabet@1 ≥ %90, ilk sonuç yerel adlı ≥ %80.
+  Bir ülke dört katman tamamlanmadan "destekleniyor" sayılmaz; mağaza ve pazarlama metni yalnız tamamlanmış ülke için yerel yemek kapsamından söz eder.
+  İlk uygulama İngiltere (K-1288); ABD ve Türkiye eksik katmanları (3 ve 4) K-1287 ile tamamlar.
+- **#6 ODbL:** "Evet, dosyaları sun". K-1289.
+- **#7 TürKomp:** bırakıldı.
 
