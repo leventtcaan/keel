@@ -5,7 +5,19 @@ guncelleme: 2026-11-29
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
 
-## ▶ DEVAM NOKTASI (29 Kas gece — Evre 10 uygulandı: 8 kart PR'da, 1'i birleşti; Levent'in toplu K1 onayı ve 3 kararı bekleniyor)
+## ▶ DEVAM NOKTASI (29 Kas gece — Evre 10 BİTTİ: K-1271…K-1278 birleşti; sıradaki dev build + gezinti, sonra K-1279)
+**Birleşenler:** #872 bel (K-1272) · #870 ölü kod (K-1277) · #869 telefon adım sayacı, ölçüm yokken "Goal 10,000", ana ekran bütçesi 78 (K-1275) ·
+#868 Yemek sekmesi (K-1273) · #871 Health yalnız adım+kilo, eski Apple Health onayı (1-draft) 2 için geçerli (`keel.consent.covers`), gizlilik
+politikasında telefon sayacı (K-1271) · #873 "+" yok, kapılar Bu hafta'nın altında, kardiyo Plan/Bitti Antrenman'da, tek seans kuralı (K-1274) ·
+#874 koç soru satırı (K-1276) · #877 tartı sayacı her hafta, `Decision.evidence` kanıt satırı, öğün hatırlatması öğünü açar (K-1278).
+**Levent kararları (29 Kas):** K1 hepsi onaylı · eski Apple Health onayı geçerli · "Hedef" görünür (77 → 78) · plansız ek kardiyo şimdilik yok
+(kardiyo karara bağlanınca ayrı kart).
+**Gerekli:** yeni dev build (NSMotionUsageDescription, K-1275); sim fixture `evidence` ve `weighInWeek` döndürmüyor (K-1278 karesi yok).
+**Takip (kart açılmadı):** `WeighInWeekApiTests`/`FirstWeeksApiTests` UTC gece yarısından sonraki ilk dakikada kırılıyor (gelecek saat → şimdi−66 sn,
+önceki gün); `MealItems.tsx:91` eski tarifli öğünde /v1/recipes okuyor; `call.tsx` projeksiyon bloğu ve paywall `required` modu ulaşılamaz.
+**Sıradaki:** yeni dev build → simülatörde yeni iskelet gezintisi (Levent) → K-1279 (mağaza görselleri son iskeletle).
+
+## (önceki) ▶ DEVAM NOKTASI (29 Kas gece — Evre 10 uygulandı: 8 kart PR'da, 1'i birleşti; Levent'in toplu K1 onayı ve 3 kararı bekleniyor)
 **PR'lar:** #872 K-1272 bel (BİRLEŞTİ) · #871 K-1271 Health yalnız adım+kilo · #868 K-1273 Yemek sekmesi · #869 K-1275 telefon adım sayacı (adımlar
 `activity-days` ile motora gider, Health varsa tek kaynak; **yeni dev build gerekir**, NSMotionUsageDescription) · #870 K-1277 ölü kod (−4.008 satır) ·
 #873 K-1274 "+" kalkar, kardiyo Plan/Bitti (#868 üstüne) · #874 K-1276 koç soru satırı (#873 üstüne) · #877 K-1278 tartı sayacı her hafta, kanıt satırı

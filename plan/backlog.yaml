@@ -6670,7 +6670,7 @@ tasks:
     module: mobile
     type: fix
     size: M
-    status: todo
+    status: done
     depends_on: []
     why: "ADR-098 (Evre 10, Levent 29 Kas)"
     acceptance:
@@ -6686,7 +6686,7 @@ tasks:
     module: mobile
     type: fix
     size: M
-    status: todo
+    status: done
     depends_on: []
     why: "ADR-098 (Evre 10, Levent 29 Kas)"
     acceptance:
@@ -6702,7 +6702,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: []
     why: "ADR-098 (Evre 10, Levent 29 Kas)"
     acceptance:
@@ -6718,7 +6718,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: [K-1273]
     why: "ADR-098 (Evre 10, Levent 29 Kas)"
     acceptance:
@@ -6735,7 +6735,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: []
     why: "ADR-098 (Evre 10, Levent 29 Kas)"
     acceptance:
@@ -6751,7 +6751,7 @@ tasks:
     module: mobile
     type: feature
     size: S
-    status: todo
+    status: done
     depends_on: [K-1274]
     why: "ADR-098 (Evre 10, Levent 29 Kas)"
     acceptance:
@@ -6766,7 +6766,7 @@ tasks:
     module: mobile
     type: chore
     size: M
-    status: todo
+    status: done
     depends_on: []
     why: "ADR-098 (Evre 10, Levent 29 Kas)"
     acceptance:
@@ -6782,7 +6782,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: [K-1274]
     why: "ADR-098 (Evre 10, Levent 29 Kas)"
     acceptance:

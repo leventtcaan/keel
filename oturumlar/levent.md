@@ -343,4 +343,4 @@
 - takıldım: makine aşırı yüklü (load ~280), ortak node_modules eski; Docker yok, DB testleri CI'da
 - sıradaki: Levent K1 + 3 karar → birleştirme sırası → dev build → K-1279
 - AI: kod gövdeleri Sonnet alt ajan, Opus denetledi, düzeltti, commit/PR yaptı
-
+- (ek, 29 Kas gece) Levent K1 + 3 kararı verdi; eski Apple Health onayı geçerli (covers), "Goal" görünür; 8 PR sırayla yeniden kurulup birleşti. Takip: gece yarısı test kırılganlığı.
