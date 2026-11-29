@@ -5,7 +5,15 @@ guncelleme: 2026-11-29
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
 
-## ▶ DEVAM NOKTASI (29 Kas gece — K-1283 tek ekran PR'da (#890, otomatik birleşmede); sonra 1.0.1 production derlemesi)
+## ▶ DEVAM NOKTASI (29 Kas gece — 1.0.1 SUBMIT'E HAZIR, derleme 13)
+**ASC (ego lite ile denetlendi):** 1.0.1 Prepare for Submission, derleme **13** bağlı (main bed8e337: K-1283 belgeden program dahil). Üç yerel (en-US, en-GB, tr):
+açıklama, anahtar kelime, promosyon, sürüm notu, destek adresi repoyla birebir; 7'şer ekran görüntüsü COMPLETE; ad/alt başlık doğru; gizlilik adresi üç yerelde
+(en-GB, tr boştu, dolduruldu); inceleme notu birebir (belgeden program paragrafı dahil); yaş derecelendirmesi yeni iki soru (flört, konum paylaşımı) "yok" (17+ aynen);
+yayın MANUAL (onaydan sonra Release Levent'te). **Levent:** TestFlight 13 sıfır hesapla 5 dk → Add for Review → Submit for Review.
+**Karar bekleyen (Levent, 31 Oca 2027'ye kadar):** uygulama Çin anakarası dahil 175 bölgede; Çin için güvenlik değerlendirmesi + AIGC beyanı isteniyor (ASC uyarısı).
+Seçenek: Çin'i satıştan çıkarmak ya da belgeleri hazırlamak.
+
+## (önceki) ▶ DEVAM NOKTASI (29 Kas gece — K-1283 tek ekran PR'da (#890, otomatik birleşmede); sonra 1.0.1 production derlemesi)
 **Birleşti:** #885 okuyucu · #886 Swift modülü (PDFKit + Vision) + seçici · #888 biçimler + Ek 2 · #889 tek ekranın modeli (alan başına okundu/çıkarıldı/eksik, kendi hareket addan).
 **#890 (otomatik birleşmede):** Levent'in seçtiği B yönü (ADR-099 Ek 3, gün sekmeleri): şerit, gün çipleri, satırda set/min/maks, ▲▼, "Taşı", kendi hareket soruları,
 not satırı "hareket olarak ekle", gün adı/haftanın günü/gün ekle-sil, hareket ekle. Bulunan hata: kendi hareketin clientId'si UUID değildi (düzeldi, test).
