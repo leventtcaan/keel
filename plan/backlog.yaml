@@ -6853,6 +6853,25 @@ tasks:
     tests: ["jest", "simülatör"]
     refs: ["plan/kararlar/ADR-092-konusan-koc.md", "plan/kararlar/ADR-098-iskelet-ve-veri-durustlugu.md"]
 
+  - id: K-1283
+    title: "Programı belgeden içe aktar: PDF ve fotoğraf, telefonda, önizlemeyle (ADR-099)"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: L
+    status: todo
+    depends_on: []
+    why: "Levent 29 Kas: 1.0.1'de, geçiş ve ikna anı; programını PDF/ekran görüntüsünden okuyan kişi elle kurmak zorunda kalmasın"
+    acceptance:
+      - "Yerel modül (Swift): metinli PDF'ten konumlu sözcükler (PDFKit), görüntü ve taranmış PDF'ten Vision metin tanıma (Türkçe); kurulu Expo SDK 57 ile, yeni paket gerekçeli (K5, K6)"
+      - "Deterministik ayrıştırıcı (TS, saf fonksiyon): gün başlıkları, kart/sütun, satır, NxA-B, Rir, Failure, Rir-Failure, Super Set; kurallar ve hareket eş anlamlıları veri dosyasında (K2); sentetik belge fikstürleriyle jest (Levent'in programının düzeninde, kişi adı ve onun programı repoya girmez)"
+      - "Hareket eşleme: katalog + eş anlamlılar bulanık; eşik altı öneri, eşleşmeyen kendi hareket (test)"
+      - "Önizleme: gün gün satırlar, okunamayan satır işaretli, düzelt ve kaydet; kayıt kendi program yolundan (test)"
+      - "Giriş: onboarding 'kendi programım var' › Belgeden al ve Antrenman › Düzenle (test)"
+      - "Simülatörde örnek belgeyle; Levent kendi PDF'iyle TestFlight'ta"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-099-belgeden-program.md"]
+
   - id: K-1261
     title: "Fotoğraf: istediğin iki günü karşılaştırma ve zaman şeridi abonelikle; çekim, görme, silme ve bugünkü karşılaştırma ücretsiz"
     milestone: M12
