@@ -7,8 +7,9 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 import { createApiClient } from '@/api/client';
-import { consentVersion, grantConsent, HEALTH_POINTS, loadConsents, withdrawConsent } from '@/consent/consents';
+import { consentVersion, coveredVersions, grantConsent, HEALTH_POINTS, loadConsents, withdrawConsent } from '@/consent/consents';
 import { has, t } from '@/copy';
+import tr from '../../../../data/copy/tr.json';
 
 const ROOT = path.resolve(__dirname, '../../../..');
 const BASE = 'https://api.example.test';
@@ -24,6 +25,43 @@ function serverVersions(): Record<string, string> {
   }
   return found;
 }
+
+/** The earlier texts a grant still stands for (application.yml › keel.consent.covers): each lists only texts that asked for more. */
+function serverCovers(): Record<string, string[]> {
+  const lines = fs.readFileSync(path.join(ROOT, 'backend/src/main/resources/application.yml'), 'utf8').split('\n');
+  const at = lines.findIndex((line) => line.trim() === 'covers:');
+  const found: Record<string, string[]> = {};
+  if (at < 0) return found;
+  for (const line of lines.slice(at + 1)) {
+    const match = /^\s+([A-Z_]+): \[(.*)\]$/.exec(line);
+    if (match === null) break;
+    found[match[1]] = match[2].split(',').map((version) => version.trim()).filter((version) => version !== '');
+  }
+  return found;
+}
+
+test('the earlier Apple Health text still stands (Levent, 29 Nov): the new one asks for less, so no one is asked again', () => {
+  expect(serverCovers()).toEqual({ APPLE_HEALTH: ['1-draft'] });
+  expect(coveredVersions('APPLE_HEALTH')).toEqual(['1-draft']);
+  expect(coveredVersions('HEALTH_DATA')).toEqual([]);
+  expect(coveredVersions('THIRD_PARTY_AI')).toEqual([]);
+});
+
+test('a grant to a covered earlier text reads as given, not OUTDATED; any other earlier text is OUTDATED', async () => {
+  const fetch = jest.fn(async () =>
+    new Response(
+      JSON.stringify([
+        { kind: 'APPLE_HEALTH', status: 'GRANTED', textVersion: '1-draft', at: '2026-11-01T00:00:00Z' },
+        { kind: 'HEALTH_DATA', status: 'GRANTED', textVersion: '4', at: '2026-11-01T00:00:00Z' },
+      ]),
+      { status: 200, headers: { 'Content-Type': 'application/json' } },
+    ),
+  );
+  const api = createApiClient({ baseUrl: BASE, accessToken: async () => 't', fetch: fetch as unknown as typeof globalThis.fetch });
+  const states = await loadConsents(api);
+  expect(states.APPLE_HEALTH).toBe('GRANTED');
+  expect(states.HEALTH_DATA).toBe('OUTDATED');
+});
 
 test.each(['HEALTH_DATA', 'APPLE_HEALTH', 'THIRD_PARTY_AI'] as const)('%s: the text the phone shows is the version the server accepts', (kind) => {
   expect(consentVersion(kind)).toBe(serverVersions()[kind]);
@@ -134,4 +172,35 @@ test('a withdrawal is a DELETE of that consent', async () => {
   });
   await withdrawConsent(createApiClient({ baseUrl: BASE, accessToken: async () => 't', fetch }), 'HEALTH_DATA');
   expect(fake.seen).toEqual([{ method: 'DELETE', path: '/v1/consents/HEALTH_DATA', body: null }]);
+});
+
+// K-1271, ADR-098 #4: sleep and active energy are no longer read from Apple Health, so no text says they are, and the
+// consent text is a new version (a yes to version 1-draft was a yes to reading them).
+describe('what Apple Health is read for is what the texts say (K-1271)', () => {
+  const english = () => [
+    t('consent.apple_health.body'),
+    t('settings.consents.why.APPLE_HEALTH'),
+    t('health.jit.reads'),
+    t('permissions.healthRead'),
+  ];
+  const turkish = () => [tr.consent.apple_health.body, tr.settings.consents.why.APPLE_HEALTH, tr.health.jit.reads, tr.permissions.healthRead];
+
+  test.each([
+    ['English', english],
+    ['Turkish', turkish],
+  ])('%s: the consent, the Settings line, the card and the iOS permission text do not name sleep, active energy, workouts or the calorie cut', (_, texts) => {
+    // The sentence about adding your own workouts to Apple Health is the separate write choice, not a read.
+    for (const text of texts().map((one) => one.replace(/(Adding your logged workouts|Kaydettiğin antrenmanları)[^.]*\./, ''))) {
+      expect(text).not.toMatch(/\bsleep\b|active energy|workout|\buyku|aktif enerji|antrenman|calorie cut|kalori kısıtı|definasyon/i);
+    }
+  });
+
+  test('they name what is read: steps and weight', () => {
+    for (const text of english()) expect(text.toLowerCase()).toMatch(/steps.*weight|weight.*steps/);
+  });
+
+  test('a new text is a new version: a yes to 1-draft is asked again', () => {
+    expect(consentVersion('APPLE_HEALTH')).toBe('2');
+    expect(tr.consent.apple_health.version).toBe('2');
+  });
 });

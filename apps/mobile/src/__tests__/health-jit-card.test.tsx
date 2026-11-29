@@ -141,7 +141,7 @@ test('the consent text is there to read before anything is given', async () => {
   expect(screen.getByText(t('consent.apple_health.body'))).toBeOnTheScreen();
 });
 
-test.each(['steps', 'sleep', 'weight', 'active energy', 'workouts'])(
+test.each(['steps', 'weight'])(
   'the card names what the consent reads, in the consent\'s words: %s (review of K-980)',
   async (what) => {
     expect(t('consent.apple_health.body').toLowerCase()).toContain(what);

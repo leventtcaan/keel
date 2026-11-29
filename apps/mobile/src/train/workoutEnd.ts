@@ -4,13 +4,11 @@
  * so the workout and its finish must be on the server: the queue is drained first, and while either is still on the
  * phone the end is pending (nothing is counted here, offline or not). Beside it: the program, for the record's next
  * target (not from a copy kept offline); this week's sessions done of planned (`/v1/consistency` training; none without
- * it); and the energy an Apple Watch measured over the session's window, read only with both health consents (ADR-074
- * #5, K-959): no watch, no number, never a guess. A workout refused by the server, or not on this phone, is failed:
+ * it). No energy is read from Apple Health (K-1271, ADR-098 #4). A workout refused by the server, or not on this phone, is failed:
  * it will never be sent.
  */
 import type { ApiClient } from '@/api/client';
 import type { components } from '@/api/schema';
-import { bothHealthConsents } from '@/health/consent';
 import type { LocalRecord } from '@/sync/store';
 import { mid } from '@/food/single';
 import { load, localDay } from '@/today/today';
@@ -28,7 +26,6 @@ export type WorkoutEnd =
       program: Schemas['Program'] | null;
       programDayId: string | null;
       week: { done: number; planned: number } | null;
-      kcal: number | undefined;
       /** Where today's protein stands (K-1217): the server's budget, eaten as the middle of its range, over the plan's target; none when unread. */
       protein?: { eaten: number; target: number };
       /** The catalog's moves and the user's own, by id: what the summary's exerciseId names. */
@@ -40,8 +37,6 @@ export type EndDeps = {
   queue: { drain(): Promise<void> };
   workoutRecords(): Promise<LocalRecord[]>;
   training: { read(api: ApiClient): Promise<TrainData>; own(api: ApiClient): Promise<Move[]> };
-  health: { readWatchActiveEnergy(from: Date, to: Date): Promise<number | undefined> };
-  consents: { granted(kind: 'HEALTH_DATA' | 'APPLE_HEALTH'): Promise<boolean> };
 };
 
 /** The workout on the server, found by the id it was started with: pending, failed, or its server id and the phone's record of it. */
@@ -82,15 +77,14 @@ export async function loadWorkoutSummary(deps: Pick<EndDeps, 'api' | 'queue' | '
 export async function loadWorkoutEnd(deps: EndDeps, clientId: string): Promise<WorkoutEnd> {
   const found = await findWorkout(deps, clientId);
   if (found.kind !== 'found') return found;
-  const { id, body, ended } = found;
+  const { id, body } = found;
 
-  const [summary, read, own, consistency, kcal, budget] = await Promise.all([
+  const [summary, read, own, consistency, budget] = await Promise.all([
     load(() => deps.api.GET('/v1/workouts/{id}/summary', { params: { path: { id } } })),
     deps.training.read(deps.api as ApiClient).catch(() => null),
     // The user's own moves are named by them; unread, the end is still shown (a catalog name, else the id as before).
     deps.training.own(deps.api as ApiClient).catch((): Move[] => []),
     load(() => deps.api.GET('/v1/consistency')),
-    energy(deps, body.startedAt, ended),
     // The day goes on (K-1217): today's budget, the server's numbers. No consent, no budget, no line.
     load(() => deps.api.GET('/v1/days/{day}/budget', { params: { path: { day: localDay(new Date()) } } })),
   ]);
@@ -103,13 +97,7 @@ export async function loadWorkoutEnd(deps: EndDeps, clientId: string): Promise<W
     programDayId: body.programDayId ?? null,
     // The week's sessions (training), not every action's; without the consistency (no consent: 403), no week.
     week: consistency.state === 'ready' ? { done: consistency.value.training.done, planned: consistency.value.training.planned } : null,
-    kcal,
     ...(budget.state === 'ready' && budget.value.targetProteinG > 0 ? { protein: { eaten: mid(budget.value.eaten.proteinG), target: budget.value.targetProteinG } } : {}),
     moves: movesOf(read, own),
   };
-}
-
-async function energy(deps: EndDeps, startedAt: string, endedAt: string): Promise<number | undefined> {
-  if (!(await bothHealthConsents(deps.consents).catch(() => false))) return undefined;
-  return deps.health.readWatchActiveEnergy(new Date(startedAt), new Date(endedAt)).catch(() => undefined);
 }

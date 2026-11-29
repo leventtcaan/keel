@@ -41,13 +41,12 @@ const mockServices = {
   },
   shareImage: jest.fn(async (_base64: string) => {}),
   shareStory: jest.fn(async (_input: unknown): Promise<string> => 'opened'),
-  // What the end screen also reads (the Watch's energy, K-974): the stickers use none of it, so none may be touched.
+  // What the end screen also reads (the week and the program): the stickers use none of it, so none may be touched.
   queue: { drain: jest.fn(async () => undefined) },
   workoutRecords: jest.fn(async () => [
     { seq: 1, clientId: 'w1', kind: 'workout', parentClientId: null, body: { clientId: 'w1', startedAt: '2026-10-13T08:00:00Z', programDayId: 'day-a' }, state: 'SYNCED', serverId: 'srv-w1', serverBody: null, errorCode: null },
     { seq: 2, clientId: 'f1', kind: 'finish', parentClientId: 'w1', body: { endedAt: '2026-10-13T08:52:00Z' }, state: 'SYNCED', serverId: null, serverBody: null, errorCode: null },
   ]),
-  health: { readWatchActiveEnergy: jest.fn(async () => 310) },
   consents: { granted: jest.fn(async () => true) },
   // The app's own progress photos (K-614): the picker has no way to reach them, and this screen never asks.
   photos: { list: jest.fn(), read: jest.fn() },
@@ -344,14 +343,13 @@ test('the workout is read by the id it came with; the weeks and lifts from the s
   expect(mockServices.training.read).toHaveBeenCalled();
 });
 
-test("the stickers read no health data: with the real reading, the Watch's energy and the consents are never touched, and only what is needed is asked", async () => {
+test("the stickers read no health data: with the real reading, the consents are never touched, and only what is needed is asked", async () => {
   const { loadWorkoutSummary } = jest.requireMock('@/train/workoutEnd') as { loadWorkoutSummary: jest.Mock };
   loadWorkoutSummary.mockImplementationOnce(jest.requireActual<typeof import('@/train/workoutEnd')>('@/train/workoutEnd').loadWorkoutSummary);
   mockAnswers['/v1/workouts/{id}/summary'] = ok((READY as { summary: unknown }).summary);
   await show();
 
   expect(sticker()).toContain(t('programDays.full_body_a.name'));
-  expect(mockServices.health.readWatchActiveEnergy).not.toHaveBeenCalled();
   expect(mockServices.consents.granted).not.toHaveBeenCalled();
   // The summary once, the weeks once, the lifts once: nothing twice.
   expect(mockServices.api.GET.mock.calls.map(([path]) => path).sort()).toEqual(['/v1/consistency', '/v1/training-progress', '/v1/workouts/{id}/summary']);

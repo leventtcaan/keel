@@ -8,21 +8,18 @@
  */
 import { isRunningInExpoGo } from 'expo';
 
-import type { HealthAccess, HealthCardioWorkout, HealthWriteAccess } from './health';
+import type { HealthAccess, HealthWriteAccess } from './health';
 import { healthUnavailable, healthWriteUnavailable } from './health';
-import { healthParams } from './params';
 
 /**
- * What is read: exactly the list the consent text names (en.json › consent.apple_health; ADR-018 §2) — steps, sleep,
- * weight from a scale, active energy (the energy-availability check, U13) and workouts logged in other apps. Nothing
- * else, and nothing written until the separate write toggle (K-412). ADR-018 §4's exclusions are tested.
+ * What is asked: exactly the list the consent text names (en.json › consent.apple_health; ADR-018 §2) — steps and weight
+ * from a scale. Sleep, active energy and workouts are not read: nothing decides on them
+ * (K-1271, ADR-098 #4). Nothing else, and nothing written until the separate write toggle (K-412). ADR-018 §4's
+ * exclusions are tested.
  */
 export const READ_TYPES = [
   'HKQuantityTypeIdentifierStepCount',
-  'HKCategoryTypeIdentifierSleepAnalysis',
   'HKQuantityTypeIdentifierBodyMass',
-  'HKQuantityTypeIdentifierActiveEnergyBurned',
-  'HKWorkoutTypeIdentifier',
 ] as const;
 
 type Sample = {
@@ -30,17 +27,6 @@ type Sample = {
   startDate: Date;
   endDate: Date;
   quantity: number;
-  metadata?: { HKExternalUUID?: unknown };
-  sourceRevision?: { productType?: string };
-};
-// A workout as the installed 16.x library gives it (lib/typescript/types/Workouts.d.ts, WorkoutSample): the duration in
-// seconds (WorkoutProxy.swift serialises HKWorkout.duration with HKUnit.second()).
-type Workout = {
-  uuid: string;
-  workoutActivityType: number;
-  startDate: Date;
-  endDate: Date;
-  duration: { quantity: number };
   metadata?: { HKExternalUUID?: unknown };
 };
 type Statistics = { startDate?: Date; sumQuantity?: { quantity: number } };
@@ -61,11 +47,6 @@ type Kit = {
     intervalComponents: { day: number },
     options: StatisticsOptions,
   ): Promise<readonly Statistics[]>;
-  queryCategorySamples(
-    identifier: string,
-    options: { limit: number; filter: { date: { startDate: Date; endDate: Date } } },
-  ): Promise<readonly { value: number; startDate: Date; endDate: Date }[]>;
-  queryWorkoutSamples(options: { limit: number; filter: { date: { startDate: Date; endDate: Date } } }): Promise<readonly Workout[]>;
 };
 
 // Writing (K-412), the installed 16.x signatures (lib/typescript/healthkit.ios.d.ts): the write permission is asked with
@@ -111,25 +92,6 @@ const markOf = (id: string): Mark => ({ HKExternalUUID: `${MARK}${id}`, HKSyncId
 const isOwn = (sample: Pick<Sample, 'metadata'>) =>
   typeof sample.metadata?.HKExternalUUID === 'string' && sample.metadata.HKExternalUUID.startsWith(MARK);
 
-/**
- * Saved by an Apple Watch: HKSourceRevision.productType names the device that saved the sample, a watch's begins with
- * "Watch" (Apple's example is "watch2,4"). Only a watch measures active energy (ADR-074 #5); the phone's is an estimate.
- */
-const WATCH = /^watch/i;
-const MINUTE_S = 60;
-const CARDIO = new Set(healthParams.cardioWorkoutTypes);
-
-/** Kilocalories a watch measured within [from, to]: samples wholly inside it, so none is counted for two windows. */
-function watchEnergyWithin(samples: readonly Sample[], from: Date, to: Date): number | undefined {
-  const inside = samples.filter(
-    (sample) => WATCH.test(sample.sourceRevision?.productType ?? '') && sample.startDate >= from && sample.endDate <= to,
-  );
-  return inside.length === 0 ? undefined : inside.reduce((kcal, sample) => kcal + sample.quantity, 0);
-}
-
-// HKCategoryValueSleepAnalysis (the installed library's CategoryValueSleepAnalysis): in bed 0, awake 2; asleep is
-// unspecified 1, core 3, deep 4, REM 5.
-const ASLEEP = new Set([1, 3, 4, 5]);
 
 /** The phone's calendar day of a moment, as the API writes a day. */
 const dayOf = (moment: Date) =>
@@ -147,12 +109,6 @@ export function healthKitAccess(load: () => unknown = loadLibrary, inExpoGo: () 
   } catch {
     return healthUnavailable; // no native module in this build
   }
-  const energySamples = (from: Date, to: Date) =>
-    kit.queryQuantitySamples('HKQuantityTypeIdentifierActiveEnergyBurned', {
-      limit: 0,
-      unit: 'kcal',
-      filter: { date: { startDate: from, endDate: to } },
-    });
   return {
     available: true,
     // Apple shows its sheet once; later calls resolve at once with the user's earlier choice (which the app cannot read).
@@ -168,60 +124,25 @@ export function healthKitAccess(load: () => unknown = loadLibrary, inExpoGo: () 
       });
       return samples.filter((sample) => !isOwn(sample)).map((sample) => ({ id: sample.uuid, at: sample.startDate.toISOString(), kg: sample.quantity }));
     },
-    // Steps and active energy as Health's daily sums, days from the phone's local midnight (K-404).
+    // Steps as Health's daily sums (sources not counted twice), days from the phone's local midnight (K-404).
     readDailyTotals: async (from, to) => {
       const midnight = new Date(from.getFullYear(), from.getMonth(), from.getDate());
-      const sums = (identifier: string, unit: string) =>
-        kit.queryStatisticsCollectionForQuantity(
-          identifier,
-          ['cumulativeSum'],
-          midnight,
-          { day: 1 },
-          {
-            unit,
-            filter: { date: { startDate: midnight, endDate: to } },
-          },
-        );
-      const steps = await sums('HKQuantityTypeIdentifierStepCount', 'count');
-      const energy = await sums('HKQuantityTypeIdentifierActiveEnergyBurned', 'kcal');
-      const days = new Map<string, { day: string; steps?: number; activeEnergyKcal?: number }>();
-      const add = (rows: readonly Statistics[], field: 'steps' | 'activeEnergyKcal') => {
-        for (const row of rows) {
-          if (row.startDate === undefined || row.sumQuantity === undefined) continue;
-          const day = dayOf(row.startDate);
-          days.set(day, { ...(days.get(day) ?? { day }), [field]: row.sumQuantity.quantity });
-        }
-      };
-      add(steps, 'steps');
-      add(energy, 'activeEnergyKcal');
-      return [...days.values()];
-    },
-    readSleep: async (from, to) => {
-      const samples = await kit.queryCategorySamples('HKCategoryTypeIdentifierSleepAnalysis', {
-        limit: 0,
-        filter: { date: { startDate: from, endDate: to } },
-      });
-      return samples.map((s) => ({ start: s.startDate.toISOString(), end: s.endDate.toISOString(), asleep: ASLEEP.has(s.value) }));
-    },
-    readWatchActiveEnergy: async (from, to) => watchEnergyWithin(await energySamples(from, to), from, to),
-    // Cardio kinds only (health_cardio_workout_types), never what the app wrote; a workout under a minute is no session.
-    readCardioWorkouts: async (from, to) => {
-      const workouts = (await kit.queryWorkoutSamples({ limit: 0, filter: { date: { startDate: from, endDate: to } } })).filter(
-        (workout) => CARDIO.has(workout.workoutActivityType) && !isOwn(workout) && workout.duration.quantity >= MINUTE_S,
+      const steps = await kit.queryStatisticsCollectionForQuantity(
+        'HKQuantityTypeIdentifierStepCount',
+        ['cumulativeSum'],
+        midnight,
+        { day: 1 },
+        {
+          unit: 'count',
+          filter: { date: { startDate: midnight, endDate: to } },
+        },
       );
-      // Each workout's energy read over its own window: a window of days between workouts holds a day's every sample.
-      const cardio: HealthCardioWorkout[] = [];
-      for (const workout of workouts) {
-        const read: HealthCardioWorkout = {
-          id: workout.uuid,
-          start: workout.startDate.toISOString(),
-          end: workout.endDate.toISOString(),
-          minutes: Math.round(workout.duration.quantity / MINUTE_S),
-        };
-        const kcal = watchEnergyWithin(await energySamples(workout.startDate, workout.endDate), workout.startDate, workout.endDate);
-        cardio.push(kcal === undefined ? read : { ...read, activeEnergyKcal: kcal });
+      const days: { day: string; steps: number }[] = [];
+      for (const row of steps) {
+        if (row.startDate === undefined || row.sumQuantity === undefined) continue;
+        days.push({ day: dayOf(row.startDate), steps: row.sumQuantity.quantity });
       }
-      return cardio;
+      return days;
     },
   };
 }

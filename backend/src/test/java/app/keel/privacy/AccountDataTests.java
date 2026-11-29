@@ -202,6 +202,25 @@ class AccountDataTests {
                 .doesNotContainPattern(JsonNumbers.asValue("12345")).doesNotContain(bystanderSubject, bystander.value().toString());
     }
 
+    @Test
+    void sleepAndActiveEnergyStoredByAnEarlierAppVersionAreStillExportedAndDeleted() throws Exception {
+        // K-1271 (ADR-098 #4): the app no longer reads or sends them, but the server keeps taking them from old versions and
+        // keeps what it holds: the user's export names them, and deleting the account removes the row that holds them.
+        AccountId account = accountWithDataEverywhere();
+        send(account, "PUT", "/v1/activity-days", Map.of("day", "2026-09-29", "steps", 7000, "sleepMinutes", 431, "activeEnergyKcal", 517));
+
+        MvcTestResult result = mvc.get().uri("/v1/account/export").header("Authorization", bearer(account)).exchange();
+
+        assertThat(result).hasStatusOk();
+        Map<String, Object> sections = (Map<String, Object>) JSON.readValue(result.getResponse().getContentAsString(), Map.class).get("sections");
+        Map<String, Object> measurement = (Map<String, Object>) sections.get("measurement");
+        assertThat((List<Map<String, Object>>) measurement.get("activityDays")).anySatisfy(
+                day -> assertThat(day).containsEntry("day", "2026-09-29").containsEntry("sleepMinutes", 431).containsEntry("activeEnergyKcal", 517));
+
+        assertThat(mvc.delete().uri("/v1/account").header("Authorization", bearer(account)).exchange()).hasStatus(202);
+        awaitNoRowsOf(account);
+    }
+
     private void awaitNoRowsOf(AccountId account) throws InterruptedException {
         Instant deadline = Instant.now().plus(PATIENCE);
         Map<String, Integer> left = rowsOf(account);

@@ -9,10 +9,12 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * The version of each consent text the app shows now (K-204). A grant names the version the user saw; only the current
  * one is accepted. The texts are in data/copy/en.json › consent.*; while their version ends in "-draft" they wait for
- * the product owner's approval (ADR-020).
+ * the product owner's approval (ADR-020). `covers` lists, per consent, earlier texts a grant still stands for: texts that
+ * asked for more than the current one (the product owner, 29 Nov: Apple Health 2 reads less than 1-draft, so no one is asked again).
+ * Never the AI consent: its grant names a provider and data.
  */
 @ConfigurationProperties("keel.consent")
-record ConsentProperties(Map<ConsentKind, String> versions, ThirdPartyAi thirdPartyAi) {
+record ConsentProperties(Map<ConsentKind, String> versions, Map<ConsentKind, List<String>> covers, ThirdPartyAi thirdPartyAi) {
 
     /**
      * The AI provider the server sends to, and what it sends (V2, Apple 5.1.2(i)): a consent is to exactly these. Absent
@@ -35,5 +37,14 @@ record ConsentProperties(Map<ConsentKind, String> versions, ThirdPartyAi thirdPa
         }
         return ai().filter(ai -> ai.provider().equals(provider) && dataTypes != null
                 && Set.copyOf(dataTypes).equals(Set.copyOf(ai.dataTypes())) && dataTypes.size() == ai.dataTypes().size()).isPresent();
+    }
+
+    /** Whether a kept grant still stands: to the current text, or to an earlier one the current text covers (never the AI's). */
+    boolean holds(ConsentKind kind, String textVersion, String provider, List<String> dataTypes) {
+        if (current(kind, textVersion, provider, dataTypes)) {
+            return true;
+        }
+        return kind != ConsentKind.THIRD_PARTY_AI && provider == null && dataTypes == null && covers != null
+                && covers.getOrDefault(kind, List.of()).contains(textVersion);
     }
 }

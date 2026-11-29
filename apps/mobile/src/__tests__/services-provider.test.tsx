@@ -53,7 +53,6 @@ jest.mock('@/health/healthKit', () => ({
     requestRead: async () => {},
     readWeights: (from: Date, to: Date) => mockReadWeights(from, to),
     readDailyTotals: async () => [],
-    readSleep: async () => [],
   }),
   healthKitWrite: () => jest.requireActual<typeof import('@/health/health')>('@/health/health').healthWriteUnavailable,
 }));
