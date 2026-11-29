@@ -74,7 +74,8 @@ public final class SearchEvaluation {
         for (int i = 0; i < all.size(); i++) {
             Case c = all.get(i);
             FoodSearchTerms terms = read.get(i);
-            double best = exact.get(i).stream().mapToDouble(f -> score(f, c, terms, scoring, weights)).max().orElse(0);
+            // As FoodStore.search: how well the text answers, the foreign-product penalty left out.
+            double best = exact.get(i).stream().mapToDouble(f -> score(f, c, terms, scoring, weights, false)).max().orElse(0);
             boolean worth = java.util.stream.IntStream.range(0, terms.words().size()).anyMatch(terms::fuzzy);
             if (worth && (exact.get(i).size() < scoring.typoBelowExactHits() || best < scoring.typoWeakScore())) {
                 needTypos.add(i);
@@ -131,9 +132,13 @@ public final class SearchEvaluation {
     }
 
     private static double score(Found f, Case c, FoodSearchTerms terms, FoodScoring.Settings scoring, FoodRanking.Weights weights) {
+        return score(f, c, terms, scoring, weights, true);
+    }
+
+    private static double score(Found f, Case c, FoodSearchTerms terms, FoodScoring.Settings scoring, FoodRanking.Weights weights, boolean penalty) {
         String region = region(c);
         return FoodScoring.score(f.name(), f.brand().isEmpty() ? null : f.brand(), f.source(), region != null && region.equals(f.region()),
-                region != null && "BRANDED".equals(f.source()) && !f.region().isEmpty() && !region.equals(f.region()), terms, scoring, weights);
+                penalty && region != null && "BRANDED".equals(f.source()) && !f.region().isEmpty() && !region.equals(f.region()), terms, scoring, weights);
     }
 
     /** The region the app's search reads for the case: only a region the database has foods for (FoodRegion.KNOWN); "GB" is none today. */

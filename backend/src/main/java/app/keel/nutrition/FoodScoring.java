@@ -68,7 +68,8 @@ final class FoodScoring {
 
     /**
      * {@code foreign}: a product of another region than the searcher's (K-1325, product decision 30 Nov): {@code foreign-product-penalty} whole points off, so it
-     * comes after every food of the user's region and every generic food, and is still found by whoever wants it.
+     * comes after every food of the user's region and every generic food (the user's own logs and stars, added later, may still lift it), and is still
+     * found by whoever names it.
      */
     static double score(String name, String brand, String source, boolean sameRegion, boolean foreign, FoodSearchTerms terms, Settings s,
             FoodRanking.Weights w) {
