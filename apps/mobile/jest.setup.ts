@@ -10,3 +10,11 @@ jest.mock('react-native/Libraries/Components/TextInput/InputAccessoryView', () =
 jest.mock('react-native-worklets', () => ({
   scheduleOnRN: (run: (...args: unknown[]) => void, ...args: unknown[]) => run(...args),
 }));
+// The phone's notifications (K-1278): the root layout follows taps on reminders (useOpenOnTap); under Jest no tap exists. The tests of
+// the notifications themselves mock the library with what they check (device-notifications.test.ts, meal-reminder-opens.test.ts).
+jest.mock('expo-notifications', () => ({
+  ...jest.requireActual('expo-notifications'),
+  getLastNotificationResponse: () => null,
+  clearLastNotificationResponse: () => undefined,
+  addNotificationResponseReceivedListener: () => ({ remove: () => undefined }),
+}));

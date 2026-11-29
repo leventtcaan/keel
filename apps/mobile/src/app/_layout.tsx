@@ -6,6 +6,7 @@ import { Appearance, StyleSheet, View } from 'react-native';
 
 import { activeLocale, subscribeLocale } from '@/copy/locales';
 import { GuideProvider } from '@/guide/GuideProvider';
+import { useOpenOnTap } from '@/notifications/useOpenOnTap';
 import { previousScreenName, pushedScreen } from '@/navigation/pushed';
 import { SavedBanner, SavedProvider } from '@/saved/saved';
 import { ProgramChangesListener } from '@/train/ProgramChangesListener';
@@ -39,6 +40,8 @@ function AppStack() {
   const onboarding = useOnboarding();
   // A pushed screen has the system header with its back button, named for the screen before it (ADR-070 Ek 2 #4).
   const pushed: PushedOptions = ({ route, navigation }) => pushedScreen(color, previousScreenName(navigation.getState(), route.key));
+  // A tap on a reminder opens what it is about (K-1278): the meal reminder, meal logging on its slot; only once the tabs are there.
+  useOpenOnTap(signedIn && onboarding === 'done');
   // Mounted only once the services are ready (ServicesProvider renders nothing before).
   useEffect(() => {
     void SplashScreen.hideAsync();

@@ -60,21 +60,33 @@ class WeekLogs {
         this.meals = meals;
     }
 
+    /** The window's count and what its weeks did of sessions and weigh-ins (K-1278): one read of the logs, one set of tallies. */
+    record Counted(Optional<Consistency.WindowCount> count, Optional<StoredSnapshot.Kinds> kinds) {
+    }
+
     /**
      * Done of planned over the decision window's weeks (its ratio the adherence, K-526); empty when nothing was planned in them. Protein days are judged
      * against the protein at {@code bodyweight}; without one they are not judged.
      */
     Optional<Consistency.WindowCount> adherence(AccountId account, ProfileFacts profile, LocalDate today, CallStore.Plan plan, Optional<BigDecimal> bodyweight,
             int ageYears, Parameters parameters) {
+        return counted(account, profile, today, plan, bodyweight, ageYears, parameters).count();
+    }
+
+    /** The same window, with the sessions and weigh-ins it counted kept beside the ratio (K-1278); none where no ratio was made. */
+    Counted counted(AccountId account, ProfileFacts profile, LocalDate today, CallStore.Plan plan, Optional<BigDecimal> bodyweight,
+            int ageYears, Parameters parameters) {
         List<LocalDate> weeks = WeekTallies.weeks(today, parameters.wholeNumber(ParameterKey.DECISION_WINDOW_DAYS), plan.phaseStart());
         if (weeks.isEmpty()) {
-            return Optional.empty();
+            return new Counted(Optional.empty(), Optional.empty());
         }
         WeekTallies.Logs logs = logs(account, profile, weeks.getFirst(), weeks.getLast().plusWeeks(1).minusDays(1), bodyweight);
         // Weeks under a declared state and the ladder's weeks off are left out, as in consistency (K-516, K-1023, ADR-040 Ek 1); a window
         // left with nothing asked has no adherence.
-        return WeekTallies.adherence(logs, restWeeks(account, paused(account,
-                WeekTallies.of(weeks, logs, asked(account, profile, plan, bodyweight, ageYears, parameters)), today)));
+        List<WeekTally> tallies = restWeeks(account, paused(account,
+                WeekTallies.of(weeks, logs, asked(account, profile, plan, bodyweight, ageYears, parameters)), today));
+        Optional<Consistency.WindowCount> count = WeekTallies.adherence(logs, tallies);
+        return new Counted(count, count.isPresent() ? WeekTallies.kinds(tallies) : Optional.empty());
     }
 
     /**

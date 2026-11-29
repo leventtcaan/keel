@@ -20,7 +20,7 @@ const NUMBER = (n: number) => formatNumber(n);
  * The pace as a weight in the user's units with its sign as read (ADR-029): the server's kilograms are shown once, rounded
  * to what the screen shows, so a pound screen never says a kilogram. A pace that rounds to nothing carries no sign.
  */
-function pace(kgPerWeek: number, units: UnitSystem): string {
+export function pace(kgPerWeek: number, units: UnitSystem): string {
   const weight = formatWeight(Math.abs(kgPerWeek), units);
   return kgPerWeek < 0 && weight !== formatWeight(0, units) ? `-${weight}` : weight;
 }

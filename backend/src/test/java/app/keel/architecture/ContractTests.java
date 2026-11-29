@@ -366,6 +366,20 @@ class ContractTests {
     }
 
     @Test
+    void aCallsEvidenceIsTheCountsItKeptAndTheTrendItRead() throws IOException {
+        // K-1278 (ADR-098 #5): the numbers under a call that changes nothing, from the server (U1); optional (U3).
+        Map<String, Object> schemas = schemas();
+        Map<String, Object> evidence = map(schemas.get("DecisionEvidence"));
+
+        assertThat(map(properties(map(schemas.get("Decision"))).get("evidence")).get("$ref")).isEqualTo("#/components/schemas/DecisionEvidence");
+        assertThat(list(map(schemas.get("Decision")).get("required"))).doesNotContain("evidence");
+        assertThat(properties(evidence).keySet()).containsExactlyInAnyOrder("sessionsDone", "sessionsPlanned", "weighIns", "kgPerWeek", "weeks");
+        assertThat(list(evidence.get("required"))).containsExactlyInAnyOrder("sessionsDone", "sessionsPlanned", "weighIns");
+        assertThat(map(properties(map(schemas.get("Consistency"))).get("weighInWeek")).get("$ref")).isEqualTo("#/components/schemas/WeighInWeek");
+        assertThat(list(map(schemas.get("Consistency")).get("required"))).doesNotContain("weighInWeek");
+    }
+
+    @Test
     void aStartingWeightIsAMoveAndItsLoad() throws IOException {
         // ADR-072 #5: the move's id and a load in kg; the answer is the program with it as the first target.
         Map<String, Object> put = map(map(map(contract().get("paths")).get("/v1/program/starting-weights")).get("put"));

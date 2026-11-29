@@ -171,6 +171,8 @@ class DecisionController {
         // The period's weight change (K-988): only with enough weigh-ins either end; the app writes the sentence.
         consistency.weightChange().ifPresent(change -> view.put("weightChange", Map.of("kg", change.kg(), "direction", change.direction(), "since",
                 consistency.since())));
+        // The weigh-ins the next call reads, every week after the first call (K-1278, ADR-098 #5): the engine's own block, as FirstWeeks has it before.
+        decisions.weighInWeek(account).map(FirstWeeksController.WeighInWeekView::of).ifPresent(block -> view.put("weighInWeek", block));
         view.put("record", Map.of("onTrackWeeks", now.record().onTrackWeeks(), "countedWeeks", now.record().countedWeeks(),
                 "currentRun", now.record().currentRun(), "forgivenWeeks", now.record().forgivenWeeks()));
         // The weeks over, oldest first, for the 12 weeks grid (K-1016): states from the record's own walk.
@@ -243,6 +245,8 @@ class DecisionController {
         decisions.observationDays(call).ifPresent(days -> view.put("observationDays", days));
         // What it changed, old to new, from the plan before and after it (K-1000); a hold of the load, the move it changes (K-1009).
         view.put("changes", decisions.changes(call));
+        // The numbers it read, for the line under a call that changes nothing (K-1278).
+        decisions.evidence(call).ifPresent(evidence -> view.put("evidence", evidence));
         view.put("reasons", decisions.withFacts(call, castReasons(view.get("reasons"))));
         return view;
     }

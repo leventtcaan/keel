@@ -22,6 +22,7 @@ import { formatWeight, unitOf, weightInput, weightNumber } from '@/units/units';
 import { appliedSave, applyCall, callFace, declineCall } from '@/today/call';
 import { ChangeRows } from '@/today/ChangeRows';
 import { changeRows } from '@/today/callChanges';
+import { callEvidence } from '@/today/callEvidence';
 import { callReasons } from '@/today/callReasons';
 import { SourceMark } from '@/today/SourceMark';
 import { useWeek1 } from '@/today/useWeek1';
@@ -230,6 +231,14 @@ export default function CallScreen() {
           <Text style={[styles.small, { color: color.decisionTextSecondary }]}>{t(`callScreen.${face.foot}`)}</Text>
         </View>
       );
+    // What a call that changes nothing read, in the server's numbers (K-1278, ADR-098 #5): one line under it.
+    const evidenceText = callEvidence(decision, units);
+    const evidence =
+      evidenceText === null ? null : (
+        <Text testID="call-evidence" style={[styles.small, { color: color.textSecondary }]}>
+          {evidenceText}
+        </Text>
+      );
     const waitsDays = decision.observationDays;
     const reasons = callReasons(decision, units)
       .slice(0, waitsDays === undefined ? REASONS_SHOWN : REASONS_SHOWN - 1)
@@ -315,6 +324,7 @@ export default function CallScreen() {
             {foot}
           </DecisionBlock>
         </Animated.View>
+        {evidence}
         {chart}
         {changes.length === 0 ? null : heading('callScreen.section.change')}
         <ChangeRows rows={changes} />

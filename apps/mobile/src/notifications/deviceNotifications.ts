@@ -40,7 +40,8 @@ export function deviceNotifications(): NotificationAccess {
       for (const reminder of reminders) {
         await Notifications.scheduleNotificationAsync({
           identifier: `${PREFIX}${reminder.id}`,
-          content: { title: reminder.title, body: reminder.body },
+          // `opens` rides as the notification's data: a tap reads it (openOnTap.ts).
+          content: { title: reminder.title, body: reminder.body, ...(reminder.opens === undefined ? {} : { data: { opens: reminder.opens } }) },
           trigger: triggerOf(reminder.when),
         });
       }

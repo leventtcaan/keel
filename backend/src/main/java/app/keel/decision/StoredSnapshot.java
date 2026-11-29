@@ -63,22 +63,36 @@ record StoredSnapshot(LocalDate today, Sex sex, Phase phase, LocalDate planStart
     record Answered(CheckIn.Look look, CheckIn.Training training, CheckIn.Recovery recovery, CheckIn.Waist waist, BigDecimal adherence,
             CheckIn.Appetite appetite, @JsonInclude(JsonInclude.Include.NON_NULL) Integer adherenceDone,
             @JsonInclude(JsonInclude.Include.NON_NULL) Integer adherencePlanned, @JsonInclude(JsonInclude.Include.NON_NULL) Integer waistSpanDays,
-            @JsonInclude(JsonInclude.Include.NON_NULL) CheckIn.Week1Feel week1Feel) {
+            @JsonInclude(JsonInclude.Include.NON_NULL) CheckIn.Week1Feel week1Feel, @JsonInclude(JsonInclude.Include.NON_NULL) Kinds kinds) {
+
+        /** Without the counts by kind: a call kept before K-1278, or one that counted none. */
+        Answered(CheckIn.Look look, CheckIn.Training training, CheckIn.Recovery recovery, CheckIn.Waist waist, BigDecimal adherence,
+                CheckIn.Appetite appetite, Integer adherenceDone, Integer adherencePlanned, Integer waistSpanDays, CheckIn.Week1Feel week1Feel) {
+            this(look, training, recovery, waist, adherence, appetite, adherenceDone, adherencePlanned, waistSpanDays, week1Feel, null);
+        }
 
         Answered(CheckIn.Look look, CheckIn.Training training, CheckIn.Recovery recovery, CheckIn.Waist waist, BigDecimal adherence,
                 CheckIn.Appetite appetite, Integer adherenceDone, Integer adherencePlanned, Integer waistSpanDays) {
-            this(look, training, recovery, waist, adherence, appetite, adherenceDone, adherencePlanned, waistSpanDays, null);
+            this(look, training, recovery, waist, adherence, appetite, adherenceDone, adherencePlanned, waistSpanDays, null, null);
         }
 
         Answered(CheckIn.Look look, CheckIn.Training training, CheckIn.Recovery recovery, CheckIn.Waist waist, BigDecimal adherence,
                 CheckIn.Appetite appetite) {
-            this(look, training, recovery, waist, adherence, appetite, null, null, null, null);
+            this(look, training, recovery, waist, adherence, appetite, null, null, null, null, null);
         }
 
         Answered(CheckIn.Look look, CheckIn.Training training, CheckIn.Recovery recovery, CheckIn.Waist waist, BigDecimal adherence,
                 CheckIn.Appetite appetite, Integer adherenceDone, Integer adherencePlanned) {
-            this(look, training, recovery, waist, adherence, appetite, adherenceDone, adherencePlanned, null, null);
+            this(look, training, recovery, waist, adherence, appetite, adherenceDone, adherencePlanned, null, null, null);
         }
+    }
+
+    /**
+     * What the weeks the call counted did of two kinds of action, as the window counted them (K-1278): the days a session was done of
+     * the sessions planned, and the days weighed of the weigh-ins asked (done is what happened, an extra counts). Kept with the call;
+     * null for a call kept before, never made up from the ratio.
+     */
+    record Kinds(int sessionsDone, int sessionsPlanned, int weighInsDone, int weighInsPlanned) {
     }
 
     record Body(int ageYears, int heightCm) {
@@ -107,6 +121,11 @@ record StoredSnapshot(LocalDate today, Sex sex, Phase phase, LocalDate planStart
      * the days the waist readings the call read spanned (K-603).
      */
     static StoredSnapshot of(Snapshot snapshot, Optional<Consistency.WindowCount> adherenceCount, OptionalInt waistSpanDays) {
+        return of(snapshot, adherenceCount, waistSpanDays, Optional.empty());
+    }
+
+    /** With the counts by kind the same window was made of (K-1278). */
+    static StoredSnapshot of(Snapshot snapshot, Optional<Consistency.WindowCount> adherenceCount, OptionalInt waistSpanDays, Optional<Kinds> kinds) {
         CheckIn in = snapshot.checkIn();
         adherenceCount.ifPresent(count -> {
             if (in.adherence().map(ratio -> ratio.compareTo(count.ratio()) != 0).orElse(true)) {
@@ -121,7 +140,7 @@ record StoredSnapshot(LocalDate today, Sex sex, Phase phase, LocalDate planStart
                 new Answered(in.look(), in.training(), in.recovery(), in.waist(), in.adherence().orElse(null), in.appetite(),
                         adherenceCount.map(Consistency.WindowCount::done).orElse(null), adherenceCount.map(Consistency.WindowCount::planned).orElse(null),
                         waistSpanDays.isPresent() ? waistSpanDays.getAsInt() : null,
-                        in.week1Feel() == CheckIn.Week1Feel.UNKNOWN ? null : in.week1Feel()),
+                        in.week1Feel() == CheckIn.Week1Feel.UNKNOWN ? null : in.week1Feel(), kinds.orElse(null)),
                 snapshot.profile().map(profile -> new Body(profile.ageYears(), profile.heightCm())).orElse(null),
                 snapshot.observingMaintenance(), snapshot.phaseStart(),
                 snapshot.training().map(training -> new Training(training.stalledSessions(), training.weeksLoadHeld(), training.monthsStalled(),

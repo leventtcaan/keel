@@ -489,6 +489,13 @@
     "keepError": "Değişmedi: bizim tarafta bir sorun oldu. Biraz sonra tekrar dene.",
     "failed": "Karar yüklenemedi. Bağlantını kontrol et.",
     "retry": "Tekrar dene",
+    "evidence": {
+      "sessions": { "one": "{done}/{planned} antrenman", "other": "{done}/{planned} antrenman" },
+      "weighIns": { "one": "{count} tartı", "other": "{count} tartı" },
+      "pace": "haftada {kgPerWeek}",
+      "line": "{sessions}, {weighIns}, {pace}",
+      "lineCounts": "{sessions}, {weighIns}"
+    },
     "observation": "Beslenme ve kilo {days}. güne kadar bekler.",
     "week1": {
       "soundsRight": "Uygun görünüyor",

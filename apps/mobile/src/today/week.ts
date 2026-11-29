@@ -125,8 +125,10 @@ export function heroOf(data: TodayData): Hero {
   }
   if (data.state?.state === 'ready') return { kind: 'paused' };
   const { decision } = data;
-  // The week's weigh-ins while no call has read the scale (ADR-089 Ek 1): on the call that closes week 1 as on "Your start".
-  const weighInWeek = data.firstWeeks?.state === 'ready' ? data.firstWeeks.value.weighInWeek : undefined;
+  // The week's weigh-ins (ADR-089 Ek 1, every week since K-1278): on a call as on "Your start".
+  // After the first call the consistency has the block every week (K-1278, ADR-098 #5); before it, the first weeks have it.
+  const weighInWeek =
+    (data.consistency.state === 'ready' ? data.consistency.value.weighInWeek : undefined) ?? (data.firstWeeks?.state === 'ready' ? data.firstWeeks.value.weighInWeek : undefined);
   const counter = weighInWeek === undefined ? {} : { weighInWeek };
   if (decision.state === 'ready') return { kind: 'call', decision: decision.value, declined: decision.value.application.state === 'DECLINED', ...counter };
   // A call the account has not unlocked (ADR-091 Ek 1): ready, nothing of what it says.

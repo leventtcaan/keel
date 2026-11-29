@@ -72,6 +72,21 @@ class ConsistencyApiTests {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void theBlockTheNextCallReadsIsThereEveryWeekAfterTheFirstCall() throws Exception {
+        // K-1278 (ADR-098 #5): the weigh-in counter goes on past the first weeks; the engine's own block, from the minimum it needs.
+        AccountId account = afterTheFirstCall();
+        send(account, "POST", "/v1/weigh-ins", Map.of("clientId", UUID.randomUUID(), "measuredAt", Instant.now().minusSeconds(1).toString(),
+                "kg", 82.0, "source", "MANUAL"));
+
+        Map<String, Object> block = (Map<String, Object>) read(get(account)).get("weighInWeek");
+
+        assertThat(block).containsKeys("from", "to", "weighedDays", "needed");
+        assertThat((List<String>) block.get("weighedDays")).containsExactly(LocalDate.now(ISTANBUL).toString());
+        assertThat((int) block.get("needed")).isGreaterThanOrEqualTo(1);
+    }
+
+    @Test
     void onlyAWorkoutWithAWorkingSetIsASessionDone() throws Exception {
         // K-431 (ADR-037 #39): a workout opened and left, or only warmed up in, is not a session done.
         AccountId account = afterTheFirstCall();

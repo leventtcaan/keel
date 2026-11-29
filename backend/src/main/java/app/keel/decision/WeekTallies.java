@@ -89,6 +89,21 @@ final class WeekTallies {
         return nothingLogged ? Optional.empty() : Consistency.windowCount(tallies);
     }
 
+    /**
+     * The sessions and the weigh-ins the window's weeks asked and got (K-1278), paused weeks left out as in the count: what happened
+     * (an extra weigh-in is a weigh-in), kept beside the ratio. Empty when no week counts or neither was asked.
+     */
+    static Optional<StoredSnapshot.Kinds> kinds(List<WeekTally> tallies) {
+        List<WeekTally> counted = tallies.stream().filter(week -> !week.paused()).toList();
+        int sessionsPlanned = counted.stream().mapToInt(week -> week.training().planned()).sum();
+        int weighInsPlanned = counted.stream().mapToInt(week -> week.weighIns().planned()).sum();
+        if (sessionsPlanned == 0 && weighInsPlanned == 0) {
+            return Optional.empty();
+        }
+        return Optional.of(new StoredSnapshot.Kinds(counted.stream().mapToInt(week -> week.training().done()).sum(), sessionsPlanned,
+                counted.stream().mapToInt(week -> week.weighIns().done()).sum(), weighInsPlanned));
+    }
+
     /** One tally per week given, every week passed even with nothing logged (K-111: missing is not empty). */
     static List<WeekTally> of(List<LocalDate> weeks, Logs logs, Plan plan) {
         return weeks.stream().map(week -> {

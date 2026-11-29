@@ -17,13 +17,15 @@ import type { components } from '@/api/schema';
 import { t } from '@/copy';
 
 import { type MealRhythm, mealMoments } from './mealRhythm';
+import type { Opens } from './openOnTap';
 import { notificationParams as P } from './params';
 
 export type Schedule = components['schemas']['Schedule'];
 export type ReminderKind = 'training' | 'check_in' | 'quiet' | 'meal' | 'walk';
 /** Weekly: the phone's calendar, weekday 1 = Sunday … 7 = Saturday (expo-notifications' WeeklyTriggerInput). Once: a moment. */
 export type ReminderTime = { weekday: number; hour: number; minute: number } | { at: Date };
-export type Reminder = { id: string; kind: ReminderKind; when: ReminderTime; title: string; body: string };
+/** `opens`: where a tap on it goes (K-1278): the meal reminder opens meal logging on its slot; the others open the app as before. */
+export type Reminder = { id: string; kind: ReminderKind; when: ReminderTime; title: string; body: string; opens?: Opens };
 /**
  * Where the first call stands (K-992, ADR-077 Ek 2), from the server's FirstWeeks: its day still to come (`firstCallOn`);
  * `weekly`, made or the first weeks over (and what an account kept nothing of before K-992 counts as); `off`, no calls at
@@ -207,7 +209,7 @@ export function planReminders({ schedule: kept, programDays, cue, lastOpened, no
   if (mealsOff !== true) {
     for (const { slot, at, day } of mealMoments(meals ?? null, now)) {
       if (until !== null && day <= until) continue;
-      plan.push({ id: `meal-${day}-${slot}`, kind: 'meal', when: { at }, title: t('reminders.meal.title', { slot: t(`food.slot.${slot}`) }), body: t('reminders.meal.body') });
+      plan.push({ id: `meal-${day}-${slot}`, kind: 'meal', when: { at }, title: t('reminders.meal.title', { slot: t(`food.slot.${slot}`) }), body: t('reminders.meal.body'), opens: { pathname: '/meal', slot } });
     }
   }
 

@@ -1557,8 +1557,8 @@ export interface paths {
          *     just over is week 5 to 8 (G2 K-63), `risk` lists that week's signals, each with its source — any one is a risk,
          *     none weighed; empty when none, or when the week was paused (a declared state, the ladder's week off). Week 9 is
          *     open for week 8's risk alone, without words. `firstCallOn` until the first call is made: the day the plan, the
-         *     paywall and Today name for it. `weighInWeek` (ADR-089) until a call has read the scale: this check-in week's weigh-ins
-         *     against what the next call needs. NOT_FOUND once the flow is over. Health data: CONSENT_REQUIRED
+         *     paywall and Today name for it. `weighInWeek` (ADR-089): this check-in week's weigh-ins
+         *     against what the next call needs (every week of the flow, K-1278; GET /v1/consistency has it after the first call). NOT_FOUND once the flow is over. Health data: CONSENT_REQUIRED
          *     without the HEALTH_DATA consent; CONFLICT without a profile. It never changes a call (U1).
          */
         get: operations["getFirstWeeks"];
@@ -3578,6 +3578,7 @@ export interface components {
              */
             paused?: boolean;
             weightChange?: components["schemas"]["WeightChange"];
+            weighInWeek?: components["schemas"]["WeighInWeek"];
             /** @description Weeks over since the first call; a week is on track at on_track_min_ratio (K-111). Never reset. */
             record: {
                 onTrackWeeks: number;
@@ -3688,12 +3689,28 @@ export interface components {
              *     each change also says `inForce`: the value the plan follows now (last week's, the plan before the call).
              */
             changes: components["schemas"]["DecisionChange"][];
+            evidence?: components["schemas"]["DecisionEvidence"];
             /**
              * @description On the call that closes the first week only (ADR-077 #4, K-1000): the days the scale is watched before the first
              *     calorie call (the engine's maintenance_observation_days for the user's sex), for "Food and weight wait until day
              *     N". Absent on every other call.
              */
             observationDays?: number;
+        };
+        /**
+         * @description The numbers a call read, for the one line under a call that changes nothing (K-1278, ADR-098 #5): over the weeks its
+         *     decision window counted, the sessions done of the planned and the days weighed, and the weight's change a week with the
+         *     weeks it read. From the call's own kept data; the server says the numbers, the app the words (U1). Absent on a call kept
+         *     before the counts (U3). `kgPerWeek` and `weeks` are absent when the call read no weight window.
+         */
+        DecisionEvidence: {
+            sessionsDone: number;
+            sessionsPlanned: number;
+            /** @description The days weighed over those weeks (an extra weigh-in on a day is the day's one). */
+            weighIns: number;
+            /** @description A tenth of a kilogram, negative is down. */
+            kgPerWeek?: number;
+            weeks?: number;
         };
         /**
          * @description One target a call moves (K-1000). `what` names it; `before`, `after` and `inForce` carry its value in the field of
@@ -3964,10 +3981,9 @@ export interface components {
         };
         /**
          * @description This check-in week's weigh-ins against what the next call needs (ADR-089 #1): the engine's own block, the seven days
-         *     that end on the day of the next call, and which of them have a weigh-in. Present only while the account has no call
-         *     yet or its latest call is "no decision yet" (the first read of the scale is still ahead; the call that closes the
-         *     first week reads sessions, not the scale, and does not end it); absent once a call has read the weight. The phone
-         *     shows the count and the date and works none of it out (U1).
+         *     that end on the day of the next call, and which of them have a weigh-in. Present every week for an account with the
+         *     health data consent (K-1278, ADR-098 #5): the count goes on after a call has read the scale and starts again with the
+         *     next call's block. The phone shows the count and the date and works none of it out (U1).
          */
         WeighInWeek: {
             /**

@@ -162,7 +162,7 @@ class DecisionService {
         // the estimate a plan without a target would get.
         CallStore.Plan plan = calls.plan(account).map(existing -> withEstimate(existing, week)).orElseGet(() -> firstPlan(week));
         // What the set log reads of training and recovery is what the data says (K-1218): where it reads, the question is not asked.
-        CheckIn dataSays = TrainingTrend.withLog(dataSays(week, counted(account, week, plan)), trainingLog(account, week));
+        CheckIn dataSays = TrainingTrend.withLog(dataSays(week, counted(account, week, plan).count()), trainingLog(account, week));
         Optional<TrainingStatus> training = training(account, week);
         // The cycle question first, outside the budget: a safety question (V4, ADR-020 L-1), asked in the low energy band —
         // and after a hard stop, when this week's call, on the data or on the answers asked for, would open a deficit
@@ -239,7 +239,8 @@ class DecisionService {
         if (answers.stillSo()) {
             states.stillSo(account, week.today());
         }
-        Optional<Consistency.WindowCount> counted = counted(account, week, plan);
+        WeekLogs.Counted window = counted(account, week, plan);
+        Optional<Consistency.WindowCount> counted = window.count();
         CheckIn dataSays = dataSays(week, counted);
         // Appetite and how the first week felt are the user's answers (K-227, ADR-077 #4): no data says them.
         CheckIn answeredIn = new CheckIn(dataSays.look(), answers.checkIn().training(), answers.checkIn().recovery(), dataSays.waist(),
@@ -257,7 +258,7 @@ class DecisionService {
         boolean full = FreeCalls.full(DecisionPipeline.windowRead(snapshot, week.parameters()), kept);
         boolean held = full && freeCalls.heldBack(enforced, true, freeCallUse.used(account), entitlements.active(account, clock.instant()));
         CallStore.Call call = new CallStore.Call(UUID.randomUUID(), clientId, weekOf, week.today(), clock.instant(), parameters.versionHash(),
-                StoredSnapshot.of(snapshot, counted, week.waistSpanDays()), kept, application(decision));
+                StoredSnapshot.of(snapshot, counted, week.waistSpanDays(), window.kinds()), kept, application(decision));
         if (!calls.keep(account, call, held)) {
             // The same clientId or this week, stored at the same moment by another request.
             return calls.byClient(account, clientId).orElseThrow(() -> new ApiException(ErrorCode.CONFLICT));
@@ -407,8 +408,8 @@ class DecisionService {
     }
 
     /** The window's count from the logs (K-220): its ratio is the adherence the engine reads; its numbers are kept (K-526). */
-    private Optional<Consistency.WindowCount> counted(AccountId account, Week week, CallStore.Plan plan) {
-        return logs.adherence(account, week.profile(), week.today(), plan, bodyweight(account, week), week.body().ageYears(), week.parameters());
+    private WeekLogs.Counted counted(AccountId account, Week week, CallStore.Plan plan) {
+        return logs.counted(account, week.profile(), week.today(), plan, bodyweight(account, week), week.body().ageYears(), week.parameters());
     }
 
     // Today's trend weight, or the last weight known however old (K-216 review).
@@ -704,6 +705,11 @@ class DecisionService {
         }).toList();
     }
 
+    /** The numbers the call read, from its kept data (K-1278, contract Decision.evidence); none for a call kept before them. */
+    Optional<Map<String, Object>> evidence(CallStore.Call call) {
+        return call.snapshot() == null ? Optional.empty() : CallEvidence.of(call.snapshot(), parameters.forSex(call.snapshot().sex()));
+    }
+
     /**
      * What the call changed in the plan, old to new (K-1000), the step target read as the plan holds it (the starting one before
      * any is set), and for a hold of the load the move whose target it changed (K-1009), as kept when the call was applied.
@@ -806,8 +812,8 @@ class DecisionService {
     }
 
     /**
-     * This check-in week's weigh-ins against what the next call needs (ADR-089, contract FirstWeeks.weighInWeek), until a call
-     * has read the scale ({@link WeighInWeekFacts#readTheScale}). The block is the engine's: the seven days ending on the day of
+     * This check-in week's weigh-ins against what the next call needs (ADR-089, contract FirstWeeks.weighInWeek), every week
+     * (K-1278, ADR-098 #5: the count goes on after a call has read the scale; it starts again only when the next call's block does). The block is the engine's: the seven days ending on the day of
      * the next call ({@link #nextCallOn}, the day the Hero names); the days are the ones the call reads — a day's first weigh-in,
      * none imported (ADR-053) — and the plan's start is the one the call judges by, or the first call's day while there is no
      * plan, as the plan the first call starts. It never changes a call (U1).
@@ -816,9 +822,6 @@ class DecisionService {
     Optional<WeighInWeek> weighInWeek(AccountId account) {
         consent.require(account, ConsentKind.HEALTH_DATA);
         ProfileFacts profile = profiles.of(account).orElseThrow(() -> new ApiException(ErrorCode.CONFLICT));
-        if (calls.newestFirst(account, Optional.empty(), 1).stream().findFirst().filter(WeighInWeekFacts::readTheScale).isPresent()) {
-            return Optional.empty();
-        }
         LocalDate today = LocalDate.now(clock.withZone(profile.timeZone()));
         Parameters p = parameters.forSex(Sex.valueOf(profile.sex().name()));
         LocalDate checkIn = nextCallOn(account, profile, today).orElseThrow();
@@ -1046,7 +1049,7 @@ class DecisionService {
         }
         Week week = week(account);
         CallStore.Plan inForce = withEstimate(plan.get(), week);
-        CheckIn dataSays = dataSays(week, counted(account, week, inForce));
+        CheckIn dataSays = dataSays(week, counted(account, week, inForce).count());
         StoredSnapshot.Answered answered = latest.get().snapshot().checkIn();
         CheckIn now = new CheckIn(dataSays.look(), CheckIn.Training.UNKNOWN, answered.recovery(), dataSays.waist(), dataSays.adherence(),
                 answered.appetite());
