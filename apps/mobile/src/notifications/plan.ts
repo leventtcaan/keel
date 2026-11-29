@@ -89,7 +89,19 @@ export type PlanInput = {
    * None: the profile's time, else the default.
    */
   training?: TrainingRhythm | null;
+  /** The user's own training time, minutes after midnight (ADR-120 #4, Your routine); none: learned, else usual. */
+  ownTime?: number | null;
 };
+
+/** Where the training time comes from (ADR-120 #3-#4): the user's own, learned from the sessions, or the usual one (the profile's, else the default). */
+export type TrainingTimeSource = 'yours' | 'learned' | 'usual';
+
+/** The training time the reminder goes by, and where it is from. */
+export function trainingTimeOf(ownTime: number | null | undefined, training: TrainingRhythm | null | undefined, profileTime: string | undefined): { minute: number; source: TrainingTimeSource } {
+  if (ownTime != null) return { minute: ownTime, source: 'yours' };
+  if (training?.minute != null) return { minute: training.minute, source: 'learned' };
+  return { minute: minutesOf(profileTime ?? P.defaultTrainingTime), source: 'usual' };
+}
 
 const WEEKDAYS: Schedule['checkInDay'][] = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
 const MINUTES_A_DAY = 24 * 60;
@@ -142,7 +154,7 @@ function weighInLine(facts: PlanInput['weighInWeek'], firstCall: FirstCall, day:
   return t(missing === 1 ? 'reminders.training.weighIns.one' : 'reminders.training.weighIns.other', { count: missing, day: t(`onboarding.schedule.dayName.${weekday}`) });
 }
 
-export function planReminders({ schedule: kept, programDays, cue, lastOpened, now, muted, mutedUntil, restUntil, firstCall, weighInWeek, meals, mealsOff, walkNudge, training }: PlanInput): Reminder[] {
+export function planReminders({ schedule: kept, programDays, cue, lastOpened, now, muted, mutedUntil, restUntil, firstCall, weighInWeek, meals, mealsOff, walkNudge, training, ownTime }: PlanInput): Reminder[] {
   // The program's weekdays are the training days (one source, ADR-090 Ek 1); the schedule keeps the rest (check-in day, time).
   const schedule: Schedule | null = kept === null ? null : { ...kept, trainingDays: programDays != null && programDays.length > 0 ? programDays : kept.trainingDays };
   if (muted && mutedUntil === null) return [];
@@ -153,9 +165,9 @@ export function planReminders({ schedule: kept, programDays, cue, lastOpened, no
   const offUntil = [restUntil, until].filter((day): day is string => day !== null && day >= dayOf(now)).sort().at(-1) ?? null;
 
   if (schedule !== null) {
-    // The time learned from the sessions (ADR-120 #3), else the one the profile has, else the default: no training reminder was ever
-    // planned for a new user without one (K-1060).
-    const usual = training?.minute ?? minutesOf(schedule.usualTrainingTime ?? P.defaultTrainingTime);
+    // The user's own time, else the one learned from the sessions (ADR-120 #3-#4), else the one the profile has, else the default: no
+    // training reminder was ever planned for a new user without one (K-1060).
+    const usual = trainingTimeOf(ownTime, training, schedule.usualTrainingTime).minute;
     const title = t('reminders.training.title', { minutes: P.trainingLeadMinutes });
     const body = cue?.trim() || t('reminders.training.body');
     // The training days that carry the weigh-in line (ADR-089 Ek 2): a weekly reminder repeats its words every week, so

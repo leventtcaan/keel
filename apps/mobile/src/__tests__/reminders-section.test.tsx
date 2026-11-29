@@ -7,6 +7,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 
 import { t } from '@/copy';
+import { formatTime } from '@/copy/format';
 import { notificationParams as P } from '@/notifications/params';
 import type { NotificationPermission, ReminderSettings } from '@/notifications/reminders';
 import { RemindersSection } from '@/settings/RemindersSection';
@@ -17,6 +18,19 @@ import trCopy from '../../../../data/copy/tr.json';
 
 let mockSettings: ReminderSettings = { enabled: false, cue: '' };
 let mockPermission: NotificationPermission = { granted: false, canAskAgain: true };
+let mockRoutine: { minute: number; source: 'yours' | 'learned' | 'usual'; days: string[] } = { minute: 7 * 60 + 10, source: 'learned', days: ['MONDAY', 'THURSDAY'] };
+// iOS's own time picker (SwiftUI, @expo/ui): a stand-in that shows the time it holds and lets a test pick one.
+jest.mock('@expo/ui/swift-ui', () => {
+  const { Pressable, Text } = jest.requireActual('react-native');
+  return {
+    Host: ({ children }: { children: unknown }) => children,
+    DatePicker: ({ selection, onDateChange, title }: { selection: Date; onDateChange: (d: Date) => void; title: string }) => (
+      <Pressable accessibilityLabel={title} onPress={() => onDateChange(new Date(2026, 0, 1, 19, 15))}>
+        <Text>{`${selection.getHours()}:${selection.getMinutes()}`}</Text>
+      </Pressable>
+    ),
+  };
+});
 const mockListeners = new Set<() => void>();
 const mockChange = (next: Partial<ReminderSettings>) => {
   mockSettings = { ...mockSettings, ...next };
@@ -37,6 +51,10 @@ const mockServices = {
     }),
     turnOff: jest.fn(async () => mockChange({ enabled: false })),
     setCue: jest.fn(async (text: string) => mockChange({ cue: text.trim() })),
+    routine: jest.fn(async () => mockRoutine),
+    setTrainingTime: jest.fn(async (minute: number | null) => {
+      mockRoutine = minute === null ? { ...mockRoutine, minute: 7 * 60 + 10, source: 'learned' } : { ...mockRoutine, minute, source: 'yours' };
+    }),
   },
   report: jest.fn(),
 };
@@ -61,6 +79,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockSettings = { enabled: false, cue: '' };
   mockPermission = { granted: false, canAskAgain: true };
+  mockRoutine = { minute: 7 * 60 + 10, source: 'learned', days: ['MONDAY', 'THURSDAY'] };
   mockListeners.clear();
 });
 
@@ -223,6 +242,30 @@ describe('the routine page (RoutineEditor)', () => {
       expect(t(`settings.reminders.cue.options.${id}`)).not.toMatch(timeWords);
       expect(trCopy.settings.reminders.cue.options[id]).not.toMatch(timeWords);
     }
+  });
+
+  test('when the training reminder comes: the time and the days, and where the time is from (ADR-120 #4)', async () => {
+    await showPage();
+    const time = formatTime(new Date(2026, 0, 1, 7, 10));
+    expect(screen.getByText(t('settings.reminders.time.summary', { time, days: 'Mon, Thu' }))).toBeTruthy();
+    expect(screen.getByText(t('settings.reminders.time.source.learned', { minutes: P.trainingLeadMinutes }))).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t('settings.reminders.time.learn') })).toBeNull();
+  });
+
+  test('a time picked is the user\'s own; then the way back to the learned one is offered', async () => {
+    await showPage();
+    await fireEvent.press(screen.getByLabelText(t('settings.reminders.time.label')));
+    expect(mockServices.reminders.setTrainingTime).toHaveBeenCalledWith(19 * 60 + 15);
+    await act(async () => {});
+    expect(screen.getByText(t('settings.reminders.time.source.yours', { minutes: P.trainingLeadMinutes }))).toBeTruthy();
+    await press(t('settings.reminders.time.learn'));
+    expect(mockServices.reminders.setTrainingTime).toHaveBeenLastCalledWith(null);
+  });
+
+  test('nothing learned yet: said so, with the usual time', async () => {
+    mockRoutine = { minute: 18 * 60, source: 'usual', days: ['MONDAY'] };
+    await showPage();
+    expect(screen.getByText(t('settings.reminders.time.source.usual', { minutes: P.trainingLeadMinutes }))).toBeTruthy();
   });
 
   test('tapping the chosen sentence again clears it', async () => {
