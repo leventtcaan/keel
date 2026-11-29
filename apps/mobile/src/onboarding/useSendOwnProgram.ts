@@ -18,8 +18,13 @@ import { useChoose } from './StepFrame';
 type Schemas = components['schemas'];
 
 export function useSendOwnProgram() {
-  const { api, training, report } = useAppServices();
   const choose = useChoose('ownProgram');
+  return useSaveOwnProgram((program) => choose(broughtProgram(program)));
+}
+
+/** Saves a confirmed own program from onboarding or Train. The caller chooses where to go once it is kept. */
+export function useSaveOwnProgram(onKept: (program: Schemas['Program']) => void) {
+  const { api, training, report } = useAppServices();
   const [saving, setSaving] = useState(false);
   const [problem, setProblem, occurrence] = useProblem();
   // A ref, not state: two taps in one frame both see the state from before either ran.
@@ -32,7 +37,7 @@ export function useSendOwnProgram() {
     setSaving(true);
     setProblem(null);
     try {
-      choose(broughtProgram(await sendWithOwnMoves(api, (move) => training.saved(move), own, build)));
+      onKept(await sendWithOwnMoves(api, (move) => training.saved(move), own, build));
     } catch (error) {
       const name = error instanceof Error ? error.name : 'Unknown';
       report({ name });

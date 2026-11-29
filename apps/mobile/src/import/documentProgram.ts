@@ -10,6 +10,7 @@
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
 import { workoutParams as limits } from '@/train/params';
+import { newClientId } from '@/sync/send';
 import type { Move } from '@/train/trainData';
 
 import rules from '../../../../data/import/document-rules.json';
@@ -49,6 +50,8 @@ export type Blocker =
   | { kind: 'missing'; rowId: string; field: 'move' | 'sets' | 'reps' }
   | { kind: 'ownMissing'; key: string; field: OwnField }
   | { kind: 'emptyDay'; dayId: string }
+  | { kind: 'noName'; dayId: string }
+  | { kind: 'dayFull'; dayId: string }
   | { kind: 'weekdayTwice'; weekday: Weekday }
   | { kind: 'noDay' };
 
@@ -61,7 +64,8 @@ function missing<T>(): Field<T> {
 const ownKey = (id: string) => `row ${id}`;
 
 /** The day a document gave, its rows and their moves: a name the catalog has exactly is read, a close one inferred, any other the user's own. */
-export function buildProgram(document: DocumentRead, catalog: Move[], newId: () => string): DocumentProgram {
+/** `newId`: the screen's ids for days and rows; `clientId`: an own move's id for the server (a UUID, ADR-024). */
+export function buildProgram(document: DocumentRead, catalog: Move[], newId: () => string, clientId: () => string = newClientId): DocumentProgram {
   // A broken line's name is matched as a whole line's is.
   const names = documentNames(document);
   for (const row of document.days.flatMap((day) => day.rows)) {
@@ -79,7 +83,7 @@ export function buildProgram(document: DocumentRead, catalog: Move[], newId: () 
     // A name joined from two lines that is a catalog name exactly is that move: the match is the proof the lines belong together.
     if (typeof sure === 'string') moves[key] = read({ kind: 'catalog', exerciseId: sure });
     else if (typeof near === 'string') moves[key] = { value: { kind: 'catalog', exerciseId: near }, state: 'inferred' };
-    else moves[key] = { value: { kind: 'own', clientId: newId(), own: guessOwnMove(name) }, state: 'inferred' };
+    else moves[key] = { value: { kind: 'own', clientId: clientId(), own: guessOwnMove(name) }, state: 'inferred' };
     return key;
   };
   const rowOf = (row: ReadRow): ProgramRow => {
@@ -196,6 +200,12 @@ export function setWeekday(p: DocumentProgram, dayId: string, weekday: Weekday |
   return withDay(p, dayId, ({ weekday: _was, ...day }) => (weekday === undefined ? day : { ...day, weekday }));
 }
 
+/** A day after the last, by the name given, with no move yet (it waits on one, `blockers`); none past the most a program has. */
+export function addDay(p: DocumentProgram, id: string, name: string): DocumentProgram {
+  if (p.days.length >= limits.programDaysMax) return p;
+  return { ...p, days: [...p.days, { id, name: read(name), rows: [] }] };
+}
+
 export function removeDay(p: DocumentProgram, dayId: string): DocumentProgram {
   return { ...p, days: p.days.filter((day) => day.id !== dayId) };
 }
@@ -203,12 +213,15 @@ export function removeDay(p: DocumentProgram, dayId: string): DocumentProgram {
 const OWN_FIELDS: OwnField[] = ['kind', 'load', 'equipment', 'unilateral'];
 const rowInferred = (p: DocumentProgram, row: MoveRow) => p.moves[row.key]?.state === 'inferred' || row.sets.state === 'inferred' || row.reps.state === 'inferred' || row.effortInferred === true;
 
-/** What saving waits on, in the order the screen shows them. */
+/** What saving waits on, in the order the screen shows them: what the server would refuse (no move, too many, no name, a weekday twice) and what is missing. */
 export function blockers(p: DocumentProgram): Blocker[] {
   if (p.days.length === 0) return [{ kind: 'noDay' }];
   const found: Blocker[] = [];
   for (const day of p.days) {
-    if (!day.rows.some((row) => row.kind === 'move')) found.push({ kind: 'emptyDay', dayId: day.id });
+    const count = day.rows.filter((row) => row.kind === 'move').length;
+    if (count === 0) found.push({ kind: 'emptyDay', dayId: day.id });
+    if (count > limits.programDayMovesMax) found.push({ kind: 'dayFull', dayId: day.id });
+    if ((day.name.value ?? '').trim() === '') found.push({ kind: 'noName', dayId: day.id });
     for (const row of day.rows) {
       if (row.kind !== 'move') continue;
       const field = p.moves[row.key]?.value === undefined ? 'move' : row.sets.value === undefined ? 'sets' : row.reps.value === undefined ? 'reps' : undefined;

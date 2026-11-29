@@ -358,6 +358,7 @@ export default function EditProgramScreen() {
           <ListRow icon="figure.run" label={t('editProgram.cardio.title')} value={cardioLine(program)} navigates onPress={() => open('cardio')} />
         </ListGroup>
         <ListGroup>
+          <ListRow icon="doc.text.viewfinder" label={t('editProgram.documentRow')} detail={t('editProgram.documentRowDetail')} navigates onPress={() => router.push('/program-document')} />
           <ListRow icon="arrow.triangle.2.circlepath" label={t('editProgram.rebuild')} detail={t('editProgram.rebuildRow')} navigates onPress={() => open('rebuild')} />
         </ListGroup>
       </View>
