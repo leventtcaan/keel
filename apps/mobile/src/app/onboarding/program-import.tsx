@@ -104,6 +104,7 @@ export default function ProgramImportStep() {
     void send(
       ownKeys.map((key) => pending.get(key)!),
       (ids) => ownProgram(days, new Map(ownNames.map((name) => [name, ids[ownKeys.indexOf(sameName(name))]]))),
+      known,
     );
   };
 

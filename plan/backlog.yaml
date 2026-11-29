@@ -6895,30 +6895,29 @@ tasks:
     module: nutrition
     type: chore
     size: S
-    status: doing
+    status: done
     depends_on: []
     why: "Levent 30 Kas: 'bal' bal getirmedi. ADR-100 #1: her arama değişikliği önce/sonra aynı setle ölçülür"
     acceptance:
       - "search-eval.json: sorgu, bölge, doğru cevap ve Türkçe ad kalıbı; elle yargılanmış (30 Kas)"
       - "./gradlew foodSearchEval uygulamanın SQL'i (FoodStore.statement) ve sıralamasıyla (FoodScoring, FoodRanking) ölçer; salt okuma; build ve CI'ya girmez"
-      - "Taban ADR-100'de: tr @1 28/50, @3 36/50, Türkçe ad @1 28; en @1 51/52, genel gıda @1 12/52"
+      - "Taban ADR-100'de: tr @1 28/50, @3 34/50, Türkçe ad @1 25; en @1 50/52, genel gıda @1 12/52 (puanlayıcı düzeltmesinden sonra)"
     tests: ["./gradlew compileTestJava", "./gradlew foodSearchEval"]
     refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md"]
 
   - id: K-1286
-    title: "Arama sıralaması: gerçek kelimeye yazım hatası aranmaz, ürün adını tekrarlayan markaya marka puanı yok"
+    title: "Arama sıralaması: genel gıdaların kullandığı kelimeye yazım hatası aranmaz"
     milestone: M12
     module: nutrition
     type: fix
     size: S
-    status: todo
+    status: doing
     depends_on: [K-1285]
     why: "ADR-100 kök neden 2 ve 3: 'pide' → 'Pie', 'karpuz' → 'Karpedo'; 'Honey (Rice's Honey, LLC)' USDA'nın genel Honey'sini geçiyor"
     acceptance:
       - "Kesin eşleşmelerde en az typo-known-word-hits adın tam kelimesi olan sorgu kelimesine benzer yazılış getirilmez (test)"
       - "'chiken breast' gibi gerçek yazım hatası düzeltilmeye devam eder (mevcut testler aynen)"
-      - "Marka puanı yalnız kelime markada olup adda yokken; SQL havuzu ve FoodScoring aynı kural (test); 'chobani yogurt' aynen"
-      - "Değerlendirme seti önce/sonra PR'da; en genel gıda @1 artar, hiçbir set geriler"
+      - "Değerlendirme seti önce/sonra PR'da; hiçbir set geriler (marka kuralı K-1287'ye taşındı, ADR-100 Ek 1)"
     tests: ["./gradlew test", "./gradlew foodSearchEval"]
     refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md", "plan/kararlar/ADR-085-yemek-aramasi.md"]
 
@@ -6935,6 +6934,8 @@ tasks:
       - "nutrition.food_name (gıda, dil, ad, tür) göçle; data/foods/names.tr.csv içe aktarılır, her satır Wikidata etiketiyle ya da elle denetlendi notuyla"
       - "Arama ve puan adın ve o dildeki adların en iyisini okur; 'bal' TR bölgesinde ilk sonuç bal (test)"
       - "Accept-Language tr iken yanıt adı Türkçe (varsa), en iken İngilizce; yemeklerde tersi (test)"
+      - "Marka puanı yalnız kelime markada olup adda yokken (ADR-100 #2b, K-1286'dan); SQL havuzu ve FoodScoring aynı kural (test); 'chobani yogurt' aynen"
+      - "Genel gıdalara temiz İngilizce görünen ad ('Egg', 'Milk'); en isabet@1 ≥ 50/52, genel gıda @1 ≥ 35/52"
       - "Değerlendirme: tr @1 ≥ 45/50, Türkçe ad @1 ≥ 40/50; simülatörde 'bal' Levent'e"
     tests: ["./gradlew test", "./gradlew foodSearchEval", "simülatör"]
     refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md"]
@@ -6970,6 +6971,93 @@ tasks:
       - "Ayarlar › veri kaynakları satırı bağlantıyı gösterir (test)"
     tests: ["./gradlew test", "jest"]
     refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md", "plan/kararlar/ADR-088-open-food-facts.md"]
+  - id: K-1290
+    title: "Abonelik ekranı örnekleri kişinin kendi verisi gibi okunuyordu"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: XS
+    status: done
+    depends_on: []
+    issue: 893
+    why: "Levent 30 Kas: plan ekranında 'kilon 3 haftadır yerinde' olmayan verisiyle göründü. WeightExample ikinci şahıs ve 'Bu haftanın kararı' başlığıyla, kişinin biriminde; tek ayırt edici küçük Örnek etiketi (U1, U3; Apple 3.1.2, 2.3.1)"
+    acceptance:
+      - "Örneklerin görünen satırları your / this week ve kilon / antrenmanın / senin / bu hafta demez (test)"
+      - "Sesli etiket 'Example, not your data' / 'Örnek, senin verin değil' ile başlar (test)"
+      - "Gerçek veri kahramanları (ReadyCallHero, YourPlanCard) aynen"
+    tests: ["jest"]
+    refs: ["docs/anayasa.md"]
+
+  - id: K-1291
+    title: "Ayarlar › Abonelik: aboneliğin açtıkları adıyla görünür"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: done
+    depends_on: []
+    issue: 907
+    why: "ADR-101 #6: Levent 30 Kas, ücretlinin ayrıcalığı hissedilmiyor; Ayarlar'da yalnız durum cümlesi vardı"
+    acceptance:
+      - "Abonede 'Your subscription keeps these open', aboneliksizde 'A subscription opens' başlığıyla aynı dört satır (test)"
+      - "Liste koçu ve fotoğraftan öğünü söylemez, model kapalı (test)"
+      - "Abonelik okunamazsa liste yok (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-101-abonelik-fiyat-ve-gorunurluk.md", "plan/kararlar/ADR-096-para-haritasi.md"]
+
+  - id: K-1292
+    title: "Ölçülen bakım kalorisi aboneye ayrı okuma olarak (aralık, veri yoksa henüz yok)"
+    milestone: M12
+    module: backend
+    type: feature
+    size: M
+    status: todo
+    depends_on: []
+    issue: 908
+    why: "ADR-101 #5: koç kapalıyken LLM'siz değer; motor IntakeCalibration ile bakımı zaten hesaplıyor ama kişiye gösterilmiyor (MacroFactor'ın en çok övülen özelliği uyarlanabilir harcama)"
+    acceptance:
+      - "Sözleşmede ölçülen bakım okuması: aralık (alt-üst kcal), pencere, veri yeterliliği; yeterli değilse 'henüz yok' ve kaç gün kaldı (U3, U5) (test)"
+      - "Aralık IntakeCalibration ve maintenance_estimate_error'dan; yeni eşik parametre dosyasında, kaynaklı (U14, K2) (test)"
+      - "Abonelikle görünür, aboneliksizde kum kilit; abonelik okunamazsa kilit yok (ADR-096 #2) (test)"
+      - "Paywall bunu deneme vaadi olarak söylemez (21/28 günlük pencere, ADR-101 #5) (test)"
+      - "Simülatörde Levent'e"
+    tests: ["gradle", "jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-101-abonelik-fiyat-ve-gorunurluk.md", "backend/src/main/java/app/keel/engine/IntakeCalibration.java"]
+
+  - id: K-1293
+    title: "Paywall: bırakmış aboneye Apple'ın geri kazanma teklifi uygulama içinde (iOS 18+)"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: todo
+    depends_on: []
+    issue: 916
+    why: "ADR-101 Ek 1 #3: geri kazanma teklifleri ASC'de kurulu (1 Ara 2026'dan); uygulama içinde görünmesi StoreKit ister"
+    acceptance:
+      - "Paywall seçili plan için RevenueCat getEligibleWinBackOffersForPackage okur; uygun teklif varsa fiyatı, süresi ve sonra yenilenen fiyat mağazanın metniyle (Apple 3.1.2) (test)"
+      - "Satın alma purchasePackageWithWinBackOffer ile; okunamazsa ya da iOS 18 altıysa bugünkü paywall aynen (test)"
+      - "Teklif metni kayıp dili, geri sayım içermez (U7) (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-101-abonelik-fiyat-ve-gorunurluk.md"]
+
+  - id: K-1294
+    title: "ASC: iptal ekranında tutma mesajı (yalnız metin), 1.0.1 onayından sonra incelemeye"
+    milestone: M12
+    module: subscription
+    type: chore
+    size: XS
+    status: todo
+    depends_on: []
+    issue: 917
+    why: "ADR-101 Ek 1 #4: ayrılmak isteyene Apple'ın kendi iptal ekranında dürüst bir cümle; uygulama içinde araya girilmez (U7)"
+    acceptance:
+      - "İki abonelikte yalnız metin mesajı; başlık ve gövde teklif ya da fiyat söylemez (Apple kuralı); en-US, en-GB, tr"
+      - "Taslak en: başlık 'What stays open with a subscription', gövde 'A call every week from your own log, charts past a year, any two photo days side by side. Your log, your program and your first call stay free either way.'"
+      - "Taslak tr: başlık 'Abonelikle açık kalanlar', gövde 'Kendi kaydından her hafta bir karar, bir yıldan uzun grafikler, istediğin iki fotoğraf günü yan yana. Kaydın, programın ve ilk kararın her durumda ücretsiz.'"
+      - "1.0.1 onaylandıktan sonra Add for Review (bekleyen gönderime karışmaz)"
+    tests: []
+    refs: ["plan/kararlar/ADR-101-abonelik-fiyat-ve-gorunurluk.md"]
 
   - id: K-1261
     title: "Fotoğraf: istediğin iki günü karşılaştırma ve zaman şeridi abonelikle; çekim, görme, silme ve bugünkü karşılaştırma ücretsiz"
@@ -7163,6 +7251,134 @@ tasks:
     tests: ["cihaz"]
     refs: ["plan/evre-8-butun-urun.md", "plan/kararlar/ADR-091-evre-8-kararlari.md"]
 
+
+  - id: K-1310
+    title: "Kendi hedefin (backend): kalori, protein, adım kişinin sayısı; motor onun sayısından devam eder; değişiklik defteri"
+    milestone: M12
+    module: decision
+    type: feature
+    size: L
+    status: todo
+    depends_on: []
+    why: "ADR-110 #3-#4 ve Ek 1 (Levent, 30 Kas, 1.0.1): kişi önerilen hedefi değiştiremiyor; geri alma planBefore'u olduğu gibi yazıyor, adım geçmişi yalnız kararlardan kuruluyor"
+    acceptance:
+      - "PUT /v1/targets ve DELETE /v1/targets/{field} sözleşmede; cevap her alanın geçerli, önerilen ve kişinin sayısını, kalori için BMR tahminini taşır (test)"
+      - "Elle kalori: target_kcal kişinin sayısı, plan_start bugün, observing_maintenance false, evre ve phase_start aynen; plan satırı yokken CONFLICT (test)"
+      - "Protein ve adım plan satırı yokken de yazılır; yemek bütçesi, PlanTargets ve protein uyumu kişinin proteinini okur (test)"
+      - "Sonraki kalori kararı kişinin sayısından bir adım (K-107) atar (test)"
+      - "Daha fazla hareket kararı kişinin daha yüksek adım sayısını düşürmez (test)"
+      - "Adım geçmişi elle değişikliklerle zaman sırasıyla kurulur: değişiklik geçmiş günlerin hedefini değiştirmez (test)"
+      - "Elle kalori değişikliğinden sonra en son karar geri alınamaz ve reddedilemez (CONFLICT) (test)"
+      - "BMR altı sayı kabul edilir; motorun kendi kararı BMR altına inmez (test); sınırlar parametre dosyasında (K2)"
+      - "V68 göçü target_change + own_target; dışa aktarma ve hesap silme bu tabloları kapsar (test)"
+    tests: ["./gradlew test"]
+    refs: ["plan/kararlar/ADR-110-gunler-ve-kendi-hedefin.md", "plan/kararlar/ADR-077-bu-hafta-ve-pazartesi-karari.md"]
+
+  - id: K-1311
+    title: "Kendi hedefin (mobil): Bu hafta'da hedefler satırı, Daily targets sayfası, Ayarlar › You satırı, BMR altı uyarısı"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1310]
+    why: "ADR-110 #2 ve #4 (Levent, 30 Kas, B · hedefler satırı): uygulamaya yabancı biri hedefini sayının göründüğü yerden değiştirebilmeli"
+    acceptance:
+      - "Bu hafta sayıların altında 'Targets … Edit' satırı; dokununca Daily targets (test)"
+      - "Her satırda geçerli sayı, 'Suggested …', kişinin sayısında 'Yours'; 'Back to suggested' tek dokunuş (test)"
+      - "Plan yokken kalori satırı 'Set from your first check-in' der, düzenlenmez; protein ve adım düzenlenir (test)"
+      - "BMR altı kaloride uyarı ve iki seçenek (kendi sayısı / BMR); sayı sunucudan (test)"
+      - "Ayarlar › You › Daily targets aynı sayfayı açar (test); kaydedince Bu hafta yeni sayıyı okur"
+      - "Simülatörde önce/sonra Levent'e"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-110-gunler-ve-kendi-hedefin.md", "prototip/gorsel-yon/hedef-gunler/hedefler-yonler.jpg"]
+
+  - id: K-1312
+    title: "Antrenman › This week: satırda gün + tarih ve ilk hareketler; dokununca satır yerinde açılır, günün hareketleri ve 'Edit this day'"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: []
+    why: "ADR-110 #1 (Levent, 30 Kas, A · satır yerinde açılır): satırdaki çıplak sayı (ayın günü) anlaşılmıyor, günün hareketleri görünmüyor, düzenleme bulunmuyor"
+    acceptance:
+      - "Satırın solunda gün kısaltması + ayın günü; altında ilk iki hareket ve '+N' (kardiyo günü 'Cardio' aynen) (test)"
+      - "Satıra dokununca yerinde açılır: hareketler (ad + set × tekrar), 'Edit this day', 'Changes this day every week'; ikinci dokunuş kapatır; bir seferde bir satır açık (test)"
+      - "'Edit this day' düzenleyiciyi o gün açık olarak açar (edit-program ?day=) (test)"
+      - "Bugün seans yoksa açık satırda Start, bugünkü startable kuralıyla (test)"
+      - "Erişilebilirlik: satır düğme, açık/kapalı durumu söylenir; büyük yazıda kesilmez (test)"
+      - "Simülatörde önce/sonra Levent'e"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-110-gunler-ve-kendi-hedefin.md", "prototip/gorsel-yon/hedef-gunler/gunler-yonler.jpg"]
+
+  - id: K-1320
+    title: "Bildirim: antrenman ve check-in tarihli planlanır, o gün seans bittiyse antrenman çalmaz; her bildirim kendi yerini açar"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: M
+    status: todo
+    depends_on: []
+    why: "ADR-120 #1-#2 (Levent, 30 Kas, B): haftalık tetikleyici seans yapılmış günde de çalıyor; check-in 'Open Next Call' diyor ama hiçbir yere gitmiyor"
+    acceptance:
+      - "Antrenman ve check-in plan_days_ahead gün tarihli kurulur; haftalık tetikleyici kalmaz (test)"
+      - "Bugün bitmiş bir seans varsa bugünün antrenman bildirimi yok, yarınki var (test)"
+      - "Her türün opens'ı: training /train, check_in /check-in, quiet /, walk /walk, meal /meal?slot (test); listede olmayan veri hiçbir yeri açmaz (test)"
+      - "Mola, durum ve ilk karar günü kuralları aynen geçer (mevcut testler)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-120-bildirimler-ogrenen-ritim.md", "plan/kararlar/ADR-036-bildirimler.md"]
+
+  - id: K-1321
+    title: "Bildirim: antrenman saati seanslardan öğrenilir; Your routine saati ve günleri söyler, kişi kendi saatini koyabilir"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1320]
+    why: "ADR-120 #3-#4: saati yazan ekran yok, herkese 17:30; 'Your routine' yalnız metin"
+    acceptance:
+      - "Son 28 günün bitmiş seanslarının başlangıç medyanı, en az 3 seans; öncelik kendi saati › öğrenilen › profil › varsayılan (test)"
+      - "Your routine: saat + günler + kaynağı (learned / default / yours), saat seçici, 'Learn from my sessions', cümle aynen (test)"
+      - "Kendi saati telefonda; çıkışta silinir (test)"
+      - "Simülatörde önce/sonra"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-120-bildirimler-ogrenen-ritim.md"]
+
+  - id: K-1322
+    title: "Bildirim: tartı geride kalınca kendi sabahı, öğrenilmiş tartı saatinde; antrenmandaki tartı satırı kalkar"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: todo
+    depends_on: [K-1320]
+    why: "ADR-120 #5: tartı satırı akşam antrenman bildirimine biniyordu, sabah tartısına geç"
+    acceptance:
+      - "Yetişebilir ve geride iken bloğun check-in öncesi sabahları, o gün tartılmadıysa, öğrenilmiş saatte (yoksa 08:00) tek bildirim (test)"
+      - "Yeterli, kısa hafta, çağrı yok: bildirim yok (test); dokununca /weigh-in (test)"
+      - "Antrenman bildiriminde tartı satırı yok (test, ADR-120 Ek değişikliği K1 listesinde)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-120-bildirimler-ogrenen-ritim.md", "plan/kararlar/ADR-089-ilk-haftalar-tarti-sayaci.md"]
+
+  - id: K-1323
+    title: "Bildirim: plan ekranında tek teklif bütün türleri açar; açılmadıysa provisional; ilk seans sonunda kilit ekranı teklifi; öğün metni bilgi verir"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1320]
+    why: "ADR-120 #6-#8: tek onboarding teklifi yalnız check-in'i açıyor, rıza yoksa hiç yok"
+    acceptance:
+      - "Plan ekranı anahtarı bütün türleri açar, rıza olmadan da görünür (test)"
+      - "Onboarding bitince anahtar kapalıysa ve daha önce istenmediyse allowProvisional ile istenir, sayfa yok (test)"
+      - "İlk bitmiş seansta, izin provisional ise bir kez kilit ekranı teklifi; tam izin istenir (test)"
+      - "Öğün metni görev buyurmaz; Ayarlar satırı türleri doğru sayar (test)"
+      - "Simülatörde önce/sonra"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-120-bildirimler-ogrenen-ritim.md"]
 
   - id: K-1324
     title: "Yemek eklemede 'Tartıldı' düğmesi kalkar: gramı kullanıcı verdiyse tartılmış sayılır"

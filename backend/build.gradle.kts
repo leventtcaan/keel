@@ -119,3 +119,18 @@ tasks.register<Test>("pendingTest") {
     }
     shouldRunAfter(tasks.test)
 }
+
+// K-1285: the food search measured on the production food table, read only over SSH (SearchEvaluation). A tool run by hand, not
+// part of build or CI. Args: the cases file and the report path; -Pssh=<host> for another SSH host than keel-vps.
+tasks.register<JavaExec>("foodSearchEval") {
+    description = "Measures the food search on the evaluation set against the production food table (read only, over SSH)."
+    group = "verification"
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("app.keel.nutrition.SearchEvaluation")
+    workingDir = projectDir
+    systemProperty("keel.eval.ssh", (project.findProperty("ssh") ?: "keel-vps").toString())
+    args = listOf(
+        (project.findProperty("cases") ?: "src/test/resources/nutrition/search-eval.json").toString(),
+        (project.findProperty("report") ?: "build/search-eval.md").toString()
+    )
+}

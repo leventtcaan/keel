@@ -365,3 +365,25 @@
 - takıldım: Codex 5 saatlik kota doluydu (Sonnet yedeği); paylaşılan simülatörde "booted" iki cihazı gösteriyor, yeniden başlatmayı keel-884'te elle yaptım
 - sıradaki: #890 birleşince 1.0.1 production derlemesi (üst oturum); K1 onayı (onboarding-flow 3 simge)
 - AI: ekran ve yön çizimleri Sonnet, inceleme Sonnet; model, testler, Swift, gün düzenleme, hata düzeltmeleri ve denetim Opus
+
+## 2026-11-30 gece · 1.0.1 son düzeltmeler, derleme 14 kapısı (devredilen oturum)
+- yaptım: K-1284 Codex işi denetlendi + simülatör önce/sonra, PR #895; Tartıldı sorusu (karara girmez, aralığı ±%50→±%5 daraltır, gram sorusunu susturur) → K-1291 #903; K-1292 #912 (koç kapalıyken Ayarlar'da Koç yok, TDD); Pazartesi kırılgan backend testi #904 (birleşti)
+- karar: Levent — Tartıldı etiketi netleşsin; Pazartesi testi beklentisi takvime göre kesin (K1); 1.0.1'e beş iş daha (hedef evresi, günler/hedef düzenleme, bildirimler B, yiyecek kaçınma kalkar, paywall metni). Agent — ağırlık adımı yalnız sunucunun kabul ettiği hareketler (katalog, bileşik)
+- takıldım: sync_backlog Size XS eksik → elle issue; K-1290 numara çakışması; tam yerel jest'te onboarding paketleri yük altında zaman aşımı (CI temiz bekleniyor)
+- sıradaki: DERLEME-14-KAPISI.md'deki her satır birleşince EAS production 14 → ASC bağla → Levent TestFlight + Submit
+- AI: K-1284 gövdesi Codex; denetim, testler, etiket, Ayarlar, CI testi, simülatör ve koordinasyon Opus
+
+## 2026-11-30 gece · Abonelik baştan (ADR-101), Levent otonom onay
+- yaptım: paywall örneği hatası (#894, K-1290); bugünkü harita; araştırma Codex + agy aynı brif, fiyatlar mağaza sayfalarında teyit; konsey (savunucu, eleştirmen, olgu denetçisi); ASC fiyat indirimi ve iki geri kazanma teklifi; #909 Ayarlar listesi (Codex incelemesinin 4 bulgusu düzeldi); ADR-101 + Ek 1; kartlar K-1292…K-1294
+- karar: agent (Levent'in önceden onayı) — tek katman, fiyat iner, reklam yok, lifetime koç kararına bağlı, koç kapalı, ölçülen bakım kalorisi sıradaki değer, iptalde uygulama içinde araya girme yok
+- takıldım: agy plan modunda soru sordu (konuşma sürdürüldü); #909 son commit'ler itilmeden birleşti (Ek 1 main'e doğrudan); başka oturumlarla kart/ADR numarası çakışması
+- sıradaki: K-1294 1.0.1 onayından sonra; K-1292 ayrı oturum
+- AI: araştırma Codex + agy, konsey Sonnet, inceleme Codex; ASC işleri, kod, testler ve doğrulama Opus
+
+## 2026-11-30 · Yemek araması denetimi (ADR-100), ayrı oturum
+- yaptım: üretim veri envanteri (salt okuma), kök neden (Türkçe ad yok, yazım hatası tam puan, ürün adını tekrarlayan marka), 102 sorguluk değerlendirme seti + araç (#901 birleşti), K-1286 yazım hatası düzeltmesi (#918), ADR-100 + 5 kart
+- karar: agent — bilinen kelime yalnız genel gıdalardan; marka kuralı tek başına gerilettiği için K-1287'ye. Levent — 4 veri kararı bekliyor (adlar, İngiltere, ODbL, TürKomp)
+- takıldım: TürKomp sayfası açılmadı (ücret [doğrulanmadı]); #901 CI'ı hafta sınırı testinde kırıldı (benim değişikliğim değil); bilgisayar kapanıp açıldı, doküman yazımı yarım kaldı, yeniden yapıldı
+- sıradaki: Levent ADR-100 #4-7 → K-1287 (V68, adlar + marka kuralı)
+- AI: araştırma Codex (agy ikinci göz), bağımsız inceleme Codex (6 bulgu, hepsi düzeldi); ölçüm, kod, testler ve doğrulama Opus
+

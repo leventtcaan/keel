@@ -13,6 +13,8 @@ import { RemindersSection } from '@/settings/RemindersSection';
 import { RoutineEditor } from '@/settings/RoutineEditor';
 import { ThemeProvider } from '@/theme/theme';
 
+import trCopy from '../../../../data/copy/tr.json';
+
 let mockSettings: ReminderSettings = { enabled: false, cue: '' };
 let mockPermission: NotificationPermission = { granted: false, canAskAgain: true };
 const mockListeners = new Set<() => void>();
@@ -205,7 +207,7 @@ describe('the routine page (RoutineEditor)', () => {
   test('one line on what the words are for, then sentences to tap that fill the field (K-1062)', async () => {
     await showPage();
     expect(screen.getByText(t('settings.reminders.cue.hint'))).toBeTruthy();
-    const options = ['afterWork', 'beforeWork', 'lunch', 'morning'].map((id) => t(`settings.reminders.cue.options.${id}`));
+    const options = ['bagReady', 'shortCounts', 'planReady', 'gearOn'].map((id) => t(`settings.reminders.cue.options.${id}`));
     for (const words of options) expect(screen.getByRole('button', { name: words })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: options[2] }));
     expect(screen.getByLabelText(t('settings.reminders.cue.label')).props.value).toBe(options[2]);
@@ -213,10 +215,20 @@ describe('the routine page (RoutineEditor)', () => {
     expect(mockServices.reminders.setCue).toHaveBeenCalledWith(options[2]);
   });
 
-  test('tapping the chosen sentence again clears it', async () => {
-    mockSettings = { enabled: true, cue: t('settings.reminders.cue.options.lunch') };
+  test('no sentence to tap names a time of day: the training reminder rings at the training time, never at the chip\'s (#906)', async () => {
     await showPage();
-    const chip = screen.getByRole('button', { name: t('settings.reminders.cue.options.lunch') });
+    const timeWords = /morning|lunch|noon|evening|night|work|sabah|öğle|akşam|gece|iş/i;
+    for (const id of ['bagReady', 'shortCounts', 'planReady', 'gearOn'] as const) {
+      expect(screen.getByRole('button', { name: t(`settings.reminders.cue.options.${id}`) })).toBeTruthy();
+      expect(t(`settings.reminders.cue.options.${id}`)).not.toMatch(timeWords);
+      expect(trCopy.settings.reminders.cue.options[id]).not.toMatch(timeWords);
+    }
+  });
+
+  test('tapping the chosen sentence again clears it', async () => {
+    mockSettings = { enabled: true, cue: t('settings.reminders.cue.options.planReady') };
+    await showPage();
+    const chip = screen.getByRole('button', { name: t('settings.reminders.cue.options.planReady') });
     expect(chip.props.accessibilityState.selected).toBe(true);
     await fireEvent.press(chip);
     expect(screen.getByLabelText(t('settings.reminders.cue.label')).props.value).toBe('');

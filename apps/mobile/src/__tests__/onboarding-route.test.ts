@@ -62,7 +62,13 @@ describe('the walk: the screens a user goes through today', () => {
     ]);
   });
 
-  describe('the own program\'s starting weights: only for the moves it has (K-967 with K-968)', () => {
+  describe('the own program\'s starting weights (K-1284)', () => {
+    const ownProgramCatalog = [
+      { id: 'bench_press', kind: 'COMPOUND', load: 'EXTERNAL' },
+      { id: 'lat_pulldown', kind: 'COMPOUND', load: 'EXTERNAL' },
+      { id: 'push_up', kind: 'COMPOUND', load: 'BODYWEIGHT' },
+      { id: 'barbell_curl', kind: 'ISOLATION', load: 'EXTERNAL' },
+    ] as const;
     const own = (ids: string[]): NonNullable<Answers['ownProgram']> => ({
       id: 'p',
       source: 'OWN',
@@ -70,11 +76,17 @@ describe('the walk: the screens a user goes through today', () => {
     });
 
     test('brought in with one of the moves asked about: the weights are asked, last', () => {
-      expect(walk(answers({ experience: 'Y1_3', programChoice: 'BRING_MY_OWN', ownProgram: own(['bench_press', 'custom:a']) })).at(-1)).toBe('weights');
+      expect(walk(answers({ experience: 'Y1_3', programChoice: 'BRING_MY_OWN', ownProgram: own(['bench_press', 'custom:a']), ownProgramCatalog })).at(-1)).toBe('weights');
     });
 
-    test('brought in with none of them: no weights step (9 → 8)', () => {
-      const walked = walk(answers({ experience: 'Y1_3', programChoice: 'BRING_MY_OWN', ownProgram: own(['lat_pulldown', 'custom:a']) }));
+    test('an eligible catalog move outside the template still opens the weights step', () => {
+      const walked = walk(answers({ experience: 'Y1_3', programChoice: 'BRING_MY_OWN', ownProgram: own(['lat_pulldown']), ownProgramCatalog }));
+      expect(walked.at(-1)).toBe('weights');
+      expect(walked).toHaveLength(9);
+    });
+
+    test('only bodyweight, isolation, and non-catalog moves: no weights step (9 → 8)', () => {
+      const walked = walk(answers({ experience: 'Y1_3', programChoice: 'BRING_MY_OWN', ownProgram: own(['push_up', 'barbell_curl', 'custom:a']), ownProgramCatalog }));
       expect(walked).not.toContain('weights');
       expect(walked).toHaveLength(8);
     });

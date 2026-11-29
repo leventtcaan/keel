@@ -268,6 +268,21 @@ describe('changing it', () => {
     expect(programPuts()[0][1]).toEqual({ body: AS_READ });
     expect(router.getPathname()).toBe('/onboarding/review');
   });
+
+  test('the weights use the document days and include a move outside the template', async () => {
+    const router = await toProgram();
+    await press(t('programDocument.confirm'));
+    await press(t('onboarding.review.keep'));
+    await press(t('onboarding.healthData.notNow'));
+    await press(t('onboarding.consent.continueWithout'));
+    await press(t('onboarding.about.male'));
+    await press(t('onboarding.continue'));
+    await choose(t('onboarding.activity.ACTIVE'));
+    expect(router.getPathname()).toBe('/onboarding/weights');
+    expect(screen.getByRole('header', { name: UPPER })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: LOWER })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: `${name('barbell_row')}, ${t('onboarding.weights.unset')}` })).toBeOnTheScreen();
+  });
 });
 
 describe('the days themselves', () => {

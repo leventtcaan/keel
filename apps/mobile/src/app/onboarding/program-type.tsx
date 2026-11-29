@@ -49,10 +49,11 @@ export default function ProgramTypeStep() {
   // Pressed with nothing to send, it says what is missing: the line is not there before this (evre 7).
   const [tried, setTried] = useState(false);
   const confirm = () => {
-    if (!ready) return setTried(true);
+    if (!ready || !Array.isArray(moves)) return setTried(true);
     void send(
       used.map((id) => pending.get(id)!),
       (ids) => ownProgramOf(days, new Map(used.map((id, i) => [id, ids[i]]))),
+      moves,
     );
   };
 
