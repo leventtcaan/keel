@@ -45,3 +45,6 @@ Yetkisiz kullanıcının koç çağrısının reddedildiği test; kota sınırı
 - **Sürüm:** `react-native-purchases` 10.10.2 yazılı ama doğrulanmadı; Part 2'de `npx expo install` ile Expo SDK 57 uyumu çözülür, sürüm
   `package.json`'dan okunup buraya yazılır (K6). **Çözüldü (K-702, 4 Eki):** `npx expo install react-native-purchases` → **10.11.0**
   (paket Expo'nun `bundledNativeModules` listesinde yok; npm'in en yenisi; eş bağımlılık `react-native >= 0.73`, kurulu 0.86.3). Ayrıntı ADR-057.
+
+## Ek 2 · Fiyat değişti (30 Kas 2026)
+Fiyat ADR-101 ile indi: ABD $9.99/ay, $39.99/yıl; İngiltere £8.99/£34.99; Türkiye ₺129,99/₺699,99 (1 Aralık 2026'dan). Kodda fiyat yok kuralı aynen.

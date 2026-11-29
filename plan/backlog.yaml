@@ -6971,6 +6971,42 @@ tasks:
     tests: ["./gradlew test", "jest"]
     refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md", "plan/kararlar/ADR-088-open-food-facts.md"]
 
+  - id: K-1291
+    title: "Ayarlar › Abonelik: aboneliğin açtıkları adıyla görünür"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: done
+    depends_on: []
+    issue: 907
+    why: "ADR-101 #6: Levent 30 Kas, ücretlinin ayrıcalığı hissedilmiyor; Ayarlar'da yalnız durum cümlesi vardı"
+    acceptance:
+      - "Abonede 'Your subscription keeps these open', aboneliksizde 'A subscription opens' başlığıyla aynı dört satır (test)"
+      - "Liste koçu ve fotoğraftan öğünü söylemez, model kapalı (test)"
+      - "Abonelik okunamazsa liste yok (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-101-abonelik-fiyat-ve-gorunurluk.md", "plan/kararlar/ADR-096-para-haritasi.md"]
+
+  - id: K-1292
+    title: "Ölçülen bakım kalorisi aboneye ayrı okuma olarak (aralık, veri yoksa henüz yok)"
+    milestone: M12
+    module: backend
+    type: feature
+    size: M
+    status: todo
+    depends_on: []
+    issue: 908
+    why: "ADR-101 #5: koç kapalıyken LLM'siz değer; motor IntakeCalibration ile bakımı zaten hesaplıyor ama kişiye gösterilmiyor (MacroFactor'ın en çok övülen özelliği uyarlanabilir harcama)"
+    acceptance:
+      - "Sözleşmede ölçülen bakım okuması: aralık (alt-üst kcal), pencere, veri yeterliliği; yeterli değilse 'henüz yok' ve kaç gün kaldı (U3, U5) (test)"
+      - "Aralık IntakeCalibration ve maintenance_estimate_error'dan; yeni eşik parametre dosyasında, kaynaklı (U14, K2) (test)"
+      - "Abonelikle görünür, aboneliksizde kum kilit; abonelik okunamazsa kilit yok (ADR-096 #2) (test)"
+      - "Paywall bunu deneme vaadi olarak söylemez (21/28 günlük pencere, ADR-101 #5) (test)"
+      - "Simülatörde Levent'e"
+    tests: ["gradle", "jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-101-abonelik-fiyat-ve-gorunurluk.md", "backend/src/main/java/app/keel/engine/IntakeCalibration.java"]
+
   - id: K-1261
     title: "Fotoğraf: istediğin iki günü karşılaştırma ve zaman şeridi abonelikle; çekim, görme, silme ve bugünkü karşılaştırma ücretsiz"
     milestone: M12
