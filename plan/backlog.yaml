@@ -6822,6 +6822,21 @@ tasks:
     tests: ["jest brand-mark paywall-v2"]
     refs: ["plan/kararlar/ADR-097-ikon-defter-harfi.md"]
 
+  - id: K-1281
+    title: "Libre ile 3 haneli yük set kutusunda kesiliyor (395 lb → 39)"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: done
+    depends_on: []
+    why: "1.0.1 mağaza çekimi (29 Kas): imperial birimde set kutusu '395'i '39' gösteriyor; genişlik tahmini 0,62 em geniş rakamlara yetmiyor (1.0'da da)"
+    acceptance:
+      - "Set kutusu rakamları sabit genişlikte (tabular-nums), her rakama 0,7 em yer (test)"
+      - "Simülatörde 395 lb ve 102.5 kg tam görünür"
+    tests: ["jest stepper", "simülatör"]
+    refs: ["plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md"]
+
   - id: K-1261
     title: "Fotoğraf: istediğin iki günü karşılaştırma ve zaman şeridi abonelikle; çekim, görme, silme ve bugünkü karşılaştırma ücretsiz"
     milestone: M12

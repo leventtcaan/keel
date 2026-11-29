@@ -57,6 +57,14 @@ describe('a long number fits (Evre 7 final pass, #684: "191.46" was cut)', () =>
     expect(width).toBe(Math.max(tokens.size.touch, Math.ceil('102.5'.length * fontSize * tokens.size.stepperCharEm)));
   });
 
+  // K-1281: in pounds a leg press is 395 lb; "395" was cut to "39" in the set box (wide digits in a box sized for 0.62 em each).
+  test('a three-digit pound load is set in fixed-width figures, each given 0.7 of its size, so no digit is cut', async () => {
+    await renderIt(<Held tall start={395} unit="lb" max={1000} />);
+    const { fontSize, width, fontVariant } = style() as { fontSize: number; width: number; fontVariant?: string[] };
+    expect(fontVariant).toContain('tabular-nums');
+    expect(width).toBeGreaterThanOrEqual('395'.length * fontSize * 0.7);
+  });
+
   test('typing a comma for the decimal is a point: 191,5 is 191.5', async () => {
     await renderIt(<Held start={190} step={0.1} />);
     await fireEvent.changeText(field(), '191,5');
