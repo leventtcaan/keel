@@ -3824,10 +3824,10 @@
         "label": "Rutinin, kendi sözlerinle",
         "hint": "Antrenman hatırlatıcısı bunu söyler.",
         "options": {
-          "afterWork": "İşten sonra doğru spora.",
-          "beforeWork": "İşten önce, ortalık sessizken.",
-          "lunch": "Öğle arasında.",
-          "morning": "Sabah ilk iş."
+          "bagReady": "Çanta hazır, ayakkabılar kapıda.",
+          "shortCounts": "Kısa bir seans da sayılır.",
+          "planReady": "Plan hazır, gelmen yeter.",
+          "gearOn": "Matara dolu, kulaklık takılı."
         },
         "save": "Kaydet",
         "saveLabel": "Rutinini kaydet"

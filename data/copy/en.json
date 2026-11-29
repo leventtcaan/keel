@@ -3567,10 +3567,10 @@
         "label": "Your routine, in your words",
         "hint": "The training reminder says this.",
         "options": {
-          "afterWork": "After work, straight to the gym.",
-          "beforeWork": "Before work, while it's quiet.",
-          "lunch": "On my lunch break.",
-          "morning": "First thing in the morning."
+          "bagReady": "Bag's packed, shoes by the door.",
+          "shortCounts": "Even a short session counts.",
+          "planReady": "The plan's ready. Just show up.",
+          "gearOn": "Water bottle filled, headphones in."
         },
         "save": "Save",
         "saveLabel": "Save your routine"
