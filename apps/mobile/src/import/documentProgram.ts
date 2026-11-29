@@ -50,6 +50,8 @@ export type Blocker =
   | { kind: 'missing'; rowId: string; field: 'move' | 'sets' | 'reps' }
   | { kind: 'ownMissing'; key: string; field: OwnField }
   | { kind: 'emptyDay'; dayId: string }
+  | { kind: 'noName'; dayId: string }
+  | { kind: 'dayFull'; dayId: string }
   | { kind: 'weekdayTwice'; weekday: Weekday }
   | { kind: 'noDay' };
 
@@ -211,12 +213,15 @@ export function removeDay(p: DocumentProgram, dayId: string): DocumentProgram {
 const OWN_FIELDS: OwnField[] = ['kind', 'load', 'equipment', 'unilateral'];
 const rowInferred = (p: DocumentProgram, row: MoveRow) => p.moves[row.key]?.state === 'inferred' || row.sets.state === 'inferred' || row.reps.state === 'inferred' || row.effortInferred === true;
 
-/** What saving waits on, in the order the screen shows them. */
+/** What saving waits on, in the order the screen shows them: what the server would refuse (no move, too many, no name, a weekday twice) and what is missing. */
 export function blockers(p: DocumentProgram): Blocker[] {
   if (p.days.length === 0) return [{ kind: 'noDay' }];
   const found: Blocker[] = [];
   for (const day of p.days) {
-    if (!day.rows.some((row) => row.kind === 'move')) found.push({ kind: 'emptyDay', dayId: day.id });
+    const count = day.rows.filter((row) => row.kind === 'move').length;
+    if (count === 0) found.push({ kind: 'emptyDay', dayId: day.id });
+    if (count > limits.programDayMovesMax) found.push({ kind: 'dayFull', dayId: day.id });
+    if ((day.name.value ?? '').trim() === '') found.push({ kind: 'noName', dayId: day.id });
     for (const row of day.rows) {
       if (row.kind !== 'move') continue;
       const field = p.moves[row.key]?.value === undefined ? 'move' : row.sets.value === undefined ? 'sets' : row.reps.value === undefined ? 'reps' : undefined;

@@ -4394,6 +4394,10 @@
     "clear": "Filtreleri temizle"
   },
   "programDocument": {
+    "noName": "Her güne bir ad ver, sonra kullan.",
+    "dayFull": "{day} gününde {count} hareketten fazlası var. Birkaçını taşı ya da çıkar.",
+    "chipMissing": "Doldurulacak bir şey var",
+    "chipLook": "Bakılacak bir şey var",
     "weekdayPick": "{day} için haftanın günü",
     "addLabel": "{move} hareketini {day} gününe ekle",
     "lookAt": "Gevşek okundu: bak",

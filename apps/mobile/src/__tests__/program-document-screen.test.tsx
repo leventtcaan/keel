@@ -351,6 +351,14 @@ describe('what the phone could not do', () => {
     expect(router.getPathname()).toBe('/onboarding/program-type');
   });
 
+  test('another file that cannot be read while a program is open: said, the program kept', async () => {
+    await toProgram();
+    mockPicked = 'unreadable';
+    await press(t('onboarding.programImport.chooseAnother'));
+    expect(screen.getByText(t('programDocument.unreadable'))).toBeOnTheScreen();
+    expect(screen.getByText(name('bench_press'))).toBeOnTheScreen();
+  });
+
   test('nothing picked: nothing changes', async () => {
     mockPicked = null;
     await toProgram();

@@ -97,6 +97,7 @@ export function DocumentDay({ program, day, catalog, byId, onChange, newId }: Pr
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('programDocument.weekdayPick', { day: dayName })}
+          accessibilityValue={{ text: weekdayWords(day.weekday) }}
           onPress={() => setPicking(!picking)}
           style={[styles.weekday, { backgroundColor: color.surface }]}
         >
@@ -146,6 +147,8 @@ const styles = StyleSheet.create({
   },
   grow: { flex: 1, minWidth: 0 },
   weekday: {
+    minHeight: tokens.size.touch,
+    justifyContent: 'center',
     borderRadius: tokens.radius.chip,
     paddingHorizontal: tokens.space.sm,
     paddingVertical: tokens.space.xs,

@@ -69,6 +69,7 @@ export function DocumentDayTabs({ program, openId, onOpen, onChange, newId }: Pr
                 moves,
               })}
               accessibilityState={{ selected }}
+              accessibilityHint={blocked.has(day.id) ? t('programDocument.chipMissing') : looked ? t('programDocument.chipLook') : undefined}
               onPress={() => onOpen(day.id)}
               style={[
                 styles.chip,

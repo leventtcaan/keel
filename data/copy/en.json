@@ -4128,6 +4128,10 @@
     "clear": "Clear filters"
   },
   "programDocument": {
+    "noName": "Give each day a name, then use it.",
+    "dayFull": "{day} has more than {count} moves. Move or remove some.",
+    "chipMissing": "Something to fill",
+    "chipLook": "Something to look at",
     "weekdayPick": "Day of the week for {day}",
     "addLabel": "Add {move} to {day}",
     "lookAt": "Read loosely: look at it",

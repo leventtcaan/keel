@@ -15,6 +15,7 @@ import type { useSaveOwnProgram } from '@/onboarding/useSendOwnProgram';
 import { useAppServices } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
+import { workoutParams } from '@/train/params';
 import type { Move } from '@/train/trainData';
 
 import { DocumentDay } from './DocumentDay';
@@ -48,6 +49,13 @@ function sentence(p: DocumentProgram, blocker: Blocker): string | null {
       return t('programDocument.weekdayTwice', {
         weekday: t(`programEditor.weekdayName.${blocker.weekday}`),
       });
+    case 'noName':
+      return t('programDocument.noName');
+    case 'dayFull':
+      return t('programDocument.dayFull', {
+        day: p.days.find((day) => day.id === blocker.dayId)?.name.value ?? '',
+        count: workoutParams.programDayMovesMax,
+      });
     case 'noDay':
       return null;
   }
@@ -80,10 +88,8 @@ export function DocumentImport({ mode, save, children }: Props) {
       if (typeof text === 'string') return setProblem(text);
       const built = buildProgram(readDocument(text), catalog, newId);
       save.clear();
-      if (built.days.every((day) => moveRowsOf(day).length === 0) || built.days.length === 0) {
-        setProgram(null);
-        return setProblem('nothing');
-      }
+      // Nothing in it: said; a program already open stays (its edits are not thrown away for a file with none).
+      if (built.days.every((day) => moveRowsOf(day).length === 0) || built.days.length === 0) return setProblem('nothing');
       setProblem(null);
       setProgram(built);
       setOpenId(built.days[0].id);
@@ -148,6 +154,7 @@ export function DocumentImport({ mode, save, children }: Props) {
     </>,
     <View style={styles.group}>
       {readStatus}
+      {problem !== null && note(t(`programDocument.${problem}`))}
       {waiting !== null && note(waiting)}
       {save.problem !== null && (
         <ProblemText occurrence={save.occurrence} style={[styles.text, { color: color.text }]}>

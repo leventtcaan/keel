@@ -16,6 +16,7 @@ import {
   nameRow,
   removeRow,
   setOwnField,
+  setDayName,
   setReps,
   setSets,
   setWeekday,
@@ -24,6 +25,7 @@ import {
   unusedToMove,
 } from '@/import/documentProgram';
 import type { DocumentRead, ReadMove } from '@/import/documentText';
+import { workoutParams } from '@/train/params';
 import type { Move } from '@/train/trainData';
 
 jest.mock('expo-crypto', () => ({
@@ -203,6 +205,16 @@ describe('saving', () => {
     expect(blockers(twice)).toEqual([{ kind: 'weekdayTwice', weekday: 'MONDAY' }]);
     const empty = removeRow(ready, moveOf(ready, 2, 0).row.id);
     expect(blockers(empty)).toEqual([{ kind: 'emptyDay', dayId: empty.days[2].id }]);
+  });
+
+  test('a day without a name waits; a day with more moves than a program takes waits', () => {
+    const before = build();
+    const ready = removeRow(removeRow(before, moveOf(before, 0, 3).row.id), moveOf(before, 2, 0).row.id);
+    const nameless = setDayName(ready, ready.days[1].id, '  ');
+    expect(blockers(nameless)).toEqual([{ kind: 'noName', dayId: ready.days[1].id }]);
+    let full = ready;
+    for (let i = 0; i < workoutParams.programDayMovesMax; i++) full = addMove(full, full.days[2].id, `Move ${i}`, { kind: 'catalog', exerciseId: 'squat' }, `x${i}`);
+    expect(blockers(full)).toEqual([{ kind: 'dayFull', dayId: full.days[2].id }]);
   });
 
   test("an own move's answer no word gave is missing until set", () => {
