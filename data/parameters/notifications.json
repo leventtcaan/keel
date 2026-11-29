@@ -111,6 +111,30 @@
       "tag": "urun",
       "source": "arastirma/ham/rakip-ozellik-2026-11-24.md#9.",
       "note": "The nudge is planned only when at least this many steps are left of the engine's target at the last read; fewer is not worth a ring."
+    },
+    {
+      "key": "plan_days_ahead",
+      "value": 14,
+      "unit": "days",
+      "tag": "urun",
+      "source": "arastirma/04-faz3-urun.md#7.4",
+      "note": "ADR-120 #2: the training day that is today's weekday is planned by date this many days ahead (today, unless a session is done, and the same weekday after), so a day already trained is skipped; the other training days stay weekly."
+    },
+    {
+      "key": "training_rhythm_window_days",
+      "value": 28,
+      "unit": "days",
+      "tag": "urun",
+      "source": "arastirma/04-faz3-urun.md#7.4",
+      "note": "ADR-120 #3: the training time is learned from the start of the finished sessions in this many calendar days up to today (median)."
+    },
+    {
+      "key": "training_rhythm_min_sessions",
+      "value": 3,
+      "unit": "sessions",
+      "tag": "urun",
+      "source": "arastirma/04-faz3-urun.md#7.4",
+      "note": "ADR-120 #3: fewer finished sessions in the window learn no time; the profile time or the default stays."
     }
   ]
 }

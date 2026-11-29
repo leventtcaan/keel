@@ -11,6 +11,7 @@ import type { KeyValue } from '@/units/preference';
 
 import { notificationParams as P } from './params';
 import type { MealRhythm } from './mealRhythm';
+import type { TrainingRhythm } from './trainingRhythm';
 import { type FirstCall, type Reminder, type ReminderKind, type Schedule, type WalkNudgeFacts, type WeighInFacts, dayOf, minutesOf, planReminders } from './plan';
 
 /** What iOS answers about notifications: allowed or not, and whether its sheet can still be shown. */
@@ -63,6 +64,7 @@ const KEY = {
   walkNudge: 'reminders.walkNudge',
   walkOn: 'reminders.walkOn',
   walkToday: 'reminders.walkToday',
+  training: 'reminders.training',
 };
 const ON = 'on';
 
@@ -114,6 +116,18 @@ function rhythmOf(kept: string | null): MealRhythm | null {
   try {
     const v = JSON.parse(kept) as Partial<MealRhythm> | null;
     return v !== null && typeof v.day === 'string' && Array.isArray(v.slots) && Array.isArray(v.loggedToday) ? (v as MealRhythm) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The training rhythm kept by an earlier run (ADR-120); anything that is not one counts as none. */
+function trainingOf(kept: string | null): TrainingRhythm | null {
+  if (kept === null) return null;
+  try {
+    const v = JSON.parse(kept) as Partial<TrainingRhythm> | null;
+    const ok = v !== null && typeof v.day === 'string' && typeof v.trainedToday === 'boolean' && (v.minute === null || typeof v.minute === 'number') && typeof v.sessions === 'number';
+    return ok ? (v as TrainingRhythm) : null;
   } catch {
     return null;
   }
@@ -202,6 +216,7 @@ export async function createReminders({ kv, access, now, report, muted = async (
       weighInWeek: weighInsOf(await kv.getItemAsync(KEY.weighIns)),
       meals: rhythmOf(await kv.getItemAsync(KEY.meals)),
       mealsOff: settings.mealsOff === true,
+      training: trainingOf(await kv.getItemAsync(KEY.training)),
       walkNudge: walkNudge && (settings.walkOn === true || (await walkPlannedToday())) ? walkNudgeOf(await kv.getItemAsync(KEY.walkNudge)) : null,
     });
     return settings.only === undefined ? plan : plan.filter((reminder) => reminder.kind === settings.only);
@@ -362,6 +377,19 @@ export async function createReminders({ kv, access, now, report, muted = async (
         if ((await kv.getItemAsync(KEY.meals)) === kept) return;
         if (kept === null) await kv.removeItemAsync(KEY.meals);
         else await kv.setItemAsync(KEY.meals, kept);
+        await reschedule();
+      }),
+
+    /**
+     * The sessions' rhythm (ADR-120 #2-#3), learned from the sessions read and kept at each read of Today: the learned training time and
+     * whether today has a session. No permission asked and nothing sent. `era` as keepRestUntil's; the same facts again change nothing.
+     */
+    keepTrainingRhythm: (rhythm: TrainingRhythm, era: number = generation): Promise<void> =>
+      inTurn(async () => {
+        if (era !== generation) return;
+        const kept = JSON.stringify(rhythm);
+        if ((await kv.getItemAsync(KEY.training)) === kept) return;
+        await kv.setItemAsync(KEY.training, kept);
         await reschedule();
       }),
 

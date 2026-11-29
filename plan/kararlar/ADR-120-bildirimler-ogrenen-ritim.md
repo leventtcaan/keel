@@ -19,9 +19,10 @@ push'u için rıza ister, hatırlatmalarımız pazarlama değil; `provisional` i
 ## Karar
 1. **Her bildirim kendi yerini açar.** `opens` her türde: antrenman → Antrenman sekmesi (`/train`), check-in → `/check-in`, sessizlik → Bugün (`/`),
    yürüyüş → `/walk`, tartı → `/weigh-in`, öğün → `/meal?slot=` (aynen). Dokunuşun verisi yalnız bu listedeki bir hedefse izlenir (dış veri).
-2. **Antrenman ve check-in tarihli planlanır** (`plan_days_ahead` gün, şimdilik 14): o gün bir seans bitmişse o günün antrenman bildirimi kurulmaz.
-   Uygulama 14 gün hiç açılmazsa antrenman bildirimleri biter; sessizlik notu 7. gün zaten gelir (ısrar yok, U7). iOS sınırının çok altında
-   (en fazla ≈ 14 + 2 + 4 + 2 + 1 + 1).
+2. **Bugünün hafta günü tarihli planlanır** (agent, teknik; ilk taslak "hepsi tarihli" idi): bugün bir antrenman günüyse o gün ve aynı hafta günü
+   `plan_days_ahead` (14) güne kadar tarihli kurulur, bugün bir seans varsa (bitmiş ya da süren) bugününki kurulmaz; öbür antrenman günleri haftalık
+   kalır (haftalık tetikleyici tek bir günü atlayamaz, ama yalnız bugün atlanabilir olmalı). Her açılış bugünden yeniden planlar. Check-in haftalık
+   kalır. En fazla 6 haftalık + 3 tarihli antrenman (iOS sınırının çok altında).
 3. **Antrenman saati öğrenilir.** Son `training_rhythm_window_days` (28) günün bitmiş seanslarının başlangıç saati, hafta gününe bakmadan medyan;
    en az `training_rhythm_min_sessions` (3) seans. Öncelik: kişinin kendi koyduğu saat (telefonda) › öğrenilen › profildeki saat › `default_training_time`.
    Bildirim o saatten `training_reminder_lead_minutes` önce.

@@ -23,7 +23,7 @@ export type MealRhythm = {
 const minuteOf = (moment: Date) => moment.getHours() * 60 + moment.getMinutes();
 
 /** The middle of the minutes; of an even count, the mean of the two middle ones, rounded. */
-function median(minutes: number[]): number {
+export function median(minutes: number[]): number {
   const sorted = [...minutes].sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
   return sorted.length % 2 === 1 ? sorted[middle] : Math.round((sorted[middle - 1] + sorted[middle]) / 2);

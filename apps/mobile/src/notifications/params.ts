@@ -26,4 +26,8 @@ export const notificationParams = {
   walkNudgeEnabled: param<boolean>('walk_nudge_enabled'),
   walkNudgeTime: param<string>('walk_nudge_time'),
   walkNudgeMinRemaining: param<number>('walk_nudge_min_remaining_steps'),
+  /** ADR-120: today's training weekday by date this far ahead; the training time learned from the sessions of a window. */
+  planDaysAhead: param<number>('plan_days_ahead'),
+  trainingRhythmWindowDays: param<number>('training_rhythm_window_days'),
+  trainingRhythmMinSessions: param<number>('training_rhythm_min_sessions'),
 };
