@@ -27,9 +27,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The foods eaten lately (K-1025, GET /v1/foods/recent): the user's own meals of the last weeks, freshest first, each food once
- * in the amount of its last time and as the database estimates it now (a range, U5); the slot's foods first; never a food
- * the profile avoids; a few at most; behind the HEALTH_DATA consent; not tied to the day's target. The dates are relative to
- * now (the window is the last suggestion-days up to the user's today).
+ * in the amount of its last time and as the database estimates it now (a range, U5); the slot's foods first; a few at most;
+ * behind the HEALTH_DATA consent; not tied to the day's target. The dates are relative to now (the window is the last
+ * suggestion-days up to the user's today).
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -134,14 +134,15 @@ class RecentFoodsApiTests {
     }
 
     @Test
-    void aFoodTheProfileAvoidsIsNeverOffered() throws Exception {
+    void aListOfFoodsToAvoidFromAnOlderAppHoldsNothingBack() throws Exception {
+        // ADR-130: the list is no longer kept; an older app may still send it.
         AccountId account = consenting();
         assertThat(send(account, "PUT", "/v1/profile", Map.of("goal", "LOSE_FAT", "sex", "MALE", "heightCm", 180, "birthYear", 1996,
                 "programChoice", "BUILD_ONE_FOR_ME", "units", "METRIC", "food", Map.of("avoid", List.of("cereal")),
                 "schedule", Map.of("trainingDays", List.of("MONDAY"), "checkInDay", "MONDAY", "timeZone", "UTC")))).hasStatusOk();
         meal(account, 2, "LUNCH", CHICKEN, 200, CEREAL, 50);
 
-        assertThat(list(send(account, "GET", "/v1/foods/recent", null))).extracting(item -> item.get("foodId")).containsExactly(CHICKEN);
+        assertThat(list(send(account, "GET", "/v1/foods/recent", null))).extracting(item -> item.get("foodId")).containsExactlyInAnyOrder(CHICKEN, CEREAL);
     }
 
     @Test
@@ -190,7 +191,7 @@ class RecentFoodsApiTests {
 
     @Test
     @SuppressWarnings("unchecked")
-    void aRecipeIsOfferedAsIsAndNotWhenOneOfItsIngredientsIsAvoided() throws Exception {
+    void aRecipeIsOfferedAsIs() throws Exception {
         jdbc.sql("""
                 insert into nutrition.food (id, name, source, kcal, protein_g, carbs_g, fat_g) values
                 ('test:k1025-walnut', 'K-1025 test walnuts', 'FOUNDATION', 654, 15, 14, 65) on conflict (id) do nothing""").update();
@@ -206,11 +207,6 @@ class RecentFoodsApiTests {
             assertThat(item).containsEntry("foodId", recipeId);
             assertThat((Map<String, Object>) item.get("kcal")).containsKeys("low", "high");
         });
-
-        assertThat(send(account, "PUT", "/v1/profile", Map.of("goal", "LOSE_FAT", "sex", "MALE", "heightCm", 180, "birthYear", 1996,
-                "programChoice", "BUILD_ONE_FOR_ME", "units", "METRIC", "food", Map.of("avoid", List.of("walnut")),
-                "schedule", Map.of("trainingDays", List.of("MONDAY"), "checkInDay", "MONDAY", "timeZone", "UTC")))).hasStatusOk();
-        assertThat(list(send(account, "GET", "/v1/foods/recent", null))).as("the bowl holds walnuts").isEmpty();
     }
 
     /**

@@ -76,7 +76,7 @@ jest.mock('@/services/ServicesProvider', () => ({
 // The subscription section (K-702) reads the server on its own; its behaviour is subscription-section.test.tsx. Here it
 // would take this file's consent answers (one GET mock for every path) out of their order.
 jest.mock('@/settings/SubscriptionSection', () => ({ SubscriptionSection: () => null }));
-// The training group, the food row and the About you rows (K-982, K-1062) read the program and the profile on their own; their
+// The training group and the About you rows (K-982, K-1062) read the program and the profile on their own; their
 // behaviour is settings-groups.test.tsx. Here they would take this file's consent answers out of their order too.
 jest.mock('@/settings/WeekSection', () => ({ WeekSection: () => null }));
 jest.mock('@/settings/YouSection', () => ({ YouSection: () => null }));
@@ -84,7 +84,6 @@ jest.mock('@/settings/YouSection', () => ({ YouSection: () => null }));
 jest.mock('@/settings/CoachSettings', () => ({ CoachSettings: () => null }));
 // The trial's reminder row reads the subscription on its own (subscription-section and trial-reminder-offer tests).
 jest.mock('@/settings/TrialReminderRow', () => ({ TrialReminderRow: () => null }));
-jest.mock('@/settings/FoodGroup', () => ({ FoodGroup: () => null }));
 
 beforeEach(() => {
   mockConsents = { HEALTH_DATA: 'GRANTED', APPLE_HEALTH: 'NEVER_ASKED', THIRD_PARTY_AI: 'NEVER_ASKED' };

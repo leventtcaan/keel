@@ -69,14 +69,12 @@ class MealController {
     private final ObjectProvider<DailyTargets> targets;
     private final ApiLimits api;
     private final FoodController.NutritionLimits limits;
-    private final RecipeStore recipes;
     private final Clock clock;
 
     MealController(MealStore store, FoodEstimator estimator, Profiles profiles, ConsentGate consent, ObjectProvider<DailyTargets> targets,
-            ApiLimits api, FoodController.NutritionLimits limits, RecipeStore recipes, Clock clock) {
+            ApiLimits api, FoodController.NutritionLimits limits, Clock clock) {
         this.clock = clock;
         this.limits = limits;
-        this.recipes = recipes;
         this.store = store;
         this.estimator = estimator;
         this.profiles = profiles;
@@ -167,7 +165,7 @@ class MealController {
 
     /**
      * What the day can still hold (K-507, Ö-17): foods from the user's own meals of the last suggestion-days, each in its
-     * usual amount, estimated from the database now (U1, U5) — never one they cannot eat — kept while it fits what is
+     * usual amount, estimated from the database now (U1, U5), kept while it fits what is
      * likely left, the most eaten first, a few at most. A day past its target offers none, and says nothing of it (U7).
      */
     @GetMapping("/v1/days/{day}/suggestions")
@@ -182,7 +180,7 @@ class MealController {
         List<MealStore.Meal> eaten = store.days(account, day.minusDays(limits.suggestionDays()), day);
         List<Suggestion> fitting = new java.util.ArrayList<>();
         // The most eaten few are estimated, not every food of the weeks (each estimate reads the database).
-        List<MealSuggestions.Usual> usual = MealSuggestions.usual(eaten, profiles.foodsAvoided(account), id -> ingredientNames(account, id));
+        List<MealSuggestions.Usual> usual = MealSuggestions.usual(eaten);
         for (MealSuggestions.Usual candidate : usual.subList(0, Math.min(usual.size(), limits.suggestionCandidates()))) {
             if (fitting.size() == limits.suggestions()) {
                 break;
@@ -195,7 +193,7 @@ class MealController {
     /**
      * The foods the user ate most recently (K-1025), for the meal screen's one-tap "Recent": from the meals of the last
      * suggestion-days up to the user's today, freshest first, each in the amount of its last time, estimated from the database now
-     * (U1, U5) — never one they cannot eat, a few at most. With a slot, the foods last had in it come first, then the rest.
+     * (U1, U5); a few at most. With a slot, the foods last had in it come first, then the rest.
      * Not tied to the day's target: it answers with no target, and past one (that is the day's suggestions).
      */
     @GetMapping("/v1/foods/recent")
@@ -203,8 +201,7 @@ class MealController {
         consent.require(account, ConsentKind.HEALTH_DATA);
         LocalDate today = LocalDate.now(clock.withZone(zoneOf(account)));
         List<MealStore.Meal> eaten = store.days(account, today.minusDays(limits.suggestionDays()), today);
-        List<MealSuggestions.Recent> recent = MealSuggestions.recent(eaten, Optional.ofNullable(slot), profiles.foodsAvoided(account),
-                id -> ingredientNames(account, id));
+        List<MealSuggestions.Recent> recent = MealSuggestions.recent(eaten, Optional.ofNullable(slot));
         List<Suggestion> shown = new java.util.ArrayList<>();
         // The freshest suggestion-candidates are estimated, not every food of the weeks (each estimate reads the database); one gone
         // is skipped, so fewer than recent-foods come back only when some of them are gone (recent-foods <= candidates is checked at start).
@@ -219,7 +216,7 @@ class MealController {
 
     /**
      * The foods the user logs most often (K-1063): from the meals of the last suggestion-days, the most logged first, each in the amount it
-     * was most often had, estimated from the database now (U1, U5) — never one they cannot eat, a few at most (recent-foods). With a slot,
+     * was most often had, estimated from the database now (U1, U5); a few at most (recent-foods). With a slot,
      * only the meals had in that slot count ("Usually at breakfast"): a slot nobody ate in has none.
      */
     @GetMapping("/v1/foods/frequent")
@@ -227,8 +224,7 @@ class MealController {
         consent.require(account, ConsentKind.HEALTH_DATA);
         LocalDate today = LocalDate.now(clock.withZone(zoneOf(account)));
         List<MealStore.Meal> eaten = store.days(account, today.minusDays(limits.suggestionDays()), today);
-        List<MealSuggestions.Usual> usual = MealSuggestions.usual(eaten, Optional.ofNullable(slot), profiles.foodsAvoided(account),
-                id -> ingredientNames(account, id));
+        List<MealSuggestions.Usual> usual = MealSuggestions.usual(eaten, Optional.ofNullable(slot));
         List<Suggestion> shown = new java.util.ArrayList<>();
         for (MealSuggestions.Usual candidate : usual.subList(0, Math.min(usual.size(), limits.suggestionCandidates()))) {
             if (shown.size() == limits.recentFoods()) {
@@ -237,19 +233,6 @@ class MealController {
             estimated(account, candidate).ifPresent(shown::add);
         }
         return List.copyOf(shown);
-    }
-
-    /** A recipe's ingredients by name (a food is only its own name): what a foods-to-avoid word is read against too. */
-    private List<String> ingredientNames(AccountId account, String foodId) {
-        if (!foodId.startsWith(FoodEstimator.RECIPE)) {
-            return List.of();
-        }
-        try {
-            return recipes.find(account, UUID.fromString(foodId.substring(FoodEstimator.RECIPE.length()))).map(recipe -> recipe.items().stream()
-                    .map(item -> estimator.food(account, item.foodId()).map(FoodStore.Food::name).orElse("")).toList()).orElse(List.of());
-        } catch (IllegalArgumentException notARecipeId) {
-            return List.of();
-        }
     }
 
     /** A usual amount as the database estimates it now; a food or recipe gone since (or now refused) is not offered. */

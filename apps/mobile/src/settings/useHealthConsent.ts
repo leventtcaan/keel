@@ -7,7 +7,7 @@ import { useAppServices } from '@/services/ServicesProvider';
  * Whether the health data consent is given, as the phone knows it (ADR-030 #25): null until read. Unknown reads as not given.
  * Read again whenever the screen comes into view, so a consent changed on a page opened from it (Settings › Health data
  * consent) shows on the way back, and Food and the history import follow it at once. A page that gives the consent itself
- * (Foods you avoid, the import) passes a number it counts up when it did, and the answer is read again then.
+ * (the import) passes a number it counts up when it did, and the answer is read again then.
  */
 export function useHealthConsent(again = 0): boolean | null {
   const { consents } = useAppServices();

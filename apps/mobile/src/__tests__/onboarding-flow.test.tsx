@@ -591,7 +591,7 @@ describe('the walk through', () => {
 });
 
 describe('steps off the walk (ADR-069 #3, ADR-072 #8)', () => {
-  test.each(['/onboarding/foods', '/onboarding/photos', '/onboarding/expectations', '/onboarding/apple-health'])(
+  test.each(['/onboarding/photos', '/onboarding/expectations', '/onboarding/apple-health'])(
     'nothing leads to %s, a link neither: it lands on the first question',
     async (url) => {
       const router = await open(url);

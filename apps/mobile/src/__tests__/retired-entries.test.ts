@@ -42,7 +42,8 @@ test('no file names a retired route: nothing leads to a screen that is not there
 });
 
 describe('the onboarding steps taken off the walk (ADR-072 #8, flow.ts RETIRED_STEPS)', () => {
-  const ROUTES = ['foods', 'photos', 'expectations', 'apple-health'];
+  // The foods to avoid went for good (ADR-130): their screen with them.
+  const ROUTES = ['photos', 'expectations', 'apple-health'];
   const own = new Set(ROUTES.map((name) => path.join(APP, 'onboarding', `${name}.tsx`)));
   const named = new RegExp(`['"\`]/onboarding/(${ROUTES.join('|')})(?=['"\`?/])`);
 

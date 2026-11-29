@@ -74,10 +74,10 @@ export const SCREENS = ['goal', 'experience', 'program', 'ownProgram', 'review',
 export type Step = (typeof SCREENS)[number];
 
 /**
- * Off every walk (ADR-069 #3, ADR-072 #8): the foods to avoid go to Settings (K-982), Apple Health to the first weigh-in
- * or workout (K-980). The code stays; nothing leads there, a link neither (app/onboarding/_layout.tsx).
+ * Off every walk (ADR-069 #3, ADR-072 #8): Apple Health goes to the first weigh-in or workout (K-980); the foods to avoid
+ * went for good (ADR-130). The code stays; nothing leads there, a link neither (app/onboarding/_layout.tsx).
  */
-export const RETIRED_STEPS = ['foods', 'photos', 'expectations', 'appleHealth'] as const;
+export const RETIRED_STEPS = ['photos', 'expectations', 'appleHealth'] as const;
 export type RetiredStep = (typeof RETIRED_STEPS)[number];
 
 const isStep = (question: Question): question is Question & Step => (SCREENS as readonly string[]).includes(question);

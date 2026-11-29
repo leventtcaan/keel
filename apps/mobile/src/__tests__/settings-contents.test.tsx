@@ -1,8 +1,7 @@
 /**
  * Settings as contents (K-1257, ADR-094 Ek 9): one screen of nine chapters, each with what it holds today and a page of its
  * own (`settings-section`). Your week and You open with the one sage group "Your call reads these", which holds only what the
- * weekly call reads (training days, the check-in day, goal, height, activity, birth year; not the cardio, the rest or the
- * foods). Every row Settings had is still on one of the pages.
+ * weekly call reads (training days, the check-in day, goal, height, activity, birth year; not the cardio or the rest). Every row Settings had is still on one of the pages.
  */
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { useSyncExternalStore as mockUseSyncExternalStore } from 'react';
@@ -61,7 +60,7 @@ const PROFILE: Schemas['Profile'] = {
   activityLevel: 'LOW_ACTIVE',
   programChoice: 'BUILD_ONE_FOR_ME',
   schedule: { trainingDays: ['TUESDAY', 'THURSDAY'], checkInDay: 'WEDNESDAY', timeZone: 'Europe/Istanbul' },
-  food: { avoid: [], budgetNote: 'kept' },
+  food: { budgetNote: 'kept' },
   units: 'METRIC',
 };
 const SUBSCRIPTION: Schemas['Subscription'] = { active: true, appUserId: '0b6f2a8e-1c3d-4e5f-8a9b-0c1d2e3f4a5b', status: 'TRIAL', accessUntil: '2026-12-12T12:00:00Z' };
@@ -244,7 +243,7 @@ describe('a chapter page', () => {
     expect(StyleSheet.flatten(reads.props.style).backgroundColor).toBe(palettes.light.tintTime);
   });
 
-  test('You: the call reads the goal, the height, the activity and the year of birth; the foods you avoid are under it', async () => {
+  test('You: the call reads the goal, the height, the activity and the year of birth; nothing else is on the page (ADR-130)', async () => {
     await showSection('you');
     const reads = screen.getByTestId('decision-reads');
     for (const name of [
@@ -255,8 +254,7 @@ describe('a chapter page', () => {
     ]) {
       expect(within(reads).getByRole('button', { name })).toBeTruthy();
     }
-    expect(within(reads).queryByRole('button', { name: new RegExp(`^${escape(t('settings.food.avoid'))}`) })).toBeNull();
-    expect(screen.getByRole('button', { name: new RegExp(`^${escape(t('settings.food.avoid'))},`) })).toBeTruthy();
+    expect(screen.getAllByRole('button')).toHaveLength(4);
   });
 
   test('every row Settings had is on one of the pages', async () => {
@@ -282,7 +280,6 @@ describe('a chapter page', () => {
       'editProgram.cardio.title',
       'settings.rest.title',
       'settings.training.import',
-      'settings.food.avoid',
       'settings.profile.goal',
       'settings.profile.checkIn',
       'settings.profile.height',

@@ -10,7 +10,6 @@ import { CoachSettings } from '@/settings/CoachSettings';
 import { ConsentsSection } from '@/settings/ConsentsSection';
 import { DataSourcesPage } from '@/settings/DataSources';
 import { type DetailPart, detailTitle, isDetailPart } from '@/settings/detail';
-import { FoodEditor } from '@/settings/FoodEditor';
 import { ActivityEditor, BornEditor, CheckInEditor, GoalEditor, HeightEditor } from '@/settings/ProfileEditors';
 import { HealthWriteSection } from '@/settings/HealthWriteSection';
 import { ImportSection } from '@/settings/ImportSection';
@@ -23,7 +22,7 @@ import { tokens } from '@/theme/tokens';
 
 /**
  * A page one level under Settings (ADR-070 Ek 2 #2): what a row there opens when its controls or its words do not fit a row.
- * One route, the part in `part`: the profile's answers (goal, check-in day, height, activity, birth year), foods you avoid,
+ * One route, the part in `part`: the profile's answers (goal, check-in day, height, activity, birth year),
  * your routine, the two consents (with their texts, Allow and Withdraw), Add to Apple Health, importing weigh-ins, and the
  * data sources. The way back is the system's, in the header, named
  * "Settings". Each part is the control Settings had inline; nothing was dropped on the way here.
@@ -44,7 +43,6 @@ export default function SettingsDetailScreen() {
     activity: <ActivityEditor />,
     walks: <WalksEditor />,
     born: <BornEditor />,
-    food: <FoodEditor />,
     routine: <RoutineEditor />,
     consent: <ConsentsSection only="HEALTH_DATA" bare />,
     apple: <ConsentsSection only="APPLE_HEALTH" bare why />,

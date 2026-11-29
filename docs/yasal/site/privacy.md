@@ -42,10 +42,10 @@ you agreed to (GDPR Art. 7(1)). *How long:* until you delete your account.
 ### Your profile {#data-profile}
 
 Your goal, sex, height, birth year, activity level, training experience, program choice, units, training days and usual time,
-check-in day, time zone, an optional budget note, and foods you avoid. The weekly calls are computed from these.
+check-in day, time zone and an optional budget note. The weekly calls are computed from these. The app no longer asks for
+foods you avoid; lists kept before were deleted.
 
-*Why:* to coach you (contract). Foods you avoid can say something about your health, so they need your health data consent
-and are cleared if you withdraw it. *How long:* until you delete your account.
+*Why:* to coach you (contract). *How long:* until you delete your account.
 
 ### Your health data {#data-health}
 

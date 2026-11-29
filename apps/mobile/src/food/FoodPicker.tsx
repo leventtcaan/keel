@@ -202,7 +202,6 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
       sub: row.sub,
       kcal: row.kcal,
       macros: row.macros,
-      ...(food.avoided === true ? { marker: t('meal.search.avoided') } : {}),
       ...(food.own === true ? { badge: t('meal.row.own') } : {}),
       onOpen: () => pickFood(food),
       ...(onLogNow === undefined ? {} : { onLog: () => logFood(food) }),

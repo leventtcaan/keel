@@ -147,7 +147,7 @@
    "table": "profile.profile",
    "module": "profile",
    "class": "account",
-   "purpose": "Your coaching profile: goal, sex, height, birth year, activity, training experience, program choice, units, training days and time, check-in day, time zone, foods you avoid, budget note.",
+   "purpose": "Your coaching profile: goal, sex, height, birth year, activity, training experience, program choice, units, training days and time, check-in day, time zone, budget note.",
    "columns": [
     "account_id",
     "goal",
@@ -162,7 +162,6 @@
     "sessions_last_month",
     "check_in_day",
     "time_zone",
-    "food_avoid",
     "budget_note",
     "updated_at",
     "training_days_since",
@@ -181,7 +180,7 @@
    "app_privacy": [
     "Health & Fitness › Health"
    ],
-   "note": "Foods you avoid need HEALTH_DATA and are cleared when it is withdrawn; the rest is contract (ProfileAccountData.java)."
+   "note": "Contract (ProfileAccountData.java). The foods to avoid are no longer kept; their column was dropped (ADR-130, V67)."
   },
   {
    "table": "measurement.weigh_in",
