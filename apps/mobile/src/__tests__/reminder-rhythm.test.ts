@@ -6,7 +6,7 @@ import { notificationParams as P } from '@/notifications/params';
 import { destinationOf, opensOf } from '@/notifications/openOnTap';
 import { type PlanInput, type Schedule, planReminders } from '@/notifications/plan';
 import { createReminders } from '@/notifications/reminders';
-import { learnTraining } from '@/notifications/trainingRhythm';
+import { learnTraining, learnWeighIns } from '@/notifications/trainingRhythm';
 
 const schedule: Schedule = { trainingDays: ['MONDAY', 'THURSDAY'], checkInDay: 'MONDAY', timeZone: 'Europe/Istanbul' };
 const monday = new Date(2026, 9, 5, 10, 0); // a Monday, local time
@@ -111,5 +111,17 @@ describe('a session begun marks today trained at once, without waiting for Today
 
     expect(scheduled.map((r) => r.id)).not.toContain('training-2026-10-05');
     expect(JSON.parse(items.get('reminders.training') ?? 'null')).toEqual({ day: '2026-10-05', trainedToday: true, minute: 19 * 60, sessions: 3 });
+  });
+});
+
+describe('the weigh-in time is learned from the scale (ADR-120 #5)', () => {
+  const at = (daysAgo: number, hour: number, minute = 0) => ({ measuredAt: new Date(2026, 9, 5 - daysAgo, hour, minute).toISOString() });
+
+  test('the median time of the weigh-ins in the window, once there are enough; a weigh-in today says weighed today', () => {
+    expect(learnWeighIns([at(1, 6, 40), at(2, 6, 50), at(4, 7, 30)], monday)).toEqual({ day: '2026-10-05', weighedToday: false, minute: 6 * 60 + 50, logs: 3 });
+    expect(P.weighInRhythmMinLogs).toBe(3);
+    expect(learnWeighIns([at(1, 6, 40), at(2, 6, 50)], monday).minute).toBeNull();
+    expect(learnWeighIns([at(0, 7)], monday).weighedToday).toBe(true);
+    expect(learnWeighIns([1, 2, 3].map((d) => at(P.weighInRhythmWindowDays + d, 7)), monday).logs).toBe(0);
   });
 });

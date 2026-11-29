@@ -6,13 +6,13 @@
  * 1. Training: each training day of the PROGRAM (ADR-090 Ek 1: the program is where the days are made; the profile's list is only
  *    what is used before the program has been read), the lead before the user's own usual time (a default when they gave none:
  *    onboarding no longer asks, ADR-072 #4), in the user's own sentence (I1 F4, C2-C3). On the
- *    block's training days before the check-in day, while the week's weigh-ins are behind and still reachable, one more line
- *    (ADR-089 Ek 2): the weigh-in count rides this reminder, it is no fourth kind (ADR-036).
+ *    The weigh-in count no longer rides this reminder (ADR-089 Ek 2 → ADR-120 #5): it has its own morning, below.
  *    The time is learned from the sessions when there are enough (ADR-120 #3); today's weekday is planned by date, so a day with a
  *    session already on rings nothing (ADR-120 #2). Every kind opens its own place when tapped (ADR-120 #1).
  * 2. Check-in: the check-in day, in the morning (I1 F4, D1).
  * 3. Quiet: once, a quiet spell after the app was last opened, framed in self-compassion (I1 F4, C6; U7: no blame).
- * 4. Meal (ADR-090 #2, K-1063): learned from the user's own meal times (mealRhythm.ts), at most `meal_reminder_max_per_day` a
+ * 4. Weigh-in (ADR-120 #5): while the week's weigh-ins are behind and reachable, the next morning before the check-in day, one at a time.
+ * 5. Meal (ADR-090 #2, K-1063): learned from the user's own meal times (mealRhythm.ts), at most `meal_reminder_max_per_day` a
  *    day, only for a slot still empty, planned by date for today and the day after.
  */
 import type { components } from '@/api/schema';
@@ -21,10 +21,10 @@ import { t } from '@/copy';
 import { type MealRhythm, mealMoments } from './mealRhythm';
 import type { Opens } from './openOnTap';
 import { notificationParams as P } from './params';
-import type { TrainingRhythm } from './trainingRhythm';
+import type { TrainingRhythm, WeighInRhythm } from './trainingRhythm';
 
 export type Schedule = components['schemas']['Schedule'];
-export type ReminderKind = 'training' | 'check_in' | 'quiet' | 'meal' | 'walk';
+export type ReminderKind = 'training' | 'check_in' | 'quiet' | 'meal' | 'walk' | 'weigh_in';
 /** Weekly: the phone's calendar, weekday 1 = Sunday … 7 = Saturday (expo-notifications' WeeklyTriggerInput). Once: a moment. */
 export type ReminderTime = { weekday: number; hour: number; minute: number } | { at: Date };
 /** `opens`: where a tap on it goes (K-1278, ADR-120 #1): the meal reminder opens meal logging on its slot, every other kind its own place. */
@@ -89,6 +89,8 @@ export type PlanInput = {
    * None: the profile's time, else the default.
    */
   training?: TrainingRhythm | null;
+  /** The weigh-ins as last read (ADR-120 #5): the learned weigh-in time, and whether today has one. */
+  weighIns?: WeighInRhythm | null;
   /** The user's own training time, minutes after midnight (ADR-120 #4, Your routine); none: learned, else usual. */
   ownTime?: number | null;
 };
@@ -154,7 +156,7 @@ function weighInLine(facts: PlanInput['weighInWeek'], firstCall: FirstCall, day:
   return t(missing === 1 ? 'reminders.training.weighIns.one' : 'reminders.training.weighIns.other', { count: missing, day: t(`onboarding.schedule.dayName.${weekday}`) });
 }
 
-export function planReminders({ schedule: kept, programDays, cue, lastOpened, now, muted, mutedUntil, restUntil, firstCall, weighInWeek, meals, mealsOff, walkNudge, training, ownTime }: PlanInput): Reminder[] {
+export function planReminders({ schedule: kept, programDays, cue, lastOpened, now, muted, mutedUntil, restUntil, firstCall, weighInWeek, meals, mealsOff, walkNudge, training, ownTime, weighIns }: PlanInput): Reminder[] {
   // The program's weekdays are the training days (one source, ADR-090 Ek 1); the schedule keeps the rest (check-in day, time).
   const schedule: Schedule | null = kept === null ? null : { ...kept, trainingDays: programDays != null && programDays.length > 0 ? programDays : kept.trainingDays };
   if (muted && mutedUntil === null) return [];
@@ -170,18 +172,12 @@ export function planReminders({ schedule: kept, programDays, cue, lastOpened, no
     const usual = trainingTimeOf(ownTime, training, schedule.usualTrainingTime).minute;
     const title = t('reminders.training.title', { minutes: P.trainingLeadMinutes });
     const body = cue?.trim() || t('reminders.training.body');
-    // The training days that carry the weigh-in line (ADR-089 Ek 2): a weekly reminder repeats its words every week, so
-    // while one of the days ahead carries the line the days are planned by date, from today, and the next open (after the
-    // week's weigh-ins are enough, or the block is over) turns them weekly again.
     const today = dayOf(now);
     // A session already on today (ADR-120 #2): that day's training reminder is not planned.
     const trainedToday = training != null && training.day === today && training.trainedToday;
     const opens: Opens = { pathname: '/train' };
     const timeOf = (day: Date) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, usual - P.trainingLeadMinutes);
-    const lines = daysAfter(dayBefore(today)).some(
-      (day) => schedule.trainingDays.includes(WEEKDAYS[day.getDay()]) && timeOf(day) > now && weighInLine(weighInWeek, firstCall, dayOf(day)) !== null,
-    );
-    if (offUntil === null && !lines) {
+    if (offUntil === null) {
       // In the week's order, so the plan reads Monday first whatever order the profile lists them in. Today's weekday is never weekly
       // (a weekly trigger cannot skip a day a session is done, ADR-120 #2): today, unless trained, and the same weekday after, by date;
       // the next open plans again from its own day.
@@ -204,8 +200,7 @@ export function planReminders({ schedule: kept, programDays, cue, lastOpened, no
         if (!schedule.trainingDays.includes(WEEKDAYS[day.getDay()])) continue;
         // Minutes past midnight, the lead taken off: a negative count is the evening before (Date carries it over).
         const at = timeOf(day);
-        const line = weighInLine(weighInWeek, firstCall, dayOf(day));
-        if (at > now && !(dayOf(day) === today && trainedToday)) plan.push({ id: `training-${dayOf(day)}`, kind: 'training', when: { at }, title, body: line === null ? body : `${body}\n${line}`, opens });
+        if (at > now && !(dayOf(day) === today && trainedToday)) plan.push({ id: `training-${dayOf(day)}`, kind: 'training', when: { at }, title, body, opens });
       }
     }
   }
@@ -236,6 +231,24 @@ export function planReminders({ schedule: kept, programDays, cue, lastOpened, no
     // Not inside a state still on: the user said why the app is quiet (K-518).
     if (at > now && (until === null || dayOf(at) > until)) {
       plan.push({ id: 'quiet', kind: 'quiet', when: { at }, title: t('reminders.quiet.title'), body: t('reminders.quiet.body'), opens: { pathname: '/' } });
+    }
+  }
+
+  // The weigh-in morning (ADR-120 #5): while the week's weigh-ins are behind and still reachable, the next morning before the check-in
+  // day, at the usual weigh-in time, not a morning already weighed and not inside a state still on. One at a time: the next open plans
+  // again from what the scale says. A week off does not stop it (the scale is not training).
+  if (weighInWeek != null) {
+    const today = dayOf(now);
+    const minute = weighIns?.minute ?? minutesOf(P.weighInReminderTime);
+    const weighedToday = weighIns != null && weighIns.day === today && weighIns.weighedToday;
+    for (let ahead = 0; ahead < daysBetween(today, weighInWeek.to); ahead++) {
+      const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ahead);
+      const day = dayOf(date);
+      const at = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, minute);
+      const line = weighInLine(weighInWeek, firstCall, day);
+      if (line === null || at <= now || (day === today && weighedToday) || (until !== null && day <= until)) continue;
+      plan.push({ id: `weigh-in-${day}`, kind: 'weigh_in', when: { at }, title: t('reminders.weighIn.title'), body: line, opens: { pathname: '/weigh-in' } });
+      break;
     }
   }
 

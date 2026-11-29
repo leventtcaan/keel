@@ -3269,6 +3269,7 @@
     "serverError": "Something went wrong on our side. Try again in a moment."
   },
   "reminders": {
+    "weighIn": { "title": "Morning weigh-in" },
     "walk": {
       "title": "A walk before the day ends"
     },

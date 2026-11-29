@@ -3526,6 +3526,7 @@
     "serverError": "Bizim tarafta bir şey ters gitti. Birazdan tekrar dene."
   },
   "reminders": {
+    "weighIn": { "title": "Sabah tartısı" },
     "walk": {
       "title": "Gün bitmeden bir yürüyüş"
     },

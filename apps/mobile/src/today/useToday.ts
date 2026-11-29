@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 
 import { keepMealRhythm } from '@/notifications/keepMealRhythm';
-import { keepTrainingRhythm } from '@/notifications/keepTrainingRhythm';
+import { keepTrainingRhythm, keepWeighInRhythm } from '@/notifications/keepTrainingRhythm';
 import { weighInFactsOf } from '@/notifications/plan';
 import { useAppServices } from '@/services/ServicesProvider';
 
@@ -88,6 +88,8 @@ export function useToday(): { day: string; data: TodayData | null; reload: () =>
         void keepMealRhythm(api, remind, readAt, era).catch(named);
         // The sessions' rhythm, for the training reminder (ADR-120 #2-#3): its learned time, and no reminder on a day already trained.
         void keepTrainingRhythm(api, remind, readAt, era).catch(named);
+        // The weigh-ins' rhythm, for the weigh-in morning (ADR-120 #5).
+        void keepWeighInRhythm(api, remind, readAt, era).catch(named);
         // The steps left as a walk (K-1216): the engine's target less Health's count, against the user's own routes. A read that fails
         // says nothing (no line), and the evening nudge (a flag, off as shipped) follows the same read.
         const walk = await readWalk({ api, walks: latest.current.walks, steps: stepsNumber(today.targets, starting, health?.stepsToday) }).catch((error: unknown) => {

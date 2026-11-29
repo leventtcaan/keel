@@ -11,7 +11,7 @@ import type { KeyValue } from '@/units/preference';
 
 import { notificationParams as P } from './params';
 import type { MealRhythm } from './mealRhythm';
-import type { TrainingRhythm } from './trainingRhythm';
+import type { TrainingRhythm, WeighInRhythm } from './trainingRhythm';
 import { type FirstCall, type Reminder, type ReminderKind, type Schedule, type TrainingTimeSource, type WalkNudgeFacts, type WeighInFacts, dayOf, minutesOf, planReminders, trainingTimeOf } from './plan';
 
 /** What iOS answers about notifications: allowed or not, and whether its sheet can still be shown. */
@@ -66,6 +66,7 @@ const KEY = {
   walkToday: 'reminders.walkToday',
   training: 'reminders.training',
   trainingTime: 'reminders.trainingTime',
+  weighInRhythm: 'reminders.weighInRhythm',
 };
 
 const WEEK: Schedule['trainingDays'] = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
@@ -137,6 +138,18 @@ function trainingOf(kept: string | null): TrainingRhythm | null {
     const v = JSON.parse(kept) as Partial<TrainingRhythm> | null;
     const ok = v !== null && typeof v.day === 'string' && typeof v.trainedToday === 'boolean' && (v.minute === null || typeof v.minute === 'number') && typeof v.sessions === 'number';
     return ok ? (v as TrainingRhythm) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The weigh-in rhythm kept by an earlier run (ADR-120 #5); anything that is not one counts as none. */
+function weighInRhythmOf(kept: string | null): WeighInRhythm | null {
+  if (kept === null) return null;
+  try {
+    const v = JSON.parse(kept) as Partial<WeighInRhythm> | null;
+    const ok = v !== null && typeof v.day === 'string' && typeof v.weighedToday === 'boolean' && (v.minute === null || typeof v.minute === 'number') && typeof v.logs === 'number';
+    return ok ? (v as WeighInRhythm) : null;
   } catch {
     return null;
   }
@@ -227,6 +240,7 @@ export async function createReminders({ kv, access, now, report, muted = async (
       mealsOff: settings.mealsOff === true,
       training: trainingOf(await kv.getItemAsync(KEY.training)),
       ownTime: ownTimeOf(await kv.getItemAsync(KEY.trainingTime)),
+      weighIns: weighInRhythmOf(await kv.getItemAsync(KEY.weighInRhythm)),
       walkNudge: walkNudge && (settings.walkOn === true || (await walkPlannedToday())) ? walkNudgeOf(await kv.getItemAsync(KEY.walkNudge)) : null,
     });
     return settings.only === undefined ? plan : plan.filter((reminder) => reminder.kind === settings.only);
@@ -400,6 +414,19 @@ export async function createReminders({ kv, access, now, report, muted = async (
         const kept = JSON.stringify(rhythm);
         if ((await kv.getItemAsync(KEY.training)) === kept) return;
         await kv.setItemAsync(KEY.training, kept);
+        await reschedule();
+      }),
+
+    /**
+     * The weigh-ins' rhythm (ADR-120 #5), learned from the weigh-ins read and kept at each read of Today: the usual weigh-in time and
+     * whether today has one. `era` as keepRestUntil's; the same facts again change nothing.
+     */
+    keepWeighInRhythm: (rhythm: WeighInRhythm, era: number = generation): Promise<void> =>
+      inTurn(async () => {
+        if (era !== generation) return;
+        const kept = JSON.stringify(rhythm);
+        if ((await kv.getItemAsync(KEY.weighInRhythm)) === kept) return;
+        await kv.setItemAsync(KEY.weighInRhythm, kept);
         await reschedule();
       }),
 
