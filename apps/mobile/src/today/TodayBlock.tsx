@@ -4,6 +4,7 @@ import type { UnitSystem } from '@/units/units';
 import type { WalkRead } from '@/walks/read';
 
 import { FoodLine } from './FoodLine';
+import { TargetsLine } from './TargetsLine';
 import { TodayNumbers } from './TodayNumbers';
 import { type WeightRead, proteinNumber, stepsNumber, weightNumber } from './numbers';
 import type { Loaded } from './today';
@@ -29,7 +30,17 @@ type Props = {
  * stand in a card of their own; none to show, none drawn.
  */
 export function TodayBlock({ budget, targets, starting, stepsToday, weight, walk = null, units }: Props) {
-  const numbers = <TodayNumbers protein={proteinNumber(budget)} steps={stepsNumber(targets, starting, stepsToday)} weight={weightNumber(weight, units)} walk={walk} units={units} />;
+  // The targets in force and the way to set one's own (ADR-110 #2): under the numbers that count against them.
+  const protein = proteinNumber(budget)?.target ?? (targets.state === 'ready' ? (targets.value.proteinG ?? null) : null);
+  const steps = stepsNumber(targets, starting, stepsToday)?.target ?? null;
+  const kcal = targets.state === 'ready' ? (targets.value.targetKcal ?? null) : null;
+  const line = protein === null || steps === null ? null : <TargetsLine kcal={kcal} proteinG={protein} steps={steps} />;
+  const numbers = (
+    <>
+      <TodayNumbers protein={proteinNumber(budget)} steps={stepsNumber(targets, starting, stepsToday)} weight={weightNumber(weight, units)} walk={walk} units={units} />
+      {line}
+    </>
+  );
   const empty = proteinNumber(budget) === null && stepsNumber(targets, starting, stepsToday) === null && weightNumber(weight, units) === null;
   if (budget.state === 'ready') return <FoodLine budget={budget} footer={numbers} />;
   return (
