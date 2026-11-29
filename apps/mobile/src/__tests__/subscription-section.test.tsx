@@ -21,7 +21,10 @@ const ID = '0b6f2a8e-1c3d-4e5f-8a9b-0c1d2e3f4a5b';
 const UNTIL = '2026-10-11T12:00:00Z';
 
 let mockAnswers: (Answer | 'offline')[] = [];
-const mockGET = jest.fn(async (_path: string) => {
+// The coach's AI offer (K-1268): 404 while the server's model is off (production today), the subscription's answers otherwise.
+let mockCoachOn = false;
+const mockGET = jest.fn(async (path: string) => {
+  if (path === '/v1/consents/ai-offer') return mockCoachOn ? ok({ provider: 'OpenAI' }) : { error: { code: 'NOT_FOUND' }, response: new Response(null, { status: 404 }) };
   const answer = mockAnswers.length > 1 ? mockAnswers.shift()! : mockAnswers[0];
   if (answer === 'offline') throw new TypeError('Network request failed');
   return answer;
@@ -69,6 +72,7 @@ function store(): SubscriptionStore & { calls: string[] } {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockCoachOn = false;
   mockStore = store();
 });
 
@@ -234,4 +238,15 @@ test('the list never names the coach or a meal from a photo while the model is o
 test('the subscription cannot be read: no list (nothing is claimed)', async () => {
   await show('offline');
   expect(screen.queryByTestId('group-subscription-opens')).toBeNull();
+});
+
+test('every list says that calls need the health data consent (the subscription alone does not make them)', async () => {
+  await show(sub('ACTIVE', true));
+  expect(within(screen.getByTestId('group-subscription-opens')).getByText(t('settings.subscription.opens.footer'))).toBeOnTheScreen();
+});
+
+test("the server's coach model on: the coach is named too", async () => {
+  mockCoachOn = true;
+  await show(sub('ACTIVE', true));
+  expect(within(screen.getByTestId('group-subscription-opens')).getByText(t('settings.subscription.opens.coach'))).toBeOnTheScreen();
 });

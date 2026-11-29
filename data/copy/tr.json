@@ -3762,10 +3762,12 @@
       "opens": {
         "titleActive": "Aboneliğin bunları açık tutuyor",
         "titleNone": "Abonelik bunları açar",
-        "weeklyCall": "Her hafta bir karar, gerekçesiyle",
+        "weeklyCall": "İlkinden sonra her haftanın kararı, gerekçesiyle",
         "charts": "Bir yıldan eski kilo, 3 aydan eski güç, iki dönem yan yana",
         "photos": "İstediğin iki fotoğraf günü yan yana ve zaman şeridi",
-        "walkMap": "Yürüyüş haritası ve rotaları"
+        "walkMap": "Yürüyüş haritası ve rotaları",
+        "coach": "Koça kendi haftanla ilgili sorular",
+        "footer": "Kararlar için sağlık verini kullanma onayın da gerekir."
       }
     },
     "title": "Ayarlar",

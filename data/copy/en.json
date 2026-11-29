@@ -3505,10 +3505,12 @@
       "opens": {
         "titleActive": "Your subscription keeps these open",
         "titleNone": "A subscription opens",
-        "weeklyCall": "A call every week, with its reasons",
+        "weeklyCall": "Each week's call after your first, with its reasons",
         "charts": "Weight past a year, strength past 3 months, two periods side by side",
         "photos": "Any two photo days side by side, and the timeline",
-        "walkMap": "The walk map and its routes"
+        "walkMap": "The walk map and its routes",
+        "coach": "Questions to the coach, about your own week",
+        "footer": "Calls also need your consent to use your health data."
       }
     },
     "title": "Settings",

@@ -6,7 +6,9 @@ import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
 import { ListGroup, ListRow } from '@/components/ListGroup';
 import { ProblemText } from '@/components/ProblemText';
+import { useCoachOffered } from '@/coach/useCoachOffered';
 import { t } from '@/copy';
+import { coachSold } from '@/food/aiLogging';
 import { useAppServices } from '@/services/ServicesProvider';
 import { restorePurchases, wait } from '@/subscription/paywall';
 import { hasStoreSubscription } from '@/subscription/status';
@@ -21,17 +23,20 @@ import { useAction } from './useAction';
 type Subscription = components['schemas']['Subscription'];
 
 /**
- * What a subscription opens, by name (ADR-101 #6, K-1291): ADR-096's map, only what works today. The coach and a meal from a photo
- * are not listed: the model is off in production (K-1282), and the paywall names the coach only when the server sells it (K-1268).
+ * What a subscription opens, by name (ADR-101 #6, K-1291): ADR-096's map, only what works today. The coach only when the server's
+ * model is on (K-1268, as the paywall); a meal from a photo is not listed (its screen is retired, K-1282). Calls also need the health
+ * data consent (ADR-074), said under the list.
  */
 const OPENS = ['weeklyCall', 'charts', 'photos', 'walkMap'] as const;
 
-/** The list under the status: "keeps these open" while access lasts, "opens" without it; the same four things either way. */
+/** The list under the status: "keeps these open" while access lasts, "opens" without it; the same things either way. */
 function Opens({ active }: { active: boolean }) {
+  const coach = coachSold(useCoachOffered());
   const title = t(active ? 'settings.subscription.opens.titleActive' : 'settings.subscription.opens.titleNone');
+  const keys = coach ? [...OPENS, 'coach' as const] : OPENS;
   return (
-    <ListGroup title={title} testID="group-subscription-opens">
-      {OPENS.map((key) => (
+    <ListGroup title={title} footer={t('settings.subscription.opens.footer')} testID="group-subscription-opens">
+      {keys.map((key) => (
         <ListRow key={key} label={t(`settings.subscription.opens.${key}`)} />
       ))}
     </ListGroup>

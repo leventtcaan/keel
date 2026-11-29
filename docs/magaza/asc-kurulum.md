@@ -103,7 +103,7 @@
    (Önce $12.99 / $59.99, ADR-012.)
 
    Fiyat: **Subscription Prices › Add Subscription Price** › ülke United States › fiyat. Apple diğer 174 mağaza için karşılaştırılabilir fiyatı vergi ve kura göre
-   kendisi doldurur; istersen tek tek değiştirirsin. $12.99 ve $59.99'un fiyat listesinde olduğunu ASC'de gör `[doğrulanmadı: 800 fiyat noktası var, listeyi Apple göstermiyor]`.
+   kendisi doldurur; istersen tek tek değiştirirsin. ABD $9.99 / $39.99'u seç; İngiltere (£8.99 / £34.99) ve Türkiye (₺129,99 / ₺699,99) fiyatlarını bölge listesinde elle değiştir (Türkiye noktası "See Additional Prices" altında); sonra her bölgenin fiyatını tabloda gör.
    Fiyat kodda yok (K2); uygulama fiyatı RevenueCat/StoreKit'ten okur.
 3. **Availability:** tüm ülkeler.
 4. **Grup sırası (levels):** yıllığı üste koy. `[doğrulanmadı: Apple'ın yükseltme/düşürme kuralları]`
@@ -253,7 +253,7 @@ Terms bağlantısı paywall'dan açılıyor mu.
 
 1. Banka ekranının yolu · W-8BEN alanları ve anlaşma talebi (vergi tavsiyesi değil) · DSA trader sayılıp sayılmadığın.
 2. Small Business Program başvuru düğmesinin yeri.
-3. Abonelik görünen ad (30) ve açıklama (45) sayacı; $12.99 ve $59.99'un fiyat listesinde olması; grup sırası kuralı; inceleme ekran görüntüsü boyutu.
+3. Abonelik görünen ad (30) ve açıklama (45) sayacı; ABD $9.99 / $39.99, İngiltere £8.99 / £34.99, Türkiye ₺129,99 / ₺699,99 seçili (ADR-101); grup sırası kuralı; inceleme ekran görüntüsü boyutu.
 4. RevenueCat: proje yaratma yolu, "current offering" düğmesi, gizli anahtar izni (REST v1), "Send test event" varlığı.
 5. Medical or Treatment Information cevabı (None mı Infrequent mi); Content Rights sorusu; "Apple kimliği = User ID" yorumu.
 6. Notes'taki cihaz iddiaları (paywall atlanmaz, Delete account yolu, AI kapalı yüzeylerin metni).
