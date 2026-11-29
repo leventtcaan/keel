@@ -135,20 +135,22 @@ class FoodStore {
         Set<String> starred = favorites(ids, searcher.account());
         List<FoodRanking.Hit> hits = rows.values().stream().map(row -> new FoodRanking.Hit(row.food(), text.applyAsDouble(row)
                 + (row.made() ? scoring.ownFoodBonus() : 0) + (starred.contains(row.food().id()) ? scoring.favoriteBonus() : 0))).toList();
-        return shown(withServings(FoodRanking.rank(hits, popularity(ids, searcher.account()), weights, limit)), searcher.language());
+        return withServings(FoodRanking.rank(hits, popularity(ids, searcher.account()), weights, limit));
     }
 
-    /** The foods with the name of the language where the names file has one (K-1287: "Bal" for a Turkish user, "Honey" otherwise). */
-    List<Food> shown(List<Food> foods, Optional<String> language) {
-        if (foods.isEmpty() || language.isEmpty()) {
-            return foods;
+    /**
+     * The names in {@code language} the names file gives these foods (K-1287: "Bal" for USDA's Honey in Turkish), by id; a food without one is
+     * not in the map. Only the label the user sees: the stored name stays what the measures and lookups read.
+     */
+    Map<String, String> names(java.util.Collection<String> ids, Optional<String> language) {
+        if (ids.isEmpty() || language.isEmpty()) {
+            return Map.of();
         }
         Map<String, String> names = new java.util.HashMap<>();
         jdbc.sql("select food_id, name from nutrition.food_name where lang = :lang and food_id = any (cast(:ids as text[]))")
-                .param("lang", language.get()).param("ids", foods.stream().map(Food::id).toArray(String[]::new))
+                .param("lang", language.get()).param("ids", ids.toArray(String[]::new))
                 .query((row, n) -> names.put(row.getString("food_id"), row.getString("name"))).list();
-        return foods.stream().map(food -> names.containsKey(food.id())
-                ? new Food(food.id(), names.get(food.id()), food.brand(), food.source(), food.per100g(), food.gramsPerMl(), food.servings()) : food).toList();
+        return Map.copyOf(names);
     }
 
     /**
@@ -231,10 +233,12 @@ class FoodStore {
             }
         }
         if (LEGACY.equals(column)) {
-            // The old generated text has no names (K-1287): until the folded text is filled, a food whose names hold every word matches too.
+            // The old generated text has no names (K-1287): until the folded text is filled, a food whose names hold every word matches too. The
+            // names are read in the small names table and the food by its id (the primary key), so the trigram side stays indexed: no table scan.
             StringBuilder named = new StringBuilder();
             for (int i = 0; i < terms.words().size(); i++) {
-                named.append(i > 0 ? " and " : "").append("lower(translate(coalesce(f.localized, ''), 'ıİ', 'ii')) like any (cast(:w").append(i).append(" as text[]))");
+                named.append(i > 0 ? " and " : "").append("f.id = any (array(select fn.food_id from nutrition.food_name fn where lower(translate(fn.name || ' '")
+                        .append(" || coalesce(fn.aliases, ''), 'ıİ', 'ii')) like any (cast(:w").append(i).append(" as text[]))))");
             }
             return "((" + matches + ") or (" + named + "))";
         }

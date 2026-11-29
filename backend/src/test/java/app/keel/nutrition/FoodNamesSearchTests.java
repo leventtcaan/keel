@@ -82,6 +82,31 @@ class FoodNamesSearchTests {
     }
 
     @Test
+    void theLabelChangesButNotThePortionsTheStoredNameGives() throws Exception {
+        // Review of #936: the measures are read off the stored name ("Mercimek çorbası"), not the English label.
+        Map<String, Object> english = mine(found("lentil soup", "en-US")).getFirst();
+        Map<String, Object> turkish = mine(found("mercimek", "tr-TR")).getFirst();
+
+        assertThat(english.get("name")).isEqualTo("Lentil soup");
+        assertThat(english.get("portions")).isEqualTo(turkish.get("portions"));
+        assertThat(english.get("defaultAmount")).isEqualTo(turkish.get("defaultAmount"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void anEstimateNamesItsItemsInTheLanguageSoTheLoggedMealDoesToo() throws Exception {
+        // Review of #936: the app logs and suggests by the estimate's name; a Turkish user's honey is "Bal" there too.
+        String body = JSON.writeValueAsString(Map.of("items", List.of(Map.of("foodId", MINE + "honey", "amount", Map.of("quantity", 20, "unit", "g")))));
+        for (String[] language : new String[][] {{"tr-TR", "Bal"}, {"en-US", "Honey"}}) {
+            var result = mvc.post().uri("/v1/food-estimates").header("Authorization", TestSessions.bearer(context, account())).header("Accept-Language", language[0])
+                    .contentType(MediaType.APPLICATION_JSON).content(body).exchange();
+            assertThat(result).hasStatusOk();
+            List<Map<String, Object>> items = (List<Map<String, Object>>) JSON.readValue(result.getResponse().getContentAsString(), Map.class).get("items");
+            assertThat(items.getFirst()).as(language[0]).containsEntry("name", language[1]);
+        }
+    }
+
+    @Test
     void oneFoodIsShownInTheLanguageToo() throws Exception {
         var result = mvc.get().uri("/v1/foods/" + MINE + "honey").header("Authorization", TestSessions.bearer(context, account()))
                 .header("Accept-Language", "tr-TR").exchange();

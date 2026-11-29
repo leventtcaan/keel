@@ -49,6 +49,11 @@ class FoodEstimator {
     record EstimatedItem(String foodId, String name, Amount amount, FoodRanges.Range kcal, FoodRanges.Range proteinG,
             FoodRanges.Range carbsG, FoodRanges.Range fatG) {
 
+        /** The same item under another name (K-1287: the name in the user's language; the numbers are the stored food's). */
+        EstimatedItem named(String other) {
+            return new EstimatedItem(foodId, other, amount, kcal, proteinG, carbsG, fatG);
+        }
+
         FoodRanges.Nutrients nutrients() {
             return new FoodRanges.Nutrients(kcal, proteinG, carbsG, fatG);
         }
@@ -92,6 +97,20 @@ class FoodEstimator {
     }
 
     /** VALIDATION_FAILED for an item the database or the limits cannot take. */
+    /**
+     * The estimate with each item named in {@code language} where the names file has a name (K-1287): "Bal" logged in Turkish stays "Bal" in the
+     * meal and in its one-tap suggestions. Named after the estimate: the measures are read off the stored name.
+     */
+    Estimate estimate(AccountId account, List<ItemRequest> requested, java.util.Optional<String> language) {
+        Estimate estimate = estimate(account, requested);
+        java.util.Map<String, String> names = foods.names(estimate.items().stream().map(EstimatedItem::foodId).toList(), language);
+        if (names.isEmpty()) {
+            return estimate;
+        }
+        return new Estimate(estimate.items().stream().map(item -> names.containsKey(item.foodId()) ? item.named(names.get(item.foodId())) : item).toList(),
+                estimate.total(), estimate.question());
+    }
+
     Estimate estimate(AccountId account, List<ItemRequest> requested) {
         require(requested != null && !requested.isEmpty() && requested.size() <= limits.maxItems());
         Parameters p = parametersFor(account);

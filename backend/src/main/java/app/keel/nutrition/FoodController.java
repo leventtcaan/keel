@@ -11,6 +11,7 @@ import app.keel.shared.ErrorCode;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -125,7 +126,8 @@ class FoodController {
         List<FoodStore.Food> made = ownFoods.search(account, FoodSearchTerms.of(query), limits.maxOwnFoods());
         List<FoodStore.Food> found = foods.search(query, limit, new FoodStore.Searcher(Optional.of(account.value()), regionOf(account, acceptLanguage),
                 FoodRegion.language(acceptLanguage)), made);
-        return found.stream().map(food -> view(food, p, portions)).toList();
+        Map<String, String> names = foods.names(found.stream().map(FoodStore.Food::id).toList(), FoodRegion.language(acceptLanguage));
+        return found.stream().map(food -> view(food, p, portions, names)).toList();
     }
 
     @PostMapping("/v1/foods/barcode-lookup")
@@ -182,8 +184,8 @@ class FoodController {
     @GetMapping("/v1/foods/{id}")
     Food one(AccountId account, @PathVariable String id,
             @RequestHeader(name = HttpHeaders.ACCEPT_LANGUAGE, required = false) String acceptLanguage) {
-        return estimator.food(account, id).map(food -> foods.shown(List.of(food), FoodRegion.language(acceptLanguage)).getFirst())
-                .map(food -> view(food, estimator.parametersFor(account), portions))
+        return estimator.food(account, id)
+                .map(food -> view(food, estimator.parametersFor(account), portions, foods.names(List.of(food.id()), FoodRegion.language(acceptLanguage))))
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
     }
 
@@ -193,7 +195,8 @@ class FoodController {
         consent.require(account, ConsentKind.HEALTH_DATA);
         Parameters p = estimator.parametersFor(account);
         List<FoodStore.Food> starred = favorites.ids(account).stream().map(id -> estimator.food(account, id)).flatMap(Optional::stream).toList();
-        return foods.shown(starred, FoodRegion.language(acceptLanguage)).stream().map(food -> view(food, p, portions)).toList();
+        Map<String, String> names = foods.names(starred.stream().map(FoodStore.Food::id).toList(), FoodRegion.language(acceptLanguage));
+        return starred.stream().map(food -> view(food, p, portions, names)).toList();
     }
 
     @PutMapping("/v1/foods/{id}/favorite")
@@ -218,15 +221,21 @@ class FoodController {
     }
 
     @PostMapping("/v1/food-estimates")
-    FoodEstimate estimate(AccountId account, @RequestBody FoodEstimateRequest request) {
-        FoodEstimator.Estimate estimate = estimator.estimate(account, request.items());
+    FoodEstimate estimate(AccountId account, @RequestBody FoodEstimateRequest request,
+            @RequestHeader(name = HttpHeaders.ACCEPT_LANGUAGE, required = false) String acceptLanguage) {
+        FoodEstimator.Estimate estimate = estimator.estimate(account, request.items(), FoodRegion.language(acceptLanguage));
         return new FoodEstimate(estimate.items(), estimate.total().kcal(), estimate.total().proteinG(), estimate.total().carbsG(),
                 estimate.total().fatG(), estimate.question().orElse(null));
     }
 
     private static Food view(FoodStore.Food food, Parameters p, FoodPortions.Settings settings) {
+        return view(food, p, settings, Map.of());
+    }
+
+    /** {@code names}: the label in the request's language by id (K-1287); the portions are read off the stored name. */
+    private static Food view(FoodStore.Food food, Parameters p, FoodPortions.Settings settings, Map<String, String> names) {
         FoodPortions.Portions ways = FoodPortions.of(food, settings);
-        return new Food(food.id(), food.name(), food.brand(), FoodRanges.per100g(food.per100g(), food.source(), p), food.servings(), ways.portions(),
+        return new Food(food.id(), names.getOrDefault(food.id(), food.name()), food.brand(), FoodRanges.per100g(food.per100g(), food.source(), p), food.servings(), ways.portions(),
                 ways.defaultAmount(), food.id().startsWith(OwnFoods.PREFIX) ? Boolean.TRUE : null);
     }
 
