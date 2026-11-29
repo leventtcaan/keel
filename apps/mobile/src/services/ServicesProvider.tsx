@@ -33,6 +33,7 @@ import { purchasesFor } from '@/subscription/preview';
 import { deviceStoreReview } from '@/review/deviceStoreReview';
 import { revenueCatStore } from '@/subscription/revenueCat';
 import { keychainStorage } from '@/session/keychain';
+import { type DocumentSource, type PickedDocument, pickDocument } from '@/import/documentFile';
 import { exportAccount } from '@/settings/exportData';
 import { deviceShareImage } from '@/share/deviceShare';
 import { deviceShareStory } from '@/share/deviceStory';
@@ -71,6 +72,12 @@ export type PhoneServices = AppServices & {
    * was chosen. The file goes nowhere from here (import/formats.ts reads it).
    */
   importFile: { pick(): Promise<string | null> };
+  /**
+   * A program document picked and read on this phone (K-1283, ADR-099): from Files (a PDF or an image) or the photo library (a
+   * screenshot or a photo), its words with their boxes; null when none was chosen; 'unavailable' on a build without the reader,
+   * 'unreadable' for a file it cannot open. The file goes nowhere (import/documentFile.ts).
+   */
+  readDocument: { pick(from: DocumentSource): Promise<PickedDocument> };
   /** The account's data as a JSON file, handed to the share sheet (K-309). */
   exportData(): Promise<void>;
 };
@@ -149,6 +156,7 @@ async function build(): Promise<PhoneServices> {
         return picked.canceled ? null : picked.result.text();
       },
     },
+    readDocument: { pick: (from) => pickDocument(from) },
     exportData: () =>
       exportAccount({
         api: services.api,
