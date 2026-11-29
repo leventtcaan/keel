@@ -5,7 +5,16 @@ guncelleme: 2026-11-29
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
 
-## ▶ DEVAM NOKTASI (29 Kas gece — K-1283: okuyucu + yerel modül birleşti; tek ekran ADR-099 Ek 2 KABUL, uygulama sürüyor)
+## ▶ DEVAM NOKTASI (29 Kas gece — K-1283 tek ekran PR'da (#890, otomatik birleşmede); sonra 1.0.1 production derlemesi)
+**Birleşti:** #885 okuyucu · #886 Swift modülü (PDFKit + Vision) + seçici · #888 biçimler + Ek 2 · #889 tek ekranın modeli (alan başına okundu/çıkarıldı/eksik, kendi hareket addan).
+**#890 (otomatik birleşmede):** Levent'in seçtiği B yönü (ADR-099 Ek 3, gün sekmeleri): şerit, gün çipleri, satırda set/min/maks, ▲▼, "Taşı", kendi hareket soruları,
+not satırı "hareket olarak ekle", gün adı/haftanın günü/gün ekle-sil, hareket ekle. Bulunan hata: kendi hareketin clientId'si UUID değildi (düzeldi, test).
+Bağımsız inceleme (Sonnet; Codex kotası dolu) 5 bulgu → hepsi düzeldi. #887 kapandı (iki adımlı eski ekran).
+Simülatör (kendi simülatörüm keel-884) Levent'in PDF'iyle: 5 gün, 33 hareket, eksik yok; kaydedince 5 kendi hareket (UUID) + program gitti.
+**Bekleyen (Levent):** K1 toplu onay: `onboarding-flow.test.tsx` "Programını getir" 3 kart simgesi bekliyor (ADR-099 #5'ten, gevşetmeyen).
+**Sıradaki:** #890 birleşince 1.0.1 için yeni production derlemesi (üst oturum alır; build 12'nin yerine, yerel modül ve foto izni metni değişti).
+
+## (önceki) ▶ DEVAM NOKTASI (29 Kas gece — K-1283: okuyucu + yerel modül birleşti; tek ekran ADR-099 Ek 2 KABUL, uygulama sürüyor)
 **Birleşti:** #885 okuyucu, #886 Swift modülü (PDFKit + Vision) + seçici. **Otomatik birleşmede:** #888 biçim genişletmesi + Ek 2.
 **Bekletilen:** #887 iki adımlı ekran (Levent: "neden iki parça?" → tek ekran, alan başına okundu/çıkarıldı/eksik, eşleşmeyen ad kendi hareket).
 Levent'in PDF'iyle simülatörde (kendi simülatörüm `keel-884`): 5 gün, 33 hareket okundu ve kaydedildi (eski akışla).

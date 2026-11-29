@@ -358,3 +358,10 @@
 - takıldım: tasarımda harness kullanılmadan iki adımlı ekran çıktı (Levent yakaladı); paylaşılan simülatörü NutriScan oturumu kullanıyor; Codex 5 saatlik kotası doldu (Sonnet yedeği)
 - sıradaki: plan/oturum-promptlari/k1283-tek-ekran-devam.md (taslak modeli → kendi hareket çıkarımı → tek ekran yönleri → kod → simülatör)
 - AI: okuyucu ve ilk ekran gövdesi Codex, biçimler ve yön çizimleri Sonnet, araştırma agy; testler, Swift modülü, gerçek belge düzeltmeleri ve denetim Opus
+
+## 2026-11-29 gece · K-1283 tek ekran (ADR-099 Ek 2-3), devredilen oturum
+- yaptım: okuyucu alan işaretleri (#889 içinde), taslak modeli + kendi hareket çıkarımı (#889), üç tek ekran yönü simülatörde, B yönü ekranı (#890), inceleme bulguları, simülatörde Levent'in PDF'iyle program kuruldu
+- karar: Levent — B · gün sekmeleri (Ek 3; agent A'yı önermişti). Agent — tam eşleşen birleşik ad okundu sayılır (gürültü 15→9), boş gün adı ve 20+ hareket kaydı bekletir, kendi hareket clientId UUID
+- takıldım: Codex 5 saatlik kota doluydu (Sonnet yedeği); paylaşılan simülatörde "booted" iki cihazı gösteriyor, yeniden başlatmayı keel-884'te elle yaptım
+- sıradaki: #890 birleşince 1.0.1 production derlemesi (üst oturum); K1 onayı (onboarding-flow 3 simge)
+- AI: ekran ve yön çizimleri Sonnet, inceleme Sonnet; model, testler, Swift, gün düzenleme, hata düzeltmeleri ve denetim Opus
