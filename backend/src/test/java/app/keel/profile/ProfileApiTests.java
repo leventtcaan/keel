@@ -57,7 +57,7 @@ class ProfileApiTests {
                 "units", "METRIC",
                 "schedule", Map.of("trainingDays", List.of("MONDAY", "TUESDAY", "THURSDAY", "FRIDAY"), "usualTrainingTime", "18:30",
                         "sessionsLastMonth", "TWO_TO_THREE", "checkInDay", "MONDAY", "timeZone", "Europe/Istanbul"),
-                "food", Map.of("avoid", List.of("mushrooms"), "budgetNote", "student budget")));
+                "food", Map.of("budgetNote", "student budget")));
         profile.put("activityLevel", "LOW_ACTIVE");
         return profile;
     }
@@ -239,12 +239,14 @@ class ProfileApiTests {
     @Test
     void aListOfFoodsToAvoidFromAnOlderAppIsDroppedAndNeedsNoConsent() throws Exception {
         // ADR-130: the foods to avoid are no longer kept. An app already out still sends them; the rest of the profile is kept.
+        Map<String, Object> olderApp = onboarding();
+        olderApp.put("food", Map.of("avoid", List.of("mushrooms"), "budgetNote", "student budget"));
         AccountId noConsent = TestSessions.newAccount();
-        assertThat(put(noConsent, onboarding())).hasStatusOk().bodyJson().extractingPath("$.food").isEqualTo(Map.of("budgetNote", "student budget"));
+        assertThat(put(noConsent, olderApp)).hasStatusOk().bodyJson().extractingPath("$.food").isEqualTo(Map.of("budgetNote", "student budget"));
         assertThat((Map<String, Object>) read(get(noConsent)).get("food")).doesNotContainKey("avoid").containsEntry("budgetNote", "student budget");
 
         AccountId account = consenting();
-        assertThat(put(account, onboarding())).hasStatusOk();
+        assertThat(put(account, olderApp)).hasStatusOk();
         assertThat((Map<String, Object>) read(get(account)).get("food")).doesNotContainKey("avoid").containsEntry("budgetNote", "student budget");
 
         Map<String, Object> onlyAvoid = onboarding();
