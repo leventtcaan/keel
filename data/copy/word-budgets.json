@@ -1644,6 +1644,7 @@
         "meal.search.per100gShort",
         "meal.search.per100gSingle",
         "meal.search.portionLine",
+        "meal.search.retry",
         "meal.search.searching",
         "meal.search.serverError",
         "meal.search.tooShort",

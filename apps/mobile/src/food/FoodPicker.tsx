@@ -247,6 +247,15 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
       />
     </View>
   ) : null;
+  // A search that did not work (no connection, the server's error): one press tries the same words again, and Quick add stays, since it
+  // is kept on the phone and needs no search (walk-through of 30 Nov: the screen was a line of text and nothing to press).
+  const unreached = !full && (found.state === 'failed' || found.state === 'serverError');
+  const retry = unreached ? (
+    <View style={styles.links} testID="search-retry">
+      <Button label={t('meal.search.retry')} variant="secondary" size="sm" onPress={searchNow} />
+      {quickLink}
+    </View>
+  ) : null;
   const idleView = found.state === 'idle' && !full ? idle : null;
   const scanner = scanning ? <BarcodeScanner onCode={(gtin) => void lookUpBarcode(gtin)} onClose={() => setScanning(false)} /> : null;
   if (creating !== null) {
@@ -280,6 +289,7 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
       {missed}
       {resultList}
       {empty}
+      {retry}
       {idleView}
       {links}
       {scanner}

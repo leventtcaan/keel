@@ -1732,6 +1732,7 @@
       "none": "Bir şey bulunamadı. Başka kelimeler dene.",
       "failed": "Arama için bağlantı gerekir. Tekrar dene.",
       "serverError": "Şu an arama yapılamadı. Biraz sonra tekrar dene.",
+      "retry": "Tekrar dene",
       "searching": "Aranıyor...",
       "empty": "Pirinç dene.",
       "per100g": "100 g başına {kcal}",

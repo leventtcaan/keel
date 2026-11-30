@@ -236,6 +236,37 @@ describe('when the search does not work', () => {
     expect(screen.queryByText(t('meal.search.failed'))).toBeNull();
   });
 
+  test('a search that did not work can be tried again with one press, and the same words are searched (walk-through of 30 Nov)', async () => {
+    mockSearch = async () => {
+      throw new TypeError('Network request failed');
+    };
+    await show();
+    await type('egg');
+    await wait(DELAY);
+    mockSearch = async () => ok([EGG]);
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: t('meal.search.retry') })));
+    await wait(0);
+    expect(searches().at(-1)).toEqual(['/v1/foods/search', { body: { q: 'egg', limit: foodParams.searchResults } }]);
+    expect(row(EGG)).toBeOnTheScreen();
+    expect(screen.queryByText(t('meal.search.failed'))).toBeNull();
+  });
+
+  test('without a connection Quick add is still offered: it is kept on the phone and needs no search', async () => {
+    const onQuickAdd = jest.fn();
+    mockSearch = async () => {
+      throw new TypeError('Network request failed');
+    };
+    await render(
+      <ThemeProvider scheme="light">
+        <FoodPicker full={false} onFood={onFood} onQuickAdd={onQuickAdd} />
+      </ThemeProvider>,
+    );
+    await type('egg');
+    await wait(DELAY);
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: t('meal.quickAdd.open') })));
+    expect(onQuickAdd).toHaveBeenCalledTimes(1);
+  });
+
   test('the two texts are different words', () => {
     expect(t('meal.search.serverError')).not.toBe(t('meal.search.failed'));
   });
