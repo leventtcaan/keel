@@ -15,7 +15,7 @@ import { MondayReminder } from '@/onboarding/MondayReminder';
 import { useDraft } from '@/onboarding/OnboardingContext';
 import { sendPlanSeen } from '@/onboarding/planSeen';
 import { daysTo, firstWorkout } from '@/onboarding/prepare';
-import { StartingCall, type StartingCallRow } from '@/onboarding/StartingCall';
+import { PlanFact, StartingCall, type StartingCallRow } from '@/onboarding/StartingCall';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -40,12 +40,12 @@ const daysWords = (days: Schemas['Weekday'][]) =>
 
 /**
  * #ob-plan (ADR-072 #6): the starting call in U3's parts, from the server's answers (#ob-preparing). The reason: the
- * answers reflected (goal, days, which days). The news first (K-1058, prototype section 11 frame 6): the starting call in the one
- * dark card (the first workout below it is a plain surface card, not a second dark one) — where the calories start (K-989: one number, and the days the scale corrects it in), the protein (the server's
+ * answers reflected (goal, days, which days). The news first (K-1058, prototype section 11 frame 6): the starting call in the call's
+ * serif voice on the page (the first workout below it a surface card; call, card and cardio on one edge, K-1362) — where the calories start (K-989: one number, and the days the scale corrects it in), the protein (the server's
  * figure for the day) and the server's first call (K-990), its day and the days to it, then every check-in day; none of it
  * without the health data consent (there are no calls), nor the food without a weigh-in. Then the action: the first workout
- * cut to its first three moves — each move's image, sets × range and, where known, its weight; "and N more", and "Session 1
- * finds your weights" when none is known — and the cardio as the program sets it (ADR-074: a dose, never a measured burn).
+ * cut to its first three moves — each move's image, sets × range and, where known, its weight; "and N more", and under it
+ * "Session 1 finds your weights" when none is known — and the cardio as the program sets it (ADR-074: a dose, never a measured burn).
  * The Monday morning reminder is offered here (K-434's place). Continue ends onboarding: the paywall, or
  * the tabs. No way back: the answers are saved.
  */
@@ -140,16 +140,6 @@ export default function PlanScreen() {
     weekdays.length === 0 ? '' : daysWords(weekdays),
   ].filter((words) => words !== '');
 
-  const small = (words: string) => <Text style={[styles.small, { color: color.muted }]}>{words}</Text>;
-  const row = (label: string, value: string, note: string) => (
-    <View style={[styles.fact, { borderTopColor: color.line }]}>
-      <Text style={[styles.key, { color: color.muted }]}>{label}</Text>
-      <View style={styles.value}>
-        <Text style={[styles.strong, { color: color.text }]}>{value}</Text>
-        {small(note)}
-      </View>
-    </View>
-  );
   const cardio = program.cardio;
   const afterLift = cardio?.sessions.every((session) => session.place === 'AFTER_LIFT') ?? true;
   const when = workout.inDays === 0 ? t('onboarding.plan.today') : workout.day.weekday === undefined ? null : t(`onboarding.schedule.dayName.${workout.day.weekday}`);
@@ -176,6 +166,22 @@ export default function PlanScreen() {
       note: t('onboarding.plan.callNote', { when: soon, day: t(`onboarding.schedule.dayName.${schedule.checkInDay}`) }),
     });
   }
+
+  // Built outside the JSX below (the raw-text guard reads JSX children).
+  const findsWeights = known ? null : (
+    <Text testID="plan-finds-weights" style={[styles.small, { color: color.textSecondary }]}>
+      {t('onboarding.plan.findsWeights')}
+    </Text>
+  );
+  const cardioFact =
+    cardio === undefined || cardio.sessionsPerWeek === 0 ? null : (
+      <PlanFact
+        testID="plan-fact"
+        label={t('onboarding.plan.cardio')}
+        value={t('onboarding.plan.cardioDose', { sessions: cardio.sessionsPerWeek, minutes: cardio.minutes })}
+        note={t(afterLift ? 'onboarding.plan.cardioAfter' : 'onboarding.plan.cardioMixed')}
+      />
+    );
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
@@ -213,23 +219,12 @@ export default function PlanScreen() {
               )}
             </View>
           ))}
-          {(hidden > 0 || !known) && (
-            <View style={styles.rest}>
-              {hidden > 0 && <Text style={[styles.small, { color: color.muted }]}>{t('onboarding.plan.more', { count: hidden })}</Text>}
-              {!known && (
-                <Text style={[styles.tag, { color: color.onAccentInk, backgroundColor: color.accentInk }]}>{t('onboarding.plan.findsWeights')}</Text>
-              )}
-            </View>
-          )}
+          {/* "and N more", then the note on a line of its own, in the card's quiet voice (K-1362): no pill beside the count. */}
+          {hidden > 0 && <Text style={[styles.small, { color: color.muted }]}>{t('onboarding.plan.more', { count: hidden })}</Text>}
+          {findsWeights}
         </View>
 
-        {cardio !== undefined &&
-          cardio.sessionsPerWeek > 0 &&
-          row(
-            t('onboarding.plan.cardio'),
-            t('onboarding.plan.cardioDose', { sessions: cardio.sessionsPerWeek, minutes: cardio.minutes }),
-            t(afterLift ? 'onboarding.plan.cardioAfter' : 'onboarding.plan.cardioMixed'),
-          )}
+        {cardioFact}
         {/* All the reminders on one switch (ADR-120 #6); without the consent there are no calls, so no morning named (K-992, user test). */}
         <MondayReminder day={t(`onboarding.schedule.dayName.${schedule.checkInDay}`)} calls={progress.consented === true} />
       </ScrollView>
@@ -259,23 +254,9 @@ const styles = StyleSheet.create({
   },
   card: { borderRadius: tokens.radius.card, padding: tokens.space.md, gap: tokens.space.sm },
   dayName: { ...tokens.face.display, fontSize: tokens.type.decisionTitle },
-  tag: {
-    alignSelf: 'flex-start',
-    fontSize: tokens.type.label,
-    fontWeight: tokens.weight.bold,
-    paddingHorizontal: tokens.space.sm,
-    paddingVertical: tokens.space.xs,
-    borderRadius: tokens.radius.chip,
-    overflow: 'hidden',
-  },
-  rest: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tokens.space.sm },
   move: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
   moveText: { flex: 1 },
   moveName: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
-  // The label keeps its column while it fits; at a larger text size or a longer word it takes the line and the value goes under it.
-  fact: { flexDirection: 'row', flexWrap: 'wrap', columnGap: tokens.space.md, rowGap: tokens.space.xs, paddingTop: tokens.space.sm, borderTopWidth: tokens.border.hairline },
-  key: { minWidth: tokens.size.touch * 2, fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.bold },
-  value: { flexGrow: 1, flexBasis: tokens.size.touch * 4 },
   strong: { fontSize: tokens.type.body, fontWeight: tokens.weight.bold },
   small: { fontSize: tokens.type.bodySmall },
   bottom: { paddingHorizontal: tokens.space.lg, paddingBottom: tokens.space.lg, gap: tokens.space.sm },
