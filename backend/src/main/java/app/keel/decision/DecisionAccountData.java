@@ -114,6 +114,8 @@ class DecisionAccountData implements AccountDataExport {
         decision.put("promptAnswers", prompts.all(account));
         decision.put("targetChanges", ownTargets.changes(account, null));
         decision.put("ownTargets", ownTargets.values(account));
+        // The calories set before the first plan (ADR-110 Ek 2), while the plan does not hold them yet.
+        ownTargets.startingKcal(account).ifPresent(kcal -> decision.put("ownStartingKcal", kcal));
         return decision;
     }
 }

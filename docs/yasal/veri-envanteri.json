@@ -1340,11 +1340,12 @@
    "table": "decision.own_target",
    "module": "decision",
    "class": "health",
-   "purpose": "The protein and step targets you set yourself (empty: the suggested ones).",
+   "purpose": "The protein and step targets you set yourself, and the calories you set before your first check-in (empty: the suggested ones).",
    "columns": [
     "account_id",
     "protein_g",
-    "steps_per_day"
+    "steps_per_day",
+    "kcal"
    ],
    "basis": "explicit consent (GDPR Art. 9(2)(a)) — HEALTH_DATA",
    "gated_by": "HEALTH_DATA",

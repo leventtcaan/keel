@@ -16,7 +16,10 @@ import java.util.function.Function;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** User-set protein and steps, and the ledger of every manual target change (ADR-110). */
+/**
+ * User-set protein and steps, the user's calories before the plan exists (ADR-110 Ek 2: the first plan starts from them), and the ledger of
+ * every manual target change (ADR-110).
+ */
 @Repository
 class OwnTargets {
 
@@ -55,6 +58,20 @@ class OwnTargets {
                 insert into decision.own_target (account_id, protein_g, steps_per_day) values (:account, :protein, :steps)
                 on conflict (account_id) do update set protein_g = excluded.protein_g, steps_per_day = excluded.steps_per_day""")
                 .param("account", account.value()).param("protein", values.proteinG()).param("steps", values.stepsPerDay()).update();
+    }
+
+    /** The calories the user set before the first plan (ADR-110 Ek 2); none once the plan holds them, or never set. */
+    Optional<Integer> startingKcal(AccountId account) {
+        return jdbc.sql("select kcal from decision.own_target where account_id = :account").param("account", account.value())
+                .query((row, n) -> Optional.ofNullable(row.getObject("kcal", Integer.class))).optional().flatMap(kcal -> kcal);
+    }
+
+    /** Sets (or, with null, clears) the calories before the first plan; protein and steps stay as they are. */
+    void saveStartingKcal(AccountId account, Integer kcal) {
+        jdbc.sql("""
+                insert into decision.own_target (account_id, kcal) values (:account, :kcal)
+                on conflict (account_id) do update set kcal = excluded.kcal""")
+                .param("account", account.value()).param("kcal", kcal).update();
     }
 
     void record(AccountId account, Instant at, Field field, int before, int after, boolean own) {
