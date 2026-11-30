@@ -173,12 +173,12 @@ class WeeklyReportTests {
 
     @Test
     void unsetSettingsMeanNowSevenDaysEightWeeksAndFiveToShowAGroup() throws Exception {
-        // No keel.* setting at all: the report still runs. The synthetic accounts are long past the eight weeks shown.
+        // No keel.* setting at all: the report still runs. The synthetic accounts are long past the eight weeks shown, so with no
+        // total row (ADR-081 Ek 1) it may have no row at all; any row it has is a sign-up week with the columns.
         List<Map<String, Object>> rows = report(null, Map.of());
 
-        assertThat(rows).isNotEmpty();
+        assertThat(rows).allSatisfy(row -> assertThat(row.keySet()).containsExactlyElementsOf(COLUMNS));
         assertThat(rows).extracting(row -> row.get("cohort")).doesNotContain(TOTAL);
-        assertThat(rows.getFirst().keySet()).containsExactlyElementsOf(COLUMNS);
     }
 
     @Test
