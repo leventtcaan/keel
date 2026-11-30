@@ -8,6 +8,7 @@ import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
 import { amountPhrase } from './amountText';
+import { SectionHeader } from './SectionHeader';
 import { QUICK } from './draft';
 import { type DayMeal, groupBySlot } from './meals';
 import { dayOrder } from './slots';
@@ -61,6 +62,8 @@ export function MealList({ meals, complete, isToday, emptySlots, onEditItem, onD
       { text: t('food.meals.cancel'), style: 'cancel' as const },
     ]);
   const groups = groupBySlot(meals);
+  // An empty day says so once, above the meals: each empty meal does not say "Nothing yet" again (walk-through of 30 Nov #2).
+  const emptyWord = meals.length === 0 ? null : <Text style={[styles.amount, { color: color.muted }]}>{t('food.meals.emptySlot')}</Text>;
   const emptySection = (slot: Slot) => (
     <Pressable
       key={slot}
@@ -69,8 +72,8 @@ export function MealList({ meals, complete, isToday, emptySlots, onEditItem, onD
       accessibilityLabel={t('food.meals.addTo', { slot: t(`food.slot.${slot}`) })}
       onPress={() => onAdd(slot)}
       style={[styles.emptySlot, { backgroundColor: color.surface }]}>
-      <Text style={[styles.name, { color: color.text }]}>{t(`food.slot.${slot}`)}</Text>
-      <Text style={[styles.amount, styles.grow, { color: color.muted }]}>{t('food.meals.emptySlot')}</Text>
+      <Text style={[styles.name, styles.grow, { color: color.text }]}>{t(`food.slot.${slot}`)}</Text>
+      {emptyWord}
       <Icon name="plus.circle.fill" tone="accent" />
     </Pressable>
   );
@@ -153,9 +156,7 @@ export function RepeatOffers({ offers, onRepeat, busy, title }: { offers: Meal[]
   const { color } = useTheme();
   return (
     <View testID="repeat" style={styles.meal}>
-      <Text accessibilityRole="header" style={[styles.slot, { color: color.text }]}>
-        {title}
-      </Text>
+      <SectionHeader title={title} />
       <View style={[styles.card, { backgroundColor: color.surface }]}>
         {offers.map((meal, index) => {
           const slot = t(`food.slot.${meal.slot}`);
