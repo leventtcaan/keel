@@ -166,6 +166,6 @@ Yeni tablo `nutrition.food_name` (K-1287, göç). Önce/sonra sonuçları bu ADR
 - **Bağlam:** veritabanı porsiyonlarını İngilizce adlandırır ("1 large", "1 cup, chopped", "1 packet (0.5 oz)"); Türkçe arayüzde çip, satır ve miktar alanı
   İngilizce kalıyordu. #4 "adı dil belirler" kuralı porsiyon adına da uzar.
 - **Karar:** telefon porsiyon adındaki bilinen kelimeleri `data/copy` (`meal.item.servingWord`) üzerinden gösterilen dilde okur; sayı, parantez ve bilinmeyen
-  kelime aynen kalır. ABD ölçüsü mililitresini söyler ki Türk ölçüsüyle karışmasın ("1 kupa (240 ml)", "1 yemek kaşığı (15 ml)", "1 tatlı kaşığı (5 ml)");
-  yumurta "1 büyük boy". Sunucuya giden birim değişmez, yalnız görünen söz. Kelime listesi metin dosyasındadır (K2); dil eklemek bir dosya işidir.
+  kelime aynen kalır. ABD kupası adıyla söylenir ki su bardağıyla karışmasın ("1 ABD kupası", "1 yemek kaşığı", "1 tatlı kaşığı"); yumurta "1 büyük boy".
+  İlk sürüm kelimenin yanına sabit "(240 ml)" yazıyordu; "2 cups" ve "1/2 cup" yanında bu yanlış bir hacimdi (U1), inceleme yakaladı, kalktı. Sunucuya giden birim değişmez, yalnız görünen söz. Kelime listesi metin dosyasındadır (K2); dil eklemek bir dosya işidir.
 - **Bedel:** liste elle; bilinmeyen kelime İngilizce kalır (zarar yok, yalnız çevrilmemiş). Kayıtlı öğünün kalem adları da istek dilinde okunur (#943).

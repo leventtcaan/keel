@@ -26,7 +26,7 @@ export function amountLine(name: string, amount: Pick<components['schemas']['Amo
 
 /**
  * A serving's name in the language showing (K-1341): the database names servings in English ("1 large", "1 cup, chopped"); each word the
- * copy file knows (meal.item.servingWord) is read in the language showing, a US measure with its millilitres ("1 kupa (240 ml)"), and the
+ * copy file knows (meal.item.servingWord) is read in the language showing, a US cup named as one ("1 ABD kupası", not a su bardağı), and the
  * numbers, brackets and unknown words stay. Only the words shown change: the unit sent is the database's.
  */
 export function servingName(unit: string): string {
