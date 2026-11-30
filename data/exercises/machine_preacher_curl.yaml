@@ -1,0 +1,17 @@
+# Exercise catalog, 1.0.2 additions (K-1380, ADR-180). Muscles, main first, as the source lists them: https://github.com/yuhonas/free-exercise-db (exercises/Machine_Bicep_Curl)
+# (Unlicense), mapped to data/muscles.yaml. Name and search aliases: data/copy/en.json and tr.json › exercises.machine_preacher_curl.
+# No clips, form image or cues yet: the move screen says the general tips (demo.ts tipsFor). offered: false: found by search and
+# matched in imports, logged, counted and progressed like any move; the engine does not offer it on its own (ADR-180 #1).
+id: machine_preacher_curl
+kind: isolation
+muscles: [biceps]
+alternatives: [preacher_curl]
+load: external
+equipment: machine
+unilateral: false
+setup: [seat_height]
+offered: false
+clips:
+  first_rep: clips/machine_preacher_curl/first-rep.mp4
+  last_rep: clips/machine_preacher_curl/last-rep.mp4
+review: pending

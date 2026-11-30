@@ -1,0 +1,17 @@
+# Exercise catalog, 1.0.2 additions (K-1380, ADR-180). Muscles, main first, as the source lists them: https://github.com/yuhonas/free-exercise-db (exercises/Split_Squat_with_Dumbbells)
+# (Unlicense), mapped to data/muscles.yaml. Name and search aliases: data/copy/en.json and tr.json › exercises.split_squat.
+# No clips, form image or cues yet: the move screen says the general tips (demo.ts tipsFor). offered: false: found by search and
+# matched in imports, logged, counted and progressed like any move; the engine does not offer it on its own (ADR-180 #1).
+id: split_squat
+kind: compound
+muscles: [quads, glutes]
+alternatives: [bulgarian_split_squat, dumbbell_lunge]
+load: external
+equipment: dumbbell
+unilateral: true
+setup: [foot_position]
+offered: false
+clips:
+  first_rep: clips/split_squat/first-rep.mp4
+  last_rep: clips/split_squat/last-rep.mp4
+review: pending

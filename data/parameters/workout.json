@@ -319,7 +319,10 @@
         "hamstrings": ["hamstring"],
         "glutes": ["gluteal"],
         "calves": ["calves"],
-        "erectors": ["lower-back"]
+        "erectors": ["lower-back"],
+        "abs": ["abs"],
+        "obliques": ["obliques"],
+        "adductors": ["adductors"]
       },
       "unit": "body areas",
       "tag": "urun",
@@ -495,13 +498,18 @@
           "quads",
           "hamstrings",
           "glutes",
-          "calves"
+          "calves",
+          "adductors"
+        ],
+        "core": [
+          "abs",
+          "obliques"
         ]
       },
       "unit": "muscle groups",
       "tag": "urun",
       "source": "plan/evre-7-inceleme.md#12.",
-      "note": "Evre 7 B2: the muscle chips of the 'Add a move' picker, in the order shown. A move belongs to the group of its first (main) muscle in the catalog (data/muscles.yaml names the muscles). Five groups people know by name, not fifteen muscles."
+      "note": "Evre 7 B2: the muscle chips of the 'Add a move' picker, in the order shown. A move belongs to the group of its first (main) muscle in the catalog (data/muscles.yaml names the muscles). Six groups people know by name, not seventeen muscles; core since 1.0.2 (ADR-180: the catalog's abs moves)."
     },
     {
       "key": "move_picker_popular",
@@ -530,6 +538,11 @@
           "squat",
           "leg_press",
           "romanian_deadlift"
+        ],
+        "core": [
+          "cable_crunch",
+          "hanging_leg_raise",
+          "machine_crunch"
         ]
       },
       "unit": "moves",

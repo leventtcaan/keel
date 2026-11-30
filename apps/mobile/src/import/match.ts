@@ -9,7 +9,7 @@
  * the history import's matching is as it was.
  */
 import type { components } from '@/api/schema';
-import { has, t } from '@/copy';
+import { has, inEveryLanguage, t } from '@/copy';
 import type { Move } from '@/train/trainData';
 
 import { importParams } from './params';
@@ -72,7 +72,9 @@ export function matchNames(names: Map<string, number>, moves: Move[], options?: 
         const exact = file.equipment === null || file.equipment === move.equipment ? theirs.some((words) => equal(words, file.words)) : false;
         const score = Math.max(...theirs.map((words) => dice(words, file.words, () => 1)));
         const rank = Math.max(...theirs.map((words) => dice(words, file.words, weight)));
-        return { id: move.id, exact, score, rank };
+        // The equipment the file names is the user's own word: a move of other equipment is offered after the ones of it.
+        const agrees = file.equipment === null || file.equipment === move.equipment;
+        return { id: move.id, exact, score, rank, agrees };
       });
       const exact = scored.filter((s) => s.exact);
       let sure = exact.length === 1 ? exact[0].id : null;
@@ -82,7 +84,7 @@ export function matchNames(names: Map<string, number>, moves: Move[], options?: 
       }
       const suggestions = scored
         .filter((s) => s.score >= importParams.matchSuggestMin)
-        .sort((a, b) => b.rank - a.rank || a.id.localeCompare(b.id))
+        .sort((a, b) => Number(b.agrees) - Number(a.agrees) || b.rank - a.rank || a.id.localeCompare(b.id))
         .slice(0, importParams.matchSuggestions)
         .map((s) => s.id);
       return { name, sets, sure, suggestions };
@@ -102,26 +104,23 @@ function split(name: string, tokenize: (text: string) => Set<string>): { words: 
   return { words, equipment: known };
 }
 
-/** The catalog's name and aliases of a move (the app's copy), or the name the user gave their own. */
+/** The catalog's name and aliases of a move in every language (the app's copy, ADR-180 #3), or the name the user gave their own. */
 function spellings(move: Move, synonyms: MatchOptions['synonyms']): string[] {
   const extra = synonyms && Object.hasOwn(synonyms, move.id) ? synonyms[move.id] : [];
-  if (move.name !== undefined) return [move.name, ...extra];
-  const aliasKey = `exercises.${move.id}.aliases`;
-  return [has(move.nameKey) ? t(move.nameKey) : move.id, ...(has(aliasKey) ? t(aliasKey).split(',') : []), ...extra];
+  return [...spellingsOf(move), ...extra];
 }
 
-/** Lower case, Turkish and accented letters as their Latin base ("SALI", "Salı" and "sali" alike). */
-export const foldText = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('en').replace(/ı/g, 'i');
 
-/** Lower case, words only, a shortening as its word, a plural as its singular ("Pull-Ups" → pull up; "press" stays). */
+/** Lower case, words only, a shortening as its word, a plural as its singular ("Pull-Ups" → pull up, "Crunches" → crunch; "press" stays). */
 function tokens(text: string, options?: MatchOptions): Set<string> {
   const extra = options?.spellings;
-  // Keep history import's tokenization when the caller supplies no document options.
-  const words = (options === undefined ? text.toLocaleLowerCase('en') : foldText(text))
+  // Folded for every caller: the spellings are in every language (ADR-180 #3), and an English name from another app folds
+  // to itself.
+  const words = foldText(text)
     .split(/[^a-z0-9]+/)
     .filter((w) => w !== '')
     .map((w) => (extra && Object.hasOwn(extra, w) ? extra[w] : SAME_WORD[w] ?? w))
-    .map((w) => (w.length >= 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w));
+    .map(singular);
   return new Set(words);
 }
 
@@ -133,4 +132,36 @@ function dice(a: Set<string>, b: Set<string>, weight: (word: string) => number):
   const sum = (words: Iterable<string>) => [...words].reduce((total, w) => total + weight(w), 0);
   const both = sum(a) + sum(b);
   return both === 0 ? 0 : (2 * sum([...a].filter((w) => b.has(w)))) / both;
+}
+
+/*
+ * The words a move is called by (ADR-180 #3), one place for the search (moves.ts) and a document's or another app's names
+ * (import/match.ts): the catalog's name and aliases in every language the app has (a Turkish program says "Kablo crunch",
+ * an English one "Cable crunches"), the user's own move by the name they gave. Letters folded to their Latin base, a plural
+ * as its singular.
+ */
+
+/** Lower case, Turkish and accented letters as their Latin base ("SALI", "Salı" and "sali" alike). */
+export const foldText = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('en').replace(/ı/g, 'i');
+
+/**
+ * An English plural as its singular: "crunches" crunch, "raises" raise, "pull-ups" pull-up; "press", "glutes"' base and
+ * short words stay. -ches, -shes, -xes and -sses drop "es"; any other word of three letters or more ending in a single "s"
+ * drops the "s".
+ */
+export function singular(word: string): string {
+  if (word.length >= 5 && /(?:ch|sh|x|ss)es$/.test(word)) return word.slice(0, -2);
+  return word.length >= 3 && word.endsWith('s') && !word.endsWith('ss') ? word.slice(0, -1) : word;
+}
+
+/** The name the user sees, in the showing language: the copy's for a catalog move, the given one for an own move. */
+export const shownName = (move: Move) => move.name ?? (has(move.nameKey) ? t(move.nameKey) : move.id);
+
+/** Every name and alias of a move, in every language, each once; an own move's given name only. */
+export function spellingsOf(move: Move): string[] {
+  if (move.name !== undefined) return [move.name];
+  const names = inEveryLanguage(move.nameKey);
+  const aliases = inEveryLanguage(`exercises.${move.id}.aliases`).flatMap((text) => text.split(','));
+  const all = [...(names.length === 0 ? [move.id] : names), ...aliases].map((text) => text.trim()).filter((text) => text !== '');
+  return [...new Set(all)];
 }

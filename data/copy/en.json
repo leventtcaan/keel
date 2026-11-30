@@ -1136,6 +1136,9 @@
       "calves": "Calves",
       "chest": "Chest",
       "erectors": "Lower back",
+      "abs": "Abs",
+      "obliques": "Obliques",
+      "adductors": "Inner thighs",
       "forearms": "Forearms",
       "front_delts": "Front delts",
       "glutes": "Glutes",
@@ -2468,7 +2471,7 @@
     },
     "machine_chest_press": {
       "name": "Machine chest press",
-      "aliases": "Chest press, Seated chest press",
+      "aliases": "Chest press, Seated chest press, Chest press machine",
       "cue1": "Seat so handles meet mid-chest.",
       "cue2": "Back flat against the pad.",
       "cue3": "Press out, don't lock hard."
@@ -2482,7 +2485,7 @@
     },
     "pec_deck": {
       "name": "Pec deck",
-      "aliases": "Machine fly, Butterfly",
+      "aliases": "Machine fly, Chest fly machine, Butterfly",
       "cue1": "Seat so arms are chest height.",
       "cue2": "Chest up, shoulders down.",
       "cue3": "Squeeze in front, return slowly."
@@ -2545,7 +2548,7 @@
     },
     "lat_pulldown": {
       "name": "Lat pulldown",
-      "aliases": "Pulldown, Cable pulldown",
+      "aliases": "Pulldown, Cable pulldown, Wide-grip lat pulldown, Wide grip pulldown",
       "cue1": "Chest up, lean back slightly.",
       "cue2": "Pull the bar to upper chest.",
       "cue3": "Let the bar rise with control."
@@ -2724,6 +2727,692 @@
       "cue1": "Pad sits just above your heels.",
       "cue2": "Curl heels under the seat.",
       "cue3": "Return slowly, hips stay down."
+    },
+    "incline_bench_press": {
+      "name": "Incline bench press",
+      "aliases": "Incline barbell bench press, Incline barbell press",
+      "cue1": "Bench at a low incline.",
+      "cue2": "Bar touches upper chest.",
+      "cue3": "Press up, shoulder blades pinned."
+    },
+    "decline_bench_press": {
+      "name": "Decline bench press",
+      "aliases": "Decline barbell bench press, Decline press",
+      "cue1": "Feet locked, shoulder blades back.",
+      "cue2": "Lower to lower chest.",
+      "cue3": "Press up, control the way down."
+    },
+    "close_grip_bench_press": {
+      "name": "Close-grip bench press",
+      "aliases": "Close grip bench, CGBP, Narrow-grip bench press",
+      "cue1": "Hands just inside shoulder width.",
+      "cue2": "Elbows tucked close to ribs.",
+      "cue3": "Press up, squeeze the triceps."
+    },
+    "smith_machine_bench_press": {
+      "name": "Smith machine bench press",
+      "aliases": "Smith bench press, Smith bench",
+      "cue1": "Set the bench under the bar.",
+      "cue2": "Lower to mid chest.",
+      "cue3": "Press straight up, lock out softly."
+    },
+    "smith_machine_incline_press": {
+      "name": "Smith machine incline press",
+      "aliases": "Incline Smith press, Smith incline bench press",
+      "cue1": "Bar lines up over upper chest.",
+      "cue2": "Unrack, lower with control.",
+      "cue3": "Drive up, keep shoulders down."
+    },
+    "incline_machine_press": {
+      "name": "Incline machine press",
+      "aliases": "Incline chest press machine, Incline chest press, Incline plate-loaded press",
+      "cue1": "Seat height: handles at upper chest.",
+      "cue2": "Press forward, shoulders down.",
+      "cue3": "Return slowly, keep tension."
+    },
+    "dumbbell_fly": {
+      "name": "Dumbbell fly",
+      "aliases": "Dumbbell flye, Flat dumbbell fly, Chest fly",
+      "cue1": "Slight bend in the elbows.",
+      "cue2": "Open wide, feel the chest stretch.",
+      "cue3": "Hug the arc back together."
+    },
+    "incline_dumbbell_fly": {
+      "name": "Incline dumbbell fly",
+      "aliases": "Incline dumbbell flye, Incline fly",
+      "cue1": "Dumbbells over upper chest, palms facing.",
+      "cue2": "Lower in a wide arc.",
+      "cue3": "Squeeze up, stop before touching."
+    },
+    "low_to_high_cable_fly": {
+      "name": "Low-to-high cable fly",
+      "aliases": "Low cable fly, Upward cable fly, Low cable crossover",
+      "cue1": "Start with cables low.",
+      "cue2": "Sweep arms up to chin height.",
+      "cue3": "Squeeze, then lower slowly."
+    },
+    "dumbbell_pullover": {
+      "name": "Dumbbell pullover",
+      "aliases": "Pullover, Bent-arm pullover",
+      "cue1": "Lie across the bench, hips low.",
+      "cue2": "Reach back with soft elbows.",
+      "cue3": "Pull over until above chest."
+    },
+    "diamond_push_up": {
+      "name": "Diamond push-up",
+      "aliases": "Close-grip push-up, Triangle push-up, Diamond pushups",
+      "cue1": "Hands together under your chest.",
+      "cue2": "Body in one straight line.",
+      "cue3": "Elbows brush your sides going down."
+    },
+    "incline_push_up": {
+      "name": "Incline push-up",
+      "aliases": "Hands-elevated push-up, Incline pushups",
+      "cue1": "Hands on a sturdy raised surface.",
+      "cue2": "Body straight, core tight.",
+      "cue3": "Chest to edge, press away."
+    },
+    "decline_push_up": {
+      "name": "Decline push-up",
+      "aliases": "Feet-elevated push-up, Decline pushups",
+      "cue1": "Feet up, hands under shoulders.",
+      "cue2": "Keep hips in line.",
+      "cue3": "Lower slowly, press up hard."
+    },
+    "deadlift": {
+      "name": "Deadlift",
+      "aliases": "Conventional deadlift, Barbell deadlift",
+      "cue1": "Bar over midfoot, back flat.",
+      "cue2": "Push the floor away.",
+      "cue3": "Lock hips, lower with control."
+    },
+    "trap_bar_deadlift": {
+      "name": "Trap bar deadlift",
+      "aliases": "Hex bar deadlift, Trap-bar deadlift",
+      "cue1": "Stand centered inside the bar.",
+      "cue2": "Chest up, push through feet.",
+      "cue3": "Stand tall, set it down."
+    },
+    "sumo_deadlift": {
+      "name": "Sumo deadlift",
+      "aliases": "Barbell sumo deadlift",
+      "cue1": "Wide stance, toes turned out.",
+      "cue2": "Knees track over your toes.",
+      "cue3": "Pull slack out, then stand."
+    },
+    "rack_pull": {
+      "name": "Rack pull",
+      "aliases": "Rack deadlift, Block pull",
+      "cue1": "Bar at knee height, lats tight.",
+      "cue2": "Drive hips forward to stand.",
+      "cue3": "Lower along your thighs."
+    },
+    "chin_up": {
+      "name": "Chin-up",
+      "aliases": "Chin up, Underhand pull-up, Chinups",
+      "cue1": "Palms facing you, shoulder-width grip.",
+      "cue2": "Pull chest toward the bar.",
+      "cue3": "Lower all the way, controlled."
+    },
+    "single_arm_lat_pulldown": {
+      "name": "Single-arm lat pulldown",
+      "aliases": "One-arm lat pulldown, Single-arm pulldown",
+      "cue1": "Lean back slightly, chest tall.",
+      "cue2": "Pull elbow down to your side.",
+      "cue3": "Let the arm rise slowly."
+    },
+    "straight_arm_pulldown": {
+      "name": "Straight-arm pulldown",
+      "aliases": "Straight arm lat pulldown, Cable pullover, Lat pushdown, Stiff-arm pulldown",
+      "cue1": "Arms nearly straight, hinge slightly.",
+      "cue2": "Sweep the bar to thighs.",
+      "cue3": "Return slowly, feel the lats."
+    },
+    "high_row": {
+      "name": "Plate-loaded high row",
+      "aliases": "High row, Hammer Strength high row, Iso-lateral high row",
+      "cue1": "Chest against the pad.",
+      "cue2": "Pull elbows back and down.",
+      "cue3": "Pause, then return slowly."
+    },
+    "pendlay_row": {
+      "name": "Pendlay row",
+      "aliases": "Dead-stop barbell row",
+      "cue1": "Torso flat, bar resting on floor.",
+      "cue2": "Snap the bar to lower chest.",
+      "cue3": "Set it down each rep."
+    },
+    "dumbbell_row": {
+      "name": "Bent-over dumbbell row",
+      "aliases": "Two-arm dumbbell row, Bent over dumbbell row",
+      "cue1": "Hinge forward, back flat.",
+      "cue2": "Pull elbow toward your hip.",
+      "cue3": "Lower until the arm stretches."
+    },
+    "incline_dumbbell_row": {
+      "name": "Chest-supported dumbbell row",
+      "aliases": "Incline dumbbell row, Incline bench row, Dumbbell seal row",
+      "cue1": "Chest on the pad, dumbbells hanging.",
+      "cue2": "Pull elbows up and back.",
+      "cue3": "Squeeze, then lower with control."
+    },
+    "single_arm_cable_row": {
+      "name": "Single-arm cable row",
+      "aliases": "One-arm seated cable row, Single-arm seated row",
+      "cue1": "Sit tall, ribs stacked.",
+      "cue2": "Row to your waist.",
+      "cue3": "Reach forward, no twisting."
+    },
+    "inverted_row": {
+      "name": "Inverted row",
+      "aliases": "Body row, Australian pull-up, Bodyweight row",
+      "cue1": "Body straight like a plank.",
+      "cue2": "Pull chest up to the bar.",
+      "cue3": "Lower until arms are straight."
+    },
+    "barbell_shrug": {
+      "name": "Barbell shrug",
+      "aliases": "Shrug, Shrugs, Trap shrug",
+      "cue1": "Hold the bar at thigh level.",
+      "cue2": "Lift shoulders straight up.",
+      "cue3": "Lower slowly, don't roll."
+    },
+    "dumbbell_shrug": {
+      "name": "Dumbbell shrug",
+      "aliases": "DB shrug",
+      "cue1": "Dumbbells at your sides, arms long.",
+      "cue2": "Shrug toward your ears.",
+      "cue3": "Hold briefly, lower with control."
+    },
+    "back_extension": {
+      "name": "Back extension",
+      "aliases": "Hyperextension, Hyperextensions, 45-degree back extension, Roman chair back extension",
+      "cue1": "Pad at hips, body straight.",
+      "cue2": "Hinge down, back flat.",
+      "cue3": "Rise until body is level."
+    },
+    "good_morning": {
+      "name": "Good morning",
+      "aliases": "Barbell good morning, Good mornings",
+      "cue1": "Bar on upper back, soft knees.",
+      "cue2": "Push hips back, back flat.",
+      "cue3": "Squeeze glutes to stand."
+    },
+    "arnold_press": {
+      "name": "Arnold press",
+      "aliases": "Arnold dumbbell press, Arnold shoulder press",
+      "cue1": "Start with palms facing you.",
+      "cue2": "Rotate palms as you press.",
+      "cue3": "Reverse the turn on the way down."
+    },
+    "machine_shoulder_press": {
+      "name": "Machine shoulder press",
+      "aliases": "Shoulder press machine, Seated machine shoulder press, Plate-loaded shoulder press",
+      "cue1": "Seat set so handles meet shoulders.",
+      "cue2": "Press up, ribs down.",
+      "cue3": "Lower slowly, no bouncing."
+    },
+    "smith_machine_shoulder_press": {
+      "name": "Smith machine shoulder press",
+      "aliases": "Smith shoulder press, Smith overhead press",
+      "cue1": "Bar starts at chin height.",
+      "cue2": "Press straight overhead.",
+      "cue3": "Lower to chin, stay tight."
+    },
+    "push_press": {
+      "name": "Push press",
+      "aliases": "Barbell push press",
+      "cue1": "Quarter dip, chest tall.",
+      "cue2": "Drive legs, punch bar up.",
+      "cue3": "Catch it, lower under control."
+    },
+    "landmine_press": {
+      "name": "Landmine press",
+      "aliases": "Single-arm landmine press, Half-kneeling landmine press",
+      "cue1": "Hold the bar end at shoulder.",
+      "cue2": "Press up and slightly forward.",
+      "cue3": "Lower slowly along the same path."
+    },
+    "front_raise": {
+      "name": "Front raise",
+      "aliases": "Dumbbell front raise, Front delt raise, Front raises",
+      "cue1": "Dumbbells in front of thighs.",
+      "cue2": "Lift to shoulder height.",
+      "cue3": "Lower slowly, don't swing."
+    },
+    "cable_front_raise": {
+      "name": "Cable front raise",
+      "aliases": "Front cable raise",
+      "cue1": "Face away from the cable.",
+      "cue2": "Raise the handle to eye level.",
+      "cue3": "Return slowly, keep tension."
+    },
+    "machine_lateral_raise": {
+      "name": "Machine lateral raise",
+      "aliases": "Lateral raise machine, Side raise machine",
+      "cue1": "Elbows against the pads.",
+      "cue2": "Lift out to the sides.",
+      "cue3": "Lower slowly, don't shrug."
+    },
+    "upright_row": {
+      "name": "Upright row",
+      "aliases": "Barbell upright row, EZ-bar upright row",
+      "cue1": "Hands about shoulder-width apart.",
+      "cue2": "Pull elbows up, bar close.",
+      "cue3": "Stop at chest height."
+    },
+    "cable_rear_delt_fly": {
+      "name": "Cable rear delt fly",
+      "aliases": "Reverse cable fly, Cable reverse fly, Cable rear delt raise",
+      "cue1": "Cross cables, arms slightly bent.",
+      "cue2": "Pull hands out and back.",
+      "cue3": "Squeeze rear shoulders, return slowly."
+    },
+    "ez_bar_curl": {
+      "name": "EZ-bar curl",
+      "aliases": "EZ bar curl, EZ curl, Cambered bar curl",
+      "cue1": "Grip the angled parts of the bar.",
+      "cue2": "Elbows pinned to your sides.",
+      "cue3": "Curl up, lower slowly."
+    },
+    "preacher_curl": {
+      "name": "Preacher curl",
+      "aliases": "EZ-bar preacher curl, Scott curl, Barbell preacher curl",
+      "cue1": "Armpits snug on the pad.",
+      "cue2": "Curl up, don't lift shoulders.",
+      "cue3": "Lower until arms nearly straight."
+    },
+    "machine_preacher_curl": {
+      "name": "Machine preacher curl",
+      "aliases": "Biceps curl machine, Machine curl, Machine biceps curl",
+      "cue1": "Adjust seat so arms rest flat.",
+      "cue2": "Curl handles up smoothly.",
+      "cue3": "Return slowly, don't drop."
+    },
+    "incline_dumbbell_curl": {
+      "name": "Incline dumbbell curl",
+      "aliases": "Incline curl, Incline DB curl",
+      "cue1": "Lie back, arms hang behind.",
+      "cue2": "Curl without moving elbows forward.",
+      "cue3": "Stretch fully at the bottom."
+    },
+    "concentration_curl": {
+      "name": "Concentration curl",
+      "aliases": "Seated concentration curl",
+      "cue1": "Elbow braced against inner thigh.",
+      "cue2": "Curl up, rotate pinky out.",
+      "cue3": "Lower slowly to full stretch."
+    },
+    "cable_curl": {
+      "name": "Cable curl",
+      "aliases": "Cable biceps curl, Straight bar cable curl, Cable bicep curl",
+      "cue1": "Stand close, elbows at sides.",
+      "cue2": "Curl handle to shoulders.",
+      "cue3": "Lower smoothly, keep cable taut."
+    },
+    "bayesian_curl": {
+      "name": "Bayesian cable curl",
+      "aliases": "Bayesian curl, Behind-the-body cable curl",
+      "cue1": "Face away, arm behind your body.",
+      "cue2": "Curl forward, elbow stays back.",
+      "cue3": "Lower slowly into the stretch."
+    },
+    "spider_curl": {
+      "name": "Spider curl",
+      "aliases": "Dumbbell spider curl, Prone incline curl",
+      "cue1": "Chest on an incline bench.",
+      "cue2": "Arms hang straight down.",
+      "cue3": "Curl up, squeeze, lower slowly."
+    },
+    "rope_hammer_curl": {
+      "name": "Rope hammer curl",
+      "aliases": "Cable rope hammer curl, Cable hammer curl",
+      "cue1": "Palms face each other.",
+      "cue2": "Curl rope up, elbows still.",
+      "cue3": "Spread the rope at the top."
+    },
+    "wrist_curl": {
+      "name": "Wrist curl",
+      "aliases": "Barbell wrist curl, Forearm curl, Wrist curls",
+      "cue1": "Forearms on thighs, wrists hanging off.",
+      "cue2": "Curl wrists up, slowly.",
+      "cue3": "Lower until the bar rolls to fingers."
+    },
+    "skull_crusher": {
+      "name": "Skull crusher",
+      "aliases": "Lying triceps extension, EZ-bar skull crusher, Lying French press, Skullcrusher",
+      "cue1": "Lie back, bar over forehead.",
+      "cue2": "Bend only at the elbows.",
+      "cue3": "Press up, upper arms still."
+    },
+    "dumbbell_overhead_triceps_extension": {
+      "name": "Dumbbell overhead triceps extension",
+      "aliases": "Overhead dumbbell extension, Seated dumbbell triceps extension, Dumbbell overhead extension",
+      "cue1": "Hold one dumbbell overhead, both hands.",
+      "cue2": "Lower behind head, elbows in.",
+      "cue3": "Extend up, ribs down."
+    },
+    "single_arm_pushdown": {
+      "name": "Single-arm cable pushdown",
+      "aliases": "One-arm pushdown, Single-arm triceps pushdown",
+      "cue1": "Elbow tucked at your side.",
+      "cue2": "Push down until arm is straight.",
+      "cue3": "Let the handle rise slowly."
+    },
+    "triceps_kickback": {
+      "name": "Triceps kickback",
+      "aliases": "Dumbbell kickback, Tricep kickback, Kickbacks",
+      "cue1": "Hinge forward, upper arm tight.",
+      "cue2": "Extend the arm straight back.",
+      "cue3": "Squeeze, then bend slowly."
+    },
+    "triceps_extension_machine": {
+      "name": "Triceps extension machine",
+      "aliases": "Machine triceps extension, Seated triceps machine",
+      "cue1": "Seat so elbows line up.",
+      "cue2": "Press handles until arms straighten.",
+      "cue3": "Return slowly, stay seated tall."
+    },
+    "bench_dip": {
+      "name": "Bench dip",
+      "aliases": "Bench dips, Triceps bench dip",
+      "cue1": "Hands on bench, hips close.",
+      "cue2": "Lower until elbows form a right angle.",
+      "cue3": "Press up, elbows pointing back."
+    },
+    "machine_dip": {
+      "name": "Machine dip",
+      "aliases": "Seated dip machine, Triceps dip machine, Assisted dip",
+      "cue1": "Seat set, chest slightly forward.",
+      "cue2": "Press handles down smoothly.",
+      "cue3": "Return slowly, shoulders down."
+    },
+    "front_squat": {
+      "name": "Front squat",
+      "aliases": "Barbell front squat",
+      "cue1": "Elbows high, bar on shoulders.",
+      "cue2": "Sit straight down.",
+      "cue3": "Drive up, chest tall."
+    },
+    "smith_machine_squat": {
+      "name": "Smith machine squat",
+      "aliases": "Smith squat",
+      "cue1": "Feet slightly forward of the bar.",
+      "cue2": "Sit back and down.",
+      "cue3": "Stand up, don't lock hard."
+    },
+    "goblet_squat": {
+      "name": "Goblet squat",
+      "aliases": "Dumbbell goblet squat, Kettlebell goblet squat",
+      "cue1": "Hold dumbbell tight at chest.",
+      "cue2": "Knees out, sit between legs.",
+      "cue3": "Stand up, chest proud."
+    },
+    "single_leg_press": {
+      "name": "Single-leg press",
+      "aliases": "One-leg press, Single leg leg press",
+      "cue1": "One foot centered on platform.",
+      "cue2": "Lower until knee bends deep.",
+      "cue3": "Push through whole foot."
+    },
+    "dumbbell_lunge": {
+      "name": "Dumbbell lunge",
+      "aliases": "Lunge, Lunges, Forward lunge, Static lunge",
+      "cue1": "Step out, torso upright.",
+      "cue2": "Lower back knee toward floor.",
+      "cue3": "Push off front foot."
+    },
+    "walking_lunge": {
+      "name": "Walking lunge",
+      "aliases": "Dumbbell walking lunge, Walking lunges",
+      "cue1": "Take long, steady steps.",
+      "cue2": "Back knee drops toward floor.",
+      "cue3": "Drive through front heel."
+    },
+    "reverse_lunge": {
+      "name": "Reverse lunge",
+      "aliases": "Dumbbell reverse lunge, Rear lunge, Reverse lunges",
+      "cue1": "Step back, front shin vertical.",
+      "cue2": "Lower with control.",
+      "cue3": "Push through front foot to return."
+    },
+    "split_squat": {
+      "name": "Split squat",
+      "aliases": "Dumbbell split squat, Stationary split squat",
+      "cue1": "Feet staggered, stay in place.",
+      "cue2": "Drop straight down.",
+      "cue3": "Press up through front foot."
+    },
+    "step_up": {
+      "name": "Step-up",
+      "aliases": "Dumbbell step-up, Box step-up, Step ups",
+      "cue1": "Whole foot on the box.",
+      "cue2": "Drive up with front leg.",
+      "cue3": "Lower slowly, don't drop."
+    },
+    "standing_leg_curl": {
+      "name": "Standing leg curl",
+      "aliases": "Single-leg standing curl, Standing hamstring curl",
+      "cue1": "Hips square, stay tall.",
+      "cue2": "Curl heel toward glutes.",
+      "cue3": "Lower slowly, no kicking."
+    },
+    "nordic_curl": {
+      "name": "Nordic hamstring curl",
+      "aliases": "Nordic curl, Nordics, Nordic ham curl",
+      "cue1": "Anchor heels, body straight.",
+      "cue2": "Lower forward as slowly as possible.",
+      "cue3": "Catch with hands, push back."
+    },
+    "glute_ham_raise": {
+      "name": "Glute-ham raise",
+      "aliases": "GHR, Glute ham raise, Glute-ham developer raise",
+      "cue1": "Hips just past the pad.",
+      "cue2": "Lower torso, back neutral.",
+      "cue3": "Curl up using hamstrings."
+    },
+    "dumbbell_romanian_deadlift": {
+      "name": "Dumbbell Romanian deadlift",
+      "aliases": "DB RDL, Dumbbell RDL, Dumbbell stiff-leg deadlift",
+      "cue1": "Soft knees, dumbbells near legs.",
+      "cue2": "Push hips back, back flat.",
+      "cue3": "Drive hips forward to finish."
+    },
+    "single_leg_romanian_deadlift": {
+      "name": "Single-leg Romanian deadlift",
+      "aliases": "Single leg RDL, One-leg RDL, Single-leg deadlift",
+      "cue1": "Hinge on one leg.",
+      "cue2": "Back leg reaches behind you.",
+      "cue3": "Hips square, stand tall."
+    },
+    "cable_pull_through": {
+      "name": "Cable pull-through",
+      "aliases": "Pull through, Pull-through, Cable pull through",
+      "cue1": "Face away, rope between legs.",
+      "cue2": "Push hips back, flat back.",
+      "cue3": "Snap hips forward, squeeze glutes."
+    },
+    "kettlebell_swing": {
+      "name": "Kettlebell swing",
+      "aliases": "KB swing, Russian kettlebell swing, Kettlebell swings",
+      "cue1": "Hike it back, hips hinge.",
+      "cue2": "Snap hips, let arms float.",
+      "cue3": "Stand tall at the top."
+    },
+    "glute_bridge": {
+      "name": "Glute bridge",
+      "aliases": "Barbell glute bridge, Hip bridge, Glute bridges",
+      "cue1": "Feet flat, knees bent.",
+      "cue2": "Drive hips up, squeeze glutes.",
+      "cue3": "Lower slowly, keep ribs down."
+    },
+    "machine_hip_thrust": {
+      "name": "Machine hip thrust",
+      "aliases": "Hip thrust machine, Glute drive, Plate-loaded hip thrust",
+      "cue1": "Pad low across the hips.",
+      "cue2": "Push up through your heels.",
+      "cue3": "Pause at the top."
+    },
+    "cable_kickback": {
+      "name": "Cable glute kickback",
+      "aliases": "Glute kickback, Cable kickback, Cable glute kickbacks",
+      "cue1": "Strap on, hold the frame.",
+      "cue2": "Kick back, keep back still.",
+      "cue3": "Squeeze, then return slowly."
+    },
+    "hip_abduction": {
+      "name": "Hip abduction machine",
+      "aliases": "Abductor machine, Hip abduction, Seated hip abduction, Abductors",
+      "cue1": "Sit tall, back against pad.",
+      "cue2": "Push knees out wide.",
+      "cue3": "Return slowly, no slamming."
+    },
+    "hip_adduction": {
+      "name": "Hip adduction machine",
+      "aliases": "Adductor machine, Hip adduction, Seated hip adduction, Adductors",
+      "cue1": "Sit tall, knees on pads.",
+      "cue2": "Squeeze legs together.",
+      "cue3": "Open slowly, keep control."
+    },
+    "leg_press_calf_raise": {
+      "name": "Leg press calf raise",
+      "aliases": "Calf press, Calf press on leg press, Leg press calf press",
+      "cue1": "Balls of feet on platform.",
+      "cue2": "Push up onto your toes.",
+      "cue3": "Stretch heels low, slowly."
+    },
+    "single_leg_calf_raise": {
+      "name": "Single-leg calf raise",
+      "aliases": "One-leg calf raise, Single leg calf raise",
+      "cue1": "Hold something for balance.",
+      "cue2": "Rise high on one foot.",
+      "cue3": "Lower heel below the step."
+    },
+    "power_clean": {
+      "name": "Power clean",
+      "aliases": "Barbell power clean, Clean",
+      "cue1": "Bar at thighs, chest tall.",
+      "cue2": "Jump and shrug, pull high.",
+      "cue3": "Catch on shoulders, elbows fast."
+    },
+    "cable_crunch": {
+      "name": "Cable crunch",
+      "aliases": "Kneeling cable crunch, Rope crunch, Cable ab crunch, Cable crunches",
+      "cue1": "Kneel, rope by your head.",
+      "cue2": "Curl ribs toward hips.",
+      "cue3": "Return slowly, keep hips still."
+    },
+    "machine_crunch": {
+      "name": "Machine crunch",
+      "aliases": "Ab crunch machine, Abdominal machine, Ab machine",
+      "cue1": "Handles held at chest.",
+      "cue2": "Curl down, exhale hard.",
+      "cue3": "Return slowly to start."
+    },
+    "crunch": {
+      "name": "Crunch",
+      "aliases": "Crunches, Floor crunch, Ab crunch",
+      "cue1": "Feet flat, hands by ears.",
+      "cue2": "Lift shoulder blades off floor.",
+      "cue3": "Lower slowly, no neck pulling."
+    },
+    "decline_crunch": {
+      "name": "Decline crunch",
+      "aliases": "Decline bench crunch, Decline sit-up",
+      "cue1": "Hook feet, lie back.",
+      "cue2": "Curl up, ribs toward hips.",
+      "cue3": "Lower slowly under control."
+    },
+    "sit_up": {
+      "name": "Sit-up",
+      "aliases": "Situp, Sit ups, Full sit-up",
+      "cue1": "Feet anchored, arms crossed.",
+      "cue2": "Sit all the way up.",
+      "cue3": "Roll back down slowly."
+    },
+    "reverse_crunch": {
+      "name": "Reverse crunch",
+      "aliases": "Reverse crunches",
+      "cue1": "Knees bent, hands by sides.",
+      "cue2": "Curl hips off the floor.",
+      "cue3": "Lower slowly, no swinging."
+    },
+    "bicycle_crunch": {
+      "name": "Bicycle crunch",
+      "aliases": "Bicycle crunches, Bicycle kick crunch",
+      "cue1": "Hands by ears, shoulders lifted.",
+      "cue2": "Elbow toward opposite knee.",
+      "cue3": "Twist slowly, no neck pulling."
+    },
+    "v_up": {
+      "name": "V-up",
+      "aliases": "V-ups, Jackknife sit-up",
+      "cue1": "Lie flat, arms overhead.",
+      "cue2": "Lift legs and chest together.",
+      "cue3": "Touch toes, lower slowly."
+    },
+    "hanging_leg_raise": {
+      "name": "Hanging leg raise",
+      "aliases": "Hanging knee raise, Hanging leg raises, Hanging knee raises",
+      "cue1": "Hang tight, shoulders active.",
+      "cue2": "Lift legs without swinging.",
+      "cue3": "Lower slowly with control."
+    },
+    "captains_chair_leg_raise": {
+      "name": "Captain's chair leg raise",
+      "aliases": "Captain's chair, Roman chair leg raise, Vertical knee raise, Knee raise",
+      "cue1": "Back against pad, forearms braced.",
+      "cue2": "Raise knees toward chest.",
+      "cue3": "Lower slowly, keep still."
+    },
+    "lying_leg_raise": {
+      "name": "Lying leg raise",
+      "aliases": "Leg raise, Leg raises, Floor leg raise, Flat bench leg raise",
+      "cue1": "Lie flat, lower back down.",
+      "cue2": "Lift straight legs up.",
+      "cue3": "Lower slowly, stop above floor."
+    },
+    "toes_to_bar": {
+      "name": "Toes to bar",
+      "aliases": "Toes-to-bar, T2B",
+      "cue1": "Hang tight, pull bar down.",
+      "cue2": "Lift toes up to the bar.",
+      "cue3": "Control the swing back."
+    },
+    "ab_wheel_rollout": {
+      "name": "Ab wheel rollout",
+      "aliases": "Ab roller, Ab wheel, Rollout, Ab rollouts",
+      "cue1": "Kneel, hips tucked under.",
+      "cue2": "Roll out, ribs down.",
+      "cue3": "Pull back using your abs."
+    },
+    "russian_twist": {
+      "name": "Russian twist",
+      "aliases": "Russian twists, Weighted Russian twist",
+      "cue1": "Lean back, chest tall.",
+      "cue2": "Rotate shoulders side to side.",
+      "cue3": "Move slowly, keep feet steady."
+    },
+    "cable_woodchop": {
+      "name": "Cable woodchop",
+      "aliases": "Woodchopper, Cable woodchopper, Cable wood chop, Woodchop",
+      "cue1": "Feet wide, arms long.",
+      "cue2": "Rotate and pull across body.",
+      "cue3": "Return slowly, hips steady."
+    },
+    "pallof_press": {
+      "name": "Pallof press",
+      "aliases": "Anti-rotation press, Cable Pallof press",
+      "cue1": "Stand sideways, handle at chest.",
+      "cue2": "Press straight out.",
+      "cue3": "Resist the pull, don't twist."
+    },
+    "side_bend": {
+      "name": "Dumbbell side bend",
+      "aliases": "Side bend, Side bends, Oblique side bend",
+      "cue1": "Dumbbell in one hand.",
+      "cue2": "Bend straight to the side.",
+      "cue3": "Rise using your side abs."
     }
   },
   "exerciseSetup": {
@@ -4294,7 +4983,7 @@
   },
   "movePicker": {
     "subtitle": "{muscle} · {equipment}",
-    "group": { "chest": "Chest", "back": "Back", "shoulders": "Shoulders", "arms": "Arms", "legs": "Legs" },
+    "group": { "chest": "Chest", "back": "Back", "shoulders": "Shoulders", "arms": "Arms", "legs": "Legs", "core": "Core" },
     "popular": "Popular",
     "popularFor": "Popular for {group}",
     "moreFor": "More for {group}",

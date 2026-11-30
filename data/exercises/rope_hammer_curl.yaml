@@ -1,0 +1,19 @@
+# Exercise catalog, 1.0.2 additions (K-1380, ADR-180). Muscles, main first, as the source lists them: https://github.com/yuhonas/free-exercise-db (exercises/Cable_Hammer_Curls_-_Rope_Attachment)
+# (Unlicense), mapped to data/muscles.yaml. Name and search aliases: data/copy/en.json and tr.json › exercises.rope_hammer_curl.
+# The source names the biceps first; forearms lead here as for the hammer curl (Güray G1 K-67: a neutral grip trains the
+# brachialis and forearm, not the biceps).
+# No clips, form image or cues yet: the move screen says the general tips (demo.ts tipsFor). offered: false: found by search and
+# matched in imports, logged, counted and progressed like any move; the engine does not offer it on its own (ADR-180 #1).
+id: rope_hammer_curl
+kind: isolation
+muscles: [forearms, biceps]
+alternatives: [hammer_curl]
+load: external
+equipment: cable
+unilateral: false
+setup: [cable_height, handle]
+offered: false
+clips:
+  first_rep: clips/rope_hammer_curl/first-rep.mp4
+  last_rep: clips/rope_hammer_curl/last-rep.mp4
+review: pending

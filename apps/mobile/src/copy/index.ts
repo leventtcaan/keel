@@ -60,6 +60,21 @@ export function tp(key: string, count: number, vars: Record<string, string | num
   return `[missing: ${key}]`;
 }
 
+/**
+ * A key's text in every language the app has, the showing one first, each once (ADR-180 #3): what people call a move is
+ * not the phone's language (a Turkish gym says "mekik", an English program "crunch"), so a search and a document's names
+ * are matched against all of them. Empty when no language has the key.
+ */
+export function inEveryLanguage(key: string): string[] {
+  const path = key.split('.');
+  const order = [activeLocale(), ...(Object.keys(COPY) as Locale[])];
+  const texts = order.flatMap((locale) => {
+    const text = lookup(COPY[locale], path);
+    return text === undefined ? [] : [text];
+  });
+  return [...new Set(texts)];
+}
+
 /** Whether the copy has words under this key (a reason's words exist for some actions only, K-401). */
 export function has(key: string): boolean {
   return readingOrder().some((locale) => lookup(COPY[locale], key.split('.')) !== undefined);

@@ -1,0 +1,17 @@
+# Exercise catalog, 1.0.2 additions (K-1380, ADR-180). Muscles, main first, as the source lists them: https://github.com/yuhonas/free-exercise-db (exercises/Leverage_Incline_Chest_Press)
+# (Unlicense), mapped to data/muscles.yaml. Name and search aliases: data/copy/en.json and tr.json › exercises.incline_machine_press.
+# No clips, form image or cues yet: the move screen says the general tips (demo.ts tipsFor). offered: false: found by search and
+# matched in imports, logged, counted and progressed like any move; the engine does not offer it on its own (ADR-180 #1).
+id: incline_machine_press
+kind: compound
+muscles: [chest, front_delts, triceps]
+alternatives: [incline_dumbbell_press, machine_chest_press]
+load: external
+equipment: machine
+unilateral: false
+setup: [seat_height]
+offered: false
+clips:
+  first_rep: clips/incline_machine_press/first-rep.mp4
+  last_rep: clips/incline_machine_press/last-rep.mp4
+review: pending
