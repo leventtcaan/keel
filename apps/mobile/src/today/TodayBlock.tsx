@@ -33,7 +33,8 @@ export function TodayBlock({ budget, targets, starting, stepsToday, weight, walk
   // The targets in force and the way to set one's own (ADR-110 #2): under the numbers that count against them.
   const protein = proteinNumber(budget)?.target ?? (targets.state === 'ready' ? (targets.value.proteinG ?? null) : null);
   const steps = stepsNumber(targets, starting, stepsToday)?.target ?? null;
-  const kcal = targets.state === 'ready' ? (targets.value.targetKcal ?? null) : null;
+  // Before the first call the starting target stands in, so the line says the same three numbers in every state (ADR-111 Ek 3 #3).
+  const kcal = targets.state === 'ready' ? (targets.value.targetKcal ?? null) : starting?.state === 'ready' ? starting.value.targetKcal : null;
   const line = protein === null || steps === null ? null : <TargetsLine kcal={kcal} proteinG={protein} steps={steps} />;
   const numbers = (
     <>

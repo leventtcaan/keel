@@ -35,7 +35,7 @@ export function WeekStrip({ head, days, onDay }: { head: WeekHead; days: StripDa
   const walked =
     todayAt < 0 ? null : <View testID="week-walked" style={[styles.line, { left: `${100 / 14}%`, width: `${(todayAt * 100) / 7}%`, backgroundColor: color.progress }]} />;
   const right =
-    head.record !== null ? weekRecordText({ onTrack: head.record.onTrack, counted: head.record.counted }) : head.countedByWeek ? t('thisWeek.countedByWeek') : null;
+    head.record !== null ? weekRecordText({ onTrack: head.record.onTrack, counted: head.record.counted }) : null; // "Counted by week" said nothing a reader could use (ADR-111 Ek 3 #5).
   return (
     <View testID="week-path" style={[styles.strip, { backgroundColor: color.tintTime }]}>
       <View style={styles.head}>

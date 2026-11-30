@@ -383,7 +383,8 @@ describe("the first week (ADR-077 #1, Ek 2)", () => {
   test('"Week 1 · Counted by week"; the week from the program\'s sessions; nothing done yet, nothing red', async () => {
     await show();
     expect(screen.getByText(t('thisWeek.week', { week: 1 }))).toBeOnTheScreen();
-    expect(screen.getByText(t('thisWeek.countedByWeek'))).toBeOnTheScreen();
+    // K1 (ADR-111 Ek 3 #5): no "Counted by week" line before a week is counted.
+    expect(screen.queryByText(t('thisWeek.countedByWeek'))).toBeNull();
     expect(day('2026-10-12')).toBe('Monday, today');
     expect(day('2026-10-14')).toBe('Wednesday, planned');
     expect(mockGET).toHaveBeenCalledWith('/v1/workouts', { params: { query: { from: '2026-10-12', to: '2026-10-12' } } });
