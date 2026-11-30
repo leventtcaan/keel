@@ -69,10 +69,10 @@ class WeeklyReportTests {
     }
 
     @Test
-    void theReportIsOneRowPerSignUpWeekNewestFirstThenTheTotalAndNothingElse() throws Exception {
+    void theReportIsOneRowPerSignUpWeekNewestFirstAndNoTotal() throws Exception {
         List<Map<String, Object>> rows = report(AS_OF, EVERY_GROUP);
 
-        assertThat(rows).extracting(row -> row.get("cohort")).containsExactly("2025-10-13", "2025-09-29", "2025-09-01", TOTAL);
+        assertThat(rows).extracting(row -> row.get("cohort")).containsExactly("2025-10-13", "2025-09-29", "2025-09-01");
         assertThat(rows.getFirst().keySet()).containsExactlyElementsOf(COLUMNS);
     }
 
@@ -81,12 +81,11 @@ class WeeklyReportTests {
         List<Map<String, Object>> rows = report(AS_OF, EVERY_GROUP);
 
         // 2025-09-29: a1 day 7, a2 day 12 ("no call yet" on day 5 is not one), a5 just over 14; a3 and a4 have none.
-        assertThat(row(rows, "2025-09-29")).containsEntry("started", 5L).containsEntry("first_call_reached", 3L);
+        assertThat(row(rows, "2025-09-29")).containsEntry("started", "5").containsEntry("first_call_reached", 3L);
         assertThat(number(row(rows, "2025-09-29"), "first_call_median_days")).isEqualByComparingTo("12.0");
         // 2025-10-13: b1 day 7 (declined is still a call), e1 day 9; b2's call is after the report; the median of two is the middle.
-        assertThat(row(rows, "2025-10-13")).containsEntry("started", 3L).containsEntry("first_call_reached", 2L);
+        assertThat(row(rows, "2025-10-13")).containsEntry("started", "3").containsEntry("first_call_reached", 2L);
         assertThat(number(row(rows, "2025-10-13"), "first_call_median_days")).isEqualByComparingTo("8.0");
-        assertThat(number(row(rows, TOTAL), "first_call_median_days")).isEqualByComparingTo("9.0");
     }
 
     @Test
@@ -99,8 +98,6 @@ class WeeklyReportTests {
         // Of the second sign-up week only e1 is two weeks old (exactly: the edge counts); b1 and b2 are not yet in the share.
         assertThat(row(rows, "2025-10-13")).containsEntry("week_2_eligible", 1L).containsEntry("week_2_active", 1L);
         assertThat(number(row(rows, "2025-10-13"), "week_2_retention_pct")).isEqualByComparingTo("100.0");
-        assertThat(row(rows, TOTAL)).containsEntry("week_2_eligible", 14L).containsEntry("week_2_active", 8L);
-        assertThat(number(row(rows, TOTAL), "week_2_retention_pct")).isEqualByComparingTo("57.1");
     }
 
     @Test
@@ -110,7 +107,7 @@ class WeeklyReportTests {
         // Accounts made 2025-09-01 22:00 UTC; the second week is the days 09-08 to 09-14. For each of cardio, waist and photo
         // check, one account has rows on 09-08 and 09-14 (active), one on 09-07 and 09-15 (not); the same for a workout, whose
         // 00:30 on 09-08 is under seven days after the sign-up and still counts for its day.
-        assertThat(row(rows, "2025-09-01")).containsEntry("started", 8L).containsEntry("week_2_eligible", 8L).containsEntry("week_2_active", 4L);
+        assertThat(row(rows, "2025-09-01")).containsEntry("started", "8").containsEntry("week_2_eligible", 8L).containsEntry("week_2_active", 4L);
         assertThat(number(row(rows, "2025-09-01"), "week_2_retention_pct")).isEqualByComparingTo("50.0");
     }
 
@@ -123,30 +120,27 @@ class WeeklyReportTests {
         assertThat(number(row(rows, "2025-09-29"), "plan_change_seen_pct")).isEqualByComparingTo("40.0");
         assertThat(row(rows, "2025-10-13")).containsEntry("plan_change_seen", 1L);
         assertThat(number(row(rows, "2025-10-13"), "plan_change_seen_pct")).isEqualByComparingTo("33.3");
-        assertThat(row(rows, TOTAL)).containsEntry("started", 16L).containsEntry("plan_change_seen", 3L);
-        assertThat(number(row(rows, TOTAL), "plan_change_seen_pct")).isEqualByComparingTo("18.8");
     }
 
     @Test
     void aGroupSmallerThanTheMinimumShowsOnlyItsSizeAndNoShareDescribesOnePerson() throws Exception {
         List<Map<String, Object>> rows = report(AS_OF, Map.of()); // keel.min_cell unset: 5
 
-        // 2025-10-13 has 3 accounts: its size and nothing else.
-        assertThat(row(rows, "2025-10-13")).containsEntry("started", 3L).containsEntry("first_call_reached", null)
+        // 2025-10-13 has 3 accounts: not even its size, only that it is under the minimum.
+        assertThat(row(rows, "2025-10-13")).containsEntry("started", "under 5").containsEntry("first_call_reached", null)
                 .containsEntry("first_call_median_days", null).containsEntry("week_2_eligible", null).containsEntry("week_2_active", null)
                 .containsEntry("week_2_retention_pct", null).containsEntry("plan_change_seen", null).containsEntry("plan_change_seen_pct", null);
         // 2025-09-29 has 5 accounts, 5 of them two weeks old, so the retention and plan change are shown; only 3 reached a first call,
         // fewer than 5, so that count and its median are not.
-        assertThat(row(rows, "2025-09-29")).containsEntry("started", 5L).containsEntry("first_call_reached", null)
+        assertThat(row(rows, "2025-09-29")).containsEntry("started", "5").containsEntry("first_call_reached", null)
                 .containsEntry("first_call_median_days", null).containsEntry("week_2_eligible", 5L).containsEntry("week_2_active", 3L)
                 .containsEntry("plan_change_seen", 2L);
         assertThat(number(row(rows, "2025-09-29"), "week_2_retention_pct")).isEqualByComparingTo("60.0");
         // 2025-09-01 has 8 and none reached a first call.
         assertThat(row(rows, "2025-09-01")).containsEntry("first_call_reached", null).containsEntry("first_call_median_days", null)
                 .containsEntry("week_2_eligible", 8L);
-        // The total of 16 is large enough for everything, 5 reaching a first call being the smallest cell allowed.
-        assertThat(row(rows, TOTAL)).containsEntry("first_call_reached", 5L);
-        assertThat(number(row(rows, TOTAL), "first_call_median_days")).isEqualByComparingTo("9.0");
+        // No total row: with it, the total less the weeks shown gave the hidden ones away (the K-1433 review).
+        assertThat(rows).extracting(row -> row.get("cohort")).doesNotContain(TOTAL).doesNotContainNull();
     }
 
     @Test
@@ -154,7 +148,7 @@ class WeeklyReportTests {
         // Raising the minimum to 6: 2025-09-29 (5 accounts) is now too small for everything; 2025-09-01 (8) is not.
         List<Map<String, Object>> rows = report(AS_OF, Map.of("keel.min_cell", "6"));
 
-        assertThat(row(rows, "2025-09-29")).containsEntry("started", 5L).containsEntry("week_2_retention_pct", null)
+        assertThat(row(rows, "2025-09-29")).containsEntry("started", "under 6").containsEntry("week_2_retention_pct", null)
                 .containsEntry("plan_change_seen_pct", null);
         assertThat(row(rows, "2025-09-01")).containsEntry("week_2_eligible", 8L);
         assertThat(number(row(rows, "2025-09-01"), "plan_change_seen_pct")).isEqualByComparingTo("0.0");
@@ -166,18 +160,15 @@ class WeeklyReportTests {
         // back from the report's week, the older sign-up weeks go too.
         List<Map<String, Object>> rows = report(AS_OF, Map.of("keel.min_cell", "1", "keel.cohort_weeks", "2"));
 
-        assertThat(rows).extracting(row -> row.get("cohort")).containsExactly("2025-10-13", TOTAL);
-        assertThat(row(rows, TOTAL)).containsEntry("started", 3L);
+        assertThat(rows).extracting(row -> row.get("cohort")).containsExactly("2025-10-13");
+        assertThat(row(rows, "2025-10-13")).containsEntry("started", "3");
     }
 
     @Test
-    void withNoAccountsInTheWindowTheTotalIsItsSizeAloneAndTheSharesAreEmptyNotZero() throws Exception {
+    void withNoAccountsInTheWindowThereIsNoRow() throws Exception {
         List<Map<String, Object>> rows = report("2020-01-01 00:00+00", Map.of());
 
-        assertThat(rows).hasSize(1);
-        assertThat(rows.getFirst()).containsEntry("cohort", TOTAL).containsEntry("started", 0L).containsEntry("first_call_reached", null)
-                .containsEntry("first_call_median_days", null).containsEntry("week_2_retention_pct", null)
-                .containsEntry("plan_change_seen_pct", null);
+        assertThat(rows).isEmpty();
     }
 
     @Test
@@ -186,7 +177,7 @@ class WeeklyReportTests {
         List<Map<String, Object>> rows = report(null, Map.of());
 
         assertThat(rows).isNotEmpty();
-        assertThat(rows.getLast()).containsEntry("cohort", TOTAL);
+        assertThat(rows).extracting(row -> row.get("cohort")).doesNotContain(TOTAL);
         assertThat(rows.getFirst().keySet()).containsExactlyElementsOf(COLUMNS);
     }
 

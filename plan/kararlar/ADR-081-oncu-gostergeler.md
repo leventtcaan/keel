@@ -96,3 +96,8 @@ yeni ADR: asgari şema (hesap kimliği yok ya da hesaba bağlı ve hesapla silin
 
 ## Çalıştırma
 `ssh keel-vps /opt/keel/deploy/weekly-report.sh` (isteğe bağlı `--as-of YYYY-MM-DD`, `--weeks N`). Pazartesi sabahı bir kez; çıktı bir tablo.
+
+## Ek 1 (1 Ara 2026, güvenlik incelemesi, ADR-230 raporuyla aynı kural)
+`total (window)` satırı kalktı: toplamdan gösterilen haftalar çıkarılınca gizlenen küçük haftanın sayıları bulunabiliyordu. 5'ten küçük kayıt haftası
+artık büyüklüğünü de göstermez, yalnız "under 5" yazar. Test beklentileri buna göre değişti (WeeklyReportTests, tools/test_deploy.py WeeklyReport);
+gevşetme değil, sıkılaştırma.

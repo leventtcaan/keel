@@ -20,8 +20,9 @@
 --                          Calls are made in the person's own check-in and the result is shown there (ADR-077), so an
 --                          applied call is one that was shown; the server cannot see a screen.
 --
--- Small groups: a group of fewer than keel.min_cell accounts shows only its size. A count or share whose own group is that
--- small (accounts that reached a first call, accounts two weeks old) is empty too, so no row describes one person.
+-- Small groups: a group of fewer than keel.min_cell accounts shows only "under N", not even its size. A count or share whose own group is that
+-- small (accounts that reached a first call, accounts two weeks old) is empty too, so no row describes one person. There is no
+-- total row (ADR-081 Ek 1, the K-1433 review): a hidden week could be read by subtracting the shown ones from it.
 --
 -- The report's parameters, in one place (the params query below). Set them before this statement to change them:
 --   keel.report_as_of  the moment the report is made for, default now(), e.g. '2026-10-26 12:00+00'
@@ -94,10 +95,10 @@ grouped as (
            count(*) filter (where settled and active_in_week_2)                  as active,
            count(*) filter (where saw_plan_change)                               as seen
     from per_account
-    group by grouping sets ((cohort), ())
+    group by cohort
 )
-select coalesce(g.cohort::text, 'total (window)')                                               as cohort,
-       g.started                                                                                as started,
+select g.cohort::text                                                                            as cohort,
+       case when g.started >= p.min_cell then g.started::text else 'under ' || p.min_cell end         as started,
        case when g.started >= p.min_cell and g.reached >= p.min_cell then g.reached end         as first_call_reached,
        case when g.started >= p.min_cell and g.reached >= p.min_cell then round(g.median_days::numeric, 1) end
                                                                                                 as first_call_median_days,
@@ -109,4 +110,4 @@ select coalesce(g.cohort::text, 'total (window)')                               
        case when g.started >= p.min_cell then round(100.0 * g.seen / g.started, 1) end          as plan_change_seen_pct
 from grouped g
          cross join params p
-order by g.cohort is null, g.cohort desc;
+order by g.cohort desc;
