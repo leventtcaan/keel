@@ -215,6 +215,55 @@ describe('searching as the user types', () => {
   });
 });
 
+// K-1410 (ADR-210 #6): the list answers at once where the phone already knows the answer; the server's is still the one that stays.
+describe('a search the phone can answer at once', () => {
+  test('words searched before in this picker come back at once, without asking the server again', async () => {
+    mockSearch = async (q) => ok(q === 'egg' ? [EGG] : [EGGNOG]);
+    await show();
+    await type('egg');
+    await wait(DELAY);
+    await type('eggn');
+    await wait(DELAY);
+    expect(row(EGGNOG)).toBeOnTheScreen();
+    await type('egg');
+    // No wait: the answer is the one this picker already had, at full strength.
+    expect(row(EGG)).toBeOnTheScreen();
+    expect(row(EGGNOG)).toBeNull();
+    expect(StyleSheet.flatten(screen.getByTestId('results').props.style)?.opacity ?? 1).toBe(1);
+    await wait(DELAY * 2);
+    expect(searches().map(([, init]) => init.body.q)).toEqual(['egg', 'eggn']);
+  });
+
+  test('more letters narrow the list on the screen at once to the foods that still hold every word, until the answer comes', async () => {
+    const later = held<Answer>();
+    const RICE = food('fdc-4', 'Rice, white, cooked');
+    const RICE_CAKE = food('fdc-5', 'Rice cake');
+    mockSearch = async (q) => (q === 'rice' ? ok([RICE, RICE_CAKE]) : later.promise);
+    await show();
+    await type('rice');
+    await wait(DELAY);
+    await type('rice ca');
+    expect(row(RICE_CAKE)).toBeOnTheScreen();
+    expect(row(RICE)).toBeNull();
+    await wait(DELAY);
+    await act(async () => later.release(ok([RICE_CAKE, food('fdc-6', 'Rice cake, brown')])));
+    expect(screen.getByRole('button', { name: t('meal.search.add', { name: 'Rice cake, brown' }) })).toBeOnTheScreen();
+  });
+
+  test('a failed search is not kept: the same words ask the server again', async () => {
+    let calls = 0;
+    mockSearch = async () => (++calls === 1 ? refused(500) : ok([EGG]));
+    await show();
+    await type('egg');
+    await wait(DELAY);
+    await type('eg');
+    await type('egg');
+    await wait(DELAY);
+    expect(searches()).toHaveLength(2);
+    expect(row(EGG)).toBeOnTheScreen();
+  });
+});
+
 describe('when the search does not work', () => {
   test('no answer at all (the request threw): the connection is named', async () => {
     mockSearch = async () => {

@@ -19,6 +19,7 @@ import { foodRow } from './foodRows';
 import { OwnFoodForm } from './OwnFoodForm';
 import { foodParams } from './params';
 import { SearchField } from './SearchField';
+import { narrowed, searchMemory } from './searchMemory';
 
 type Schemas = components['schemas'];
 type Found =
@@ -66,7 +67,8 @@ type Props = {
  * FoodList row: name, brand and portion, the macros as three marks, its calories as one number (ADR-090 #5), a heart and a plus that
  * logs it as it stands. A barcode that is found goes straight to the portion step; one that is not offers "Add it" (the product from its
  * label, the barcode filled in) and "Search instead" — never a dead end. Quick add and Create food are two icon buttons under the
- * search. Shared by the meal and the recipe entry (the same item flow, K-423).
+ * search. Shared by the meal and the recipe entry (the same item flow, K-423). The picker keeps the answers it had (K-1410, ADR-210 #6): words
+ * searched again come back at once, and more letters narrow the list on the screen at once to the foods that still hold every word.
  */
 export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSearch, favorites, onFavorite, added, autoFocus }: Props) {
   const { api } = useAppServices();
@@ -77,6 +79,7 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
   // The form for a food of the user's own, open from "Create food" or "Add it" (with the barcode that was not found).
   const [creating, setCreating] = useState<{ gtin?: string; name?: string } | null>(null);
   const searchSeq = useRef(0);
+  const memory = useRef(searchMemory(foodParams.searchRemembered));
   const waiting = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const stopWaiting = () => {
@@ -111,6 +114,7 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
       outcome: answer.state === 'ready' ? (answer.value.length === 0 ? 'EMPTY' : 'SUCCESS') : answer.state === 'failed' && answer.problem === 'NoConnection' ? 'OFFLINE' : 'FAILED',
       durationMs: Math.min(Date.now() - startedAt, 600_000),
     });
+    if (answer.state === 'ready') memory.current.keep(q, answer.value);
     setFound(
       answer.state === 'ready'
         ? { state: 'found', foods: answer.value }
@@ -122,9 +126,12 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
 
   /** The foods of the list on the screen, kept while newer words are searched (none: nothing to keep). */
   const shown = (): Schemas['Food'][] | undefined => (found.state === 'found' ? found.foods : found.state === 'searching' ? found.previous : undefined);
-  const searching = (): Found => {
+  /** Searching `q`: the list on the screen stays, narrowed to the foods that still hold every word where any do (K-1410). */
+  const searching = (q: string): Found => {
     const previous = shown();
-    return previous === undefined ? { state: 'searching' } : { state: 'searching', previous };
+    if (previous === undefined) return { state: 'searching' };
+    const left = narrowed(previous, q);
+    return { state: 'searching', previous: left.length > 0 ? left : previous };
   };
 
   /**
@@ -139,7 +146,9 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
     if (q === '') setFound({ state: 'idle' });
     else if (q.length < foodParams.searchMinChars) setFound({ state: 'tooShort' });
     else {
-      setFound(searching());
+      const known = memory.current.get(q);
+      if (known !== undefined) return setFound({ state: 'found', foods: known });
+      setFound(searching(q));
       waiting.current = setTimeout(() => void ask(q), foodParams.searchDelayMs);
     }
   };
@@ -149,7 +158,7 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
     const q = query.trim();
     if (q.length < foodParams.searchMinChars) return type(query);
     stopWaiting();
-    setFound(searching());
+    setFound(searching(q));
     void ask(q);
   };
 
