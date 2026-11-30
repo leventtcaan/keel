@@ -241,6 +241,16 @@ class CardioLogTests {
     }
 
     @Test
+    void ofTwoKindsOnOneDayTheOneLoggedLastIsOffered() throws Exception {
+        AccountId account = withAProgram("LOSE_FAT", "INACTIVE", MON_WED_FRI);
+        for (String kind : List.of("BIKE", "ROWER", "STAIRS", "WALK_OUTSIDE")) {
+            assertThat(send("POST", account, "/v1/cardio-sessions", session(Map.of("source", "MANUAL", "activeEnergyKcal", "", "kind", kind))))
+                    .hasStatus(201);
+            assertThat(cardio(account)).as("after " + kind).containsEntry("lastKind", kind);
+        }
+    }
+
+    @Test
     void aKindOrTalkTestTheContractDoesNotHaveIsRefused() {
         AccountId account = withAProgram("LOSE_FAT", "INACTIVE", MON_WED_FRI);
 

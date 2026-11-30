@@ -100,9 +100,9 @@ class CardioStore {
                 .param("account", account.value()).param("from", monday).param("until", monday.plusWeeks(1)).query((row, n) -> logged(row)).list();
     }
 
-    /** The kind of the latest session logged with one, any week (ADR-200 #3): the app's starting choice for the next. */
+    /** The kind of the latest session logged with one, any week, by day and then by when it was kept (ADR-200 #3). */
     Optional<Kind> lastKind(AccountId account) {
-        return jdbc.sql("select kind from training.cardio_session where account_id = :account and kind is not null order by day desc, id desc limit 1")
+        return jdbc.sql("select kind from training.cardio_session where account_id = :account and kind is not null order by day desc, logged_at desc limit 1")
                 .param("account", account.value()).query(String.class).optional().map(Kind::valueOf);
     }
 

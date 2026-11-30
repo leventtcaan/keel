@@ -718,7 +718,8 @@
     "source",
     "active_energy_kcal",
     "kind",
-    "effort"
+    "effort",
+    "logged_at"
    ],
    "basis": "contract (Art. 6(1)(b))",
    "gated_by": null,
