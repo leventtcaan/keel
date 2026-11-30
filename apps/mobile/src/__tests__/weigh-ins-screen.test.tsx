@@ -32,7 +32,10 @@ const mockTakeBack = jest.fn(async (_clientId: string, remove: (id: string) => P
   return mockTaken;
 });
 const mockServices = { api: { GET: mockGET, POST: mockPOST, DELETE: mockDELETE }, report: jest.fn(), takeBack: mockTakeBack };
-jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn(), back: jest.fn() },
+  useFocusEffect: (effect: () => void) => jest.requireActual<typeof import('react')>('react').useEffect(effect, [effect]),
+}));
 jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices, useUnits: () => 'METRIC' }));
 
 const day = (w: WeighIn) => weekdayDate(localDay(new Date(w.measuredAt)));
@@ -92,15 +95,42 @@ test('the old one will not go: the new one is taken back too, and it is said', a
   expect(screen.getByText(t('weighIns.failed'))).toBeOnTheScreen();
 });
 
-test('one from Apple Health is never changed: it asks, then deletes', async () => {
+test('one from Apple Health is never changed: it asks, then deletes it on the server only, so a later read of Apple Health does not bring it back', async () => {
   const alert = answerAlert('confirm');
   await show();
   await fireEvent.press(row(LATER));
   await act(async () => {});
   expect(alert).toHaveBeenCalledWith(t('weighIns.deleteAsk'), expect.any(String), expect.any(Array));
   expect(mockPOST).not.toHaveBeenCalled();
-  expect(mockTakeBack).toHaveBeenCalledWith(LATER.clientId, expect.any(Function), LATER.id);
+  expect(mockDELETE).toHaveBeenCalledWith('/v1/weigh-ins/{id}', { params: { path: { id: LATER.id } } });
+  // The phone's record of it stays: Apple Health's sample id is kept once, so it is not sent again.
+  expect(mockTakeBack).not.toHaveBeenCalled();
   alert.mockRestore();
+});
+
+test("the old one's answer lost but it is gone on the server: the correction stands, nothing else is deleted", async () => {
+  mockTaken = 'offline';
+  await show();
+  await fireEvent.press(row(FIRST));
+  await act(async () => {});
+  mockList = async () => ok([LATER, { ...FIRST, id: 'w3', clientId: 'c3', kg: 86 }]);
+  await fireEvent.changeText(screen.getByLabelText(t('weighIn.label', { unit: t('units.kgUnit') })), '86');
+  await press(t('weighIns.save'));
+  expect(mockDELETE).not.toHaveBeenCalledWith('/v1/weigh-ins/{id}', { params: { path: { id: 'w3' } } });
+  expect(screen.queryByText(t('weighIns.failed'))).toBeNull();
+});
+
+test('a correction tried again goes under the same clientId (a lost answer leaves no copy, ADR-024)', async () => {
+  mockPOST.mockImplementationOnce(async () => Promise.reject(new TypeError('Network request failed')));
+  await show();
+  await fireEvent.press(row(FIRST));
+  await act(async () => {});
+  await fireEvent.changeText(screen.getByLabelText(t('weighIn.label', { unit: t('units.kgUnit') })), '86');
+  await press(t('weighIns.save'));
+  await press(t('weighIns.save'));
+  const ids = mockPOST.mock.calls.map(([, init]) => (init.body as unknown as { clientId: string }).clientId);
+  expect(ids).toHaveLength(2);
+  expect(ids[0]).toBe(ids[1]);
 });
 
 test('kept: nothing is deleted', async () => {

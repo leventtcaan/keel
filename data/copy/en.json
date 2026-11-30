@@ -1842,7 +1842,7 @@
     "loading": "Reading your weigh-ins",
     "unread": "Couldn't read your weigh-ins. Check your connection.",
     "retry": "Try again",
-    "none": "No weigh-ins yet.",
+    "none": "No weigh-ins in these days.",
     "earlier": "Earlier",
     "save": "Save",
     "cancel": "Cancel",

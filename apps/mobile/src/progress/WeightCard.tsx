@@ -63,7 +63,16 @@ export function WeightCard({ part, units }: { part: WeightPart; units: UnitSyste
     clear();
   }, [stamp, reset, clear]);
   const days = progressParams.weightRanges.find((r) => r.key === range.key)?.days ?? null;
-  if (part.kind === 'dots') return <WeighInDots count={part.count} min={part.min} note={part.note} />;
+  // Every weigh-in to put right, the first one too (ADR-150 #4): before the trend is ready as well as after.
+  const listLink = <Button label={t('weighIns.title')} variant="text" size="sm" onPress={() => router.push('/weigh-ins')} />;
+  if (part.kind === 'dots') {
+    return (
+      <>
+        <WeighInDots count={part.count} min={part.min} note={part.note} />
+        {listLink}
+      </>
+    );
+  }
 
   const drawn = range.data !== null && range.data.length > 0 ? range.data : part.points;
   const shown: ChartPoint[] = drawn.map((p) => ({ day: p.day, value: p.kg, label: formatWeight(p.kg, units) }));
@@ -151,7 +160,7 @@ export function WeightCard({ part, units }: { part: WeightPart; units: UnitSyste
       {chart}
       <RangeNoteLine note={range.note} />
       {compare}
-      <Button label={t('weighIns.title')} variant="text" size="sm" onPress={() => router.push('/weigh-ins')} />
+      {listLink}
     </Section>
   );
 }

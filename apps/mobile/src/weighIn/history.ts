@@ -7,13 +7,14 @@ import { healthParams } from '@/health/params';
 import { localDay } from '@/today/today';
 
 type WeighIn = components['schemas']['WeighIn'];
-const DAY_MS = 24 * 3600 * 1000;
+
+/** The calendar day `back` days before `today`: counted in days, not 24-hour blocks, so a clock change moves nothing. */
+const dayBefore = (today: Date, back: number) => localDay(new Date(today.getFullYear(), today.getMonth(), today.getDate() - back));
 
 /** Window `index` back from `today` (0: the latest days, today included), as the request's local days. */
 export function historyWindow(today: Date, index: number): { from: string; to: string } {
   const days = healthParams.listDays;
-  const end = today.getTime() - index * days * DAY_MS;
-  return { from: localDay(new Date(end - (days - 1) * DAY_MS)), to: localDay(new Date(end)) };
+  return { from: dayBefore(today, index * days + days - 1), to: dayBefore(today, index * days) };
 }
 
 /** Newest first; one weigh-in once, however many windows it came in. */
