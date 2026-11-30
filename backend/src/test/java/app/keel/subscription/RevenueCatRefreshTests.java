@@ -92,7 +92,7 @@ class RevenueCatRefreshTests {
         // A test that does not wait for every refresh it set off (two webhooks, or only the state awaited) can leave one still
         // to come: it would ask RevenueCat after this test's start and be counted in this test's asks. Every task handed to
         // the background thread so far is finished first: completed equals submitted (running and queued ones included).
-        ThreadPoolExecutorIdle.await(background, PATIENCE);
+        ThreadPoolExecutorIdle.settle(background, PATIENCE);
         revenueCat.answers.clear();
         revenueCat.asked.clear();
         revenueCat.failure = null;
@@ -457,7 +457,7 @@ class RevenueCatRefreshTests {
     /** Every task handed to a pool so far has finished (none running, none queued). */
     static final class ThreadPoolExecutorIdle {
 
-        static void await(ThreadPoolTaskExecutor executor, Duration patience) {
+        static void settle(ThreadPoolTaskExecutor executor, Duration patience) {
             java.util.concurrent.ThreadPoolExecutor pool = executor.getThreadPoolExecutor();
             await().atMost(patience).until(() -> pool.getCompletedTaskCount() == pool.getTaskCount());
         }
