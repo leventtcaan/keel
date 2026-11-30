@@ -175,6 +175,25 @@ describe('Button touch area (K-1027)', () => {
     expect(30 + wide).toBeGreaterThanOrEqual(tokens.size.touch);
   });
 
+  // Levent, 30 Nov: "Your weigh-ins" and "Restore purchases" started 4 pt in from the page's edge, the words' own padding. A text
+  // button's words start on the page's line; its press still reaches past them as before (hitSlop), and size.touch across when short.
+  test('a text button has no padding of its own across: its words start where the page does, the press reaches past them', async () => {
+    await renderIn('light', <Button label="Restore purchases" variant="text" size="sm" onPress={() => {}} />);
+    const button = screen.getByRole('button', { name: 'Restore purchases' });
+    expect(StyleSheet.flatten(button.props.style).paddingHorizontal).toBe(0);
+    await fireEvent(button, 'layout', laidOut(tokens.size.touch, 160));
+    const slop = screen.getByRole('button', { name: 'Restore purchases' }).props.hitSlop;
+    expect(slop.left).toBeGreaterThanOrEqual(tokens.space.xs);
+    expect(slop.right).toBeGreaterThanOrEqual(tokens.space.xs);
+  });
+
+  test('a short text button still reaches size.touch across', async () => {
+    await renderIn('light', <Button label="Edit" variant="text" onPress={() => {}} />);
+    await fireEvent(screen.getByRole('button', { name: 'Edit' }), 'layout', laidOut(tokens.size.touch, 28));
+    const { wide } = reach(screen.getByRole('button', { name: 'Edit' }));
+    expect(28 + wide).toBeGreaterThanOrEqual(tokens.size.touch);
+  });
+
   test('a Button already tall enough gets no extra reach', async () => {
     await renderIn('light', <Button label="Apply" onPress={() => {}} />);
     await fireEvent(screen.getByRole('button', { name: 'Apply' }), 'layout', laidOut(tokens.size.touch + 10, 300));

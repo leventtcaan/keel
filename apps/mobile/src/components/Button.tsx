@@ -64,15 +64,19 @@ function colours(role: Role, color: Palette, onSurface: boolean) {
   }
 }
 
+/** The air a text button's press reaches past its words on each side: what its padding was before it was taken off (ADR-070 Ek 2). */
+const WORDS_AIR = tokens.space.xs;
+
 type Reach = { top: number; bottom: number; left: number; right: number };
 
 /**
  * How far past its drawn edge each side must take a press for the button to be size.touch across (K-1027). Half of
  * the shortfall per side: the look is untouched, only where a finger counts changes. Null when it is already big enough.
  */
-function reachFor(width: number, height: number): Reach | null {
+function reachFor(width: number, height: number, words: boolean): Reach | null {
   const up = Math.ceil(Math.max(0, tokens.size.touch - height) / 2);
-  const across = Math.ceil(Math.max(0, tokens.size.touch - width) / 2);
+  // Words have no padding across (they start on the page's line), so the press takes the air they had round them past them.
+  const across = Math.max(Math.ceil(Math.max(0, tokens.size.touch - width) / 2), words ? WORDS_AIR : 0);
   return up === 0 && across === 0 ? null : { top: up, bottom: up, left: across, right: across };
 }
 
@@ -84,7 +88,7 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', disab
   // The drawn size is known only after layout (text and padding decide it), so the reach is worked out from it.
   const [reach, setReach] = useState<Reach | null>(null);
   const measured = ({ nativeEvent: { layout } }: LayoutChangeEvent) => {
-    const next = reachFor(layout.width, layout.height);
+    const next = reachFor(layout.width, layout.height, words);
     // The same reach again is no change: a button laid out twice is not drawn twice.
     setReach((prev) => (prev?.top === next?.top && prev?.left === next?.left ? prev : next));
   };
@@ -122,8 +126,11 @@ const styles = StyleSheet.create({
   touch: { minHeight: tokens.size.touch, justifyContent: 'center' },
   /** The screen's main buttons, primary and secondary, are 54 pt tall (ADR-070 #6). */
   dock: { minHeight: tokens.size.primaryButton, justifyContent: 'center' },
-  /** Words with no box: the press is still size.touch tall, the padding is only a little air around them. */
-  words: { minHeight: tokens.size.touch, justifyContent: 'center', paddingVertical: 0, paddingHorizontal: tokens.space.xs },
+  /**
+   * Words with no box: the press is still size.touch tall. No padding across, so the words start where the page's other lines do
+   * (they sat 4 pt in from the edge); the air round them is in the press's reach instead (WORDS_AIR).
+   */
+  words: { minHeight: tokens.size.touch, justifyContent: 'center', paddingVertical: 0, paddingHorizontal: 0 },
   dim: { opacity: tokens.opacity.dim },
   label: { fontSize: tokens.type.button, fontWeight: tokens.weight.semibold, textAlign: 'center' },
   labelSmall: { fontSize: tokens.type.buttonSmall },
