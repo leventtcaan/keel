@@ -359,10 +359,8 @@ describe('the import: a draft, read on this phone', () => {
   /** Landmine Press made the user's own move: the engine's questions answered (OwnMoveForm, U1). */
   async function answerOwn() {
     await press(t('import.ownLabel', { file: 'Landmine Press' }));
-    await press(`${t('ownMove.kind')} ${t('ownMove.kinds.COMPOUND')}`);
-    await press(`${t('ownMove.equipment')} ${t('ownMove.equipments.BARBELL')}`);
-    await press(`${t('ownMove.unilateral')} ${t('ownMove.no')}`);
-    await press(t('ownMove.save'));
+    // K-1383: its name answers both plain questions; nothing is asked.
+    await press(t('addMove.own.continue'));
   }
   const ownPosts = () => mockApi.POST.mock.calls.filter(([route]) => route === '/v1/custom-exercises');
 
@@ -669,10 +667,8 @@ describe('after the program', () => {
     jest.useFakeTimers({ now: new Date(2026, 9, 12, 12, 0) });
     await toDraft();
     await press(t('import.ownLabel', { file: 'Landmine Press' }));
-    await press(`${t('ownMove.kind')} ${t('ownMove.kinds.COMPOUND')}`);
-    await press(`${t('ownMove.equipment')} ${t('ownMove.equipments.BARBELL')}`);
-    await press(`${t('ownMove.unilateral')} ${t('ownMove.no')}`);
-    await press(t('ownMove.save'));
+    // K-1383: its name answers both plain questions; nothing is asked.
+    await press(t('addMove.own.continue'));
     await press(t('onboarding.programImport.confirm'));
     await toActivityEnd();
     expect(screen.queryByRole('button', { name: `Landmine Press, ${t('onboarding.weights.unset')}` })).toBeNull();
@@ -690,10 +686,8 @@ describe('own moves of the draft, sent with the program', () => {
   const row = (date: string, routine: string, name: string) => `${date},"${routine}",1h,"${name}",1,30,12,0,0,"","",`;
   async function answer(file: string) {
     await press(t('import.ownLabel', { file }));
-    await press(`${t('ownMove.kind')} ${t('ownMove.kinds.ISOLATION')}`);
-    await press(`${t('ownMove.equipment')} ${t('ownMove.equipments.CABLE')}`);
-    await press(`${t('ownMove.unilateral')} ${t('ownMove.no')}`);
-    await press(t('ownMove.save'));
+    // K-1383: its name answers both plain questions; nothing is asked.
+    await press(t('addMove.own.continue'));
   }
   const posts = () => mockApi.POST.mock.calls.filter(([route]) => route === '/v1/custom-exercises');
 

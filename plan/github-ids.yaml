@@ -1318,6 +1318,18 @@ tasks:
     item: PVTI_lAHOCKkQ2c4BlAgHzhNJKC0
     project_fields_synced: true
     url: https://github.com/leventtcaan/keel/issues/1077
+  K-1383:
+    hash: 708464da1bf9ac6b
+    issue: 1115
+    item: PVTI_lAHOCKkQ2c4BlAgHzhNN43M
+    project_fields_synced: true
+    url: https://github.com/leventtcaan/keel/issues/1115
+  K-1384:
+    hash: fa8104a807a8d9cc
+    issue: 1116
+    item: PVTI_lAHOCKkQ2c4BlAgHzhNN5Fk
+    project_fields_synced: true
+    url: https://github.com/leventtcaan/keel/issues/1116
   K-201:
     hash: 7891d8135e5c3b9f
     issue: 25

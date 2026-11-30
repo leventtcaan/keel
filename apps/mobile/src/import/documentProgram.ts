@@ -18,7 +18,9 @@ import { documentNames } from './documentDraft';
 import type { DocumentRead, Effort, ReadRow } from './documentText';
 import { sameName } from './draft';
 import { matchNames } from './match';
-import { type Field, type OwnGuess, guessOwnMove } from './ownMoveGuess';
+import type { MoveWith, Region } from '@/train/ownAnswers';
+
+import { type Field, type OwnGuess, guessOwnMove, withAnswers } from './ownMoveGuess';
 import { importParams } from './params';
 
 type Schemas = components['schemas'];
@@ -45,7 +47,10 @@ export type UnusedRow = { kind: 'unused'; id: string; text: string };
 export type ProgramRow = MoveRow | UnusedRow;
 export type ProgramDay = { id: string; name: Field<string>; weekday?: Weekday; rows: ProgramRow[] };
 export type DocumentProgram = { days: ProgramDay[]; unused: string[]; moves: Record<string, Field<MoveChoice>> };
-export type OwnField = 'kind' | 'load' | 'equipment' | 'unilateral';
+/** The two plain questions an own move asks (ADR-180 #4); what else it has is worked out from them. */
+export type OwnField = 'region' | 'moveWith';
+/** A field of an own move the user can set: an answer, or a worked-out detail changed. */
+export type OwnSettable = OwnField | 'kind' | 'load' | 'equipment' | 'unilateral';
 export type Blocker =
   | { kind: 'missing'; rowId: string; field: 'move' | 'sets' | 'reps' }
   | { kind: 'ownMissing'; key: string; field: OwnField }
@@ -137,11 +142,18 @@ export function chooseMove(p: DocumentProgram, key: string, choice: MoveChoice):
   return { ...p, moves: { ...p.moves, [key]: read(choice) } };
 }
 
-/** An own move's answer to one of the engine's questions, set by the user. */
-export function setOwnField<F extends OwnField>(p: DocumentProgram, key: string, field: F, value: NonNullable<OwnGuess[F]['value']>): DocumentProgram {
+/**
+ * An own move's answer, set by the user: one of the two questions (the rest worked out again from both, K-1383), or a worked-out
+ * detail changed.
+ */
+export function setOwnField<F extends OwnSettable>(p: DocumentProgram, key: string, field: F, value: NonNullable<OwnGuess[F]['value']>): DocumentProgram {
   const choice = p.moves[key]?.value;
   if (choice?.kind !== 'own') return p;
-  return { ...p, moves: { ...p.moves, [key]: { ...p.moves[key], value: { ...choice, own: { ...choice.own, [field]: read(value) } } } } };
+  const own: OwnGuess =
+    field === 'region' || field === 'moveWith'
+      ? withAnswers(choice.own.name, field === 'region' ? read(value as Region) : choice.own.region, field === 'moveWith' ? read(value as MoveWith) : choice.own.moveWith)
+      : { ...choice.own, [field]: read(value) };
+  return { ...p, moves: { ...p.moves, [key]: { ...p.moves[key], value: { ...choice, own } } } };
 }
 
 /** A row the document gave no name: named now, with the move the user chose for it. */
@@ -210,7 +222,7 @@ export function removeDay(p: DocumentProgram, dayId: string): DocumentProgram {
   return { ...p, days: p.days.filter((day) => day.id !== dayId) };
 }
 
-const OWN_FIELDS: OwnField[] = ['kind', 'load', 'equipment', 'unilateral'];
+const OWN_FIELDS: OwnField[] = ['region', 'moveWith'];
 const rowInferred = (p: DocumentProgram, row: MoveRow) => p.moves[row.key]?.state === 'inferred' || row.sets.state === 'inferred' || row.reps.state === 'inferred' || row.effortInferred === true;
 
 /** What saving waits on, in the order the screen shows them: what the server would refuse (no move, too many, no name, a weekday twice) and what is missing. */
@@ -260,8 +272,8 @@ export function toSave(p: DocumentProgram): { own: Own[]; build: (ids: string[])
   const ownKeys = [...new Set(moveRows(p).map((row) => row.key))].filter((key) => p.moves[key].value?.kind === 'own');
   const own = ownKeys.map((key) => {
     const choice = p.moves[key].value as Extract<MoveChoice, { kind: 'own' }>;
-    const { name, kind, load, equipment, unilateral } = choice.own;
-    return { clientId: choice.clientId, name, kind: kind.value!, load: load.value!, equipment: equipment.value!, unilateral: unilateral.value! };
+    const { name, kind, load, equipment, unilateral, muscles } = choice.own;
+    return { clientId: choice.clientId, name, kind: kind.value!, load: load.value!, equipment: equipment.value!, unilateral: unilateral.value!, muscles: [...muscles] };
   });
   const build = (ids: string[]): Schemas['OwnProgram'] => ({
     days: p.days.map((day) => {
