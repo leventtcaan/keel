@@ -464,6 +464,7 @@ describe('the import: a draft, read on this phone', () => {
     await press(t('onboarding.programImport.leaveOutLabel', { name: 'Landmine Press' }));
     expect(screen.getByText(t('onboarding.programImport.allLeftOut'))).toBeOnTheScreen();
     expect(screen.queryByText(t('onboarding.programImport.noRoutine'))).toBeNull();
+    expect(screen.getByRole('button', { name: t('onboarding.own.type.title') })).toBeOnTheScreen();
   });
 
   test('a file that is not an export we read: said so, another can be chosen', async () => {

@@ -71,22 +71,24 @@ export function Wheel({ label, unit, values, value, format, onChange, unset = fa
     if ((event.nativeEvent.velocity?.y ?? 0) === 0) rest(event);
   };
   // A tap, not a drag (ADR-150 #2): the row under the finger is picked, the middle one confirming a suggestion. Five rows show,
-  // the value's in the middle, so the row is counted from the window's top.
+  // the value's in the middle, so the row is counted from the window's top, measured as the finger lands (the page around the
+  // wheel may have scrolled since it was laid out).
   const top = useRef(0);
   const frame = useRef<View>(null);
+  const measure = () => frame.current?.measureInWindow((_x, y) => (top.current = y));
   // A finger that moved (the column dragged, or the page under it scrolled) did not tap.
   const dragged = useRef(false);
   const startY = useRef(0);
   const touchStart = (event: GestureResponderEvent) => {
     dragged.current = false;
     startY.current = event.nativeEvent.pageY;
+    measure();
   };
   const touchEnd = (event: GestureResponderEvent) => {
     const { pageY } = event.nativeEvent;
     if (dragged.current || Math.abs(pageY - startY.current) > tokens.space.sm) return;
     pick(index + Math.floor((pageY - top.current) / ROW) - AROUND);
   };
-  const measure = () => frame.current?.measureInWindow((_x, y) => (top.current = y));
   const step = (by: number) => {
     const at = index + by;
     if (at >= 0 && at < values.length) pick(at);
