@@ -1464,6 +1464,41 @@ describe('the rest between two moves (K-1370)', () => {
     }
   });
 
+  // Review of K-1370: the line and the dial are two timers of one rest; the alert moved by +15 must not part from the clock.
+  test('+15 on the line stays when the next move is picked by its dot and the dial takes over', async () => {
+    const between = await doBench();
+    await fireEvent(screen.getByTestId('rest-between'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+    expect(between.getByText('2:15')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${rowName}, `) }));
+    expect(within(screen.getByTestId('rest')).getByText('2:15')).toBeOnTheScreen();
+    expect(mockServices.restAlert.start).toHaveBeenLastCalledWith(expect.any(Number), workoutParams.restSecondsMin);
+  });
+
+  test('a rest between the sets of a move is no rest before a move: a done move picked by its dot shows no line, and its Next leaves the rest alone', async () => {
+    await doBench();
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.next', { name: rowName }) }));
+    for (const side of ['LEFT', 'RIGHT'] as const) {
+      const button = t('workout.logSide', { number: 1, side: t(`workout.sideName.${side}`) });
+      await toSet(button);
+      await fireEvent.changeText(screen.getByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') })), '20');
+      await fireEvent.changeText(screen.getByLabelText(t('workout.repsLabel')), '10');
+      await fireEvent.press(await screen.findByText(button));
+    }
+    await screen.findByTestId('rest'); // the rest between the row's sets
+    await fireEvent.press(screen.getByRole('button', { name: /^Bench press, / }));
+    expect(screen.queryByTestId('rest-between')).toBeNull();
+  });
+
+  test("the last set deleted from the move done's card: the rest it began goes, and its alert", async () => {
+    await doBench();
+    const stops = mockServices.restAlert.stop.mock.calls.length;
+    await fireEvent.press(within(screen.getByTestId('set-rows')).getAllByRole('button').at(-1)!);
+    await fireEvent.press(within(screen.getByTestId('edit-set')).getByRole('button', { name: t('workout.edit.delete') }));
+    await waitFor(() => expect(screen.queryByTestId('rest-between')).toBeNull());
+    expect(screen.queryByTestId('rest')).toBeNull();
+    expect(mockServices.restAlert.stop.mock.calls.length).toBeGreaterThan(stops);
+  });
+
   test('a pause ends it, and it does not come back with Resume', async () => {
     await doBench();
     await fireEvent.press(screen.getByRole('button', { name: t('workout.pauseLabel') }));
