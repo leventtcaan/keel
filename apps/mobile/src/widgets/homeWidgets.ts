@@ -11,6 +11,7 @@ import { t } from '@/copy';
 import { palettes } from '@/theme/tokens';
 import type { LiveColors } from '@/train/liveSession';
 
+import { hasNativeWidgets } from './nativeWidgets';
 import { WIDGET_LINKS, type WidgetSnapshot, emptySnapshot, nextDay } from './snapshot';
 import type { TodayWidgetProps } from './todayWidget';
 
@@ -22,6 +23,7 @@ let written: string | null = null;
 function native(): Widget | null {
   if (loaded === undefined) {
     try {
+      if (!hasNativeWidgets()) throw new Error('ExpoWidgets is not in this binary');
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       loaded = (require('./todayWidget') as typeof import('./todayWidget')).todayWidget;
     } catch {

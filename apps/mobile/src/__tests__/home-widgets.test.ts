@@ -13,7 +13,10 @@ const snapshot = (): WidgetSnapshot => {
 
 function load(options: { missing?: boolean } = {}) {
   const updateTimeline = jest.fn();
+  const layoutLoaded = jest.fn();
+  jest.doMock('@/widgets/nativeWidgets', () => ({ hasNativeWidgets: () => options.missing !== true }));
   jest.doMock('@/widgets/todayWidget', () => {
+    layoutLoaded();
     if (options.missing === true) throw new Error("Cannot find native module 'ExpoWidgets'");
     return { todayWidget: { updateTimeline } };
   });
@@ -22,7 +25,7 @@ function load(options: { missing?: boolean } = {}) {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     port = require('@/widgets/homeWidgets') as typeof import('@/widgets/homeWidgets');
   });
-  return { port, updateTimeline };
+  return { port, updateTimeline, layoutLoaded };
 }
 
 afterEach(() => jest.resetModules());
@@ -63,6 +66,8 @@ test('a refusal is tried again at the next read; a build without the module neve
   const missing = load({ missing: true });
   expect(() => missing.port.homeWidgets.show(snapshot())).not.toThrow();
   expect(() => missing.port.homeWidgets.clear()).not.toThrow();
+  // Without the native half the heavy layout file is never loaded at all (an older build, Expo Go, the tests).
+  expect(missing.layoutLoaded).not.toHaveBeenCalled();
 });
 
 test('signed out, the widget is given the empty week', () => {
