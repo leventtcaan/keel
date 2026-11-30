@@ -10,7 +10,7 @@ import { View } from 'react-native';
 
 import { DecisionBlock } from '@/components/DecisionBlock';
 import { t } from '@/copy';
-import { CallRow, type StartingCallRow } from '@/onboarding/StartingCall';
+import { PlanFact, type StartingCallRow } from '@/onboarding/StartingCall';
 import { FramedTag } from '@/subscription/PaywallParts';
 import type { PlanPreview } from '@/subscription/planPreview';
 import { weekdayDate } from '@/today/today';
@@ -50,7 +50,7 @@ export function YourPlanCard({ preview }: { preview: PlanPreview & { firstCall: 
     <View accessibilityLabel={t('subscription.yours.label')}>
       <DecisionBlock aside={tag} title={t('subscription.yours.title')}>
         {yourPlanRows(preview).map((row) => (
-          <CallRow key={row.label} {...row} />
+          <PlanFact key={row.label} {...row} />
         ))}
       </DecisionBlock>
     </View>

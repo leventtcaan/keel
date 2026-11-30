@@ -7319,7 +7319,6 @@ tasks:
     tests: ["cihaz"]
     refs: ["plan/evre-8-butun-urun.md", "plan/kararlar/ADR-091-evre-8-kararlari.md"]
 
-
   - id: K-1310
     title: "Kendi hedefin (backend): kalori, protein, adım kişinin sayısı; motor onun sayısından devam eder; değişiklik defteri"
     milestone: M12
@@ -7644,3 +7643,18 @@ tasks:
       - "Kas haritasında gövde ve planlanan kas kartta görünür (kontrast testi)"
     tests: ["jest"]
     refs: ["plan/kararlar/ADR-160-gelisim-gelisimle-acilir.md"]
+
+  - id: K-1362
+    title: "Onboarding 'Your plan': başlangıç kararı, antrenman kartı ve kardiyo tek hizada; 'Session 1 finds your weights' sakin bir satır"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: XS
+    status: doing
+    depends_on: []
+    why: "30 Kas son cila gezintisi: 'Your starting call' 24 pt içeride (karar bloğunun boşluğu), kart ve Cardio kenarda; hap etiketi 'and 5 more' yanında garip duruyordu"
+    acceptance:
+      - "Başlangıç kararının bloğu yok, satırları ve Cardio satırı aynı sütun (test)"
+      - "'Session 1 finds your weights' kendi satırında, hap değil (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md"]

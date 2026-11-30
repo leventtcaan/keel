@@ -5,7 +5,8 @@
  */
 import { mockState, mockProfile, MOCK_REPS, mockKeepPreview, press, choose, pickLoad, Walk, walkTo, KG, S } from './support/onboardingFlow';
 
-import { screen } from 'expo-router/testing-library';
+import { screen, within } from 'expo-router/testing-library';
+import { StyleSheet } from 'react-native';
 
 import { t } from '@/copy';
 
@@ -51,6 +52,21 @@ describe('#ob-plan: the starting call in U3\'s parts (ADR-072 #6)', () => {
       expect(order).toEqual([...order].sort((a, b) => a - b));
     });
 
+    // K-1362: the call sat in a block 24 pt in from the page while the workout card and the cardio row met the page's edge.
+    test('one edge: the call has no block of its own, and its rows and the cardio row are one column', async () => {
+      mockState.starting = START;
+      await toPlan({ experience: 'NEW', allow: true });
+      const call = StyleSheet.flatten(screen.getByTestId('starting-call').props.style) as { padding?: number; paddingHorizontal?: number; backgroundColor?: string };
+      expect(call.padding).toBeUndefined();
+      expect(call.paddingHorizontal).toBeUndefined();
+      expect(call.backgroundColor).toBeUndefined();
+      const facts = screen.getAllByTestId('plan-fact');
+      // Food, Protein, First call and Cardio, each the same row: the label column lines up.
+      expect(facts).toHaveLength(4);
+      const keyOf = (fact: (typeof facts)[number]) => StyleSheet.flatten(within(fact).getAllByText(/.*/)[0].props.style) as { minWidth?: number };
+      for (const fact of facts) expect(keyOf(fact).minWidth).toBe(keyOf(facts[0]).minWidth);
+    });
+
     test('the first call says when, and that the calls then come every check-in day', async () => {
       mockState.starting = START;
       await toPlan({ experience: 'NEW', allow: true });
@@ -94,9 +110,12 @@ describe('#ob-plan: the starting call in U3\'s parts (ADR-072 #6)', () => {
       for (const move of ['squat', 'bench_press', 'lat_pulldown']) expect(screen.getByText(t(`exercises.${move}.name`))).toBeOnTheScreen();
       for (const move of mockState.extraMoves) expect(screen.queryByText(t(`exercises.${move}.name`))).toBeNull();
       expect(screen.getByText(t('onboarding.plan.more', { count: 6 }))).toBeOnTheScreen();
-      // No weights known: the note stays in that line.
+      // No weights known: the note on its own line under the count, in the card's quiet voice, not a pill (K-1362).
       expect(screen.getByText(t('onboarding.plan.findsWeights'))).toBeOnTheScreen();
       expect(at(t('onboarding.plan.more', { count: 6 }))).toBeLessThan(at(t('onboarding.plan.findsWeights')));
+      const note = StyleSheet.flatten(screen.getByTestId('plan-finds-weights').props.style) as { backgroundColor?: string; borderRadius?: number };
+      expect(note.backgroundColor).toBeUndefined();
+      expect(note.borderRadius).toBeUndefined();
     });
 
     test('three moves or fewer: nothing is said to be more; the note is still there when no weight is known', async () => {
