@@ -1690,10 +1690,10 @@
       "budget": 10,
       "source": "prototip/yeni-yuz.html",
       "task": "K-980",
-      "note": "The reader as the person meets it: its title, the typed number, Look up, Close. Why the camera is off and what a wrong number says are other states, off the first view.",
+      "note": "The reader as the person meets it: its title, the typed number, Look up, Close. Why the camera is off, the one-time line before iOS asks for it (ADR-221: shown until the first answer, never again) and what a wrong number says are other states, off the first view.",
       "file": "src/food/BarcodeScanner.tsx",
       "keys": ["meal.barcode.title", "meal.barcode.type", "meal.barcode.lookUp", "meal.barcode.close"],
-      "notFirstView": ["meal.barcode.denied", "meal.barcode.invalid", "meal.barcode.askAgain", "meal.barcode.noCamera"]
+      "notFirstView": ["meal.barcode.denied", "meal.barcode.invalid", "meal.barcode.why", "meal.barcode.continue", "meal.barcode.noCamera", "settings.reminders.openSettings"]
     },
     {
       "screen": "checkin",
@@ -2047,6 +2047,7 @@
         }
       ],
       "notFirstView": [
+        "settings.reminders.openSettings",
         "share.title",
         "share.share",
         "share.preparing",

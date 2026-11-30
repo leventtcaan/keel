@@ -14,6 +14,8 @@ import { AppState, Share } from 'react-native';
 import { apiBaseUrl } from '@/api/config';
 import type { HealthAccess } from '@/health/health';
 import { healthKitAccess, healthKitWrite } from '@/health/healthKit';
+import { devicePhoneAccess } from '@/permissions/devicePhoneAccess';
+import type { PhoneAccess } from '@/permissions/phoneAccess';
 import { syncActivityDays } from '@/health/activitySync';
 import { phoneStepDays, stepsOfToday, syncPhoneStepDays } from '@/health/phoneSteps';
 import { localDay } from '@/today/today';
@@ -50,6 +52,8 @@ export type PhoneServices = AppServices & {
   signInWithApple(): Promise<SignInResult>;
   appleAvailable(): Promise<boolean>;
   health: HealthAccess;
+  /** The camera and the step counter as permissions: their state and the way to ask (ADR-221). Notifications are the reminders'. */
+  phoneAccess: PhoneAccess;
   /**
    * Reads Apple Health with both consents: new scale weigh-ins into the queue (K-402), steps, sleep and active energy to
    * the server (K-404). How many weigh-ins were new, and today's steps as Health counts them.
@@ -125,6 +129,7 @@ async function build(): Promise<PhoneServices> {
       signInWithApple({ apple: AppleAuthentication, nonce: deviceNonce, api: services.api, session: services.session, claimPhotos: services.claimPhotos }),
     appleAvailable: () => AppleAuthentication.isAvailableAsync(),
     health,
+    phoneAccess: devicePhoneAccess,
     syncHealth: async () => {
       // Both consents, asked once for the two reads (K-402, K-404).
       const both = await bothHealthConsents(services.consents);

@@ -1,6 +1,6 @@
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActionSheetIOS, type NativeScrollEvent, type NativeSyntheticEvent, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ActionSheetIOS, Linking, type NativeScrollEvent, type NativeSyntheticEvent, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { captureRef } from 'react-native-view-shot';
 
@@ -213,7 +213,15 @@ type Problem = 'share' | 'denied' | 'photo';
 function Failed({ problem }: { problem: Problem }) {
   const { color } = useTheme();
   const words = { share: t('share.failed'), denied: t('share.denied'), photo: t('share.photoFailed') };
-  return <ProblemText style={[styles.text, { color: color.text }]}>{words[problem]}</ProblemText>;
+  const said = <ProblemText style={[styles.text, { color: color.text }]}>{words[problem]}</ProblemText>;
+  if (problem !== 'denied') return said;
+  // The camera refused for good (iOS asks once): the one way back, a tap away (ADR-221 #3); the gallery still works.
+  return (
+    <View style={styles.part}>
+      {said}
+      <Button label={t('settings.reminders.openSettings')} variant="text" size="sm" onPress={() => void Linking.openSettings()} />
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({

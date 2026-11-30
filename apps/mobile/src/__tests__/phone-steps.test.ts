@@ -51,11 +51,15 @@ describe('the phone counter', () => {
     expect(asked).toEqual([]);
   });
 
-  test('not asked yet: asks once, reads when allowed', async () => {
+  // ADR-221 #1: the read runs whenever This week is read, where iOS's sheet would come with no reason on screen. The ask is the
+  // person's tap (motionAccess below).
+  test('not asked yet: no count, and never asked by the read itself', async () => {
     const request = jest.fn(async () => answer('granted'));
-    const { module } = pedometer({ getPermissionsAsync: async () => answer('undetermined'), requestPermissionsAsync: request });
-    expect(await phoneStepsFor(() => module)(NOW)).toBe(4321);
-    expect(request).toHaveBeenCalledTimes(1);
+    const { module, asked } = pedometer({ getPermissionsAsync: async () => answer('undetermined'), requestPermissionsAsync: request });
+    expect(await phoneStepsFor(() => module)(NOW)).toBeNull();
+    expect(await phoneStepDaysFor(() => module)(NOW)).toBeNull();
+    expect(request).not.toHaveBeenCalled();
+    expect(asked).toEqual([]);
   });
 
   test('a read that fails says nothing: no count, never zero', async () => {

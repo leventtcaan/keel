@@ -60,6 +60,8 @@ export function HealthGroup({ granted }: { granted: boolean | null }) {
       />
       <ListRow icon="heart.text.square" label={t('settings.healthWrite.title')} navigates onPress={() => openDetail('write')} />
       {importRow}
+      {/* Each permission the app uses, its state and the one tap that fixes it (ADR-221 #4). */}
+      <ListRow icon="lock.shield" label={t('settings.access.title')} navigates onPress={() => openDetail('access')} />
     </ListGroup>
   );
 }

@@ -26,6 +26,7 @@ export const DETAIL_PARTS = {
   sources: 'settings.sources.title',
   coach: 'settings.coach.row',
   photos: 'settings.photos.title',
+  access: 'settings.access.title',
 } as const;
 
 export type DetailPart = keyof typeof DETAIL_PARTS;

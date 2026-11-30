@@ -5,6 +5,7 @@
  * once; refused, the number can be typed (a worn label too).
  */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Linking } from 'react-native';
 
 import MealScreen from '@/app/meal';
 import { FoodPicker } from '@/food/FoodPicker';
@@ -42,7 +43,8 @@ jest.mock('expo-camera', () => {
         setPermission(mockAnswerPermission);
         return mockAnswerPermission;
       };
-      return [permission, request];
+      const read = async () => permission;
+      return [permission, request, read];
     },
     CameraView: Object.assign(
       (props: NonNullable<typeof mockCamera>) => {
@@ -245,17 +247,35 @@ test('not looked up offline: the scan is one press away again, and Quick add sta
   expect(screen.getByRole('button', { name: t('meal.barcode.close') })).toBeOnTheScreen();
 });
 
-test('the camera is asked for once; refused, it says so and the number can be typed', async () => {
+// ADR-221: never asked on arrival; one line of why and Continue first, then iOS's sheet.
+test('not asked yet: the reason in one line and Continue; nothing is asked until the tap', async () => {
+  mockStartPermission = { granted: false, canAskAgain: true };
+  mockAnswerPermission = { granted: true, canAskAgain: true };
+  await openScanner();
+  expect(mockRequest).not.toHaveBeenCalled();
+  expect(screen.getByText(t('meal.barcode.why'))).toBeOnTheScreen();
+  expect(mockCamera).toBeNull();
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: t('meal.barcode.continue') })));
+  expect(mockRequest).toHaveBeenCalledTimes(1);
+  expect(mockCamera).not.toBeNull();
+});
+
+test('refused for good: it says so with the way to iOS Settings, and the number can be typed', async () => {
+  const settings = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined);
   mockStartPermission = { granted: false, canAskAgain: true };
   mockAnswerPermission = { granted: false, canAskAgain: false };
   await openScanner();
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: t('meal.barcode.continue') })));
   expect(mockRequest).toHaveBeenCalledTimes(1);
   expect(screen.getByText(t('meal.barcode.denied'))).toBeOnTheScreen();
   expect(mockCamera).toBeNull();
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: t('settings.reminders.openSettings') })));
+  expect(settings).toHaveBeenCalledTimes(1);
 
   await act(async () => fireEvent.changeText(screen.getByLabelText(t('meal.barcode.type')), ' 5000112548167 '));
   await act(async () => fireEvent.press(screen.getByRole('button', { name: t('meal.barcode.lookUp') })));
   expect(mockPOST).toHaveBeenCalledWith('/v1/foods/barcode-lookup', { body: { gtin: '5000112548167' } });
+  settings.mockRestore();
 });
 
 // Evre 7 final walk: with no camera (the simulator) the sheet's top was a blank white square.
@@ -264,19 +284,20 @@ test('no camera on the phone: it says so in one line, the typed number is right 
   await openScanner();
   expect(screen.getByText(t('meal.barcode.noCamera'))).toBeOnTheScreen();
   expect(mockCamera).toBeNull();
-  expect(screen.queryByRole('button', { name: t('meal.barcode.askAgain') })).toBeNull(); // permission is granted: nothing to ask again
+  expect(screen.queryByRole('button', { name: t('meal.barcode.continue') })).toBeNull(); // permission is granted: nothing to ask
   await act(async () => fireEvent.changeText(screen.getByLabelText(t('meal.barcode.type')), '5000112548167'));
   await act(async () => fireEvent.press(screen.getByRole('button', { name: t('meal.barcode.lookUp') })));
   expect(mockPOST).toHaveBeenCalledWith('/v1/foods/barcode-lookup', { body: { gtin: '5000112548167' } });
 });
 
-test('no camera, and the permission can still be asked: the same line, and "Try the camera again"', async () => {
+test('no camera, and the permission not asked yet: the same line, and no camera is asked for on a phone without one', async () => {
   mockHasCamera = false;
   mockStartPermission = { granted: false, canAskAgain: true };
   mockAnswerPermission = { granted: false, canAskAgain: true };
   await openScanner();
   expect(screen.getByText(t('meal.barcode.noCamera'))).toBeOnTheScreen();
-  expect(screen.getByRole('button', { name: t('meal.barcode.askAgain') })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: t('meal.barcode.continue') })).toBeNull();
+  expect(mockRequest).not.toHaveBeenCalled();
 });
 
 test('a camera that fails to start (a mount error) falls back to the same line', async () => {
@@ -312,13 +333,14 @@ describe('review', () => {
     expect(screen.queryByText(t('meal.barcode.failed'))).toBeNull();
   });
 
-  test('refused once where the camera can still be asked again (Android): it says why, and asks again only on a tap', async () => {
+  test('refused once where the camera can still be asked again (Android): the reason and Continue again, asked only on a tap', async () => {
     mockStartPermission = { granted: false, canAskAgain: true };
     mockAnswerPermission = { granted: false, canAskAgain: true };
     await openScanner();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: t('meal.barcode.continue') })));
     expect(mockRequest).toHaveBeenCalledTimes(1);
-    expect(screen.getByText(t('meal.barcode.denied'))).toBeOnTheScreen();
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: t('meal.barcode.askAgain') })));
+    expect(screen.getByText(t('meal.barcode.why'))).toBeOnTheScreen();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: t('meal.barcode.continue') })));
     expect(mockRequest).toHaveBeenCalledTimes(2);
   });
 

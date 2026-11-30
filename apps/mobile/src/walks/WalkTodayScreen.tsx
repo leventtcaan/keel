@@ -23,6 +23,7 @@ import type { Place } from './places';
 import type { Leg } from './route';
 import { stepsPerKm, type WalkOption, walkOptions } from './suggest';
 import { readTodaySteps, stepsLeft } from './todaySteps';
+import { StepsAccess } from './StepsAccess';
 import { RouteMap } from './WalkMapScreen';
 
 const MAP_HEIGHT = 300;
@@ -47,7 +48,7 @@ export function WalkTodayScreen() {
   const routes = useSyncExternalStore(walks.subscribe, walks.current);
   const places = useSyncExternalStore(placeStore.subscribe, placeStore.current);
   const access = useMapAccess(api);
-  const { data } = useReadOnFocus(
+  const { data, reload } = useReadOnFocus(
     useCallback(() => readTodaySteps({ api, syncHealth, report }), [api, syncHealth, report]),
   );
 
@@ -125,6 +126,8 @@ export function WalkTodayScreen() {
       <ScrollView contentContainerStyle={styles.body}>
         <ScreenTitle>{t('walks.today.title')}</ScreenTitle>
         {band !== null && <View style={[styles.band, { backgroundColor: color.tintDay }]}>{band}</View>}
+        {/* No count today: the phone's counter, asked here where the steps are looked at (ADR-221 #1). */}
+        {steps !== null && steps.steps === null && <StepsAccess onAllowed={reload} />}
         {map}
         <View style={styles.stack}>
           <Text accessibilityRole="header" style={[styles.heading, { color: color.text }]}>{t('walks.today.covers')}</Text>
