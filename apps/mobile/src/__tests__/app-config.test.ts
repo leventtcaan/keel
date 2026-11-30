@@ -120,6 +120,20 @@ describe('builds (K-308)', () => {
     expect(withEnv({ KEEL_IOS_BUNDLE_ID: 'com.example.keel' }).ios?.bundleIdentifier).toBe('com.example.keel');
   });
 
+  test('the widget extension and its App Group follow the bundle id (K-1390, ADR-190); no push', () => {
+    const widgets = (config: ReturnType<typeof withEnv>) =>
+      (config.plugins ?? []).find((p): p is [string, Record<string, unknown>] => Array.isArray(p) && p[0] === 'expo-widgets')?.[1];
+    expect(widgets(withEnv({ KEEL_IOS_BUNDLE_ID: undefined }))).toMatchObject({
+      bundleIdentifier: 'dev.leventtcaan.keel.ExpoWidgetsTarget',
+      groupIdentifier: 'group.dev.leventtcaan.keel',
+      enablePushNotifications: false,
+    });
+    expect(widgets(withEnv({ KEEL_IOS_BUNDLE_ID: 'com.example.keel' }))).toMatchObject({
+      bundleIdentifier: 'com.example.keel.ExpoWidgetsTarget',
+      groupIdentifier: 'group.com.example.keel',
+    });
+  });
+
   test('the EAS project id, once given by eas init, is kept from app.json', () => {
     const linked = appConfig({ config: { ...base.expo, extra: { eas: { projectId: 'abc' } } } } as never);
     expect(linked.extra?.eas).toEqual({ projectId: 'abc' });

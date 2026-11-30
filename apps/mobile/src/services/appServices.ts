@@ -33,6 +33,7 @@ import { createAdopt } from '@/train/openSession';
 import { type SetEdits, createSetEdits } from '@/train/setEdits';
 import { type SessionSkips, createSessionSkips } from '@/train/skips';
 import { type SessionSwaps, createSessionSwaps } from '@/train/sessionSwaps';
+import { liveSession } from '@/train/liveSession';
 import { type AlertAccess, type RestAlert, alertsUnavailable, createRestAlert } from '@/train/restAlert';
 import { type RestSound, createRestSound } from '@/train/restSound';
 import type { Figure } from '@/train/demo';
@@ -370,6 +371,7 @@ export async function createAppServices({
     kv.removeItemAsync(FIGURE).catch(reportError); // and the profile's sex (ADR-037 › 49)
     kv.removeItemAsync(MUSCLES_ASKED).catch(reportError); // and the own moves asked where they are felt (K-1384)
     void restAlert.stop(); // and a rest's alert (K-411; it reports its own failure)
+    liveSession.stop(); // and the session on the lock screen (K-1390; it swallows its own failure)
     sessionPause.forget().catch(reportError); // and the open session's pause (K-972)
     sessionSkips.forget().catch(reportError); // and what was skipped in it
     sessionSwaps.forget().catch(reportError); // and what was swapped in it

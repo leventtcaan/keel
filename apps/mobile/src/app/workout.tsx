@@ -52,6 +52,7 @@ import { SupersetLink } from '@/train/SupersetLink';
 import { nextInGroup, supersetsInForce } from '@/train/superset';
 import { askFirst } from '@/settings/askFirst';
 import { RestTimer } from '@/train/RestTimer';
+import { type SessionNow, SessionLive } from '@/train/SessionLive';
 import { type RestBand, bandFor, recommendedBand } from '@/train/restBand';
 import { type RestSpan, readySpan, restSecondsOf, startSpan } from '@/train/restRecord';
 import { SessionHeader } from '@/train/SessionHeader';
@@ -1510,7 +1511,7 @@ function Session() {
   const resting = rest !== null && pause.pausedAt === null && discarded === null && !cardioShown && move !== undefined && row !== null && plan !== null && plan.current !== null;
   const nextNumber = Math.floor((plan?.current ?? 0) / sides) + 1;
   // The next set to make (ADR-094 Ek 2): on the sand card, "Up next · Set 2 · 28 kg × 6"; its set and side are the spoken label.
-  const nextSet = (() => {
+  const nextLine = (() => {
     if (!resting || row === null || move === undefined) return null;
     const { loadKg, reps } = row.suggested;
     const set = loadKg !== null && reps !== null ? setText({ loadKg, reps }, move, units) : reps !== null ? t('workout.goal.reps', { reps }) : null;
@@ -1522,14 +1523,38 @@ function Session() {
         : row.side === 'BOTH'
           ? t('workout.rest.nextLabel', { number: nextNumber, set })
           : t('workout.rest.nextSideLabel', { number: nextNumber, side: t(`workout.sideName.${row.side}`), set });
-    return (
+    return { shown: set === null ? t('workout.setNumber', { number }) : t('workout.rest.upNext', { number, set }), said };
+  })();
+  const nextSet =
+    nextLine === null ? null : (
       <View style={[styles.restCard, { backgroundColor: color.tintDay }]}>
-        <Text testID="rest-next" accessibilityLabel={said} style={[styles.nextSet, { color: color.text }]}>
-          {set === null ? t('workout.setNumber', { number }) : t('workout.rest.upNext', { number, set })}
+        <Text testID="rest-next" accessibilityLabel={nextLine.said} style={[styles.nextSet, { color: color.text }]}>
+          {nextLine.shown}
         </Text>
       </View>
     );
-  })();
+  // The session on the lock screen and in the Dynamic Island (K-1390): what this page says now, in a few words. None once
+  // discarded, over the cardio step, or for a session open too long to show a time.
+  const thenId = upNextId !== undefined && upNextId !== moveId ? upNextId : undefined;
+  const thenText = thenId === undefined ? '' : t('workout.live.then', { name: name(thenId) });
+  // The rest between two moves (K-1370) as the bar over Next shows it: the activity is then the next move's, with the same clock.
+  const betweenMoves = rest !== null && restBefore !== null && betweenShown && !resting && pause.pausedAt === null && discarded === null && !cardioShown && row === null;
+  const restEnds = rest === null ? 0 : rest + (restBand.low + restShift) * 1000;
+  const liveNow: SessionNow | null =
+    discarded !== null || stale || cardioShown || moveId === undefined
+      ? null
+      : betweenMoves && restBefore !== null
+        ? { phase: 'rest', move: name(restBefore), detail: t('workout.rest.between', { name: name(restBefore) }), count: '', then: '', since: rest ?? 0, endsAt: restEnds }
+        : {
+            phase: resting ? 'rest' : pause.pausedAt !== null ? 'paused' : 'set',
+            move: name(moveId),
+            // A move with every set done says what comes after it, in its place.
+            detail: resting && nextLine !== null ? nextLine.shown : pause.pausedAt !== null ? t('workout.paused') : heading === '' ? thenText : heading,
+            count: plan === null || plan.current === null ? '' : t('workout.live.count', { number: Math.floor(plan.current / sides) + 1, count: plan.rows.length / sides }),
+            then: heading === '' && !resting ? '' : thenText,
+            since: resting && rest !== null ? rest : 0,
+            endsAt: resting ? restEnds : 0,
+          };
   // The set just done, and what it said against last time (the weight found, or the analysis), on one quiet card (ADR-094 Ek 2).
   const justDone = (() => {
     if (!resting) return null;
@@ -1827,6 +1852,7 @@ function Session() {
 
   return (
     <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
+      <SessionLive now={liveNow} />
       {/* The page and the dock rise above the keyboard (a number pad has no return key): Log set stays in reach. */}
       <KeyboardAvoidingView testID="keyboard-avoiding" style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.top}>

@@ -877,6 +877,11 @@
   },
   "workout": {
     "title": "Workout",
+    "live": {
+      "count": "{number}/{count}",
+      "then": "Then {name}",
+      "stale": "Open the app to carry on"
+    },
     "progress": "{done} of {count} moves",
     "targetRir": "Aim for 0-{max}",
     "end": "End",
