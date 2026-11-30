@@ -27,6 +27,14 @@ import eas from './eas.json';
 const TEMPORARY_BUNDLE_ID = 'dev.leventtcaan.keel';
 // Read when the config is asked for, not when the file loads: the build's environment (and a test's) is the one that counts.
 const bundleId = (): string => process.env.KEEL_IOS_BUNDLE_ID ?? TEMPORARY_BUNDLE_ID;
+// K-1391 (ADR-191): the one "This week" widget, every size; its gallery name and line from the copy file (K2). The name is the one
+// `src/widgets/todayWidget.tsx` registers its layout under.
+const TODAY_WIDGET = {
+  name: 'KeelToday',
+  displayName: en.widget.gallery.name,
+  description: en.widget.gallery.description,
+  supportedFamilies: ['systemSmall', 'systemMedium', 'accessoryRectangular', 'accessoryInline', 'accessoryCircular'],
+};
 
 export default ({ config }: ConfigContext): ExpoConfig =>
   ({
@@ -76,6 +84,6 @@ export default ({ config }: ConfigContext): ExpoConfig =>
       ['expo-notifications', { sounds: ['./assets/sounds/rest_soon.wav', './assets/sounds/rest_end.wav'] }],
       // The session on the lock screen and the Dynamic Island (K-1390, ADR-190): the widget extension target and the App Group it
       // shares with the app, both named from the bundle id so they follow it. Local only: no push (start, update and end on the phone).
-      ['expo-widgets', { bundleIdentifier: `${bundleId()}.ExpoWidgetsTarget`, groupIdentifier: `group.${bundleId()}`, enablePushNotifications: false, widgets: [] }],
+      ['expo-widgets', { bundleIdentifier: `${bundleId()}.ExpoWidgetsTarget`, groupIdentifier: `group.${bundleId()}`, enablePushNotifications: false, widgets: [TODAY_WIDGET] }],
     ],
   }) as ExpoConfig;

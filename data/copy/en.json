@@ -1741,7 +1741,33 @@
     "call": {
       "none": "No call this week yet.",
       "ready": "This week's call is ready."
-    }
+    },
+    "gallery": {
+      "name": "This week",
+      "description": "Today's training, the food left today and the week's call."
+    },
+    "heading": {
+      "train": "Training",
+      "food": "Food left",
+      "call": "This week's call",
+      "weighIns": "Weigh-ins"
+    },
+    "train": {
+      "today": "Today",
+      "underWay": "Under way",
+      "free": "Your workout",
+      "done": "Done today",
+      "rest": "Rest day",
+      "restWeek": "Week off",
+      "moved": "{name} moved to {weekday}",
+      "skipped": "{name} skipped today",
+      "none": "No program yet"
+    },
+    "weighInsShort": "{count}/{needed}",
+    "inline": "{call} · {train}",
+    "lockFoot": "{train} · Weigh-ins {count} of {needed}",
+    "newDay": "Open for today's plan",
+    "empty": "Open the app to start your week"
   },
   "mealPhoto": {
     "subscription": "Reading a meal from a photo comes with a subscription. You can still log it by name.",
