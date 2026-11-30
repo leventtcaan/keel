@@ -23,8 +23,8 @@ class ClientTextTests {
                 .isEqualTo("TypeError: Cannot read property … of undefined");
         assertThat(ClientText.message("undefined is not a function (near '...foodRows.map...')", 300))
                 .isEqualTo("undefined is not a function (near …)");
-        assertThat(ClientText.message("Maximum update depth exceeded in useMealDraft", 300))
-                .isEqualTo("Maximum update depth exceeded in useMealDraft");
+        assertThat(ClientText.message("Maximum update depth exceeded in useEffect", 300))
+                .isEqualTo("Maximum update depth exceeded in useEffect");
         assertThat(ClientText.message("Network request failed after 3 tries", 300)).isEqualTo("Network request failed after # …");
     }
 
@@ -102,6 +102,23 @@ class ClientTextTests {
         assertThat(ClientText.message(null, 300)).isEmpty();
         assertThat(ClientText.message("  \n ", 300)).isEmpty();
         assertThat(ClientText.frame(null, 200)).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ada.lovelace", "KitKat", "getlure.xyz", "useMealDraft", "BalKaymak", "honey.jar()", "iPhone", "McDonalds",
+            "Tavuk.Gogus", "secretNote", "Downtown.Gym"})
+    void somethingThatOnlyLooksLikeCodeGoes(String typed) {
+        // The K-1430 review: a dotted name, camelCase or PascalCase stays only when every part is a known word, or it is a known API name.
+        assertThat(ClientText.message("Cannot read " + typed + " of undefined", 300)).isEqualTo("Cannot read … of undefined");
+        assertThat(ClientText.name(typed)).isEqualTo("Error");
+    }
+
+    @Test
+    void knownCodeStays() {
+        assertThat(ClientText.message("JSON.parse() failed in useState for TypeError and Object.keys", 300))
+                .isEqualTo("JSON.parse() failed in useState for TypeError and Object.keys");
+        assertThat(ClientText.name("ReferenceError")).isEqualTo("ReferenceError");
+        assertThat(ClientText.name("SyntaxError")).isEqualTo("SyntaxError");
     }
 
     private static List<String> words(String text) {
