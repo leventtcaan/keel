@@ -21,6 +21,10 @@ final class FoodRegion {
     // A language alone points to the region whose foods it is most likely about.
     private static final Map<String, String> LANGUAGE_REGION = Map.of("en", "US", "tr", "TR");
 
+    private static final Set<String> US_ZONES = Set.of("America/New_York", "America/Detroit", "America/Chicago", "America/Menominee",
+            "America/Denver", "America/Boise", "America/Phoenix", "America/Los_Angeles", "America/Anchorage", "America/Juneau", "America/Sitka",
+            "America/Metlakatla", "America/Yakutat", "America/Nome", "America/Adak", "Pacific/Honolulu");
+
     private FoodRegion() {
     }
 
@@ -95,7 +99,10 @@ final class FoodRegion {
         if (id.equals("Europe/Istanbul") || id.equals("Asia/Istanbul") || id.equals("Turkey")) {
             return Optional.of("TR");
         }
-        if (id.startsWith("America/") || id.startsWith("US/") || id.equals("Pacific/Honolulu")) {
+        // The United States' own zones (IANA zone1970.tab, US): "America/" alone is a whole continent (Toronto, Mexico City, São Paulo;
+        // review of #1072, now that the zone comes before a bare language).
+        if (US_ZONES.contains(id) || id.startsWith("US/") || id.startsWith("America/Indiana/") || id.startsWith("America/Kentucky/")
+                || id.startsWith("America/North_Dakota/")) {
             return Optional.of("US");
         }
         return Optional.empty();

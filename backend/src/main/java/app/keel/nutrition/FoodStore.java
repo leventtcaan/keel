@@ -185,12 +185,18 @@ class FoodStore {
         try {
             return transaction.execute(status -> bounded(statement(terms, searcher, typos, pool, weights, folded)));
         } catch (DataAccessException e) {
-            if (!timedOut(e)) {
+            // A query of short words was read in the generic foods already: the same read again would only wait again (review of #1072).
+            if (!timedOut(e) || shortOnly(terms, weights)) {
                 throw e;
             }
-            Statement generic = statement(terms, searcher, typos, pool, weights, folded, true);
-            return jdbc.sql(generic.sql()).params(generic.params()).query((row, n) -> row(row)).list();
+            // The generic foods under a time limit of their own.
+            return transaction.execute(status -> bounded(statement(terms, searcher, typos, pool, weights, folded, true)));
         }
+    }
+
+    /** Every word shorter than {@code short-word-letters}: the query is read in the generic foods alone (K-1410). */
+    static boolean shortOnly(FoodSearchTerms terms, FoodRanking.Weights weights) {
+        return terms.words().stream().allMatch(word -> word.length() < weights.shortWordLetters());
     }
 
     /** The statement under the time limit, inside the caller's transaction (set_config(..., true) lasts until it ends). */
@@ -306,7 +312,7 @@ class FoodStore {
         String matches = matches(terms, typos, params, column);
         // K-1410: a query of short words only ("et", "su") is read in the generic foods; the text is matched off the trigram index (it cannot
         // serve two letters and would read all of itself), on the generic foods' own index (V71).
-        boolean shortOnly = genericOnly || terms.words().stream().allMatch(word -> word.length() < weights.shortWordLetters());
+        boolean shortOnly = genericOnly || shortOnly(terms, weights);
         if (shortOnly) {
             matches = "f.source <> 'BRANDED' and " + matches.replace("f." + column + " like any", "(f." + column + " || '') like any");
         }
@@ -352,7 +358,8 @@ class FoodStore {
                     from nutrition.food f
                     where {matches}
                     order by (f.source = 'BRANDED'), (f.source = 'BRANDED' and cast(:region as text) <> '' and f.region <> cast(:region as text)),
-                             case when f.{column} like cast(:firstLike as text) || '%' then 0 when ' ' || f.{column} like '% ' || cast(:firstLike as text) || '%' then 1 else 2 end,
+                             case when f.{column} like cast(:firstLike as text) || ' %' then 0 when f.{column} like cast(:firstLike as text) || '%' then 1
+                                  when ' ' || f.{column} like '% ' || cast(:firstLike as text) || '%' then 2 else 3 end,
                              length(f.{column}), f.id
                     limit :prefilter),
                 matching as materialized (

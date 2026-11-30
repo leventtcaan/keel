@@ -97,9 +97,12 @@ public final class SearchEvaluation {
                 needTypos.add(i);
             }
         }
+        Map<Integer, Double> typoMillisRun = new LinkedHashMap<>();
         Map<Integer, List<Found>> typos = needTypos.isEmpty() ? Map.of()
-                : run(host, needTypos.stream().map(read::get).toList(), needTypos.stream().map(all::get).toList(), weights, true, typoMillis).entrySet().stream()
+                : run(host, needTypos.stream().map(read::get).toList(), needTypos.stream().map(all::get).toList(), weights, true, typoMillisRun).entrySet().stream()
                         .collect(java.util.stream.Collectors.toMap(e -> needTypos.get(e.getKey()), Map.Entry::getValue));
+        // The run's own indexes are the typo list's: back to the cases' (review of #1072).
+        typoMillisRun.forEach((at, ms) -> typoMillis.put(needTypos.get(at), ms));
 
         StringBuilder out = new StringBuilder("# Food search evaluation\n\n");
         StringBuilder rows = new StringBuilder();
@@ -144,6 +147,10 @@ public final class SearchEvaluation {
         tally.forEach((lang, t) -> out.append("| ").append(lang).append(" | ").append(t[0]).append(" | ").append(t[1]).append(" | ").append(t[2])
                 .append(" | ").append(lang.equals("tr") ? String.valueOf(t[3]) : "").append(" | ").append(t[4]).append(" |\n"));
         out.append(latency(all, exactMillis, typoMillis));
+        // The app stops a read at timeout-millis and answers from the generic foods (K-1410); the tool reads on, so such a case is named here.
+        long over = java.util.stream.IntStream.range(0, all.size())
+                .filter(i -> exactMillis.getOrDefault(i, 0.0) > weights.timeoutMillis() || typoMillis.getOrDefault(i, 0.0) > weights.timeoutMillis()).count();
+        out.append("\nreads past timeout-millis (").append(weights.timeoutMillis()).append(" ms; the app answers those from the generic foods): ").append(over).append('\n');
         out.append("\n| query | region | @1 | @3 | TR@1 | generic | first three |\n|---|---|---|---|---|---|---|\n").append(rows);
         // The first five ids of each case, for a look at them elsewhere (the simulator, a diff of two runs): {"query|region": [ids]}.
         Files.createDirectories(report.toAbsolutePath().getParent());

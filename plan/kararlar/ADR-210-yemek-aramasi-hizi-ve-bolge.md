@@ -26,7 +26,7 @@ sayılıyordu: ABD ürünleri +15, Türk ürünleri −150 (K-1325 "başka ülke
    önce, sonra kullanıcının bölgesinin ürünleri, sonra metni kelimeyle başlayan, sonra bir kelimesi onunla başlayan, sonra en kısa. Pahalı puan
    (katlama, düzenli ifade, 6 basamak) yalnız bu satırlarda ve bir kez (`materialized`) hesaplanır. Sıralamanın kendisi (havuzun puanı, FoodScoring,
    FoodRanking) değişmez.
-2. **Kısa kelime:** her kelimesi 3 harften kısa sorgu ("et", "su", "un") yalnız genel gıdalarda aranır (yeni küçük dizin `food_generic`, V70); iki
+2. **Kısa kelime:** her kelimesi 3 harften kısa sorgu ("et", "su", "un") yalnız genel gıdalarda aranır (yeni küçük dizin `food_generic`, V71); iki
    harf bir yiyeceği adlandırır, ürünü değil. Üçüncü harfte ürünler gelir.
 3. **Süre sınırı:** eşleşme okuması `timeout-millis` (1.500 ms) içinde biter; geçerse veritabanı durdurur ve genel gıdalar cevap verir (yazım hatası
    okuması atlanır). Hiçbir sorgu kullanıcıyı ya da arkasındaki aramaları bekletmez.
@@ -44,6 +44,14 @@ sayılıyordu: ABD ürünleri +15, Türk ürünleri −150 (K-1325 "başka ülke
 
 Kalite tavanda kaldı, gecikme p95'te 16 kat düştü. 300 ms hedefinin kalanı (cheddar/potato ~250-500 ms: 25 bin sayfanın çekirdekten okunması)
 PostgreSQL ayarıyla (#4) kapanır; dağıtımdan sonra aynı araçla ve istek günlüğüyle ölçülüp ADR-100'e Ek olarak yazılır.
+
+## Ek 1 · Bağımsız inceleme (Codex, #1072; Opus doğruladı)
+Altı bulgu: (1) süre sınırına takılan kısa sorgu aynı okumayı sınırsız tekrarlıyordu → kısa sorgu tekrarlanmaz, genel gıda okuması da kendi
+sınırında; (2) ucuz kesim adı tam kelimeyle başlayanı ("Oat …") önekten ("Oatmeal") ayırmıyordu → ayrı basamak; (3) `America/` önekinin hepsi ABD
+sayılıyordu (Toronto, Meksiko), saat dilimi öne geçince bu yanlış olurdu → yalnız ABD'nin kendi dilimleri (IANA zone1970.tab); (4) araçta yazım
+hatası süresi yanlış satıra yazılıyordu → düzeldi; (5) kesim yinelenen ad-marka satırlarını da sayıyor → kabul: "cheddar"da 1.500 satırdan 781 tekil
+kaldı, havuzun 7 katı; (6) araç süre sınırını uygulamıyor → raporda sınırı geçen sorgu sayısı yazılır. Tekrar ölçüm (ayar önce, aynı gün iki koşu):
+kalite aynı (50/51), p50 101-166 ms, p95 630-903 ms; dalgalanma işletim sisteminin önbelleğinden ve planlayıcının tablo taramasından (#4 bunu kapatır).
 
 ## Alternatifler ve neden o değil
 | Alternatif | Neden değil |
