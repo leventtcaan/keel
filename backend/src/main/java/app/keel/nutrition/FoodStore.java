@@ -94,7 +94,9 @@ class FoodStore {
     List<Food> search(String query, int limit, Searcher searcher, List<Food> made) {
         // The folded text (every Turkish letter plain) once its backfill is done; until then the old search text, which folds ı and İ only.
         boolean folded = folding.ready();
-        FoodSearchTerms terms = folded ? FoodSearchTerms.of(query) : FoodSearchTerms.ofLegacy(query);
+        FoodSearchTerms read0 = folded ? FoodSearchTerms.of(query) : FoodSearchTerms.ofLegacy(query);
+        // K-1326: a Turkish searcher's words are read with their possessive forms.
+        FoodSearchTerms terms = searcher.language().filter("tr"::equals).isPresent() ? read0.inTurkish() : read0;
         if (terms.words().isEmpty()) {
             return List.of();
         }
@@ -278,6 +280,7 @@ class FoodStore {
         params.put("regionBonus", weights.regionBonus());
         params.put("region", searcher.region().orElse(NO_REGION));
         params.put("lang", searcher.language().orElse(""));
+        params.put("exactWords", terms.exactWordPatterns());
         params.put("foreignPenalty", weights.foreignProductPenalty());
         // Among the foods spelled alike, the likest first: the first word that may have a typo says how alike.
         String alike = "0";
@@ -351,7 +354,7 @@ class FoodStore {
         return "(case when " + name + " = cast(:" + whole + " as text) or " + name + " = cast(:" + whole + " as text) || 's' then 0"
                 + " when " + name + " like cast(:" + firstLike + " as text) || ',%' then 1"
                 + " when " + spaced + " = ' ' || cast(:" + first + " as text) or " + spaced + " like ' ' || cast(:" + firstLike + " as text) || ' %' then 2"
-                + " when " + name + " like cast(:" + firstLike + " as text) || '%' then 3"
+                + " when " + name + " like cast(:" + firstLike + " as text) || '%' or (" + spaced + " || ' ') like any (cast(:exactWords as text[])) then 3"
                 + " when " + spaced + " like '% ' || cast(:" + firstLike + " as text) || '%' then 4"
                 + " else 5 end)";
     }
@@ -364,7 +367,7 @@ class FoodStore {
     private static String rankNames(String whole, String firstLike) {
         return "(case when barred_names like '%| ' || cast(:" + whole + " as text) || ' |%' then 0"
                 + " when barred_names like '%| ' || cast(:" + firstLike + " as text) || ' %' then 2"
-                + " when barred_names like '%| ' || cast(:" + firstLike + " as text) || '%' then 3"
+                + " when barred_names like '%| ' || cast(:" + firstLike + " as text) || '%' or barred_names like any (cast(:exactWords as text[])) then 3"
                 + " when barred_names like '% ' || cast(:" + firstLike + " as text) || '%' then 4"
                 + " else 5 end)";
     }

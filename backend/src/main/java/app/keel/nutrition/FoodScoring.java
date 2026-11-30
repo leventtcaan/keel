@@ -117,7 +117,10 @@ final class FoodScoring {
             spelled.add(kind[i] == Kind.FUZZY ? nameWords.get(at[i]) : terms.words().get(i));
         }
         // The name's first word is the query's first word; USDA's headline form puts a comma after it ("Egg, whole").
-        if (!nameWords.isEmpty() && holds(kind(nameWords.getFirst(), terms, 0, s))) {
+        // The name's first word holds the query's first word. In Turkish (K-1326) only a first word that IS it (or is spelled alike) leads: one that
+        // merely starts with it ("Baldo") does not outweigh the head word later in the name ("Çiçek Balı").
+        Kind lead = nameWords.isEmpty() ? Kind.NONE : kind(nameWords.getFirst(), terms, 0, s);
+        if (lead == Kind.EXACT || lead == Kind.FUZZY || (!terms.turkish() && lead == Kind.PREFIX)) {
             points += s.leadBonus();
             if (kind(nameWords.getFirst(), terms, 0, s) == Kind.EXACT && folded.startsWith(nameWords.getFirst() + ",")) {
                 points += s.headlineBonus();
@@ -145,7 +148,7 @@ final class FoodScoring {
         points += s.sourceBonus().getOrDefault(source, 0);
         points -= fuzzy * s.typoPenalty();
 
-        int tier = tier(folded, spelled);
+        int tier = tier(folded, spelled, terms.turkish());
         boolean branded = "BRANDED".equals(source);
         String foldedBrand = FoodSearchTerms.fold(brand == null ? "" : brand);
         int whole = (5 - tier) * w.rankStep()
@@ -199,6 +202,15 @@ final class FoodScoring {
      * with it; 5 somewhere inside or not at all. The plural of the word counts as the word, and so does the plural in the name: the best of the readings.
      */
     static int tier(String folded, List<String> words) {
+        return tier(folded, words, false);
+    }
+
+    /**
+     * {@code turkish} (K-1326): a word with its possessive ending is the word, and a later word of the name that IS the word is step 3, as a name that
+     * starts with the letters is: a Turkish food name puts its head word last ("Çiçek Balı", "İnek sütü"), so "Çiçek Balı" stands with "Baldo Pirinç"
+     * and the finer points put the whole word first. English keeps ADR-085's order (a name that starts with the letters before a later word).
+     */
+    static int tier(String folded, List<String> words, boolean turkish) {
         // The name is read as it is and with each of its words made singular: "Eggs" is the word "egg" (a whole word, not a word that merely starts with it).
         String stemmed = Pattern.compile("[\\p{L}\\p{N}']+").matcher(folded).replaceAll(word -> FoodSearchTerms.singular(word.group()));
         int best = 5;
@@ -212,15 +224,14 @@ final class FoodScoring {
                         : spaced.equals(" " + first) || spaced.startsWith(" " + first + " ") ? 2
                         : name.startsWith(first) ? 3
                         : spaced.contains(" " + first) ? 4 : 5;
+                String with = spaced + " ";
+                if (turkish && rank > 3 && FoodSearchTerms.forms(first, turkish).stream().anyMatch(form -> with.contains(" " + form + " "))) {
+                    rank = 3;
+                }
                 best = Math.min(best, rank);
             }
         }
         return best;
-    }
-
-    /** Whether a way of holding a word counts as the word being there (not just somewhere inside another word, not missing). */
-    private static boolean holds(Kind kind) {
-        return kind == Kind.EXACT || kind == Kind.PREFIX || kind == Kind.FUZZY;
     }
 
     /** How one word of a name holds query word {@code i}. A plural is the singular ("Eggs" is the word "egg"). */
@@ -245,8 +256,10 @@ final class FoodScoring {
 
     /** Whether one word of a name is query word {@code i} itself (a plural is its singular). */
     private static boolean exact(String word, FoodSearchTerms terms, int i) {
-        String singular = FoodSearchTerms.singular(terms.words().get(i));
-        return word.equals(terms.words().get(i)) || word.equals(singular) || FoodSearchTerms.singular(word).equals(singular);
+        String typed = terms.words().get(i);
+        String singular = FoodSearchTerms.singular(typed);
+        return word.equals(typed) || word.equals(singular) || FoodSearchTerms.singular(word).equals(singular)
+                || FoodSearchTerms.forms(typed, terms.turkish()).contains(word);
     }
 
     private static List<String> words(String folded) {

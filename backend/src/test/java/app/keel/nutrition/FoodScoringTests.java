@@ -158,6 +158,27 @@ class FoodScoringTests {
     }
 
     @Test
+    void inTurkishAWordWithItsPossessiveSuffixIsTheWordItself() {
+        // K-1326: "Çiçek Balı" is honey (bal + ı); it comes before "Baldo Pirinç", whose name only starts with the letters.
+        FoodSearchTerms bal = FoodSearchTerms.of("bal").inTurkish();
+
+        assertThat(FoodScoring.score("Çiçek Balı", "Balparmak", "BRANDED", true, bal, SETTINGS, WEIGHTS))
+                .isGreaterThan(FoodScoring.score("Baldo Pirinç", "Metro Chef", "BRANDED", true, bal, SETTINGS, WEIGHTS));
+        assertThat(FoodScoring.score("İnek sütü", null, "BRANDED", true, FoodSearchTerms.of("süt").inTurkish(), SETTINGS, WEIGHTS))
+                .as("sütü is süt").isGreaterThan(FoodScoring.score("Sütlaç", null, "BRANDED", true, FoodSearchTerms.of("süt").inTurkish(), SETTINGS, WEIGHTS));
+        assertThat(FoodScoring.score("Çiçek Balı", "Balparmak", "BRANDED", true, FoodSearchTerms.of("bal"), SETTINGS, WEIGHTS))
+                .as("not in English").isLessThan(FoodScoring.score("Baldo Pirinç", "Metro Chef", "BRANDED", true, FoodSearchTerms.of("bal"), SETTINGS, WEIGHTS));
+    }
+
+    @Test
+    void inTurkishALaterHeadWordStandsWithANameThatStartsWithTheLetters() {
+        // K-1326: a Turkish name puts its head word last; English keeps ADR-085's order.
+        assertThat(FoodScoring.tier("cicek bali", java.util.List.of("bal"), true)).isEqualTo(3);
+        assertThat(FoodScoring.tier("suzme yogurt", java.util.List.of("yogurt"), true)).isEqualTo(3);
+        assertThat(FoodScoring.tier("cicek bali", java.util.List.of("bal"), false)).isEqualTo(4);
+    }
+
+    @Test
     void aBrandThatRepeatsTheFoodWordEarnsNoBrandBonus() {
         // ADR-100 #2b (moved to K-1287): "Honey (Rice's Honey, LLC)" was put ahead of USDA's Honey by the brand bonus; the word names the food.
         double repeating = score("honey", "Honey", "Rice's Honey, LLC", "BRANDED");
