@@ -6927,7 +6927,7 @@ tasks:
     module: nutrition
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: [K-1286]
     why: "ADR-100 kök neden 1 ve #4 (Levent KABUL 30 Kas): 'bal' honey'i bulmuyor, Türkçe arayüzde katalog adları İngilizce"
     acceptance:
@@ -7083,7 +7083,7 @@ tasks:
     module: nutrition
     type: fix
     size: S
-    status: doing
+    status: done
     depends_on: [K-1286]
     why: "Levent 30 Kas: Türkiye'den giren İngilizce/ABD ürünü görmesin; ABD'den giren Türk ürününü isterse bulsun (ADR-100 Ek 3)"
     acceptance:
@@ -7109,6 +7109,23 @@ tasks:
       - "Simülatörde önce/sonra Ayarlar; 1.0.1'e girer (yeni production derlemesi)"
     tests: ["./gradlew test", "jest", "tools/anayasa-denetimi.sh", "simülatör"]
     refs: ["plan/kararlar/ADR-130-uzak-durulan-yiyecekler-kalkar.md", "plan/kararlar/ADR-098-iskelet-ve-veri-durustlugu.md"]
+
+  - id: K-1326
+    title: "Ad sözlüğü genişler (~600 genel gıda, İngiliz eş adları) ve Türkçe iyelik eki kelimenin kendisi sayılır"
+    milestone: M12
+    module: nutrition
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1287]
+    why: "ADR-100 Ek 5: 'bal' artık Bal, ama sonra 'Baldo Pirinç' geliyor ('Çiçek Balı' = bal + ı ek); 'crisps' bulunmuyor; sözlük 95 genel gıda"
+    acceptance:
+      - "Türkçe aramada kelime + iyelik eki (ı/i/u/ü, sı/si/su/sü; sonda) adın tam kelimesi sayılır, yalnız dil tr iken (test); 'bal' ilk üçünde bal ürünleri"
+      - "names.json en çok aranan ~600 genel gıdaya genişler (Codex taslağı, Wikidata betiği + elle denetim, kimlikler üretimden); İngiliz eş adları (crisps, biscuit, courgette…)"
+      - "Balın ve benzeri gıdaların varsayılan porsiyonu Türkçe arayüzde Türk ölçüsü ya da yemek kaşığı (test)"
+      - "Değerlendirme seti genişler (TR 100, EN 100, GB 25); önce/sonra ADR-100'e"
+    tests: ["./gradlew test", "./gradlew foodSearchEval"]
+    refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md"]
 
   - id: K-1261
     title: "Fotoğraf: istediğin iki günü karşılaştırma ve zaman şeridi abonelikle; çekim, görme, silme ve bugünkü karşılaştırma ücretsiz"

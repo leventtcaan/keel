@@ -128,3 +128,23 @@ Yeni tablo `nutrition.food_name` (K-1287, göç). Önce/sonra sonuçları bu ADR
 - **CoFID:** zorunlu değil, İngiliz genel gıdası için sonra (İngiltere verisi bunu gösterirse); İngilizce eş adlar önce.
 - **Kartlar:** K-1287 (dil sözlüğü, en + tr) aynen; K-1288 "OFF bütün ülkeler + ülke veriden" olur.
 
+## Ek 5 · K-1287 ölçüldü: adlar üretimde (agent, 30 Kas 2026; #936, dağıtım 627e8b77)
+- **Yüklenen:** `data/food/names.json` 152 gıda (95 USDA SR Legacy genel + 57 ev yemeği), `food_import` NAMES 152 / atlanan 0. 42 kaydın Türkçe ve İngilizce adı
+  Wikidata'da betikle birebir tuttu, kalanı elle denetlendi. Kimlikler üretim tablosundan alındı.
+- **Değerlendirme seti, üretim tablosu, salt okuma:**
+
+| set | isabet@1 | isabet@3 | ilk sonuç Türkçe adlı | ilk sonuç genel gıda |
+|---|---|---|---|---|
+| tr önce (#932 main) | 30 | 35 | 27 | 9 |
+| tr sonra | **50** | **50** | **50** | 47 |
+| en önce | 50 | 51 | — | 12 |
+| en sonra | **51** | 51 | — | **45** |
+
+  "Önce" Türkçe ad sütunu eski puanlayıcıyla sayıldı (ç/ı sonrası `\b` sınırı tanınmıyordu; #937 düzeltti); taban bu yüzden birkaç puan düşük olabilir.
+  Hedefler (tr @1 ≥ 45, Türkçe ad ≥ 40, en @1 ≥ 50, genel ≥ 35) aşıldı. Tek kaçak: "crisps" (İngiliz eş adı yok).
+- **İncelemeler (Codex, iki tur; 4 bulgu, hepsi düzeldi):** porsiyon ve Türk ölçüsü saklı addan okunur, yalnız görünen ad yerelleşir; tahmin, kaydedilen öğün ve
+  öneriler aynı dilde ad taşır; katlanmamış eski yolda tablo taraması yok; SQL havuzu bütün dillerin adlarıyla da sıralar.
+- **Simülatör (Türkçe arayüz, üretimin gerçek sırası ve değerleri):** `prototip/gorsel-yon/k1287/bal-tr-sonra.png`: 1. **Bal**, sonra "Baldo Pirinç" ürünleri ve
+  "Balik kraker". Sonraki iş (K-1326): Türkçe iyelik eki ("Çiçek Balı" = bal + ı) kelimenin kendisi sayılsın ki bal ürünleri pirinçten önce gelsin; balın varsayılan
+  porsiyonu "1 packet (0.5 oz)" yerine Türk ölçüsü/yemek kaşığı.
+

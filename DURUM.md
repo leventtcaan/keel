@@ -5,7 +5,13 @@ guncelleme: 2026-11-30
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
 
-## ▶ YEMEK ARAMASI (30 Kas gece — ADR-100 KABUL; sıradaki K-1287 Türkçe adlar; ayrı oturum)
+## ▶ YEMEK ARAMASI (30 Kas gece — K-1287 ÜRETİMDE: Türkçe "bal" → Bal; tr isabet@1 30 → 50/50, en genel gıda 12 → 45/52)
+**Birleşti ve dağıtıldı:** #936 (çok dilli adlar, 152 gıda, V69 `nutrition.food_name`, adların en iyisiyle puan, yanıt adı cihaz dilinde, marka kuralı), #930/#932 (başka ülkenin
+ürünü sonda), #918 (yazım hatası), #901 (değerlendirme aracı). #937 (puanlayıcı Türkçe kelime sonu + ilk kimlik dökümü) otomatik birleşmede.
+**Simülatör karesi:** `prototip/gorsel-yon/k1287/bal-tr-sonra.png` (Türkçe arayüz, üretimin gerçek sırası). **Sıradaki:** K-1326 (iyelik eki "Çiçek Balı", ~600 ad, İngiliz eş
+adları, balın Türk porsiyonu), sonra K-1288 (OFF bütün ülkeler), K-1289 (ODbL dosyaları).
+
+## (önceki) ▶ YEMEK ARAMASI (30 Kas gece — ADR-100 KABUL; sıradaki K-1287 Türkçe adlar; ayrı oturum)
 **Neden:** Levent: "bal" bal getirmedi, "Balsamic" getirdi. Üretimde 2.098.991 satır; 13.657 genel gıdanın hepsi İngilizce adlı, Türkçe ad yalnız 2.848 OFF ürünü + 57 yemekte,
 İngiltere 0 satır. Değerlendirme seti (50 TR + 52 EN) ve araç `./gradlew foodSearchEval` (üretim tablosu, salt okuma, SSH) **#901 birleşti** (K-1285).
 **Taban:** tr isabet@1 28/50, @3 34, Türkçe ad @1 25; en @1 50/52, genel gıda @1 12/52.

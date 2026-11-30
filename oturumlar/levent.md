@@ -394,3 +394,7 @@
 - takıldım: makine yeniden başladı (Codex yarıda; yarım işi bitirdim), Codex sandbox Docker'a erişemiyor (testleri ben koştum), Codex kotası %75'i geçti (inceleme Sonnet)
 - sıradaki: #933/#934 birleşince dağıtım + 1.0.1 derlemesi; K1 onayı
 - AI: araştırma agy, taslak ve backend gövdesi Codex, incelemeler Sonnet; testler, sözleşme, mobil hedef sayfası, düzeltmeler ve denetim Opus
+- (ek, 30 Kas gece) K-1287 birleşti ve dağıtıldı (#936): 152 ad, V69, tr isabet@1 30 → 50/50, Türkçe ad 27 → 50/50, en genel gıda 12 → 45/52; Codex iki tur 4 bulgu düzeldi;
+  main CI'ı onboarding testinin zaman aşımıyla bir kez kırıldı (yeniden koşuldu, yeşil); simülatörde Türkçe "bal" → Bal (kare repoda). Levent kararları: Ek 2-4 (ülke değil dil).
+  Sıradaki K-1326.
+
