@@ -5,9 +5,9 @@ guncelleme: 2026-11-30
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
 
-## ▶ 1.0.1 TESLİME HAZIR (30 Kas sabah — derleme 15; gece boyu tam cila, Levent tam yetki)
-**Levent'in tek işi:** ASC'ye gir (oturum düştü, agent parola girmez) → orkestratör derleme 15'i 1.0.1'e bağlar (14'ün yerine) ve
-`docs/magaza/screenshots/1.0.1/{en-us,en-gb,tr}` görsellerini yükler → TestFlight 15'i sıfır hesapla 5 dk dene → **Add for Review + Submit (Levent)**.
+## ▶ 1.0.1 İNCELEMEDE (30 Kas 09:08Z, WAITING_FOR_REVIEW — derleme 15, 21 yeni görsel üç yerelde; Levent isteyince agent gönderdi)
+**Yapıldı:** derleme 15 1.0.1'e bağlı; `docs/magaza/screenshots/1.0.1/{en-us,en-gb,tr}` (#985 son hâl) ASC'ye yüklendi; reviewSubmission d478a6dc gönderildi.
+**Sıradaki:** App Review'u bekle (günlerce sürerse Contact Us); onaylanınca Release Levent'te; sonra K-1294 (iptal tutma mesajı).
 **Gece birleşenler (#894–#982, ~60 PR):** Bu hafta yeniden (kahraman karar kartı, tek tartı kapısı, tek satır yedi gün, ilk hafta hâli, tarihli ilk karar) ·
 hedef değişince plan döner (#927) · kendi günlük hedefin (#933/#934) · bildirim sistemi (#923/#928/#931/#935) · "Foods you avoid" kalktı (#926) ·
 yemek: Türkçe adlar + iyelik eki, porsiyon sözcükleri, tek miktar kontrolü, çevrimdışı ve en büyük metin (#936–#963) · uygulama çapında yazı ölçeği
