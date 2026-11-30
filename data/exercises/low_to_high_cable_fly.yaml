@@ -1,0 +1,17 @@
+# Exercise catalog, 1.0.2 additions (K-1380, ADR-180). Muscles, main first, as the source lists them: https://github.com/yuhonas/free-exercise-db (exercises/Low_Cable_Crossover)
+# (Unlicense), mapped to data/muscles.yaml. Name and search aliases: data/copy/en.json and tr.json › exercises.low_to_high_cable_fly.
+# No clips, form image or cues yet: the move screen says the general tips (demo.ts tipsFor). offered: false: found by search and
+# matched in imports, logged, counted and progressed like any move; the engine does not offer it on its own (ADR-180 #1).
+id: low_to_high_cable_fly
+kind: isolation
+muscles: [chest, front_delts]
+alternatives: [cable_fly, incline_dumbbell_fly]
+load: external
+equipment: cable
+unilateral: false
+setup: [cable_height, handle]
+offered: false
+clips:
+  first_rep: clips/low_to_high_cable_fly/first-rep.mp4
+  last_rep: clips/low_to_high_cable_fly/last-rep.mp4
+review: pending

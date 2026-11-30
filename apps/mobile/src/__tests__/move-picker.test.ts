@@ -1,11 +1,12 @@
 /**
- * The "Add a move" picker's rules (Evre 7 B2, plan/evre-7-inceleme.md §12): five muscle groups people know by name, equipment,
+ * The "Add a move" picker's rules (Evre 7 B2, plan/evre-7-inceleme.md §12): six muscle groups people know by name (core since ADR-180), equipment,
  * "Popular for <group>" first, then the rest; a typed search across all of it. The lists are data/parameters/workout.json.
  */
 import * as fs from 'fs';
 import * as path from 'path';
 
 import type { components } from '@/api/schema';
+import { t } from '@/copy';
 import { groupOf, groupsOf, pickerSections, subtitleOf } from '@/train/pickerSections';
 import { workoutParams as P } from '@/train/params';
 import type { Move } from '@/train/trainData';
@@ -52,7 +53,7 @@ describe('the groups', () => {
   });
 
   test('the groups in the order the parameters give', () => {
-    expect(groupsOf()).toEqual(['chest', 'back', 'shoulders', 'arms', 'legs']);
+    expect(groupsOf()).toEqual(['chest', 'back', 'shoulders', 'arms', 'legs', 'core']);
   });
 });
 
@@ -80,14 +81,15 @@ describe('opening the picker (nothing typed, no chip)', () => {
     // Moves shown above are not in the A to Z list.
     const shown = new Set([...sections[0].moves, ...sections[1].moves].map((m) => m.id));
     expect(sections[2].moves.some((m) => shown.has(m.id))).toBe(false);
-    const names = ids(sections[2].moves);
-    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+    // A to Z by the name shown (ADR-180 grew the catalog: an id no longer sorts as its name, "dumbbell_row" is "Bent-over dumbbell row").
+    const names = sections[2].moves.map((m) => t(m.nameKey).toLocaleLowerCase('en'));
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en')));
   });
 
   test('a day with no moves yet: one "Popular" list, a main lift of each group, then all', () => {
     const sections = pickerSections({ offered: catalog, day: [], query: '', group: null, equipment: null });
     expect(sections.map((s) => s.kind)).toEqual(['popularMix', 'all']);
-    expect(ids(sections[0].moves)).toEqual(['bench_press', 'lat_pulldown', 'dumbbell_shoulder_press', 'dumbbell_curl', 'squat']);
+    expect(ids(sections[0].moves)).toEqual(['bench_press', 'lat_pulldown', 'dumbbell_shoulder_press', 'dumbbell_curl', 'squat', 'cable_crunch']);
   });
 });
 
@@ -97,12 +99,29 @@ describe('a muscle chip', () => {
     expect(sections.map((s) => s.kind)).toEqual(['popular', 'more']);
     expect(ids(sections[0].moves)).toEqual(['bench_press', 'incline_dumbbell_press', 'cable_fly']);
     // Compound moves before isolation ones, then by name; only chest moves.
-    expect(ids(sections[1].moves)).toEqual(['dip', 'dumbbell_bench_press', 'machine_chest_press', 'push_up', 'pec_deck']);
+    expect(ids(sections[1].moves)).toEqual([
+      'decline_bench_press',
+      'decline_push_up',
+      'dip',
+      'dumbbell_bench_press',
+      'incline_bench_press',
+      'incline_machine_press',
+      'incline_push_up',
+      'machine_chest_press',
+      'push_up',
+      'smith_machine_bench_press',
+      'smith_machine_incline_press',
+      'dumbbell_fly',
+      'dumbbell_pullover',
+      'incline_dumbbell_fly',
+      'low_to_high_cable_fly',
+      'pec_deck',
+    ]);
   });
 
   test('with an equipment chip too: both must hold, and a popular move of other equipment is not shown', () => {
     const sections = pickerSections({ offered: catalog, day: [], query: '', group: 'chest', equipment: 'DUMBBELL' });
-    expect(ids(sections.flatMap((s) => s.moves))).toEqual(['incline_dumbbell_press', 'dumbbell_bench_press']);
+    expect(ids(sections.flatMap((s) => s.moves))).toEqual(['incline_dumbbell_press', 'dumbbell_bench_press', 'dumbbell_fly', 'dumbbell_pullover', 'incline_dumbbell_fly']);
     expect(sections[0]).toMatchObject({ kind: 'popular' });
   });
 

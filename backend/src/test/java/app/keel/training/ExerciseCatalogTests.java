@@ -91,13 +91,15 @@ class ExerciseCatalogTests {
     @Test
     @SuppressWarnings("unchecked")
     void theRepositorysCatalogIsTheDefaultProgramsMovesAndTheirSwaps() throws IOException {
-        // ADR-017: the default program's moves and their alternatives, ~30-40 (each is filmed twice by hand).
+        // ADR-017: the default program's moves and their alternatives, ~30-40 (each is filmed twice by hand): the moves the
+        // engine offers. ADR-180 #1 adds the moves people bring (~100), searched and logged, not offered by the engine itself.
         ExerciseCatalog catalog = ExerciseCatalog.of(repository(), vocabulary());
         Map<String, Object> copy = new Yaml().load(Files.readString(Path.of("../data/copy/en.json")));
         Map<String, Map<String, Object>> texts = (Map<String, Map<String, Object>>) copy.get("exercises");
         Map<String, Map<String, String>> setupLabels = (Map<String, Map<String, String>>) copy.get("exerciseSetup");
 
-        assertThat(catalog.all()).hasSizeBetween(30, 40);
+        assertThat(catalog.offered()).hasSizeBetween(30, 40);
+        assertThat(catalog.all()).hasSizeBetween(130, 200);
         assertThat(catalog.all()).allSatisfy(move -> {
             assertThat(texts.get(move.id())).as(move.id()).containsKey("name");
             // Search aliases, comma-separated: the app's copy holds strings only (apps/mobile/src/copy).

@@ -53,12 +53,14 @@ public final class ExerciseCatalog {
     }
 
     private final Map<String, Exercise> byId;
+    private final Set<String> unoffered;
     private final Map<String, Region> regions;
     private final Set<String> arms;
     private final List<Set<String>> swapGroups;
 
-    private ExerciseCatalog(Map<String, Exercise> byId, Map<String, Region> regions, Set<String> arms, List<Set<String>> swapGroups) {
+    private ExerciseCatalog(Map<String, Exercise> byId, Set<String> unoffered, Map<String, Region> regions, Set<String> arms, List<Set<String>> swapGroups) {
         this.byId = byId;
+        this.unoffered = unoffered;
         this.regions = regions;
         this.arms = arms;
         this.swapGroups = swapGroups;
@@ -66,7 +68,12 @@ public final class ExerciseCatalog {
 
     /** The catalog from its files (file name → parsed YAML); IllegalArgumentException naming the first problem. */
     // Every field a move file may have; anything else is a typo that would silently drop data (K-210 review).
-    private static final Set<String> FIELDS = Set.of("id", "kind", "muscles", "alternatives", "load", "equipment", "unilateral", "setup", "clips", "review", "image", "image_review", "loop", "loop_review");
+    private static final Set<String> FIELDS = Set.of("id", "kind", "muscles", "alternatives", "load", "equipment", "unilateral", "setup", "clips", "review", "image", "image_review", "loop", "loop_review", "offered");
+
+    /** Whether data/muscles.yaml names it: what a user's own move may name (ADR-180 #5). */
+    public boolean isMuscle(String muscle) {
+        return regions.containsKey(muscle);
+    }
 
     /** The region a muscle belongs to (data/muscles.yaml); the load step depends on it (K-217). */
     public Region region(String muscle) {
@@ -100,6 +107,7 @@ public final class ExerciseCatalog {
             swapGroups.add(muscles);
         }
         List<Exercise> moves = new ArrayList<>();
+        Set<String> unoffered = new java.util.HashSet<>();
         filesByName.forEach((file, document) -> {
             Map<String, Object> move = (Map<String, Object>) document;
             Set<String> unknown = new java.util.TreeSet<>(move.keySet());
@@ -131,6 +139,10 @@ public final class ExerciseCatalog {
             boolean loopReviewed = loop != null && reviewed(file, move.get("loop_review"));
             require(!alternatives.contains(id), file + ": a move is not its own alternative");
             require(move.get("unilateral") instanceof Boolean, file + ": unilateral is true or false");
+            require(!move.containsKey("offered") || move.get("offered") instanceof Boolean, file + ": offered is true or false");
+            if (Boolean.FALSE.equals(move.get("offered"))) {
+                unoffered.add(id);
+            }
             Load load = value(Load.class, move.get("load"), file);
             Equipment equipment = value(Equipment.class, move.get("equipment"), file);
             // The body carries a bodyweight move's load; any other move's load is all on the equipment.
@@ -146,7 +158,7 @@ public final class ExerciseCatalog {
                 require(byId.containsKey(alternative), move.id() + ": alternative " + alternative + " is not in the catalog");
             }
         }
-        return new ExerciseCatalog(byId, Map.copyOf(regions), arms, List.copyOf(swapGroups));
+        return new ExerciseCatalog(byId, Set.copyOf(unoffered), Map.copyOf(regions), arms, List.copyOf(swapGroups));
     }
 
     /** The muscles with their own weekly minimum, arm_weekly_sets_min (data/muscles.yaml arm_muscles; G1 K-61). */
@@ -165,6 +177,16 @@ public final class ExerciseCatalog {
 
     public List<Exercise> all() {
         return List.copyOf(byId.values());
+    }
+
+    /**
+     * The moves the engine offers on its own (ADR-180 #1): a swap's same-muscle moves, the program review's top-up. A move
+     * with {@code offered: false} (the 1.0.2 additions) is in {@link #all()}, found, matched, logged, counted and progressed
+     * like any other, and offered only where a move names it as its alternative; which of them the engine offers by itself
+     * is a coaching choice still to make, so the lists the engine was measured with (the founding 40) stay as they were.
+     */
+    public List<Exercise> offered() {
+        return byId.values().stream().filter(move -> !unoffered.contains(move.id())).toList();
     }
 
     public Optional<Exercise> find(String id) {

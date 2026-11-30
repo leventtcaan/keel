@@ -453,7 +453,7 @@ class ProgramReviews {
             positions.add(List.copyOf(at));
         }
         Map<String, String> isolation = new HashMap<>();
-        catalog.all().stream().filter(exercise -> exercise.kind() == ExerciseCatalog.Kind.ISOLATION)
+        catalog.offered().stream().filter(exercise -> exercise.kind() == ExerciseCatalog.Kind.ISOLATION)
                 .sorted(Comparator.comparing(ExerciseCatalog.Exercise::id))
                 .forEach(exercise -> isolation.putIfAbsent(exercise.muscles().getFirst(), exercise.id()));
         isolation.putAll(own);

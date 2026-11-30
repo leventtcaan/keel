@@ -9,7 +9,7 @@ import java.util.stream.Stream;
 
 /**
  * The moves a planned move can be swapped for (K-964, ADR-073 #6, Ek 3): the catalog's {@code alternatives} in their
- * order, then the catalog's moves of the same primary muscle and the same kind by id (G6 K-35: a compound move is kept,
+ * order, then the catalog's offered moves (ADR-180 #1) of the same primary muscle and the same kind by id (G6 K-35: a compound move is kept,
  * an isolation move may change — a compound one is not offered an isolation one), then, by id, the moves of the same kind
  * whose primary muscle stands in for it (data/muscles.yaml swap_groups, ADR-090 Ek 2: a taken lat pulldown has rows to go
  * to, G1 K-77), none already on the day, and none the gym in use says it has not got the equipment for. The user's own
@@ -25,10 +25,10 @@ final class SwapOptions {
         return catalog.find(exerciseId).map(move -> {
             String muscle = move.muscles().getFirst();
             Stream<ExerciseCatalog.Exercise> alternatives = move.alternatives().stream().flatMap(id -> catalog.find(id).stream());
-            Stream<ExerciseCatalog.Exercise> sameMuscle = catalog.all().stream()
+            Stream<ExerciseCatalog.Exercise> sameMuscle = catalog.offered().stream()
                     .filter(other -> other.kind() == move.kind() && other.muscles().getFirst().equals(muscle))
                     .sorted(Comparator.comparing(ExerciseCatalog.Exercise::id));
-            Stream<ExerciseCatalog.Exercise> standingIn = catalog.all().stream()
+            Stream<ExerciseCatalog.Exercise> standingIn = catalog.offered().stream()
                     .filter(other -> other.kind() == move.kind() && catalog.standsIn(muscle, other.muscles().getFirst()))
                     .sorted(Comparator.comparing(ExerciseCatalog.Exercise::id));
             return Stream.of(alternatives, sameMuscle, standingIn).flatMap(Function.identity())

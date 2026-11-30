@@ -1,0 +1,17 @@
+# Exercise catalog, 1.0.2 additions (K-1380, ADR-180). Muscles, main first, as the source lists them: https://github.com/yuhonas/free-exercise-db (exercises/Flat_Bench_Lying_Leg_Raise)
+# (Unlicense), mapped to data/muscles.yaml. Name and search aliases: data/copy/en.json and tr.json › exercises.lying_leg_raise.
+# No clips, form image or cues yet: the move screen says the general tips (demo.ts tipsFor). offered: false: found by search and
+# matched in imports, logged, counted and progressed like any move; the engine does not offer it on its own (ADR-180 #1).
+id: lying_leg_raise
+kind: isolation
+muscles: [abs]
+alternatives: [hanging_leg_raise, reverse_crunch]
+load: bodyweight
+equipment: bodyweight
+unilateral: false
+setup: []
+offered: false
+clips:
+  first_rep: clips/lying_leg_raise/first-rep.mp4
+  last_rep: clips/lying_leg_raise/last-rep.mp4
+review: pending

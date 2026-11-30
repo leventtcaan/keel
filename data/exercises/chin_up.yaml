@@ -1,0 +1,17 @@
+# Exercise catalog, 1.0.2 additions (K-1380, ADR-180). Muscles, main first, as the source lists them: https://github.com/yuhonas/free-exercise-db (exercises/Chin-Up)
+# (Unlicense), mapped to data/muscles.yaml. Name and search aliases: data/copy/en.json and tr.json › exercises.chin_up.
+# No clips, form image or cues yet: the move screen says the general tips (demo.ts tipsFor). offered: false: found by search and
+# matched in imports, logged, counted and progressed like any move; the engine does not offer it on its own (ADR-180 #1).
+id: chin_up
+kind: compound
+muscles: [lats, biceps]
+alternatives: [pull_up, close_grip_lat_pulldown]
+load: bodyweight_plus_external
+equipment: bodyweight
+unilateral: false
+setup: []
+offered: false
+clips:
+  first_rep: clips/chin_up/first-rep.mp4
+  last_rep: clips/chin_up/last-rep.mp4
+review: pending

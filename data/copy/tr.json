@@ -1329,6 +1329,9 @@
       "calves": "Baldır",
       "chest": "Göğüs",
       "erectors": "Bel",
+      "abs": "Karın",
+      "obliques": "Yan karın",
+      "adductors": "İç bacak",
       "forearms": "Ön kol",
       "front_delts": "Ön omuz",
       "glutes": "Kalça",
@@ -2709,70 +2712,70 @@
     },
     "dumbbell_bench_press": {
       "name": "Dumbbell bench press",
-      "aliases": "DB bench press, Flat dumbbell press",
+      "aliases": "DB bench press, Flat dumbbell press, Dambıl bench press",
       "cue1": "Kürek kemikleri geride, ayaklar yerde.",
       "cue2": "Dirsekler bench seviyesini geçene kadar in.",
       "cue3": "Yukarı ve hafifçe içe doğru it."
     },
     "incline_dumbbell_press": {
       "name": "Incline dumbbell press",
-      "aliases": "Incline DB press",
+      "aliases": "Incline DB press, Eğik dambıl press",
       "cue1": "Bench'i hafif eğime ayarla.",
       "cue2": "Üst göğse in, dirsekler açılı.",
       "cue3": "Omuzlarını kaldırmadan yukarı it."
     },
     "machine_chest_press": {
       "name": "Machine chest press",
-      "aliases": "Chest press, Seated chest press",
+      "aliases": "Chest press, Seated chest press, Chest press machine, Göğüs press makinesi",
       "cue1": "Tutaklar göğsün ortasına gelecek şekilde otur.",
       "cue2": "Sırtın pede tam yaslı olsun.",
       "cue3": "Öne it, dirsekleri sert kilitleme."
     },
     "cable_fly": {
       "name": "Cable fly",
-      "aliases": "Cable crossover, Cable chest fly",
+      "aliases": "Cable crossover, Cable chest fly, Kablo açış",
       "cue1": "Dirsekler hafif bükülü.",
       "cue2": "Geniş bir yayla öne doğru kucakla.",
       "cue3": "Geri dönerken gerilmeyi kontrol et."
     },
     "pec_deck": {
       "name": "Pec deck",
-      "aliases": "Machine fly, Butterfly",
+      "aliases": "Machine fly, Chest fly machine, Butterfly, Kelebek",
       "cue1": "Kollar göğüs hizasında olacak şekilde otur.",
       "cue2": "Göğüs yukarıda, omuzlar aşağıda.",
       "cue3": "Önde sık, yavaşça geri dön."
     },
     "dip": {
       "name": "Dip",
-      "aliases": "Chest dip, Parallel bar dip",
+      "aliases": "Chest dip, Parallel bar dip, Paralel bar dips",
       "cue1": "Hafifçe öne eğil, göğüs yukarıda.",
       "cue2": "Omuzlar dirsek hizasına gelene kadar in.",
       "cue3": "Omuzlarını kaldırmadan yukarı it."
     },
     "push_up": {
       "name": "Push-up",
-      "aliases": "Press-up",
+      "aliases": "Press-up, Şınav",
       "cue1": "Eller omuzların altında, vücut tek çizgide.",
       "cue2": "Göğsü yerin hemen üstüne indir.",
       "cue3": "Dirsekler gövdenden yaklaşık 45 derece açık."
     },
     "overhead_press": {
       "name": "Overhead press",
-      "aliases": "Military press, Standing barbell press, OHP",
+      "aliases": "Military press, Standing barbell press, OHP, Omuz press",
       "cue1": "Kalçayı sık, kaburgalar aşağıda.",
       "cue2": "Dümdüz yukarı it, kafa çubuğun önünden geçsin.",
       "cue3": "Sert kilitlemeden önce dur."
     },
     "dumbbell_shoulder_press": {
       "name": "Dumbbell shoulder press",
-      "aliases": "Seated DB press",
+      "aliases": "Seated DB press, Dambıl omuz press",
       "cue1": "Sırtın pede yaslı, kaburgalar aşağıda.",
       "cue2": "Dirsekler omuzların hemen altında başla.",
       "cue3": "Yukarı it, kilitlemeden önce dur."
     },
     "lateral_raise": {
       "name": "Lateral raise",
-      "aliases": "Dumbbell lateral raise, Side raise",
+      "aliases": "Dumbbell lateral raise, Side raise, Yan açış, Yan omuz kaldırma",
       "cue1": "Dirsekler hafif bükülü.",
       "cue2": "Omuz hizasına kadar yana kaldır.",
       "cue3": "Yavaşça indir, sallanma."
@@ -2786,42 +2789,42 @@
     },
     "rear_delt_fly": {
       "name": "Rear delt fly",
-      "aliases": "Reverse fly, Bent-over reverse fly",
+      "aliases": "Reverse fly, Bent-over reverse fly, Arka omuz açış",
       "cue1": "Öne eğil, sırt düz.",
       "cue2": "Kolları geniş şekilde yana aç, dirsekler yumuşak.",
       "cue3": "Kürek kemiklerini sık, yavaşça indir."
     },
     "face_pull": {
       "name": "Face pull",
-      "aliases": "Cable face pull, Rope face pull",
+      "aliases": "Cable face pull, Rope face pull, Yüze çekiş",
       "cue1": "Halatı yüz hizasına ayarla.",
       "cue2": "Gözlerine doğru çek, dirsekler yüksekte.",
       "cue3": "Sık, sonra yavaşça geri dön."
     },
     "lat_pulldown": {
       "name": "Lat pulldown",
-      "aliases": "Pulldown, Cable pulldown",
+      "aliases": "Pulldown, Cable pulldown, Wide-grip lat pulldown, Wide grip pulldown, Lat çekiş, Önden çekiş",
       "cue1": "Göğüs yukarıda, hafifçe geriye yaslan.",
       "cue2": "Barı üst göğse çek.",
       "cue3": "Barın kontrolle yükselmesine izin ver."
     },
     "pull_up": {
       "name": "Pull-up",
-      "aliases": "Chin-up bar pull-up, Weighted pull-up",
+      "aliases": "Chin-up bar pull-up, Weighted pull-up, Barfiks",
       "cue1": "Tam sarkıkla başla.",
       "cue2": "Çenen barı geçene kadar çek.",
       "cue3": "Yavaşça tamamen aşağı in."
     },
     "seated_row": {
       "name": "Seated row",
-      "aliases": "Seated cable row, Cable row",
+      "aliases": "Seated cable row, Cable row, Kürek çekiş, Oturarak kürek",
       "cue1": "Dik otur, göğüs yukarıda.",
       "cue2": "Dirsekleri kalçalarına doğru geri çek.",
       "cue3": "Yavaşça dön, sallanma."
     },
     "barbell_row": {
       "name": "Barbell row",
-      "aliases": "Bent-over row, BB row",
+      "aliases": "Bent-over row, BB row, Barbell kürek",
       "cue1": "Kalçadan öne eğil, sırt düz.",
       "cue2": "Barı alt kaburgalarına çek.",
       "cue3": "Kontrolle indir, gövde sabit."
@@ -2842,21 +2845,21 @@
     },
     "one_arm_dumbbell_row": {
       "name": "One-arm dumbbell row",
-      "aliases": "Single-arm DB row, Dumbbell row",
+      "aliases": "Single-arm DB row, Dumbbell row, Tek kol dambıl kürek",
       "cue1": "Elin bench'te, sırt düz.",
       "cue2": "Dumbbell'ı kalçana doğru çek.",
       "cue3": "Yavaşça indir, kalçalar düz kalsın."
     },
     "barbell_curl": {
       "name": "Barbell curl",
-      "aliases": "BB curl, Straight bar curl",
+      "aliases": "BB curl, Straight bar curl, Barbell pazu",
       "cue1": "Dirsekler gövdene sabit.",
       "cue2": "Sallanmadan yukarı kaldır.",
       "cue3": "Tam gerilmeye kadar yavaşça indir."
     },
     "dumbbell_curl": {
       "name": "Dumbbell curl",
-      "aliases": "DB curl, Alternating curl",
+      "aliases": "DB curl, Alternating curl, Dambıl curl, Pazu curl",
       "cue1": "Dirsekler gövdene sabit.",
       "cue2": "Yukarı kaldır, avuçları tavana çevir.",
       "cue3": "Yavaşça indir, sallanma."
@@ -2877,7 +2880,7 @@
     },
     "triceps_pushdown": {
       "name": "Triceps pushdown",
-      "aliases": "Cable pushdown, Rope pushdown",
+      "aliases": "Cable pushdown, Rope pushdown, Arka kol pushdown, Triceps halat",
       "cue1": "Dirsekler gövdene sabit.",
       "cue2": "Kollar düzleşene kadar aşağı it.",
       "cue3": "Tutacağın yavaşça yükselmesine izin ver."
@@ -2905,7 +2908,7 @@
     },
     "leg_press": {
       "name": "Leg press",
-      "aliases": "45-degree leg press, Sled press",
+      "aliases": "45-degree leg press, Sled press, Bacak presi",
       "cue1": "Ayaklar omuz genişliğinde, platformun ortasında.",
       "cue2": "Dizler ayak uçlarının üzerinde ilerlesin.",
       "cue3": "Kilitlemeden önce dur."
@@ -2919,42 +2922,42 @@
     },
     "romanian_deadlift": {
       "name": "Romanian deadlift",
-      "aliases": "RDL, Stiff-leg deadlift",
+      "aliases": "RDL, Stiff-leg deadlift, Romen deadlift",
       "cue1": "Dizler yumuşak, kalça geriye gitsin.",
       "cue2": "Bar bacaklarına yakın kaysın.",
       "cue3": "Arka bacakta gerilme hissedince dur."
     },
     "lying_leg_curl": {
       "name": "Lying leg curl",
-      "aliases": "Leg curl, Prone leg curl",
+      "aliases": "Leg curl, Prone leg curl, Arka bacak makinesi",
       "cue1": "Kalçalar pede bastırılı kalsın.",
       "cue2": "Topukları kalçana doğru kıvır.",
       "cue3": "Tam gerilmeye kadar yavaşça indir."
     },
     "leg_extension": {
       "name": "Leg extension",
-      "aliases": "Quad extension",
+      "aliases": "Quad extension, Ön bacak makinesi",
       "cue1": "Ped bileklerinin hemen üstünde dursun.",
       "cue2": "Bacaklar düzleşene kadar aç.",
       "cue3": "Yavaşça indir, sallanma."
     },
     "hip_thrust": {
       "name": "Hip thrust",
-      "aliases": "Barbell hip thrust",
+      "aliases": "Barbell hip thrust, Kalça itişi",
       "cue1": "Üst sırt bench'te.",
       "cue2": "Topuklarından it.",
       "cue3": "Üstte kalçayı sık, kaburgalar aşağıda."
     },
     "standing_calf_raise": {
       "name": "Standing calf raise",
-      "aliases": "Calf raise, Machine calf raise",
+      "aliases": "Calf raise, Machine calf raise, Baldır kaldırma, Kalf",
       "cue1": "Olabildiğince yüksel.",
       "cue2": "Üstte kısa bir an bekle.",
       "cue3": "Tam gerilmeye kadar indir."
     },
     "seated_calf_raise": {
       "name": "Seated calf raise",
-      "aliases": "Seated calf machine",
+      "aliases": "Seated calf machine, Oturarak baldır",
       "cue1": "Ped dizlerinin hemen üstünde dursun.",
       "cue2": "Olabildiğince yüksel.",
       "cue3": "Tam gerilmeye kadar indir."
@@ -2968,17 +2971,703 @@
     },
     "reverse_pec_deck": {
       "name": "Reverse pec deck",
-      "aliases": "Rear delt machine, Reverse machine fly",
+      "aliases": "Rear delt machine, Reverse machine fly, Arka omuz makinesi",
       "cue1": "Göğsün pede dayalı olsun.",
       "cue2": "Kolları geriye aç, dirsekler yumuşak.",
       "cue3": "Kürek kemiklerini sık, yavaşça dön."
     },
     "seated_leg_curl": {
       "name": "Seated leg curl",
-      "aliases": "Seated hamstring curl",
+      "aliases": "Seated hamstring curl, Oturarak arka bacak",
       "cue1": "Ped topuklarının hemen üstünde dursun.",
       "cue2": "Topukları koltuğun altına kıvır.",
       "cue3": "Yavaşça dön, kalçalar aşağıda kalsın."
+    },
+    "incline_bench_press": {
+      "name": "Incline bench press",
+      "aliases": "Incline barbell bench press, Incline barbell press, Eğik bench press, Incline bench",
+      "cue1": "Bench hafif eğimli olsun.",
+      "cue2": "Bar üst göğse değsin.",
+      "cue3": "İt, kürek kemikleri sabit."
+    },
+    "decline_bench_press": {
+      "name": "Decline bench press",
+      "aliases": "Decline barbell bench press, Decline press, Ters eğik bench press, Decline bench",
+      "cue1": "Ayaklar sabit, kürekler geride.",
+      "cue2": "Alt göğse indir.",
+      "cue3": "İt, inişi kontrollü yap."
+    },
+    "close_grip_bench_press": {
+      "name": "Close-grip bench press",
+      "aliases": "Close grip bench, CGBP, Narrow-grip bench press, Dar tutuş bench press, Dar bench",
+      "cue1": "Eller omuz genişliğinden biraz dar.",
+      "cue2": "Dirsekler gövdeye yakın.",
+      "cue3": "İt, tricepsi sık."
+    },
+    "smith_machine_bench_press": {
+      "name": "Smith machine bench press",
+      "aliases": "Smith bench press, Smith bench, Smith bench press",
+      "cue1": "Bench'i barın altına hizala.",
+      "cue2": "Göğüs ortasına indir.",
+      "cue3": "Düz yukarı it, sertçe kilitleme."
+    },
+    "smith_machine_incline_press": {
+      "name": "Smith machine incline press",
+      "aliases": "Incline Smith press, Smith incline bench press, Smith eğik press",
+      "cue1": "Bar üst göğsün üstünde olsun.",
+      "cue2": "Barı çöz, kontrollü indir.",
+      "cue3": "İt, omuzlar aşağıda kalsın."
+    },
+    "incline_machine_press": {
+      "name": "Incline machine press",
+      "aliases": "Incline chest press machine, Incline chest press, Incline plate-loaded press, Eğik göğüs press makinesi",
+      "cue1": "Sap üst göğüs hizasında olsun.",
+      "cue2": "İleri it, omuzlar aşağıda.",
+      "cue3": "Yavaşça dön, gerginliği koru."
+    },
+    "dumbbell_fly": {
+      "name": "Dumbbell fly",
+      "aliases": "Dumbbell flye, Flat dumbbell fly, Chest fly, Dambıl açış, Göğüs açış, Dumbell fly",
+      "cue1": "Dirsekler hafif bükülü.",
+      "cue2": "Aç, göğüste gerilmeyi hisset.",
+      "cue3": "Yayı çizerek kolları birleştir."
+    },
+    "incline_dumbbell_fly": {
+      "name": "Incline dumbbell fly",
+      "aliases": "Incline dumbbell flye, Incline fly, Eğik dambıl açış",
+      "cue1": "Dumbbell'lar üst göğüste, avuçlar karşılıklı.",
+      "cue2": "Geniş yay çizerek indir.",
+      "cue3": "Sıkarak kaldır, birbirine çarpma."
+    },
+    "low_to_high_cable_fly": {
+      "name": "Low-to-high cable fly",
+      "aliases": "Low cable fly, Upward cable fly, Low cable crossover, Alttan kablo açış",
+      "cue1": "Kablolar aşağıdan başlasın.",
+      "cue2": "Kolları çene hizasına süpür.",
+      "cue3": "Sık, sonra yavaşça indir."
+    },
+    "dumbbell_pullover": {
+      "name": "Dumbbell pullover",
+      "aliases": "Pullover, Bent-arm pullover, Pullover",
+      "cue1": "Bench'e çapraz uzan, kalça alçak.",
+      "cue2": "Kolları arkaya uzat, dirsekler yumuşak.",
+      "cue3": "Göğsün üstüne kadar çek."
+    },
+    "diamond_push_up": {
+      "name": "Diamond push-up",
+      "aliases": "Close-grip push-up, Triangle push-up, Diamond pushups, Elmas şınav, Dar şınav",
+      "cue1": "Eller göğüs altında birleşsin.",
+      "cue2": "Vücut tek düz çizgi olsun.",
+      "cue3": "İnerken dirsekler gövdeyi sıyırsın."
+    },
+    "incline_push_up": {
+      "name": "Incline push-up",
+      "aliases": "Hands-elevated push-up, Incline pushups, Eğik şınav",
+      "cue1": "Elleri sağlam yüksek zemine koy.",
+      "cue2": "Vücut düz, karın sıkı.",
+      "cue3": "Göğsü kenara indir, it."
+    },
+    "decline_push_up": {
+      "name": "Decline push-up",
+      "aliases": "Feet-elevated push-up, Decline pushups, Ters eğik şınav",
+      "cue1": "Ayaklar yukarıda, eller omuz altında.",
+      "cue2": "Kalçayı gövdeyle hizada tut.",
+      "cue3": "Yavaş in, güçlü it."
+    },
+    "deadlift": {
+      "name": "Deadlift",
+      "aliases": "Conventional deadlift, Barbell deadlift, Ölü kaldırma, Deadlift",
+      "cue1": "Bar ayak ortasında, sırt düz.",
+      "cue2": "Yeri it, bacakları sür.",
+      "cue3": "Kalçayı kilitle, kontrollü indir."
+    },
+    "trap_bar_deadlift": {
+      "name": "Trap bar deadlift",
+      "aliases": "Hex bar deadlift, Trap-bar deadlift, Trap bar deadlift",
+      "cue1": "Barın tam ortasında dur.",
+      "cue2": "Göğüs yukarıda, ayaklarla it.",
+      "cue3": "Dik dur, yere kontrollü bırak."
+    },
+    "sumo_deadlift": {
+      "name": "Sumo deadlift",
+      "aliases": "Barbell sumo deadlift, Sumo deadlift",
+      "cue1": "Geniş duruş, ayak uçları dışarıda.",
+      "cue2": "Dizler ayak uçlarıyla aynı yönde.",
+      "cue3": "Barı gerdir, sonra ayağa kalk."
+    },
+    "rack_pull": {
+      "name": "Rack pull",
+      "aliases": "Rack deadlift, Block pull, Rack pull",
+      "cue1": "Bar diz hizasında, latlar sıkı.",
+      "cue2": "Kalçayı öne sürerek kalk.",
+      "cue3": "Uyluklarından kayarak indir."
+    },
+    "chin_up": {
+      "name": "Chin-up",
+      "aliases": "Chin up, Underhand pull-up, Chinups, Ters tutuş barfiks",
+      "cue1": "Avuçlar sana dönük, omuz genişliği.",
+      "cue2": "Göğsü bara doğru çek.",
+      "cue3": "Tam aşağı kontrollü in."
+    },
+    "single_arm_lat_pulldown": {
+      "name": "Single-arm lat pulldown",
+      "aliases": "One-arm lat pulldown, Single-arm pulldown, Tek kol lat pulldown",
+      "cue1": "Hafif geriye yaslan, göğüs dik.",
+      "cue2": "Dirseği yan tarafına çek.",
+      "cue3": "Kolu yavaşça yukarı bırak."
+    },
+    "straight_arm_pulldown": {
+      "name": "Straight-arm pulldown",
+      "aliases": "Straight arm lat pulldown, Cable pullover, Lat pushdown, Stiff-arm pulldown, Düz kol pulldown",
+      "cue1": "Kollar neredeyse düz, hafif öne eğil.",
+      "cue2": "Barı uyluklara süpür.",
+      "cue3": "Yavaşça dön, kası hisset."
+    },
+    "high_row": {
+      "name": "Plate-loaded high row",
+      "aliases": "High row, Hammer Strength high row, Iso-lateral high row, High row makinesi",
+      "cue1": "Göğüs pede yaslı.",
+      "cue2": "Dirsekleri geriye ve aşağı çek.",
+      "cue3": "Bekle, yavaşça geri bırak."
+    },
+    "pendlay_row": {
+      "name": "Pendlay row",
+      "aliases": "Dead-stop barbell row, Pendlay row",
+      "cue1": "Gövde yere paralel, bar yerde.",
+      "cue2": "Barı alt göğse çek.",
+      "cue3": "Her tekrarda yere bırak."
+    },
+    "dumbbell_row": {
+      "name": "Bent-over dumbbell row",
+      "aliases": "Two-arm dumbbell row, Bent over dumbbell row, Dambıl kürek, Çift kol dambıl row",
+      "cue1": "Kalçadan eğil, sırt düz.",
+      "cue2": "Dirseği kalçana doğru çek.",
+      "cue3": "Kol gerilene kadar indir."
+    },
+    "incline_dumbbell_row": {
+      "name": "Chest-supported dumbbell row",
+      "aliases": "Incline dumbbell row, Incline bench row, Dumbbell seal row, Eğik sehpada dambıl row",
+      "cue1": "Göğüs pedde, dumbbell'lar sarkık.",
+      "cue2": "Dirsekleri yukarı ve geri çek.",
+      "cue3": "Sık, sonra kontrollü indir."
+    },
+    "single_arm_cable_row": {
+      "name": "Single-arm cable row",
+      "aliases": "One-arm seated cable row, Single-arm seated row, Tek kol kablo row",
+      "cue1": "Dik otur, gövde sabit.",
+      "cue2": "Belinin yanına çek.",
+      "cue3": "Öne uzan, gövdeyi döndürme."
+    },
+    "inverted_row": {
+      "name": "Inverted row",
+      "aliases": "Body row, Australian pull-up, Bodyweight row, Ters kürek, Vücut ağırlığı row",
+      "cue1": "Vücut plank gibi düz.",
+      "cue2": "Göğsü bara doğru çek.",
+      "cue3": "Kollar düzleşene kadar in."
+    },
+    "barbell_shrug": {
+      "name": "Barbell shrug",
+      "aliases": "Shrug, Shrugs, Trap shrug, Omuz silkme, Barbell shrug",
+      "cue1": "Barı uyluk hizasında tut.",
+      "cue2": "Omuzları dümdüz yukarı kaldır.",
+      "cue3": "Yavaş indir, omuz döndürme."
+    },
+    "dumbbell_shrug": {
+      "name": "Dumbbell shrug",
+      "aliases": "DB shrug, Dambıl omuz silkme, Dambıl shrug",
+      "cue1": "Dumbbell'lar yanda, kollar uzun.",
+      "cue2": "Omuzları kulaklara doğru kaldır.",
+      "cue3": "Kısa bekle, kontrollü indir."
+    },
+    "back_extension": {
+      "name": "Back extension",
+      "aliases": "Hyperextension, Hyperextensions, 45-degree back extension, Roman chair back extension, Hiperekstansiyon, Sırt ekstansiyonu, Bel ekstansiyonu",
+      "cue1": "Pet kalçada, vücut düz.",
+      "cue2": "Kalçadan eğil, sırt düz.",
+      "cue3": "Vücut düz olana kadar kalk."
+    },
+    "good_morning": {
+      "name": "Good morning",
+      "aliases": "Barbell good morning, Good mornings, Good morning",
+      "cue1": "Bar üst sırtta, dizler yumuşak.",
+      "cue2": "Kalçayı geri it, sırt düz.",
+      "cue3": "Kalçayı sıkarak ayağa kalk."
+    },
+    "arnold_press": {
+      "name": "Arnold press",
+      "aliases": "Arnold dumbbell press, Arnold shoulder press, Arnold press",
+      "cue1": "Avuçlar sana dönük başla.",
+      "cue2": "İterken avuçları dışarı çevir.",
+      "cue3": "İnerken aynı dönüşü geri yap."
+    },
+    "machine_shoulder_press": {
+      "name": "Machine shoulder press",
+      "aliases": "Shoulder press machine, Seated machine shoulder press, Plate-loaded shoulder press, Omuz press makinesi",
+      "cue1": "Sap omuz hizasında olsun.",
+      "cue2": "Yukarı it, kaburgalar aşağıda.",
+      "cue3": "Yavaşça indir, zıplatma."
+    },
+    "smith_machine_shoulder_press": {
+      "name": "Smith machine shoulder press",
+      "aliases": "Smith shoulder press, Smith overhead press, Smith omuz press",
+      "cue1": "Bar çene hizasından başlasın.",
+      "cue2": "Düz yukarı, baş üstüne it.",
+      "cue3": "Çeneye kadar in, sıkı kal."
+    },
+    "push_press": {
+      "name": "Push press",
+      "aliases": "Barbell push press, Push press",
+      "cue1": "Hafif çömel, göğüs dik.",
+      "cue2": "Bacaklarla it, barı yukarı gönder.",
+      "cue3": "Yakala, kontrollü indir."
+    },
+    "landmine_press": {
+      "name": "Landmine press",
+      "aliases": "Single-arm landmine press, Half-kneeling landmine press, Landmine press",
+      "cue1": "Barın ucunu omuzda tut.",
+      "cue2": "Yukarı ve hafif öne it.",
+      "cue3": "Aynı yoldan yavaşça indir."
+    },
+    "front_raise": {
+      "name": "Front raise",
+      "aliases": "Dumbbell front raise, Front delt raise, Front raises, Ön omuz kaldırma, Ön kaldırış",
+      "cue1": "Dumbbell'lar uyluk önünde.",
+      "cue2": "Omuz hizasına kadar kaldır.",
+      "cue3": "Yavaş indir, sallanma."
+    },
+    "cable_front_raise": {
+      "name": "Cable front raise",
+      "aliases": "Front cable raise, Kablo ön omuz",
+      "cue1": "Kabloya sırtını dön.",
+      "cue2": "Tutamağı göz hizasına kaldır.",
+      "cue3": "Yavaşça dön, gerginliği koru."
+    },
+    "machine_lateral_raise": {
+      "name": "Machine lateral raise",
+      "aliases": "Lateral raise machine, Side raise machine, Yan omuz makinesi",
+      "cue1": "Dirsekler pedlere dayalı.",
+      "cue2": "Yanlara doğru kaldır.",
+      "cue3": "Yavaş indir, omuz silkme."
+    },
+    "upright_row": {
+      "name": "Upright row",
+      "aliases": "Barbell upright row, EZ-bar upright row, Dik çekiş, Çeneye çekiş",
+      "cue1": "Eller omuz genişliğinde.",
+      "cue2": "Dirsekleri yukarı çek, bar vücuda yakın.",
+      "cue3": "Göğüs hizasında dur."
+    },
+    "cable_rear_delt_fly": {
+      "name": "Cable rear delt fly",
+      "aliases": "Reverse cable fly, Cable reverse fly, Cable rear delt raise, Kablo arka omuz",
+      "cue1": "Kabloları çapraz tut, kollar hafif bükülü.",
+      "cue2": "Elleri yana ve geriye aç.",
+      "cue3": "Arka omzu sık, yavaşça dön."
+    },
+    "ez_bar_curl": {
+      "name": "EZ-bar curl",
+      "aliases": "EZ bar curl, EZ curl, Cambered bar curl, EZ bar curl",
+      "cue1": "Barın açılı kısmından tut.",
+      "cue2": "Dirsekler gövdene yapışık.",
+      "cue3": "Kıvır, yavaşça indir."
+    },
+    "preacher_curl": {
+      "name": "Preacher curl",
+      "aliases": "EZ-bar preacher curl, Scott curl, Barbell preacher curl, Scott curl, Preacher curl",
+      "cue1": "Koltuk altı pede yaslı.",
+      "cue2": "Kıvır, omuzları kaldırma.",
+      "cue3": "Kollar neredeyse düzleşene kadar indir."
+    },
+    "machine_preacher_curl": {
+      "name": "Machine preacher curl",
+      "aliases": "Biceps curl machine, Machine curl, Machine biceps curl, Pazu makinesi, Biceps makinesi",
+      "cue1": "Koltuğu ayarla, kollar pede otursun.",
+      "cue2": "Sapları akıcı şekilde kıvır.",
+      "cue3": "Yavaş dön, bırakma."
+    },
+    "incline_dumbbell_curl": {
+      "name": "Incline dumbbell curl",
+      "aliases": "Incline curl, Incline DB curl, Eğik dambıl curl",
+      "cue1": "Yaslan, kollar geride sarksın.",
+      "cue2": "Dirsekleri öne taşımadan kıvır.",
+      "cue3": "Altta tam gerilmeyi hisset."
+    },
+    "concentration_curl": {
+      "name": "Concentration curl",
+      "aliases": "Seated concentration curl, Konsantrasyon curl",
+      "cue1": "Dirsek iç uyluğa dayalı.",
+      "cue2": "Kıvır, serçe parmağını dışarı çevir.",
+      "cue3": "Tam gerilene kadar yavaş indir."
+    },
+    "cable_curl": {
+      "name": "Cable curl",
+      "aliases": "Cable biceps curl, Straight bar cable curl, Cable bicep curl, Kablo curl, Kablo pazu",
+      "cue1": "Yakın dur, dirsekler yanda.",
+      "cue2": "Tutamağı omuza kıvır.",
+      "cue3": "Akıcı indir, kablo gergin kalsın."
+    },
+    "bayesian_curl": {
+      "name": "Bayesian cable curl",
+      "aliases": "Bayesian curl, Behind-the-body cable curl, Bayesian curl",
+      "cue1": "Sırtın kabloya dönük, kol geride.",
+      "cue2": "Öne kıvır, dirsek geride kalsın.",
+      "cue3": "Gerilmeye doğru yavaşça indir."
+    },
+    "spider_curl": {
+      "name": "Spider curl",
+      "aliases": "Dumbbell spider curl, Prone incline curl, Spider curl",
+      "cue1": "Göğüs eğimli bench'e yaslı.",
+      "cue2": "Kollar dümdüz aşağı sarkık.",
+      "cue3": "Kıvır, sık, yavaşça indir."
+    },
+    "rope_hammer_curl": {
+      "name": "Rope hammer curl",
+      "aliases": "Cable rope hammer curl, Cable hammer curl, Halat hammer curl, Kablo hammer curl",
+      "cue1": "Avuçlar birbirine dönük.",
+      "cue2": "Halatı kıvır, dirsekler sabit.",
+      "cue3": "Üstte halatı iki yana aç."
+    },
+    "wrist_curl": {
+      "name": "Wrist curl",
+      "aliases": "Barbell wrist curl, Forearm curl, Wrist curls, Bilek curl, Ön kol curl",
+      "cue1": "Ön kollar uyluğunda, bilekler sarkık.",
+      "cue2": "Bileği yavaşça yukarı kıvır.",
+      "cue3": "Bar parmaklara kayana kadar indir."
+    },
+    "skull_crusher": {
+      "name": "Skull crusher",
+      "aliases": "Lying triceps extension, EZ-bar skull crusher, Lying French press, Skullcrusher, Fransız press, Lying triceps extension",
+      "cue1": "Yat, bar alnın üstünde.",
+      "cue2": "Yalnız dirseklerden bük.",
+      "cue3": "İt, üst kollar sabit."
+    },
+    "dumbbell_overhead_triceps_extension": {
+      "name": "Dumbbell overhead triceps extension",
+      "aliases": "Overhead dumbbell extension, Seated dumbbell triceps extension, Dumbbell overhead extension, Dambıl overhead triceps, Dambıl ense triceps",
+      "cue1": "Dumbbell'ı iki elle baş üstünde tut.",
+      "cue2": "Başın arkasına indir, dirsekler içeride.",
+      "cue3": "Uzat, kaburgalar aşağıda."
+    },
+    "single_arm_pushdown": {
+      "name": "Single-arm cable pushdown",
+      "aliases": "One-arm pushdown, Single-arm triceps pushdown, Tek kol pushdown",
+      "cue1": "Dirsek yanına yapışık.",
+      "cue2": "Kol düzleşene kadar aşağı it.",
+      "cue3": "Tutamağı yavaşça yukarı bırak."
+    },
+    "triceps_kickback": {
+      "name": "Triceps kickback",
+      "aliases": "Dumbbell kickback, Tricep kickback, Kickbacks, Kickback, Triceps kickback",
+      "cue1": "Öne eğil, üst kol gövdede.",
+      "cue2": "Kolu düz geriye uzat.",
+      "cue3": "Sık, sonra yavaşça bük."
+    },
+    "triceps_extension_machine": {
+      "name": "Triceps extension machine",
+      "aliases": "Machine triceps extension, Seated triceps machine, Triceps makinesi, Arka kol makinesi",
+      "cue1": "Dirsekler eksenle hizalı otur.",
+      "cue2": "Kollar düzleşene kadar it.",
+      "cue3": "Yavaşça dön, dik otur."
+    },
+    "bench_dip": {
+      "name": "Bench dip",
+      "aliases": "Bench dips, Triceps bench dip, Bench dips, Sandalye dips",
+      "cue1": "Eller bench'te, kalça yakın.",
+      "cue2": "Dirsekler dik açı olana kadar in.",
+      "cue3": "İt, dirsekler arkaya baksın."
+    },
+    "machine_dip": {
+      "name": "Machine dip",
+      "aliases": "Seated dip machine, Triceps dip machine, Assisted dip, Dips makinesi",
+      "cue1": "Koltuğu ayarla, göğüs hafif önde.",
+      "cue2": "Sapları akıcı şekilde aşağı it.",
+      "cue3": "Yavaşça dön, omuzlar aşağıda."
+    },
+    "front_squat": {
+      "name": "Front squat",
+      "aliases": "Barbell front squat, Ön squat, Front squat",
+      "cue1": "Dirsekler yüksek, bar omuzlarda.",
+      "cue2": "Dümdüz aşağı çömel.",
+      "cue3": "Yukarı sür, göğüs dik."
+    },
+    "smith_machine_squat": {
+      "name": "Smith machine squat",
+      "aliases": "Smith squat, Smith squat",
+      "cue1": "Ayaklar barın biraz önünde.",
+      "cue2": "Geriye ve aşağı otur.",
+      "cue3": "Kalk, dizleri sertçe kilitleme."
+    },
+    "goblet_squat": {
+      "name": "Goblet squat",
+      "aliases": "Dumbbell goblet squat, Kettlebell goblet squat, Goblet squat",
+      "cue1": "Dumbbell'ı göğse yapıştır.",
+      "cue2": "Dizler dışarı, bacak arasına otur.",
+      "cue3": "Kalk, göğüs yukarıda."
+    },
+    "single_leg_press": {
+      "name": "Single-leg press",
+      "aliases": "One-leg press, Single leg leg press, Tek bacak leg press",
+      "cue1": "Tek ayak platformun ortasında.",
+      "cue2": "Diz iyice bükülene kadar indir.",
+      "cue3": "Tüm tabanla it."
+    },
+    "dumbbell_lunge": {
+      "name": "Dumbbell lunge",
+      "aliases": "Lunge, Lunges, Forward lunge, Static lunge, Lunge, Hamle, Dambıl lunge",
+      "cue1": "Adım at, gövde dik.",
+      "cue2": "Arka dizi yere indir.",
+      "cue3": "Ön ayaktan itip kalk."
+    },
+    "walking_lunge": {
+      "name": "Walking lunge",
+      "aliases": "Dumbbell walking lunge, Walking lunges, Yürüyen lunge, Yürüyerek lunge",
+      "cue1": "Uzun ve düzenli adımlar at.",
+      "cue2": "Arka diz yere yaklaşsın.",
+      "cue3": "Ön topuktan it."
+    },
+    "reverse_lunge": {
+      "name": "Reverse lunge",
+      "aliases": "Dumbbell reverse lunge, Rear lunge, Reverse lunges, Geri lunge, Geriye hamle",
+      "cue1": "Geri adım at, ön kaval dik.",
+      "cue2": "Kontrollü in.",
+      "cue3": "Ön ayakla iterek geri dön."
+    },
+    "split_squat": {
+      "name": "Split squat",
+      "aliases": "Dumbbell split squat, Stationary split squat, Split squat",
+      "cue1": "Ayaklar açık, yerinde kal.",
+      "cue2": "Dümdüz aşağı in.",
+      "cue3": "Ön ayakla yukarı it."
+    },
+    "step_up": {
+      "name": "Step-up",
+      "aliases": "Dumbbell step-up, Box step-up, Step ups, Step up, Basamak çıkma, Kutuya çıkma",
+      "cue1": "Tüm ayak kutunun üstünde.",
+      "cue2": "Ön bacakla yukarı çık.",
+      "cue3": "Yavaş in, düşme."
+    },
+    "standing_leg_curl": {
+      "name": "Standing leg curl",
+      "aliases": "Single-leg standing curl, Standing hamstring curl, Ayakta leg curl, Ayakta arka bacak",
+      "cue1": "Kalça düz, dik dur.",
+      "cue2": "Topuğu kalçaya doğru kıvır.",
+      "cue3": "Yavaş indir, tekmeleme."
+    },
+    "nordic_curl": {
+      "name": "Nordic hamstring curl",
+      "aliases": "Nordic curl, Nordics, Nordic ham curl, Nordic curl",
+      "cue1": "Topuklar sabit, vücut düz.",
+      "cue2": "Öne olabildiğince yavaş in.",
+      "cue3": "Ellerle karşıla, geri it."
+    },
+    "glute_ham_raise": {
+      "name": "Glute-ham raise",
+      "aliases": "GHR, Glute ham raise, Glute-ham developer raise, GHR",
+      "cue1": "Kalça pedin hemen ötesinde.",
+      "cue2": "Gövdeyi indir, sırt nötr.",
+      "cue3": "Arka bacakla yukarı kıvrıl."
+    },
+    "dumbbell_romanian_deadlift": {
+      "name": "Dumbbell Romanian deadlift",
+      "aliases": "DB RDL, Dumbbell RDL, Dumbbell stiff-leg deadlift, Dambıl RDL, Dambıl Romanian deadlift",
+      "cue1": "Dizler yumuşak, dumbbell'lar bacağa yakın.",
+      "cue2": "Kalçayı geri it, sırt düz.",
+      "cue3": "Kalçayı öne sürerek bitir."
+    },
+    "single_leg_romanian_deadlift": {
+      "name": "Single-leg Romanian deadlift",
+      "aliases": "Single leg RDL, One-leg RDL, Single-leg deadlift, Tek bacak RDL",
+      "cue1": "Tek bacak üstünde kalçadan eğil.",
+      "cue2": "Arka bacak geriye uzansın.",
+      "cue3": "Kalça düz, dik kalk."
+    },
+    "cable_pull_through": {
+      "name": "Cable pull-through",
+      "aliases": "Pull through, Pull-through, Cable pull through, Kablo pull through",
+      "cue1": "Sırtın kabloya dönük, halat bacak arasında.",
+      "cue2": "Kalçayı geri it, sırt düz.",
+      "cue3": "Kalçayı öne at, sıkarak bitir."
+    },
+    "kettlebell_swing": {
+      "name": "Kettlebell swing",
+      "aliases": "KB swing, Russian kettlebell swing, Kettlebell swings, Kettlebell swing",
+      "cue1": "Geriye sal, kalçadan eğil.",
+      "cue2": "Kalçayı fırlat, kollar kendiliğinden kalksın.",
+      "cue3": "Üstte dik dur."
+    },
+    "glute_bridge": {
+      "name": "Glute bridge",
+      "aliases": "Barbell glute bridge, Hip bridge, Glute bridges, Kalça köprüsü, Glute bridge",
+      "cue1": "Tabanlar yerde, dizler bükülü.",
+      "cue2": "Kalçayı kaldır, kalçayı sık.",
+      "cue3": "Yavaşça in, kaburgalar aşağıda."
+    },
+    "machine_hip_thrust": {
+      "name": "Machine hip thrust",
+      "aliases": "Hip thrust machine, Glute drive, Plate-loaded hip thrust, Kalça itiş makinesi, Hip thrust makinesi",
+      "cue1": "Pet kalçanın üstünde, alçakta.",
+      "cue2": "Topuklarla yukarı it.",
+      "cue3": "Üstte kısa bekle."
+    },
+    "cable_kickback": {
+      "name": "Cable glute kickback",
+      "aliases": "Glute kickback, Cable kickback, Cable glute kickbacks, Kalça kickback, Kablo kalça kickback",
+      "cue1": "Kayışı tak, çerçeveye tutun.",
+      "cue2": "Geriye tekmele, bel sabit.",
+      "cue3": "Sık, sonra yavaşça dön."
+    },
+    "hip_abduction": {
+      "name": "Hip abduction machine",
+      "aliases": "Abductor machine, Hip abduction, Seated hip abduction, Abductors, Dış bacak makinesi, Abductor, Dış bacak",
+      "cue1": "Dik otur, sırt pede yaslı.",
+      "cue2": "Dizleri iki yana aç.",
+      "cue3": "Yavaşça dön, çarptırma."
+    },
+    "hip_adduction": {
+      "name": "Hip adduction machine",
+      "aliases": "Adductor machine, Hip adduction, Seated hip adduction, Adductors, İç bacak makinesi, Adductor, İç bacak",
+      "cue1": "Dik otur, dizler pedlerde.",
+      "cue2": "Bacakları birbirine sık.",
+      "cue3": "Yavaş aç, kontrolü bırakma."
+    },
+    "leg_press_calf_raise": {
+      "name": "Leg press calf raise",
+      "aliases": "Calf press, Calf press on leg press, Leg press calf press, Leg press baldır, Leg presste kalf",
+      "cue1": "Ayak önleri platformda.",
+      "cue2": "Parmak ucuna kadar yüksel.",
+      "cue3": "Topukları yavaşça aşağı bırak."
+    },
+    "single_leg_calf_raise": {
+      "name": "Single-leg calf raise",
+      "aliases": "One-leg calf raise, Single leg calf raise, Tek bacak baldır, Tek bacak kalf",
+      "cue1": "Dengen için bir yere tutun.",
+      "cue2": "Tek ayakta yükseğe çık.",
+      "cue3": "Topuğu basamağın altına indir."
+    },
+    "power_clean": {
+      "name": "Power clean",
+      "aliases": "Barbell power clean, Clean, Power clean",
+      "cue1": "Bar uyluklarda, göğüs dik.",
+      "cue2": "Zıpla, omuz silk, yukarı çek.",
+      "cue3": "Omuzlarda yakala, dirsekler hızlı."
+    },
+    "cable_crunch": {
+      "name": "Cable crunch",
+      "aliases": "Kneeling cable crunch, Rope crunch, Cable ab crunch, Cable crunches, Kablo crunch, Halat crunch, Kablolu mekik, Kablo mekik",
+      "cue1": "Diz çök, halat başının yanında.",
+      "cue2": "Kaburgayı kalçaya doğru kıvır.",
+      "cue3": "Yavaşça dön, kalça sabit."
+    },
+    "machine_crunch": {
+      "name": "Machine crunch",
+      "aliases": "Ab crunch machine, Abdominal machine, Ab machine, Karın makinesi, Mekik makinesi",
+      "cue1": "Tutamaklar göğüs hizasında.",
+      "cue2": "Öne kıvrıl, nefesi ver.",
+      "cue3": "Yavaşça başlangıca dön."
+    },
+    "crunch": {
+      "name": "Crunch",
+      "aliases": "Crunches, Floor crunch, Ab crunch, Mekik, Yarım mekik, Crunch",
+      "cue1": "Tabanlar yerde, eller kulak yanında.",
+      "cue2": "Kürek kemiklerini yerden kaldır.",
+      "cue3": "Yavaş in, boynu çekme."
+    },
+    "decline_crunch": {
+      "name": "Decline crunch",
+      "aliases": "Decline bench crunch, Decline sit-up, Eğik mekik, Eğik sehpada mekik",
+      "cue1": "Ayakları sabitle, geriye yat.",
+      "cue2": "Kıvrıl, kaburga kalçaya yaklaşsın.",
+      "cue3": "Kontrollü ve yavaş in."
+    },
+    "sit_up": {
+      "name": "Sit-up",
+      "aliases": "Situp, Sit ups, Full sit-up, Tam mekik, Sit up",
+      "cue1": "Ayaklar sabit, kollar çapraz.",
+      "cue2": "Tamamen yukarı otur.",
+      "cue3": "Yavaşça sırtını yatır."
+    },
+    "reverse_crunch": {
+      "name": "Reverse crunch",
+      "aliases": "Reverse crunches, Ters mekik",
+      "cue1": "Dizler bükülü, eller yanda.",
+      "cue2": "Kalçayı yerden kıvırarak kaldır.",
+      "cue3": "Yavaş indir, sallanma."
+    },
+    "bicycle_crunch": {
+      "name": "Bicycle crunch",
+      "aliases": "Bicycle crunches, Bicycle kick crunch, Bisiklet mekik",
+      "cue1": "Eller kulakta, omuzlar havada.",
+      "cue2": "Dirseği karşı dize götür.",
+      "cue3": "Yavaş dön, boynu çekme."
+    },
+    "v_up": {
+      "name": "V-up",
+      "aliases": "V-ups, Jackknife sit-up, V mekik, Çakı mekik",
+      "cue1": "Düz yat, kollar baş üstünde.",
+      "cue2": "Bacak ve göğsü birlikte kaldır.",
+      "cue3": "Ayaklara dokun, yavaş in."
+    },
+    "hanging_leg_raise": {
+      "name": "Hanging leg raise",
+      "aliases": "Hanging knee raise, Hanging leg raises, Hanging knee raises, Asılı bacak kaldırma, Barfiks bacak kaldırma, Asılı diz çekme",
+      "cue1": "Sıkı asıl, omuzlar aktif.",
+      "cue2": "Bacakları sallanmadan kaldır.",
+      "cue3": "Kontrolle yavaşça indir."
+    },
+    "captains_chair_leg_raise": {
+      "name": "Captain's chair leg raise",
+      "aliases": "Captain's chair, Roman chair leg raise, Vertical knee raise, Knee raise, Dips istasyonunda bacak kaldırma, Diz çekme",
+      "cue1": "Sırt pede yaslı, ön kollar dayalı.",
+      "cue2": "Dizleri göğse doğru çek.",
+      "cue3": "Yavaş indir, sabit kal."
+    },
+    "lying_leg_raise": {
+      "name": "Lying leg raise",
+      "aliases": "Leg raise, Leg raises, Floor leg raise, Flat bench leg raise, Yerde bacak kaldırma, Bacak kaldırma",
+      "cue1": "Düz yat, bel yere yakın.",
+      "cue2": "Düz bacakları yukarı kaldır.",
+      "cue3": "Yavaş indir, yere değdirme."
+    },
+    "toes_to_bar": {
+      "name": "Toes to bar",
+      "aliases": "Toes-to-bar, T2B, Ayak barfikse",
+      "cue1": "Sıkı asıl, barı aşağı çek.",
+      "cue2": "Ayak uçlarını bara götür.",
+      "cue3": "Dönüşü kontrol et."
+    },
+    "ab_wheel_rollout": {
+      "name": "Ab wheel rollout",
+      "aliases": "Ab roller, Ab wheel, Rollout, Ab rollouts, Karın tekerleği, Tekerlek",
+      "cue1": "Diz çök, kalça içe kıvrık.",
+      "cue2": "İleri yuvarlan, kaburgalar aşağıda.",
+      "cue3": "Karın kaslarıyla geri çek."
+    },
+    "russian_twist": {
+      "name": "Russian twist",
+      "aliases": "Russian twists, Weighted Russian twist, Rus twist, Russian twist",
+      "cue1": "Geriye yaslan, göğüs dik.",
+      "cue2": "Omuzları sağa sola döndür.",
+      "cue3": "Yavaş hareket et, ayaklar sabit."
+    },
+    "cable_woodchop": {
+      "name": "Cable woodchop",
+      "aliases": "Woodchopper, Cable woodchopper, Cable wood chop, Woodchop, Odun kesme, Kablo woodchop",
+      "cue1": "Ayaklar açık, kollar uzun.",
+      "cue2": "Dönerek çaprazdan çek.",
+      "cue3": "Yavaş dön, kalça sabit."
+    },
+    "pallof_press": {
+      "name": "Pallof press",
+      "aliases": "Anti-rotation press, Cable Pallof press, Pallof press",
+      "cue1": "Yan dur, tutamak göğüste.",
+      "cue2": "Düz ileri uzat.",
+      "cue3": "Çekişe diren, dönme."
+    },
+    "side_bend": {
+      "name": "Dumbbell side bend",
+      "aliases": "Side bend, Side bends, Oblique side bend, Yana eğilme, Dambıl yana eğilme",
+      "cue1": "Tek elde dumbbell tut.",
+      "cue2": "Düz yana eğil.",
+      "cue3": "Yan karın kaslarıyla doğrul."
     }
   },
   "exerciseSetup": {
@@ -4570,7 +5259,8 @@
       "back": "Sırt",
       "shoulders": "Omuz",
       "arms": "Kol",
-      "legs": "Bacak"
+      "legs": "Bacak",
+      "core": "Karın"
     },
     "popular": "Popüler",
     "popularFor": "{group} için popüler",

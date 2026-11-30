@@ -1,0 +1,17 @@
+# Exercise catalog, 1.0.2 additions (K-1380, ADR-180). Muscles, main first, as the source lists them: https://github.com/yuhonas/free-exercise-db (exercises/EZ-Bar_Skullcrusher)
+# (Unlicense), mapped to data/muscles.yaml. Name and search aliases: data/copy/en.json and tr.json › exercises.skull_crusher.
+# No clips, form image or cues yet: the move screen says the general tips (demo.ts tipsFor). offered: false: found by search and
+# matched in imports, logged, counted and progressed like any move; the engine does not offer it on its own (ADR-180 #1).
+id: skull_crusher
+kind: isolation
+muscles: [triceps]
+alternatives: [overhead_triceps_extension, dumbbell_overhead_triceps_extension]
+load: external
+equipment: barbell
+unilateral: false
+setup: [bench_angle]
+offered: false
+clips:
+  first_rep: clips/skull_crusher/first-rep.mp4
+  last_rep: clips/skull_crusher/last-rep.mp4
+review: pending

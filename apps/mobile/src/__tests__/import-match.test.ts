@@ -119,12 +119,15 @@ describe('with the whole catalog (data/exercises)', () => {
     ['Face Pull (Cable)', 'face_pull'],
     ['Hammer Curl (Dumbbell)', 'hammer_curl'],
   ])('%s is %s', (name, id) => {
-    expect(whole).toHaveLength(40);
+    expect(whole).toHaveLength(138); // ADR-180: 40 moves became 138
     expect(one(name, whole).sure).toBe(id);
   });
 
+  test('a deadlift is the deadlift since the catalog has one (ADR-180; before, the Romanian deadlift was only offered)', () => {
+    expect(one('Deadlift (Barbell)', whole).sure).toBe('deadlift');
+  });
+
   test.each([
-    ['Deadlift (Barbell)', 'romanian_deadlift'],
     ['Bicep Curl (Barbell)', 'barbell_curl'],
     ['Incline Bench Press (Dumbbell)', 'incline_dumbbell_press'],
   ])('%s is offered, %s first', (name, id) => {

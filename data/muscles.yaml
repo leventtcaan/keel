@@ -18,6 +18,12 @@ muscles:
   calves: lower
   # Lower back: the limit in free rows and Romanian deadlifts (Güray G1 K-58, Ç-9).
   erectors: lower
+  # 1.0.2 (K-1380, ADR-180): the muscles the catalog's added moves train first (free-exercise-db's abdominals and adductors).
+  # The front and side of the trunk take the upper body's smaller load step: a crunch's stack goes up by little, not by a
+  # squat's step (K-217 picks the step by region; the trunk is neither, and the smaller one is the one that never overshoots).
+  abs: upper
+  obliques: upper
+  adductors: lower
 # Muscles with their own weekly minimum of work sets (arm_weekly_sets_min, Güray G1 K-61: biceps and triceps 6-8 a week,
 # split over two sessions). The program review (K-955) reads it through the catalog.
 arm_muscles: [biceps, triceps]
