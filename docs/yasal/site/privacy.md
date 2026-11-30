@@ -139,7 +139,9 @@ the import can carry body weight; imported sessions then stay in the training lo
 - **Errors the app catches** (from app version 1.0.2). When something in the app goes wrong, the app sends the error's type, its message and a few
   lines of where in the app's code it happened, the screen it was on, whether the app had to stop, and the app and iOS
   version. Before it is sent, and again on our server, numbers, anything in quotes and any e-mail or web address are
-  removed from the message, so what you typed doesn't stay in it. Kept with your account for 90 days and deleted with it.
+  removed from the message, so what you typed doesn't stay in it. When iOS itself reports that the app crashed or froze
+  (Apple's MetricKit, on a later start), the app sends the same kind of report: crash or freeze, when, the kind of failure,
+  and the places in the app's code, never anything you logged. Kept with your account for 90 days and deleted with it.
 - You can turn both off in Settings › About › Share usage and error reports; what is waiting on the phone is then deleted
   and nothing more is sent. Counts and errors are never sold, never used for ads, and never sent to anyone else.
 

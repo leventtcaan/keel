@@ -43,6 +43,7 @@ import { deviceTriggers, startAutoSync } from '@/sync/autoSync';
 import { deviceBuild } from '@/telemetry/deviceBuild';
 import { deviceFatalFile } from '@/telemetry/deviceFatalFile';
 import { type ErrorUtilsLike, type RejectionTrackerHost, installGlobalErrorHandler, installRejectionTracker } from '@/telemetry/errorHandler';
+import { metricDiagnostics } from '../../modules/metric-diagnostics';
 import { openScreen, setTelemetry, track } from '@/telemetry/track';
 import type { Language } from '@/copy/locales';
 import type { Appearance } from '@/theme/appearance';
@@ -141,6 +142,16 @@ async function build(): Promise<PhoneServices> {
   installRejectionTracker((globalThis as { HermesInternal?: RejectionTrackerHost }).HermesInternal, __DEV__, (error) =>
     services.telemetry.reportError(error, { fatal: false }),
   );
+  // iOS's own crash and hang reports from earlier runs (MetricKit, K-1434): taken now and on every return to the front.
+  const native = () => {
+    try {
+      services.telemetry.reportNative(metricDiagnostics()?.takePending() ?? []);
+    } catch (problem) {
+      reportProblem({ name: problem instanceof Error ? problem.name : 'Unknown' });
+    }
+  };
+  native();
+  AppState.addEventListener('change', (state) => state === 'active' && native());
   const health = healthKitAccess(); // not available in Expo Go (no native module)
   return {
     ...services,

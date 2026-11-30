@@ -1693,7 +1693,7 @@
     ]
    },
    {
-    "what": "Whether Share usage and error reports is on (never sent), and which weekly calls the one 'Did this call help?' question was put for, by call id (never sent); the counts and error reports waiting to be sent are in the SQLite table telemetry_queue, sent to our own server only (ADR-230)",
+    "what": "Whether Share usage and error reports is on (never sent), and which weekly calls the one 'Did this call help?' question was put for, by call id (never sent); the counts and error reports waiting to be sent are in the SQLite table telemetry_queue, sent to our own server only (ADR-230); iOS's own crash and hang reports (MetricKit) wait in a small file in the app's cache, kept as their kind, time, exception and signal and the code places (binary and offset), until they join that queue (K-1434)",
     "policy": "data-on-phone",
     "kv_keys": [
      "telemetry.askedCalls",
