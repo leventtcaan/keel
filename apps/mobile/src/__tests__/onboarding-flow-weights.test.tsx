@@ -266,6 +266,16 @@ describe('closed with the plan still to be seen: it comes back (K-967 review)', 
     expect(router.getPathname()).toBe('/');
   });
 
+  test('a first call a week away on the same weekday is said by its date, not as a weekday that reads as today (ADR-111 Ek 3 #4)', async () => {
+    // Opened on a Monday; the first call is the Monday after.
+    jest.useFakeTimers({ now: new Date(2026, 9, 19, 12, 0) });
+    mockState.consentGranted = true;
+    mockState.firstCall = '2026-10-26';
+    await open('/');
+    expect(screen.getByText(t('onboarding.preparing.firstCall', { day: 'Mon, Oct 26' }))).toBeOnTheScreen();
+    expect(screen.queryByText(t('onboarding.preparing.firstCall', { day: t('onboarding.schedule.dayName.MONDAY') }))).toBeNull();
+  });
+
   test("(d) resumed after the first call's day went by: the server says today, and so do both screens", async () => {
     // Onboarding saved on a Wednesday, the Monday after passed without a call; opened again on the Wednesday after that.
     jest.useFakeTimers({ now: new Date(2026, 9, 21, 12, 0) });

@@ -395,7 +395,8 @@ describe("the first week (ADR-077 #1, Ek 2)", () => {
     expect(screen.getByText(t('thisWeek.hero.start'))).toBeOnTheScreen();
     expect(screen.getByText(t('thisWeek.hero.firstWeek'))).toBeOnTheScreen();
     expect(screen.getByText(t('thisWeek.hero.weighIn'))).toBeOnTheScreen();
-    expect(screen.getByText(t('thisWeek.hero.firstCall', { day: 'Monday' }))).toBeOnTheScreen();
+    // K1 (ADR-111 Ek 3 #4): a week away, the day's name alone reads as today (it is Monday): the date says which Monday.
+    expect(screen.getByText(t('thisWeek.hero.firstCall', { day: 'Mon, Oct 19' }))).toBeOnTheScreen();
     expect(screen.getByText(t('thisWeek.hero.inDays', { count: 7 }))).toBeOnTheScreen();
   });
 });

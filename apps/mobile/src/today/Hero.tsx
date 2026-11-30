@@ -1,3 +1,4 @@
+import { formatDate } from '@/copy/format';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { type ReactNode, useRef, useState } from 'react';
@@ -39,8 +40,15 @@ const SAID: Record<string, string> = { NoConnection: 'today.call.applyFailed', A
 function when(lead: 'thisWeek.hero.nextCall' | 'thisWeek.hero.firstCall', day: string, today: string): [string, string] {
   const days = daysBetween(today, day);
   const count = days <= 0 ? t('thisWeek.hero.today') : days === 1 ? t('thisWeek.hero.tomorrow') : t('thisWeek.hero.inDays', { count: days });
-  return [t(lead, { day: t(`onboarding.schedule.dayName.${weekdayOf(day)}`) }), count];
+  // A week or more away the weekday alone can be today's ("First call Monday" on a Monday): the date says which (ADR-111 Ek 3 #4).
+  const named =
+    days >= DAYS_A_WEEK
+      ? formatDate(new Date(`${day}T00:00:00Z`), { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
+      : t(`onboarding.schedule.dayName.${weekdayOf(day)}`);
+  return [t(lead, { day: named }), count];
 }
+
+const DAYS_A_WEEK = 7;
 
 /**
  * The one block at the top of This week (ADR-077 #1, prototype `#home` and `#home-mon`): the first week and the first
