@@ -42,7 +42,7 @@ import type { StoryInput, StoryResult } from '@/share/story';
 import { deviceTriggers, startAutoSync } from '@/sync/autoSync';
 import { deviceBuild } from '@/telemetry/deviceBuild';
 import { deviceFatalFile } from '@/telemetry/deviceFatalFile';
-import { type ErrorUtilsLike, installGlobalErrorHandler } from '@/telemetry/errorHandler';
+import { type ErrorUtilsLike, type RejectionTrackerHost, installGlobalErrorHandler, installRejectionTracker } from '@/telemetry/errorHandler';
 import { openScreen, setTelemetry, track } from '@/telemetry/track';
 import type { Language } from '@/copy/locales';
 import type { Appearance } from '@/theme/appearance';
@@ -137,6 +137,10 @@ async function build(): Promise<PhoneServices> {
   AppState.addEventListener('change', (state) => state === 'active' && opened());
   // An error nobody caught is reported before React Native's own handler ends the app or shows its red box (ADR-230 #4).
   installGlobalErrorHandler((globalThis as { ErrorUtils?: ErrorUtilsLike }).ErrorUtils, (error, fatal) => services.telemetry.reportError(error, { fatal }));
+  // And a promise nobody caught: reported, not fatal (release builds; development keeps React Native's own warning).
+  installRejectionTracker((globalThis as { HermesInternal?: RejectionTrackerHost }).HermesInternal, __DEV__, (error) =>
+    services.telemetry.reportError(error, { fatal: false }),
+  );
   const health = healthKitAccess(); // not available in Expo Go (no native module)
   return {
     ...services,

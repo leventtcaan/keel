@@ -12,6 +12,7 @@ import { has, t } from '@/copy';
 import { type Save, useSavedChanges, useSavedSignal } from '@/saved/saved';
 import { useAppServices } from '@/services/ServicesProvider';
 import { newClientId } from '@/sync/send';
+import { mealSource } from '@/telemetry/mealSource';
 import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -170,7 +171,7 @@ export function LogMeal({ day, slotParam }: Props) {
       return false;
     }
     keys.forEach((key) => attempts.current.delete(key));
-    track('MEAL_LOGGED', { source });
+    track('MEAL_LOGGED', { source: mealSource(foodIds, source, { own: (id) => known.get(id)?.own === true, favorites: extras.favoriteIds }) });
     setTrayAdds((before) => new Map([...before, ...kept.map(({ clientId, shown }): [string, Shown[]] => [clientId, shown])]));
     toastCount.current += 1;
     const names = kept.flatMap(({ shown }) => shown.map((one) => one.name)).join(', ');
@@ -188,7 +189,7 @@ export function LogMeal({ day, slotParam }: Props) {
       `food:${food.id}`,
       [{ body: { items: [{ foodId: food.id, amount: { quantity: amount.quantity, unit: amount.unit, certainty: 'ESTIMATED' } }] }, shown: [{ name: food.name, amount: amountPhrase(amount), kcal: row.kcal }] }],
       [food.id],
-      'SEARCH',
+      food.own === true ? 'OWN_FOOD' : 'SEARCH',
     );
   };
   const logEaten = (eaten: Schemas['Suggestion']) =>
