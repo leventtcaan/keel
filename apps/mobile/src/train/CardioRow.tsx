@@ -16,7 +16,7 @@ import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
 import { cardioPlannedOn } from './cardio';
-import { effortNote, kindSymbol, startingKind, weekCount } from './cardioKinds';
+import { cardioOff, effortNote, kindSymbol, startingKind, weekCount } from './cardioKinds';
 import { recordCardio } from './cardioLog';
 import { type TodaysCardio, todaysCardio } from './cardioToday';
 
@@ -241,9 +241,10 @@ export function CardioExtra({ program, kept, records, date, onChanged, onOpen, r
   const { color } = useTheme();
   // A week off plans no cardio, but one done can still be logged (the planned row is not shown then).
   const planned = restWeek ? null : cardioPlannedOn(program, date);
-  const off = program.cardio !== undefined && program.cardio.sessionsPerWeek === 0;
+  const off = cardioOff(program);
   // The steps cover a gaining week (ADR-200 #1): said where the cardio would be, and a session can still be logged.
-  const covered = program.cardioStepsCover === undefined ? null : t('cardio.stepsCover', { steps: formatNumber(program.cardioStepsCover) });
+  // Not from a copy kept offline: steps are health data, and a consent withdrawn since must not keep showing them.
+  const covered = kept || program.cardioStepsCover === undefined ? null : t('cardio.stepsCover', { steps: formatNumber(program.cardioStepsCover) });
   const today = useTodaysCardio({ program, kept, records, date, onChanged });
   if (planned !== null || off) return null;
   const problemLine =

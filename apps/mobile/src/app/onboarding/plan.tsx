@@ -217,7 +217,7 @@ export default function PlanScreen() {
       {cardioButton}
       {cardioLine}
     </View>
-  ) : cardio === undefined && program.cardioStepsCover !== undefined ? (
+  ) : program.cardioStepsCover !== undefined ? (
     <PlanFact
       testID="plan-fact"
       label={t('onboarding.plan.cardio')}

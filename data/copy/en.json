@@ -108,6 +108,7 @@
     "stepsCover": "Your steps cover it: {steps} a day on average.",
     "stepsCoverValue": "Steps cover it",
     "stepsCoverNote": "{steps} steps a day.",
+    "keepOff": "Keep cardio off, even if my steps drop",
     "extraLog": "Log it",
     "extraLabel": "Log a cardio session for today"
   },

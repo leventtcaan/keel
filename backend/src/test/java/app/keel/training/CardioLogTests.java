@@ -76,10 +76,14 @@ class CardioLogTests {
             steps(account, TODAY.minusDays(back), enough + 1000);
         }
         steps(account, TODAY, 0);
+        MvcTestResult typed = log(account, UUID.randomUUID(), TODAY, "MANUAL", null);
 
         Map<String, Object> program = program(account);
 
-        assertThat(program).doesNotContainKey("cardio").containsEntry("cardioStepsCover", enough + 1000);
+        assertThat(program).containsEntry("cardioStepsCover", enough + 1000);
+        // No session planned, but what was logged today stays (it can be undone) and the week counts it.
+        assertThat(map(program.get("cardio"))).containsEntry("source", "GENERATED").containsEntry("sessionsPerWeek", 0)
+                .containsEntry("sessions", List.of()).containsEntry("doneThisWeek", 1).containsEntry("loggedToday", map(typed));
     }
 
     @Test

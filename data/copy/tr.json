@@ -108,6 +108,7 @@
     "stepsCover": "Adımların yetiyor: günde ortalama {steps}.",
     "stepsCoverValue": "Adımın yetiyor",
     "stepsCoverNote": "Günde {steps} adım.",
+    "keepOff": "Adımım düşse de kardiyo kapalı kalsın",
     "extraLog": "Kaydet",
     "extraLabel": "Bugün için kardiyo kaydet"
   },

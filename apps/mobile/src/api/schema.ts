@@ -2907,8 +2907,9 @@ export interface components {
             /**
              * @description Present when a gaining phase's default cardio is left out because the steps cover it (ADR-200 #1, G2 K-42): the
              *     average steps a day of the last cardio_steps_window_days days (at least cardio_steps_min_days of them), at or over
-             *     cardio_build_steps_enough. `cardio` is absent then. Never with the user's own cardio, never in a fat-loss phase,
-             *     never without the health data consent (steps are health data). The app says "Your steps cover it".
+             *     cardio_build_steps_enough. `cardio` then plans no session (GENERATED, sessionsPerWeek 0) and still carries what was
+             *     logged (loggedToday, loggedDays, lastKind). Never with the user's own cardio, never in a fat-loss phase, never
+             *     without the health data consent (steps are health data). The app says "Your steps cover it".
              */
             cardioStepsCover?: number;
         };
@@ -3001,7 +3002,10 @@ export interface components {
             source: components["schemas"]["CardioSource"];
             /** @description Each session's length. */
             minutes: number;
-            /** @description The week's target, the number of sessions; 0 is cardio the user turned off. */
+            /**
+             * @description The week's target, the number of sessions; 0 is cardio the user turned off (USER), or a gaining week whose steps
+             *     cover it (GENERATED, with Program.cardioStepsCover; ADR-200 #1).
+             */
             sessionsPerWeek: number;
             sessions: components["schemas"]["PlannedCardio"][];
             doneThisWeek: number;

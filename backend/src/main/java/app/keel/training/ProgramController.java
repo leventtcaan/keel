@@ -559,17 +559,24 @@ class ProgramController {
         LocalDate monday = CardioWeek.weekOf(today);
         // A gaining week's steps may cover its cardio (ADR-200 #1): then there is no default, and the program says the average.
         List<Integer> recent = CardioWeek.stepsFor(own, phase, Optional.ofNullable(steps.getIfUnique()), account, today, p);
-        OptionalInt covered = phase.map(inForce -> CardioPrescription.stepsCover(inForce, recent, p)).orElse(OptionalInt.empty());
-        Optional<ProgramCardio> shown = CardioWeek.prescription(own, phase, CardioWeek.trainingDays(program, facts.map(ProfileFacts::trainingDays).orElse(Set.of())),
-                        facts.flatMap(ProfileFacts::activity).map(activity -> ActivityLevel.valueOf(activity.name())), recent, p)
-                .map(week -> {
-                    // One walk over the week's sessions: the count and the days cannot part (K-1019).
-                    CardioWeek.LoggedWeek logged = CardioWeek.logged(cardio.inWeek(account, monday), monday, today);
-                    return new ProgramCardio(week.origin(), week.minutes(), week.sessions().size(), week.sessions().stream().map(PlannedCardio::of).toList(),
-                            logged.doneThisWeek(), logged.days(), logged.today().orElse(null), week.afterLiftOverLine(p),
-                            cardio.lastKind(account).orElse(null));
-                });
-        return new CardioRead(shown, shown.isPresent() ? OptionalInt.empty() : covered);
+        Set<DayOfWeek> days = CardioWeek.trainingDays(program, facts.map(ProfileFacts::trainingDays).orElse(Set.of()));
+        Optional<ActivityLevel> activity = facts.flatMap(ProfileFacts::activity).map(level -> ActivityLevel.valueOf(level.name()));
+        Optional<CardioPrescription> withSteps = CardioWeek.prescription(own, phase, days, activity, recent, p);
+        // Covered only where the steps took a default away (not where there was none: very active work, no training days).
+        OptionalInt covered = withSteps.isPresent() || CardioWeek.prescription(own, phase, days, activity, List.of(), p).isEmpty() ? OptionalInt.empty()
+                : phase.map(inForce -> CardioPrescription.stepsCover(inForce, recent, p)).orElse(OptionalInt.empty());
+        if (withSteps.isEmpty() && covered.isEmpty()) {
+            return new CardioRead(Optional.empty(), OptionalInt.empty());
+        }
+        // One walk over the week's sessions: the count and the days cannot part (K-1019). Covered by steps, the week plans no
+        // session but still carries what was logged, today's record and the last kind (a session can still be logged and undone).
+        CardioWeek.LoggedWeek logged = CardioWeek.logged(cardio.inWeek(account, monday), monday, today);
+        ProgramCardio shown = withSteps
+                .map(week -> new ProgramCardio(week.origin(), week.minutes(), week.sessions().size(), week.sessions().stream().map(PlannedCardio::of).toList(),
+                        logged.doneThisWeek(), logged.days(), logged.today().orElse(null), week.afterLiftOverLine(p), cardio.lastKind(account).orElse(null)))
+                .orElseGet(() -> new ProgramCardio(CardioOrigin.GENERATED, p.wholeNumber(ParameterKey.CARDIO_MINUTES_BUILD), 0, List.of(), logged.doneThisWeek(),
+                        logged.days(), logged.today().orElse(null), false, cardio.lastKind(account).orElse(null)));
+        return new CardioRead(Optional.of(shown), covered);
     }
 
     /** This week's cardio as the program shows it, and the steps average that left the default out (ADR-200 #1), if any. */

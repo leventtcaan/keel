@@ -294,6 +294,27 @@ describe('steps that cover a gaining week (ADR-200 #1, G2 K-42)', () => {
     expect(screen.getByRole('button', { name: t('cardio.extraLabel') })).toBeOnTheScreen();
   });
 
+  test('a copy kept offline does not show the steps (a consent withdrawn since must not keep them on screen)', async () => {
+    await themed(<CardioExtra program={covered} kept records={[]} date={DAY} onChanged={jest.fn()} />);
+    await settle();
+    expect(screen.queryByText(t('cardio.stepsCover', { steps: formatNumber(8450) }))).toBeNull();
+    expect(screen.getByText(t('cardio.extraAsk'))).toBeOnTheScreen();
+  });
+
+  test('the server keeps what was logged in a covered week: no plan, today logged, the row shows it', async () => {
+    const week = { ...covered, cardio: cardio({ sessionsPerWeek: 0, sessions: [], loggedToday: { id: 's', clientId: 'c', day: DAY, minutes: 20, source: 'MANUAL' as const, kind: 'BIKE' as const } }) };
+    await themed(<CardioExtra program={week} kept={false} records={[]} date={DAY} onChanged={jest.fn()} />);
+    await settle();
+    expect(screen.getByText(t('cardio.loggedKind', { kind: 'Bike', minutes: 20 }))).toBeOnTheScreen();
+  });
+
+  test('Settings can keep cardio off for good, apart from what the steps say now', async () => {
+    const onSave = jest.fn();
+    await themed(<CardioEditor program={covered} lifts={['MONDAY']} busy={false} onSave={onSave} onCoach={jest.fn()} />);
+    await press(t('cardio.keepOff'));
+    expect(onSave).toHaveBeenCalledWith({ minutes: expect.any(Number), sessions: [] });
+  });
+
   test('Settings names it, not "Off"', () => {
     expect(cardioLine(covered)).toBe(t('cardio.stepsCoverValue'));
     expect(cardioLine(programOf(undefined))).toBe(t('editProgram.cardio.off'));
