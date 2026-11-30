@@ -61,6 +61,8 @@
     "turnOn": "Turn cardio back on",
     "offValue": "Off, your call",
     "offNote": "The week's call keeps reading your weight trend, and your steps still count.",
+    "notForMeAsk": "No cardio in your plan?",
+    "changePlanLabel": "Cardio in your plan. Change it",
     "kindTitle": "What you did",
     "talkTitle": "Talk test",
     "kind": {

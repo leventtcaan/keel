@@ -6,7 +6,7 @@
 import { mockApi, mockState, mockProfile, MOCK_REPS, mockKeepPreview, press, choose, pickLoad, Walk, walkTo, KG, S } from './support/onboardingFlow';
 
 import { screen, within } from 'expo-router/testing-library';
-import { StyleSheet } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 
 import { t } from '@/copy';
 
@@ -179,7 +179,10 @@ describe('#ob-plan: the starting call in U3\'s parts (ADR-072 #6)', () => {
 
   test('cardio is one tap to say no, and one to have back (ADR-200 #2, #7)', async () => {
     await toPlan({ experience: 'NEW' });
-    await press(t('cardio.notForMe'));
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation((_title, _body, buttons) => buttons?.find((b) => b.style === 'destructive')?.onPress?.());
+    await press(t('cardio.changePlanLabel'));
+    expect(alert).toHaveBeenCalledWith(t('cardio.notForMeAsk'), t('cardio.offNote'), expect.any(Array));
+    alert.mockRestore();
     expect(mockApi.PUT).toHaveBeenCalledWith('/v1/program/cardio', { body: { minutes: 30, sessions: [] } });
     expect(await screen.findByText(t('cardio.offValue'))).toBeOnTheScreen();
     expect(screen.getByText(t('cardio.offNote'))).toBeOnTheScreen();

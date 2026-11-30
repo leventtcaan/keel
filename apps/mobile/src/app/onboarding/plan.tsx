@@ -3,15 +3,17 @@ import { formatNumber } from '@/copy/format';
 import { Redirect } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { ProblemText, useProblem } from '@/components/ProblemText';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
 import { MondayReminder } from '@/onboarding/MondayReminder';
+import { askFirst } from '@/settings/askFirst';
 import { useDraft } from '@/onboarding/OnboardingContext';
 import { sendPlanSeen } from '@/onboarding/planSeen';
 import { daysTo, firstWorkout } from '@/onboarding/prepare';
@@ -189,11 +191,18 @@ export default function PlanScreen() {
     else setCardioProblem(t(answer.kind === 'offline' ? 'cardio.offOffline' : 'cardio.offFailed'));
   };
   const off = cardioOff(program);
-  const cardioButton = off ? (
-    <Button label={t('cardio.turnOn')} variant="text" onPress={() => void cardioChoice(() => coachCardio(api))} />
-  ) : cardio !== undefined && cardio.sessionsPerWeek > 0 ? (
-    <Button label={t('cardio.notForMe')} variant="text" onPress={() => void cardioChoice(() => putCardio(api, { minutes: cardio.minutes, sessions: [] }))} />
-  ) : null;
+  const cardioButton = off ? <Button label={t('cardio.turnOn')} variant="text" onPress={() => void cardioChoice(() => coachCardio(api))} /> : null;
+  // The row itself is the way to say no (a chevron, no more words on the plan's first view): asked once, then off.
+  const askNoCardio = () => {
+    if (cardio === undefined) return;
+    askFirst({
+      title: t('cardio.notForMeAsk'),
+      body: t('cardio.offNote'),
+      confirmLabel: t('cardio.notForMe'),
+      keepLabel: t('cardio.offKeep'),
+      onConfirm: () => void cardioChoice(() => putCardio(api, { minutes: cardio.minutes, sessions: [] })),
+    });
+  };
   const cardioLine =
     cardioProblem === null ? null : (
       <ProblemText occurrence={cardioOccurrence} style={[styles.small, { color: color.text }]}>
@@ -208,13 +217,17 @@ export default function PlanScreen() {
     </View>
   ) : cardio === undefined || cardio.sessionsPerWeek === 0 ? null : (
     <View>
-      <PlanFact
-        testID="plan-fact"
-        label={t('onboarding.plan.cardio')}
-        value={t('onboarding.plan.cardioDose', { sessions: cardio.sessionsPerWeek, minutes: cardio.minutes })}
-        note={t(afterLift ? 'onboarding.plan.cardioAfter' : 'onboarding.plan.cardioMixed')}
-      />
-      {cardioButton}
+      <Pressable accessibilityRole="button" accessibilityLabel={t('cardio.changePlanLabel')} onPress={askNoCardio} style={styles.cardioRow}>
+        <View style={styles.cardioFact}>
+          <PlanFact
+            testID="plan-fact"
+            label={t('onboarding.plan.cardio')}
+            value={t('onboarding.plan.cardioDose', { sessions: cardio.sessionsPerWeek, minutes: cardio.minutes })}
+            note={t(afterLift ? 'onboarding.plan.cardioAfter' : 'onboarding.plan.cardioMixed')}
+          />
+        </View>
+        <Icon name="chevron.right" size="small" tone="muted" />
+      </Pressable>
       {cardioLine}
     </View>
   );
@@ -277,6 +290,8 @@ export default function PlanScreen() {
 }
 
 const styles = StyleSheet.create({
+  cardioRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
+  cardioFact: { flex: 1 },
   safe: { flex: 1 },
   body: { padding: tokens.space.lg, gap: tokens.space.md },
   reflect: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.xs },
