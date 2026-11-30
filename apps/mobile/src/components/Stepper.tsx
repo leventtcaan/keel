@@ -144,6 +144,8 @@ export function Stepper({ label, value, onChange, onEmpty, step, min = Number.NE
   };
   const shown = value === null ? '' : show(value, places, fixed);
   const typing = draft !== null && draft.value === value;
+  // The width is fitted to what the field shows: with no number that is the placeholder ("Pick"), or it is cut ("Picl").
+  const sized = (typing ? draft.text : shown) || placeholder;
   const field = (
     <View style={styles.value}>
       <TextInput
@@ -167,7 +169,7 @@ export function Stepper({ label, value, onChange, onEmpty, step, min = Number.NE
           styles.input,
           compact && styles.inputCompact,
           tall && styles.inputTall,
-          grown(tall ? fitTall(typing ? draft.text : shown, unit) : fitValue(typing ? draft.text : shown), fontScale),
+          grown(tall ? fitTall(sized, unit) : fitValue(sized), fontScale),
           { color: color.text, borderBottomColor: color.edge },
         ]}
       />
