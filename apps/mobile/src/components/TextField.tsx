@@ -46,7 +46,7 @@ export function TextField({ label, value, onChangeText, suffix, hint, problem, p
   return (
     <View style={styles.field}>
       <Text style={[styles.label, { color: color.muted }]}>{label}</Text>
-      <View style={[styles.box, { backgroundColor: color.surface, borderColor: problem ? color.text : color.edge }]}>
+      <View style={[styles.box, multiline && styles.noteBox, { backgroundColor: color.surface, borderColor: problem ? color.text : color.edge }]}>
         <TextInput
           accessibilityLabel={label}
           accessibilityHint={note ?? undefined}
@@ -90,7 +90,9 @@ const styles = StyleSheet.create({
   },
   input: { flex: 1, fontSize: tokens.type.number, paddingVertical: tokens.space.sm },
   // Words, not a number: body size.
-  multiline: { fontSize: tokens.type.body },
+  multiline: { fontSize: tokens.type.body, minHeight: tokens.size.note, textAlignVertical: 'top', paddingTop: tokens.space.md },
+  // A few sentences sit in a card-like box, not a pill: the pill's round ends cut into the lines (simulator, ADR-230).
+  noteBox: { alignItems: 'flex-start', borderRadius: tokens.radius.option },
   suffix: { fontSize: tokens.type.body },
   note: { fontSize: tokens.type.bodySmall },
 });

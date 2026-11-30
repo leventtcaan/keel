@@ -243,6 +243,8 @@ export const tokens = {
     touch: 44,
     /** The screen's one primary button: a 52 pt pill (ADR-094 §3). */
     primaryButton: 52,
+    /** A field for a few sentences (Send feedback, ADR-230 #5): about five lines of body text before it grows. */
+    note: 132,
     /** A grouped list's row (ADR-070 Ek 2 #2, prototype `.row`): taller than size.touch, so a row is never a squeeze. */
     row: 52,
     /** The stepper's - and + (prototype `.stp .sb2`). */
