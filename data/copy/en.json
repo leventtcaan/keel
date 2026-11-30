@@ -1141,6 +1141,12 @@
       "ISOLATION": "Isolation"
     },
     "tips": "Key cues",
+    "howTo": "How to do it",
+    "stepLabel": "Step {number}: {text}",
+    "mistakes": "Common mistakes",
+    "target": "Target",
+    "targetPill": "Target · {muscle}",
+    "stepNumber": "{number}",
     "tip": {
       "fullRange": "Full range on every rep.",
       "backRange": "Full range, then partial reps to finish.",
@@ -2491,966 +2497,1794 @@
       "aliases": "Barbell bench press, Flat bench",
       "cue1": "Shoulder blades back and down.",
       "cue2": "Lower to mid-chest, elbows tucked.",
-      "cue3": "Press up, feet planted."
+      "cue3": "Press up, feet planted.",
+      "step1": "Lie with your eyes under the bar, feet flat on the floor.",
+      "step2": "Grip a little wider than shoulders, squeeze your shoulder blades back and down.",
+      "step3": "Lower with control to your mid-chest, elbows tucked a little.",
+      "step4": "Press up and slightly back over your shoulders.",
+      "mistake1": "Bouncing the bar off your chest.",
+      "mistake2": "Shoulders rolling forward as you press."
     },
     "dumbbell_bench_press": {
       "name": "Dumbbell bench press",
       "aliases": "DB bench press, Flat dumbbell press",
       "cue1": "Shoulder blades back, feet planted.",
       "cue2": "Lower until elbows pass the bench.",
-      "cue3": "Press up and slightly in."
+      "cue3": "Press up and slightly in.",
+      "step1": "Sit with the dumbbells on your thighs, then lie back and bring them over your chest.",
+      "step2": "Shoulder blades back, feet planted.",
+      "step3": "Lower until your elbows pass the bench, wrists over elbows.",
+      "step4": "Press up and slightly in, without clanking the weights.",
+      "mistake1": "Stopping short of the stretch at the bottom.",
+      "mistake2": "Elbows flaring straight out to the sides."
     },
     "incline_dumbbell_press": {
       "name": "Incline dumbbell press",
       "aliases": "Incline DB press",
       "cue1": "Set the bench to a low incline.",
       "cue2": "Lower to upper chest, elbows angled.",
-      "cue3": "Press up without shrugging."
+      "cue3": "Press up without shrugging.",
+      "step1": "Set the bench to a low incline, about two notches up.",
+      "step2": "Lie back with the dumbbells at your upper chest, shoulder blades back.",
+      "step3": "Lower to your upper chest, elbows angled under the weights.",
+      "step4": "Press up without shrugging your shoulders.",
+      "mistake1": "A bench so steep it turns into a shoulder press.",
+      "mistake2": "Cutting the depth short as the set gets hard."
     },
     "machine_chest_press": {
       "name": "Machine chest press",
       "aliases": "Chest press, Seated chest press, Chest press machine",
       "cue1": "Seat so handles meet mid-chest.",
       "cue2": "Back flat against the pad.",
-      "cue3": "Press out, don't lock hard."
+      "cue3": "Press out, don't lock hard.",
+      "step1": "Set the seat so the handles line up with your mid-chest.",
+      "step2": "Sit with your back flat on the pad, shoulder blades back.",
+      "step3": "Press the handles out until your arms are almost straight.",
+      "step4": "Let them come back with control until your chest stretches.",
+      "mistake1": "A seat too high or low, so the press goes to your neck or belly.",
+      "mistake2": "Lifting your back off the pad to finish a rep."
     },
     "cable_fly": {
       "name": "Cable fly",
       "aliases": "Cable crossover, Cable chest fly",
       "cue1": "Soft bend in the elbows.",
       "cue2": "Hug forward in a wide arc.",
-      "cue3": "Control the stretch on the way back."
+      "cue3": "Control the stretch on the way back.",
+      "step1": "Set both pulleys at shoulder height and take a handle in each hand.",
+      "step2": "Step forward, soft bend in your elbows, chest up.",
+      "step3": "Bring your hands together in a wide arc in front of your chest.",
+      "step4": "Open back out with control until your chest stretches.",
+      "mistake1": "Bending the elbows more and more, so it turns into a press.",
+      "mistake2": "Letting the cables yank your arms back."
     },
     "pec_deck": {
       "name": "Pec deck",
       "aliases": "Machine fly, Chest fly machine, Butterfly",
       "cue1": "Seat so arms are chest height.",
       "cue2": "Chest up, shoulders down.",
-      "cue3": "Squeeze in front, return slowly."
+      "cue3": "Squeeze in front, return slowly.",
+      "step1": "Set the seat so your arms are at chest height on the handles or pads.",
+      "step2": "Sit tall, chest up, shoulders down.",
+      "step3": "Bring the handles together in front of you.",
+      "step4": "Return slowly until your chest stretches.",
+      "mistake1": "Shoulders rolling forward as the handles meet.",
+      "mistake2": "Letting the stack slam between reps."
     },
     "dip": {
       "name": "Dip",
       "aliases": "Chest dip, Parallel bar dip",
       "cue1": "Lean slightly forward, chest up.",
       "cue2": "Lower until shoulders reach elbow height.",
-      "cue3": "Press up without shrugging."
+      "cue3": "Press up without shrugging.",
+      "step1": "Grip the bars and lock out your arms, body upright.",
+      "step2": "Lean slightly forward, chest up.",
+      "step3": "Lower until your shoulders reach elbow height.",
+      "step4": "Press back up to straight arms.",
+      "mistake1": "Going much deeper than your shoulders allow.",
+      "mistake2": "Shrugging your shoulders up to your ears."
     },
     "push_up": {
       "name": "Push-up",
       "aliases": "Press-up",
       "cue1": "Hands under shoulders, body in a line.",
       "cue2": "Lower chest to just above the floor.",
-      "cue3": "Elbows about 45 degrees from your sides."
+      "cue3": "Elbows about 45 degrees from your sides.",
+      "step1": "Hands on the floor under your shoulders, legs straight behind you.",
+      "step2": "Squeeze your glutes so your body is one straight line.",
+      "step3": "Lower your chest to just above the floor, elbows about 45 degrees out.",
+      "step4": "Push the floor away until your arms are straight.",
+      "mistake1": "Hips sagging toward the floor.",
+      "mistake2": "Half reps that stop well above the floor."
     },
     "overhead_press": {
       "name": "Overhead press",
       "aliases": "Military press, Standing barbell press, OHP",
       "cue1": "Squeeze glutes, ribs down.",
       "cue2": "Press straight up, head moves through.",
-      "cue3": "Stop short of locking out hard."
+      "cue3": "Stop short of locking out hard.",
+      "step1": "Bar on your front shoulders, hands just outside them, feet hip-width.",
+      "step2": "Squeeze your glutes and keep your ribs down.",
+      "step3": "Press straight up, moving your head back so the bar passes your face.",
+      "step4": "Finish with the bar over your mid-foot, then lower to your shoulders.",
+      "mistake1": "Leaning far back to push the bar up.",
+      "mistake2": "Pressing the bar out in front instead of straight up."
     },
     "dumbbell_shoulder_press": {
       "name": "Dumbbell shoulder press",
       "aliases": "Seated DB press",
       "cue1": "Back against the pad, ribs down.",
       "cue2": "Start with elbows just below shoulders.",
-      "cue3": "Press up, stop short of lockout."
+      "cue3": "Press up, stop short of lockout.",
+      "step1": "Set the bench upright and sit with your back against the pad.",
+      "step2": "Start with the dumbbells beside your head, elbows just below your shoulders.",
+      "step3": "Press up until your arms are almost straight.",
+      "step4": "Lower with control back to the start.",
+      "mistake1": "Arching your lower back off the pad.",
+      "mistake2": "Stopping each rep high, well above the shoulders."
     },
     "lateral_raise": {
       "name": "Lateral raise",
       "aliases": "Dumbbell lateral raise, Side raise",
       "cue1": "Slight bend in the elbows.",
       "cue2": "Lift out to shoulder height.",
-      "cue3": "Lower slowly, no swinging."
+      "cue3": "Lower slowly, no swinging.",
+      "step1": "Stand tall with a dumbbell in each hand at your sides.",
+      "step2": "Keep a slight bend in your elbows.",
+      "step3": "Lift your arms out to the sides up to shoulder height.",
+      "step4": "Lower slowly back to your sides.",
+      "mistake1": "Swinging the weight up with your body.",
+      "mistake2": "Shrugging, so your traps take the work."
     },
     "cable_lateral_raise": {
       "name": "Cable lateral raise",
       "aliases": "Single-arm cable raise",
       "cue1": "Stand tall, slight elbow bend.",
       "cue2": "Lift out to shoulder height.",
-      "cue3": "Lower slowly, keep the tension."
+      "cue3": "Lower slowly, keep the tension.",
+      "step1": "Set the pulley low and stand side-on, the handle in your far hand.",
+      "step2": "Stand tall, a slight bend in your elbow.",
+      "step3": "Lift your arm out to the side up to shoulder height.",
+      "step4": "Lower slowly, keeping tension on the cable.",
+      "mistake1": "Leaning away to pull the weight up.",
+      "mistake2": "Letting the stack rest between reps."
     },
     "rear_delt_fly": {
       "name": "Rear delt fly",
       "aliases": "Reverse fly, Bent-over reverse fly",
       "cue1": "Hinge forward, back flat.",
       "cue2": "Lift arms out wide, elbows soft.",
-      "cue3": "Squeeze shoulder blades, lower slowly."
+      "cue3": "Squeeze shoulder blades, lower slowly.",
+      "step1": "Hold a dumbbell in each hand and hinge forward, back flat.",
+      "step2": "Let your arms hang under your shoulders, elbows soft.",
+      "step3": "Lift your arms out wide until they line up with your body.",
+      "step4": "Lower slowly back under your shoulders.",
+      "mistake1": "Using a weight so heavy your body rocks up.",
+      "mistake2": "Turning it into a row by bending the elbows."
     },
     "face_pull": {
       "name": "Face pull",
       "aliases": "Cable face pull, Rope face pull",
       "cue1": "Set the rope at face height.",
       "cue2": "Pull toward your eyes, elbows high.",
-      "cue3": "Squeeze, then return slowly."
+      "cue3": "Squeeze, then return slowly.",
+      "step1": "Set the pulley at face height with a rope attachment.",
+      "step2": "Grip the rope with thumbs toward you and step back.",
+      "step3": "Pull toward your eyes, elbows high, hands apart.",
+      "step4": "Squeeze, then return slowly.",
+      "mistake1": "Pulling to your chest with low elbows.",
+      "mistake2": "Leaning back to move more weight."
     },
     "lat_pulldown": {
       "name": "Lat pulldown",
       "aliases": "Pulldown, Cable pulldown, Wide-grip lat pulldown, Wide grip pulldown",
       "cue1": "Chest up, lean back slightly.",
       "cue2": "Pull the bar to upper chest.",
-      "cue3": "Let the bar rise with control."
+      "cue3": "Let the bar rise with control.",
+      "step1": "Set the knee pad so your thighs are locked in.",
+      "step2": "Grip the bar about shoulder-width or a little wider, palms away.",
+      "step3": "Chest up, lean back slightly, pull the bar to your upper chest.",
+      "step4": "Let the bar rise with control to a full stretch.",
+      "mistake1": "Leaning far back so it becomes a row.",
+      "mistake2": "Pulling the bar behind your neck."
     },
     "pull_up": {
       "name": "Pull-up",
       "aliases": "Chin-up bar pull-up, Weighted pull-up",
       "cue1": "Start from a full hang.",
       "cue2": "Pull until your chin clears the bar.",
-      "cue3": "Lower all the way down slowly."
+      "cue3": "Lower all the way down slowly.",
+      "step1": "Grip the bar about shoulder-width, palms away.",
+      "step2": "Start from a full hang, arms straight.",
+      "step3": "Pull until your chin clears the bar.",
+      "step4": "Lower all the way down with control.",
+      "mistake1": "Kicking your legs to get over the bar.",
+      "mistake2": "Half reps that never reach a full hang."
     },
     "seated_row": {
       "name": "Seated row",
       "aliases": "Seated cable row, Cable row",
       "cue1": "Sit tall, chest up.",
       "cue2": "Pull elbows back toward your hips.",
-      "cue3": "Return slowly, no rocking."
+      "cue3": "Return slowly, no rocking.",
+      "step1": "Sit with your feet on the platform, knees slightly bent.",
+      "step2": "Lean back slightly and lock your torso in place.",
+      "step3": "Pull the handle to your belly, elbows back toward your hips.",
+      "step4": "Return with control without reaching forward past upright.",
+      "mistake1": "Reaching far forward on every rep.",
+      "mistake2": "Rocking your torso to move the weight."
     },
     "barbell_row": {
       "name": "Barbell row",
       "aliases": "Bent-over row, BB row",
       "cue1": "Hinge at the hips, back flat.",
       "cue2": "Pull the bar to your lower ribs.",
-      "cue3": "Lower with control, torso still."
+      "cue3": "Lower with control, torso still.",
+      "step1": "Hold the bar with an overhand grip, hands just outside your legs.",
+      "step2": "Hinge at the hips until your torso is near 45 degrees, back flat.",
+      "step3": "Pull the bar to your lower ribs.",
+      "step4": "Lower with control, torso still.",
+      "mistake1": "Standing up more on every rep.",
+      "mistake2": "Rounding your lower back."
     },
     "t_bar_row": {
       "name": "T-bar row",
       "aliases": "Landmine row",
       "cue1": "Hinge at the hips, back flat.",
       "cue2": "Pull the handle toward your chest.",
-      "cue3": "Squeeze your back, lower with control."
+      "cue3": "Squeeze your back, lower with control.",
+      "step1": "Straddle the bar and take the handle.",
+      "step2": "Hinge at the hips, back flat, knees soft.",
+      "step3": "Pull the handle toward your chest.",
+      "step4": "Lower with control to a full stretch.",
+      "mistake1": "Jerking the weight up with your hips.",
+      "mistake2": "Rounding your back at the bottom."
     },
     "chest_supported_row": {
       "name": "Chest-supported row",
       "aliases": "Machine row, Chest-supported machine row",
       "cue1": "Chest firmly on the pad.",
       "cue2": "Pull elbows back past your torso.",
-      "cue3": "Lower slowly to a full stretch."
+      "cue3": "Lower slowly to a full stretch.",
+      "step1": "Set the seat so the pad meets your chest and you can reach the handles.",
+      "step2": "Chest firmly on the pad, feet planted.",
+      "step3": "Pull your elbows back past your torso.",
+      "step4": "Lower slowly to a full stretch.",
+      "mistake1": "Lifting your chest off the pad to finish a rep.",
+      "mistake2": "Cutting the stretch short at the front."
     },
     "one_arm_dumbbell_row": {
       "name": "One-arm dumbbell row",
       "aliases": "Single-arm DB row, Dumbbell row",
       "cue1": "Hand on the bench, back flat.",
       "cue2": "Pull the dumbbell toward your hip.",
-      "cue3": "Lower slowly, keep hips square."
+      "cue3": "Lower slowly, keep hips square.",
+      "step1": "Knee and hand on the bench, the other foot on the floor.",
+      "step2": "Back flat, the dumbbell hanging under your shoulder.",
+      "step3": "Pull the dumbbell toward your hip.",
+      "step4": "Lower slowly to a full stretch, hips square.",
+      "mistake1": "Twisting your torso to lift the weight.",
+      "mistake2": "Pulling to your chest instead of your hip."
     },
     "barbell_curl": {
       "name": "Barbell curl",
       "aliases": "BB curl, Straight bar curl",
       "cue1": "Elbows pinned to your sides.",
       "cue2": "Curl up without swinging.",
-      "cue3": "Lower slowly to full stretch."
+      "cue3": "Lower slowly to full stretch.",
+      "step1": "Stand tall, bar in an underhand grip about shoulder-width.",
+      "step2": "Pin your elbows to your sides.",
+      "step3": "Curl up, keeping your palms turned up.",
+      "step4": "Lower slowly to straight arms.",
+      "mistake1": "Swinging your hips to start the rep.",
+      "mistake2": "Elbows drifting forward at the top."
     },
     "dumbbell_curl": {
       "name": "Dumbbell curl",
       "aliases": "DB curl, Alternating curl",
       "cue1": "Elbows pinned to your sides.",
       "cue2": "Curl up, turn palms to the ceiling.",
-      "cue3": "Lower slowly, no swinging."
+      "cue3": "Lower slowly, no swinging.",
+      "step1": "Stand tall, a dumbbell in each hand at your sides.",
+      "step2": "Pin your elbows to your sides.",
+      "step3": "Curl up and turn your palms to the ceiling.",
+      "step4": "Lower slowly to straight arms.",
+      "mistake1": "Swinging the weight with your back.",
+      "mistake2": "Stopping short of straight arms at the bottom."
     },
     "hammer_curl": {
       "name": "Hammer curl",
       "aliases": "Neutral-grip curl",
       "cue1": "Palms face each other throughout.",
       "cue2": "Elbows pinned to your sides.",
-      "cue3": "Lower slowly, no swinging."
+      "cue3": "Lower slowly, no swinging.",
+      "step1": "Stand tall, a dumbbell in each hand, palms facing each other.",
+      "step2": "Pin your elbows to your sides.",
+      "step3": "Curl up, palms still facing each other.",
+      "step4": "Lower slowly to straight arms.",
+      "mistake1": "Swinging the weight up.",
+      "mistake2": "Turning your palms up as you curl."
     },
     "reverse_curl": {
       "name": "Reverse curl",
       "aliases": "Reverse barbell curl, Overhand curl",
       "cue1": "Overhand grip, wrists straight.",
       "cue2": "Elbows pinned to your sides.",
-      "cue3": "Use a lighter weight, move slowly."
+      "cue3": "Use a lighter weight, move slowly.",
+      "step1": "Hold the bar with an overhand grip, wrists straight.",
+      "step2": "Pin your elbows to your sides.",
+      "step3": "Curl up without bending your wrists.",
+      "step4": "Lower slowly to straight arms.",
+      "mistake1": "A weight so heavy your wrists bend back.",
+      "mistake2": "Swinging the bar up."
     },
     "triceps_pushdown": {
       "name": "Triceps pushdown",
       "aliases": "Cable pushdown, Rope pushdown",
       "cue1": "Elbows pinned to your sides.",
       "cue2": "Press down until arms are straight.",
-      "cue3": "Let the handle rise slowly."
+      "cue3": "Let the handle rise slowly.",
+      "step1": "Set the pulley high and stand close to the stack.",
+      "step2": "Grip the bar or rope, elbows pinned to your sides.",
+      "step3": "Press down until your arms are straight.",
+      "step4": "Let the handle rise slowly, elbows still.",
+      "mistake1": "Leaning over the bar to push with your body.",
+      "mistake2": "Elbows drifting forward and back."
     },
     "overhead_triceps_extension": {
       "name": "Overhead triceps extension",
       "aliases": "Cable overhead extension, French press",
       "cue1": "Elbows forward, close to your head.",
       "cue2": "Lower behind your head with control.",
-      "cue3": "Extend fully without arching your back."
+      "cue3": "Extend fully without arching your back.",
+      "step1": "Set the pulley low, take the rope and face away from the stack.",
+      "step2": "Hold the rope behind your head, elbows forward close to your head.",
+      "step3": "Lower behind your head with control.",
+      "step4": "Extend until your arms are straight.",
+      "mistake1": "Elbows flaring wide.",
+      "mistake2": "Arching your back to finish the rep."
     },
     "squat": {
       "name": "Squat",
       "aliases": "Back squat, Barbell squat",
       "cue1": "Feet shoulder-width, toes slightly out.",
       "cue2": "Brace your core, chest up.",
-      "cue3": "Knees track over your toes."
+      "cue3": "Knees track over your toes.",
+      "step1": "Bar on your upper back, feet shoulder-width, toes slightly out.",
+      "step2": "Brace your core and keep your chest up.",
+      "step3": "Sit down between your heels, knees tracking over your toes.",
+      "step4": "Drive up through your whole foot.",
+      "mistake1": "Heels lifting off the floor.",
+      "mistake2": "Knees caving in on the way up."
     },
     "hack_squat": {
       "name": "Hack squat",
       "aliases": "Machine hack squat",
       "cue1": "Back flat against the pad.",
       "cue2": "Feet shoulder-width, mid-platform.",
-      "cue3": "Knees track over your toes."
+      "cue3": "Knees track over your toes.",
+      "step1": "Back flat against the pad, shoulders under the pads.",
+      "step2": "Feet shoulder-width, mid-platform.",
+      "step3": "Lower as deep as you can, knees tracking over your toes.",
+      "step4": "Press up through your whole foot.",
+      "mistake1": "Cutting the depth short.",
+      "mistake2": "Heels lifting off the platform."
     },
     "leg_press": {
       "name": "Leg press",
       "aliases": "45-degree leg press, Sled press",
       "cue1": "Feet shoulder-width, mid-platform.",
       "cue2": "Knees track over toes.",
-      "cue3": "Stop short of locking out."
+      "cue3": "Stop short of locking out.",
+      "step1": "Sit with your back flat on the pad.",
+      "step2": "Feet shoulder-width, mid-platform.",
+      "step3": "Lower until your knees are well bent, without your hips lifting.",
+      "step4": "Press up and stop short of locking out.",
+      "mistake1": "Hips rolling off the seat at the bottom.",
+      "mistake2": "Snapping your knees straight at the top."
     },
     "bulgarian_split_squat": {
       "name": "Bulgarian split squat",
       "aliases": "Rear-foot elevated split squat, BSS",
       "cue1": "Back foot on the bench behind you.",
       "cue2": "Lower straight down, torso upright.",
-      "cue3": "Front knee tracks over your toes."
+      "cue3": "Front knee tracks over your toes.",
+      "step1": "Stand a stride in front of a bench, back foot on it.",
+      "step2": "Hold the dumbbells at your sides, torso upright.",
+      "step3": "Lower straight down until your back knee nears the floor.",
+      "step4": "Drive up through your front foot.",
+      "mistake1": "Standing so close the front heel lifts.",
+      "mistake2": "Pushing off the back foot."
     },
     "romanian_deadlift": {
       "name": "Romanian deadlift",
       "aliases": "RDL, Stiff-leg deadlift",
       "cue1": "Soft knees, hips push back.",
       "cue2": "Bar slides close along your legs.",
-      "cue3": "Stop when hamstrings stretch."
+      "cue3": "Stop when hamstrings stretch.",
+      "step1": "Stand tall with the bar at your thighs, feet hip-width.",
+      "step2": "Soften your knees and push your hips back.",
+      "step3": "Slide the bar down close along your legs until your hamstrings stretch.",
+      "step4": "Drive your hips forward to stand up.",
+      "mistake1": "Rounding your back to go lower.",
+      "mistake2": "Squatting down instead of pushing the hips back."
     },
     "lying_leg_curl": {
       "name": "Lying leg curl",
       "aliases": "Leg curl, Prone leg curl",
       "cue1": "Hips stay down on the pad.",
       "cue2": "Curl heels toward your glutes.",
-      "cue3": "Lower slowly to a full stretch."
+      "cue3": "Lower slowly to a full stretch.",
+      "step1": "Lie face down, knees just off the pad's edge, pad above your heels.",
+      "step2": "Hold the handles, hips down on the pad.",
+      "step3": "Curl your heels toward your glutes.",
+      "step4": "Lower slowly to straight legs.",
+      "mistake1": "Hips lifting off the pad.",
+      "mistake2": "Letting the weight drop on the way down."
     },
     "leg_extension": {
       "name": "Leg extension",
       "aliases": "Quad extension",
       "cue1": "Pad sits just above your ankles.",
       "cue2": "Extend until your legs are straight.",
-      "cue3": "Lower slowly, no swinging."
+      "cue3": "Lower slowly, no swinging.",
+      "step1": "Set the back pad so your knees line up with the machine's pivot.",
+      "step2": "The shin pad sits just above your ankles.",
+      "step3": "Extend until your legs are straight.",
+      "step4": "Lower slowly to a full bend.",
+      "mistake1": "Kicking the weight up.",
+      "mistake2": "Lifting your hips off the seat."
     },
     "hip_thrust": {
       "name": "Hip thrust",
       "aliases": "Barbell hip thrust",
       "cue1": "Upper back on the bench.",
       "cue2": "Drive through your heels.",
-      "cue3": "Squeeze glutes at the top, ribs down."
+      "cue3": "Squeeze glutes at the top, ribs down.",
+      "step1": "Upper back on the bench, bar over your hips.",
+      "step2": "Feet flat, about hip-width, shins vertical at the top.",
+      "step3": "Drive through your heels until your hips are level with your knees.",
+      "step4": "Squeeze your glutes at the top, ribs down, then lower.",
+      "mistake1": "Arching your lower back at the top.",
+      "mistake2": "Feet so far out the hamstrings take over."
     },
     "standing_calf_raise": {
       "name": "Standing calf raise",
       "aliases": "Calf raise, Machine calf raise",
       "cue1": "Rise as high as you can.",
       "cue2": "Pause briefly at the top.",
-      "cue3": "Lower to a full stretch."
+      "cue3": "Lower to a full stretch.",
+      "step1": "Shoulders under the pads, balls of your feet on the edge.",
+      "step2": "Let your heels drop to a full stretch.",
+      "step3": "Rise as high as you can and pause briefly.",
+      "step4": "Lower slowly to the stretch.",
+      "mistake1": "Bouncing out of the bottom.",
+      "mistake2": "Short reps that skip the stretch."
     },
     "seated_calf_raise": {
       "name": "Seated calf raise",
       "aliases": "Seated calf machine",
       "cue1": "Pad sits just above your knees.",
       "cue2": "Rise as high as you can.",
-      "cue3": "Lower to a full stretch."
+      "cue3": "Lower to a full stretch.",
+      "step1": "Sit with the pad just above your knees, balls of your feet on the edge.",
+      "step2": "Let your heels drop to a full stretch.",
+      "step3": "Rise as high as you can.",
+      "step4": "Lower slowly to the stretch.",
+      "mistake1": "Bouncing out of the bottom.",
+      "mistake2": "Short reps that skip the stretch."
     },
     "close_grip_lat_pulldown": {
       "name": "Close-grip lat pulldown",
       "aliases": "Narrow-grip pulldown, V-bar pulldown",
       "cue1": "Chest up, lean back slightly.",
       "cue2": "Pull the handle to upper chest.",
-      "cue3": "Let the handle rise with control."
+      "cue3": "Let the handle rise with control.",
+      "step1": "Set the knee pad so your thighs are locked in.",
+      "step2": "Take the close-grip handle, arms straight.",
+      "step3": "Chest up, lean back slightly, pull the handle to your upper chest.",
+      "step4": "Let the handle rise with control to a full stretch.",
+      "mistake1": "Leaning far back so it becomes a row.",
+      "mistake2": "Stopping short of a full stretch at the top."
     },
     "reverse_pec_deck": {
       "name": "Reverse pec deck",
       "aliases": "Rear delt machine, Reverse machine fly",
       "cue1": "Chest against the pad.",
       "cue2": "Sweep arms back, elbows soft.",
-      "cue3": "Squeeze shoulder blades, return slowly."
+      "cue3": "Squeeze shoulder blades, return slowly.",
+      "step1": "Sit facing the pad and set the handles to their back position.",
+      "step2": "Chest against the pad, arms straight in front, elbows soft.",
+      "step3": "Sweep your arms back until they line up with your body.",
+      "step4": "Return slowly to the front.",
+      "mistake1": "Pulling with your back so your chest leaves the pad.",
+      "mistake2": "Shrugging as you sweep back."
     },
     "seated_leg_curl": {
       "name": "Seated leg curl",
       "aliases": "Seated hamstring curl",
       "cue1": "Pad sits just above your heels.",
       "cue2": "Curl heels under the seat.",
-      "cue3": "Return slowly, hips stay down."
+      "cue3": "Return slowly, hips stay down.",
+      "step1": "Set the back pad so your knees line up with the machine's pivot.",
+      "step2": "Lower pad just above your heels, thigh pad locked down.",
+      "step3": "Curl your heels under the seat.",
+      "step4": "Return slowly to straight legs.",
+      "mistake1": "Hips sliding up off the seat.",
+      "mistake2": "Letting the weight snap back."
     },
     "incline_bench_press": {
       "name": "Incline bench press",
       "aliases": "Incline barbell bench press, Incline barbell press",
       "cue1": "Bench at a low incline.",
       "cue2": "Bar touches upper chest.",
-      "cue3": "Press up, shoulder blades pinned."
+      "cue3": "Press up, shoulder blades pinned.",
+      "step1": "Set the bench to a low incline and lie back, feet flat.",
+      "step2": "Eyes under the bar, grip a little wider than shoulders, shoulder blades back.",
+      "step3": "Lower the bar with control to your upper chest.",
+      "step4": "Press up until your arms are straight, shoulder blades staying pinned.",
+      "mistake1": "Setting the bench so steep it becomes a shoulder press.",
+      "mistake2": "Bouncing the bar off your chest."
     },
     "decline_bench_press": {
       "name": "Decline bench press",
       "aliases": "Decline barbell bench press, Decline press",
       "cue1": "Feet locked, shoulder blades back.",
       "cue2": "Lower to lower chest.",
-      "cue3": "Press up, control the way down."
+      "cue3": "Press up, control the way down.",
+      "step1": "Lie on the decline bench and lock your feet under the pads.",
+      "step2": "Grip a little wider than shoulders, shoulder blades pulled back.",
+      "step3": "Lower the bar with control to your lower chest.",
+      "step4": "Press the bar up until your arms are straight.",
+      "mistake1": "Bouncing the bar off your chest.",
+      "mistake2": "Letting the bar drift toward your neck."
     },
     "close_grip_bench_press": {
       "name": "Close-grip bench press",
       "aliases": "Close grip bench, CGBP, Narrow-grip bench press",
       "cue1": "Hands just inside shoulder width.",
       "cue2": "Elbows tucked close to ribs.",
-      "cue3": "Press up, squeeze the triceps."
+      "cue3": "Press up, squeeze the triceps.",
+      "step1": "Lie on the bench with your eyes under the bar, feet flat.",
+      "step2": "Grip just inside shoulder width, shoulder blades pulled back and down.",
+      "step3": "Lower the bar to your lower chest, elbows tucked close to your ribs.",
+      "step4": "Press up and squeeze your triceps at the top.",
+      "mistake1": "A grip so narrow your wrists bend back.",
+      "mistake2": "Elbows flaring out as the bar comes down."
     },
     "smith_machine_bench_press": {
       "name": "Smith machine bench press",
       "aliases": "Smith bench press, Smith bench",
       "cue1": "Set the bench under the bar.",
       "cue2": "Lower to mid chest.",
-      "cue3": "Press straight up, lock out softly."
+      "cue3": "Press straight up, lock out softly.",
+      "step1": "Set the bench under the bar so it lines up with your mid-chest.",
+      "step2": "Lie back, feet planted, shoulder blades back, grip a little wider than shoulders.",
+      "step3": "Unrack and lower the bar to your mid-chest with control.",
+      "step4": "Press straight up until your arms are almost straight.",
+      "mistake1": "Setting the bench too far forward or back.",
+      "mistake2": "Bouncing the bar off your chest."
     },
     "smith_machine_incline_press": {
       "name": "Smith machine incline press",
       "aliases": "Incline Smith press, Smith incline bench press",
       "cue1": "Bar lines up over upper chest.",
       "cue2": "Unrack, lower with control.",
-      "cue3": "Drive up, keep shoulders down."
+      "cue3": "Drive up, keep shoulders down.",
+      "step1": "Set a low incline so the bar lines up over your upper chest.",
+      "step2": "Lie back, feet planted, shoulder blades back, grip a little wider than shoulders.",
+      "step3": "Unrack and lower the bar to your upper chest with control.",
+      "step4": "Press straight up, keeping your shoulders down.",
+      "mistake1": "Shrugging your shoulders up as you press.",
+      "mistake2": "Lifting your hips off the bench."
     },
     "incline_machine_press": {
       "name": "Incline machine press",
       "aliases": "Incline chest press machine, Incline chest press, Incline plate-loaded press",
       "cue1": "Seat height: handles at upper chest.",
       "cue2": "Press forward, shoulders down.",
-      "cue3": "Return slowly, keep tension."
+      "cue3": "Return slowly, keep tension.",
+      "step1": "Set the seat so the handles line up with your upper chest.",
+      "step2": "Sit with your back flat on the pad, shoulders down.",
+      "step3": "Press the handles forward until your arms are almost straight.",
+      "step4": "Let them return with control until your chest stretches, keeping tension.",
+      "mistake1": "Shrugging the shoulders up as you press.",
+      "mistake2": "Lifting your back off the pad."
     },
     "dumbbell_fly": {
       "name": "Dumbbell fly",
       "aliases": "Dumbbell flye, Flat dumbbell fly, Chest fly",
       "cue1": "Slight bend in the elbows.",
       "cue2": "Open wide, feel the chest stretch.",
-      "cue3": "Hug the arc back together."
+      "cue3": "Hug the arc back together.",
+      "step1": "Lie on a flat bench with the dumbbells over your chest, palms facing in.",
+      "step2": "Shoulder blades back, a slight bend in your elbows.",
+      "step3": "Open your arms wide in an arc until your chest stretches.",
+      "step4": "Bring the dumbbells back together along the same arc, squeezing your chest.",
+      "mistake1": "Bending the elbows more until it turns into a press.",
+      "mistake2": "Dropping the arms far below chest level."
     },
     "incline_dumbbell_fly": {
       "name": "Incline dumbbell fly",
       "aliases": "Incline dumbbell flye, Incline fly",
       "cue1": "Dumbbells over upper chest, palms facing.",
       "cue2": "Lower in a wide arc.",
-      "cue3": "Squeeze up, stop before touching."
+      "cue3": "Squeeze up, stop before touching.",
+      "step1": "Set a low incline, lie back, and hold the dumbbells over your upper chest.",
+      "step2": "Palms facing each other, a slight bend in your elbows.",
+      "step3": "Lower the dumbbells in a wide arc until your chest stretches.",
+      "step4": "Squeeze them back up along the arc, stopping before they touch.",
+      "mistake1": "Bending the elbows into a press.",
+      "mistake2": "Lowering the dumbbells far below chest level."
     },
     "low_to_high_cable_fly": {
       "name": "Low-to-high cable fly",
       "aliases": "Low cable fly, Upward cable fly, Low cable crossover",
       "cue1": "Start with cables low.",
       "cue2": "Sweep arms up to chin height.",
-      "cue3": "Squeeze, then lower slowly."
+      "cue3": "Squeeze, then lower slowly.",
+      "step1": "Set both pulleys at the lowest position and take a handle in each hand.",
+      "step2": "Step forward, lean slightly, soft bend in your elbows.",
+      "step3": "Sweep your hands up and together to chin height.",
+      "step4": "Lower back along the same arc until your chest stretches.",
+      "mistake1": "Bending and straightening the elbows like a press.",
+      "mistake2": "Shrugging your shoulders toward your ears."
     },
     "dumbbell_pullover": {
       "name": "Dumbbell pullover",
       "aliases": "Pullover, Bent-arm pullover",
       "cue1": "Lie across the bench, hips low.",
       "cue2": "Reach back with soft elbows.",
-      "cue3": "Pull over until above chest."
+      "cue3": "Pull over until above chest.",
+      "step1": "Lie with only your upper back across a bench, hips low, feet planted.",
+      "step2": "Hold one dumbbell with both hands over your chest, elbows soft.",
+      "step3": "Reach the dumbbell back behind your head until your lats and chest stretch.",
+      "step4": "Pull the dumbbell back up until it is above your chest.",
+      "mistake1": "Hips rising as the dumbbell goes back.",
+      "mistake2": "Bending the elbows into a triceps extension."
     },
     "diamond_push_up": {
       "name": "Diamond push-up",
       "aliases": "Close-grip push-up, Triangle push-up, Diamond pushups",
       "cue1": "Hands together under your chest.",
       "cue2": "Body in one straight line.",
-      "cue3": "Elbows brush your sides going down."
+      "cue3": "Elbows brush your sides going down.",
+      "step1": "Start in a plank with your hands together under your chest, forming a diamond.",
+      "step2": "Squeeze your glutes and abs so your body stays in one line.",
+      "step3": "Lower your chest to your hands, elbows brushing your sides.",
+      "step4": "Press up until your arms are straight, squeezing your triceps.",
+      "mistake1": "Elbows flaring out wide.",
+      "mistake2": "Hips piking up or sagging down."
     },
     "incline_push_up": {
       "name": "Incline push-up",
       "aliases": "Hands-elevated push-up, Incline pushups",
       "cue1": "Hands on a sturdy raised surface.",
       "cue2": "Body straight, core tight.",
-      "cue3": "Chest to edge, press away."
+      "cue3": "Chest to edge, press away.",
+      "step1": "Place your hands on a sturdy raised surface, a little wider than shoulders.",
+      "step2": "Step your feet back so your body forms a straight line.",
+      "step3": "Lower your chest toward the edge, elbows angled back.",
+      "step4": "Press away from the surface until your arms are straight.",
+      "mistake1": "Hips sagging toward the surface.",
+      "mistake2": "Cutting the depth short."
     },
     "decline_push_up": {
       "name": "Decline push-up",
       "aliases": "Feet-elevated push-up, Decline pushups",
       "cue1": "Feet up, hands under shoulders.",
       "cue2": "Keep hips in line.",
-      "cue3": "Lower slowly, press up hard."
+      "cue3": "Lower slowly, press up hard.",
+      "step1": "Put your feet on a bench, hands on the floor under your shoulders.",
+      "step2": "Squeeze your glutes and abs so your body forms a straight line.",
+      "step3": "Lower your chest toward the floor, elbows angled back.",
+      "step4": "Press up hard until your arms are straight.",
+      "mistake1": "Hips sagging toward the floor.",
+      "mistake2": "Cutting the depth short."
     },
     "deadlift": {
       "name": "Deadlift",
       "aliases": "Conventional deadlift, Barbell deadlift",
       "cue1": "Bar over midfoot, back flat.",
       "cue2": "Push the floor away.",
-      "cue3": "Lock hips, lower with control."
+      "cue3": "Lock hips, lower with control.",
+      "step1": "Stand with the bar over your midfoot, feet about hip-width apart.",
+      "step2": "Hinge down and grip the bar outside your legs, back flat, chest up.",
+      "step3": "Push the floor away, keeping the bar close as it passes your knees.",
+      "step4": "Lock out your hips and knees, then lower the bar back with control.",
+      "mistake1": "Rounding the back as the bar leaves the floor.",
+      "mistake2": "Yanking the bar off the floor."
     },
     "trap_bar_deadlift": {
       "name": "Trap bar deadlift",
       "aliases": "Hex bar deadlift, Trap-bar deadlift",
       "cue1": "Stand centered inside the bar.",
       "cue2": "Chest up, push through feet.",
-      "cue3": "Stand tall, set it down."
+      "cue3": "Stand tall, set it down.",
+      "step1": "Stand centered inside the bar, feet hip-width.",
+      "step2": "Hinge down and grip the handles, chest up, back flat.",
+      "step3": "Push the floor away through your feet and stand tall.",
+      "step4": "Hinge back and set the bar down on the floor.",
+      "mistake1": "Shooting your hips up before your chest.",
+      "mistake2": "Rounding your back as the bar leaves the floor."
     },
     "sumo_deadlift": {
       "name": "Sumo deadlift",
       "aliases": "Barbell sumo deadlift",
       "cue1": "Wide stance, toes turned out.",
       "cue2": "Knees track over your toes.",
-      "cue3": "Pull slack out, then stand."
+      "cue3": "Pull slack out, then stand.",
+      "step1": "Stand with a wide stance, toes turned out, bar over midfoot.",
+      "step2": "Grip the bar inside your knees, chest up, lats tight.",
+      "step3": "Pull the slack out, push the floor apart, and stand.",
+      "step4": "Squeeze your glutes at the top, then lower the bar back down.",
+      "mistake1": "Letting your knees cave in as you pull.",
+      "mistake2": "Shooting your hips up before the bar moves."
     },
     "rack_pull": {
       "name": "Rack pull",
       "aliases": "Rack deadlift, Block pull",
       "cue1": "Bar at knee height, lats tight.",
       "cue2": "Drive hips forward to stand.",
-      "cue3": "Lower along your thighs."
+      "cue3": "Lower along your thighs.",
+      "step1": "Set the bar on the rack at knee height and stand close.",
+      "step2": "Grip just outside your legs, chest up, squeeze your lats.",
+      "step3": "Drive your hips forward and stand tall with the bar.",
+      "step4": "Lower it along your thighs back to the rack.",
+      "mistake1": "Rounding your upper back as you pull.",
+      "mistake2": "Leaning back at the top."
     },
     "chin_up": {
       "name": "Chin-up",
       "aliases": "Chin up, Underhand pull-up, Chinups",
       "cue1": "Palms facing you, shoulder-width grip.",
       "cue2": "Pull chest toward the bar.",
-      "cue3": "Lower all the way, controlled."
+      "cue3": "Lower all the way, controlled.",
+      "step1": "Grip the bar with your palms facing you, about shoulder-width apart.",
+      "step2": "Hang with arms long, shoulders pulled down, legs together.",
+      "step3": "Pull your chest toward the bar, driving your elbows down.",
+      "step4": "Lower all the way to straight arms with control.",
+      "mistake1": "Kipping or swinging to get over the bar.",
+      "mistake2": "Cutting the bottom short and never fully hanging."
     },
     "single_arm_lat_pulldown": {
       "name": "Single-arm lat pulldown",
       "aliases": "One-arm lat pulldown, Single-arm pulldown",
       "cue1": "Lean back slightly, chest tall.",
       "cue2": "Pull elbow down to your side.",
-      "cue3": "Let the arm rise slowly."
+      "cue3": "Let the arm rise slowly.",
+      "step1": "Set the thigh pad and sit facing the stack, one handle in hand.",
+      "step2": "Lean back slightly, chest tall, ribs down, free hand on your thigh.",
+      "step3": "Pull your elbow down to your side, driving with your lat.",
+      "step4": "Let the arm rise back up until your lat stretches.",
+      "mistake1": "Swinging your torso to pull the handle down.",
+      "mistake2": "Pulling with your biceps instead of your elbow."
     },
     "straight_arm_pulldown": {
       "name": "Straight-arm pulldown",
       "aliases": "Straight arm lat pulldown, Cable pullover, Lat pushdown, Stiff-arm pulldown",
       "cue1": "Arms nearly straight, hinge slightly.",
       "cue2": "Sweep the bar to thighs.",
-      "cue3": "Return slowly, feel the lats."
+      "cue3": "Return slowly, feel the lats.",
+      "step1": "Set the pulley high and attach a bar or rope.",
+      "step2": "Step back, hinge slightly, arms nearly straight, hands about shoulder-width.",
+      "step3": "Sweep the bar down to your thighs, arms staying long.",
+      "step4": "Return up with control until your lats stretch.",
+      "mistake1": "Bending the elbows and pressing down.",
+      "mistake2": "Swinging your torso to drive the weight down."
     },
     "high_row": {
       "name": "Plate-loaded high row",
       "aliases": "High row, Hammer Strength high row, Iso-lateral high row",
       "cue1": "Chest against the pad.",
       "cue2": "Pull elbows back and down.",
-      "cue3": "Pause, then return slowly."
+      "cue3": "Pause, then return slowly.",
+      "step1": "Set the seat so your chest rests on the pad, handles in reach.",
+      "step2": "Grip the handles, shoulders down, arms long.",
+      "step3": "Pull your elbows back and down, squeezing your upper back.",
+      "step4": "Pause, then let the handles return until your back stretches.",
+      "mistake1": "Leaning back to heave the handles.",
+      "mistake2": "Shrugging your shoulders toward your ears."
     },
     "pendlay_row": {
       "name": "Pendlay row",
       "aliases": "Dead-stop barbell row",
       "cue1": "Torso flat, bar resting on floor.",
       "cue2": "Snap the bar to lower chest.",
-      "cue3": "Set it down each rep."
+      "cue3": "Set it down each rep.",
+      "step1": "Stand with the bar over midfoot and hinge until your torso is flat.",
+      "step2": "Grip a little wider than shoulders, arms straight, bar resting on the floor.",
+      "step3": "Pull the bar hard to your lower chest, torso still.",
+      "step4": "Lower it back to the floor and reset each time.",
+      "mistake1": "Straightening your torso to heave the bar up.",
+      "mistake2": "Starting with a rounded back."
     },
     "dumbbell_row": {
       "name": "Bent-over dumbbell row",
       "aliases": "Two-arm dumbbell row, Bent over dumbbell row",
       "cue1": "Hinge forward, back flat.",
       "cue2": "Pull elbow toward your hip.",
-      "cue3": "Lower until the arm stretches."
+      "cue3": "Lower until the arm stretches.",
+      "step1": "Hinge forward at the hips with a dumbbell in each hand, back flat.",
+      "step2": "Let the dumbbells hang under your shoulders, knees soft.",
+      "step3": "Pull your elbows toward your hips, squeezing your back.",
+      "step4": "Lower until your arms stretch fully, torso staying still.",
+      "mistake1": "Standing up to heave the weights.",
+      "mistake2": "Rounding the back as you lower."
     },
     "incline_dumbbell_row": {
       "name": "Chest-supported dumbbell row",
       "aliases": "Incline dumbbell row, Incline bench row, Dumbbell seal row",
       "cue1": "Chest on the pad, dumbbells hanging.",
       "cue2": "Pull elbows up and back.",
-      "cue3": "Squeeze, then lower with control."
+      "cue3": "Squeeze, then lower with control.",
+      "step1": "Set the bench to a low incline and lie chest down on it.",
+      "step2": "Let the dumbbells hang straight down, feet planted on the floor.",
+      "step3": "Pull your elbows up and back, squeezing your shoulder blades together.",
+      "step4": "Lower with control until your arms stretch fully.",
+      "mistake1": "Lifting the chest off the pad to heave the weights.",
+      "mistake2": "Shrugging the shoulders instead of pulling the elbows."
     },
     "single_arm_cable_row": {
       "name": "Single-arm cable row",
       "aliases": "One-arm seated cable row, Single-arm seated row",
       "cue1": "Sit tall, ribs stacked.",
       "cue2": "Row to your waist.",
-      "cue3": "Reach forward, no twisting."
+      "cue3": "Reach forward, no twisting.",
+      "step1": "Set the pulley at waist height and sit facing the stack.",
+      "step2": "Sit tall, lean back a little, torso locked, handle in one hand.",
+      "step3": "Row the handle to your waist, elbow close to your side.",
+      "step4": "Extend your arm with control until your back stretches, torso upright.",
+      "mistake1": "Twisting your torso to pull the handle.",
+      "mistake2": "Reaching forward past upright to stretch."
     },
     "inverted_row": {
       "name": "Inverted row",
       "aliases": "Body row, Australian pull-up, Bodyweight row",
       "cue1": "Body straight like a plank.",
       "cue2": "Pull chest up to the bar.",
-      "cue3": "Lower until arms are straight."
+      "cue3": "Lower until arms are straight.",
+      "step1": "Set the bar at waist height and lie under it, hands just outside shoulders.",
+      "step2": "Hang with arms straight, heels on the floor, body like a plank.",
+      "step3": "Pull your chest up to the bar, squeezing your shoulder blades.",
+      "step4": "Lower with control until your arms are straight.",
+      "mistake1": "Hips sagging toward the floor.",
+      "mistake2": "Craning the neck toward the bar."
     },
     "barbell_shrug": {
       "name": "Barbell shrug",
       "aliases": "Shrug, Shrugs, Trap shrug",
       "cue1": "Hold the bar at thigh level.",
       "cue2": "Lift shoulders straight up.",
-      "cue3": "Lower slowly, don't roll."
+      "cue3": "Lower slowly, don't roll.",
+      "step1": "Stand with the bar in front of your thighs, hands just outside your hips.",
+      "step2": "Arms long, chest up, bar close to your body.",
+      "step3": "Lift your shoulders straight up toward your ears and squeeze at the top.",
+      "step4": "Lower the bar with control to a full stretch.",
+      "mistake1": "Rolling the shoulders in circles.",
+      "mistake2": "Bending the elbows to help lift the bar."
     },
     "dumbbell_shrug": {
       "name": "Dumbbell shrug",
       "aliases": "DB shrug",
       "cue1": "Dumbbells at your sides, arms long.",
       "cue2": "Shrug toward your ears.",
-      "cue3": "Hold briefly, lower with control."
+      "cue3": "Hold briefly, lower with control.",
+      "step1": "Stand holding a dumbbell in each hand at your sides, arms long.",
+      "step2": "Chest up, shoulders relaxed down, dumbbells close to your thighs.",
+      "step3": "Shrug your shoulders straight up toward your ears.",
+      "step4": "Squeeze at the top, then lower with control to a full stretch.",
+      "mistake1": "Rolling the shoulders forward or back.",
+      "mistake2": "Bending the elbows to lift the weights."
     },
     "back_extension": {
       "name": "Back extension",
       "aliases": "Hyperextension, Hyperextensions, 45-degree back extension, Roman chair back extension",
       "cue1": "Pad at hips, body straight.",
       "cue2": "Hinge down, back flat.",
-      "cue3": "Rise until body is level."
+      "cue3": "Rise until body is level.",
+      "step1": "Set the pad just below your hips and lock your feet in.",
+      "step2": "Cross your arms on your chest and hold your body in a straight line.",
+      "step3": "Hinge forward at the hips with a flat back until your hamstrings stretch.",
+      "step4": "Squeeze your glutes and rise until your body is level.",
+      "mistake1": "Rounding the back as you lower.",
+      "mistake2": "Rising past level and arching the lower back."
     },
     "good_morning": {
       "name": "Good morning",
       "aliases": "Barbell good morning, Good mornings",
       "cue1": "Bar on upper back, soft knees.",
       "cue2": "Push hips back, back flat.",
-      "cue3": "Squeeze glutes to stand."
+      "cue3": "Squeeze glutes to stand.",
+      "step1": "Set the bar on your upper back, hands wide, knees soft.",
+      "step2": "Chest up, shoulder blades pinched together, feet about shoulder-width.",
+      "step3": "Push your hips back and hinge forward with a flat back.",
+      "step4": "Squeeze your glutes and drive your hips forward to stand.",
+      "mistake1": "Rounding the back as you bend.",
+      "mistake2": "Squatting down instead of pushing the hips back."
     },
     "arnold_press": {
       "name": "Arnold press",
       "aliases": "Arnold dumbbell press, Arnold shoulder press",
       "cue1": "Start with palms facing you.",
       "cue2": "Rotate palms as you press.",
-      "cue3": "Reverse the turn on the way down."
+      "cue3": "Reverse the turn on the way down.",
+      "step1": "Sit upright with a dumbbell in each hand at chin height, palms facing you.",
+      "step2": "Elbows in front of your ribs, back firm against the pad.",
+      "step3": "Press overhead while rotating your palms to face forward.",
+      "step4": "Lower back to chin height, turning your palms in again.",
+      "mistake1": "Skipping the rotation and pressing straight up.",
+      "mistake2": "Leaning back to push the weights up."
     },
     "machine_shoulder_press": {
       "name": "Machine shoulder press",
       "aliases": "Shoulder press machine, Seated machine shoulder press, Plate-loaded shoulder press",
       "cue1": "Seat set so handles meet shoulders.",
       "cue2": "Press up, ribs down.",
-      "cue3": "Lower slowly, no bouncing."
+      "cue3": "Lower slowly, no bouncing.",
+      "step1": "Set the seat so the handles line up with your shoulders.",
+      "step2": "Sit with your back on the pad, ribs down, feet planted.",
+      "step3": "Press the handles up until your arms are almost straight.",
+      "step4": "Lower until the handles are back at shoulder level.",
+      "mistake1": "Arching your back to push the handles up.",
+      "mistake2": "Bouncing the handles at the bottom."
     },
     "smith_machine_shoulder_press": {
       "name": "Smith machine shoulder press",
       "aliases": "Smith shoulder press, Smith overhead press",
       "cue1": "Bar starts at chin height.",
       "cue2": "Press straight overhead.",
-      "cue3": "Lower to chin, stay tight."
+      "cue3": "Lower to chin, stay tight.",
+      "step1": "Set an upright bench inside the bar so it starts at chin height.",
+      "step2": "Sit tall, grip just wider than shoulders, ribs down.",
+      "step3": "Unrack and press the bar straight overhead.",
+      "step4": "Lower it back to chin height, staying tight.",
+      "mistake1": "Arching your back to press.",
+      "mistake2": "Sitting so far forward that the bar path fights you."
     },
     "push_press": {
       "name": "Push press",
       "aliases": "Barbell push press",
       "cue1": "Quarter dip, chest tall.",
       "cue2": "Drive legs, punch bar up.",
-      "cue3": "Catch it, lower under control."
+      "cue3": "Catch it, lower under control.",
+      "step1": "Rack the bar on your front shoulders, grip just outside them.",
+      "step2": "Stand tall, feet shoulder-width, elbows slightly in front of the bar.",
+      "step3": "Dip your knees a little, then drive up and punch the bar overhead.",
+      "step4": "Lock out over your head, then lower the bar to your shoulders.",
+      "mistake1": "Dipping forward onto your toes.",
+      "mistake2": "Skipping the leg drive and pressing with the arms only."
     },
     "landmine_press": {
       "name": "Landmine press",
       "aliases": "Single-arm landmine press, Half-kneeling landmine press",
       "cue1": "Hold the bar end at shoulder.",
       "cue2": "Press up and slightly forward.",
-      "cue3": "Lower slowly along the same path."
+      "cue3": "Lower slowly along the same path.",
+      "step1": "Wedge the bar end into a corner or landmine base and face it.",
+      "step2": "Hold the bar end at your shoulder, staggered stance, ribs down.",
+      "step3": "Press up and slightly forward until your arm is straight.",
+      "step4": "Lower back to your shoulder along the same path.",
+      "mistake1": "Leaning back to push the bar up.",
+      "mistake2": "Letting the bar drift away from your shoulder."
     },
     "front_raise": {
       "name": "Front raise",
       "aliases": "Dumbbell front raise, Front delt raise, Front raises",
       "cue1": "Dumbbells in front of thighs.",
       "cue2": "Lift to shoulder height.",
-      "cue3": "Lower slowly, don't swing."
+      "cue3": "Lower slowly, don't swing.",
+      "step1": "Stand holding a dumbbell in each hand in front of your thighs.",
+      "step2": "Chest up, ribs down, a soft bend in your elbows.",
+      "step3": "Raise the dumbbells straight forward to shoulder height.",
+      "step4": "Lower with control back to your thighs, without swinging.",
+      "mistake1": "Leaning back to swing the weights up.",
+      "mistake2": "Lifting the dumbbells higher than shoulder height."
     },
     "cable_front_raise": {
       "name": "Cable front raise",
       "aliases": "Front cable raise",
       "cue1": "Face away from the cable.",
       "cue2": "Raise the handle to eye level.",
-      "cue3": "Return slowly, keep tension."
+      "cue3": "Return slowly, keep tension.",
+      "step1": "Set the pulley low and attach a handle or rope.",
+      "step2": "Face away from the stack and hold the handle in front of your thighs.",
+      "step3": "Raise the handle straight up to eye level, arm nearly straight.",
+      "step4": "Lower with control, keeping tension on the cable.",
+      "mistake1": "Leaning back to swing the handle up.",
+      "mistake2": "Letting the weight stack rest between reps."
     },
     "machine_lateral_raise": {
       "name": "Machine lateral raise",
       "aliases": "Lateral raise machine, Side raise machine",
       "cue1": "Elbows against the pads.",
       "cue2": "Lift out to the sides.",
-      "cue3": "Lower slowly, don't shrug."
+      "cue3": "Lower slowly, don't shrug.",
+      "step1": "Set the seat so your elbows line up with the pivot.",
+      "step2": "Sit tall and press your elbows or forearms against the pads.",
+      "step3": "Lift your arms out to the sides until they reach shoulder height.",
+      "step4": "Lower with control without letting the stack rest.",
+      "mistake1": "Shrugging the shoulders to lift.",
+      "mistake2": "Pushing with your hands instead of your elbows."
     },
     "upright_row": {
       "name": "Upright row",
       "aliases": "Barbell upright row, EZ-bar upright row",
       "cue1": "Hands about shoulder-width apart.",
       "cue2": "Pull elbows up, bar close.",
-      "cue3": "Stop at chest height."
+      "cue3": "Stop at chest height.",
+      "step1": "Stand tall holding the bar in front of your thighs.",
+      "step2": "Grip about shoulder-width apart, arms straight, bar touching your thighs.",
+      "step3": "Pull your elbows up and out, keeping the bar close to your body.",
+      "step4": "Stop at chest height, then lower the bar with control.",
+      "mistake1": "Pulling with your hands so the elbows trail.",
+      "mistake2": "Swinging your hips to pop the bar up."
     },
     "cable_rear_delt_fly": {
       "name": "Cable rear delt fly",
       "aliases": "Reverse cable fly, Cable reverse fly, Cable rear delt raise",
       "cue1": "Cross cables, arms slightly bent.",
       "cue2": "Pull hands out and back.",
-      "cue3": "Squeeze rear shoulders, return slowly."
+      "cue3": "Squeeze rear shoulders, return slowly.",
+      "step1": "Set both pulleys at shoulder height and cross the cables.",
+      "step2": "Cross your arms and take each handle in the opposite hand, elbows slightly bent.",
+      "step3": "Pull your hands out and back in a wide arc.",
+      "step4": "Squeeze your rear shoulders, then let your arms return with control.",
+      "mistake1": "Bending the elbows into a row.",
+      "mistake2": "Shrugging the shoulders up."
     },
     "ez_bar_curl": {
       "name": "EZ-bar curl",
       "aliases": "EZ bar curl, EZ curl, Cambered bar curl",
       "cue1": "Grip the angled parts of the bar.",
       "cue2": "Elbows pinned to your sides.",
-      "cue3": "Curl up, lower slowly."
+      "cue3": "Curl up, lower slowly.",
+      "step1": "Hold the angled grips of the bar, palms up, standing tall.",
+      "step2": "Pin your elbows to your sides, chest up, arms long.",
+      "step3": "Curl the bar up toward your shoulders, squeezing your biceps.",
+      "step4": "Lower with control until your arms are straight.",
+      "mistake1": "Swinging the hips to throw the bar up.",
+      "mistake2": "Elbows drifting forward."
     },
     "preacher_curl": {
       "name": "Preacher curl",
       "aliases": "EZ-bar preacher curl, Scott curl, Barbell preacher curl",
       "cue1": "Armpits snug on the pad.",
       "cue2": "Curl up, don't lift shoulders.",
-      "cue3": "Lower until arms nearly straight."
+      "cue3": "Lower until arms nearly straight.",
+      "step1": "Set the seat so your armpits rest snug at the top of the pad.",
+      "step2": "Rest your upper arms on the pad and grip the bar.",
+      "step3": "Curl the bar up without lifting your shoulders.",
+      "step4": "Lower until your arms are nearly straight.",
+      "mistake1": "Rocking the shoulders back to finish the curl.",
+      "mistake2": "Bouncing out of the bottom."
     },
     "machine_preacher_curl": {
       "name": "Machine preacher curl",
       "aliases": "Biceps curl machine, Machine curl, Machine biceps curl",
       "cue1": "Adjust seat so arms rest flat.",
       "cue2": "Curl handles up smoothly.",
-      "cue3": "Return slowly, don't drop."
+      "cue3": "Return slowly, don't drop.",
+      "step1": "Set the seat so your armpits sit at the top of the pad.",
+      "step2": "Rest your upper arms flat on the pad and grip the handles.",
+      "step3": "Curl the handles up until your biceps are fully squeezed.",
+      "step4": "Lower until your arms are almost straight, keeping tension.",
+      "mistake1": "Lifting your elbows off the pad.",
+      "mistake2": "Dropping the handles fast at the bottom."
     },
     "incline_dumbbell_curl": {
       "name": "Incline dumbbell curl",
       "aliases": "Incline curl, Incline DB curl",
       "cue1": "Lie back, arms hang behind.",
       "cue2": "Curl without moving elbows forward.",
-      "cue3": "Stretch fully at the bottom."
+      "cue3": "Stretch fully at the bottom.",
+      "step1": "Set the bench to a low incline and sit back holding two dumbbells.",
+      "step2": "Let your arms hang straight down behind your body, palms forward.",
+      "step3": "Curl the dumbbells up without moving your elbows forward.",
+      "step4": "Lower to a full stretch at the bottom.",
+      "mistake1": "Elbows swinging forward during the curl.",
+      "mistake2": "Cutting the stretch short at the bottom."
     },
     "concentration_curl": {
       "name": "Concentration curl",
       "aliases": "Seated concentration curl",
       "cue1": "Elbow braced against inner thigh.",
       "cue2": "Curl up, rotate pinky out.",
-      "cue3": "Lower slowly to full stretch."
+      "cue3": "Lower slowly to full stretch.",
+      "step1": "Sit on a bench with your feet wide and a dumbbell in one hand.",
+      "step2": "Brace the back of your upper arm against your inner thigh, arm hanging straight.",
+      "step3": "Curl the dumbbell up, rotating your pinky outward as you rise.",
+      "step4": "Lower with control to a full stretch at the bottom.",
+      "mistake1": "Lifting the elbow off your thigh.",
+      "mistake2": "Rocking your torso to swing the weight."
     },
     "cable_curl": {
       "name": "Cable curl",
       "aliases": "Cable biceps curl, Straight bar cable curl, Cable bicep curl",
       "cue1": "Stand close, elbows at sides.",
       "cue2": "Curl handle to shoulders.",
-      "cue3": "Lower smoothly, keep cable taut."
+      "cue3": "Lower smoothly, keep cable taut.",
+      "step1": "Set the pulley low and attach a straight bar or handle.",
+      "step2": "Stand close to the stack, elbows at your sides, chest up.",
+      "step3": "Curl the handle up to your shoulders, squeezing your biceps.",
+      "step4": "Lower smoothly to straight arms, keeping the cable taut.",
+      "mistake1": "Swinging your torso to throw the weight up.",
+      "mistake2": "Elbows drifting forward."
     },
     "bayesian_curl": {
       "name": "Bayesian cable curl",
       "aliases": "Bayesian curl, Behind-the-body cable curl",
       "cue1": "Face away, arm behind your body.",
       "cue2": "Curl forward, elbow stays back.",
-      "cue3": "Lower slowly into the stretch."
+      "cue3": "Lower slowly into the stretch.",
+      "step1": "Set the pulley low, clip on one handle, and face away from the stack.",
+      "step2": "Step forward in a staggered stance so your arm trails behind your body.",
+      "step3": "Curl the handle forward, elbow staying behind you, until your biceps squeeze.",
+      "step4": "Lower back to a full stretch with the arm behind you.",
+      "mistake1": "Elbow drifting forward as you curl.",
+      "mistake2": "Leaning forward to help the handle up."
     },
     "spider_curl": {
       "name": "Spider curl",
       "aliases": "Dumbbell spider curl, Prone incline curl",
       "cue1": "Chest on an incline bench.",
       "cue2": "Arms hang straight down.",
-      "cue3": "Curl up, squeeze, lower slowly."
+      "cue3": "Curl up, squeeze, lower slowly.",
+      "step1": "Set a bench at a steep incline and lie chest down on it.",
+      "step2": "Let your arms hang straight down holding the dumbbells, palms forward.",
+      "step3": "Curl the dumbbells up, keeping your upper arms vertical.",
+      "step4": "Squeeze at the top, then lower until your arms are straight.",
+      "mistake1": "Swinging the shoulders back to lift.",
+      "mistake2": "Shortening the stretch at the bottom."
     },
     "rope_hammer_curl": {
       "name": "Rope hammer curl",
       "aliases": "Cable rope hammer curl, Cable hammer curl",
       "cue1": "Palms face each other.",
       "cue2": "Curl rope up, elbows still.",
-      "cue3": "Spread the rope at the top."
+      "cue3": "Spread the rope at the top.",
+      "step1": "Attach the rope to the low pulley and face the stack.",
+      "step2": "Hold the rope with palms facing each other, elbows at your sides.",
+      "step3": "Curl the rope up, keeping your elbows still.",
+      "step4": "Spread the ends apart at the top, then lower with control.",
+      "mistake1": "Elbows drifting forward as you curl.",
+      "mistake2": "Leaning back to swing the rope up."
     },
     "wrist_curl": {
       "name": "Wrist curl",
       "aliases": "Barbell wrist curl, Forearm curl, Wrist curls",
       "cue1": "Forearms on thighs, wrists hanging off.",
       "cue2": "Curl wrists up, slowly.",
-      "cue3": "Lower until the bar rolls to fingers."
+      "cue3": "Lower until the bar rolls to fingers.",
+      "step1": "Sit on a bench holding the bar with palms up.",
+      "step2": "Rest your forearms on your thighs, wrists hanging off your knees.",
+      "step3": "Curl your wrists up, lifting the bar as high as you can.",
+      "step4": "Lower until the bar rolls down to your fingertips.",
+      "mistake1": "Lifting the forearms off your thighs.",
+      "mistake2": "Cutting the range short at the bottom."
     },
     "skull_crusher": {
       "name": "Skull crusher",
       "aliases": "Lying triceps extension, EZ-bar skull crusher, Lying French press, Skullcrusher",
       "cue1": "Lie back, bar over forehead.",
       "cue2": "Bend only at the elbows.",
-      "cue3": "Press up, upper arms still."
+      "cue3": "Press up, upper arms still.",
+      "step1": "Lie back on a bench, arms straight with the bar above your chest.",
+      "step2": "Grip about shoulder-width, upper arms angled slightly back, elbows pointing up.",
+      "step3": "Bend only at the elbows to lower the bar toward your forehead.",
+      "step4": "Press back up until your arms are straight, upper arms still.",
+      "mistake1": "Letting your elbows flare wide.",
+      "mistake2": "Swinging the upper arms to turn it into a press."
     },
     "dumbbell_overhead_triceps_extension": {
       "name": "Dumbbell overhead triceps extension",
       "aliases": "Overhead dumbbell extension, Seated dumbbell triceps extension, Dumbbell overhead extension",
       "cue1": "Hold one dumbbell overhead, both hands.",
       "cue2": "Lower behind head, elbows in.",
-      "cue3": "Extend up, ribs down."
+      "cue3": "Extend up, ribs down.",
+      "step1": "Sit or stand holding one dumbbell overhead with both hands, arms straight.",
+      "step2": "Elbows pointing forward and close to your ears, ribs down.",
+      "step3": "Lower the dumbbell behind your head by bending only at the elbows.",
+      "step4": "Extend your arms back up until your triceps squeeze.",
+      "mistake1": "Elbows flaring out to the sides.",
+      "mistake2": "Arching the lower back as you press."
     },
     "single_arm_pushdown": {
       "name": "Single-arm cable pushdown",
       "aliases": "One-arm pushdown, Single-arm triceps pushdown",
       "cue1": "Elbow tucked at your side.",
       "cue2": "Push down until arm is straight.",
-      "cue3": "Let the handle rise slowly."
+      "cue3": "Let the handle rise slowly.",
+      "step1": "Set the pulley high, stand close to the stack, handle in one hand.",
+      "step2": "Tuck your elbow at your side, lean forward slightly.",
+      "step3": "Push the handle down until your arm is fully straight.",
+      "step4": "Let the handle rise with control, elbow staying put.",
+      "mistake1": "Letting your elbow drift forward and back.",
+      "mistake2": "Leaning over the handle to push it down."
     },
     "triceps_kickback": {
       "name": "Triceps kickback",
       "aliases": "Dumbbell kickback, Tricep kickback, Kickbacks",
       "cue1": "Hinge forward, upper arm tight.",
       "cue2": "Extend the arm straight back.",
-      "cue3": "Squeeze, then bend slowly."
+      "cue3": "Squeeze, then bend slowly.",
+      "step1": "Hold a dumbbell, hinge forward with a flat back, free hand on a bench.",
+      "step2": "Pin your upper arm against your side, elbow bent.",
+      "step3": "Extend your arm straight back until it is fully straight.",
+      "step4": "Squeeze your triceps, then bend the elbow with control.",
+      "mistake1": "Swinging the upper arm to throw the weight back.",
+      "mistake2": "Letting the elbow drop so the upper arm falls away."
     },
     "triceps_extension_machine": {
       "name": "Triceps extension machine",
       "aliases": "Machine triceps extension, Seated triceps machine",
       "cue1": "Seat so elbows line up.",
       "cue2": "Press handles until arms straighten.",
-      "cue3": "Return slowly, stay seated tall."
+      "cue3": "Return slowly, stay seated tall.",
+      "step1": "Adjust the seat until the pivot sits level with your elbows.",
+      "step2": "Sit tall with your back on the pad, upper arms on the support.",
+      "step3": "Press the handles until your arms are fully straight.",
+      "step4": "Let them return with control until your triceps stretch.",
+      "mistake1": "Lifting your elbows off the support.",
+      "mistake2": "Leaning forward over the handles."
     },
     "bench_dip": {
       "name": "Bench dip",
       "aliases": "Bench dips, Triceps bench dip",
       "cue1": "Hands on bench, hips close.",
       "cue2": "Lower until elbows form a right angle.",
-      "cue3": "Press up, elbows pointing back."
+      "cue3": "Press up, elbows pointing back.",
+      "step1": "Sit on the bench edge with your hands beside your hips, fingers forward.",
+      "step2": "Slide your hips off the bench, feet out in front, elbows pointing back.",
+      "step3": "Lower your body until your elbows form a right angle.",
+      "step4": "Press up through your palms until your arms are straight.",
+      "mistake1": "Hips drifting far away from the bench.",
+      "mistake2": "Elbows flaring out to the sides."
     },
     "machine_dip": {
       "name": "Machine dip",
       "aliases": "Seated dip machine, Triceps dip machine, Assisted dip",
       "cue1": "Seat set, chest slightly forward.",
       "cue2": "Press handles down smoothly.",
-      "cue3": "Return slowly, shoulders down."
+      "cue3": "Return slowly, shoulders down.",
+      "step1": "Set the seat so the handles sit at your lower chest.",
+      "step2": "Grip the handles, chest slightly forward, shoulders down and back.",
+      "step3": "Press the handles down until your arms are almost straight.",
+      "step4": "Let them rise with control until your chest stretches.",
+      "mistake1": "Shrugging your shoulders up as you press.",
+      "mistake2": "Letting the handles snap back up."
     },
     "front_squat": {
       "name": "Front squat",
       "aliases": "Barbell front squat",
       "cue1": "Elbows high, bar on shoulders.",
       "cue2": "Sit straight down.",
-      "cue3": "Drive up, chest tall."
+      "cue3": "Drive up, chest tall.",
+      "step1": "Rest the bar on your front shoulders, fingertips under it, elbows high.",
+      "step2": "Feet about shoulder-width, toes slightly out, chest tall.",
+      "step3": "Sit straight down between your knees, keeping your torso upright.",
+      "step4": "Drive up through your whole foot, chest staying tall.",
+      "mistake1": "Elbows dropping so the bar rolls forward.",
+      "mistake2": "Torso folding forward at the bottom."
     },
     "smith_machine_squat": {
       "name": "Smith machine squat",
       "aliases": "Smith squat",
       "cue1": "Feet slightly forward of the bar.",
       "cue2": "Sit back and down.",
-      "cue3": "Stand up, don't lock hard."
+      "cue3": "Stand up, don't lock hard.",
+      "step1": "Set the bar at upper chest height and step under it.",
+      "step2": "Place feet slightly forward of the bar, shoulder-width, bar on your upper back.",
+      "step3": "Unrack, then sit back and down as deep as you can control.",
+      "step4": "Drive through your whole foot to stand, without locking hard.",
+      "mistake1": "Placing feet directly under the bar, so your knees travel far forward.",
+      "mistake2": "Heels lifting off the floor."
     },
     "goblet_squat": {
       "name": "Goblet squat",
       "aliases": "Dumbbell goblet squat, Kettlebell goblet squat",
       "cue1": "Hold dumbbell tight at chest.",
       "cue2": "Knees out, sit between legs.",
-      "cue3": "Stand up, chest proud."
+      "cue3": "Stand up, chest proud.",
+      "step1": "Hold one dumbbell upright against your chest, elbows pointing down.",
+      "step2": "Feet a little wider than shoulders, toes turned slightly out.",
+      "step3": "Sit down between your legs, knees tracking out over your toes.",
+      "step4": "Stand up through your whole foot, chest proud.",
+      "mistake1": "Heels lifting off the floor.",
+      "mistake2": "Chest dropping and the weight drifting forward."
     },
     "single_leg_press": {
       "name": "Single-leg press",
       "aliases": "One-leg press, Single leg leg press",
       "cue1": "One foot centered on platform.",
       "cue2": "Lower until knee bends deep.",
-      "cue3": "Push through whole foot."
+      "cue3": "Push through whole foot.",
+      "step1": "Sit in the machine, back flat, one foot centered on the platform.",
+      "step2": "Keep your hips square and flat on the seat.",
+      "step3": "Lower the platform until your knee bends deep, heel down.",
+      "step4": "Push through your whole foot to extend your leg.",
+      "mistake1": "Hips lifting or rolling off the seat.",
+      "mistake2": "Letting your knee cave in as you push."
     },
     "dumbbell_lunge": {
       "name": "Dumbbell lunge",
       "aliases": "Lunge, Lunges, Forward lunge, Static lunge",
       "cue1": "Step out, torso upright.",
       "cue2": "Lower back knee toward floor.",
-      "cue3": "Push off front foot."
+      "cue3": "Push off front foot.",
+      "step1": "Stand tall with a dumbbell in each hand, arms at your sides.",
+      "step2": "Take a long step forward, torso upright.",
+      "step3": "Lower your back knee toward the floor, front shin near vertical.",
+      "step4": "Push off your front foot to stand and return to the start.",
+      "mistake1": "Taking steps too short to keep the front shin upright.",
+      "mistake2": "Torso leaning forward as you lower."
     },
     "walking_lunge": {
       "name": "Walking lunge",
       "aliases": "Dumbbell walking lunge, Walking lunges",
       "cue1": "Take long, steady steps.",
       "cue2": "Back knee drops toward floor.",
-      "cue3": "Drive through front heel."
+      "cue3": "Drive through front heel.",
+      "step1": "Hold a dumbbell in each hand, feet together, chest up.",
+      "step2": "Take a long step forward, planting your whole front foot.",
+      "step3": "Drop your back knee toward the floor.",
+      "step4": "Drive through your front heel and step the back foot through.",
+      "mistake1": "Taking short steps that load the front knee.",
+      "mistake2": "Tipping your torso forward as you step."
     },
     "reverse_lunge": {
       "name": "Reverse lunge",
       "aliases": "Dumbbell reverse lunge, Rear lunge, Reverse lunges",
       "cue1": "Step back, front shin vertical.",
       "cue2": "Lower with control.",
-      "cue3": "Push through front foot to return."
+      "cue3": "Push through front foot to return.",
+      "step1": "Stand tall holding a dumbbell in each hand at your sides.",
+      "step2": "Feet hip-width, chest up, ribs down.",
+      "step3": "Step back and lower until your back knee nears the floor.",
+      "step4": "Push through your front foot to return to standing.",
+      "mistake1": "Pushing off the back foot instead of the front.",
+      "mistake2": "Leaning your torso forward over the front leg."
     },
     "split_squat": {
       "name": "Split squat",
       "aliases": "Dumbbell split squat, Stationary split squat",
       "cue1": "Feet staggered, stay in place.",
       "cue2": "Drop straight down.",
-      "cue3": "Press up through front foot."
+      "cue3": "Press up through front foot.",
+      "step1": "Stand in a long split stance, a dumbbell in each hand.",
+      "step2": "Keep your front foot flat, torso upright, back heel lifted.",
+      "step3": "Drop straight down until your back knee nears the floor.",
+      "step4": "Press up through your front foot without shifting your feet.",
+      "mistake1": "Taking a short stance that sends the front knee far forward.",
+      "mistake2": "Rocking forward and back instead of dropping straight down."
     },
     "step_up": {
       "name": "Step-up",
       "aliases": "Dumbbell step-up, Box step-up, Step ups",
       "cue1": "Whole foot on the box.",
       "cue2": "Drive up with front leg.",
-      "cue3": "Lower slowly, don't drop."
+      "cue3": "Lower slowly, don't drop.",
+      "step1": "Stand facing a box with a dumbbell in each hand.",
+      "step2": "Place your whole foot on the box.",
+      "step3": "Drive up through the front leg until you stand tall on the box.",
+      "step4": "Step down with control, without dropping off the box.",
+      "mistake1": "Pushing off the back foot.",
+      "mistake2": "Leaning forward to drive up."
     },
     "standing_leg_curl": {
       "name": "Standing leg curl",
       "aliases": "Single-leg standing curl, Standing hamstring curl",
       "cue1": "Hips square, stay tall.",
       "cue2": "Curl heel toward glutes.",
-      "cue3": "Lower slowly, no kicking."
+      "cue3": "Lower slowly, no kicking.",
+      "step1": "Set the pad just above your heel and stand against the machine.",
+      "step2": "Hold the supports, hips square, stay tall.",
+      "step3": "Curl your heel toward your glutes.",
+      "step4": "Let the pad return with control until your leg is nearly straight.",
+      "mistake1": "Kicking the pad up with momentum.",
+      "mistake2": "Arching your lower back as you curl."
     },
     "nordic_curl": {
       "name": "Nordic hamstring curl",
       "aliases": "Nordic curl, Nordics, Nordic ham curl",
       "cue1": "Anchor heels, body straight.",
       "cue2": "Lower forward as slowly as possible.",
-      "cue3": "Catch with hands, push back."
+      "cue3": "Catch with hands, push back.",
+      "step1": "Kneel on a pad and anchor your heels under a bar or partner.",
+      "step2": "Stand tall on your knees, body straight from knees to head.",
+      "step3": "Lean forward from the knees, hips open, body in one line.",
+      "step4": "Catch yourself with your hands, then push back up to start.",
+      "mistake1": "Folding at the hips as you lower.",
+      "mistake2": "Falling forward instead of resisting the lowering."
     },
     "glute_ham_raise": {
       "name": "Glute-ham raise",
       "aliases": "GHR, Glute ham raise, Glute-ham developer raise",
       "cue1": "Hips just past the pad.",
       "cue2": "Lower torso, back neutral.",
-      "cue3": "Curl up using hamstrings."
+      "cue3": "Curl up using hamstrings.",
+      "step1": "Set the machine so your hips sit just past the pad, feet locked in.",
+      "step2": "Cross your arms on your chest, body in a straight line.",
+      "step3": "Lower your torso toward the floor, back neutral, hips fixed.",
+      "step4": "Curl yourself back up using your hamstrings and glutes.",
+      "mistake1": "Bending at the waist instead of the hips.",
+      "mistake2": "Bouncing up from the bottom with momentum."
     },
     "dumbbell_romanian_deadlift": {
       "name": "Dumbbell Romanian deadlift",
       "aliases": "DB RDL, Dumbbell RDL, Dumbbell stiff-leg deadlift",
       "cue1": "Soft knees, dumbbells near legs.",
       "cue2": "Push hips back, back flat.",
-      "cue3": "Drive hips forward to finish."
+      "cue3": "Drive hips forward to finish.",
+      "step1": "Stand with a dumbbell in each hand in front of your thighs.",
+      "step2": "Soft knees, chest up, shoulders pulled back.",
+      "step3": "Push your hips back and slide the dumbbells down your legs, back flat.",
+      "step4": "Drive your hips forward and squeeze your glutes to stand.",
+      "mistake1": "Rounding the back at the bottom.",
+      "mistake2": "Bending the knees into a squat."
     },
     "single_leg_romanian_deadlift": {
       "name": "Single-leg Romanian deadlift",
       "aliases": "Single leg RDL, One-leg RDL, Single-leg deadlift",
       "cue1": "Hinge on one leg.",
       "cue2": "Back leg reaches behind you.",
-      "cue3": "Hips square, stand tall."
+      "cue3": "Hips square, stand tall.",
+      "step1": "Stand on one leg, dumbbell in the opposite hand, soft knee.",
+      "step2": "Keep your hips square and your chest tall.",
+      "step3": "Hinge at the hip as your back leg reaches behind you.",
+      "step4": "Squeeze your glute to stand tall again.",
+      "mistake1": "Opening your hips to the side.",
+      "mistake2": "Rounding your back to reach the floor."
     },
     "cable_pull_through": {
       "name": "Cable pull-through",
       "aliases": "Pull through, Pull-through, Cable pull through",
       "cue1": "Face away, rope between legs.",
       "cue2": "Push hips back, flat back.",
-      "cue3": "Snap hips forward, squeeze glutes."
+      "cue3": "Snap hips forward, squeeze glutes.",
+      "step1": "Set the pulley low and attach a rope, then walk forward facing away.",
+      "step2": "Stand with the rope between your legs, feet wide, knees soft.",
+      "step3": "Push your hips back with a flat back until your hamstrings stretch.",
+      "step4": "Snap your hips forward and squeeze your glutes to stand tall.",
+      "mistake1": "Squatting down instead of pushing the hips back.",
+      "mistake2": "Pulling with your arms or leaning back at the top."
     },
     "kettlebell_swing": {
       "name": "Kettlebell swing",
       "aliases": "KB swing, Russian kettlebell swing, Kettlebell swings",
       "cue1": "Hike it back, hips hinge.",
       "cue2": "Snap hips, let arms float.",
-      "cue3": "Stand tall at the top."
+      "cue3": "Stand tall at the top.",
+      "step1": "Stand a bit wider than your hips, kettlebell on the floor just ahead.",
+      "step2": "Hinge back, flat back, and grab the handle with both hands.",
+      "step3": "Hike it back between your legs, then snap your hips forward.",
+      "step4": "Let your arms float it to chest height, then guide it back.",
+      "mistake1": "Squatting down instead of hinging at the hips.",
+      "mistake2": "Lifting the bell with your arms."
     },
     "glute_bridge": {
       "name": "Glute bridge",
       "aliases": "Barbell glute bridge, Hip bridge, Glute bridges",
       "cue1": "Feet flat, knees bent.",
       "cue2": "Drive hips up, squeeze glutes.",
-      "cue3": "Lower slowly, keep ribs down."
+      "cue3": "Lower slowly, keep ribs down.",
+      "step1": "Lie on your back with knees bent, feet flat, hip-width apart.",
+      "step2": "Set the bar across your hips with a pad, hands holding it steady.",
+      "step3": "Drive through your heels and lift your hips until your body is straight.",
+      "step4": "Squeeze your glutes at the top, then lower with control, ribs down.",
+      "mistake1": "Arching the lower back at the top.",
+      "mistake2": "Pushing through the toes instead of the heels."
     },
     "machine_hip_thrust": {
       "name": "Machine hip thrust",
       "aliases": "Hip thrust machine, Glute drive, Plate-loaded hip thrust",
       "cue1": "Pad low across the hips.",
       "cue2": "Push up through your heels.",
-      "cue3": "Pause at the top."
+      "cue3": "Pause at the top.",
+      "step1": "Sit with your upper back against the pad, feet flat on the floor.",
+      "step2": "Set the belt or pad low across your hips.",
+      "step3": "Drive through your heels and lift your hips until your body is straight.",
+      "step4": "Squeeze your glutes, then lower your hips with control.",
+      "mistake1": "Arching your lower back at the top.",
+      "mistake2": "Pushing through your toes instead of your heels."
     },
     "cable_kickback": {
       "name": "Cable glute kickback",
       "aliases": "Glute kickback, Cable kickback, Cable glute kickbacks",
       "cue1": "Strap on, hold the frame.",
       "cue2": "Kick back, keep back still.",
-      "cue3": "Squeeze, then return slowly."
+      "cue3": "Squeeze, then return slowly.",
+      "step1": "Set the pulley low and strap the cuff around one ankle.",
+      "step2": "Face the stack and hold the frame, torso slightly forward.",
+      "step3": "Kick your leg back and up, driving your heel toward the ceiling.",
+      "step4": "Squeeze your glute, then return with control without resting the stack.",
+      "mistake1": "Arching the lower back to swing the leg.",
+      "mistake2": "Twisting the hips open."
     },
     "hip_abduction": {
       "name": "Hip abduction machine",
       "aliases": "Abductor machine, Hip abduction, Seated hip abduction, Abductors",
       "cue1": "Sit tall, back against pad.",
       "cue2": "Push knees out wide.",
-      "cue3": "Return slowly, no slamming."
+      "cue3": "Return slowly, no slamming.",
+      "step1": "Sit with your back flat against the pad, feet on the rests.",
+      "step2": "Set the pads against the outside of your knees.",
+      "step3": "Push your knees out wide, squeezing your glutes.",
+      "step4": "Return with control until the pads almost meet, without slamming the stack.",
+      "mistake1": "Letting the weights slam together.",
+      "mistake2": "Rocking your torso to push the pads out."
     },
     "hip_adduction": {
       "name": "Hip adduction machine",
       "aliases": "Adductor machine, Hip adduction, Seated hip adduction, Adductors",
       "cue1": "Sit tall, knees on pads.",
       "cue2": "Squeeze legs together.",
-      "cue3": "Open slowly, keep control."
+      "cue3": "Open slowly, keep control.",
+      "step1": "Sit tall on the machine, back against the pad, feet on the rests.",
+      "step2": "Place the pads on the inside of your knees, legs open.",
+      "step3": "Squeeze your legs together until the pads meet.",
+      "step4": "Open back up with control until your inner thighs stretch.",
+      "mistake1": "Letting the stack drop as you open.",
+      "mistake2": "Leaning forward to push the pads."
     },
     "leg_press_calf_raise": {
       "name": "Leg press calf raise",
       "aliases": "Calf press, Calf press on leg press, Leg press calf press",
       "cue1": "Balls of feet on platform.",
       "cue2": "Push up onto your toes.",
-      "cue3": "Stretch heels low, slowly."
+      "cue3": "Stretch heels low, slowly.",
+      "step1": "Sit in the machine, back flat on the pad, legs extended.",
+      "step2": "Place the balls of your feet low on the platform, hip-width apart.",
+      "step3": "Push the platform away by rising high onto your toes.",
+      "step4": "Let your heels sink back until your calves stretch.",
+      "mistake1": "Bending the knees to help push.",
+      "mistake2": "Cutting the stretch short at the bottom."
     },
     "single_leg_calf_raise": {
       "name": "Single-leg calf raise",
       "aliases": "One-leg calf raise, Single leg calf raise",
       "cue1": "Hold something for balance.",
       "cue2": "Rise high on one foot.",
-      "cue3": "Lower heel below the step."
+      "cue3": "Lower heel below the step.",
+      "step1": "Stand on a step on one foot, ball of foot on the edge.",
+      "step2": "Hold a dumbbell in one hand and steady yourself with the other.",
+      "step3": "Rise as high as you can onto your toes.",
+      "step4": "Lower your heel below the step until your calf stretches.",
+      "mistake1": "Bending the knee to bounce up.",
+      "mistake2": "Leaning on the support to rise."
     },
     "power_clean": {
       "name": "Power clean",
       "aliases": "Barbell power clean, Clean",
       "cue1": "Bar at thighs, chest tall.",
       "cue2": "Jump and shrug, pull high.",
-      "cue3": "Catch on shoulders, elbows fast."
+      "cue3": "Catch on shoulders, elbows fast.",
+      "step1": "Stand with the bar over midfoot, grip just outside your knees.",
+      "step2": "Chest up, back flat, bar close to your shins.",
+      "step3": "Drive through the floor, then jump and shrug to pull the bar high.",
+      "step4": "Drop under it and catch it on your shoulders, elbows fast.",
+      "mistake1": "Curling the bar with your arms.",
+      "mistake2": "Letting the bar swing away from your body."
     },
     "cable_crunch": {
       "name": "Cable crunch",
       "aliases": "Kneeling cable crunch, Rope crunch, Cable ab crunch, Cable crunches",
       "cue1": "Kneel, rope by your head.",
       "cue2": "Curl ribs toward hips.",
-      "cue3": "Return slowly, keep hips still."
+      "cue3": "Return slowly, keep hips still.",
+      "step1": "Attach a rope to a high pulley and kneel facing the stack.",
+      "step2": "Hold the rope by your head, hips stacked over your knees.",
+      "step3": "Curl your ribs toward your hips, rounding your upper back.",
+      "step4": "Return with control until your abs stretch, hips staying still.",
+      "mistake1": "Sitting back onto your heels.",
+      "mistake2": "Pulling with your arms instead of your abs."
     },
     "machine_crunch": {
       "name": "Machine crunch",
       "aliases": "Ab crunch machine, Abdominal machine, Ab machine",
       "cue1": "Handles held at chest.",
       "cue2": "Curl down, exhale hard.",
-      "cue3": "Return slowly to start."
+      "cue3": "Return slowly to start.",
+      "step1": "Set the seat so the pivot lines up with your waist.",
+      "step2": "Hold the handles at your chest, feet planted.",
+      "step3": "Curl your ribs toward your hips and breathe out hard.",
+      "step4": "Return with control until your abs stretch.",
+      "mistake1": "Pulling with the arms instead of curling the torso.",
+      "mistake2": "Letting the stack drop between reps."
     },
     "crunch": {
       "name": "Crunch",
       "aliases": "Crunches, Floor crunch, Ab crunch",
       "cue1": "Feet flat, hands by ears.",
       "cue2": "Lift shoulder blades off floor.",
-      "cue3": "Lower slowly, no neck pulling."
+      "cue3": "Lower slowly, no neck pulling.",
+      "step1": "Lie on your back with your feet flat and knees bent.",
+      "step2": "Place your hands lightly by your ears, elbows wide.",
+      "step3": "Curl up until your shoulder blades leave the floor.",
+      "step4": "Lower with control, keeping your abs tight.",
+      "mistake1": "Pulling on your neck.",
+      "mistake2": "Sitting all the way up using momentum."
     },
     "decline_crunch": {
       "name": "Decline crunch",
       "aliases": "Decline bench crunch, Decline sit-up",
       "cue1": "Hook feet, lie back.",
       "cue2": "Curl up, ribs toward hips.",
-      "cue3": "Lower slowly under control."
+      "cue3": "Lower slowly under control.",
+      "step1": "Lie back on the decline bench and hook your feet under the pads.",
+      "step2": "Cross your arms on your chest or hold them lightly by your ears.",
+      "step3": "Curl your ribs toward your hips until your upper back lifts off the bench.",
+      "step4": "Lower with control until your abs stretch.",
+      "mistake1": "Pulling your head forward with your hands.",
+      "mistake2": "Using momentum to swing up."
     },
     "sit_up": {
       "name": "Sit-up",
       "aliases": "Situp, Sit ups, Full sit-up",
       "cue1": "Feet anchored, arms crossed.",
       "cue2": "Sit all the way up.",
-      "cue3": "Roll back down slowly."
+      "cue3": "Roll back down slowly.",
+      "step1": "Lie on your back, knees bent, feet anchored under a support.",
+      "step2": "Cross your arms over your chest.",
+      "step3": "Curl your torso up until you are sitting tall.",
+      "step4": "Roll back down to the floor with control.",
+      "mistake1": "Yanking on your neck.",
+      "mistake2": "Bouncing off the floor to start the rep."
     },
     "reverse_crunch": {
       "name": "Reverse crunch",
       "aliases": "Reverse crunches",
       "cue1": "Knees bent, hands by sides.",
       "cue2": "Curl hips off the floor.",
-      "cue3": "Lower slowly, no swinging."
+      "cue3": "Lower slowly, no swinging.",
+      "step1": "Lie on your back, knees bent over your hips, hands by your sides.",
+      "step2": "Press your lower back into the floor.",
+      "step3": "Curl your hips off the floor, knees toward your chest.",
+      "step4": "Lower your hips back to the floor with control.",
+      "mistake1": "Swinging the legs to get the hips up.",
+      "mistake2": "Letting the lower back arch as you lower."
     },
     "bicycle_crunch": {
       "name": "Bicycle crunch",
       "aliases": "Bicycle crunches, Bicycle kick crunch",
       "cue1": "Hands by ears, shoulders lifted.",
       "cue2": "Elbow toward opposite knee.",
-      "cue3": "Twist slowly, no neck pulling."
+      "cue3": "Twist slowly, no neck pulling.",
+      "step1": "Lie on your back, hands lightly by your ears, lower back pressed down.",
+      "step2": "Lift your shoulders and bring your knees up over your hips.",
+      "step3": "Twist one elbow toward the opposite knee while the other leg extends.",
+      "step4": "Switch sides in a smooth pedaling motion, keeping your shoulders lifted.",
+      "mistake1": "Pulling on your neck with your hands.",
+      "mistake2": "Rushing the reps and skipping the twist."
     },
     "v_up": {
       "name": "V-up",
       "aliases": "V-ups, Jackknife sit-up",
       "cue1": "Lie flat, arms overhead.",
       "cue2": "Lift legs and chest together.",
-      "cue3": "Touch toes, lower slowly."
+      "cue3": "Touch toes, lower slowly.",
+      "step1": "Lie flat on your back, arms extended overhead, legs straight.",
+      "step2": "Brace your abs and keep your lower back down.",
+      "step3": "Lift your legs and chest together, reaching for your toes.",
+      "step4": "Lower back down with control until you are flat again.",
+      "mistake1": "Throwing your arms and legs up with momentum.",
+      "mistake2": "Bending your knees to make it easier."
     },
     "hanging_leg_raise": {
       "name": "Hanging leg raise",
       "aliases": "Hanging knee raise, Hanging leg raises, Hanging knee raises",
       "cue1": "Hang tight, shoulders active.",
       "cue2": "Lift legs without swinging.",
-      "cue3": "Lower slowly with control."
+      "cue3": "Lower slowly with control.",
+      "step1": "Hang from a bar with an overhand grip, arms straight.",
+      "step2": "Pull your shoulders down and tighten your core, legs together.",
+      "step3": "Raise your legs in front of you, tilting your pelvis up.",
+      "step4": "Lower them with control, without swinging.",
+      "mistake1": "Swinging the body for momentum.",
+      "mistake2": "Letting the shoulders shrug up to your ears."
     },
     "captains_chair_leg_raise": {
       "name": "Captain's chair leg raise",
       "aliases": "Captain's chair, Roman chair leg raise, Vertical knee raise, Knee raise",
       "cue1": "Back against pad, forearms braced.",
       "cue2": "Raise knees toward chest.",
-      "cue3": "Lower slowly, keep still."
+      "cue3": "Lower slowly, keep still.",
+      "step1": "Step onto the frame with your back flat against the pad.",
+      "step2": "Rest your forearms on the arm pads and grip the handles.",
+      "step3": "Raise your knees toward your chest, tilting your pelvis up.",
+      "step4": "Lower your legs with control, keeping your body still.",
+      "mistake1": "Swinging the legs to build momentum.",
+      "mistake2": "Lifting the thighs without curling the pelvis."
     },
     "lying_leg_raise": {
       "name": "Lying leg raise",
       "aliases": "Leg raise, Leg raises, Floor leg raise, Flat bench leg raise",
       "cue1": "Lie flat, lower back down.",
       "cue2": "Lift straight legs up.",
-      "cue3": "Lower slowly, stop above floor."
+      "cue3": "Lower slowly, stop above floor.",
+      "step1": "Lie on your back, legs straight, hands under your hips.",
+      "step2": "Press your lower back into the floor and keep it there.",
+      "step3": "Raise your straight legs until they point at the ceiling.",
+      "step4": "Lower them with control, stopping just above the floor.",
+      "mistake1": "Lower back arching off the floor.",
+      "mistake2": "Swinging the legs up with momentum."
     },
     "toes_to_bar": {
       "name": "Toes to bar",
       "aliases": "Toes-to-bar, T2B",
       "cue1": "Hang tight, pull bar down.",
       "cue2": "Lift toes up to the bar.",
-      "cue3": "Control the swing back."
+      "cue3": "Control the swing back.",
+      "step1": "Hang from a pull-up bar with a grip just wider than shoulders.",
+      "step2": "Pull the bar down, shoulders engaged, body tight.",
+      "step3": "Lift your legs until your toes touch the bar.",
+      "step4": "Lower your legs and absorb the swing under control.",
+      "mistake1": "Using a big swing instead of your abs.",
+      "mistake2": "Bending the knees to cut the lift short."
     },
     "ab_wheel_rollout": {
       "name": "Ab wheel rollout",
       "aliases": "Ab roller, Ab wheel, Rollout, Ab rollouts",
       "cue1": "Kneel, hips tucked under.",
       "cue2": "Roll out, ribs down.",
-      "cue3": "Pull back using your abs."
+      "cue3": "Pull back using your abs.",
+      "step1": "Kneel on a mat with the wheel under your shoulders, gripping the handles.",
+      "step2": "Tuck your hips under and brace your abs so your lower back stays flat.",
+      "step3": "Roll forward as far as you can while keeping your ribs pulled down.",
+      "step4": "Pull the wheel back toward your knees using your abs, not your hips.",
+      "mistake1": "Lower back sagging as you roll out.",
+      "mistake2": "Folding at the hips to pull back."
     },
     "russian_twist": {
       "name": "Russian twist",
       "aliases": "Russian twists, Weighted Russian twist",
       "cue1": "Lean back, chest tall.",
       "cue2": "Rotate shoulders side to side.",
-      "cue3": "Move slowly, keep feet steady."
+      "cue3": "Move slowly, keep feet steady.",
+      "step1": "Sit with knees bent and feet planted, hands together or holding a weight.",
+      "step2": "Lean back until your abs engage, chest tall.",
+      "step3": "Rotate your shoulders to one side, hands following.",
+      "step4": "Turn through the middle to the other side.",
+      "mistake1": "Moving only the arms, not the torso.",
+      "mistake2": "Rounding your back as you lean."
     },
     "cable_woodchop": {
       "name": "Cable woodchop",
       "aliases": "Woodchopper, Cable woodchopper, Cable wood chop, Woodchop",
       "cue1": "Feet wide, arms long.",
       "cue2": "Rotate and pull across body.",
-      "cue3": "Return slowly, hips steady."
+      "cue3": "Return slowly, hips steady.",
+      "step1": "Set the pulley high and stand sideways to the stack, feet wide.",
+      "step2": "Hold the handle with both hands, arms long, hips square.",
+      "step3": "Rotate your torso and pull the handle diagonally down across your body.",
+      "step4": "Return to the start with control, hips steady.",
+      "mistake1": "Bending the elbows and pulling with the arms.",
+      "mistake2": "Letting the hips swing instead of rotating the torso."
     },
     "pallof_press": {
       "name": "Pallof press",
       "aliases": "Anti-rotation press, Cable Pallof press",
       "cue1": "Stand sideways, handle at chest.",
       "cue2": "Press straight out.",
-      "cue3": "Resist the pull, don't twist."
+      "cue3": "Resist the pull, don't twist.",
+      "step1": "Set the cable at chest height and stand sideways to the stack.",
+      "step2": "Hold the handle at your chest, feet wide, torso braced.",
+      "step3": "Press the handle straight out until your arms are extended.",
+      "step4": "Bring it back to your chest without letting your torso twist.",
+      "mistake1": "Twisting toward the stack as you press.",
+      "mistake2": "Leaning back to fight the pull."
     },
     "side_bend": {
       "name": "Dumbbell side bend",
       "aliases": "Side bend, Side bends, Oblique side bend",
       "cue1": "Dumbbell in one hand.",
       "cue2": "Bend straight to the side.",
-      "cue3": "Rise using your side abs."
+      "cue3": "Rise using your side abs.",
+      "step1": "Stand tall with a dumbbell in one hand, other hand on your hip.",
+      "step2": "Feet hip-width, ribs stacked over your hips.",
+      "step3": "Bend straight to the side, lowering the dumbbell along your leg.",
+      "step4": "Rise back up using your side abs until you are upright.",
+      "mistake1": "Leaning forward or back as you bend.",
+      "mistake2": "Using momentum to swing back up."
     }
   },
   "exerciseSetup": {

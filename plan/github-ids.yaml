@@ -2650,3 +2650,9 @@ tasks:
     item: PVTI_lAHOCKkQ2c4BlAgHzhNJi6Q
     project_fields_synced: true
     url: https://github.com/leventtcaan/keel/issues/1085
+  K-1372:
+    hash: 78fe6b460e7b96f2
+    issue: 1101
+    item: PVTI_lAHOCKkQ2c4BlAgHzhNNOKU
+    project_fields_synced: true
+    url: https://github.com/leventtcaan/keel/issues/1101
