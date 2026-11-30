@@ -77,11 +77,11 @@ public final class SearchEvaluation {
         int limit = binder.bind("keel.nutrition.default-search-results", Integer.class).get();
         List<Case> all = read(cases);
 
-        Map<Integer, List<Found>> exact = run(host, all.stream().map(c -> FoodSearchTerms.of(c.q())).toList(), all, weights, false);
+        Map<Integer, List<Found>> exact = run(host, all.stream().map(SearchEvaluation::terms).toList(), all, weights, false);
         // As FoodStore.search: the words the generic exact finds hold whole are known, no typo is read or scored for them.
         List<FoodSearchTerms> read = new ArrayList<>();
         for (int i = 0; i < all.size(); i++) {
-            FoodSearchTerms terms = FoodSearchTerms.of(all.get(i).q());
+            FoodSearchTerms terms = terms(all.get(i));
             read.add(terms.withKnown(FoodScoring.knownWords(terms, exact.get(i).stream().filter(f -> !"BRANDED".equals(f.source())).flatMap(f -> f.names().stream()).toList(), weights.typoKnownWordHits())));
         }
         List<Integer> needTypos = new ArrayList<>();
@@ -158,6 +158,11 @@ public final class SearchEvaluation {
         String region = region(c);
         return FoodScoring.best(f.names(), f.brand().isEmpty() ? null : f.brand(), f.source(), region != null && region.equals(f.region()),
                 penalty && region != null && "BRANDED".equals(f.source()) && !f.region().isEmpty() && !region.equals(f.region()), terms, scoring, weights);
+    }
+
+    /** The case's words as the app reads them: a Turkish searcher's with their possessive forms (K-1326). */
+    private static FoodSearchTerms terms(Case c) {
+        return "tr".equals(language(c)) ? FoodSearchTerms.of(c.q()).inTurkish() : FoodSearchTerms.of(c.q());
     }
 
     /** The language the names are shown in: Turkish for a Turkish case, English otherwise (the app sends the device's language). */

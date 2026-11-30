@@ -62,4 +62,15 @@ class FoodSearchTermsTests {
         assertThat(terms.contains()).containsExactly("%100\\%\\_pure%", "%a\\\\b%");
         assertThat(terms.firstEscaped()).isEqualTo("100\\%\\_pure");
     }
+
+    @Test
+    void theTurkishPossessiveFollowsVowelHarmonyInTheTextTheSearchReads() {
+        // K-1326 review: one ending by the stem's last vowel, and after a vowel with s; the old text keeps ü.
+        assertThat(FoodSearchTerms.forms("bal", true)).containsExactly("bal", "bali");
+        assertThat(FoodSearchTerms.forms("sut", true)).containsExactly("sut", "sutu");
+        assertThat(FoodSearchTerms.forms("süt", true)).as("old text").containsExactly("süt", "sütü");
+        assertThat(FoodSearchTerms.forms("corba", true)).containsExactly("corba", "corbasi");
+        assertThat(FoodSearchTerms.forms("bal", false)).containsExactly("bal");
+        assertThat(FoodSearchTerms.forms("su", true)).as("too short").containsExactly("su");
+    }
 }

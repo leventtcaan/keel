@@ -93,6 +93,14 @@ class FoodNamesSearchTests {
     }
 
     @Test
+    void inTurkishHoneyProductsComeBeforeANameThatOnlyStartsWithBal() throws Exception {
+        // K-1326: "Çiçek Balı" is bal + ı; "Baldo Pirinç" only starts with the letters.
+        food("baldo", "Baldo Pirinç", "Metro Chef", "BRANDED", "TR");
+
+        assertThat(mine(found("bal", "tr-TR"))).extracting(food -> food.get("id")).containsSubsequence(MINE + "honey", MINE + "cicek", MINE + "baldo");
+    }
+
+    @Test
     void theLabelChangesButNotThePortionsTheStoredNameGives() throws Exception {
         // Review of #936: the measures are read off the stored name ("Mercimek çorbası"), not the English label.
         Map<String, Object> english = mine(found("lentil soup", "en-US")).getFirst();
