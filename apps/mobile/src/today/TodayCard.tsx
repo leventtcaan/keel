@@ -330,8 +330,9 @@ const styles = StyleSheet.create({
   title: { fontSize: tokens.type.label, fontWeight: tokens.weight.semibold },
   session: { ...tokens.face.display, fontSize: tokens.type.heading },
   fine: { fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.semibold },
-  move: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
-  moveText: { flex: 1 },
+  // At a large text size the target goes under the name rather than squeezing it to a letter a line (ADR-111 #3).
+  move: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, flexWrap: 'wrap' },
+  moveText: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: tokens.size.touch * 3 },
   last: { fontSize: tokens.type.bodySmall, fontVariant: ['tabular-nums'] },
   moveName: { fontSize: tokens.type.body },
   // The number keeps its width and the name wraps beside it (a long name, large Dynamic Type).

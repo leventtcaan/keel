@@ -662,8 +662,8 @@
     },
     {
       "screen": "home",
-      "budget": 78,
-      "source": "ADR-069 #4, raised from 40 to 68 by ADR-089 (the weigh-in counter in the hero card, prototype yeniden-yapim 11), then to 70 by K-1206 (the units of protein and of the weight, 'g' and 'kg', on the first screen; labels are glyphs, the words are in the accessibility labels), then to 74 by K-1216 (Levent, 25 Nov: the steps-left walk line under the steps tile, '4,000 left: Gym and back'), then to 77 by K-1235 (Levent, 26 Nov: the coach's one line under the call, 'Message the coach', ADR-092 Ek 2 #1; seen with two and three ready questions, the line alone kept), then to 78 by K-1275 (Levent, 29 Nov: the steps tile with nothing measured says 'Goal 10,000', so a goal never reads as a count)",
+      "budget": 81,
+      "source": "ADR-069 #4, raised from 40 to 68 by ADR-089 (the weigh-in counter in the hero card, prototype yeniden-yapim 11), then to 70 by K-1206 (the units of protein and of the weight, 'g' and 'kg', on the first screen; labels are glyphs, the words are in the accessibility labels), then to 74 by K-1216 (Levent, 25 Nov: the steps-left walk line under the steps tile, '4,000 left: Gym and back'), then to 77 by K-1235 (Levent, 26 Nov: the coach's one line under the call, 'Message the coach', ADR-092 Ek 2 #1; seen with two and three ready questions, the line alone kept), then to 78 by K-1275 (Levent, 29 Nov: the steps tile with nothing measured says 'Goal 10,000', so a goal never reads as a count), then to 81 by ADR-111 #1 (Levent, 30 Nov: 'This week's call' over the call, the screen's hero)",
       "task": "K-969",
       "file": "src/app/(tabs)/index.tsx",
       "keys": [
@@ -673,6 +673,7 @@
         ["decision.no_decision_yet.label", "decision.increase_calories.label", "decision.change_movement.label", "decision.hard_stop.label", "decision.change_phase.label", "decision.stop_load_increase.label", "decision.deload.label", "decision.full_rest_week.label", "decision.fix_recovery.label", "decision.continue.label", "decision.fix_adherence.label", "decision.fix_training.label", "decision.adjust_calories.label", "decision.mini_cut.label", "decision.add_training_day.label", "decision.move_missed_sessions.label"],
         ["decision.no_decision_yet.data_insufficient.title", "decision.no_decision_yet.declared_context.title", "decision.no_decision_yet.window_not_full.title", "decision.no_decision_yet.wait_one_more_week.title", "decision.no_decision_yet.check_in_needed_training.title", "decision.no_decision_yet.check_in_needed_recovery.title", "decision.no_decision_yet.check_in_needed_adherence.title", "decision.no_decision_yet.no_training_this_week.title", "decision.no_decision_yet.calorie_change_too_soon.title", "decision.no_decision_yet.observing.title", "decision.no_decision_yet.plan_target_needed.title", "decision.no_decision_yet.profile_needed.title", "decision.no_decision_yet.fat_estimate_needed.title", "decision.no_decision_yet.cycle_check_needed.title", "decision.increase_calories.loss_rate_cap.title", "decision.increase_calories.rapid_loss.title", "decision.increase_calories.low_energy_availability.title", "decision.change_movement.bmr_floor.title", "decision.change_movement.carb_squeeze.title", "decision.hard_stop.low_energy_safety.title", "decision.change_phase.bulk_ceiling.title", "decision.change_phase.fat_first.title", "decision.change_phase.surplus_zone.title", "decision.change_phase.low_fat_floor.title", "decision.change_phase.low_energy_safety.title", "decision.change_phase.mini_cut_over.title", "decision.stop_load_increase.plateau.title", "decision.deload.load_held_still_stalled.title", "decision.deload.long_stagnation.title", "decision.full_rest_week.plan_missed.title", "decision.fix_recovery.loads_regressed.title", "decision.fix_recovery.recovery_poor.title", "decision.continue.first_week_on_track.title", "decision.continue.first_week_too_much.title", "decision.continue.toward_goal.title", "decision.continue.energy_floor.title", "decision.continue.mini_cut_running.title", "decision.fix_adherence.adherence_low.title", "decision.fix_adherence.adherence_partial.title", "decision.fix_training.performance_red_flag.title", "decision.fix_training.training_first.title", "decision.adjust_calories.not_toward_goal.title", "decision.adjust_calories.genetic_limit.title", "decision.mini_cut.appetite_gone.title", "decision.add_training_day.first_week_add_day.title", "decision.move_missed_sessions.first_week_move_missed.title"],
         "coach.input",
+        "today.call.eyebrow",
         "thisWeek.hero.nextCall",
         ["thisWeek.hero.inDays", "thisWeek.hero.tomorrow", "thisWeek.hero.today"],
         "thisWeek.counter.title",
@@ -1064,7 +1065,7 @@
         ["thisWeek.numbers.down", "thisWeek.numbers.up", "thisWeek.numbers.steady"]
       ],
       "uncounted": ["thisWeek.strip.letter.MONDAY", "thisWeek.strip.letter.TUESDAY", "thisWeek.strip.letter.WEDNESDAY", "thisWeek.strip.letter.THURSDAY", "thisWeek.strip.letter.FRIDAY", "thisWeek.strip.letter.SATURDAY", "thisWeek.strip.letter.SUNDAY"],
-      "notFirstView": [
+      "notFirstView": ["today.call.eyebrow", 
         "lockedCall.lineTrial",
         "lockedCall.tryFree",
         "walks.today.hint",

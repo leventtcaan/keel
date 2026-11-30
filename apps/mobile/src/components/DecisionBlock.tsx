@@ -21,14 +21,17 @@ type Props = {
   pressHint?: string;
   /** Under the control, outside it: buttons of their own, which a control around them would hide from a screen reader. */
   footer?: ReactNode;
+  /** This week's call as the screen's hero (ADR-111 #1): a ground of its own, the selection's soft petrol with its ring, and the
+   * large serif. Never the solid petrol of the screen's one primary button (ADR-094 §1). */
+  hero?: boolean;
   testID?: string;
 };
 
 /** The weekly call. It sits on the page in the serif voice; the inverted black block is gone (ADR-094 §1). */
-export function DecisionBlock({ eyebrow, aside, title, children, onPress, pressLabel, pressHint, footer, testID }: Props) {
+export function DecisionBlock({ eyebrow, aside, title, children, onPress, pressLabel, pressHint, footer, hero = false, testID }: Props) {
   const { color } = useTheme();
   const heading = (
-    <Text accessibilityRole="header" style={[styles.title, styles.titleBeside, { color: color.decisionText }]}>
+    <Text accessibilityRole="header" style={[styles.title, styles.titleBeside, hero && styles.heroTitle, { color: color.decisionText }]}>
       {title}
     </Text>
   );
@@ -70,7 +73,9 @@ export function DecisionBlock({ eyebrow, aside, title, children, onPress, pressL
       </Pressable>
     );
   return (
-    <View testID={testID} style={[styles.block, { backgroundColor: color.decisionBackground }]}>
+    <View
+      testID={testID}
+      style={[styles.block, hero ? { backgroundColor: color.accentSoft, borderColor: color.accent, borderWidth: tokens.border.hairline } : { backgroundColor: color.decisionBackground }]}>
       {opening}
       {footer === undefined ? null : <InverseSurface>{footer}</InverseSurface>}
     </View>
@@ -89,6 +94,7 @@ const styles = StyleSheet.create({
     ...tokens.face.display,
     fontSize: tokens.type.decisionTitle,
   },
+  heroTitle: { fontSize: tokens.type.decisionHero },
   /** Beside the mark the title takes the rest of the line and wraps there (a long Turkish call). */
   titleBeside: { flexShrink: 1 },
 });

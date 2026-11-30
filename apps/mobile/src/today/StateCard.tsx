@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { ProblemText } from '@/components/ProblemText';
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
+import { ActionTile, useTileWidth } from './ActionTile';
 import { Card } from '@/components/Card';
 import { t } from '@/copy';
 import { useAppServices } from '@/services/ServicesProvider';
@@ -16,7 +17,7 @@ import { type Loaded, weekdayDate } from './today';
 type Props = {
   state: Loaded<components['schemas']['DeclaredState']> | undefined;
   onChanged: () => void;
-  /** The way to say life got in the way, one quiet text button (ADR-098 #2: at the foot of This week, where the "+" was). */
+  /** The way to say life got in the way, a tile at the foot of This week beside the weigh-in (ADR-098 #2, ADR-111 #2). */
   entry?: boolean;
 };
 
@@ -41,6 +42,7 @@ export function StateCard({ state, onChanged, entry = true }: Props) {
   // A note and the state it belongs to: after "I'm back", none; after a failure, the state still in force.
   const [said, setSaid] = useState<{ identity: string | null; key: string } | null>(null);
   const identity = identityOf(state);
+  const tileWidth = useTileWidth();
 
   async function back() {
     setBusy(true);
@@ -75,15 +77,16 @@ export function StateCard({ state, onChanged, entry = true }: Props) {
   }
   if (state?.state !== 'none') return null;
   if (!entry) return note;
+  // A tile beside the weigh-in at the foot of This week (ADR-111 #2); a welcome back stays above it.
   return (
-    <View style={styles.entry}>
+    <View style={[styles.entry, { minWidth: tileWidth }]}>
       {note}
-      <Button label={t('today.state.declare')} variant="text" size="sm" onPress={() => router.push('/state')} />
+      <ActionTile testID="week-action-life" icon="pause.circle" label={t('today.state.declare')} onPress={() => router.push('/state')} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   text: { fontSize: tokens.type.body },
-  entry: { gap: tokens.space.sm },
+  entry: { gap: tokens.space.sm, flexGrow: 1, flexBasis: 0 },
 });
