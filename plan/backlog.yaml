@@ -7979,3 +7979,20 @@ tasks:
       - "Çekim sonu sonraki seti kişinin aralığıyla söyler; Compare Day 1 çıpası aynen (test)"
     tests: ["jest"]
     refs: ["plan/kararlar/ADR-220-baslangic-fotografi.md", "arastirma/ham/H1-olcum.md"]
+
+  - id: K-1415
+    title: "Kendi kalori hedefi ilk günden: ilk kontrole kadar başlangıç hedefi o, ilk plan ondan başlar (ADR-110 Ek 2)"
+    milestone: M12
+    module: decision
+    type: feature
+    size: S
+    status: doing
+    depends_on: [K-1310]
+    why: "Sahip (30 Kas): ilk günlerinde 2.700'ü gördü, 2.200 istedi, değiştiremedi ('Set from your first check-in'). Orkestratör kararı, sahibin tam yetkisiyle"
+    acceptance:
+      - "İlk kontrolden önce PUT /v1/targets targetKcal kabul; daily, bütçe ve /v1/targets/starting kişinin sayısını okur; plan erken kurulmaz (test)"
+      - "İlk kontrolde ilk plan kişinin sayısından, izlenmeden başlar; sayı plana geçer, Yours/Suggested kalır (test)"
+      - "Tartı yokken kalori CONFLICT, satır 'Set after your first weigh-in'; BMR altı uyarısı aynen (test)"
+      - "Göç V74 own_target.kcal; veri envanteri ve dışa aktarma güncel"
+    tests: ["./gradlew test", "jest", "python3 tools/test_veri_envanteri.py"]
+    refs: ["plan/kararlar/ADR-110-gunler-ve-kendi-hedefin.md"]
