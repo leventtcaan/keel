@@ -84,18 +84,21 @@ function Walk({ targets, scroll, lines, active = true }: Props) {
   const [at, setAt] = useState(0);
   const [rect, setRect] = useState<Frame | null>(null);
 
+  // Away from This week: nothing drawn, and the part is measured again on return (the screen may have scrolled meanwhile).
+  // Set while rendering, as React has state follow a prop, not in an effect.
+  const [wasActive, setWasActive] = useState(active);
+  if (active !== wasActive) {
+    setWasActive(active);
+    if (!active) setRect(null);
+  }
+
   const last = at >= ids.length - 1;
   const close = guide.close;
   const next = () => (last ? close() : setAt(at + 1));
 
   useEffect(() => {
     const id = ids[at];
-    // Away from This week: nothing drawn, and the part is measured again on return (the screen may have scrolled meanwhile).
-    if (!active) {
-      setRect(null);
-      return;
-    }
-    if (id === undefined) return;
+    if (!active || id === undefined) return;
     let live = true;
     // Where the tab bar starts: where the bottom inset says.
     const tabTop = async (): Promise<number> => window.height - insets.bottom - tokens.size.tabBar;
