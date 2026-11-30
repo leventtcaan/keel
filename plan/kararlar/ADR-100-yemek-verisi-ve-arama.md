@@ -169,3 +169,12 @@ Yeni tablo `nutrition.food_name` (K-1287, göç). Önce/sonra sonuçları bu ADR
   kelime aynen kalır. ABD kupası adıyla söylenir ki su bardağıyla karışmasın ("1 ABD kupası", "1 yemek kaşığı", "1 tatlı kaşığı"); yumurta "1 büyük boy".
   İlk sürüm kelimenin yanına sabit "(240 ml)" yazıyordu; "2 cups" ve "1/2 cup" yanında bu yanlış bir hacimdi (U1), inceleme yakaladı, kalktı. Sunucuya giden birim değişmez, yalnız görünen söz. Kelime listesi metin dosyasındadır (K2); dil eklemek bir dosya işidir.
 - **Bedel:** liste elle; bilinmeyen kelime İngilizce kalır (zarar yok, yalnız çevrilmemiş). Kayıtlı öğünün kalem adları da istek dilinde okunur (#943).
+
+## Ek 8 · Porsiyon adımında miktar için tek kontrol (agent, 30 Kas 2026; K-1341 #8, orkestratör kararı, sahip tam yetki)
+- **Bağlam:** porsiyon sayfasında miktar üç yerden değişiyordu: ½/1/2/3 çipleri, −/+ adımlayıcı ve onun "× 1 large" eki. İlk ikisi aynı işi yapıyordu.
+- **Karar:** adımlayıcı kalır, çipler kalkar (porsiyon adımı ve öğün düzeltmesi). Gerekçe kullanım sıklığı: kayıtların çoğu varsayılan miktarda
+  (1 porsiyon ya da önerilen gram) hiçbir kontrole dokunmadan girer; değişen kayıtta gram ve ölçü birimlerinde zaten tek kontrol adımlayıcıydı, çipler
+  yalnız sayılan porsiyonda vardı. Adımlayıcı her değeri alır (yazılır, VoiceOver ile ayarlanır, sayılan porsiyonda yarım adımla 1 → 2 iki dokunuş);
+  çipler yalnız dört değeri. Birim çipleri (1 large, g, oz, Türk ölçüleri) seçim olarak kalır; "× 1 large" eki kontrol değil, sayının neyi saydığıdır.
+- **Bedel:** 1'den 2'ye bir yerine iki dokunuş. `portion_quick_quantities` parametresi ve `meal.item.half`, `meal.item.quantitySpoken` metinleri kalktı.
+- **K1:** meal-system ve meal-log-day'de çiplere basan üç beklenti adımlayıcıya ve yazmaya taşındı; Levent'e toplu listede.
