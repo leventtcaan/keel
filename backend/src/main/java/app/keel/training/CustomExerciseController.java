@@ -5,6 +5,7 @@ import app.keel.shared.ApiException;
 import app.keel.shared.ErrorCode;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -28,25 +29,32 @@ class CustomExerciseController {
     record Limits(int maxName, int maxCount) {
     }
 
+    /** {@code muscles}: optional (an app before 1.0.2 sends none), main first (ADR-180 #5). */
     record NewCustomExercise(UUID clientId, String name, ExerciseCatalog.Kind kind, ExerciseCatalog.Load load, ExerciseCatalog.Equipment equipment,
-            Boolean unilateral) {
+            Boolean unilateral, List<String> muscles) {
     }
 
     /** Contract CustomExercise. */
     record CustomExercise(String id, UUID clientId, String name, ExerciseCatalog.Kind kind, ExerciseCatalog.Load load,
-            ExerciseCatalog.Equipment equipment, boolean unilateral) {
+            ExerciseCatalog.Equipment equipment, boolean unilateral, List<String> muscles) {
 
         static CustomExercise of(CustomExerciseStore.CustomExercise move) {
-            return new CustomExercise(move.exerciseId(), move.clientId(), move.name(), move.kind(), move.load(), move.equipment(), move.unilateral());
+            return new CustomExercise(move.exerciseId(), move.clientId(), move.name(), move.kind(), move.load(), move.equipment(), move.unilateral(),
+                    move.muscles());
         }
     }
 
+    /** As many muscles as a catalog move names at most (data/exercises: four). */
+    private static final int MAX_MUSCLES = 4;
+
     private final CustomExerciseStore store;
     private final Limits limits;
+    private final ExerciseCatalog catalog;
 
-    CustomExerciseController(CustomExerciseStore store, Limits limits) {
+    CustomExerciseController(CustomExerciseStore store, Limits limits, ExerciseCatalog catalog) {
         this.store = store;
         this.limits = limits;
+        this.catalog = catalog;
     }
 
     @PostMapping("/v1/custom-exercises")
@@ -57,13 +65,18 @@ class CustomExerciseController {
                 && move.load() != null && move.equipment() != null && move.unilateral() != null
                 // As in the catalog: bodyweight equipment goes with a bodyweight load, and only with one.
                 && (move.equipment() == ExerciseCatalog.Equipment.BODYWEIGHT) == (move.load() != ExerciseCatalog.Load.EXTERNAL));
+        // The catalog's muscle names, each once (ADR-180 #5): a muscle the vocabulary lacks would have no region to read.
+        List<String> muscles = move.muscles() == null ? List.of() : move.muscles();
+        require(muscles.size() <= MAX_MUSCLES && muscles.stream().allMatch(muscle -> muscle != null && catalog.isMuscle(muscle))
+                && Set.copyOf(muscles).size() == muscles.size());
         // A replay answers with what was stored (ADR-024), whatever the limit says now.
         Optional<CustomExerciseStore.CustomExercise> replayed = store.findByClient(account, move.clientId());
         if (replayed.isPresent()) {
             return ResponseEntity.ok(CustomExercise.of(replayed.get()));
         }
         require(store.count(account) < limits.maxCount());
-        CustomExerciseStore.Stored stored = store.save(account, move.clientId(), name, move.kind(), move.load(), move.equipment(), move.unilateral());
+        CustomExerciseStore.Stored stored = store.save(account, move.clientId(), name, move.kind(), move.load(), move.equipment(), move.unilateral(),
+                muscles);
         return ResponseEntity.status(stored.created() ? HttpStatus.CREATED : HttpStatus.OK).body(CustomExercise.of(stored.move()));
     }
 

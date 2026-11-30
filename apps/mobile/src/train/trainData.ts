@@ -23,8 +23,9 @@ export type Move = Schemas['Exercise'] & { name?: string };
 
 /** An own move as the catalog's: the engine's questions answered by the user; no muscles, swaps or setup to show. */
 export function ownMove(own: Schemas['CustomExercise']): Move {
-  const { id, name, kind, load: loadModel, equipment, unilateral } = own;
-  return { id, nameKey: '', name, kind, muscles: [], alternatives: [], load: loadModel, equipment, unilateral, setupFields: [] };
+  const { id, name, kind, load: loadModel, equipment, unilateral, muscles } = own;
+  // Its muscles, main first (ADR-180 #5): its picker group, its chips and Progress's map; none for a move made before 1.0.2.
+  return { id, nameKey: '', name, kind, muscles: muscles ?? [], alternatives: [], load: loadModel, equipment, unilateral, setupFields: [] };
 }
 
 /** The catalog's moves and the user's own, by id: what a set's exerciseId names. */

@@ -499,11 +499,13 @@ class ProgramController {
         Back back = new Back(today, zone, forAccount, gyms.current(account), lastSession, easedBack);
         // "Beat last time" is the last session before today's, as the break is (a session under way is not its own last time).
         Map<String, List<TrainingLog.WorkSet>> lastSessions = log.lastSessions(account, today.atStartOfDay(zone).toInstant());
+        // The catalog's moves and the user's own that name their muscles: one table and one way back for both (ADR-180 #5).
+        TrainingMoves moves = customs.moves(account, catalog);
         BiFunction<ProgramStore.PlannedExercise, List<String>, PlannedExercise> asShown = (planned, onTheDay) -> {
-            Optional<NextTargets.Target> next = next(planned, held, back);
+            Optional<NextTargets.Target> next = next(planned, held, back, moves);
             int thisWeeksSets = TrainingChanges.sets(planned.sets(), lighter);
             Optional<TrainingLog.WorkSet> best = SessionTable.best(lastSessions.getOrDefault(planned.exerciseId(), List.of()));
-            SessionTable.Table table = SessionTable.table(catalog, planned, next, best, held, thisWeeksSets, back.parameters(), back.gym());
+            SessionTable.Table table = SessionTable.table(moves, planned, next, best, held, thisWeeksSets, back.parameters(), back.gym());
             List<String> swapOptions = SwapOptions.of(planned.exerciseId(), onTheDay, catalog, back.gym());
             List<SwapOptionTable> swapTables = SwapOptionTables.of(swapOptions, planned, catalog, lastSessions, back.parameters(), back.gym());
             return new PlannedExercise(planned.id(), planned.exerciseId(), planned.sets(), thisWeeksSets,
@@ -588,12 +590,12 @@ class ProgramController {
      * number), from the bottom of the range — before anything else. Otherwise a hold of the deload ladder in force keeps
      * the last load (K-217).
      */
-    private Optional<NextTargets.Target> next(ProgramStore.PlannedExercise planned, boolean held, Back back) {
+    private Optional<NextTargets.Target> next(ProgramStore.PlannedExercise planned, boolean held, Back back, TrainingMoves moves) {
         if (planned.nextLoadKg() == null) {
             return Optional.empty();
         }
         if (afterBreak(planned, back)) {
-            return catalog.find(planned.exerciseId()).map(exercise -> {
+            return moves.find(planned.exerciseId()).map(exercise -> {
                 BodyRegion region = BodyRegion.valueOf(catalog.region(exercise.muscles().getFirst()).name());
                 BigDecimal stepped = ReturnLoad.stepBack(planned.lastLoadKg(), region, back.parameters());
                 BigDecimal load = back.gym().filter(gym -> LoadSteps.knows(exercise.equipment(), exercise.id(), gym))

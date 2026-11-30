@@ -24,7 +24,7 @@ final class SwapOptionTables {
             Optional<TrainingLog.WorkSet> best = SessionTable.best(lastSessions.getOrDefault(option, List.of()));
             ProgramStore.PlannedExercise swappedIn = new ProgramStore.PlannedExercise(option, planned.sets(), planned.repMin(), planned.repMax(),
                     planned.targetRir());
-            SessionTable.Table table = SessionTable.table(catalog, swappedIn, Optional.empty(), best, false, planned.sets(), parameters, gym);
+            SessionTable.Table table = SessionTable.table(TrainingMoves.of(catalog), swappedIn, Optional.empty(), best, false, planned.sets(), parameters, gym);
             return new ProgramController.SwapOptionTable(option, best.map(ProgramController.BestSet::of).orElse(null), table.lighterKg(),
                     table.heavierKg(), table.calibrationStepKg());
         }).toList();

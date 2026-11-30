@@ -120,7 +120,7 @@ class SwapOptionTablesTests {
                     ProgramStore.PlannedExercise row = new ProgramStore.PlannedExercise(option.exerciseId(), planned.sets(), planned.repMin(),
                             planned.repMax(), planned.targetRir());
                     Optional<TrainingLog.WorkSet> best = SessionTable.best(last.getOrDefault(option.exerciseId(), List.of()));
-                    SessionTable.Table expected = SessionTable.table(catalog, row, Optional.empty(), best, false, planned.sets(), P, gym);
+                    SessionTable.Table expected = SessionTable.table(TrainingMoves.of(catalog), row, Optional.empty(), best, false, planned.sets(), P, gym);
 
                     assertThat(option.lighterLoadKg()).as(move.id() + " -> " + option.exerciseId()).isEqualTo(expected.lighterKg());
                     assertThat(option.heavierLoadKg()).as(move.id() + " -> " + option.exerciseId()).isEqualTo(expected.heavierKg());

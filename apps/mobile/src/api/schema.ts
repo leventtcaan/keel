@@ -3540,6 +3540,8 @@ export interface components {
             load: "EXTERNAL" | "BODYWEIGHT" | "BODYWEIGHT_PLUS_EXTERNAL";
             equipment: components["schemas"]["Equipment"];
             unilateral: boolean;
+            /** @description The muscles it trains, main first, data/muscles.yaml's names (ADR-180 #5). With them the engine reads it as a move of its kind and region (the next session's target, the in-session table) and Progress counts it (strength, the muscle map, weekly sets). Absent or empty (an app before 1.0.2): as before, no target and not counted. */
+            muscles?: string[];
         };
         CustomExercise: components["schemas"]["NewCustomExercise"] & {
             /** @description "custom:<uuid>": what a set names it by. */

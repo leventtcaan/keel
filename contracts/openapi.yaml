@@ -4929,6 +4929,16 @@ components:
           $ref: "#/components/schemas/Equipment"
         unilateral:
           type: boolean
+        muscles:
+          type: array
+          maxItems: 4
+          uniqueItems: true
+          items:
+            type: string
+          description: >-
+            The muscles it trains, main first, data/muscles.yaml's names (ADR-180 #5). With them the engine reads it as a move
+            of its kind and region (the next session's target, the in-session table) and Progress counts it (strength, the
+            muscle map, weekly sets). Absent or empty (an app before 1.0.2): as before, no target and not counted.
     CustomExercise:
       allOf:
         - $ref: "#/components/schemas/NewCustomExercise"

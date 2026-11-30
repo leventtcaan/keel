@@ -92,7 +92,7 @@ class SessionAutoCloseIsolationTests {
 
     /** Closes each session in turn; the first failing one throws one type, the second another. */
     private static SessionProgress progress(Set<UUID> failing, List<UUID> closed) {
-        return new SessionProgress(null, null, null, null, null, null, null) {
+        return new SessionProgress(null, null, null, null, null, null, null, null) {
             private int failures;
 
             @Override

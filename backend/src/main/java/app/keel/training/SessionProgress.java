@@ -48,10 +48,12 @@ class SessionProgress {
     private final ParameterSet parameters;
     private final Profiles profiles;
     private final GymStore gyms;
+    private final CustomExerciseStore customs;
 
     SessionProgress(ProgramStore programs, WorkoutStore workouts, TrainingCalls calls, ExerciseCatalog catalog, ParameterSet parameters,
-            Profiles profiles, GymStore gyms) {
+            Profiles profiles, GymStore gyms, CustomExerciseStore customs) {
         this.gyms = gyms;
+        this.customs = customs;
         this.programs = programs;
         this.workouts = workouts;
         this.calls = calls;
@@ -114,8 +116,10 @@ class SessionProgress {
                             .filter(set -> set.setType() == SetType.WORKING)
                             .collect(Collectors.groupingBy(WorkoutStore.LoggedSet::exerciseId));
                     int marksNeeded = p.wholeNumber(ParameterKey.TOO_HEAVY_MARKED_SETS_MIN);
+                    // A catalog move, or the user's own that names its muscles (ADR-180 #5): the same rules by kind and region.
+                    TrainingMoves moves = customs.moves(account, catalog);
                     for (ProgramStore.PlannedExercise planned : day.exercises()) {
-                        catalog.find(planned.exerciseId()).ifPresent(exercise -> {
+                        moves.find(planned.exerciseId()).ifPresent(exercise -> {
                             LiftKind kind = LiftKind.valueOf(exercise.kind().name());
                             BodyRegion region = BodyRegion.valueOf(catalog.region(exercise.muscles().getFirst()).name());
                             RepRange range = new RepRange(planned.repMin(), planned.repMax());

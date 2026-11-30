@@ -222,6 +222,74 @@ class CustomExerciseTests {
         assertThat(planned.get(1)).containsEntry("exerciseId", id).doesNotContainKeys("nextLoadKg", "nextReps", "lastBestSet");
     }
 
+    /** ADR-180 #5: the muscles a move names are data/muscles.yaml's, each once, main first; an app before 1.0.2 sends none. */
+    @Test
+    void anOwnMoveKeepsTheMusclesItNamesAndOnlyCatalogMuscles() throws Exception {
+        AccountId account = TestSessions.newAccount();
+        Map<String, Object> twist = new HashMap<>(move(UUID.randomUUID(), "Landmine twist", "ISOLATION", "EXTERNAL", "BARBELL", false));
+        twist.put("muscles", List.of("obliques", "abs"));
+
+        MvcTestResult made = send(account, "POST", "/v1/custom-exercises", twist);
+
+        assertThat(made).hasStatus(201);
+        assertThat(map(made)).containsEntry("muscles", List.of("obliques", "abs"));
+        assertThat(list(send(account, "GET", "/v1/custom-exercises", null))).singleElement()
+                .satisfies(move -> assertThat(move).containsEntry("muscles", List.of("obliques", "abs")));
+        assertThat(map(send(account, "POST", "/v1/custom-exercises", move(UUID.randomUUID(), "Old app's move", "COMPOUND", "EXTERNAL", "BARBELL",
+                false)))).as("none sent: none kept").containsEntry("muscles", List.of());
+        for (List<String> wrong : List.of(List.of("core"), List.of("abs", "abs"), List.of("abs", "obliques", "chest", "lats", "glutes"))) {
+            Map<String, Object> body = new HashMap<>(move(UUID.randomUUID(), "Twist", "ISOLATION", "EXTERNAL", "BARBELL", false));
+            body.put("muscles", wrong);
+            assertThat(send(account, "POST", "/v1/custom-exercises", body)).as(wrong.toString()).hasStatus(400);
+        }
+    }
+
+    /**
+     * ADR-180 #5 (replaces ADR-035 Ek 1's "no rule"): an own move naming its muscles is read by the engine as a move of its kind
+     * and region: a finished session gives it the next target and a last best set, as a catalog move; Progress gives it a
+     * strength line and counts its sets for its main muscle.
+     */
+    @Test
+    void anOwnMoveWithItsMusclesGetsItsTargetAndIsCountedOnProgress() throws Exception {
+        AccountId account = TestSessions.newAccount();
+        // A compound move: the engine adds load to compound moves only (G6 K-33), an own move as a catalog one.
+        Map<String, Object> squat = new HashMap<>(move(UUID.randomUUID(), "Cyclist squat", "COMPOUND", "EXTERNAL", "BARBELL", false));
+        squat.put("muscles", List.of("quads", "glutes"));
+        String id = (String) map(send(account, "POST", "/v1/custom-exercises", squat)).get("id");
+        Map<String, Object> program = map(send(account, "PUT", "/v1/program", Map.of("days", List.of(Map.of("name", "Upper", "weekday", "MONDAY",
+                "exercises", List.of(Map.of("exerciseId", "bench_press", "sets", 3, "reps", Map.of("min", 6, "max", 8)),
+                        Map.of("exerciseId", id, "sets", 3, "reps", Map.of("min", 6, "max", 8))))))));
+        String dayId = (String) ((List<Map<String, Object>>) program.get("days")).getFirst().get("id");
+        // The day's session two days ago (its target and its last best set are read before today), and three sets of it today
+        // outside the program (this week's muscle map).
+        java.time.Instant now = java.time.Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
+        String workout = (String) map(send(account, "POST", "/v1/workouts", Map.of("clientId", UUID.randomUUID(), "startedAt",
+                now.minus(java.time.Duration.ofDays(2)).toString(), "programDayId", dayId))).get("id");
+        send(account, "POST", "/v1/workouts/" + workout + "/sets", set("bench_press", 60, null));
+        for (int i = 0; i < 3; i++) {
+            assertThat(send(account, "POST", "/v1/workouts/" + workout + "/sets", set(id, 40, null))).hasStatus(201);
+        }
+        assertThat(send(account, "POST", "/v1/workouts/" + workout + "/finish", Map.of("endedAt",
+                now.minus(java.time.Duration.ofDays(2)).plusSeconds(3000).toString()))).hasStatusOk();
+        String today = (String) map(send(account, "POST", "/v1/workouts", Map.of("clientId", UUID.randomUUID(), "startedAt",
+                now.minusSeconds(3600).toString()))).get("id");
+        for (int i = 0; i < 3; i++) {
+            assertThat(send(account, "POST", "/v1/workouts/" + today + "/sets", set(id, 40, null))).hasStatus(201);
+        }
+
+        List<Map<String, Object>> planned = (List<Map<String, Object>>) ((List<Map<String, Object>>) map(send(account, "GET", "/v1/program", null))
+                .get("days")).getFirst().get("exercises");
+        assertThat(planned.get(1)).containsEntry("exerciseId", id).containsKeys("nextLoadKg", "nextReps", "lastBestSet");
+        Map<String, Object> progress = map(send(account, "GET", "/v1/training-progress", null));
+        assertThat((List<Map<String, Object>>) progress.get("lifts")).extracting(lift -> lift.get("exerciseId")).contains(id);
+        assertThat((List<Map<String, Object>>) progress.get("muscles")).filteredOn(muscle -> "quads".equals(muscle.get("muscle"))).singleElement()
+                .satisfies(abs -> {
+                    // Today's three, and the earlier session's three when it fell in this week too.
+                    assertThat((Integer) abs.get("doneSets")).isIn(3, 6);
+                    assertThat(abs).containsEntry("plannedSets", 3);
+                });
+    }
+
     @Test
     void anotherUsersMoveIsNotInAProgram() throws Exception {
         String id = (String) map(send(TestSessions.newAccount(), "POST", "/v1/custom-exercises", move(UUID.randomUUID(), "Landmine press", "COMPOUND",
