@@ -73,7 +73,9 @@ final class ParameterDocuments {
             new Order(ParameterKey.CARDIO_HR_MIN_BPM, ParameterKey.CARDIO_HR_MAX_BPM, true),
             // The default session never runs past the after-lifting line it would itself be flagged for (G2 K-35).
             new Order(ParameterKey.CARDIO_MINUTES_CUT, ParameterKey.CARDIO_AFTER_LIFT_MAX_MINUTES, false),
-            new Order(ParameterKey.CARDIO_MINUTES_BUILD, ParameterKey.CARDIO_AFTER_LIFT_MAX_MINUTES, false));
+            new Order(ParameterKey.CARDIO_MINUTES_BUILD, ParameterKey.CARDIO_AFTER_LIFT_MAX_MINUTES, false),
+            // The steps average needs its days inside its window (ADR-200 #1).
+            new Order(ParameterKey.CARDIO_STEPS_MIN_DAYS, ParameterKey.CARDIO_STEPS_WINDOW_DAYS, false));
 
     private static final Map<String, ParameterKey> KEYS_BY_YAML = Arrays.stream(ParameterKey.values())
             .collect(Collectors.toUnmodifiableMap(ParameterKey::yamlKey, Function.identity()));

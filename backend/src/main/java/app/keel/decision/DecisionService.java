@@ -558,8 +558,8 @@ class DecisionService {
         Optional<PlanTargets> old = planTargets(account, week, before);
         Optional<PlanTargets> now = planTargets(account, week, after);
         Optional<ActivityLevel> activity = profile.activity().map(level -> ActivityLevel.valueOf(level.name()));
-        Optional<Direction.CardioWeek> cardioBefore = cardioWeek(account, before.phase(), profile, activity, p);
-        Optional<Direction.CardioWeek> cardioAfter = cardioWeek(account, to, profile, activity, p);
+        Optional<Direction.CardioWeek> cardioBefore = cardioWeek(account, before.phase(), profile, activity, week.today(), p);
+        Optional<Direction.CardioWeek> cardioAfter = cardioWeek(account, to, profile, activity, week.today(), p);
         // This week's call was judged on the old direction: once the plan turns it cannot be used (apply: CONFLICT).
         boolean callPassed = calls.newestFirst(account, Optional.empty(), 1).stream().findFirst()
                 .filter(call -> call.application() == CallStore.Application.PENDING || call.application() == CallStore.Application.DECLINED)
@@ -585,8 +585,8 @@ class DecisionService {
 
     /** The week's cardio on a phase as the program would show it (training's PhaseCardio). */
     private Optional<Direction.CardioWeek> cardioWeek(AccountId account, Phase phase, ProfileFacts profile, Optional<ActivityLevel> activity,
-            Parameters p) {
-        return phaseCardio.on(account, phase, profile.trainingDays(), activity, p)
+            LocalDate today, Parameters p) {
+        return phaseCardio.on(account, phase, profile.trainingDays(), activity, today, p)
                 .map(week -> new Direction.CardioWeek(week.minutes(), week.sessions().size()));
     }
 

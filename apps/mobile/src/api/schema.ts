@@ -2904,6 +2904,13 @@ export interface components {
              *     day in Edit.
              */
             canAddDay?: boolean;
+            /**
+             * @description Present when a gaining phase's default cardio is left out because the steps cover it (ADR-200 #1, G2 K-42): the
+             *     average steps a day of the last cardio_steps_window_days days (at least cardio_steps_min_days of them), at or over
+             *     cardio_build_steps_enough. `cardio` is absent then. Never with the user's own cardio, never in a fat-loss phase,
+             *     never without the health data consent (steps are health data). The app says "Your steps cover it".
+             */
+            cardioStepsCover?: number;
         };
         /**
          * @description The program reviewed (K-956, ADR-073 #2): at most review_max_suggestions suggestions, in priority order (training

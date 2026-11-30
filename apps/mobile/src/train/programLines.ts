@@ -17,6 +17,8 @@ export function daysLine(program: Program): string {
 /** The week's cardio as the server set it: "2 × 30 min", or off (none, or turned off). */
 export function cardioLine(program: Program): string {
   const cardio = program.cardio;
+  // A gaining week whose steps cover it has no default cardio (ADR-200 #1): said as such, not as "Off".
+  if (cardio === undefined && program.cardioStepsCover !== undefined) return t('cardio.stepsCoverValue');
   if (cardio === undefined || cardio.sessionsPerWeek === 0) return t('editProgram.cardio.off');
   return t('editProgram.cardio.row', { sessions: cardio.sessionsPerWeek, minutes: cardio.minutes });
 }

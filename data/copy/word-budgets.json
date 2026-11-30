@@ -348,6 +348,8 @@
       ],
       "dynamic": [{ "what": "the first call's date (Mon, Oct 19)", "words": 2 }],
       "notFirstView": [
+        "cardio.stepsCoverValue",
+        "cardio.stepsCoverNote",
         "cardio.notForMe",
         "cardio.notForMeAsk",
         "cardio.changePlanLabel",
@@ -581,6 +583,7 @@
         "editProgram.listJoin"
       ],
       "notFirstView": [
+        "cardio.stepsCoverValue",
         "editProgram.anyDay",
         "settings.account.title",
         "settings.appearance.failed",
@@ -1121,6 +1124,7 @@
         { "what": "the two other sessions' move counts, each under its name (4 moves)", "words": 2 }
       ],
       "notFirstView": [
+        "cardio.stepsCover",
         "cardio.changeLabel",
         "cardio.loggedKind",
         "cardio.weekCount",

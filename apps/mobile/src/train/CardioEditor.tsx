@@ -48,8 +48,16 @@ export function CardioEditor({ program, lifts, busy, onSave, onCoach }: Props) {
   const draft = edited !== null && edited.of === key ? edited.draft : cardioDraft(program);
   const change = (next: CardioDraft) => setEdited({ draft: next, of: key });
   const own = program.cardio?.source === 'USER';
-  const on = program.cardio !== undefined && program.cardio.sessionsPerWeek > 0;
-  const flip = (value: boolean) => (value ? onCoach() : onSave({ minutes: draft.minutes, sessions: [] }));
+  // Steps that cover a gaining week leave no default to go back to (ADR-200 #1): switched on, the days are picked here.
+  const [picking, setPicking] = useState(false);
+  const covered = program.cardio === undefined && program.cardioStepsCover !== undefined;
+  const on = (program.cardio !== undefined && program.cardio.sessionsPerWeek > 0) || (covered && picking);
+  const flip = (value: boolean) => {
+    if (value && covered) setPicking(true);
+    else if (value) onCoach();
+    else if (covered) setPicking(false);
+    else onSave({ minutes: draft.minutes, sessions: [] });
+  };
   const reset = own ? <Button label={t('editProgram.cardio.reset')} variant="text" size="touch" disabled={busy} onPress={onCoach} /> : null;
   const long =
     program.cardio?.afterLiftOverLine === true ? (

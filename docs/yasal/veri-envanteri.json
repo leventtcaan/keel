@@ -287,7 +287,7 @@
    "table": "measurement.activity_day",
    "module": "measurement",
    "class": "health",
-   "purpose": "A day's steps from Apple Health, or from the phone's own counter where Apple Health has none. Sleep minutes and active energy are only on days an earlier version of the app sent; the app no longer reads or sends them.",
+   "purpose": "A day's steps from Apple Health, or from the phone's own counter where Apple Health has none; when building muscle, the last two weeks' average decides whether the plan needs cardio on top (ADR-200). Sleep minutes and active energy are only on days an earlier version of the app sent; the app no longer reads or sends them.",
    "columns": [
     "account_id",
     "day",

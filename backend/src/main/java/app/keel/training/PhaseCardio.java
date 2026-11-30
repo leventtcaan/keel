@@ -6,8 +6,11 @@ import app.keel.engine.Parameters;
 import app.keel.engine.Phase;
 import app.keel.shared.AccountId;
 import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
 /**
@@ -21,15 +24,21 @@ public class PhaseCardio {
 
     private final CardioStore cardio;
     private final ProgramStore programs;
+    private final ObjectProvider<RecentSteps> steps;
 
-    PhaseCardio(CardioStore cardio, ProgramStore programs) {
+    PhaseCardio(CardioStore cardio, ProgramStore programs, ObjectProvider<RecentSteps> steps) {
         this.cardio = cardio;
         this.programs = programs;
+        this.steps = steps;
     }
 
     /** The week's cardio on {@code phase}; empty when there is none (no own cardio, no training days). */
-    public Optional<CardioPrescription> on(AccountId account, Phase phase, Set<DayOfWeek> profileDays, Optional<ActivityLevel> activity, Parameters parameters) {
+    public Optional<CardioPrescription> on(AccountId account, Phase phase, Set<DayOfWeek> profileDays, Optional<ActivityLevel> activity, LocalDate today,
+            Parameters parameters) {
         Set<DayOfWeek> days = programs.current(account).map(program -> CardioWeek.trainingDays(program, profileDays)).orElse(Set.copyOf(profileDays));
-        return CardioWeek.prescription(cardio.userPlan(account), Optional.of(phase), days, activity, parameters);
+        Optional<CardioPrescription> own = cardio.userPlan(account);
+        // The same steps the program reads (ADR-200 #1): a gaining preview with steps that cover it shows no cardio either.
+        List<Integer> recent = CardioWeek.stepsFor(own, Optional.of(phase), Optional.ofNullable(steps.getIfUnique()), account, today, parameters);
+        return CardioWeek.prescription(own, Optional.of(phase), days, activity, recent, parameters);
     }
 }

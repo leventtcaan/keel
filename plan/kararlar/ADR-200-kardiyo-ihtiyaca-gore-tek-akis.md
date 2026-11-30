@@ -71,7 +71,7 @@ Tür ve zorluk birer dokunuş, ayar sayfası değil: kişinin yerine hatırlanı
 | Done'dan sonra "How did it feel?" (B'nin ilk hâli) | Kayıt gitmişken ikinci yazım; seçim Done'dan önce, isteğe bağlı |
 
 ## Sonuçlar
-- Sözleşme: `CardioKind`, `CardioEffort`, `NewCardioSession.kind/effort`, `ProgramCardio.lastKind`; adım kuralı için `Program.cardioCovered`.
+- Sözleşme: `CardioKind`, `CardioEffort`, `NewCardioSession.kind/effort`, `ProgramCardio.lastKind`; adım kuralı için `Program.cardioStepsCover` (ortalama; K-1403).
 - Göç: `training.cardio_session.kind`, `effort` (boş olabilir).
 - Olumsuz: kas kazanımında adım ortalaması eşiğin çevresinde gidip gelen kişide reçete hafta hafta görünüp kaybolabilir (pencere 14 gün
   bunu yumuşatır); kişinin kendi kardiyosu (USER) buna hiç girmez.

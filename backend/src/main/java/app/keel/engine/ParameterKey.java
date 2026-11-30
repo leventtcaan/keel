@@ -202,7 +202,10 @@ public enum ParameterKey {
     CARDIO_AFTER_LIFT_MAX_MINUTES(ParameterDomain.CARDIO, Unit.MINUTES),
     CARDIO_NONE_VERY_ACTIVE(ParameterDomain.CARDIO, Unit.BOOLEAN),
     CARDIO_HR_MIN_BPM(ParameterDomain.CARDIO, Unit.BEATS_PER_MINUTE),
-    CARDIO_HR_MAX_BPM(ParameterDomain.CARDIO, Unit.BEATS_PER_MINUTE);
+    CARDIO_HR_MAX_BPM(ParameterDomain.CARDIO, Unit.BEATS_PER_MINUTE),
+    CARDIO_BUILD_STEPS_ENOUGH(ParameterDomain.CARDIO, Unit.STEPS_PER_DAY),
+    CARDIO_STEPS_WINDOW_DAYS(ParameterDomain.CARDIO, Unit.DAYS),
+    CARDIO_STEPS_MIN_DAYS(ParameterDomain.CARDIO, Unit.DAYS);
 
     private final ParameterDomain domain;
     private final Unit unit;

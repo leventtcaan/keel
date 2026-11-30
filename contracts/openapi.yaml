@@ -3927,6 +3927,14 @@ components:
             offers "add a day" only where it works (the app holds no rule of its own). The endpoint can still answer CONFLICT for a
             weekday the program trains already. This server always sends it; absent (an older server) means not known: the app adds the
             day in Edit.
+        cardioStepsCover:
+          type: integer
+          minimum: 0
+          description: |
+            Present when a gaining phase's default cardio is left out because the steps cover it (ADR-200 #1, G2 K-42): the
+            average steps a day of the last cardio_steps_window_days days (at least cardio_steps_min_days of them), at or over
+            cardio_build_steps_enough. `cardio` is absent then. Never with the user's own cardio, never in a fat-loss phase,
+            never without the health data consent (steps are health data). The app says "Your steps cover it".
     ProgramReview:
       type: object
       description: |
