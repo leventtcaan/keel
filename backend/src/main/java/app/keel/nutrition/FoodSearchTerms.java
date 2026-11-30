@@ -45,8 +45,11 @@ record FoodSearchTerms(List<String> words, Set<Integer> known, boolean turkish) 
         return new FoodSearchTerms(words, known, true);
     }
 
-    /** The Turkish possessive endings, folded (ı i u ü; after a vowel sı si su sü): "bal" + ı, "süt" + ü, "bulgur" + u. */
-    private static final List<String> POSSESSIVE = List.of("i", "u", "si", "su");
+    /**
+     * The possessive vowel by the stem's last vowel (vowel harmony), as the search text spells it: a ı e i → i (ı is i in both the folded and the
+     * old text), o u → u, ö ü → ü (the old text keeps ü; the folded text has no ö or ü, so it gets u). "bal" + ı, "süt" + ü, "çorba" + sı.
+     */
+    private static final String VOWELS = "aeiıoöuü";
 
     /** A word must be this long for its suffixed forms to count: "su" + ı is not "sui" of everything. */
     static final int MIN_SUFFIX_STEM = 3;
@@ -54,9 +57,24 @@ record FoodSearchTerms(List<String> words, Set<Integer> known, boolean turkish) 
     /** The forms a name may hold the word in, folded: the word, and in Turkish the word with a possessive ending. */
     static Set<String> forms(String word, boolean turkish) {
         Set<String> forms = new LinkedHashSet<>(List.of(word));
-        if (turkish && word.length() >= MIN_SUFFIX_STEM) {
-            POSSESSIVE.forEach(ending -> forms.add(word + ending));
+        if (!turkish || word.length() < MIN_SUFFIX_STEM) {
+            return forms;
         }
+        int last = -1;
+        for (int i = word.length() - 1; i >= 0 && last < 0; i--) {
+            last = VOWELS.indexOf(word.charAt(i)) >= 0 ? i : -1;
+        }
+        if (last < 0) {
+            return forms;
+        }
+        char vowel = word.charAt(last);
+        String ending = switch (vowel) {
+            case 'o', 'u' -> "u";
+            case 'ö', 'ü' -> "ü";
+            default -> "i";
+        };
+        // After a vowel the possessive takes an s ("çorba" + sı); after a consonant it is the vowel alone ("bal" + ı).
+        forms.add(word + (last == word.length() - 1 ? "s" + ending : ending));
         return forms;
     }
 

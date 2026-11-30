@@ -81,7 +81,7 @@ class FoodSearchStatementTests {
                 new FoodStore.Searcher(Optional.empty(), Optional.of("TR"), Optional.of("tr")), false, 100, WEIGHTS, true);
         FoodStore.Statement english = statement("egg", false);
 
-        assertThat((String[]) turkish.params().get("exactWords")).contains("% bal %", "% bali %", "% balsi %");
+        assertThat((String[]) turkish.params().get("exactWords")).containsExactly("% bal %", "% bali %");
         assertThat((String[]) english.params().get("exactWords")).as("English keeps ADR-085's order").isEmpty();
         assertThat(turkish.sql()).contains("like any (cast(:exactWords as text[])) then 3");
         assertThat(placeholders(turkish.sql())).isEqualTo(turkish.params().keySet());
