@@ -199,7 +199,16 @@ Yeni tablo `nutrition.food_name` (K-1287, göç). Önce/sonra sonuçları bu ADR
   Artık saat dilimi ülkesiz dilden önce gelir; 1.0.1 derlemeleri için de sunucuda düzeldi.
 - **Türkçe set 50 → 100 (K-1414):** yemekler, etler, balıklar, meyve, içecek, iki harfli kelimeler. Önce: tr isabet@1 92/100, @3 93, Türkçe ad @1 90, genel @1 78.
   Kaçaklar adsız genel gıdalardı (su, et, dana eti, kuzu eti, hamsi, levrek, kola, mandalina; şalgam için lisansı uygun genel kaynak yok); 7 ad eklendi
-  (`data/food/names.json` 152 → 159, kimlikler üretimden, elle denetim). Sonrası dağıtımdan sonra aşağıda.
+  (`data/food/names.json` 152 → 159, kimlikler üretimden, elle denetim). **Sonra (#1092 dağıtıldı, 1 Ara):**
+
+| set | isabet@1 | isabet@3 | Türkçe ad @1 | genel @1 | veritabanı p50 / p95 |
+|---|---|---|---|---|---|
+| tr (100) önce | 92 | 93 | 90 | 78 | 26 / 332 ms |
+| tr (100) sonra | **99** | **99** | **98** | 85 | 18 / 274 ms (152 sorgu) |
+| en (52) | 51 | 51 | — | 45 | aynı |
+
+  Kalan kaçaklar: "şalgam" (lisansı uygun genel kaynak yok; ev yemeği/içecek tablosuna girmesi için besin değeri kaynağı gerekir), "crisps" (İngiliz eş adı,
+  K-1326), "börek" Türkçe adlı ilk sonuç değil (İngilizce adlı ürün önde; ev yemeği "Su böreği" ikinci sırada değil).
 - **Barkod (K-1413):** yol kodda gerçek: kamera (expo-camera) → GTIN adayları (UPC-E açılır) → kişinin kendi yiyeceği → USDA Branded → OFF (bölge önce)
   → porsiyon adımı; bulunamazsa "Add it" (etiket formu, barkod dolu; kendi yiyecek olarak saklanır ve sonraki taramada ilk bakılan odur) ya da
   "Search instead". **Kapsam:** Türkiye için OFF dökümünde 27.987 ürün var, dördü (kcal, protein, karbonhidrat, yağ) dolu olan yalnız 2.897
