@@ -20,6 +20,7 @@ import { Hero } from '@/today/Hero';
 import { PromptCard } from '@/today/PromptCard';
 import { StateCard } from '@/today/StateCard';
 import type { TodayData } from '@/today/today';
+import { ActionTile } from '@/today/ActionTile';
 import { TodayBlock } from '@/today/TodayBlock';
 import { TodayCard } from '@/today/TodayCard';
 import { todayCardOf } from '@/today/todayWorkout';
@@ -172,7 +173,7 @@ export default function TodayScreen() {
         {/* The coach's one question (K-1276, ADR-098 #4): low on the screen, off the first view; an answer never changes the call (U2). */}
         {question}
         <View testID="week-foot" style={styles.foot}>
-          <Button label={t('thisWeek.foot.weighIn')} variant="text" size="sm" onPress={() => router.push('/weigh-in')} />
+          <ActionTile testID="week-action-weigh-in" icon="scalemass" label={t('thisWeek.foot.weighIn')} onPress={() => router.push('/weigh-in')} />
           {stateOnTop ? null : stateCard}
         </View>
       </>
@@ -213,7 +214,8 @@ const styles = StyleSheet.create({
   gear: { width: tokens.size.touch, height: tokens.size.touch, borderRadius: tokens.size.touch / 2, alignItems: 'center', justifyContent: 'center' },
   dim: { opacity: tokens.opacity.dim },
   note: { gap: tokens.space.sm },
-  foot: { alignItems: 'flex-start', gap: tokens.space.xs },
+  // Two tiles side by side (ADR-111 #2); at a large text size they stack, never squeezed.
+  foot: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch', gap: tokens.space.sm },
   text: { fontSize: tokens.type.body },
   frame: { flex: 1 },
 });
