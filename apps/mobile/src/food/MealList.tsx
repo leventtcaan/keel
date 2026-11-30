@@ -82,7 +82,7 @@ export function MealList({ meals, complete, isToday, emptySlots, onEditItem, onD
   const noneLine =
     meals.length === 0 && complete ? <Text style={[styles.empty, { color: color.textSecondary }]}>{t(isToday ? 'food.meals.none' : 'food.meals.noneDay')}</Text> : null;
   return (
-    <View testID="meals" style={styles.list}>
+    <View testID="meals" key={stacked ? 'stacked' : 'row'} style={styles.list}>
       {noneLine}
       {dayOrder(groups.map((group) => group.slot), emptySlots).map((slot) => {
         const group = groups.find((one) => one.slot === slot);
@@ -158,7 +158,7 @@ export function RepeatOffers({ offers, onRepeat, busy, title }: { offers: Meal[]
   const { color } = useTheme();
   const stacked = useStacked();
   return (
-    <View testID="repeat" style={styles.meal}>
+    <View testID="repeat" key={stacked ? 'stacked' : 'row'} style={styles.meal}>
       <SectionHeader title={title} />
       <View style={[styles.card, { backgroundColor: color.surface }]}>
         {offers.map((meal, index) => {
