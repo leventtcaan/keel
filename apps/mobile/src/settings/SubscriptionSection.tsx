@@ -141,23 +141,28 @@ export function SubscriptionSection() {
   const plansRow = manageable ? null : <ListRow icon="sparkles" label={t('subscription.seePlans')} navigates onPress={() => router.push('/paywall')} />;
   const restoreButton = purchases.available ? <Button label={t('subscription.restore')} variant="text" size="sm" disabled={busy} onPress={restore} /> : null;
   return (
-    <View style={styles.stack}>
-      <ListGroup
-        footer={manageable && !purchases.available ? t('settings.subscription.unavailable') : undefined}
-        testID="group-subscription">
-        <ListRow icon="star" label={stateWords(subscription)} />
-        {manageRow}
-        {plansRow}
-      </ListGroup>
+    // The status and what acts on it, then what the subscription opens, a group apart (K-1363: its title sat 8 pt under the
+    // status's line, as if it were that line's next sentence).
+    <View style={styles.page}>
+      <View style={styles.stack}>
+        <ListGroup
+          footer={manageable && !purchases.available ? t('settings.subscription.unavailable') : undefined}
+          testID="group-subscription">
+          <ListRow icon="star" label={stateWords(subscription)} />
+          {manageRow}
+          {plansRow}
+        </ListGroup>
+        {restoreButton}
+        {restoreWaiting && note(t('subscription.restoreWaiting'), 'text')}
+        {problem !== null && <ProblemText style={[styles.note, { color: color.text }]}>{problem}</ProblemText>}
+      </View>
       <Opens active={subscription.active} />
-      {restoreButton}
-      {restoreWaiting && note(t('subscription.restoreWaiting'), 'text')}
-      {problem !== null && <ProblemText style={[styles.note, { color: color.text }]}>{problem}</ProblemText>}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  page: { gap: tokens.space.xl },
   stack: { gap: tokens.space.sm },
   loading: { paddingVertical: tokens.space.md },
   note: { fontSize: tokens.type.bodySmall },

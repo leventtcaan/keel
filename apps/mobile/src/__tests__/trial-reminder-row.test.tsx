@@ -57,9 +57,9 @@ async function show() {
 
 test('during a trial: the row asks, then says the day the reminder comes', async () => {
   await show();
-  await act(async () => fireEvent.press(screen.getByRole('button', { name: t('subscription.reminder.ask') })));
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: t('settings.reminders.trialAsk') })));
 
-  expect(screen.queryByRole('button', { name: t('subscription.reminder.ask') })).toBeNull();
+  expect(screen.queryByRole('button', { name: t('settings.reminders.trialAsk') })).toBeNull();
   expect(screen.getByText(t('settings.reminders.trial'))).toBeOnTheScreen();
   expect(screen.getByText(dayWords(new Date('2099-10-09T12:00:00Z')))).toBeOnTheScreen();
 });
@@ -67,7 +67,7 @@ test('during a trial: the row asks, then says the day the reminder comes', async
 test('iOS saying no is said under the row', async () => {
   mockGranted = false;
   await show();
-  await act(async () => fireEvent.press(screen.getByRole('button', { name: new RegExp(t('subscription.reminder.ask')) })));
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: new RegExp(t('settings.reminders.trialAsk')) })));
 
   expect(screen.getByText(t('subscription.reminder.refused'))).toBeOnTheScreen();
 });
@@ -76,7 +76,7 @@ test('not a trial: no row at all', async () => {
   mockSubscription = ACTIVE;
   await show();
 
-  expect(screen.queryByText(t('subscription.reminder.ask'))).toBeNull();
+  expect(screen.queryByText(t('settings.reminders.trialAsk'))).toBeNull();
   expect(screen.queryByText(t('settings.reminders.trial'))).toBeNull();
 });
 

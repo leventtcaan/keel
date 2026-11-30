@@ -3704,6 +3704,7 @@
       "openSettings": "Open iOS Settings",
       "failed": "Couldn't change reminders. Try again.",
       "trial": "Trial reminder",
+      "trialAsk": "Remind me before the trial ends",
       "cue": {
         "label": "Your routine, in your words",
         "hint": "The training reminder says this.",

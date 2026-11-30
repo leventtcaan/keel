@@ -83,7 +83,7 @@ jest.mock('@/settings/YouSection', () => ({ YouSection: () => null }));
 // The coach's chapter (K-1257) reads its consent on its own; its behaviour is coach-settings.test.tsx.
 jest.mock('@/settings/CoachSettings', () => ({ CoachSettings: () => null }));
 // The trial's reminder row reads the subscription on its own (subscription-section and trial-reminder-offer tests).
-jest.mock('@/settings/TrialReminderRow', () => ({ TrialReminderRow: () => null }));
+jest.mock('@/settings/TrialReminderRow', () => ({ TrialReminderRow: () => null, TrialReminderGroup: () => null }));
 
 beforeEach(() => {
   mockConsents = { HEALTH_DATA: 'GRANTED', APPLE_HEALTH: 'NEVER_ASKED', THIRD_PARTY_AI: 'NEVER_ASKED' };

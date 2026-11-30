@@ -10,12 +10,18 @@ import { reviewParams } from '@/review/reviewPrompt';
  * StoreKit allows in settings, never Apple's prompt from a tap. Without the app's page in the build (app.config.ts ›
  * ios.appStoreUrl) there is no row, never a dead link.
  */
-export function RateGroup() {
+export function RateRow() {
   const url = writeReviewUrl(reviewParams.writeReviewQuery);
   if (url === null) return null;
+  return <ListRow icon="star" label={t('settings.rate.row')} trailing="arrow.up.right" accessibilityHint={t('settings.rate.hint')} onPress={() => void Linking.openURL(url).catch(() => undefined)} />;
+}
+
+/** The row in a group of its own. Settings › About draws it in one group with How it works (K-1363). */
+export function RateGroup() {
+  if (writeReviewUrl(reviewParams.writeReviewQuery) === null) return null;
   return (
     <ListGroup testID="group-rate">
-      <ListRow icon="star" label={t('settings.rate.row')} trailing="arrow.up.right" accessibilityHint={t('settings.rate.hint')} onPress={() => void Linking.openURL(url).catch(() => undefined)} />
+      <RateRow />
     </ListGroup>
   );
 }

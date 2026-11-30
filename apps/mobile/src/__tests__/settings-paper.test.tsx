@@ -248,3 +248,45 @@ describe('the account', () => {
     expect(within(group).getByText(t('settings.signOut.title'))).toBeTruthy();
   });
 });
+
+// K-1363, from the 30 Nov final-polish walk-through of every chapter (EN, TR, light, dark): rows that belong together are one
+// group; a group's line sits under what it is about; a group's title is a page's gap from the group above it.
+describe('one group where the rows belong together (K-1363)', () => {
+  test('You: Daily targets and Your weigh-ins are one group, not two loose rows a page apart', async () => {
+    await showSection('you');
+    const group = await screen.findByTestId('group-you-more');
+    expect(within(group).getByText(t('dailyTargets.title'))).toBeTruthy();
+    expect(within(group).getByText(t('weighIns.title'))).toBeTruthy();
+  });
+
+  test("Reminders: the trial's row is a group of its own, so the switch's line is under the switch", async () => {
+    await showSection('reminders');
+    const trial = await screen.findByTestId('group-trial-reminder');
+    expect(within(trial).getByText(t('settings.reminders.trialAsk'))).toBeTruthy();
+    expect(within(screen.getByTestId('group-reminders')).queryByText(t('settings.reminders.trialAsk'))).toBeNull();
+    // The row names the trial: no "it" with nothing before it on this page.
+    expect(t('settings.reminders.trialAsk')).toMatch(/trial/);
+  });
+
+  test('About: How it works and Rate the app are one group', async () => {
+    await showSection('about');
+    const group = screen.getByTestId('group-about');
+    expect(within(group).getByText(t('settings.guide.row'))).toBeTruthy();
+    expect(screen.queryByTestId('group-guide')).toBeNull();
+  });
+
+  test("Subscription: what it opens is a group apart, under the status's own actions", async () => {
+    await showSection('subscription');
+    const opens = await screen.findByTestId('group-subscription-opens');
+    // Apart: not inside the status's stack, which holds the status group and its notes.
+    const status = screen.getByTestId('group-subscription');
+    expect(within(status).queryByText(t('settings.subscription.opens.titleActive'))).toBeNull();
+    expect(opens.parent?.props.style).not.toEqual(status.parent?.props.style);
+  });
+
+  test("the units' and the rest's lines sit on the page's edge, as the words above them", async () => {
+    await showSection('app');
+    const note = StyleSheet.flatten(screen.getByText(t('settings.units.note')).props.style) as { marginHorizontal?: number };
+    expect(note.marginHorizontal).toBeUndefined();
+  });
+});
