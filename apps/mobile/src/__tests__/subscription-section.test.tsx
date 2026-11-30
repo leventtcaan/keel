@@ -153,6 +153,24 @@ test('the subscription not read: says so; nothing to press that would act under 
   expect(screen.queryByRole('button', { name: t('subscription.restore') })).toBeNull();
 });
 
+test('not read: Try again reads it once more, with a sign while it reads (K-1352)', async () => {
+  await show('offline', sub('ACTIVE', true));
+  expect(screen.getByText(t('settings.subscription.failed'))).toBeOnTheScreen();
+  await press(t('subscription.tryAgain'));
+  expect(screen.getByText('Renews on Oct 11, 2026')).toBeOnTheScreen();
+});
+
+test('while it is read, a sign that it is, never an empty group (K-1352)', async () => {
+  mockAnswers = [];
+  mockGET.mockImplementationOnce(() => new Promise(() => {}));
+  await render(
+    <ThemeProvider scheme="light">
+      <SubscriptionSection />
+    </ThemeProvider>,
+  );
+  expect(screen.getByLabelText(t('settings.subscription.loading'))).toBeOnTheScreen();
+});
+
 test.each(['BILLING_ISSUE', 'PAUSED'] as const)(
   '%s past its access: still something on the App Store to cancel or change — the way there, not the plans',
   async (status) => {
