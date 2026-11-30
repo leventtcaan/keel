@@ -56,7 +56,7 @@ def panels(locale):
     # screens were scrolled to the end (the first Why row wraps there), so "Ask about this call" clears the buttons.
     call_box = (30, 1290, 1290, 2130) if locale == "en-us" else (30, 1180, 1290, 2090)
     # Frame 6: the strength card from its heading to the chart's dates; the Progress tab sat a little lower per run.
-    strength_top = {"en-us": 950, "en-gb": 1010, "tr": 1116}[locale]  # the Strength / best set row
+    strength_top = {"en-us": 783, "en-gb": 760, "tr": 892}[locale]  # the Strength / best set row (Progress after #976)
     return (
         Panel("01-call-detail.png", 143, over(143, call_box, 30, 1.75)),
         Panel("02a-set-before.png", 100,
