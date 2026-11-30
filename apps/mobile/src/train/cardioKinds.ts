@@ -7,6 +7,8 @@
 import type { SFSymbol } from 'expo-symbols';
 
 import type { components } from '@/api/schema';
+import type { LocalRecord } from '@/sync/store';
+import { WEEK, addDays, weekdayOf } from '@/today/week';
 
 type Schemas = components['schemas'];
 export type CardioKind = Schemas['CardioKind'];
@@ -36,9 +38,15 @@ export function kindSymbol(kind: CardioKind | undefined): SFSymbol {
   return kind === undefined ? 'figure.mixed.cardio' : SYMBOL[kind];
 }
 
-/** The kind the next session starts from: the one logged last, if any. */
-export function startingKind(program: Schemas['Program'] | null): CardioKind | undefined {
-  return program?.cardio?.lastKind;
+/**
+ * The kind the next session starts from: the one logged last, if any. A session typed on this phone and not read back yet is
+ * newer than the server's word; with no cardio in the program (very active work) the phone's own records are all there is.
+ */
+export function startingKind(program: Schemas['Program'] | null, records: readonly LocalRecord[] = []): CardioKind | undefined {
+  const own = [...records]
+    .filter((r) => r.kind === 'cardio' && r.state !== 'REJECTED' && (r.body as Schemas['NewCardioSession']).kind !== undefined)
+    .sort((a, b) => b.seq - a.seq)[0];
+  return own === undefined ? program?.cardio?.lastKind : (own.body as Schemas['NewCardioSession']).kind;
 }
 
 /**
@@ -52,15 +60,18 @@ export function effortNote(effort: CardioEffort | undefined): string | null {
 }
 
 /**
- * The week's count with a session just logged today (ADR-200 #5): the server's days, and today once more when the server's
- * read does not have it yet. Null with no weekly target (no cardio planned, or it is off): then there is no "of".
+ * The week's count with a session just logged on `day` (ADR-200 #5): the days of that week (Monday to Sunday, ADR-074 Ek 1)
+ * among the server's logged days, with `day` itself once when it was logged now; a copy of the program from another week
+ * adds nothing to this one. Null with no weekly target (no cardio planned, or it is off): then there is no "of".
  */
 export function weekCount(program: Schemas['Program'] | null, day: string, loggedNow: boolean): { done: number; of: number } | null {
   const cardio = program?.cardio;
   if (cardio === undefined || cardio.sessionsPerWeek === 0) return null;
-  const days = cardio.loggedDays ?? [];
-  const done = days.includes(day) || !loggedNow ? cardio.doneThisWeek : cardio.doneThisWeek + 1;
-  return { done, of: cardio.sessionsPerWeek };
+  const monday = addDays(day, -WEEK.indexOf(weekdayOf(day)));
+  const sunday = addDays(monday, 6);
+  const days = new Set((cardio.loggedDays ?? []).filter((d) => d >= monday && d <= sunday));
+  if (loggedNow) days.add(day);
+  return { done: days.size, of: cardio.sessionsPerWeek };
 }
 
 /** Cardio the person turned off: their own plan with no session (ADR-074 #4). No row, no "log it" anywhere then. */

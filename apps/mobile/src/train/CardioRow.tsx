@@ -201,7 +201,7 @@ export function CardioRow({ program, kept, records, date, short, onChanged, onOp
     const undo = today.shown.kind === 'typed' ? () => void today.undo() : null;
     return <CardioLogged record={today.shown} program={program} date={date} undo={undo} busy={today.busy} problem={problemLine} />;
   }
-  const kind = startingKind(program);
+  const kind = startingKind(program, records);
   const note = today.undoneNote === null ? null : <Text style={[styles.small, { color: color.textSecondary }]}>{today.undoneNote}</Text>;
   const open = () => (onOpen ?? router.push)(cardioSheet(date, planned));
   return (
@@ -236,9 +236,10 @@ export function CardioRow({ program, kept, records, date, short, onChanged, onOp
  * is on record today is shown as done, with Undo. None when cardio is off (the person said no) or the plan has it today (the
  * row above has it).
  */
-export function CardioExtra({ program, kept, records, date, onChanged, onOpen }: Omit<Props, 'short'>) {
+export function CardioExtra({ program, kept, records, date, onChanged, onOpen, restWeek = false }: Omit<Props, 'short'> & { restWeek?: boolean }) {
   const { color } = useTheme();
-  const planned = cardioPlannedOn(program, date);
+  // A week off plans no cardio, but one done can still be logged (the planned row is not shown then).
+  const planned = restWeek ? null : cardioPlannedOn(program, date);
   const off = program.cardio !== undefined && program.cardio.sessionsPerWeek === 0;
   const today = useTodaysCardio({ program, kept, records, date, onChanged });
   if (planned !== null || off) return null;
@@ -255,7 +256,7 @@ export function CardioExtra({ program, kept, records, date, onChanged, onOpen }:
   return (
     <View testID="cardio-extra" style={[styles.block, { borderColor: color.line }]}>
       <View style={styles.row}>
-        <CardioThumb kind={startingKind(program)} />
+        <CardioThumb kind={startingKind(program, records)} />
         <Text style={[styles.small, styles.grow, { color: color.textSecondary }]}>{t('cardio.extraAsk')}</Text>
         <Button label={t('cardio.extraLog')} accessibilityLabel={t('cardio.extraLabel')} variant="text" onPress={() => (onOpen ?? router.push)(cardioSheet(date, null))} />
       </View>

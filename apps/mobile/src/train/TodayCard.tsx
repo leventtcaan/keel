@@ -230,7 +230,7 @@ function Body({ program, today, date, kind, stale, finishedDay, movedAway, moves
       {more}
       {/* Today's cardio, the workout's last move (ADR-200 #6): planned, or an extra session on any other day; not in a week off. */}
       {restWeek ? null : <CardioRow program={program} kept={kept} records={records} date={date} short={short} onChanged={onReload} onOpen={sheet} />}
-      {restWeek ? null : <CardioExtra program={program} kept={kept} records={records} date={date} onChanged={onReload} onOpen={sheet} />}
+      <CardioExtra program={program} kept={kept} records={records} date={date} onChanged={onReload} onOpen={sheet} restWeek={restWeek} />
     </View>
   );
 }

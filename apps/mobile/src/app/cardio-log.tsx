@@ -33,7 +33,7 @@ const SAID = { conflict: 'cardio.offFailed', offline: 'cardio.offOffline', faile
  * Route: `/cardio-log?day=<date>&minutes=<n>&place=<AFTER_LIFT|OFF_DAY_LOW_INTENSITY|>`.
  */
 export default function CardioLogScreen() {
-  const { api, queue, training, report } = useAppServices();
+  const { api, queue, training, report, workoutRecords } = useAppServices();
   useChangesOnClose();
   const { color } = useTheme();
   const params = useLocalSearchParams<{ day?: string; minutes?: string; place?: string }>();
@@ -41,13 +41,23 @@ export default function CardioLogScreen() {
   const startMinutes = Number(params.minutes) > 0 ? Number(params.minutes) : P.cardioMinutesStart;
   const { data } = useReadOnFocus(
     useCallback(async () => {
-      const read = await training.read(api);
-      return read.program.state === 'ready' ? read.program.value : null;
-    }, [api, training]),
+      const [read, records] = await Promise.all([training.read(api), workoutRecords()]);
+      return { program: read.program.state === 'ready' ? read.program.value : null, records };
+    }, [api, training, workoutRecords]),
   );
-  const program = data ?? null;
-  const [edited, setEdited] = useState<CardioPick | null>(null);
-  const pick: CardioPick = edited ?? { kind: startingKind(program), minutes: startMinutes, effort: undefined };
+  const program = data?.program ?? null;
+  const records = data?.records;
+  // The kind apart from the rest: a minutes or talk test changed before the program is read must not fix the kind as none.
+  const [kindPicked, setKindPicked] = useState<{ kind: CardioPick['kind'] } | null>(null);
+  const [edited, setEdited] = useState<Omit<CardioPick, 'kind'> | null>(null);
+  const pick: CardioPick = {
+    kind: kindPicked === null ? startingKind(program, records ?? []) : kindPicked.kind,
+    ...(edited ?? { minutes: startMinutes, effort: undefined }),
+  };
+  const onPick = (next: CardioPick) => {
+    if (next.kind !== pick.kind) setKindPicked({ kind: next.kind });
+    setEdited({ minutes: next.minutes, effort: next.effort });
+  };
   const [problem, setProblem, occurrence] = useProblem();
   const [busy, setBusy] = useState(false);
   const working = useRef(false);
@@ -114,7 +124,7 @@ export default function CardioLogScreen() {
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <ScreenTitle>{t('cardio.sheetTitle')}</ScreenTitle>
         <Text style={[styles.small, { color: color.textSecondary }]}>{t(place)}</Text>
-        <CardioChoices pick={pick} onChange={setEdited} />
+        <CardioChoices pick={pick} onChange={onPick} />
         <Text style={[styles.small, { color: color.textSecondary }]}>{t('cardio.noMachine')}</Text>
         {problem !== null && (
           <ProblemText occurrence={occurrence} style={[styles.text, { color: color.text }]}>

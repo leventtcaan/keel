@@ -607,7 +607,7 @@ function Session() {
   const cardioPending = cardioStatus !== 'done';
   const cardioDue = cardioMinutes !== null && cardioStatus === null;
   const cardioShown = cardioOpen && cardioMinutes !== null;
-  const cardioPick: CardioPick = cardioPicked ?? { kind: startingKind(program), minutes: cardioMinutes ?? 0, effort: undefined };
+  const cardioPick: CardioPick = cardioPicked ?? { kind: startingKind(program, records ?? []), minutes: cardioMinutes ?? 0, effort: undefined };
   const logCardio = async () => {
     if (saving.current || cardioMinutes === null) return;
     saving.current = true;

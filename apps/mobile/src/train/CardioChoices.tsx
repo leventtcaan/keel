@@ -54,7 +54,7 @@ export function CardioChoices({ pick, onChange, minutes = true, talkLabel = true
             <Pressable
               key={effort}
               accessibilityRole="radio"
-              accessibilityState={{ selected: chosen }}
+              accessibilityState={{ checked: chosen }}
               accessibilityLabel={t('cardio.effortLabel', { effort: name, note })}
               onPress={() => onChange({ ...pick, effort: chosen ? undefined : effort })}
               style={[styles.effort, { borderColor: color.line }]}>

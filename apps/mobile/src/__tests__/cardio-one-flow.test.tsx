@@ -34,12 +34,14 @@ const programOf = (c: Schemas['ProgramCardio'] | undefined): Schemas['Program'] 
 
 const mockPut = jest.fn(async (_path: string, _init: unknown) => ({ data: programOf(cardio({ source: 'USER', sessionsPerWeek: 0, sessions: [] })), response: new Response(null, { status: 200 }) }));
 let mockProgram: Schemas['Program'] = programOf(cardio({ lastKind: 'BIKE' }));
+let mockRecords: LocalRecord[] = [];
 const mockServices = {
   api: { DELETE: jest.fn(async () => ({ response: new Response(null, { status: 204 }) })), PUT: (path: string, init: unknown) => mockPut(path, init) },
   queue: { record: jest.fn(async (_record: { kind: string; body: Record<string, unknown> }) => true) },
   takeBack: jest.fn(async () => 'taken' as const),
   report: jest.fn(),
   training: { read: async () => ({ program: { state: 'ready', value: mockProgram }, exercises: { state: 'ready', value: [] }, kept: false }) },
+  workoutRecords: async (): Promise<LocalRecord[]> => mockRecords,
 };
 jest.mock('expo-crypto', () => ({ randomUUID: () => jest.requireActual<typeof import('node:crypto')>('node:crypto').randomUUID() }));
 jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices }));
@@ -58,6 +60,7 @@ jest.mock('expo-router', () => ({
 beforeEach(() => {
   jest.clearAllMocks();
   mockProgram = programOf(cardio({ lastKind: 'BIKE' }));
+  mockRecords = [];
   mockParams = { day: DAY, minutes: '30', place: 'AFTER_LIFT' };
 });
 
@@ -84,6 +87,9 @@ describe('what it was and how it felt (cardioKinds)', () => {
     expect(CARDIO_KINDS).toEqual(['BIKE', 'WALK', 'WALK_OUTSIDE', 'ROWER', 'STAIRS', 'CROSS_TRAINER', 'OTHER']);
     expect(startingKind(programOf(cardio({ lastKind: 'ROWER' })))).toBe('ROWER');
     expect(startingKind(programOf(cardio()))).toBeUndefined();
+    // A session typed here and not read back is newer; with no cardio in the program the phone's records are all there is.
+    expect(startingKind(programOf(cardio({ lastKind: 'ROWER' })), [local({ clientId: 'c', day: DAY, minutes: 20, source: 'MANUAL', kind: 'STAIRS' })])).toBe('STAIRS');
+    expect(startingKind(programOf(undefined), [local({ clientId: 'c', day: DAY, minutes: 20, source: 'MANUAL', kind: 'WALK_OUTSIDE' })])).toBe('WALK_OUTSIDE');
     for (const kind of CARDIO_KINDS) expect(t(`cardio.kind.${kind}`)).not.toMatch(/incline|speed|level|km\/h|mph/i);
   });
 
@@ -99,6 +105,8 @@ describe('what it was and how it felt (cardioKinds)', () => {
     expect(weekCount(programOf(cardio({ doneThisWeek: 2, loggedDays: ['2026-09-28', DAY] })), DAY, true)).toEqual({ done: 2, of: 3 });
     expect(weekCount(programOf(cardio()), DAY, false)).toEqual({ done: 1, of: 3 });
     expect(weekCount(programOf(cardio({ sessionsPerWeek: 0, sessions: [] })), DAY, true)).toBeNull();
+    // A copy of last week's program (offline on a Monday): last week's days are not this week's.
+    expect(weekCount(programOf(cardio({ doneThisWeek: 2, loggedDays: ['2026-09-26', '2026-09-27'] })), '2026-09-28', true)).toEqual({ done: 1, of: 3 });
     expect(weekCount(programOf(undefined), DAY, true)).toBeNull();
   });
 
@@ -162,6 +170,12 @@ describe('a day the plan has none: an extra session (ADR-200 #6)', () => {
     }
   });
 
+  test('a week off shows no plan, but a session done can still be logged', async () => {
+    await themed(<CardioExtra program={mockProgram} kept={false} records={[]} date={DAY} onChanged={jest.fn()} restWeek />);
+    await settle();
+    expect(screen.getByRole('button', { name: t('cardio.extraLabel') })).toBeOnTheScreen();
+  });
+
   test('with no default cardio at all (very active work) a session can still be logged', async () => {
     await themed(<CardioExtra program={programOf(undefined)} kept={false} records={[]} date={DAY} onChanged={jest.fn()} />);
     await settle();
@@ -188,6 +202,24 @@ describe('the cardio sheet', () => {
       body: { clientId: expect.any(String), day: DAY, minutes: 35, source: 'MANUAL', kind: 'ROWER', effort: 'FEW_WORDS' },
     });
     expect(mockBack).toHaveBeenCalled();
+  });
+
+  test('the minutes changed before the program is read do not lose the kind logged last', async () => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const read = mockServices.training.read;
+    mockServices.training.read = async () => {
+      await gate;
+      return read();
+    };
+    await themed(<CardioLogScreen />);
+    await press(t('programEditor.moreLabel', { what: t('editProgram.cardio.minutesLabel') }));
+    release();
+    await settle();
+    mockServices.training.read = read;
+    expect(screen.getByRole('button', { name: 'Bike', selected: true })).toBeOnTheScreen();
+    await press(t('cardio.save', { minutes: 35 }));
+    expect(mockServices.queue.record.mock.calls[0]?.[0].body).toMatchObject({ minutes: 35, kind: 'BIKE' });
   });
 
   test('a kind tapped again is cleared: a session needs no kind', async () => {
