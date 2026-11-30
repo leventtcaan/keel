@@ -215,6 +215,17 @@ keel:
       # starred it. The typo pass ignores the penalty (a query answered by foreign products is answered). Only with a known region;
       # a generic food and a food the user made have no region of their own. A product choice, no research value.
       foreign-product-penalty: 150
+      # The matches the costly score is worked out on (K-1410, ADR-210): before it, the matches are cut by a cheap read of the stored
+      # search text, generic foods first, then the user's region's products, then a text that starts with the word, then a word of it
+      # that does, then the shortest. On production "cheddar" matched 43,639 rows and the score of all of them took 12 s; 1,500 is
+      # fifteen times the pool, so the score still chooses the pool. A query whose every word has fewer than short-word-letters
+      # letters ("et", "su", "un") is read in the generic foods alone: no trigram index serves two letters ("et" read half the table,
+      # 32 s), and two letters name a food, not a product. Product choices, measured with foodSearchEval, no research value.
+      prefilter: 1500
+      short-word-letters: 3
+      # The longest a read of the matches may take (K-1410): past it the database stops it and the generic foods alone answer, so a
+      # word that matches half the table never keeps a user, or the searches behind theirs, waiting. A typo read past it is left out.
+      timeout-millis: 1500
       # The text score read off every word of the query (K-1208, FoodScoring; the weights are product choices tuned on FoodScoringTests and
       # FoodUsSearchTests, no source gives a number, tag "urun"). Per query word: the same word 20, a word it starts 8, somewhere inside a
       # word 2, a look-alike (at most min(2, letters / 4) edits) 6 and 30 off. Name: first word is the query's first 24, USDA's headline

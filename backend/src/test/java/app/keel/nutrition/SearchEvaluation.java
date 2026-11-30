@@ -77,7 +77,9 @@ public final class SearchEvaluation {
         int limit = binder.bind("keel.nutrition.default-search-results", Integer.class).get();
         List<Case> all = read(cases);
 
-        Map<Integer, List<Found>> exact = run(host, all.stream().map(SearchEvaluation::terms).toList(), all, weights, false);
+        Map<Integer, Double> exactMillis = new LinkedHashMap<>();
+        Map<Integer, Double> typoMillis = new LinkedHashMap<>();
+        Map<Integer, List<Found>> exact = run(host, all.stream().map(SearchEvaluation::terms).toList(), all, weights, false, exactMillis);
         // As FoodStore.search: the words the generic exact finds hold whole are known, no typo is read or scored for them.
         List<FoodSearchTerms> read = new ArrayList<>();
         for (int i = 0; i < all.size(); i++) {
@@ -95,9 +97,12 @@ public final class SearchEvaluation {
                 needTypos.add(i);
             }
         }
+        Map<Integer, Double> typoMillisRun = new LinkedHashMap<>();
         Map<Integer, List<Found>> typos = needTypos.isEmpty() ? Map.of()
-                : run(host, needTypos.stream().map(read::get).toList(), needTypos.stream().map(all::get).toList(), weights, true).entrySet().stream()
+                : run(host, needTypos.stream().map(read::get).toList(), needTypos.stream().map(all::get).toList(), weights, true, typoMillisRun).entrySet().stream()
                         .collect(java.util.stream.Collectors.toMap(e -> needTypos.get(e.getKey()), Map.Entry::getValue));
+        // The run's own indexes are the typo list's: back to the cases' (review of #1072).
+        typoMillisRun.forEach((at, ms) -> typoMillis.put(needTypos.get(at), ms));
 
         StringBuilder out = new StringBuilder("# Food search evaluation\n\n");
         StringBuilder rows = new StringBuilder();
@@ -141,6 +146,11 @@ public final class SearchEvaluation {
         out.append("| set | cases | hit@1 | hit@3 | Turkish name @1 | generic food @1 |\n|---|---|---|---|---|---|\n");
         tally.forEach((lang, t) -> out.append("| ").append(lang).append(" | ").append(t[0]).append(" | ").append(t[1]).append(" | ").append(t[2])
                 .append(" | ").append(lang.equals("tr") ? String.valueOf(t[3]) : "").append(" | ").append(t[4]).append(" |\n"));
+        out.append(latency(all, exactMillis, typoMillis));
+        // The app stops a read at timeout-millis and answers from the generic foods (K-1410); the tool reads on, so such a case is named here.
+        long over = java.util.stream.IntStream.range(0, all.size())
+                .filter(i -> exactMillis.getOrDefault(i, 0.0) > weights.timeoutMillis() || typoMillis.getOrDefault(i, 0.0) > weights.timeoutMillis()).count();
+        out.append("\nreads past timeout-millis (").append(weights.timeoutMillis()).append(" ms; the app answers those from the generic foods): ").append(over).append('\n');
         out.append("\n| query | region | @1 | @3 | TR@1 | generic | first three |\n|---|---|---|---|---|---|---|\n").append(rows);
         // The first five ids of each case, for a look at them elsewhere (the simulator, a diff of two runs): {"query|region": [ids]}.
         Files.createDirectories(report.toAbsolutePath().getParent());
@@ -148,6 +158,35 @@ public final class SearchEvaluation {
         Files.writeString(report, out);
         System.out.println(out.substring(0, out.indexOf("\n| query")));
         System.out.println("report: " + report.toAbsolutePath());
+    }
+
+    /**
+     * The database's time per case (K-1410): the exact pool, the typo pool where the app reads one, and the two together (what one search costs
+     * the database; the other reads of a search, favorites, popularity, servings, are by primary key). psql's clock in the container, so no network.
+     */
+    private static String latency(List<Case> all, Map<Integer, Double> exact, Map<Integer, Double> typos) {
+        List<Double> total = new ArrayList<>();
+        List<String> slow = new ArrayList<>();
+        for (int i = 0; i < all.size(); i++) {
+            double ms = exact.getOrDefault(i, 0.0) + typos.getOrDefault(i, 0.0);
+            total.add(ms);
+            slow.add(String.format(Locale.ROOT, "%08.1f %s%s", ms, all.get(i).q(), typos.containsKey(i) ? " (typos)" : ""));
+        }
+        slow.sort(java.util.Comparator.reverseOrder());
+        StringBuilder out = new StringBuilder("\n| database ms | cases | p50 | p95 | max |\n|---|---|---|---|---|\n");
+        out.append(percentiles("exact pool", List.copyOf(exact.values()))).append(percentiles("typo pool", List.copyOf(typos.values())))
+                .append(percentiles("one search", total));
+        out.append("\nslowest: ").append(String.join(" · ", slow.stream().limit(5).map(s -> s.replaceFirst("^0+(?=\\d)", "") + " ms").toList())).append('\n');
+        return out.toString();
+    }
+
+    private static String percentiles(String what, List<Double> values) {
+        if (values.isEmpty()) {
+            return "| " + what + " | 0 | | | |\n";
+        }
+        List<Double> sorted = values.stream().sorted().toList();
+        java.util.function.DoubleFunction<Double> at = p -> sorted.get(Math.min(sorted.size() - 1, (int) Math.ceil(p * sorted.size()) - 1));
+        return String.format(Locale.ROOT, "| %s | %d | %.0f | %.0f | %.0f |%n", what, sorted.size(), at.apply(0.50), at.apply(0.95), sorted.getLast());
     }
 
     private static double score(Found f, Case c, FoodSearchTerms terms, FoodScoring.Settings scoring, FoodRanking.Weights weights) {
@@ -182,8 +221,10 @@ public final class SearchEvaluation {
     }
 
     /** Every case's pool, as the database cuts it, in one psql session (read only, with a time limit per statement). */
-    private static Map<Integer, List<Found>> run(String host, List<FoodSearchTerms> terms, List<Case> cases, FoodRanking.Weights weights, boolean typos) throws IOException, InterruptedException {
-        StringBuilder script = new StringBuilder("set default_transaction_read_only = on;\nset statement_timeout = '60s';\n");
+    private static Map<Integer, List<Found>> run(String host, List<FoodSearchTerms> terms, List<Case> cases, FoodRanking.Weights weights, boolean typos,
+            Map<Integer, Double> millis) throws IOException, InterruptedException {
+        // psql's own clock per statement (inside the database container: no network), summed per case into millis.
+        StringBuilder script = new StringBuilder("set default_transaction_read_only = on;\nset statement_timeout = '60s';\n\\timing on\n");
         for (int i = 0; i < cases.size(); i++) {
             Case c = cases.get(i);
             FoodStore.Searcher searcher = new FoodStore.Searcher(Optional.empty(), Optional.ofNullable(region(c)), Optional.of(language(c)));
@@ -222,6 +263,8 @@ public final class SearchEvaluation {
             if (line.startsWith(MARK)) {
                 at = Integer.parseInt(line.substring(MARK.length()).strip());
                 pools.put(at, new ArrayList<>());
+            } else if (at >= 0 && line.startsWith("Time: ")) {
+                millis.merge(at, Double.parseDouble(line.substring("Time: ".length()).split(" ")[0]), Double::sum);
             } else if (at >= 0 && line.indexOf(FIELD) >= 0) {
                 String[] f = line.split(String.valueOf(FIELD), -1);
                 pools.get(at).add(new Found(f[0], f[1], f[2], f[3], f[4], f[5], f[6]));

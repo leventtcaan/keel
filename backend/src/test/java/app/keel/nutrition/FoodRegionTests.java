@@ -59,4 +59,16 @@ class FoodRegionTests {
     void theLanguageBeatsTheTimeZone() {
         assertThat(FoodRegion.of("tr-TR", Optional.of(ZoneId.of("America/New_York")))).contains("TR");
     }
+
+    @Test
+    void aLanguageWithoutACountryIsOnlyAGuessTheTimeZoneOfTheProfileBeats() {
+        // K-1410: the app sends its language alone ("en"); an English user in Istanbul was read as American and saw US products first.
+        assertThat(FoodRegion.of("en", Optional.of(ZoneId.of("Europe/Istanbul")))).contains("TR");
+        assertThat(FoodRegion.of("tr", Optional.of(ZoneId.of("America/Chicago")))).as("where they shop").contains("US");
+        assertThat(FoodRegion.of("en-GB,en;q=0.9", Optional.of(ZoneId.of("Europe/Istanbul")))).as("a country without foods says nothing").contains("TR");
+        assertThat(FoodRegion.of("en", Optional.of(ZoneId.of("Europe/Paris")))).as("a zone without foods leaves the guess").contains("US");
+        assertThat(FoodRegion.of("tr", Optional.of(ZoneId.of("America/Toronto")))).as("America is not the United States").contains("TR");
+        assertThat(FoodRegion.of(null, Optional.of(ZoneId.of("America/Indiana/Indianapolis")))).contains("US");
+        assertThat(FoodRegion.of(null, Optional.of(ZoneId.of("America/Mexico_City")))).isEmpty();
+    }
 }
