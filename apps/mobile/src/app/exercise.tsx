@@ -20,7 +20,9 @@ import { formImage } from '@/train/formImages';
 import { formLoop } from '@/train/formLoops';
 import { workoutParams } from '@/train/params';
 import { exerciseName } from '@/train/program';
-import { type Move, type TrainData, movesOf } from '@/train/trainData';
+import { type Move, type TrainData, movesOf, ownMove } from '@/train/trainData';
+import { OwnMoveMusclesAsk } from '@/train/OwnMoveMusclesAsk';
+import type { Region } from '@/train/ownAnswers';
 
 /**
  * A move's screen (K-418, ADR-017, K-1065): scannable, no paragraphs. What the move is (its equipment and kind), the cues for it
@@ -35,7 +37,13 @@ const MAP_SCALE = 0.75;
 const FORM_IMAGE_RATIO = 1023 / 1350;
 
 export default function ExerciseScreen() {
-  const { api, training, report, bodyFigure } = useAppServices();
+  const services = useAppServices();
+  const { api, training, report, bodyFigure } = services;
+  // An own move made before 1.0.2, with no muscles (K-1384): asked once where it is felt, the session's own key and line.
+  const [musclesAsked, setMusclesAsked] = useState<string[] | null>(null);
+  useEffect(() => {
+    void services.musclesAsked?.read().then(setMusclesAsked).catch(() => setMusclesAsked([]));
+  }, [services.musclesAsked]);
   const { exercise } = useLocalSearchParams<{ exercise: string }>();
   const { color } = useTheme();
   const reduceMotion = useReduceMotion();
@@ -211,12 +219,33 @@ export default function ExerciseScreen() {
         {worked}
       </>
     );
+  const askMuscles = (region: Region | null) => {
+    setMusclesAsked((before) => [...(before ?? []), exercise]);
+    if (region === null) {
+      void services.musclesAsked?.mark(exercise).catch(() => undefined);
+      return;
+    }
+    void api
+      .PUT('/v1/custom-exercises/{exerciseId}/muscles', { params: { path: { exerciseId: exercise } }, body: { muscles: [...workoutParams.ownMoveRegions[region].muscles] } })
+      .then(async ({ data: kept }) => {
+        if (kept === undefined) return;
+        await services.musclesAsked?.mark(exercise);
+        await training.saved(kept);
+        setRead((before) => (before === null ? before : { ...before, own: before.own.map((m) => (m.id === kept.id ? ownMove(kept) : m)) }));
+      })
+      .catch((error: unknown) => report({ name: error instanceof Error ? error.name : 'Unknown' }));
+  };
+  const musclesAsk =
+    move !== undefined && move.name !== undefined && move.muscles.length === 0 && musclesAsked !== null && !musclesAsked.includes(exercise) ? (
+      <OwnMoveMusclesAsk name={move.name} onAnswer={askMuscles} onDismiss={() => askMuscles(null)} />
+    ) : null;
   const unknown = read !== null && move === undefined ? <Text style={[styles.text, { color: color.textSecondary }]}>{t('demo.unknown')}</Text> : null;
 
   return (
     <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['bottom']}>
       <FormScroll contentContainerStyle={styles.body}>
         <ScreenTitle>{exerciseName(exercise, moves)}</ScreenTitle>
+        {musclesAsk}
         {about}
         {setupCard}
         {unknown}
