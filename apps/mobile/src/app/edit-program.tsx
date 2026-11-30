@@ -371,8 +371,8 @@ export default function EditProgramScreen() {
       warned === null ? null : (
         <View style={[styles.flag, { backgroundColor: color.accentSoft }]}>
           <Text style={[styles.text, { color: color.text }]}>{t('editProgram.targetsLost', { moves: names(warned) })}</Text>
-          <Button label={t('editProgram.saveAnyway')} variant="warn" disabled={busy} onPress={() => save(true)} />
-          <Button label={t('editProgram.keepEditing')} variant="ghost" onPress={() => setWarned(null)} />
+          <Button label={t('editProgram.saveAnyway')} variant="destructive" disabled={busy} onPress={() => save(true)} />
+          <Button label={t('editProgram.keepEditing')} variant="secondary" onPress={() => setWarned(null)} />
         </View>
       );
     const notReady = dirty && edit === null ? <Text style={[styles.small, { color: color.textSecondary }]}>{t('editProgram.notReady')}</Text> : null;
@@ -501,12 +501,12 @@ export default function EditProgramScreen() {
         <Text style={[styles.text, { color: color.text }]}>{t('editProgram.leaveWarn')}</Text>
         <Button
           label={t('editProgram.leave')}
-          variant="warn"
+          variant="destructive"
           onPress={() => {
             setExit('back');
           }}
         />
-        <Button label={t('editProgram.keepEditing')} variant="ghost" onPress={() => setLeaving(false)} />
+        <Button label={t('editProgram.keepEditing')} variant="secondary" onPress={() => setLeaving(false)} />
       </View>
     ) : null;
   // Edits not saved are said in the dock, where they are seen: the iOS edge swipe back is off meanwhile (it would drop them
@@ -559,7 +559,7 @@ function Flag({ suggestion, action, busy, onPress }: { suggestion: Schemas['Revi
     <View style={[styles.flag, { backgroundColor: color.accentSoft }]}>
       <Text style={[styles.text, styles.bold, { color: color.text }]}>{title}</Text>
       <Text style={[styles.small, { color: color.text }]}>{suggestionWords(suggestion, 'body')}</Text>
-      <Button label={action} accessibilityLabel={`${action}: ${title}`} variant="ghost" size="touch" disabled={busy} onPress={onPress} />
+      <Button label={action} accessibilityLabel={`${action}: ${title}`} variant="secondary" size="touch" disabled={busy} onPress={onPress} />
     </View>
   );
 }

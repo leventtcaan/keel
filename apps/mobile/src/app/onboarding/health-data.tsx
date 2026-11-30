@@ -106,14 +106,14 @@ export default function HealthDataStep() {
     choices = (
       <>
         <Button label={t('onboarding.continue')} onPress={onward} disabled={busy} />
-        <Button label={t('onboarding.healthData.withdraw')} variant="ghost" onPress={withdraw} disabled={busy} />
+        <Button label={t('onboarding.healthData.withdraw')} variant="secondary" onPress={withdraw} disabled={busy} />
       </>
     );
   } else if (declined) {
     choices = (
       <>
         <Button label={t('onboarding.healthData.allow')} onPress={allow} disabled={busy} />
-        <Button label={t('onboarding.consent.continueWithout')} variant="ghost" onPress={continueWithout} disabled={busy} />
+        <Button label={t('onboarding.consent.continueWithout')} variant="secondary" onPress={continueWithout} disabled={busy} />
       </>
     );
   } else {
@@ -122,7 +122,7 @@ export default function HealthDataStep() {
         <Button label={t('onboarding.healthData.allow')} onPress={allow} disabled={busy} />
         <Button
           label={t('onboarding.healthData.notNow')}
-          variant="ghost"
+          variant="secondary"
           onPress={() => update({ healthConsent: 'declined' })}
           disabled={busy}
         />

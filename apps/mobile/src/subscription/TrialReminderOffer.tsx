@@ -77,7 +77,7 @@ export function TrialReminderOffer({ subscription }: { subscription?: Subscripti
     <Text style={[styles.note, { color: color[tone] }]}>{t(key, values)}</Text>
   );
   if (at !== null) return words('subscription.reminder.set', 'muted', { date: dayWords(at) });
-  const button = <Button label={t('subscription.reminder.ask')} variant="ghost" size="sm" disabled={busy} onPress={() => void ask()} />;
+  const button = <Button label={t('subscription.reminder.ask')} variant="secondary" size="sm" disabled={busy} onPress={() => void ask()} />;
   const said = note === null ? null : words(`subscription.reminder.${note}`);
   return (
     <View style={styles.offer}>
