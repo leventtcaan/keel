@@ -1,7 +1,7 @@
 /**
  * The rest's sound (K-1371, ADR-170 #2): a phone setting, off until turned on; turning it on asks iOS only when iOS has not answered.
  */
-import { createRestSound } from '@/train/restSound';
+import { createRestSound, tonesAllowed } from '@/train/restSound';
 
 function memoryKv(seed: Record<string, string> = {}) {
   const map = new Map(Object.entries(seed));
@@ -44,4 +44,19 @@ test('forgotten at sign-out: off for the next person, and listeners told', async
   await sound.forget();
   expect(sound.current()).toBe(false);
   expect(heard).toHaveBeenCalled();
+});
+
+// Review of K-1371: quiet delivery (provisional) and the app's sounds off in iOS are no tones.
+test('quiet delivery plays no tone: turning it on asks iOS for the full answer', async () => {
+  const ask = jest.fn(async () => ({ granted: true, canAskAgain: false }));
+  const sound = await createRestSound({ kv: memoryKv(), permission: async () => ({ granted: true, canAskAgain: true, provisional: true }), ask });
+  await sound.turnOn();
+  expect(ask).toHaveBeenCalledTimes(1);
+});
+
+test('the tones are allowed only when iOS allows notifications, not quietly, with sound', () => {
+  expect(tonesAllowed({ granted: true, canAskAgain: false })).toBe(true);
+  expect(tonesAllowed({ granted: true, canAskAgain: true, provisional: true })).toBe(false);
+  expect(tonesAllowed({ granted: true, canAskAgain: false, sound: false })).toBe(false);
+  expect(tonesAllowed({ granted: false, canAskAgain: false })).toBe(false);
 });

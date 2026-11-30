@@ -39,7 +39,8 @@ uygulama arkadayken bir bildirimle söyleniyor; telefon cepteyse ya da sehpadays
 1. **Ayarlar › Antrenman › Dinlenme'de bir anahtar: "Rest sound".** Varsayılan **kapalı**: salonda hoparlörden beklenmedik ses çıkmasın,
    bugünkü davranış (titreşim + arka planda tek bildirim) kimseyi şaşırtmasın. Açınca bildirim izni yoksa izin o anda istenir (Ayarlar sorar,
    set sırasında asla sorulmaz, K-410). İzin verilmezse anahtar açık kalır ama altında "iOS Ayarlar'dan bildirimlere izin ver" satırı görünür;
-   titreşimler her durumda sürer.
+   titreşimler her durumda sürer. Sessiz teslim (provisional, ADR-120 #7) ve iOS Ayarlar'da kapalı "Sesler" ton saymaz: açarken tam izin
+   istenir, satır görünür; satır uygulama öne her geldiğinde yeniden okunur.
 2. **Ne zaman:** son 10 saniye (`rest_warn_seconds`, ürün parametresi, Levent'in bulgusu) ve bitişte. İki kısa, yumuşak ton: uyarı tek nota,
    bitiş iki nota (kendi ürettiğimiz WAV, lisans yok). Elde: 10 saniyede bir titreşim, son 3 saniye ve sıfır aynen.
 3. **Nasıl çalar (yeni paket yok):** iki yerel bildirim (`rest-soon`, `rest`) kendi sesleriyle kurulur. Uygulama öndeyken bildirim

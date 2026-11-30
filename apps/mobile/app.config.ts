@@ -69,6 +69,6 @@ export default ({ config }: ConfigContext): ExpoConfig =>
       ['expo-sensors', { motionPermission: en.permissions.motion }],
       // The rest's two tones (K-1371, ADR-170 #2), our own short WAVs: bundled for iOS to play with a rest's notifications. Local
       // notifications only, as before: no push token is asked for and nothing reaches a server.
-      ['expo-notifications', { sounds: ['./assets/sounds/rest-soon.wav', './assets/sounds/rest-end.wav'] }],
+      ['expo-notifications', { sounds: ['./assets/sounds/rest_soon.wav', './assets/sounds/rest_end.wav'] }],
     ],
   }) as ExpoConfig;

@@ -1134,18 +1134,23 @@ describe('the reminders (K-410)', () => {
 
 test("a sign-out takes a rest alert away: no voice for the account that left (K-411)", async () => {
   const cancelled: string[] = [];
+  const kv = memoryKv();
   const alerts = {
     permission: async () => ({ granted: true, canAskAgain: false }),
     alertAt: async () => {},
     cancel: async (id: string) => void cancelled.push(id),
   };
   const services = await createAppServices({
-    baseUrl: BASE, storage: memoryStorage(), db: nodeSqlite(), fetch: server().fetch, report: () => {}, kv: memoryKv(), locale: 'en-US', alerts,
+    baseUrl: BASE, storage: memoryStorage(), db: nodeSqlite(), fetch: server().fetch, report: () => {}, kv, locale: 'en-US', alerts,
   });
   await services.session.signIn(SESSION);
+  await services.restSound.set(true);
   await services.restAlert.start(Date.now());
   await services.signOut();
   await settle();
+  // K-1371: the rest's sound goes with the account: off now, and off when the phone reads it again.
+  expect(services.restSound.current()).toBe(false);
+  expect(await kv.getItemAsync('train.restSound')).toBeNull();
   // K1 (K-1371, ADR-170 #2): was exactly ['rest']; a rest now has a warning under its own id too, and both go.
   expect(cancelled.slice(-2)).toEqual(['rest-soon', 'rest']);
 });

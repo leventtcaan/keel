@@ -19,7 +19,7 @@ import { restText } from './session';
 export const REST_ID = 'rest';
 export const REST_SOON_ID = 'rest-soon';
 /** The tones' files, bundled by the expo-notifications plugin (app.config.ts) and named by file name, as iOS wants. */
-export const REST_SOUNDS = { soon: 'rest-soon.wav', end: 'rest-end.wav' } as const;
+export const REST_SOUNDS = { soon: 'rest_soon.wav', end: 'rest_end.wav' } as const;
 
 /**
  * What the rest alert needs of the phone's notifications — and no more: there is no way to ask iOS here, so a set can
@@ -46,12 +46,18 @@ type Options = {
   report: (problem: { name: string }) => void;
   /** Whether the rest's sound is on now (Settings › Training › Rest); off when not said. */
   sound?: () => boolean;
+  /** The clock (ms), for a warning already past. */
+  now?: () => number;
 };
 
 export type RestAlert = ReturnType<typeof createRestAlert>;
 
-export function createRestAlert({ access, report, sound = () => false }: Options) {
+export function createRestAlert({ access, report, sound = () => false, now = Date.now }: Options) {
   const reportError = (error: unknown) => report({ name: error instanceof Error ? error.name : 'Unknown' });
+  const clearMine = async () => {
+    await access.cancel(REST_SOON_ID).catch(reportError);
+    await access.cancel(REST_ID).catch(reportError);
+  };
   // Bumped by every start and stop: a start still asking iOS when a newer start or a stop came must set nothing.
   let generation = 0;
   return {
@@ -67,12 +73,19 @@ export function createRestAlert({ access, report, sound = () => false }: Options
         const at = new Date(since + low * 1000);
         const min = restText(low);
         const withSound = sound();
-        const warn = workoutParams.restWarnSeconds;
+        const warn = new Date(at.getTime() - workoutParams.restWarnSeconds * 1000);
         await access.cancel(REST_SOON_ID);
-        if (withSound && low > warn) {
-          await access.alertAt(REST_SOON_ID, new Date(at.getTime() - warn * 1000), t('workout.rest.alert.soonTitle', { seconds: warn }), t('workout.rest.alert.soonBody'), REST_SOUNDS.soon);
-        }
+        // The end first: a warning that cannot be set never costs the rest its end. A warning already past (the rest made shorter
+        // late) is not set at all.
+        if (mine !== generation) return;
         await access.alertAt(REST_ID, at, t('workout.rest.alert.title'), t('workout.rest.alert.body', { min }), withSound ? REST_SOUNDS.end : undefined);
+        if (withSound && mine === generation && warn.getTime() > now()) {
+          await access
+            .alertAt(REST_SOON_ID, warn, t('workout.rest.alert.soonTitle', { seconds: workoutParams.restWarnSeconds }), t('workout.rest.alert.soonBody'), REST_SOUNDS.soon)
+            .catch(reportError);
+        }
+        // A stop or a newer start came while these were being set: what was set here is not this rest's to keep.
+        if (mine !== generation) await clearMine();
       } catch (error) {
         reportError(error);
       }
@@ -80,8 +93,7 @@ export function createRestAlert({ access, report, sound = () => false }: Options
     /** The session ended or was left, or the rest is over: no voice for a rest that is over, and nothing of it left in the list. */
     stop: async (): Promise<void> => {
       generation += 1;
-      await access.cancel(REST_SOON_ID).catch(reportError);
-      await access.cancel(REST_ID).catch(reportError);
+      await clearMine();
     },
   };
 }

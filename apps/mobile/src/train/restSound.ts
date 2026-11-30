@@ -9,6 +9,12 @@ import type { KeyValue } from '@/units/preference';
 
 const KEY = 'train.restSound';
 
+/**
+ * Whether iOS lets the tones play (review of K-1371): allowed, not the quiet delivery of a provisional answer (no sound, ADR-120 #7),
+ * and with the app's sounds not turned off in iOS Settings.
+ */
+export const tonesAllowed = (answer: NotificationPermission): boolean => answer.granted && answer.provisional !== true && answer.sound !== false;
+
 export type RestSound = Awaited<ReturnType<typeof createRestSound>>;
 
 type Options = {
@@ -44,7 +50,9 @@ export async function createRestSound({ kv, permission, ask }: Options) {
       await kv.setItemAsync(KEY, 'on');
       change(true);
       const now = await permission();
-      return now.granted || !now.canAskAgain ? now : ask();
+      // Quiet delivery is no sound: the full answer is asked for, which iOS shows its sheet for (a provisional answer can still ask).
+      if (tonesAllowed(now) || (!now.canAskAgain && now.provisional !== true)) return now;
+      return ask();
     },
     permission,
     forget: async (): Promise<void> => {

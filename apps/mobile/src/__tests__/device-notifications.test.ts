@@ -110,8 +110,8 @@ describe("the rest's notifications (K-1371)", () => {
   });
 
   test("a tone is the file's name in the content; none given, no sound field (the system's)", async () => {
-    await deviceAlerts().alertAt('rest', at, 'T', 'B', 'rest-end.wav');
-    expect(N.scheduleNotificationAsync).toHaveBeenLastCalledWith(expect.objectContaining({ content: { title: 'T', body: 'B', sound: 'rest-end.wav' } }));
+    await deviceAlerts().alertAt('rest', at, 'T', 'B', 'rest_end.wav');
+    expect(N.scheduleNotificationAsync).toHaveBeenLastCalledWith(expect.objectContaining({ content: { title: 'T', body: 'B', sound: 'rest_end.wav' } }));
     await deviceAlerts().alertAt('rest', at, 'T', 'B');
     expect(N.scheduleNotificationAsync).toHaveBeenLastCalledWith(expect.objectContaining({ content: { title: 'T', body: 'B' } }));
   });

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { AppState, Linking, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
@@ -8,6 +8,7 @@ import { WordChoice } from '@/components/WordChoice';
 import { t } from '@/copy';
 import { useAppServices, useRestChoice, useRestSound } from '@/services/ServicesProvider';
 import { type RestChoice, type RestKind, clampCustom, recommendedBand } from '@/train/restBand';
+import { tonesAllowed } from '@/train/restSound';
 import { workoutParams } from '@/train/params';
 import { bandText, restText } from '@/train/session';
 import { useTheme } from '@/theme/theme';
@@ -37,21 +38,26 @@ export function RestSection() {
   const soundOn = useRestSound();
   // Whether iOS lets the tones play (they ride on notifications); null until read. The haptics need nothing.
   const [allowed, setAllowed] = useState<boolean | null>(null);
+  // Read again whenever the app comes back to the front: the way to allow it is iOS Settings, and the person comes back from there.
   useEffect(() => {
     let live = true;
-    restSound.permission().then(
-      (answer) => live && setAllowed(answer.granted),
-      () => undefined,
-    );
+    const read = () =>
+      restSound.permission().then(
+        (answer) => live && setAllowed(tonesAllowed(answer)),
+        () => undefined,
+      );
+    void read();
+    const subscription = AppState.addEventListener('change', (state) => state === 'active' && void read());
     return () => {
       live = false;
+      subscription.remove();
     };
   }, [restSound]);
   const switchSound = (next: boolean) => {
     if (!next) void restSound.set(false);
     else
       void restSound.turnOn().then(
-        (answer) => setAllowed(answer.granted),
+        (answer) => setAllowed(tonesAllowed(answer)),
         () => undefined,
       );
   };

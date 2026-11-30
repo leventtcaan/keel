@@ -20,7 +20,7 @@ import { type FirstCall, type Reminder, type ReminderKind, type Schedule, type T
  * What iOS answers about notifications: allowed or not, and whether its sheet can still be shown. `provisional`: allowed quietly, in
  * Notification Center only (ADR-120 #7); `granted` is true then too, since the reminders do arrive.
  */
-export type NotificationPermission = { granted: boolean; canAskAgain: boolean; provisional?: boolean };
+export type NotificationPermission = { granted: boolean; canAskAgain: boolean; provisional?: boolean; sound?: boolean };
 
 /** The phone's notifications; the screens and this service never see the library (notificationAccess.ts). */
 export type NotificationAccess = {

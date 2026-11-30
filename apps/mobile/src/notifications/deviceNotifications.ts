@@ -24,7 +24,9 @@ async function clearReminders(): Promise<void> {
 // reminders do arrive, quietly: allowed, and said to be quiet.
 const answer = ({ granted, canAskAgain, ios }: Notifications.NotificationPermissionsStatus): NotificationPermission => {
   const provisional = ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL;
-  return { granted: granted || provisional, canAskAgain, ...(provisional ? { provisional: true } : {}) };
+  // Sounds turned off for the app in iOS Settings (K-1371): the rest's tones cannot play, whatever else is allowed.
+  const silent = ios?.allowsSound === false;
+  return { granted: granted || provisional, canAskAgain, ...(provisional ? { provisional: true } : {}), ...(silent ? { sound: false } : {}) };
 };
 
 // The installed 57.x types (Notifications.types.d.ts): WEEKLY counts weekday 1 = Sunday, as the plan does; DATE fires once.
