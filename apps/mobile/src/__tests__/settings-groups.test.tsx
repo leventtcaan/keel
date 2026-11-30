@@ -34,7 +34,12 @@ jest.mock('expo-symbols', () => {
 const mockPush = jest.fn();
 const mockBack = jest.fn();
 let mockParams: Record<string, string> = {};
+const mockRedirect = jest.fn();
 jest.mock('expo-router', () => ({
+  Redirect: ({ href }: { href: string }) => {
+    mockRedirect(href);
+    return null;
+  },
   router: { push: (...args: unknown[]) => mockPush(...args), back: () => mockBack() },
   useLocalSearchParams: () => mockParams,
   useFocusEffect: (effect: () => void) => jest.requireActual<typeof import('react')>('react').useEffect(effect, [effect]),
@@ -386,15 +391,16 @@ describe('about you (K-1062)', () => {
   const rowName = (key: string, value: string) => `${t(`settings.profile.${key}`)}, ${value}`;
   const put = () => calls.filter((c) => c.method === 'PUT' && c.path === '/v1/profile');
 
-  test('five rows, each with its answer from the profile, each opening a page of its own', async () => {
+  test('six rows, each with its answer from the profile, each opening a page of its own', async () => {
     await show();
-    // Four under You, the check-in day under Your week, each in the group of what the call reads (K-1257).
+    // Five under You (the sex since ADR-150 #3), the check-in day under Your week, each in the group of what the call reads (K-1257).
     const group = within(profileReads());
     expect(group.getAllByRole('button').map((row) => row.props.accessibilityLabel)).toEqual([
       rowName('goal', t('onboarding.goal.build_muscle.title')),
       rowName('height', '180 cm'),
       rowName('activity', t('onboarding.activity.LOW_ACTIVE')),
       rowName('born', '1990'),
+      rowName('sex', t('onboarding.about.male')),
     ]);
     expect(button(rowName('checkIn', t('onboarding.schedule.dayName.MONDAY')))).toBeOnTheScreen();
     await press(rowName('checkIn', t('onboarding.schedule.dayName.MONDAY')));
@@ -613,9 +619,37 @@ describe('about you (K-1062)', () => {
     }
   });
 
-  test.each(['goal', 'checkin', 'height', 'activity', 'born'])('the %s page is titled by its row', async (part) => {
+  test('the sex page (ADR-150 #3): the two answers onboarding asked, the one held chosen; saved with the rest of the profile as it is', async () => {
+    await showDetail('sex');
+    expect(screen.getByText(t('settings.profile.sexNote'))).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: t('settings.profile.save') })).toBeDisabled();
+    expect(screen.getByRole('radio', { name: t('onboarding.about.male') })).toHaveProp('accessibilityState', expect.objectContaining({ checked: true }));
+    await fireEvent.press(screen.getByRole('radio', { name: t('onboarding.about.female') }));
+    await act(async () => {});
+    await press(t('settings.profile.save'));
+    expect(put()[0].body).toEqual({ ...PROFILE, sex: 'FEMALE' });
+  });
+
+  test('while the profile is read, a sign that it is; not read, Try again reads it once more (K-1353)', async () => {
+    const failing = jest.spyOn(api, 'GET').mockResolvedValueOnce({ data: undefined, error: {}, response: new Response(null, { status: 500 }) } as never);
+    try {
+      await showDetail('born');
+      expect(screen.getByText(t('settings.profile.unread'))).toBeOnTheScreen();
+      await press(t('settings.profile.readAgain'));
+      expect(screen.getByLabelText(t('settings.profile.born'))).toBeOnTheScreen();
+    } finally {
+      failing.mockRestore();
+    }
+  });
+
+  test('a link to a page that is not one opens Settings, never a blank page', async () => {
+    await showDetail('nothing-here');
+    expect(mockRedirect).toHaveBeenCalledWith('/settings');
+  });
+
+  test.each(['goal', 'checkin', 'height', 'activity', 'born', 'sex'])('the %s page is titled by its row', async (part) => {
     await showDetail(part);
-    const key = { goal: 'goal', checkin: 'checkIn', height: 'height', activity: 'activity', born: 'born' }[part];
+    const key = { goal: 'goal', checkin: 'checkIn', height: 'height', activity: 'activity', born: 'born', sex: 'sex' }[part];
     expect(screen.getByRole('header', { name: t(`settings.profile.${key}`) })).toBeOnTheScreen();
   });
 });

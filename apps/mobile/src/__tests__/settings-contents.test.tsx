@@ -15,7 +15,7 @@ import { t } from '@/copy';
 import { previousScreenName } from '@/navigation/pushed';
 import { SECTIONS } from '@/settings/sections';
 import { SettingsSection } from '@/settings/SettingsSection';
-import { activityName, dayName, goalName } from '@/settings/profileWords';
+import { activityName, dayName, goalName, sexName } from '@/settings/profileWords';
 import { stateWords } from '@/settings/SubscriptionSection';
 import { storeUnavailable } from '@/subscription/store';
 import { ThemeProvider } from '@/theme/theme';
@@ -258,7 +258,7 @@ describe('a chapter page', () => {
     expect(StyleSheet.flatten(reads.props.style).backgroundColor).toBe(palettes.light.tintTime);
   });
 
-  test('You: the call reads the goal, the height, the activity and the year of birth; and, outside them, the daily targets (ADR-130, ADR-110 #2)', async () => {
+  test('You: the call reads the goal, the height, the activity, the year of birth and the sex (ADR-150 #3); and, outside them, the daily targets (ADR-130, ADR-110 #2)', async () => {
     await showSection('you');
     const reads = screen.getByTestId('decision-reads');
     for (const name of [
@@ -266,6 +266,7 @@ describe('a chapter page', () => {
       `${t('settings.profile.height')}, 180 cm`,
       `${t('settings.profile.activity')}, ${activityName('LOW_ACTIVE')}`,
       `${t('settings.profile.born')}, 1994`,
+      `${t('settings.profile.sex')}, ${sexName('MALE')}`,
     ]) {
       expect(within(reads).getByRole('button', { name })).toBeTruthy();
     }
@@ -273,7 +274,7 @@ describe('a chapter page', () => {
     const targets = screen.getByRole('button', { name: t('dailyTargets.title') });
     expect(within(reads).queryByRole('button', { name: t('dailyTargets.title') })).toBeNull();
     expect(targets).toBeTruthy();
-    expect(screen.getAllByRole('button')).toHaveLength(5);
+    expect(screen.getAllByRole('button')).toHaveLength(6);
   });
 
   test('every row Settings had is on one of the pages', async () => {
@@ -304,6 +305,7 @@ describe('a chapter page', () => {
       'settings.profile.height',
       'settings.profile.activity',
       'settings.profile.born',
+      'settings.profile.sex',
       'settings.reminders.title',
       'settings.reminders.routine',
       'settings.reminders.meals',

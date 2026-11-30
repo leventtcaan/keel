@@ -4066,10 +4066,14 @@
       "height": "Boy",
       "activity": "Aktivite",
       "born": "Doğum",
+      "sex": "Cinsiyet",
+      "sexNote": "Enerji hesabı için. Bir sonraki haftalık kararın bununla hesaplar.",
       "notSet": "Ayarlanmadı",
       "save": "Kaydet",
       "failed": "Kaydedilemedi. Bağlantını kontrol edip tekrar dene.",
       "unread": "Yüklenemedi",
+      "loading": "Profilin okunuyor",
+      "readAgain": "Tekrar dene",
       "activityNote": "Yeni bir hedefin başladığı bakım tahminini bu belirler. Plan sürerken kaloriyi haftalık karar kilona göre değiştirir."
     },
     "goalChange": {
@@ -4085,9 +4089,9 @@
         "CUT": "Belin ve fotoğrafların seni kas kazanmanın başladığı yerin üstünde gösteriyor; haftalık karar bunu büyük ihtimalle yağ yakmaya geri çevirir.",
         "BULK": "Belin ve fotoğrafların seni yağ yakmanın durduğu yerin altında gösteriyor; haftalık karar bunu büyük ihtimalle kas kazanmaya geri çevirir."
       },
-      "phaseWord": { "CUT": "definasyon", "BULK": "bulk" },
-      "confirm": "Geç: {phase}",
-      "keep": "Kalsın: {phase}"
+      "phaseWord": { "CUT": "Yağ yakmaya", "BULK": "Kas kazanmaya" },
+      "confirm": "{phase} geç",
+      "keep": "{phase} devam et"
     },
     "legal": {
       "title": "Yasal"

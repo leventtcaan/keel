@@ -9,12 +9,12 @@ import { formatHeight } from '@/units/units';
 
 import { DecisionReads } from './DecisionReads';
 import { openDetail } from './detail';
-import { activityName, goalName } from './profileWords';
+import { activityName, goalName, sexName } from './profileWords';
 
 /**
  * Settings › You (K-1257, ADR-094 Ek 9; the answers of K-1062's About you). At the top, what the weekly call reads of what
- * onboarding asked: the goal (the first plan's phase), the height, the day's activity and the year of birth (the resting energy
- * and the age). Each row says the answer and opens a page of buttons (a choice, or a wheel) with one Save, never a form. The foods
+ * onboarding asked: the goal (the first plan's phase), the height, the day's activity, the year of birth and the sex (the resting
+ * energy and the age; the sex since ADR-150 #3). Each row says the answer and opens a page of buttons (a choice, or a wheel) with one Save, never a form. The foods
  * you avoid were here until they went (ADR-130). Read whenever the page comes into view, so a change made on a page shows on
  * return. The check-in day is in Your week.
  */
@@ -32,6 +32,7 @@ export function YouSection() {
         <ListRow label={t('settings.profile.height')} value={profile ? formatHeight(profile.heightCm, system) : ''} navigates onPress={() => openDetail('height')} />
         <ListRow label={t('settings.profile.activity')} value={profile ? activityName(profile.activityLevel) : ''} navigates onPress={() => openDetail('activity')} />
         <ListRow label={t('settings.profile.born')} value={profile ? String(profile.birthYear) : ''} navigates onPress={() => openDetail('born')} />
+        <ListRow label={t('settings.profile.sex')} value={profile ? sexName(profile.sex) : ''} navigates onPress={() => openDetail('sex')} />
         {unread}
       </DecisionReads>
       {/* The daily targets the user may set their own of (ADR-110 #2): outside what the call reads, as protein and steps are not its inputs. */}
