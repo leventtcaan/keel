@@ -3754,7 +3754,7 @@
       "noCount": "Your target is {target} steps. With Apple Health on, this shows what is left.",
       "motion": {
         "title": "Count steps with this iPhone",
-        "body": "Your iPhone counts your steps on its own. Next Call reads that count to set today's steps against your goal, and nothing else.",
+        "body": "Your iPhone counts your steps on its own. Next Call reads the last seven days of that count: today's steps against your goal, and each day's total for your weekly call. Nothing else.",
         "continue": "Continue",
         "off": "Motion & Fitness is off for Next Call, so steps aren't counted here. Turn it on in iOS Settings, or connect Apple Health."
       },

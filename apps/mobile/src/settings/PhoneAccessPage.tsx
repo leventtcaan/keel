@@ -57,7 +57,7 @@ export function PhoneAccessPage() {
   }, [read]);
 
   const ask: Record<Kind, () => Promise<unknown>> = {
-    notifications: () => reminders.turnOn(),
+    notifications: () => reminders.askPermission(),
     camera: () => phoneAccess.camera.request(),
     motion: () => phoneAccess.motion.request(),
   };

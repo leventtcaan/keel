@@ -17,7 +17,8 @@ let mockMotion: Access = 'denied';
 const mockServices = {
   reminders: {
     permission: jest.fn(async () => mockNotifications),
-    turnOn: jest.fn(async () => (mockNotifications = { granted: true, canAskAgain: false })),
+    askPermission: jest.fn(async () => (mockNotifications = { granted: true, canAskAgain: false })),
+    turnOn: jest.fn(),
   },
   phoneAccess: {
     camera: { status: jest.fn(async () => mockCamera), request: jest.fn(async () => (mockCamera = 'granted')) },
@@ -74,10 +75,11 @@ test("not asked yet: the tap shows iOS's sheet, and the row says the answer", as
   expect(row('camera', 'granted')).toBeOnTheScreen();
 });
 
-test('notifications not asked yet: the tap turns the reminders on, which asks iOS', async () => {
+test('notifications not asked yet: the tap asks iOS alone; the reminders the person chose are not turned on by it', async () => {
   await show();
   await act(async () => fireEvent.press(row('notifications', 'ask')));
-  expect(mockServices.reminders.turnOn).toHaveBeenCalledTimes(1);
+  expect(mockServices.reminders.askPermission).toHaveBeenCalledTimes(1);
+  expect(mockServices.reminders.turnOn).not.toHaveBeenCalled();
   expect(row('notifications', 'granted')).toBeOnTheScreen();
 });
 

@@ -3998,7 +3998,7 @@
       "noCount": "Hedefin {target} adım. Apple Health açıkken kalanı burada görürsün.",
       "motion": {
         "title": "Adımlarını bu iPhone saysın",
-        "body": "iPhone'un adımlarını kendisi sayar. Next Call bu sayıyı yalnız bugünkü adımlarını hedefinle karşılaştırmak için okur, başka hiçbir şeyi değil.",
+        "body": "iPhone'un adımlarını kendisi sayar. Next Call bu sayının son yedi gününü okur: bugünkü adımlarını hedefinle karşılaştırmak ve her günün toplamını haftalık kararın için. Başka hiçbir şeyi değil.",
         "continue": "Devam",
         "off": "Next Call için Hareket ve Fitness kapalı, bu yüzden adımlar burada sayılmıyor. iOS Ayarlar'dan aç ya da Apple Health'i bağla."
       },

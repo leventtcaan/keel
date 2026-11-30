@@ -3,6 +3,7 @@
  * the pedometer: its state without a sheet, and the sheet only when asked for; no counter or no module is "unavailable", never a crash.
  */
 import { type PedometerModule, motionAccess } from '@/health/phoneSteps';
+import { createReminders } from '@/notifications/reminders';
 import { accessOf, phoneAccessUnavailable } from '@/permissions/phoneAccess';
 
 type Answer = { status: 'granted' | 'denied' | 'undetermined'; granted: boolean; canAskAgain: boolean };
@@ -52,6 +53,53 @@ describe('Motion & Fitness', () => {
     expect(await missing.status()).toBe('unavailable');
     expect(await missing.request()).toBe('unavailable');
     expect(await motionAccess(() => pedometer({ getPermissionsAsync: () => Promise.reject(new Error('x')) })).status()).toBe('unavailable');
+  });
+});
+
+describe('notifications from Phone access (ADR-221 #4)', () => {
+  function setup(enabled: boolean) {
+    const items = new Map<string, string>(
+      enabled
+        ? [
+            ['reminders.enabled', 'on'],
+            ['reminders.only', 'check_in'],
+          ]
+        : [],
+    );
+    const kv = {
+      getItemAsync: async (key: string) => items.get(key) ?? null,
+      setItemAsync: async (key: string, value: string) => void items.set(key, value),
+      removeItemAsync: async (key: string) => void items.delete(key),
+    };
+    let granted = false;
+    const replace = jest.fn(async () => undefined);
+    const access = {
+      permission: async () => ({ granted, canAskAgain: !granted }),
+      request: jest.fn(async () => {
+        granted = true;
+        return { granted, canAskAgain: false };
+      }),
+      replace,
+      clear: async () => undefined,
+    };
+    return { kv, access, replace, items };
+  }
+
+  test("iOS's sheet alone: reminders that were off stay off, nothing planned", async () => {
+    const { kv, access, replace, items } = setup(false);
+    const reminders = await createReminders({ kv, access, now: () => new Date(2026, 11, 1, 9), report: jest.fn() });
+    expect(await reminders.askPermission()).toEqual({ granted: true, canAskAgain: false });
+    expect(reminders.current().enabled).toBe(false);
+    expect(items.has('reminders.enabled')).toBe(false);
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  test('reminders that were on keep their choice (the check-in morning alone) and are planned now that iOS allows', async () => {
+    const { kv, access, replace } = setup(true);
+    const reminders = await createReminders({ kv, access, now: () => new Date(2026, 11, 1, 9), report: jest.fn() });
+    await reminders.askPermission();
+    expect(reminders.current().only).toBe('check_in');
+    expect(replace).toHaveBeenCalled();
   });
 });
 

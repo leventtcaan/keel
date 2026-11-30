@@ -323,6 +323,16 @@ export async function createReminders({ kv, access, now, report, muted = async (
     permission: (): Promise<NotificationPermission> => access.permission(),
 
     /**
+     * iOS's sheet alone (Settings › Phone access, ADR-221 #4): the reminders the person chose stay as they are, on or off, all or
+     * the check-in morning alone. Allowed while they are on, they are planned again.
+     */
+    askPermission: async (): Promise<NotificationPermission> => {
+      const answer = await access.request();
+      if (answer.granted && settings.enabled) await inTurn(() => reschedule());
+      return answer;
+    },
+
+    /**
      * Asks iOS; allowed, they are on and scheduled — all three, or `only` one kind (the plan's Monday morning switch).
      * Refused, they stay off. The answer is returned for the screen.
      */
