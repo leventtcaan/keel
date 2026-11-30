@@ -102,6 +102,7 @@ public final class SearchEvaluation {
         StringBuilder out = new StringBuilder("# Food search evaluation\n\n");
         StringBuilder rows = new StringBuilder();
         Map<String, int[]> tally = new LinkedHashMap<>();
+        StringBuilder tops = new StringBuilder("{");
         for (int i = 0; i < all.size(); i++) {
             Case c = all.get(i);
             FoodSearchTerms terms = read.get(i);
@@ -118,6 +119,8 @@ public final class SearchEvaluation {
                     .toList();
             List<FoodStore.Food> ranked = FoodRanking.rank(hits, Map.of(), weights, limit);
             List<Found> top = ranked.stream().map(food -> pool.get(food.id())).toList();
+            tops.append('"').append(c.q().replace("\"", "")).append('|').append(c.region()).append("\": [")
+                    .append(String.join(", ", top.stream().limit(5).map(f -> '"' + f.id() + '"').toList())).append("],");
             boolean at1 = !top.isEmpty() && c.isRight(top.getFirst());
             boolean at3 = top.stream().limit(3).anyMatch(c::isRight);
             boolean tr1 = c.tr() != null && !top.isEmpty() && c.isTurkish(top.getFirst());
@@ -139,7 +142,9 @@ public final class SearchEvaluation {
         tally.forEach((lang, t) -> out.append("| ").append(lang).append(" | ").append(t[0]).append(" | ").append(t[1]).append(" | ").append(t[2])
                 .append(" | ").append(lang.equals("tr") ? String.valueOf(t[3]) : "").append(" | ").append(t[4]).append(" |\n"));
         out.append("\n| query | region | @1 | @3 | TR@1 | generic | first three |\n|---|---|---|---|---|---|---|\n").append(rows);
+        // The first five ids of each case, for a look at them elsewhere (the simulator, a diff of two runs): {"query|region": [ids]}.
         Files.createDirectories(report.toAbsolutePath().getParent());
+        Files.writeString(Path.of(report.toString().replaceAll("[.]md$", "") + "-top.json"), tops.toString().replaceAll(",$", "") + "}");
         Files.writeString(report, out);
         System.out.println(out.substring(0, out.indexOf("\n| query")));
         System.out.println("report: " + report.toAbsolutePath());
@@ -269,8 +274,9 @@ public final class SearchEvaluation {
         return cases;
     }
 
+    /** As written, with Unicode word characters: \\b after ç or ı is a word's end ("pirinç", "tereyağı"). */
     private static Pattern pattern(JsonNode node) {
-        return node == null || node.isNull() || node.asString().isEmpty() ? null : Pattern.compile(node.asString());
+        return node == null || node.isNull() || node.asString().isEmpty() ? null : Pattern.compile(node.asString(), Pattern.UNICODE_CHARACTER_CLASS);
     }
 
     private static Binder binder(Path yaml) throws IOException {
