@@ -7954,7 +7954,7 @@ tasks:
     module: mobile
     type: feature
     size: S
-    status: todo
+    status: done
     depends_on: [K-1430, K-1431]
     why: "ADR-230 #11: native çökme JS işleyicisinin göremediği yerde; üçüncü taraf SDK V2 gereği uygulanmadı, MetricKit Apple'ın kendi API'si ve veri yalnız bize gelir"
     acceptance:
