@@ -5,6 +5,21 @@ guncelleme: 2026-11-30
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
 
+## ▶ 1.0.1 TESLİME HAZIR (30 Kas sabah — derleme 15; gece boyu tam cila, Levent tam yetki)
+**Levent'in tek işi:** ASC'ye gir (oturum düştü, agent parola girmez) → orkestratör derleme 15'i 1.0.1'e bağlar (14'ün yerine) ve
+`docs/magaza/screenshots/1.0.1/{en-us,en-gb,tr}` görsellerini yükler → TestFlight 15'i sıfır hesapla 5 dk dene → **Add for Review + Submit (Levent)**.
+**Gece birleşenler (#894–#982, ~60 PR):** Bu hafta yeniden (kahraman karar kartı, tek tartı kapısı, tek satır yedi gün, ilk hafta hâli, tarihli ilk karar) ·
+hedef değişince plan döner (#927) · kendi günlük hedefin (#933/#934) · bildirim sistemi (#923/#928/#931/#935) · "Foods you avoid" kalktı (#926) ·
+yemek: Türkçe adlar + iyelik eki, porsiyon sözcükleri, tek miktar kontrolü, çevrimdışı ve en büyük metin (#936–#963) · uygulama çapında yazı ölçeği
+tavanı 2x (#948) · onboarding yalnız verilen cevabı sayar, profil/cinsiyet Ayarlar'dan düzelir, tartı geçmişi düzelt/sil (#962–#969) · Gelişim
+gelişimle açılır (#976, ADR-160) · Ayarlar 8 bölüm EN/TR açık/koyu gezildi (#978/#979) · deneme "Free trial until" (#981) · izin metinlerinden
+emekli öğün fotoğrafı çıktı (#971) · mağaza görselleri son düzenden (#973/#974). Kararlar: ADR-110, 140, 150, 160, ADR-100 Ek 4–8, ADR-101 Ek 1–2, ADR-098 Ek 1.
+**Bilerek değişmeyen:** rıza düğmesi "Continue" (ADR-083: 1.0 bu ekranda 5.1.1(iv) ile reddedildi, Apple "Continue" istiyor).
+**Levent'e soru:** (1) K1 toplu onay: gece ADR'den doğan, hiçbiri gevşetmeyen test beklentisi değişiklikleri (liste: side-session-notes `local_db405007…/gezinti/SONUC.md`,
+`son-cila/SONUC.md`, `yemek-gezinti/SONUC.md`, `bu-hafta/KARAR.md`). (2) Terms/Privacy bağlantı adı TR'de İngilizce kalsın mı (belgeler İngilizce, hukuk kararı).
+(3) GitHub Project "Size" alanına XS seçeneği ekle (`sync_backlog.py` bu yüzden issue açamıyor).
+**Açık teknik:** tutarsız backend testleri `RevenueCatRefreshTests.anAnswerOlderThan…` (antrenman günleri oturumunda) ve `ConsistencyApiTests.theBlockTheNextCall…`.
+
 ## ▶ YEMEK ARAMASI (30 Kas gece — K-1287 ÜRETİMDE: Türkçe "bal" → Bal; tr isabet@1 30 → 50/50, en genel gıda 12 → 45/52)
 **Birleşti ve dağıtıldı:** #936 (çok dilli adlar, 152 gıda, V69 `nutrition.food_name`, adların en iyisiyle puan, yanıt adı cihaz dilinde, marka kuralı), #930/#932 (başka ülkenin
 ürünü sonda), #918 (yazım hatası), #901 (değerlendirme aracı). #937 (puanlayıcı Türkçe kelime sonu + ilk kimlik dökümü) otomatik birleşmede.
