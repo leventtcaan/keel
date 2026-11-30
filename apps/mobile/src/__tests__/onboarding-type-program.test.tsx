@@ -377,16 +377,17 @@ test('the move search does not offer a move the day has', async () => {
   expect(screen.queryByRole('button', { name: pick('squat') })).toBeNull();
 });
 
-/** "Landmine press" made the user's own move: the engine's questions answered (OwnMoveForm, U1). */
+/**
+ * "Landmine press" made the user's own move (ADR-180 #4): its name answers both questions (a press is felt in the chest, a
+ * landmine is free weights), so Continue, then the card adds it to the day.
+ */
 async function makeOwn() {
   await fireEvent.press(screen.getByRole('button', { name: t('programEditor.addMove') }));
   await settle();
   await fireEvent.changeText(screen.getByLabelText(t('programEditor.search')), 'Landmine press');
   await press(t('programEditor.addOwn'));
-  await press(`${t('ownMove.kind')} ${t('ownMove.kinds.COMPOUND')}`);
-  await press(`${t('ownMove.equipment')} ${t('ownMove.equipments.BARBELL')}`);
-  await press(`${t('ownMove.unilateral')} ${t('ownMove.no')}`);
-  await press(t('ownMove.save'));
+  await press(t('addMove.own.continue'));
+  await press(t('addMove.toDay', { day: day(1) }));
 }
 const ownPosts = () => mockApi.POST.mock.calls.filter(([route]) => route === '/v1/custom-exercises');
 
@@ -462,7 +463,7 @@ test('"Add a move" opens a sheet for the open day: search the catalog, each move
   await fireEvent.press(screen.getByRole('button', { name: t('programEditor.addMove') }));
   await settle();
   expect(screen.getByRole('header', { name: t('programEditor.addMove') })).toBeOnTheScreen();
-  expect(screen.getByText(t('programEditor.sheetTo', { day: day(1), sets: SETS }))).toBeOnTheScreen();
+  expect(screen.getByText(t('addMove.to', { day: day(1) }))).toBeOnTheScreen();
   await fireEvent.changeText(screen.getByLabelText(t('programEditor.search')), 'curl');
   expect(screen.getByText(repsText(REPS.ISOLATION))).toBeOnTheScreen();
   await press(pick('barbell_curl'));

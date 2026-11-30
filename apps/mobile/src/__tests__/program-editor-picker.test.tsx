@@ -96,14 +96,18 @@ describe('Add a move: a picker, not a flat list', () => {
     expect(screen.queryByText(t('movePicker.empty'))).toBeNull();
   });
 
-  test('tapping a move shows its preview in place: the muscles, the equipment, three cues, and "Add to <day>"', async () => {
+  // ADR-180 #4 (K-1382): tapping a move opens its card: no technical question, its numbers from the day's pattern with the
+  // reason, where it goes (the end, or after a move picked), then "Add to <day>".
+  test('tapping a move opens its card: what it trains, its numbers with the reason, its place, and "Add to <day>"', async () => {
     await open();
     await fireEvent.press(screen.getByRole('button', { name: new RegExp('^Incline dumbbell press, ') }));
-    expect(screen.getByText('Front delts')).toBeOnTheScreen();
-    expect(screen.getByText(t('exercises.incline_dumbbell_press.cue1'))).toBeOnTheScreen();
-    expect(screen.getByText(t('exercises.incline_dumbbell_press.cue3'))).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: t('movePicker.addLabel', { name: 'Incline dumbbell press', day: 'Upper' }) }));
-    expect(names(seen.days[0])).toEqual(['bench_press', 'lat_pulldown', 'squat', 'incline_dumbbell_press']);
+    expect(screen.getByRole('header', { name: 'Incline dumbbell press' })).toBeOnTheScreen();
+    expect(screen.getByText(new RegExp(`: ${t('addMove.why.day', { sets: 'X', reps: 'Y', kind: t('addMove.kinds.COMPOUND') }).split(': ')[1]}$`))).toBeOnTheScreen();
+    expect(screen.queryByText(t('ownMove.kind'))).toBeNull();
+    await fireEvent.press(screen.getByRole('radio', { name: t('addMove.afterPick') }));
+    await fireEvent.press(screen.getByRole('button', { name: t('addMove.atEndAfter', { move: 'Lat pulldown' }) }));
+    await fireEvent.press(screen.getByText(t('addMove.toDay', { day: 'Upper' })));
+    expect(names(seen.days[0])).toEqual(['bench_press', 'lat_pulldown', 'incline_dumbbell_press', 'squat']);
     expect(screen.queryByRole('header', { name: t('programEditor.addMove') })).toBeNull();
   });
 

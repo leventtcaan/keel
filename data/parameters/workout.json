@@ -482,6 +482,25 @@
       "note": "CardioPlan.minutes maximum: a longer session would be refused by the server."
     },
     {
+      "key": "own_move_regions",
+      "value": {
+        "chest": { "muscles": ["chest", "front_delts", "triceps"], "kind": "COMPOUND" },
+        "back": { "muscles": ["upper_back", "lats", "biceps"], "kind": "COMPOUND" },
+        "shoulders": { "muscles": ["side_delts", "front_delts"], "kind": "ISOLATION" },
+        "biceps": { "muscles": ["biceps", "forearms"], "kind": "ISOLATION" },
+        "triceps": { "muscles": ["triceps"], "kind": "ISOLATION" },
+        "quads": { "muscles": ["quads", "glutes"], "kind": "COMPOUND" },
+        "hamstrings": { "muscles": ["hamstrings", "glutes"], "kind": "COMPOUND" },
+        "glutes": { "muscles": ["glutes", "hamstrings"], "kind": "COMPOUND" },
+        "calves": { "muscles": ["calves"], "kind": "ISOLATION" },
+        "core": { "muscles": ["abs", "obliques"], "kind": "ISOLATION" }
+      },
+      "unit": "regions",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-180-hareket-ekleme-ve-katalog.md#ADR-180",
+      "note": "'Where do you feel it?' for a move the catalog lacks (K-1382, ADR-180 #4), in the order of its chips: the muscles the move is counted for, main first (data/muscles.yaml), and its kind when no word of its name says one or several joints (own-move-words.json). The kind is the catalog's most common one for moves of that main muscle (data/exercises)."
+    },
+    {
       "key": "move_picker_groups",
       "value": {
         "chest": [

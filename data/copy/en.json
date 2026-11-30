@@ -5041,6 +5041,51 @@
     "judgeTitle": "Judged over {days} days",
     "judgeNote": "The whole line. Flat weeks inside it are normal."
   },
+  "addMove": {
+    "why": {
+      "day": "{sets} × {reps}: like your other {kind} today.",
+      "program": "{sets} × {reps}: like your other {kind} in your program.",
+      "start": "{sets} × {reps}: where {kind} usually start."
+    },
+    "kinds": { "COMPOUND": "big lifts", "ISOLATION": "one-joint moves" },
+    "sets": "Sets",
+    "fewest": "Fewest reps",
+    "most": "Most reps",
+    "placeTitle": "Where it goes",
+    "atEnd": "At the end",
+    "atEndAfter": "After {move}",
+    "afterPick": "After another move",
+    "toEvery": "Add to every {day}",
+    "justToday": "Just today",
+    "toDay": "Add to {day}",
+    "to": "To {day}. Its numbers start from your program; change them after.",
+    "back": "Back to the list",
+    "everyFailed": "Added for today. Your program could not change: try again from Edit.",
+    "own": {
+      "title": "A new move",
+      "where": "Where do you feel it?",
+      "with": "What do you move?",
+      "region": {
+        "chest": "Chest",
+        "back": "Back",
+        "shoulders": "Shoulders",
+        "biceps": "Biceps",
+        "triceps": "Triceps",
+        "quads": "Front of thighs",
+        "hamstrings": "Back of thighs",
+        "glutes": "Glutes",
+        "calves": "Calves",
+        "core": "Abs and core"
+      },
+      "moveWith": { "machine": "A machine or cable", "free": "Free weights", "body": "Your body" },
+      "worked": "Counted for {muscle} on Progress. {equipment}, {joints}, {sides}.",
+      "joints": { "COMPOUND": "several joints", "ISOLATION": "one joint" },
+      "sides": { "both": "both sides together", "one": "one side at a time" },
+      "change": "Change",
+      "continue": "Continue",
+      "similar": "Is it one of these?"
+    }
+  },
   "movePicker": {
     "subtitle": "{muscle} · {equipment}",
     "group": { "chest": "Chest", "back": "Back", "shoulders": "Shoulders", "arms": "Arms", "legs": "Legs", "core": "Core" },

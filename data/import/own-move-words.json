@@ -11,5 +11,18 @@
   "isolation": ["curl", "raise", "fly", "flye", "extension", "pushdown", "kickback", "shrug", "crunch", "calf", "pullover", "pec deck", "lateral", "face pull", "rear delt"],
   "compound": ["press", "row", "squat", "deadlift", "pulldown", "pull-up", "pull up", "chin-up", "lunge", "dip", "dips", "thrust", "clean", "snatch", "push-up", "push up", "step-up", "step up", "rdl"],
   "unilateral": ["one arm", "one-arm", "single arm", "single-arm", "single leg", "single-leg", "unilateral", "bulgarian", "split squat", "lunge", "step-up", "step up", "her kol", "tek kol", "tek bacak", "her bacak", "each side", "per side"],
-  "weighted": ["weighted", "agirlikli"]
+  "weighted": ["weighted", "agirlikli"],
+  "regionsAbout": "Where a move the catalog lacks is felt, from its name (K-1382, ADR-180 #4): the first region of this order whose words the name has is the answer shown, changeable; longer phrases come before the words inside them (a leg curl is the back of the thighs, a curl is the biceps). Regions are data/parameters/workout.json own_move_regions.",
+  "regions": [
+    ["hamstrings", ["leg curl", "hamstring", "hamstrings", "nordic", "rdl", "romanian", "stiff leg", "good morning", "arka bacak"]],
+    ["quads", ["leg extension", "leg press", "squat", "lunge", "lunges", "step up", "step-up", "split squat", "on bacak", "bacak presi"]],
+    ["calves", ["calf", "calves", "baldir", "kalf"]],
+    ["glutes", ["hip thrust", "glute", "glutes", "bridge", "abduction", "abductor", "kickback", "kalca"]],
+    ["core", ["crunch", "crunches", "sit up", "sit-up", "situp", "twist", "leg raise", "knee raise", "ab", "abs", "core", "oblique", "obliques", "plank", "rollout", "woodchop", "pallof", "mekik", "karin"]],
+    ["triceps", ["triceps", "tricep", "pushdown", "skull", "french press", "dip", "dips", "arka kol"]],
+    ["biceps", ["biceps", "bicep", "curl", "curls", "pazu"]],
+    ["shoulders", ["shoulder", "shoulders", "lateral", "delt", "delts", "overhead", "military", "arnold", "upright", "face pull", "front raise", "omuz"]],
+    ["back", ["row", "rows", "pulldown", "pull-up", "pull up", "pullup", "chin-up", "chin up", "lat", "lats", "back", "shrug", "deadlift", "pullover", "kurek", "sirt", "barfiks"]],
+    ["chest", ["chest", "bench", "fly", "flye", "flyes", "pec", "push-up", "push up", "pushup", "press", "gogus", "sinav"]]
+  ]
 }

@@ -1,7 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { Keyboard, KeyboardAvoidingView, type LayoutChangeEvent, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, type LayoutChangeEvent, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
@@ -21,6 +21,7 @@ import type { LocalRecord } from '@/sync/store';
 import { track } from '@/telemetry/track';
 import { FocusMode, useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
+import { useReduceMotion } from '@/theme/useReduceMotion';
 import { EditSet } from '@/train/EditSet';
 import { EndSheet } from '@/train/EndSheet';
 import { FinishForm } from '@/train/FinishForm';
@@ -39,7 +40,12 @@ import { moveInsight } from '@/train/insight';
 import { MoveDots } from '@/train/MoveDots';
 import { MoreSheet, type MoreRow } from '@/train/MoreSheet';
 import { MoveThumb } from '@/train/MoveThumb';
-import { OwnMoveForm, type SaveOutcome } from '@/train/OwnMoveForm';
+import type { SaveOutcome } from '@/train/OwnMoveForm';
+import { OwnMoveQuestions } from '@/train/OwnMoveQuestions';
+import { AddMoveCard, type Choice, type Scope } from '@/train/AddMoveCard';
+import { placed } from '@/train/addMove';
+import { editProgram } from '@/train/changes';
+import { editedDays, programEditOf } from '@/train/programEdit';
 import { SupersetLink } from '@/train/SupersetLink';
 import { nextInGroup, supersetsInForce } from '@/train/superset';
 import { askFirst } from '@/settings/askFirst';
@@ -51,7 +57,7 @@ import { SetRows } from '@/train/SetRows';
 import { ActiveSet, type Entry } from '@/train/ActiveSet';
 import { UpNext } from '@/train/UpNext';
 import { Warmups } from '@/train/Warmups';
-import { exerciseName } from '@/train/program';
+import { dayName, exerciseName } from '@/train/program';
 import { browseMoves, findMoves } from '@/train/moves';
 import { NOT_PAUSED, type Pause, pausedFor, toggle } from '@/train/pause';
 import type { Skips } from '@/train/skips';
@@ -106,6 +112,7 @@ export default function WorkoutScreen() {
 }
 
 function Session() {
+  const reduceMotion = useReduceMotion();
   const { api, training, workoutRecords, workoutEdits, queue, report, restAlert, healthWriting, sessionPause, sessionSkips, sessionSwaps, reminders } = useAppServices();
   const { day: opened } = useLocalSearchParams<{ day?: string }>();
   const units = useUnits();
@@ -256,6 +263,14 @@ function Session() {
   const [unlinked, setUnlinked] = useState<string[]>([]);
   // Creating the user's own move from the search (K-416): the name it started from, null while not creating.
   const [creating, setCreating] = useState<string | null>(null);
+  // The move picked in "Add a move", on its card (K-1382, ADR-180 #4): its numbers, its place and the scope; null while none.
+  const [carding, setCarding] = useState<string | null>(null);
+  // A move added for today only after a move the user picked: the move it follows, by move.
+  const [addedAfter, setAddedAfter] = useState<Record<string, string>>({});
+  // The fewest reps chosen on the card for a move added for today: its first sets' reps until it has a last time.
+  const [addedReps, setAddedReps] = useState<Record<string, number>>({});
+  // "Add to every <day>" did not go: the move is today's only, said under the session's moves until the next add.
+  const [everyFailed, setEveryFailed] = useState(false);
   // The partner being chosen for a superset (opened from the More sheet): about the move it was opened on, another move
   // starts without it.
   const [menu, setMenu] = useState<{ move: string; choosing: boolean } | null>(null);
@@ -328,8 +343,14 @@ function Session() {
     (e) => e.base?.exerciseId ?? e.exerciseId,
     behind,
   );
+  // A move added for today after a move picked stands right after it (K-1382); the others at the end, in the order added.
   const entries: { exerciseId: string; planned?: components['schemas']['PlannedExercise']; base?: components['schemas']['PlannedExercise'] }[] =
-    day === null ? [] : [...planned_, ...extraIds.map((exerciseId) => ({ exerciseId }))];
+    day === null
+      ? []
+      : extraIds.reduce<{ exerciseId: string; planned?: components['schemas']['PlannedExercise']; base?: components['schemas']['PlannedExercise'] }[]>(
+          (list, exerciseId) => placed(list, { exerciseId }, { after: addedAfter[exerciseId] ?? null }),
+          [...planned_],
+        );
   const plans: (ExercisePlan | null)[] =
     records === null
       ? []
@@ -340,7 +361,7 @@ function Session() {
             ? null
             : planned === undefined
               ? // A move swapped away from keeps its sets but has none left to do; added again (addMove) it is not one left.
-                extraPlan(move, last, done, left.includes(exerciseId), moreSets[exerciseId] ?? 0)
+                extraPlan(move, last, done, left.includes(exerciseId), moreSets[exerciseId] ?? 0, addedReps[exerciseId] ?? null)
               : planExercise(planned, move, last, done, skips[exerciseId] ?? NONE_SKIPPED);
         });
   const firstOpen = plans.findIndex((plan) => plan !== null && plan.current !== null);
@@ -839,7 +860,9 @@ function Session() {
       await training.saved(kept);
       const mine = await training.own(api);
       setOwn(mine.some((m) => m.id === kept.id) ? mine : [...mine, ownMove(kept)]);
-      addMove(kept.id);
+      // On to its card (K-1382): its numbers, its place and the scope, as a catalog move's.
+      setCreating(null);
+      setCarding(kept.id);
       return 'saved';
     } catch (error) {
       named(error);
@@ -858,10 +881,13 @@ function Session() {
     typedName === '' ? null : <Button label={t('workout.add.create', { name: typedName })} variant="secondary" size="sm" onPress={() => setCreating(typedName)} />;
   const addPanel =
     day === null ? null : creating !== null ? (
-      <OwnMoveForm
+      <OwnMoveQuestions
         name={creating}
         catalog={[...moves.values()].filter((m) => !inSession.has(m.id))}
-        onPick={addMove}
+        onPick={(id) => {
+          setCreating(null);
+          setCarding(id);
+        }}
         onSave={saveOwn}
         onBack={() => setCreating(null)}
       />
@@ -890,7 +916,7 @@ function Session() {
             key={m.id}
             accessibilityRole="button"
             accessibilityLabel={t('workout.add.pick', { name: exerciseName(m.id, moves) })}
-            onPress={() => addMove(m.id)}
+            onPress={() => setCarding(m.id)}
             style={({ pressed }) => [styles.move, { backgroundColor: color.surface }, pressed && styles.dim]}>
             <MoveThumb equipment={m.equipment} />
             <Text style={[styles.text, styles.grow, { color: color.text }]}>{exerciseName(m.id, moves)}</Text>
@@ -898,6 +924,59 @@ function Session() {
         ))}
         {addNote}
       </View>
+    );
+
+  // The card's answer (K-1382): just today, the move is this session's with its sets, at its place; every time the day comes,
+  // the program's day gets it (PATCH /v1/program, undone from Edit) and the session reads it as a planned move. An edit that
+  // does not go (offline, refused, the program changed) still adds it for today, and says so.
+  const forToday = (id: string, choice: Choice) => {
+    setMoreSets((before) => ({ ...before, [id]: choice.sets - workoutParams.addedMoveSets }));
+    setAddedReps((before) => ({ ...before, [id]: choice.reps.min }));
+    setAddedReps((before) => ({ ...before, [id]: choice.reps.min }));
+    const after = choice.placement.after;
+    if (after !== null) setAddedAfter((before) => ({ ...before, [id]: after }));
+    addMove(id);
+  };
+  const addChosen = async (id: string, choice: Choice, scope: Scope) => {
+    setCarding(null);
+    setEveryFailed(false);
+    if (scope === 'today' || program === null || day === null) {
+      forToday(id, choice);
+      return;
+    }
+    const days = editedDays(program).map((d) =>
+      d.id === day.id ? { ...d, moves: placed(d.moves, { exerciseId: id, sets: choice.sets, reps: choice.reps }, choice.placement) } : d,
+    );
+    const edit = programEditOf(days, program);
+    const answer = edit === null ? null : await editProgram(api, edit).catch(() => null);
+    if (answer?.kind === 'done') {
+      setData((before) => (before === null ? before : { ...before, program: { state: 'ready', value: answer.program } }));
+      setAdding(null);
+      setPicked(id);
+      return;
+    }
+    forToday(id, choice);
+    setEveryFailed(true);
+  };
+  const chosenMove = carding === null ? undefined : moves.get(carding);
+  const addCard =
+    chosenMove === undefined || day === null ? null : (
+      <Modal animationType={reduceMotion ? 'none' : 'slide'} presentationStyle="pageSheet" onRequestClose={() => setCarding(null)}>
+        <SafeAreaView style={[styles.sheet, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
+          <ScrollView contentContainerStyle={styles.sheetBody} keyboardShouldPersistTaps="handled">
+            <AddMoveCard
+              move={chosenMove}
+              dayName={dayName(day)}
+              day={shown.map((p) => ({ exerciseId: p.exerciseId, sets: p.sets, reps: p.reps }))}
+              program={(program?.days ?? []).flatMap((d) => d.exercises.map((e) => ({ exerciseId: e.exerciseId, sets: e.baseSets, reps: e.reps })))}
+              byId={moves}
+              session
+              onAdd={(choice, scope) => void addChosen(chosenMove.id, choice, scope)}
+              onBack={() => setCarding(null)}
+            />
+          </ScrollView>
+        </SafeAreaView>
+      </Modal>
     );
 
   const name = (id: string) => exerciseName(id, moves);
@@ -1706,6 +1785,8 @@ function Session() {
       {row === null ? upNext : null}
       {oneMore}
       {addPanel}
+      {addCard}
+      {everyFailed && <ProblemText style={[styles.small, { color: color.text }]}>{t('addMove.everyFailed')}</ProblemText>}
       {dayGone}
       {finishProblem}
     </>
@@ -1765,6 +1846,8 @@ const UNDO = 'undo';
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
+  sheet: { flex: 1 },
+  sheetBody: { padding: tokens.space.lg },
   top: { paddingHorizontal: tokens.space.lg, gap: tokens.space.xs },
   pausedBar: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, padding: tokens.space.sm, borderRadius: tokens.radius.card },
   body: { padding: tokens.space.lg, gap: tokens.space.sm },

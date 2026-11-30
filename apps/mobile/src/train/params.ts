@@ -59,6 +59,8 @@ export const workoutParams = {
   /** How many moves the workout end's "What moved" lists (K-974); the rest are counted. */
   summaryMovesShown: param<number>('summary_moves_shown'),
   ownMoveNameMaxChars: param<number>('own_move_name_max_chars'),
+  /** "Where do you feel it?" for a move the catalog lacks (ADR-180 #4): each region's muscles, main first, and usual kind. */
+  ownMoveRegions: param<Record<string, { muscles: string[]; kind: 'COMPOUND' | 'ISOLATION' }>>('own_move_regions'),
   backMuscles: param<string[]>('back_muscles'),
   setupValueMaxChars: param<number>('setup_value_max_chars'),
   muscleMapAreas: param<Record<string, string[]>>('muscle_map_areas'),
