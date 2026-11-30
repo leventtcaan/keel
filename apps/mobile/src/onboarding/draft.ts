@@ -100,10 +100,14 @@ const wholeNumber = (text: string): number | null => (/^\d+$/.test(text.trim()) 
 const decimalNumber = (text: string): number | null =>
   /^\d+([.,]\d+)?$/.test(text.trim()) ? Number(text.trim().replace(',', '.')) : null;
 
-/** Whole centimetres, rounded once (ADR-029), within what the profile accepts; null when it is not a height. */
+/**
+ * Whole centimetres, rounded once (ADR-029), within what the profile accepts; null when it is not a height. Imperial with the
+ * centimetres kept beside the inches: a height answered in centimetres and only shown in whole inches since the units changed
+ * (wheels.ts › heightForUnits); the centimetres are the answer until an inch is picked (which clears them), so 176 cm stays 176.
+ */
 export function heightCm(height: Draft['height'], system: UnitSystem): number | null {
   let cm: number | null;
-  if (system === 'METRIC') {
+  if (system === 'METRIC' || (height.cm.trim() !== '' && height.feet.trim() !== '')) {
     const typed = decimalNumber(height.cm);
     cm = typed === null ? null : roundTo(typed, 0);
   } else {

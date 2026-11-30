@@ -16,10 +16,13 @@ function rows(from: number, to: number, step: number): number[] {
   return Array.from({ length: Math.floor(roundTo((to - from) / step, 6)) + 1 }, (_, i) => roundTo(from + i * step, 2));
 }
 
-/** The wheel's row as the draft's height fields: centimetres, or feet and inches from a count of inches. */
+/**
+ * The wheel's row as the draft's height fields: centimetres, or feet and inches from a count of inches. An inch picked is the
+ * answer: centimetres kept from the other units are dropped (draft.ts › heightCm).
+ */
 export function heightFromWheel(value: number, system: UnitSystem, height: Height): Height {
   if (system === 'METRIC') return { ...height, cm: String(value) };
-  return { ...height, feet: String(Math.floor(value / INCHES_PER_FOOT)), inches: String(value % INCHES_PER_FOOT) };
+  return { cm: '', feet: String(Math.floor(value / INCHES_PER_FOOT)), inches: String(value % INCHES_PER_FOOT) };
 }
 
 /**
@@ -37,7 +40,7 @@ function bothSystems(cm: number): Height {
   const none: Height = { cm: '', feet: '', inches: '' };
   const distance = (inches: number) => Math.abs((heightCm(heightFromWheel(inches, 'IMPERIAL', none), 'IMPERIAL') ?? 0) - cm);
   const inches = heightValues('IMPERIAL').reduce((best, value) => (distance(value) < distance(best) ? value : best));
-  return heightFromWheel(inches, 'IMPERIAL', { cm: String(cm), feet: '', inches: '' });
+  return { ...heightFromWheel(inches, 'IMPERIAL', none), cm: String(cm) };
 }
 
 const suggestedHeight = (): Height => bothSystems(P.wheelStart.height_cm);

@@ -120,6 +120,15 @@ describe('an untouched wheel is not an answer (ADR-150 #2)', () => {
     expect(Math.abs((heightCm(both, other) ?? 0) - cm)).toBeLessThanOrEqual(2);
   });
 
+  test('176 cm shown in whole inches is still 176 cm: the centimetres are the answer until an inch is picked', () => {
+    const shown = heightForUnits({ cm: '176', feet: '', inches: '' }, 'METRIC');
+    expect(heightCm(shown, 'IMPERIAL')).toBe(176);
+    expect(heightCm(shown, 'METRIC')).toBe(176);
+    const picked = heightFromWheel(heightOnWheel(shown, 'IMPERIAL') + 1, 'IMPERIAL', shown);
+    expect(picked.cm).toBe('');
+    expect(heightCm(picked, 'IMPERIAL')).not.toBe(176);
+  });
+
   test('a height not answered stays none in either system', () => {
     expect(heightForUnits(NO_HEIGHT, 'METRIC')).toEqual(NO_HEIGHT);
   });
