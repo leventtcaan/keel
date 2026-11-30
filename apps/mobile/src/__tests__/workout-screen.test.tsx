@@ -113,6 +113,7 @@ const keep = async (outbound: Outbound) => {
 const mockRecord = jest.fn(keep);
 let mockUnits: 'METRIC' | 'IMPERIAL' = 'METRIC';
 let mockRestChoice: RestChoice = { mode: 'RECOMMENDED', custom: { COMPOUND: 120, ISOLATION: 120 } };
+let mockRestSound = false;
 let mockPause: { workout: string; pause: { pausedAt: number | null; pausedMs: number } } | null = null;
 let mockSkips: { workout: string; skips: Record<string, unknown> } | null = null;
 let mockSwaps: { workout: string; swaps: Record<string, string> } | null = null;
@@ -204,7 +205,7 @@ const mockServices = {
   // Apple Health writing (K-412): the switch decides inside; the screen only says a session finished.
   healthWriting: { workoutFinished: jest.fn(async (_workout: unknown) => {}) },
 };
-jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices, useUnits: () => mockUnits, useRestChoice: () => mockRestChoice }));
+jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices, useUnits: () => mockUnits, useRestChoice: () => mockRestChoice, useRestSound: () => mockRestSound }));
 
 function reset() {
   jest.clearAllMocks();
@@ -214,6 +215,7 @@ function reset() {
   mockRecord.mockImplementation(keep);
   mockPause = null;
   mockRestChoice = { mode: 'RECOMMENDED', custom: { COMPOUND: 120, ISOLATION: 120 } };
+  mockRestSound = false;
   mockSkips = null;
   mockSwaps = null;
   mockMore = null;

@@ -80,6 +80,7 @@ let mockReminders: { enabled: boolean; cue: string } = { enabled: false, cue: ''
 let mockPermission = { granted: false, canAskAgain: true };
 const mockNoWalks: never[] = [];
 const mockServices = {
+  restSound: { current: () => false, subscribe: () => () => undefined, set: jest.fn(async () => undefined), turnOn: jest.fn(async () => ({ granted: true, canAskAgain: false })), permission: async () => ({ granted: true, canAskAgain: false }) },
   walks: { current: () => mockNoWalks, subscribe: () => () => {} },
   api,
   units: { set: jest.fn(async () => 'profile' as const) },
@@ -114,6 +115,7 @@ jest.mock('@/services/ServicesProvider', () => ({
   useAppearance: () => mockUseSyncExternalStore(mockServices.appearance.subscribe, mockServices.appearance.current),
   useLanguage: () => 'system',
   useRestChoice: () => ({ mode: 'RECOMMENDED', custom: { COMPOUND: 120, ISOLATION: 120 } }),
+  useRestSound: () => false,
 }));
 
 beforeEach(() => {

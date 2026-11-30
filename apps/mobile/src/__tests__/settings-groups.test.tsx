@@ -170,6 +170,7 @@ jest.mock('@/services/ServicesProvider', () => ({
   useAppearance: () => mockUseSyncExternalStore(mockServices.appearance.subscribe, mockServices.appearance.current),
   useLanguage: () => 'system',
   useRestChoice: () => ({ mode: 'RECOMMENDED', custom: { COMPOUND: 120, ISOLATION: 120 } }),
+  useRestSound: () => false,
 }));
 
 // Delete account asks in a system alert (ADR-087 #1).

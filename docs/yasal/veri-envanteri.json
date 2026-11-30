@@ -1679,6 +1679,7 @@
      "train.pause",
      "train.program",
      "train.rest",
+     "train.restSound",
      "train.setup",
      "train.skips",
      "train.swaps",

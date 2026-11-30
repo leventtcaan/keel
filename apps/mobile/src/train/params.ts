@@ -27,6 +27,8 @@ export const workoutParams = {
   restScreenMaxRawElements: param<number>('session_rest_max_raw_elements'),
   /** A light tick on each of the rest's last seconds, this many (K-1207); a stronger one at zero. */
   restTickLastSeconds: param<number>('rest_tick_last_seconds'),
+  /** With the rest's sound on (K-1371): a tone and a haptic this many seconds before the rest's end, and a tone at it. */
+  restWarnSeconds: param<number>('rest_warn_seconds'),
   /** How long the undo banner stays after a save (ADR-070 Ek 2 #6, UndoBanner). */
   undoBannerMs: param<number>('undo_banner_ms'),
   rirChoices: param<number[]>('rir_choices'),

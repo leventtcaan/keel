@@ -1146,7 +1146,8 @@ test("a sign-out takes a rest alert away: no voice for the account that left (K-
   await services.restAlert.start(Date.now());
   await services.signOut();
   await settle();
-  expect(cancelled).toEqual(['rest']);
+  // K1 (K-1371, ADR-170 #2): was exactly ['rest']; a rest now has a warning under its own id too, and both go.
+  expect(cancelled.slice(-2)).toEqual(['rest-soon', 'rest']);
 });
 
 test('a sign-out forgets the Apple Health switches (K-412)', async () => {

@@ -1,0 +1,55 @@
+/**
+ * The rest's sound (K-1371, ADR-170 #2): a phone setting like the rest band, off until the user turns it on in Settings › Training ›
+ * Rest. On, a rest plays two short tones of its own through the phone's notifications: one `rest_warn_seconds` before its end and
+ * one at it, in front (sound only, no banner), behind and locked. It lives on the phone only, goes at sign-out, and nothing about
+ * it reaches the server.
+ */
+import type { NotificationPermission } from '@/notifications/reminders';
+import type { KeyValue } from '@/units/preference';
+
+const KEY = 'train.restSound';
+
+export type RestSound = Awaited<ReturnType<typeof createRestSound>>;
+
+type Options = {
+  kv: KeyValue;
+  /** iOS's answer as it stands, and the way to ask it: only from Settings, where the switch is turned on (K-410). */
+  permission: () => Promise<NotificationPermission>;
+  ask: () => Promise<NotificationPermission>;
+};
+
+export async function createRestSound({ kv, permission, ask }: Options) {
+  let on = (await kv.getItemAsync(KEY)) === 'on';
+  const listeners = new Set<() => void>();
+  const change = (next: boolean) => {
+    on = next;
+    listeners.forEach((listener) => listener());
+  };
+  return {
+    /** Synchronous, for rendering (useSyncExternalStore) and for the notification handler, which cannot wait. */
+    current: (): boolean => on,
+    subscribe: (listener: () => void): (() => void) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    set: async (next: boolean): Promise<void> => {
+      await kv.setItemAsync(KEY, next ? 'on' : 'off');
+      change(next);
+    },
+    /**
+     * Turned on: kept on, and iOS asked when it has not answered yet. The answer is returned so the switch can say where to allow it
+     * (the tones need notifications; the haptics do not, and go on either way).
+     */
+    turnOn: async (): Promise<NotificationPermission> => {
+      await kv.setItemAsync(KEY, 'on');
+      change(true);
+      const now = await permission();
+      return now.granted || !now.canAskAgain ? now : ask();
+    },
+    permission,
+    forget: async (): Promise<void> => {
+      await kv.removeItemAsync(KEY);
+      change(false);
+    },
+  };
+}

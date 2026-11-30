@@ -1232,7 +1232,9 @@
       "between": "{name} öncesi dinlenme",
       "alert": {
         "title": "Dinlenme bitti",
-        "body": "{min} dinlenme. Hazır olunca sıradaki set."
+        "body": "{min} dinlenme. Hazır olunca sıradaki set.",
+        "soonTitle": "Dinlenmenin bitmesine {seconds} saniye",
+        "soonBody": "Sıradaki sete hazırlan."
       },
       "suggested": "Önerilen {band}",
       "justDone": "Set {number} · {set}",
@@ -4847,6 +4849,11 @@
       "custom": "Kendi sürem",
       "recommendedNote": "{band}. Sayaç kısa uca kadar geriye sayar, uzun uç geçilince söyler.",
       "customNote": "Sayaç senin sürene kadar geriye sayar. Aralık gösterilmez.",
+      "sound": "Dinlenme sesi",
+      "soundNote": "İki kısa ton: bitişten {seconds} saniye önce ve bitişte. Müziğinle birlikte kulaklıktan çalar. Sessiz modda telefon titrer.",
+      "soundLabel": "Dinlenme sesi: dinlenmenin sonuna doğru ve bitişte bir ton",
+      "soundBlocked": "Next Call için bildirimler kapalı, tonlar çalamaz. Titreşim yine çalışır.",
+      "soundOpenSettings": "iOS Ayarlar'ı aç",
       "compound": "Bileşik hareketler",
       "isolation": "İzolasyon hareketler",
       "lessLabel": "{what}: {seconds} saniye kısa",

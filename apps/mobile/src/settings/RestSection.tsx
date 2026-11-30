@@ -1,10 +1,12 @@
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Linking, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
+import { ListGroup, ListRow } from '@/components/ListGroup';
 import { WordChoice } from '@/components/WordChoice';
 import { t } from '@/copy';
-import { useAppServices, useRestChoice } from '@/services/ServicesProvider';
+import { useAppServices, useRestChoice, useRestSound } from '@/services/ServicesProvider';
 import { type RestChoice, type RestKind, clampCustom, recommendedBand } from '@/train/restBand';
 import { workoutParams } from '@/train/params';
 import { bandText, restText } from '@/train/session';
@@ -30,14 +32,43 @@ export function restLine(choice: RestChoice): string {
  * or the engine reads.
  */
 export function RestSection() {
-  const { restPreference } = useAppServices();
+  const { restPreference, restSound } = useAppServices();
   const choice = useRestChoice();
+  const soundOn = useRestSound();
+  // Whether iOS lets the tones play (they ride on notifications); null until read. The haptics need nothing.
+  const [allowed, setAllowed] = useState<boolean | null>(null);
+  useEffect(() => {
+    let live = true;
+    restSound.permission().then(
+      (answer) => live && setAllowed(answer.granted),
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [restSound]);
+  const switchSound = (next: boolean) => {
+    if (!next) void restSound.set(false);
+    else
+      void restSound.turnOn().then(
+        (answer) => setAllowed(answer.granted),
+        () => undefined,
+      );
+  };
   const { color } = useTheme();
   const band = recommendedBand();
   const step = workoutParams.restAdjustSeconds;
   const recommended = choice.mode === 'RECOMMENDED';
   const save = (next: RestChoice) => void restPreference.set(next);
   const move = (kind: RestKind, by: number) => save({ ...choice, custom: { ...choice.custom, [kind]: clampCustom(choice.custom[kind] + by) } });
+  // Built outside the JSX (the raw-text guard reads what is inside it): on, where iOS does not let the tones play, the way to allow them.
+  const blocked =
+    soundOn && allowed === false ? (
+      <View style={styles.row}>
+        <Text style={[styles.note, { color: color.text }]}>{t('settings.rest.soundBlocked')}</Text>
+        <Button label={t('settings.rest.soundOpenSettings')} variant="secondary" size="sm" onPress={() => void Linking.openSettings()} />
+      </View>
+    ) : null;
   return (
     <View style={styles.section}>
       <WordChoice
@@ -66,6 +97,16 @@ export function RestSection() {
           <Text style={[styles.note, { color: color.muted }]}>{t('settings.rest.customNote')}</Text>
         </>
       )}
+      {/* The rest's sound (K-1371, ADR-170 #2): off until turned on; two short tones, with the music, never instead of it. */}
+      <ListGroup>
+        <ListRow
+          label={t('settings.rest.sound')}
+          detail={t('settings.rest.soundNote', { seconds: workoutParams.restWarnSeconds })}
+          accessibilityLabel={t('settings.rest.soundLabel')}
+          switch={{ value: soundOn, onValueChange: switchSound }}
+        />
+      </ListGroup>
+      {blocked}
     </View>
   );
 }

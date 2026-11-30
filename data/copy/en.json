@@ -1055,7 +1055,9 @@
       "between": "Rest before {name}",
       "alert": {
         "title": "Rest's up",
-        "body": "{min} of rest. Next set when you're ready."
+        "body": "{min} of rest. Next set when you're ready.",
+        "soonTitle": "{seconds} seconds of rest left",
+        "soonBody": "Get ready for your next set."
       }
     },
     "sets": "{count} sets",
@@ -4590,6 +4592,11 @@
       "custom": "Your own",
       "recommendedNote": "{band}. The timer counts down to the short end and says when you are past the long end.",
       "customNote": "The timer counts down to your time. No range is shown.",
+      "sound": "Rest sound",
+      "soundNote": "Two short tones, {seconds} seconds before the end and at the end. They play with your music, through your headphones. In silent mode the phone vibrates instead.",
+      "soundLabel": "Rest sound: a tone near the end of the rest and at the end",
+      "soundBlocked": "Notifications are off for Next Call, so the tones cannot play. The vibration still works.",
+      "soundOpenSettings": "Open iOS Settings",
       "compound": "Compound moves",
       "isolation": "Isolation moves",
       "lessLabel": "{what}: {seconds} seconds shorter",
