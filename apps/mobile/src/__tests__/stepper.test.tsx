@@ -47,6 +47,14 @@ describe('a long number fits (Evre 7 final pass, #684: "191.46" was cut)', () =>
     expect(style().fontSize).toBe(tokens.type.stepperValueMin);
   });
 
+  // 1.0.2: a set box with no weight yet showed its placeholder "Pick" cut to "Picl": the box was fitted to the empty value.
+  test('with no number, the box is fitted to its placeholder, so the word is whole', async () => {
+    await renderIt(<Stepper label="Weight" unit="a weight" tall step={2.5} value={null} onChange={() => undefined} placeholder="Pick" />);
+    const { fontSize, width } = style() as { fontSize: number; width: number };
+    expect(width).toBeGreaterThanOrEqual(Math.ceil('Pick'.length * fontSize * tokens.size.stepperCharEm));
+    expect(width).toBeGreaterThan(Math.max(tokens.size.touch, Math.ceil(fontSize * tokens.size.stepperCharEm)) - 1);
+  });
+
   // K-1238 (ADR-094 Ek 2): the tall set box shares the number's line with the unit in half a phone's width, so the unit counts in its size.
   test('the tall box: a short weight is the big size; a long one with its unit is set smaller, its box as wide as the number alone', async () => {
     await renderIt(<Held tall start={28} />);
