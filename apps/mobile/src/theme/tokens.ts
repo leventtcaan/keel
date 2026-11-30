@@ -143,6 +143,12 @@ export const tokens = {
     /** Body text set back to the system font inside a heading or number (a unit after a value). */
     text: 'system-ui',
   },
+  /**
+   * How far iOS's text size (Dynamic Type) may take a text (`components/Text.tsx`): every reading text up to `maxMultiplier` times
+   * its size (Apple's Larger Text asks at least 200 %), so the largest accessibility sizes (AX5, about 3.1 times) no longer burst
+   * a screen; a text of `largestPt` or more (the rest clock, a display number) is already large and keeps its size.
+   */
+  textScale: { maxMultiplier: 2, largestPt: 44 },
   type: {
     screenTitle: 34,
     decisionTitle: 30,

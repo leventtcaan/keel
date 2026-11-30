@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import type { components } from '@/api/schema';
 import { Card } from '@/components/Card';
 import { t } from '@/copy';

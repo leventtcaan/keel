@@ -7,7 +7,8 @@
  * iOS drops an announcement when VoiceOver is off.
  */
 import { type ComponentProps, useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Text } from 'react-native';
+import { AccessibilityInfo } from 'react-native';
+import { Text } from '@/components/Text';
 
 export function announce(words: string): void {
   if (words.trim() !== '') AccessibilityInfo.announceForAccessibility(words);

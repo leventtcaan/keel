@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { type AccessibilityActionEvent, Pressable, StyleSheet, Text, View } from 'react-native';
+import { type AccessibilityActionEvent, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
+import { Text } from '@/components/Text';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
 import { t } from '@/copy';

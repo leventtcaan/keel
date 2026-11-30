@@ -1,7 +1,8 @@
+import { Text } from '@/components/Text';
 import { formatNumber } from '@/copy/format';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { ProgressBar } from '@/components/ProgressBar';
 import { t } from '@/copy';

@@ -5,8 +5,9 @@
  * at: a petrol ring for a loose reading, a coral ground for what is missing (never a warning, ADR-094 §1).
  */
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { TextField } from '@/components/TextField';

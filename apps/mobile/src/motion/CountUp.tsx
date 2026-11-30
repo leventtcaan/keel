@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { StyleSheet, Text, type TextStyle } from 'react-native';
+import { StyleSheet, type TextStyle } from 'react-native';
+import { Text } from '@/components/Text';
 import { useAnimatedReaction } from '@/motion/reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 

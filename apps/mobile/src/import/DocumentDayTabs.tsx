@@ -3,8 +3,9 @@
  * A coral dot on a day says something there is missing, a petrol ring that something was read by a loose rule. Pressing the
  * strip opens the day to look at first; a last chip adds a day.
  */
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { t, tp } from '@/copy';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';

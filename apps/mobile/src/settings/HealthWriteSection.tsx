@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useState, useSyncExternalStore } from 'react';
-import { AppState, StyleSheet, Text } from 'react-native';
+import { AppState, StyleSheet } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { ProblemText } from '@/components/ProblemText';
 import { ListGroup, ListRow } from '@/components/ListGroup';
 import { t } from '@/copy';

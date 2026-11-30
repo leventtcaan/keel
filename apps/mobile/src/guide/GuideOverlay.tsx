@@ -1,5 +1,6 @@
 import { type MutableRefObject, type RefObject, useContext, useEffect, useState } from 'react';
-import { Modal, Pressable, type ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Modal, Pressable, type ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '@/components/Text';
 import Animated, { useAnimatedProps, useAnimatedStyle } from '@/motion/reanimated';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import Svg, { Path, Rect } from 'react-native-svg';

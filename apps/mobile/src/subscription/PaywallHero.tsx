@@ -4,8 +4,9 @@
  * change and its line, the same reads This week makes (numbers.ts). Otherwise an example told in weight, in their units, marked as one. Never a forecast: no
  * weight to come, no date to reach it (U12, ADR-050, ADR-069 #3); the numbers are the server's or the example's (U1).
  */
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import type { ApiClient } from '@/api/client';
 import { TrendLine } from '@/components/TrendLine';
 import { t } from '@/copy';

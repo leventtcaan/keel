@@ -5,8 +5,9 @@
  * it a move), and what the effort, superset and note words on a line become.
  */
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
 import { TextField } from '@/components/TextField';

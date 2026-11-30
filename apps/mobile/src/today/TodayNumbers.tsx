@@ -1,7 +1,8 @@
+import { Text } from '@/components/Text';
 import { formatNumber } from '@/copy/format';
 import { router } from 'expo-router';
 import type { SFSymbol } from 'expo-symbols';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { ProgressBar } from '@/components/ProgressBar';

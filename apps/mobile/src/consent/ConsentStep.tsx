@@ -5,8 +5,9 @@
  * full text" (U/V rules: the text a person says yes to stays reachable, whole, wherever it is asked).
  */
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
 import { ProblemText } from '@/components/ProblemText';
 import { t } from '@/copy';

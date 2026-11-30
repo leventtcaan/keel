@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { type AccessibilityActionEvent, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { type AccessibilityActionEvent, Pressable, StyleSheet, View } from 'react-native';
 
+import { Text, TextInput } from '@/components/Text';
 import { Icon } from '@/components/Icon';
 import { useDoneBar } from '@/components/KeyboardDone';
 import { t } from '@/copy';

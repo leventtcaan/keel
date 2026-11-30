@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { Chip } from '@/components/Chip';
 import { TextField } from '@/components/TextField';
 import { t } from '@/copy';

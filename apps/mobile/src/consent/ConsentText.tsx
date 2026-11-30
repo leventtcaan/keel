@@ -5,8 +5,9 @@
  * VoiceOver, read whole, and the bullet is a dot with no words so it is never read. Each point opens with a short heading
  * (K-1062) so the long words can be skimmed; the legal words under it are unchanged. The other consents are one paragraph.
  */
-import { type StyleProp, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { has, t } from '@/copy';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';

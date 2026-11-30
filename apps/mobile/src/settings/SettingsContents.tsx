@@ -1,7 +1,8 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppState, Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { useCoachOffered } from '@/coach/useCoachOffered';
 import { Icon } from '@/components/Icon';
 import type { NotificationPermission } from '@/notifications/reminders';

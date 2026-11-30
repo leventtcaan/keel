@@ -1,6 +1,7 @@
 import { forwardRef } from 'react';
-import { Image, type ImageSourcePropType, StyleSheet, Text, View } from 'react-native';
+import { Image, type ImageSourcePropType, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { t } from '@/copy';
 import { palettes, tokens } from '@/theme/tokens';
 

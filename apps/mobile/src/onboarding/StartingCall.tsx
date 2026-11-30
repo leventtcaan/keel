@@ -4,8 +4,9 @@
  * the server's (the starting target, the first call's day): shown and counted, never worked out here (U1). A row with nothing
  * to say is not drawn, and the card is not drawn when no row is (no consent: no food, no calls).
  */
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { DecisionBlock } from '@/components/DecisionBlock';
 import { t } from '@/copy';
 import { useTheme } from '@/theme/theme';

@@ -1,0 +1,73 @@
+/**
+ * iOS's text size (Dynamic Type) has a ceiling in the app (tokens.textScale): every reading text may double (Apple's Larger Text
+ * asks at least 200 %), a text of `largestPt` or more keeps its size. Every text of the app goes through components/Text, never react-native's
+ * Text or TextInput straight (the source scan below), so the ceiling holds everywhere.
+ */
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+
+import { render, screen } from '@testing-library/react-native';
+
+import { Text, TextInput, textScaleCap } from '@/components/Text';
+import { tokens } from '@/theme/tokens';
+
+const { maxMultiplier, largestPt } = tokens.textScale;
+
+describe('textScaleCap', () => {
+  test('a body line may grow to maxMultiplier times its size', () => {
+    expect(textScaleCap(tokens.type.body)).toBe(maxMultiplier);
+    expect(textScaleCap(tokens.type.label)).toBe(maxMultiplier);
+  });
+
+  test('a title may double too: every text under largestPt reads at 200 %', () => {
+    expect(textScaleCap(tokens.type.screenTitle)).toBe(maxMultiplier);
+    expect(textScaleCap(largestPt - 1)).toBe(maxMultiplier);
+    expect(textScaleCap(largestPt)).toBe(1);
+  });
+
+  test('a text already past largestPt keeps its size; one without a size is the system body', () => {
+    expect(textScaleCap(tokens.type.restClock)).toBe(1);
+    expect(textScaleCap(undefined)).toBe(maxMultiplier);
+  });
+});
+
+describe('the components', () => {
+  test('a Text carries the ceiling of its own size, and a caller can still turn scaling off', async () => {
+    await render(
+      <>
+        <Text testID="title" style={{ fontSize: tokens.type.screenTitle }}>Title</Text>
+        <Text testID="fixed" allowFontScaling={false}>Fixed</Text>
+      </>,
+    );
+    expect(screen.getByTestId('title').props.maxFontSizeMultiplier).toBe(maxMultiplier);
+    expect(screen.getByTestId('fixed').props.maxFontSizeMultiplier).toBe(maxMultiplier);
+    expect(screen.getByTestId('fixed').props.allowFontScaling).toBe(false);
+  });
+
+  test('a TextInput carries it too', async () => {
+    await render(<TextInput testID="field" style={[{ fontSize: tokens.type.body }]} />);
+    expect(screen.getByTestId('field').props.maxFontSizeMultiplier).toBe(maxMultiplier);
+  });
+});
+
+describe('the source', () => {
+  const SRC = path.resolve(__dirname, '..');
+  const files = (dir: string): string[] =>
+    fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) return entry.name === '__tests__' ? [] : files(full);
+      return /\.tsx?$/.test(entry.name) ? [full] : [];
+    });
+
+  test("no file takes Text or TextInput from react-native but components/Text", () => {
+    const own = path.join(SRC, 'components', 'Text.tsx');
+    const straight = files(SRC).filter((file) => {
+      if (file === own) return false;
+      const source = fs.readFileSync(file, 'utf8');
+      return [...source.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"]react-native['"]/g)].some(([, names]) =>
+        names.split(',').map((name) => name.trim()).some((name) => name === 'Text' || name === 'TextInput'),
+      );
+    });
+    expect(straight.map((file) => path.relative(SRC, file))).toEqual([]);
+  });
+});

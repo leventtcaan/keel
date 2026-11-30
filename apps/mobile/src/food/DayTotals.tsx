@@ -1,6 +1,7 @@
+import { Text } from '@/components/Text';
 import { formatNumber } from '@/copy/format';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { components } from '@/api/schema';
 import { Card } from '@/components/Card';

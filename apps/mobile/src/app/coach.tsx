@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text, TextInput } from '@/components/Text';
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
@@ -159,7 +160,6 @@ export default function CoachScreen() {
     },
     [today, day, setMessages],
   );
-
 
   // A chip a link opened the coach with is answered once the day is read — only one of the day's own (the meal in words: below).
   useEffect(() => {

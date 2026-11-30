@@ -1,6 +1,7 @@
 import { type ReactNode, useMemo, useState } from 'react';
-import { ActionSheetIOS, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActionSheetIOS, Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
 import { WeekdayRow } from '@/components/WeekdayRow';

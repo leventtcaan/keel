@@ -5,8 +5,9 @@
  * Settings can allow them then), with a way there; a failure is said and reported, and never holds the plan up. Already on: shown on.
  */
 import { useRef, useState, useSyncExternalStore } from 'react';
-import { Linking, StyleSheet, Switch, Text, View } from 'react-native';
+import { Linking, StyleSheet, Switch, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
 import { t } from '@/copy';
 import { useAppServices } from '@/services/ServicesProvider';

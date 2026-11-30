@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { t } from '@/copy';
 import { formatNumber } from '@/copy/format';
 import { openDetail } from '@/settings/detail';

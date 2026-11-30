@@ -4,8 +4,9 @@
  * is not this person's set (no fake proof, U1: the numbers are copy, never computed). With calls, the example is told in weight
  * (PaywallHero.tsx).
  */
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { DecisionBlock } from '@/components/DecisionBlock';
 import { t } from '@/copy';
 import { useTheme } from '@/theme/theme';

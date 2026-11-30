@@ -1,6 +1,7 @@
 import { Redirect } from 'expo-router';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { OptionCard } from '@/components/OptionCard';
 import { t } from '@/copy';
 import { useDraft } from '@/onboarding/OnboardingContext';

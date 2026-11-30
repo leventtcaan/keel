@@ -4,8 +4,9 @@
  * only closes the keyboard. Where there is no such bar (not iOS) nothing is drawn.
  */
 import { type ReactNode, useId } from 'react';
-import { InputAccessoryView, Keyboard, Platform, Pressable, StyleSheet, Text, type TextInputProps, View } from 'react-native';
+import { InputAccessoryView, Keyboard, Platform, Pressable, StyleSheet, type TextInputProps, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { t } from '@/copy';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';

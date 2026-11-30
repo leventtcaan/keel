@@ -3,9 +3,10 @@
  * timeline on sage under the screen's serif heading. Every word arrives already written (words.ts, from the copy); every
  * colour is the theme's role (ADR-094 §1).
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { Text } from '@/components/Text';
 import { t } from '@/copy';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
