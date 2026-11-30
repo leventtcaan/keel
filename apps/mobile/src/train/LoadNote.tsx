@@ -19,7 +19,7 @@ export function LoadNote({ text, use, keep }: { text: string; use: Choice; keep:
       <Text style={[styles.text, { color: color.text }]}>{text}</Text>
       <View style={styles.choices}>
         <Button label={use.label} size="touch" onPress={use.onPress} />
-        <Button label={keep.label} size="touch" variant="ghost" onPress={keep.onPress} />
+        <Button label={keep.label} size="touch" variant="secondary" onPress={keep.onPress} />
       </View>
     </View>
   );

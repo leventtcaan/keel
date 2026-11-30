@@ -94,7 +94,7 @@ export default function ReturnScreen() {
     }
   }
 
-  const notNow = <Button label={t('return.later')} variant="ghost" onPress={() => router.back()} disabled={busy} />;
+  const notNow = <Button label={t('return.later')} variant="secondary" onPress={() => router.back()} disabled={busy} />;
   if (read.state === 'loading') {
     return (
       <SafeAreaView style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>

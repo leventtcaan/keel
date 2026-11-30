@@ -94,7 +94,7 @@ export default function ExerciseScreen() {
             }}
           />
         ))}
-        <Button label={t('demo.save')} variant="ghost" size="sm" onPress={() => void save()} />
+        <Button label={t('demo.save')} variant="secondary" size="sm" onPress={() => void save()} />
         {saved && <Text style={[styles.small, { color: color.muted }]}>{t('demo.saved')}</Text>}
       </View>
     );

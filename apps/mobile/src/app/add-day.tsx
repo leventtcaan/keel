@@ -143,7 +143,7 @@ export default function AddDayScreen() {
           {problem}
         </ProblemText>
       )}
-      <Button label={t('addDay.close')} variant="ghost" onPress={() => router.back()} />
+      <Button label={t('addDay.close')} variant="secondary" onPress={() => router.back()} />
     </SafeAreaView>
   );
 }

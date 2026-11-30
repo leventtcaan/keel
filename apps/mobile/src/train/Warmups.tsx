@@ -52,7 +52,7 @@ export function Warmups({ move, warmups, done, gym, onLog, problem, problemOccur
     );
   });
   const next =
-    done < warmups.length ? <Button label={t('workout.warmup.log', { number: done + 1 })} variant="ghost" size="sm" onPress={onLog} disabled={busy} /> : null;
+    done < warmups.length ? <Button label={t('workout.warmup.log', { number: done + 1 })} variant="secondary" size="sm" onPress={onLog} disabled={busy} /> : null;
   const said = problem === null ? null : (
       <ProblemText style={[styles.text, { color: color.text }]} occurrence={problemOccurrence}>
         {problem}

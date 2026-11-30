@@ -64,7 +64,7 @@ export function SetEntry({ move, index, side, entry, onChange, onLog, problem, p
   // Closed until asked for: one tap stays one tap.
   const noteField =
     entry.note === null ? (
-      <Button label={t('workout.note.add')} variant="ghost" size="sm" onPress={() => onChange({ note: '' })} />
+      <Button label={t('workout.note.add')} variant="secondary" size="sm" onPress={() => onChange({ note: '' })} />
     ) : (
       <TextField
         label={t('workout.note.label')}

@@ -133,7 +133,7 @@ export function ProgramEditor({ days, initialOpen, onChange, moves, makeOwn, onA
   const count = days.reduce((n, day) => n + day.moves.length, 0);
   const dayWords = t(days.length === 1 ? 'programEditor.days.one' : 'programEditor.days.other', { count: days.length });
   const summary = t('programEditor.summary', { days: dayWords, moves: movesWord(count) });
-  const more = days.length < P.programDaysMax ? <Button label={t('programEditor.addDay')} variant="ghost" onPress={addDay} /> : null;
+  const more = days.length < P.programDaysMax ? <Button label={t('programEditor.addDay')} variant="secondary" onPress={addDay} /> : null;
   // The day as it is now (not as it was when the picker opened): the moves it has are not offered again.
   const pickerDay = adding === null ? null : (days.find((d) => d.id === adding.id) ?? adding);
   const sheet =
@@ -295,7 +295,7 @@ function DayCard({ day, at, open, onOpen, alone, dayCount, needMoves, taken, byI
         />,
       ])}
       {undoAt(day.moves.length)}
-      <Button label={t('programEditor.addMove')} variant="ghost" size="touch" disabled={day.moves.length >= P.programDayMovesMax} onPress={onAddMove} />
+      <Button label={t('programEditor.addMove')} variant="secondary" size="touch" disabled={day.moves.length >= P.programDayMovesMax} onPress={onAddMove} />
     </View>
   );
 }
@@ -306,7 +306,7 @@ function UndoBar({ name, onUndo }: { name: string; onUndo: () => void }) {
   return (
     <View testID="undo" style={[styles.snackbar, { backgroundColor: color.surface }]}>
       <Text style={[styles.text, { color: color.text }]}>{t('programEditor.removed', { name })}</Text>
-      <Button label={t('programEditor.undo')} accessibilityLabel={t('programEditor.undoLabel', { name })} variant="ghost" size="touch" onPress={onUndo} />
+      <Button label={t('programEditor.undo')} accessibilityLabel={t('programEditor.undoLabel', { name })} variant="secondary" size="touch" onPress={onUndo} />
     </View>
   );
 }

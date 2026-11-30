@@ -123,7 +123,7 @@ export default function TrainScreen() {
     data !== null && data.program.state === 'failed' ? (
       <View style={styles.note}>
         <Text style={[styles.text, { color: color.textSecondary }]}>{t('train.failed')}</Text>
-        <Button label={t('train.retry')} variant="ghost" size="sm" onPress={reload} />
+        <Button label={t('train.retry')} variant="secondary" size="sm" onPress={reload} />
       </View>
     ) : null;
   // No program (K-1037, ADR-084): said, and the way to build one.
@@ -188,7 +188,7 @@ export default function TrainScreen() {
   // The one way a day is added (ADR-090 Ek 1): a sheet to pick the weekday, the server fills the day.
   const addDay =
     program.canAddDay === true ? (
-      <Button label={t('train.addDay')} accessibilityLabel={t('train.addDayLabel')} variant="ghost" onPress={() => router.push('/add-day')} />
+      <Button label={t('train.addDay')} accessibilityLabel={t('train.addDayLabel')} variant="secondary" onPress={() => router.push('/add-day')} />
     ) : null;
   // Built outside the JSX (the raw-text guard reads what is inside it).
   const weekHeading =

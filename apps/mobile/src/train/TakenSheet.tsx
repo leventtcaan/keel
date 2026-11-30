@@ -72,7 +72,7 @@ export function TakenSheet({ move, canLater, options, hasMore, onLater, onPick, 
     ) : (
       <Text style={[styles.note, { color: color.textSecondary }]}>{t('taken.none')}</Text>
     );
-  const more = !hasMore ? null : <Button label={t('taken.more')} variant="ghost" onPress={onMore} />;
+  const more = !hasMore ? null : <Button label={t('taken.more')} variant="secondary" onPress={onMore} />;
   return (
     <View testID="taken-sheet" style={styles.sheet}>
       <Text accessibilityRole="header" style={[styles.heading, { color: color.text }]}>
@@ -81,7 +81,7 @@ export function TakenSheet({ move, canLater, options, hasMore, onLater, onPick, 
       {later}
       {instead}
       {more}
-      <Button label={t('swap.close')} variant="ghost" onPress={onClose} />
+      <Button label={t('swap.close')} variant="secondary" onPress={onClose} />
     </View>
   );
 }

@@ -201,7 +201,7 @@ export default function CallScreen() {
 
   const note = (key: string, action?: { label: string; onPress: () => void }) => {
     // Built outside the JSX children (the raw-text guard reads them).
-    const button = action === undefined ? null : <Button label={action.label} variant="ghost" size="sm" onPress={action.onPress} />;
+    const button = action === undefined ? null : <Button label={action.label} variant="secondary" size="sm" onPress={action.onPress} />;
     return (
       <View style={styles.note}>
         <Text style={[styles.text, { color: color.textSecondary }]}>{t(key)}</Text>
@@ -306,8 +306,8 @@ export default function CallScreen() {
         {t(key)}
       </Text>
     );
-    const waistButton = <Button label={t('callScreen.addWaist')} variant="ghost" size="sm" onPress={() => router.push('/waist')} />;
-    const askButton = <Button label={t('coach.askAbout')} variant="ghost" size="sm" onPress={() => router.push({ pathname: '/coach', params: { decisionId: decision.id } })} />;
+    const waistButton = <Button label={t('callScreen.addWaist')} variant="secondary" size="sm" onPress={() => router.push('/waist')} />;
+    const askButton = <Button label={t('coach.askAbout')} variant="secondary" size="sm" onPress={() => router.push({ pathname: '/coach', params: { decisionId: decision.id } })} />;
     body = (
       <>
         {/* The date and the confidence on one line (prototype y5-e2), a dot between them; waiting, no confidence to say. */}
@@ -355,7 +355,7 @@ export default function CallScreen() {
       second === null ? null : (
         <Button
           label={t(second === 'keep' ? 'callScreen.keep' : 'callScreen.use')}
-          variant={using ? 'primary' : 'ghost'}
+          variant={using ? 'primary' : 'secondary'}
           disabled={busy}
           onPress={() => void change(decision, second)}
         />

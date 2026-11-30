@@ -49,7 +49,7 @@ export function SwapSheet({ move, options, onPick, onClose }: Props) {
           </Pressable>
         );
       })}
-      <Button label={t('swap.close')} variant="ghost" onPress={onClose} />
+      <Button label={t('swap.close')} variant="secondary" onPress={onClose} />
     </View>
   );
 }

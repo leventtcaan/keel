@@ -74,7 +74,7 @@ export function ConsentsSection({ onChanged, only, bare = false, why = false }: 
   };
 
   if (states === null) {
-    const retry = loadFailed ? <Button label={t('settings.consents.retry')} variant="ghost" size="sm" onPress={() => void load()} /> : null;
+    const retry = loadFailed ? <Button label={t('settings.consents.retry')} variant="secondary" size="sm" onPress={() => void load()} /> : null;
     return (
       <Section title={heading}>
         {loadFailed && <Text style={[styles.text, { color: color.text }]}>{t('settings.consents.loadFailed')}</Text>}
@@ -103,7 +103,7 @@ export function ConsentsSection({ onChanged, only, bare = false, why = false }: 
       <Button
         label={t('settings.consents.withdraw')}
         accessibilityLabel={`${t('settings.consents.withdraw')} ${name}`}
-        variant="ghost"
+        variant="secondary"
         size="sm"
         onPress={() => {
           setOpen(null); // the question first: the long text would push it off the screen
@@ -117,7 +117,7 @@ export function ConsentsSection({ onChanged, only, bare = false, why = false }: 
         <Button
           label={t('settings.consents.allow')}
           accessibilityLabel={`${t('settings.consents.allow')} ${name}`}
-          variant="ghost"
+          variant="secondary"
           size="sm"
           onPress={() => void allow()}
           disabled={busy}
@@ -140,7 +140,7 @@ export function ConsentsSection({ onChanged, only, bare = false, why = false }: 
       kind === 'HEALTH_DATA' ? (
         <Button
           label={t('settings.withdrawConfirm.exportFirst')}
-          variant="ghost"
+          variant="secondary"
           size="sm"
           onPress={() => void run(exportData, { NoConnection: 'settings.export.failed' })}
           disabled={busy}
@@ -171,7 +171,7 @@ export function ConsentsSection({ onChanged, only, bare = false, why = false }: 
           <Button
             label={open === kind ? t('settings.consents.hide') : t('settings.consents.view')}
             accessibilityLabel={`${open === kind ? t('settings.consents.hide') : t('settings.consents.view')} ${name}`}
-            variant="ghost"
+            variant="secondary"
             size="sm"
             onPress={() => setOpen(open === kind ? null : kind)}
           />
@@ -188,7 +188,7 @@ export function ConsentsSection({ onChanged, only, bare = false, why = false }: 
   const reloadFailed = loadFailed ? (
     <View style={styles.row}>
       <Text style={[styles.text, { color: color.text }]}>{t('settings.consents.loadFailed')}</Text>
-      <Button label={t('settings.consents.retry')} variant="ghost" size="sm" onPress={() => void load()} />
+      <Button label={t('settings.consents.retry')} variant="secondary" size="sm" onPress={() => void load()} />
     </View>
   ) : null;
   return (

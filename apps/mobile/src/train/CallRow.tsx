@@ -56,7 +56,7 @@ export function CallRow({ decision, onChanged }: { decision: Decision; onChanged
       setBusy(false);
     }
   };
-  const action = declined ? <Button label={t('train.call.use')} variant="ghost" size="sm" disabled={busy} onPress={() => void use()} /> : null;
+  const action = declined ? <Button label={t('train.call.use')} variant="secondary" size="sm" disabled={busy} onPress={() => void use()} /> : null;
   // The week's call on the time ground (ADR-094 §1: accentSoft is a selection's ground now, not the call's).
   return (
     <View testID="call-row" style={[styles.row, { backgroundColor: color.tintTime }]}>

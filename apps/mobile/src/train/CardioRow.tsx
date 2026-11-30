@@ -145,7 +145,7 @@ export function CardioRow({ program, kept, records, date, short, onChanged }: Pr
           <Text style={[styles.small, { color: color.textSecondary }]}>{t(short && planned.place === 'AFTER_LIFT' ? 'train.cardioOptional' : PLACE[planned.place])}</Text>
         </View>
         <Text style={[styles.text, { color: color.text }]}>{t('train.cardioMinutes', { minutes: planned.minutes })}</Text>
-        <Button label={t('train.cardioDone')} accessibilityLabel={t('train.cardioDoneLabel', { minutes: planned.minutes })} variant="ghost" size="sm" onPress={() => void done()} disabled={busy} />
+        <Button label={t('train.cardioDone')} accessibilityLabel={t('train.cardioDoneLabel', { minutes: planned.minutes })} variant="secondary" size="sm" onPress={() => void done()} disabled={busy} />
       </View>
       {note}
       {problemLine}
