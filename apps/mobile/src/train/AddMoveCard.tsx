@@ -55,8 +55,12 @@ export function AddMoveCard({ move, dayName, day, program, byId, session, onAdd,
   const why = t(`addMove.why.${start.basis}`, { sets: start.sets, reps: repsText(start.reps), kind: t(`addMove.kinds.${move.kind}`) });
   const choice: Choice = { sets, reps, placement: { after } };
 
+  // Each number named over it, as the program editor's: three bare numbers in a row do not say which is the sets.
   const stepper = (label: string, value: number, low: number, high: number, set: (n: number) => void) => (
-    <CountStepper label={t(label)} value={String(value)} less={value > low} more={value < high} onStep={(by) => set(within(value + by, low, high))} />
+    <View style={styles.stepped}>
+      <Text style={[styles.small, { color: color.textSecondary }]}>{t(label)}</Text>
+      <CountStepper label={t(label)} value={String(value)} less={value > low} more={value < high} onStep={(by) => set(within(value + by, low, high))} />
+    </View>
   );
   const placeRow = (label: string, on: boolean, pick: () => void) => (
     <Pressable
@@ -130,6 +134,7 @@ const styles = StyleSheet.create({
   suggest: { gap: tokens.space.sm, padding: tokens.space.md, borderRadius: tokens.radius.card },
   title: { ...tokens.face.display, fontSize: tokens.type.heading },
   steppers: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
+  stepped: { flex: 1, minWidth: tokens.size.touch * 2, gap: tokens.space.xs },
   group: { gap: tokens.space.sm },
   label: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
   place: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, minHeight: tokens.size.touch, borderBottomWidth: tokens.border.hairline },

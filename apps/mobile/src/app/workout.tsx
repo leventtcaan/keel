@@ -264,6 +264,10 @@ function Session() {
   const [carding, setCarding] = useState<string | null>(null);
   // A move added for today only after a move the user picked: the move it follows, by move.
   const [addedAfter, setAddedAfter] = useState<Record<string, string>>({});
+  // The fewest reps chosen on the card for a move added for today: its first sets' reps until it has a last time.
+  const [addedReps, setAddedReps] = useState<Record<string, number>>({});
+  // "Add to every <day>" did not go: the move is today's only, said under the session's moves until the next add.
+  const [everyFailed, setEveryFailed] = useState(false);
   // The partner being chosen for a superset (opened from the More sheet): about the move it was opened on, another move
   // starts without it.
   const [menu, setMenu] = useState<{ move: string; choosing: boolean } | null>(null);
@@ -354,7 +358,7 @@ function Session() {
             ? null
             : planned === undefined
               ? // A move swapped away from keeps its sets but has none left to do; added again (addMove) it is not one left.
-                extraPlan(move, last, done, left.includes(exerciseId), moreSets[exerciseId] ?? 0)
+                extraPlan(move, last, done, left.includes(exerciseId), moreSets[exerciseId] ?? 0, addedReps[exerciseId] ?? null)
               : planExercise(planned, move, last, done, skips[exerciseId] ?? NONE_SKIPPED);
         });
   const firstOpen = plans.findIndex((plan) => plan !== null && plan.current !== null);
@@ -916,12 +920,15 @@ function Session() {
   // does not go (offline, refused, the program changed) still adds it for today, and says so.
   const forToday = (id: string, choice: Choice) => {
     setMoreSets((before) => ({ ...before, [id]: choice.sets - workoutParams.addedMoveSets }));
+    setAddedReps((before) => ({ ...before, [id]: choice.reps.min }));
+    setAddedReps((before) => ({ ...before, [id]: choice.reps.min }));
     const after = choice.placement.after;
     if (after !== null) setAddedAfter((before) => ({ ...before, [id]: after }));
     addMove(id);
   };
   const addChosen = async (id: string, choice: Choice, scope: Scope) => {
     setCarding(null);
+    setEveryFailed(false);
     if (scope === 'today' || program === null || day === null) {
       forToday(id, choice);
       return;
@@ -938,7 +945,7 @@ function Session() {
       return;
     }
     forToday(id, choice);
-    setProblem({ row: UNDO, text: t('addMove.everyFailed') });
+    setEveryFailed(true);
   };
   const chosenMove = carding === null ? undefined : moves.get(carding);
   const addCard =
@@ -1767,6 +1774,7 @@ function Session() {
       {oneMore}
       {addPanel}
       {addCard}
+      {everyFailed && <ProblemText style={[styles.small, { color: color.text }]}>{t('addMove.everyFailed')}</ProblemText>}
       {dayGone}
       {finishProblem}
     </>

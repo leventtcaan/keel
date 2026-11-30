@@ -867,16 +867,18 @@ describe('a move added to the session, outside the plan (K-416)', () => {
     expect(screen.getByRole('button', { name: new RegExp(`^${latName}, `) })).toBeOnTheScreen();
   });
 
-  test('found by name in the catalog, added with one tap, logged like any move — with no reps made up', async () => {
+  // K-1382: no reps made up, the ones the user chose on the card (its fewest) are the first set's until it has a last time.
+  test('found by name in the catalog, added for today, logged like any move, with the reps chosen on its card', async () => {
     await show();
     await more(t('workout.add.open'));
     await fireEvent.changeText(screen.getByLabelText(t('workout.add.search')), 'lat');
     await fireEvent.press(screen.getByRole('button', { name: t('workout.add.pick', { name: latName }) }));
+    const fewest = screen.getByLabelText(t('addMove.fewest'), { exact: true }).props.accessibilityValue.text as string;
     await fireEvent.press(await screen.findByText(t('addMove.justToday')));
     // K-971: its dot and the card's title.
     expect(screen.getByRole('button', { name: new RegExp(`^${latName}, `) })).toBeOnTheScreen();
     expect(screen.getByText(latName)).toBeOnTheScreen();
-    expect(screen.getByLabelText(t('workout.repsLabel')).props.value).toBe('');
+    expect(screen.getByLabelText(t('workout.repsLabel')).props.value).toBe(fewest);
     await fireEvent.changeText(screen.getByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') })), '50');
     await fireEvent.changeText(screen.getByLabelText(t('workout.repsLabel')), '10');
     await fireEvent.press(screen.getByText('Log set 1'));

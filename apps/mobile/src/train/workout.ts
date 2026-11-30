@@ -173,7 +173,8 @@ export function planExercise(
  * ADR-075 Ek 8): a move swapped away from in this session keeps its sets but has no row to do, so it is never the next move nor
  * what holds the finish back.
  */
-export function extraPlan(move: Schemas['Exercise'], last: NewSet[], done: NewSet[], closed = false, more = 0): ExercisePlan {
+/** `startReps`: the reps the user chose when adding it (K-1382), the first suggestion while there is no last time; never one made up. */
+export function extraPlan(move: Schemas['Exercise'], last: NewSet[], done: NewSet[], closed = false, more = 0, startReps: number | null = null): ExercisePlan {
   const sides: Schemas['Side'][] = move.unilateral ? ['LEFT', 'RIGHT'] : ['BOTH'];
   const working = done.filter((s) => s.exerciseId === move.id && s.setType === 'WORKING');
   const ofSide = (list: NewSet[], side: Schemas['Side']) => list.filter((s) => (s.side ?? 'BOTH') === side);
@@ -188,7 +189,7 @@ export function extraPlan(move: Schemas['Exercise'], last: NewSet[], done: NewSe
       const from = mine[Math.min(i, mine.length) - 1] ?? lastRows[i] ?? heaviest ?? working.at(-1);
       rows.push({
         side,
-        suggested: { loadKg: move.load === 'BODYWEIGHT' ? 0 : (from?.loadKg ?? null), reps: from?.reps ?? null },
+        suggested: { loadKg: move.load === 'BODYWEIGHT' ? 0 : (from?.loadKg ?? null), reps: from?.reps ?? startReps },
         last: lastRows[i] ?? null,
         done: mine[i] ?? null,
         skipped: false,
