@@ -4443,7 +4443,7 @@
     "reminders": {
       "title": "Reminders",
       "kinds": "Training, weigh-ins, the check-in morning, meals, photo days, a quiet week.",
-      "offLine": "Turn on for training days, weigh-ins, check-in mornings, meals, photo days and quiet weeks.",
+      "offLine": "Turn on for training, weigh-ins, check-ins, meals, photos and quiet weeks.",
       "routine": "Your routine",
       "time": {
         "label": "Usual training time",

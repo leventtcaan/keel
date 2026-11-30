@@ -4700,7 +4700,7 @@
     "reminders": {
       "title": "Hatırlatıcılar",
       "kinds": "Antrenman, tartı, haftalık kontrol sabahı, öğünler, fotoğraf günleri, sessiz bir hafta.",
-      "offLine": "Açınca antrenman günleri, tartı, kontrol sabahı, öğünler, fotoğraf günleri ve sessiz haftalar için.",
+      "offLine": "Açınca antrenman, tartı, kontrol, öğün, fotoğraf ve sessiz haftalar için.",
       "routine": "Rutinin",
       "time": {
         "label": "Olağan antrenman saati",
