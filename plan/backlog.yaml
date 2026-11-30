@@ -7514,3 +7514,116 @@ tasks:
       - "İlk ekran kelime bütçesi 81 (test)"
     tests: ["jest", "simülatör"]
     refs: ["plan/kararlar/ADR-111-bu-hafta-kahraman-ve-gun-satiri.md"]
+
+  - id: K-1350
+    title: "Onboarding gezintisi: cevaplanmamış boy ve doğum yılı çarkı, eksik söylenir, büyük metinde çark ve plan, içe aktarmada yazma yolu"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: M
+    status: doing
+    depends_on: []
+    why: "30 Kas gece tam gezinti (dis-goz #2-#6, #18, #19, #21, #23-#26, #35): boy ve yıl dokunulmadan cevap sayılıyordu; Devam'ın gri nedeni yalnız cinsiyet için söyleniyordu; seçim çipleri 44pt altı"
+    acceptance:
+      - "Sağlık verisi rıza düğmesi ADR-083'teki gibi 'Continue' kalır; tam metin aynı bağlantıyla kapanır (test)"
+      - "Boy ve doğum yılı çarkı 'ayarlanmadı' başlar, dokunulmadan Devam açılmaz; satıra dokunmak cevaplar; profil yalnız verilen cevaptan (test)"
+      - "Devam gri iken eksik olan ekranda söylenir (test)"
+      - "Seçim çipleri 44pt dokunma alanı; birim seçimi Ayarlar'la aynı söz (test)"
+      - "En büyük metinde çark satırı ve plan etiketleri kesilmez (simülatör)"
+      - "İçe aktarmanın her başarısız sonucunda 'Type it in' ikincil yol (test)"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-150-gezinti-riza-cark-profil-ice-aktarma.md"]
+
+  - id: K-1351
+    title: "Haftalık kontrol: yükleniyor görünür, ilk kontrol henüz yok ayrı söylenir, bel gönderimi hatası söylenir, gri Gönder'in nedeni"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: doing
+    depends_on: []
+    why: "30 Kas gece tam gezinti (dis-goz #7, #8, #29): yüklenirken boş ekran; 404 (ilk hafta kapanmadı) bağlantı hatası gibi söyleniyordu; bel kuyruğu reddederse sessiz"
+    acceptance:
+      - "Yüklenirken gösterge; 404 kendi sözüyle, tekrar dene yok; abonelik durumu boş kalmaz (test)"
+      - "Bel kaydı ya da gönderimi reddederse hata metni, cevaplar ekranda kalır (test)"
+      - "Gönder gri iken kalan soru sayısı söylenir (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-077-bu-hafta-ve-pazartesi-karari.md"]
+
+  - id: K-1352
+    title: "Paywall ve abonelik: mağaza kapalıyken de geri yükleme ve yasal bağlantılar, kullanıcı dili, büyük metinde planlar alt alta, iptal yolu açık"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: doing
+    depends_on: []
+    why: "30 Kas gece tam gezinti (dis-goz #9-#14): closed adımında Restore yok (App Review 3.1.1); 'this build' geliştirici dili; iptal talimatı hangi Ayarlar belirsiz; Ayarlar'da abonelik okunamazsa yeniden deneme yok"
+    acceptance:
+      - "closed adımında Restore + Terms + Privacy (test)"
+      - "Kullanıcıya giden metinde 'build' yok (test)"
+      - "Büyük metinde planlar alt alta; bağlantılar 44pt (test)"
+      - "İptal talimatı uygulama içi yolu adıyla söyler; Ayarlar › Abonelik okunurken gösterge, başarısızsa Tekrar dene (test)"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-101-abonelik-fiyat-ve-gorunurluk.md"]
+
+  - id: K-1353
+    title: "Ayarlar › You: cinsiyet düzeltilir, profil sayfaları yüklenirken boş kalmaz, hedef sözleri tek ad"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: doing
+    depends_on: []
+    why: "30 Kas gece tam gezinti (dis-goz #15, #16, #27): cinsiyet onboarding'den sonra hiçbir yerden düzeltilemiyordu; profil okunurken sayfa boş; 'Geç: bulk' kırık söz"
+    acceptance:
+      - "Ayarlar › You'da cinsiyet satırı; değişince PUT /v1/profile ile yazılır (test)"
+      - "Profil okunurken gösterge, okunamazsa Tekrar dene; geçersiz sayfa geri döner (test)"
+      - "Hedef değişikliği düğmeleri hedefin kendi adını kullanır (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-150-gezinti-riza-cark-profil-ice-aktarma.md", "plan/kararlar/ADR-140-hedef-degisince-yeni-evre.md"]
+
+  - id: K-1354
+    title: "Antrenman gezintisi: Strong/Hevy Düzenle'de, set tablosu Türkçe taraf, dokunma alanları, sözler tek ad"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: M
+    status: doing
+    depends_on: []
+    why: "30 Kas gece tam gezinti (dis-goz #5, #17, #22, #28, #31, #33, #34): Strong/Hevy programı yalnız onboarding'de; TR '2Sol' set sütununa sığmıyor; RIR üç adla"
+    acceptance:
+      - "Antrenman › Düzenle'de 'Import from Strong or Hevy', onboarding'le aynı bileşen, kaydedince Antrenman (test)"
+      - "Set sütunu taraf etiketiyle sığar (test, simülatör)"
+      - "Çipler 44pt; sözler tek ad (test)"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-150-gezinti-riza-cark-profil-ice-aktarma.md", "plan/kararlar/ADR-073-program-incelemesi-ve-degistirme.md"]
+
+  - id: K-1355
+    title: "Düğme rolleri: kullanımdan kalkan ghost ve warn her ekranda secondary ve destructive"
+    milestone: M12
+    module: mobile
+    type: chore
+    size: S
+    status: doing
+    depends_on: []
+    why: "30 Kas gece tam gezinti (dis-goz #20): 'deprecated' ghost/warn hâlâ onlarca yerde; aynı iş için iki kalıp"
+    acceptance:
+      - "src/ altında variant ghost ve warn yok; Button bu ikisini kabul etmez (typecheck, test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md"]
+
+  - id: K-1356
+    title: "Tartı geçmişi: her tartı düzeltilir ya da silinir, başlangıç tartısı dahil"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: doing
+    depends_on: []
+    why: "30 Kas gece tam gezinti (dis-goz #16): yanlış girilen ilk tartı yalnız kayıt anındaki Undo ile geri alınabiliyordu"
+    acceptance:
+      - "Tartı ekranından ve Gelişim'den 'Your weigh-ins'; yeni önce, son 400 gün, Earlier (test)"
+      - "Düzelt: aynı ana yeni tartı, sonra eskisi silinir; Sil onaylı; içe aktarılmış ve Apple Health'ten gelen düzeltilmez (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-150-gezinti-riza-cark-profil-ice-aktarma.md"]
