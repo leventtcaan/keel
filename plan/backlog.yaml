@@ -7658,3 +7658,19 @@ tasks:
       - "'Session 1 finds your weights' kendi satırında, hap değil (test)"
     tests: ["jest"]
     refs: ["plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md"]
+
+  - id: K-1363
+    title: "Ayarlar son cila: birlikte duran satırlar tek grup, deneme hatırlatıcısı adıyla, Türkçe düzeltmeler (paywall, check-in dahil)"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: doing
+    depends_on: []
+    why: "30 Kas son cila: Ayarlar'ın her bölümü EN/TR, açık/koyu gezildi; You'da iki satır iki grup gibi, anahtarın notu deneme satırının altında, Abonelik başlığı sıkışık, Türkçe çeviri kusurları"
+    acceptance:
+      - "You, Hakkında: birlikte duran satırlar tek grup; deneme hatırlatıcısı kendi grubu (test)"
+      - "Abonelik: durum ve eylemleri bir blok, açtıkları ayrı grup (test)"
+      - "TR: Doğum yılı, kontrol günü, koruma kalorisi, paywall başlığı ve fiyat satırı, check-in bel sorusu (copy testleri)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md"]
