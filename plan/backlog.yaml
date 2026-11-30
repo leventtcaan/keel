@@ -8012,3 +8012,18 @@ tasks:
       - "İnceleme geçen görsel ya da döngü adımların üstünde (test)"
     tests: ["jest"]
     refs: ["plan/kararlar/ADR-171-nasil-yapilir-adimlar-ve-sik-hatalar.md"]
+
+  - id: K-1411
+    title: "Yemek araması telefonda anında: aynı kelimeler hafızadan, aynı kelimeye eklenen harf ekrandaki listeyi hemen daraltır"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: doing
+    depends_on: [K-1410]
+    why: "Sahip (30 Kas): arama bazen çok bekletti. Sunucu hızlandı (K-1410); harf silip geri yazmak ya da kelimeyi uzatmak yine ağ bekliyordu (ADR-210 #6)"
+    acceptance:
+      - "Bu seçicide aranmış kelimeler sunucuya gitmeden hemen gelir; başarısız arama saklanmaz (test)"
+      - "Aynı kelimeye eklenen harf ekrandaki listeyi her kelimeyi hâlâ taşıyan yiyeceklere hemen daraltır; başka kelime listeyi bütün bırakır (K-1208); sunucunun cevabı yerini alır (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-210-yemek-aramasi-hizi-ve-bolge.md"]
