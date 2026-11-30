@@ -148,15 +148,12 @@ export function RemindersSection() {
       {stepButton}
       {problem !== null && <ProblemText style={[styles.note, { color: color.text }]}>{problem}</ProblemText>}
       {/* The trial's reminder is a group of its own: the line above is the switch's (K-1363). */}
-      <View style={styles.apart}>
-        <TrialReminderGroup />
-      </View>
+      <TrialReminderGroup />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   stack: { gap: tokens.space.sm },
-  apart: { marginTop: tokens.space.lg },
   note: { fontSize: tokens.type.bodySmall },
 });
