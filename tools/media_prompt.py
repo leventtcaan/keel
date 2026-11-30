@@ -79,7 +79,9 @@ def prompt(exercise_id: str, catalog: pathlib.Path = CATALOG, media: pathlib.Pat
 
 
 def ids(catalog: pathlib.Path = CATALOG) -> list[str]:
-    return sorted(p.stem for p in catalog.glob("*.yaml"))
+    """The moves a form image is drawn for: the ones the engine offers. A move with `offered: false` (ADR-180 #1, the 1.0.2
+    additions) has no media planned yet; the move screen shows its cues alone."""
+    return sorted(p.stem for p in catalog.glob("*.yaml") if "\noffered: false\n" not in p.read_text(encoding="utf-8"))
 
 
 def main(argv: list[str]) -> int:
