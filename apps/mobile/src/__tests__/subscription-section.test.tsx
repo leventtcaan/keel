@@ -100,6 +100,17 @@ test.each([
   expect(screen.queryByRole('button', { name: t('subscription.seePlans') })).toBeNull();
 });
 
+// ADR-101 Ek 2: a trial says, under its end, that it renews then unless cancelled; a paid period's row says that already.
+test('a trial: under "Free trial until", the day it renews unless cancelled', async () => {
+  await show(sub('TRIAL', true));
+  expect(screen.getByText(t('subscription.trialRenews', { date: 'Oct 11, 2026' }))).toBeOnTheScreen();
+});
+
+test('not a trial: no renewal line of the trial', async () => {
+  await show(sub('ACTIVE', true));
+  expect(screen.queryByText(t('subscription.trialRenews', { date: 'Oct 11, 2026' }))).toBeNull();
+});
+
 test("cancelling is two taps: this button opens Apple's own page at once, as the account the server names", async () => {
   await show(sub('ACTIVE', true));
   await press(t('settings.subscription.manage'));

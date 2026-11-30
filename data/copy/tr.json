@@ -3809,6 +3809,17 @@
       "meals": "Abonesin. Haftalık kararların ve öğün okuma açık.",
       "calls": "Abonesin. Haftalık kararların açık."
     },
+    "trialOn": {
+      "all": "{date} tarihine kadar ücretsiz deneme. Haftalık kararların, koç ve öğün okuma açık.",
+      "coach": "{date} tarihine kadar ücretsiz deneme. Haftalık kararların ve koç açık.",
+      "meals": "{date} tarihine kadar ücretsiz deneme. Haftalık kararların ve öğün okuma açık.",
+      "calls": "{date} tarihine kadar ücretsiz deneme. Haftalık kararların açık."
+    },
+    "trialThen": {
+      "annual": "İptal etmezsen {date} tarihinden itibaren yıllık {price}.",
+      "monthly": "İptal etmezsen {date} tarihinden itibaren aylık {price}."
+    },
+    "trialRenews": "İptal etmezsen {date} tarihinde yenilenir.",
     "callOpen": "{date} haftasının kararı açıldı.",
     "seeCall": "Kararını gör",
     "waiting": "App Store onayladı. Bize ulaşması bir dakika sürebilir.",

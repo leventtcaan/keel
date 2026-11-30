@@ -105,3 +105,18 @@ promosyon teklifi (…/set-up-promotional-offers-for-auto-renewable-subscription
    için 1.0.1 onaylandıktan sonra gönderilir (kart K-1294, metin kartta).
 5. **Promosyon teklifi ve teklif kodu şimdilik yok:** promosyon teklifi uygulama içinde iptali bekleten bir ekran ister (U7'ye ters);
    teklif kodu pazarlama başlayınca (mikro influencer) açılır.
+
+## Ek 2 · Deneme süresi "Abonesin" demez (30 Kas 2026; 1.0.1 derleme 15, Levent'in tam yetkisiyle üst oturum kararı)
+1. **Sorun:** satın almadan sonra paywall'un "aktif" adımı ve deneme sürerken açılan paywall "You're subscribed" diyordu; kişi ücretsiz
+   denemede olduğunu ve ne zaman ücret başlayacağını görmüyordu.
+2. **Karar:** sunucunun durumu `TRIAL` iken paywall "Free trial until {date}. Your weekly calls … are on." der; altında: bu ekranda az
+   önce bir plan alındıysa "Then {price} a year from {date}, unless you cancel." (fiyat mağazanın o planı için verdiği metin), yoksa
+   "It renews on {date} unless you cancel." Ayarlar › Abonelik'te "Free trial until {date}" satırının altına aynı yenileme satırı gelir.
+   Satın alma görülünce abonelik bir kez daha okunur (aktif adım durumu bilmeden "subscribed" diyordu).
+3. **Kaynak (K6, kurulu kodda doğrulandı):** deneme bilgisi sunucudan: `RevenueCatSubscriber` olayın `period_type` alanı `trial` ise
+   `Status.TRIAL`, `SubscriptionState` aynı alanla; bitiş `accessUntil` (denemenin sonu). İstemci SDK'sında da
+   `EntitlementInfo.periodType` ve deneme bitişi olarak `expirationDate` var (`@revenuecat/purchases-typescript-internal`
+   `customerInfo.d.ts`), ama kaynak tek kalsın diye sunucununki kullanılır.
+4. **Fiyat uydurulmaz:** ne sunucunun `Subscription`'ı ne `CustomerInfo` yürüyen aboneliğin fiyatını taşır; fiyat yalnız mağazanın
+   teklif listesinde (`Plan.price`) var. Bu yüzden fiyat yalnız aynı ekranda alınan plan için söylenir; sonraki açılışlarda yalnız tarih.
+   Ürün kimliğinden fiyatı teklif listesinden eşlemek mümkün ama sözleşmeye `productId` eklemek ister; şimdilik gerek görülmedi.
