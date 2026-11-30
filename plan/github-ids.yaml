@@ -1301,19 +1301,19 @@ tasks:
     project_fields_synced: true
     url: https://github.com/leventtcaan/keel/issues/1070
   K-1380:
-    hash: f81f944542e7e595
+    hash: 030cb366819c3ddc
     issue: 1075
     item: PVTI_lAHOCKkQ2c4BlAgHzhNJJcY
     project_fields_synced: true
     url: https://github.com/leventtcaan/keel/issues/1075
   K-1381:
-    hash: 68eaba01e5c1b8f3
+    hash: 514e67581c8f6178
     issue: 1076
     item: PVTI_lAHOCKkQ2c4BlAgHzhNJJuw
     project_fields_synced: true
     url: https://github.com/leventtcaan/keel/issues/1076
   K-1382:
-    hash: 75e4bc065d2d27d3
+    hash: 02c9f16f1a8c55a2
     issue: 1077
     item: PVTI_lAHOCKkQ2c4BlAgHzhNJKC0
     project_fields_synced: true
@@ -1330,90 +1330,6 @@ tasks:
     item: PVTI_lAHOCKkQ2c4BlAgHzhNN5Fk
     project_fields_synced: true
     url: https://github.com/leventtcaan/keel/issues/1116
-  K-1400:
-    hash: 380bc94bf2618b8d
-    issue: 1117
-    item: PVTI_lAHOCKkQ2c4BlAgHzhNN5TQ
-    project_fields_synced: true
-    url: https://github.com/leventtcaan/keel/issues/1117
-  K-1401:
-    hash: 28f24156cc51ca62
-    issue: 1118
-    item: PVTI_lAHOCKkQ2c4BlAgHzhNN5gQ
-    project_fields_synced: true
-    url: https://github.com/leventtcaan/keel/issues/1118
-  K-1402:
-    hash: 65cbcf1f3afceecc
-    issue: 1119
-    item: PVTI_lAHOCKkQ2c4BlAgHzhNN5vE
-    project_fields_synced: true
-    url: https://github.com/leventtcaan/keel/issues/1119
-  K-1403:
-    hash: b299c71a3b19e6fa
-    issue: 1120
-    item: PVTI_lAHOCKkQ2c4BlAgHzhNN59k
-    project_fields_synced: true
-    url: https://github.com/leventtcaan/keel/issues/1120
-  K-1410:
-    hash: 9ecdbb355fb86454
-    issue: 1121
-    item: PVTI_lAHOCKkQ2c4BlAgHzhNN6Mo
-    project_fields_synced: true
-    url: https://github.com/leventtcaan/keel/issues/1121
-  K-1412:
-    hash: d462279f8c46e74b
-    issue: 1122
-    item: PVTI_lAHOCKkQ2c4BlAgHzhNN6b8
-    project_fields_synced: true
-    url: https://github.com/leventtcaan/keel/issues/1122
-  K-1413:
-    hash: c8ec29e092294cc9
-    issue: 1123
-    item: PVTI_lAHOCKkQ2c4BlAgHzhNN6wM
-    project_fields_synced: true
-    url: https://github.com/leventtcaan/keel/issues/1123
-  K-1414:
-    hash: 90d37e0d0d473f4f
-    issue: 1124
-    item: PVTI_lAHOCKkQ2c4BlAgHzhNN7CE
-    project_fields_synced: true
-    url: https://github.com/leventtcaan/keel/issues/1124
-  K-1420:
-    hash: 320e80088d5681dc
-    issue: 1125
-    item: PVTI_lAHOCKkQ2c4BlAgHzhNN77k
-    project_fields_synced: true
-    url: https://github.com/leventtcaan/keel/issues/1125
-  K-1430:
-    hash: 15648af24bcda773
-    issue: 1081
-    item: PVTI_lAHOCKkQ2c4BlAgHzhNJh9A
-    project_fields_synced: true
-    url: https://github.com/leventtcaan/keel/issues/1081
-  K-1431:
-    hash: a0d7dd16baa6eaa0
-    issue: 1082
-    item: PVTI_lAHOCKkQ2c4BlAgHzhNJiMI
-    project_fields_synced: true
-    url: https://github.com/leventtcaan/keel/issues/1082
-  K-1432:
-    hash: eabdba745cea50c5
-    issue: 1083
-    item: PVTI_lAHOCKkQ2c4BlAgHzhNJib8
-    project_fields_synced: true
-    url: https://github.com/leventtcaan/keel/issues/1083
-  K-1433:
-    hash: 6b2090a1534c0905
-    issue: 1084
-    item: PVTI_lAHOCKkQ2c4BlAgHzhNJisM
-    project_fields_synced: true
-    url: https://github.com/leventtcaan/keel/issues/1084
-  K-1434:
-    hash: f7a663f7b060838f
-    issue: 1085
-    item: PVTI_lAHOCKkQ2c4BlAgHzhNJi6Q
-    project_fields_synced: true
-    url: https://github.com/leventtcaan/keel/issues/1085
   K-201:
     hash: 7891d8135e5c3b9f
     issue: 25
