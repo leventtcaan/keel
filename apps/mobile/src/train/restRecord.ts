@@ -2,8 +2,9 @@
  * The rest actually taken (K-1214): from the moment a set was logged and the rest began to the moment the user said Ready,
  * kept on the next set (NewSet.restSeconds) so the engine can one day read how long people really rest (the adapting rule
  * is a proposal that waits for the product owner, kural-ekle). A span is only what one rest was; anything that ends a rest
- * any other way than Ready (a pause, a skip or swap, the move's last set, leaving) voids it, so a pause can never leak
- * into a set's rest, and a move's first set carries none.
+ * any other way than Ready (a pause, a skip or swap, leaving) voids it, so a pause can never leak into a set's rest. The rest
+ * before a move (K-1370, ADR-170: from its last set to Next) is kept on the next move's first set, so a first set's rest is the
+ * change of move; the day's first set carries none.
  */
 
 /** `since`: when the rest began (ms); `endedAt`: when Ready was pressed, null while it runs or when it ended some other way. */

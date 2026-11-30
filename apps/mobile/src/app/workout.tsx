@@ -123,8 +123,8 @@ function Session() {
     if (rest !== null) void restAlert.start(rest, restBand.low);
   }, [rest, restBand, restAlert]);
   useEffect(() => () => void restAlert.stop(), [restAlert]);
-  // The rest as taken (K-1214), for the next set's restSeconds: it begins with the rest, ends with Ready, and any other end
-  // (a pause, a skip, a swap, the move's last set, leaving) voids it, so nothing but a rest between two sets is ever sent.
+  // The rest as taken (K-1214), for the next set's restSeconds: it begins with the rest, ends with Ready (or Next, before a move:
+  // K-1370), and any other end (a pause, a skip, a swap, leaving) voids it, so nothing but a rest before a set is ever sent.
   const restSpan = useRef<RestSpan | null>(null);
   const endRest = () => {
     restSpan.current = null;
@@ -136,10 +136,12 @@ function Session() {
     endRest();
     restSpan.current = taken;
   };
-  const startRest = (from: Move) => {
+  // `before`: the move the rest leads to, whose kind sets the band; the same move between its own sets, the next one between two
+  // moves (K-1370, ADR-170: the next move's first set is a work set as well, G1 K-49).
+  const startRest = (from: Move, before: Move = from) => {
     const now = new Date().getTime();
     restSpan.current = startSpan(now);
-    setRestBand(bandFor(from.kind, restChoice));
+    setRestBand(bandFor(before.kind, restChoice));
     setRestMove(from.id);
     setRest(now);
   };
@@ -490,10 +492,12 @@ function Session() {
       // Paused while the set was being kept: no rest starts inside the pause (nor its alert).
       const resting = pauseRef.current.pausedAt === null;
       if (group === undefined) {
-        // The move's last set (C4, ADR-075 #1): no rest, the move stays with Next. A move added outside the plan has its sets too.
+        // The move's last set (C4, ADR-075 #1): the move stays with its card and Next. A move added outside the plan has its sets too.
+        // With a move left to go to, the rest before it counts over Next (K-1370, ADR-170); after the day's last move, none.
         if (plan.current === plan.rows.length - 1) {
           endRest();
           setPicked(move.id);
+          if (resting) restBefore(move);
         } else if (resting) startRest(move);
       } else {
         // In a superset the partner comes next (a one-sided move's right side first); the rest comes after the round,
@@ -509,6 +513,8 @@ function Session() {
         if (roundDone && !groupDone && resting) startRest(move);
         // A set inside a round ends the last round's rest: its timer goes, and its alert must not sound mid-round (K-411).
         else endRest();
+        // The group's last round: the rest before the next move, as after a move's last set (K-1370).
+        if (groupDone && resting) restBefore(move);
       }
       await refresh();
     }
@@ -1015,6 +1021,21 @@ function Session() {
   const nextAt = openAfter(selected);
   const nextId = entries[nextAt]?.exerciseId;
   /**
+   * The rest between two moves (K-1370, ADR-170): the set that ended `done` was its last, and a move is left to go to. The same band
+   * as between sets (G1 K-49: the muscles and the breath come back before the next work set; arastirma/ has no other number for a
+   * change of move, so none is made up), for the next move's kind; Next ends it and the next move's first set keeps it as its rest.
+   * Read at the press, so `nextId` is the move after the one just done.
+   */
+  const restBefore = (done: Move) => {
+    const next = nextId === undefined ? undefined : moves.get(nextId);
+    if (next !== undefined && next.id !== done.id) startRest(done, next);
+  };
+  // Next from a move done: the person is ready, so the rest before it ends as Ready ends one (it is kept for the next set).
+  const goNext = (id: string) => {
+    if (rest !== null) readyRest();
+    setPicked(id);
+  };
+  /**
    * Taken (ADR-090 Ek 2, K-1064; G1 K-77): the move's equipment is busy. "Do it later" puts the planned move at the end of today's
    * order, a swap in the session does the move on other equipment (the same swapTo, so Undo, the superset and the planned move
    * again work as for Swap). Either way the move is kept as taken, sent with the finish for later suggestions. Opened on the
@@ -1455,7 +1476,7 @@ function Session() {
       // The one thing to do now, full width (K-1207): Skip set is a row of the More sheet.
       <Button label={logLabel} onPress={() => void log()} disabled={busy || needsWeight} />
     ) : nextId !== undefined ? (
-      <Button label={t('workout.next', { name: name(nextId) })} onPress={() => setPicked(nextId)} />
+      <Button label={t('workout.next', { name: name(nextId) })} onPress={() => goNext(nextId)} />
     ) : day === null && active === null ? null : cardioDue ? (
       <Button label={t('workout.cardio.next')} onPress={openCardio} />
     ) : (
@@ -1511,7 +1532,18 @@ function Session() {
       </View>
     </View>
   );
-  const restShown = pause.pausedAt !== null && discarded === null ? pausedBar : null;
+  // The rest between two moves (K-1370): over the dock's Next, while the move just done keeps its card. Not while paused (the
+  // pause ends the rest), nor over the cardio step; picked on another move with sets left, the rest has the screen as ever.
+  const betweenBar =
+    rest === null || resting || pause.pausedAt !== null || discarded !== null || cardioShown || row !== null || nextId === undefined ? null : (
+      <RestTimer
+        since={rest}
+        band={restBand}
+        between={t('workout.rest.between', { name: name(nextId) })}
+        onAdjust={(seconds) => void restAlert.start(rest + seconds * 1000, restBand.low)}
+      />
+    );
+  const restShown = pause.pausedAt !== null && discarded === null ? pausedBar : betweenBar;
   // Built outside the JSX (the raw-text guard reads what is inside it).
   const restSlot =
     restShown === null ? null : (
