@@ -14,6 +14,7 @@ import { useSaved, useSavedSignal } from '@/saved/saved';
 import { useAppServices } from '@/services/ServicesProvider';
 import { askFirst } from '@/settings/askFirst';
 import { newClientId } from '@/sync/send';
+import { mealSource } from '@/telemetry/mealSource';
 import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -161,7 +162,7 @@ export function MealItems({ edit, day, item: itemParam }: Props) {
       }
       const clientId = newClientId();
       await queue.record({ kind: 'meal', body: { clientId, eatenAt: eatenAtFor(targetDay, slot, new Date()), slot, items: requests } });
-      track('MEAL_LOGGED', { source: fromPhoto ? 'PHOTO' : fromCoach ? 'WORDS' : 'OTHER' });
+      track('MEAL_LOGGED', { source: mealSource(items.map((one) => one.foodId), fromPhoto ? 'PHOTO' : fromCoach ? 'WORDS' : 'OTHER', { own: (id) => known.get(id)?.own === true, favorites: new Set() }) });
       router.back();
       // A new meal is confirmed by the app's one banner, with Undo (K-1044). The lock stays on while the sheet goes: a second tap would keep a second meal.
       closing = true;

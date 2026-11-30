@@ -7,7 +7,7 @@ import { createApiClient } from '@/api/client';
 import { telemetryParams } from '@/telemetry/params';
 import { openTelemetryQueue } from '@/telemetry/queue';
 import { type EventName, type FatalFile, createTelemetry } from '@/telemetry/telemetry';
-import { installGlobalErrorHandler, resetErrorHandlerForTests } from '@/telemetry/errorHandler';
+import { type RejectionTrackerHost, installGlobalErrorHandler, installRejectionTracker, resetErrorHandlerForTests } from '@/telemetry/errorHandler';
 import { appBuild, deviceModel } from '@/telemetry/deviceBuild';
 
 import { nodeSqlite } from './support/nodeSqlite';
@@ -340,6 +340,31 @@ describe('the global handler', () => {
     });
     handler(new Error('x'), true);
     expect(previous).toHaveBeenCalledTimes(1);
+  });
+
+  test('a promise nobody caught is reported in a release build, once installed, and a failing report throws nothing', () => {
+    let options: Parameters<NonNullable<RejectionTrackerHost['enablePromiseRejectionTracker']>>[0] | undefined;
+    const host: RejectionTrackerHost = { enablePromiseRejectionTracker: (given) => void (options = given) };
+    const report = jest.fn();
+    expect(installRejectionTracker(host, false, report)).toBe(true);
+    expect(installRejectionTracker(host, false, report)).toBe(false);
+    expect(options?.allRejections).toBe(true);
+    const error = new TypeError('x');
+    options?.onUnhandled(1, error);
+    expect(report).toHaveBeenCalledWith(error);
+    resetErrorHandlerForTests();
+    installRejectionTracker(host, false, () => {
+      throw new Error('report broke');
+    });
+    expect(() => options?.onUnhandled(2, error)).not.toThrow();
+  });
+
+  test("development keeps React Native's own tracker, and without Hermes nothing is installed", () => {
+    const enable = jest.fn();
+    expect(installRejectionTracker({ enablePromiseRejectionTracker: enable }, true, jest.fn())).toBe(false);
+    expect(installRejectionTracker(undefined, false, jest.fn())).toBe(false);
+    expect(installRejectionTracker({}, false, jest.fn())).toBe(false);
+    expect(enable).not.toHaveBeenCalled();
   });
 });
 
