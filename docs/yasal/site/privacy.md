@@ -129,14 +129,14 @@ the import can carry body weight; imported sessions then stay in the training lo
   worked out on our own server from the records above: when something was logged and how it arrived, and whether a weekly
   call changed your plan, never what you logged. They are never listed per person, a group of fewer than five people shows
   no figure, and the counts are stored nowhere. There is no analytics service and no tracking in the app: what the app counts goes only to our own server, as the next two points say.
-- **What you do in the app.** The app counts, on our own server, what you do from a fixed list: a setup screen opened, the
+- **What you do in the app** (from app version 1.0.2). The app counts, on our own server, what you do from a fixed list: a setup screen opened, the
   plans shown and from where, a purchase started or finished, a workout started or finished, a weigh-in or meal logged and
   how (search, barcode, photo, words), a food search answered (found, nothing found, failed) and how long it took, a barcode
   found or not, a program read from a document, the walk map opened, a coach message sent, a weekly call seen, and your
   answer if you tap one under "Did this call help?". Each count carries only its name, a choice from a fixed list, a yes or
   no, a duration, and the app and iOS version. It never carries a weight, a calorie, a food, an exercise, what you searched
   for or anything you typed. Counts are kept with your account for 90 days and deleted with it.
-- **Errors the app catches.** When something in the app goes wrong, the app sends the error's type, its message and a few
+- **Errors the app catches** (from app version 1.0.2). When something in the app goes wrong, the app sends the error's type, its message and a few
   lines of where in the app's code it happened, the screen it was on, whether the app had to stop, and the app and iOS
   version. Before it is sent, and again on our server, numbers, anything in quotes and any e-mail or web address are
   removed from the message, so what you typed doesn't stay in it. Kept with your account for 90 days and deleted with it.
@@ -148,7 +148,7 @@ You can object to the app's counts and error reports at any time with the switch
 
 ### Feedback you send {#data-feedback}
 
-When you write to us in Settings › About › Send feedback, we keep what you wrote with the app version, the iOS version and
+From app version 1.0.2, when you write to us in Settings › About › Send feedback, we keep what you wrote with the app version, the iOS version and
 your iPhone's model, which the screen shows you before you send. It is kept with your account and deleted with it, and in any
 case after 365 days. We read it to improve the app; there is no reply, as we don't ask for your e-mail. Please leave out
 anything you'd rather keep private, such as health details.
