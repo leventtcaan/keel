@@ -274,6 +274,27 @@ describe('usually at this meal, and recent', () => {
     expect(recent.queryByRole('button', { name: logName('Greek yogurt') })).toBeNull();
   });
 
+  test('a meal with no recent food of its own offers what was had lately at any meal, not an empty screen', async () => {
+    mockHistory = [{ ...eatenAtLunch(YOGURT, BANANA), slot: 'BREAKFAST' }];
+    mockRecent = [YOGURT, BANANA];
+    await show();
+    await chooseSlot('SNACK');
+    const recent = within(screen.getByTestId('browse-recent'));
+    expect(recent.getByRole('button', { name: logName('Greek yogurt') })).toBeOnTheScreen();
+    expect(recent.getByRole('button', { name: logName('Banana') })).toBeOnTheScreen();
+    expect(screen.queryByTestId('browse-empty')).toBeNull();
+  });
+
+  test('after the first food of such a meal the next one is still offered', async () => {
+    mockHistory = [{ ...eatenAtLunch(YOGURT, BANANA), slot: 'BREAKFAST' }];
+    mockRecent = [YOGURT, BANANA];
+    await show();
+    await chooseSlot('SNACK');
+    await press(logName('Banana'));
+    expect(within(screen.getByTestId('tray')).getByText('Banana')).toBeOnTheScreen();
+    expect(within(screen.getByTestId('browse-recent')).getByRole('button', { name: logName('Greek yogurt') })).toBeOnTheScreen();
+  });
+
   test('a food is in the highest section it belongs to, once: the usual one is not Recent again', async () => {
     mockHistory = [eatenAtLunch(YOGURT, BANANA)];
     mockUsual = [YOGURT];
