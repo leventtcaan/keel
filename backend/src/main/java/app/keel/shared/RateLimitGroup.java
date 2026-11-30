@@ -14,7 +14,11 @@ public enum RateLimitGroup {
     /** The coach's words to the language model: a question and a meal in words, which cost a model call each. */
     COACH(Scope.ACCOUNT),
     /** POST /v1/meals/photo: decoded, cleaned and sent to the language model. */
-    MEAL_PHOTO(Scope.ACCOUNT);
+    MEAL_PHOTO(Scope.ACCOUNT),
+    /** POST /v1/telemetry/events and /errors (ADR-230): a phone's queued batches; a loop, not a person, runs past it. */
+    TELEMETRY(Scope.ACCOUNT),
+    /** POST /v1/feedback (ADR-230): a person writes a few, a script many. */
+    FEEDBACK(Scope.ACCOUNT);
 
     /** Who a count belongs to. */
     public enum Scope {

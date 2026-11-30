@@ -12,7 +12,7 @@ class ModularityTests {
     // The module map agreed in plan/kararlar/ADR-015-modul-haritasi.md. Changing it is a reviewed change (K5).
     private static final List<String> EXPECTED_MODULES = List.of(
             "coach", "consent", "decision", "engine", "identity", "measurement",
-            "nutrition", "privacy", "profile", "shared", "subscription", "training");
+            "nutrition", "privacy", "profile", "shared", "subscription", "telemetry", "training");
 
     private final ApplicationModules modules = ApplicationModules.of(KeelApplication.class);
 
