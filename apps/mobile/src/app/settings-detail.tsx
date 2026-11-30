@@ -14,6 +14,7 @@ import { DataSourcesPage } from '@/settings/DataSources';
 import { type DetailPart, detailTitle, isDetailPart } from '@/settings/detail';
 import { ActivityEditor, BornEditor, CheckInEditor, GoalEditor, HeightEditor, SexEditor } from '@/settings/ProfileEditors';
 import { HealthWriteSection } from '@/settings/HealthWriteSection';
+import { PhotoCadence } from '@/settings/PhotoCadence';
 import { ImportSection } from '@/settings/ImportSection';
 import { RestSection } from '@/settings/RestSection';
 import { RoutineEditor } from '@/settings/RoutineEditor';
@@ -65,6 +66,7 @@ export default function SettingsDetailScreen() {
     rest: <RestSection />,
     sources: <DataSourcesPage />,
     coach: <CoachSettings />,
+    photos: <PhotoCadence />,
   };
   return (
     <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['bottom']}>

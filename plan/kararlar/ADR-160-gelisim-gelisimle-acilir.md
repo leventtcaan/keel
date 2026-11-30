@@ -1,6 +1,7 @@
 # ADR-160 · Gelişim gelişimle açılır: günlük hedef kutuları kalkar, fotoğraf düğmesi pencereyle, tartı listesi kartın içinde
 
 - **Durum:** KABUL (agent, Levent'in 30 Kas gece verdiği tam yetkiyle; 1.0.1 son cila)
+- **Değişti:** #3'ün ilk fotoğraf kısmı (4. hafta) ADR-220 ile: başlangıç fotoğrafı ilk günden.
 - **Kart:** K-1361 · **Sürüm:** 1.0.1
 - **İlgili:** ADR-098 #3 (Bu hafta yalnız haftanın kararına ve bugüne döner), ADR-094 Ek 3 #1, #2 (Gelişim sırası, fotoğraf satırı),
   ADR-096 (Gelişim'in ücretli derinliği), ADR-150 #4 (tartı geçmişi), H1 §2.5 (fotoğraf penceresi)

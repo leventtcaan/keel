@@ -17,6 +17,7 @@
  */
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
+import { photoOpensOn } from '@/photos/window';
 
 import { type MealRhythm, mealMoments } from './mealRhythm';
 import type { Opens } from './openOnTap';
@@ -24,7 +25,7 @@ import { notificationParams as P } from './params';
 import type { TrainingRhythm, WeighInRhythm } from './trainingRhythm';
 
 export type Schedule = components['schemas']['Schedule'];
-export type ReminderKind = 'training' | 'check_in' | 'quiet' | 'meal' | 'walk' | 'weigh_in';
+export type ReminderKind = 'training' | 'check_in' | 'quiet' | 'meal' | 'walk' | 'weigh_in' | 'photo';
 /** Weekly: the phone's calendar, weekday 1 = Sunday … 7 = Saturday (expo-notifications' WeeklyTriggerInput). Once: a moment. */
 export type ReminderTime = { weekday: number; hour: number; minute: number } | { at: Date };
 /** `opens`: where a tap on it goes (K-1278, ADR-120 #1): the meal reminder opens meal logging on its slot, every other kind its own place. */
@@ -93,6 +94,13 @@ export type PlanInput = {
   weighIns?: WeighInRhythm | null;
   /** The user's own training time, minutes after midnight (ADR-120 #4, Your routine); none: learned, else usual. */
   ownTime?: number | null;
+  /**
+   * The progress photos as last read (ADR-220 #3): the day of the last one and the gap the person goes by. None (no photo yet, or
+   * not read): no photo reminder, the starting photo is offered on Progress.
+   */
+  photo?: { lastOn: string; weeks: number } | null;
+  /** The photo reminder switched off on its own (the other kinds stay). */
+  photosOff?: boolean;
 };
 
 /** Where the training time comes from (ADR-120 #3-#4): the user's own, learned from the sessions, or the usual one (the profile's, else the default). */
@@ -156,7 +164,7 @@ function weighInLine(facts: PlanInput['weighInWeek'], firstCall: FirstCall, day:
   return t(missing === 1 ? 'reminders.training.weighIns.one' : 'reminders.training.weighIns.other', { count: missing, day: t(`onboarding.schedule.dayName.${weekday}`) });
 }
 
-export function planReminders({ schedule: kept, programDays, cue, lastOpened, now, muted, mutedUntil, restUntil, firstCall, weighInWeek, meals, mealsOff, walkNudge, training, ownTime, weighIns }: PlanInput): Reminder[] {
+export function planReminders({ schedule: kept, programDays, cue, lastOpened, now, muted, mutedUntil, restUntil, firstCall, weighInWeek, meals, mealsOff, walkNudge, training, ownTime, weighIns, photo, photosOff }: PlanInput): Reminder[] {
   // The program's weekdays are the training days (one source, ADR-090 Ek 1); the schedule keeps the rest (check-in day, time).
   const schedule: Schedule | null = kept === null ? null : { ...kept, trainingDays: programDays != null && programDays.length > 0 ? programDays : kept.trainingDays };
   if (muted && mutedUntil === null) return [];
@@ -265,6 +273,18 @@ export function planReminders({ schedule: kept, programDays, cue, lastOpened, no
   if (walkNudge != null && walkNudge.day === dayOf(now) && walkNudge.remaining >= P.walkNudgeMinRemaining && (until === null || walkNudge.day > until)) {
     const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, minutesOf(P.walkNudgeTime));
     if (at > now) plan.push({ id: `walk-${walkNudge.day}`, kind: 'walk', when: { at }, title: t('reminders.walk.title'), body: walkNudge.body, opens: { pathname: '/walk' } });
+  }
+
+  // The photo morning (ADR-220 #3): once, the morning the next window opens, at the weigh-in's time (H1: the photo on the same
+  // morning as the scale, before food and training), with the guide in its words. Once that morning has passed it is not planned
+  // again: the window stays open on Progress, never chased (U7). Not inside a state still on.
+  if (photo != null && photosOff !== true) {
+    const opensOn = photoOpensOn(photo.lastOn, photo.weeks);
+    const [year, month, date] = opensOn.split('-').map(Number);
+    const at = new Date(year, month - 1, date, 0, weighIns?.minute ?? minutesOf(P.weighInReminderTime));
+    if (at > now && (until === null || opensOn > until)) {
+      plan.push({ id: `photo-${opensOn}`, kind: 'photo', when: { at }, title: t('reminders.photo.title'), body: t('reminders.photo.body'), opens: { pathname: '/progress' } });
+    }
   }
 
   return plan;

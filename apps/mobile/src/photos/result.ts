@@ -1,19 +1,17 @@
 /**
  * What the capture's last screen says once both photos are kept (K-1055): which set this is and when the next one is due,
- * from the photos on the phone alone (V1: no request for it) and the window rule (window.ts, photo_interval_weeks).
+ * from the photos on the phone alone (V1: no request for it) and the window rule (window.ts, the person's gap, ADR-220 #2).
  * Nothing is invented: the week is counted from the first photo day on the phone (that day is week 1, the app's "Day 1"),
  * and the next set is the day the window opens, `photoWindow` of the set just taken.
  */
-import { onboardingParams } from '@/onboarding/params';
-
 import { comparison } from './compare';
 import { type PhotoCheck, type Pose, POSES } from './library';
-import { photoWindow } from './window';
+import { photoOpensOn } from './window';
 
 export type SetSummary = {
   /** This set's week, counted from the first photo day: that day's week is 1. */
   week: number;
-  /** The week of the next set, photo_interval_weeks on. */
+  /** The week of the next set, the person's gap on. */
   nextWeek: number;
   /** The day the next set's window opens. */
   nextOn: string;
@@ -26,18 +24,15 @@ const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T
 
 /**
  * `before`: the photo days on the phone when the screen opened. `saved`: the photos kept now, by pose, taken on `day`
- * (a day already there is replaced, as the library does for the same name).
+ * (a day already there is replaced, as the library does for the same name). `weeks`: the gap the person goes by.
  */
-export function summarise(before: PhotoCheck[], saved: Partial<Record<Pose, string>>, day: string): SetSummary {
+export function summarise(before: PhotoCheck[], saved: Partial<Record<Pose, string>>, day: string, weeks: number): SetSummary {
   const checks = [...before.filter((check) => check.takenOn !== day), { takenOn: day, photos: saved }].sort((a, b) => a.takenOn.localeCompare(b.takenOn));
   const week = Math.max(0, Math.floor(daysBetween(checks[0].takenOn, day) / 7)) + 1;
-  const window = photoWindow(day, day, null);
-  // The window of a photo taken today is always "next": it opens interval weeks on.
-  const nextOn = window.kind === 'next' ? window.opensOn : day;
   return {
     week,
-    nextWeek: week + onboardingParams.photoIntervalWeeks,
-    nextOn,
+    nextWeek: week + weeks,
+    nextOn: photoOpensOn(day, weeks),
     canCompare: POSES.some((pose) => comparison(checks, pose) !== null),
   };
 }

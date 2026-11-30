@@ -20,4 +20,6 @@ export const photoParams = {
   timerHandSeconds: param<number>('photo_timer_hand_seconds'),
   compareSlideStep: param<number>('compare_slide_step'),
   timelineFrameMs: param<number>('compare_timeline_frame_ms'),
+  /** The gaps between photos a person can choose (ADR-220 #2, H1 2.5); the default is onboarding.json's photo_interval_weeks. */
+  intervalChoices: param<number[]>('photo_interval_choices_weeks'),
 };

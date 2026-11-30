@@ -67,12 +67,15 @@ jest.mock('expo-router', () => ({ router: { back: () => mockBack(), replace: (hr
 
 let mockChecks: PhotoCheck[] = [];
 let mockRead: () => Promise<PhotoCheck[]> = async () => mockChecks;
+let mockReminderSettings: { enabled: boolean; cue: string; photoWeeks?: number } = { enabled: false, cue: '' };
 const mockServices = {
   photos: {
     checks: jest.fn(() => mockRead()),
     add: jest.fn(async (from: string, takenOn: string, pose: string) => ({ takenOn, pose, uri: `file:///docs/${takenOn}-${pose}.jpg`, from })),
   },
   report: jest.fn(),
+  // The gap the next set goes by (ADR-220 #2): the default, unless a test keeps one.
+  reminders: { current: () => mockReminderSettings, subscribe: () => () => {}, keepPhotoLast: jest.fn(async (_day: string) => {}) },
   // Present so a call would be seen: a progress photo never goes through it.
   api: { GET: jest.fn(), POST: jest.fn(), PUT: jest.fn(), PATCH: jest.fn(), DELETE: jest.fn() },
 };
@@ -1070,6 +1073,26 @@ describe('the result', () => {
     expect(screen.getByText(t('capture.done.onPhone'))).toBeOnTheScreen();
     expect(screen.queryByTestId('camera')).toBeNull();
     expect(mockBack).not.toHaveBeenCalled(); // it ends in a result, not by closing
+  });
+
+  test('each photo kept sets the photo morning by its day at once, not only when Progress is seen again (ADR-220 #3)', async () => {
+    await startFirstSet();
+    await press(timerLabel(0));
+    await useFront();
+    expect(mockServices.reminders.keepPhotoLast).toHaveBeenLastCalledWith('2026-10-07');
+  });
+
+  test("the person's gap (ADR-220 #2): two weeks chosen, the next set is week 3, two weeks on", async () => {
+    mockReminderSettings = { enabled: false, cue: '', photoWeeks: 2 };
+    try {
+      await startFirstSet();
+      await press(timerLabel(0));
+      await useFront();
+      await useFront();
+      expect(screen.getByText(t('capture.done.nextOn', { week: 3, date: 'Oct 21' }))).toBeOnTheScreen();
+    } finally {
+      mockReminderSettings = { enabled: false, cue: '' };
+    }
   });
 
   test('Done goes back', async () => {

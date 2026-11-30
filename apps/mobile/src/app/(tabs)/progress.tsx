@@ -4,7 +4,6 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
-import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
 import { ListGroup, ListRow } from '@/components/ListGroup';
 import { ScreenTitle } from '@/components/ScreenTitle';
@@ -21,19 +20,12 @@ import { callsOf, heroOf, phaseOf, strengthOf, weightOf } from '@/progress/secti
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
-import { type Loaded, load } from '@/today/today';
 import { useReadOnFocus } from '@/today/useReadOnFocus';
 import type { Figure } from '@/train/demo';
 import { movesOf } from '@/train/trainData';
 
-type Schemas = components['schemas'];
-type Read = { progress: ProgressRead; figure: Figure; firstWeeks: Loaded<Schemas['FirstWeeks']> };
-
-/** The flow's week as the photo window reads it: over once the server has none (404); unknown without consent or offline. */
-function flowWeek(read: Loaded<Schemas['FirstWeeks']>): number | 'over' | null {
-  if (read.state === 'ready') return read.value.week;
-  return read.state === 'none' ? 'over' : null;
-}
+// The photo window no longer reads the first weeks (ADR-220 #1): the starting photo is offered from the first day.
+type Read = { progress: ProgressRead; figure: Figure };
 
 /**
  * Progress (K-979, ADR-078, prototype `#progress`; ADR-094 Ek 3, ADR-160): the first days are the weigh-ins toward the trend,
@@ -55,15 +47,14 @@ export default function ProgressScreen() {
         await queue.drain().catch(named);
         // The Health read runs beside the server's, never before it; a Health that fails is reported by name and shows no steps.
         // Health is synced beside it (the weigh-ins it brings in); today's steps are This week's, not this tab's (ADR-160 #1).
-        const [parts, trainData, own, , firstWeeks, figure] = await Promise.all([
+        const [parts, trainData, own, , figure] = await Promise.all([
           loadProgress(api, day),
           training.read(api),
           training.own(api),
           syncHealth().catch(named),
-          load(() => api.GET('/v1/first-weeks')),
           bodyFigure().catch((error: unknown) => (named(error), 'male' as Figure)),
         ]);
-        return { progress: { ...parts, moves: movesOf(trainData, own) }, figure, firstWeeks };
+        return { progress: { ...parts, moves: movesOf(trainData, own) }, figure };
       },
       [api, training, syncHealth, bodyFigure, report, queue],
     ),
@@ -72,7 +63,7 @@ export default function ProgressScreen() {
 
   let body = null;
   if (data !== null) {
-    const { progress, figure, firstWeeks } = data;
+    const { progress, figure } = data;
     const phase = phaseOf(progress);
     const hero = heroOf(progress, units);
     const strength = strengthOf(progress);
@@ -131,7 +122,7 @@ export default function ProgressScreen() {
         {problem}
         {top}
         {lock}
-        <PhotoCard today={day} flowWeek={flowWeek(firstWeeks)} />
+        <PhotoCard today={day} />
         {parts}
         {hasShareable(progress, units) ? <ShareEntry /> : null}
       </>

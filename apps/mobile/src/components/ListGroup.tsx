@@ -83,6 +83,8 @@ type RowProps = {
   /** What a screen reader says when the label is short for it; the switch is named by it. */
   accessibilityLabel?: string;
   accessibilityHint?: string;
+  /** One of several choices (a picked gap): said as selected or not; the tick is the row's `trailing`. */
+  selected?: boolean;
   disabled?: boolean;
   testID?: string;
 };
@@ -91,7 +93,7 @@ type RowProps = {
 const INSET_PAST_ICON = tokens.space.md + tokens.icon.regular + tokens.space.md;
 
 /** One row of a ListGroup: icon, label, value, and a chevron, a switch or nothing at the end. */
-export function ListRow({ label, icon: givenIcon, value: given, detail, trailing, onPress, navigates = false, destructive = false, switch: toggle, accessibilityLabel, accessibilityHint, disabled = false, testID }: RowProps) {
+export function ListRow({ label, icon: givenIcon, value: given, detail, trailing, onPress, navigates = false, destructive = false, switch: toggle, accessibilityLabel, accessibilityHint, disabled = false, selected, testID }: RowProps) {
   const { color } = useTheme();
   const first = useContext(FirstRow);
   const paper = useContext(OnPaper);
@@ -162,7 +164,7 @@ export function ListRow({ label, icon: givenIcon, value: given, detail, trailing
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? (spokenSecond === undefined ? label : `${label}, ${spokenSecond}`)}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled, ...(selected === undefined ? {} : { selected }) }}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [styles.row, paper && styles.paperRow, (pressed || disabled) && styles.dim]}>

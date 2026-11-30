@@ -6,6 +6,7 @@ import { ListGroup, ListRow } from '@/components/ListGroup';
 import { ProblemText } from '@/components/ProblemText';
 import { t } from '@/copy';
 import type { NotificationPermission, ReminderSettings } from '@/notifications/reminders';
+import { photoWeeksOf } from '@/photos/window';
 import { useAppServices } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -132,6 +133,16 @@ export function RemindersSection() {
       disabled={busy}
     />
   ) : null;
+  // The photo morning (ADR-220 #3): on with the rest, off on its own, like the meal reminder. Not while the check-in morning is on
+  // alone: it would not ring, and "Turn on all of them" is the step shown then.
+  const photoRow = on && settings.only === undefined ? (
+    <ListRow
+      icon="camera"
+      label={t('settings.reminders.photos')}
+      switch={{ value: settings.photosOff !== true, onValueChange: (next) => void run(() => reminders.setPhotos(next), {}, 'settings.reminders.failed') }}
+      disabled={busy}
+    />
+  ) : null;
   return (
     <View style={styles.stack}>
       <ListGroup footer={footer} testID="group-reminders">
@@ -143,7 +154,16 @@ export function RemindersSection() {
         />
         <ListRow icon="clock" label={t('settings.reminders.routine')} value={settings.cue} navigates onPress={() => openDetail('routine')} />
         {mealRow}
+        {photoRow}
         {walkRow}
+        {/* The gap between progress photos (ADR-220 #2): a photo setting the reminder follows, there whether reminders are on or not. */}
+        <ListRow
+          icon="photo.on.rectangle"
+          label={t('settings.photos.title')}
+          value={t('photos.every', { weeks: photoWeeksOf(settings.photoWeeks) })}
+          navigates
+          onPress={() => openDetail('photos')}
+        />
       </ListGroup>
       {stepButton}
       {problem !== null && <ProblemText style={[styles.note, { color: color.text }]}>{problem}</ProblemText>}

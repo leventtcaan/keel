@@ -1277,7 +1277,8 @@
         "progress.strength.title",
         "progress.strength.locked",
         "photos.title",
-        "photos.first",
+        "photos.start",
+        "photos.every",
         "progress.weight.title",
         "progress.weight.count",
         "progress.weight.after",
@@ -1339,8 +1340,7 @@
         "progress.compare.span",
         "progress.compare.locked",
         "photos.take",
-        "photos.firstDue",
-        "photos.anytime",
+        "photos.guide",
         "photos.next",
         "photos.open",
         "photos.count.one",
@@ -1368,7 +1368,8 @@
             "progress.muscles.legendDone",
             "progress.muscles.pickedSets",
             "photos.title",
-            "photos.first",
+            "photos.start",
+            "photos.every",
             "photos.take"
           ]
         },
@@ -1386,7 +1387,8 @@
             "progress.strength.title",
             "progress.strength.locked",
             "photos.title",
-            "photos.anytime",
+            "photos.start",
+            "photos.every",
             "photos.take"
           ]
         },
@@ -1399,6 +1401,8 @@
             "thisWeek.onTrack",
             "photos.title",
             "photos.open",
+            "photos.guide",
+            "photos.every",
             "photos.take",
             "progress.strength.title",
             "progress.strength.count",
@@ -1426,6 +1430,8 @@
             "progress.strength.next",
             "photos.title",
             "photos.open",
+            "photos.guide",
+            "photos.every",
             "photos.take"
           ],
           "dynamic": [

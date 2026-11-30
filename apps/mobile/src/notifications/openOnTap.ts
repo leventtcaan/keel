@@ -8,7 +8,7 @@ import type { components } from '@/api/schema';
 type MealSlot = components['schemas']['MealSlot'];
 
 /** The places a reminder opens without a slot (ADR-120 #1): the Train tab, the check-in, Today, the walk, the weigh-in. */
-const PLACES = ['/train', '/check-in', '/', '/walk', '/weigh-in'] as const;
+const PLACES = ['/train', '/check-in', '/', '/walk', '/weigh-in', '/progress'] as const;
 type Place = (typeof PLACES)[number];
 
 /** Where a reminder opens when it is tapped: meal logging on its slot, or one of the places. */

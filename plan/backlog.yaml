@@ -7962,3 +7962,20 @@ tasks:
       - "1.0.2 derlemesinde Organizer'da sembollü satır görülür (dSYM)"
     tests: ["jest", "derleme"]
     refs: ["plan/kararlar/ADR-230-birinci-taraf-olcum-ve-geri-bildirim.md"]
+
+  - id: K-1420
+    title: "Başlangıç fotoğrafı ilk gün; sonrakiler kişinin seçtiği aralıkla (2-4 hafta), pencerenin açıldığı sabah tek hatırlatıcı"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: doing
+    depends_on: []
+    why: "30 Kas spor günü (Levent): ilk gün 'First photo: week 4' gördü, çekemedi; H1 §2.5 aralık fotoğraflar arası, ilk fotoğrafı ertelemiyor; hatırlatıcı yoktu"
+    acceptance:
+      - "Telefonda fotoğraf yokken kart başlangıç fotoğrafını teklif eder, Take photos orada; ilk haftalar okunmaz (test)"
+      - "Aralık 2, 3 ya da 4 hafta (photo_interval_choices_weeks, H1 §2.5), varsayılan 4; Ayarlar › Reminders › Progress photos ve karttan (test)"
+      - "Pencerenin açıldığı sabah tek bildirim, tartı saatinde, Gelişim'i açar; geçtiyse tekrar yok, kendi anahtarı, durumda susar (test)"
+      - "Çekim sonu sonraki seti kişinin aralığıyla söyler; Compare Day 1 çıpası aynen (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-220-baslangic-fotografi.md", "arastirma/ham/H1-olcum.md"]
