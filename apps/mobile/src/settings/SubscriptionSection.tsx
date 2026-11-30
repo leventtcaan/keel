@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Text';
 import type { components } from '@/api/schema';
@@ -85,12 +85,28 @@ export function SubscriptionSection() {
     }, [reading]),
   );
   const refresh = async () => setRead(await reading());
+  const retry = async () => {
+    setRead({ state: 'loading' });
+    await refresh();
+  };
 
   const note = (words: string, tone: 'text' | 'muted' = 'muted') => <Text style={[styles.note, { color: color[tone] }]}>{words}</Text>;
 
-  if (read.state !== 'ready') {
-    const failed = read.state === 'failed' ? note(t('settings.subscription.failed'), 'text') : null;
-    return <Section>{failed}</Section>;
+  // Reading: a sign that it is. Not read: said, with a way to read again (K-1352), not only on the page's next visit.
+  if (read.state === 'loading') {
+    return (
+      <Section>
+        <ActivityIndicator accessible accessibilityLabel={t('settings.subscription.loading')} color={color.muted} style={styles.loading} />
+      </Section>
+    );
+  }
+  if (read.state === 'failed') {
+    return (
+      <Section>
+        {note(t('settings.subscription.failed'), 'text')}
+        <Button label={t('subscription.tryAgain')} variant="secondary" size="sm" onPress={() => void retry()} />
+      </Section>
+    );
   }
   const { subscription } = read;
   const manageable = hasStoreSubscription(subscription);
@@ -143,5 +159,6 @@ export function SubscriptionSection() {
 
 const styles = StyleSheet.create({
   stack: { gap: tokens.space.sm },
+  loading: { paddingVertical: tokens.space.md },
   note: { fontSize: tokens.type.bodySmall },
 });

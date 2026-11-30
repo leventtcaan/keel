@@ -5,7 +5,8 @@
  * naming the account.
  */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Linking } from 'react-native';
+import * as ReactNative from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
 
 import PaywallScreen from '@/app/paywall';
 import type { components } from '@/api/schema';
@@ -13,6 +14,7 @@ import { t } from '@/copy';
 import type { Plan, SubscriptionStore } from '@/subscription/store';
 import { storeUnavailable } from '@/subscription/store';
 import { ThemeProvider } from '@/theme/theme';
+import { tokens } from '@/theme/tokens';
 
 // The button names the trial's length, as the store gives it (paywall v2, ADR-072 Ek 3).
 const START = 'Start 7-day free trial';
@@ -314,4 +316,50 @@ test('there is always a way out of the plans; the account is on Settings, so not
   expect(screen.queryByRole('button', { name: t('subscription.account') })).toBeNull();
   await press(t('subscription.close'));
   expect(mockBack).toHaveBeenCalled();
+});
+
+describe('when the plans cannot be shown (K-1352, App Review 3.1.1)', () => {
+  test('a store that failed: Restore, Terms and Privacy are still at the bottom, and Restore works', async () => {
+    mockStore = store({ plans: jest.fn(async () => []) });
+    mockAnswers = [ok(NONE), ok(TRIAL)];
+    await show();
+    expect(screen.getByText(t('subscription.failed'))).toBeOnTheScreen();
+    for (const link of ['subscription.restore', 'subscription.terms', 'subscription.privacy']) {
+      expect(screen.getByRole('button', { name: t(link) })).toBeOnTheScreen();
+    }
+    await press(t('subscription.restore'));
+    expect(mockStore.restore).toHaveBeenCalled();
+  });
+
+  test('not in the build: no Restore (there is no store), the legal links stay, and the words are a person\'s', async () => {
+    mockStore = storeUnavailable;
+    await show();
+    expect(screen.queryByRole('button', { name: t('subscription.restore') })).toBeNull();
+    expect(screen.getByRole('button', { name: t('subscription.terms') })).toBeOnTheScreen();
+    expect(t('subscription.unavailable')).not.toMatch(/build/i);
+    expect(t('subscription.incomplete')).not.toMatch(/build/i);
+  });
+
+  test('Restore, Terms and Privacy are each a full touch target', async () => {
+    await show();
+    for (const link of ['subscription.restore', 'subscription.terms', 'subscription.privacy']) {
+      const style = StyleSheet.flatten(screen.getByRole('button', { name: t(link) }).props.style) as { minHeight: number; minWidth: number };
+      expect(style.minHeight).toBe(tokens.size.touch);
+      expect(style.minWidth).toBe(tokens.size.touch);
+    }
+  });
+
+  test('the way to cancel names where: this app\'s Settings, Subscription, or the iPhone\'s Settings', () => {
+    expect(t('subscription.cancelNote')).toMatch(/this app's Settings/);
+    expect(t('subscription.cancelNote')).toMatch(/iPhone's Settings/);
+    expect(t('subscription.reminder.body')).toMatch(/this app's Settings/);
+  });
+});
+
+test('at a larger text size the two plans stand one under the other (K-1352)', async () => {
+  // react-native's jest window is at a font scale of 2, past where the plans stack.
+  expect(ReactNative.Dimensions.get('window').fontScale).toBeGreaterThanOrEqual(tokens.stackFromScale);
+  await show();
+  const group = screen.getByTestId('paywall-plans');
+  expect(StyleSheet.flatten(group.props.style)).toEqual(expect.objectContaining({ flexDirection: 'column' }));
 });

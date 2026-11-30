@@ -3340,7 +3340,7 @@
     "appleHealth": {
       "connect": "Continue",
       "notNow": "Not now, I'll type it",
-      "unavailable": "Apple Health connects in the app's device build. You can connect it later in Settings.",
+      "unavailable": "Apple Health isn't available on this device. You can connect it later in Settings.",
       "finish": "Start",
       "failed": "Couldn't connect. Check your connection and try again.",
       "needsConsent": "Apple Health brings in health data, so it needs the health data consent first. You can allow both later in Settings.",
@@ -3494,7 +3494,7 @@
         "monthly": ", renewing every month until you cancel."
       }
     },
-    "cancelNote": "Charged to your Apple ID. Cancel anytime in Settings, then Subscription, at least 24 hours before it renews, and you won't be charged again. What you've paid for stays yours until its end.",
+    "cancelNote": "Charged to your Apple ID. Cancel anytime in this app's Settings, then Subscription, or in your iPhone's Settings under your name, at least 24 hours before it renews, and you won't be charged again. What you've paid for stays yours until its end.",
     "startTrial": "Start {trial}",
     "subscribe": "Subscribe",
     "restore": "Restore purchases",
@@ -3502,15 +3502,15 @@
     "privacy": "Privacy Policy",
     "close": "Close",
     "loading": "Loading the plans…",
-    "unavailable": "Purchases work in the App Store build of the app, not in this one.",
+    "unavailable": "Purchases aren't available right now. Try again later.",
     "offline": "No connection right now, so nothing can be bought. Try again in a moment.",
-    "incomplete": "Purchases aren't set up in this build yet.",
+    "incomplete": "Purchases aren't available right now. Try again later.",
     "checking": "Checking your subscription…",
     "checkFailed": "Couldn't check your subscription. Try again in a moment.",
     "continue": "Continue",
     "reminder": {
       "title": "Your free trial ends on {date}",
-      "body": "It renews then unless you cancel. To cancel: Settings, then Subscription.",
+      "body": "It renews then unless you cancel. To cancel: this app's Settings, then Subscription.",
       "ask": "Remind me before it ends",
       "set": "We'll remind you on {date}.",
       "refused": "Notifications for Next Call are off in iOS Settings, so there's no reminder.",
@@ -3588,8 +3588,9 @@
       },
       "manage": "Cancel or change plan",
       "manageNote": "Opens your App Store subscription, where you can cancel or switch plans.",
-      "unavailable": "Managing the subscription works in the App Store build of the app.",
+      "unavailable": "Manage it in your iPhone's Settings: tap your name, then Subscriptions.",
       "failed": "Couldn't read your subscription. Try again in a moment.",
+      "loading": "Reading your subscription",
       "manageFailed": "Couldn't open your App Store subscription. Try again in a moment.",
       "opens": {
         "titleActive": "Your subscription keeps these open",
@@ -3698,7 +3699,7 @@
       "weighIns": "Weigh-ins you type",
       "switchLabel": "Add {what} to Apple Health",
       "refused": "Apple Health said no. Allow it in the Health app.",
-      "unavailable": "Adding to Apple Health works in the app's device build.",
+      "unavailable": "Apple Health isn't available on this device.",
       "failed": "Couldn't change this. Try again."
     },
     "import": {
@@ -3713,7 +3714,7 @@
       "noneNew": "Nothing new.",
       "needsConsent": "Needs your OK for Apple Health.",
       "failed": "Couldn't read Apple Health. Try again.",
-      "unavailable": "Importing from Apple Health works in the app's device build."
+      "unavailable": "Apple Health isn't available on this device."
     },
     "consents": {
       "title": "Your data and consents",
@@ -3760,7 +3761,7 @@
       "note": "Removes everything, on every device.",
       "confirmTitle": "Delete your account and all data?",
       "confirmBody": "Your logs, calls, consents and profile are deleted on every device. This can't be undone. Export first if you want a copy.",
-      "subscription": "A subscription keeps billing through Apple until you cancel it in Settings › Subscription.",
+      "subscription": "A subscription keeps billing through Apple until you cancel it, in this app's Settings › Subscription or in your iPhone's Settings under your name.",
       "confirm": "Delete everything",
       "keep": "Keep my account",
       "failed": "Couldn't delete your account. Check your connection and try again."

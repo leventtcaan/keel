@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
@@ -65,7 +65,9 @@ type Props = {
  * with the store's price (K2) and, when it is real, the saving; the benefits; the chosen plan's terms in full, the trial only
  * for someone who can have it (Apple 3.1.2). The button, the price in a line and Restore, Terms, Privacy stay at the bottom.
  * Bought, the server is asked until it sees it (D2): subscribed, or "it can take a minute" with a way to look again — never a
- * second purchase. Opened only when the user asks (D5): from a feature that needs it, or Settings.
+ * second purchase. Opened only when the user asks (D5): from a feature that needs it, or Settings. When the store cannot show
+ * the plans, Restore (where the store is in the build) and Terms and Privacy are still at the bottom (App Review 3.1.1, K-1352).
+ * At iOS's larger text sizes the two plans stand one under the other, so the store's price is never cut.
  */
 export function Paywall({ required = false, onActive, preview = null, lockedWeek = null }: Props) {
   const { api, purchases, report, reviewPrompt } = useAppServices();
@@ -78,6 +80,9 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
   const [links] = useState(configuredLegalLinks);
   // One purchase or restore at a time: a second tap while Apple's sheet is up does nothing (a ref both taps share).
   const running = useRef(false);
+  // A restore tried while the plans could not be shown: whether it is on its way, and what came of it.
+  const [closedRestore, setClosedRestore] = useState<{ busy: boolean; note: Note | null }>({ busy: false, note: null });
+  const stacked = useWindowDimensions().fontScale >= tokens.stackFromScale;
 
   // Opened from the person's locked call (ADR-094 Ek 8 #2): their call once the server confirms it waits for that week, with
   // their weight. While it is asked there is no hero (no example that turns into their call); not confirmed is the example.
@@ -186,6 +191,26 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
     }
   };
 
+  // The same restore when the plans could not be shown: what was bought before is still the person's (App Review 3.1.1).
+  const restoreClosed = async () => {
+    if (running.current) return;
+    running.current = true;
+    setClosedRestore({ busy: true, note: null });
+    try {
+      if ((await restorePurchases({ api, store: purchases, wait })) === 'active') activate();
+      else setClosedRestore({ busy: false, note: 'restoreWaiting' });
+    } catch (error) {
+      report({ name: nameOf(error) });
+      setClosedRestore({ busy: false, note: 'restoreFailed' });
+    } finally {
+      running.current = false;
+    }
+  };
+  const legal = links.map((link) => (
+    <QuietLink key={link.key} label={t(link.key)} onPress={() => void Linking.openURL(link.url).catch((error: unknown) => report({ name: nameOf(error) }))} />
+  ));
+  const dockStyle = [styles.dock, { backgroundColor: color.background, borderTopColor: color.line, paddingBottom: Math.max(insets?.bottom ?? 0, tokens.space.sm) }];
+
   const lookAgain = async () => {
     setStep({ at: 'waiting', looking: true });
     if (await confirmActive(api, wait)) activate();
@@ -215,6 +240,17 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
       <View style={styles.part}>
         {text(t(`subscription.${step.why}`))}
         {retryable && tryAgain}
+      </View>
+    );
+    // A store in the build can still restore; the terms and the privacy policy are always a tap away.
+    const restoreLink = purchases.available ? <QuietLink label={t('subscription.restore')} disabled={closedRestore.busy} onPress={() => void restoreClosed()} /> : null;
+    dock = (
+      <View testID="paywall-dock" onLayout={(event) => setDockHeight(event.nativeEvent.layout.height)} style={dockStyle}>
+        {closedRestore.note !== null && text(t(`subscription.${closedRestore.note}`))}
+        <View style={styles.links}>
+          {restoreLink}
+          {legal}
+        </View>
       </View>
     );
   } else if (step.at === 'active') {
@@ -276,7 +312,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
       <View style={styles.part}>
         {/* What happens when, under the screen's heading, before the prices (ADR-094 Ek 8 #3; arastirma M2 › K3). */}
         <TimelineCard rows={timeline} title={words.title} lead={words.lead} accent={words.accent} />
-        <View accessibilityRole="radiogroup" style={styles.plans}>
+        <View testID="paywall-plans" accessibilityRole="radiogroup" style={[styles.plans, stacked && styles.plansStacked]}>
           {step.plans.map((plan) => (
             <PlanOption key={plan.id} line={planWords(plan, saving)} price={plan.price} selected={plan.id === chosen.id} disabled={step.busy !== null} onPress={() => choose(plan.id)} />
           ))}
@@ -287,7 +323,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
       </View>
     );
     dock = (
-      <View testID="paywall-dock" onLayout={(event) => setDockHeight(event.nativeEvent.layout.height)} style={[styles.dock, { backgroundColor: color.background, borderTopColor: color.line, paddingBottom: Math.max(insets?.bottom ?? 0, tokens.space.sm) }]}>
+      <View testID="paywall-dock" onLayout={(event) => setDockHeight(event.nativeEvent.layout.height)} style={dockStyle}>
         {step.note !== null && text(t(`subscription.${step.note}`))}
         {buying ? text(t('subscription.buying'), 'muted') : <Button label={words.action} disabled={step.busy !== null} onPress={() => void buy(chosen.id)} />}
         {/* The billed amount is as prominent as the trial claim (Apple 3.1.2): bold, in the text colour, not the muted one. */}
@@ -300,9 +336,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
         </Text>
         <View style={styles.links}>
           <QuietLink label={t('subscription.restore')} disabled={step.busy !== null} onPress={() => void restore()} />
-          {links.map((link) => (
-            <QuietLink key={link.key} label={t(link.key)} onPress={() => void Linking.openURL(link.url).catch((error: unknown) => report({ name: nameOf(error) }))} />
-          ))}
+          {legal}
         </View>
       </View>
     );
@@ -334,11 +368,17 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
   );
 }
 
-/** Restore, Terms, Privacy: links in petrol (ADR-094 §3), a touch target of their own. */
+/** Restore, Terms, Privacy: links in petrol (ADR-094 §3), each a full touch target of its own (44 pt, K-1352). */
 function QuietLink({ label, onPress, disabled = false }: { label: string; onPress: () => void; disabled?: boolean }) {
   const { color } = useTheme();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} hitSlop={tokens.space.sm}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={styles.linkTarget}>
       <Text style={[styles.link, { color: color.accent }, disabled && styles.dim]}>{label}</Text>
     </Pressable>
   );
@@ -356,13 +396,15 @@ const styles = StyleSheet.create({
   body: { padding: tokens.space.lg, gap: tokens.space.md },
   part: { gap: tokens.space.md },
   plans: { flexDirection: 'row', gap: tokens.space.md },
+  plansStacked: { flexDirection: 'column' },
   terms: { gap: tokens.space.sm },
   text: { fontSize: tokens.type.body },
   bold: { fontWeight: tokens.weight.bold },
   fine: { fontSize: tokens.type.label },
   dock: { paddingHorizontal: tokens.space.lg, paddingTop: tokens.space.md, gap: tokens.space.sm, borderTopWidth: tokens.border.hairline },
   line: { fontSize: tokens.type.label, textAlign: 'center' },
-  links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: tokens.space.lg },
-  link: { fontSize: tokens.type.label, fontWeight: tokens.weight.semibold, paddingVertical: tokens.space.sm },
+  links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: tokens.space.sm },
+  linkTarget: { minHeight: tokens.size.touch, minWidth: tokens.size.touch, justifyContent: 'center', alignItems: 'center', paddingHorizontal: tokens.space.sm },
+  link: { fontSize: tokens.type.label, fontWeight: tokens.weight.semibold },
   dim: { opacity: tokens.opacity.dim },
 });
