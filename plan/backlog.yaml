@@ -7674,3 +7674,67 @@ tasks:
       - "TR: Doğum yılı, kontrol günü, koruma kalorisi, paywall başlığı ve fiyat satırı, check-in bel sorusu (copy testleri)"
     tests: ["jest"]
     refs: ["plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md"]
+
+  - id: K-1400
+    title: "Kardiyo kaydı türünü ve konuşma testini taşır; program son türü verir (ADR-200 #3, #4)"
+    milestone: M12
+    module: training
+    type: feature
+    size: S
+    status: doing
+    depends_on: []
+    why: "30 Kas Levent: kardiyo vasat, tür ve zorluk yok, eğim/hız kötü fikir"
+    acceptance:
+      - "POST /v1/cardio-sessions kind ve effort alır, geri okur; sözleşme dışı değer 400 (test)"
+      - "Program.cardio.lastKind en son kaydedilen tür; hiç yoksa yok (test)"
+      - "Göç: training.cardio_session.kind, effort boş olabilir; veri envanteri güncel (test_veri_envanteri)"
+    tests: ["gradle", "veri-envanteri"]
+    refs: ["plan/kararlar/ADR-200-kardiyo-ihtiyaca-gore-tek-akis.md"]
+
+  - id: K-1401
+    title: "Kardiyo antrenmanın son hareketi: tek dokunuş Done, Change sayfası (tür, süre, konuşma testi), planlı olmayan günde kayıt, seans sonu aynı bileşen (ADR-200 #5, #6)"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: ["K-1400"]
+    why: "30 Kas Levent: tempo satırı kayıyor, kardiyo antrenmanın içinden değil, değiştirilebildiği anlaşılmıyor, günlük senaryolar yok"
+    acceptance:
+      - "Done planın süresi ve son türle kaydeder; Change sayfası tür, süre ve konuşma testiyle kaydeder (test)"
+      - "Planlı olmayan günde 'Did some cardio? Log it' aynı sayfayı açar; kapalıyken satır yok (test)"
+      - "Seans sonu: tempo satırı tek satır, konuşma testi seçimi Done ile gider; kayıttan sonra nereye girdiği söylenir (test)"
+      - "Simülatör kareleri 1.0.2/kardiyo/"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-200-kardiyo-ihtiyaca-gore-tek-akis.md", "prototip/gorsel-yon/kardiyo/"]
+
+  - id: K-1402
+    title: "Onboarding planında kardiyo 'Not for me'; Ayarlar › Cardio kapatınca ne olduğunu söyler (ADR-200 #2, #7)"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: todo
+    depends_on: ["K-1401"]
+    why: "Hiç istemeyen kişi; ihtiyaç yoksa kardiyo olmamalı"
+    acceptance:
+      - "Plan ekranında Not for me kardiyoyu kapatır, geri alınabilir (test)"
+      - "Ayarlar › Cardio kapalıyken kararın tartı eğilimini okuduğunu ve adımın sayıldığını söyler (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-200-kardiyo-ihtiyaca-gore-tek-akis.md"]
+
+  - id: K-1403
+    title: "Kas kazanımında adım ortalaması yeterse varsayılan kardiyo yok, ekran 'Your steps cover it' der (ADR-200 #1, G2 K-42)"
+    milestone: M12
+    module: engine
+    type: feature
+    size: S
+    status: todo
+    depends_on: ["K-1400"]
+    why: "İhtiyaç yoksa kardiyo olmamalı; G2 K-42"
+    acceptance:
+      - "CardioPrescription tablo testi: BULK × adım ortalaması × veri günü; CUT'a dokunmaz; USER'a dokunmaz (test)"
+      - "Parametreler cardio.yaml'da kaynaklı (test)"
+      - "Program.cardioCovered sözleşmede; telefon satırı gösterir (test)"
+    tests: ["gradle", "jest"]
+    refs: ["plan/kararlar/ADR-200-kardiyo-ihtiyaca-gore-tek-akis.md", "arastirma/ham/guray/G2-kilo-verme.md#K-42"]

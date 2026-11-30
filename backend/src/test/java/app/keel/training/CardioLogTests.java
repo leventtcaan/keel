@@ -221,6 +221,46 @@ class CardioLogTests {
     }
 
     @Test
+    void aSessionKeepsItsKindAndTalkTestAndTheLatestKindIsTheNextOnesStart() throws Exception {
+        // ADR-200 #3, #4: what it was and how it felt, both optional; the latest kind logged, any week, is offered next.
+        AccountId account = withAProgram("LOSE_FAT", "INACTIVE", MON_WED_FRI);
+        assertThat(cardio(account)).as("nothing logged: no kind to offer").doesNotContainKey("lastKind");
+        LocalDate lastWeek = CardioWeek.weekOf(TODAY).minusDays(3);
+        assertThat(send("POST", account, "/v1/cardio-sessions", session(Map.of("day", lastWeek.toString(), "source", "MANUAL", "activeEnergyKcal", "",
+                "kind", "ROWER")))).hasStatus(201);
+
+        MvcTestResult bike = send("POST", account, "/v1/cardio-sessions", session(Map.of("source", "MANUAL", "activeEnergyKcal", "", "kind", "BIKE",
+                "effort", "FEW_WORDS")));
+        MvcTestResult plain = send("POST", account, "/v1/cardio-sessions", session(Map.of("day", lastWeek.toString(), "source", "MANUAL",
+                "activeEnergyKcal", "")));
+
+        assertThat(map(bike)).containsEntry("kind", "BIKE").containsEntry("effort", "FEW_WORDS");
+        assertThat(map(plain)).as("neither said: neither kept").doesNotContainKeys("kind", "effort");
+        assertThat(cardio(account)).containsEntry("lastKind", "BIKE");
+        assertThat(map(cardio(account).get("loggedToday"))).containsEntry("kind", "BIKE").containsEntry("effort", "FEW_WORDS");
+    }
+
+    @Test
+    void ofTwoKindsOnOneDayTheOneLoggedLastIsOffered() throws Exception {
+        AccountId account = withAProgram("LOSE_FAT", "INACTIVE", MON_WED_FRI);
+        for (String kind : List.of("BIKE", "ROWER", "STAIRS", "WALK_OUTSIDE")) {
+            assertThat(send("POST", account, "/v1/cardio-sessions", session(Map.of("source", "MANUAL", "activeEnergyKcal", "", "kind", kind))))
+                    .hasStatus(201);
+            assertThat(cardio(account)).as("after " + kind).containsEntry("lastKind", kind);
+        }
+    }
+
+    @Test
+    void aKindOrTalkTestTheContractDoesNotHaveIsRefused() {
+        AccountId account = withAProgram("LOSE_FAT", "INACTIVE", MON_WED_FRI);
+
+        assertThat(send("POST", account, "/v1/cardio-sessions", session(Map.of("source", "MANUAL", "activeEnergyKcal", "", "kind", "TREADMILL_INCLINE_12"))))
+                .hasStatus(400);
+        assertThat(send("POST", account, "/v1/cardio-sessions", session(Map.of("source", "MANUAL", "activeEnergyKcal", "", "effort", "HARD"))))
+                .hasStatus(400);
+    }
+
+    @Test
     void aTypedSessionIsTakenBackAndTheDayIsOpenAgain() throws Exception {
         AccountId account = withAProgram("LOSE_FAT", "INACTIVE", MON_WED_FRI);
         MvcTestResult typed = log(account, UUID.randomUUID(), TODAY, "MANUAL", null);
