@@ -1461,6 +1461,11 @@
     "reachedOne": "Hedef eforuna ulaşan egzersiz: {reached} / 1"
   },
   "food": {
+    "kcalSplit": {
+      "eaten": "Yenen {value}",
+      "target": "Hedef {value} kcal",
+      "targetLabel": "Günlük kalori hedefi, {value} kcal. Değiştir"
+    },
     "photoSuggestion": {
       "line": "Sonraki sefer daha hızlı: öğünü fotoğraftan ya da bir cümleyle kaydet.",
       "open": "Dene"
@@ -1907,7 +1912,7 @@
       "notChecked": "Sunucu bu miktarları henüz kontrol etmedi. Kendin kontrol et ya da çevrimiçi olunca tekrar dene."
     },
     "barcode": {
-      "missTitle": "Bu ürün henüz veritabanında yok.",
+      "missTitle": "Bu ürün henüz veritabanında yok. Etiketinden bir kez ekle: sonraki taramada bulunur.",
       "addIt": "Ekle",
       "searchInstead": "Bunun yerine ara",
       "scan": "Barkod tara",

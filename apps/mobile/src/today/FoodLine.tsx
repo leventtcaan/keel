@@ -10,6 +10,7 @@ import { Button } from '@/components/Button';
 import { ProgressBar } from '@/components/ProgressBar';
 import { t } from '@/copy';
 import { budgetLine } from '@/food/budget';
+import { KcalSplit } from '@/food/KcalSplit';
 import { mid, rangeText } from '@/food/single';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -80,6 +81,8 @@ export function FoodLine({ budget, footer = null }: { budget: Loaded<Schemas['Da
       <ProgressBar value={eatenKcal / targetKcal} label={t('food.totals.barLabel', { eaten: formatNumber(eatenKcal), target: formatNumber(targetKcal), unit })} />
     ) : null;
   const amountText = amount === null ? null : <Text style={[styles.amount, { color: color.text }]}>{amount}</Text>;
+  // Eaten and the target, as the Food page writes them; outside the row that opens the food day, so the target is a button of its own (K-1412).
+  const split = targetKcal > 0 ? <KcalSplit eaten={eatenKcal} target={targetKcal} /> : null;
   return (
     <View testID="food-line" style={[styles.card, { backgroundColor: color.surface }]}>
       <View style={styles.line}>
@@ -99,6 +102,7 @@ export function FoodLine({ budget, footer = null }: { budget: Loaded<Schemas['Da
         {info}
         <Button label={t('thisWeek.food.log')} accessibilityLabel={t('thisWeek.food.logLabel')} variant="secondary" size="touch" onSurface onPress={() => router.push('/meal')} />
       </View>
+      {split}
       {detail && detailLine !== null && <Text style={[styles.small, { color: color.textSecondary }]}>{detailLine}</Text>}
       {footer}
     </View>

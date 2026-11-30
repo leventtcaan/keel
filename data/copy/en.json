@@ -1258,6 +1258,11 @@
     "reachedOne": "{reached} of 1 exercise reached your target effort"
   },
   "food": {
+    "kcalSplit": {
+      "eaten": "Eaten {value}",
+      "target": "Target {value} kcal",
+      "targetLabel": "Daily calorie target, {value} kcal. Change it"
+    },
     "photoSuggestion": {
       "line": "Faster next time: log a meal from a photo or a sentence.",
       "open": "Try it"
@@ -1680,7 +1685,7 @@
       "notChecked": "The server hasn't checked these amounts yet. Check them, or try again when you're online."
     },
     "barcode": {
-      "missTitle": "That product isn't in the database yet.",
+      "missTitle": "That product isn't in the database yet. Add it from its label once: the next scan finds it.",
       "addIt": "Add it",
       "searchInstead": "Search instead",
       "scan": "Scan a barcode",

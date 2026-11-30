@@ -33,4 +33,6 @@ export const isDetailPart = (value: unknown): value is DetailPart => typeof valu
 
 export const detailTitle = (part: DetailPart): string => t(DETAIL_PARTS[part]);
 
-export const openDetail = (part: DetailPart) => router.push({ pathname: '/settings-detail', params: { part } });
+/** `open`: a row of the page to open at once (K-1412: the calories target, from the number on the Food page and This week). */
+export const openDetail = (part: DetailPart, extra?: { open: 'calories' }) =>
+  router.push({ pathname: '/settings-detail', params: extra === undefined ? { part } : { part, ...extra } });

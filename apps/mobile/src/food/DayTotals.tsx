@@ -13,6 +13,7 @@ import { tokens } from '@/theme/tokens';
 import type { Loaded } from '@/today/today';
 
 import { budgetLine } from './budget';
+import { KcalSplit } from './KcalSplit';
 import { useStacked } from './useStacked';
 import { mid, rangeText } from './single';
 
@@ -28,7 +29,8 @@ type Props = {
 };
 
 /**
- * What the day came to, as single numbers (ADR-090 #5, K-1063): the calories left as the big number, and protein, carbs and fat as
+ * What the day came to, as single numbers (ADR-090 #5, K-1063): the calories left as the big number, eaten and the target under it (the
+ * target opens its editor, K-1412), and protein, carbs and fat as
  * eaten over target, where a target exists. A day with no target shows what was eaten. "Details" opens the ranges the numbers are the
  * middle of (U5). Past days read the same way; the target is the one in force.
  */
@@ -80,6 +82,8 @@ export function DayTotals({ budget, targets, summary, hint }: Props) {
   const eatenKcal = eaten === undefined ? 0 : mid(eaten.kcal);
   const kcalBar =
     target === undefined || target <= 0 ? null : <ProgressBar value={eatenKcal / target} label={t('food.totals.barLabel', { eaten: formatNumber(eatenKcal), target: formatNumber(target), unit })} />;
+  // Eaten and the target written under the bar, the target one tap from its editor (K-1412).
+  const kcalSplit = target === undefined || target <= 0 ? null : <KcalSplit eaten={eatenKcal} target={target} />;
   const rangeLines =
     eaten === undefined
       ? t('food.totals.nothing')
@@ -99,6 +103,7 @@ export function DayTotals({ budget, targets, summary, hint }: Props) {
         {headline}
       </Text>
       {kcalBar}
+      {kcalSplit}
       <View testID="macros" style={[styles.macros, stacked && styles.stacked]}>
         {macro('protein', eaten === undefined ? 0 : mid(eaten.proteinG), targetKnown ? budget.value.targetProteinG : undefined)}
         {macro('carbs', eaten === undefined ? 0 : mid(eaten.carbsG), split?.carbsG)}

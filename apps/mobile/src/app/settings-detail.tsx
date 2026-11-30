@@ -30,7 +30,7 @@ import { tokens } from '@/theme/tokens';
  * "Settings". Each part is the control Settings had inline; nothing was dropped on the way here.
  */
 export default function SettingsDetailScreen() {
-  const { part } = useLocalSearchParams<{ part?: string }>();
+  const { part, open } = useLocalSearchParams<{ part?: string; open?: string }>();
   const { color } = useTheme();
   // Counts up when the consent is given on this page, so the import below opens at once.
   const [asked, setAsked] = useState(0);
@@ -40,7 +40,7 @@ export default function SettingsDetailScreen() {
 
   const body: Record<DetailPart, ReactNode> = {
     goal: <GoalEditor />,
-    targets: <DailyTargetsEditor />,
+    targets: <DailyTargetsEditor {...(open === 'calories' ? { open } : {})} />,
     checkin: <CheckInEditor />,
     height: <HeightEditor />,
     activity: <ActivityEditor />,
