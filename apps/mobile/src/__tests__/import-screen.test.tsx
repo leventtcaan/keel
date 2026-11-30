@@ -253,10 +253,8 @@ test('a name the catalog lacks can be made one of the user\'s own moves, the eng
 
   await press(t('import.ownLabel', { file: 'Deadlift (Barbell)' }));
   expect(screen.getByDisplayValue('Deadlift (Barbell)')).toBeOnTheScreen();
-  await press(`${t('ownMove.kind')} ${t('ownMove.kinds.COMPOUND')}`);
-  await press(`${t('ownMove.equipment')} ${t('ownMove.equipments.BARBELL')}`);
-  await press(`${t('ownMove.unilateral')} ${t('ownMove.no')}`);
-  await press(t('ownMove.save'));
+  // K-1383: its name answers both plain questions; nothing is asked.
+  await press(t('addMove.own.continue'));
 
   expect(mockServices.api.POST.mock.calls[0][0]).toBe('/v1/custom-exercises');
   expect(mockServices.training.saved).toHaveBeenCalled();
@@ -443,22 +441,20 @@ describe('after the review (K-609)', () => {
       );
       await strongIn();
       await press(t('import.ownLabel', { file: 'Deadlift (Barbell)' }));
-      await press(`${t('ownMove.kind')} ${t('ownMove.kinds.COMPOUND')}`);
-      await press(`${t('ownMove.equipment')} ${t('ownMove.equipments.BARBELL')}`);
-      await press(`${t('ownMove.unilateral')} ${t('ownMove.no')}`);
+      // K-1383: its name answers both plain questions; nothing is asked.
 
-      await press(t('ownMove.save'));
+      await press(t('addMove.own.continue'));
       expect(screen.getByText(t('ownMove.refused'))).toBeOnTheScreen();
       expect(mockServices.report).toHaveBeenCalledWith({ name: 'VALIDATION_FAILED' });
 
       mockServices.api.POST.mockImplementation(async () => {
         throw new TypeError('Network request failed');
       });
-      await press(t('ownMove.save'));
+      await press(t('addMove.own.continue'));
       expect(screen.getByText(t('ownMove.offline'))).toBeOnTheScreen();
-      expect(screen.getByRole('button', { name: t('ownMove.back') })).toBeOnTheScreen();
-      await press(t('ownMove.back'));
-      expect(screen.queryByRole('button', { name: t('ownMove.save') })).toBeNull();
+      expect(screen.getByRole('button', { name: t('addMove.back') })).toBeOnTheScreen();
+      await press(t('addMove.back'));
+      expect(screen.queryByRole('button', { name: t('addMove.own.continue') })).toBeNull();
     });
   });
 });

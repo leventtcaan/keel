@@ -1,37 +1,50 @@
 /**
- * A move the catalog does not have becomes the user's own from its name (K-1283, ADR-099 Ek 2 #4): its equipment, one joint
- * or several, its load and whether it is one side at a time, each from words in data/import/own-move-words.json, marked
- * inferred; a field no word says is missing (one tap for the user), never guessed.
+ * A move the catalog does not have becomes the user's own from its name (K-1283, ADR-099 Ek 2 #4; K-1383, ADR-180 #4): the two
+ * plain questions (where it is felt, what is moved) answered from the name's words when they say it, marked inferred; a
+ * question no word answers is missing (one tap for the user), never guessed. With both, the rest is worked out.
  */
 import { guessOwnMove } from '@/import/ownMoveGuess';
 
 const values = (name: string) => {
   const guess = guessOwnMove(name);
-  return { kind: guess.kind.value, load: guess.load.value, equipment: guess.equipment.value, unilateral: guess.unilateral.value };
+  return {
+    region: guess.region.value,
+    moveWith: guess.moveWith.value,
+    kind: guess.kind.value,
+    load: guess.load.value,
+    equipment: guess.equipment.value,
+    unilateral: guess.unilateral.value,
+  };
 };
 
 test.each([
-  ['Cable Curl', { kind: 'ISOLATION', load: 'EXTERNAL', equipment: 'CABLE', unilateral: false }],
-  ['Smith Machine Low Incline Press', { kind: 'COMPOUND', load: 'EXTERNAL', equipment: 'MACHINE', unilateral: false }],
-  ['Plate Loaded Wide Grip Row', { kind: 'COMPOUND', load: 'EXTERNAL', equipment: 'PLATE_LOADED', unilateral: false }],
-  ['One Arm Dumbbell Row', { kind: 'COMPOUND', load: 'EXTERNAL', equipment: 'DUMBBELL', unilateral: true }],
-  ['Weighted Dips', { kind: 'COMPOUND', load: 'BODYWEIGHT_PLUS_EXTERNAL', equipment: 'BODYWEIGHT', unilateral: false }],
-  ['Pull-up', { kind: 'COMPOUND', load: 'BODYWEIGHT', equipment: 'BODYWEIGHT', unilateral: false }],
-  ['Bulgarian Split Squat', { kind: 'COMPOUND', load: undefined, equipment: undefined, unilateral: true }],
-])('%s', (name, expected) => {
+  ['Cable Curl', { region: 'biceps', moveWith: 'machine', kind: 'ISOLATION', load: 'EXTERNAL', equipment: 'CABLE', unilateral: false }],
+  ['Smith Machine Low Incline Press', { region: 'chest', moveWith: 'machine', kind: 'COMPOUND', load: 'EXTERNAL', equipment: 'MACHINE', unilateral: false }],
+  ['Plate Loaded Wide Grip Row', { region: 'back', moveWith: 'machine', kind: 'COMPOUND', load: 'EXTERNAL', equipment: 'PLATE_LOADED', unilateral: false }],
+  ['One Arm Dumbbell Row', { region: 'back', moveWith: 'free', kind: 'COMPOUND', load: 'EXTERNAL', equipment: 'DUMBBELL', unilateral: true }],
+  ['Weighted Dips', { region: 'triceps', moveWith: 'body', kind: 'COMPOUND', load: 'BODYWEIGHT_PLUS_EXTERNAL', equipment: 'BODYWEIGHT', unilateral: false }],
+  ['Landmine Twist', { region: 'core', moveWith: 'free', kind: 'ISOLATION', load: 'EXTERNAL', equipment: 'BARBELL', unilateral: false }],
+])('%s: both questions answered by its name, nothing asked', (name, expected) => {
   expect(values(name)).toEqual(expected);
 });
 
-test('what a word said is inferred; what no word said is missing; the name is as read', () => {
+test('a name that says where but not what with: that one is asked; nothing technical is', () => {
+  const guess = guessOwnMove('Bulgarian Split Squat');
+  expect(guess.region).toEqual({ value: 'quads', state: 'inferred' });
+  expect(guess.moveWith).toEqual({ value: undefined, state: 'missing' });
+  expect(guess.kind.state).toBe('missing');
+  expect(guess.muscles).toEqual([]);
+});
+
+test('a name that says neither: both asked, the name as read', () => {
   const guess = guessOwnMove('Zercher Carry');
-  expect(guess).toEqual({
-    name: 'Zercher Carry',
-    kind: { value: undefined, state: 'missing' },
-    load: { value: undefined, state: 'missing' },
-    equipment: { value: undefined, state: 'missing' },
-    unilateral: { value: false, state: 'inferred' },
-  });
-  expect(guessOwnMove('Cable Curl').equipment).toEqual({ value: 'CABLE', state: 'inferred' });
+  expect(guess.name).toBe('Zercher Carry');
+  expect(guess.region).toEqual({ value: undefined, state: 'missing' });
+  expect(guess.moveWith).toEqual({ value: undefined, state: 'missing' });
+});
+
+test('with both, the muscles it is counted for come with it', () => {
+  expect(guessOwnMove('Landmine Twist').muscles).toEqual(['abs', 'obliques']);
 });
 
 test('a name longer than an own move takes is cut, whole characters', () => {

@@ -10,7 +10,8 @@ import { useAppServices } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { findMoves } from '@/train/moves';
-import { OwnMoveForm, type SaveOutcome } from '@/train/OwnMoveForm';
+import type { SaveOutcome } from '@/train/OwnMoveForm';
+import { OwnMoveQuestions } from '@/train/OwnMoveQuestions';
 import { exerciseName } from '@/train/program';
 import type { Move } from '@/train/trainData';
 import { workoutParams } from '@/train/params';
@@ -83,7 +84,7 @@ export function MoveRow({ matched, chosen, moves, byId, onPick, onSavedOwn, deta
   const searching = mode === 'search';
   const below =
     mode === 'own' ? (
-      <OwnMoveForm
+      <OwnMoveQuestions
         name={[...file].slice(0, workoutParams.ownMoveNameMaxChars).join('')}
         catalog={moves}
         onPick={(id) => take(id)}

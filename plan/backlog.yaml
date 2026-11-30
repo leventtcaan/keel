@@ -7160,6 +7160,36 @@ tasks:
     tests: ["cd apps/mobile && npm run check"]
     refs: ["plan/kararlar/ADR-180-hareket-ekleme-ve-katalog.md"]
 
+  - id: K-1383
+    title: "İçe aktarmada katalogda olmayan hareket aynı iki sade soruyu alır; adı cevaplıyorsa hiç sorulmaz"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: doing
+    depends_on: [K-1382]
+    why: "ADR-180 #4: belgeden ve Strong/Hevy'den içe aktarmada eski üç teknik soru kalmıştı"
+    acceptance:
+      - "Belge önizlemesinde ve geçmiş içe aktarmada soru yalnız 'Where do you feel it?' ve 'What do you move?', adın kelimeleri cevaplıyorsa sorulmaz (test)"
+      - "Gönderilen kendi hareketi kaslarını taşır (test)"
+    tests: ["cd apps/mobile && npm run check"]
+    refs: ["plan/kararlar/ADR-180-hareket-ekleme-ve-katalog.md"]
+
+  - id: K-1384
+    title: "1.0.2 öncesi kassız kendi hareketine tek seferlik sakin 'Where do you feel it?'; cevaplanınca hedeflere ve Gelişim'e girer"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: todo
+    depends_on: [K-1381]
+    why: "ADR-180 #5: kası olmayan eski kendi hareketleri motorun ve Gelişim'in dışında kalıyordu"
+    acceptance:
+      - "Sözleşme önce: kendi hareketinin kasları bir kez verilebilir, kası olan hareketin kası değişmez (test)"
+      - "Seansta kassız kendi hareketinde tek satır soru, 'Not now' ile bir daha sorulmaz, ısrar yok (test)"
+    tests: ["./gradlew test", "cd apps/mobile && npm run check"]
+    refs: ["plan/kararlar/ADR-180-hareket-ekleme-ve-katalog.md"]
+
   - id: K-1326
     title: "Ad sözlüğü genişler (~600 genel gıda, İngiliz eş adları) ve Türkçe iyelik eki kelimenin kendisi sayılır"
     milestone: M12

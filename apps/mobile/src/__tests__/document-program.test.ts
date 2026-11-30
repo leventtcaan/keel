@@ -217,10 +217,18 @@ describe('saving', () => {
     expect(blockers(full)).toEqual([{ kind: 'dayFull', dayId: full.days[2].id }]);
   });
 
-  test("an own move's answer no word gave is missing until set", () => {
+  // K-1383 (ADR-180 #4): the two plain questions, not three technical ones; answered, the rest is worked out and it goes.
+  test("an own move's question no word answered is missing until set; both answered, nothing waits", () => {
     next = 0;
     const p = buildProgram({ days: [{ heading: 'Day 1', rows: [m('Zercher Carry')] }], unread: [] }, CATALOG, newId);
-    expect(blockers(p).map((b) => b.kind)).toEqual(['ownMissing', 'ownMissing', 'ownMissing']);
+    expect(blockers(p)).toEqual([
+      { kind: 'ownMissing', key: expect.any(String), field: 'region' },
+      { kind: 'ownMissing', key: expect.any(String), field: 'moveWith' },
+    ]);
+    const key = moveOf(p, 0, 0).row.key;
+    const answered = setOwnField(setOwnField(p, key, 'region', 'core'), key, 'moveWith', 'body');
+    expect(blockers(answered)).toEqual([]);
+    expect(answered.moves[key].value).toMatchObject({ own: { equipment: { value: 'BODYWEIGHT' }, load: { value: 'BODYWEIGHT_PLUS_EXTERNAL' }, muscles: ['abs', 'obliques'] } });
   });
 
   test('the program to send: each own move once, in the order first named, then the days naming it by the id made for it', () => {
@@ -229,8 +237,8 @@ describe('saving', () => {
     const save = toSave(ready);
     if (save === null) throw new Error('not saveable');
     expect(save.own).toEqual([
-      { clientId: expect.any(String), name: 'Cable Curl', kind: 'ISOLATION', load: 'EXTERNAL', equipment: 'CABLE', unilateral: false },
-      { clientId: expect.any(String), name: 'Incline Dumbbell Press', kind: 'COMPOUND', load: 'EXTERNAL', equipment: 'DUMBBELL', unilateral: false },
+      { clientId: expect.any(String), name: 'Cable Curl', kind: 'ISOLATION', load: 'EXTERNAL', equipment: 'CABLE', unilateral: false, muscles: ['biceps', 'forearms'] },
+      { clientId: expect.any(String), name: 'Incline Dumbbell Press', kind: 'COMPOUND', load: 'EXTERNAL', equipment: 'DUMBBELL', unilateral: false, muscles: ['chest', 'front_delts', 'triceps'] },
     ]);
     expect(save.build(['custom:curl', 'custom:incline'])).toEqual({
       days: [

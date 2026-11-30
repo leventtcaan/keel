@@ -341,11 +341,12 @@ describe('what is missing holds it', () => {
     mockPicked = oneDay('Day 1', 'Bench press 3x8', 'Zercher carry 3x8');
     await toProgram();
     expect(screen.getByRole('button', { name: t('programDocument.confirm') })).toBeDisabled();
-    await press(`${t('ownMove.kind')} ${t('ownMove.kinds.COMPOUND')}`);
-    await press(`${t('ownMove.equipment')} ${t('ownMove.equipments.BARBELL')}`);
+    // K-1383: the two plain questions, nothing technical.
+    await press(`${t('addMove.own.where')} ${t('addMove.own.region.back')}`);
+    await press(`${t('addMove.own.with')} ${t('addMove.own.moveWith.free')}`);
     expect(screen.getByRole('button', { name: t('programDocument.confirm') })).toBeEnabled();
     await press(t('programDocument.confirm'));
-    expect(ownPosts()[0][1]).toMatchObject({ body: { name: 'Zercher carry', kind: 'COMPOUND', load: 'EXTERNAL', equipment: 'BARBELL', unilateral: false } });
+    expect(ownPosts()[0][1]).toMatchObject({ body: { name: 'Zercher carry', kind: 'COMPOUND', load: 'EXTERNAL', equipment: 'DUMBBELL', unilateral: false, muscles: ['upper_back', 'lats', 'biceps'] } });
   });
 });
 
