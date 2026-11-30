@@ -10,6 +10,7 @@ import type { components } from '@/api/schema';
 import { t } from '@/copy';
 import type { LocalRecord } from '@/sync/store';
 import { ThemeProvider } from '@/theme/theme';
+import { tokens } from '@/theme/tokens';
 
 type Schemas = components['schemas'];
 type Answer = { data?: unknown; error?: { code: string; message: string }; response: Response };
@@ -142,6 +143,28 @@ test('nothing logged today: it says so', async () => {
   mockMealsByDay['2026-09-29'] = ok([]);
   await show();
   expect(screen.getByText(t('food.meals.none'))).toBeOnTheScreen();
+});
+
+test('an empty day says so once: the meals below it do not each say "Nothing yet" again (walk-through of 30 Nov #2)', async () => {
+  mockMealsByDay['2026-09-29'] = ok([]);
+  await show();
+  expect(screen.getByText(t('food.meals.none'))).toBeOnTheScreen();
+  expect(screen.getByTestId('empty-BREAKFAST')).toBeOnTheScreen();
+  expect(screen.queryByText(t('food.meals.emptySlot'))).toBeNull();
+});
+
+test('a day with a meal names each empty meal "Nothing yet"', async () => {
+  await show();
+  expect(screen.queryByText(t('food.meals.none'))).toBeNull();
+  expect(screen.getAllByText(t('food.meals.emptySlot')).length).toBeGreaterThan(0);
+});
+
+test('"Same as yesterday" is a section header like "Fits what\'s left today", not a meal\'s serif name (walk-through of 30 Nov #3)', async () => {
+  await show();
+  const title = screen.getByText(t('food.repeat.title'));
+  const style = Object.assign({}, ...[title.props.style].flat(Infinity).filter(Boolean));
+  expect(style.fontSize).toBe(tokens.type.body);
+  expect(style.fontWeight).toBe(tokens.weight.semibold);
 });
 
 test("same as yesterday: yesterday's meal for a slot today has nothing in, one tap logs it again", async () => {
