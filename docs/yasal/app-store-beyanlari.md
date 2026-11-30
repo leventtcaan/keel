@@ -21,7 +21,11 @@ Health'ten okunup gönderilmeyenler, yerel bildirimler girmez.
 | Health & Fitness › Health | App Functionality | Evet | Hayır | Tartı, bel, görünüş, fotoğraf sonucu, aktivite günü, öğün ve tarifler, plan ve kararlar, beyan edilen durum, koç sorularına cevaplar, profil (yaş, boy, cinsiyet, kaçınılan besinler) — HEALTH_DATA rızasıyla |
 | Health & Fitness › Fitness | App Functionality | Evet | Hayır | Antrenman ve set kaydı, program ve geçmişi, salon ekipmanı, kendi hareketleri |
 | Identifiers › User ID | App Functionality | Evet | Hayır | Apple'ın bu uygulamaya özgü kullanıcı kimliği (`identity.account`); RevenueCat'e giden opak hesap UUID'si |
-| Usage Data › Product Interaction | App Functionality | Evet | Hayır | Günlük kullanım sayaçları (`subscription.daily_use`): koç mesajı ve öğün fotoğrafı analizi sayısı, içerik yok — kota için |
+| Usage Data › Product Interaction | App Functionality, Analytics | Evet | Hayır | Günlük kullanım sayaçları (`subscription.daily_use`): koç mesajı ve öğün fotoğrafı analizi sayısı, içerik yok — kota için; ürün olayları (`telemetry.product_event`, ADR-230): kapalı liste, sağlık değeri ve serbest metin yok |
+| Diagnostics › Crash Data | App Functionality | Evet | Hayır | Yakalanan JS hataları (`telemetry.client_error`, ADR-230 #4): tür, temizlenmiş mesaj, yığın satırları |
+| Diagnostics › Performance Data | Analytics | Evet | Hayır | Yemek aramasının telefondan görünen süresi (`telemetry.product_event.duration_ms`) |
+| Diagnostics › Other Diagnostic Data | App Functionality | Evet | Hayır | Hata ve geri bildirimle uygulama sürümü, iOS sürümü, cihaz modeli |
+| User Content › Customer Support | App Functionality | Evet | Hayır | Ayarlar › Send feedback metni (`telemetry.feedback`, ADR-230 #5) |
 | Purchases › Purchase History | App Functionality, Analytics | Evet | Hayır | Abonelik durumu ve RevenueCat olayları (sunucu); RevenueCat SDK'sının satın alma kaydı — RevenueCat'in rehberi Purchase History'yi "Analytics" ve "App Functionality" için seçmeyi söylüyor |
 <!-- label:end -->
 
@@ -31,8 +35,8 @@ Gerekçeler:
   RevenueCat'in işlediği için var.
 - **Usage Data › Product Interaction:** `subscription.daily_use` hesap başı günlük koç mesajı ve fotoğraf analizi sayısını ~3 gün tutar (kota) →
   Apple'ın "collect" tanımına giriyor; App Functionality için beyan edilir.
-- **Toplanmayanlar:** Contact Info (Apple'dan ad/e-posta istenmiyor: `requestedScopes: []`), Location, Contacts, Browsing/Search History, Usage Data'nın geri kalanı (reklam, ürün analitiği yok),
-  Diagnostics (çökme raporlama SDK'sı yok), Financial Info (ödeme Apple'da; Apple: geliştirici ödeme bilgisine erişmiyorsa toplanmış sayılmaz),
+- **Toplanmayanlar:** Contact Info (Apple'dan ad/e-posta istenmiyor: `requestedScopes: []`), Location, Contacts, Browsing/Search History, Usage Data'nın geri kalanı (reklam yok; ürün analitiği yalnız birinci taraf, Product Interaction'da),
+  Diagnostics'in üçüncü taraf hali (çökme raporlama SDK'sı yok; kendi sunucumuza giden hata raporu yukarıda, ADR-230), Financial Info (ödeme Apple'da; Apple: geliştirici ödeme bilgisine erişmiyorsa toplanmış sayılmaz),
   Sensitive Info, Photos or Videos (ilerleme fotoğrafı cihazda; öğün fotoğrafı yalnız AI açılınca — aşağıda).
 - **AI koç açılınca (M10, K-533) eklenir:** User Content › Other User Content (koç sorusu, öğün notu), User Content › Photos or Videos (öğün fotoğrafı),
   Health & Fitness › Health zaten var. Envanterde `app_privacy_when_active`; sağlayıcı açıldığı gün `app_privacy`'ye taşınır ve bu tablo güncellenir.

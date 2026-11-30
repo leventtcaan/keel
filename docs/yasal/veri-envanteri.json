@@ -1474,6 +1474,107 @@
    "app_privacy": [
     "Purchases › Purchase History"
    ]
+  },
+  {
+   "table": "telemetry.product_event",
+   "module": "telemetry",
+   "class": "technical",
+   "purpose": "What you did in the app, as a closed list of event names (a screen of the setup opened, the plans were shown and from where, a search answered and how long it took, a barcode found or not, your answer to 'Did this call help?'), with the app and iOS version. Only names, choices from fixed lists, yes/no and a duration: never a weight, a calorie, a food, an exercise or what you typed.",
+   "columns": [
+    "id",
+    "account_id",
+    "name",
+    "occurred_at",
+    "received_at",
+    "app_version",
+    "os_version",
+    "step",
+    "source",
+    "outcome",
+    "duration_ms",
+    "answer",
+    "changed",
+    "plan"
+   ],
+   "basis": "legitimate interest (Art. 6(1)(f)): learning which parts of the app work and which don't; you can turn it off (Settings › About › Share usage and error reports, Art. 21)",
+   "gated_by": null,
+   "erased_by": [
+    "account_deletion",
+    "time"
+   ],
+   "exported": true,
+   "export_key": "events",
+   "policy": "data-technical",
+   "app_privacy": [
+    "Usage Data › Product Interaction",
+    "Diagnostics › Performance Data"
+   ],
+   "kept_for": "90 days, then the nightly cleanup (TelemetryCleanup, 03:20 UTC)",
+   "note": "ADR-230. The contract allows only enums, booleans and a bounded duration (TelemetryContractTests); the table has no column that could hold a health value."
+  },
+  {
+   "table": "telemetry.client_error",
+   "module": "telemetry",
+   "class": "technical",
+   "purpose": "An error the app caught: its type, its message and stack lines cleaned on the phone and again on the server (numbers, quoted text and addresses removed), the screen's route, whether the app had to stop, the app and iOS version.",
+   "columns": [
+    "id",
+    "account_id",
+    "occurred_at",
+    "received_at",
+    "app_version",
+    "os_version",
+    "fatal",
+    "error_name",
+    "message",
+    "frames",
+    "screen"
+   ],
+   "basis": "legitimate interest (Art. 6(1)(f)): finding and fixing what breaks; you can turn it off (Settings › About › Share usage and error reports, Art. 21)",
+   "gated_by": null,
+   "erased_by": [
+    "account_deletion",
+    "time"
+   ],
+   "exported": true,
+   "export_key": "errors",
+   "policy": "data-technical",
+   "app_privacy": [
+    "Diagnostics › Crash Data",
+    "Diagnostics › Other Diagnostic Data"
+   ],
+   "kept_for": "90 days, then the nightly cleanup (TelemetryCleanup, 03:20 UTC)",
+   "note": "ADR-230 #4: ClientText cleans the message and stack lines again on the server."
+  },
+  {
+   "table": "telemetry.feedback",
+   "module": "telemetry",
+   "class": "account",
+   "purpose": "What you wrote in Settings › Send feedback, with the app version, iOS version and device model you were shown before sending.",
+   "columns": [
+    "id",
+    "account_id",
+    "sent_at",
+    "body",
+    "app_version",
+    "os_version",
+    "device_model"
+   ],
+   "basis": "legitimate interest (Art. 6(1)(f)): reading what you tell us about the app; sent only when you send it",
+   "gated_by": null,
+   "erased_by": [
+    "account_deletion",
+    "time"
+   ],
+   "exported": true,
+   "export_key": "feedback",
+   "policy": "data-feedback",
+   "app_privacy": [
+    "User Content › Customer Support",
+    "Diagnostics › Other Diagnostic Data"
+   ],
+   "kept_for": "365 days, then the nightly cleanup (TelemetryCleanup, 03:20 UTC)",
+   "note": "ADR-230 #5. No reply channel: no e-mail is asked."
   }
  ],
  "phone": {

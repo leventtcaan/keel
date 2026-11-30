@@ -443,7 +443,11 @@ class OperationsMatchTheServer(unittest.TestCase):
         self.assertIn("in totals across all users and never per person or by value, whether the coaching works", health)
         purpose = json.loads(COPY.read_text(encoding="utf-8"))["consent"]["health_data"]["points"]["purpose"]
         self.assertIn("in totals across all users and never per person or by value, whether the coaching works", purpose)
-        self.assertEqual([t for t in migration_tables() if re.search(r"analytic|telemetry|metric|tracking|usage_event", t)], [])
+        # ADR-230: the app's own counts are the telemetry module's tables, each in the inventory and said in the policy; no other
+        # table that counts people exists.
+        counting = [t for t in migration_tables() if re.search(r"analytic|telemetry|metric|tracking|usage_event", t)]
+        self.assertEqual(sorted(counting), ["telemetry.client_error", "telemetry.feedback", "telemetry.product_event"])
+        self.assertIn("what the app counts goes only to our own server", section)
 
 
 class PermissionsMatchTheApp(unittest.TestCase):
