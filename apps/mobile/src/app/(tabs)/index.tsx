@@ -33,6 +33,8 @@ import { dayView } from '@/today/dayView';
 import { WeekStrip } from '@/today/WeekStrip';
 import { BuildProgramPrompt } from '@/train/BuildProgramPrompt';
 import { todayFor } from '@/train/week';
+import { todaySnapshot } from '@/widgets/fromToday';
+import { homeWidgets } from '@/widgets/homeWidgets';
 import { guideCallStep, heroOf, loggedDays, stripDays, trainedDays, weekHead, weekMonday } from '@/today/week';
 
 type Program = components['schemas']['Program'];
@@ -68,6 +70,10 @@ export default function TodayScreen() {
     }, [arrive]),
   );
   const { day, data, reload } = useToday();
+  // The home and lock screen widgets (K-1391, ADR-191): what this read says, written for them; no call of their own to the server.
+  useEffect(() => {
+    if (data !== null) homeWidgets.show(todaySnapshot(data));
+  }, [data]);
   const coachOffered = useCoachOffered(data !== null);
   const units = useUnits();
   const [openDay, setOpenDay] = useState<string | null>(null);

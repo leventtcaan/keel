@@ -1968,7 +1968,33 @@
     "call": {
       "none": "Bu hafta için henüz karar yok.",
       "ready": "Bu haftanın kararı hazır."
-    }
+    },
+    "gallery": {
+      "name": "Bu hafta",
+      "description": "Bugünün antrenmanı, bugün kalan yemek ve haftanın kararı."
+    },
+    "heading": {
+      "train": "Antrenman",
+      "food": "Kalan yemek",
+      "call": "Haftanın kararı",
+      "weighIns": "Tartılar"
+    },
+    "train": {
+      "today": "Bugün",
+      "underWay": "Sürüyor",
+      "free": "Antrenmanın",
+      "done": "Bugün tamam",
+      "rest": "Dinlenme günü",
+      "restWeek": "Dinlenme haftası",
+      "moved": "{name}, {weekday} gününe taşındı",
+      "skipped": "{name} bugün atlandı",
+      "none": "Henüz program yok"
+    },
+    "weighInsShort": "{count}/{needed}",
+    "inline": "{call} · {train}",
+    "lockFoot": "{train} · Tartı {count} / {needed}",
+    "newDay": "Bugünün planı için aç",
+    "empty": "Haftana başlamak için uygulamayı aç"
   },
   "mealPhoto": {
     "subscription": "Fotoğraftan öğün okuma abonelikle gelir. Yine de adıyla kaydedebilirsin.",

@@ -8,7 +8,7 @@
  * are off the screen; their components stay (ADR-069 #3) and are
  * tested here as the old screen showed them, read by the same hook (`showPart`). The new screen: this-week-screen.test.tsx.
  */
-import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -142,6 +142,9 @@ jest.mock('@/services/ServicesProvider', () => ({
   useAppServices: () => mockServices,
   useUnits: () => 'METRIC',
 }));
+// The home and lock screen widgets (K-1391): the screen is checked by what it hands the port.
+const mockWidgets = jest.fn((_snapshot: { lines: { call: string } }) => {});
+jest.mock('@/widgets/homeWidgets', () => ({ homeWidgets: { show: (snapshot: { lines: { call: string } }) => mockWidgets(snapshot), clear: () => {} } }));
 
 beforeAll(() => {
   // Tuesday 29 Sep 2026, morning, on the phone's calendar; only the date is fake, timers are real.
@@ -437,6 +440,15 @@ test('Settings is still one tap from Today', async () => {
   await show();
   await press(t('settings.entry'));
   expect(mockPush).toHaveBeenCalledWith('/settings');
+});
+
+test("Today's read is what the widgets are given (K-1391): the call's label, and no request of their own", async () => {
+  mockAnswers['/v1/decisions/current'] = ok(decision('decision.continue.toward_goal'));
+  await show();
+  await waitFor(() => expect(mockWidgets).toHaveBeenCalled());
+  const [snapshot] = mockWidgets.mock.calls[mockWidgets.mock.calls.length - 1];
+  expect(snapshot.lines.call).toBe(t('decision.continue.label'));
+  expect(mockGET.mock.calls.map(([url]) => String(url)).filter((url) => url.includes('widget'))).toEqual([]);
 });
 
 describe("the program's week off reaches the reminders (ADR-037 › 51b)", () => {
