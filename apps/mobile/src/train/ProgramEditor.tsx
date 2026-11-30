@@ -13,6 +13,8 @@ import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { askFirst } from '@/settings/askFirst';
 
+import { placed } from './addMove';
+import { CountStepper as Stepper } from './CountStepper';
 import { MovePicker } from './MovePicker';
 import type { SaveOutcome } from './OwnMoveForm';
 import { workoutParams as P } from './params';
@@ -30,7 +32,6 @@ import {
   weekdayTaken,
   withDayAt,
   movedMove,
-  withMove,
   withMoveAt,
   withoutDay,
   withoutMove,
@@ -143,10 +144,14 @@ export function ProgramEditor({ days, initialOpen, onChange, moves, makeOwn, onA
         moves={moves}
         byId={byId}
         makeOwn={makeOwn}
-        onAdd={(move) => {
+        program={days.flatMap((d) => d.moves)}
+        onAdd={(move, { sets, reps, placement }) => {
+          // Where the card put it (K-1382): at the end, or after the move picked; the numbers it started from or the user's.
           onChange((all) => {
-            const at = all.findIndex((d) => d.id === adding.id);
-            return at < 0 ? all : withMove(all, at, move);
+            const day = all.find((d) => d.id === adding.id);
+            if (day === undefined || day.moves.length >= P.programDayMovesMax) return all;
+            const moves = placed(day.moves, { exerciseId: move.id, sets, reps }, placement);
+            return moves === day.moves ? all : all.map((d) => (d.id === day.id ? { ...d, moves } : d));
           });
           setAdding(null);
         }}
@@ -375,43 +380,6 @@ function MoveRow({ move, name, dayName, first, captions, last, onStep, onRemove,
   );
 }
 
-type StepperProps = { label: string; value: string; less: boolean; more: boolean; onStep: (by: number) => void };
-
-/** A value stepped one at a time: a button each way (off where it would not change), and the value adjustable for VoiceOver. */
-function Stepper({ label, value, less, more, onStep }: StepperProps) {
-  const { color } = useTheme();
-  const button = (by: number, key: 'less' | 'more', on: boolean) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t(`programEditor.${key}Label`, { what: label })}
-      accessibilityState={{ disabled: !on }}
-      disabled={!on}
-      onPress={() => onStep(by)}
-      hitSlop={tokens.space.xs}
-      style={[styles.stepButton, !on && styles.dim]}>
-      <Text style={[styles.name, { color: color.text }]}>{t(`programEditor.${key}`)}</Text>
-    </Pressable>
-  );
-  return (
-    <View style={[styles.steps, { backgroundColor: color.surface }]}>
-      {button(-1, 'less', less)}
-      <View
-        accessible
-        accessibilityRole="adjustable"
-        accessibilityLabel={label}
-        accessibilityValue={{ text: value }}
-        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-        onAccessibilityAction={(event) => {
-          const by = event.nativeEvent.actionName === 'increment' ? 1 : -1;
-          if (by > 0 ? more : less) onStep(by);
-        }}>
-        <Text style={[styles.name, { color: color.text }]}>{value}</Text>
-      </View>
-      {button(1, 'more', more)}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   editor: { gap: tokens.space.lg },
   day: { gap: tokens.space.sm, paddingTop: tokens.space.md, borderTopWidth: tokens.border.hairline },
@@ -423,8 +391,6 @@ const styles = StyleSheet.create({
   move: { gap: tokens.space.xs },
   moveHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.space.sm },
   steppers: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
-  steps: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: tokens.radius.button },
-  stepButton: { minWidth: tokens.size.touch, minHeight: tokens.size.touch, alignItems: 'center', justifyContent: 'center' },
   dim: { opacity: tokens.opacity.dim },
   remove: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, minHeight: tokens.size.touch },
   removeText: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },

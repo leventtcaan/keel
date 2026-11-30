@@ -491,10 +491,10 @@ describe('training days and moves: edited here (ADR-073 #4)', () => {
     await fireEvent.press(await screen.findByRole('button', { name: t('programEditor.addMove') }));
     await fireEvent.changeText(await screen.findByLabelText(t('programEditor.search')), 'Landmine press');
     await fireEvent.press(screen.getByText(t('programEditor.addOwn')));
-    await fireEvent.press(screen.getByRole('button', { name: `${t('ownMove.kind')} ${t('ownMove.kinds.COMPOUND')}` }));
-    await fireEvent.press(screen.getByRole('button', { name: `${t('ownMove.equipment')} ${t('ownMove.equipments.BARBELL')}` }));
-    await fireEvent.press(screen.getByRole('button', { name: `${t('ownMove.unilateral')} ${t('ownMove.no')}` }));
-    await fireEvent.press(screen.getByText(t('ownMove.save')));
+    // ADR-180 #4: the name answers both questions; Continue makes it, the card adds it to the day.
+    await fireEvent.press(screen.getByText(t('addMove.own.continue')));
+    await act(async () => undefined);
+    await fireEvent.press(screen.getByText(t('addMove.toDay', { day: 'Upper' })));
     await act(async () => undefined);
     expect(mockPost).toHaveBeenCalledWith('/v1/custom-exercises', { body: expect.objectContaining({ name: 'Landmine press', kind: 'COMPOUND' }) });
     expect(mockSaved).toHaveBeenCalledWith(expect.objectContaining({ id: 'custom:8a1d' }));
@@ -511,10 +511,9 @@ describe('training days and moves: edited here (ADR-073 #4)', () => {
     await fireEvent.press(await screen.findByRole('button', { name: t('programEditor.addMove') }));
     await fireEvent.changeText(await screen.findByLabelText(t('programEditor.search')), 'Landmine press');
     await fireEvent.press(screen.getByText(t('programEditor.addOwn')));
-    await fireEvent.press(screen.getByRole('button', { name: `${t('ownMove.kind')} ${t('ownMove.kinds.COMPOUND')}` }));
-    await fireEvent.press(screen.getByRole('button', { name: `${t('ownMove.equipment')} ${t('ownMove.equipments.BARBELL')}` }));
-    await fireEvent.press(screen.getByRole('button', { name: `${t('ownMove.unilateral')} ${t('ownMove.no')}` }));
-    await fireEvent.press(screen.getByText(t('ownMove.save')));
+    // ADR-180 #4: the name answers both questions; Continue sends it, and the server refuses.
+    await fireEvent.press(screen.getByText(t('addMove.own.continue')));
+    await act(async () => undefined);
     await act(async () => undefined);
     expect(mockReport).toHaveBeenCalledWith({ name: 'VALIDATION_FAILED' });
     expect(mockSaved).not.toHaveBeenCalled();
@@ -1411,19 +1410,18 @@ describe('walkthrough round 3: Edit program (K-1013)', () => {
     });
   });
 
-  test('the own-move form opened from Add a move: its choices and Back are full touch targets', async () => {
+  test('the own-move questions opened from Add a move: their choices and Back are full touch targets', async () => {
     mockParams = { part: 'moves' };
     editable();
     await show();
     await fireEvent.press(await screen.findByRole('button', { name: t('programEditor.addMove') }));
     await fireEvent.press(screen.getByText(t('programEditor.addOwn')));
-    const chip = screen.getByRole('button', { name: `${t('ownMove.kind')} ${t('ownMove.kinds.COMPOUND')}` });
+    const chip = screen.getByRole('button', { name: `${t('addMove.own.where')} ${t('addMove.own.region.core')}` });
     expect(chip).toHaveStyle({ minHeight: tokens.size.touch, minWidth: tokens.size.touch });
-    await fireEvent.press(screen.getByRole('button', { name: `${t('ownMove.equipment')} ${t('ownMove.equipments.BODYWEIGHT')}` }));
-    expect(screen.getByRole('button', { name: `${t('ownMove.added')} ${t('ownMove.no')}` })).toHaveStyle({ minHeight: tokens.size.touch });
-    expect(screen.getByRole('button', { name: `${t('ownMove.unilateral')} ${t('ownMove.yes')}` })).toHaveStyle({ minHeight: tokens.size.touch });
-    // The page has a Back of its own (a medium button, no minimum height): the form's is the one that has it.
-    const backs = screen.getAllByRole('button', { name: t('ownMove.back') });
+    await fireEvent.press(chip);
+    await fireEvent.press(screen.getByRole('button', { name: `${t('addMove.own.with')} ${t('addMove.own.moveWith.body')}` }));
+    expect(screen.getByRole('button', { name: `${t('addMove.own.with')} ${t('addMove.own.moveWith.machine')}` })).toHaveStyle({ minHeight: tokens.size.touch });
+    const backs = screen.getAllByRole('button', { name: t('addMove.back') });
     expect(backs.filter((b) => (StyleSheet.flatten(b.props.style) as { minHeight?: number } | undefined)?.minHeight === tokens.size.touch)).toHaveLength(1);
   });
 

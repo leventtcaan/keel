@@ -125,8 +125,11 @@ let mockSave: (body: unknown) => Promise<{ data?: unknown; error?: unknown; resp
 const mockPOST = jest.fn(async (_path: string, init: { body: unknown }) => mockSave(init.body));
 let mockDelete: () => Promise<{ response: Response }> = async () => ({ response: new Response(null, { status: 204 }) });
 const mockDELETE = jest.fn(async (_path: string, _init: unknown) => mockDelete());
+// PATCH /v1/program (K-1382 "Add to every <day>"): the program as the server answers it, the day with the move added.
+let mockPatch: (body: Schemas['ProgramEdit']) => Promise<{ data?: unknown; response: Response }> = async () => ({ response: new Response(null, { status: 500 }) });
+const mockPATCH = jest.fn(async (_path: string, init: { body: Schemas['ProgramEdit'] }) => mockPatch(init.body));
 const mockServices = {
-  api: { POST: mockPOST, DELETE: mockDELETE },
+  api: { POST: mockPOST, DELETE: mockDELETE, PATCH: mockPATCH },
   // A set of the session corrected or taken back on the phone (K-972): the store as the phone's.
   // A set corrected or deleted (K-972): the phone's records as setEdits leaves them (its own tests run the real store
   // and queue); `mockEditFails` makes the next change fail as given.
@@ -827,11 +830,49 @@ describe('a move added to the session, outside the plan (K-416)', () => {
   });
   const latName = t('exercises.lat_pulldown.name');
 
+  // K-1382, ADR-180 #4: the card's two scopes. Every time the day comes, the program's day gets the move where it was put.
+  test('"Add to every <day>" sends the day with the move after the one picked, and the session has it as planned', async () => {
+    mockPatch = async (body) => ({
+      data: {
+        ...PROGRAM,
+        days: [{ ...DAY, exercises: body.days[0].exercises.map((e) => ({ ...e, baseSets: e.sets, targetRir: 1 })) }],
+      },
+      response: new Response(null, { status: 200 }),
+    });
+    await show();
+    await more(t('workout.add.open'));
+    await fireEvent.changeText(screen.getByLabelText(t('workout.add.search')), 'lat');
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.add.pick', { name: latName }) }));
+    await fireEvent.press(screen.getByRole('radio', { name: t('addMove.afterPick') }));
+    await fireEvent.press(screen.getByRole('button', { name: t('addMove.atEndAfter', { move: t('exercises.bench_press.name') }) }));
+    await fireEvent.press(screen.getByText(t('addMove.toEvery', { day: t('programDays.upper_a.name') })));
+    await act(async () => undefined);
+    expect(mockPATCH.mock.calls[0][1].body.days[0].exercises.map((e: { exerciseId: string }) => e.exerciseId)).toEqual([
+      'bench_press',
+      'lat_pulldown',
+      'one_arm_dumbbell_row',
+    ]);
+    expect(screen.getByRole('button', { name: new RegExp(`^${latName}, `) })).toBeOnTheScreen();
+  });
+
+  test('an edit that does not go still adds the move for today, and says the program did not change', async () => {
+    mockPatch = async () => ({ response: new Response(null, { status: 500 }) });
+    await show();
+    await more(t('workout.add.open'));
+    await fireEvent.changeText(screen.getByLabelText(t('workout.add.search')), 'lat');
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.add.pick', { name: latName }) }));
+    await fireEvent.press(screen.getByText(t('addMove.toEvery', { day: t('programDays.upper_a.name') })));
+    await act(async () => undefined);
+    expect(screen.getByText(t('addMove.everyFailed'))).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: new RegExp(`^${latName}, `) })).toBeOnTheScreen();
+  });
+
   test('found by name in the catalog, added with one tap, logged like any move — with no reps made up', async () => {
     await show();
     await more(t('workout.add.open'));
     await fireEvent.changeText(screen.getByLabelText(t('workout.add.search')), 'lat');
     await fireEvent.press(screen.getByRole('button', { name: t('workout.add.pick', { name: latName }) }));
+    await fireEvent.press(await screen.findByText(t('addMove.justToday')));
     // K-971: its dot and the card's title.
     expect(screen.getByRole('button', { name: new RegExp(`^${latName}, `) })).toBeOnTheScreen();
     expect(screen.getByText(latName)).toBeOnTheScreen();
@@ -877,6 +918,7 @@ describe('a move added to the session, outside the plan (K-416)', () => {
     await more(t('workout.add.open'));
     await fireEvent.changeText(screen.getByLabelText(t('workout.add.search')), query);
     await fireEvent.press(screen.getByRole('button', { name: t('workout.add.pick', { name }) }));
+    await fireEvent.press(await screen.findByText(t('addMove.justToday')));
   };
   const logTyped = async (load: string, reps: string, button: string) => {
     await toSet(button); // after a set the rest has the screen (K-1207): Ready first, the card is under it
@@ -1030,6 +1072,7 @@ describe("the user's own move (K-416, ADR-035)", () => {
     await more(t('workout.add.open'));
     await fireEvent.changeText(screen.getByLabelText(t('workout.add.search')), 'landmine');
     await fireEvent.press(screen.getByRole('button', { name: t('workout.add.pick', { name: 'Landmine press' }) }));
+    await fireEvent.press(await screen.findByText(t('addMove.justToday')));
     expect(screen.getByRole('button', { name: /^Landmine press, / })).toBeOnTheScreen(); // its dot (K-971)
     expect(screen.getByText('Landmine press')).toBeOnTheScreen(); // the card's title
     expect(screen.queryByText('custom:1')).toBeNull();
@@ -1042,17 +1085,16 @@ describe("the user's own move (K-416, ADR-035)", () => {
   });
 });
 
-describe("creating the user's own move (K-416, ADR-035): the catalog's matches first, the engine's questions asked", () => {
+describe("creating the user's own move (K-1382, ADR-180 #4): the matches first, then two plain questions, then its card", () => {
   const answer = (question: string, choice: string) => fireEvent.press(screen.getByLabelText(`${t(question)} ${choice}`));
   const openCreate = async (name: string) => {
     await more(t('workout.add.open'));
     await fireEvent.changeText(screen.getByLabelText(t('workout.add.search')), name);
     await fireEvent.press(screen.getByRole('button', { name: t('workout.add.create', { name }) }));
   };
-  const answerAll = async () => {
-    await answer('ownMove.kind', t('ownMove.kinds.COMPOUND'));
-    await answer('ownMove.equipment', t('ownMove.equipments.BARBELL'));
-    await answer('ownMove.unilateral', t('ownMove.no'));
+  const cont = () => screen.getByRole('button', { name: t('addMove.own.continue') });
+  const justToday = async () => {
+    await fireEvent.press(await screen.findByText(t('addMove.justToday')));
   };
   const saved = (body: { clientId: string; name: string }) => ({ ...(body as object), id: 'custom:9' });
   beforeEach(() => {
@@ -1063,46 +1105,52 @@ describe("creating the user's own move (K-416, ADR-035): the catalog's matches f
     };
   });
 
-  test("a catalog move that matches the name is offered first, and picking it creates nothing", async () => {
-    const T_BAR = { id: 't_bar_row', nameKey: 'exercises.t_bar_row.name', load: 'EXTERNAL', unilateral: false } as Schemas['Exercise'];
+  test('a catalog move that matches the name is offered first; picking it opens its card and creates nothing', async () => {
+    const T_BAR = { id: 't_bar_row', nameKey: 'exercises.t_bar_row.name', load: 'EXTERNAL', unilateral: false, muscles: ['upper_back'], kind: 'COMPOUND' } as Schemas['Exercise'];
     mockData = { ...mockData, exercises: { state: 'ready', value: [...EXERCISES, T_BAR] } };
     await show();
     await openCreate('Landmine row'); // the T-bar row's other name
-    expect(screen.getByText(t('ownMove.similar'))).toBeOnTheScreen();
+    expect(screen.getByText(t('addMove.own.similar'))).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: t('workout.add.pick', { name: t('exercises.t_bar_row.name') }) }));
+    await justToday();
     expect(mockPOST).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: new RegExp(`^${t('exercises.t_bar_row.name')}, `) })).toBeOnTheScreen(); // its dot (K-971)
-    expect(screen.getByText(t('exercises.t_bar_row.name'))).toBeOnTheScreen(); // the card's title
   });
 
-  test('saved only when every question is answered; then it is in the session by its name, its sets under its id', async () => {
+  test('a name that answers both questions asks none: made with its muscles, then in the session by its name, its sets under its id', async () => {
     await show();
     await openCreate('Landmine press');
-    const save = screen.getByRole('button', { name: t('ownMove.save') });
-    expect(save).toBeDisabled();
-    await answerAll();
-    await fireEvent.press(save);
+    expect(cont()).not.toBeDisabled();
+    await fireEvent.press(cont());
     expect(mockPOST).toHaveBeenCalledWith('/v1/custom-exercises', {
-      body: { clientId: expect.any(String), name: 'Landmine press', kind: 'COMPOUND', load: 'EXTERNAL', equipment: 'BARBELL', unilateral: false },
+      body: {
+        clientId: expect.any(String),
+        name: 'Landmine press',
+        kind: 'COMPOUND',
+        load: 'EXTERNAL',
+        equipment: 'BARBELL',
+        unilateral: false,
+        muscles: ['chest', 'front_delts', 'triceps'],
+      },
     });
+    await justToday();
     expect(await screen.findAllByText('Landmine press')).not.toHaveLength(0);
-    expect(screen.queryByText(t('ownMove.title'))).toBeNull();
+    expect(screen.queryByText(t('addMove.own.title'))).toBeNull();
     await fireEvent.changeText(screen.getByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') })), '30');
     await fireEvent.changeText(screen.getByLabelText(t('workout.repsLabel')), '10');
     await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
     expect(sets().at(-1)?.body).toMatchObject({ exerciseId: 'custom:9' });
   });
 
-  test('the body as the equipment asks whether weight is added', async () => {
+  test('a name that says nothing waits for both answers; your body may carry an added load', async () => {
     await show();
-    await openCreate('Ring dip');
-    await answer('ownMove.kind', t('ownMove.kinds.COMPOUND'));
-    await answer('ownMove.equipment', t('ownMove.equipments.BODYWEIGHT'));
-    await answer('ownMove.unilateral', t('ownMove.no'));
-    expect(screen.getByRole('button', { name: t('ownMove.save') })).toBeDisabled();
-    await answer('ownMove.added', t('ownMove.addedYes'));
-    await fireEvent.press(screen.getByRole('button', { name: t('ownMove.save') }));
-    expect(mockPOST.mock.calls[0][1].body).toMatchObject({ load: 'BODYWEIGHT_PLUS_EXTERNAL', equipment: 'BODYWEIGHT' });
+    await openCreate('Zercher carry');
+    expect(cont()).toBeDisabled();
+    await answer('addMove.own.where', t('addMove.own.region.core'));
+    expect(cont()).toBeDisabled();
+    await answer('addMove.own.with', t('addMove.own.moveWith.body'));
+    await fireEvent.press(cont());
+    expect(mockPOST.mock.calls[0][1].body).toMatchObject({ load: 'BODYWEIGHT_PLUS_EXTERNAL', equipment: 'BODYWEIGHT', kind: 'ISOLATION', muscles: ['abs', 'obliques'] });
   });
 
   test('offline it says a connection is needed, keeps the answers, and a second try is the same move (one clientId)', async () => {
@@ -1117,10 +1165,10 @@ describe("creating the user's own move (K-416, ADR-035): the catalog's matches f
     };
     await show();
     await openCreate('Landmine press');
-    await answerAll();
-    await fireEvent.press(screen.getByRole('button', { name: t('ownMove.save') }));
+    await fireEvent.press(cont());
     expect(await screen.findByText(t('ownMove.offline'))).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: t('ownMove.save') }));
+    await fireEvent.press(cont());
+    await justToday();
     expect(await screen.findAllByText('Landmine press')).not.toHaveLength(0);
     const [a, b] = mockPOST.mock.calls.map(([, init]) => (init.body as { clientId: string }).clientId);
     expect(a).toBe(b);
@@ -1130,8 +1178,9 @@ describe("creating the user's own move (K-416, ADR-035): the catalog's matches f
     await show();
     await openCreate('Landmin');
     await fireEvent.changeText(screen.getByLabelText(t('ownMove.name')), 'Landmine press');
-    await answerAll();
-    await fireEvent.press(screen.getByRole('button', { name: t('ownMove.save') }));
+    await answer('addMove.own.where', t('addMove.own.region.chest'));
+    await answer('addMove.own.with', t('addMove.own.moveWith.free'));
+    await fireEvent.press(cont());
     expect(mockPOST.mock.calls[0][1].body).toMatchObject({ name: 'Landmine press' });
   });
 
@@ -1140,7 +1189,7 @@ describe("creating the user's own move (K-416, ADR-035): the catalog's matches f
     await show();
     await openCreate('Landmine');
     expect(screen.getByRole('button', { name: t('workout.add.pick', { name: 'Landmine press' }) })).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: t('ownMove.back') }));
+    await fireEvent.press(screen.getByRole('button', { name: t('addMove.back') }));
     await fireEvent.changeText(screen.getByLabelText(t('workout.add.search')), 'Bench');
     await fireEvent.press(screen.getByRole('button', { name: t('workout.add.create', { name: 'Bench' }) }));
     expect(screen.queryByRole('button', { name: t('workout.add.pick', { name: 'Bench press' }) })).toBeNull();
@@ -1156,20 +1205,19 @@ describe("creating the user's own move (K-416, ADR-035): the catalog's matches f
     mockSave = async (body) => ({ data: saved(body as { clientId: string; name: string }), response: new Response(null, { status: 201 }) });
     await show();
     await openCreate('Landmine press');
-    await answerAll();
-    await fireEvent.press(screen.getByRole('button', { name: t('ownMove.save') }));
+    await fireEvent.press(cont());
+    await justToday();
     expect(await screen.findAllByText('Landmine press')).not.toHaveLength(0);
     expect(screen.queryByText('custom:9')).toBeNull();
     // Kept on the phone from the server's answer, for the next screen offline.
     expect(mockServices.training.saved).toHaveBeenCalledWith(expect.objectContaining({ id: 'custom:9', name: 'Landmine press' }));
   });
 
-  test('two taps on Save in one frame send it once', async () => {
+  test('two taps on Continue in one frame send it once', async () => {
     await show();
     await openCreate('Landmine press');
-    await answerAll();
     // The handler itself, twice in one step, before a render could disable the button.
-    const press = (screen.getByRole('button', { name: t('ownMove.save') }).props as { onClick: (event: object) => void }).onClick;
+    const press = (cont().props as { onClick: (event: object) => void }).onClick;
     await act(async () => {
       press({ nativeEvent: {} });
       press({ nativeEvent: {} });
@@ -1181,10 +1229,9 @@ describe("creating the user's own move (K-416, ADR-035): the catalog's matches f
     mockSave = async () => ({ error: { code: 'VALIDATION_FAILED' }, response: new Response(null, { status: 400 }) });
     await show();
     await openCreate('Landmine press');
-    await answerAll();
-    await fireEvent.press(screen.getByRole('button', { name: t('ownMove.save') }));
+    await fireEvent.press(cont());
     expect(await screen.findByText(t('ownMove.refused'))).toBeOnTheScreen();
-    expect(screen.getByText(t('ownMove.title'))).toBeOnTheScreen();
+    expect(screen.getByText(t('addMove.own.title'))).toBeOnTheScreen();
   });
 });
 
@@ -1242,6 +1289,7 @@ describe('supersets (K-416, ADR-035): an id on the sets, the partner next, the r
     await more(t('workout.add.open'));
     await fireEvent.changeText(screen.getByLabelText(t('workout.add.search')), 'lat');
     await fireEvent.press(screen.getByRole('button', { name: t('workout.add.pick', { name: t('exercises.lat_pulldown.name') }) }));
+    await fireEvent.press(await screen.findByText(t('addMove.justToday')));
     await openMore();
     expect(screen.queryByRole('button', { name: t('superset.link') })).toBeNull(); // nothing left to pair it with
     expect(screen.queryByRole('button', { name: t('superset.unlink') })).toBeNull(); // and it is in none
@@ -2400,6 +2448,7 @@ describe('Skip set and Skip move (K-972, ADR-075 #5): nothing is sent, no catch-
     await more(t('workout.add.open'));
     await fireEvent.changeText(screen.getByLabelText(t('workout.add.search')), 'lat');
     await fireEvent.press(screen.getByRole('button', { name: t('workout.add.pick', { name: t('exercises.lat_pulldown.name') }) }));
+    await fireEvent.press(await screen.findByText(t('addMove.justToday')));
     await openMore();
     expect(screen.queryByRole('button', { name: t('workout.skipSetLabel') })).toBeNull();
     expect(screen.queryByRole('button', { name: t('workout.skipMoveLabel', { name: 'Lat pulldown' }) })).toBeNull();
@@ -4285,6 +4334,7 @@ describe('the moves swapped away from (K-973, ADR-075 Ek 7, Ek 8)', () => {
     await more(t('workout.add.open'));
     await fireEvent.changeText(screen.getByLabelText(t('workout.add.search')), 'bench');
     await fireEvent.press(screen.getByRole('button', { name: t('workout.add.pick', { name: 'Bench press' }) }));
+    await fireEvent.press(await screen.findByText(t('addMove.justToday')));
     expect(mockLeft).toEqual({ workout: 'w1', left: [] }); // no longer a move left
     await typeAndLog(t('workout.log', { number: 1 }), '60');
     await toSet(t('workout.log', { number: 2 }));
@@ -5006,6 +5056,7 @@ describe('walkthrough round 3: the session (K-1013)', () => {
       await show();
       await more(t('workout.add.open'));
       await fireEvent.press(screen.getByRole('button', { name: t('workout.add.pick', { name: t('exercises.lat_pulldown.name') }) }));
+      await fireEvent.press(await screen.findByText(t('addMove.justToday')));
       expect(await screen.findByRole('button', { name: new RegExp(`^${t('exercises.lat_pulldown.name')}, `) })).toBeOnTheScreen();
     });
   });
@@ -5108,6 +5159,7 @@ describe('the workout screen on the system (K-1047)', () => {
       await more(t('workout.add.open'));
       await fireEvent.changeText(screen.getByLabelText(t('workout.add.search')), 'lat');
       await fireEvent.press(screen.getByRole('button', { name: t('workout.add.pick', { name: t('exercises.lat_pulldown.name') }) }));
+      await fireEvent.press(await screen.findByText(t('addMove.justToday')));
       await openMore();
       const sheet = within(screen.getByTestId('more-sheet'));
       expect(sheet.getByText(t('superset.link'))).toBeOnTheScreen();

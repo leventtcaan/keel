@@ -19,11 +19,13 @@ import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { useReduceMotion } from '@/theme/useReduceMotion';
 
-import { tipsFor } from './demo';
+import { type Planned, suggestion } from './addMove';
+import { AddMoveCard, type Choice, type Scope } from './AddMoveCard';
 import { type Group, type Section, groupsOf, pickerSections, subtitleOf } from './pickerSections';
 import { MoveThumb } from './MoveThumb';
 import { MuscleGlyph } from './MuscleGlyph';
-import { OwnMoveForm, type SaveOutcome } from './OwnMoveForm';
+import type { SaveOutcome } from './OwnMoveForm';
+import { OwnMoveQuestions } from './OwnMoveQuestions';
 import { workoutParams as P } from './params';
 import { exerciseName } from './program';
 import type { EditedDay } from './programEdit';
@@ -43,7 +45,11 @@ type Props = {
   moves: Move[];
   byId: ReadonlyMap<string, Move>;
   makeOwn: (body: Schemas['NewCustomExercise']) => Promise<Move | Exclude<SaveOutcome, 'saved'>>;
-  onAdd: (move: Move) => void;
+  /** Every move of the program: the pattern a move's numbers start from when the day has none of its kind (ADR-180 #4). */
+  program?: Planned[];
+  /** In a session: the scope is asked (every time this day comes, or just today); in the program editor it is the day. */
+  session?: boolean;
+  onAdd: (move: Move, choice: Choice, scope: Scope) => void;
   onClose: () => void;
 };
 
@@ -64,13 +70,14 @@ function titleOf(section: Section): string | null {
   }
 }
 
-export function MovePicker({ day, moves, byId, makeOwn, onAdd, onClose }: Props) {
+export function MovePicker({ day, moves, byId, makeOwn, program = [], session = false, onAdd, onClose }: Props) {
   const { color } = useTheme();
   const reduceMotion = useReduceMotion();
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<Group | null>(null);
   const [equipment, setEquipment] = useState<Equipment | null>(null);
-  const [open, setOpen] = useState<string | null>(null);
+  // The move picked (K-1382): the card with its numbers, place and scope; a move made the user's own goes there too.
+  const [chosen, setChosen] = useState<Move | null>(null);
   const [own, setOwn] = useState(false);
   // The moves the day does not have: what is offered, in the lists and in the own-move form's "Is it one of these?".
   const offered = useMemo(() => {
@@ -83,7 +90,8 @@ export function MovePicker({ day, moves, byId, makeOwn, onAdd, onClose }: Props)
   const save = async (body: Schemas['NewCustomExercise']): Promise<SaveOutcome> => {
     const made = await makeOwn(body);
     if (typeof made === 'string') return made;
-    onAdd(made);
+    setOwn(false);
+    setChosen(made);
     return 'saved';
   };
   const filtered = group !== null || equipment !== null;
@@ -131,45 +139,26 @@ export function MovePicker({ day, moves, byId, makeOwn, onAdd, onClose }: Props)
     </View>
   );
 
+  // A row opens the move's card (K-1382): nothing technical is asked there; the numbers, the place and, in a session, the
+  // scope are set on it. In the program editor the "+" adds it at once, at the end, with the numbers the card would start
+  // from, for someone who knows the name; in a session the scope is asked, so the "+" opens the card too.
+  const planned = day.moves.map(({ exerciseId, sets, reps }) => ({ exerciseId, sets, reps }));
+  const pattern = program.length > 0 ? program : planned;
   const row = (move: Move) => {
     const name = exerciseName(move.id, byId);
-    const range = repsText(P.programNewMoveReps[move.kind]);
-    const expanded = open === move.id;
-    const preview = !expanded ? null : (
-      <View style={styles.preview}>
-        <View style={styles.pills}>
-          {move.muscles.map((m) => (
-            <View key={m} style={[styles.pill, { backgroundColor: color.raise }]}>
-              <Text style={[styles.pillText, { color: color.text }]}>{t(`demo.muscle.${m}`)}</Text>
-            </View>
-          ))}
-          <View style={[styles.pill, { backgroundColor: color.raise }]}>
-            <Text style={[styles.pillText, { color: color.text }]}>{t(`ownMove.equipments.${move.equipment}`)}</Text>
-          </View>
-        </View>
-        {tipsFor(move).map((key) => (
-          <View key={key} style={styles.cue}>
-            <View style={[styles.dot, { backgroundColor: color.accent }]} />
-            <Text style={[styles.cueText, { color: color.text }]}>{t(key)}</Text>
-          </View>
-        ))}
-        <Button
-          label={t('movePicker.add', { day: day.name })}
-          accessibilityLabel={t('movePicker.addLabel', { name, day: day.name })}
-          disabled={full}
-          onPress={() => onAdd(move)}
-        />
-      </View>
-    );
+    const start = suggestion(move.kind, planned, pattern, byId);
+    const range = repsText(start.reps);
+    const quick = () => (session ? setChosen(move) : onAdd(move, { sets: start.sets, reps: start.reps, placement: { after: null } }, 'every'));
     return (
       <View key={move.id} style={[styles.card, { backgroundColor: color.surface }]}>
         <View style={styles.row}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('movePicker.rowLabel', { name, about: subtitleOf(move) })}
-            accessibilityState={{ expanded }}
-            onPress={() => setOpen(expanded ? null : move.id)}
-            style={styles.rowMain}>
+            accessibilityState={{ disabled: full }}
+            disabled={full}
+            onPress={() => setChosen(move)}
+            style={({ pressed }) => [styles.rowMain, pressed && styles.dim]}>
             <MoveThumb equipment={move.equipment} />
             <View style={styles.texts}>
               <Text style={[styles.name, { color: color.text }]}>{name}</Text>
@@ -182,13 +171,12 @@ export function MovePicker({ day, moves, byId, makeOwn, onAdd, onClose }: Props)
             accessibilityLabel={t('programEditor.pickLabel', { name, range })}
             accessibilityState={{ disabled: full }}
             disabled={full}
-            onPress={() => onAdd(move)}
+            onPress={quick}
             hitSlop={tokens.space.xs}
             style={({ pressed }) => [styles.plus, pressed && styles.dim, full && styles.dim]}>
             <Icon name="plus.circle.fill" tone="accent" />
           </Pressable>
         </View>
-        {preview}
       </View>
     );
   };
@@ -218,20 +206,37 @@ export function MovePicker({ day, moves, byId, makeOwn, onAdd, onClose }: Props)
       </View>
     );
 
-  const body = own ? (
-    <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-      <OwnMoveForm
-        name={[...query.trim()].slice(0, P.ownMoveNameMaxChars).join('')}
-        catalog={offered}
-        onPick={(id) => {
-          const move = byId.get(id);
-          if (move !== undefined) onAdd(move);
-        }}
-        onSave={save}
-        onBack={() => setOwn(false)}
-      />
-    </ScrollView>
-  ) : (
+  const body =
+    chosen !== null ? (
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <AddMoveCard
+          move={chosen}
+          dayName={day.name}
+          day={planned}
+          program={pattern}
+          byId={new Map([...byId, [chosen.id, chosen]])}
+          session={session}
+          onAdd={(choice, scope) => onAdd(chosen, choice, scope)}
+          onBack={() => setChosen(null)}
+        />
+      </ScrollView>
+    ) : own ? (
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <OwnMoveQuestions
+          name={[...query.trim()].slice(0, P.ownMoveNameMaxChars).join('')}
+          catalog={offered}
+          onPick={(id) => {
+            const move = byId.get(id);
+            if (move !== undefined) {
+              setOwn(false);
+              setChosen(move);
+            }
+          }}
+          onSave={save}
+          onBack={() => setOwn(false)}
+        />
+      </ScrollView>
+    ) : (
     <>
       <View style={styles.top}>
         <View style={[styles.search, { backgroundColor: color.surface, borderColor: color.edge }]}>
@@ -261,7 +266,7 @@ export function MovePicker({ day, moves, byId, makeOwn, onAdd, onClose }: Props)
     <Modal animationType={reduceMotion ? 'none' : 'slide'} presentationStyle="pageSheet" onRequestClose={onClose}>
       <SafeAreaView style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
         <ModalClose title={t('programEditor.addMove')} label={t('programEditor.close')} onPress={onClose} />
-        <Text style={[styles.to, { color: color.textSecondary }]}>{t('programEditor.sheetTo', { day: day.name, sets: P.programNewMoveSets })}</Text>
+        <Text style={[styles.to, { color: color.textSecondary }]}>{t('addMove.to', { day: day.name })}</Text>
         {body}
       </SafeAreaView>
     </Modal>
@@ -288,13 +293,6 @@ const styles = StyleSheet.create({
   texts: { flex: 1, gap: tokens.space.xs },
   name: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
   sub: { fontSize: tokens.type.bodySmall },
-  plus: { minWidth: tokens.size.touch, minHeight: tokens.size.touch, alignItems: 'center', justifyContent: 'center' },
   dim: { opacity: tokens.opacity.dim },
-  preview: { gap: tokens.space.sm, padding: tokens.space.md, paddingTop: tokens.space.xs },
-  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
-  pill: { borderRadius: tokens.radius.chip, paddingHorizontal: tokens.space.md, paddingVertical: tokens.space.xs },
-  pillText: { fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.semibold },
-  cue: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
-  cueText: { flex: 1, fontSize: tokens.type.bodySmall },
-  dot: { width: tokens.size.swatch, height: tokens.size.swatch, borderRadius: tokens.size.swatch / 2 },
+  plus: { minWidth: tokens.size.touch, minHeight: tokens.size.touch, alignItems: 'center', justifyContent: 'center' },
 });

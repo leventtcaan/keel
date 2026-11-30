@@ -5262,6 +5262,51 @@
     "judgeTitle": "{days} gün üzerinden değerlendirilir",
     "judgeNote": "Çizginin tamamı. İçindeki düz haftalar normaldir."
   },
+  "addMove": {
+    "why": {
+      "day": "{sets} × {reps}: bugünkü diğer {kind} gibi.",
+      "program": "{sets} × {reps}: programındaki diğer {kind} gibi.",
+      "start": "{sets} × {reps}: {kind} genelde böyle başlar."
+    },
+    "kinds": { "COMPOUND": "büyük hareketlerin", "ISOLATION": "tek eklem hareketlerin" },
+    "sets": "Set",
+    "fewest": "En az tekrar",
+    "most": "En çok tekrar",
+    "placeTitle": "Nereye gelsin",
+    "atEnd": "Sona",
+    "atEndAfter": "{move} sonrasına",
+    "afterPick": "Başka bir hareketin ardına",
+    "toEvery": "Her {day} gününe ekle",
+    "justToday": "Yalnız bugün",
+    "toDay": "{day} gününe ekle",
+    "to": "{day} gününe. Sayılar programından başlar; sonra değiştirebilirsin.",
+    "back": "Listeye dön",
+    "everyFailed": "Bugüne eklendi. Programın değişemedi: Düzenle'den tekrar dene.",
+    "own": {
+      "title": "Yeni hareket",
+      "where": "Nerede hissediyorsun?",
+      "with": "Ne hareket ettiriyorsun?",
+      "region": {
+        "chest": "Göğüs",
+        "back": "Sırt",
+        "shoulders": "Omuz",
+        "biceps": "Biseps",
+        "triceps": "Triseps",
+        "quads": "Ön bacak",
+        "hamstrings": "Arka bacak",
+        "glutes": "Kalça",
+        "calves": "Baldır",
+        "core": "Karın ve gövde"
+      },
+      "moveWith": { "machine": "Makine ya da kablo", "free": "Serbest ağırlık", "body": "Vücudun" },
+      "worked": "Gelişim'de {muscle} için sayılır. {equipment}, {joints}, {sides}.",
+      "joints": { "COMPOUND": "birden çok eklem", "ISOLATION": "tek eklem" },
+      "sides": { "both": "iki taraf birlikte", "one": "tek taraf" },
+      "change": "Değiştir",
+      "continue": "Devam",
+      "similar": "Bunlardan biri mi?"
+    }
+  },
   "movePicker": {
     "subtitle": "{muscle} · {equipment}",
     "group": {
