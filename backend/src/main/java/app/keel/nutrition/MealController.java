@@ -93,29 +93,31 @@ class MealController {
         // A replay answers with what was stored (ADR-024), before anything is estimated or looked up again: the meal it
         // repeated may be gone, or a food row changed, since the first send (K-209 review).
         Optional<MealStore.Meal> replayed = store.findByClient(account, meal.clientId());
+        Optional<String> language = FoodRegion.language(acceptLanguage);
         if (replayed.isPresent()) {
-            return ResponseEntity.ok(view(replayed.get()));
+            return ResponseEntity.ok(view(replayed.get(), language));
         }
         List<FoodEstimator.EstimatedItem> items = meal.items() != null
-                ? estimator.estimate(account, meal.items(), FoodRegion.language(acceptLanguage)).items()
+                ? estimator.estimate(account, meal.items(), language).items()
                 // "Same as yesterday": the earlier meal's items as they were logged — only the user's own meals.
                 : store.find(account, meal.repeatOf()).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND)).items();
         LocalDate day = meal.eatenAt().atZone(zoneOf(account)).toLocalDate();
         MealStore.Stored stored = store.log(account, meal.clientId(), meal.eatenAt(), day, meal.slot(), items);
-        return ResponseEntity.status(stored.created() ? HttpStatus.CREATED : HttpStatus.OK).body(view(stored.meal()));
+        return ResponseEntity.status(stored.created() ? HttpStatus.CREATED : HttpStatus.OK).body(view(stored.meal(), language));
     }
 
     /** One day (`day`), or a range of days (`from` to `to`, both included, at most max-meal-range-days). */
     @GetMapping("/v1/meals")
     List<Meal> day(AccountId account, @RequestParam(required = false) LocalDate day, @RequestParam(required = false) LocalDate from,
-            @RequestParam(required = false) LocalDate to) {
+            @RequestParam(required = false) LocalDate to, @RequestHeader(name = HttpHeaders.ACCEPT_LANGUAGE, required = false) String acceptLanguage) {
         consent.require(account, ConsentKind.HEALTH_DATA);
+        Optional<String> language = FoodRegion.language(acceptLanguage);
         if (day != null) {
             require(from == null && to == null && api.day(day));
-            return store.day(account, day).stream().map(MealController::view).toList();
+            return views(store.day(account, day), language);
         }
         requireRange(from, to);
-        return store.days(account, from, to).stream().map(MealController::view).toList();
+        return views(store.days(account, from, to), language);
     }
 
     /** The days with a meal in a range, oldest first, with the day's eaten ranges: the day strip and the past days (K-1063). */
@@ -148,7 +150,7 @@ class MealController {
                 : Optional.of(estimator.estimate(account, change.items(), FoodRegion.language(acceptLanguage)).items());
         Optional<LocalDate> day = Optional.ofNullable(change.eatenAt()).map(at -> at.atZone(zoneOf(account)).toLocalDate());
         return store.update(account, id, items, Optional.ofNullable(change.slot()), Optional.ofNullable(change.eatenAt()), day)
-                .map(MealController::view).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+                .map(meal -> view(meal, FoodRegion.language(acceptLanguage))).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
     }
 
     @DeleteMapping("/v1/meals/{id}")
@@ -271,10 +273,24 @@ class MealController {
         return profiles.of(account).map(ProfileFacts::timeZone).orElse(ZoneOffset.UTC);
     }
 
-    private static Meal view(MealStore.Meal meal) {
+    /**
+     * Meals with their items named in the request's language where the names file has a name (K-1341): an item keeps the name it was logged
+     * with, so a meal logged in English, or before the names file, would otherwise read in English to a Turkish user. One read for all.
+     */
+    private List<Meal> views(List<MealStore.Meal> meals, Optional<String> language) {
+        java.util.Map<String, String> names = estimator.names(meals.stream().flatMap(meal -> meal.items().stream()).map(FoodEstimator.EstimatedItem::foodId)
+                .distinct().toList(), language);
+        return meals.stream().map(meal -> view(meal, names)).toList();
+    }
+
+    private Meal view(MealStore.Meal meal, Optional<String> language) {
+        return views(List.of(meal), language).getFirst();
+    }
+
+    private static Meal view(MealStore.Meal meal, java.util.Map<String, String> names) {
         FoodRanges.Nutrients total = FoodRanges.total(meal.items().stream().map(FoodEstimator.EstimatedItem::nutrients).toList());
-        return new Meal(meal.id(), meal.clientId(), meal.eatenAt(), meal.slot(), meal.items(), total.kcal(), total.proteinG(), total.carbsG(),
-                total.fatG());
+        return new Meal(meal.id(), meal.clientId(), meal.eatenAt(), meal.slot(), FoodEstimator.named(meal.items(), names), total.kcal(), total.proteinG(),
+                total.carbsG(), total.fatG());
     }
 
     private static void require(boolean valid) {

@@ -2,9 +2,12 @@ package app.keel.nutrition;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import app.keel.consent.ConsentTextVersions;
 import app.keel.identity.TestSessions;
 import app.keel.persistence.PostgresTestConfiguration;
 import app.keel.shared.AccountId;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -122,6 +125,33 @@ class FoodNamesSearchTests {
             assertThat(result).hasStatusOk();
             List<Map<String, Object>> items = (List<Map<String, Object>>) JSON.readValue(result.getResponse().getContentAsString(), Map.class).get("items");
             assertThat(items.getFirst()).as(language[0]).containsEntry("name", language[1]);
+        }
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void aMealLoggedInOneLanguageIsReadInTheRequestsLanguage() throws Exception {
+        // Walk-through of 30 Nov (K-1341): a meal logged before the names file, or in English, kept its stored name ("Honey"), and a Turkish
+        // user read it in English in the day, "Same as yesterday" and the tray. The meal is named again in the request's language.
+        AccountId account = account();
+        assertThat(mvc.put().uri("/v1/consents/HEALTH_DATA").header("Authorization", TestSessions.bearer(context, account))
+                .contentType(MediaType.APPLICATION_JSON).content(JSON.writeValueAsString(Map.of("textVersion", ConsentTextVersions.HEALTH_DATA)))
+                .exchange()).hasStatusOk();
+        LocalDate today = LocalDate.now(ZoneOffset.UTC);
+        String meal = JSON.writeValueAsString(Map.of("clientId", UUID.randomUUID().toString(), "eatenAt", today.atTime(12, 0).toInstant(ZoneOffset.UTC).toString(),
+                "slot", "LUNCH", "items", List.of(Map.of("foodId", MINE + "honey", "amount", Map.of("quantity", 20, "unit", "g", "certainty", "ESTIMATED")))));
+        var logged = mvc.post().uri("/v1/meals").header("Authorization", TestSessions.bearer(context, account)).header("Accept-Language", "en-US")
+                .contentType(MediaType.APPLICATION_JSON).content(meal).exchange();
+        assertThat(logged).hasStatus(201);
+
+        for (String[] language : new String[][] {{"tr-TR", "Bal"}, {"en-US", "Honey"}}) {
+            for (String uri : List.of("/v1/meals?day=" + today, "/v1/meals?from=" + today + "&to=" + today)) {
+                var read = mvc.get().uri(uri).header("Authorization", TestSessions.bearer(context, account)).header("Accept-Language", language[0]).exchange();
+                assertThat(read).hasStatusOk();
+                List<Map<String, Object>> meals = JSON.readValue(read.getResponse().getContentAsString(), List.class);
+                List<Map<String, Object>> items = (List<Map<String, Object>>) meals.getFirst().get("items");
+                assertThat(items.getFirst()).as(language[0] + " " + uri).containsEntry("name", language[1]);
+            }
         }
     }
 

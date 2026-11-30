@@ -103,12 +103,24 @@ class FoodEstimator {
      */
     Estimate estimate(AccountId account, List<ItemRequest> requested, java.util.Optional<String> language) {
         Estimate estimate = estimate(account, requested);
-        java.util.Map<String, String> names = foods.names(estimate.items().stream().map(EstimatedItem::foodId).toList(), language);
+        return new Estimate(named(estimate.items(), names(estimate.items().stream().map(EstimatedItem::foodId).toList(), language)), estimate.total(),
+                estimate.question());
+    }
+
+    /** The names file's names in {@code language} by food id (K-1287); none for a food it does not hold, nor without a language. */
+    java.util.Map<String, String> names(java.util.Collection<String> foodIds, java.util.Optional<String> language) {
+        return foods.names(foodIds, language);
+    }
+
+    /**
+     * Items named from {@code names}, the others as they are (K-1341): a meal logged in another language, or before the names file, is read in
+     * the request's; only the label changes, never an amount or a number.
+     */
+    static List<EstimatedItem> named(List<EstimatedItem> items, java.util.Map<String, String> names) {
         if (names.isEmpty()) {
-            return estimate;
+            return items;
         }
-        return new Estimate(estimate.items().stream().map(item -> names.containsKey(item.foodId()) ? item.named(names.get(item.foodId())) : item).toList(),
-                estimate.total(), estimate.question());
+        return items.stream().map(item -> names.containsKey(item.foodId()) ? item.named(names.get(item.foodId())) : item).toList();
     }
 
     Estimate estimate(AccountId account, List<ItemRequest> requested) {
