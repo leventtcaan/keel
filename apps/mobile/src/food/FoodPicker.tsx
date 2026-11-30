@@ -250,12 +250,21 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
   // A search that did not work (no connection, the server's error): one press tries the same words again, and Quick add stays, since it
   // is kept on the phone and needs no search (walk-through of 30 Nov: the screen was a line of text and nothing to press).
   const unreached = !full && (found.state === 'failed' || found.state === 'serverError');
-  const retry = unreached ? (
-    <View style={styles.links} testID="search-retry">
-      <Button label={t('meal.search.retry')} variant="secondary" size="sm" onPress={searchNow} />
-      {quickLink}
-    </View>
-  ) : null;
+  // A barcode not looked up (no connection): the scan again, one press, and Quick add beside it, as for a search.
+  const unscanned = !full && found.state === 'barcodeFailed';
+  // Built outside the JSX children (the raw-text guard reads them).
+  const again = unreached ? (
+    <Button label={t('meal.search.retry')} variant="secondary" size="sm" onPress={searchNow} />
+  ) : (
+    <Button label={t('meal.barcode.scanAgain')} variant="secondary" size="sm" onPress={() => setScanning(true)} />
+  );
+  const retry =
+    unreached || unscanned ? (
+      <View style={styles.links} testID="search-retry">
+        {again}
+        {quickLink}
+      </View>
+    ) : null;
   const idleView = found.state === 'idle' && !full ? idle : null;
   const scanner = scanning ? <BarcodeScanner onCode={(gtin) => void lookUpBarcode(gtin)} onClose={() => setScanning(false)} /> : null;
   if (creating !== null) {

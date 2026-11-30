@@ -194,6 +194,13 @@ describe('less on the page', () => {
     expect(within(screen.getByTestId('food-links')).getByRole('button', { name: t('meal.own.open') })).toBeOnTheScreen();
   });
 
+  test('Create food opens with the keyboard on the name: the one field that must be written first (walk-through of 30 Nov)', async () => {
+    await show();
+    await act(async () => fireEvent.press(within(screen.getByTestId('food-links')).getByRole('button', { name: t('meal.own.open') })));
+    expect(screen.getByLabelText(t('meal.own.name')).props.autoFocus).toBe(true);
+    expect(screen.getByLabelText(t('meal.own.kcal')).props.autoFocus).toBe(false);
+  });
+
   test('a food row\'s macros are letters and grams, without a coloured mark', async () => {
     await show();
     const row = screen.getByTestId(`usual-${RICE.foodId}`);
