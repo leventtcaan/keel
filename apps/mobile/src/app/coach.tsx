@@ -341,7 +341,7 @@ function Bubble({
   if (message.from === 'user') {
     // The user's own words may be kept by the coach, only when they say so (ADR-092 #3); a chip's words are the app's, not theirs.
     const said = kept === undefined ? null : <Text style={[styles.small, { color: color.muted }]}>{t(REMEMBER_WORDS[kept])}</Text>;
-    const way = message.typed !== true || kept === 'saved' ? null : <Button label={t('coach.remember')} variant="ghost" size="sm" onPress={onRemember} />;
+    const way = message.typed !== true || kept === 'saved' ? null : <Button label={t('coach.remember')} variant="secondary" size="sm" onPress={onRemember} />;
     return (
       <View style={styles.userSide}>
         <View testID="user-bubble" style={[styles.user, { backgroundColor: color.accent }]}>
@@ -362,7 +362,7 @@ function Bubble({
         <CoachWords>
           <Text style={[styles.text, { color: color.textSecondary }]}>{t(wordsOf(message.problem, message.mode, problem.words))}</Text>
         </CoachWords>
-        <Button label={t(problem.way)} variant="ghost" size="sm" onPress={go} />
+        <Button label={t(problem.way)} variant="secondary" size="sm" onPress={go} />
       </View>
     );
   }
@@ -402,7 +402,7 @@ function MealSaid({ draft }: { draft: Schemas['MealDraft'] }) {
         <CoachWords>
           <Text style={[styles.text, { color: color.text }]}>{t('coach.meal.unread')}</Text>
         </CoachWords>
-        <Button label={t('coach.meal.byName')} variant="ghost" size="sm" onPress={() => router.push('/meal')} />
+        <Button label={t('coach.meal.byName')} variant="secondary" size="sm" onPress={() => router.push('/meal')} />
       </View>
     );
   }
@@ -425,7 +425,7 @@ function MealSaid({ draft }: { draft: Schemas['MealDraft'] }) {
 /** Nothing to hand over: the meal screen, by name. */
 function ByName({ shown }: { shown: boolean }) {
   if (!shown) return null;
-  return <Button label={t('coach.meal.byName')} variant="ghost" size="sm" onPress={() => router.push('/meal')} />;
+  return <Button label={t('coach.meal.byName')} variant="secondary" size="sm" onPress={() => router.push('/meal')} />;
 }
 
 /** A message's small heading (the week's note). */
@@ -438,7 +438,7 @@ function Heading({ words }: { words: string | undefined }) {
 /** A way on from an answer: today's session, on its program day (as Train opens it). */
 function WayOn({ open }: { open: Said['open'] }) {
   if (open === undefined) return null;
-  return <Button label={t(open.key)} variant="ghost" size="sm" onPress={() => router.push({ pathname: '/workout', params: { day: open.day } })} />;
+  return <Button label={t(open.key)} variant="secondary" size="sm" onPress={() => router.push({ pathname: '/workout', params: { day: open.day } })} />;
 }
 
 /**

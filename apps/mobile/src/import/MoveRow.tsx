@@ -127,7 +127,7 @@ function Offers({ file, ids, byId, onPick }: { file: string; ids: string[]; byId
 
 function PickButton({ file, id, byId, onPick }: { file: string; id: string; byId: ReadonlyMap<string, Move>; onPick: (id: string) => void }) {
   const move = exerciseName(id, byId);
-  return <Button label={move} accessibilityLabel={t('import.pickLabel', { move, file })} variant="ghost" size="sm" onPress={() => onPick(id)} />;
+  return <Button label={move} accessibilityLabel={t('import.pickLabel', { move, file })} variant="secondary" size="sm" onPress={() => onPick(id)} />;
 }
 
 function Search(props: {
@@ -154,18 +154,18 @@ function Search(props: {
 function Actions(props: { file: string; chosen: string | null; searching: boolean; onOther: () => void; onOwn: () => void; onSkip: () => void }) {
   const skip =
     props.chosen === null ? null : (
-      <Button label={t('import.skip')} accessibilityLabel={t('import.skipLabel', { file: props.file })} variant="ghost" size="sm" onPress={props.onSkip} />
+      <Button label={t('import.skip')} accessibilityLabel={t('import.skipLabel', { file: props.file })} variant="secondary" size="sm" onPress={props.onSkip} />
     );
   return (
     <View style={styles.buttons}>
       <Button
         label={t(props.searching ? 'import.back' : 'import.other')}
         accessibilityLabel={props.searching ? undefined : t('import.otherLabel', { file: props.file })}
-        variant="ghost"
+        variant="secondary"
         size="sm"
         onPress={props.onOther}
       />
-      <Button label={t('import.own')} accessibilityLabel={t('import.ownLabel', { file: props.file })} variant="ghost" size="sm" onPress={props.onOwn} />
+      <Button label={t('import.own')} accessibilityLabel={t('import.ownLabel', { file: props.file })} variant="secondary" size="sm" onPress={props.onOwn} />
       {skip}
     </View>
   );

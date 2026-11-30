@@ -103,7 +103,7 @@ export function EditSet({ move, set, number, gym, onSave, onDelete, onClose, pro
       )}
       <View style={styles.actions}>
         <View style={styles.grow}>
-          <Button label={t('workout.edit.delete')} variant="ghost" onPress={onDelete} disabled={busy} />
+          <Button label={t('workout.edit.delete')} variant="secondary" onPress={onDelete} disabled={busy} />
         </View>
         <View style={styles.grow}>
           <Button label={t('workout.edit.done')} onPress={done} disabled={busy || parsed === null} />

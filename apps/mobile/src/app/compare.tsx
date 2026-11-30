@@ -234,7 +234,7 @@ export default function CompareScreen() {
         {body}
         {more}
         <Text style={[styles.small, { color: color.muted }]}>{t('compare.onPhone')}</Text>
-        <Button label={t('compare.close')} variant="ghost" size="sm" onPress={() => router.back()} />
+        <Button label={t('compare.close')} variant="secondary" size="sm" onPress={() => router.back()} />
       </ScrollView>
     </SafeAreaView>
   );

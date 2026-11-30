@@ -115,7 +115,7 @@ export function CoachSettings() {
       <Text style={[styles.text, { color: color.textSecondary }]}>{t('consent.third_party_ai.body', { provider: offer.provider })}</Text>
     );
   const consentWay = granted ? (
-    <Button label={t('settings.coach.withdraw')} variant="ghost" size="sm" onPress={() => void withdraw()} disabled={busy} />
+    <Button label={t('settings.coach.withdraw')} variant="secondary" size="sm" onPress={() => void withdraw()} disabled={busy} />
   ) : offer === null ? null : (
     <Button label={t('settings.coach.allow')} size="sm" onPress={() => void allow()} disabled={busy} />
   );
@@ -129,7 +129,7 @@ export function CoachSettings() {
           <Button
             label={t('settings.coach.forget')}
             accessibilityLabel={`${t('settings.coach.forget')}: ${item.text}`}
-            variant="ghost"
+            variant="secondary"
             size="sm"
             onPress={() => void forget(item)}
             disabled={busy}
@@ -146,7 +146,7 @@ export function CoachSettings() {
       <Section title={t('settings.coach.memory')}>{list}</Section>
       <Section title={t('settings.coach.conversation')}>
         <Text style={[styles.text, { color: color.textSecondary }]}>{t('settings.coach.conversationLine')}</Text>
-        <Button label={t('settings.coach.clear')} variant="ghost" size="sm" onPress={() => void clear()} disabled={busy} />
+        <Button label={t('settings.coach.clear')} variant="secondary" size="sm" onPress={() => void clear()} disabled={busy} />
       </Section>
       {outcome === null ? null : <Text style={[styles.text, { color: color.muted }]}>{outcome}</Text>}
       {problem === null ? null : <ProblemText style={[styles.text, { color: color.text }]}>{problem}</ProblemText>}

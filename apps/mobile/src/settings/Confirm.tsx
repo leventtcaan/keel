@@ -36,8 +36,8 @@ export function Confirm({ title, body, confirmLabel, keepLabel, onConfirm, onKee
         </Text>
       ))}
       {aside}
-      <Button label={confirmLabel} variant="warn" onPress={onConfirm} disabled={busy} />
-      <Button label={keepLabel} variant="ghost" onPress={onKeep} disabled={busy} />
+      <Button label={confirmLabel} variant="destructive" onPress={onConfirm} disabled={busy} />
+      <Button label={keepLabel} variant="secondary" onPress={onKeep} disabled={busy} />
     </View>
   );
 }

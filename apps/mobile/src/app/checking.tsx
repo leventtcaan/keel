@@ -51,7 +51,7 @@ export default function CheckingScreen() {
       </View>
       <View style={styles.bottom}>
         {failure !== null && <Button label={t('onboarding.checking.retry')} onPress={retry} />}
-        <Button label={t('onboarding.signOut')} variant="ghost" onPress={() => void signOut()} />
+        <Button label={t('onboarding.signOut')} variant="secondary" onPress={() => void signOut()} />
       </View>
     </SafeAreaView>
   );

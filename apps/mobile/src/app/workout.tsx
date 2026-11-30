@@ -1245,7 +1245,7 @@ function Session() {
   const skippedMove = (
     <View style={[styles.undo, { backgroundColor: color.surface }]}>
       <Text style={[styles.text, styles.grow, { color: color.muted }]}>{t('workout.moveIsSkipped')}</Text>
-      <Button label={t('workout.bringBack')} variant="ghost" size="sm" onPress={bringBack} />
+      <Button label={t('workout.bringBack')} variant="secondary" size="sm" onPress={bringBack} />
     </View>
   );
   const openHowTo = () => router.push({ pathname: '/exercise', params: { exercise: moveId } });
@@ -1429,13 +1429,13 @@ function Session() {
   const cardioChoices =
     cardioMinutes === null || !cardioPending ? null : (
       <>
-        <Button label={t('workout.cardio.done', { minutes: cardioMinutes })} variant={cardioStatus === null ? 'primary' : 'ghost'} onPress={() => void logCardio()} disabled={busy} />
+        <Button label={t('workout.cardio.done', { minutes: cardioMinutes })} variant={cardioStatus === null ? 'primary' : 'secondary'} onPress={() => void logCardio()} disabled={busy} />
         <View style={styles.pair}>
           <View style={styles.grow}>
-            <Button label={t('workout.cardio.later')} variant="ghost" onPress={() => chooseCardio('later')} disabled={busy} />
+            <Button label={t('workout.cardio.later')} variant="secondary" onPress={() => chooseCardio('later')} disabled={busy} />
           </View>
           <View style={styles.grow}>
-            <Button label={t('workout.cardio.skip')} variant="ghost" onPress={() => chooseCardio('skipped')} disabled={busy} />
+            <Button label={t('workout.cardio.skip')} variant="secondary" onPress={() => chooseCardio('skipped')} disabled={busy} />
           </View>
         </View>
       </>
@@ -1443,7 +1443,7 @@ function Session() {
   const cardioDock = (
     <View style={styles.cardioDock}>
       {cardioChoices}
-      <Button label={t('workout.finish')} variant={cardioStatus === null ? 'ghost' : 'primary'} onPress={() => onFinish()} />
+      <Button label={t('workout.finish')} variant={cardioStatus === null ? 'secondary' : 'primary'} onPress={() => onFinish()} />
     </View>
   );
   const dockButton =
@@ -1507,7 +1507,7 @@ function Session() {
         <Pressable accessibilityRole="button" accessibilityLabel={t('workout.undoLabel')} onPress={() => void undoDiscard()} style={styles.link}>
           <Text style={[styles.text, styles.linkText, { color: color.text }]}>{t('workout.undo')}</Text>
         </Pressable>
-        <Button label={t('workout.ending.close')} variant="ghost" onPress={() => router.back()} />
+        <Button label={t('workout.ending.close')} variant="secondary" onPress={() => router.back()} />
       </View>
     </View>
   );
@@ -1590,7 +1590,7 @@ function Session() {
     !addedDone || moveId === undefined ? null : (
       <Button
         label={t('workout.add.oneMore')}
-        variant="ghost"
+        variant="secondary"
         size="sm"
         onPress={() => {
           setMoreSets((before) => ({ ...before, [moveId]: (before[moveId] ?? 0) + 1 }));

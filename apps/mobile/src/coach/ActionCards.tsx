@@ -50,7 +50,7 @@ export function WalkCard({ walk }: { walk: WalkToday }) {
     said === null ? (
       <Button label={t('coach.action.walk.add')} onPress={() => void add()} />
     ) : said === 'off' ? (
-      <Button label={t('coach.action.walk.settings')} variant="ghost" size="sm" onPress={() => router.push('/settings')} />
+      <Button label={t('coach.action.walk.settings')} variant="secondary" size="sm" onPress={() => router.push('/settings')} />
     ) : said === 'failed' ? (
       <Button label={t('coach.action.walk.add')} onPress={() => void add()} />
     ) : null;

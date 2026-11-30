@@ -16,7 +16,8 @@ type Role = 'primary' | 'secondary' | 'text' | 'destructive';
 
 /**
  * `ghost` and `warn` are the names before the roles (K-1041). `ghost` draws as secondary (the outlined pill is gone) and
- * `warn` as destructive (a filled red button is gone). Deprecated: a later task moves the call sites to the roles.
+ * `warn` as destructive (a filled red button is gone). Deprecated: new code uses the role names. Still used by the This week tab and `today/`, `food/` and the Log a meal screen,
+ * onboarding, check-in, subscription, profile editors and the program editor and import, until those move to the roles (K-1355).
  */
 export type ButtonVariant = Role | 'ghost' | 'warn';
 

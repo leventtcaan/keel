@@ -158,8 +158,8 @@ export default function SwapScreen() {
     const ways =
       offered.length === 0 && todayOnly ? (
         <View style={styles.rows}>
-          <Button label={t('swap.skipInstead')} variant="ghost" onPress={() => router.replace({ pathname: '/today-change', params: { day: params.day ?? '' } })} />
-          <Button label={t('swap.backToList')} variant="ghost" onPress={() => setPicked(null)} />
+          <Button label={t('swap.skipInstead')} variant="secondary" onPress={() => router.replace({ pathname: '/today-change', params: { day: params.day ?? '' } })} />
+          <Button label={t('swap.backToList')} variant="secondary" onPress={() => setPicked(null)} />
         </View>
       ) : null;
     body = (
@@ -202,7 +202,7 @@ export default function SwapScreen() {
             {problem}
           </ProblemText>
         )}
-        <Button label={t('swap.close')} variant="ghost" onPress={() => router.back()} />
+        <Button label={t('swap.close')} variant="secondary" onPress={() => router.back()} />
       </ScrollView>
     </SafeAreaView>
   );

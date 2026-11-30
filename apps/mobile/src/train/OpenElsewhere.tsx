@@ -102,20 +102,20 @@ export function OpenElsewhere({ workoutId, onChanged }: Props) {
   const left = step === 'left';
   const choose = step === 'choose';
   const asked = step === 'ask';
-  const keep = <Button label={t('workout.ending.keep')} variant="ghost" size="touch" onPress={() => setStep('choose')} disabled={busy} />;
+  const keep = <Button label={t('workout.ending.keep')} variant="secondary" size="touch" onPress={() => setStep('choose')} disabled={busy} />;
   // Built apart from the return: the choice is one of three faces of the same place.
   const asking = (
     <>
       <Text style={[styles.text, styles.bold, { color: color.text }]}>{t('workout.ending.discardAsk')}</Text>
       <Text style={[styles.small, { color: color.textSecondary }]}>{t('workout.ending.discardNote')}</Text>
       <View style={styles.row}>
-        <Button label={t('workout.ending.confirm')} variant="warn" size="touch" onPress={() => void discard()} disabled={busy} />
+        <Button label={t('workout.ending.confirm')} variant="destructive" size="touch" onPress={() => void discard()} disabled={busy} />
         {keep}
       </View>
     </>
   );
   const laterButton = (
-    <Button label={t('openElsewhere.later')} accessibilityLabel={t('openElsewhere.laterLabel')} variant="ghost" size="touch" onPress={later} disabled={busy} />
+    <Button label={t('openElsewhere.later')} accessibilityLabel={t('openElsewhere.laterLabel')} variant="secondary" size="touch" onPress={later} disabled={busy} />
   );
   const laterNote = <Text style={[styles.small, { color: color.textSecondary }]}>{t('openElsewhere.laterSaid', { hours })}</Text>;
   const choosing = (
@@ -124,7 +124,7 @@ export function OpenElsewhere({ workoutId, onChanged }: Props) {
       <View style={styles.row}>
         <Button label={t('openElsewhere.continue')} accessibilityLabel={t('openElsewhere.continueLabel')} size="touch" onPress={() => void goOn()} disabled={busy} />
         {choose ? laterButton : null}
-        <Button label={t('openElsewhere.discard')} accessibilityLabel={t('openElsewhere.discardLabel')} variant="ghost" size="touch" onPress={ask} disabled={busy} />
+        <Button label={t('openElsewhere.discard')} accessibilityLabel={t('openElsewhere.discardLabel')} variant="secondary" size="touch" onPress={ask} disabled={busy} />
       </View>
     </>
   );

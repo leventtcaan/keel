@@ -58,7 +58,7 @@ export function RemindersOffer() {
   const keptOnlyOn = cue.trim() === '' ? null : <Text style={[styles.note, { color: color.muted }]}>{t('onboarding.reminders.cueKeptOnlyOn')}</Text>;
   const offer =
     shown === 'on' ? null : shown === 'refused' ? (
-      <Button label={t('settings.reminders.openSettings')} variant="ghost" onPress={() => void Linking.openSettings()} />
+      <Button label={t('settings.reminders.openSettings')} variant="secondary" onPress={() => void Linking.openSettings()} />
     ) : (
       <>
         <TextField
@@ -69,7 +69,7 @@ export function RemindersOffer() {
           maxLength={P.cueMaxChars}
         />
         {keptOnlyOn}
-        <Button label={t('settings.reminders.turnOn')} variant="ghost" onPress={() => void turnOn()} disabled={busy} />
+        <Button label={t('settings.reminders.turnOn')} variant="secondary" onPress={() => void turnOn()} disabled={busy} />
       </>
     );
   return (

@@ -58,7 +58,7 @@ export function FinishForm({ moves, named, unclean, onMark, note, onNote, onFini
       ))}
       <TextField label={t('workout.note.session')} value={note} onChangeText={onNote} maxLength={workoutParams.noteMaxChars} multiline />
       <Button label={t(saving ? 'workout.saving' : 'workout.finishNow')} onPress={onFinish} disabled={busy} busy={saving} />
-      <Button label={t('workout.keepGoing')} variant="ghost" onPress={onBack} disabled={busy} />
+      <Button label={t('workout.keepGoing')} variant="secondary" onPress={onBack} disabled={busy} />
     </View>
   );
 }

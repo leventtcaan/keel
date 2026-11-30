@@ -156,9 +156,9 @@ export default function ShareScreen() {
   const dots = stickers.map((s, i) => <View key={s.kind} testID={i === shown ? 'dot-on' : 'dot-off'} style={[styles.dot, { backgroundColor: i === shown ? color.text : color.edge }]} />);
   const photoButton =
     photo === null ? (
-      <Button label={t('share.photo.add')} variant="ghost" disabled={busy} onPress={addPhoto} />
+      <Button label={t('share.photo.add')} variant="secondary" disabled={busy} onPress={addPhoto} />
     ) : (
-      <Button label={t('share.photo.remove')} variant="ghost" disabled={busy} onPress={removePhoto} />
+      <Button label={t('share.photo.remove')} variant="secondary" disabled={busy} onPress={removePhoto} />
     );
   const choice =
     sticker === undefined ? (

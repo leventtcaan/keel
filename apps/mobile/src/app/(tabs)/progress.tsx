@@ -102,7 +102,7 @@ export default function ProgressScreen() {
     const problem = failed ? (
       <View style={styles.note}>
         <Text style={[styles.text, { color: color.textSecondary }]}>{t('progress.failed')}</Text>
-        <Button label={t('progress.retry')} variant="ghost" size="sm" onPress={reload} />
+        <Button label={t('progress.retry')} variant="secondary" size="sm" onPress={reload} />
       </View>
     ) : null;
     const top =

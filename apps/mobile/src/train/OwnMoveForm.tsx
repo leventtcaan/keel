@@ -118,7 +118,7 @@ export function OwnMoveForm({ name: typed, catalog, onPick, onSave, onBack }: Pr
         </ProblemText>
       )}
       <Button label={t('ownMove.save')} onPress={() => void save()} disabled={body === null || busy} />
-      <Button label={t('ownMove.back')} variant="ghost" size="touch" onPress={onBack} disabled={busy} />
+      <Button label={t('ownMove.back')} variant="secondary" size="touch" onPress={onBack} disabled={busy} />
     </View>
   );
 }

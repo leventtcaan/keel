@@ -161,7 +161,7 @@ export default function TodayChangeScreen() {
           {problem}
         </ProblemText>
       )}
-      <Button label={t('todayChange.close')} variant="ghost" onPress={() => router.back()} />
+      <Button label={t('todayChange.close')} variant="secondary" onPress={() => router.back()} />
     </SafeAreaView>
   );
 }
