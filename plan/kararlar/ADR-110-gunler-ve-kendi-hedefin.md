@@ -96,3 +96,16 @@ yeni `daily-targets` ekranı, `settings/YouSection.tsx`, `data/copy/*.json`. ADR
 
 ## Doğrulama
 Kartlar K-1310 (backend), K-1311 (mobil hedefler), K-1312 (mobil günler); testleri kartlarda. Simülatörde önce/sonra Levent'e.
+
+## Ek 2 · Kendi kalori hedefi ilk günden (orkestratör, sahibin tam yetkisiyle, 1 Ara 2026; uygulama agent, K-1415)
+- **Bağlam:** sahip ilk günlerinde ekranda 2.700'ü gördü, 2.200 istedi, değiştiremedi: Ek 1 #2 kalori satırını ilk kontrole kadar kapatıyordu
+  ("Set from your first check-in"). Bu Ek, Ek 1 #2'nin o kısmının yerini alır.
+- **Karar:** kişi kendi kalori sayısını ilk günden yazar. Plan satırı yine erken kurulmaz (ilk hafta mantığı aynen): sayı `decision.own_target.kcal`'da
+  (V74) durur. İlk kontrole kadar motorun başlangıç hedefinin yerine o geçer: yemek bütçesi ve `GET /v1/targets/starting` onu okur. İlk kontrolde
+  ilk plan o sayıdan başlar (`observing_maintenance` = false: kişinin sayısı formülün bakım tahmini değildir, Ek 1 #2), sayı plana geçer ve
+  `own_target.kcal` boşalır; değişiklik defterindeki satır sayesinde "Yours" ve "Suggested" (motorun başlangıç tahmini) planla da doğru kalır.
+  İlk karar bu sayıdan devam eder (#3, "senin sayın, motor devam").
+- **Önerilen:** ilk kontrolden önce motorun başlangıç tahmini (K-114, `InitialTarget`). Tartı yoksa önerilecek sayı da yoktur: satır "Set after your first
+  weigh-in" der, kalori yazmak CONFLICT; protein ve adım yine yazılır.
+- **Değişmeyen:** BMR altı uyarısı (#4) aynen; Back to suggested ilk kontrolden önce kişinin sayısını siler.
+- **K1:** `OwnTargetsApiTests.caloriesBeforeThePlanHasATargetAreAConflict…` bu kararla yeni davranışa taşındı (gevşetmiyor; orkestratörün kararı).

@@ -2185,7 +2185,9 @@ paths:
         `bmrKcal` is accepted (the user's choice, ADR-110 #4); the engine's own calls never go under it. Each change is kept
         with when it was made, so the days before it are judged against the target they had. After an own calorie target, the
         latest call can no longer be undone or kept over (CONFLICT): its plan before would put an older number back over the
-        user's. CONFLICT for calories before the plan has a calorie target. VALIDATION_FAILED outside the bounds of
+        user's. Before the first check-in (no plan yet) the user's calories are the starting target: the food budget and GET
+        /v1/targets/starting read them, and the first plan starts from them, not watched (ADR-110 Ek 2). CONFLICT for calories
+        when there is no number to start from (no plan and no weigh-in). VALIDATION_FAILED outside the bounds of
         data/parameters/targets.yaml (own_target_*). Health data: CONSENT_REQUIRED without the HEALTH_DATA consent.
       requestBody:
         required: true
@@ -2209,8 +2211,9 @@ paths:
       summary: The daily targets page (ADR-110) - each target in force, the engine's suggestion beside it, and whose it is
       description: |
         Calories, protein and steps, each with the number in force, the engine's suggested number and whether the number in
-        force is the user's own. Calories are there once the plan has a calorie target (from the first check-in, with a
-        weigh-in); before that `calories` is absent and only protein and steps can be set. `bmrKcal` is the engine's resting
+        force is the user's own. Calories are there once there is a number to start from: the plan's, or before the first
+        check-in the engine's starting target (suggested) and the user's own beside it (ADR-110 Ek 2); without a plan and without a
+        weigh-in `calories` is absent and only protein and steps can be set. `bmrKcal` is the engine's resting
         energy estimate (the safety floor its own calls never go under, SafetyNet BMR floor) at today's bodyweight. Health data: CONSENT_REQUIRED without the HEALTH_DATA consent. NOT_FOUND without a profile the
         engine can read (no profile, or no weigh-in ever: no protein can be worked out).
       responses:
@@ -2235,8 +2238,9 @@ paths:
       summary: Back to the suggested number for one daily target (ADR-110 Ek 1 #6)
       description: |
         The engine's suggested number is in force again from now (for calories the plan starts again today, as for an own
-        number); kept as a change like any other. Nothing own: nothing changes, 200. CONFLICT for calories before the plan has
-        a calorie target. Health data: CONSENT_REQUIRED without the HEALTH_DATA consent.
+        number; before the first check-in the engine's starting target is the first plan's again); kept as a change like any
+        other. Nothing own: nothing changes, 200. CONFLICT for calories when there is no number to start from (no plan and no
+        weigh-in). Health data: CONSENT_REQUIRED without the HEALTH_DATA consent.
       responses:
         "200":
           description: The daily targets after the change
@@ -6352,7 +6356,7 @@ components:
           type: boolean
     DailyTargets:
       type: object
-      description: The daily targets page (ADR-110); `calories` absent before the plan has a calorie target.
+      description: The daily targets page (ADR-110); `calories` absent while there is no number to start from (no plan and no weigh-in, ADR-110 Ek 2).
       required: [protein, steps, bmrKcal]
       properties:
         calories:
