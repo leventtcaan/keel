@@ -114,8 +114,8 @@ export function Hero({ hero, today, onChanged }: Props) {
       const { decision, declined } = hero;
       const pending = decision.application.state === 'PENDING';
       // The arrow is the block's mark: the whole block opens the call (K-1013), the arrow is not a control of its own, so it
-      // takes no touch target's height, so the arrow is not a 44 pt band over the title. (The prototype's "This week's call"
-      // label is left out: the home first view is held to 40 words, ADR-069 #4.)
+      // takes no touch target's height, so the arrow is not a 44 pt band over the title. Its label, "This week's call", is
+      // back over the call (ADR-111 #1): the call is the screen's hero and the app is named after it.
       const chevron = (
         <View testID="decision-mark" style={styles.chevron}>
           <SymbolView name="chevron.right" size={tokens.type.body} tintColor={color.decisionText} weight="bold" />
@@ -135,7 +135,9 @@ export function Hero({ hero, today, onChanged }: Props) {
       return (
         <DecisionBlock
           testID="hero"
+          hero
           aside={chevron}
+          eyebrow={t('today.call.eyebrow')}
           title={t(labelKey(decision.copyKey))}
           // navigate, not push: a second tap before the screen is up goes to the same one, it stacks no second call.
           onPress={() => router.navigate('/call')}
@@ -164,7 +166,7 @@ export function Hero({ hero, today, onChanged }: Props) {
       const week = hero.weighInWeek;
       const short = week !== undefined && counterOf(week, today).state === 'short';
       return (
-        <DecisionBlock testID="hero" eyebrow={t('thisWeek.hero.start')} title={t('thisWeek.hero.firstWeek')}>
+        <DecisionBlock testID="hero" hero eyebrow={t('thisWeek.hero.start')} title={t('thisWeek.hero.firstWeek')}>
           {week === undefined ? line(t('thisWeek.hero.weighIn')) : <WeighInCounter week={week} today={today} />}
           {short ? foot(t('thisWeek.counter.shortFoot'), null) : call === null ? null : foot(call[0], count(call[1]))}
         </DecisionBlock>

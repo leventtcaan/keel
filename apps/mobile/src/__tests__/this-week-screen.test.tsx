@@ -11,7 +11,7 @@ import type { components } from '@/api/schema';
 import { t } from '@/copy';
 import { GuideProvider } from '@/guide/GuideProvider';
 import { ThemeProvider } from '@/theme/theme';
-import { palettes } from '@/theme/tokens';
+import { palettes, tokens } from '@/theme/tokens';
 import { weekRecordText } from '@/today/week';
 import { lastLine } from '@/train/beforeWorkout';
 import { repCount } from '@/train/reps';
@@ -254,7 +254,7 @@ describe('an ordinary week', () => {
 
   // K-1048: no empty band over the title. The arrow is the block's mark, not a control, so it is the height of its glyph, not of a
   // touch target; the prototype's "This week's call" label is left out to hold the home first view to 40 words (ADR-069 #4).
-  test("the hero's top row is only as tall as the arrow: it reserves no touch target's height, and no empty text is laid out beside it", async () => {
+  test("the hero's top row is only as tall as the arrow: it reserves no touch target's height, and its label is beside it", async () => {
     await show();
     const hero = within(screen.getByTestId('hero'));
     const mark = hero.getByTestId('decision-mark');
@@ -263,10 +263,21 @@ describe('an ordinary week', () => {
     expect(style.minWidth).toBeUndefined();
     // The row holds the arrow and a plain spacer, not an empty label.
     expect(StyleSheet.flatten(mark.parent?.props.style)).toMatchObject({ flexDirection: 'row' });
-    expect(hero.queryByText(t('today.call.eyebrow'))).toBeNull();
+    // K1 (ADR-111 #1, Levent 30 Nov: the call is the screen's hero): "This week's call" is back over the call, beside the arrow.
+    expect(hero.getByText(t('today.call.eyebrow'))).toBeOnTheScreen();
     expect(hero.queryByText('')).toBeNull();
     // The call's label is the block's title, directly under the row.
     expect(hero.getByText(t('decision.stop_load_increase.label'))).toBeOnTheScreen();
+  });
+
+  // ADR-111 #1 (Levent, 30 Nov: "This week's call" had no weight; the app is named after it): the call is the screen's hero, on a ground
+  // of its own (the selection's soft petrol, never the primary button's solid fill), its label above it and its title in the large serif.
+  test("the call is the screen's hero: its own ground, its label, the large serif", async () => {
+    await show();
+    const hero = screen.getByTestId('hero');
+    expect(StyleSheet.flatten(hero.props.style)).toMatchObject({ backgroundColor: palettes.light.accentSoft, borderColor: palettes.light.accent });
+    expect(within(hero).getByText(t('today.call.eyebrow'))).toBeOnTheScreen();
+    expect(within(hero).getByText(t('decision.stop_load_increase.label'))).toHaveStyle({ fontSize: tokens.type.decisionHero });
   });
 
   test('the next call tomorrow and today are said so', async () => {
@@ -1818,6 +1829,19 @@ describe("this week's weigh-ins before the first calls (ADR-089, K-1058, prototy
 // way" are at the foot of this one, whatever the week looks like; the meal stays in Food and the food line, the workout on today's card.
 describe('the doors the "+" held (K-1274)', () => {
   const foot = () => within(screen.getByTestId('week-foot'));
+
+  // ADR-111 #2 (Levent, 30 Nov: two weak text links at the bottom): the weigh-in and "life got in the way" are two tiles side by side, each
+  // with its mark, a touch target as tall as a list row; the same words and the same doors.
+  test('the two everyday actions are tiles side by side, each with its mark', async () => {
+    await show();
+    const weigh = screen.getByTestId('week-action-weigh-in');
+    const life = screen.getByTestId('week-action-life');
+    for (const tile of [weigh, life]) {
+      expect(StyleSheet.flatten(tile.props.style).minHeight).toBeGreaterThanOrEqual(tokens.size.row);
+      expect(within(tile).getByTestId('week-action-mark')).toBeTruthy();
+    }
+    expect(StyleSheet.flatten(screen.getByTestId('week-foot').props.style)).toMatchObject({ flexDirection: 'row' });
+  });
 
   test('there is no "+" on This week', async () => {
     await show();

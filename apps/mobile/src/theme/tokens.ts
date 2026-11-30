@@ -146,6 +146,8 @@ export const tokens = {
   type: {
     screenTitle: 34,
     decisionTitle: 30,
+    /** This week's call as the screen's hero (ADR-111 #1): the title that names the app's one decision. */
+    decisionHero: 36,
     heading: 24,
     /** A group's title on a Settings page (ADR-094 Ek 9): the serif voice, under the page's own title. */
     groupTitle: 20,
