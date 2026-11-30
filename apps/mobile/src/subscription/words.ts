@@ -149,7 +149,29 @@ export function paywallTimeline(
  * The coach also needs the server's model on (`coachOffered`, K-1268).
  */
 export function subscribedLine(coachOffered: boolean, retired: readonly string[] = RETIRED): string {
+  return t(`subscription.subscribed.${opened(coachOffered, retired)}`);
+}
+
+/** What the subscription has open, as the lines name it. */
+function opened(coachOffered: boolean, retired: readonly string[]): 'all' | 'coach' | 'meals' | 'calls' {
   const coach = coachSold(coachOffered, retired);
   const meals = aiLoggingAvailable(retired);
-  return t(`subscription.subscribed.${coach ? (meals ? 'all' : 'coach') : meals ? 'meals' : 'calls'}`);
+  return coach ? (meals ? 'all' : 'coach') : meals ? 'meals' : 'calls';
+}
+
+/**
+ * The same line during the free trial (ADR-101 Ek 2): "Free trial until Oct 11", never "You're subscribed". The end is the server's
+ * (`accessUntil`, from RevenueCat's `period_type` TRIAL).
+ */
+export function trialLine(coachOffered: boolean, until: string, retired: readonly string[] = RETIRED): string {
+  return t(`subscription.trialOn.${opened(coachOffered, retired)}`, { date: dayWords(until) });
+}
+
+/**
+ * What follows the trial: with the plan just bought here, its price as the store gave it; otherwise only the day, since neither the
+ * server nor RevenueCat's customer info gives this phone a price for a subscription already running (ADR-101 Ek 2, K6).
+ */
+export function trialNext(until: string, plan: Pick<Plan, 'period' | 'price'> | null): string {
+  const date = dayWords(until);
+  return plan === null ? t('subscription.trialRenews', { date }) : t(`subscription.trialThen.${plan.period}`, { price: plan.price, date });
 }

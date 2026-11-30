@@ -3552,6 +3552,17 @@
       "meals": "You're subscribed. Your weekly calls and meal reading are on.",
       "calls": "You're subscribed. Your weekly calls are on."
     },
+    "trialOn": {
+      "all": "Free trial until {date}. Your weekly calls, the coach and meal reading are on.",
+      "coach": "Free trial until {date}. Your weekly calls and the coach are on.",
+      "meals": "Free trial until {date}. Your weekly calls and meal reading are on.",
+      "calls": "Free trial until {date}. Your weekly calls are on."
+    },
+    "trialThen": {
+      "annual": "Then {price} a year from {date}, unless you cancel.",
+      "monthly": "Then {price} a month from {date}, unless you cancel."
+    },
+    "trialRenews": "It renews on {date} unless you cancel.",
     "callOpen": "Your call for the week of {date} is open.",
     "seeCall": "See your call",
     "waiting": "The App Store confirmed it. It can take a minute to reach us.",

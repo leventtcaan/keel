@@ -128,7 +128,7 @@ test('bought, and the server sees it: subscribed, and a way back', async () => {
   await show();
   await press(START);
   expect(mockStore.buy).toHaveBeenCalledWith('$rc_annual');
-  expect(screen.getByText(t('subscription.subscribed.coach'))).toBeOnTheScreen();
+  expect(screen.getByText(t('subscription.trialOn.coach', { date: 'Oct 11, 2026' }))).toBeOnTheScreen(); // K1 (ADR-101 Ek 2): a trial is said as one
   await press(t('subscription.close'));
   expect(mockBack).toHaveBeenCalled();
 });
@@ -146,7 +146,7 @@ test('bought, not seen in time: it can take a minute, and looking again asks the
   expect(screen.getByText(t('subscription.waiting'))).toBeOnTheScreen();
   mockAnswers = [ok(TRIAL)];
   await press(t('subscription.lookAgain'));
-  expect(screen.getByText(t('subscription.subscribed.coach'))).toBeOnTheScreen();
+  expect(screen.getByText(t('subscription.trialOn.coach', { date: 'Oct 11, 2026' }))).toBeOnTheScreen(); // K1 (ADR-101 Ek 2): a trial is said as one
   expect(mockStore.buy).toHaveBeenCalledTimes(1);
 });
 
@@ -187,7 +187,7 @@ test('restore: restored and seen is subscribed; nothing seen says so', async () 
   await show();
   await press(t('subscription.restore'));
   expect(mockStore.restore).toHaveBeenCalled();
-  expect(screen.getByText(t('subscription.subscribed.coach'))).toBeOnTheScreen();
+  expect(screen.getByText(t('subscription.trialOn.coach', { date: 'Oct 11, 2026' }))).toBeOnTheScreen(); // K1 (ADR-101 Ek 2): a trial is said as one
 });
 
 test('restore with nothing to restore: says so, the plans stay', async () => {
@@ -200,8 +200,27 @@ test('restore with nothing to restore: says so, the plans stay', async () => {
 test('already subscribed on the server: nothing to sell', async () => {
   mockAnswers = [ok(TRIAL)];
   await show();
-  expect(screen.getByText(t('subscription.subscribed.coach'))).toBeOnTheScreen();
+  expect(screen.getByText(t('subscription.trialOn.coach', { date: 'Oct 11, 2026' }))).toBeOnTheScreen(); // K1 (ADR-101 Ek 2): a trial is said as one
   expect(mockStore.plans).not.toHaveBeenCalled();
+});
+
+// ADR-101 Ek 2: during the free trial the paywall said "You're subscribed". It says the trial, its end, and what follows it.
+test('bought with a trial: the trial until its end, then the plan just bought at its store price; never "You\'re subscribed"', async () => {
+  mockAnswers = [ok(NONE), ok(NONE), ok(TRIAL)];
+  await show();
+  await press(START);
+  expect(screen.getByText(t('subscription.trialOn.coach', { date: 'Oct 11, 2026' }))).toBeOnTheScreen();
+  expect(screen.getByText(t('subscription.trialThen.annual', { price: '$59.99', date: 'Oct 11, 2026' }))).toBeOnTheScreen();
+  expect(screen.queryByText(t('subscription.subscribed.coach'))).toBeNull();
+  expect(screen.queryByText(t('settings.subscription.status.TRIAL', { date: 'Oct 11, 2026' }))).toBeNull();
+});
+
+test('opened during a trial (no plan bought here): the trial and the day it renews, no price the phone does not have', async () => {
+  mockAnswers = [ok(TRIAL)];
+  await show();
+  expect(screen.getByText(t('subscription.trialOn.coach', { date: 'Oct 11, 2026' }))).toBeOnTheScreen();
+  expect(screen.getByText(t('subscription.trialRenews', { date: 'Oct 11, 2026' }))).toBeOnTheScreen();
+  expect(screen.queryByText(/\$/)).toBeNull();
 });
 
 test('already subscribed: the status and the day it renews or ends come from what the server already says (no plan name: it does not carry one)', async () => {

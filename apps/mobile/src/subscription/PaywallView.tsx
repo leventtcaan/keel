@@ -22,10 +22,10 @@ import type { PlanPreview } from '@/subscription/planPreview';
 import { savingPercent } from '@/subscription/saving';
 import type { Plan } from '@/subscription/store';
 import { TrialReminderOffer } from '@/subscription/TrialReminderOffer';
-import { paywallTimeline, paywallWords, planWords, subscribedLine } from '@/subscription/words';
+import { paywallTimeline, paywallWords, planWords, subscribedLine, trialLine, trialNext } from '@/subscription/words';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
-import { localDay, weekdayDate } from '@/today/today';
+import { load, localDay, weekdayDate } from '@/today/today';
 
 /** A line above the button: what came of the last thing tried. */
 type Note = 'pending' | 'purchaseFailed' | 'restoreWaiting' | 'restoreFailed';
@@ -33,7 +33,8 @@ type Step =
   | { at: 'loading' }
   | { at: 'closed'; why: Exclude<Opened['state'], 'plans' | 'subscribed'> }
   | { at: 'plans'; plans: Plan[]; chosen: string; busy: 'buying' | 'restoring' | null; note: Note | null }
-  | { at: 'active'; subscription?: components['schemas']['Subscription'] }
+  /** Seen by the server; with the plan when it was bought on this screen (its price is the store's, ADR-101 Ek 2). */
+  | { at: 'active'; subscription?: components['schemas']['Subscription']; plan?: Plan }
   /** Bought; the server has not seen it yet (ADR-057 D2). */
   | { at: 'waiting'; looking: boolean };
 
@@ -154,7 +155,11 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
     setStep({ at: 'loading' });
     setStep(await opening());
   };
-  const activate = () => setStep({ at: 'active' });
+  // Seen by the server: read once more for what it now keeps (a trial and its end, ADR-101 Ek 2); not read, the line it always had.
+  const activate = async (plan?: Plan) => {
+    const read = await load(() => api.GET('/v1/subscription'));
+    setStep({ at: 'active', ...(read.state === 'ready' ? { subscription: read.value } : {}), ...(plan === undefined ? {} : { plan }) });
+  };
 
   const busy = (on: 'buying' | 'restoring' | null, note: Note | null = null) =>
     setStep((now) => (now.at === 'plans' ? { ...now, busy: on, note } : now));
@@ -165,7 +170,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
     busy('buying');
     try {
       const outcome = await subscribe({ api, store: purchases, wait }, planId);
-      if (outcome === 'active') activate();
+      if (outcome === 'active') await activate(step.at === 'plans' ? step.plans.find((plan) => plan.id === planId) : undefined);
       else if (outcome === 'waiting') setStep({ at: 'waiting', looking: false });
       else busy(null, outcome === 'pending' ? 'pending' : null);
     } catch (error) {
@@ -181,7 +186,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
     running.current = true;
     busy('restoring');
     try {
-      if ((await restorePurchases({ api, store: purchases, wait })) === 'active') activate();
+      if ((await restorePurchases({ api, store: purchases, wait })) === 'active') await activate();
       else busy(null, 'restoreWaiting');
     } catch (error) {
       report({ name: nameOf(error) });
@@ -197,7 +202,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
     running.current = true;
     setClosedRestore({ busy: true, note: null });
     try {
-      if ((await restorePurchases({ api, store: purchases, wait })) === 'active') activate();
+      if ((await restorePurchases({ api, store: purchases, wait })) === 'active') await activate();
       else setClosedRestore({ busy: false, note: 'restoreWaiting' });
     } catch (error) {
       report({ name: nameOf(error) });
@@ -213,7 +218,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
 
   const lookAgain = async () => {
     setStep({ at: 'waiting', looking: true });
-    if (await confirmActive(api, wait)) activate();
+    if (await confirmActive(api, wait)) await activate();
     else setStep({ at: 'waiting', looking: false });
   };
 
@@ -256,13 +261,17 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
   } else if (step.at === 'active') {
     const onward = required ? <Button label={t('subscription.continue')} onPress={() => onActive?.()} /> : null;
     const callIsOpen = readyCall !== null && opened === readyCall.id;
+    // A free trial, with its end: said as one (ADR-101 Ek 2), not as a subscription.
+    const trial = step.subscription?.status === 'TRIAL' && step.subscription.accessUntil !== undefined ? step.subscription.accessUntil : null;
     body = (
       <View style={styles.part}>
-        {text(subscribedLine(coachOffered))}
+        {text(trial === null ? subscribedLine(coachOffered) : trialLine(coachOffered, trial))}
         {callIsOpen && text(t('subscription.callOpen', { date: weekdayDate(readyCall.weekOf) }))}
         {callIsOpen && <Button label={t('subscription.seeCall')} onPress={() => router.back()} />}
         {/* What the server already says of it: the status and the day it renews or ends (as Settings says it). */}
-        {step.subscription?.status !== undefined && text(stateWords(step.subscription), 'textSecondary')}
+        {trial !== null
+          ? text(trialNext(trial, step.plan ?? null), 'textSecondary')
+          : step.subscription?.status !== undefined && text(stateWords(step.subscription), 'textSecondary')}
         <TrialReminderOffer />
         {onward}
       </View>

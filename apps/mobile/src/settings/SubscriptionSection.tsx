@@ -13,7 +13,7 @@ import { coachSold } from '@/food/aiLogging';
 import { useAppServices } from '@/services/ServicesProvider';
 import { restorePurchases, wait } from '@/subscription/paywall';
 import { hasStoreSubscription } from '@/subscription/status';
-import { dayWords } from '@/subscription/words';
+import { dayWords, trialNext } from '@/subscription/words';
 import { load } from '@/today/today';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -139,6 +139,8 @@ export function SubscriptionSection() {
       <ListRow icon="creditcard" label={t('settings.subscription.manage')} accessibilityHint={t('settings.subscription.manageNote')} disabled={busy} onPress={manage} />
     ) : null;
   const plansRow = manageable ? null : <ListRow icon="sparkles" label={t('subscription.seePlans')} navigates onPress={() => router.push('/paywall')} />;
+  // A trial: the day it renews unless cancelled, under its end (ADR-101 Ek 2). No price: this phone has none for it (K6).
+  const trialFooter = subscription.status === 'TRIAL' && subscription.accessUntil !== undefined ? trialNext(subscription.accessUntil, null) : undefined;
   const restoreButton = purchases.available ? <Button label={t('subscription.restore')} variant="text" size="sm" disabled={busy} onPress={restore} /> : null;
   return (
     // The status and what acts on it, then what the subscription opens, a group apart (K-1363: its title sat 8 pt under the
@@ -146,7 +148,7 @@ export function SubscriptionSection() {
     <View style={styles.page}>
       <View style={styles.stack}>
         <ListGroup
-          footer={manageable && !purchases.available ? t('settings.subscription.unavailable') : undefined}
+          footer={manageable && !purchases.available ? t('settings.subscription.unavailable') : trialFooter}
           testID="group-subscription">
           <ListRow icon="star" label={stateWords(subscription)} />
           {manageRow}
