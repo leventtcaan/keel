@@ -699,7 +699,7 @@ class WeeklyReport(unittest.TestCase):
         columns = re.findall(r"\bas (\w+)", output)
         self.assertEqual(columns[:2], ["cohort", "started"])
         self.assertGreater(len(columns), 5)
-        self.assertEqual(output.count("case when g.started >= p.min_cell"), len(columns) - 2, "every figure but the group's size is behind the minimum")
+        self.assertEqual(output.count("case when g.started >= p.min_cell"), len(columns) - 1, "every figure, the group's size too, is behind the minimum")
 
     def test_it_names_no_health_value_and_no_account_in_its_output(self):
         inventory = json.loads((ROOT / "docs/yasal/veri-envanteri.json").read_text())
@@ -712,8 +712,8 @@ class WeeklyReport(unittest.TestCase):
         self.assertEqual(sorted(words & (health_columns - self.TIMES_AND_KEYS)), [])
         output = code[code.rindex(") select "):]  # the statement's own select, after its last with-query
         self.assertNotRegex(output, r"\b(account_id|id)\b", "aggregates only: no row of the output is a person")
-        self.assertIn("group by grouping sets", code)
-        self.assertIn("'total (window)'", self.SQL.read_text())
+        self.assertNotIn("grouping sets", code, "no total row: a hidden week could be read by subtraction (ADR-081 Ek 1)")
+        self.assertNotIn("total (window)", self.SQL.read_text())
 
     def test_what_it_reads_of_a_call_decision_is_only_its_action_type(self):
         text = re.sub(r"--[^\n]*", "", self.SQL.read_text())

@@ -19,7 +19,7 @@ import olcum_raporu as report  # noqa: E402
 ROOT = report.ROOT
 SAMPLE = """#section leading_indicators
 cohort,started,first_call_reached
-total (window),3,
+2026-11-23,under 5,
 #section north_star
 week,people_with_a_real_call
 2026-11-30,
