@@ -607,7 +607,9 @@ paths:
       summary: The meals of one day, or of a range of days
       description: |
         Either `day`, or `from` and `to` (both included, at most 62 days apart; VALIDATION_FAILED otherwise): the phone reads
-        the days it shows, and the times a user usually eats (the meal reminder, ADR-090 #2), from this.
+        the days it shows, and the times a user usually eats (the meal reminder, ADR-090 #2), from this. Each item is
+        read in the language of `Accept-Language` where the names file has a name, whatever name it was logged with (K-1341);
+        the logged and changed meal answers the same way.
       parameters:
         - name: day
           in: query
