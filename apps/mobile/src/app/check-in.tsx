@@ -172,7 +172,7 @@ function Body({ checkIn, picks, onPick, waist, onWaist, onRetry }: BodyProps) {
       return (
         <View style={styles.note}>
           {line('today.consent.body')}
-          <Button label={t('today.consent.open')} variant="ghost" size="sm" onPress={() => openDetail('consent')} />
+          <Button label={t('today.consent.open')} variant="secondary" size="sm" onPress={() => openDetail('consent')} />
         </View>
       );
     case 'none':
@@ -183,7 +183,7 @@ function Body({ checkIn, picks, onPick, waist, onWaist, onRetry }: BodyProps) {
       return (
         <View style={styles.note}>
           {line('checkIn.screen.failed')}
-          <Button label={t('checkIn.screen.retry')} variant="ghost" size="sm" onPress={onRetry} />
+          <Button label={t('checkIn.screen.retry')} variant="secondary" size="sm" onPress={onRetry} />
         </View>
       );
     case 'ready':

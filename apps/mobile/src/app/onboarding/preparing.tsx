@@ -77,7 +77,7 @@ function Preparing() {
           <Button label={t('onboarding.tryAgain')} onPress={() => void prep.run()} />
         )}
         {/* A failure that keeps coming (a resume after a restart too) is not a dead end: as on the checking screen. */}
-        <Button label={t('onboarding.signOut')} variant="ghost" onPress={() => void signOut()} />
+        <Button label={t('onboarding.signOut')} variant="secondary" onPress={() => void signOut()} />
       </View>
     );
   }

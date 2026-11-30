@@ -228,7 +228,7 @@ function Day({ day, matched, moves, byId, pending, onPick, onLeaveOut, onOwnAnsw
           <Button
             label={t('onboarding.programImport.leaveOut')}
             accessibilityLabel={t('onboarding.programImport.leaveOutLabel', { name: move.ownName })}
-            variant="ghost"
+            variant="secondary"
             size="sm"
             onPress={() => onLeaveOut(move.ownName)}
           />
@@ -243,7 +243,7 @@ function Day({ day, matched, moves, byId, pending, onPick, onLeaveOut, onOwnAnsw
               <Button
                 label={t('onboarding.programImport.change')}
                 accessibilityLabel={t('onboarding.programImport.changeLabel', { name: move.ownName })}
-                variant="ghost"
+                variant="secondary"
                 size="sm"
                 onPress={() => onChangeOwn(move.ownName)}
               />

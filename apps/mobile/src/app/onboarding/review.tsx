@@ -141,8 +141,8 @@ export default function ReviewStep() {
       {problem}
     </ProblemText>
   );
-  const retry = review === null && problem !== null ? <Button label={t('onboarding.tryAgain')} variant="ghost" size="sm" onPress={() => void read()} /> : null;
-  const keepToo = picked.length === 0 ? null : <Button label={t('onboarding.review.keep')} variant="ghost" disabled={busy} onPress={keep} />;
+  const retry = review === null && problem !== null ? <Button label={t('onboarding.tryAgain')} variant="secondary" size="sm" onPress={() => void read()} /> : null;
+  const keepToo = picked.length === 0 ? null : <Button label={t('onboarding.review.keep')} variant="secondary" disabled={busy} onPress={keep} />;
   // The review not loaded: the program can still be kept as it is.
   const keepOnly =
     problem === null ? undefined : (

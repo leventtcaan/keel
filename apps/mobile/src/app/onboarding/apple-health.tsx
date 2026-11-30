@@ -77,7 +77,7 @@ export default function AppleHealthStep() {
   const choices = offered ? (
     <>
       <Button label={t('onboarding.appleHealth.connect')} onPress={() => finish(true)} disabled={busy} />
-      <Button label={t('onboarding.appleHealth.notNow')} variant="ghost" onPress={() => finish(false)} disabled={busy} />
+      <Button label={t('onboarding.appleHealth.notNow')} variant="secondary" onPress={() => finish(false)} disabled={busy} />
     </>
   ) : (
     <Button label={t('onboarding.appleHealth.finish')} onPress={() => finish(false)} disabled={busy} />

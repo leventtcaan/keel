@@ -235,7 +235,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
   } else if (step.at === 'closed') {
     // Not in the build (or not set up in it) cannot change by trying again; no connection and a store that failed can.
     const retryable = step.why === 'offline' || step.why === 'failed';
-    const tryAgain = <Button label={t('subscription.tryAgain')} variant="ghost" onPress={() => void open()} />;
+    const tryAgain = <Button label={t('subscription.tryAgain')} variant="secondary" onPress={() => void open()} />;
     body = (
       <View style={styles.part}>
         {text(t(`subscription.${step.why}`))}
@@ -268,7 +268,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
       </View>
     );
   } else if (step.at === 'waiting') {
-    const look = <Button label={t('subscription.lookAgain')} variant="ghost" onPress={() => void lookAgain()} />;
+    const look = <Button label={t('subscription.lookAgain')} variant="secondary" onPress={() => void lookAgain()} />;
     body = (
       <View style={styles.part}>
         {text(t('subscription.waiting'))}
