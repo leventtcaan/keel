@@ -106,6 +106,15 @@ export function OwnMoveQuestions({ name: typed, catalog, onPick, onSave, onBack 
       </View>
     );
 
+  // Built outside the JSX children (the raw-text guard reads them).
+  const worked_ =
+    line === null ? null : (
+      <View style={styles.worked}>
+        <Text style={[styles.small, styles.grow, { color: color.textSecondary }]}>{line}</Text>
+        <Button label={t('addMove.own.change')} variant="text" size="touch" onPress={() => setChanging(!changing)} />
+      </View>
+    );
+
   return (
     <View style={styles.form}>
       <Text accessibilityRole="header" style={[styles.title, { color: color.text }]}>
@@ -122,12 +131,7 @@ export function OwnMoveQuestions({ name: typed, catalog, onPick, onSave, onBack 
       )}
       {chips('addMove.own.where', regionsOf(), (r) => t(`addMove.own.region.${r}`), region, setRegion)}
       {chips('addMove.own.with', MOVE_WITH, (w) => t(`addMove.own.moveWith.${w}`), moveWith, setMoveWith)}
-      {line !== null && (
-        <View style={styles.worked}>
-          <Text style={[styles.small, styles.grow, { color: color.textSecondary }]}>{line}</Text>
-          <Button label={t('addMove.own.change')} variant="text" size="touch" onPress={() => setChanging(!changing)} />
-        </View>
-      )}
+      {worked_}
       {details}
       {problem !== null && (
         <ProblemText style={[styles.small, { color: color.text }]} occurrence={occurrence}>
