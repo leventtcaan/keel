@@ -77,7 +77,7 @@ export function CardioLogged({
   problem: ReactNode;
 }) {
   const { color } = useTheme();
-  const said =
+  const loggedLine =
     record.what === undefined
       ? t('workout.cardio.loggedSaid', { minutes: record.minutes })
       : t('cardio.loggedKind', { kind: t(`cardio.kind.${record.what}`), minutes: record.minutes });
@@ -94,7 +94,7 @@ export function CardioLogged({
         <View style={styles.tile}>
           <Icon name="checkmark.circle.fill" tone="accent" />
         </View>
-        <Text style={[styles.text, styles.bold, styles.grow, { color: color.text }]}>{said}</Text>
+        <Text style={[styles.text, styles.bold, styles.grow, { color: color.text }]}>{loggedLine}</Text>
         {undoButton}
       </View>
       <View style={styles.lines}>
