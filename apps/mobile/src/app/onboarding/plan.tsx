@@ -62,6 +62,8 @@ export default function PlanScreen() {
   const [problem, setProblem, occurrence] = useProblem();
   const leaving = useRef(false);
   const cardioBusy = useRef(false);
+  // A cardio change on its way holds Continue: the plan the paywall reads, and a failure said here, wait for it.
+  const [cardioSending, setCardioSending] = useState(false);
   const [cardioProblem, setCardioProblem, cardioOccurrence] = useProblem();
   // Where the first call stands, for the reminders (K-992): the Monday morning one never rings before the server's day.
   const consented = progress.consented;
@@ -74,10 +76,6 @@ export default function PlanScreen() {
   // read again, as it counts from today. A failure changes nothing here; shown again, it is said again (planSeen.ts).
   const shown = progress.profile !== undefined && progress.program !== undefined && progress.exercises !== undefined;
   const said = progress.planSeen === true;
-  const latest = useRef(progress);
-  useEffect(() => {
-    latest.current = progress;
-  }, [progress]);
   const saying = useRef(false);
   useEffect(() => {
     if (!shown || said || saying.current) return;
@@ -85,7 +83,7 @@ export default function PlanScreen() {
     void sendPlanSeen(api, consented === true, report).then((result) => {
       saying.current = false;
       if (!result.sent) return;
-      setProgress({ ...latest.current, planSeen: true, ...(result.firstCall === undefined ? {} : { firstCall: result.firstCall }) });
+      setProgress((now) => ({ ...now, planSeen: true, ...(result.firstCall === undefined ? {} : { firstCall: result.firstCall }) }));
     });
   }, [api, consented, report, said, setProgress, shown]);
   // Opened before the plan is prepared (a link): it is prepared first.
@@ -107,7 +105,7 @@ export default function PlanScreen() {
   const starting = progress.starting ?? null;
 
   const finish = async () => {
-    if (leaving.current) return;
+    if (leaving.current || cardioBusy.current) return;
     leaving.current = true;
     setBusy(true);
     setProblem(null);
@@ -184,10 +182,12 @@ export default function PlanScreen() {
   const cardioChoice = async (change: () => ReturnType<typeof coachCardio>) => {
     if (cardioBusy.current) return;
     cardioBusy.current = true;
+    setCardioSending(true);
     setCardioProblem(null);
     const answer = await change();
     cardioBusy.current = false;
-    if (answer.kind === 'done') setProgress({ ...latest.current, program: answer.program });
+    setCardioSending(false);
+    if (answer.kind === 'done') setProgress((now) => ({ ...now, program: answer.program }));
     else setCardioProblem(t(answer.kind === 'offline' ? 'cardio.offOffline' : 'cardio.offFailed'));
   };
   const off = cardioOff(program);
@@ -209,6 +209,8 @@ export default function PlanScreen() {
         {cardioProblem}
       </ProblemText>
     );
+  const cardioDose = cardio === undefined ? '' : t('onboarding.plan.cardioDose', { sessions: cardio.sessionsPerWeek, minutes: cardio.minutes });
+  const cardioNote = t(afterLift ? 'onboarding.plan.cardioAfter' : 'onboarding.plan.cardioMixed');
   const cardioFact = off ? (
     <View>
       <PlanFact testID="plan-fact" label={t('onboarding.plan.cardio')} value={t('cardio.offValue')} note={t('cardio.offNote')} />
@@ -217,7 +219,7 @@ export default function PlanScreen() {
     </View>
   ) : cardio === undefined || cardio.sessionsPerWeek === 0 ? null : (
     <View>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('cardio.changePlanLabel')} onPress={askNoCardio} style={styles.cardioRow}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('cardio.changePlanLabel', { dose: cardioDose, note: cardioNote })} onPress={askNoCardio} style={styles.cardioRow}>
         <View style={styles.cardioFact}>
           <PlanFact
             testID="plan-fact"
@@ -283,7 +285,7 @@ export default function PlanScreen() {
             {problem}
           </ProblemText>
         )}
-        <Button label={t('onboarding.continue')} disabled={busy} onPress={() => void finish()} />
+        <Button label={t('onboarding.continue')} disabled={busy || cardioSending} onPress={() => void finish()} />
       </View>
     </SafeAreaView>
   );

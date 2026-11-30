@@ -180,7 +180,8 @@ describe('#ob-plan: the starting call in U3\'s parts (ADR-072 #6)', () => {
   test('cardio is one tap to say no, and one to have back (ADR-200 #2, #7)', async () => {
     await toPlan({ experience: 'NEW' });
     const alert = jest.spyOn(Alert, 'alert').mockImplementation((_title, _body, buttons) => buttons?.find((b) => b.style === 'destructive')?.onPress?.());
-    await press(t('cardio.changePlanLabel'));
+    // The row reads the dose to VoiceOver as well as offering the change.
+    await press(t('cardio.changePlanLabel', { dose: t('onboarding.plan.cardioDose', { sessions: 3, minutes: 30 }), note: t('onboarding.plan.cardioAfter') }));
     expect(alert).toHaveBeenCalledWith(t('cardio.notForMeAsk'), t('cardio.offNote'), expect.any(Array));
     alert.mockRestore();
     expect(mockApi.PUT).toHaveBeenCalledWith('/v1/program/cardio', { body: { minutes: 30, sessions: [] } });
