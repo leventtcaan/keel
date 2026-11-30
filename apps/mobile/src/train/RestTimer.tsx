@@ -59,7 +59,19 @@ const ACTIONS = [{ name: 'increment' }, { name: 'decrement' }];
  * accent is for), and waits: nothing blames a longer rest. A tap on the minus or plus beside it, or a press and hold on the clock, makes this rest 15 seconds shorter or longer
  * (`onAdjust` moves the timer in the background with it); a minus and a plus beside the clock do the same with a tap; a screen reader swipes it up or down. Ending the rest is the screen's Ready.
  */
-export function RestTimer({ since, band, onAdjust }: { since: number; band: RestBand; onAdjust?: (seconds: number) => void }) {
+type Props = {
+  since: number;
+  band: RestBand;
+  onAdjust?: (seconds: number) => void;
+  /**
+   * The rest between two moves (K-1370, ADR-170): one line over the dock's Next instead of the dial, titled with the move it is
+   * before (already translated), so the move just done keeps its card (its sets, its form question, Up next). It counts and is
+   * felt the same; Next is the way past it, as Ready is for the dial.
+   */
+  between?: string;
+};
+
+export function RestTimer({ since, band, onAdjust, between }: Props) {
   const { color } = useTheme();
   const [now, setNow] = useState(() => Date.now());
   // The change the user made to this rest, in seconds: a new rest starts from the band again.
@@ -132,6 +144,27 @@ export function RestTimer({ since, band, onAdjust }: { since: number; band: Rest
         {t('workout.rest.suggested', { band: bandText(band.low + change, band.high + change) })}
       </Text>
     ) : null;
+  if (between !== undefined)
+    return (
+      <Pressable
+        testID="rest-between"
+        accessibilityRole="adjustable"
+        accessibilityLabel={between}
+        accessibilityValue={{ text: time }}
+        accessibilityHint={t('workout.rest.adjustHint')}
+        accessibilityActions={ACTIONS}
+        onAccessibilityAction={spoken}
+        onLongPress={() => setAdjusting(true)}
+        delayLongPress={400}
+        style={[styles.between, { backgroundColor: color.surface }]}>
+        <View style={styles.betweenText}>
+          <Text style={[styles.label, { color: color.text }]}>{between}</Text>
+          {line}
+        </View>
+        <Text style={[styles.betweenTime, { color: over ? color.accent : color.text }]}>{time}</Text>
+        {sheet}
+      </Pressable>
+    );
   return (
     <View testID="rest" accessibilityRole="timer" style={styles.rest}>
       <View style={styles.dial}>
@@ -171,4 +204,7 @@ const styles = StyleSheet.create({
   title: { fontSize: tokens.type.heading, fontWeight: tokens.weight.bold },
   pair: { flexDirection: 'row', gap: tokens.space.sm },
   grow: { flex: 1 },
+  between: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.md, paddingHorizontal: tokens.space.md, paddingVertical: tokens.space.sm, borderRadius: tokens.radius.card },
+  betweenText: { flex: 1, gap: tokens.space.xs },
+  betweenTime: { ...tokens.face.displayBold, fontSize: tokens.type.number, fontVariant: ['tabular-nums'] },
 });

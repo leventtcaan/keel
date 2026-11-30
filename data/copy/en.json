@@ -1000,6 +1000,7 @@
       "upNext": "Up next · Set {number} · {set}",
       "adjustHint": "Press and hold to change the rest",
       "adjustTitle": "Rest",
+      "between": "Rest before {name}",
       "alert": {
         "title": "Rest's up",
         "body": "{min} of rest. Next set when you're ready."

@@ -1411,6 +1411,68 @@ describe('the rest taken is kept on the next set (K-1214)', () => {
   });
 });
 
+// K-1370 (ADR-170, the founder in the gym: the rest counted between sets, not from one move to the next): after a move's last set the rest
+// before the next move counts on one line over Next, in the band of the next move's kind; Next ends it as Ready does, and the next move's
+// first set keeps it as its rest.
+describe('the rest between two moves (K-1370)', () => {
+  const rowName = t('exercises.one_arm_dumbbell_row.name');
+  const rests = () => sets().map((o) => (o.kind === 'set' ? o.body.restSeconds : undefined));
+  const doBench = async () => {
+    await show();
+    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await toSet(t('workout.log', { number: 2 })));
+    await fireEvent.press(await toSet(t('workout.log', { number: 3 })));
+    return within(await screen.findByTestId('rest-between'));
+  };
+
+  test('it is said with the move it is before, counts from the band, and its alert is set; the move done keeps its card', async () => {
+    const between = await doBench();
+    expect(between.getByText(t('workout.rest.between', { name: rowName }))).toBeOnTheScreen();
+    expect(between.getByText('2:00')).toBeOnTheScreen();
+    expect(between.getByText(t('workout.rest.suggested', { band: '2-3 min' }))).toBeOnTheScreen();
+    expect(mockServices.restAlert.start).toHaveBeenLastCalledWith(expect.any(Number), workoutParams.restSecondsMin);
+    expect(screen.getByTestId('form-check')).toBeOnTheScreen(); // the form question of the move done stays
+    expect(within(screen.getByTestId('dock')).getByRole('button', { name: t('workout.next', { name: rowName }) })).toBeOnTheScreen();
+  });
+
+  test("the band is the next move's kind: the user's own value for it", async () => {
+    mockRestChoice = { mode: 'CUSTOM', custom: { COMPOUND: 150, ISOLATION: 60 } };
+    mockData = {
+      ...mockData,
+      exercises: { state: 'ready', value: EXERCISES.map((m) => ({ ...m, kind: m.id === 'bench_press' ? ('COMPOUND' as const) : ('ISOLATION' as const) })) },
+    };
+    const between = await doBench();
+    expect(between.getByText('1:00')).toBeOnTheScreen();
+    expect(mockServices.restAlert.start).toHaveBeenLastCalledWith(expect.any(Number), 60);
+  });
+
+  test("Next ends it, and the next move's first set keeps the seconds from the last set to Next", async () => {
+    jest.useFakeTimers({ advanceTimers: true });
+    try {
+      await doBench();
+      jest.setSystemTime(Date.now() + 150_000);
+      await fireEvent.press(screen.getByRole('button', { name: t('workout.next', { name: rowName }) }));
+      expect(screen.queryByTestId('rest-between')).toBeNull();
+      expect(mockServices.restAlert.stop).toHaveBeenCalled();
+      jest.setSystemTime(Date.now() + 40_000); // setting up the next move is not rest once Next was pressed
+      await fireEvent.changeText(screen.getByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') })), '20');
+      await fireEvent.changeText(screen.getByLabelText(t('workout.repsLabel')), '10');
+      await fireEvent.press(await screen.findByText(t('workout.logSide', { number: 1, side: t('workout.sideName.LEFT') })));
+      expect(rests().at(-1)).toBeCloseTo(150, 0);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  test('a pause ends it, and it does not come back with Resume', async () => {
+    await doBench();
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.pauseLabel') }));
+    expect(screen.queryByTestId('rest-between')).toBeNull();
+    await fireEvent.press(within(screen.getByTestId('session-header')).getByRole('button', { name: t('workout.resumeLabel') }));
+    expect(screen.queryByTestId('rest-between')).toBeNull();
+  });
+});
+
 describe("the rest band and the user's own rest (K-1214)", () => {
   const logFirstSet = async () => {
     await show();
@@ -1821,14 +1883,17 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
     expect(mockServices.restAlert.stop).toHaveBeenCalled();
   });
 
-  test("C4: after a move's last set no rest comes up; Next names the next move, and after the last move, Finish", async () => {
+  // K1 (K-1370, ADR-170): was "no rest comes up after a move's last set" (and the alert after sets 1 and 2 only). The move done keeps its
+  // card and Next; the rest before the next move counts over Next (its own line, not the dial), and after the day's last move none.
+  test("C4: after a move's last set the move keeps its card; Next names the next move, and after the last move, Finish", async () => {
     await show();
     await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
     await fireEvent.press(await toSet(t('workout.log', { number: 2 })));
     await fireEvent.press(await toSet(t('workout.log', { number: 3 })));
     const next = await screen.findByRole('button', { name: t('workout.next', { name: rowName }) });
-    expect(screen.queryByTestId('rest')).toBeNull();
-    expect(mockServices.restAlert.start).toHaveBeenCalledTimes(2); // after sets 1 and 2 only
+    expect(screen.queryByTestId('rest')).toBeNull(); // not the dial: the move done has the screen
+    expect(screen.getByTestId('rest-between')).toBeOnTheScreen();
+    expect(mockServices.restAlert.start).toHaveBeenCalledTimes(3); // after sets 1 and 2, and before the next move
     expect(screen.queryByText(t('workout.log', { number: 1 }))).toBeNull(); // the bench stays on screen, done
     await fireEvent.press(next);
     await typeAndLog(rowSide(1, 'LEFT'));
@@ -1837,6 +1902,7 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
     await typeAndLog(rowSide(2, 'RIGHT'));
     expect(await within(screen.getByTestId('dock')).findByRole('button', { name: t('workout.finish') })).toBeOnTheScreen();
     expect(screen.queryByTestId('rest')).toBeNull();
+    expect(screen.queryByTestId('rest-between')).toBeNull(); // the day's last move: no move left to rest before
   });
 
   test('up next names the move after this one once this one is done (Next is the dock); not during a set, nor between its sets (K-1207)', async () => {
