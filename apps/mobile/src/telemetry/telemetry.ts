@@ -11,6 +11,7 @@ import type { SqlDatabase } from '@/sync/store';
 import type { KeyValue } from '@/units/preference';
 
 import { type CleanError, cleanError } from './clean';
+import { nativeReports } from './nativeDiagnostics';
 import { type TelemetryParams, telemetryParams } from './params';
 import { type QueueRow, openTelemetryQueue } from './queue';
 
@@ -166,6 +167,12 @@ export async function createTelemetry({ db, kv, api, signedIn, build = () => nul
           if (fatal) fatalFile.clear();
         })
         .catch(reportName);
+    },
+
+    /** iOS's own crash and hang reports (MetricKit, K-1434), as JSON strings from the native module: cleaned, then queued. */
+    reportNative(pending: readonly string[]): void {
+      if (!sharing) return;
+      for (const body of nativeReports(pending, params)) void enqueue('error', body).catch(reportName);
     },
 
     /** At start: a fatal error the last run left in its file goes into the queue, and the file is removed. */

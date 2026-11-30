@@ -114,6 +114,16 @@ class ClientTextTests {
     }
 
     @Test
+    void aMetricKitReportFromThePhoneStaysAsItIs() {
+        // K-1434: the phone names a native crash by Apple's constants (data/telemetry/native-codes.json); the server keeps them.
+        assertThat(ClientText.name("NativeCrash")).isEqualTo("NativeCrash");
+        assertThat(ClientText.name("NativeHang")).isEqualTo("NativeHang");
+        assertThat(ClientText.message("EXC_BAD_ACCESS SIGSEGV", 300)).isEqualTo("EXC_BAD_ACCESS SIGSEGV");
+        assertThat(ClientText.message("main thread hang", 300)).isEqualTo("main thread hang");
+        assertThat(ClientText.frame("at native (libsystem_kernel.dylib:0:42)", 200)).isEqualTo("at native (libsystem_kernel.dylib:0:42)");
+    }
+
+    @Test
     void knownCodeStays() {
         assertThat(ClientText.message("JSON.parse() failed in useState for TypeError and Object.keys", 300))
                 .isEqualTo("JSON.parse() failed in useState for TypeError and Object.keys");

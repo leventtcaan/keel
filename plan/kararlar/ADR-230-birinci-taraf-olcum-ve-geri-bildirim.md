@@ -72,7 +72,7 @@ olan ve olmayan) · 4. hafta tutma · kararın işe yarayıp yaramadığı · ku
 11. **Native çökme:** üçüncü taraf (Sentry, Crashlytics, Bugsnag) uygulanmadı (V2). Apple'ın yolu: Xcode Organizer kurulum istemez (paylaşmayı açan
     kullanıcıların native çökmeleri ve takılmaları, EAS derlemesi sembol dosyasını ASC'ye yükler `[doğrulanmadı: EAS'ın dSYM yüklemesi 1.0.2
     derlemesinde Organizer'da sembollü satırla kontrol edilecek]`). **MetricKit** (MXMetricManager, iOS 14+ çökme teşhisi) kendi yerel modülümüzle,
-    yükü yalnız kendi sunucumuza: K-1434 (ayrı PR; native, yeni derleme ister).
+    yükü yalnız kendi sunucumuza: K-1434 (`modules/metric-diagnostics`, 1 Ara; native, yeni derleme ister).
 12. **Rapor:** `tools/olcum_raporu.py` SSH ile salt okunur oturumda iki SQL'i (`deploy/weekly-report.sql`, `deploy/product-report.sql`) koşar,
     **tek Markdown sayfa** yazar; varsayılan yer depo dışı (`~/Documents/LeventOS/keel-olcum/<gün>.md`), depo içine yazmayı reddeder (repo public).
     5'ten küçük grup sayı göstermez (ADR-081 kuralı); geri bildirim metinleri hesap olmadan, son 30 gün.
