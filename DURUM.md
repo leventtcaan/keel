@@ -15,7 +15,8 @@ tavanı 2x (#948) · onboarding yalnız verilen cevabı sayar, profil/cinsiyet A
 gelişimle açılır (#976, ADR-160) · Ayarlar 8 bölüm EN/TR açık/koyu gezildi (#978/#979) · deneme "Free trial until" (#981) · izin metinlerinden
 emekli öğün fotoğrafı çıktı (#971) · mağaza görselleri son düzenden (#973/#974). Kararlar: ADR-110, 140, 150, 160, ADR-100 Ek 4–8, ADR-101 Ek 1–2, ADR-098 Ek 1.
 **Bilerek değişmeyen:** rıza düğmesi "Continue" (ADR-083: 1.0 bu ekranda 5.1.1(iv) ile reddedildi, Apple "Continue" istiyor).
-**Levent'e soru:** (1) K1 toplu onay: gece ADR'den doğan, hiçbiri gevşetmeyen test beklentisi değişiklikleri (liste: side-session-notes `local_db405007…/gezinti/SONUC.md`,
+**K1 ONAYLANDI (Levent, 30 Kas: "testlere toplu onay veriyorum"):** gecenin ADR'den doğan test beklentisi değişikliklerinin hepsi. **XS** Size seçeneği eklendi (gh GraphQL, mevcut değerler korundu), `sync_backlog --apply` koşuldu.
+**Levent'e soru (kalan):** (1) [kapandı] K1 toplu onay: gece ADR'den doğan, hiçbiri gevşetmeyen test beklentisi değişiklikleri (liste: side-session-notes `local_db405007…/gezinti/SONUC.md`,
 `son-cila/SONUC.md`, `yemek-gezinti/SONUC.md`, `bu-hafta/KARAR.md`). (2) Terms/Privacy bağlantı adı TR'de İngilizce kalsın mı (belgeler İngilizce, hukuk kararı).
 (3) GitHub Project "Size" alanına XS seçeneği ekle (`sync_backlog.py` bu yüzden issue açamıyor).
 **Açık teknik:** tutarsız backend testleri `RevenueCatRefreshTests.anAnswerOlderThan…` (antrenman günleri oturumunda) ve `ConsistencyApiTests.theBlockTheNextCall…`.
