@@ -67,9 +67,17 @@ let mockSetups: Record<string, Record<string, string>> = {};
 let mockOwn: Move[] = [];
 const mockSave = jest.fn(async (id: string, values: Record<string, string>) => void (mockSetups[id] = values));
 const mockData: TrainData = { program: { state: 'none' }, exercises: { state: 'ready', value: CATALOG }, kept: false };
+let mockAsked: string[] = [];
+const mockPUT = jest.fn(async (_path: string, init: { params: { path: { exerciseId: string } }; body: { muscles: string[] } }) => ({
+  data: { ...mockOwn.find((m) => m.id === init.params.path.exerciseId), clientId: 'c1', muscles: init.body.muscles },
+  response: new Response(null, { status: 200 }),
+}));
 const mockServices = {
-  api: {},
+  api: { PUT: mockPUT },
+  // K-1384: the own moves already asked where they are felt.
+  musclesAsked: { read: jest.fn(async () => mockAsked), mark: jest.fn(async (id: string) => void mockAsked.push(id)) },
   training: {
+    saved: jest.fn(async () => undefined),
     read: async () => mockData,
     own: async () => mockOwn,
     setup: async (id: string) => mockSetups[id] ?? {},
@@ -86,6 +94,40 @@ beforeEach(() => {
   mockParams = { exercise: 'leg_press' };
   mockSetups = {};
   mockOwn = [];
+  mockAsked = [];
+});
+
+// K-1384: an own move made before 1.0.2 names no muscles; its screen asks once where it is felt, as the session does.
+describe('an own move with no muscles: asked once where it is felt', () => {
+  const old: Move = { id: 'custom:1', nameKey: '', name: 'Landmine press', kind: 'COMPOUND', muscles: [], alternatives: [], load: 'EXTERNAL', equipment: 'BARBELL', unilateral: false, setupFields: [] };
+  const question = t('addMove.own.whereFor', { name: 'Landmine press' });
+  beforeEach(() => {
+    mockParams = { exercise: 'custom:1' };
+    mockOwn = [old];
+  });
+
+  test('one tap gives it its muscles, and the line goes', async () => {
+    await show();
+    expect(await screen.findByText(question)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByLabelText(`${question} ${t('addMove.own.region.chest')}`));
+    expect(mockPUT).toHaveBeenCalledWith('/v1/custom-exercises/{exerciseId}/muscles', {
+      params: { path: { exerciseId: 'custom:1' } },
+      body: { muscles: ['chest', 'front_delts', 'triceps'] },
+    });
+    expect(screen.queryByText(question)).toBeNull();
+    expect(mockAsked).toEqual(['custom:1']);
+  });
+
+  test('"Not now" sends nothing; asked in the session already, it is not asked here', async () => {
+    await show();
+    await fireEvent.press(await screen.findByRole('button', { name: t('addMove.own.notNow') }));
+    expect(mockPUT).not.toHaveBeenCalled();
+    expect(mockAsked).toEqual(['custom:1']);
+    await screen.unmount();
+    await show();
+    await screen.findByText('Landmine press');
+    expect(screen.queryByText(question)).toBeNull();
+  });
 });
 
 const show = () =>
