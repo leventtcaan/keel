@@ -2165,6 +2165,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/telemetry/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A batch of product events the phone queued
+         * @description What the person did in the app, as a closed list of names whose fields are only enums, booleans and a bounded
+         *     duration (ADR-230 #3): no weight, no calorie, no food or exercise name, no search text can be carried, and a
+         *     field the contract does not have is not kept. Kept 90 days with the account (keel.telemetry.events-keep),
+         *     deleted with it, in its export. An event older than 30 days or more than a day ahead is dropped (a phone's clock),
+         *     and the answer is still 204. More than 100 events is VALIDATION_FAILED: the phone drops the batch, it never
+         *     succeeds later. The app sends only while Settings › Share usage and error reports is on.
+         */
+        post: operations["sendProductEvents"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/telemetry/errors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A batch of JavaScript errors the phone caught
+         * @description An error's type, message, a few stack lines and the screen's route template (ADR-230 #4). The phone and the server
+         *     both clean the text: digit runs become "#", quoted text becomes "…", e-mail and web addresses are removed, and
+         *     every field is cut to its length, so what a person typed does not stay in a message. Kept 90 days with the
+         *     account (keel.telemetry.errors-keep). More than 20 is VALIDATION_FAILED.
+         */
+        post: operations["sendClientErrors"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * What the person wrote in Settings › Send feedback
+         * @description The person's own words with the app version, the iOS version and the device model they were shown before sending
+         *     (ADR-230 #5). Kept with the account for 365 days (keel.telemetry.feedback-keep), deleted with it, in its export.
+         *     Empty, or over 2000 characters, is VALIDATION_FAILED. No reply channel: no e-mail is asked.
+         */
+        post: operations["sendFeedback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2277,6 +2347,71 @@ export interface components {
             sections: {
                 [key: string]: unknown;
             };
+        };
+        /** @description Which app sent it, on which iOS. Never a device identifier. */
+        AppBuild: {
+            appVersion: string;
+            osVersion: string;
+        };
+        ProductEventBatch: components["schemas"]["AppBuild"] & {
+            events: components["schemas"]["ProductEvent"][];
+        };
+        /**
+         * @description The closed list of what the app counts (ADR-230). APP_OPENED: the app came to the front. ONBOARDING_STEP: a
+         *     question's screen opened (`step`). ONBOARDING_FINISHED: the plan was accepted. PAYWALL_VIEWED: the plans opened
+         *     (`source`). PURCHASE_STARTED / PURCHASE_FINISHED (`plan`, `outcome`): the store sheet. PURCHASE_RESTORED. WORKOUT_STARTED,
+         *     WORKOUT_FINISHED. WEIGH_IN_LOGGED. MEAL_LOGGED (`source`). FOOD_SEARCHED (`outcome`, `durationMs`: how long the
+         *     answer took on the phone). BARCODE_SCANNED (`outcome`). PROGRAM_DOCUMENT_READ (`outcome`). PROGRAM_IMPORTED
+         *     (`outcome`: Strong/Hevy). WALK_MAP_OPENED. COACH_MESSAGE_SENT. CALL_VIEWED (`changed`: the call moves the plan).
+         *     CALL_FEEDBACK (`answer`, `changed`). FEEDBACK_SENT.
+         * @enum {string}
+         */
+        ProductEventName: "APP_OPENED" | "ONBOARDING_STEP" | "ONBOARDING_FINISHED" | "PAYWALL_VIEWED" | "PURCHASE_STARTED" | "PURCHASE_FINISHED" | "PURCHASE_RESTORED" | "WORKOUT_STARTED" | "WORKOUT_FINISHED" | "WEIGH_IN_LOGGED" | "MEAL_LOGGED" | "FOOD_SEARCHED" | "BARCODE_SCANNED" | "PROGRAM_DOCUMENT_READ" | "PROGRAM_IMPORTED" | "WALK_MAP_OPENED" | "COACH_MESSAGE_SENT" | "CALL_VIEWED" | "CALL_FEEDBACK" | "FEEDBACK_SENT";
+        /** @enum {string} */
+        OnboardingStep: "WELCOME" | "GOAL" | "EXPERIENCE" | "PROGRAM" | "OWN_PROGRAM" | "REVIEW" | "DAYS" | "CONSENT" | "ABOUT" | "ACTIVITY" | "WEIGHTS" | "PLAN";
+        /**
+         * @description Where it was opened from (a paywall) or how it was made (a meal). Never what it held.
+         * @enum {string}
+         */
+        EventSource: "SETTINGS" | "LOCKED_CALL" | "FEATURE" | "SEARCH" | "BARCODE" | "PHOTO" | "WORDS" | "RECENT" | "FAVORITE" | "OWN_FOOD" | "RECIPE" | "OTHER";
+        /** @enum {string} */
+        EventOutcome: "SUCCESS" | "EMPTY" | "FAILED" | "CANCELLED" | "OFFLINE";
+        /** @enum {string} */
+        CallFeedbackAnswer: "HELPED" | "NOT_SURE" | "DID_NOT_HELP";
+        /** @enum {string} */
+        PlanPeriod: "MONTHLY" | "YEARLY";
+        /** @description One event. Only enums, booleans and a bounded duration (ADR-230 #3); a field an event does not use is left out. */
+        ProductEvent: {
+            name: components["schemas"]["ProductEventName"];
+            /** Format: date-time */
+            at: string;
+            step?: components["schemas"]["OnboardingStep"];
+            source?: components["schemas"]["EventSource"];
+            outcome?: components["schemas"]["EventOutcome"];
+            durationMs?: number;
+            answer?: components["schemas"]["CallFeedbackAnswer"];
+            changed?: boolean;
+            plan?: components["schemas"]["PlanPeriod"];
+        };
+        ClientErrorBatch: components["schemas"]["AppBuild"] & {
+            errors: components["schemas"]["ClientError"][];
+        };
+        /** @description One caught JavaScript error, its text cleaned on the phone and again on the server (ADR-230 */
+        ClientError: {
+            /** Format: date-time */
+            at: string;
+            /** @description The app could not go on (the global handler's fatal flag, or the error screen was shown). */
+            fatal: boolean;
+            name: string;
+            message: string;
+            frames: string[];
+            /** @description The route's template ("/workout", "/(tabs)/food"), never its parameters. */
+            screen?: string;
+        };
+        Feedback: components["schemas"]["AppBuild"] & {
+            text: string;
+            /** @description The model's name as iOS gives it ("iPhone 16 Pro"); shown to the person before sending. */
+            deviceModel: string;
         };
         Profile: {
             /**
@@ -7403,6 +7538,78 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MealDraft"];
                 };
+            };
+            429: components["responses"]["RateLimited"];
+            default: components["responses"]["Error"];
+        };
+    };
+    sendProductEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductEventBatch"];
+            };
+        };
+        responses: {
+            /** @description Kept (or dropped as too old or too far ahead) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            429: components["responses"]["RateLimited"];
+            default: components["responses"]["Error"];
+        };
+    };
+    sendClientErrors: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientErrorBatch"];
+            };
+        };
+        responses: {
+            /** @description Kept */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            429: components["responses"]["RateLimited"];
+            default: components["responses"]["Error"];
+        };
+    };
+    sendFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Feedback"];
+            };
+        };
+        responses: {
+            /** @description Kept */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             429: components["responses"]["RateLimited"];
             default: components["responses"]["Error"];
