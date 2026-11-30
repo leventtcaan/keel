@@ -13,7 +13,8 @@ import { t } from '@/copy';
 import { profileReady } from '@/onboarding/draft';
 import { useDraft } from '@/onboarding/OnboardingContext';
 import { onboardingParams as P } from '@/onboarding/params';
-import { firstCallDay, linesDone } from '@/onboarding/prepare';
+import { formatDate } from '@/copy/format';
+import { daysTo, firstCallDay, linesDone } from '@/onboarding/prepare';
 import { usePreparation } from '@/onboarding/usePreparation';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
@@ -50,6 +51,12 @@ function Preparing() {
   const zone = progress.profile?.schedule.timeZone;
   let call: ReturnType<typeof firstCallDay> = null;
   if (progress.consented ?? draft.healthConsent === 'granted') call = zone === undefined ? checkInDay : firstCallDay(progress.firstCall, checkInDay, new Date(), zone);
+  // A week or more away the weekday alone can be today's ("Your first call: Monday" on a Monday): the date says which (ADR-111 Ek 3 #4).
+  const firstCall = progress.firstCall;
+  const farCall =
+    call !== null && call !== 'TODAY' && typeof firstCall === 'string' && zone !== undefined && daysTo(firstCall, new Date(), zone) >= 7
+      ? formatDate(new Date(`${firstCall}T00:00:00Z`), { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
+      : null;
   // The food only once the plan will show its row (a starting target came back); the cardio as the program sets it.
   const noCardio = progress.program !== undefined && progress.program.cardio === undefined;
   const food = progress.starting !== undefined && progress.starting !== null;
@@ -60,7 +67,7 @@ function Preparing() {
     t(second),
     call === null
       ? t('onboarding.preparing.firstWorkout')
-      : t('onboarding.preparing.firstCall', { day: call === 'TODAY' ? t('onboarding.plan.today') : t(`onboarding.schedule.dayName.${call}`) }),
+      : t('onboarding.preparing.firstCall', { day: call === 'TODAY' ? t('onboarding.plan.today') : farCall ?? t(`onboarding.schedule.dayName.${call}`) }),
   ];
 
   const tick = <SymbolView name="checkmark" size={TICK_MARK} tintColor={color.onAccent} weight="bold" />;

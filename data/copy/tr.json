@@ -344,6 +344,7 @@
       "start": "Başlangıcın",
       "firstWeek": "İlk hafta",
       "weighIn": "Çoğu sabah tartıl.",
+      "weighIns": "Şimdiye dek tartılar",
       "firstCall": "İlk karar {day}",
       "nextCall": "Sonraki karar {day}",
       "inDays": "{count} gün",
