@@ -19,7 +19,7 @@ import { foodRow } from './foodRows';
 import { OwnFoodForm } from './OwnFoodForm';
 import { foodParams } from './params';
 import { SearchField } from './SearchField';
-import { narrowed, searchMemory } from './searchMemory';
+import { narrowed, searchKey, searchMemory } from './searchMemory';
 
 type Schemas = components['schemas'];
 type Found =
@@ -80,6 +80,8 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
   const [creating, setCreating] = useState<{ gtin?: string; name?: string } | null>(null);
   const searchSeq = useRef(0);
   const memory = useRef(searchMemory(foodParams.searchRemembered));
+  // The words the list on the screen answers: only more letters of them narrow it (other words keep it whole, K-1208).
+  const answeredFor = useRef<string | null>(null);
   const waiting = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const stopWaiting = () => {
@@ -114,7 +116,10 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
       outcome: answer.state === 'ready' ? (answer.value.length === 0 ? 'EMPTY' : 'SUCCESS') : answer.state === 'failed' && answer.problem === 'NoConnection' ? 'OFFLINE' : 'FAILED',
       durationMs: Math.min(Date.now() - startedAt, 600_000),
     });
-    if (answer.state === 'ready') memory.current.keep(q, answer.value);
+    if (answer.state === 'ready') {
+      memory.current.keep(q, answer.value);
+      answeredFor.current = q;
+    }
     setFound(
       answer.state === 'ready'
         ? { state: 'found', foods: answer.value }
@@ -126,11 +131,16 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
 
   /** The foods of the list on the screen, kept while newer words are searched (none: nothing to keep). */
   const shown = (): Schemas['Food'][] | undefined => (found.state === 'found' ? found.foods : found.state === 'searching' ? found.previous : undefined);
-  /** Searching `q`: the list on the screen stays, narrowed to the foods that still hold every word where any do (K-1410). */
+  /**
+   * Searching `q`: the list on the screen stays; when `q` is more letters of the words it answers, narrowed to the foods that still hold
+   * every word, where any do (K-1410).
+   */
   const searching = (q: string): Found => {
     const previous = shown();
     if (previous === undefined) return { state: 'searching' };
-    const left = narrowed(previous, q);
+    const before = answeredFor.current === null ? null : searchKey(answeredFor.current);
+    const more = before !== null && searchKey(q).startsWith(before) && searchKey(q) !== before;
+    const left = more ? narrowed(previous, q) : [];
     return { state: 'searching', previous: left.length > 0 ? left : previous };
   };
 
@@ -147,7 +157,10 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
     else if (q.length < foodParams.searchMinChars) setFound({ state: 'tooShort' });
     else {
       const known = memory.current.get(q);
-      if (known !== undefined) return setFound({ state: 'found', foods: known });
+      if (known !== undefined) {
+        answeredFor.current = q;
+        return setFound({ state: 'found', foods: known });
+      }
       setFound(searching(q));
       waiting.current = setTimeout(() => void ask(q), foodParams.searchDelayMs);
     }
