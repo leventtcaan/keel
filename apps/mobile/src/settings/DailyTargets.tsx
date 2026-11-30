@@ -34,8 +34,9 @@ const whole = (text: string): number | null => (/^\d{1,6}$/.test(text.trim()) ? 
  * to type, Save, and Back to suggested on an own number. Calories under the engine's resting estimate (the floor its own calls
  * never go under) ask first, with both numbers; the user may keep theirs (ADR-110 #4). Before the plan has a calorie target the
  * calories row says when it can be set. Every number is the server's (U1); the phone sends what was typed and shows the answer.
+ * `open`: the row opened at once, its number ready to type (K-1412: the calorie target on the Food page and This week opens Calories).
  */
-export function DailyTargetsEditor() {
+export function DailyTargetsEditor({ open: first }: { open?: What } = {}) {
   const { api } = useAppServices();
   const { color } = useTheme();
   const changed = useSavedSignal();
@@ -51,13 +52,19 @@ export function DailyTargetsEditor() {
     let live = true;
     void api.GET('/v1/targets/daily').then(({ data, response }) => {
       if (!live) return;
-      if (response.status === 200 && data !== undefined) setDaily(data);
-      else setUnread(true);
+      if (response.status === 200 && data !== undefined) {
+        setDaily(data);
+        const target = first === undefined ? undefined : data[first];
+        if (first !== undefined && target !== undefined) {
+          setOpen(first);
+          setText(String(target.value));
+        }
+      } else setUnread(true);
     });
     return () => {
       live = false;
     };
-  }, [api]);
+  }, [api, first]);
 
   const answered = useCallback(
     (data: Daily | undefined, status: number) => {

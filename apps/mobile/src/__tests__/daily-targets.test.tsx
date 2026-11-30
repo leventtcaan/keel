@@ -8,8 +8,10 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
+import { DayTotals } from '@/food/DayTotals';
 import { DailyTargetsEditor } from '@/settings/DailyTargets';
 import { DETAIL_PARTS } from '@/settings/detail';
+import { FoodLine } from '@/today/FoodLine';
 import { TargetsLine } from '@/today/TargetsLine';
 import { ThemeProvider } from '@/theme/theme';
 
@@ -216,5 +218,54 @@ describe('the Targets line on This week', () => {
       </ThemeProvider>,
     );
     expect(screen.getByText(t('thisWeek.targets.valuesNoKcal', { protein: '150', steps: '7,000' }))).toBeTruthy();
+  });
+});
+
+// K-1412 (owner, 30 Nov): only "left" showed; what was eaten and the target were a screen reader's alone, and 2,700 could not be found to
+// change. The two numbers are written, the same on the Food page and on This week, and the target opens Daily targets on Calories.
+describe('eaten and target, written, and the target one tap from its editor', () => {
+  const R = (low: number, high: number) => ({ low, high });
+  const BUDGET: Schemas['DayBudget'] = {
+    day: '2026-11-30',
+    targetKcal: 2700,
+    targetProteinG: 150,
+    eaten: { kcal: R(1180, 1300), proteinG: R(60, 70), carbsG: R(120, 140), fatG: R(40, 50) },
+    left: { kcal: R(1400, 1520), proteinG: R(80, 90) },
+  };
+  const eatenText = t('food.kcalSplit.eaten', { value: '1,240' });
+  const targetName = t('food.kcalSplit.targetLabel', { value: '2,700' });
+
+  test('the Food page: eaten and the target under the number left; the target opens Daily targets on Calories', async () => {
+    await render(
+      <ThemeProvider>
+        <DayTotals budget={{ state: 'ready', value: BUDGET }} targets={{ state: 'none' }} />
+      </ThemeProvider>,
+    );
+    expect(screen.getByText(eatenText)).toBeTruthy();
+    expect(screen.getByText(t('food.kcalSplit.target', { value: '2,700' }))).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: targetName }));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/settings-detail', params: { part: 'targets', open: 'calories' } });
+  });
+
+  test('This week: the same two numbers on the food line, the same way to the editor', async () => {
+    await render(
+      <ThemeProvider>
+        <FoodLine budget={{ state: 'ready', value: BUDGET }} />
+      </ThemeProvider>,
+    );
+    expect(screen.getByText(eatenText)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: targetName }));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/settings-detail', params: { part: 'targets', open: 'calories' } });
+  });
+
+  test('Daily targets opened on Calories: the number to type is open at once, with what the coach does with it', async () => {
+    await render(
+      <ThemeProvider>
+        <DailyTargetsEditor open="calories" />
+      </ThemeProvider>,
+    );
+    await act(async () => {});
+    expect(screen.getByLabelText(t('dailyTargets.inputLabel', { what: t('dailyTargets.calories') })).props.value).toBe('2350');
+    expect(screen.getByText(t('dailyTargets.caloriesNote'))).toBeTruthy();
   });
 });

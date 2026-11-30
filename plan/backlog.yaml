@@ -7789,3 +7789,19 @@ tasks:
       - "foodSearchEval kalite aynı (tr 50/50, en 51/52), veritabanı süresi p50/p95 raporda; dağıtımdan sonra üretim istek günlüğü p95 < 300 ms hedefiyle ADR-100 Ek"
     tests: ["./gradlew test", "./gradlew foodSearchEval", "python3 tools/test_deploy.py"]
     refs: ["plan/kararlar/ADR-210-yemek-aramasi-hizi-ve-bolge.md", "plan/kararlar/ADR-100-yemek-verisi-ve-arama.md"]
+
+  - id: K-1412
+    title: "Yenen ve hedef kalori yazılı (Yemek ve Bu hafta aynı satır); hedefe dokununca Daily targets Kalori açık gelir"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: doing
+    depends_on: []
+    why: "Sahip (30 Kas): yalnız kalan kalori görünüyor, yenen görünmüyor; 2700 yerine 2200 istedi, nereden değişeceğini bulamadı (ADR-110)"
+    acceptance:
+      - "Yemek sayfası ve Bu hafta: kalanın altında 'Eaten 1,240 · Target 2,700 kcal' aynı bileşenle (test)"
+      - "Hedefe dokununca Daily targets Kalori satırı açık, sayı yazılmaya hazır, motorla ilişki notu görünür (test)"
+      - "Barkod bulunamayınca: etiketinden bir kez ekle, sonraki tarama bulur (metin; yol K-1063'ün)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-110-gunler-ve-kendi-hedefin.md"]
