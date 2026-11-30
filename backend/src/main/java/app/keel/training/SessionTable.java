@@ -45,11 +45,11 @@ final class SessionTable {
      * moves, a move swapped in for today (WeekSession.swaps) and each swap option's table (K-1011, ADR-073 Ek 8) all come
      * through it.
      */
-    static Table table(ExerciseCatalog catalog, ProgramStore.PlannedExercise planned, Optional<NextTargets.Target> next,
+    static Table table(TrainingMoves moves, ProgramStore.PlannedExercise planned, Optional<NextTargets.Target> next,
             Optional<TrainingLog.WorkSet> best, boolean held, int thisWeeksSets, Parameters p, Optional<GymStore.Gym> gym) {
-        return catalog.find(planned.exerciseId()).filter(exercise -> exercise.load() != ExerciseCatalog.Load.BODYWEIGHT).map(exercise -> {
+        return moves.find(planned.exerciseId()).filter(exercise -> exercise.load() != ExerciseCatalog.Load.BODYWEIGHT).map(exercise -> {
             LiftKind kind = LiftKind.valueOf(exercise.kind().name());
-            BodyRegion region = BodyRegion.valueOf(catalog.region(exercise.muscles().getFirst()).name());
+            BodyRegion region = BodyRegion.valueOf(moves.catalog().region(exercise.muscles().getFirst()).name());
             BigDecimal step = stepKg(region, p);
             Optional<BigDecimal> from = next.map(NextTargets.Target::loadKg).or(() -> best.map(TrainingLog.WorkSet::loadKg)).filter(kg -> kg.signum() > 0);
             // A jump limit only where the set's load is all the load moved (K-430), as a finished session's target has.

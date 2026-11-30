@@ -73,10 +73,12 @@ class ProgressController {
     private final Profiles profiles;
     private final Clock clock;
     private final TrainingStatusReader statuses;
+    private final CustomExerciseStore customs;
 
     ProgressController(ProgressReads reads, WorkoutStore workouts, ProgramStore programs, TrainingCalls calls, ExerciseCatalog catalog,
-            ParameterSet parameters, Profiles profiles, Clock clock, TrainingStatusReader statuses) {
+            ParameterSet parameters, Profiles profiles, Clock clock, TrainingStatusReader statuses, CustomExerciseStore customs) {
         this.statuses = statuses;
+        this.customs = customs;
         this.reads = reads;
         this.workouts = workouts;
         this.programs = programs;
@@ -91,6 +93,7 @@ class ProgressController {
     WorkoutSummary summary(AccountId account, @PathVariable UUID id) {
         WorkoutStore.Workout workout = workouts.find(account, id).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
         ZoneId zone = zone(account);
+        TrainingMoves known = customs.moves(account, catalog);
         List<ProgressReads.Row> rows = reads.workingSets(account);
         List<TrainingLog.WorkSet> sets = rows.stream().filter(row -> row.workoutId().equals(id)).map(ProgressReads.Row::set)
                 .filter(set -> set.reps() >= 1).toList();
@@ -119,14 +122,14 @@ class ProgressController {
         List<TrainingChanges.Change> changes = calls.changes(account);
         boolean holding = TrainingChanges.inForce(changes, TrainingChanges.Kind.HOLD_LOAD, day).isPresent();
         Set<String> held = !holding ? Set.of() : sets.stream().map(TrainingLog.WorkSet::exerciseId).distinct()
-                .filter(move -> catalog.find(move).map(found -> found.kind() == ExerciseCatalog.Kind.COMPOUND).orElse(false))
+                .filter(move -> known.find(move).map(found -> found.kind() == ExerciseCatalog.Kind.COMPOUND).orElse(false))
                 .collect(Collectors.toSet());
         List<ProgressSummary.MoveChange> moves = ProgressSummary.moves(sets, lastOfDay.orElse(List.of()), sessionsBefore, held);
-        Set<String> trained = sets.stream().flatMap(set -> primary(set.exerciseId()).stream()).collect(Collectors.toSet());
+        Set<String> trained = sets.stream().flatMap(set -> primary(known, set.exerciseId()).stream()).collect(Collectors.toSet());
         BigDecimal lifted = ProgressSummary.lifted(sets);
         // The week as it stood when this workout started: the sets of later sessions are not this summary's.
         List<ProgressReads.Row> upToThis = rows.stream().filter(row -> !row.set().at().isAfter(workout.startedAt())).toList();
-        List<ProgressSummary.MuscleSets> week = muscles(programs.current(account), changes, upToThis, day, zone, parameters(account));
+        List<ProgressSummary.MuscleSets> week = muscles(known, programs.current(account), changes, upToThis, day, zone, parameters(account));
         int workingSets = ProgressSummary.counted(sets).values().stream().mapToInt(Integer::intValue).sum();
         // The session's active time (K-998); none while it is open, nor once closed by itself (endedAt = startedAt, K-961):
         // how long it lasted is not known.
@@ -140,6 +143,7 @@ class ProgressController {
     TrainingProgress progress(AccountId account) {
         ZoneId zone = zone(account);
         LocalDate today = LocalDate.now(clock.withZone(zone));
+        TrainingMoves known = customs.moves(account, catalog);
         List<ProgressReads.Row> rows = reads.workingSets(account);
         List<TrainingChanges.Change> changes = calls.changes(account);
         Optional<ProgramStore.Program> program = programs.current(account);
@@ -148,11 +152,12 @@ class ProgressController {
         Map<String, Integer> stalled = statuses.stalledSessions(account, today, zone);
         List<LiftProgress> lifts = program.stream().flatMap(current -> current.days().stream())
                 .flatMap(programDay -> programDay.exercises().stream()).map(ProgramStore.PlannedExercise::exerciseId).distinct()
-                .flatMap(exerciseId -> catalog.find(exerciseId).stream())
+                // The user's own move with its muscles has a line too (ADR-180 #5).
+                .flatMap(exerciseId -> known.find(exerciseId).stream())
                 .flatMap(move -> lift(move, rows.stream().map(ProgressReads.Row::set).filter(set -> set.exerciseId().equals(move.id()))
                         .filter(set -> set.reps() >= 1).toList(), stalled.getOrDefault(move.id(), 0), held, changes, zone, p).stream())
                 .toList();
-        return new TrainingProgress(ProgressSummary.monday(today), muscles(program, changes, rows, today, zone, p), lifts,
+        return new TrainingProgress(ProgressSummary.monday(today), muscles(known, program, changes, rows, today, zone, p), lifts,
                 (int) lifts.stream().filter(LiftProgress::stronger).count(), lifts.size());
     }
 
@@ -176,26 +181,26 @@ class ProgressController {
      * The week of {@code day}: the program's sets this week (a lighter week's fewer, a week off's none, K-217) and the
      * working sets done (ProgressSummary.counted, per workout), by primary muscle.
      */
-    private List<ProgressSummary.MuscleSets> muscles(Optional<ProgramStore.Program> program, List<TrainingChanges.Change> changes,
+    private List<ProgressSummary.MuscleSets> muscles(TrainingMoves moves, Optional<ProgramStore.Program> program, List<TrainingChanges.Change> changes,
             List<ProgressReads.Row> rows, LocalDate day, ZoneId zone, Parameters parameters) {
         LocalDate monday = ProgressSummary.monday(day);
         Optional<TrainingChanges.Change> lighter = TrainingChanges.inForce(changes, TrainingChanges.Kind.LIGHTER_WEEK, day);
         boolean resting = TrainingChanges.inForce(changes, TrainingChanges.Kind.REST_WEEK, day).isPresent();
         Map<String, Integer> planned = new HashMap<>();
         program.stream().flatMap(current -> current.days().stream()).flatMap(programDay -> programDay.exercises().stream())
-                .forEach(move -> primary(move.exerciseId()).ifPresent(muscle -> planned.merge(muscle, resting ? 0 : TrainingChanges.sets(move.sets(), lighter), Integer::sum)));
+                .forEach(move -> primary(moves, move.exerciseId()).ifPresent(muscle -> planned.merge(muscle, resting ? 0 : TrainingChanges.sets(move.sets(), lighter), Integer::sum)));
         Predicate<LocalDate> thisWeek = date -> !date.isBefore(monday) && date.isBefore(monday.plusDays(DAYS_PER_WEEK));
         Map<String, Integer> done = new HashMap<>();
         rows.stream().filter(row -> thisWeek.test(row.set().at().atZone(zone).toLocalDate()))
                 .collect(Collectors.groupingBy(ProgressReads.Row::workoutId, Collectors.mapping(ProgressReads.Row::set, Collectors.toList())))
                 .values().forEach(workout -> ProgressSummary.counted(workout)
-                        .forEach((move, sets) -> primary(move).ifPresent(muscle -> done.merge(muscle, sets, Integer::sum))));
+                        .forEach((move, sets) -> primary(moves, move).ifPresent(muscle -> done.merge(muscle, sets, Integer::sum))));
         return ProgressSummary.muscles(planned, done, catalog.armMuscles(), parameters);
     }
 
-    /** The catalog's first muscle (K-211); none for the user's own move. */
-    private Optional<String> primary(String exerciseId) {
-        return catalog.find(exerciseId).map(move -> move.muscles().getFirst());
+    /** The move's first muscle (K-211): the catalog's, or the user's own move's (ADR-180 #5); none for an own move naming none. */
+    private static Optional<String> primary(TrainingMoves moves, String exerciseId) {
+        return moves.find(exerciseId).map(move -> move.muscles().getFirst());
     }
 
     private static DatedSet dated(TrainingLog.WorkSet set, ZoneId zone) {

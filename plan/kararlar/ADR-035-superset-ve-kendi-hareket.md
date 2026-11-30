@@ -55,3 +55,7 @@ CustomExerciseTests, SupersetTests; gizlilik testleri (`AccountFixture`).
   (`SessionProgress` katalogda olmayanı atlar), seans içi tablo ve "Beat last time" yok, antrenman durumu saymaz (yalnız katalog bileşikleri),
   başlangıç ağırlığı alamaz, program incelemesi saymaz (K-956), değiştirme seçeneği yok (K-964).
 - Doğrulama: `CustomExerciseTests.anOwnProgramMayCarryTheUsersOwnMoveWithNoTarget`, `anotherUsersMoveIsNotInAProgram`.
+
+## Ek 2 · Kendi hareketi kas taşır, motor ve Gelişim okur (2026-11-30, agent, teknik; ADR-180 #4-#5)
+- #2 değişti: sınıflama dört teknik soruyla sorulmaz; katalog dışı harekete en çok iki insan sorusu (bölge, ne hareket ettiriyorsun), gerisi adın kelimelerinden çıkarılır ve gösterilir.
+- Ek 1'in "motor kendi hareketine hiçbir kural uygulamaz" maddesi, kas taşıyan kendi hareketi için kalktı: hedef, yük ilerlemesi, seans tablosu, "Beat last time", Gelişim'de güç ve kas haritası katalog hareketiyle aynı kaynaklı kurallarla (`TrainingMoves`). Kası olmayan eski hareket Ek 1'deki gibi. Alternatif ve ısınma yine yok.

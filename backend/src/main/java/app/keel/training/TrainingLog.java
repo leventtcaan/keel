@@ -37,10 +37,12 @@ public class TrainingLog {
 
     private final JdbcClient jdbc;
     private final ExerciseCatalog catalog;
+    private final CustomExerciseStore customs;
 
-    TrainingLog(JdbcClient jdbc, ExerciseCatalog catalog) {
+    TrainingLog(JdbcClient jdbc, ExerciseCatalog catalog, CustomExerciseStore customs) {
         this.jdbc = jdbc;
         this.catalog = catalog;
+        this.customs = customs;
     }
 
     /**
@@ -79,10 +81,12 @@ public class TrainingLog {
 
     /**
      * Each move's working sets in its last session started before {@code before} (K-960: "Beat last time"), by move, in
-     * the order they were done. A move outside the catalog (the user's own) is left out: in a program it has no table (ADR-035 Ek 1). One scan of
+     * the order they were done. A move outside the catalog is left out unless it is the user's own naming its muscles (ADR-180 #5;
+     * before, ADR-035 Ek 1 left every own move out). One scan of
      * the account's working sets, the last start per move a window over it (read on every program view, K-960 review).
      */
     Map<String, List<WorkSet>> lastSessions(AccountId account, Instant before) {
+        TrainingMoves moves = customs.moves(account, catalog);
         return jdbc.sql("""
                 select d.exercise_id, d.started_at, d.load_kg, d.reps, d.rir, d.side from (
                     select s.exercise_id, w.started_at, s.load_kg, s.reps, s.rir, s.side, s.seq,
@@ -97,7 +101,8 @@ public class TrainingLog {
                         Decimals.plain(row.getBigDecimal("load_kg")), row.getInt("reps"), row.getObject("rir", Integer.class),
                         row.getString("side") == null ? null : Side.valueOf(row.getString("side"))))
                 .list().stream()
-                .flatMap(set -> catalog.find(set.exerciseId())
+                // The user's own move that names its muscles has a last time too (ADR-180 #5): "Beat last time", the table.
+                .flatMap(set -> moves.find(set.exerciseId())
                         .map(exercise -> new WorkSet(set.exerciseId(), set.at(), exercise.load(), set.loadKg(), set.reps(), set.rir(), set.side())).stream())
                 .collect(Collectors.groupingBy(WorkSet::exerciseId, LinkedHashMap::new, Collectors.toList()));
     }
