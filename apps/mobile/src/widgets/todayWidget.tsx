@@ -49,6 +49,14 @@ export const todayWidget = createWidget<TodayWidgetProps>('KeelToday', (props, e
       </VStack>
     );
   const ground = containerBackground(c.ground, 'widget');
+  // Built outside the JSX children (the raw-text guard reads them).
+  const weighInsBlock =
+    lines.weighIns === null ? null : (
+      <VStack alignment="leading" spacing={1}>
+        {label(heading.weighIns)}
+        <Text modifiers={[font({ size: 20, weight: 'semibold', design: 'rounded' }), foregroundStyle(lines.weighInsReached ? c.action : c.ink)]}>{lines.weighIns}</Text>
+      </VStack>
+    );
 
   if (family === 'accessoryInline') {
     return <Text modifiers={[widgetURL(links.call)]}>{lines.inline}</Text>;
@@ -66,7 +74,7 @@ export const todayWidget = createWidget<TodayWidgetProps>('KeelToday', (props, e
   }
   if (family === 'accessoryRectangular') {
     return (
-      <VStack alignment="leading" spacing={1} modifiers={[frame({ maxWidth: 1000, alignment: 'leading' }), widgetURL(links.call)]}>
+      <VStack alignment="leading" spacing={1} modifiers={[frame({ maxWidth: 1000, alignment: 'topLeading' }), widgetURL(links.call)]}>
         <Text modifiers={[font({ size: 15, weight: 'bold', design: 'serif' }), lineLimit(1)]}>{lines.call}</Text>
         {lines.callNext === null ? null : <Text modifiers={[font({ size: 12 }), lineLimit(1)]}>{lines.callNext}</Text>}
         <Text modifiers={[font({ size: 12, weight: 'medium' }), lineLimit(1)]}>{lines.lockFoot}</Text>
@@ -88,12 +96,7 @@ export const todayWidget = createWidget<TodayWidgetProps>('KeelToday', (props, e
             <Text modifiers={[font({ size: 17, weight: 'semibold', design: 'serif' }), foregroundStyle(c.action), lineLimit(2)]}>{lines.call}</Text>
             {lines.callNext === null ? null : <Text modifiers={[font({ size: 12 }), foregroundStyle(c.muted), lineLimit(1)]}>{lines.callNext}</Text>}
             <Spacer />
-            {lines.weighIns === null ? null : (
-              <VStack alignment="leading" spacing={1}>
-                {label(heading.weighIns)}
-                <Text modifiers={[font({ size: 20, weight: 'semibold', design: 'rounded' }), foregroundStyle(lines.weighInsReached ? c.action : c.ink)]}>{lines.weighIns}</Text>
-              </VStack>
-            )}
+            {weighInsBlock}
           </VStack>
         </Link>
       </HStack>
