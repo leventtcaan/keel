@@ -167,6 +167,16 @@ describe("a past meal of this meal as one row (\"Same as yesterday's lunch\")", 
     expect(within(screen.getByTestId('tray')).getByText('Chicken rice bowl')).toBeOnTheScreen();
   });
 
+  test('late at night with no snacks in the day, the screen opens on the dinner the day shows, not a hidden Snack (walk-through of 30 Nov #6)', async () => {
+    jest.setSystemTime(new Date(2026, 8, 29, 22, 30));
+    try {
+      await show();
+      expect(screen.getByRole('button', { name: againLabel('DINNER') })).toBeOnTheScreen();
+    } finally {
+      jest.setSystemTime(new Date(2026, 8, 29, 13, 0));
+    }
+  });
+
   test('a meal that is not from yesterday says its day', async () => {
     mockHistory = [THREE_DAYS_AGO_LUNCH];
     await show();

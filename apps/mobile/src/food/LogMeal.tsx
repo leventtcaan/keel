@@ -17,7 +17,7 @@ import { tokens } from '@/theme/tokens';
 import { load, localDay } from '@/today/today';
 
 import { amountPhrase } from './amountText';
-import { dayLabel, eatenAtFor } from './dayLabel';
+import { addDays, dayLabel, eatenAtFor } from './dayLabel';
 import { type DraftItem, type KnownFoods, PORTION, QUICK, addFood, addQuick, requestsOf, withChange } from './draft';
 import { FoodHome } from './FoodHome';
 import { FoodPicker } from './FoodPicker';
@@ -29,7 +29,7 @@ import { defaultSlot } from './meals';
 import { foodParams } from './params';
 import { PortionSheet } from './PortionSheet';
 import { addedFood } from './savedMeal';
-import { ALL_SLOTS, likelySlot } from './slots';
+import { ALL_SLOTS, likelySlot, usedSlots, withinDay } from './slots';
 import { kcalText, mid } from './single';
 import { type Added, logsToRepeat, slotKcal, slotLogs, trayOf, type SlotLog, type TrayItem } from './tray';
 import { useDayMeals } from './useDayMeals';
@@ -67,10 +67,18 @@ export function LogMeal({ day, slotParam }: Props) {
 
   const extras = useFoodExtras(true, today);
   const [picked, setPicked] = useState<Slot | null>(null);
-  const slot: Slot = picked ?? (slotParam !== undefined && (ALL_SLOTS as string[]).includes(slotParam) ? (slotParam as Slot) : likelySlot(extras.history, now, defaultSlot(now)));
+  const { rows, reload } = useDayMeals(targetDay, true);
+  // The meals the day shows on the Food tab (its window, and what this day holds): a new log opens on one of them, never a hidden one.
+  const since = addDays(today, -(foodParams.slotsUsedWindowDays - 1));
+  const daySlots = usedSlots(
+    extras.history.filter((meal) => localDay(new Date(meal.eatenAt)) >= since),
+    (rows ?? []).map((row) => (row.kind === 'sent' ? row.meal.slot : row.slot)),
+  );
+  const slot: Slot =
+    picked ??
+    (slotParam !== undefined && (ALL_SLOTS as string[]).includes(slotParam) ? (slotParam as Slot) : withinDay(likelySlot(extras.history, now, defaultSlot(now)), daySlots));
   const usual = useUsualFoods(true, slot);
   const recentRead = useRecentFoods(true, slot);
-  const { rows, reload } = useDayMeals(targetDay, true);
   // What this screen put in, by the meal's clientId: the names the tray shows for a meal not sent yet.
   const [trayAdds, setTrayAdds] = useState<Added>(() => new Map());
 

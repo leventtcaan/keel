@@ -10,7 +10,7 @@ import { foodDetail, suggestionDetail } from '@/food/foodRows';
 import { amountGrams } from '@/food/meals';
 import { foodParams } from '@/food/params';
 import { isCounted, quantityInPortion, stepOf } from '@/food/portions';
-import { ALL_SLOTS, dayOrder, emptySlotsOf, perMealKcal, usedSlots } from '@/food/slots';
+import { ALL_SLOTS, dayOrder, emptySlotsOf, perMealKcal, usedSlots, withinDay } from '@/food/slots';
 import { macrosOf, macrosOfPortion, mid } from '@/food/single';
 import { kindsOfMeal } from '@/food/useFoodExtras';
 
@@ -231,5 +231,24 @@ describe('a quick add (calories and macros, no food)', () => {
   test('a logged food is put back as it was: its amount and how well it was known', () => {
     const logged: Schemas['EstimatedItem'] = { foodId: 'e', name: 'Egg', amount: { quantity: 2, unit: '1 large', certainty: 'WEIGHED' }, kcal: R(130, 160), proteinG: R(12, 14) };
     expect(requestOfItem(logged)).toEqual({ foodId: 'e', amount: { quantity: 2, unit: '1 large', certainty: 'WEIGHED' } });
+  });
+});
+
+describe('withinDay: the meal a new log opens on is one of the day shown (walk-through of 30 Nov #6)', () => {
+  test('a meal of the day stays', () => {
+    expect(withinDay('LUNCH', ['BREAKFAST', 'LUNCH', 'DINNER'])).toBe('LUNCH');
+  });
+
+  test('a meal the day does not show becomes the one before it: at night, with no snacks, the dinner just eaten', () => {
+    expect(withinDay('SNACK', ['BREAKFAST', 'LUNCH', 'DINNER'])).toBe('DINNER');
+    expect(withinDay('LUNCH', ['BREAKFAST', 'DINNER'])).toBe('BREAKFAST');
+  });
+
+  test('none before it: the first of the day', () => {
+    expect(withinDay('BREAKFAST', ['LUNCH', 'DINNER'])).toBe('LUNCH');
+  });
+
+  test('a day with no meals of its own yet offers every meal: nothing changes', () => {
+    expect(withinDay('SNACK', [])).toBe('SNACK');
   });
 });
