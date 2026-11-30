@@ -219,9 +219,14 @@ export function LogMeal({ day, slotParam }: Props) {
   const kcalBySlot = slotKcal(rows ?? [], trayAdds);
   const tray = trayOf(rows ?? [], slot, trayAdds);
   const again = tray.length === 0 && rows !== null ? logsToRepeat(slotLogs(extras.history), slot, targetDay, foodParams.logAgainRowsMax) : [];
-  // Recent is the meal's own: what was last had in this slot, not what was had at other hours.
-  const slotFoods = new Set(extras.history.filter((meal) => meal.slot === slot).flatMap((meal) => meal.items.map((one) => one.foodId)));
-  const recent = recentRead.filter((one) => slotFoods.has(one.foodId));
+  // Recent is the meal's own: what was last had in this slot, not what was had at other hours. A meal with none of its own (the first
+  // snack) offers what was had lately at any meal of the same weeks, so the screen is not empty for someone who has eaten before, nor
+  // after the meal's first food.
+  const foodsOf = (meals: Schemas['Meal'][]) => new Set(meals.flatMap((meal) => meal.items.map((one) => one.foodId)));
+  const slotFoods = foodsOf(extras.history.filter((meal) => meal.slot === slot));
+  const ownRecent = recentRead.filter((one) => slotFoods.has(one.foodId));
+  const anyFoods = foodsOf(extras.history);
+  const recent = ownRecent.length > 0 ? ownRecent : recentRead.filter((one) => anyFoods.has(one.foodId));
 
   const editItem = (one: TrayItem) => {
     if (one.meal === undefined || one.index === undefined) return;
