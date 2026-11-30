@@ -2877,6 +2877,11 @@ export interface components {
              *     them back goes one by one.
              */
             loggedToday?: components["schemas"]["CardioSession"];
+            /**
+             * @description The kind of the latest cardio session logged with one, any week (ADR-200 #3): the app's starting choice for the next
+             *     session, so a person who rides the bike is offered the bike again without a setting. Absent before the first.
+             */
+            lastKind?: components["schemas"]["CardioKind"];
         };
         /**
          * @description GENERATED is the engine's default; USER the user's own, never overwritten by the engine (ADR-074
@@ -2910,11 +2915,25 @@ export interface components {
              *     APPLE_HEALTH, absent without a watch. Never estimated, never added to the food budget (ADR-074 #5).
              */
             activeEnergyKcal?: number;
+            kind?: components["schemas"]["CardioKind"];
+            effort?: components["schemas"]["CardioEffort"];
         };
         CardioSession: components["schemas"]["NewCardioSession"] & {
             /** Format: uuid */
             id: string;
         };
+        /**
+         * @description What the session was (ADR-200 #3): no incline, speed or level is asked, those differ from machine to machine; the pace is the
+         *     talk test's (CardioEffort). OTHER is anything else steady (a swim, a hike). Optional: a session without one is still cardio.
+         * @enum {string}
+         */
+        CardioKind: "BIKE" | "WALK" | "WALK_OUTSIDE" | "ROWER" | "STAIRS" | "CROSS_TRAINER" | "OTHER";
+        /**
+         * @description The talk test, as the person found it (ADR-200 #4; G2 K-33: easy steady cardio is talking in short sentences). FULL_SENTENCES
+         *     was easier than that, SHORT_SENTENCES the pace, FEW_WORDS harder. Kept with the session; it changes no dose and no call.
+         * @enum {string}
+         */
+        CardioEffort: "FULL_SENTENCES" | "SHORT_SENTENCES" | "FEW_WORDS";
         /**
          * @description Typed in the app, or read from an Apple Health workout (the same word as MeasurementSource).
          * @enum {string}

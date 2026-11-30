@@ -27,9 +27,22 @@ class CardioStore {
     /** Typed in the app, or read from an Apple Health workout. */
     enum Source { MANUAL, APPLE_HEALTH }
 
-    /** A cardio session done; {@code activeEnergyKcal} only as an Apple Watch measured it (ADR-074 #5). */
+    /** What the session was (ADR-200 #3): no incline, speed or level, those differ from machine to machine. */
+    enum Kind { BIKE, WALK, WALK_OUTSIDE, ROWER, STAIRS, CROSS_TRAINER, OTHER }
+
+    /** The talk test as the person found it (ADR-200 #4, G2 K-33): kept with the session, it changes no dose and no call. */
+    enum Effort { FULL_SENTENCES, SHORT_SENTENCES, FEW_WORDS }
+
+    /**
+     * A cardio session done; {@code activeEnergyKcal} only as an Apple Watch measured it (ADR-074 #5); {@code kind} and
+     * {@code effort} when the person said them (ADR-200), absent on the sessions kept before.
+     */
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    record Logged(UUID id, UUID clientId, LocalDate day, int minutes, Source source, Integer activeEnergyKcal) {
+    record Logged(UUID id, UUID clientId, LocalDate day, int minutes, Source source, Integer activeEnergyKcal, Kind kind, Effort effort) {
+
+        Logged(UUID id, UUID clientId, LocalDate day, int minutes, Source source, Integer activeEnergyKcal) {
+            this(id, clientId, day, minutes, source, activeEnergyKcal, null, null);
+        }
     }
 
     record Stored(Logged session, boolean created) {
@@ -70,12 +83,13 @@ class CardioStore {
         jdbc.sql("delete from training.cardio_plan where account_id = :account").param("account", account.value()).update();
     }
 
-    Stored log(AccountId account, UUID clientId, LocalDate day, int minutes, Source source, Integer activeEnergyKcal) {
+    Stored log(AccountId account, UUID clientId, LocalDate day, int minutes, Source source, Integer activeEnergyKcal, Kind kind, Effort effort) {
         int created = jdbc.sql("""
-                insert into training.cardio_session (id, account_id, client_id, day, minutes, source, active_energy_kcal)
-                values (:id, :account, :client, :day, :minutes, :source, :energy) on conflict (account_id, client_id) do nothing""")
+                insert into training.cardio_session (id, account_id, client_id, day, minutes, source, active_energy_kcal, kind, effort)
+                values (:id, :account, :client, :day, :minutes, :source, :energy, :kind, :effort) on conflict (account_id, client_id) do nothing""")
                 .param("id", UUID.randomUUID()).param("account", account.value()).param("client", clientId).param("day", day)
-                .param("minutes", minutes).param("source", source.name()).param("energy", activeEnergyKcal).update();
+                .param("minutes", minutes).param("source", source.name()).param("energy", activeEnergyKcal)
+                .param("kind", kind == null ? null : kind.name()).param("effort", effort == null ? null : effort.name()).update();
         return new Stored(jdbc.sql("select * from training.cardio_session where account_id = :account and client_id = :client")
                 .param("account", account.value()).param("client", clientId).query((row, n) -> logged(row)).single(), created == 1);
     }
@@ -84,6 +98,12 @@ class CardioStore {
     List<Logged> inWeek(AccountId account, LocalDate monday) {
         return jdbc.sql("select * from training.cardio_session where account_id = :account and day >= :from and day < :until order by day, id")
                 .param("account", account.value()).param("from", monday).param("until", monday.plusWeeks(1)).query((row, n) -> logged(row)).list();
+    }
+
+    /** The kind of the latest session logged with one, any week (ADR-200 #3): the app's starting choice for the next. */
+    Optional<Kind> lastKind(AccountId account) {
+        return jdbc.sql("select kind from training.cardio_session where account_id = :account and kind is not null order by day desc, id desc limit 1")
+                .param("account", account.value()).query(String.class).optional().map(Kind::valueOf);
     }
 
     /** What taking a session back came to. */
@@ -117,6 +137,11 @@ class CardioStore {
 
     private static Logged logged(ResultSet row) throws SQLException {
         return new Logged(row.getObject("id", UUID.class), row.getObject("client_id", UUID.class), row.getObject("day", LocalDate.class),
-                row.getInt("minutes"), Source.valueOf(row.getString("source")), row.getObject("active_energy_kcal", Integer.class));
+                row.getInt("minutes"), Source.valueOf(row.getString("source")), row.getObject("active_energy_kcal", Integer.class),
+                enumOf(Kind.class, row.getString("kind")), enumOf(Effort.class, row.getString("effort")));
+    }
+
+    private static <E extends Enum<E>> E enumOf(Class<E> type, String name) {
+        return name == null ? null : Enum.valueOf(type, name);
     }
 }

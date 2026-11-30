@@ -37,7 +37,8 @@ class CardioController {
         }
     }
 
-    record NewCardioSession(UUID clientId, LocalDate day, Integer minutes, CardioStore.Source source, Integer activeEnergyKcal) {
+    record NewCardioSession(UUID clientId, LocalDate day, Integer minutes, CardioStore.Source source, Integer activeEnergyKcal, CardioStore.Kind kind,
+            CardioStore.Effort effort) {
     }
 
     private final CardioStore store;
@@ -64,7 +65,8 @@ class CardioController {
         if (energy != null) {
             consent.require(account, ConsentKind.HEALTH_DATA);
         }
-        CardioStore.Stored stored = store.log(account, session.clientId(), session.day(), session.minutes(), session.source(), energy);
+        CardioStore.Stored stored = store.log(account, session.clientId(), session.day(), session.minutes(), session.source(), energy, session.kind(),
+                session.effort());
         return ResponseEntity.status(stored.created() ? HttpStatus.CREATED : HttpStatus.OK).body(stored.session());
     }
 

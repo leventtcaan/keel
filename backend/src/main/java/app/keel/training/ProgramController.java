@@ -209,11 +209,12 @@ class ProgramController {
     /**
      * Contract ProgramCardio (K-959, ADR-074): this week's cardio, the days of this week with a session done (K-1019: the days
      * themselves, {@code doneThisWeek} their count, and today's record), and whether a session after the weights runs past
-     * cardio_after_lift_max_minutes (#4: an info line, never a block; G2 K-35).
+     * cardio_after_lift_max_minutes (#4: an info line, never a block; G2 K-35). {@code lastKind}: the kind of the latest session
+     * logged with one, the app's starting choice for the next (ADR-200 #3).
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record ProgramCardio(CardioOrigin source, int minutes, int sessionsPerWeek, List<PlannedCardio> sessions, int doneThisWeek,
-            List<LocalDate> loggedDays, CardioStore.Logged loggedToday, boolean afterLiftOverLine) {
+            List<LocalDate> loggedDays, CardioStore.Logged loggedToday, boolean afterLiftOverLine, CardioStore.Kind lastKind) {
     }
 
     /** Contract PlannedCardio: one session of the week, after the weights or on an off day. */
@@ -555,7 +556,8 @@ class ProgramController {
                     // One walk over the week's sessions: the count and the days cannot part (K-1019).
                     CardioWeek.LoggedWeek logged = CardioWeek.logged(cardio.inWeek(account, monday), monday, today);
                     return new ProgramCardio(week.origin(), week.minutes(), week.sessions().size(), week.sessions().stream().map(PlannedCardio::of).toList(),
-                            logged.doneThisWeek(), logged.days(), logged.today().orElse(null), week.afterLiftOverLine(p));
+                            logged.doneThisWeek(), logged.days(), logged.today().orElse(null), week.afterLiftOverLine(p),
+                            cardio.lastKind(account).orElse(null));
                 });
     }
 

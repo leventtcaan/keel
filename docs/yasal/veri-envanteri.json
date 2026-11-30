@@ -708,7 +708,7 @@
    "table": "training.cardio_session",
    "module": "training",
    "class": "training",
-   "purpose": "Cardio sessions you did: the day, how long, and whether typed or from Apple Health. The active energy column is only on sessions an earlier version stored; the app no longer reads it.",
+   "purpose": "Cardio sessions you did: the day, how long, what it was (a bike, a walk outside) and how it felt on the talk test when you said so, and whether typed or from Apple Health. The active energy column is only on sessions an earlier version stored; the app no longer reads it.",
    "columns": [
     "id",
     "account_id",
@@ -716,7 +716,9 @@
     "day",
     "minutes",
     "source",
-    "active_energy_kcal"
+    "active_energy_kcal",
+    "kind",
+    "effort"
    ],
    "basis": "contract (Art. 6(1)(b))",
    "gated_by": null,
