@@ -242,14 +242,6 @@
       "note": "The meal slots offered are the ones the user logged into in this many days (and today's); a user with fewer than two such slots sees all four. One tap adds the others (ADR-090 Ek 3: \"I eat N meals a day\")."
     },
     {
-      "key": "portion_quick_quantities",
-      "value": [0.5, 1, 2, 3],
-      "unit": "servings",
-      "tag": "urun",
-      "source": "plan/kararlar/ADR-090-evre-6-kararlari.md#Ek 3",
-      "note": "The quantities a portion offers as one-tap chips beside the stepper, for a food counted in pieces or servings (\"half\", 1, 2, 3): the common cases need no typing."
-    },
-    {
       "key": "meal_amount_step_oz",
       "value": 0.5,
       "unit": "oz",

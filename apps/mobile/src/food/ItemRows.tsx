@@ -17,7 +17,7 @@ import { amountPhrase, portionLabel, unitAfterNumber, unitLabel } from './amount
 import { type DraftItem, type KnownFoods, type KnownRecipes, PORTION, itemProblem } from './draft';
 import { parseQuantity } from './meals';
 import { foodParams } from './params';
-import { isCounted, portionOf, quantityInPortion, stepOf } from './portions';
+import { portionOf, quantityInPortion, stepOf } from './portions';
 import { type Macros, kcalText, macroText, macrosOf, macrosOfPortion, rangeText } from './single';
 
 type Schemas = components['schemas'];
@@ -183,7 +183,6 @@ function OpenItem({
         : t(PROBLEM_KEYS[itemIssue]);
   const portion = portionOf(item);
   const quantity = parseNumber(item.quantity);
-  const counted = isCounted(portion, item.unit) && !portions;
   const amountLabel = t('meal.item.amount', { name: item.name });
   const food = known.get(item.foodId);
   const brand = food?.brand;
@@ -212,19 +211,6 @@ function OpenItem({
         ))}
       </View>
     );
-  const quickChips = counted && item.quick === undefined ? (
-    <View style={styles.chips}>
-      {foodParams.quickQuantities.map((value) => (
-        <Chip
-          key={value}
-          label={quantityLabel(value)}
-          accessibilityLabel={t('meal.item.quantitySpoken', { quantity: value })}
-          selected={quantity === value}
-          onPress={() => onChange(index, { quantity: String(value) })}
-        />
-      ))}
-    </View>
-  ) : null;
   const stepper =
     item.quick !== undefined ? null : (
       <Stepper
@@ -303,7 +289,6 @@ function OpenItem({
       {numbersBlock}
       {chips}
       {stepper}
-      {quickChips}
       {quickFields}
       {problemLine}
       {detailsRow}
@@ -312,10 +297,6 @@ function OpenItem({
   );
 }
 
-/** ½ for half, a plain number otherwise. */
-function quantityLabel(value: number): string {
-  return value === 0.5 ? t('meal.item.half') : String(value);
-}
 
 const styles = StyleSheet.create({
   folded: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, borderRadius: tokens.radius.card, padding: tokens.space.md, minHeight: tokens.size.touch },

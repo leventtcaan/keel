@@ -267,7 +267,9 @@ describe('units are a track of their own, not the slot chips', () => {
     expect(amountField(PORTIONED).props.value).toBe('2');
   });
 
-  test('half, 1, 2 and 3 are one tap for a food counted in pieces; no typing for the common case', async () => {
+  // K1 (ADR-100 Ek 8, walk-through of 30 Nov #8): the half, 1, 2, 3 chips did what the stepper does beside them; one control is left.
+  // Listed for Levent. A counted food steps by half a portion, and the same number can be typed.
+  test('one control for the amount: a food counted in pieces steps by half a portion, and no quantity chips stand beside it', async () => {
     mockPOST.mockImplementation(async (path: string, init: { body: never }) => {
       if (path === '/v1/foods/search') return ok([PORTIONED]);
       if (path === '/v1/food-estimates') return ok(estimateAround(init.body));
@@ -276,11 +278,12 @@ describe('units are a track of their own, not the slot chips', () => {
     await show();
     await search('egg');
     await add(PORTIONED);
-    await act(async () => fireEvent.press(button(t('meal.item.quantitySpoken', { quantity: 2 }))));
+    const more = button(t('stepper.increase', { label: t('meal.item.amount', { name: PORTIONED.name }) }));
+    await act(async () => fireEvent.press(more));
+    await act(async () => fireEvent.press(more));
     expect(amountField(PORTIONED).props.value).toBe('2');
     expect(screen.getByTestId('numbers-0')).toHaveTextContent('144');
-    await act(async () => fireEvent.press(button(t('meal.item.quantitySpoken', { quantity: 0.5 }))));
-    expect(amountField(PORTIONED).props.value).toBe('0.5');
+    await act(async () => fireEvent.changeText(amountField(PORTIONED), '0.5'));
     expect(screen.getByTestId('numbers-0')).toHaveTextContent('36');
   });
 
@@ -352,13 +355,12 @@ describe('buttons by role', () => {
     await search('rice');
     await add(RICE);
     expect(primaries().map((node) => node.props.accessibilityLabel)).toEqual([expect.stringMatching(/^Add to Lunch/)]);
-    // No outlined pill: the only outlined things are choices (a choice, not an action): the item's portion chips and the quantity chips.
+    // No outlined pill: the only outlined things are choices (a choice, not an action): the item's portion chips (K1, ADR-100 Ek 8: no
+    // quantity chips any more, listed for Levent).
     const outlined = screen.getAllByRole('button').filter((node) => ((flat(node).borderWidth as number | undefined) ?? 0) > 0);
     expect(outlined.map((node) => node.props.accessibilityLabel)).toEqual([
       t('meal.item.unitSpoken', { name: RICE.name, unit: '1 bowl' }),
       t('meal.item.unitSpoken', { name: RICE.name, unit: t('meal.item.grams') }),
-      // The quantity chips (half, 1, 2, 3) are choices too.
-      ...foodParams.quickQuantities.map((quantity) => t('meal.item.quantitySpoken', { quantity })),
     ]);
   });
 
