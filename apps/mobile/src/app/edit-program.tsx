@@ -359,6 +359,7 @@ export default function EditProgramScreen() {
           <ListRow icon="figure.run" label={t('editProgram.cardio.title')} value={cardioLine(program)} navigates onPress={() => open('cardio')} />
         </ListGroup>
         <ListGroup>
+          <ListRow icon="square.and.arrow.down" label={t('onboarding.own.import.title')} detail={t('editProgram.importRowDetail')} navigates onPress={() => router.push('/program-import')} />
           <ListRow icon="doc.text.viewfinder" label={t('editProgram.documentRow')} detail={t('editProgram.documentRowDetail')} navigates onPress={() => router.push('/program-document')} />
           <ListRow icon="arrow.triangle.2.circlepath" label={t('editProgram.rebuild')} detail={t('editProgram.rebuildRow')} navigates onPress={() => open('rebuild')} />
         </ListGroup>

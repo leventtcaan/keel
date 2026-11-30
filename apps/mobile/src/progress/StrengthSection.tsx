@@ -66,7 +66,7 @@ export function StrengthSection({ moves, catalogRead, sessions, today, units }: 
     lifts.length < 2 ? null : (
       <View style={styles.chips}>
         {lifts.map((id) => (
-          <Chip key={id} label={exerciseName(id, moves)} accessibilityLabel={exerciseName(id, moves)} selected={id === lift} onPress={() => setPicked(id)} />
+          <Chip key={id} label={exerciseName(id, moves)} accessibilityLabel={exerciseName(id, moves)} selected={id === lift} touch onPress={() => setPicked(id)} />
         ))}
       </View>
     );
