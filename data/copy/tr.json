@@ -1749,8 +1749,6 @@
     },
     "item": {
       "open": "{name} aç",
-      "quantitySpoken": "{quantity} kadar",
-      "half": "½",
       "detail": "Ayrıntı",
       "detailHide": "Ayrıntıyı gizle",
       "detailRange": "{kcal}; {protein}",

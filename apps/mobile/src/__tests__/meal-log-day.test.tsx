@@ -341,7 +341,8 @@ describe('a correction opened on one item', () => {
     expect(screen.getByRole('button', { name: t('meal.item.unitSpoken', { name: 'Egg, whole', unit: '1 large' }) })).toBeSelected();
     // Still at the amount it was logged in: the day's own number for it (the middle of 130-150), not the portion's 72 twice.
     expect(screen.getByTestId('numbers-0')).toHaveTextContent('140');
-    await press(t('meal.item.quantitySpoken', { quantity: 3 }));
+    // K1 (ADR-100 Ek 8): the quantity is typed in the one amount control, not a "3" chip; listed for Levent.
+    await act(async () => fireEvent.changeText(screen.getByLabelText(t('meal.item.amount', { name: 'Egg, whole' })), '3'));
     expect(screen.getByTestId('numbers-0')).toHaveTextContent('216'); // changed: the portion's numbers, three times
   });
 });

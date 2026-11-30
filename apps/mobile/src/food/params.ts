@@ -39,7 +39,6 @@ export const foodParams = {
   logAgainDays: param<number>('log_again_days'),
   logAgainMax: param<number>('log_again_max'),
   slotsUsedWindowDays: param<number>('slots_used_window_days'),
-  quickQuantities: param<number[]>('portion_quick_quantities'),
   amountStepOz: param<number>('meal_amount_step_oz'),
   quickAddKcalMax: param<number>('quick_add_kcal_max'),
   quickAddMacroMax: param<number>('quick_add_macro_max'),

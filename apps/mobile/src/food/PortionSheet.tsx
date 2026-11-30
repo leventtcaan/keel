@@ -22,7 +22,7 @@ import { type DraftItem, type KnownFoods, type KnownRecipes, PORTION, itemProble
 import { PROBLEM_KEYS, numbersOf } from './ItemRows';
 import { MacroBar } from './MacroBar';
 import { foodParams } from './params';
-import { isCounted, portionOf, quantityInPortion, stepOf } from './portions';
+import { portionOf, quantityInPortion, stepOf } from './portions';
 import { kcalText, rangeText } from './single';
 import { isShownUnit } from './turkishMeasures';
 
@@ -65,7 +65,7 @@ type Props = {
 /**
  * The portion step (Evre 7 A, ADR-090 #1, #5): a sheet over the screen with the food's calories as the big number and its macros as a bar
  * and three figures, the portions it is eaten in as chips (g and oz last), the quantity on a stepper whose number can be typed on a
- * numeric pad, half, 1, 2, 3 beside it for what is counted, a heart for Favorites — and the screen's one button, fixed at the foot above
+ * numeric pad (one control for the amount: a counted food steps by half a portion, ADR-100 Ek 8), a heart for Favorites — and the screen's one button, fixed at the foot above
  * the keyboard: "Add to Breakfast · 220 kcal". The numbers follow every choice. A quick add is the same sheet with its calories and macros
  * as fields. Closing it (the x, a tap outside) adds nothing.
  */
@@ -95,7 +95,6 @@ export function PortionSheet({ item, index, known, recipes, estimate, logged, sl
         : t(PROBLEM_KEYS[issue]);
   const portion = portionOf(item);
   const quantity = parseNumber(item.quantity);
-  const counted = isCounted(portion, item.unit) && !portions;
   const numbers = numbersOf(item, estimate, logged, waiting);
   const food = known.get(item.foodId);
   const quick = item.quick;
@@ -174,20 +173,6 @@ export function PortionSheet({ item, index, known, recipes, estimate, logged, sl
         unit={unitAfterNumber(item.unit)}
       />
     );
-  const quickChips =
-    counted && quick === undefined ? (
-      <View style={styles.chips}>
-        {foodParams.quickQuantities.map((value) => (
-          <Chip
-            key={value}
-            label={value === 0.5 ? t('meal.item.half') : String(value)}
-            accessibilityLabel={t('meal.item.quantitySpoken', { quantity: value })}
-            selected={quantity === value}
-            onPress={() => onChange({ quantity: String(value) })}
-          />
-        ))}
-      </View>
-    ) : null;
   const quickFields =
     quick === undefined ? null : (
       <View style={styles.part}>
@@ -245,7 +230,6 @@ export function PortionSheet({ item, index, known, recipes, estimate, logged, sl
             {head}
             {figures}
             {chips}
-            {quickChips}
             {stepper}
             {quickFields}
             {questionLine}
