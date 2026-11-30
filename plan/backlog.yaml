@@ -7996,3 +7996,19 @@ tasks:
       - "Göç V74 own_target.kcal; veri envanteri ve dışa aktarma güncel"
     tests: ["./gradlew test", "jest", "python3 tools/test_veri_envanteri.py"]
     refs: ["plan/kararlar/ADR-110-gunler-ve-kendi-hedefin.md"]
+
+  - id: K-1372
+    title: "Seans › More › How to: her hareket için dört adım, iki sık hata, hedef kas (video incelemede kaldıkça ekran yine işe yarar)"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: doing
+    depends_on: []
+    why: "30 Kas, Levent salonda: How to ekranında video da harekete özel ayrıntı da yok; görseller ve döngüler pakette ama hepsi image_review/loop_review: pending"
+    acceptance:
+      - "Katalogdaki her hareketin en ve tr'de dört adımı ve iki sık hatası var, kısa, tekrar yok (kapsam testi)"
+      - "How to ekranı numaralı adımları, sık hataları ve ilk kası hedef olarak gösterir; kendi hareketinde genel ipuçları aynen (test)"
+      - "İnceleme geçen görsel ya da döngü adımların üstünde (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-171-nasil-yapilir-adimlar-ve-sik-hatalar.md"]

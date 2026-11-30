@@ -1327,6 +1327,12 @@
       "COMPOUND": "Bileşik",
       "ISOLATION": "İzolasyon"
     },
+    "howTo": "Nasıl yapılır",
+    "stepLabel": "Adım {number}: {text}",
+    "mistakes": "Sık hatalar",
+    "target": "Hedef",
+    "targetPill": "Hedef · {muscle}",
+    "stepNumber": "{number}",
     "tips": "Ana ipuçları",
     "tip": {
       "fullRange": "Her tekrarda tam hareket aralığı.",
@@ -2735,966 +2741,1794 @@
       "aliases": "Barbell bench press, Flat bench",
       "cue1": "Kürek kemiklerini geri ve aşağı çek.",
       "cue2": "Göğsün ortasına in, dirsekler gövdeye yakın.",
-      "cue3": "Ayaklar yerde, yukarı it."
+      "cue3": "Ayaklar yerde, yukarı it.",
+      "step1": "Bench'e sırtüstü yat, gözlerin barın altında, ayakların yerde.",
+      "step2": "Omuz genişliğinden biraz geniş tut, kürek kemiklerini geri ve aşağı sık.",
+      "step3": "Kontrolle göğsünün ortasına in, dirsekler hafif gövdeye yakın.",
+      "step4": "Barı yukarı, hafifçe omuzlarının üstüne doğru it.",
+      "mistake1": "Barı göğüste sektirmek.",
+      "mistake2": "İterken omuzların öne yuvarlanması."
     },
     "dumbbell_bench_press": {
       "name": "Dumbbell bench press",
       "aliases": "DB bench press, Flat dumbbell press, Dambıl bench press",
       "cue1": "Kürek kemikleri geride, ayaklar yerde.",
       "cue2": "Dirsekler bench seviyesini geçene kadar in.",
-      "cue3": "Yukarı ve hafifçe içe doğru it."
+      "cue3": "Yukarı ve hafifçe içe doğru it.",
+      "step1": "Dumbbell'lar uyluklarında otur, sonra sırtüstü yat ve onları göğsünün üstüne getir.",
+      "step2": "Kürek kemikleri geride, ayaklar yerde.",
+      "step3": "Dirsekler bench seviyesini geçene kadar in, bilekler dirseklerin üstünde.",
+      "step4": "Ağırlıkları çarpıştırmadan yukarı ve hafifçe içe doğru it.",
+      "mistake1": "Altta gerilmeden önce durmak.",
+      "mistake2": "Dirseklerin dümdüz yanlara açılması."
     },
     "incline_dumbbell_press": {
       "name": "Incline dumbbell press",
       "aliases": "Incline DB press, Eğik dambıl press",
       "cue1": "Bench'i hafif eğime ayarla.",
       "cue2": "Üst göğse in, dirsekler açılı.",
-      "cue3": "Omuzlarını kaldırmadan yukarı it."
+      "cue3": "Omuzlarını kaldırmadan yukarı it.",
+      "step1": "Bench'i düşük eğime ayarla, yaklaşık iki kademe yukarı.",
+      "step2": "Arkana yat, dumbbell'lar üst göğsünde, kürek kemikleri geride.",
+      "step3": "Üst göğsüne in, dirsekler ağırlıkların altında açılı.",
+      "step4": "Omuzlarını kaldırmadan yukarı it.",
+      "mistake1": "Bench'i hareket omuz presine dönecek kadar dik kurmak.",
+      "mistake2": "Set zorlaşınca derinliği kısaltmak."
     },
     "machine_chest_press": {
       "name": "Machine chest press",
       "aliases": "Chest press, Seated chest press, Chest press machine, Göğüs press makinesi",
       "cue1": "Tutaklar göğsün ortasına gelecek şekilde otur.",
       "cue2": "Sırtın pede tam yaslı olsun.",
-      "cue3": "Öne it, dirsekleri sert kilitleme."
+      "cue3": "Öne it, dirsekleri sert kilitleme.",
+      "step1": "Koltuğu tutaklar göğsünün ortasına gelecek şekilde ayarla.",
+      "step2": "Sırtın pede düz yaslı otur, kürek kemikleri geride.",
+      "step3": "Tutakları kolların neredeyse düzleşene kadar öne it.",
+      "step4": "Göğsün gerilene kadar kontrolle geri bırak.",
+      "mistake1": "Koltuğu itiş boynuna ya da karnına gidecek kadar yüksek ya da alçak ayarlamak.",
+      "mistake2": "Tekrarı bitirmek için sırtı pedden kaldırmak."
     },
     "cable_fly": {
       "name": "Cable fly",
       "aliases": "Cable crossover, Cable chest fly, Kablo açış",
       "cue1": "Dirsekler hafif bükülü.",
       "cue2": "Geniş bir yayla öne doğru kucakla.",
-      "cue3": "Geri dönerken gerilmeyi kontrol et."
+      "cue3": "Geri dönerken gerilmeyi kontrol et.",
+      "step1": "İki makarayı omuz hizasına ayarla, her ele bir tutak al.",
+      "step2": "Bir adım öne çık, dirsekler hafif bükük, göğüs dik.",
+      "step3": "Ellerini göğsünün önünde geniş bir yayla birleştir.",
+      "step4": "Göğsün gerilene kadar kontrolle geri aç.",
+      "mistake1": "Dirsekleri giderek daha fazla bükmek, hareketin itişe dönüşmesi.",
+      "mistake2": "Kabloların kollarını geri savurmasına izin vermek."
     },
     "pec_deck": {
       "name": "Pec deck",
       "aliases": "Machine fly, Chest fly machine, Butterfly, Kelebek",
       "cue1": "Kollar göğüs hizasında olacak şekilde otur.",
       "cue2": "Göğüs yukarıda, omuzlar aşağıda.",
-      "cue3": "Önde sık, yavaşça geri dön."
+      "cue3": "Önde sık, yavaşça geri dön.",
+      "step1": "Koltuğu kolların tutaklarda ya da pedlerde göğüs hizasında olacak şekilde ayarla.",
+      "step2": "Dik otur, göğüs yukarıda, omuzlar aşağıda.",
+      "step3": "Tutakları önünde birleştir.",
+      "step4": "Göğsün gerilene kadar yavaşça geri dön.",
+      "mistake1": "Tutaklar birleşirken omuzların öne yuvarlanması.",
+      "mistake2": "Tekrarlar arasında ağırlık bloğunu çarptırmak."
     },
     "dip": {
       "name": "Dip",
       "aliases": "Chest dip, Parallel bar dip, Paralel bar dips",
       "cue1": "Hafifçe öne eğil, göğüs yukarıda.",
       "cue2": "Omuzlar dirsek hizasına gelene kadar in.",
-      "cue3": "Omuzlarını kaldırmadan yukarı it."
+      "cue3": "Omuzlarını kaldırmadan yukarı it.",
+      "step1": "Paralel barları tut ve kollarını kilitle, gövde dik.",
+      "step2": "Hafifçe öne eğil, göğüs yukarıda.",
+      "step3": "Omuzların dirsek hizasına gelene kadar in.",
+      "step4": "Kollar düzleşene kadar yukarı it.",
+      "mistake1": "Omuzlarının izin verdiğinden çok daha derine inmek.",
+      "mistake2": "Omuzları kulaklara doğru kaldırmak."
     },
     "push_up": {
       "name": "Push-up",
       "aliases": "Press-up, Şınav",
       "cue1": "Eller omuzların altında, vücut tek çizgide.",
       "cue2": "Göğsü yerin hemen üstüne indir.",
-      "cue3": "Dirsekler gövdenden yaklaşık 45 derece açık."
+      "cue3": "Dirsekler gövdenden yaklaşık 45 derece açık.",
+      "step1": "Eller omuzların altında yerde, bacaklar arkada düz.",
+      "step2": "Kalçanı sık, vücudun tek bir düz çizgi olsun.",
+      "step3": "Göğsünü yerin hemen üstüne indir, dirsekler yaklaşık 45 derece dışarıda.",
+      "step4": "Kollar düzleşene kadar yeri it.",
+      "mistake1": "Kalçanın yere doğru sarkması.",
+      "mistake2": "Yerin epey üstünde biten yarım tekrarlar."
     },
     "overhead_press": {
       "name": "Overhead press",
       "aliases": "Military press, Standing barbell press, OHP, Omuz press",
       "cue1": "Kalçayı sık, kaburgalar aşağıda.",
       "cue2": "Dümdüz yukarı it, kafa çubuğun önünden geçsin.",
-      "cue3": "Sert kilitlemeden önce dur."
+      "cue3": "Sert kilitlemeden önce dur.",
+      "step1": "Bar ön omuzlarında, eller omuzların hemen dışında, ayaklar kalça genişliğinde.",
+      "step2": "Kalçanı sık, kaburgalarını aşağıda tut.",
+      "step3": "Dümdüz yukarı it, başını geri çek ki bar yüzünün önünden geçsin.",
+      "step4": "Barı orta ayağının üstünde bitir, sonra omuzlarına indir.",
+      "mistake1": "Barı yukarı itmek için çok geriye yatmak.",
+      "mistake2": "Barı yukarı yerine öne doğru itmek."
     },
     "dumbbell_shoulder_press": {
       "name": "Dumbbell shoulder press",
       "aliases": "Seated DB press, Dambıl omuz press",
       "cue1": "Sırtın pede yaslı, kaburgalar aşağıda.",
       "cue2": "Dirsekler omuzların hemen altında başla.",
-      "cue3": "Yukarı it, kilitlemeden önce dur."
+      "cue3": "Yukarı it, kilitlemeden önce dur.",
+      "step1": "Bench'i dik ayarla, sırtın pede yaslı otur.",
+      "step2": "Dumbbell'lar başının yanında, dirsekler omuzlarının hemen altında başla.",
+      "step3": "Kolların neredeyse düzleşene kadar yukarı it.",
+      "step4": "Kontrolle başlangıca in.",
+      "mistake1": "Belini pedden kaldırıp kavis yapmak.",
+      "mistake2": "Her tekrarı omuzların epey üstünde, yüksekte bitirmek."
     },
     "lateral_raise": {
       "name": "Lateral raise",
       "aliases": "Dumbbell lateral raise, Side raise, Yan açış, Yan omuz kaldırma",
       "cue1": "Dirsekler hafif bükülü.",
       "cue2": "Omuz hizasına kadar yana kaldır.",
-      "cue3": "Yavaşça indir, sallanma."
+      "cue3": "Yavaşça indir, sallanma.",
+      "step1": "Dik dur, her elinde bir dumbbell, yanlarında.",
+      "step2": "Dirsekler hafif bükük kalsın.",
+      "step3": "Kollarını yanlara omuz hizasına kadar kaldır.",
+      "step4": "Yavaşça yanlarına indir.",
+      "mistake1": "Ağırlığı gövdeni sallayarak kaldırmak.",
+      "mistake2": "Omuz silkmek, işin trapeze binmesi."
     },
     "cable_lateral_raise": {
       "name": "Cable lateral raise",
       "aliases": "Single-arm cable raise",
       "cue1": "Dik dur, dirsekler hafif bükülü.",
       "cue2": "Omuz hizasına kadar yana kaldır.",
-      "cue3": "Yavaşça indir, gerilimi koru."
+      "cue3": "Yavaşça indir, gerilimi koru.",
+      "step1": "Makarayı alçağa ayarla, yan dur, tutak uzak elinde.",
+      "step2": "Dik dur, dirsek hafif bükük.",
+      "step3": "Kolunu yana omuz hizasına kadar kaldır.",
+      "step4": "Kablodaki gerginliği koruyarak yavaşça indir.",
+      "mistake1": "Ağırlığı çekmek için karşıya doğru yatmak.",
+      "mistake2": "Tekrarlar arasında ağırlık bloğunu dinlendirmek."
     },
     "rear_delt_fly": {
       "name": "Rear delt fly",
       "aliases": "Reverse fly, Bent-over reverse fly, Arka omuz açış",
       "cue1": "Öne eğil, sırt düz.",
       "cue2": "Kolları geniş şekilde yana aç, dirsekler yumuşak.",
-      "cue3": "Kürek kemiklerini sık, yavaşça indir."
+      "cue3": "Kürek kemiklerini sık, yavaşça indir.",
+      "step1": "Her elinde bir dumbbell, öne doğru kalçadan eğil, sırt düz.",
+      "step2": "Kollar omuzlarının altında sarksın, dirsekler yumuşak.",
+      "step3": "Kollarını gövdenle aynı hizaya gelene kadar yanlara aç.",
+      "step4": "Yavaşça omuzlarının altına indir.",
+      "mistake1": "Gövdeyi sallatacak kadar ağır bir ağırlık kullanmak.",
+      "mistake2": "Dirsekleri bükerek hareketi çekişe çevirmek."
     },
     "face_pull": {
       "name": "Face pull",
       "aliases": "Cable face pull, Rope face pull, Yüze çekiş",
       "cue1": "Halatı yüz hizasına ayarla.",
       "cue2": "Gözlerine doğru çek, dirsekler yüksekte.",
-      "cue3": "Sık, sonra yavaşça geri dön."
+      "cue3": "Sık, sonra yavaşça geri dön.",
+      "step1": "Makarayı yüz hizasına ayarla, halat tutağını tak.",
+      "step2": "Halatı başparmakların sana dönük tut ve geri çekil.",
+      "step3": "Gözlerine doğru çek, dirsekler yüksekte, eller birbirinden ayrı.",
+      "step4": "Sık, sonra yavaşça geri bırak.",
+      "mistake1": "Alçak dirseklerle göğse çekmek.",
+      "mistake2": "Daha fazla ağırlık oynatmak için geriye yatmak."
     },
     "lat_pulldown": {
       "name": "Lat pulldown",
       "aliases": "Pulldown, Cable pulldown, Wide-grip lat pulldown, Wide grip pulldown, Lat çekiş, Önden çekiş",
       "cue1": "Göğüs yukarıda, hafifçe geriye yaslan.",
       "cue2": "Barı üst göğse çek.",
-      "cue3": "Barın kontrolle yükselmesine izin ver."
+      "cue3": "Barın kontrolle yükselmesine izin ver.",
+      "step1": "Diz pedini uyluklarının kilitleneceği şekilde ayarla.",
+      "step2": "Barı yaklaşık omuz genişliğinde ya da biraz geniş tut, avuç içleri ileride.",
+      "step3": "Göğüs yukarıda, hafif geriye yatıp barı üst göğsüne çek.",
+      "step4": "Barın kontrolle tam gerilmeye kadar yükselmesine izin ver.",
+      "mistake1": "Çok geriye yatıp hareketi kürek çekişine çevirmek.",
+      "mistake2": "Barı ensenin arkasına çekmek."
     },
     "pull_up": {
       "name": "Pull-up",
       "aliases": "Chin-up bar pull-up, Weighted pull-up, Barfiks",
       "cue1": "Tam sarkıkla başla.",
       "cue2": "Çenen barı geçene kadar çek.",
-      "cue3": "Yavaşça tamamen aşağı in."
+      "cue3": "Yavaşça tamamen aşağı in.",
+      "step1": "Barı yaklaşık omuz genişliğinde tut, avuç içleri ileride.",
+      "step2": "Kollar düz, tam asılı konumdan başla.",
+      "step3": "Çenen barı geçene kadar çek.",
+      "step4": "Kontrolle tamamen aşağı in.",
+      "mistake1": "Barı aşmak için bacaklarını savurmak.",
+      "mistake2": "Hiç tam asılı konuma gelmeyen yarım tekrarlar."
     },
     "seated_row": {
       "name": "Seated row",
       "aliases": "Seated cable row, Cable row, Kürek çekiş, Oturarak kürek",
       "cue1": "Dik otur, göğüs yukarıda.",
       "cue2": "Dirsekleri kalçalarına doğru geri çek.",
-      "cue3": "Yavaşça dön, sallanma."
+      "cue3": "Yavaşça dön, sallanma.",
+      "step1": "Ayakların platformda, dizler hafif bükük otur.",
+      "step2": "Hafifçe geriye yaslan ve gövdeni sabitle.",
+      "step3": "Tutağı karnına çek, dirsekler kalçalarına doğru geride.",
+      "step4": "Gövdeni dikten öne geçirmeden kontrolle geri dön.",
+      "mistake1": "Her tekrarda çok öne uzanmak.",
+      "mistake2": "Ağırlığı oynatmak için gövdeyi sallamak."
     },
     "barbell_row": {
       "name": "Barbell row",
       "aliases": "Bent-over row, BB row, Barbell kürek",
       "cue1": "Kalçadan öne eğil, sırt düz.",
       "cue2": "Barı alt kaburgalarına çek.",
-      "cue3": "Kontrolle indir, gövde sabit."
+      "cue3": "Kontrolle indir, gövde sabit.",
+      "step1": "Barı üstten kavrayışla tut, eller bacaklarının hemen dışında.",
+      "step2": "Gövden yaklaşık 45 dereceye gelene kadar kalçadan eğil, sırt düz.",
+      "step3": "Barı alt kaburgalarına çek.",
+      "step4": "Gövde sabit, kontrolle indir.",
+      "mistake1": "Her tekrarda biraz daha dikleşmek.",
+      "mistake2": "Belini yuvarlamak."
     },
     "t_bar_row": {
       "name": "T-bar row",
       "aliases": "Landmine row",
       "cue1": "Kalçadan öne eğil, sırt düz.",
       "cue2": "Tutacağı göğsüne doğru çek.",
-      "cue3": "Sırtını sık, kontrolle indir."
+      "cue3": "Sırtını sık, kontrolle indir.",
+      "step1": "Barın üstüne bacaklarını açarak dur ve tutağı al.",
+      "step2": "Kalçadan eğil, sırt düz, dizler yumuşak.",
+      "step3": "Tutağı göğsüne doğru çek.",
+      "step4": "Kontrolle tam gerilmeye kadar indir.",
+      "mistake1": "Ağırlığı kalçanla fırlatarak kaldırmak.",
+      "mistake2": "Altta sırtı yuvarlamak."
     },
     "chest_supported_row": {
       "name": "Chest-supported row",
       "aliases": "Machine row, Chest-supported machine row",
       "cue1": "Göğsün pede sıkıca dayalı olsun.",
       "cue2": "Dirsekleri gövdenin ötesine geri çek.",
-      "cue3": "Tam gerilmeye kadar yavaşça indir."
+      "cue3": "Tam gerilmeye kadar yavaşça indir.",
+      "step1": "Koltuğu ped göğsüne değecek ve tutaklara uzanabilecek şekilde ayarla.",
+      "step2": "Göğüs pede sıkıca yaslı, ayaklar yerde.",
+      "step3": "Dirseklerini gövdenin gerisine doğru çek.",
+      "step4": "Yavaşça tam gerilmeye kadar indir.",
+      "mistake1": "Tekrarı bitirmek için göğsü pedden kaldırmak.",
+      "mistake2": "Önde gerilmeyi kısa kesmek."
     },
     "one_arm_dumbbell_row": {
       "name": "One-arm dumbbell row",
       "aliases": "Single-arm DB row, Dumbbell row, Tek kol dambıl kürek",
       "cue1": "Elin bench'te, sırt düz.",
       "cue2": "Dumbbell'ı kalçana doğru çek.",
-      "cue3": "Yavaşça indir, kalçalar düz kalsın."
+      "cue3": "Yavaşça indir, kalçalar düz kalsın.",
+      "step1": "Bir diz ve bir el bench'te, diğer ayak yerde.",
+      "step2": "Sırt düz, dumbbell omzunun altında sarksın.",
+      "step3": "Dumbbell'ı kalçana doğru çek.",
+      "step4": "Kalça düz, yavaşça tam gerilmeye kadar indir.",
+      "mistake1": "Ağırlığı kaldırmak için gövdeyi döndürmek.",
+      "mistake2": "Kalça yerine göğse çekmek."
     },
     "barbell_curl": {
       "name": "Barbell curl",
       "aliases": "BB curl, Straight bar curl, Barbell pazu",
       "cue1": "Dirsekler gövdene sabit.",
       "cue2": "Sallanmadan yukarı kaldır.",
-      "cue3": "Tam gerilmeye kadar yavaşça indir."
+      "cue3": "Tam gerilmeye kadar yavaşça indir.",
+      "step1": "Dik dur, bar alttan kavrayışla yaklaşık omuz genişliğinde.",
+      "step2": "Dirseklerini gövdene yapıştır.",
+      "step3": "Avuç içlerin yukarı bakarak kıvır.",
+      "step4": "Kollar düzleşene kadar yavaşça indir.",
+      "mistake1": "Tekrarı başlatmak için kalçayı sallamak.",
+      "mistake2": "Üstte dirseklerin öne kayması."
     },
     "dumbbell_curl": {
       "name": "Dumbbell curl",
       "aliases": "DB curl, Alternating curl, Dambıl curl, Pazu curl",
       "cue1": "Dirsekler gövdene sabit.",
       "cue2": "Yukarı kaldır, avuçları tavana çevir.",
-      "cue3": "Yavaşça indir, sallanma."
+      "cue3": "Yavaşça indir, sallanma.",
+      "step1": "Dik dur, her elinde bir dumbbell, yanlarında.",
+      "step2": "Dirseklerini gövdene yapıştır.",
+      "step3": "Kıvır ve avuç içlerini tavana çevir.",
+      "step4": "Kollar düzleşene kadar yavaşça indir.",
+      "mistake1": "Ağırlığı sırtla sallamak.",
+      "mistake2": "Altta kolları tam düzleştirmeden durmak."
     },
     "hammer_curl": {
       "name": "Hammer curl",
       "aliases": "Neutral-grip curl",
       "cue1": "Avuçlar baştan sona birbirine baksın.",
       "cue2": "Dirsekler gövdene sabit.",
-      "cue3": "Yavaşça indir, sallanma."
+      "cue3": "Yavaşça indir, sallanma.",
+      "step1": "Dik dur, her elinde bir dumbbell, avuç içleri birbirine bakıyor.",
+      "step2": "Dirseklerini gövdene yapıştır.",
+      "step3": "Avuç içleri hâlâ birbirine bakarak kıvır.",
+      "step4": "Kollar düzleşene kadar yavaşça indir.",
+      "mistake1": "Ağırlığı sallayarak kaldırmak.",
+      "mistake2": "Kıvırırken avuç içlerini yukarı çevirmek."
     },
     "reverse_curl": {
       "name": "Reverse curl",
       "aliases": "Reverse barbell curl, Overhand curl",
       "cue1": "Üstten tutuş, bilekler düz.",
       "cue2": "Dirsekler gövdene sabit.",
-      "cue3": "Daha hafif ağırlık kullan, yavaş hareket et."
+      "cue3": "Daha hafif ağırlık kullan, yavaş hareket et.",
+      "step1": "Barı üstten kavrayışla tut, bilekler düz.",
+      "step2": "Dirseklerini gövdene yapıştır.",
+      "step3": "Bileklerini bükmeden kıvır.",
+      "step4": "Kollar düzleşene kadar yavaşça indir.",
+      "mistake1": "Bileklerini geriye büktürecek kadar ağır bir ağırlık.",
+      "mistake2": "Barı sallayarak kaldırmak."
     },
     "triceps_pushdown": {
       "name": "Triceps pushdown",
       "aliases": "Cable pushdown, Rope pushdown, Arka kol pushdown, Triceps halat",
       "cue1": "Dirsekler gövdene sabit.",
       "cue2": "Kollar düzleşene kadar aşağı it.",
-      "cue3": "Tutacağın yavaşça yükselmesine izin ver."
+      "cue3": "Tutacağın yavaşça yükselmesine izin ver.",
+      "step1": "Makarayı yükseğe ayarla ve ağırlık bloğuna yakın dur.",
+      "step2": "Barı ya da halatı tut, dirsekler gövdene yapışık.",
+      "step3": "Kollar düzleşene kadar aşağı it.",
+      "step4": "Dirsekler sabit, tutağın yavaşça yükselmesine izin ver.",
+      "mistake1": "Gövdeyle itmek için barın üstüne eğilmek.",
+      "mistake2": "Dirseklerin öne arkaya kayması."
     },
     "overhead_triceps_extension": {
       "name": "Overhead triceps extension",
       "aliases": "Cable overhead extension, French press",
       "cue1": "Dirsekler önde, başına yakın.",
       "cue2": "Başının arkasına kontrolle indir.",
-      "cue3": "Belini kamburlaştırmadan tamamen aç."
+      "cue3": "Belini kamburlaştırmadan tamamen aç.",
+      "step1": "Makarayı alçağa ayarla, halatı al ve ağırlık bloğuna sırtını dön.",
+      "step2": "Halatı başının arkasında tut, dirsekler önde ve başına yakın.",
+      "step3": "Kontrolle başının arkasına indir.",
+      "step4": "Kollar düzleşene kadar aç.",
+      "mistake1": "Dirseklerin geniş açılması.",
+      "mistake2": "Tekrarı bitirmek için sırtı kavislemek."
     },
     "squat": {
       "name": "Squat",
       "aliases": "Back squat, Barbell squat",
       "cue1": "Ayaklar omuz genişliğinde, parmaklar hafif dışa.",
       "cue2": "Karnı sık, göğüs yukarıda.",
-      "cue3": "Dizler ayak uçlarının üzerinde ilerlesin."
+      "cue3": "Dizler ayak uçlarının üzerinde ilerlesin.",
+      "step1": "Bar üst sırtında, ayaklar omuz genişliğinde, parmak uçları hafif dışarıda.",
+      "step2": "Karnını sık ve göğsünü dik tut.",
+      "step3": "Topuklarının arasına otur, dizler ayak parmaklarının üstünde ilerlesin.",
+      "step4": "Tüm ayağınla yerden iterek kalk.",
+      "mistake1": "Topukların yerden kalkması.",
+      "mistake2": "Kalkarken dizlerin içe çökmesi."
     },
     "hack_squat": {
       "name": "Hack squat",
       "aliases": "Machine hack squat",
       "cue1": "Sırtın pede yaslı.",
       "cue2": "Ayaklar omuz genişliğinde, platformun ortasında.",
-      "cue3": "Dizler ayak uçlarının üzerinde ilerlesin."
+      "cue3": "Dizler ayak uçlarının üzerinde ilerlesin.",
+      "step1": "Sırtın pede düz yaslı, omuzlar pedlerin altında.",
+      "step2": "Ayaklar omuz genişliğinde, platformun ortasında.",
+      "step3": "Yapabildiğin kadar derine in, dizler ayak parmaklarının üstünde ilerlesin.",
+      "step4": "Tüm ayağınla iterek yukarı çık.",
+      "mistake1": "Derinliği kısa kesmek.",
+      "mistake2": "Topukların platformdan kalkması."
     },
     "leg_press": {
       "name": "Leg press",
       "aliases": "45-degree leg press, Sled press, Bacak presi",
       "cue1": "Ayaklar omuz genişliğinde, platformun ortasında.",
       "cue2": "Dizler ayak uçlarının üzerinde ilerlesin.",
-      "cue3": "Kilitlemeden önce dur."
+      "cue3": "Kilitlemeden önce dur.",
+      "step1": "Sırtın pede düz yaslı otur.",
+      "step2": "Ayaklar omuz genişliğinde, platformun ortasında.",
+      "step3": "Kalçan kalkmadan dizlerin iyice bükülene kadar in.",
+      "step4": "Yukarı it, dizleri kilitlemeden dur.",
+      "mistake1": "Altta kalçanın koltuktan kalkması.",
+      "mistake2": "Üstte dizleri sertçe düzleştirmek."
     },
     "bulgarian_split_squat": {
       "name": "Bulgarian split squat",
       "aliases": "Rear-foot elevated split squat, BSS",
       "cue1": "Arka ayak arkandaki bench'te.",
       "cue2": "Dümdüz aşağı in, gövde dik.",
-      "cue3": "Ön diz ayak uçlarının üzerinde ilerlesin."
+      "cue3": "Ön diz ayak uçlarının üzerinde ilerlesin.",
+      "step1": "Bench'in bir adım önünde dur, arka ayak bench'in üstünde.",
+      "step2": "Dumbbell'ları yanlarında tut, gövde dik.",
+      "step3": "Arka dizin yere yaklaşana kadar dümdüz aşağı in.",
+      "step4": "Ön ayağınla iterek yukarı çık.",
+      "mistake1": "Ön topuğun kalkacağı kadar bench'e yakın durmak.",
+      "mistake2": "Arka ayakla itmek."
     },
     "romanian_deadlift": {
       "name": "Romanian deadlift",
       "aliases": "RDL, Stiff-leg deadlift, Romen deadlift",
       "cue1": "Dizler yumuşak, kalça geriye gitsin.",
       "cue2": "Bar bacaklarına yakın kaysın.",
-      "cue3": "Arka bacakta gerilme hissedince dur."
+      "cue3": "Arka bacakta gerilme hissedince dur.",
+      "step1": "Dik dur, bar uyluklarında, ayaklar kalça genişliğinde.",
+      "step2": "Dizlerini yumuşat ve kalçanı geri it.",
+      "step3": "Barı bacaklarına yakın kaydırarak arka bacakların gerilene kadar indir.",
+      "step4": "Kalçanı öne iterek ayağa kalk.",
+      "mistake1": "Daha aşağı inmek için sırtı yuvarlamak.",
+      "mistake2": "Kalçayı geri itmek yerine çömelmek."
     },
     "lying_leg_curl": {
       "name": "Lying leg curl",
       "aliases": "Leg curl, Prone leg curl, Arka bacak makinesi",
       "cue1": "Kalçalar pede bastırılı kalsın.",
       "cue2": "Topukları kalçana doğru kıvır.",
-      "cue3": "Tam gerilmeye kadar yavaşça indir."
+      "cue3": "Tam gerilmeye kadar yavaşça indir.",
+      "step1": "Yüzüstü yat, dizler pedin kenarının hemen dışında, ped topuklarının üstünde.",
+      "step2": "Tutakları tut, kalçan pede bastırılmış.",
+      "step3": "Topuklarını kalçana doğru kıvır.",
+      "step4": "Bacaklar düzleşene kadar yavaşça indir.",
+      "mistake1": "Kalçanın pedden kalkması.",
+      "mistake2": "İnerken ağırlığın düşmesine izin vermek."
     },
     "leg_extension": {
       "name": "Leg extension",
       "aliases": "Quad extension, Ön bacak makinesi",
       "cue1": "Ped bileklerinin hemen üstünde dursun.",
       "cue2": "Bacaklar düzleşene kadar aç.",
-      "cue3": "Yavaşça indir, sallanma."
+      "cue3": "Yavaşça indir, sallanma.",
+      "step1": "Sırt pedini dizlerin makinenin eksenine denk gelecek şekilde ayarla.",
+      "step2": "Kaval pedi ayak bileklerinin hemen üstünde dursun.",
+      "step3": "Bacaklar düzleşene kadar aç.",
+      "step4": "Tam bükülmeye kadar yavaşça indir.",
+      "mistake1": "Ağırlığı tekmeleyerek kaldırmak.",
+      "mistake2": "Kalçayı koltuktan kaldırmak."
     },
     "hip_thrust": {
       "name": "Hip thrust",
       "aliases": "Barbell hip thrust, Kalça itişi",
       "cue1": "Üst sırt bench'te.",
       "cue2": "Topuklarından it.",
-      "cue3": "Üstte kalçayı sık, kaburgalar aşağıda."
+      "cue3": "Üstte kalçayı sık, kaburgalar aşağıda.",
+      "step1": "Üst sırtın bench'te, bar kalçanın üstünde.",
+      "step2": "Ayaklar düz, yaklaşık kalça genişliğinde, üstte kaval kemikleri dik.",
+      "step3": "Kalçan dizlerinle aynı hizaya gelene kadar topuklarınla it.",
+      "step4": "Üstte kalçanı sık, kaburgalar aşağıda, sonra in.",
+      "mistake1": "Üstte belini kavislemek.",
+      "mistake2": "Ayakları fazla ileri koyup işi arka bacağa bırakmak."
     },
     "standing_calf_raise": {
       "name": "Standing calf raise",
       "aliases": "Calf raise, Machine calf raise, Baldır kaldırma, Kalf",
       "cue1": "Olabildiğince yüksel.",
       "cue2": "Üstte kısa bir an bekle.",
-      "cue3": "Tam gerilmeye kadar indir."
+      "cue3": "Tam gerilmeye kadar indir.",
+      "step1": "Omuzlar pedlerin altında, ayak ucu kenarda.",
+      "step2": "Topuklarını tam gerilmeye kadar bırak.",
+      "step3": "Çıkabildiğin kadar yüksel ve kısaca bekle.",
+      "step4": "Gerilmeye kadar yavaşça in.",
+      "mistake1": "Alttan sekerek çıkmak.",
+      "mistake2": "Gerilmeyi atlayan kısa tekrarlar."
     },
     "seated_calf_raise": {
       "name": "Seated calf raise",
       "aliases": "Seated calf machine, Oturarak baldır",
       "cue1": "Ped dizlerinin hemen üstünde dursun.",
       "cue2": "Olabildiğince yüksel.",
-      "cue3": "Tam gerilmeye kadar indir."
+      "cue3": "Tam gerilmeye kadar indir.",
+      "step1": "Ped dizlerinin hemen üstünde, ayak ucu kenarda otur.",
+      "step2": "Topuklarını tam gerilmeye kadar bırak.",
+      "step3": "Çıkabildiğin kadar yüksel.",
+      "step4": "Gerilmeye kadar yavaşça in.",
+      "mistake1": "Alttan sekerek çıkmak.",
+      "mistake2": "Gerilmeyi atlayan kısa tekrarlar."
     },
     "close_grip_lat_pulldown": {
       "name": "Close-grip lat pulldown",
       "aliases": "Narrow-grip pulldown, V-bar pulldown",
       "cue1": "Göğüs yukarıda, hafifçe geriye yaslan.",
       "cue2": "Tutacağı üst göğse çek.",
-      "cue3": "Tutacağın kontrolle yükselmesine izin ver."
+      "cue3": "Tutacağın kontrolle yükselmesine izin ver.",
+      "step1": "Diz pedini uyluklarının kilitleneceği şekilde ayarla.",
+      "step2": "Dar tutuş tutağını al, kollar düz.",
+      "step3": "Göğüs yukarıda, hafif geriye yatıp tutağı üst göğsüne çek.",
+      "step4": "Tutağın kontrolle tam gerilmeye kadar yükselmesine izin ver.",
+      "mistake1": "Çok geriye yatıp hareketi kürek çekişine çevirmek.",
+      "mistake2": "Üstte tam gerilmeden önce durmak."
     },
     "reverse_pec_deck": {
       "name": "Reverse pec deck",
       "aliases": "Rear delt machine, Reverse machine fly, Arka omuz makinesi",
       "cue1": "Göğsün pede dayalı olsun.",
       "cue2": "Kolları geriye aç, dirsekler yumuşak.",
-      "cue3": "Kürek kemiklerini sık, yavaşça dön."
+      "cue3": "Kürek kemiklerini sık, yavaşça dön.",
+      "step1": "Pede dönük otur ve tutakları arka konuma ayarla.",
+      "step2": "Göğüs pede yaslı, kollar önde düz, dirsekler yumuşak.",
+      "step3": "Kolların gövdenle aynı hizaya gelene kadar geriye aç.",
+      "step4": "Yavaşça öne dön.",
+      "mistake1": "Sırtla çekip göğsün pedden ayrılması.",
+      "mistake2": "Geriye açarken omuz silkmek."
     },
     "seated_leg_curl": {
       "name": "Seated leg curl",
       "aliases": "Seated hamstring curl, Oturarak arka bacak",
       "cue1": "Ped topuklarının hemen üstünde dursun.",
       "cue2": "Topukları koltuğun altına kıvır.",
-      "cue3": "Yavaşça dön, kalçalar aşağıda kalsın."
+      "cue3": "Yavaşça dön, kalçalar aşağıda kalsın.",
+      "step1": "Sırt pedini dizlerin makinenin eksenine denk gelecek şekilde ayarla.",
+      "step2": "Alt ped topuklarının hemen üstünde, uyluk pedi aşağıda kilitli.",
+      "step3": "Topuklarını koltuğun altına doğru kıvır.",
+      "step4": "Bacaklar düzleşene kadar yavaşça geri bırak.",
+      "mistake1": "Kalçanın koltuktan yukarı kayması.",
+      "mistake2": "Ağırlığın hızla geri çarpmasına izin vermek."
     },
     "incline_bench_press": {
       "name": "Incline bench press",
       "aliases": "Incline barbell bench press, Incline barbell press, Eğik bench press, Incline bench",
       "cue1": "Bench hafif eğimli olsun.",
       "cue2": "Bar üst göğse değsin.",
-      "cue3": "İt, kürek kemikleri sabit."
+      "cue3": "İt, kürek kemikleri sabit.",
+      "step1": "Bench'i düşük eğime ayarla ve yat, ayaklar yerde.",
+      "step2": "Gözlerin barın altında, omuzdan biraz geniş tut, kürek kemikleri geride.",
+      "step3": "Barı kontrolle üst göğsüne indir.",
+      "step4": "Kollar düzleşene kadar it, kürek kemikleri sabit kalsın.",
+      "mistake1": "Bench'i omuz presine dönecek kadar dik kurmak.",
+      "mistake2": "Barı göğüste sektirmek."
     },
     "decline_bench_press": {
       "name": "Decline bench press",
       "aliases": "Decline barbell bench press, Decline press, Ters eğik bench press, Decline bench",
       "cue1": "Ayaklar sabit, kürekler geride.",
       "cue2": "Alt göğse indir.",
-      "cue3": "İt, inişi kontrollü yap."
+      "cue3": "İt, inişi kontrollü yap.",
+      "step1": "Decline bench'e yat, ayaklarını pedlerin altına sabitle.",
+      "step2": "Omuz genişliğinden biraz geniş tut, kürek kemikleri geride.",
+      "step3": "Barı kontrolle alt göğsüne indir.",
+      "step4": "Kollar düzleşene kadar barı yukarı it.",
+      "mistake1": "Barı göğüste sektirmek.",
+      "mistake2": "Barın boynuna doğru kaymasına izin vermek."
     },
     "close_grip_bench_press": {
       "name": "Close-grip bench press",
       "aliases": "Close grip bench, CGBP, Narrow-grip bench press, Dar tutuş bench press, Dar bench",
       "cue1": "Eller omuz genişliğinden biraz dar.",
       "cue2": "Dirsekler gövdeye yakın.",
-      "cue3": "İt, tricepsi sık."
+      "cue3": "İt, tricepsi sık.",
+      "step1": "Bench'e yat, gözlerin barın altında, ayaklar yerde.",
+      "step2": "Omuz genişliğinin hemen içinden tut, kürek kemikleri geri ve aşağı.",
+      "step3": "Barı alt göğsüne indir, dirsekler kaburgalarına yakın.",
+      "step4": "Yukarı it, üstte arka kolunu sık.",
+      "mistake1": "Bilekleri geriye bükülecek kadar dar tutmak.",
+      "mistake2": "Bar inerken dirseklerin dışa açılması."
     },
     "smith_machine_bench_press": {
       "name": "Smith machine bench press",
       "aliases": "Smith bench press, Smith bench, Smith bench press",
       "cue1": "Bench'i barın altına hizala.",
       "cue2": "Göğüs ortasına indir.",
-      "cue3": "Düz yukarı it, sertçe kilitleme."
+      "cue3": "Düz yukarı it, sertçe kilitleme.",
+      "step1": "Bench'i barın altına, bar göğüs ortanla hizalanacak şekilde yerleştir.",
+      "step2": "Yat, ayaklar yerde, kürek kemikleri geride, omuzdan biraz geniş tut.",
+      "step3": "Barı rafından al ve göğsünün ortasına kontrolle indir.",
+      "step4": "Dümdüz yukarı it, kollar neredeyse düzleşsin.",
+      "mistake1": "Bench'i fazla ileri ya da geri koymak.",
+      "mistake2": "Barı göğüste sektirmek."
     },
     "smith_machine_incline_press": {
       "name": "Smith machine incline press",
       "aliases": "Incline Smith press, Smith incline bench press, Smith eğik press",
       "cue1": "Bar üst göğsün üstünde olsun.",
       "cue2": "Barı çöz, kontrollü indir.",
-      "cue3": "İt, omuzlar aşağıda kalsın."
+      "cue3": "İt, omuzlar aşağıda kalsın.",
+      "step1": "Bench'i düşük eğime ayarla, bar üst göğsünün üstüne gelsin.",
+      "step2": "Yat, ayaklar yerde, kürek kemikleri geride, omuzdan biraz geniş tut.",
+      "step3": "Barı rafından al ve üst göğsüne kontrolle indir.",
+      "step4": "Omuzların aşağıda, dümdüz yukarı it.",
+      "mistake1": "İterken omuzları kulaklara kaldırmak.",
+      "mistake2": "Kalçayı bench'ten kaldırmak."
     },
     "incline_machine_press": {
       "name": "Incline machine press",
       "aliases": "Incline chest press machine, Incline chest press, Incline plate-loaded press, Eğik göğüs press makinesi",
       "cue1": "Sap üst göğüs hizasında olsun.",
       "cue2": "İleri it, omuzlar aşağıda.",
-      "cue3": "Yavaşça dön, gerginliği koru."
+      "cue3": "Yavaşça dön, gerginliği koru.",
+      "step1": "Koltuğu tutaklar üst göğsüne gelecek şekilde ayarla.",
+      "step2": "Sırtın pede düz yaslı otur, omuzlar aşağıda.",
+      "step3": "Tutakları kollar neredeyse düzleşene kadar öne it.",
+      "step4": "Göğsün gerilene kadar kontrolle geri bırak, gerginlik sürsün.",
+      "mistake1": "İterken omuzları kaldırmak.",
+      "mistake2": "Sırtı pedden kaldırmak."
     },
     "dumbbell_fly": {
       "name": "Dumbbell fly",
       "aliases": "Dumbbell flye, Flat dumbbell fly, Chest fly, Dambıl açış, Göğüs açış, Dumbell fly",
       "cue1": "Dirsekler hafif bükülü.",
       "cue2": "Aç, göğüste gerilmeyi hisset.",
-      "cue3": "Yayı çizerek kolları birleştir."
+      "cue3": "Yayı çizerek kolları birleştir.",
+      "step1": "Düz bench'e yat, dumbbell'lar göğsünün üstünde, avuçlar içe dönük.",
+      "step2": "Kürek kemikleri geride, dirsekler hafif bükük.",
+      "step3": "Kolları geniş bir yayla aç, göğsün gerilene kadar.",
+      "step4": "Dumbbell'ları aynı yayla birleştir, göğsünü sık.",
+      "mistake1": "Dirsekleri bükerek hareketi ite çevirmek.",
+      "mistake2": "Kolları göğüs hizasının çok altına indirmek."
     },
     "incline_dumbbell_fly": {
       "name": "Incline dumbbell fly",
       "aliases": "Incline dumbbell flye, Incline fly, Eğik dambıl açış",
       "cue1": "Dumbbell'lar üst göğüste, avuçlar karşılıklı.",
       "cue2": "Geniş yay çizerek indir.",
-      "cue3": "Sıkarak kaldır, birbirine çarpma."
+      "cue3": "Sıkarak kaldır, birbirine çarpma.",
+      "step1": "Bench'i düşük eğime ayarla, dumbbell'lar üst göğsünün üstünde yat.",
+      "step2": "Avuçlar birbirine dönük, dirsekler hafif bükük.",
+      "step3": "Göğsün gerilene kadar dumbbell'ları geniş bir yayla indir.",
+      "step4": "Aynı yayla sıkarak yukarı getir, birbirine değmeden dur.",
+      "mistake1": "Dirsekleri bükerek ite çevirmek.",
+      "mistake2": "Dumbbell'ları göğüs hizasının çok altına indirmek."
     },
     "low_to_high_cable_fly": {
       "name": "Low-to-high cable fly",
       "aliases": "Low cable fly, Upward cable fly, Low cable crossover, Alttan kablo açış",
       "cue1": "Kablolar aşağıdan başlasın.",
       "cue2": "Kolları çene hizasına süpür.",
-      "cue3": "Sık, sonra yavaşça indir."
+      "cue3": "Sık, sonra yavaşça indir.",
+      "step1": "İki makarayı en alta ayarla, her ele bir tutak al.",
+      "step2": "Bir adım öne çık, gövde hafif öne eğik, dirsekler hafif bükük.",
+      "step3": "Ellerini çene hizasına doğru yukarı ve birbirine süpür.",
+      "step4": "Aynı yayla göğsün gerilene kadar geri indir.",
+      "mistake1": "Dirsekleri itiş gibi bükmek ve açmak.",
+      "mistake2": "Omuzları kulaklara doğru kaldırmak."
     },
     "dumbbell_pullover": {
       "name": "Dumbbell pullover",
       "aliases": "Pullover, Bent-arm pullover, Pullover",
       "cue1": "Bench'e çapraz uzan, kalça alçak.",
       "cue2": "Kolları arkaya uzat, dirsekler yumuşak.",
-      "cue3": "Göğsün üstüne kadar çek."
+      "cue3": "Göğsün üstüne kadar çek.",
+      "step1": "Yalnız üst sırtın bench'e gelecek şekilde yat, kalça aşağıda, ayaklar yerde.",
+      "step2": "Tek dumbbell'ı iki elle göğsünün üstünde tut, dirsekler hafif bükük.",
+      "step3": "Dumbbell'ı başının arkasına uzat, kanat ve göğsün gerilene kadar.",
+      "step4": "Dumbbell göğsünün üstüne gelene kadar geri çek.",
+      "mistake1": "Dumbbell geriye giderken kalçanın kalkması.",
+      "mistake2": "Dirsekleri bükerek hareketi arka kol çalışmasına çevirmek."
     },
     "diamond_push_up": {
       "name": "Diamond push-up",
       "aliases": "Close-grip push-up, Triangle push-up, Diamond pushups, Elmas şınav, Dar şınav",
       "cue1": "Eller göğüs altında birleşsin.",
       "cue2": "Vücut tek düz çizgi olsun.",
-      "cue3": "İnerken dirsekler gövdeyi sıyırsın."
+      "cue3": "İnerken dirsekler gövdeyi sıyırsın.",
+      "step1": "Plank pozisyonunda başla, eller göğsünün altında birleşik, elmas şeklinde.",
+      "step2": "Kalçanı ve karnını sık, vücudun tek çizgide kalsın.",
+      "step3": "Göğsünü ellerine indir, dirsekler yanlarına sürtsün.",
+      "step4": "Kollar düzleşene kadar it, arka kolunu sık.",
+      "mistake1": "Dirseklerin geniş açılması.",
+      "mistake2": "Kalçanın yukarı kalkması ya da çökmesi."
     },
     "incline_push_up": {
       "name": "Incline push-up",
       "aliases": "Hands-elevated push-up, Incline pushups, Eğik şınav",
       "cue1": "Elleri sağlam yüksek zemine koy.",
       "cue2": "Vücut düz, karın sıkı.",
-      "cue3": "Göğsü kenara indir, it."
+      "cue3": "Göğsü kenara indir, it.",
+      "step1": "Ellerini sağlam yüksek bir yüzeye koy, omuzdan biraz geniş.",
+      "step2": "Ayaklarını geri bas, vücudun düz bir çizgi olsun.",
+      "step3": "Göğsünü kenara doğru indir, dirsekler geriye açılı.",
+      "step4": "Yüzeyden it, kollar düzleşsin.",
+      "mistake1": "Kalçanın yüzeye doğru çökmesi.",
+      "mistake2": "Derinliği kısa kesmek."
     },
     "decline_push_up": {
       "name": "Decline push-up",
       "aliases": "Feet-elevated push-up, Decline pushups, Ters eğik şınav",
       "cue1": "Ayaklar yukarıda, eller omuz altında.",
       "cue2": "Kalçayı gövdeyle hizada tut.",
-      "cue3": "Yavaş in, güçlü it."
+      "cue3": "Yavaş in, güçlü it.",
+      "step1": "Ayaklarını bench'e koy, ellerin omuzlarının altında yerde.",
+      "step2": "Kalçanı ve karnını sık, vücudun düz bir çizgi olsun.",
+      "step3": "Göğsünü yere doğru indir, dirsekler geriye açılı.",
+      "step4": "Kollar düzleşene kadar sertçe it.",
+      "mistake1": "Kalçanın yere doğru çökmesi.",
+      "mistake2": "Derinliği kısa kesmek."
     },
     "deadlift": {
       "name": "Deadlift",
       "aliases": "Conventional deadlift, Barbell deadlift, Ölü kaldırma, Deadlift",
       "cue1": "Bar ayak ortasında, sırt düz.",
       "cue2": "Yeri it, bacakları sür.",
-      "cue3": "Kalçayı kilitle, kontrollü indir."
+      "cue3": "Kalçayı kilitle, kontrollü indir.",
+      "step1": "Bar ayağının ortasının üstünde dur, ayaklar kalça genişliğinde.",
+      "step2": "Eğilip barı bacaklarının dışından tut, sırt düz, göğüs dik.",
+      "step3": "Yeri it, bar dizlerinden geçerken vücuduna yakın kalsın.",
+      "step4": "Kalça ve dizleri kilitle, sonra barı kontrolle geri indir.",
+      "mistake1": "Bar yerden kalkarken sırtı yuvarlamak.",
+      "mistake2": "Barı yerden hamle ile koparmak."
     },
     "trap_bar_deadlift": {
       "name": "Trap bar deadlift",
       "aliases": "Hex bar deadlift, Trap-bar deadlift, Trap bar deadlift",
       "cue1": "Barın tam ortasında dur.",
       "cue2": "Göğüs yukarıda, ayaklarla it.",
-      "cue3": "Dik dur, yere kontrollü bırak."
+      "cue3": "Dik dur, yere kontrollü bırak.",
+      "step1": "Barın içinde ortada dur, ayaklar kalça genişliğinde.",
+      "step2": "Eğilip tutakları kavra, göğüs dik, sırt düz.",
+      "step3": "Ayaklarınla yeri iterek ayağa kalk.",
+      "step4": "Kalçanı geri atarak barı yere bırak.",
+      "mistake1": "Kalçanın göğüsten önce havaya fırlaması.",
+      "mistake2": "Bar yerden kalkarken sırtı yuvarlamak."
     },
     "sumo_deadlift": {
       "name": "Sumo deadlift",
       "aliases": "Barbell sumo deadlift, Sumo deadlift",
       "cue1": "Geniş duruş, ayak uçları dışarıda.",
       "cue2": "Dizler ayak uçlarıyla aynı yönde.",
-      "cue3": "Barı gerdir, sonra ayağa kalk."
+      "cue3": "Barı gerdir, sonra ayağa kalk.",
+      "step1": "Ayaklar geniş, parmak uçları dışa dönük, bar ayak ortasının üstünde dur.",
+      "step2": "Barı dizlerinin içinden kavra, göğüs dik, kanatlar sıkı.",
+      "step3": "Barın boşluğunu al, yeri iterek aç ve ayağa kalk.",
+      "step4": "Üstte kalçanı sık, sonra barı bacaklarının boyunca indir.",
+      "mistake1": "Çekerken dizlerin içe çökmesi.",
+      "mistake2": "Bar kalkmadan kalçanın havaya fırlaması."
     },
     "rack_pull": {
       "name": "Rack pull",
       "aliases": "Rack deadlift, Block pull, Rack pull",
       "cue1": "Bar diz hizasında, latlar sıkı.",
       "cue2": "Kalçayı öne sürerek kalk.",
-      "cue3": "Uyluklarından kayarak indir."
+      "cue3": "Uyluklarından kayarak indir.",
+      "step1": "Barı rafta diz hizasına ayarla, ona yakın dur.",
+      "step2": "Bacaklarının hemen dışından kavra, göğüs dik, kanatlarını sık.",
+      "step3": "Kalçanı öne sürerek barla birlikte dik dur.",
+      "step4": "Barı uyluklarının boyunca rafa geri indir.",
+      "mistake1": "Çekerken üst sırtı yuvarlamak.",
+      "mistake2": "Üstte geriye yaslanmak."
     },
     "chin_up": {
       "name": "Chin-up",
       "aliases": "Chin up, Underhand pull-up, Chinups, Ters tutuş barfiks",
       "cue1": "Avuçlar sana dönük, omuz genişliği.",
       "cue2": "Göğsü bara doğru çek.",
-      "cue3": "Tam aşağı kontrollü in."
+      "cue3": "Tam aşağı kontrollü in.",
+      "step1": "Barı avuç içleri sana dönük, omuz genişliğinde tut.",
+      "step2": "Kollar düz asıl, omuzlar aşağıda, bacaklar bitişik.",
+      "step3": "Göğsünü bara doğru çek, dirsekleri aşağı sür.",
+      "step4": "Kollar düzleşene kadar kontrolle tamamen in.",
+      "mistake1": "Sallanarak ya da tepinerek barın üstüne çıkmak.",
+      "mistake2": "Altta tam sarkmadan tekrarı kısa kesmek."
     },
     "single_arm_lat_pulldown": {
       "name": "Single-arm lat pulldown",
       "aliases": "One-arm lat pulldown, Single-arm pulldown, Tek kol lat pulldown",
       "cue1": "Hafif geriye yaslan, göğüs dik.",
       "cue2": "Dirseği yan tarafına çek.",
-      "cue3": "Kolu yavaşça yukarı bırak."
+      "cue3": "Kolu yavaşça yukarı bırak.",
+      "step1": "Uyluk pedini ayarla, makaraya dönük otur, bir elinde tutak.",
+      "step2": "Hafif geriye yaslan, göğüs dik, kaburgalar aşağıda, boş elin uyluğunda.",
+      "step3": "Dirseğini gövdenin yanına doğru aşağı çek, kanadınla sür.",
+      "step4": "Kanadın gerilene kadar kolu yukarı bırak.",
+      "mistake1": "Tutağı indirmek için gövdeyi sallamak.",
+      "mistake2": "Dirsek yerine pazuyla çekmek."
     },
     "straight_arm_pulldown": {
       "name": "Straight-arm pulldown",
       "aliases": "Straight arm lat pulldown, Cable pullover, Lat pushdown, Stiff-arm pulldown, Düz kol pulldown",
       "cue1": "Kollar neredeyse düz, hafif öne eğil.",
       "cue2": "Barı uyluklara süpür.",
-      "cue3": "Yavaşça dön, kası hisset."
+      "cue3": "Yavaşça dön, kası hisset.",
+      "step1": "Makarayı yükseğe ayarla, bar ya da halat tak.",
+      "step2": "Geri çekil, hafif öne eğil, kollar neredeyse düz, eller omuz genişliğinde.",
+      "step3": "Kollar uzun kalarak barı uyluklarına doğru süpür.",
+      "step4": "Kanatların gerilene kadar kontrolle yukarı dön.",
+      "mistake1": "Dirsekleri bükerek aşağı bastırmak.",
+      "mistake2": "Gövdeyi sallayarak ağırlığı indirmek."
     },
     "high_row": {
       "name": "Plate-loaded high row",
       "aliases": "High row, Hammer Strength high row, Iso-lateral high row, High row makinesi",
       "cue1": "Göğüs pede yaslı.",
       "cue2": "Dirsekleri geriye ve aşağı çek.",
-      "cue3": "Bekle, yavaşça geri bırak."
+      "cue3": "Bekle, yavaşça geri bırak.",
+      "step1": "Koltuğu göğsün pede yaslanıp tutaklara ulaşacak şekilde ayarla.",
+      "step2": "Tutakları kavra, omuzlar aşağıda, kollar uzun.",
+      "step3": "Dirsekleri geri ve aşağı çek, üst sırtını sık.",
+      "step4": "Bekle, sonra sırtın gerilene kadar tutakları geri bırak.",
+      "mistake1": "Tutakları savurmak için geriye yaslanmak.",
+      "mistake2": "Omuzları kulaklara doğru kaldırmak."
     },
     "pendlay_row": {
       "name": "Pendlay row",
       "aliases": "Dead-stop barbell row, Pendlay row",
       "cue1": "Gövde yere paralel, bar yerde.",
       "cue2": "Barı alt göğse çek.",
-      "cue3": "Her tekrarda yere bırak."
+      "cue3": "Her tekrarda yere bırak.",
+      "step1": "Bar ayak ortasının üstünde dur, gövden yere paralel olana kadar eğil.",
+      "step2": "Omuzdan biraz geniş tut, kollar düz, bar yerde.",
+      "step3": "Gövden sabit, barı hızla alt göğsüne çek.",
+      "step4": "Barı yere geri bırak ve her tekrarda yeniden yerleş.",
+      "mistake1": "Barı kaldırmak için gövdeyi doğrultmak.",
+      "mistake2": "Sırtı yuvarlak başlamak."
     },
     "dumbbell_row": {
       "name": "Bent-over dumbbell row",
       "aliases": "Two-arm dumbbell row, Bent over dumbbell row, Dambıl kürek, Çift kol dambıl row",
       "cue1": "Kalçadan eğil, sırt düz.",
       "cue2": "Dirseği kalçana doğru çek.",
-      "cue3": "Kol gerilene kadar indir."
+      "cue3": "Kol gerilene kadar indir.",
+      "step1": "Kalçadan öne eğil, her elinde dumbbell, sırt düz.",
+      "step2": "Dumbbell'lar omuzlarının altında sarksın, dizler hafif bükük.",
+      "step3": "Dirseklerini kalçana doğru çek, sırtını sık.",
+      "step4": "Gövden sabit, kolların tam gerilene kadar in.",
+      "mistake1": "Ağırlıkları doğrularak savurmak.",
+      "mistake2": "İnerken sırtı yuvarlamak."
     },
     "incline_dumbbell_row": {
       "name": "Chest-supported dumbbell row",
       "aliases": "Incline dumbbell row, Incline bench row, Dumbbell seal row, Eğik sehpada dambıl row",
       "cue1": "Göğüs pedde, dumbbell'lar sarkık.",
       "cue2": "Dirsekleri yukarı ve geri çek.",
-      "cue3": "Sık, sonra kontrollü indir."
+      "cue3": "Sık, sonra kontrollü indir.",
+      "step1": "Bench'i düşük eğime ayarla ve göğsün aşağı gelecek şekilde yat.",
+      "step2": "Dumbbell'lar düz sarksın, ayaklar yerde.",
+      "step3": "Dirsekleri yukarı ve geri çek, kürek kemiklerini birleştir.",
+      "step4": "Kolların tam gerilene kadar kontrolle indir.",
+      "mistake1": "Ağırlıkları savurmak için göğsü pedden kaldırmak.",
+      "mistake2": "Dirsek yerine omuzları kaldırarak çekmek."
     },
     "single_arm_cable_row": {
       "name": "Single-arm cable row",
       "aliases": "One-arm seated cable row, Single-arm seated row, Tek kol kablo row",
       "cue1": "Dik otur, gövde sabit.",
       "cue2": "Belinin yanına çek.",
-      "cue3": "Öne uzan, gövdeyi döndürme."
+      "cue3": "Öne uzan, gövdeyi döndürme.",
+      "step1": "Makarayı bel hizasına ayarla, makaraya dönük otur.",
+      "step2": "Dik otur, hafif geriye yaslan, gövdeyi kilitle, tutak bir elinde.",
+      "step3": "Dirsek gövdene yakın, tutağı beline çek.",
+      "step4": "Sırtın gerilene kadar kolu kontrolle uzat, gövde dik kalsın.",
+      "mistake1": "Tutağı çekmek için gövdeyi döndürmek.",
+      "mistake2": "Gerilmek için dik duruşun önüne uzanmak."
     },
     "inverted_row": {
       "name": "Inverted row",
       "aliases": "Body row, Australian pull-up, Bodyweight row, Ters kürek, Vücut ağırlığı row",
       "cue1": "Vücut plank gibi düz.",
       "cue2": "Göğsü bara doğru çek.",
-      "cue3": "Kollar düzleşene kadar in."
+      "cue3": "Kollar düzleşene kadar in.",
+      "step1": "Barı bel hizasına ayarla, altına yat, eller omuzların hemen dışında.",
+      "step2": "Kollar düz as, topuklar yerde, vücut plank gibi.",
+      "step3": "Göğsünü bara çek, kürek kemiklerini sık.",
+      "step4": "Kolların düzleşene kadar kontrolle in.",
+      "mistake1": "Kalçanın yere doğru çökmesi.",
+      "mistake2": "Boynu uzatarak bara uzanmak."
     },
     "barbell_shrug": {
       "name": "Barbell shrug",
       "aliases": "Shrug, Shrugs, Trap shrug, Omuz silkme, Barbell shrug",
       "cue1": "Barı uyluk hizasında tut.",
       "cue2": "Omuzları dümdüz yukarı kaldır.",
-      "cue3": "Yavaş indir, omuz döndürme."
+      "cue3": "Yavaş indir, omuz döndürme.",
+      "step1": "Bar uyluklarının önünde, eller kalçanın hemen dışında dik dur.",
+      "step2": "Kollar uzun, göğüs dik, bar vücuduna yakın.",
+      "step3": "Omuzlarını düz yukarı, kulaklarına doğru kaldır, üstte sık.",
+      "step4": "Barı kontrolle tam gerilmeye kadar indir.",
+      "mistake1": "Omuzları daire çizerek döndürmek.",
+      "mistake2": "Barı kaldırmak için dirsekleri bükmek."
     },
     "dumbbell_shrug": {
       "name": "Dumbbell shrug",
       "aliases": "DB shrug, Dambıl omuz silkme, Dambıl shrug",
       "cue1": "Dumbbell'lar yanda, kollar uzun.",
       "cue2": "Omuzları kulaklara doğru kaldır.",
-      "cue3": "Kısa bekle, kontrollü indir."
+      "cue3": "Kısa bekle, kontrollü indir.",
+      "step1": "Yanlarında her elinde dumbbell dik dur, kollar uzun.",
+      "step2": "Göğüs dik, omuzlar rahat aşağıda, dumbbell'lar uyluğa yakın.",
+      "step3": "Omuzlarını düz yukarı, kulaklarına doğru kaldır.",
+      "step4": "Üstte sık, sonra tam gerilmeye kadar kontrolle indir.",
+      "mistake1": "Omuzları öne ya da geriye döndürmek.",
+      "mistake2": "Ağırlığı kaldırmak için dirsekleri bükmek."
     },
     "back_extension": {
       "name": "Back extension",
       "aliases": "Hyperextension, Hyperextensions, 45-degree back extension, Roman chair back extension, Hiperekstansiyon, Sırt ekstansiyonu, Bel ekstansiyonu",
       "cue1": "Pet kalçada, vücut düz.",
       "cue2": "Kalçadan eğil, sırt düz.",
-      "cue3": "Vücut düz olana kadar kalk."
+      "cue3": "Vücut düz olana kadar kalk.",
+      "step1": "Pedi kalçanın hemen altına ayarla, ayaklarını sabitle.",
+      "step2": "Kollarını göğsünde çaprazla, vücudunu düz bir çizgide tut.",
+      "step3": "Sırtın düz, arka bacağın gerilene kadar kalçadan öne eğil.",
+      "step4": "Kalçanı sık ve gövden yerle paralel olana kadar kalk.",
+      "mistake1": "İnerken sırtı yuvarlamak.",
+      "mistake2": "Fazla yükselip belini aşırı kavislemek."
     },
     "good_morning": {
       "name": "Good morning",
       "aliases": "Barbell good morning, Good mornings, Good morning",
       "cue1": "Bar üst sırtta, dizler yumuşak.",
       "cue2": "Kalçayı geri it, sırt düz.",
-      "cue3": "Kalçayı sıkarak ayağa kalk."
+      "cue3": "Kalçayı sıkarak ayağa kalk.",
+      "step1": "Barı üst sırtına yerleştir, eller geniş, dizler hafif bükük.",
+      "step2": "Göğüs dik, kürek kemikleri birbirine yakın, ayaklar omuz genişliğinde.",
+      "step3": "Kalçanı geri it, düz sırtla öne eğil.",
+      "step4": "Kalçanı sık ve kalçayı öne sürerek ayağa kalk.",
+      "mistake1": "Eğilirken sırtı yuvarlamak.",
+      "mistake2": "Kalçayı geri itmek yerine çömelmek."
     },
     "arnold_press": {
       "name": "Arnold press",
       "aliases": "Arnold dumbbell press, Arnold shoulder press, Arnold press",
       "cue1": "Avuçlar sana dönük başla.",
       "cue2": "İterken avuçları dışarı çevir.",
-      "cue3": "İnerken aynı dönüşü geri yap."
+      "cue3": "İnerken aynı dönüşü geri yap.",
+      "step1": "Dik otur, dumbbell'lar çene hizasında, avuç içleri sana dönük.",
+      "step2": "Dirsekler kaburgalarının önünde, sırtın pede yaslı.",
+      "step3": "Yukarı iterken avuç içlerini öne doğru çevir.",
+      "step4": "Çene hizasına inerken avuçları tekrar içe çevir.",
+      "mistake1": "Dönüşü atlayıp düz yukarı itmek.",
+      "mistake2": "Geriye yaslanarak ağırlıkları itmek."
     },
     "machine_shoulder_press": {
       "name": "Machine shoulder press",
       "aliases": "Shoulder press machine, Seated machine shoulder press, Plate-loaded shoulder press, Omuz press makinesi",
       "cue1": "Sap omuz hizasında olsun.",
       "cue2": "Yukarı it, kaburgalar aşağıda.",
-      "cue3": "Yavaşça indir, zıplatma."
+      "cue3": "Yavaşça indir, zıplatma.",
+      "step1": "Koltuğu tutaklar omuz hizana gelecek şekilde ayarla.",
+      "step2": "Sırtın pede yaslı otur, kaburgalar aşağıda, ayaklar yerde.",
+      "step3": "Kolların neredeyse düzleşene kadar tutakları yukarı it.",
+      "step4": "Tutaklar omuz hizasına dönene kadar indir.",
+      "mistake1": "Tutakları itmek için belini kavislendirmek.",
+      "mistake2": "Altta tutakları sektirmek."
     },
     "smith_machine_shoulder_press": {
       "name": "Smith machine shoulder press",
       "aliases": "Smith shoulder press, Smith overhead press, Smith omuz press",
       "cue1": "Bar çene hizasından başlasın.",
       "cue2": "Düz yukarı, baş üstüne it.",
-      "cue3": "Çeneye kadar in, sıkı kal."
+      "cue3": "Çeneye kadar in, sıkı kal.",
+      "step1": "Dik bir bench'i barın içine yerleştir, bar çene hizasında başlasın.",
+      "step2": "Dik otur, omuzdan biraz geniş tut, kaburgalar aşağıda.",
+      "step3": "Barı rafından al ve dümdüz tepeye it.",
+      "step4": "Gergin kalarak barı çene hizasına geri indir.",
+      "mistake1": "İtmek için belini kavislendirmek.",
+      "mistake2": "Bar yoluna uymayacak kadar öne ya da arkaya oturmak."
     },
     "push_press": {
       "name": "Push press",
       "aliases": "Barbell push press, Push press",
       "cue1": "Hafif çömel, göğüs dik.",
       "cue2": "Bacaklarla it, barı yukarı gönder.",
-      "cue3": "Yakala, kontrollü indir."
+      "cue3": "Yakala, kontrollü indir.",
+      "step1": "Barı ön omuzlarına yerleştir, omuzlarının hemen dışından kavra.",
+      "step2": "Dik dur, ayaklar omuz genişliğinde, dirsekler barın hafif önünde.",
+      "step3": "Dizlerini hafifçe bük, sonra bacaklarınla it ve barı tepeye fırlat.",
+      "step4": "Başının üstünde kilitle, sonra barı omuzlarına indir.",
+      "mistake1": "Öne eğilip parmak uçlarına yüklenmek.",
+      "mistake2": "Bacak itişini atlayıp yalnızca kollarla itmek."
     },
     "landmine_press": {
       "name": "Landmine press",
       "aliases": "Single-arm landmine press, Half-kneeling landmine press, Landmine press",
       "cue1": "Barın ucunu omuzda tut.",
       "cue2": "Yukarı ve hafif öne it.",
-      "cue3": "Aynı yoldan yavaşça indir."
+      "cue3": "Aynı yoldan yavaşça indir.",
+      "step1": "Barın ucunu köşeye ya da landmine aparatına yerleştir, ona dönük dur.",
+      "step2": "Barın ucunu omzunda tut, ayaklar kademeli, kaburgalar aşağıda.",
+      "step3": "Kolun düzleşene kadar yukarı ve hafifçe öne it.",
+      "step4": "Aynı yoldan omzuna geri indir.",
+      "mistake1": "Barı itmek için geriye yaslanmak.",
+      "mistake2": "Barın omuzdan uzaklaşıp savrulması."
     },
     "front_raise": {
       "name": "Front raise",
       "aliases": "Dumbbell front raise, Front delt raise, Front raises, Ön omuz kaldırma, Ön kaldırış",
       "cue1": "Dumbbell'lar uyluk önünde.",
       "cue2": "Omuz hizasına kadar kaldır.",
-      "cue3": "Yavaş indir, sallanma."
+      "cue3": "Yavaş indir, sallanma.",
+      "step1": "Uyluklarının önünde her elinde dumbbell dik dur.",
+      "step2": "Göğüs dik, kaburgalar aşağıda, dirsekler hafif bükük.",
+      "step3": "Dumbbell'ları omuz hizasına kadar düz öne kaldır.",
+      "step4": "Sallamadan kontrolle uyluklarına geri indir.",
+      "mistake1": "Geriye yaslanıp ağırlıkları savurmak.",
+      "mistake2": "Dumbbell'ları omuz hizasının üstüne kaldırmak."
     },
     "cable_front_raise": {
       "name": "Cable front raise",
       "aliases": "Front cable raise, Kablo ön omuz",
       "cue1": "Kabloya sırtını dön.",
       "cue2": "Tutamağı göz hizasına kaldır.",
-      "cue3": "Yavaşça dön, gerginliği koru."
+      "cue3": "Yavaşça dön, gerginliği koru.",
+      "step1": "Makarayı alçağa ayarla, tutak ya da halat tak.",
+      "step2": "Kabloya sırtını dön, tutağı uyluklarının önünde tut.",
+      "step3": "Tutağı kol neredeyse düz, göz hizasına kadar kaldır.",
+      "step4": "Kabloyu gergin tutarak kontrolle indir.",
+      "mistake1": "Geriye yaslanıp tutağı savurmak.",
+      "mistake2": "Tekrarlar arasında ağırlıkları dinlendirmek."
     },
     "machine_lateral_raise": {
       "name": "Machine lateral raise",
       "aliases": "Lateral raise machine, Side raise machine, Yan omuz makinesi",
       "cue1": "Dirsekler pedlere dayalı.",
       "cue2": "Yanlara doğru kaldır.",
-      "cue3": "Yavaş indir, omuz silkme."
+      "cue3": "Yavaş indir, omuz silkme.",
+      "step1": "Koltuğu dirsekler dönme noktasıyla aynı hizada olacak şekilde ayarla.",
+      "step2": "Dik otur, dirseklerini ya da ön kollarını pedlere bastır.",
+      "step3": "Kollarını omuz hizasına gelene kadar yanlara kaldır.",
+      "step4": "Ağırlık yığınını dinlendirmeden kontrolle indir.",
+      "mistake1": "Kaldırmak için omuzları silkmek.",
+      "mistake2": "Dirsek yerine ellerle itmek."
     },
     "upright_row": {
       "name": "Upright row",
       "aliases": "Barbell upright row, EZ-bar upright row, Dik çekiş, Çeneye çekiş",
       "cue1": "Eller omuz genişliğinde.",
       "cue2": "Dirsekleri yukarı çek, bar vücuda yakın.",
-      "cue3": "Göğüs hizasında dur."
+      "cue3": "Göğüs hizasında dur.",
+      "step1": "Dik dur, barı uyluklarının önünde tut.",
+      "step2": "Omuz genişliğinde kavra, kollar düz, bar uyluklarına yakın.",
+      "step3": "Barı vücuduna yakın tutarak dirsekleri yukarı ve dışa çek.",
+      "step4": "Göğüs hizasında dur, sonra barı kontrolle indir.",
+      "mistake1": "Dirsekler geride kalırken elle çekmek.",
+      "mistake2": "Barı fırlatmak için kalçayı sallamak."
     },
     "cable_rear_delt_fly": {
       "name": "Cable rear delt fly",
       "aliases": "Reverse cable fly, Cable reverse fly, Cable rear delt raise, Kablo arka omuz",
       "cue1": "Kabloları çapraz tut, kollar hafif bükülü.",
       "cue2": "Elleri yana ve geriye aç.",
-      "cue3": "Arka omzu sık, yavaşça dön."
+      "cue3": "Arka omzu sık, yavaşça dön.",
+      "step1": "İki makarayı omuz hizasına ayarla, kabloları çaprazla.",
+      "step2": "Sağ tutağı sol, sol tutağı sağ elinle al, kollar hafif bükük.",
+      "step3": "Ellerini geniş bir yayla dışa ve geriye çek.",
+      "step4": "Arka omuzlarını sık, kolların kontrolle geri dönsün.",
+      "mistake1": "Dirsekleri bükerek kürek çekmeye çevirmek.",
+      "mistake2": "Omuzları kulaklara doğru kaldırmak."
     },
     "ez_bar_curl": {
       "name": "EZ-bar curl",
       "aliases": "EZ bar curl, EZ curl, Cambered bar curl, EZ bar curl",
       "cue1": "Barın açılı kısmından tut.",
       "cue2": "Dirsekler gövdene yapışık.",
-      "cue3": "Kıvır, yavaşça indir."
+      "cue3": "Kıvır, yavaşça indir.",
+      "step1": "Barın açılı tutaklarını avuçlar yukarı kavra, dik dur.",
+      "step2": "Dirsekleri yanlarına sabitle, göğüs dik, kollar uzun.",
+      "step3": "Barı omuzlarına doğru kıvır, pazını sık.",
+      "step4": "Kollar düzleşene kadar kontrolle indir.",
+      "mistake1": "Barı atmak için kalçayı sallamak.",
+      "mistake2": "Dirseklerin öne kayması."
     },
     "preacher_curl": {
       "name": "Preacher curl",
       "aliases": "EZ-bar preacher curl, Scott curl, Barbell preacher curl, Scott curl, Preacher curl",
       "cue1": "Koltuk altı pede yaslı.",
       "cue2": "Kıvır, omuzları kaldırma.",
-      "cue3": "Kollar neredeyse düzleşene kadar indir."
+      "cue3": "Kollar neredeyse düzleşene kadar indir.",
+      "step1": "Koltuğu koltuk altların pedin üstünde oturacak şekilde ayarla.",
+      "step2": "Üst kollarını pede yasla, barı kavra.",
+      "step3": "Omuzlarını kaldırmadan barı yukarı kıvır.",
+      "step4": "Kolların neredeyse düzleşene kadar indir.",
+      "mistake1": "Kıvırmayı bitirmek için omuzları geriye sallamak.",
+      "mistake2": "Alttan sekerek çıkmak."
     },
     "machine_preacher_curl": {
       "name": "Machine preacher curl",
       "aliases": "Biceps curl machine, Machine curl, Machine biceps curl, Pazu makinesi, Biceps makinesi",
       "cue1": "Koltuğu ayarla, kollar pede otursun.",
       "cue2": "Sapları akıcı şekilde kıvır.",
-      "cue3": "Yavaş dön, bırakma."
+      "cue3": "Yavaş dön, bırakma.",
+      "step1": "Koltuğu koltuk altların pedin üstüne gelecek şekilde ayarla.",
+      "step2": "Üst kollarını pede düz yasla, tutakları kavra.",
+      "step3": "Pazuların tamamen sıkılana kadar tutakları yukarı kıvır.",
+      "step4": "Kolların neredeyse düzleşene kadar gerilimi koruyarak indir.",
+      "mistake1": "Dirsekleri pedden kaldırmak.",
+      "mistake2": "Altta tutakları hızla bırakmak."
     },
     "incline_dumbbell_curl": {
       "name": "Incline dumbbell curl",
       "aliases": "Incline curl, Incline DB curl, Eğik dambıl curl",
       "cue1": "Yaslan, kollar geride sarksın.",
       "cue2": "Dirsekleri öne taşımadan kıvır.",
-      "cue3": "Altta tam gerilmeyi hisset."
+      "cue3": "Altta tam gerilmeyi hisset.",
+      "step1": "Bench'i düşük eğime ayarla, her elinde dumbbell arkana yaslan.",
+      "step2": "Kollarını vücudunun arkasında düz sarkıt, avuçlar öne dönük.",
+      "step3": "Dirsekleri öne kaydırmadan dumbbell'ları kıvır.",
+      "step4": "Altta tam gerilmeye kadar in.",
+      "mistake1": "Kıvırırken dirseklerin öne savrulması.",
+      "mistake2": "Alttaki gerilmeyi kısa kesmek."
     },
     "concentration_curl": {
       "name": "Concentration curl",
       "aliases": "Seated concentration curl, Konsantrasyon curl",
       "cue1": "Dirsek iç uyluğa dayalı.",
       "cue2": "Kıvır, serçe parmağını dışarı çevir.",
-      "cue3": "Tam gerilene kadar yavaş indir."
+      "cue3": "Tam gerilene kadar yavaş indir.",
+      "step1": "Bench'e geniş ayakla otur, bir elinde dumbbell.",
+      "step2": "Kolun arka üstünü iç uyluğuna yasla, kol düz sarksın.",
+      "step3": "Dumbbell'ı kıvır, yükselirken serçe parmağını dışa çevir.",
+      "step4": "Altta tam gerilmeye kadar kontrolle indir.",
+      "mistake1": "Dirseği uyluktan kaldırmak.",
+      "mistake2": "Ağırlığı gövdeyi sallayarak kaldırmak."
     },
     "cable_curl": {
       "name": "Cable curl",
       "aliases": "Cable biceps curl, Straight bar cable curl, Cable bicep curl, Kablo curl, Kablo pazu",
       "cue1": "Yakın dur, dirsekler yanda.",
       "cue2": "Tutamağı omuza kıvır.",
-      "cue3": "Akıcı indir, kablo gergin kalsın."
+      "cue3": "Akıcı indir, kablo gergin kalsın.",
+      "step1": "Makarayı alçağa ayarla, düz bar ya da tutak tak.",
+      "step2": "Kabloya yakın dur, dirsekler yanlarında, göğüs dik.",
+      "step3": "Tutağı omuzlarına kıvır, pazını sık.",
+      "step4": "Kollar düzleşene kadar akıcı indir, kablo gergin kalsın.",
+      "mistake1": "Gövdeyi sallayarak ağırlığı atmak.",
+      "mistake2": "Dirseklerin öne kayması."
     },
     "bayesian_curl": {
       "name": "Bayesian cable curl",
       "aliases": "Bayesian curl, Behind-the-body cable curl, Bayesian curl",
       "cue1": "Sırtın kabloya dönük, kol geride.",
       "cue2": "Öne kıvır, dirsek geride kalsın.",
-      "cue3": "Gerilmeye doğru yavaşça indir."
+      "cue3": "Gerilmeye doğru yavaşça indir.",
+      "step1": "Makarayı alçağa al, tek tutak tak, kabloya sırtını dön.",
+      "step2": "Bir adım öne çık, kolun vücudunun arkasında kalsın, ayaklar kademeli.",
+      "step3": "Dirsek geride kalarak tutağı öne kıvır, pazını sık.",
+      "step4": "Kol arkadayken tam gerilmeye kadar kontrolle indir.",
+      "mistake1": "Kıvırırken dirseğin öne kayması.",
+      "mistake2": "Tutağı kaldırmak için öne eğilmek."
     },
     "spider_curl": {
       "name": "Spider curl",
       "aliases": "Dumbbell spider curl, Prone incline curl, Spider curl",
       "cue1": "Göğüs eğimli bench'e yaslı.",
       "cue2": "Kollar dümdüz aşağı sarkık.",
-      "cue3": "Kıvır, sık, yavaşça indir."
+      "cue3": "Kıvır, sık, yavaşça indir.",
+      "step1": "Bench'i dik eğime ayarla, göğsün bench'e dönük yat.",
+      "step2": "Kollar düz aşağı sarksın, dumbbell'lar elinde, avuçlar ileri.",
+      "step3": "Üst kollar dik kalsın, dumbbell'ları yukarı kıvır.",
+      "step4": "Üstte sık, sonra kollar düzleşene kadar indir.",
+      "mistake1": "Kaldırmak için omuzları geri sallamak.",
+      "mistake2": "Altta gerilmeyi kısaltmak."
     },
     "rope_hammer_curl": {
       "name": "Rope hammer curl",
       "aliases": "Cable rope hammer curl, Cable hammer curl, Halat hammer curl, Kablo hammer curl",
       "cue1": "Avuçlar birbirine dönük.",
       "cue2": "Halatı kıvır, dirsekler sabit.",
-      "cue3": "Üstte halatı iki yana aç."
+      "cue3": "Üstte halatı iki yana aç.",
+      "step1": "Halatı en alt makaraya tak, makaraya dönük dur.",
+      "step2": "Avuçların birbirine bakacak şekilde halatı tut, dirsekler yanlarda.",
+      "step3": "Dirsekler sabit, halatı yukarı kıvır.",
+      "step4": "Üstte uçları aç, sonra kontrolle indir.",
+      "mistake1": "Kıvırırken dirseklerin öne kayması.",
+      "mistake2": "Halatı yukarı savurmak için geriye yaslanmak."
     },
     "wrist_curl": {
       "name": "Wrist curl",
       "aliases": "Barbell wrist curl, Forearm curl, Wrist curls, Bilek curl, Ön kol curl",
       "cue1": "Ön kollar uyluğunda, bilekler sarkık.",
       "cue2": "Bileği yavaşça yukarı kıvır.",
-      "cue3": "Bar parmaklara kayana kadar indir."
+      "cue3": "Bar parmaklara kayana kadar indir.",
+      "step1": "Bench'te otur, barı avuçların yukarı bakacak şekilde tut.",
+      "step2": "Ön kolların uyluklarında, bilekler dizlerinin ucundan sarkık.",
+      "step3": "Bileklerini kıvırıp barı olabildiğince yukarı kaldır.",
+      "step4": "Bar parmak uçlarına yuvarlanana kadar indir.",
+      "mistake1": "Ön kolları uyluklardan kaldırmak.",
+      "mistake2": "Aralığı altta kısa kesmek."
     },
     "skull_crusher": {
       "name": "Skull crusher",
       "aliases": "Lying triceps extension, EZ-bar skull crusher, Lying French press, Skullcrusher, Fransız press, Lying triceps extension",
       "cue1": "Yat, bar alnın üstünde.",
       "cue2": "Yalnız dirseklerden bük.",
-      "cue3": "İt, üst kollar sabit."
+      "cue3": "İt, üst kollar sabit.",
+      "step1": "Bench'e yat, kollar düz, bar göğsünün üstünde.",
+      "step2": "Omuz genişliğinde tut, üst kollar hafif geride, dirsekler tavana bakıyor.",
+      "step3": "Yalnızca dirseklerden bükerek barı alnına doğru indir.",
+      "step4": "Kollar düzleşene kadar yukarı it, üst kollar sabit.",
+      "mistake1": "Dirseklerin yanlara açılması.",
+      "mistake2": "Üst kolları sallayıp itişe dönüştürmek."
     },
     "dumbbell_overhead_triceps_extension": {
       "name": "Dumbbell overhead triceps extension",
       "aliases": "Overhead dumbbell extension, Seated dumbbell triceps extension, Dumbbell overhead extension, Dambıl overhead triceps, Dambıl ense triceps",
       "cue1": "Dumbbell'ı iki elle baş üstünde tut.",
       "cue2": "Başın arkasına indir, dirsekler içeride.",
-      "cue3": "Uzat, kaburgalar aşağıda."
+      "cue3": "Uzat, kaburgalar aşağıda.",
+      "step1": "Otur ya da dik dur, tek dumbbell'ı iki elle başının üstünde tut.",
+      "step2": "Dirsekler öne dönük, kulaklarına yakın, kaburgalar aşağıda.",
+      "step3": "Yalnız dirseklerinden bükerek dumbbell'ı başının arkasına indir.",
+      "step4": "Kollarını uzat, arka kolun sıkılana kadar yukarı çık.",
+      "mistake1": "Dirseklerin yanlara açılması.",
+      "mistake2": "İterken belin kavislenmesi."
     },
     "single_arm_pushdown": {
       "name": "Single-arm cable pushdown",
       "aliases": "One-arm pushdown, Single-arm triceps pushdown, Tek kol pushdown",
       "cue1": "Dirsek yanına yapışık.",
       "cue2": "Kol düzleşene kadar aşağı it.",
-      "cue3": "Tutamağı yavaşça yukarı bırak."
+      "cue3": "Tutamağı yavaşça yukarı bırak.",
+      "step1": "Makarayı yükseğe ayarla, makaraya yakın dur, tutak bir elinde.",
+      "step2": "Dirseğini gövdene sabitle, hafif öne eğil.",
+      "step3": "Kolun tamamen düzleşene kadar tutağı aşağı it.",
+      "step4": "Dirsek yerinde, tutağın kontrolle yukarı çıkmasına izin ver.",
+      "mistake1": "Dirseğin öne arkaya kayması.",
+      "mistake2": "Tutağı indirmek için üstüne abanmak."
     },
     "triceps_kickback": {
       "name": "Triceps kickback",
       "aliases": "Dumbbell kickback, Tricep kickback, Kickbacks, Kickback, Triceps kickback",
       "cue1": "Öne eğil, üst kol gövdede.",
       "cue2": "Kolu düz geriye uzat.",
-      "cue3": "Sık, sonra yavaşça bük."
+      "cue3": "Sık, sonra yavaşça bük.",
+      "step1": "Dumbbell tut, sırtın düz öne eğil, boş elin bench'te.",
+      "step2": "Üst kolunu gövdene yapıştır, dirsek bükülü.",
+      "step3": "Kolun tamamen düzleşene kadar dümdüz geriye uzat.",
+      "step4": "Trisepsini sık, sonra dirseği kontrolle bük.",
+      "mistake1": "Ağırlığı geri fırlatmak için üst kolu sallamak.",
+      "mistake2": "Dirseğin düşüp üst kolun gövdeden ayrılması."
     },
     "triceps_extension_machine": {
       "name": "Triceps extension machine",
       "aliases": "Machine triceps extension, Seated triceps machine, Triceps makinesi, Arka kol makinesi",
       "cue1": "Dirsekler eksenle hizalı otur.",
       "cue2": "Kollar düzleşene kadar it.",
-      "cue3": "Yavaşça dön, dik otur."
+      "cue3": "Yavaşça dön, dik otur.",
+      "step1": "Koltuğu, dönme noktası dirseklerinle aynı hizaya gelene kadar ayarla.",
+      "step2": "Sırtın pede yaslı dik otur, üst kolların desteğin üstünde.",
+      "step3": "Kolların tamamen düzleşene kadar tutakları it.",
+      "step4": "Triseps gerilene kadar kontrolle geri bırak.",
+      "mistake1": "Dirsekleri destekten kaldırmak.",
+      "mistake2": "Tutakların üstüne öne eğilmek."
     },
     "bench_dip": {
       "name": "Bench dip",
       "aliases": "Bench dips, Triceps bench dip, Bench dips, Sandalye dips",
       "cue1": "Eller bench'te, kalça yakın.",
       "cue2": "Dirsekler dik açı olana kadar in.",
-      "cue3": "İt, dirsekler arkaya baksın."
+      "cue3": "İt, dirsekler arkaya baksın.",
+      "step1": "Bench kenarına otur, eller kalçanın yanında, parmaklar öne dönük.",
+      "step2": "Kalçanı bench'ten kaydır, ayaklar önde, dirsekler geriye bakıyor.",
+      "step3": "Dirsekler dik açı yapana kadar vücudunu indir.",
+      "step4": "Avuçlarından iterek kollar düzleşene kadar yüksel.",
+      "mistake1": "Kalçanın bench'ten çok uzaklaşması.",
+      "mistake2": "Dirseklerin yanlara açılması."
     },
     "machine_dip": {
       "name": "Machine dip",
       "aliases": "Seated dip machine, Triceps dip machine, Assisted dip, Dips makinesi",
       "cue1": "Koltuğu ayarla, göğüs hafif önde.",
       "cue2": "Sapları akıcı şekilde aşağı it.",
-      "cue3": "Yavaşça dön, omuzlar aşağıda."
+      "cue3": "Yavaşça dön, omuzlar aşağıda.",
+      "step1": "Koltuğu tutaklar alt göğsünün hizasında olacak şekilde ayarla.",
+      "step2": "Tutakları kavra, göğüs hafif önde, omuzlar aşağıda ve geride.",
+      "step3": "Kolların neredeyse düzleşene kadar tutakları aşağı it.",
+      "step4": "Göğsün gerilene kadar kontrolle yukarı bırak.",
+      "mistake1": "İterken omuzları kulaklara doğru kaldırmak.",
+      "mistake2": "Tutakları kontrolsüzce yukarı fırlatmak."
     },
     "front_squat": {
       "name": "Front squat",
       "aliases": "Barbell front squat, Ön squat, Front squat",
       "cue1": "Dirsekler yüksek, bar omuzlarda.",
       "cue2": "Dümdüz aşağı çömel.",
-      "cue3": "Yukarı sür, göğüs dik."
+      "cue3": "Yukarı sür, göğüs dik.",
+      "step1": "Barı ön omuzlarına yasla, parmak uçların altında, dirsekler yüksek.",
+      "step2": "Ayaklar omuz genişliğinde, burunlar hafif dışa, göğüs dik.",
+      "step3": "Dizlerinin arasına dümdüz çök, gövden dik kalsın.",
+      "step4": "Tüm ayağınla it, göğsün dik kalarak kalk.",
+      "mistake1": "Dirseklerin düşüp barın öne yuvarlanması.",
+      "mistake2": "Altta gövdenin öne katlanması."
     },
     "smith_machine_squat": {
       "name": "Smith machine squat",
       "aliases": "Smith squat, Smith squat",
       "cue1": "Ayaklar barın biraz önünde.",
       "cue2": "Geriye ve aşağı otur.",
-      "cue3": "Kalk, dizleri sertçe kilitleme."
+      "cue3": "Kalk, dizleri sertçe kilitleme.",
+      "step1": "Barı üst göğüs hizasına ayarla ve altına gir.",
+      "step2": "Ayakların barın biraz önünde, omuz genişliğinde, bar üst sırtında.",
+      "step3": "Barı rafından al, kontrol edebildiğin kadar derine geriye ve aşağı otur.",
+      "step4": "Ayağının tamamından iterek kalk, dizleri sertçe kilitleme.",
+      "mistake1": "Ayakları barın tam altına koyup dizleri fazla öne kaydırmak.",
+      "mistake2": "Topukların yerden kalkması."
     },
     "goblet_squat": {
       "name": "Goblet squat",
       "aliases": "Dumbbell goblet squat, Kettlebell goblet squat, Goblet squat",
       "cue1": "Dumbbell'ı göğse yapıştır.",
       "cue2": "Dizler dışarı, bacak arasına otur.",
-      "cue3": "Kalk, göğüs yukarıda."
+      "cue3": "Kalk, göğüs yukarıda.",
+      "step1": "Tek dumbbell'ı göğsüne dik yasla, dirsekler aşağıya baksın.",
+      "step2": "Ayaklar omuzlardan biraz geniş, burunlar hafif dışa.",
+      "step3": "Bacaklarının arasına çök, dizler ayak parmaklarının üstünde dışa.",
+      "step4": "Tüm ayağınla it, göğsün dik kalk.",
+      "mistake1": "Topukların yerden kalkması.",
+      "mistake2": "Göğsün düşüp ağırlığın öne kayması."
     },
     "single_leg_press": {
       "name": "Single-leg press",
       "aliases": "One-leg press, Single leg leg press, Tek bacak leg press",
       "cue1": "Tek ayak platformun ortasında.",
       "cue2": "Diz iyice bükülene kadar indir.",
-      "cue3": "Tüm tabanla it."
+      "cue3": "Tüm tabanla it.",
+      "step1": "Makineye otur, sırtın düz, tek ayağın platformun ortasında.",
+      "step2": "Kalçan koltukta düz kalsın, yana dönmesin.",
+      "step3": "Dizin derin bükülene kadar platformu indir, topuk yerde.",
+      "step4": "Bacağını uzatmak için ayağının tamamından it.",
+      "mistake1": "Kalçanın koltuktan kalkması ya da yuvarlanması.",
+      "mistake2": "İterken dizin içe çökmesi."
     },
     "dumbbell_lunge": {
       "name": "Dumbbell lunge",
       "aliases": "Lunge, Lunges, Forward lunge, Static lunge, Lunge, Hamle, Dambıl lunge",
       "cue1": "Adım at, gövde dik.",
       "cue2": "Arka dizi yere indir.",
-      "cue3": "Ön ayaktan itip kalk."
+      "cue3": "Ön ayaktan itip kalk.",
+      "step1": "Dik dur, her elinde dumbbell, kollar yanlarda.",
+      "step2": "Uzun bir adım öne at, gövden dik.",
+      "step3": "Arka dizini yere doğru indir, ön kaval dik.",
+      "step4": "Ön ayağından itip kalk ve başlangıca dön.",
+      "mistake1": "Ön kaval dik kalmayacak kadar kısa adım atmak.",
+      "mistake2": "İnerken gövdenin öne yatması."
     },
     "walking_lunge": {
       "name": "Walking lunge",
       "aliases": "Dumbbell walking lunge, Walking lunges, Yürüyen lunge, Yürüyerek lunge",
       "cue1": "Uzun ve düzenli adımlar at.",
       "cue2": "Arka diz yere yaklaşsın.",
-      "cue3": "Ön topuktan it."
+      "cue3": "Ön topuktan it.",
+      "step1": "Her elinde bir dumbbell, ayaklar bitişik, göğüs dik dur.",
+      "step2": "Uzun bir adım at, ön ayağının tamamını yere bastır.",
+      "step3": "Arka dizini yere doğru indir.",
+      "step4": "Ön topuğundan iterek arka ayağını öne geçir.",
+      "mistake1": "Adımları kısa tutup yükü ön dize bindirmek.",
+      "mistake2": "Adım atarken gövdenin öne devrilmesi."
     },
     "reverse_lunge": {
       "name": "Reverse lunge",
       "aliases": "Dumbbell reverse lunge, Rear lunge, Reverse lunges, Geri lunge, Geriye hamle",
       "cue1": "Geri adım at, ön kaval dik.",
       "cue2": "Kontrollü in.",
-      "cue3": "Ön ayakla iterek geri dön."
+      "cue3": "Ön ayakla iterek geri dön.",
+      "step1": "Dik dur, her elinde bir dumbbell, kollar yanlarda.",
+      "step2": "Ayaklar kalça genişliğinde, göğüs dik, kaburgalar aşağıda.",
+      "step3": "Geri adım at ve arka dizin yere yaklaşana kadar in.",
+      "step4": "Ön ayağından iterek ayağa kalk.",
+      "mistake1": "Ön ayak yerine arka ayaktan itmek.",
+      "mistake2": "Gövdeyi ön bacağın üstüne eğmek."
     },
     "split_squat": {
       "name": "Split squat",
       "aliases": "Dumbbell split squat, Stationary split squat, Split squat",
       "cue1": "Ayaklar açık, yerinde kal.",
       "cue2": "Dümdüz aşağı in.",
-      "cue3": "Ön ayakla yukarı it."
+      "cue3": "Ön ayakla yukarı it.",
+      "step1": "Uzun bir adım pozisyonunda dur, her elinde bir dumbbell.",
+      "step2": "Ön ayak yerde düz, gövde dik, arka topuk havada.",
+      "step3": "Arka dizin yere yaklaşana kadar dümdüz in.",
+      "step4": "Ayaklarını kaydırmadan ön ayağından iterek yüksel.",
+      "mistake1": "Adımı kısa tutup ön dizi fazla öne kaydırmak.",
+      "mistake2": "Dümdüz inmek yerine öne arkaya sallanmak."
     },
     "step_up": {
       "name": "Step-up",
       "aliases": "Dumbbell step-up, Box step-up, Step ups, Step up, Basamak çıkma, Kutuya çıkma",
       "cue1": "Tüm ayak kutunun üstünde.",
       "cue2": "Ön bacakla yukarı çık.",
-      "cue3": "Yavaş in, düşme."
+      "cue3": "Yavaş in, düşme.",
+      "step1": "Bir kutuya dönük dur, her elinde bir dumbbell.",
+      "step2": "Ayağının tamamını kutuya koy.",
+      "step3": "Ön bacağınla iterek kutunun üstünde dik dur.",
+      "step4": "Kutudan düşmeden kontrolle geri in.",
+      "mistake1": "Arka ayaktan zıplayarak itmek.",
+      "mistake2": "Çıkmak için öne yığılmak."
     },
     "standing_leg_curl": {
       "name": "Standing leg curl",
       "aliases": "Single-leg standing curl, Standing hamstring curl, Ayakta leg curl, Ayakta arka bacak",
       "cue1": "Kalça düz, dik dur.",
       "cue2": "Topuğu kalçaya doğru kıvır.",
-      "cue3": "Yavaş indir, tekmeleme."
+      "cue3": "Yavaş indir, tekmeleme.",
+      "step1": "Pedi topuğunun hemen üstüne ayarla, makineye yaslanarak dur.",
+      "step2": "Tutaçlardan tut, kalça düz, dik dur.",
+      "step3": "Topuğunu kalçana doğru kıvır.",
+      "step4": "Bacağın neredeyse düzleşene kadar pedi kontrolle bırak.",
+      "mistake1": "Pedi ivmeyle tekmeleyerek kaldırmak.",
+      "mistake2": "Kıvırırken belini kavislendirmek."
     },
     "nordic_curl": {
       "name": "Nordic hamstring curl",
       "aliases": "Nordic curl, Nordics, Nordic ham curl, Nordic curl",
       "cue1": "Topuklar sabit, vücut düz.",
       "cue2": "Öne olabildiğince yavaş in.",
-      "cue3": "Ellerle karşıla, geri it."
+      "cue3": "Ellerle karşıla, geri it.",
+      "step1": "Ped üstünde diz çök, topuklarını bir bar altına ya da partnere sabitle.",
+      "step2": "Dizlerinin üstünde dik dur, dizden başa kadar vücut düz.",
+      "step3": "Kalçan açık, tek çizgi halinde dizlerinden öne doğru eğil.",
+      "step4": "Ellerinle karşıla, sonra başlangıca geri it.",
+      "mistake1": "İnerken kalçadan kırılmak.",
+      "mistake2": "İnişe direnmeden öne düşmek."
     },
     "glute_ham_raise": {
       "name": "Glute-ham raise",
       "aliases": "GHR, Glute ham raise, Glute-ham developer raise, GHR",
       "cue1": "Kalça pedin hemen ötesinde.",
       "cue2": "Gövdeyi indir, sırt nötr.",
-      "cue3": "Arka bacakla yukarı kıvrıl."
+      "cue3": "Arka bacakla yukarı kıvrıl.",
+      "step1": "Makineyi kalçan pedin hemen ötesinde kalacak şekilde ayarla, ayakları sabitle.",
+      "step2": "Kollarını göğsünde çaprazla, vücudun düz çizgide.",
+      "step3": "Gövdeni yere doğru indir, sırt nötr, kalça sabit.",
+      "step4": "Arka bacak ve kalçanla kıvrılarak yukarı çık.",
+      "mistake1": "Kalça yerine belden kırılmak.",
+      "mistake2": "Altta ivmeyle sıçrayarak kalkmak."
     },
     "dumbbell_romanian_deadlift": {
       "name": "Dumbbell Romanian deadlift",
       "aliases": "DB RDL, Dumbbell RDL, Dumbbell stiff-leg deadlift, Dambıl RDL, Dambıl Romanian deadlift",
       "cue1": "Dizler yumuşak, dumbbell'lar bacağa yakın.",
       "cue2": "Kalçayı geri it, sırt düz.",
-      "cue3": "Kalçayı öne sürerek bitir."
+      "cue3": "Kalçayı öne sürerek bitir.",
+      "step1": "Uyluklarının önünde her elinde dumbbell dik dur.",
+      "step2": "Dizler hafif bükük, göğüs dik, omuzlar geride.",
+      "step3": "Kalçanı geri it, dumbbell'ları bacaklarında kaydır, sırt düz.",
+      "step4": "Kalçanı öne sür, kalçanı sıkarak ayağa kalk.",
+      "mistake1": "Altta sırtı yuvarlamak.",
+      "mistake2": "Dizleri bükerek çömelmeye çevirmek."
     },
     "single_leg_romanian_deadlift": {
       "name": "Single-leg Romanian deadlift",
       "aliases": "Single leg RDL, One-leg RDL, Single-leg deadlift, Tek bacak RDL",
       "cue1": "Tek bacak üstünde kalçadan eğil.",
       "cue2": "Arka bacak geriye uzansın.",
-      "cue3": "Kalça düz, dik kalk."
+      "cue3": "Kalça düz, dik kalk.",
+      "step1": "Tek bacak üstünde dur, dumbbell karşı elinde, diz hafif bükük.",
+      "step2": "Kalçan düz kalsın, göğsün dik.",
+      "step3": "Arka bacağın geriye uzanırken kalçadan menteşelen.",
+      "step4": "Kalça kasını sıkıp tekrar dik dur.",
+      "mistake1": "Kalçayı yana açmak.",
+      "mistake2": "Yere uzanmak için sırtı yuvarlamak."
     },
     "cable_pull_through": {
       "name": "Cable pull-through",
       "aliases": "Pull through, Pull-through, Cable pull through, Kablo pull through",
       "cue1": "Sırtın kabloya dönük, halat bacak arasında.",
       "cue2": "Kalçayı geri it, sırt düz.",
-      "cue3": "Kalçayı öne at, sıkarak bitir."
+      "cue3": "Kalçayı öne at, sıkarak bitir.",
+      "step1": "Makarayı alçağa ayarla, halatı tak, sırtın kabloya dönük öne yürü.",
+      "step2": "Halat bacaklarının arasında, ayaklar geniş, dizler hafif bükük.",
+      "step3": "Kalçanı geri it, sırt düz, arka bacağın gerilene kadar.",
+      "step4": "Kalçanı öne fırlat, kalçanı sıkarak dik dur.",
+      "mistake1": "Kalçayı geri itmek yerine çömelmek.",
+      "mistake2": "Kollarla çekmek ya da üstte geriye yaslanmak."
     },
     "kettlebell_swing": {
       "name": "Kettlebell swing",
       "aliases": "KB swing, Russian kettlebell swing, Kettlebell swings, Kettlebell swing",
       "cue1": "Geriye sal, kalçadan eğil.",
       "cue2": "Kalçayı fırlat, kollar kendiliğinden kalksın.",
-      "cue3": "Üstte dik dur."
+      "cue3": "Üstte dik dur.",
+      "step1": "Ayaklar kalçadan biraz geniş, kettlebell'i önüne yere koy.",
+      "step2": "Kalçanı geri it, sırtın düz, sapı iki elle kavra.",
+      "step3": "Kettlebell'i bacaklarının arasına geri çek, sonra kalçanı öne fırlat.",
+      "step4": "Kollar onu göğüs hizasına süzülsün, sonra geri yönlendir.",
+      "mistake1": "Kalçadan menteşelenmek yerine çömelmek.",
+      "mistake2": "Kettlebell'i kollarla kaldırmak."
     },
     "glute_bridge": {
       "name": "Glute bridge",
       "aliases": "Barbell glute bridge, Hip bridge, Glute bridges, Kalça köprüsü, Glute bridge",
       "cue1": "Tabanlar yerde, dizler bükülü.",
       "cue2": "Kalçayı kaldır, kalçayı sık.",
-      "cue3": "Yavaşça in, kaburgalar aşağıda."
+      "cue3": "Yavaşça in, kaburgalar aşağıda.",
+      "step1": "Sırtüstü yat, dizler bükük, ayaklar yerde, kalça genişliğinde.",
+      "step2": "Barı pedle kalçanın üstüne yerleştir, elinle sabit tut.",
+      "step3": "Topuklarından iterek vücudun düz olana kadar kalçanı kaldır.",
+      "step4": "Üstte kalçanı sık, kaburgalar aşağıda kontrolle in.",
+      "mistake1": "Üstte belini kavislemek.",
+      "mistake2": "Topuk yerine ayak parmaklarından itmek."
     },
     "machine_hip_thrust": {
       "name": "Machine hip thrust",
       "aliases": "Hip thrust machine, Glute drive, Plate-loaded hip thrust, Kalça itiş makinesi, Hip thrust makinesi",
       "cue1": "Pet kalçanın üstünde, alçakta.",
       "cue2": "Topuklarla yukarı it.",
-      "cue3": "Üstte kısa bekle."
+      "cue3": "Üstte kısa bekle.",
+      "step1": "Üst sırtını pede yasla, ayakların yerde düz.",
+      "step2": "Kemeri ya da pedi kalçanın üstüne, alçak yerleştir.",
+      "step3": "Topuklarından it ve gövden düz olana kadar kalçanı kaldır.",
+      "step4": "Kalça kaslarını sık, sonra kalçanı kontrolle indir.",
+      "mistake1": "Üstte belini fazla kavislendirmek.",
+      "mistake2": "Topuk yerine parmak uçlarından itmek."
     },
     "cable_kickback": {
       "name": "Cable glute kickback",
       "aliases": "Glute kickback, Cable kickback, Cable glute kickbacks, Kalça kickback, Kablo kalça kickback",
       "cue1": "Kayışı tak, çerçeveye tutun.",
       "cue2": "Geriye tekmele, bel sabit.",
-      "cue3": "Sık, sonra yavaşça dön."
+      "cue3": "Sık, sonra yavaşça dön.",
+      "step1": "Makarayı alçağa ayarla, manşeti tek bileğine bağla.",
+      "step2": "Kabloya dön, çerçeveyi tut, gövden hafif önde.",
+      "step3": "Bacağını geriye ve yukarı tekmele, topuğunu tavana sür.",
+      "step4": "Kalçanı sık, sonra ağırlıklar dinlenmeden kontrolle geri getir.",
+      "mistake1": "Bacağı savurmak için belini kavislemek.",
+      "mistake2": "Kalçayı yana açarak döndürmek."
     },
     "hip_abduction": {
       "name": "Hip abduction machine",
       "aliases": "Abductor machine, Hip abduction, Seated hip abduction, Abductors, Dış bacak makinesi, Abductor, Dış bacak",
       "cue1": "Dik otur, sırt pede yaslı.",
       "cue2": "Dizleri iki yana aç.",
-      "cue3": "Yavaşça dön, çarptırma."
+      "cue3": "Yavaşça dön, çarptırma.",
+      "step1": "Makineye otur, sırtın pede düz yaslı, ayaklar dayanakta.",
+      "step2": "Pedleri dizlerinin dış tarafına yerleştir.",
+      "step3": "Dizlerini geniş aç, kalçanı sık.",
+      "step4": "Pedler neredeyse buluşana kadar kontrolle dön, ağırlıkları çarptırma.",
+      "mistake1": "Ağırlıkların çarparak kapanmasına izin vermek.",
+      "mistake2": "Pedleri açmak için gövdeyi sallamak."
     },
     "hip_adduction": {
       "name": "Hip adduction machine",
       "aliases": "Adductor machine, Hip adduction, Seated hip adduction, Adductors, İç bacak makinesi, Adductor, İç bacak",
       "cue1": "Dik otur, dizler pedlerde.",
       "cue2": "Bacakları birbirine sık.",
-      "cue3": "Yavaş aç, kontrolü bırakma."
+      "cue3": "Yavaş aç, kontrolü bırakma.",
+      "step1": "Makineye dik otur, sırtın pede yaslı, ayaklar dayanakta.",
+      "step2": "Pedleri dizlerinin iç tarafına yerleştir, bacaklar açık.",
+      "step3": "Pedler buluşana kadar bacaklarını birbirine sık.",
+      "step4": "İç uyluğun gerilene kadar kontrolle geri aç.",
+      "mistake1": "Açarken ağırlıkların düşmesine izin vermek.",
+      "mistake2": "Pedleri itmek için öne eğilmek."
     },
     "leg_press_calf_raise": {
       "name": "Leg press calf raise",
       "aliases": "Calf press, Calf press on leg press, Leg press calf press, Leg press baldır, Leg presste kalf",
       "cue1": "Ayak önleri platformda.",
       "cue2": "Parmak ucuna kadar yüksel.",
-      "cue3": "Topukları yavaşça aşağı bırak."
+      "cue3": "Topukları yavaşça aşağı bırak.",
+      "step1": "Makineye otur, sırtın pede düz yaslı, bacakların uzamış.",
+      "step2": "Ayak ön kısımlarını platformun altına, kalça genişliğinde yerleştir.",
+      "step3": "Parmak uçlarında yükselerek platformu it.",
+      "step4": "Topukların geri sarkıp baldırların gerilene kadar in.",
+      "mistake1": "İtmeye yardım için dizleri bükmek.",
+      "mistake2": "Altta gerilmeyi yarıda bırakmak."
     },
     "single_leg_calf_raise": {
       "name": "Single-leg calf raise",
       "aliases": "One-leg calf raise, Single leg calf raise, Tek bacak baldır, Tek bacak kalf",
       "cue1": "Dengen için bir yere tutun.",
       "cue2": "Tek ayakta yükseğe çık.",
-      "cue3": "Topuğu basamağın altına indir."
+      "cue3": "Topuğu basamağın altına indir.",
+      "step1": "Basamakta tek ayak üstünde dur, ayak ön kısmı kenarda.",
+      "step2": "Bir elinde dumbbell tut, diğer elinle dengeni sağla.",
+      "step3": "Parmak uçlarında olabildiğince yüksel.",
+      "step4": "Baldırın gerilene kadar topuğunu basamağın altına bırak.",
+      "mistake1": "Yükselmek için dizi bükerek sıçramak.",
+      "mistake2": "Yükselmek için desteğe yaslanmak."
     },
     "power_clean": {
       "name": "Power clean",
       "aliases": "Barbell power clean, Clean, Power clean",
       "cue1": "Bar uyluklarda, göğüs dik.",
       "cue2": "Zıpla, omuz silk, yukarı çek.",
-      "cue3": "Omuzlarda yakala, dirsekler hızlı."
+      "cue3": "Omuzlarda yakala, dirsekler hızlı.",
+      "step1": "Bar ayak ortasının üstünde dur, dizlerinin hemen dışından kavra.",
+      "step2": "Göğüs dik, sırt düz, bar baldırlarına yakın.",
+      "step3": "Yerden it, sonra zıpla ve omuz silkerek barı yukarı çek.",
+      "step4": "Barın altına gir ve omuzlarında karşıla, dirsekler hızlı.",
+      "mistake1": "Barı kollarla kıvırmak.",
+      "mistake2": "Barın vücuttan uzaklaşıp savrulması."
     },
     "cable_crunch": {
       "name": "Cable crunch",
       "aliases": "Kneeling cable crunch, Rope crunch, Cable ab crunch, Cable crunches, Kablo crunch, Halat crunch, Kablolu mekik, Kablo mekik",
       "cue1": "Diz çök, halat başının yanında.",
       "cue2": "Kaburgayı kalçaya doğru kıvır.",
-      "cue3": "Yavaşça dön, kalça sabit."
+      "cue3": "Yavaşça dön, kalça sabit.",
+      "step1": "Halatı yüksek makaraya tak, kabloya dönük diz çök.",
+      "step2": "Halatı başının yanında tut, kalçan dizlerinin üstünde.",
+      "step3": "Kaburgalarını kalçana doğru kıvır, üst sırtını yuvarla.",
+      "step4": "Kalçan sabit, karnın gerilene kadar kontrolle geri dön.",
+      "mistake1": "Topuklara geri oturmak.",
+      "mistake2": "Karın yerine kollarla çekmek."
     },
     "machine_crunch": {
       "name": "Machine crunch",
       "aliases": "Ab crunch machine, Abdominal machine, Ab machine, Karın makinesi, Mekik makinesi",
       "cue1": "Tutamaklar göğüs hizasında.",
       "cue2": "Öne kıvrıl, nefesi ver.",
-      "cue3": "Yavaşça başlangıca dön."
+      "cue3": "Yavaşça başlangıca dön.",
+      "step1": "Koltuğu dönme noktası belinle aynı hizada olacak şekilde ayarla.",
+      "step2": "Tutakları göğsünde tut, ayakların yerde.",
+      "step3": "Kaburgalarını kalçalarına doğru kıvır ve sert nefes ver.",
+      "step4": "Karnın gerilene kadar kontrolle geri dön.",
+      "mistake1": "Gövdeyi kıvırmak yerine kollarla çekmek.",
+      "mistake2": "Tekrarlar arasında ağırlıkları bırakıp çarptırmak."
     },
     "crunch": {
       "name": "Crunch",
       "aliases": "Crunches, Floor crunch, Ab crunch, Mekik, Yarım mekik, Crunch",
       "cue1": "Tabanlar yerde, eller kulak yanında.",
       "cue2": "Kürek kemiklerini yerden kaldır.",
-      "cue3": "Yavaş in, boynu çekme."
+      "cue3": "Yavaş in, boynu çekme.",
+      "step1": "Sırtüstü yat, ayaklar yerde, dizler bükük.",
+      "step2": "Elleri kulak yanında hafif tut, dirsekler geniş.",
+      "step3": "Kürek kemiklerin yerden kalkana kadar kıvrıl.",
+      "step4": "Karnını gergin tutarak kontrolle in.",
+      "mistake1": "Boynu elle çekmek.",
+      "mistake2": "İvmeyle tamamen oturmak."
     },
     "decline_crunch": {
       "name": "Decline crunch",
       "aliases": "Decline bench crunch, Decline sit-up, Eğik mekik, Eğik sehpada mekik",
       "cue1": "Ayakları sabitle, geriye yat.",
       "cue2": "Kıvrıl, kaburga kalçaya yaklaşsın.",
-      "cue3": "Kontrollü ve yavaş in."
+      "cue3": "Kontrollü ve yavaş in.",
+      "step1": "Decline bench'e yaslan, ayaklarını pedlerin altına tak.",
+      "step2": "Kollarını göğsünde çaprazla ya da kulak yanında hafif tut.",
+      "step3": "Kaburgalarını kalçana kıvır, üst sırtın bench'ten kalkana kadar.",
+      "step4": "Karnın gerilene kadar kontrolle in.",
+      "mistake1": "Elle başı öne çekmek.",
+      "mistake2": "İvmeyle yukarı savrulmak."
     },
     "sit_up": {
       "name": "Sit-up",
       "aliases": "Situp, Sit ups, Full sit-up, Tam mekik, Sit up",
       "cue1": "Ayaklar sabit, kollar çapraz.",
       "cue2": "Tamamen yukarı otur.",
-      "cue3": "Yavaşça sırtını yatır."
+      "cue3": "Yavaşça sırtını yatır.",
+      "step1": "Sırtüstü yat, dizler bükülü, ayaklar bir destek altında sabit.",
+      "step2": "Kollarını göğsünde çaprazla.",
+      "step3": "Dik oturana kadar gövdeni yukarı kıvır.",
+      "step4": "Kontrolle yere geri yuvarlan.",
+      "mistake1": "Boynu çekiştirmek.",
+      "mistake2": "Yerden sekerek tekrara başlamak."
     },
     "reverse_crunch": {
       "name": "Reverse crunch",
       "aliases": "Reverse crunches, Ters mekik",
       "cue1": "Dizler bükülü, eller yanda.",
       "cue2": "Kalçayı yerden kıvırarak kaldır.",
-      "cue3": "Yavaş indir, sallanma."
+      "cue3": "Yavaş indir, sallanma.",
+      "step1": "Sırtüstü yat, dizler kalçanın üstünde bükülü, eller yanlarda.",
+      "step2": "Belini yere bastır.",
+      "step3": "Kalçanı yerden kıvırarak kaldır, dizler göğsüne doğru.",
+      "step4": "Kalçanı kontrolle yere geri indir.",
+      "mistake1": "Kalçayı kaldırmak için bacakları savurmak.",
+      "mistake2": "İnerken belin kavislenmesi."
     },
     "bicycle_crunch": {
       "name": "Bicycle crunch",
       "aliases": "Bicycle crunches, Bicycle kick crunch, Bisiklet mekik",
       "cue1": "Eller kulakta, omuzlar havada.",
       "cue2": "Dirseği karşı dize götür.",
-      "cue3": "Yavaş dön, boynu çekme."
+      "cue3": "Yavaş dön, boynu çekme.",
+      "step1": "Sırtüstü yat, eller kulak yanında hafif, bel yere yakın.",
+      "step2": "Omuzlarını kaldır, dizlerini kalçanın üstüne çek.",
+      "step3": "Bir dirseği karşı dize doğru çevir, diğer bacak uzansın.",
+      "step4": "Düzgün pedal çevirir gibi tarafı değiştir, omuzlar havada kalsın.",
+      "mistake1": "Elleriyle boynu çekmek.",
+      "mistake2": "Tekrarları acele edip dönüşü atlamak."
     },
     "v_up": {
       "name": "V-up",
       "aliases": "V-ups, Jackknife sit-up, V mekik, Çakı mekik",
       "cue1": "Düz yat, kollar baş üstünde.",
       "cue2": "Bacak ve göğsü birlikte kaldır.",
-      "cue3": "Ayaklara dokun, yavaş in."
+      "cue3": "Ayaklara dokun, yavaş in.",
+      "step1": "Sırtüstü yat, kollar tepede uzanmış, bacaklar düz.",
+      "step2": "Karnını sık ve belini yerde tut.",
+      "step3": "Bacaklarını ve göğsünü birlikte kaldırıp parmak uçlarına uzan.",
+      "step4": "Yeniden düz yatana kadar kontrolle in.",
+      "mistake1": "Kol ve bacakları ivmeyle fırlatmak.",
+      "mistake2": "Kolaylaştırmak için dizleri bükmek."
     },
     "hanging_leg_raise": {
       "name": "Hanging leg raise",
       "aliases": "Hanging knee raise, Hanging leg raises, Hanging knee raises, Asılı bacak kaldırma, Barfiks bacak kaldırma, Asılı diz çekme",
       "cue1": "Sıkı asıl, omuzlar aktif.",
       "cue2": "Bacakları sallanmadan kaldır.",
-      "cue3": "Kontrolle yavaşça indir."
+      "cue3": "Kontrolle yavaşça indir.",
+      "step1": "Bara üstten kavrayarak as, kollar düz.",
+      "step2": "Omuzlarını aşağı çek, karnını sık, bacaklar bitişik.",
+      "step3": "Bacaklarını önüne kaldır, leğen kemiğini yukarı kıvır.",
+      "step4": "Sallamadan kontrolle indir.",
+      "mistake1": "İvme için vücudu sallamak.",
+      "mistake2": "Omuzların kulaklara doğru yükselmesi."
     },
     "captains_chair_leg_raise": {
       "name": "Captain's chair leg raise",
       "aliases": "Captain's chair, Roman chair leg raise, Vertical knee raise, Knee raise, Dips istasyonunda bacak kaldırma, Diz çekme",
       "cue1": "Sırt pede yaslı, ön kollar dayalı.",
       "cue2": "Dizleri göğse doğru çek.",
-      "cue3": "Yavaş indir, sabit kal."
+      "cue3": "Yavaş indir, sabit kal.",
+      "step1": "Çerçeveye çık, sırtın pede düz yaslı olsun.",
+      "step2": "Ön kollarını kol pedlerine koy, tutakları kavra.",
+      "step3": "Dizlerini göğsüne doğru kaldır, leğen kemiğini yukarı kıvır.",
+      "step4": "Bacaklarını kontrolle indir, vücudun sabit kalsın.",
+      "mistake1": "Bacakları ivmeyle sallamak.",
+      "mistake2": "Leğeni kıvırmadan yalnız uyluğu kaldırmak."
     },
     "lying_leg_raise": {
       "name": "Lying leg raise",
       "aliases": "Leg raise, Leg raises, Floor leg raise, Flat bench leg raise, Yerde bacak kaldırma, Bacak kaldırma",
       "cue1": "Düz yat, bel yere yakın.",
       "cue2": "Düz bacakları yukarı kaldır.",
-      "cue3": "Yavaş indir, yere değdirme."
+      "cue3": "Yavaş indir, yere değdirme.",
+      "step1": "Sırtüstü yat, bacaklar düz, eller kalçanın altında.",
+      "step2": "Belini yere bastır ve orada tut.",
+      "step3": "Düz bacaklarını tavanı gösterene kadar kaldır.",
+      "step4": "Kontrolle indir, yere değmeden hemen üstünde dur.",
+      "mistake1": "Belin yerden kalkıp kavislenmesi.",
+      "mistake2": "Bacakları ivmeyle savurarak kaldırmak."
     },
     "toes_to_bar": {
       "name": "Toes to bar",
       "aliases": "Toes-to-bar, T2B, Ayak barfikse",
       "cue1": "Sıkı asıl, barı aşağı çek.",
       "cue2": "Ayak uçlarını bara götür.",
-      "cue3": "Dönüşü kontrol et."
+      "cue3": "Dönüşü kontrol et.",
+      "step1": "Barfiksten omuzdan biraz geniş tutarak as.",
+      "step2": "Barı aşağı çek, omuzlar devrede, vücut sıkı.",
+      "step3": "Parmak uçların bara değene kadar bacaklarını kaldır.",
+      "step4": "Bacaklarını kontrolle indir, sallanmayı bastır.",
+      "mistake1": "Karın yerine büyük bir sallanmayla kaldırmak.",
+      "mistake2": "Dizleri bükerek hareketi kısaltmak."
     },
     "ab_wheel_rollout": {
       "name": "Ab wheel rollout",
       "aliases": "Ab roller, Ab wheel, Rollout, Ab rollouts, Karın tekerleği, Tekerlek",
       "cue1": "Diz çök, kalça içe kıvrık.",
       "cue2": "İleri yuvarlan, kaburgalar aşağıda.",
-      "cue3": "Karın kaslarıyla geri çek."
+      "cue3": "Karın kaslarıyla geri çek.",
+      "step1": "Minderde diz çök, tekerleği omuzlarının altına koy, tutakları kavra.",
+      "step2": "Kalçanı altına kıvır, karnını sık, belin düz kalsın.",
+      "step3": "Kaburgalarını aşağıda tutabildiğin kadar öne doğru yuvarla.",
+      "step4": "Tekerleği karın kaslarınla dizlerine doğru geri çek.",
+      "mistake1": "Yuvarlanırken belin çökmesi.",
+      "mistake2": "Geri dönerken kalçadan katlanmak."
     },
     "russian_twist": {
       "name": "Russian twist",
       "aliases": "Russian twists, Weighted Russian twist, Rus twist, Russian twist",
       "cue1": "Geriye yaslan, göğüs dik.",
       "cue2": "Omuzları sağa sola döndür.",
-      "cue3": "Yavaş hareket et, ayaklar sabit."
+      "cue3": "Yavaş hareket et, ayaklar sabit.",
+      "step1": "Dizler bükülü, ayaklar yerde otur, ellerini ya da bir ağırlığı birleştir.",
+      "step2": "Karnın devreye girene kadar geriye yaslan, göğüs dik.",
+      "step3": "Omuzlarını bir yana çevir, eller seni takip etsin.",
+      "step4": "Ortadan geçip diğer yana dön.",
+      "mistake1": "Gövde yerine yalnızca kolları oynatmak.",
+      "mistake2": "Yaslanırken sırtı yuvarlamak."
     },
     "cable_woodchop": {
       "name": "Cable woodchop",
       "aliases": "Woodchopper, Cable woodchopper, Cable wood chop, Woodchop, Odun kesme, Kablo woodchop",
       "cue1": "Ayaklar açık, kollar uzun.",
       "cue2": "Dönerek çaprazdan çek.",
-      "cue3": "Yavaş dön, kalça sabit."
+      "cue3": "Yavaş dön, kalça sabit.",
+      "step1": "Makarayı yükseğe ayarla, kabloya yan dön, ayaklar geniş.",
+      "step2": "Tutağı iki elle tut, kollar uzun, kalça önde.",
+      "step3": "Gövdeni döndür, tutağı çapraz olarak vücudunun önünden aşağı çek.",
+      "step4": "Kalçan sabit, kontrolle başlangıca dön.",
+      "mistake1": "Dirsekleri bükerek kollarla çekmek.",
+      "mistake2": "Gövde yerine kalçanın sallanması."
     },
     "pallof_press": {
       "name": "Pallof press",
       "aliases": "Anti-rotation press, Cable Pallof press, Pallof press",
       "cue1": "Yan dur, tutamak göğüste.",
       "cue2": "Düz ileri uzat.",
-      "cue3": "Çekişe diren, dönme."
+      "cue3": "Çekişe diren, dönme.",
+      "step1": "Kabloyu göğüs hizasına ayarla, makaraya yan dur.",
+      "step2": "Tutağı göğsünde tut, ayaklar açık, gövde sıkı.",
+      "step3": "Kollar uzayana kadar tutağı dümdüz öne it.",
+      "step4": "Gövden dönmeden tutağı göğsüne geri getir.",
+      "mistake1": "İterken makaraya doğru dönmek.",
+      "mistake2": "Çekişe karşı geriye yaslanmak."
     },
     "side_bend": {
       "name": "Dumbbell side bend",
       "aliases": "Side bend, Side bends, Oblique side bend, Yana eğilme, Dambıl yana eğilme",
       "cue1": "Tek elde dumbbell tut.",
       "cue2": "Düz yana eğil.",
-      "cue3": "Yan karın kaslarıyla doğrul."
+      "cue3": "Yan karın kaslarıyla doğrul.",
+      "step1": "Dik dur, bir elinde dumbbell, diğer elin belinde.",
+      "step2": "Ayaklar kalça genişliğinde, kaburgalar kalçanın üstünde.",
+      "step3": "Dumbbell'ı bacağının boyunca indirerek dümdüz yana eğil.",
+      "step4": "Yan karın kaslarınla dik duruşa geri çık.",
+      "mistake1": "Eğilirken öne ya da arkaya yaslanmak.",
+      "mistake2": "Geri çıkarken ivmeyle sallanmak."
     }
   },
   "exerciseSetup": {

@@ -14,7 +14,7 @@ import { useAppServices } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
 import { useReduceMotion } from '@/theme/useReduceMotion';
 import { tokens } from '@/theme/tokens';
-import { type Figure, drawingAreas, mapAreas, tipsFor } from '@/train/demo';
+import { type Figure, drawingAreas, mapAreas, mistakesFor, stepsFor, tipsFor } from '@/train/demo';
 import { FormLoop } from '@/train/FormLoop';
 import { formImage } from '@/train/formImages';
 import { formLoop } from '@/train/formLoops';
@@ -122,13 +122,20 @@ export default function ExerciseScreen() {
       <Text style={[styles.pillText, { color: color.text }]}>{text}</Text>
     </View>
   );
+  // Built outside the JSX (the raw-text guard reads what is inside it).
+  const targetPill = (muscle: string) => (
+    <View key={muscle} testID="target-muscle" style={[styles.pill, { backgroundColor: color.accentSoft }]}>
+      <Text style={[styles.pillText, { color: color.text }]}>{t('demo.targetPill', { muscle })}</Text>
+    </View>
+  );
   const worked =
     move === undefined || move.muscles.length === 0 ? null : (
       <View style={styles.section}>
         <Text accessibilityRole="header" style={[styles.heading, { color: color.text }]}>
           {t('demo.muscles')}
         </Text>
-        <View style={styles.pills}>{move.muscles.map((m) => pill(t(`demo.muscle.${m}`)))}</View>
+        {/* The first muscle the catalog names is the one the move is for (K-1372): said as the target, the others beside it. */}
+        <View style={styles.pills}>{move.muscles.map((m, at) => (at === 0 ? targetPill(t(`demo.muscle.${m}`)) : pill(t(`demo.muscle.${m}`))))}</View>
         {muscleMap}
       </View>
     );
@@ -151,6 +158,46 @@ export default function ExerciseScreen() {
         style={styles.form}
       />
     );
+  // How to do it (K-1372, ADR-171): a catalog move's four steps, numbered, and its two common mistakes. A move the user made has none
+  // written, so its kind's general cues stand where the steps would be.
+  const steps = move === undefined ? [] : stepsFor(move);
+  const mistakes = move === undefined ? [] : mistakesFor(move);
+  const bullet = (key: string, dot: string) => (
+    <View key={key} style={styles.cue}>
+      <View style={[styles.dot, { backgroundColor: dot }]} />
+      <Text style={[styles.text, styles.grow, { color: color.text }]}>{t(key)}</Text>
+    </View>
+  );
+  const howTo =
+    move === undefined ? null : steps.length > 0 ? (
+      <View testID="how-to" style={styles.section}>
+        <Text accessibilityRole="header" style={[styles.heading, { color: color.text }]}>
+          {t('demo.howTo')}
+        </Text>
+        {steps.map((key, at) => (
+          <View key={key} style={styles.cue} accessible accessibilityLabel={t('demo.stepLabel', { number: at + 1, text: t(key) })}>
+            <Text style={[styles.number, { color: color.accent }]}>{t('demo.stepNumber', { number: at + 1 })}</Text>
+            <Text style={[styles.text, styles.grow, { color: color.text }]}>{t(key)}</Text>
+          </View>
+        ))}
+      </View>
+    ) : (
+      <View style={styles.section}>
+        <Text accessibilityRole="header" style={[styles.heading, { color: color.text }]}>
+          {t('demo.tips')}
+        </Text>
+        {tipsFor(move).map((key) => bullet(key, color.accent))}
+      </View>
+    );
+  const mistakesCard =
+    mistakes.length === 0 ? null : (
+      <View testID="mistakes" style={styles.section}>
+        <Text accessibilityRole="header" style={[styles.heading, { color: color.text }]}>
+          {t('demo.mistakes')}
+        </Text>
+        {mistakes.map((key) => bullet(key, color.muted))}
+      </View>
+    );
   const about =
     move === undefined ? null : (
       <>
@@ -159,17 +206,8 @@ export default function ExerciseScreen() {
           {pill(t(`demo.kind.${move.kind}`))}
         </View>
         {form}
-        <View style={styles.section}>
-          <Text accessibilityRole="header" style={[styles.heading, { color: color.text }]}>
-            {t('demo.tips')}
-          </Text>
-          {tipsFor(move).map((key) => (
-            <View key={key} style={styles.cue}>
-              <View style={[styles.dot, { backgroundColor: color.accent }]} />
-              <Text style={[styles.text, styles.grow, { color: color.text }]}>{t(key)}</Text>
-            </View>
-          ))}
-        </View>
+        {howTo}
+        {mistakesCard}
         {worked}
       </>
     );
@@ -197,6 +235,7 @@ const styles = StyleSheet.create({
   text: { fontSize: tokens.type.body },
   small: { fontSize: tokens.type.bodySmall },
   grow: { flex: 1 },
+  number: { minWidth: 20, fontSize: tokens.type.body, fontWeight: tokens.weight.bold, fontVariant: ['tabular-nums'] },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
   pill: { borderRadius: tokens.radius.chip, paddingHorizontal: tokens.space.md, paddingVertical: tokens.space.xs },
   pillText: { fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.semibold },

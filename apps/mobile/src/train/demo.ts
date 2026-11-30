@@ -33,6 +33,19 @@ export function tipsFor(move: Schemas['Exercise']): string[] {
   return [back ? 'demo.tip.backRange' : 'demo.tip.fullRange', 'demo.tip.tempo', ...(lastRep ? ['demo.tip.lastRep'] : [])];
 }
 
+/** A catalog move's four steps, set up then the rep (K-1372, ADR-171); none for a move the user made (no steps are written for it). */
+const STEPS = ['step1', 'step2', 'step3', 'step4'] as const;
+/** Its two most common mistakes, never more (G1 K-30: the same standard every time, not the book's perfect form). */
+const MISTAKES = ['mistake1', 'mistake2'] as const;
+
+const ownKeys = (move: Schemas['Exercise'], names: readonly string[]): string[] => {
+  const keys = names.map((name) => `exercises.${move.id}.${name}`);
+  return keys.every(has) ? keys : [];
+};
+
+export const stepsFor = (move: Schemas['Exercise']): string[] => ownKeys(move, STEPS);
+export const mistakesFor = (move: Schemas['Exercise']): string[] => ownKeys(move, MISTAKES);
+
 /** The muscle map's areas of a move (the drawing's names, muscle_map_areas), each once, in the move's order. */
 export function mapAreas(move: Schemas['Exercise']): string[] {
   return [...new Set(move.muscles.flatMap((muscle) => workoutParams.muscleMapAreas[muscle] ?? []))];

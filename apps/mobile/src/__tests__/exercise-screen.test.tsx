@@ -2,7 +2,7 @@
  * A move's screen (K-418, ADR-017, K-1065): what the move is (equipment, kind), its cues as short bullets, the muscles it
  * works with the map, and the setup — seat, pad, grip — kept on this phone. No clips are promised: the "not filmed yet" card is gone.
  */
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import type { components } from '@/api/schema';
 import ExerciseScreen from '@/app/exercise';
@@ -109,34 +109,38 @@ test("the setup first, saved on the phone and there when the move is opened agai
   expect((await screen.findByLabelText(t('exerciseSetup.seat_height.label'))).props.value).toBe('4');
 });
 
-test('what the move is, its cues as short bullets, the muscles it works as chips; no clips card, no paragraph', async () => {
+// K1 (K-1372, ADR-171): was "its own three cues as short bullets". The screen now says how to do the move: four numbered steps and its two
+// common mistakes (the three cues stay in the move picker's preview); the first muscle is said as the target.
+test('what the move is, how to do it in four numbered steps, its two common mistakes, the target muscle first; no clips card, no paragraph', async () => {
   await show();
   expect(await screen.findByText(t('ownMove.equipments.MACHINE'))).toBeOnTheScreen();
   expect(screen.getByText(t('demo.kind.COMPOUND'))).toBeOnTheScreen();
-  // The move's OWN three cues (Evre 6 G, K-1066), none of the general ones.
-  for (const cue of ['cue1', 'cue2', 'cue3']) expect(screen.getByText(t(`exercises.leg_press.${cue}`))).toBeOnTheScreen();
+  const howTo = within(screen.getByTestId('how-to'));
+  expect(howTo.getByText(t('demo.howTo'))).toBeOnTheScreen();
+  for (const [at, step] of ['step1', 'step2', 'step3', 'step4'].entries()) {
+    expect(howTo.getByLabelText(t('demo.stepLabel', { number: at + 1, text: t(`exercises.leg_press.${step}`) }))).toBeOnTheScreen();
+  }
+  const mistakes = within(screen.getByTestId('mistakes'));
+  for (const key of ['mistake1', 'mistake2']) expect(mistakes.getByText(t(`exercises.leg_press.${key}`))).toBeOnTheScreen();
   expect(screen.queryByText(t('demo.tip.fullRange'))).toBeNull();
-  expect(screen.queryByText(t('demo.tip.lastRep'))).toBeNull();
-  expect(screen.getByText(t('demo.muscle.quads'))).toBeOnTheScreen();
+  expect(screen.queryByText(t('demo.tips'))).toBeNull(); // the cues are not said again: the steps say it
+  expect(within(screen.getByTestId('target-muscle')).getByText(t('demo.targetPill', { muscle: t('demo.muscle.quads') }))).toBeOnTheScreen();
   expect(screen.getByText(t('demo.muscle.glutes'))).toBeOnTheScreen();
   expect(screen.queryByText(/film/i)).toBeNull();
-  // Every line the screen says of the move is a few words (the setup's one note aside).
-  const words = (key: string) => t(key).split(/\s+/).length;
-  expect(['cue1', 'cue2', 'cue3'].map((cue) => words(`exercises.leg_press.${cue}`)).every((n) => n <= 8)).toBe(true);
 });
 
 test('the way back is the system header: the screen draws no Done of its own', async () => {
   await show();
-  await screen.findByText(t('exercises.leg_press.cue1'));
+  await screen.findByText(t('exercises.leg_press.step1'));
   expect(screen.queryByRole('button', { name: t('history.done') })).toBeNull();
 });
 
-test("a move with nothing to set: no setup card; it says its own cues, not leg press's", async () => {
+test("a move with nothing to set: no setup card; it says its own steps, not leg press's", async () => {
   mockParams = { exercise: 'lateral_raise' };
   await show();
-  expect(await screen.findByText(t('exercises.lateral_raise.cue1'))).toBeOnTheScreen();
+  expect(await screen.findByText(t('exercises.lateral_raise.step1'))).toBeOnTheScreen();
   expect(screen.queryByText(t('demo.setup'))).toBeNull();
-  expect(screen.queryByText(t('exercises.leg_press.cue1'))).toBeNull();
+  expect(screen.queryByText(t('exercises.leg_press.step1'))).toBeNull();
 });
 
 test('a move not in the catalog on this phone says so', async () => {
@@ -202,7 +206,7 @@ test('every muscle the catalog may name has its words; the back muscles are musc
 
 test('the muscle map: front and back, the move\'s areas marked; a move with no muscles has none', async () => {
   await show();
-  await screen.findByText(t('exercises.leg_press.cue1'));
+  await screen.findByText(t('exercises.leg_press.step1'));
   const sides = mockBody.mock.calls.map(([props]) => props.side);
   expect(new Set(sides)).toEqual(new Set(['front', 'back']));
   // Every area of the drawing is coloured from the theme (the drawing's own grey is not): the move's in the accent.
@@ -229,7 +233,7 @@ describe('the figure follows the profile (ADR-037 › 49)', () => {
   test("the profile's sex: a female figure, every one of its areas coloured", async () => {
     mockServices.bodyFigure.mockResolvedValueOnce('female');
     await show();
-    await screen.findByText(t('exercises.leg_press.cue1'));
+    await screen.findByText(t('exercises.leg_press.step1'));
     await act(async () => {});
     const last = mockBody.mock.calls.at(-1)?.[0];
     expect(last?.gender).toBe('female');
@@ -239,7 +243,7 @@ describe('the figure follows the profile (ADR-037 › 49)', () => {
   test('not known (offline, never read): the figure drawn until now', async () => {
     mockServices.bodyFigure.mockRejectedValueOnce(new Error('kv'));
     await show();
-    await screen.findByText(t('exercises.leg_press.cue1'));
+    await screen.findByText(t('exercises.leg_press.step1'));
     await act(async () => {});
     expect(mockBody.mock.calls.at(-1)?.[0].gender).toBe('male');
   });
@@ -256,17 +260,17 @@ test('the drawn form image (ADR-091 #4) is shown above the cues when the server 
   const image = await screen.findByLabelText(t('demo.formImage', { exercise: t('exercises.squat.name') }));
   expect(image).toBeOnTheScreen();
   expect(screen.getByTestId('form-image')).toBe(image);
-  // Above the cues: the image comes before the "Key cues" heading in the tree.
+  // Above the steps (K1, K-1372: was "above the Key cues heading"): the image comes before "How to do it" in the tree.
   const order = screen.toJSON() as unknown;
   const flat = JSON.stringify(order);
   expect(flat.indexOf('form-image')).toBeGreaterThan(-1);
-  expect(flat.indexOf('form-image')).toBeLessThan(flat.indexOf(t('demo.tips')));
+  expect(flat.indexOf('form-image')).toBeLessThan(flat.indexOf(t('demo.howTo')));
 });
 
 test('no image when the server gives none (its review has not passed)', async () => {
   mockParams = { exercise: 'romanian_deadlift' };
   await show();
-  expect(await screen.findByText(t('demo.tips'))).toBeOnTheScreen();
+  expect(await screen.findByText(t('demo.howTo'))).toBeOnTheScreen();
   expect(screen.queryByTestId('form-image')).toBeNull();
 });
 
@@ -293,7 +297,7 @@ describe('the loop clip (ADR-091 Ek 6)', () => {
     expect(mockPlayer).toMatchObject({ loop: true, muted: true, audioMixingMode: 'mixWithOthers' });
     expect(mockPlayer.play).toHaveBeenCalled();
     const flat = JSON.stringify(screen.toJSON());
-    expect(flat.indexOf('form-loop')).toBeLessThan(flat.indexOf(t('demo.tips')));
+    expect(flat.indexOf('form-loop')).toBeLessThan(flat.indexOf(t('demo.howTo')));
   });
 
   test('can be paused and played again, and the button says which it does', async () => {
