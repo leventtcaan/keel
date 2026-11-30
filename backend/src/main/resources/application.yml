@@ -96,6 +96,14 @@ keel:
       meal-photo:
         burst: 5
         refill-every: 30s
+      # A phone sends a batch when it comes to the front, after sign-in and every 20 events (data/parameters/telemetry.json),
+      # events and errors each: a busy minute is a handful (ADR-230 #9).
+      telemetry:
+        burst: 30
+        refill-every: 10s
+      feedback:
+        burst: 5
+        refill-every: 2m
   # Who can hold an account (K-225, ADR-027 #13): adults only, one age everywhere so a launch has no country table.
   profile:
     adult-age: 18
@@ -271,6 +279,20 @@ keel:
   # The quota's old counts (K-532, ADR-043 #77): deleted once a day. Any hour keeps every time zone's today and
   # yesterday (QuotaCleanup.oldestKept); after 18:00 UTC the cut is also the tightest — the day before yesterday goes
   # everywhere from -12:00 to +05:30 (run before 18:00 UTC, it would go a day later for most).
+  # First-party product events, caught errors and feedback (K-1430, ADR-230 #8, #9): how long each is kept (the privacy policy
+  # and the data inventory say the same, tools/test_veri_envanteri.py), the night's cleanup, how far an event's own time may be
+  # from ours (a phone's clock, a queue kept offline for weeks: data/parameters/telemetry.json keeps 30 days at most), and the
+  # largest batch (the contract's maxItems).
+  telemetry:
+    events-keep: 90d
+    errors-keep: 90d
+    feedback-keep: 365d
+    oldest-event: 30d
+    latest-event: 1d
+    max-events: 100
+    max-errors: 20
+    cleanup: "0 20 3 * * *"
+    cleanup-zone: UTC
   subscription:
     quota-cleanup: "0 15 18 * * *"
     quota-cleanup-zone: UTC

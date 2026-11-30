@@ -18,7 +18,7 @@ class RateLimitPropertiesTests {
         Map<String, String> values = new HashMap<>();
         values.put("keel.rate-limit.max-account-keys", "500");
         values.put("keel.rate-limit.max-address-keys", "50");
-        for (String group : new String[] {"sign-in", "apple-revocation", "coach", "meal-photo"}) {
+        for (String group : new String[] {"sign-in", "apple-revocation", "coach", "meal-photo", "telemetry", "feedback"}) {
             values.put("keel.rate-limit.groups." + group + ".burst", "4");
             values.put("keel.rate-limit.groups." + group + ".refill-every", "20s");
         }

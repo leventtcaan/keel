@@ -152,6 +152,14 @@ final class AccountFixture {
         // A move of the user's own (K-424): training data, kept with the account.
         send(account, "POST", "/v1/custom-exercises", Map.of("clientId", UUID.randomUUID(), "name", "Landmine press", "kind", "COMPOUND",
                 "load", "EXTERNAL", "equipment", "BARBELL", "unilateral", true));
+        // What the app counted, an error it caught and what the person wrote (K-1430, ADR-230): kept with the account.
+        String sentAt = java.time.Instant.now().toString();
+        send(account, "POST", "/v1/telemetry/events", Map.of("appVersion", "1.0.2", "osVersion", "26.1",
+                "events", List.of(Map.of("name", "PAYWALL_VIEWED", "at", sentAt, "source", "SETTINGS"))));
+        send(account, "POST", "/v1/telemetry/errors", Map.of("appVersion", "1.0.2", "osVersion", "26.1", "errors", List.of(Map.of("at", sentAt,
+                "fatal", false, "name", "TypeError", "message", "Cannot read property of undefined", "frames", List.of("at render (main.jsbundle:1:2)")))));
+        send(account, "POST", "/v1/feedback", Map.of("appVersion", "1.0.2", "osVersion", "26.1", "deviceModel", "iPhone 16 Pro",
+                "text", "Please add a rest timer sound"));
         return account;
     }
 

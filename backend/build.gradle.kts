@@ -79,6 +79,10 @@ tasks.processResources {
     from("../data/food") {
         into("data/food")
     }
+    // The words a caught error's message may keep (ADR-230 #4): the phone reads the same file.
+    from("../data/telemetry") {
+        into("data/telemetry")
+    }
     from(files("../data/copy/forbidden-phrases.json")) {
         into("data/copy")
     }

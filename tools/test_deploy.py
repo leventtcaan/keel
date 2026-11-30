@@ -720,11 +720,20 @@ class WeeklyReport(unittest.TestCase):
         self.assertEqual(len(re.findall(r"\bdecision\b(?!\.)", text)), 1, "the column `decision` appears once")
         self.assertIn("c.decision -> 'action' ->> 'type' <> 'NO_DECISION_YET'", text)
 
-    def test_the_numbers_are_derived_so_no_analytics_table_exists(self):
+    # ADR-230 replaced ADR-081 #4's "no event table": the app's own counts are the telemetry module's three tables, and nothing
+    # else that counts people may appear anywhere.
+    TELEMETRY_TABLES = {"telemetry.product_event", "telemetry.client_error", "telemetry.feedback"}
+
+    def test_the_only_tables_that_count_are_the_telemetry_modules_own(self):
+        found = set()
         for migration in sorted((ROOT / "backend/src/main/resources/db/migration").glob("V*.sql")):
             for table in re.findall(r"create\s+table\s+(?:if\s+not\s+exists\s+)?([a-z_.]+)", migration.read_text(), re.I):
+                if table.startswith("telemetry."):
+                    found.add(table)
+                    continue
                 with self.subTest(table=table):
                     self.assertNotRegex(table, r"analytic|telemetry|metric|tracking|usage_event")
+        self.assertEqual(found, self.TELEMETRY_TABLES)
 
     def test_the_script_is_psql_in_the_database_container_read_only_and_prints_only(self):
         script = (DEPLOY / "weekly-report.sh").read_text()
