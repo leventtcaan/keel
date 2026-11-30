@@ -11,6 +11,8 @@
  *   dependency. English stays the base text above.
  * - K-601: the level reads the accelerometer, which needs no permission. K-1275: the phone's step counter (Pedometer) does; its one
  *   text comes from the copy file, and says only that the step count is read.
+ * - K-1390: the session as a Live Activity (`expo-widgets`): a widget extension target `<bundle id>.ExpoWidgetsTarget` and the App
+ *   Group `group.<bundle id>`, both registered on the Apple Developer side for the app and the extension (ADR-190).
  * - K-308: the bundle id is configuration — the temporary dev.leventtcaan.keel until the product has its name
  *   (KEEL_IOS_BUNDLE_ID; the server's KEEL_APPLE_CLIENT_ID must be the same, ADR-028). The EAS project id is not a
  *   secret: `eas init` gives it and it goes into app.json › extra.eas (docs/eas-derleme.md). No credential is kept here.
@@ -23,6 +25,8 @@ import tr from '../../data/copy/tr.json';
 import eas from './eas.json';
 
 const TEMPORARY_BUNDLE_ID = 'dev.leventtcaan.keel';
+// Read when the config is asked for, not when the file loads: the build's environment (and a test's) is the one that counts.
+const bundleId = (): string => process.env.KEEL_IOS_BUNDLE_ID ?? TEMPORARY_BUNDLE_ID;
 
 export default ({ config }: ConfigContext): ExpoConfig =>
   ({
@@ -32,7 +36,7 @@ export default ({ config }: ConfigContext): ExpoConfig =>
     name: en.app.name,
     ios: {
       ...config.ios,
-      bundleIdentifier: process.env.KEEL_IOS_BUNDLE_ID ?? TEMPORARY_BUNDLE_ID,
+      bundleIdentifier: bundleId(),
       // K-976: Instagram Stories. The app may ask whether Instagram is there (canOpenURL) by this one scheme and no other.
       // react-native-share's own plugin would write the same list but needs expo-build-properties, which the app does not use.
       // K-1254: the App Store page, for Settings' rate row (expo-store-review's storeUrl reads it). The app's id is eas.json's
@@ -70,5 +74,8 @@ export default ({ config }: ConfigContext): ExpoConfig =>
       // The rest's two tones (K-1371, ADR-170 #2), our own short WAVs: bundled for iOS to play with a rest's notifications. Local
       // notifications only, as before: no push token is asked for and nothing reaches a server.
       ['expo-notifications', { sounds: ['./assets/sounds/rest_soon.wav', './assets/sounds/rest_end.wav'] }],
+      // The session on the lock screen and the Dynamic Island (K-1390, ADR-190): the widget extension target and the App Group it
+      // shares with the app, both named from the bundle id so they follow it. Local only: no push (start, update and end on the phone).
+      ['expo-widgets', { bundleIdentifier: `${bundleId()}.ExpoWidgetsTarget`, groupIdentifier: `group.${bundleId()}`, enablePushNotifications: false, widgets: [] }],
     ],
   }) as ExpoConfig;

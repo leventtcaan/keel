@@ -594,6 +594,14 @@
       "note": "Evre 7 C2: one tap of the rest timer's minus and plus (Hevy's 15 s, arastirma/ham/evre7-rakip-kaliplari.md section 2). The rest counts DOWN from rest_seconds_min (the low end of G1 K-49's band), longer or shorter by these steps; the timer in the background is moved with it."
     },
     {
+      "key": "live_activity_stale_minutes",
+      "value": 30,
+      "unit": "minutes",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-190-seans-live-activity.md#3",
+      "note": "K-1390: how long after a set, or after a rest's end, the session's Live Activity still vouches for what it shows. Past it (the app killed, the session left in the background) it says 'Open the app to carry on' instead of a clock. A product bound, not a coaching rule; Apple ends any Live Activity itself after 8 hours."
+    },
+    {
       "key": "session_set_seconds",
       "value": 60,
       "unit": "seconds",

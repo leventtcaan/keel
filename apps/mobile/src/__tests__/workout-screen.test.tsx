@@ -216,6 +216,13 @@ const mockServices = {
   healthWriting: { workoutFinished: jest.fn(async (_workout: unknown) => {}) },
 };
 jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices, useUnits: () => mockUnits, useRestChoice: () => mockRestChoice, useRestSound: () => mockRestSound }));
+// The session on the lock screen (K-1390): the native side is the port's; the screen is checked by what it tells the port.
+type MockLive = { phase: string; move: string; detail: string; count: string; then: string; since: number; endsAt: number };
+const mockLive = { show: jest.fn((_props: MockLive) => {}), stop: jest.fn(() => {}) };
+jest.mock('@/train/liveSession', () => ({
+  liveSession: { show: (props: MockLive) => mockLive.show(props), stop: () => mockLive.stop() },
+}));
+const lastLive = () => mockLive.show.mock.calls[mockLive.show.mock.calls.length - 1]?.[0];
 
 function reset() {
   jest.clearAllMocks();
@@ -6007,5 +6014,86 @@ describe('the rest is its own state (K-1207)', () => {
     await screen.findByRole('button', { name: /^Next: / });
     expect(within(screen.getByTestId('up-next')).getByText(t('exercises.one_arm_dumbbell_row.name'))).toBeOnTheScreen();
     expect(screen.getByTestId('up-next-taken')).toBeOnTheScreen();
+  });
+});
+
+describe('the session on the lock screen and the Dynamic Island (K-1390)', () => {
+  const logFirst = async () => fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+  // A session begun now: the fixture's is from September, open longer than the server keeps one (no time shown, no activity).
+  beforeEach(() => {
+    mockRecords = [...lastWeek(), record('workout', 'w1', { clientId: 'w1', startedAt: new Date().toISOString(), programDayId: 'day-a' })];
+  });
+
+  test('a session open longer than the server keeps one has no activity: it can only be finished or discarded', async () => {
+    reset();
+    await show();
+    await screen.findByText(t('workout.log', { number: 1 }));
+    expect(mockLive.show).not.toHaveBeenCalled();
+  });
+
+  test('the session screen opens the activity on its move: the name, which set, the move after it, and no clock', async () => {
+    await show();
+    await screen.findByText(t('workout.log', { number: 1 }));
+    expect(lastLive()).toMatchObject({
+      phase: 'set',
+      move: t('exercises.bench_press.name'),
+      detail: t('workout.setOf', { number: 1, count: 3 }),
+      count: t('workout.live.count', { number: 1, count: 3 }),
+      then: t('workout.live.then', { name: t('exercises.one_arm_dumbbell_row.name') }),
+      since: 0,
+      endsAt: 0,
+    });
+    expect(mockLive.stop).not.toHaveBeenCalled();
+  });
+
+  test("a rest carries its clock (from its start to the band's low end) and the next set, as the rest screen shows it", async () => {
+    await show();
+    await logFirst();
+    await screen.findByTestId('rest');
+    const live = lastLive();
+    expect(live.phase).toBe('rest');
+    expect(live.endsAt - live.since).toBe(workoutParams.restSecondsMin * 1000);
+    expect(screen.getByTestId('rest-next')).toHaveTextContent(live.detail);
+    expect(live.count).toBe(t('workout.live.count', { number: 2, count: 3 }));
+  });
+
+  test("the screen's +15 moves the clock, the background alert and the activity by the same 15 seconds (one rest, one end)", async () => {
+    await show();
+    await logFirst();
+    await screen.findByTestId('rest');
+    const before = lastLive().endsAt;
+    mockServices.restAlert.start.mockClear();
+    const step = workoutParams.restAdjustSeconds;
+    await fireEvent.press(screen.getAllByRole('button', { name: t('workout.rest.moreLabel', { seconds: step }) })[0]);
+    expect(lastLive().endsAt).toBe(before + step * 1000);
+    expect(mockServices.restAlert.start).toHaveBeenCalledWith(lastLive().since + step * 1000, workoutParams.restSecondsMin);
+  });
+
+  test('between two moves the activity is the next move with the same rest clock (K-1370)', async () => {
+    await show();
+    await logFirst();
+    await fireEvent.press(await toSet(t('workout.log', { number: 2 })));
+    await fireEvent.press(await toSet(t('workout.log', { number: 3 })));
+    await screen.findByRole('button', { name: /^Next: / });
+    const row = t('exercises.one_arm_dumbbell_row.name');
+    expect(lastLive()).toMatchObject({ phase: 'rest', move: row, detail: t('workout.rest.between', { name: row }) });
+    expect(lastLive().endsAt - lastLive().since).toBe(workoutParams.restSecondsMin * 1000);
+  });
+
+  test('a pause says so and has no clock', async () => {
+    await show();
+    await logFirst();
+    await screen.findByTestId('rest');
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.pauseLabel') }));
+    expect(lastLive()).toMatchObject({ phase: 'paused', detail: t('workout.paused'), since: 0, endsAt: 0 });
+  });
+
+  test('leaving the session screen ends the activity', async () => {
+    await show();
+    await logFirst();
+    await screen.findByTestId('rest');
+    mockLive.stop.mockClear();
+    await screen.unmount();
+    expect(mockLive.stop).toHaveBeenCalled();
   });
 });

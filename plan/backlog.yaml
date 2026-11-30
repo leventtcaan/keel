@@ -8057,3 +8057,39 @@ tasks:
       - "Aynı kelimeye eklenen harf ekrandaki listeyi her kelimeyi hâlâ taşıyan yiyeceklere hemen daraltır; başka kelime listeyi bütün bırakır (K-1208); sunucunun cevabı yerini alır (test)"
     tests: ["jest"]
     refs: ["plan/kararlar/ADR-210-yemek-aramasi-hizi-ve-bolge.md"]
+
+  - id: K-1390
+    title: "Seans Live Activity: kilit ekranı ve Dynamic Island'da hareket, set (3/4), dinlenme geri sayımı, sıradaki hareket"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: doing
+    depends_on: []
+    why: "1.0.2 (30 Kas, Levent'in spor günü): antrenmanda kilidi açmadan hareketi ve dinlenmeyi görmek. PR #765'in (K-1215, yalnız dinlenme) bütün seansa genişlemesi"
+    acceptance:
+      - "Seans ekranı hareketle açılınca etkinlik açılır; Finish, Later, atma, çıkış ve ekrandan ayrılma kapatır (test)"
+      - "Set aşaması: hareket, 'Set N of M', 'N/M', sıradaki hareket; dinlenme: sistem saatiyle geri sayım + ekrandaki sıradaki set; duraklatma saatsiz (test)"
+      - "±15 sn ekran saati, arka plan bildirimi ve etkinlik için tek değer (test)"
+      - "Öldürülmüş uygulamanın bıraktığı etkinlik devralınır, ikincisi açılmaz; her güncelleme bayatlık tarihi taşır (test)"
+      - "Native modülsüz derleme açılır (K-1026, test); simülatörde kilit ekranı ve Dynamic Island karesi"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-190-seans-live-activity.md"]
+
+  - id: K-1391
+    title: "Ana ekran ve kilit ekranı widget'ları: bugünün antrenmanı, kalan kalori ve protein, haftanın kararı, tartı sayacı"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: doing
+    depends_on: [K-1390]
+    why: "1.0.2 (30 Kas): genel özet uygulamayı açmadan; K-515'in kilit ekranı karar widget'ı (V3: sayısız) bu işle cihaza iner"
+    acceptance:
+      - "Küçük ve orta ana ekran, kilit ekranı (dikdörtgen, yuvarlak, satır içi) widget'ları; veri App Group'tan, sunucuya ek çağrı yok (test)"
+      - "Kilit ekranında kilo ya da kalori sayısı yok (V3, ADR-048); suçlama yok (U7); karar etiketi motorun (U1) (test)"
+      - "Gece yarısı dünün kalan kalorisi bugüne geçmez (zaman çizelgesi, test)"
+      - "Dokununca ilgili ekran: Bugün, antrenman, tartı, karar (derin bağlantı, test)"
+      - "Sıcak defter, açık/koyu ve tinted; simülatör kareleri"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-191-widgetlar.md", "plan/kararlar/ADR-048-kilit-ekrani-widget.md"]
