@@ -18,6 +18,7 @@ import { NoAnswer } from '@/sync/queue';
 import { useSaved } from '@/saved/saved';
 import { newClientId } from '@/sync/send';
 import type { LocalRecord } from '@/sync/store';
+import { track } from '@/telemetry/track';
 import { FocusMode, useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { EditSet } from '@/train/EditSet';
@@ -435,6 +436,7 @@ function Session() {
   const start = async (programDayId: string): Promise<string> => {
     const clientId = newClientId();
     await queue.record({ kind: 'workout', body: { clientId, startedAt: new Date(openedAt).toISOString(), programDayId } });
+    track('WORKOUT_STARTED');
     // Today's training reminder is not for a day already trained (ADR-120 #2); a failure here never holds the session up.
     void reminders.sessionBegun().catch(named);
     // A pause before the first set is the session's too.
@@ -590,6 +592,7 @@ function Session() {
       void sessionSwaps.forget().catch(named);
       // What was done, against last time (K-406); a workout without a work set has nothing to show.
       if (worked.length > 0) {
+        track('WORKOUT_FINISHED');
         // To Apple Health too, if that switch is on (K-412); not waited for — it reports its own failure.
         // Written from its start for its active length: the library's save takes no pauses (installed types). Paused
         // for all of it, there is no workout to write.

@@ -23,6 +23,7 @@ import { savingPercent } from '@/subscription/saving';
 import type { Plan } from '@/subscription/store';
 import { TrialReminderOffer } from '@/subscription/TrialReminderOffer';
 import { paywallTimeline, paywallWords, planWords, subscribedLine, trialLine, trialNext } from '@/subscription/words';
+import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { load, localDay, weekdayDate } from '@/today/today';
@@ -168,13 +169,19 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
     if (running.current) return;
     running.current = true;
     busy('buying');
+    // Counted by its period alone (ADR-230 #3): never a price, never what the store said.
+    const period = step.at === 'plans' ? step.plans.find((plan) => plan.id === planId)?.period : undefined;
+    const plan = period === undefined ? {} : { plan: period === 'annual' ? ('YEARLY' as const) : ('MONTHLY' as const) };
+    track('PURCHASE_STARTED', plan);
     try {
       const outcome = await subscribe({ api, store: purchases, wait }, planId);
+      if (outcome !== 'pending') track('PURCHASE_FINISHED', { ...plan, outcome: outcome === 'cancelled' ? 'CANCELLED' : 'SUCCESS' });
       if (outcome === 'active') await activate(step.at === 'plans' ? step.plans.find((plan) => plan.id === planId) : undefined);
       else if (outcome === 'waiting') setStep({ at: 'waiting', looking: false });
       else busy(null, outcome === 'pending' ? 'pending' : null);
     } catch (error) {
       report({ name: nameOf(error) });
+      track('PURCHASE_FINISHED', { ...plan, outcome: nameOf(error) === 'NoConnection' ? 'OFFLINE' : 'FAILED' });
       busy(null, 'purchaseFailed');
     } finally {
       running.current = false;
@@ -186,8 +193,10 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
     running.current = true;
     busy('restoring');
     try {
-      if ((await restorePurchases({ api, store: purchases, wait })) === 'active') await activate();
-      else busy(null, 'restoreWaiting');
+      if ((await restorePurchases({ api, store: purchases, wait })) === 'active') {
+        track('PURCHASE_RESTORED');
+        await activate();
+      } else busy(null, 'restoreWaiting');
     } catch (error) {
       report({ name: nameOf(error) });
       busy(null, 'restoreFailed');
@@ -202,8 +211,10 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
     running.current = true;
     setClosedRestore({ busy: true, note: null });
     try {
-      if ((await restorePurchases({ api, store: purchases, wait })) === 'active') await activate();
-      else setClosedRestore({ busy: false, note: 'restoreWaiting' });
+      if ((await restorePurchases({ api, store: purchases, wait })) === 'active') {
+        track('PURCHASE_RESTORED');
+        await activate();
+      } else setClosedRestore({ busy: false, note: 'restoreWaiting' });
     } catch (error) {
       report({ name: nameOf(error) });
       setClosedRestore({ busy: false, note: 'restoreFailed' });

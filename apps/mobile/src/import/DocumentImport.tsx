@@ -14,6 +14,7 @@ import { ProblemText } from '@/components/ProblemText';
 import { t } from '@/copy';
 import type { useSaveOwnProgram } from '@/onboarding/useSendOwnProgram';
 import { useAppServices } from '@/services/ServicesProvider';
+import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { workoutParams } from '@/train/params';
@@ -86,15 +87,23 @@ export function DocumentImport({ mode, save, children }: Props) {
     try {
       const text = await document.pick(from);
       if (text === null) return;
-      if (typeof text === 'string') return setProblem(text);
+      if (typeof text === 'string') {
+        track('PROGRAM_DOCUMENT_READ', { outcome: 'FAILED' });
+        return setProblem(text);
+      }
       const built = buildProgram(readDocument(text), catalog, newId);
       save.clear();
       // Nothing in it: said; a program already open stays (its edits are not thrown away for a file with none).
-      if (built.days.every((day) => moveRowsOf(day).length === 0) || built.days.length === 0) return setProblem('nothing');
+      if (built.days.every((day) => moveRowsOf(day).length === 0) || built.days.length === 0) {
+        track('PROGRAM_DOCUMENT_READ', { outcome: 'EMPTY' });
+        return setProblem('nothing');
+      }
+      track('PROGRAM_DOCUMENT_READ', { outcome: 'SUCCESS' });
       setProblem(null);
       setProgram(built);
       setOpenId(built.days[0].id);
     } catch {
+      track('PROGRAM_DOCUMENT_READ', { outcome: 'FAILED' });
       setProblem('unreadable');
     } finally {
       picking.current = false;

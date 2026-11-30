@@ -12,6 +12,7 @@ import { has, t } from '@/copy';
 import { type Save, useSavedChanges, useSavedSignal } from '@/saved/saved';
 import { useAppServices } from '@/services/ServicesProvider';
 import { newClientId } from '@/sync/send';
+import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { load, localDay } from '@/today/today';
@@ -38,6 +39,7 @@ import { useRecentFoods } from './useMealStart';
 
 type Schemas = components['schemas'];
 type Slot = Schemas['MealSlot'];
+type EventSource = Schemas['EventSource'];
 type Shown = { name: string; amount: string | null; kcal: number | null };
 
 type Props = {
@@ -146,7 +148,7 @@ export function LogMeal({ day, slotParam }: Props) {
    * Keeps meals on the phone (the slot being logged, the day being logged) and says so in the tray and the toast: one meal for a food, one
    * per log for a whole past meal, taken back together by one Undo. True when all were kept.
    */
-  const keep = async (what: string, entries: { body: Pick<Schemas['NewMeal'], 'items' | 'repeatOf'>; shown: Shown[] }[], foodIds: string[], detail?: string): Promise<boolean> => {
+  const keep = async (what: string, entries: { body: Pick<Schemas['NewMeal'], 'items' | 'repeatOf'>; shown: Shown[] }[], foodIds: string[], source: EventSource, detail?: string): Promise<boolean> => {
     if (working.current) return false;
     working.current = true;
     setLogProblem(null);
@@ -168,6 +170,7 @@ export function LogMeal({ day, slotParam }: Props) {
       return false;
     }
     keys.forEach((key) => attempts.current.delete(key));
+    track('MEAL_LOGGED', { source });
     setTrayAdds((before) => new Map([...before, ...kept.map(({ clientId, shown }): [string, Shown[]] => [clientId, shown])]));
     toastCount.current += 1;
     const names = kept.flatMap(({ shown }) => shown.map((one) => one.name)).join(', ');
@@ -185,10 +188,11 @@ export function LogMeal({ day, slotParam }: Props) {
       `food:${food.id}`,
       [{ body: { items: [{ foodId: food.id, amount: { quantity: amount.quantity, unit: amount.unit, certainty: 'ESTIMATED' } }] }, shown: [{ name: food.name, amount: amountPhrase(amount), kcal: row.kcal }] }],
       [food.id],
+      'SEARCH',
     );
   };
   const logEaten = (eaten: Schemas['Suggestion']) =>
-    keep(`food:${eaten.foodId}`, [{ body: { items: [{ foodId: eaten.foodId, amount: eaten.amount }] }, shown: [{ name: eaten.name, amount: amountPhrase(eaten.amount), kcal: suggestionRow(eaten).kcal }] }], [eaten.foodId]);
+    keep(`food:${eaten.foodId}`, [{ body: { items: [{ foodId: eaten.foodId, amount: eaten.amount }] }, shown: [{ name: eaten.name, amount: amountPhrase(eaten.amount), kcal: suggestionRow(eaten).kcal }] }], [eaten.foodId], 'RECENT');
   /** A whole past meal of this slot again: one record per log of it, kept together, taken back together. */
   const logAgain = (log: SlotLog) =>
     keep(
@@ -198,6 +202,7 @@ export function LogMeal({ day, slotParam }: Props) {
         shown: meal.items.map((one) => ({ name: one.name, amount: one.foodId === QUICK ? null : amountPhrase(one.amount), kcal: mid(one.kcal) })),
       })),
       log.items.map((one) => one.foodId),
+      'RECENT',
       log.items.map((one) => one.name).join(', '),
     );
 
@@ -206,7 +211,7 @@ export function LogMeal({ day, slotParam }: Props) {
     if (item === undefined || requests === null) return;
     const numbers = numbersOf(item, shownEstimate?.items[0], undefined, waiting);
     const amount = item.quick === undefined ? (requests[0]?.amount === undefined ? null : amountPhrase(requests[0].amount)) : null;
-    const kept = await keep(`item:${JSON.stringify(requests)}`, [{ body: { items: requests }, shown: [{ name: item.name, amount, kcal: numbers?.kcal ?? null }] }], [item.foodId]);
+    const kept = await keep(`item:${JSON.stringify(requests)}`, [{ body: { items: requests }, shown: [{ name: item.name, amount, kcal: numbers?.kcal ?? null }] }], [item.foodId], 'SEARCH');
     if (kept) setItems([]);
   };
 

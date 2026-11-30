@@ -8,6 +8,7 @@ import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
 import { t } from '@/copy';
 import { useAppServices } from '@/services/ServicesProvider';
+import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { load } from '@/today/today';
@@ -102,8 +103,14 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
   const ask = async (q: string) => {
     waiting.current = null;
     const mine = ++searchSeq.current;
+    const startedAt = Date.now();
     const answer = await load(() => api.POST('/v1/foods/search', { body: { q, limit: foodParams.searchResults } }));
     if (mine !== searchSeq.current) return;
+    // How the search went and how long the phone waited, never what was searched for (ADR-230 #3).
+    track('FOOD_SEARCHED', {
+      outcome: answer.state === 'ready' ? (answer.value.length === 0 ? 'EMPTY' : 'SUCCESS') : answer.state === 'failed' && answer.problem === 'NoConnection' ? 'OFFLINE' : 'FAILED',
+      durationMs: Math.min(Date.now() - startedAt, 600_000),
+    });
     setFound(
       answer.state === 'ready'
         ? { state: 'found', foods: answer.value }
@@ -161,13 +168,16 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
     stopWaiting();
     const mine = ++searchSeq.current;
     let answer: Found | Schemas['Food'];
+    let offline = false;
     try {
       const { data, response } = await api.POST('/v1/foods/barcode-lookup', { body: { gtin } });
       answer = data ?? (response.status === 404 ? { state: 'notInDatabase', gtin } : { state: response.status === 400 ? 'badNumber' : 'barcodeFailed' });
     } catch {
       answer = { state: 'barcodeFailed' };
+      offline = true;
     }
     if (mine !== searchSeq.current) return;
+    track('BARCODE_SCANNED', { outcome: 'id' in answer ? 'SUCCESS' : offline ? 'OFFLINE' : answer.state === 'notInDatabase' ? 'EMPTY' : 'FAILED' });
     // Found: straight to the portion step, the product on its label serving.
     if ('id' in answer) pickFood(answer);
     else setFound(answer);

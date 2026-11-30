@@ -27,6 +27,7 @@ import { useAppServices } from '@/services/ServicesProvider';
 import { newClientId } from '@/sync/send';
 import { useCoachOffered } from '@/coach/useCoachOffered';
 import { CoachRow } from '@/today/CoachRow';
+import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { load } from '@/today/today';
@@ -85,6 +86,7 @@ export default function FoodScreen() {
       if (!(await consents.granted('HEALTH_DATA'))) return setProblem(t('food.repeat.noConsent'));
       const clientId = newClientId();
       await queue.record({ kind: 'meal', body: { clientId, eatenAt: eatenAtFor(day, meal.slot, new Date()), slot: meal.slot, repeatOf: meal.id } });
+      track('MEAL_LOGGED', { source: 'RECENT' });
       setRepeated((before) => ({ read: data, ids: new Set(before.read === data ? before.ids : []).add(meal.id) }));
     });
 
@@ -95,6 +97,7 @@ export default function FoodScreen() {
       const clientId = newClientId();
       const slot = defaultSlot(new Date());
       await queue.record({ kind: 'meal', body: { clientId, eatenAt: eatenAtFor(day, slot, new Date()), slot, items: [{ foodId: suggestion.foodId, amount: suggestion.amount }] } });
+      track('MEAL_LOGGED', { source: 'RECENT' });
       saved(savedMeal({ clientId, slot, items: 1 }, { api, takeBack, report }));
     });
 

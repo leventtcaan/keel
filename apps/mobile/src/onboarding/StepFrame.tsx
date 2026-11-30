@@ -7,7 +7,7 @@
  */
 import { type Href, router, useFocusEffect } from 'expo-router';
 import { Stack } from 'expo-router/stack';
-import { type ReactNode, useCallback, useRef } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -18,6 +18,8 @@ import { KeyboardFrame } from '@/components/KeyboardFrame';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
 import { useUnits } from '@/services/ServicesProvider';
+import { track } from '@/telemetry/track';
+import type { components } from '@/api/schema';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
@@ -37,6 +39,20 @@ const ROUTES: Record<Step, Href> = {
   about: '/onboarding/about',
   activity: '/onboarding/activity',
   weights: '/onboarding/weights',
+};
+
+/** What each step is called when the app counts where people leave (ADR-230 #3); a step off the walk is not counted. */
+const COUNTED: Partial<Record<Step | RetiredStep, components['schemas']['OnboardingStep']>> = {
+  goal: 'GOAL',
+  experience: 'EXPERIENCE',
+  program: 'PROGRAM',
+  ownProgram: 'OWN_PROGRAM',
+  review: 'REVIEW',
+  days: 'DAYS',
+  consent: 'CONSENT',
+  about: 'ABOUT',
+  activity: 'ACTIVITY',
+  weights: 'WEIGHTS',
 };
 
 /** After the walk's last step: the plan is prepared (K-967), then shown. */
@@ -90,6 +106,11 @@ export function StepFrame({ step, title, why, children, chosen = false, continue
   const { color } = useTheme();
   const { draft } = useDraft();
   const units = useUnits();
+  // The step's screen opened: counted by its name, nothing of the answer (ADR-230 #3).
+  useEffect(() => {
+    const counted = COUNTED[step];
+    if (counted !== undefined) track('ONBOARDING_STEP', { step: counted });
+  }, [step]);
   // The steps this user walks: the branch follows the experience and program answers.
   const steps = walk(draft);
   const index = (steps as readonly string[]).indexOf(step);

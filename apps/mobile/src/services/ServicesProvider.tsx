@@ -40,6 +40,10 @@ import { deviceShareStory } from '@/share/deviceStory';
 import { facebookAppId } from '@/share/storyConfig';
 import type { StoryInput, StoryResult } from '@/share/story';
 import { deviceTriggers, startAutoSync } from '@/sync/autoSync';
+import { deviceBuild } from '@/telemetry/deviceBuild';
+import { deviceFatalFile } from '@/telemetry/deviceFatalFile';
+import { type ErrorUtilsLike, installGlobalErrorHandler } from '@/telemetry/errorHandler';
+import { openScreen, setTelemetry, track } from '@/telemetry/track';
 import type { Language } from '@/copy/locales';
 import type { Appearance } from '@/theme/appearance';
 import type { UnitSystem } from '@/units/units';
@@ -104,6 +108,9 @@ async function build(): Promise<PhoneServices> {
     photoFiles: devicePhotoFiles({ report: reportProblem }), // progress photos: a folder on this phone, never uploaded, left out of backups (K-614, K-618, V1)
     photoCache: devicePhotoCache, // a meal photo's leftovers, cleared when the session ends (K-811, V1)
     appleReauth: appleReauthorization(AppleAuthentication, deviceNonce), // Sign in with Apple ended at deletion (K-812)
+    build: deviceBuild, // which app on which iOS goes with the counts and error reports (ADR-230)
+    fatalFile: deviceFatalFile(), // a fatal error is written here before the app dies (ADR-230 #4)
+    screen: openScreen,
     links: configuredLegalLinks(), // without both, nothing is sold and the gate stays open (ADR-057 D3, K-706)
     // Not available in Expo Go or without the SDK key; set up only when first needed (ADR-057 D1). A development build with
     // EXPO_PUBLIC_PAYWALL_PREVIEW=1 shows sample plans instead (preview.ts); a release build never does.
@@ -118,6 +125,16 @@ async function build(): Promise<PhoneServices> {
     const subscription = AppState.addEventListener('change', (state) => state === 'active' && listener());
     return () => subscription.remove();
   });
+  // Counting for our own server (ADR-230): the app opened now, and every time it comes to the front, which also sends what waits.
+  setTelemetry(services.telemetry);
+  const opened = () => {
+    track('APP_OPENED');
+    void services.telemetry.flush();
+  };
+  opened();
+  AppState.addEventListener('change', (state) => state === 'active' && opened());
+  // An error nobody caught is reported before React Native's own handler ends the app or shows its red box (ADR-230 #4).
+  installGlobalErrorHandler((globalThis as { ErrorUtils?: ErrorUtilsLike }).ErrorUtils, (error, fatal) => services.telemetry.reportError(error, { fatal }));
   const health = healthKitAccess(); // not available in Expo Go (no native module)
   return {
     ...services,

@@ -23,6 +23,7 @@ import { useSaved } from '@/saved/saved';
 import { undoThrough } from '@/saved/undo';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { newClientId } from '@/sync/send';
+import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { type DayPlan, planLine, readDayPlan } from '@/today/dayPlan';
@@ -147,6 +148,7 @@ export default function WeighInScreen() {
     try {
       const weighIn = { clientId: newClientId(), measuredAt: new Date().toISOString(), kg, source: 'MANUAL' as const };
       await queue.record({ kind: 'weighIn', body: weighIn });
+      track('WEIGH_IN_LOGGED');
       // To Apple Health too, if that switch is on (K-412); not waited for — it reports its own failure.
       void healthWriting.weighInSaved({ id: weighIn.clientId, kg, at: new Date(weighIn.measuredAt) });
       // Whether the Health switch is on and iOS allows it now: that copy is Health's, and Undo leaves it.
