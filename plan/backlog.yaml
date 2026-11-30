@@ -7884,3 +7884,81 @@ tasks:
       - "names.json 7 yeni gıda, kimlikler üretimden, elle denetim; FoodNamesTests yeşil"
     tests: ["./gradlew test", "./gradlew foodSearchEval"]
     refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md"]
+
+  - id: K-1430
+    title: "Birinci taraf ölçüm, sunucu: ürün olayları, JS hata raporu, geri bildirim uçları ve tabloları"
+    milestone: M12
+    module: backend
+    type: feature
+    size: M
+    status: doing
+    depends_on: []
+    why: "Levent (30 Kas): ölçemediğimizi geliştiremeyiz; huni, özellik kullanımı, arama gecikmesi, hata ve kullanıcının sesi bugün görünmüyor (ADR-230 envanter). Üçüncü taraf yok (V2)"
+    acceptance:
+      - "Sözleşme önce: POST /v1/telemetry/events, /v1/telemetry/errors, /v1/feedback; olay alanları yalnız enum, boolean, sınırlı süre (TelemetryContractTests)"
+      - "Hesapla silinir, dışa aktarımda görünür (EndToEndDeletionTests); olay 90, hata 90, geri bildirim 365 gün (TelemetryCleanup, yapılandırmada)"
+      - "Hata metni sunucuda yeniden temizlenir: rakam, tırnak içi, adres (ClientTextTests)"
+      - "Envanter, politika (#data-technical, #data-feedback) ve App Privacy taslağı güncel (test_veri_envanteri)"
+    tests: ["gradle", "tools/test_veri_envanteri.py", "tools/test_deploy.py"]
+    refs: ["plan/kararlar/ADR-230-birinci-taraf-olcum-ve-geri-bildirim.md"]
+
+  - id: K-1431
+    title: "Birinci taraf ölçüm, mobil: çevrimdışı olay kuyruğu, global hata işleyici, olaylar, kapatma anahtarı"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: doing
+    depends_on: [K-1430]
+    why: "ADR-230 #4, #7, #10: olay ve hata telefonda kuyrukta bekler, toplu gider; ölümcül hata dosyaya eşzamanlı yazılır; Ayarlar'dan kapatılır"
+    acceptance:
+      - "Kuyruk en çok 500 satır, 30 günden eskisi silinir; 2xx ve 400'de silinir, ağ/429/5xx'te kalır (jest)"
+      - "Oturum açmadan önceki olaylar oturum açılınca gider; anahtar kapalıyken kuyruk silinir, olay yazılmaz (jest)"
+      - "Hata metni telefonda temizlenir, sunucunun kurallarıyla aynı (jest)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-230-birinci-taraf-olcum-ve-geri-bildirim.md"]
+
+  - id: K-1432
+    title: "Ayarlar › Send feedback ve kararın tek sorusu 'Did this call help?'"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: doing
+    depends_on: [K-1430]
+    why: "Kullanıcının sesi uygulamanın içinden gelsin (ADR-230 #5); kararın işe yarayıp yaramadığı ölçülsün (ADR-230 #6, U7: bir kez, seri yok, suçlama yok, puan isteğiyle aynı ekranda değil)"
+    acceptance:
+      - "Form gönderilecek olanı (sürüm, iOS, cihaz modeli) gösterir; boşken düğme kapalı; hata olursa metin kalır (jest)"
+      - "Soru karar başına bir kez, NO_DECISION_YET'te ve anahtar kapalıyken yok (jest)"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-230-birinci-taraf-olcum-ve-geri-bildirim.md", "plan/kararlar/ADR-095-puan-isteme.md"]
+
+  - id: K-1433
+    title: "Ölçüm raporu: huni, para hunisi, özellik, arama gecikmesi, hata, geri bildirim; tek Markdown sayfa, depo dışına"
+    milestone: M12
+    module: infra
+    type: feature
+    size: S
+    status: doing
+    depends_on: [K-1430]
+    why: "Sahip tek sayfada okusun (ADR-230 #12); gerçek kullanıcı verisi repoya girmez (repo public)"
+    acceptance:
+      - "deploy/product-report.sql salt okunur, kimlik basmaz, 5'ten küçük grup sayı göstermez (ProductReportTests, test_olcum_raporu)"
+      - "tools/olcum_raporu.py depo içine yazmayı reddeder; varsayılan çıktı depo dışı (test)"
+    tests: ["gradle", "python"]
+    refs: ["plan/kararlar/ADR-230-birinci-taraf-olcum-ve-geri-bildirim.md", "plan/kararlar/ADR-081-oncu-gostergeler.md"]
+
+  - id: K-1434
+    title: "Native çökme Apple'ın yolundan: MetricKit teşhis yükü kendi sunucumuza; Xcode Organizer sembolleri"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: todo
+    depends_on: [K-1430, K-1431]
+    why: "ADR-230 #11: native çökme JS işleyicisinin göremediği yerde; üçüncü taraf SDK V2 gereği uygulanmadı, MetricKit Apple'ın kendi API'si ve veri yalnız bize gelir"
+    acceptance:
+      - "Yerel modül (apps/mobile/modules/) MXMetricManager aboneliği; teşhis yükünden yalnız çağrı yığını ve çökme türü, kendi uca"
+      - "1.0.2 derlemesinde Organizer'da sembollü satır görülür (dSYM)"
+    tests: ["jest", "derleme"]
+    refs: ["plan/kararlar/ADR-230-birinci-taraf-olcum-ve-geri-bildirim.md"]
