@@ -63,6 +63,8 @@ type Props = {
   since: number;
   band: RestBand;
   onAdjust?: (seconds: number) => void;
+  /** With the rest's sound on (K-1371): the second before the end felt with the first tone; null or left out, none. */
+  warn?: number | null;
   /** The change already made to this rest, when the screen keeps it (the rest outlives the timer drawn for it); the timer's own otherwise. */
   shift?: number;
   /**
@@ -73,7 +75,7 @@ type Props = {
   between?: string;
 };
 
-export function RestTimer({ since, band, onAdjust, shift, between }: Props) {
+export function RestTimer({ since, band, onAdjust, shift, between, warn = null }: Props) {
   const { color } = useTheme();
   const [now, setNow] = useState(() => Date.now());
   // The change the user made to this rest, in seconds: a new rest starts from the band again.
@@ -97,6 +99,7 @@ export function RestTimer({ since, band, onAdjust, shift, between }: Props) {
     if (felt.current === left) return;
     felt.current = left;
     if (left === 0) haptics.restEnd();
+    else if (warn !== null && left === warn) haptics.restWarn();
     else if (left > 0 && left <= workoutParams.restTickLastSeconds) haptics.restTick();
   }, [left]);
   const adjust = (by: number) => {

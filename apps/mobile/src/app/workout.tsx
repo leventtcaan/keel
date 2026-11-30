@@ -13,7 +13,7 @@ import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { TextField } from '@/components/TextField';
 import { t } from '@/copy';
-import { useAppServices, useRestChoice, useUnits } from '@/services/ServicesProvider';
+import { useAppServices, useRestChoice, useRestSound, useUnits } from '@/services/ServicesProvider';
 import { NoAnswer } from '@/sync/queue';
 import { useSaved } from '@/saved/saved';
 import { newClientId } from '@/sync/send';
@@ -120,6 +120,8 @@ function Session() {
   const [restMove, setRestMove] = useState<string | null>(null);
   // The band this rest aims for: the recommended one, or the user's own value for the kind of move it followed (K-1214).
   const restChoice = useRestChoice();
+  // With the rest's sound on, the second its first tone plays is felt too (K-1371).
+  const restWarn = useRestSound() ? workoutParams.restWarnSeconds : null;
   const [restBand, setRestBand] = useState<RestBand>(recommendedBand);
   // The move a rest between two moves leads to (K-1370), null for a rest between the sets of one move: the line over Next and Next
   // itself belong to that rest only, read from the move just done.
@@ -1461,7 +1463,7 @@ function Session() {
       <>
         {/* The moves strip stays over the rest (ADR-094 Ek 2): where the session is, done in ink, this one in coral. */}
         {entries.length > 0 && dots}
-        <RestTimer since={rest} band={restBand} shift={restShift} onAdjust={shiftRest} />
+        <RestTimer since={rest} band={restBand} shift={restShift} warn={restWarn} onAdjust={shiftRest} />
         {/* What the set said (the weight found, or the analysis against last time) is said with the set, where there is room for it. */}
         {justDone}
         {nextSet}
@@ -1578,6 +1580,7 @@ function Session() {
         since={rest}
         band={restBand}
         shift={restShift}
+        warn={restWarn}
         between={t('workout.rest.between', { name: name(restBefore) })}
         onAdjust={shiftRest}
       />

@@ -15,11 +15,11 @@ import { RestTimer } from '@/train/RestTimer';
 beforeAll(() => jest.useFakeTimers({ now: new Date(2026, 9, 1, 18, 0, 0) }));
 afterAll(() => jest.useRealTimers());
 
-const show = (since: number, onAdjust?: (seconds: number) => void, band: RestBand = recommendedBand()) =>
+const show = (since: number, onAdjust?: (seconds: number) => void, band: RestBand = recommendedBand(), warn: number | null = null) =>
   render(
     <ThemeProvider>
       <FocusMode>
-        <RestTimer since={since} band={band} onAdjust={onAdjust} />
+        <RestTimer since={since} band={band} onAdjust={onAdjust} warn={warn} />
       </FocusMode>
     </ThemeProvider>,
   );
@@ -145,4 +145,35 @@ test('the 15 s change moves the band with the clock', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Rest 15 seconds longer' }));
   expect(screen.getByText('2:15')).toBeTruthy();
   expect(screen.getByTestId('rest-band')).toHaveTextContent(t('workout.rest.suggested', { band: '2:15-3:15' }));
+});
+
+// K-1371: with the rest's sound on, the second of the first tone is felt too, once; with it off (no `warn`), it is not.
+describe('the warning second (K-1371)', () => {
+  const warn = workoutParams.restWarnSeconds;
+  const before = () => Date.now() - (workoutParams.restSecondsMin - warn - 1) * 1000;
+
+  test('felt once with the sound on', async () => {
+    const felt = jest.spyOn(haptics, 'restWarn').mockImplementation(() => undefined);
+    try {
+      await show(before(), undefined, recommendedBand(), warn);
+      expect(felt).not.toHaveBeenCalled();
+      await act(async () => jest.advanceTimersByTime(1000));
+      expect(felt).toHaveBeenCalledTimes(1);
+      await act(async () => jest.advanceTimersByTime(3000));
+      expect(felt).toHaveBeenCalledTimes(1);
+    } finally {
+      felt.mockRestore();
+    }
+  });
+
+  test('never with it off', async () => {
+    const felt = jest.spyOn(haptics, 'restWarn').mockImplementation(() => undefined);
+    try {
+      await show(before());
+      await act(async () => jest.advanceTimersByTime(3000));
+      expect(felt).not.toHaveBeenCalled();
+    } finally {
+      felt.mockRestore();
+    }
+  });
 });

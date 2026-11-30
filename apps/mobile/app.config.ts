@@ -67,5 +67,8 @@ export default ({ config }: ConfigContext): ExpoConfig =>
       // The phone's step counter (K-1275) asks for motion; its one text is the copy file's (K2). The capture screen's level (K-601)
       // reads the accelerometer, which asks nothing. Left out, the plugin would write its own text.
       ['expo-sensors', { motionPermission: en.permissions.motion }],
+      // The rest's two tones (K-1371, ADR-170 #2), our own short WAVs: bundled for iOS to play with a rest's notifications. Local
+      // notifications only, as before: no push token is asked for and nothing reaches a server.
+      ['expo-notifications', { sounds: ['./assets/sounds/rest_soon.wav', './assets/sounds/rest_end.wav'] }],
     ],
   }) as ExpoConfig;

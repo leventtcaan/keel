@@ -5,7 +5,7 @@
  */
 import * as Notifications from 'expo-notifications';
 
-import { deviceAlerts, deviceNotifications } from '@/notifications/deviceNotifications';
+import { deviceAlerts, deviceNotifications, handleInFront, presentInFront } from '@/notifications/deviceNotifications';
 import type { Reminder } from '@/notifications/plan';
 
 jest.mock('expo-notifications', () => ({
@@ -17,6 +17,8 @@ jest.mock('expo-notifications', () => ({
   getAllScheduledNotificationsAsync: jest.fn(async () => []),
   cancelScheduledNotificationAsync: jest.fn(async () => undefined),
   cancelAllScheduledNotificationsAsync: jest.fn(async () => undefined),
+  dismissNotificationAsync: jest.fn(async () => undefined),
+  setNotificationHandler: jest.fn(),
 }));
 const scheduledIds = (...ids: string[]) => ids.map((identifier) => ({ identifier, content: {}, trigger: null })) as never;
 const N = jest.mocked(Notifications);
@@ -81,5 +83,45 @@ describe('one alert at a moment, under its own id (the rest timer, K-411)', () =
   test("its permission is iOS's answer, as the reminders read it", async () => {
     N.getPermissionsAsync.mockResolvedValue({ granted: true, canAskAgain: false, status: 'granted', expires: 'never' } as never);
     expect(await deviceAlerts().permission()).toEqual({ granted: true, canAskAgain: false });
+  });
+});
+
+// K-1371 (ADR-170 #2): in front, only the rest's two, only with the sound on, and only as sound; their tones are bundled files.
+describe("the rest's notifications (K-1371)", () => {
+  test('in front: the rest and its warning play their tone with the sound on, and show nothing', () => {
+    for (const id of ['rest', 'rest-soon']) {
+      expect(presentInFront(id, true)).toEqual({ shouldPlaySound: true, shouldShowBanner: false, shouldShowList: false, shouldSetBadge: false });
+      expect(presentInFront(id, false).shouldPlaySound).toBe(false);
+    }
+  });
+
+  test('in front: every other notification is not shown, as with no handler', () => {
+    expect(presentInFront('reminder:training-MONDAY', true)).toEqual({ shouldPlaySound: false, shouldShowBanner: false, shouldShowList: false, shouldSetBadge: false });
+  });
+
+  test('the handler reads the switch when each notification comes', async () => {
+    let on = false;
+    handleInFront(() => on);
+    const handler = N.setNotificationHandler.mock.calls.at(-1)?.[0];
+    const rest = { request: { identifier: 'rest' } } as never;
+    expect((await handler?.handleNotification(rest))?.shouldPlaySound).toBe(false);
+    on = true;
+    expect((await handler?.handleNotification(rest))?.shouldPlaySound).toBe(true);
+  });
+
+  test("a tone is the file's name in the content; none given, no sound field (the system's)", async () => {
+    await deviceAlerts().alertAt('rest', at, 'T', 'B', 'rest_end.wav');
+    expect(N.scheduleNotificationAsync).toHaveBeenLastCalledWith(expect.objectContaining({ content: { title: 'T', body: 'B', sound: 'rest_end.wav' } }));
+    await deviceAlerts().alertAt('rest', at, 'T', 'B');
+    expect(N.scheduleNotificationAsync).toHaveBeenLastCalledWith(expect.objectContaining({ content: { title: 'T', body: 'B' } }));
+  });
+
+  test("cancelled, a rest's notification already shown leaves the list; another kind's does not", async () => {
+    await deviceAlerts().cancel('rest-soon');
+    expect(N.dismissNotificationAsync).toHaveBeenCalledWith('rest-soon');
+    N.dismissNotificationAsync.mockClear();
+    await deviceAlerts().cancel('trial');
+    expect(N.dismissNotificationAsync).not.toHaveBeenCalled();
+    expect(N.cancelScheduledNotificationAsync).toHaveBeenCalledWith('trial');
   });
 });

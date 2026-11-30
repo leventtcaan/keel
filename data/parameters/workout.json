@@ -72,6 +72,14 @@
       "note": "K-1207: the rest counts its last seconds in the hand: a light tick on each of this many last seconds, a stronger one at zero (haptics.restTick, haptics.restEnd). Nothing is said by sound or text; the phone's own System Haptics setting decides."
     },
     {
+      "key": "rest_warn_seconds",
+      "value": 10,
+      "unit": "seconds",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-170-hareketler-arasi-dinlenme-ve-sesli-uyari.md#2",
+      "note": "K-1371 (the founder in the gym, 30 Nov 2026: most people train with music in their headphones): with the rest's sound on (Settings > Training > Rest), a short tone this many seconds before the rest's end and another at it, with a haptic at this second (haptics.restWarn). A product choice, not a coaching rule [kaynak yok]: long enough to put the phone down and take the bar."
+    },
+    {
       "key": "undo_banner_ms",
       "value": 5000,
       "unit": "milliseconds",

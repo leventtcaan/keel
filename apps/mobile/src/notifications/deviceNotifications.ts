@@ -6,7 +6,7 @@
 import * as Notifications from 'expo-notifications';
 
 import type { Reminder } from './plan';
-import type { AlertAccess } from '@/train/restAlert';
+import { type AlertAccess, REST_ID, REST_SOON_ID } from '@/train/restAlert';
 
 import type { NotificationAccess, NotificationPermission } from './reminders';
 
@@ -24,7 +24,9 @@ async function clearReminders(): Promise<void> {
 // reminders do arrive, quietly: allowed, and said to be quiet.
 const answer = ({ granted, canAskAgain, ios }: Notifications.NotificationPermissionsStatus): NotificationPermission => {
   const provisional = ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL;
-  return { granted: granted || provisional, canAskAgain, ...(provisional ? { provisional: true } : {}) };
+  // Sounds turned off for the app in iOS Settings (K-1371): the rest's tones cannot play, whatever else is allowed.
+  const silent = ios?.allowsSound === false;
+  return { granted: granted || provisional, canAskAgain, ...(provisional ? { provisional: true } : {}), ...(silent ? { sound: false } : {}) };
 };
 
 // The installed 57.x types (Notifications.types.d.ts): WEEKLY counts weekday 1 = Sunday, as the plan does; DATE fires once.
@@ -60,9 +62,29 @@ export function deviceNotifications(): NotificationAccess {
 export function deviceAlerts(): AlertAccess {
   return {
     permission: async () => answer(await Notifications.getPermissionsAsync()),
-    alertAt: async (id, at, title, body) => {
-      await Notifications.scheduleNotificationAsync({ identifier: id, content: { title, body }, trigger: triggerOf({ at }) });
+    alertAt: async (id, at, title, body, sound) => {
+      await Notifications.scheduleNotificationAsync({ identifier: id, content: { title, body, ...(sound === undefined ? {} : { sound }) }, trigger: triggerOf({ at }) });
     },
-    cancel: (id) => Notifications.cancelScheduledNotificationAsync(id),
+    cancel: async (id) => {
+      await Notifications.cancelScheduledNotificationAsync(id);
+      // A rest's notification already shown leaves the list with its rest (K-1371); any other one shown stays where iOS put it.
+      if (REST_IDS.includes(id)) await Notifications.dismissNotificationAsync(id);
+    },
   };
+}
+
+const REST_IDS = [REST_ID, REST_SOON_ID];
+
+/**
+ * What a notification does while the app is in front (K-1371, ADR-170 #2): the rest's two, with the rest's sound on, play their tone
+ * and show nothing (the screen's timer is there); every other notification, and the rest's with the sound off, is not shown in front,
+ * as with no handler at all. The answer is iOS's UNNotificationPresentationOptions (expo-notifications 57.x types).
+ */
+export function presentInFront(id: string, soundOn: boolean): Notifications.NotificationBehavior {
+  return { shouldPlaySound: soundOn && REST_IDS.includes(id), shouldShowBanner: false, shouldShowList: false, shouldSetBadge: false };
+}
+
+/** Installs the handler once the services are there; `soundOn` is read when each notification comes, so a change in Settings counts at once. */
+export function handleInFront(soundOn: () => boolean): void {
+  Notifications.setNotificationHandler({ handleNotification: async (notification) => presentInFront(notification.request.identifier, soundOn()) });
 }

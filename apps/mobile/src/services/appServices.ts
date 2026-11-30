@@ -34,6 +34,7 @@ import { type SetEdits, createSetEdits } from '@/train/setEdits';
 import { type SessionSkips, createSessionSkips } from '@/train/skips';
 import { type SessionSwaps, createSessionSwaps } from '@/train/sessionSwaps';
 import { type AlertAccess, type RestAlert, alertsUnavailable, createRestAlert } from '@/train/restAlert';
+import { type RestSound, createRestSound } from '@/train/restSound';
 import type { Figure } from '@/train/demo';
 import { type TrainingCache, createTrainingCache } from '@/train/trainData';
 import { programFollower } from '@/api/programFollower';
@@ -112,6 +113,8 @@ export type AppServices = {
   language: LanguagePreference;
   /** The rest the timer aims for: recommended, or the user's own (K-1214). */
   restPreference: RestPreference;
+  /** The rest's sound (K-1371): off until turned on in Settings › Training › Rest; on the phone only. */
+  restSound: RestSound;
   /**
    * The SCOFF gate's result for the shape projection (K-607, ADR-050), on this phone only. At sign-out "unavailable" stays
    * (signing out must not re-open the gate) and "clear" goes (the next person is asked).
@@ -243,6 +246,7 @@ export async function createAppServices({
   const appearance = await createAppearance({ kv });
   const language = await createLanguage({ kv, deviceLocale: locale });
   const restPreference = await createRestPreference({ kv });
+  const restSound = await createRestSound({ kv, permission: () => notifications.permission(), ask: () => notifications.request() });
   const projection = await createProjectionAccess({ kv, locale });
   const projectionSwitch = await createProjectionSwitch({ kv, access: projection });
   const reportName = (error: unknown) => report({ name: error instanceof Error ? error.name : 'Unknown' });
@@ -251,7 +255,7 @@ export async function createAppServices({
   const opens = createOpens({ kv, today: () => localDay(now()) });
   const reminders = await createReminders({ kv, access: notifications, now, report, muted: () => state.inForce(),
     mutedUntil: () => state.until() });
-  const restAlert = createRestAlert({ access: alerts, report });
+  const restAlert = createRestAlert({ access: alerts, report, sound: () => restSound.current() });
   const sessionPause = createSessionPause(kv);
   const sessionSkips = createSessionSkips(kv);
   const sessionSwaps = createSessionSwaps(kv);
@@ -348,6 +352,7 @@ export async function createAppServices({
     appearance.forget().catch(reportError); // and the appearance chosen: the next person starts on Light
     language.forget().catch(reportError); // and the language chosen: the next person starts on System
     restPreference.forget().catch(reportError); // and their own rest: the next person starts on the recommended band (K-1214)
+    restSound.forget().catch(reportError); // and the rest's sound: off for the next person (K-1371)
     profile.forget().catch(reportError); // and so does "onboarding done"
     consents.forget().catch(reportError); // and what the phone knew of its consents
     forgetSentActivityDays(kv).catch(reportError); // and which Health days it sent (K-404)
@@ -386,6 +391,7 @@ export async function createAppServices({
     appearance,
     language,
     restPreference,
+    restSound,
     projection,
     projectionSwitch,
     profile,

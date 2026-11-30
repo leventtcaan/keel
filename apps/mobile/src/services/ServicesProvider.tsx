@@ -19,7 +19,7 @@ import { phoneStepDays, stepsOfToday, syncPhoneStepDays } from '@/health/phoneSt
 import { localDay } from '@/today/today';
 import { bothHealthConsents } from '@/health/consent';
 import { importHealthWeights, syncHealthWeights } from '@/health/weightSync';
-import { deviceAlerts, deviceNotifications } from '@/notifications/deviceNotifications';
+import { deviceAlerts, deviceNotifications, handleInFront } from '@/notifications/deviceNotifications';
 import { trackOpens } from '@/notifications/reminders';
 import type { OnboardingState } from '@/onboarding/profileStatus';
 import { devicePhotoCache } from '@/food/photoTools';
@@ -120,6 +120,8 @@ async function build(): Promise<PhoneServices> {
   // Offline: the kept answers (units, onboarding done) stay; an unknown onboarding state offers to try again.
   if (await services.session.isSignedIn()) services.profile.refresh().catch(() => undefined);
   startAutoSync(services.queue.drainInBackground, deviceTriggers);
+  // In front, the rest's two notifications play their tone when the rest's sound is on; nothing else is shown in front (K-1371).
+  handleInFront(() => services.restSound.current());
   // The quiet spell starts again from each open, and iOS's answer is read afresh (K-410); for the app's life.
   trackOpens(services.reminders.opened, services.session.isSignedIn, (listener) => {
     const subscription = AppState.addEventListener('change', (state) => state === 'active' && listener());
@@ -230,6 +232,12 @@ export function useAppServices(): PhoneServices {
 export function useUnits(): UnitSystem {
   const { units } = useAppServices();
   return useSyncExternalStore(units.subscribe, units.current);
+}
+
+/** Whether the rest's sound is on (K-1371); the screen re-renders when it changes. */
+export function useRestSound(): boolean {
+  const { restSound } = useAppServices();
+  return useSyncExternalStore(restSound.subscribe, restSound.current);
 }
 
 /** The rest the timer aims for: recommended, or the user's own value per kind of move (K-1214). */

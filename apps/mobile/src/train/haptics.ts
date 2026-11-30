@@ -42,6 +42,10 @@ export const haptics = {
   restTick(): void {
     play((h) => h.impactAsync(h.ImpactFeedbackStyle.Light));
   },
+  /** The rest is nearly over (K-1371, with the rest's sound on): a medium one, with the first tone. */
+  restWarn(): void {
+    play((h) => h.impactAsync(h.ImpactFeedbackStyle.Medium));
+  },
   /** The rest is over (K-1207): a stronger one than the ticks before it. */
   restEnd(): void {
     play((h) => h.impactAsync(h.ImpactFeedbackStyle.Heavy));
