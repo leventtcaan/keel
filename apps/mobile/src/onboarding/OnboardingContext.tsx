@@ -17,7 +17,8 @@ type Value = {
   draft: Draft;
   update: (patch: Partial<Draft>) => void;
   progress: Progress;
-  setProgress: (progress: Progress) => void;
+  /** A new progress, or one worked from the latest (two answers landing together each keep their own part). */
+  setProgress: (progress: Progress | ((latest: Progress) => Progress)) => void;
   /** Resumed after the app was closed with the plan still to be seen (profileStatus › resume): the walk's answers are gone. */
   resumed: boolean;
 };
