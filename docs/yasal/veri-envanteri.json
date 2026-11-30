@@ -1880,6 +1880,18 @@
     "deploy/weekly-report.sql"
    ],
    "policy": "data-technical"
+  },
+  {
+   "name": "product report",
+   "data": "Counts for all users together, worked out whenever the controller runs the report by hand (K-1433, ADR-230 #12): people with a weekly call each week, the setup and logging funnel by sign-up week, the plans funnel, setup steps reached, feature use, the food search's speed and failures, caught errors by their cleaned text, and the answers to 'Did this call help?'. Read from the tables above, never what was logged; no account in the output, and a group of fewer than five accounts shows no figure. The feedback people wrote is printed without who wrote it.",
+   "where": "our server (Contabo, Germany); one page written to the controller's own computer over SSH, never into the code repository",
+   "kept_for": "not stored on the server: worked out each time it runs; the page stays on the controller's computer",
+   "basis": "legitimate interest (Art. 6(1)(f)): learning whether the service works for people",
+   "source": [
+    "deploy/product-report.sql",
+    "tools/olcum_raporu.py"
+   ],
+   "policy": "data-technical"
   }
  ]
 }

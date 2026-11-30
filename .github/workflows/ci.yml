@@ -62,6 +62,8 @@ jobs:
         run: python3 tools/test_llm_eval.py
       - name: Data inventory matches the migrations and the privacy policy (K-801, ADR-060)
         run: python3 tools/test_veri_envanteri.py
+      - name: The measurement report never writes into the repository, reads only, prints no one (K-1433, ADR-230)
+        run: python3 tools/test_olcum_raporu.py
       - name: The server's deploy files — images pinned, ports, logs, retention, secrets' names (K-901, ADR-065)
         run: python3 tools/test_deploy.py
       - name: The constitution audit's command lists every scan (K-804, ADR-061)
