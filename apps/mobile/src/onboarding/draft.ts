@@ -150,6 +150,18 @@ export function stepComplete(step: Step | RetiredStep, draft: Draft, system: Uni
   }
 }
 
+/**
+ * The first thing about you still needs, in the screen's order, for the line under a grey Continue (ADR-150 #2): an untouched
+ * wheel is not an answer. null when nothing is missing, or when what is wrong says so itself (a waist that is not one).
+ */
+export function missingAbout(draft: Draft, system: UnitSystem, thisYear: number): 'height' | 'weight' | 'born' | 'sex' | null {
+  if (heightCm(draft.height, system) === null) return 'height';
+  if (draft.healthConsent === 'granted' && startingWeightKg(draft.weight, system) === null) return 'weight';
+  if (birthYearProblem(draft.birthYear, thisYear) !== null) return 'born';
+  if (draft.sex === null) return 'sex';
+  return null;
+}
+
 /** With the consent, about you asks the weight (needed for the starting calories, K-114) and, if typed, the waist. */
 function healthAnswersValid(draft: Draft, system: UnitSystem): boolean {
   return startingWeightKg(draft.weight, system) !== null && (draft.waist.trim() === '' || startingWaistCm(draft.waist, system) !== null);

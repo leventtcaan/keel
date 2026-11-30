@@ -12,7 +12,6 @@ import { newClientId } from '@/sync/send';
 
 import { type Draft, emptyDraft, startingAnswers } from './draft';
 import type { Progress } from './prepare';
-import { suggestedAnswers } from './wheels';
 
 type Value = {
   draft: Draft;
@@ -31,12 +30,11 @@ type Props = {
 };
 
 export function OnboardingProvider({ children, resumed = null }: Props) {
-  // The records' ids are made once for the draft, so a retry sends the same records (ADR-024). Height and year start on
-  // the about-you wheels' suggestion (wheels.ts); the days and the sex on theirs (draft.ts).
+  // The records' ids are made once for the draft, so a retry sends the same records (ADR-024). The days start on their
+  // suggestion (draft.ts); height and year start unanswered: the wheels only show a suggestion (ADR-150 #2, wheels.ts).
   const [draft, setDraft] = useState<Draft>(() => ({
     ...emptyDraft,
     ...startingAnswers(),
-    ...suggestedAnswers(new Date().getFullYear()),
     ids: { weighIn: newClientId(), waist: newClientId() },
   }));
   const [progress, setProgress] = useState<Progress>(() => (resumed === null ? {} : { profile: resumed }));

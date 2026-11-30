@@ -4,13 +4,15 @@
  */
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { FlatList, ScrollView, VirtualizedList } from 'react-native';
+import { Dimensions, FlatList, ScrollView, VirtualizedList } from 'react-native';
 
 import { t } from '@/copy';
-import { Wheel } from '@/onboarding/Wheel';
+import { Wheel, wheelRow } from '@/onboarding/Wheel';
 import { ThemeProvider } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
+/** A row's height at the text size the test renders at (react-native's jest window). */
+const ROW = wheelRow(Dimensions.get('window').fontScale);
 const YEARS = [1990, 1991, 1992, 1993, 1994, 1995];
 const changes: number[] = [];
 
@@ -74,17 +76,17 @@ test('nor before the first row', async () => {
 test('a scroll that comes to rest picks the row in the middle, the nearest one if it stops between two', async () => {
   await show();
   const column = screen.getByTestId('wheel-Born');
-  await fireEvent(column, 'momentumScrollEnd', { nativeEvent: { contentOffset: { y: tokens.size.touch * 4 } } });
+  await fireEvent(column, 'momentumScrollEnd', { nativeEvent: { contentOffset: { y: ROW * 4 } } });
   expect(changes).toEqual([1994]);
-  await fireEvent(column, 'scrollEndDrag', { nativeEvent: { contentOffset: { y: tokens.size.touch * 0.4 } } });
+  await fireEvent(column, 'scrollEndDrag', { nativeEvent: { contentOffset: { y: ROW * 0.4 } } });
   expect(changes).toEqual([1994, 1990]);
-  await fireEvent(column, 'momentumScrollEnd', { nativeEvent: { contentOffset: { y: tokens.size.touch * 40 } } });
+  await fireEvent(column, 'momentumScrollEnd', { nativeEvent: { contentOffset: { y: ROW * 40 } } });
   expect(changes).toEqual([1994, 1990, 1995]); // past the end: the last row
 });
 
 test('coming to rest on the row it shows changes nothing', async () => {
   await show();
-  await fireEvent(screen.getByTestId('wheel-Born'), 'momentumScrollEnd', { nativeEvent: { contentOffset: { y: tokens.size.touch * 2 } } });
+  await fireEvent(screen.getByTestId('wheel-Born'), 'momentumScrollEnd', { nativeEvent: { contentOffset: { y: ROW * 2 } } });
   expect(changes).toEqual([]);
 });
 
@@ -96,13 +98,13 @@ test('not set yet, the middle row is a suggestion: one step sets it', async () =
 
 test('not set yet, coming to rest on the suggested row sets it: the person looked and kept it', async () => {
   await show({ unset: true });
-  await fireEvent(screen.getByTestId('wheel-Born'), 'momentumScrollEnd', { nativeEvent: { contentOffset: { y: tokens.size.touch * 2 } } });
+  await fireEvent(screen.getByTestId('wheel-Born'), 'momentumScrollEnd', { nativeEvent: { contentOffset: { y: ROW * 2 } } });
   expect(changes).toEqual([1992]);
 });
 
 describe('a fling coasts to its own row (review #463)', () => {
   const column = () => screen.getByTestId('wheel-Born');
-  const offset = (rows: number) => ({ contentOffset: { y: tokens.size.touch * rows } });
+  const offset = (rows: number) => ({ contentOffset: { y: ROW * rows } });
 
   test('lifted with speed, nothing is picked at the lift: the row it comes to rest on is', async () => {
     await show();
@@ -127,7 +129,7 @@ describe('a fling coasts to its own row (review #463)', () => {
       expect(changes).toEqual([1994]);
       expect(scrolls).not.toHaveBeenCalled();
       await act('decrement');
-      expect(scrolls).toHaveBeenCalledWith({ y: tokens.size.touch * 3, animated: false });
+      expect(scrolls).toHaveBeenCalledWith({ y: ROW * 3, animated: false });
     } finally {
       scrolls.mockRestore();
     }
@@ -164,7 +166,7 @@ test('the column is not a list: on the About you step it sits in a ScrollView, w
 test('every value is a row of the column, in order, the one it starts on at its place', async () => {
   await show({ start: 1993 });
   const column = screen.getByTestId('wheel-Born');
-  expect(column.props.contentOffset).toEqual({ x: 0, y: tokens.size.touch * 3 });
+  expect(column.props.contentOffset).toEqual({ x: 0, y: ROW * 3 });
   expect(YEARS.map((year) => screen.getByText(String(year)))).toHaveLength(YEARS.length);
 });
 
@@ -174,4 +176,41 @@ test('quiet: the label is not drawn (a row above names it), but VoiceOver still 
   expect(wheel()).toBeOnTheScreen();
   await show();
   expect(screen.getAllByText('Born')).toHaveLength(1);
+});
+
+describe('a row grows with the text (ADR-150 #2, K-1350)', () => {
+  test('at the standard size a row is one touch target', () => {
+    expect(wheelRow(1)).toBe(tokens.size.touch);
+  });
+  test("at iOS's larger sizes it holds the middle value's grown line, up to the text's own ceiling", () => {
+    const largest = wheelRow(tokens.textScale.maxMultiplier);
+    expect(largest).toBeGreaterThanOrEqual(tokens.type.heading * tokens.textScale.maxMultiplier * tokens.textScale.lineRatio);
+    expect(wheelRow(3.1)).toBe(largest);
+  });
+  test('a row tapped is picked, the suggestion too while it is not set', async () => {
+    changes.length = 0;
+    await show({ unset: true });
+    const tap = async (y: number) => {
+      await fireEvent(screen.getByTestId('wheel-Born'), 'touchStart', { nativeEvent: { pageY: y } });
+      await fireEvent(screen.getByTestId('wheel-Born'), 'touchEnd', { nativeEvent: { pageY: y } });
+    };
+    await tap(ROW * 2.5); // the middle row: the suggestion, confirmed
+    expect(changes).toEqual([1992]);
+    await tap(ROW * 4.5); // two rows under it
+    expect(changes).toEqual([1992, 1994]);
+  });
+
+  test('a drag is not a tap: lifted after a drag, the row is the scroll\'s, not the finger\'s', async () => {
+    changes.length = 0;
+    await show({ unset: true });
+    const column = screen.getByTestId('wheel-Born');
+    await fireEvent(column, 'touchStart', { nativeEvent: { pageY: ROW * 4.5 } });
+    await fireEvent(column, 'scrollBeginDrag', { nativeEvent: {} });
+    await fireEvent(column, 'touchEnd', { nativeEvent: { pageY: ROW * 4.5 } });
+    expect(changes).toEqual([]);
+    // The page scrolled under a finger that started on the wheel: no drag of the column, but the finger moved.
+    await fireEvent(column, 'touchStart', { nativeEvent: { pageY: ROW * 4.5 } });
+    await fireEvent(column, 'touchEnd', { nativeEvent: { pageY: ROW * 1.5 } });
+    expect(changes).toEqual([]);
+  });
 });

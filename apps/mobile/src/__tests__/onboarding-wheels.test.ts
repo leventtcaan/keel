@@ -2,15 +2,17 @@
  * The about-you wheels (#ob-about, ADR-072 #2): height, weight and year are picked, not typed, so every row a wheel
  * offers must be a value the profile and the server keep, in both unit systems, and the year an adult's (ADR-027 #13).
  */
-import { birthYearProblem, heightCm, startingWeightKg } from '@/onboarding/draft';
+import { birthYearProblem, emptyDraft, heightCm, missingAbout, startingWeightKg } from '@/onboarding/draft';
 import { onboardingParams as P } from '@/onboarding/params';
 import {
+  heightForUnits,
   heightFromWheel,
   heightOnWheel,
   heightValues,
   suggestedAnswers,
   weightOnWheel,
   weightValues,
+  yearOnWheel,
   yearValues,
 } from '@/onboarding/wheels';
 
@@ -89,5 +91,36 @@ describe('the suggestions the wheels start on', () => {
     expect(Math.abs((imperial ?? 0) - (metric ?? 0))).toBeLessThanOrEqual(2); // whole inches
     expect(yearValues(THIS_YEAR)).toContain(Number(suggested.birthYear));
     expect(suggested).not.toHaveProperty('weight');
+  });
+});
+
+describe('an untouched wheel is not an answer (ADR-150 #2)', () => {
+  const answered = { ...emptyDraft, height: { cm: '180', feet: '', inches: '' }, birthYear: '1990', sex: 'MALE' as const };
+
+  test('the draft starts with no height and no year: the wheels only show their suggestion', () => {
+    expect(heightCm(emptyDraft.height, 'METRIC')).toBeNull();
+    expect(emptyDraft.birthYear).toBe('');
+    expect(yearOnWheel('', THIS_YEAR)).toBe(Number(suggestedAnswers(THIS_YEAR).birthYear));
+  });
+
+  test('the first thing missing, in the screen order: height, weight (with the consent), year, sex', () => {
+    expect(missingAbout(emptyDraft, 'METRIC', THIS_YEAR)).toBe('height');
+    expect(missingAbout({ ...answered, healthConsent: 'granted' }, 'METRIC', THIS_YEAR)).toBe('weight');
+    expect(missingAbout({ ...answered, birthYear: '' }, 'METRIC', THIS_YEAR)).toBe('born');
+    expect(missingAbout({ ...answered, sex: null }, 'METRIC', THIS_YEAR)).toBe('sex');
+    expect(missingAbout(answered, 'METRIC', THIS_YEAR)).toBeNull();
+  });
+
+  test.each(SYSTEMS)('a height answered in %s is the same height in the other system, still answered', (from) => {
+    const height = from === 'METRIC' ? { cm: '180', feet: '', inches: '' } : { cm: '', feet: '5', inches: '11' };
+    const cm = heightCm(height, from) ?? 0;
+    const other = from === 'METRIC' ? 'IMPERIAL' : 'METRIC';
+    const both = heightForUnits(height, from);
+    expect(heightCm(both, from)).toBe(cm);
+    expect(Math.abs((heightCm(both, other) ?? 0) - cm)).toBeLessThanOrEqual(2);
+  });
+
+  test('a height not answered stays none in either system', () => {
+    expect(heightForUnits(NO_HEIGHT, 'METRIC')).toEqual(NO_HEIGHT);
   });
 });

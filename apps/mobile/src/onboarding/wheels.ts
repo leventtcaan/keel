@@ -32,18 +32,37 @@ export function heightValues(system: UnitSystem): number[] {
   return rows(0, P.heightMaxCm, 1).filter((inches) => heightCm(heightFromWheel(inches, 'IMPERIAL', none), 'IMPERIAL') !== null);
 }
 
-/** The starting height in both systems' fields: the centimetres, and the whole inches nearest to them. */
-function suggestedHeight(): Height {
-  const cm = P.wheelStart.height_cm;
+/** A height of `cm` in both systems' fields: the centimetres, and the whole inches nearest to them. */
+function bothSystems(cm: number): Height {
   const none: Height = { cm: '', feet: '', inches: '' };
   const distance = (inches: number) => Math.abs((heightCm(heightFromWheel(inches, 'IMPERIAL', none), 'IMPERIAL') ?? 0) - cm);
   const inches = heightValues('IMPERIAL').reduce((best, value) => (distance(value) < distance(best) ? value : best));
   return heightFromWheel(inches, 'IMPERIAL', { cm: String(cm), feet: '', inches: '' });
 }
 
-/** Where the wheels start: a height in both systems' fields and a year; never a weight (it would become a weigh-in). */
+const suggestedHeight = (): Height => bothSystems(P.wheelStart.height_cm);
+
+/**
+ * Where the wheels' columns start, drawn as "not set" (ADR-150 #2): a height in both systems' fields and a year. Only a
+ * suggestion: the draft keeps neither until the wheel is moved or a row tapped, so no starting number comes from it.
+ */
 export function suggestedAnswers(thisYear: number): Pick<Draft, 'height' | 'birthYear'> {
   return { height: suggestedHeight(), birthYear: String(thisYear - P.wheelStart.age_years) };
+}
+
+/**
+ * The height answered in `from`, in both systems' fields, for a change of units: the other wheel opens on the same height,
+ * still answered. A height not answered stays none.
+ */
+export function heightForUnits(height: Height, from: UnitSystem): Height {
+  const cm = heightCm(height, from);
+  return cm === null ? height : bothSystems(cm);
+}
+
+/** The year row the wheel shows: the draft's year, the suggestion while there is none. */
+export function yearOnWheel(birthYear: string, thisYear: number): number {
+  const years = yearValues(thisYear);
+  return years.includes(Number(birthYear)) ? Number(birthYear) : Number(suggestedAnswers(thisYear).birthYear);
 }
 
 /** The row the draft's height is on; the suggestion while it is none the profile keeps. */

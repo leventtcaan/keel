@@ -118,9 +118,12 @@ export default function ProgramImportStep() {
     empty: note('import.empty'),
     read: draft?.kind === 'noRoutine' ? note(allLeftOut ? 'onboarding.programImport.allLeftOut' : 'onboarding.programImport.noRoutine') : null,
   };
-  // No routine to read: the other way in, typing the program (K-957 Ek 2).
-  const typeInstead =
-    draft?.kind === 'noRoutine' && !allLeftOut ? <Button label={t('onboarding.own.type.title')} onPress={() => router.replace('/onboarding/program-type')} /> : null;
+  // Nothing to make a program from (a file not from Strong or Hevy, an empty one, no routine that repeats): the other way in,
+  // typing the program (K-957 Ek 2), second to choosing another file.
+  const failed = stage.kind === 'unknown' || stage.kind === 'empty' || (draft?.kind === 'noRoutine' && !allLeftOut);
+  const typeInstead = failed ? (
+    <Button label={t('onboarding.own.type.title')} variant="secondary" onPress={() => router.replace('/onboarding/program-type')} />
+  ) : null;
   let days: ReactNode = null;
   if (stage.kind === 'read' && draft?.kind === 'draft') {
     const moveCount = draft.days.reduce((n, day) => n + day.moves.length, 0);
@@ -162,15 +165,15 @@ export default function ProgramImportStep() {
   return (
     <StepFrame step="ownProgram" title={t('onboarding.programImport.title')} chosen actions={actions} backDisabled={saving}>
       {outcome[stage.kind]}
-      {typeInstead}
       {note('onboarding.programImport.privacy')}
       {catalogNote}
       <Button
         label={t(stage.kind === 'start' ? 'onboarding.programImport.choose' : 'onboarding.programImport.chooseAnother')}
-        variant={draft?.kind === 'draft' ? 'ghost' : 'primary'}
+        variant={draft?.kind === 'draft' ? 'secondary' : 'primary'}
         disabled={moves === null || moves === 'failed' || saving}
         onPress={() => void pickFile()}
       />
+      {typeInstead}
       {days}
     </StepFrame>
   );

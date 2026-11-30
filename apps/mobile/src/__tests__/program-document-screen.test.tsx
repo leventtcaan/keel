@@ -18,6 +18,7 @@ import { createTrainingCache, type Move } from '@/train/trainData';
 import type { KeyValue } from '@/units/preference';
 
 import { LIST, line } from './support/documentWords';
+import { confirmAboutWheels } from './support/aboutWheels';
 
 type Schemas = components['schemas'];
 
@@ -275,6 +276,7 @@ describe('changing it', () => {
     await press(t('onboarding.review.keep'));
     await press(t('onboarding.healthData.notNow'));
     await press(t('onboarding.consent.continueWithout'));
+    await confirmAboutWheels();
     await press(t('onboarding.about.male'));
     await press(t('onboarding.continue'));
     await choose(t('onboarding.activity.ACTIVE'));

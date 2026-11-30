@@ -3093,11 +3093,16 @@
       "bring_my_own": {
         "title": "I have my own",
         "body": "We review it."
-      }
+      },
+      "replaceAsk": "Build one instead of yours?",
+      "replaceBody": "The program you brought in is replaced by the one we build for your days.",
+      "replaceGo": "Build one for me",
+      "replaceKeep": "Keep mine"
     },
     "own": {
       "title": "Bring your program",
       "why": "We check it against what works. You decide.",
+      "kept": "Your program is kept: {days}. Continue with it, or bring one in again to replace it.",
       "import": { "title": "Import from Strong or Hevy", "tag": "Fastest", "body": "On this phone" },
       "type": { "title": "Type it in", "body": "Sets and reps" },
       "document": { "title": "PDF, screenshot or photo" }
@@ -3190,6 +3195,7 @@
       "sold": "Never sold",
       "deleted": "Deleted when you ask",
       "fullText": "Read the full text",
+      "hideText": "Hide the full text",
       "continueWithout": "Continue without"
     },
     "healthData": {
@@ -3212,7 +3218,7 @@
       "sex": "Sex, for the energy math",
       "male": "Male",
       "female": "Female",
-      "pickSex": "Pick sex to continue",
+      "need": { "height": "Set your height", "weight": "Set your weight", "born": "Set your birth year", "sex": "Pick your sex" },
       "waist": {
         "centimetres": "Waist, cm (optional)",
         "inches": "Waist, in (optional)",

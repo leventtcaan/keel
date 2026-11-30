@@ -15,6 +15,7 @@ import { workoutParams } from '@/train/params';
 import { repsText } from '@/train/reps';
 import type { Move } from '@/train/trainData';
 import { answerAlert, answerSheet } from './support/systemChoices';
+import { confirmAboutWheels } from './support/aboutWheels';
 
 type Schemas = components['schemas'];
 
@@ -183,6 +184,7 @@ test('working weights follow the program order, once per loaded move under its f
   await press(t('onboarding.review.keep'));
   await press(t('onboarding.healthData.notNow'));
   await press(t('onboarding.consent.continueWithout'));
+  await confirmAboutWheels();
   await press(t('onboarding.about.male'));
   await press(t('onboarding.continue'));
   await choose(t('onboarding.activity.ACTIVE'));

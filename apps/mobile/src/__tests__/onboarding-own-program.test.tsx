@@ -16,6 +16,8 @@ import { t } from '@/copy';
 import { tokens } from '@/theme/tokens';
 import { createTrainingCache, type Move } from '@/train/trainData';
 import type { KeyValue } from '@/units/preference';
+import { confirmAboutWheels } from './support/aboutWheels';
+import { answerAlert } from './support/systemChoices';
 
 type Schemas = components['schemas'];
 
@@ -473,6 +475,15 @@ describe('the import: a draft, read on this phone', () => {
         name: t('onboarding.programImport.chooseAnother'),
       }),
     ).toBeOnTheScreen();
+    // Nothing to make a program from: typing it in is offered too (K-1350).
+    expect(screen.getByRole('button', { name: t('onboarding.own.type.title') })).toBeOnTheScreen();
+  });
+
+  test('an empty export: said so, and typing the program in is offered', async () => {
+    mockFile = fixture('strong-program.csv').split('\n')[0];
+    await toDraft();
+    expect(screen.getByText(t('import.empty'))).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: t('onboarding.own.type.title') })).toBeOnTheScreen();
   });
 
   test('no file chosen: nothing changes', async () => {
@@ -518,6 +529,8 @@ describe('after the program', () => {
     await press(t('onboarding.back'));
     await press(t('onboarding.back'));
     expect(router.getPathname()).toBe('/onboarding/own-program');
+    // The page says the program is kept, and that bringing one in again replaces it (K-1350).
+    expect(screen.getByText(new RegExp(t('onboarding.own.kept', { days: '.+' }).replace(/[()]/g, '')))).toBeOnTheScreen();
     await press(t('onboarding.continue'));
     expect(router.getPathname()).toBe('/onboarding/review');
   });
@@ -527,6 +540,7 @@ describe('after the program', () => {
     await press(t('onboarding.review.keep'));
     await press(t('onboarding.healthData.notNow'));
     await press(t('onboarding.consent.continueWithout'));
+    await confirmAboutWheels();
     await press(t('onboarding.about.male'));
     await press(t('onboarding.continue'));
     await choose(t('onboarding.activity.ACTIVE'));
@@ -584,10 +598,19 @@ describe('after the program', () => {
     await press(t('onboarding.back')); // #ob-own
     await press(t('onboarding.back')); // #ob-program
     expect(router.getPathname()).toBe('/onboarding/program');
+    // Asked first: the one built takes the place of the one brought in (K-1350). Kept, nothing changes.
+    const keep = answerAlert('keep');
     await choose(t('onboarding.program.build_one_for_me.title'));
+    expect(keep).toHaveBeenCalledWith(t('onboarding.program.replaceAsk'), t('onboarding.program.replaceBody'), expect.any(Array));
+    expect(router.getPathname()).toBe('/onboarding/program');
+    keep.mockRestore();
+    const ask = answerAlert('confirm');
+    await choose(t('onboarding.program.build_one_for_me.title'));
+    ask.mockRestore();
     await choose(t('onboarding.days.label', { count: 3 }));
     await press(t('onboarding.healthData.notNow'));
     await press(t('onboarding.consent.continueWithout'));
+    await confirmAboutWheels();
     await press(t('onboarding.about.male'));
     await press(t('onboarding.continue'));
     await choose(t('onboarding.activity.ACTIVE'));
@@ -784,6 +807,7 @@ describe('#ob-review (ADR-073 #2-#3)', () => {
     expect(router.getPathname()).toBe('/onboarding/health-data');
     await press(t('onboarding.healthData.notNow'));
     await press(t('onboarding.consent.continueWithout'));
+    await confirmAboutWheels();
     await press(t('onboarding.about.male'));
     await press(t('onboarding.continue'));
     await choose(t('onboarding.activity.ACTIVE'));
@@ -824,6 +848,7 @@ describe('#ob-review (ADR-073 #2-#3)', () => {
     await press(t('onboarding.review.keep'));
     await press(t('onboarding.healthData.notNow'));
     await press(t('onboarding.consent.continueWithout'));
+    await confirmAboutWheels();
     await press(t('onboarding.about.male'));
     await press(t('onboarding.continue'));
     await choose(t('onboarding.activity.ACTIVE'));

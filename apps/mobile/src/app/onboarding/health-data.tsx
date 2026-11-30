@@ -18,8 +18,9 @@ import { tokens } from '@/theme/tokens';
 
 /**
  * #ob-consent, the health data consent (K-312, ADR-007, GDPR Art. 9): its own screen, before the first health question.
- * What it covers in three lines; the full text, whose version is the one recorded, one tap away (ADR-072 #2). "Continue"
- * (ADR-083: never "Allow" before a permission) records it on the server before moving on. "Not now" says what that
+ * What it covers in three lines; the full text, whose version is the one recorded, one tap away and closed again with
+ * another (ADR-072 #2). "Continue" (ADR-083: App Review reads this screen as the message before Apple Health's sheet, and
+ * asks for Continue there; ADR-150 #1 keeps it) records it on the server before moving on. "Not now" says what that
  * means and offers "Continue without", which asks nothing health later in the walk (the weight). Once allowed it can be taken back right here (Art. 7(3)): withdrawn on
  * the server, and the health answers so far leave the draft with it. While an answer is on its way, the other choice and
  * the way back are off, so the last choice made is the one recorded.
@@ -140,13 +141,12 @@ export default function HealthDataStep() {
   );
 
   // Built outside the JSX below, like the other conditional parts (the raw-text guard reads JSX children).
-  const text = fullText ? (
-    <ConsentText kind="HEALTH_DATA" small style={[styles.full, { backgroundColor: color.surface }]} />
-  ) : (
-    <Pressable accessibilityRole="button" onPress={() => setFullText(true)} style={styles.link}>
-      <Text style={[styles.linkText, { color: color.accent }]}>{t('onboarding.consent.fullText')}</Text>
+  const toggle = (
+    <Pressable accessibilityRole="button" accessibilityState={{ expanded: fullText }} onPress={() => setFullText((open) => !open)} style={styles.link}>
+      <Text style={[styles.linkText, { color: color.accent }]}>{t(fullText ? 'onboarding.consent.hideText' : 'onboarding.consent.fullText')}</Text>
     </Pressable>
   );
+  const text = fullText ? <ConsentText kind="HEALTH_DATA" small style={[styles.full, { backgroundColor: color.surface }]} /> : null;
   // One of the three lines, with its icon in the tile (prototype `.bullets`, ADR-070 Ek 2 #3). Built outside the JSX, like the rest.
   const point = (icon: SFSymbol, words: string) => (
     <View key={words} style={styles.point}>
@@ -170,6 +170,7 @@ export default function HealthDataStep() {
         {point('nosign', t('onboarding.consent.sold'))}
         {point('trash', t('onboarding.consent.deleted'))}
       </View>
+      {toggle}
       {text}
       {note !== null && <Text style={[styles.note, { color: color.textSecondary, backgroundColor: color.surface }]}>{note}</Text>}
     </StepFrame>

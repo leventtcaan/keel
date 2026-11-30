@@ -4,10 +4,11 @@
  * adjustable trait). `unset`: the middle row is only a suggestion, drawn quietly, until the person moves the wheel or
  * comes to rest on it; VoiceOver hears that it is not set, and how to set it. The column is a plain ScrollView, not a list:
  * its screen is a ScrollView itself, and a list inside one warns that it can break windowing (K-1057 #14). The rows are
- * a few hundred small views at most (the weight's), mounted once.
+ * a few hundred small views at most (the weight's), mounted once. A row tapped is picked (ADR-150 #2): the suggestion, when it is
+ * right, is confirmed with one tap. With iOS's larger text sizes the rows grow with the text, so a value is never cut.
  */
 import { useEffect, useRef } from 'react';
-import { type NativeScrollEvent, type NativeSyntheticEvent, ScrollView, StyleSheet, View } from 'react-native';
+import { type GestureResponderEvent, type NativeScrollEvent, type NativeSyntheticEvent, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { Text } from '@/components/Text';
 import { t } from '@/copy';
@@ -28,13 +29,22 @@ type Props = {
   quiet?: boolean;
 };
 
-/** One row is a touch target high; five show, the value in the middle. */
-const ROW = tokens.size.touch;
+/** Five rows show, the value in the middle. */
 const ROWS_SHOWN = 5;
 const AROUND = Math.floor(ROWS_SHOWN / 2);
 
+/**
+ * One row is a touch target high, or the middle value's line at iOS's text size if that is taller (the text grows up to
+ * tokens.textScale's ceiling, Text.tsx): the value is never cut.
+ */
+export function wheelRow(fontScale: number): number {
+  const scale = Math.min(Math.max(1, fontScale), tokens.textScale.maxMultiplier);
+  return Math.max(tokens.size.touch, Math.ceil(tokens.type.heading * scale * tokens.textScale.lineRatio));
+}
+
 export function Wheel({ label, unit, values, value, format, onChange, unset = false, quiet = false }: Props) {
   const { color } = useTheme();
+  const ROW = wheelRow(useWindowDimensions().fontScale);
   const list = useRef<ScrollView>(null);
   const index = Math.max(0, values.indexOf(value));
   // A row the column came to rest on is already in place: moving it there again would stop a list still coasting.
@@ -47,7 +57,7 @@ export function Wheel({ label, unit, values, value, format, onChange, unset = fa
       return;
     }
     list.current?.scrollTo({ y: index * ROW, animated: false });
-  }, [index]);
+  }, [index, ROW]);
 
   const pick = (at: number, byColumn = false) => {
     const next = values[Math.min(values.length - 1, Math.max(0, at))];
@@ -60,6 +70,23 @@ export function Wheel({ label, unit, values, value, format, onChange, unset = fa
   const lift = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if ((event.nativeEvent.velocity?.y ?? 0) === 0) rest(event);
   };
+  // A tap, not a drag (ADR-150 #2): the row under the finger is picked, the middle one confirming a suggestion. Five rows show,
+  // the value's in the middle, so the row is counted from the window's top.
+  const top = useRef(0);
+  const frame = useRef<View>(null);
+  // A finger that moved (the column dragged, or the page under it scrolled) did not tap.
+  const dragged = useRef(false);
+  const startY = useRef(0);
+  const touchStart = (event: GestureResponderEvent) => {
+    dragged.current = false;
+    startY.current = event.nativeEvent.pageY;
+  };
+  const touchEnd = (event: GestureResponderEvent) => {
+    const { pageY } = event.nativeEvent;
+    if (dragged.current || Math.abs(pageY - startY.current) > tokens.space.sm) return;
+    pick(index + Math.floor((pageY - top.current) / ROW) - AROUND);
+  };
+  const measure = () => frame.current?.measureInWindow((_x, y) => (top.current = y));
   const step = (by: number) => {
     const at = index + by;
     if (at >= 0 && at < values.length) pick(at);
@@ -78,8 +105,10 @@ export function Wheel({ label, unit, values, value, format, onChange, unset = fa
         accessibilityHint={unset ? t('onboarding.wheel.unsetHint') : undefined}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(event) => step(event.nativeEvent.actionName === 'increment' ? 1 : -1)}
-        style={[styles.window, { backgroundColor: color.surface }]}>
-        <View style={[styles.band, { backgroundColor: color.background }]} />
+        ref={frame}
+        onLayout={measure}
+        style={[styles.window, { height: ROW * ROWS_SHOWN, backgroundColor: color.surface }]}>
+        <View style={[styles.band, { top: ROW * AROUND, height: ROW, backgroundColor: color.background }]} />
         <ScrollView
           ref={list}
           testID={`wheel-${label}`}
@@ -88,14 +117,17 @@ export function Wheel({ label, unit, values, value, format, onChange, unset = fa
           decelerationRate="fast"
           showsVerticalScrollIndicator={false}
           nestedScrollEnabled
-          contentContainerStyle={styles.column}
+          contentContainerStyle={{ paddingVertical: ROW * AROUND }}
           onMomentumScrollEnd={rest}
-          onScrollEndDrag={lift}>
+          onScrollBeginDrag={() => (dragged.current = true)}
+          onScrollEndDrag={lift}
+          onTouchStart={touchStart}
+          onTouchEnd={touchEnd}>
           {values.map((item) => {
             const middle = item === value;
             const ink = middle && !unset ? color.text : color.muted;
             return (
-              <View key={item} style={styles.row}>
+              <View key={item} style={[styles.row, { height: ROW }]}>
                 <Text style={[middle ? styles.middle : styles.value, { color: ink }]}>{format(item)}</Text>
               </View>
             );
@@ -110,18 +142,15 @@ export function Wheel({ label, unit, values, value, format, onChange, unset = fa
 const styles = StyleSheet.create({
   box: { flex: 1, alignItems: 'center', gap: tokens.space.xs },
   label: { fontSize: tokens.type.label, fontWeight: tokens.weight.bold },
-  window: { width: '100%', height: ROW * ROWS_SHOWN, borderRadius: tokens.radius.option, overflow: 'hidden' },
+  window: { width: '100%', borderRadius: tokens.radius.option, overflow: 'hidden' },
   band: {
     pointerEvents: 'none',
     position: 'absolute',
-    top: ROW * AROUND,
     left: tokens.space.xs,
     right: tokens.space.xs,
-    height: ROW,
     borderRadius: tokens.radius.button,
   },
-  column: { paddingVertical: ROW * AROUND },
-  row: { height: ROW, alignItems: 'center', justifyContent: 'center' },
+  row: { alignItems: 'center', justifyContent: 'center' },
   value: { ...tokens.face.displayBold, fontSize: tokens.type.number },
   middle: { ...tokens.face.display, fontSize: tokens.type.heading },
   unit: { fontSize: tokens.type.label, fontWeight: tokens.weight.bold },
