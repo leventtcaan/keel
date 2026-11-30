@@ -78,7 +78,7 @@ export function Hero({ hero, today, onChanged }: Props) {
     }
   }
 
-  const line = (text: string) => <Text style={[styles.line, { color: color.decisionTextSecondary }]}>{text}</Text>;
+  const line = (text: string) => <Text style={[styles.line, { color: color.decisionText }]}>{text}</Text>;
   const foot = (left: string | null, right: ReactNode) => (
     <View style={[styles.row, styles.foot]}>
       {left === null ? <View /> : <Text style={[styles.meta, { color: color.decisionMuted }]}>{left}</Text>}
@@ -199,11 +199,13 @@ const styles = StyleSheet.create({
   block: { borderRadius: tokens.radius.card, padding: tokens.space.lg, gap: tokens.space.sm },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.space.sm },
   // Set apart by space, not a ruled line (ADR-094 §3, 9c-3).
-  foot: { paddingTop: tokens.space.xs, flexWrap: 'wrap' },
+  foot: { paddingTop: tokens.space.sm, flexWrap: 'wrap' },
   meta: { fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.semibold },
-  line: { fontSize: tokens.type.body },
+  // The call's reason, the second voice of the hero (ADR-111 Ek 1 #5): larger than the meta under it, smaller than the call.
+  line: { fontSize: tokens.type.groupTitle },
   center: { textAlign: 'center' },
-  count: { ...tokens.face.displayBold, fontSize: tokens.type.number },
+  // The days to the next call: secondary, on the meta's line, not a second headline (ADR-111 Ek 1 #5).
+  count: { ...tokens.face.displayBold, fontSize: tokens.type.body },
   chevron: { alignItems: 'flex-end', justifyContent: 'center' },
   ritual: {
     alignSelf: 'center',

@@ -59,11 +59,12 @@ export function WeighInCounter({ week, today }: Props) {
 }
 
 const styles = StyleSheet.create({
-  frame: { gap: tokens.space.sm, borderTopWidth: tokens.border.hairline, paddingTop: tokens.space.sm, marginTop: tokens.space.xs },
+  frame: { gap: tokens.space.sm, borderTopWidth: tokens.border.hairline, paddingTop: tokens.space.md, marginTop: tokens.space.sm },
   block: { gap: tokens.space.sm },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.space.xs },
   title: { fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.semibold },
-  number: { ...tokens.face.displayBold, fontSize: tokens.type.number },
+  // Secondary to the call above it (ADR-111 Ek 1 #5).
+  number: { ...tokens.face.displayBold, fontSize: tokens.type.body },
   pips: { flexDirection: 'row', gap: tokens.space.xs },
   pip: { flex: 1, height: tokens.space.sm, borderRadius: tokens.radius.track },
   note: { fontSize: tokens.type.bodySmall },

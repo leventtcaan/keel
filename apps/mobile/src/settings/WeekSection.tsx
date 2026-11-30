@@ -50,7 +50,7 @@ export function WeekSection() {
           label={t('settings.profile.checkIn')}
           value={said(data?.profile, (profile) => dayName(profile.schedule.checkInDay))}
           navigates
-          onPress={() => openDetail('checkin')}
+          onPress={() => router.push('/check-in-day')}
         />
       </DecisionReads>
       <ListGroup testID="group-training">

@@ -4001,6 +4001,7 @@
       "goal": "Hedef",
       "checkIn": "Kontrol günü",
       "checkInNote": "Bu gün haftanı kapatır ve sonrakini planlar.",
+      "checkInMeans": "Kararın {day} sabahı gelir.",
       "height": "Boy",
       "activity": "Aktivite",
       "born": "Doğum",

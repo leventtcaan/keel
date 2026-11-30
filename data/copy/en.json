@@ -3744,6 +3744,7 @@
       "goal": "Goal",
       "checkIn": "Check-in day",
       "checkInNote": "This day closes your week and plans the next.",
+      "checkInMeans": "Your call comes {day} morning.",
       "height": "Height",
       "activity": "Activity",
       "born": "Born",
