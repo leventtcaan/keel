@@ -23,6 +23,7 @@ const DAILY: Schemas['DailyTargets'] = {
 };
 let mockDaily: Schemas['DailyTargets'] = DAILY;
 let mockStatus = 200;
+let mockThrows = false;
 const mockCalls: { method: string; path: string; init?: unknown }[] = [];
 const answer = () =>
   mockStatus === 200 ? { data: mockDaily, response: { status: 200 } } : { error: { code: 'CONFLICT' }, response: { status: mockStatus } };
@@ -34,10 +35,12 @@ const mockServices = {
     },
     PUT: async (path: string, init?: unknown) => {
       mockCalls.push({ method: 'PUT', path, init });
+      if (mockThrows) throw new Error('NoConnection');
       return answer();
     },
     DELETE: async (path: string, init?: unknown) => {
       mockCalls.push({ method: 'DELETE', path, init });
+      if (mockThrows) throw new Error('NoConnection');
       return answer();
     },
   },
@@ -59,6 +62,7 @@ beforeEach(() => {
   mockCalls.length = 0;
   mockDaily = DAILY;
   mockStatus = 200;
+  mockThrows = false;
 });
 
 async function show() {
@@ -156,6 +160,26 @@ describe('setting a number', () => {
     await setTo('protein', '9999');
     expect(screen.getByText(t('dailyTargets.failed'))).toBeTruthy();
     expect(screen.getByText(t('dailyTargets.grams', { value: '150' }))).toBeTruthy();
+  });
+
+  test('no connection: said, the number stays, and Save can be pressed again', async () => {
+    await show();
+    mockThrows = true;
+    await setTo('protein', '170');
+    expect(screen.getByText(t('dailyTargets.failed'))).toBeTruthy();
+    expect(screen.getByText(t('dailyTargets.grams', { value: '150' }))).toBeTruthy();
+    expect(screen.getByRole('button', { name: t('dailyTargets.save') })).toBeEnabled();
+  });
+
+  test('no connection on Back to suggested: said, and the button can be pressed again', async () => {
+    await show();
+    await fireEvent.press(row('steps'));
+    mockThrows = true;
+    const back = screen.getByRole('button', { name: t('dailyTargets.backLabel', { what: t('dailyTargets.steps') }) });
+    await fireEvent.press(back);
+    await act(async () => {});
+    expect(screen.getByText(t('dailyTargets.failed'))).toBeTruthy();
+    expect(back).toBeEnabled();
   });
 
   test('Back to suggested: one tap on an own number', async () => {
