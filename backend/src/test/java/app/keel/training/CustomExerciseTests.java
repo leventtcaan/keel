@@ -259,15 +259,22 @@ class CustomExerciseTests {
                 "exercises", List.of(Map.of("exerciseId", "bench_press", "sets", 3, "reps", Map.of("min", 6, "max", 8)),
                         Map.of("exerciseId", id, "sets", 3, "reps", Map.of("min", 6, "max", 8))))))));
         String dayId = (String) ((List<Map<String, Object>>) program.get("days")).getFirst().get("id");
+        // The day's session two days ago (its target and its last best set are read before today), and three sets of it today
+        // outside the program (this week's muscle map).
         java.time.Instant now = java.time.Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
         String workout = (String) map(send(account, "POST", "/v1/workouts", Map.of("clientId", UUID.randomUUID(), "startedAt",
-                now.minusSeconds(3600).toString(), "programDayId", dayId))).get("id");
+                now.minus(java.time.Duration.ofDays(2)).toString(), "programDayId", dayId))).get("id");
         send(account, "POST", "/v1/workouts/" + workout + "/sets", set("bench_press", 60, null));
         for (int i = 0; i < 3; i++) {
             assertThat(send(account, "POST", "/v1/workouts/" + workout + "/sets", set(id, 40, null))).hasStatus(201);
         }
-
-        assertThat(send(account, "POST", "/v1/workouts/" + workout + "/finish", Map.of("endedAt", now.minusSeconds(60).toString()))).hasStatusOk();
+        assertThat(send(account, "POST", "/v1/workouts/" + workout + "/finish", Map.of("endedAt",
+                now.minus(java.time.Duration.ofDays(2)).plusSeconds(3000).toString()))).hasStatusOk();
+        String today = (String) map(send(account, "POST", "/v1/workouts", Map.of("clientId", UUID.randomUUID(), "startedAt",
+                now.minusSeconds(3600).toString()))).get("id");
+        for (int i = 0; i < 3; i++) {
+            assertThat(send(account, "POST", "/v1/workouts/" + today + "/sets", set(id, 40, null))).hasStatus(201);
+        }
 
         List<Map<String, Object>> planned = (List<Map<String, Object>>) ((List<Map<String, Object>>) map(send(account, "GET", "/v1/program", null))
                 .get("days")).getFirst().get("exercises");
@@ -275,7 +282,11 @@ class CustomExerciseTests {
         Map<String, Object> progress = map(send(account, "GET", "/v1/training-progress", null));
         assertThat((List<Map<String, Object>>) progress.get("lifts")).extracting(lift -> lift.get("exerciseId")).contains(id);
         assertThat((List<Map<String, Object>>) progress.get("muscles")).filteredOn(muscle -> "abs".equals(muscle.get("muscle"))).singleElement()
-                .satisfies(abs -> assertThat(abs).containsEntry("doneSets", 3).containsEntry("plannedSets", 3));
+                .satisfies(abs -> {
+                    // Today's three, and the earlier session's three when it fell in this week too.
+                    assertThat((Integer) abs.get("doneSets")).isIn(3, 6);
+                    assertThat(abs).containsEntry("plannedSets", 3);
+                });
     }
 
     @Test
