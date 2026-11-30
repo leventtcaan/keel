@@ -8,7 +8,6 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
 import { ProgressBar } from '@/components/ProgressBar';
-import { Icon } from '@/components/Icon';
 import { t } from '@/copy';
 import { budgetLine } from '@/food/budget';
 import { mid, rangeText } from '@/food/single';
@@ -84,7 +83,7 @@ export function FoodLine({ budget, footer = null }: { budget: Loaded<Schemas['Da
   return (
     <View testID="food-line" style={[styles.card, { backgroundColor: color.surface }]}>
       <View style={styles.line}>
-        {/* The whole left part of the card is the way to Today's food: its words, its bar and a chevron say so (Evre 7 review §7, P0). */}
+        {/* The whole left part of the card is the way to Today's food (Evre 7 review §7); no chevron beside Log, which read as a second action (ADR-111 Ek 1 #3). */}
         <Pressable
           testID="food-line-open"
           accessibilityRole="button"
@@ -96,7 +95,6 @@ export function FoodLine({ budget, footer = null }: { budget: Loaded<Schemas['Da
             {amountText}
             {bar}
           </View>
-          <Icon name="chevron.right" size="small" tone="muted" testID="food-line-chevron" />
         </Pressable>
         {info}
         <Button label={t('thisWeek.food.log')} accessibilityLabel={t('thisWeek.food.logLabel')} variant="secondary" size="touch" onSurface onPress={() => router.push('/meal')} />

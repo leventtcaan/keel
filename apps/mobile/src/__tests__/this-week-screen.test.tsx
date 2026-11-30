@@ -1642,7 +1642,8 @@ describe('on the system (K-1045, ADR-070 Ek 2 #7, #8; prototype yeniden-yapim 5)
   test('Food left: the card opens /food (chevron and bar say so), and "Log" is a filled secondary button that opens /meal', async () => {
     mockAnswers['/v1/days/{day}/budget'] = ok(BUDGET(1240, 1480));
     await show();
-    expect(screen.getByTestId('food-line-chevron')).toBeOnTheScreen();
+    // K1 (ADR-111 Ek 1 #3): no chevron beside Log (it read as a second action); the line itself still opens Food.
+    expect(screen.queryByTestId('food-line-chevron')).toBeNull();
     expect(within(screen.getByTestId('food-line-open')).getByRole('progressbar')).toBeOnTheScreen();
     const log = screen.getByRole('button', { name: t('thisWeek.food.logLabel') });
     expect(StyleSheet.flatten(log.props.style)?.backgroundColor).toBe(p.raise);
@@ -1683,18 +1684,29 @@ describe("this week's weigh-ins before the first calls (ADR-089, K-1058, prototy
     mockAnswers['/v1/program'] = ok({ ...PROGRAM, today: '2026-10-30', weekOf: '2026-10-26' });
   });
 
-  test('behind: the days from the block (Tuesday first), the count, the line, and Weigh in, which opens the weigh-in screen', async () => {
+  // ADR-111 Ek 1 #2: with the counter's Weigh in in the hero, the foot has no second door to the same screen; life got in the way takes the line.
+  test('with the counter in the hero, the foot has no second weigh-in: life got in the way alone', async () => {
+    firstWeeksWith(weighInWeek(['2026-10-27']));
+    await show();
+    expect(within(screen.getByTestId('weigh-in-counter')).getByRole('button', { name: t('thisWeek.counter.weighIn') })).toBeOnTheScreen();
+    expect(screen.queryByTestId('week-action-weigh-in')).toBeNull();
+    expect(screen.getByTestId('week-action-life')).toBeOnTheScreen();
+  });
+
+  test('behind: the count as its weigh-ins, the line, and Weigh in, which opens the weigh-in screen', async () => {
     firstWeeksWith(weighInWeek(['2026-10-27', '2026-10-29']));
     await show();
     expect(screen.getByText(t('thisWeek.hero.start'))).toBeOnTheScreen();
     expect(counter().getByText(t('thisWeek.counter.title'))).toBeOnTheScreen();
     expect(counter().getByText(t('thisWeek.counter.of', { count: 2, needed: 4 }))).toBeOnTheScreen();
     expect(counter().getByText(t('thisWeek.counter.behind', { count: 2, day: 'Monday' }))).toBeOnTheScreen();
-    expect(counter().getAllByText(/^[MTWFS]$/).map((l) => l.props.children)).toEqual(['T', 'W', 'T', 'F', 'S', 'S', 'M']);
-    // Filled = weighed, ring = today (Friday).
-    expect(screen.getByTestId('counter-day-2026-10-27')).toHaveStyle({ backgroundColor: palettes.light.accentInk });
-    expect(screen.getByTestId('counter-day-2026-10-28')).not.toHaveStyle({ backgroundColor: palettes.light.accentInk });
-    expect(screen.getByTestId('counter-day-2026-10-30')).toHaveStyle({ borderColor: palettes.light.decisionText });
+    // K1 (ADR-111 Ek 1 #1): the count as its weigh-ins, not as days: the block's week (Tuesday first) is not the strip's (Monday first),
+    // so no second week is drawn on one screen. Four marks, two filled; no day letters.
+    expect(counter().queryAllByText(/^[MTWFS]$/)).toHaveLength(0);
+    expect(screen.getAllByTestId(/^counter-pip-/)).toHaveLength(4);
+    expect(screen.getByTestId('counter-pip-0')).toHaveStyle({ backgroundColor: palettes.light.accentInk });
+    expect(screen.getByTestId('counter-pip-1')).toHaveStyle({ backgroundColor: palettes.light.accentInk });
+    expect(screen.getByTestId('counter-pip-2')).not.toHaveStyle({ backgroundColor: palettes.light.accentInk });
     // The line that told the same thing without a number is gone; the first call's day stays.
     expect(screen.queryByText(t('thisWeek.hero.weighIn'))).toBeNull();
     expect(screen.getByText(t('thisWeek.hero.firstCall', { day: 'Monday' }))).toBeOnTheScreen();
@@ -1774,7 +1786,7 @@ describe("this week's weigh-ins before the first calls (ADR-089, K-1058, prototy
     expect(hero()).toBeOnTheScreen();
     expect(counter().getByText(t('thisWeek.counter.of', { count: 2, needed: 4 }))).toBeOnTheScreen();
     expect(counter().getByText(t('thisWeek.counter.behind', { count: 2, day: 'Monday' }))).toBeOnTheScreen();
-    const drawn = [counter().getByText(t('thisWeek.counter.of', { count: 2, needed: 4 })), counter().getByText(t('thisWeek.counter.behind', { count: 2, day: 'Monday' })), screen.getByTestId('counter-day-2026-10-28'), screen.getByTestId('counter-day-2026-10-27')];
+    const drawn = [counter().getByText(t('thisWeek.counter.of', { count: 2, needed: 4 })), counter().getByText(t('thisWeek.counter.behind', { count: 2, day: 'Monday' })), screen.getByTestId('counter-pip-0'), screen.getByTestId('counter-pip-3')];
     for (const element of drawn) {
       const style = StyleSheet.flatten(element.props.style) ?? {};
       for (const key of ['color', 'backgroundColor', 'borderColor'] as const) expect([palettes.light.warn, palettes.dark.warn]).not.toContain(style[key]);

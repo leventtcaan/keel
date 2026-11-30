@@ -102,6 +102,11 @@ export default function TodayScreen() {
     // A state in force is the paused card on top; with none, its one quiet way in is at the foot, beside the weigh-in (ADR-098 #2: the
     // "+" is gone, so these two have their door here). The Monday check-in is the one hero: no second ask beside it.
     const stateCard = hero.kind === 'monday' ? null : <StateCard state={data.state} onChanged={reload} />;
+    const counterInHero = (hero.kind === 'call' || hero.kind === 'firstWeek') && hero.weighInWeek !== undefined;
+    // The hero's counter has its own Weigh in: no second door to the same screen (ADR-111 Ek 1 #2). Built outside the JSX (raw-text guard).
+    const weighInTile = counterInHero ? null : (
+      <ActionTile testID="week-action-weigh-in" icon="scalemass" label={t('thisWeek.foot.weighIn')} onPress={() => router.push('/weigh-in')} />
+    );
     const stateOnTop = data.state?.state === 'ready';
     // The coach's one mid-week question (K-1276), built outside the JSX (the raw-text guard reads JSX children).
     const question = data.prompts?.state === 'ready' ? <PromptCard read={data.prompts} /> : null;
@@ -174,7 +179,7 @@ export default function TodayScreen() {
         {/* The coach's one question (K-1276, ADR-098 #4): low on the screen, off the first view; an answer never changes the call (U2). */}
         {question}
         <View testID="week-foot" style={styles.foot}>
-          <ActionTile testID="week-action-weigh-in" icon="scalemass" label={t('thisWeek.foot.weighIn')} onPress={() => router.push('/weigh-in')} />
+          {weighInTile}
           {stateOnTop ? null : stateCard}
         </View>
       </>

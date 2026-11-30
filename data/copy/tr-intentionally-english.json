@@ -53,6 +53,7 @@
     "projection.support.GB",
     "progress.targets.protein",
     "dailyTargets.protein",
+    "thisWeek.numbers.proteinName",
     "progress.targets.appleHealth"
   ]
 }

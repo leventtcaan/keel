@@ -13,9 +13,9 @@ import { type WeighInWeek, counterOf } from './weighInWeek';
 type Props = { week: WeighInWeek; today: string };
 
 /**
- * The week's weigh-ins in the hero block, on the inverse surface (ADR-089, prototype 11.1-11.4): the block's seven days as
- * small segments (filled: weighed; ring: today), "N of 4" with a check once it is reached, one line that says what is left
- * or why the first calls wait, and "Weigh in" while today can still help. All of it the server's count and date (U1).
+ * The week's weigh-ins in the hero block (ADR-089, ADR-111 Ek 1 #1): "N of 4" with a check once it is reached, a mark for each
+ * weigh-in the call needs (filled as they come), one line that says what is left or why the first calls wait, and "Weigh in"
+ * while today can still help. All of it the server's count and date (U1).
  */
 export function WeighInCounter({ week, today }: Props) {
   const { color } = useTheme();
@@ -40,23 +40,15 @@ export function WeighInCounter({ week, today }: Props) {
             {counter.reached ? check : null}
           </View>
         </View>
-        <View style={styles.row}>
-          {counter.days.map((day) => (
+        {/* The count as its weigh-ins (ADR-111 Ek 1 #1): one mark for each the call needs, filled as they come. Not the block's days:
+            its week runs to the check-in day and would be a second week beside the strip's on the same screen. */}
+        <View style={styles.pips}>
+          {Array.from({ length: counter.needed }, (_, i) => (
             <View
-              key={day.date}
-              testID={`counter-day-${day.date}`}
-              style={[
-                styles.segment,
-                { backgroundColor: day.weighed ? color.accentInk : color.decisionLine, borderColor: day.today ? color.decisionText : day.weighed ? color.accentInk : color.decisionLine },
-              ]}
+              key={i}
+              testID={`counter-pip-${i}`}
+              style={[styles.pip, { backgroundColor: i < counter.count ? color.accentInk : color.decisionLine }]}
             />
-          ))}
-        </View>
-        <View style={styles.row}>
-          {counter.days.map((day) => (
-            <Text key={day.date} style={[styles.letter, { color: color.decisionMuted }]}>
-              {t(`thisWeek.strip.letter.${day.weekday}`)}
-            </Text>
           ))}
         </View>
       </View>
@@ -72,8 +64,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.space.xs },
   title: { fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.semibold },
   number: { ...tokens.face.displayBold, fontSize: tokens.type.number },
-  segment: { flex: 1, height: tokens.space.sm, borderRadius: tokens.radius.track, borderWidth: 2 },
-  letter: { flex: 1, textAlign: 'center', fontSize: tokens.type.label, fontWeight: tokens.weight.semibold },
+  pips: { flexDirection: 'row', gap: tokens.space.xs },
+  pip: { flex: 1, height: tokens.space.sm, borderRadius: tokens.radius.track },
   note: { fontSize: tokens.type.bodySmall },
   button: { alignSelf: 'flex-start' },
 });

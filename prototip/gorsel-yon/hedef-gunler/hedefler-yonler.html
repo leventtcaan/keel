@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bu hafta › günlük hedefler: üç yön</title>
+<style>
+  :root {
+    --paper: #FAF8F3;
+    --background: #F7F5F0;
+    --surface: #F1ECE3;
+    --raise: #FCFBF8;
+    --line: #E4DED2;
+    --edge: #837C70;
+    --text: #24221F;
+    --secondary: #45413B;
+    --muted: #6B665E;
+    --track: #EEE9E0;
+    --accent: #1F6B73;
+    --selected: #E3EEEE;
+    --progress: #CF6647;
+    --progress-text: #A84F38;
+    --time: #E8F0EA;
+    --suggestion: #FBEAE3;
+    --warning: #B3261E;
+    --pen: #AB231F;
+    --hand: "Noteworthy", "Bradley Hand", cursive;
+    --serif: "New York", Georgia, serif;
+    --round: ui-rounded, system-ui, sans-serif;
+    --phone-scale: 1.32;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--text); font-family: system-ui, sans-serif; }
+  h1, h2, h3, h4, p, ul, dl, dd, figure { margin: 0; }
+  ul { list-style: none; padding: 0; }
+  .symbols { position: absolute; width: 0; height: 0; }
+  .paper { max-width: 2100px; margin: auto; padding: 66px 96px 62px; }
+  .paper h1 { font: 700 68px/1.15 var(--hand); letter-spacing: -.025em; }
+  .intro, .note { color: var(--pen); font-family: var(--hand); font-weight: 700; }
+  .intro { margin-top: 8px; min-height: 87px; font-size: 34px; line-height: 1.27; }
+  .directions { display: grid; grid-template-columns: repeat(3, max-content); justify-content: space-between; gap: 18px; margin-top: 40px; }
+  .direction { width: calc(440px * var(--phone-scale)); }
+  .direction > h2 { margin-bottom: 20px; font: 600 39px/1.16 var(--serif); letter-spacing: -.025em; }
+  .note { margin-top: 22px; font-size: 33px; line-height: 1.25; }
+  .phone {
+    position: relative;
+    width: 440px;
+    height: 956px;
+    zoom: var(--phone-scale);
+    overflow: hidden;
+    isolation: isolate;
+    border: 4px solid #C7C2B8;
+    border-radius: 51px;
+    background: var(--background);
+    color: var(--text);
+    font-size: 17px;
+    line-height: 1.3;
+  }
+  .status { position: relative; z-index: 2; display: flex; height: 62px; padding: 0 29px; align-items: center; justify-content: space-between; color: #141310; }
+  .clock { margin-left: 11px; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .island { position: absolute; top: 13px; left: 50%; translate: -50% 0; width: 122px; height: 33px; border-radius: 24px; background: #11100F; }
+  .status-icons { display: flex; gap: 5px; align-items: center; }
+  .status-icons .icon { width: 16px; height: 16px; }
+  .status-icons .battery { width: 27px; height: 16px; }
+  .icon { display: inline-block; flex: none; width: 20px; height: 20px; vertical-align: middle; }
+  .home { position: absolute; z-index: 4; left: 50%; bottom: 8px; translate: -50% 0; width: 142px; height: 5px; border-radius: 5px; background: #141310; }
+  .screen { position: relative; padding: 8px 18px 0; }
+  .screen h3, .sheet h3 { font: 600 34px/1.13 var(--serif); letter-spacing: -.025em; }
+  .phone h4 { font: 600 24px/1.18 var(--serif); letter-spacing: -.02em; }
+  .lineup { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .meta { color: var(--muted); font-size: 15px; }
+  .body-small { color: var(--secondary); font-size: 15px; }
+  .num { font-family: var(--round); font-weight: 650; font-variant-numeric: tabular-nums; }
+  .link { display: inline-flex; min-height: 44px; align-items: center; gap: 4px; color: var(--accent); font-size: 16px; font-weight: 650; }
+  .back { margin: -2px 0 15px; }
+  .back .icon { width: 15px; height: 15px; }
+  .pill { display: inline-flex; min-height: 52px; align-items: center; justify-content: center; padding: 0 19px; border-radius: 26px; background: var(--accent); color: white; font-size: 16px; font-weight: 650; text-align: center; }
+  .pill.secondary { min-height: 44px; background: var(--surface); color: var(--accent); }
+  .pill.full { display: flex; width: 100%; }
+  .tabs { position: absolute; z-index: 1; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; min-height: 73px; padding: 7px 18px 21px; border-top: 1px solid var(--line); background: var(--background); }
+  .tab { display: grid; justify-items: center; align-content: center; gap: 3px; color: var(--muted); font-size: 11px; font-weight: 600; }
+  .tab .icon { width: 22px; height: 22px; }
+  .tab.active { color: var(--accent); }
+  @media (max-width: 1980px) {
+    :root { --phone-scale: 1.15; }
+    .paper { padding-inline: 5vw; }
+  }
+  @media (max-width: 1730px) {
+    :root { --phone-scale: .96; }
+    .directions { gap: 28px; }
+  }
+  @media (max-width: 1470px) { :root { --phone-scale: .82; } }
+  @media (max-width: 1270px) {
+    :root { --phone-scale: 1; }
+    .directions { grid-template-columns: 1fr; gap: 47px; }
+  }
+  @media (max-width: 520px) {
+    :root { --phone-scale: .76; }
+    .paper { padding-top: 34px; }
+    .paper h1 { font-size: 42px; }
+    .intro, .note { font-size: 24px; }
+    .direction > h2 { font-size: 29px; }
+  }
+  @media (max-width: 380px) { :root { --phone-scale: .64; } }
+
+  .subhead { margin-top: 3px; }
+  .today-numbers { margin-top: 20px; padding: 14px; border-radius: 20px; background: var(--surface); }
+  .food-line { display: grid; grid-template-columns: 1fr 24px 24px auto; align-items: center; gap: 7px; }
+  .food-line .body-small { font-weight: 650; }
+  .food-line .num { display: block; margin: 1px 0 6px; font-size: 23px; }
+  .food-line .icon { color: var(--muted); }
+  .food-line .pill { background: var(--raise); }
+  .track { height: 6px; overflow: hidden; border-radius: 3px; background: var(--track); }
+  .fill { display: block; width: var(--share); height: 100%; border-radius: inherit; background: var(--progress); }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .tile + .tile { padding-left: 11px; border-left: 1px solid var(--line); }
+  .tile .num { display: block; margin: 0 0 6px; }
+  .tile-label { display: flex; align-items: center; gap: 5px; min-height: 44px; color: var(--secondary); font-size: 15px; font-weight: 650; }
+  .pencil { display: grid; width: 44px; height: 44px; place-items: center; margin-left: auto; margin-right: -3px; border-radius: 22px; color: var(--accent); }
+  .pencil.selected { background: var(--selected); }
+  .target-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 46px; margin: 5px 0 0; padding: 0 2px; border-bottom: 1px solid var(--line); }
+  .target-summary strong { font-size: 15px; }
+  .target-summary .link { font-size: 15px; }
+  .week-path { margin-top: 19px; padding: 14px; border-radius: 20px; background: var(--time); }
+  .week-path .meta { margin-top: 4px; }
+  .week-path .track { margin: 11px 0 6px; }
+  .week-path .days { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+  .week-path .current { color: var(--progress-text); font-weight: 650; }
+  .scrim { position: absolute; z-index: 2; inset: 0; background: rgb(36 34 31 / .21); }
+  .scrim.page-scrim { background: rgb(36 34 31 / .11); }
+  .sheet { position: absolute; z-index: 3; inset: auto 0 0; padding: 9px 23px 29px; border-radius: 29px 29px 0 0; border-top: 1px solid var(--line); background: var(--background); box-shadow: 0 -6px 20px rgb(36 34 31 / .09); }
+  .sheet .handle { display: block; width: 39px; height: 5px; margin: 0 auto 12px; border-radius: 5px; background: #ADA69A; }
+  .sheet .dismiss { display: grid; width: 44px; height: 44px; flex: none; place-items: center; border-radius: 22px; background: var(--surface); color: var(--muted); }
+  .protein-sheet .stepper { display: flex; align-items: center; justify-content: center; gap: 19px; margin: 15px 0 7px; }
+  .stepper .num { min-width: 145px; text-align: center; font-size: 48px; }
+  .stepper small { font-size: 23px; font-weight: 500; }
+  .step { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--edge); border-radius: 24px; color: var(--accent); background: var(--raise); font-size: 25px; }
+  .stepper-note { margin-bottom: 20px; text-align: center; }
+  .reset { display: flex; justify-content: center; margin: 4px auto 0; }
+  .targets-sheet { padding-top: 20px; padding-bottom: 36px; }
+  .targets-sheet .back { margin-bottom: 4px; }
+  .targets-sheet h3 { margin-bottom: 15px; }
+  .daily-targets > div { min-height: 85px; padding: 14px 0 13px; border-top: 1px solid var(--line); }
+  .daily-targets dt { font-weight: 650; }
+  .daily-targets .num { font-size: 22px; }
+  .daily-targets dd { margin-top: 3px; }
+  .target-value { display: flex; align-items: center; gap: 7px; }
+  .target-value .icon { width: 15px; height: 15px; color: var(--muted); }
+  .yours { padding: 2px 7px; border-radius: 6px; background: var(--suggestion); color: var(--progress-text); font-size: 13px; font-weight: 650; }
+  .food-detail .back { margin-bottom: 10px; }
+  .active-target { margin-top: 17px; padding: 14px; border-radius: 20px; background: var(--surface); }
+  .active-target .target-kcal { font-size: 30px; }
+  .target-why { margin-top: 5px; }
+  .edge-note { margin-top: 13px; padding: 1px 0 1px 10px; border-left: 2px solid var(--accent); color: var(--secondary); font-size: 15px; }
+  .active-target .reset { justify-content: flex-start; margin-top: 0; }
+  .food-totals { margin-top: 24px; }
+  .food-totals h4 { margin-bottom: 7px; }
+  .left-amount { margin-bottom: 9px; font-size: 42px; line-height: 1.1; }
+  .left-amount small { font-size: 20px; font-weight: 500; }
+  .food-totals .track { max-width: 100%; }
+  .range { margin-top: 7px; }
+  .warning-example { position: relative; width: min(100%, 1220px); margin-top: 36px; padding: 16px 24px 18px; }
+  .warning-example::before { position: absolute; content: ""; z-index: -1; inset: 0; border: 2px solid var(--pen); border-radius: 19px 22px 18px 22px / 14px 17px 19px 16px; transform: rotate(-.32deg); }
+  .warning-example h2 { color: var(--pen); font: 700 31px/1.2 var(--hand); }
+  .warning-copy { margin-top: 8px; max-width: 1130px; }
+  .warning-copy p { display: flex; align-items: flex-start; gap: 10px; font-size: 21px; }
+  .warning-copy p .icon { width: 23px; height: 23px; margin-top: 3px; color: var(--warning); }
+  .warning-actions { display: flex; align-items: center; gap: 22px; margin: 10px 0 0 33px; }
+  .warning-actions .pill, .warning-actions .link { min-height: 44px; }
+  @media (max-width: 520px) {
+    .warning-example { padding-inline: 14px; }
+    .warning-copy p { font-size: 17px; }
+    .warning-actions { gap: 11px; margin-left: 0; }
+  }
+
+</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true"><defs>
+<symbol id="icon-cell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M2 15h3v5H2zm5-4h3v9H7zm5-4h3v13h-3zm5-4h3v17h-3z"/></symbol>
+<symbol id="icon-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a13 13 0 0 1 18 0M6 11a8.5 8.5 0 0 1 12 0m-9 3a4.2 4.2 0 0 1 6 0"/><circle cx="12" cy="17.4" r="1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="icon-battery" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="6.8" width="19" height="10.4" rx="2.5" stroke-width="1"/><rect x="3.1" y="8.25" width="15.8" height="7.5" rx="1.3" fill="currentColor" stroke="none"/><path d="M22.2 10.5v3" stroke-width="1"/></symbol>
+<symbol id="icon-week" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4m8-4v4m-8 7h1m3 0h1m3 0h1"/></symbol>
+<symbol id="icon-train" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V6h3v12H6v-3m12-6V6h-3v12h3v-3M9 12h6M3 9h3v6H3zm15 0h3v6h-3z"/></symbol>
+<symbol id="icon-food" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v7c0 1 .8 2 2 2h2c1.2 0 2-1 2-2V3M8 3v18M18 21V3c-2 1.5-3 4-3 7v3h3"/></symbol>
+<symbol id="icon-progress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16m-13-4 4-4 3 2 5-6"/></symbol>
+<symbol id="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="icon-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="icon-protein" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 16V8h2.5a2 2 0 0 1 0 4H10"/></symbol>
+<symbol id="icon-walk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="1.7"/><path d="m8 10 3-3 3 1 2 3 3 1m-7-5-1 7-4 6m4-6 4 3 1 4"/></symbol>
+<symbol id="icon-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 16.5 10-10 3 3-10 10-4 1 1-4zM14 7l2-2a1.5 1.5 0 0 1 2 0l1 1a1.5 1.5 0 0 1 0 2l-2 2"/></symbol>
+<symbol id="icon-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+<symbol id="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11m0-11-11 11"/></symbol>
+<symbol id="icon-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m10.7 4.5-8 13.6A1.6 1.6 0 0 0 4 20.5h16a1.6 1.6 0 0 0 1.3-2.4l-8-13.6a1.5 1.5 0 0 0-2.6 0zM12 9v4.5m0 3.4h.01"/></symbol>
+</defs></svg>
+<main class="paper">
+<header>
+<h1>Bu hafta › günlük hedefler: üç yön</h1>
+<p class="intro">Üçünde ortak: yazdığın sayı hemen geçerli; motor tartıyı izler, sonraki kararı senin sayından verir; ‘Back to suggested’ tek dokunuş; Ayarlar › You’da ‘Daily targets’ satırı da olur. BMR altında uyarı.</p>
+</header>
+<div class="directions">
+<article class="direction">
+<h2>A · Sayıya dokun, alt sayfa</h2>
+<div class="phone" lang="en" role="group" aria-label="This week: protein target editor opened from the pencil">
+<div class="status" aria-hidden="true"><span class="clock">9:41</span><span class="island"></span><span class="status-icons"><svg class="icon " aria-hidden="true"><use href="#icon-cell"></use></svg><svg class="icon " aria-hidden="true"><use href="#icon-wifi"></use></svg><svg class="icon battery" aria-hidden="true"><use href="#icon-battery"></use></svg></span></div>
+<div class="screen">
+  <div class="lineup"><h3>This week</h3></div><p class="meta subhead">Nov 30 – Dec 6</p>
+  <section class="today-numbers" aria-label="Today's food and activity">
+    <div class="food-line"><div><p class="body-small">Food left</p><span class="num">1,440 kcal</span><div class="track " aria-hidden="true"><span class="fill" style="--share:39%"></span></div></div><svg class="icon " aria-hidden="true"><use href="#icon-arrow"></use></svg><svg class="icon " aria-hidden="true"><use href="#icon-info"></use></svg><span class="pill secondary">Log</span></div>
+    <div class="tiles">
+      <div class="tile"><div class="tile-label"><svg class="icon " aria-hidden="true"><use href="#icon-protein"></use></svg>Protein<span class="pencil selected" aria-label="Edit protein target"><svg class="icon " aria-hidden="true"><use href="#icon-pencil"></use></svg></span></div><span class="num">62 / 150 g</span><div class="track " aria-hidden="true"><span class="fill" style="--share:41%"></span></div></div>
+      <div class="tile"><div class="tile-label"><svg class="icon " aria-hidden="true"><use href="#icon-walk"></use></svg>Steps<span class="pencil" aria-label="Edit steps target"><svg class="icon " aria-hidden="true"><use href="#icon-pencil"></use></svg></span></div><span class="num">3,240 / 8,000</span><div class="track " aria-hidden="true"><span class="fill" style="--share:41%"></span></div></div>
+    </div>
+  </section>
+  <section class="week-path"><h4>Your week</h4><p class="meta">1 of 4 sessions done</p><div class="track " aria-hidden="true"><span class="fill" style="--share:25%"></span></div><div class="days"><span>Mon</span><span class="current">Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div></section>
+</div>
+<div class="scrim" aria-hidden="true"></div>
+<section class="sheet protein-sheet" aria-labelledby="protein-title">
+  <span class="handle" aria-hidden="true"></span>
+  <div class="lineup"><h3 id="protein-title">Protein target</h3><span class="dismiss" aria-label="Close"><svg class="icon " aria-hidden="true"><use href="#icon-close"></use></svg></span></div>
+  <div class="stepper"><span class="step" aria-label="Decrease protein target">−</span><span class="num">150 <small>g</small></span><span class="step" aria-label="Increase protein target">+</span></div>
+  <p class="meta stepper-note">Suggested 150 g · from your weight</p>
+  <span class="pill full">Save</span>
+  <span class="link reset">Back to suggested</span>
+</section>
+<div class="tabs" aria-label="App tabs"><span class="tab active" aria-current="page"><svg class="icon " aria-hidden="true"><use href="#icon-week"></use></svg>This week</span><span class="tab"><svg class="icon " aria-hidden="true"><use href="#icon-train"></use></svg>Train</span><span class="tab"><svg class="icon " aria-hidden="true"><use href="#icon-food"></use></svg>Food</span><span class="tab"><svg class="icon " aria-hidden="true"><use href="#icon-progress"></use></svg>Progress</span></div><span class="home" aria-hidden="true"></span>
+</div>
+<p class="note">Sayı neredeyse orada değişir;<br>ama kutuya dokunmak bugün<br>Yemek/Yürüyüş’ü açıyor: bu yönde<br>açılış kalemle (✎) olur.</p>
+</article>
+<article class="direction">
+<h2>B · Hedefler satırı</h2>
+<div class="phone" lang="en" role="group" aria-label="This week: Targets row and the Daily targets page it opens">
+<div class="status" aria-hidden="true"><span class="clock">9:41</span><span class="island"></span><span class="status-icons"><svg class="icon " aria-hidden="true"><use href="#icon-cell"></use></svg><svg class="icon " aria-hidden="true"><use href="#icon-wifi"></use></svg><svg class="icon battery" aria-hidden="true"><use href="#icon-battery"></use></svg></span></div>
+<div class="screen">
+  <div class="lineup"><h3>This week</h3></div><p class="meta subhead">Nov 30 – Dec 6</p>
+  <section class="today-numbers" aria-label="Today's food and activity">
+    <div class="food-line"><div><p class="body-small">Food left</p><span class="num">1,440 kcal</span><div class="track " aria-hidden="true"><span class="fill" style="--share:39%"></span></div></div><svg class="icon " aria-hidden="true"><use href="#icon-arrow"></use></svg><svg class="icon " aria-hidden="true"><use href="#icon-info"></use></svg><span class="pill secondary">Log</span></div>
+    <div class="tiles">
+      <div class="tile"><div class="tile-label"><svg class="icon " aria-hidden="true"><use href="#icon-protein"></use></svg>Protein</div><span class="num">62 / 150 g</span><div class="track " aria-hidden="true"><span class="fill" style="--share:41%"></span></div></div>
+      <div class="tile"><div class="tile-label"><svg class="icon " aria-hidden="true"><use href="#icon-walk"></use></svg>Steps</div><span class="num">3,240 / 8,000</span><div class="track " aria-hidden="true"><span class="fill" style="--share:41%"></span></div></div>
+    </div>
+  </section>
+  <div class="target-summary"><strong>Targets</strong><span class="body-small num">2,350 kcal · 150 g · 8,000 steps</span><span class="link">Edit</span></div>
+</div>
+<div class="scrim page-scrim" aria-hidden="true"></div>
+<section class="sheet targets-sheet" aria-labelledby="daily-title">
+  <div class="link back"><svg class="icon " aria-hidden="true"><use href="#icon-back"></use></svg>This week</div>
+  <h3 id="daily-title">Daily targets</h3>
+  <dl class="daily-targets">
+    <div><dt class="lineup">Calories<span class="target-value"><span class="num">2,350 kcal</span><svg class="icon " aria-hidden="true"><use href="#icon-arrow"></use></svg></span></dt><dd class="meta">Suggested 2,350 kcal</dd></div>
+    <div><dt class="lineup">Protein<span class="target-value"><span class="num">150 g</span><svg class="icon " aria-hidden="true"><use href="#icon-arrow"></use></svg></span></dt><dd class="meta">Suggested 150 g</dd></div>
+    <div><dt class="lineup">Steps<span class="target-value"><span class="yours">Yours</span><span class="num">8,000 steps</span><svg class="icon " aria-hidden="true"><use href="#icon-arrow"></use></svg></span></dt><dd class="meta">Suggested 9,000 steps</dd></div>
+  </dl>
+  <div class="link reset">Back to suggested</div>
+</section>
+<span class="home" aria-hidden="true"></span>
+</div>
+<p class="note">Kutuların işi değişmez; hedefler<br>tek yerde, bir bakışta.</p>
+</article>
+<article class="direction">
+<h2>C · Kararın içinde</h2>
+<div class="phone" lang="en" role="group" aria-label="Today's food: calorie target and the note shown after a change">
+<div class="status" aria-hidden="true"><span class="clock">9:41</span><span class="island"></span><span class="status-icons"><svg class="icon " aria-hidden="true"><use href="#icon-cell"></use></svg><svg class="icon " aria-hidden="true"><use href="#icon-wifi"></use></svg><svg class="icon battery" aria-hidden="true"><use href="#icon-battery"></use></svg></span></div>
+<div class="screen food-detail">
+  <div class="link back"><svg class="icon " aria-hidden="true"><use href="#icon-back"></use></svg>This week</div>
+  <div class="lineup"><h3>Today’s food</h3></div><p class="meta subhead">Tue, Dec 1</p>
+  <section class="active-target" aria-labelledby="calorie-target">
+    <p id="calorie-target" class="meta">Today’s target</p>
+    <div class="lineup"><span class="target-kcal num">2,350 kcal</span><span class="link">Change</span></div>
+    <p class="body-small target-why">Suggested from your recent weight trend.</p>
+    <p class="edge-note">Your number. Next call reads your weight from here.</p>
+    <span class="link reset">Back to suggested</span>
+  </section>
+  <section class="food-totals" aria-labelledby="food-left">
+    <h4 id="food-left">Food left</h4>
+    <p class="num left-amount">1,440 <small>kcal</small></p>
+    <div class="track" aria-hidden="true"><span class="fill" style="--share:39%"></span></div>
+    <p class="meta range">Range 1,390–1,490 kcal</p>
+  </section>
+</div>
+<span class="home" aria-hidden="true"></span>
+</div>
+<p class="note">Hedef, kararla aynı yerde; motorun<br>neden bu sayıyı verdiği yanında.<br>Sayı değişince kenar notu görünür.</p>
+</article>
+</div>
+<aside class="warning-example" aria-labelledby="warning-title">
+<h2 id="warning-title">BMR altı uyarısı</h2>
+<div lang="en" class="warning-copy">
+  <p><svg class="icon " aria-hidden="true"><use href="#icon-warning"></use></svg><span>1,300 kcal is below what your body uses at rest (about 1,650).<br>You can keep it; the coach's own calls won't go below 1,650.</span></p>
+  <div class="warning-actions"><span class="link">Keep 1,300</span><span class="pill">Use 1,650</span></div>
+</div>
+</aside>
+</main>
+</body>
+</html>

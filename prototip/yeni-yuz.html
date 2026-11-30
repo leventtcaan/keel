@@ -1250,7 +1250,7 @@ const SCREENS = {
     </div>` },
 
   // 40 -> 68 (29 Eki, ADR-089, prototip/yeniden-yapim.html bölüm 11): hero kartındaki tartı sayacı ilk görünümde; en uzun hali (kısa hafta, 19 kelime) + başlık + sayı + buton + tarih.
-  home: { n: 'Bu hafta', t: 81, scen: true, tabs: true, r: () => {
+  home: { n: 'Bu hafta', t: 85, scen: true, tabs: true, r: () => {
     const mv = moves(), w1 = S.week2 && d1() ? week1Call() : null;
     const hero = w1 ? `
       <section class="block" aria-label="This week's call">
@@ -1288,7 +1288,7 @@ const SCREENS = {
     ${fl ? `<button class="food" type="button" data-go="meal"><span class="fk"><span>${fl[0]}</span><b class="tnum">${fl[1]}</b></span><span class="plusmini">${I.meal(18)} Log</span></button>` : lockLine()}`;
   } },
 
-  'home-mon': { n: 'Bu hafta · pazartesi sabahı', t: 40, tabs: true, r: () => `<header class="top"><h1 class="title">This week</h1><button class="iconbtn surf" type="button" data-go="settings" aria-label="Settings">${I.gear(22)}</button></header>
+  'home-mon': { n: 'Bu hafta · pazartesi sabahı', t: 44, tabs: true, r: () => `<header class="top"><h1 class="title">This week</h1><button class="iconbtn surf" type="button" data-go="settings" aria-label="Settings">${I.gear(22)}</button></header>
     ${weekStrip('mon')}
     <section class="block" aria-label="Your call is ready">
       <div class="meta"><span>Monday</span><span>Week 13</span></div>
