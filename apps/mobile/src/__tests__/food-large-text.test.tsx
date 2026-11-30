@@ -89,5 +89,7 @@ describe('at the largest text sizes', () => {
   test("an empty meal's name and its word wrap instead of squeezing", async () => {
     await show();
     expect(flat('empty-BREAKFAST').flexWrap).toBe('wrap');
+    // The name grows (flex 1) on an ordinary row; a wrap breaks by the basis, so the name must have a line of its own (review).
+    expect(flat('empty-name-BREAKFAST').flexBasis).toBe('100%');
   });
 });
