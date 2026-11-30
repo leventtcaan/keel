@@ -115,7 +115,7 @@ class TelemetryController {
         Instant now = clock.instant();
         // Cleaned again here (ADR-230 #4): the phone's cleaning is not trusted to have run.
         store.errors(account, now, batch.appVersion(), batch.osVersion(), errors.stream().filter(error -> inWindow(error.at(), now))
-                .map(error -> new ClientError(error.at(), error.fatal(), ClientText.message(error.name(), MAX_NAME),
+                .map(error -> new ClientError(error.at(), error.fatal(), ClientText.name(error.name()),
                         ClientText.message(error.message(), MAX_MESSAGE),
                         error.frames().stream().map(frame -> ClientText.frame(frame, MAX_FRAME)).filter(frame -> !frame.isEmpty()).toList(),
                         error.screen()))

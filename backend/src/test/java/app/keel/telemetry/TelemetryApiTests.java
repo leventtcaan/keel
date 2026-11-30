@@ -134,7 +134,7 @@ class TelemetryApiTests {
         Map<String, Object> row = jdbc.sql("select fatal, error_name, message, array_to_string(frames, '|') as frames, screen from telemetry.client_error where account_id = :account")
                 .param("account", account.value()).query().singleRow();
         assertThat(row).containsEntry("fatal", true).containsEntry("error_name", "TypeError").containsEntry("screen", "/(tabs)/food")
-                .containsEntry("message", "Cannot read … of undefined for … at #.# kg, mail")
+                .containsEntry("message", "Cannot read … of undefined for … at #.# …")
                 .containsEntry("frames", "at render (main.jsbundle:1:48211)");
     }
 

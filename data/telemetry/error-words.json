@@ -1,0 +1,19 @@
+{
+  "about": "The words a caught error's message may keep (ADR-230 #4, V3). A message is cut to its shape: a word on this list or a code identifier (a dotted name, camelCase, PascalCase with two humps) stays, any other word becomes '…', so nothing a person typed reaches the server. The server (app.keel.telemetry.ClientText) and the phone (apps/mobile/src/telemetry/clean.ts) read this same file. Lower case; compared ignoring case.",
+  "words": [
+    "a", "about", "abort", "aborted", "access", "after", "already", "an", "and", "argument", "arguments", "array", "as", "assign",
+    "at", "attempt", "attempted", "bad", "be", "before", "boolean", "bound", "but", "call", "callback", "called", "can", "cannot",
+    "change", "child", "children", "circular", "class", "component", "components", "connection", "constant", "constructor",
+    "could", "cyclic", "data", "date", "decode", "defined", "denied", "depth", "did", "does", "element", "empty", "end",
+    "error", "exceeded", "expected", "failed", "false", "fetch", "file", "for", "found", "from", "function", "got", "has",
+    "have", "hook", "hooks", "in", "index", "initialization", "initialized", "input", "instance", "invalid", "is",
+    "it", "item", "iterable", "json", "key", "keys", "length", "limit", "load", "loaded", "lookup", "map", "match",
+    "maximum", "memory", "method", "missing", "module", "more", "must", "native", "near", "nested", "network", "no", "non",
+    "not", "null", "number", "object", "of", "on", "only", "or", "out", "parse", "position", "promise", "properties",
+    "property", "range", "read", "reading", "received", "reference", "rejected", "rejection", "render", "rendered",
+    "request", "required", "resolve", "response", "result", "returned", "route", "screen", "set", "setting", "size",
+    "stack", "state", "status", "string", "symbol", "syntax", "than", "the", "this", "time", "timed", "timeout", "to",
+    "token", "too", "true", "type", "unable", "undefined", "unexpected", "unhandled", "unknown", "unmounted", "update",
+    "use", "used", "value", "variable", "was", "when", "while", "with", "within", "without", "write", "writing", "wrong"
+  ]
+}
