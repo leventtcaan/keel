@@ -330,13 +330,13 @@
       "planned": "planlandı",
       "today": "bugün",
       "letter": {
-        "MONDAY": "P",
-        "TUESDAY": "S",
-        "WEDNESDAY": "Ç",
-        "THURSDAY": "P",
-        "FRIDAY": "C",
-        "SATURDAY": "C",
-        "SUNDAY": "P"
+        "MONDAY": "Pt",
+        "TUESDAY": "Sa",
+        "WEDNESDAY": "Ça",
+        "THURSDAY": "Pe",
+        "FRIDAY": "Cu",
+        "SATURDAY": "Ct",
+        "SUNDAY": "Pz"
       }
     },
     "hero": {

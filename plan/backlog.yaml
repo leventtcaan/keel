@@ -7482,3 +7482,35 @@ tasks:
       - "En büyük metinde Yemek ekranları sararak dizilir, kesik ya da harf harf bölünmüş yazı yok (simülatör)"
     tests: ["jest", "gradle", "simülatör"]
     refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md"]
+
+  - id: K-1313
+    title: "Haftanın günleri tek satır: yedi eşit hücre, seçili halkalı ve noktalı, büyük yazıda tek harf (program düzenleyici, kontrol günü)"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: doing
+    depends_on: []
+    why: "ADR-111 #3 (Levent, 30 Kas: gün çipleri güçsüz, Sun ikinci satıra düşüyor)"
+    acceptance:
+      - "Yedi hücre tek satır, eşit, 44 pt; seçili renkten başka işaretle (halka, nokta); VoiceOver tam gün adı (test)"
+      - "Büyük yazıda tek harf, metin kesilmez ve küçültülmez (test)"
+      - "Program düzenleyici ve kontrol günü bu satırı kullanır (test)"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-111-bu-hafta-kahraman-ve-gun-satiri.md"]
+
+  - id: K-1314
+    title: "Bu hafta: karar kartı kahraman, tartı ve hayat araya girdi karo; büyük yazıda karolar ve hareketler sarar"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: doing
+    depends_on: []
+    why: "ADR-111 #1, #2, #4 (Levent, 30 Kas: karar kartı etkisiz, dipte iki zayıf bağlantı)"
+    acceptance:
+      - "Kahraman kendi zemininde, This week's call etiketiyle, büyük serifte (test)"
+      - "İki eylem yan yana karo, ikonlu, liste satırı yüksekliği; büyük yazıda alt alta ve sayfanın içinde (test, simülatör)"
+      - "İlk ekran kelime bütçesi 81 (test)"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-111-bu-hafta-kahraman-ve-gun-satiri.md"]
