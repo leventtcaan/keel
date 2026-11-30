@@ -56,6 +56,52 @@
     "offline": "Bağlantı yok. Giriş için gerekli, yalnız bu seferlik.",
     "unavailable": "Apple ile giriş bu cihazda kullanılamıyor."
   },
+  "cardio": {
+    "kindTitle": "Ne yaptın",
+    "talkTitle": "Konuşma testi",
+    "kind": {
+      "BIKE": "Bisiklet",
+      "WALK": "Yürüyüş",
+      "WALK_OUTSIDE": "Dışarıda yürüyüş",
+      "ROWER": "Kürek",
+      "STAIRS": "Merdiven",
+      "CROSS_TRAINER": "Eliptik",
+      "OTHER": "Başka bir şey"
+    },
+    "effort": {
+      "FULL_SENTENCES": "Uzun cümleler",
+      "SHORT_SENTENCES": "Kısa cümleler",
+      "FEW_WORDS": "Birkaç kelime"
+    },
+    "effortPace": "Tempo bu",
+    "effortEasy": "Kolay",
+    "effortHard": "Zor",
+    "effortLabel": "{effort}, {note}",
+    "effortNote": {
+      "slower": "Bir dahakine biraz daha yavaş: tempo kısa cümleler.",
+      "brisker": "Bir dahakine biraz daha canlı: tempo kısa cümleler."
+    },
+    "sheetTitle": "Kardiyo",
+    "sheetAfter": "Bugün, ağırlıktan sonra",
+    "sheetEasyDay": "Bugün, hafif gün",
+    "sheetExtra": "Bugün, planın üstüne",
+    "noMachine": "Eğim ya da hız ayarı yok: her makinede tempoyu konuşma testi söyler.",
+    "save": "{minutes} dk kaydet",
+    "turnOff": "Kardiyoyu kapat",
+    "offAsk": "Kardiyo kapansın mı?",
+    "offBody": "Bundan sonra kardiyo planlanmaz. Haftanın kararı tartı eğilimini okumaya devam eder, adımların da sayılır. Ayarlar, Kardiyo'dan yeniden açılır.",
+    "offConfirm": "Kapat",
+    "offKeep": "Kardiyo kalsın",
+    "offFailed": "Kardiyo kapatılamadı. Yeniden dene.",
+    "offOffline": "Bağlantı yok. Kardiyoyu kapatmak için gerekiyor.",
+    "loggedKind": "{kind} kaydedildi: {minutes} dk.",
+    "weekCount": "Bu hafta {done}/{of}.",
+    "change": "Değiştir",
+    "changeLabel": "Bugünün kardiyosunu değiştir",
+    "extraAsk": "Bugün kardiyo yaptın mı?",
+    "extraLog": "Kaydet",
+    "extraLabel": "Bugün için kardiyo kaydet"
+  },
   "cardioLog": {
     "fromHealth": "Apple Health'ten",
     "undo": "Geri al",
@@ -746,7 +792,7 @@
     "cardioOffDay": "Hafif gün",
     "cardioDone": "Bitti",
     "cardioDoneLabel": "Kardiyoyu bitti işaretle, {minutes} dk",
-    "cardioGoes": "Bu haftanın kardiyosuna sayılır. Yemeğin ve haftanın kararı olduğu gibi kalır.",
+    "cardioGoes": "Bu haftanın kardiyosuna sayılır. Haftanın kararı tartı eğilimini okur; kardiyo yemeğine eklenmez.",
     "change": "Değiştir",
     "changeLabel": "Bugünkü antrenmanı değiştir",
     "continueWorkout": "Antrenmana devam et",

@@ -56,6 +56,52 @@
     "offline": "No connection. Sign-in needs one, just this once.",
     "unavailable": "Sign in with Apple isn't available on this device."
   },
+  "cardio": {
+    "kindTitle": "What you did",
+    "talkTitle": "Talk test",
+    "kind": {
+      "BIKE": "Bike",
+      "WALK": "Walk",
+      "WALK_OUTSIDE": "Walk outside",
+      "ROWER": "Rower",
+      "STAIRS": "Stairs",
+      "CROSS_TRAINER": "Elliptical",
+      "OTHER": "Something else"
+    },
+    "effort": {
+      "FULL_SENTENCES": "Full sentences",
+      "SHORT_SENTENCES": "Short sentences",
+      "FEW_WORDS": "A few words"
+    },
+    "effortPace": "The pace",
+    "effortEasy": "Easy",
+    "effortHard": "Hard",
+    "effortLabel": "{effort}, {note}",
+    "effortNote": {
+      "slower": "Next time a little slower: short sentences is the pace.",
+      "brisker": "Next time a little brisker: short sentences is the pace."
+    },
+    "sheetTitle": "Cardio",
+    "sheetAfter": "Today, after your weights",
+    "sheetEasyDay": "Today, an easy day",
+    "sheetExtra": "Today, on top of your plan",
+    "noMachine": "No incline or speed to set: on any machine, the talk test is the pace.",
+    "save": "Save {minutes} min",
+    "turnOff": "Turn off cardio",
+    "offAsk": "Turn off cardio?",
+    "offBody": "No cardio is planned from now on. The week's call keeps reading your weight trend, and your steps still count. Settings, Cardio turns it back on.",
+    "offConfirm": "Turn off",
+    "offKeep": "Keep cardio",
+    "offFailed": "Cardio couldn't be turned off. Try again.",
+    "offOffline": "No connection. Turning cardio off needs one.",
+    "loggedKind": "{kind} logged: {minutes} min.",
+    "weekCount": "{done} of {of} this week.",
+    "change": "Change",
+    "changeLabel": "Change today's cardio",
+    "extraAsk": "Did some cardio today?",
+    "extraLog": "Log it",
+    "extraLabel": "Log a cardio session for today"
+  },
   "cardioLog": {
     "fromHealth": "From Apple Health",
     "undo": "Undo",
@@ -607,7 +653,7 @@
     "cardioOffDay": "Easy day",
     "cardioDone": "Done",
     "cardioDoneLabel": "Mark cardio done, {minutes} min",
-    "cardioGoes": "Counts in this week's cardio. Your food and the week's call stay as they are.",
+    "cardioGoes": "Counts in this week's cardio. The week's call reads your weight trend, so cardio isn't added to your food.",
     "change": "Change",
     "changeLabel": "Change today's session",
     "continueWorkout": "Continue workout",

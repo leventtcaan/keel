@@ -1083,6 +1083,7 @@
       "task": "K-970",
       "file": "src/app/(tabs)/train.tsx",
       "keys": [
+        "cardio.change",
         "screens.train.title",
         "editProgram.edit",
         "train.head",
@@ -1111,6 +1112,12 @@
         { "what": "the two other sessions' move counts, each under its name (4 moves)", "words": 2 }
       ],
       "notFirstView": [
+        "cardio.changeLabel",
+        "cardio.loggedKind",
+        "cardio.weekCount",
+        "cardio.extraAsk",
+        "cardio.extraLog",
+        "cardio.extraLabel",
         "train.cardioOffDay",
         "train.cardioOptional",
         "train.cardioDoneLabel",

@@ -12,7 +12,7 @@ import { tokens } from '@/theme/tokens';
 import { type UnitSystem, formatLoad } from '@/units/units';
 
 import { estimatedMinutes, lastTodayLine } from './beforeWorkout';
-import { CardioRow } from './CardioRow';
+import { CardioExtra, CardioRow } from './CardioRow';
 import { MoveThumb } from './MoveThumb';
 import { OpenElsewhere } from './OpenElsewhere';
 import { dayName, exerciseName, rackNote } from './program';
@@ -228,8 +228,9 @@ function Body({ program, today, date, kind, stale, finishedDay, movedAway, moves
         );
       })}
       {more}
-      {/* Today's cardio, one flow Plan / Done (K-1274): on a lifting day and on an easy day, not in a week off. */}
-      {restWeek ? null : <CardioRow program={program} kept={kept} records={records} date={date} short={short} onChanged={onReload} />}
+      {/* Today's cardio, the workout's last move (ADR-200 #6): planned, or an extra session on any other day; not in a week off. */}
+      {restWeek ? null : <CardioRow program={program} kept={kept} records={records} date={date} short={short} onChanged={onReload} onOpen={sheet} />}
+      {restWeek ? null : <CardioExtra program={program} kept={kept} records={records} date={date} onChanged={onReload} onOpen={sheet} />}
     </View>
   );
 }
