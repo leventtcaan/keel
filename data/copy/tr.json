@@ -548,6 +548,13 @@
       "change": "Ne değişiyor"
     },
     "gotIt": "Anladım",
+    "help": {
+      "question": "Bu karar işe yaradı mı?",
+      "helped": "İşe yaradı",
+      "notSure": "Emin değilim",
+      "didNotHelp": "Yaramadı",
+      "thanks": "Teşekkürler, not aldık."
+    },
     "practice": {
       "title": "Uygulamada",
       "food": "Beslenme",
@@ -2092,6 +2099,20 @@
       "sheetFailed": "Apple Health açılmadı. Tekrar dene ya da şimdilik boş bırak.",
       "failed": "Seçimin kaydedilemedi. Bağlantını kontrol edip tekrar dene."
     }
+  },
+  "feedback": {
+    "title": "Geri bildirim gönder",
+    "label": "Bize söylemek istediğin ne var?",
+    "limit": "{count} / {max}",
+    "sentTitle": "Mesajınla birlikte giden bilgiler",
+    "app": "Uygulama sürümü {version}",
+    "os": "iOS sürümü {version}",
+    "device": "Cihaz {model}",
+    "private": "Gizli kalmasını istediğin şeyleri yazma.",
+    "send": "Gönder",
+    "thanks": "Teşekkürler. Her mesajı okuyoruz.",
+    "offline": "Gönderilemedi: bağlantı yok. Mesajın burada duruyor. Biraz sonra tekrar dene.",
+    "failed": "Gönderilemedi. Mesajın burada duruyor. Biraz sonra tekrar dene."
   },
   "waist": {
     "title": "Belin",
@@ -4618,6 +4639,13 @@
     "rate": {
       "row": "Uygulamayı puanla",
       "hint": "App Store'u açar"
+    },
+    "feedback": {
+      "row": "Geri bildirim gönder"
+    },
+    "telemetry": {
+      "label": "Kullanım ve hata raporlarını paylaş",
+      "hint": "Neleri kullandığının sayıları ve hatalar, yalnızca kendi sunucumuza gider. Kaydettiklerin asla gönderilmez."
     },
     "subscription": {
       "title": "Abonelik",
