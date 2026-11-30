@@ -7116,7 +7116,7 @@ tasks:
     module: training
     type: feature
     size: M
-    status: doing
+    status: done
     depends_on: []
     why: "ADR-180 #1-#3: Levent'in programındaki cable crunch tanınmadı; katalog 40 hareketti, karın kası yoktu"
     acceptance:
@@ -7133,7 +7133,7 @@ tasks:
     module: training
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: []
     why: "ADR-180 #5: elle eklenen hareket Gelişim'e girmedi; ADR-035 Ek 1 motoru kendi hareketinden uzak tutuyordu, eksik olan kas (bölge) idi"
     acceptance:
@@ -7149,7 +7149,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: [K-1380, K-1381]
     why: "ADR-180 #4: 'tek eklem mi?' gibi sorular, nereden geldiği belli olmayan 3 set, sorulmayan sıra (Levent: 'onun yerine düşün')"
     acceptance:
