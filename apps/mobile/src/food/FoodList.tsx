@@ -93,7 +93,7 @@ function FoodRow({ row, first }: { row: FoodRowData; first: boolean }) {
       </Pressable>
     );
   return (
-    <View style={styles.row}>
+    <View key={stacked ? 'stacked' : 'row'} style={styles.row}>
       {first ? null : <View style={[styles.line, { backgroundColor: color.line }]} />}
       <Pressable testID={row.testID} accessibilityRole="button" accessibilityLabel={row.openLabel} onPress={row.onOpen} style={[styles.main, stacked && styles.mainStacked]}>
         <View style={styles.texts}>
