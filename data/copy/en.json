@@ -4587,7 +4587,7 @@
       "unread": "Couldn't load"
     },
     "rest": {
-      "title": "Rest between sets",
+      "title": "Rest",
       "recommended": "Recommended",
       "custom": "Your own",
       "recommendedNote": "{band}. The timer counts down to the short end and says when you are past the long end.",
