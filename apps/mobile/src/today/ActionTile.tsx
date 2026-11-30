@@ -1,6 +1,8 @@
 import type { SFSymbol } from 'expo-symbols';
 import { SymbolView } from 'expo-symbols';
-import { Pressable, StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+
+import { Text } from '@/components/Text';
 
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
