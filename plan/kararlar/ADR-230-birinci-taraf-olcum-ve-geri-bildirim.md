@@ -34,7 +34,7 @@ olan ve olmayan) · 4. hafta tutma · kararın işe yarayıp yaramadığı · ku
 - **Olaylardan:** onboarding adım kaybı, paywall kaynağı, özellik kullanımı (kişi ve sayı), arama gecikmesi p50/p95 ve başarısızlık oranı, hata
   sayısı sürüm sürüm, kararın sorusu (işe yaradı / emin değilim / yaramadı; planı değiştiren ve değiştirmeyen karar ayrı).
 
-## Karar
+## Karar maddeleri
 1. **Birinci taraf, kendi sunucumuz.** Telefon olayı, hatayı ve geri bildirimi yalnız `api.getlure.xyz`'e gönderir. Üçüncü taraf analitik,
    çökme ya da geri bildirim SDK'sı **yok** (V2; seçenekler `KARAR-NOTU`'nda Levent'e). Yeni dış bağlantı yok (EgressRuleTests değişmez).
 2. **Kimlik: hesabın rastgele UUID'si (takma kimlik).** Ad, e-posta, Apple kimliği, IP, cihaz kimliği saklanmaz. Ayrı bir "kurulum kimliği"
