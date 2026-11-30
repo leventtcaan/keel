@@ -13,5 +13,6 @@ export const healthParams = {
   weightImportDays: param<number>('health_weight_import_days'),
   chartDays: param<number>('weigh_in_chart_days'),
   historyDays: param<number>('weigh_in_history_days'),
+  listDays: param<number>('weigh_in_list_days'),
   activityReadDays: param<number>('health_activity_read_days'),
 };

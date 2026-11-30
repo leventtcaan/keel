@@ -1279,6 +1279,7 @@
         "progress.weight.after"
       ],
       "notFirstView": [
+        "weighIns.title",
         "progress.calls.rowLabelLocked",
         "lockedCall.ledger",
         "progress.failed",

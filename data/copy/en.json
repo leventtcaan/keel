@@ -1836,6 +1836,29 @@
     },
     "earlyNote": "The line is settling."
   },
+  "weighIns": {
+    "title": "Your weigh-ins",
+    "note": "Tap one you typed to put it right. One from Apple Health can be deleted here.",
+    "loading": "Reading your weigh-ins",
+    "unread": "Couldn't read your weigh-ins. Check your connection.",
+    "retry": "Try again",
+    "none": "No weigh-ins in these days.",
+    "earlier": "Earlier",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "keep": "Keep it",
+    "deleteAsk": "Delete this weigh-in?",
+    "deleteBody": "{weight} on {date}. It leaves your trend and your weekly call.",
+    "failed": "Couldn't change it. Check your connection and try again.",
+    "editHint": "Opens it to put the weight right",
+    "deleteHint": "Asks before deleting it",
+    "source": {
+      "APPLE_HEALTH": "From Apple Health",
+      "IMPORT": "Brought in from Apple Health",
+      "MANUAL": "Typed"
+    }
+  },
   "ledger": {
     "title": "Your calls",
     "intro": "Every weekly call so far, newest first, with what your trend did after it.",

@@ -274,7 +274,10 @@ describe('a chapter page', () => {
     const targets = screen.getByRole('button', { name: t('dailyTargets.title') });
     expect(within(reads).queryByRole('button', { name: t('dailyTargets.title') })).toBeNull();
     expect(targets).toBeTruthy();
-    expect(screen.getAllByRole('button')).toHaveLength(6);
+    // And every weigh-in, the first one too, to put right (ADR-150 #4), outside it as well.
+    expect(within(reads).queryByRole('button', { name: t('weighIns.title') })).toBeNull();
+    expect(screen.getByRole('button', { name: t('weighIns.title') })).toBeTruthy();
+    expect(screen.getAllByRole('button')).toHaveLength(7);
   });
 
   test('every row Settings had is on one of the pages', async () => {
