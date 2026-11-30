@@ -217,6 +217,13 @@ export default function PlanScreen() {
       {cardioButton}
       {cardioLine}
     </View>
+  ) : program.cardioStepsCover !== undefined ? (
+    <PlanFact
+      testID="plan-fact"
+      label={t('onboarding.plan.cardio')}
+      value={t('cardio.stepsCoverValue')}
+      note={t('cardio.stepsCoverNote', { steps: formatNumber(program.cardioStepsCover) })}
+    />
   ) : cardio === undefined || cardio.sessionsPerWeek === 0 ? null : (
     <View>
       <Pressable accessibilityRole="button" accessibilityLabel={t('cardio.changePlanLabel', { dose: cardioDose, note: cardioNote })} onPress={askNoCardio} style={styles.cardioRow}>

@@ -10,12 +10,15 @@ import { Alert } from 'react-native';
 import CardioLogScreen from '@/app/cardio-log';
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
+import { formatNumber } from '@/copy/format';
 import type { LocalRecord } from '@/sync/store';
 import { ThemeProvider } from '@/theme/theme';
 import { CARDIO_KINDS, cardioOff, effortNote, startingKind, weekCount } from '@/train/cardioKinds';
 import { CardioChoices, type CardioPick } from '@/train/CardioChoices';
 import { CardioExtra, CardioRow } from '@/train/CardioRow';
+import { CardioEditor } from '@/train/CardioEditor';
 import { CardioStep } from '@/train/CardioStep';
+import { cardioLine } from '@/train/programLines';
 
 type Schemas = components['schemas'];
 
@@ -278,5 +281,60 @@ describe("the workout's last step", () => {
     await themed(<CardioChoices pick={pick} onChange={onChange} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Stairs' }));
     expect(onChange).toHaveBeenCalledWith({ ...pick, kind: 'STAIRS' });
+  });
+});
+
+describe('steps that cover a gaining week (ADR-200 #1, G2 K-42)', () => {
+  const covered: Schemas['Program'] = { id: 'p', source: 'GENERATED', days: [], cardioStepsCover: 8450 };
+
+  test('the cardio row says the steps cover it, with the average, and a session can still be logged', async () => {
+    await themed(<CardioExtra program={covered} kept={false} records={[]} date={DAY} onChanged={jest.fn()} />);
+    await settle();
+    expect(screen.getByText(t('cardio.stepsCover', { steps: formatNumber(8450) }))).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: t('cardio.extraLabel') })).toBeOnTheScreen();
+  });
+
+  test('a copy kept offline does not show the steps (a consent withdrawn since must not keep them on screen)', async () => {
+    await themed(<CardioExtra program={covered} kept records={[]} date={DAY} onChanged={jest.fn()} />);
+    await settle();
+    expect(screen.queryByText(t('cardio.stepsCover', { steps: formatNumber(8450) }))).toBeNull();
+    expect(screen.getByText(t('cardio.extraAsk'))).toBeOnTheScreen();
+  });
+
+  test('the server keeps what was logged in a covered week: no plan, today logged, the row shows it', async () => {
+    const week = { ...covered, cardio: cardio({ sessionsPerWeek: 0, sessions: [], loggedToday: { id: 's', clientId: 'c', day: DAY, minutes: 20, source: 'MANUAL' as const, kind: 'BIKE' as const } }) };
+    await themed(<CardioExtra program={week} kept={false} records={[]} date={DAY} onChanged={jest.fn()} />);
+    await settle();
+    expect(screen.getByText(t('cardio.loggedKind', { kind: 'Bike', minutes: 20 }))).toBeOnTheScreen();
+  });
+
+  test('Settings can keep cardio off for good, apart from what the steps say now', async () => {
+    const onSave = jest.fn();
+    await themed(<CardioEditor program={covered} lifts={['MONDAY']} busy={false} onSave={onSave} onCoach={jest.fn()} />);
+    await press(t('cardio.keepOff'));
+    expect(onSave).toHaveBeenCalledWith({ minutes: expect.any(Number), sessions: [] });
+  });
+
+  test('Settings names it, not "Off"', () => {
+    expect(cardioLine(covered)).toBe(t('cardio.stepsCoverValue'));
+    expect(cardioLine(programOf(undefined))).toBe(t('editProgram.cardio.off'));
+  });
+
+  test('switched on in Settings, the days are picked there: there is no default to go back to', async () => {
+    const onCoach = jest.fn();
+    const onSave = jest.fn();
+    await themed(<CardioEditor program={covered} lifts={['MONDAY', 'WEDNESDAY', 'FRIDAY']} busy={false} onSave={onSave} onCoach={onCoach} />);
+    await fireEvent(screen.getByRole('switch'), 'valueChange', true);
+    await settle();
+    expect(onCoach).not.toHaveBeenCalled();
+    await press(t('programEditor.weekdayName.MONDAY'));
+    await press(t('editProgram.cardio.save'));
+    expect(onSave).toHaveBeenCalledWith({ minutes: expect.any(Number), sessions: [{ weekday: 'MONDAY', place: 'AFTER_LIFT' }] });
+  });
+});
+
+describe("the workout's last step names what was logged", () => {
+  test('with a kind: "Bike, 30 min logged."', () => {
+    expect(t('cardio.loggedKind', { kind: t('cardio.kind.BIKE'), minutes: 30 })).toBe('Bike, 30 min logged.');
   });
 });

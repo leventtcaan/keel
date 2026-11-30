@@ -7,6 +7,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 
 /**
@@ -71,7 +72,17 @@ public record CardioPrescription(CardioOrigin origin, int minutes, List<CardioSe
      */
     public static Optional<CardioPrescription> forWeek(Phase phase, Set<DayOfWeek> trainingDays, Optional<ActivityLevel> activity,
             Optional<CardioPrescription> userSet, Parameters parameters) {
+        return forWeek(phase, trainingDays, activity, userSet, List.of(), parameters);
+    }
+
+    /**
+     * As above, with the steps of the days before today ({@code recentSteps}, one count a day that has one): a gaining week
+     * whose steps cover it ({@link #stepsCover}) has no default cardio (ADR-200 #1, G2 K-42). The user's own is kept as it is.
+     */
+    public static Optional<CardioPrescription> forWeek(Phase phase, Set<DayOfWeek> trainingDays, Optional<ActivityLevel> activity,
+            Optional<CardioPrescription> userSet, List<Integer> recentSteps, Parameters parameters) {
         Objects.requireNonNull(phase, "phase");
+        Objects.requireNonNull(recentSteps, "recentSteps");
         Objects.requireNonNull(activity, "activity");
         Objects.requireNonNull(parameters, "parameters");
         if (userSet.isPresent()) {
@@ -81,6 +92,9 @@ public record CardioPrescription(CardioOrigin origin, int minutes, List<CardioSe
             return userSet;
         }
         if (activity.equals(Optional.of(ActivityLevel.VERY_ACTIVE)) && parameters.flag(ParameterKey.CARDIO_NONE_VERY_ACTIVE)) {
+            return Optional.empty();
+        }
+        if (stepsCover(phase, recentSteps, parameters).isPresent()) {
             return Optional.empty();
         }
         EnumSet<DayOfWeek> training = EnumSet.noneOf(DayOfWeek.class);
@@ -121,6 +135,21 @@ public record CardioPrescription(CardioOrigin origin, int minutes, List<CardioSe
             reasons.add(OFF_DAY);
         }
         return Optional.of(new CardioPrescription(CardioOrigin.GENERATED, minutes, sessions, reasons));
+    }
+
+    /**
+     * The steps cover a gaining week's cardio (ADR-200 #1; G2 K-42: in a bulk, under 5,000-7,000 steps a day, 2-3 days of
+     * cardio are added, so at the band's top they are not): with at least cardio_steps_min_days days of steps, their average
+     * (rounded down) when it is cardio_build_steps_enough or more. A fat-loss week never: K-42's 10,000 exception is for
+     * someone happy with their body fat. Empty otherwise.
+     */
+    public static OptionalInt stepsCover(Phase phase, List<Integer> recentSteps, Parameters parameters) {
+        if (phase != Phase.BULK || recentSteps.size() < parameters.wholeNumber(ParameterKey.CARDIO_STEPS_MIN_DAYS)) {
+            return OptionalInt.empty();
+        }
+        long total = recentSteps.stream().mapToLong(Integer::longValue).sum();
+        int average = (int) (total / recentSteps.size());
+        return average >= parameters.wholeNumber(ParameterKey.CARDIO_BUILD_STEPS_ENOUGH) ? OptionalInt.of(average) : OptionalInt.empty();
     }
 
     /** Whether an after-lifting session runs past cardio_after_lift_max_minutes (G2 K-35): an info line, never a block. */

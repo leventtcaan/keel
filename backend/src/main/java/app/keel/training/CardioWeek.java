@@ -3,8 +3,10 @@ package app.keel.training;
 import app.keel.engine.ActivityLevel;
 import app.keel.engine.CardioPrescription;
 import app.keel.engine.Consistency;
+import app.keel.engine.ParameterKey;
 import app.keel.engine.Parameters;
 import app.keel.engine.Phase;
+import app.keel.shared.AccountId;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
@@ -32,11 +34,30 @@ final class CardioWeek {
 
     /**
      * The user's own if they set one, whatever the phase and the days (ADR-074 #4: the engine never overwrites it), else
-     * the engine's default for the phase in force (#1); none without a phase.
+     * the engine's default for the phase in force (#1), which a gaining week's steps can leave out (ADR-200 #1); none without
+     * a phase.
      */
     static Optional<CardioPrescription> prescription(Optional<CardioPrescription> userSet, Optional<Phase> phase, Set<DayOfWeek> trainingDays,
             Optional<ActivityLevel> activity, Parameters parameters) {
-        return userSet.or(() -> phase.flatMap(inForce -> CardioPrescription.forWeek(inForce, trainingDays, activity, Optional.empty(), parameters)));
+        return prescription(userSet, phase, trainingDays, activity, List.of(), parameters);
+    }
+
+    static Optional<CardioPrescription> prescription(Optional<CardioPrescription> userSet, Optional<Phase> phase, Set<DayOfWeek> trainingDays,
+            Optional<ActivityLevel> activity, List<Integer> recentSteps, Parameters parameters) {
+        return userSet.or(() -> phase.flatMap(inForce -> CardioPrescription.forWeek(inForce, trainingDays, activity, Optional.empty(), recentSteps,
+                parameters)));
+    }
+
+    /**
+     * The steps the default reads (ADR-200 #1): only for a gaining phase with no cardio of the user's own, and only when
+     * decision provides them; else none, which changes nothing.
+     */
+    static List<Integer> stepsFor(Optional<CardioPrescription> userSet, Optional<Phase> phase, Optional<RecentSteps> steps, AccountId account,
+            LocalDate today, Parameters parameters) {
+        if (userSet.isPresent() || !phase.equals(Optional.of(Phase.BULK)) || steps.isEmpty()) {
+            return List.of();
+        }
+        return steps.get().before(account, today, parameters.wholeNumber(ParameterKey.CARDIO_STEPS_WINDOW_DAYS));
     }
 
     /** The Monday the week of {@code today} begins on: the weeks the weekly consistency counts (Consistency.WEEK_STARTS_ON). */

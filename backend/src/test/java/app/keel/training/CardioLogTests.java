@@ -66,6 +66,52 @@ class CardioLogTests {
     }
 
     @Test
+    void aGainingPhaseWhoseStepsCoverItHasNoDefaultCardioAndSaysTheAverage() throws Exception {
+        // ADR-200 #1, G2 K-42: the days before today, at the line and over it; today's own count is not read (it is not over).
+        AccountId account = withAProgram("BUILD_MUSCLE", "ACTIVE", MON_WED_FRI);
+        consent(account);
+        int minDays = engine("cardio_steps_min_days");
+        int enough = engine("cardio_build_steps_enough");
+        for (int back = 1; back <= minDays; back++) {
+            steps(account, TODAY.minusDays(back), enough + 1000);
+        }
+        steps(account, TODAY, 0);
+        MvcTestResult typed = log(account, UUID.randomUUID(), TODAY, "MANUAL", null);
+
+        Map<String, Object> program = program(account);
+
+        assertThat(program).containsEntry("cardioStepsCover", enough + 1000);
+        // No session planned, but what was logged today stays (it can be undone) and the week counts it.
+        assertThat(map(program.get("cardio"))).containsEntry("source", "GENERATED").containsEntry("sessionsPerWeek", 0)
+                .containsEntry("sessions", List.of()).containsEntry("doneThisWeek", 1).containsEntry("loggedToday", map(typed));
+    }
+
+    @Test
+    void stepsUnderTheLineTooFewDaysAFatLossPhaseOrNoConsentKeepTheDefault() throws Exception {
+        int minDays = engine("cardio_steps_min_days");
+        int enough = engine("cardio_build_steps_enough");
+        AccountId under = withAProgram("BUILD_MUSCLE", "ACTIVE", MON_WED_FRI);
+        consent(under);
+        AccountId few = withAProgram("BUILD_MUSCLE", "ACTIVE", MON_WED_FRI);
+        consent(few);
+        AccountId cut = withAProgram("LOSE_FAT", "INACTIVE", MON_WED_FRI);
+        consent(cut);
+        for (int back = 1; back <= minDays; back++) {
+            steps(under, TODAY.minusDays(back), enough - 1);
+            steps(cut, TODAY.minusDays(back), enough * 2);
+            if (back < minDays) {
+                steps(few, TODAY.minusDays(back), enough * 2);
+            }
+        }
+        AccountId unconsented = withAProgram("BUILD_MUSCLE", "ACTIVE", MON_WED_FRI);
+
+        for (AccountId account : List.of(under, few, cut, unconsented)) {
+            Map<String, Object> program = program(account);
+            assertThat(program).containsKey("cardio").doesNotContainKey("cardioStepsCover");
+        }
+    }
+
+    @Test
     void thePhaseOfThePlanInForceWinsOverTheGoal() throws Exception {
         // A fat-loss goal whose plan moved to a gaining phase (a hard stop, ADR-020): cardio follows the plan.
         AccountId account = withAProgram("LOSE_FAT", "INACTIVE", MON_WED_FRI);
@@ -456,6 +502,16 @@ class CardioLogTests {
     @SuppressWarnings("unchecked")
     private Map<String, Object> cardio(AccountId account) throws Exception {
         return (Map<String, Object>) program(account).get("cardio");
+    }
+
+    /** A day's steps as Apple Health sends them (health data: the consent must be there for them to be kept). */
+    private void steps(AccountId account, LocalDate day, int count) {
+        MvcTestResult sent = send("PUT", account, "/v1/activity-days", Map.of("day", day.toString(), "steps", count));
+        assertThat(sent.getResponse().getStatus()).as("steps kept or refused without consent").isIn(200, 201, 204, 403);
+    }
+
+    private static int engine(String key) {
+        return app.keel.engine.RepositoryParameters.forSex(app.keel.engine.Sex.MALE).wholeNumber(app.keel.engine.ParameterKey.valueOf(key.toUpperCase()));
     }
 
     private Map<String, Object> program(AccountId account) throws Exception {

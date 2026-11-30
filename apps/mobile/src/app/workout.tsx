@@ -679,7 +679,13 @@ function Session() {
     setUndo({ said, run: () => setCardioChoice(null) });
     announce(said);
   };
-  const cardioSaid = cardioStatus === 'done' ? t('workout.cardio.loggedSaid', { minutes: cardioPick.minutes }) : null;
+  // Said with what it was, when said (ADR-200 #3): "Bike, 30 min logged."
+  const cardioSaid =
+    cardioStatus !== 'done'
+      ? null
+      : cardioPick.kind === undefined
+        ? t('workout.cardio.loggedSaid', { minutes: cardioPick.minutes })
+        : t('cardio.loggedKind', { kind: t(`cardio.kind.${cardioPick.kind}`), minutes: cardioPick.minutes });
   const cardioUndo = !cardioUndoable ? null : (
     <Pressable accessibilityRole="button" accessibilityLabel={t('workout.cardio.undoLabel')} onPress={() => void undoCardio()} disabled={busy} style={styles.link}>
       <Text style={[styles.text, styles.linkText, { color: color.text }]}>{t('workout.undo')}</Text>

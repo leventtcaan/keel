@@ -48,9 +48,26 @@ export function CardioEditor({ program, lifts, busy, onSave, onCoach }: Props) {
   const draft = edited !== null && edited.of === key ? edited.draft : cardioDraft(program);
   const change = (next: CardioDraft) => setEdited({ draft: next, of: key });
   const own = program.cardio?.source === 'USER';
-  const on = program.cardio !== undefined && program.cardio.sessionsPerWeek > 0;
-  const flip = (value: boolean) => (value ? onCoach() : onSave({ minutes: draft.minutes, sessions: [] }));
-  const reset = own ? <Button label={t('editProgram.cardio.reset')} variant="text" size="touch" disabled={busy} onPress={onCoach} /> : null;
+  // Steps that cover a gaining week leave no default to go back to (ADR-200 #1): switched on, the days are picked here.
+  const [picking, setPicking] = useState(false);
+  const covered = program.cardioStepsCover !== undefined && program.cardio?.source !== 'USER';
+  const on = (program.cardio !== undefined && program.cardio.sessionsPerWeek > 0) || (covered && picking);
+  const flip = (value: boolean) => {
+    if (value && covered) setPicking(true);
+    else if (value) onCoach();
+    else if (covered) setPicking(false);
+    else onSave({ minutes: draft.minutes, sessions: [] });
+  };
+  const back = () => {
+    setPicking(false);
+    onCoach();
+  };
+  const reset = own ? <Button label={t('editProgram.cardio.reset')} variant="text" size="touch" disabled={busy} onPress={back} /> : null;
+  // Covered by steps is the plan's word for now; a person who never wants cardio says so, and it stays when the steps drop.
+  const keepOff =
+    covered && !picking ? (
+      <Button label={t('cardio.keepOff')} variant="text" size="touch" disabled={busy} onPress={() => onSave({ minutes: draft.minutes, sessions: [] })} />
+    ) : null;
   const long =
     program.cardio?.afterLiftOverLine === true ? (
       <View style={[styles.pill, { backgroundColor: color.accentSoft }]}>
@@ -67,7 +84,8 @@ export function CardioEditor({ program, lifts, busy, onSave, onCoach }: Props) {
     return (
       <View style={styles.rows}>
         {switchRow}
-        <Text style={[styles.small, { color: color.textSecondary }]}>{t('cardio.offNote')}</Text>
+        <Text style={[styles.small, { color: color.textSecondary }]}>{t(covered ? 'cardio.stepsCoverValue' : 'cardio.offNote')}</Text>
+        {keepOff}
       </View>
     );
   return (
