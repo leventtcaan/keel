@@ -7679,10 +7679,6 @@ tasks:
     title: "Kardiyo kaydı türünü ve konuşma testini taşır; program son türü verir (ADR-200 #3, #4)"
     milestone: M12
     module: training
-  - id: K-1370
-    title: "Seans: hareketten harekete geçerken de dinlenme sayılır (Next'in üstünde tek satır, Next atlar, kayıt sonraki hareketin ilk setinde)"
-    milestone: M12
-    module: mobile
     type: feature
     size: S
     status: doing
@@ -7714,17 +7710,6 @@ tasks:
 
   - id: K-1402
     title: "Onboarding planında kardiyo 'Not for me'; Ayarlar › Cardio kapatınca ne olduğunu söyler (ADR-200 #2, #7)"
-    why: "30 Kas, Levent salonda: set arası 2 dk sayılıyor, hareketler arası hiçbir şey saymıyor"
-    acceptance:
-      - "Hareketin son setinden sonra, gidilecek hareket varsa dinlenme başlar; günün son hareketinden sonra yok (test)"
-      - "Süre G1 K-49 bandı, kişinin kendi süresi seçiliyse sonraki hareketin türünün süresi (test)"
-      - "Biten hareketin kartı (form sorusu, Up next) kalır; Next dinlenmeyi bitirir ve sonraki hareketin ilk seti restSeconds taşır (test)"
-      - "Duraklat dinlenmeyi bitirir, Devam geri getirmez (test)"
-    tests: ["jest"]
-    refs: ["plan/kararlar/ADR-170-hareketler-arasi-dinlenme-ve-sesli-uyari.md"]
-
-  - id: K-1371
-    title: "Dinlenmenin sesli uyarısı: Ayarlar'dan açılır, son 10 sn ve bitişte kısa ton, müziği kesmez; arkada/kilitliyken yerel bildirim sesiyle"
     milestone: M12
     module: mobile
     type: feature
@@ -7753,6 +7738,30 @@ tasks:
       - "Program.cardioCovered sözleşmede; telefon satırı gösterir (test)"
     tests: ["gradle", "jest"]
     refs: ["plan/kararlar/ADR-200-kardiyo-ihtiyaca-gore-tek-akis.md", "arastirma/ham/guray/G2-kilo-verme.md#K-42"]
+
+  - id: K-1370
+    title: "Seans: hareketten harekete geçerken de dinlenme sayılır (Next'in üstünde tek satır, Next atlar, kayıt sonraki hareketin ilk setinde)"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: doing
+    depends_on: []
+    why: "30 Kas, Levent salonda: set arası 2 dk sayılıyor, hareketler arası hiçbir şey saymıyor"
+    acceptance:
+      - "Hareketin son setinden sonra, gidilecek hareket varsa dinlenme başlar; günün son hareketinden sonra yok (test)"
+      - "Süre G1 K-49 bandı, kişinin kendi süresi seçiliyse sonraki hareketin türünün süresi (test)"
+      - "Biten hareketin kartı (form sorusu, Up next) kalır; Next dinlenmeyi bitirir ve sonraki hareketin ilk seti restSeconds taşır (test)"
+      - "Duraklat dinlenmeyi bitirir, Devam geri getirmez (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-170-hareketler-arasi-dinlenme-ve-sesli-uyari.md"]
+
+  - id: K-1371
+    title: "Dinlenmenin sesli uyarısı: Ayarlar'dan açılır, son 10 sn ve bitişte kısa ton, müziği kesmez; arkada/kilitliyken yerel bildirim sesiyle"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
     status: doing
     depends_on: ["K-1370"]
     why: "30 Kas, Levent salonda: çoğu kişi kulaklıkla müzik dinliyor, dinlenmenin bittiği yalnız elde hissediliyor"
