@@ -83,6 +83,17 @@ class CustomExerciseStore {
     }
 
     /**
+     * Muscles given, once, to an own move that names none (K-1384, ADR-180 #5); the move as it stands after, empty when it is
+     * not the account's.
+     */
+    Optional<CustomExercise> giveMuscles(AccountId account, String exerciseId, List<String> muscles) {
+        Optional<CustomExercise> move = find(account, exerciseId);
+        move.ifPresent(found -> jdbc.sql("update training.custom_exercise set muscles = :muscles where account_id = :account and id = :id and muscles = '{}'")
+                .param("muscles", muscles.toArray(String[]::new)).param("account", account.value()).param("id", found.id()).update());
+        return move.flatMap(found -> find(account, exerciseId));
+    }
+
+    /**
      * The engine's view of the account's moves (ADR-180 #5): the catalog's, and the account's own that name their muscles. An
      * own move made before 1.0.2 names none and is left out, as before: no region, no rule.
      */

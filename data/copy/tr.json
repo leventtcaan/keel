@@ -6137,11 +6137,11 @@
   },
   "addMove": {
     "why": {
-      "day": "{sets} × {reps}: bugünkü diğer {kind} gibi.",
+      "day": "{sets} × {reps}: günün diğer {kind} gibi.",
       "program": "{sets} × {reps}: programındaki diğer {kind} gibi.",
       "start": "{sets} × {reps}: {kind} genelde böyle başlar."
     },
-    "kinds": { "COMPOUND": "büyük hareketlerin", "ISOLATION": "tek eklem hareketlerin" },
+    "kinds": { "COMPOUND": "büyük hareketler", "ISOLATION": "tek eklemli hareketler" },
     "sets": "Set",
     "fewest": "En az tekrar",
     "most": "En çok tekrar",
@@ -6177,7 +6177,9 @@
       "sides": { "both": "iki taraf birlikte", "one": "tek taraf" },
       "change": "Değiştir",
       "continue": "Devam",
-      "similar": "Bunlardan biri mi?"
+      "similar": "Bunlardan biri mi?",
+      "whereFor": "{name} nerede hissediliyor? Sonra Gelişim'de sayılır.",
+      "notNow": "Şimdi değil"
     }
   },
   "movePicker": {

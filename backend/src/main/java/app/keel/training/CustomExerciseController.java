@@ -12,7 +12,9 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -78,6 +80,23 @@ class CustomExerciseController {
         CustomExerciseStore.Stored stored = store.save(account, move.clientId(), name, move.kind(), move.load(), move.equipment(), move.unilateral(),
                 muscles);
         return ResponseEntity.status(stored.created() ? HttpStatus.CREATED : HttpStatus.OK).body(CustomExercise.of(stored.move()));
+    }
+
+    record Muscles(List<String> muscles) {
+    }
+
+    /**
+     * The contract's PUT /v1/custom-exercises/{exerciseId}/muscles (K-1384): once, to a move that names none; the same muscles
+     * again answer as stored (a retry); other muscles for a move that has its own are refused.
+     */
+    @PutMapping("/v1/custom-exercises/{exerciseId}/muscles")
+    CustomExercise giveMuscles(AccountId account, @PathVariable String exerciseId, @RequestBody Muscles body) {
+        List<String> muscles = body.muscles() == null ? List.of() : body.muscles();
+        require(!muscles.isEmpty() && muscles.size() <= MAX_MUSCLES && muscles.stream().allMatch(muscle -> muscle != null && catalog.isMuscle(muscle))
+                && Set.copyOf(muscles).size() == muscles.size());
+        CustomExerciseStore.CustomExercise move = store.giveMuscles(account, exerciseId, muscles).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+        require(move.muscles().equals(muscles));
+        return CustomExercise.of(move);
     }
 
     @GetMapping("/v1/custom-exercises")

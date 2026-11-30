@@ -61,6 +61,8 @@ import { type Walks, createWalks } from '@/walks/store';
 const WORKOUT_KINDS = ['workout', 'set', 'finish', 'cardio'];
 /** The profile's sex, kept for the muscle map's figure (ADR-037 › 49): it belongs to the account. */
 const FIGURE = 'profile.figure';
+/** The own moves made before 1.0.2 already asked where they are felt (K-1384): asked once, answered or not. */
+const MUSCLES_ASKED = 'ownMove.musclesAsked';
 
 type Deps = {
   baseUrl: string;
@@ -169,6 +171,8 @@ export type AppServices = {
   report(problem: SyncProblem): void;
   /** The muscle map's figure: the profile's sex as last read (ADR-037 › 49); not known, the one drawn until now. */
   bodyFigure(): Promise<Figure>;
+  /** The own moves without muscles already asked "Where do you feel it?" once (K-1384): not asked again. */
+  musclesAsked: { read(): Promise<string[]>; mark(exerciseId: string): Promise<void> };
   /** The three reminder slots, scheduled on the phone (K-410). */
   reminders: Reminders;
   /** The rest timer's voice in the background (K-411). */
@@ -300,6 +304,7 @@ export async function createAppServices({
     await profile.forget();
     await reminders.forget(); // and reminders turned on, with someone's own sentence (K-410)
     await kv.removeItemAsync(FIGURE); // and the profile's sex (ADR-037 › 49)
+    await kv.removeItemAsync(MUSCLES_ASKED); // and the own moves asked where they are felt (K-1384)
     await guide.forget(); // and the first-use guide's mark (K-1065)
     await walks.forget(); // and the walks (K-1216)
     await places.forget(); // and the places (K-1227)
@@ -363,6 +368,7 @@ export async function createAppServices({
     projection.signedOut().catch(reportError); // and a SCOFF "clear" — never an "unavailable" (K-607, ADR-050)
     projectionSwitch.forget().catch(reportError); // and the projection's switch and what it showed (K-606)
     kv.removeItemAsync(FIGURE).catch(reportError); // and the profile's sex (ADR-037 › 49)
+    kv.removeItemAsync(MUSCLES_ASKED).catch(reportError); // and the own moves asked where they are felt (K-1384)
     void restAlert.stop(); // and a rest's alert (K-411; it reports its own failure)
     sessionPause.forget().catch(reportError); // and the open session's pause (K-972)
     sessionSkips.forget().catch(reportError); // and what was skipped in it
@@ -414,6 +420,27 @@ export async function createAppServices({
     places,
     geo,
     bodyFigure: async () => ((await kv.getItemAsync(FIGURE)) === 'female' ? 'female' : 'male'),
+    musclesAsked: {
+      read: async () => {
+        try {
+          const kept: unknown = JSON.parse((await kv.getItemAsync(MUSCLES_ASKED)) ?? '[]');
+          return Array.isArray(kept) ? kept.filter((id): id is string => typeof id === 'string') : [];
+        } catch {
+          return [];
+        }
+      },
+      mark: async (exerciseId: string) => {
+        const before = (await kv.getItemAsync(MUSCLES_ASKED).catch(() => null)) ?? '[]';
+        let ids: string[] = [];
+        try {
+          const kept: unknown = JSON.parse(before);
+          ids = Array.isArray(kept) ? kept.filter((id): id is string => typeof id === 'string') : [];
+        } catch {
+          ids = [];
+        }
+        if (!ids.includes(exerciseId)) await kv.setItemAsync(MUSCLES_ASKED, JSON.stringify([...ids, exerciseId]));
+      },
+    },
     restAlert,
     sessionPause,
     sessionSkips,

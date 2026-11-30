@@ -129,8 +129,15 @@ const mockDELETE = jest.fn(async (_path: string, _init: unknown) => mockDelete()
 // PATCH /v1/program (K-1382 "Add to every <day>"): the program as the server answers it, the day with the move added.
 let mockPatch: (body: Schemas['ProgramEdit']) => Promise<{ data?: unknown; response: Response }> = async () => ({ response: new Response(null, { status: 500 }) });
 const mockPATCH = jest.fn(async (_path: string, init: { body: Schemas['ProgramEdit'] }) => mockPatch(init.body));
+let mockAsked: string[] = [];
+const mockPUT = jest.fn(async (_path: string, init: { params: { path: { exerciseId: string } }; body: { muscles: string[] } }) => ({
+  data: { ...mockOwn.find((m) => m.id === init.params.path.exerciseId), clientId: 'c1', muscles: init.body.muscles },
+  response: new Response(null, { status: 200 }),
+}));
 const mockServices = {
-  api: { POST: mockPOST, DELETE: mockDELETE, PATCH: mockPATCH },
+  api: { POST: mockPOST, DELETE: mockDELETE, PATCH: mockPATCH, PUT: mockPUT },
+  // K-1384: the own moves already asked where they are felt.
+  musclesAsked: { read: jest.fn(async () => mockAsked), mark: jest.fn(async (id: string) => void mockAsked.push(id)) },
   // A set of the session corrected or taken back on the phone (K-972): the store as the phone's.
   // A set corrected or deleted (K-972): the phone's records as setEdits leaves them (its own tests run the real store
   // and queue); `mockEditFails` makes the next change fail as given.
@@ -1086,6 +1093,51 @@ describe("the user's own move (K-416, ADR-035)", () => {
     expect(sets().at(-1)?.body).toMatchObject({ exerciseId: 'custom:1', loadKg: 30, reps: 10 });
     await endAndFinish();
     expect(await screen.findByLabelText(`Landmine press: ${t('workout.form.clean')}`)).toBeOnTheScreen();
+  });
+});
+
+describe('an own move made before 1.0.2, with no muscles (K-1384): asked once where it is felt', () => {
+  const old = () => ownMove({ id: 'custom:1', clientId: 'c1', name: 'Landmine press', kind: 'COMPOUND', load: 'EXTERNAL', equipment: 'BARBELL', unilateral: false });
+  const addOld = async () => {
+    await more(t('workout.add.open'));
+    await fireEvent.changeText(screen.getByLabelText(t('workout.add.search')), 'Landmine');
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.add.pick', { name: 'Landmine press' }) }));
+    await fireEvent.press(await screen.findByText(t('addMove.justToday')));
+  };
+  const question = t('addMove.own.whereFor', { name: 'Landmine press' });
+  beforeEach(() => {
+    mockAsked = [];
+    mockPUT.mockClear();
+    mockOwn = [old()];
+  });
+
+  test('a calm line on its sets; one tap gives it its muscles on the server and the line goes', async () => {
+    await show();
+    await addOld();
+    expect(screen.getByText(question)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByLabelText(`${question} ${t('addMove.own.region.chest')}`));
+    expect(mockPUT).toHaveBeenCalledWith('/v1/custom-exercises/{exerciseId}/muscles', {
+      params: { path: { exerciseId: 'custom:1' } },
+      body: { muscles: ['chest', 'front_delts', 'triceps'] },
+    });
+    expect(screen.queryByText(question)).toBeNull();
+    expect(mockAsked).toEqual(['custom:1']);
+  });
+
+  test('"Not now" lets it be: nothing sent, and it is not asked again', async () => {
+    await show();
+    await addOld();
+    await fireEvent.press(screen.getByRole('button', { name: t('addMove.own.notNow') }));
+    expect(mockPUT).not.toHaveBeenCalled();
+    expect(screen.queryByText(question)).toBeNull();
+    expect(mockAsked).toEqual(['custom:1']);
+  });
+
+  test('asked once: a move asked before is not asked', async () => {
+    mockAsked = ['custom:1'];
+    await show();
+    await addOld();
+    expect(screen.queryByText(question)).toBeNull();
   });
 });
 

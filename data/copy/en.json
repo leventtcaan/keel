@@ -5877,7 +5877,7 @@
   },
   "addMove": {
     "why": {
-      "day": "{sets} × {reps}: like your other {kind} today.",
+      "day": "{sets} × {reps}: like the day’s other {kind}.",
       "program": "{sets} × {reps}: like your other {kind} in your program.",
       "start": "{sets} × {reps}: where {kind} usually start."
     },
@@ -5917,7 +5917,9 @@
       "sides": { "both": "both sides together", "one": "one side at a time" },
       "change": "Change",
       "continue": "Continue",
-      "similar": "Is it one of these?"
+      "similar": "Is it one of these?",
+      "whereFor": "Where do you feel {name}? It then counts on Progress.",
+      "notNow": "Not now"
     }
   },
   "movePicker": {
