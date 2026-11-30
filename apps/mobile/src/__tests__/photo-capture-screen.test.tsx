@@ -75,7 +75,7 @@ const mockServices = {
   },
   report: jest.fn(),
   // The gap the next set goes by (ADR-220 #2): the default, unless a test keeps one.
-  reminders: { current: () => mockReminderSettings, subscribe: () => () => {} },
+  reminders: { current: () => mockReminderSettings, subscribe: () => () => {}, keepPhotoLast: jest.fn(async (_day: string) => {}) },
   // Present so a call would be seen: a progress photo never goes through it.
   api: { GET: jest.fn(), POST: jest.fn(), PUT: jest.fn(), PATCH: jest.fn(), DELETE: jest.fn() },
 };
@@ -1073,6 +1073,13 @@ describe('the result', () => {
     expect(screen.getByText(t('capture.done.onPhone'))).toBeOnTheScreen();
     expect(screen.queryByTestId('camera')).toBeNull();
     expect(mockBack).not.toHaveBeenCalled(); // it ends in a result, not by closing
+  });
+
+  test('each photo kept sets the photo morning by its day at once, not only when Progress is seen again (ADR-220 #3)', async () => {
+    await startFirstSet();
+    await press(timerLabel(0));
+    await useFront();
+    expect(mockServices.reminders.keepPhotoLast).toHaveBeenLastCalledWith('2026-10-07');
   });
 
   test("the person's gap (ADR-220 #2): two weeks chosen, the next set is week 3, two weeks on", async () => {

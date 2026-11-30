@@ -52,6 +52,7 @@ değil. Aralığı seçtirmek kaynağın bandı içinde kalır; varsayılan band
 
 ## Sonuçlar
 `photoWindow(last, today, weeks)`; `first`, `firstDue`, `anytime` türleri ve `photos.first/firstDue/anytime` metinleri kalkar, yerine
-`start`. Yeni bildirim türü `photo` (planReminders), yeni yer `/progress` (openOnTap). Test beklentisi değişen yerler (K1, bu ADR'den,
+`start`. Yeni bildirim türü `photo` (planReminders), yeni yer `/progress` (openOnTap); son fotoğraf günü çekimde ve Gelişim okununca
+telefonda tutulur, çalmış pencere `reminders.photoPlanned` ile bir daha kurulmaz (tartı saati sonradan değişse de). Test beklentisi değişen yerler (K1, bu ADR'den,
 gevşetmeyen): photo-window (ilk fotoğraf haftası yerine `start`), progress-screen fotoğraf kartı (haftaya göre üç metin yerine başlangıç
 teklifi).

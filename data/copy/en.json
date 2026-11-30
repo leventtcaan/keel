@@ -4688,10 +4688,10 @@
   "photos": {
     "title": "Photos",
     "start": "Take your starting photo. Every later one is set beside it.",
-    "guide": "Same spot, same light, before training.",
+    "guide": "Same spot, same light.",
     "every": "Every {weeks} weeks",
     "next": "Next photo from {date}.",
-    "open": "Photo window open since {date}.",
+    "open": "Open since {date}.",
     "count": {
       "one": "{count} photo day on this phone. Never uploaded, not even to backups.",
       "other": "{count} photo days on this phone. Never uploaded, not even to backups."

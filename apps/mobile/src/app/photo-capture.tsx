@@ -146,6 +146,8 @@ function PhotoCaptureScreen() {
     work(async () => {
       if (shot === null) return;
       const photo = await photos.add(shot.uri, shot.day, pose);
+      // The photo morning goes by this day at once (ADR-220 #3), whether or not Progress is seen again before the app closes.
+      void reminders.keepPhotoLast(shot.day).catch(reportName);
       if (!open.current) return;
       setFailed(false);
       const uri = photo.uri;

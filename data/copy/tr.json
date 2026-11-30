@@ -4945,10 +4945,10 @@
   "photos": {
     "title": "Fotoğraflar",
     "start": "Başlangıç fotoğrafını çek. Sonrakilerin hepsi onun yanına konur.",
-    "guide": "Aynı yer, aynı ışık, antrenmandan önce.",
+    "guide": "Aynı yer, aynı ışık.",
     "every": "{weeks} haftada bir",
     "next": "Sonraki fotoğraf {date} tarihinden itibaren.",
-    "open": "Fotoğraf penceresi {date} tarihinden beri açık.",
+    "open": "{date} tarihinden beri açık.",
     "count": {
       "one": "Bu telefonda {count} fotoğraf günü var. Hiç yüklenmedi, yedeklere bile.",
       "other": "Bu telefonda {count} fotoğraf günü var. Hiç yüklenmedi, yedeklere bile."

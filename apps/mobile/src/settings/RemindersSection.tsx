@@ -133,8 +133,9 @@ export function RemindersSection() {
       disabled={busy}
     />
   ) : null;
-  // The photo morning (ADR-220 #3): on with the rest, off on its own, like the meal reminder.
-  const photoRow = on ? (
+  // The photo morning (ADR-220 #3): on with the rest, off on its own, like the meal reminder. Not while the check-in morning is on
+  // alone: it would not ring, and "Turn on all of them" is the step shown then.
+  const photoRow = on && settings.only === undefined ? (
     <ListRow
       icon="camera"
       label={t('settings.reminders.photos')}

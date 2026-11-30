@@ -373,6 +373,14 @@ describe('the meal reminder, the fourth kind', () => {
     expect(reminders()).toHaveProp('value', true);
   });
 
+  test('the check-in morning on alone: no photo switch, since it would not ring; "Turn on all of them" is the step', async () => {
+    mockSettings = { enabled: true, cue: '', only: 'check_in' };
+    mockPermission = { granted: true, canAskAgain: false };
+    await show();
+    expect(screen.queryByRole('switch', { name: t('settings.reminders.photos') })).toBeNull();
+    expect(screen.getByRole('button', { name: t('settings.reminders.turnOnAll') })).toBeTruthy();
+  });
+
   test('the photo gap (ADR-220 #2): a row, on or off, saying the gap and opening its page', async () => {
     await show();
     const row = screen.getByRole('button', { name: `${t('settings.photos.title')}, ${t('photos.every', { weeks: 4 })}` });

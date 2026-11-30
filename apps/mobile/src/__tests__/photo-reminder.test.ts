@@ -178,6 +178,46 @@ describe('on the phone', () => {
     expect(reminders.current()).toEqual({ enabled: false, cue: '' });
   });
 
+  test('once a window: rung at 08:00, a weigh-in time learned at 08:30 does not plan it again at 09:00', async () => {
+    const kv = memoryKv();
+    const { device, access } = phone();
+    let clock = new Date(2026, 11, 14, 7, 0); // the morning the window opens, before the reminder
+    const reminders = await createReminders({ kv, access, now: () => clock, report: jest.fn() });
+    await reminders.keepPhotoLast('2026-11-16');
+    await reminders.turnOn();
+    expect(photo(device.scheduled)).toEqual(['photo-2026-12-14']);
+
+    clock = new Date(2026, 11, 14, 8, 30); // it rang at 08:00
+    await reminders.keepWeighInRhythm({ day: '2026-12-14', weighedToday: true, minute: 9 * 60, logs: 9 });
+    expect(photo(device.scheduled)).toEqual([]);
+  });
+
+  test('a time moved before it rings moves the one reminder, not a second', async () => {
+    const kv = memoryKv();
+    const { device, access } = phone();
+    const clock = new Date(2026, 11, 13, 20, 0); // the evening before
+    const reminders = await createReminders({ kv, access, now: () => clock, report: jest.fn() });
+    await reminders.keepPhotoLast('2026-11-16');
+    await reminders.turnOn();
+    await reminders.keepWeighInRhythm({ day: '2026-12-13', weighedToday: true, minute: 9 * 60, logs: 9 });
+    expect(device.scheduled.filter((r) => r.kind === 'photo').map((r) => r.when)).toEqual([{ at: new Date(2026, 11, 14, 9, 0) }]);
+  });
+
+  test('a choice still being kept when the account signs out does not come back for the next account', async () => {
+    const kv = memoryKv();
+    let release: () => void = () => {};
+    const slow = { ...kv, setItemAsync: (key: string, value: string) => new Promise<void>((resolve) => (release = () => resolve(void kv.items.set(key, value)))) };
+    const reminders = await createReminders({ kv: slow, access: phone().access, now: () => now, report: jest.fn() });
+    const choosing = reminders.setPhotoWeeks(2);
+    await Promise.resolve();
+    const leaving = reminders.forget();
+    release();
+    await choosing;
+    await leaving;
+    expect(reminders.current()).toEqual({ enabled: false, cue: '' });
+    expect(kv.items.has('reminders.photoWeeks')).toBe(false);
+  });
+
   test('a photo day read before a sign-out lands on nothing after it', async () => {
     const kv = memoryKv();
     const reminders = await createReminders({ kv, access: phone().access, now: () => now, report: jest.fn() });

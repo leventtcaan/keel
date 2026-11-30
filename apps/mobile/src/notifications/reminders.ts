@@ -88,7 +88,19 @@ const KEY = {
   photoLast: 'reminders.photoLast',
   photoWeeks: 'reminders.photoWeeks',
   photosOff: 'reminders.photosOff',
+  photoPlanned: 'reminders.photoPlanned',
 };
+
+/** The photo morning last planned (its id, and when it rings, ms); anything unreadable counts as none. */
+function photoPlannedOf(kept: string | null): { id: string; at: number } | null {
+  if (kept === null) return null;
+  try {
+    const value = JSON.parse(kept) as { id?: unknown; at?: unknown };
+    return typeof value.id === 'string' && typeof value.at === 'number' ? { id: value.id, at: value.at } : null;
+  } catch {
+    return null;
+  }
+}
 
 const withPhotoWeeks = (weeks: number | null): { photoWeeks?: number } => (weeks === null ? {} : { photoWeeks: weeks });
 const photoOf = (lastOn: string | null, weeks: number | undefined) => (lastOn === null ? null : { lastOn, weeks: photoWeeksOf(weeks) });
@@ -279,7 +291,11 @@ export async function createReminders({ kv, access, now, report, muted = async (
       photo: photoOf(photoDayOf(await kv.getItemAsync(KEY.photoLast)), settings.photoWeeks),
       photosOff: settings.photosOff === true,
     });
-    return settings.only === undefined ? plan : plan.filter((reminder) => reminder.kind === settings.only);
+    // The photo morning rings once a window (ADR-220 #3): one already planned for this window whose time has passed has rung, so a
+    // weigh-in time learned later that morning does not plan it again.
+    const rang = photoPlannedOf(await kv.getItemAsync(KEY.photoPlanned));
+    const once = plan.filter((reminder) => !(reminder.kind === 'photo' && rang !== null && rang.id === reminder.id && rang.at <= now().getTime()));
+    return settings.only === undefined ? once : once.filter((reminder) => reminder.kind === settings.only);
   }
 
   /** What should be scheduled now, from what is kept — read inside the turn, so the plan is never older than a change. */
@@ -287,6 +303,8 @@ export async function createReminders({ kv, access, now, report, muted = async (
     const plan = await planNow();
     if (plan === null) await access.clear();
     else await access.replace(plan);
+    const photo = plan?.find((reminder) => reminder.kind === 'photo');
+    if (photo !== undefined && 'at' in photo.when) await kv.setItemAsync(KEY.photoPlanned, JSON.stringify({ id: photo.id, at: photo.when.at.getTime() }));
   }
 
   /** Whether today's walk is in what the phone will ring: what "set" and "planned" say (K-1236 review), never only what was asked. */
@@ -626,29 +644,36 @@ export async function createReminders({ kv, access, now, report, muted = async (
       ),
 
     /** The photo reminder on or off on its own (Settings › Reminders, ADR-220 #3); the others stay as they are. */
-    setPhotos: (on: boolean): Promise<void> =>
-      inTurn(
+    setPhotos: (on: boolean): Promise<void> => {
+      // A sign-out while the store is written must not hand this account's choice to the next one (as setCue).
+      const startedIn = generation;
+      return inTurn(
         async () => {
           if (on) await kv.removeItemAsync(KEY.photosOff);
           else await kv.setItemAsync(KEY.photosOff, ON);
+          if (startedIn !== generation) return;
           const { photosOff: _, ...rest } = settings;
           become(on ? rest : { ...rest, photosOff: true });
           await quietly(reschedule());
         },
         { rethrow: true },
-      ),
+      );
+    },
 
     /** The gap between progress photos (ADR-220 #2): one of the choices, kept on the phone; the window and the reminder follow it. */
-    setPhotoWeeks: (weeks: number): Promise<void> =>
-      inTurn(
+    setPhotoWeeks: (weeks: number): Promise<void> => {
+      const startedIn = generation;
+      return inTurn(
         async () => {
           if (photoWeeksOf(weeks) !== weeks) throw new Error('not a photo gap');
           await kv.setItemAsync(KEY.photoWeeks, String(weeks));
+          if (startedIn !== generation) return;
           become({ ...settings, photoWeeks: weeks });
           await quietly(reschedule());
         },
         { rethrow: true },
-      ),
+      );
+    },
 
     /**
      * The day of the last progress photo on the phone, kept at each read of the photos (ADR-220 #3): the photo morning is planned from
