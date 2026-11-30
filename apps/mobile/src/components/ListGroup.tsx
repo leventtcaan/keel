@@ -1,7 +1,8 @@
 import { Children, createContext, type ReactNode, useContext } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import type { SFSymbol } from 'expo-symbols';
 
+import { Text } from '@/components/Text';
 import { Icon } from '@/components/Icon';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';

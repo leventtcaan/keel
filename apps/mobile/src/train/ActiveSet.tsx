@@ -1,5 +1,6 @@
-import { type LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
+import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { ProblemText } from '@/components/ProblemText';
 import type { components } from '@/api/schema';
 import { Chip } from '@/components/Chip';

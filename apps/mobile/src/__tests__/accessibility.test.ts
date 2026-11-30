@@ -11,6 +11,8 @@
  *   One exception, allowFontScaling only: words drawn into a picture that is read out as one (an element `accessible`,
  *   `accessibilityRole="image"`, with its own label, as the share card made into a PNG, K-1244) keep the picture's size,
  *   since VoiceOver reads the label, never those words, and the picture is the same for whoever later sees it.
+ *   One more, maxFontSizeMultiplier only: the app's own Text (components/Text.tsx) caps iOS's text size at tokens.textScale,
+ *   every reading text still at least 200 % (Apple's Larger Text), so the largest sizes (AX5, about 3.1 times) wrap within a screen.
  * - No movement of our own unless it follows Reduce Motion (useReduceMotion): an animated scroll, a sliding sheet,
  *   Animated/Reanimated/LayoutAnimation. (Apple's criteria single out depth, multi-axis, spinning and endless motion; the
  *   native screen transitions are single-axis slides.)
@@ -23,6 +25,8 @@ import ts from 'typescript';
 
 const SRC = path.resolve(__dirname, '..');
 const TEXT_LIMITS = ['allowFontScaling', 'maxFontSizeMultiplier', 'numberOfLines', 'adjustsFontSizeToFit'];
+// The one ceiling on iOS's text size, the app's own Text (tokens.textScale: every reading text at least 200 %, text-scale.test.tsx).
+const CEILING = path.join('components', 'Text.tsx');
 const PICTURES = new Set(['Image', 'Svg']);
 const MOTION = /\bAnimated\.|react-native-reanimated|LayoutAnimation|\banimated:(?!\s*false\b)|\banimationType=(?!["']none["'])/;
 const REDUCED = /useReduceMotion|useReducedMotion|isReduceMotionEnabled/;
@@ -94,7 +98,7 @@ function problemsOf(name: string, source: string): Problems {
         problems.push(`${at(node)} ${tag} neither named nor marked decorative`);
       }
       for (const limit of TEXT_LIMITS) {
-        if (has(element, limit) && !(limit === 'allowFontScaling' && tag === 'Text' && insideNamedImage(node))) problems.push(`${at(node)} ${limit}`);
+        if (has(element, limit) && !(limit === 'allowFontScaling' && tag === 'Text' && insideNamedImage(node)) && !(limit === 'maxFontSizeMultiplier' && name === CEILING)) problems.push(`${at(node)} ${limit}`);
       }
       if (CONTROLS.has(tag) && insideAccessible(node)) problems.push(`${at(node)} ${tag} inside an accessible element: VoiceOver cannot reach it`);
       if ((tag === 'Text' || tag === 'View') && has(element, 'onPress')) problems.push(`${at(node)} onPress on a ${tag}`);

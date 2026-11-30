@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
 import { FormScroll } from '@/components/FormScroll';
 import { KeyboardFrame } from '@/components/KeyboardFrame';

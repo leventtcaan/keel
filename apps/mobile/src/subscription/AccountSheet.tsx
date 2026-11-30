@@ -3,10 +3,11 @@
  * and sign out, reachable without paying, in a sheet over the plans. The list is Settings' own (ADR-070 Ek 2 #2): the title on
  * the left, "Done" as a text button on the right, then the same Account group with its one line about deleting.
  */
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
+import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';

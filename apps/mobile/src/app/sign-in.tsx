@@ -4,9 +4,10 @@ import {
   AppleAuthenticationButtonType,
 } from 'expo-apple-authentication';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/Text';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
 import { ExampleCalls } from '@/onboarding/ExampleCalls';

@@ -1,8 +1,9 @@
 import { CameraView, type CameraType } from 'expo-camera';
 import { type Ref, useEffect } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
 import { announce, ProblemText } from '@/components/ProblemText';
 import { t } from '@/copy';

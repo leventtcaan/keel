@@ -1,5 +1,6 @@
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { t } from '@/copy';
 import { InfoList } from '@/onboarding/InfoList';
 import { onboardingParams } from '@/onboarding/params';

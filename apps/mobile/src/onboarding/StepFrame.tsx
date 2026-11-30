@@ -8,9 +8,10 @@
 import { type Href, router, useFocusEffect } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import { type ReactNode, useCallback, useRef } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
 import { FormScroll } from '@/components/FormScroll';
 import { KeyboardFrame } from '@/components/KeyboardFrame';

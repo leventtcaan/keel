@@ -4,8 +4,9 @@
  * heard as its question and its answer ("What kind of move? Several joints (like a squat)").
  */
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import type { components } from '@/api/schema';
 import { Chip } from '@/components/Chip';
 import { t } from '@/copy';

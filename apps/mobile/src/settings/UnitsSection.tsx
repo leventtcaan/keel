@@ -1,5 +1,6 @@
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { ProblemText } from '@/components/ProblemText';
 import { WordChoice } from '@/components/WordChoice';
 import { t } from '@/copy';

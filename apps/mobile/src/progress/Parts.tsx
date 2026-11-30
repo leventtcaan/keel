@@ -1,8 +1,9 @@
 /** The Progress tab's cards (K-979, ADR-078, ADR-094 Ek 3): this week's muscles, strength, the weigh-ins toward the trend, the lock line. */
 import { SymbolView } from 'expo-symbols';
 import { type ReactNode, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import type { components } from '@/api/schema';
 import { MuscleMap } from '@/components/MuscleMap';
 import { ProgressBar } from '@/components/ProgressBar';

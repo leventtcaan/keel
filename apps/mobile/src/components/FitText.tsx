@@ -1,5 +1,6 @@
-import { StyleSheet, Text, type TextStyle, View } from 'react-native';
+import { StyleSheet, type TextStyle, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { useBoldText } from '@/theme/useBoldText';
 import { tokens } from '@/theme/tokens';
 

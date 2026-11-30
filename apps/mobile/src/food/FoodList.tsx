@@ -1,5 +1,6 @@
+import { Text } from '@/components/Text';
 import { formatNumber } from '@/copy/format';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { t } from '@/copy';

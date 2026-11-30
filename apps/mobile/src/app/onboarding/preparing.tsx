@@ -1,9 +1,10 @@
 import { Redirect, router } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import { SymbolView } from 'expo-symbols';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
 import { ProblemText } from '@/components/ProblemText';
 import { ProgressBar } from '@/components/ProgressBar';

@@ -1,5 +1,6 @@
-import { StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-native';
+import { StyleSheet, type TextInputProps, View } from 'react-native';
 
+import { Text, TextInput } from '@/components/Text';
 import { isNumberPad, useDoneBar } from '@/components/KeyboardDone';
 import { ProblemText } from '@/components/ProblemText';
 import { useTheme } from '@/theme/theme';

@@ -1,9 +1,10 @@
 import * as Crypto from 'expo-crypto';
 import { router } from 'expo-router';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/Text';
 import { ProblemText } from '@/components/ProblemText';
 import { FormScroll } from '@/components/FormScroll';
 import type { components } from '@/api/schema';
