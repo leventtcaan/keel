@@ -5,7 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { ProblemText } from '@/components/ProblemText';
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
-import { ActionTile } from './ActionTile';
+import { ActionTile, useTileWidth } from './ActionTile';
 import { Card } from '@/components/Card';
 import { t } from '@/copy';
 import { useAppServices } from '@/services/ServicesProvider';
@@ -42,6 +42,7 @@ export function StateCard({ state, onChanged, entry = true }: Props) {
   // A note and the state it belongs to: after "I'm back", none; after a failure, the state still in force.
   const [said, setSaid] = useState<{ identity: string | null; key: string } | null>(null);
   const identity = identityOf(state);
+  const tileWidth = useTileWidth();
 
   async function back() {
     setBusy(true);
@@ -78,7 +79,7 @@ export function StateCard({ state, onChanged, entry = true }: Props) {
   if (!entry) return note;
   // A tile beside the weigh-in at the foot of This week (ADR-111 #2); a welcome back stays above it.
   return (
-    <View style={styles.entry}>
+    <View style={[styles.entry, { minWidth: tileWidth }]}>
       {note}
       <ActionTile testID="week-action-life" icon="pause.circle" label={t('today.state.declare')} onPress={() => router.push('/state')} />
     </View>
@@ -87,5 +88,5 @@ export function StateCard({ state, onChanged, entry = true }: Props) {
 
 const styles = StyleSheet.create({
   text: { fontSize: tokens.type.body },
-  entry: { gap: tokens.space.sm, flexGrow: 1, flexBasis: 0, minWidth: tokens.size.touch * 3 },
+  entry: { gap: tokens.space.sm, flexGrow: 1, flexBasis: 0 },
 });
