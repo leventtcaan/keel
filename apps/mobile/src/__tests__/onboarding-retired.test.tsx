@@ -1,6 +1,6 @@
 /**
  * The steps taken off the walk (ADR-069 #3, ADR-072 #8) keep their code, and so their tests: nothing opens them now
- * (onboarding-flow.test.tsx: a link lands on the first question), so each is mounted here on its own route, over the
+ * (onboarding-flow-entry.test.tsx: a link lands on the first question), so each is mounted here on its own route, over the
  * draft a walk would have left. What to expect offered the reminders (K-434, ADR-037 #51); Apple Health was the last step
  * and finished onboarding (K-312, ADR-018). Their new places come with their own tasks (the plan's Monday reminder,
  * Apple Health when first useful).

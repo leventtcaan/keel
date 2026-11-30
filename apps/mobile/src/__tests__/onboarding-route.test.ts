@@ -1,7 +1,7 @@
 /**
  * The onboarding's route (ADR-072 #2-#4): one question per screen, in an order that branches on two answers: the new
  * lifter, the experienced one and the one who brings a program walk different questions. Pure, so every branch is
- * checked here; onboarding-flow.test.tsx walks the screens themselves.
+ * checked here; the onboarding-flow-*.test.tsx files walk the screens themselves.
  */
 import { type Answers, RETIRED_STEPS, SCREENS, SEGMENTS, branchOf, filledSegments, nextStep, questionsOf, walk } from '@/onboarding/flow';
 
