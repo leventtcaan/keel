@@ -3,7 +3,7 @@
  * the services are faked — the answers that route (signed in, onboarding state) and the profile save. The route's
  * branches themselves are onboarding-route.test.ts; the screens taken off the walk, onboarding-retired.test.tsx.
  */
-import { mockState, mockProfile, MOCK_REPS, mockKeepPreview, press, choose, pickLoad, Walk, walkTo, KG, S } from './support/onboardingFlow';
+import { mockApi, mockState, mockProfile, MOCK_REPS, mockKeepPreview, press, choose, pickLoad, Walk, walkTo, KG, S } from './support/onboardingFlow';
 
 import { screen, within } from 'expo-router/testing-library';
 import { StyleSheet } from 'react-native';
@@ -175,6 +175,18 @@ describe('#ob-plan: the starting call in U3\'s parts (ADR-072 #6)', () => {
     expect(screen.getByText(t('onboarding.plan.cardioDose', { sessions: 3, minutes: 30 }))).toBeOnTheScreen();
     expect(screen.getByText(t('onboarding.plan.cardioAfter'))).toBeOnTheScreen();
     expect(screen.queryByText(/kcal/)).toBeNull();
+  });
+
+  test('cardio is one tap to say no, and one to have back (ADR-200 #2, #7)', async () => {
+    await toPlan({ experience: 'NEW' });
+    await press(t('cardio.notForMe'));
+    expect(mockApi.PUT).toHaveBeenCalledWith('/v1/program/cardio', { body: { minutes: 30, sessions: [] } });
+    expect(await screen.findByText(t('cardio.offValue'))).toBeOnTheScreen();
+    expect(screen.getByText(t('cardio.offNote'))).toBeOnTheScreen();
+    expect(screen.queryByText(t('onboarding.plan.cardioDose', { sessions: 3, minutes: 30 }))).toBeNull();
+    await press(t('cardio.turnOn'));
+    expect(mockApi.DELETE).toHaveBeenCalledWith('/v1/program/cardio');
+    expect(await screen.findByText(t('onboarding.plan.cardioDose', { sessions: 3, minutes: 30 }))).toBeOnTheScreen();
   });
 
   test('the first call and the days to it, with the health consent; without it there are no calls, so none is promised', async () => {

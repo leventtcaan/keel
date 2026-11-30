@@ -82,6 +82,11 @@ export const mockCatalog = [
 /** A consent PUT, or the starting weights: the program with each weight as its move's first target. */
 export const mockPut = async (path: string, init: unknown) => {
   if (path === '/v1/profile/plan-seen') return mockPlanSeenAnswer();
+  // The person's own cardio (ADR-074 #4): no session is cardio off.
+  if (path === '/v1/program/cardio') {
+    const plan = (init as { body: { minutes: number; sessions: unknown[] } }).body;
+    return mockOk({ ...mockProgram(mockState.trainingDays), cardio: { source: 'USER', minutes: plan.minutes, sessionsPerWeek: plan.sessions.length, sessions: plan.sessions, doneThisWeek: 0, afterLiftOverLine: false } });
+  }
   if (path !== '/v1/program/starting-weights') return mockConsentAnswer(path, init);
   const { weights } = (init as { body: { weights: { exerciseId: string; kg: number }[] } }).body;
   return mockOk(mockProgram(mockState.trainingDays, Object.fromEntries(weights.map((w) => [w.exerciseId, w.kg]))));
@@ -90,9 +95,12 @@ export const mockGenerate = async (_path: string, init: unknown) => {
   mockState.trainingDays = (init as { body: { trainingDays: string[] } }).body.trainingDays;
   return mockOk(mockProgram(mockState.trainingDays));
 };
+/** A consent withdrawn, or the coach's cardio back (DELETE /v1/program/cardio): the engine's cardio again. */
+export const mockDelete = async (path: string, init: unknown) =>
+  path === '/v1/program/cardio' ? mockOk(mockProgram(mockState.trainingDays)) : mockConsentAnswer(path, init);
 export const mockApi = {
   PUT: jest.fn(mockPut),
-  DELETE: jest.fn(mockConsentAnswer),
+  DELETE: jest.fn(mockDelete),
   POST: jest.fn(mockGenerate),
   // The catalog; the tabs' reads find no connection (Today shows what it can).
   GET: jest.fn(async (path: string) => {
@@ -240,7 +248,7 @@ beforeEach(() => {
   mockSignOut.mockClear();
   mockState.consentStatus = 200;
   mockApi.PUT.mockReset().mockImplementation(mockPut);
-  mockApi.DELETE.mockReset().mockImplementation(mockConsentAnswer);
+  mockApi.DELETE.mockReset().mockImplementation(mockDelete);
   mockApi.POST.mockReset().mockImplementation(mockGenerate);
   mockApi.GET.mockClear();
   mockState.trainingDays = [];

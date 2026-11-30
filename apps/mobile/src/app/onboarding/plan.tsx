@@ -20,6 +20,8 @@ import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { weekdayDate } from '@/today/today';
+import { cardioOff } from '@/train/cardioKinds';
+import { coachCardio, putCardio } from '@/train/changes';
 import { MoveThumb } from '@/train/MoveThumb';
 import { dayName, exerciseName } from '@/train/program';
 import { repCount } from '@/train/reps';
@@ -57,6 +59,8 @@ export default function PlanScreen() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem, occurrence] = useProblem();
   const leaving = useRef(false);
+  const cardioBusy = useRef(false);
+  const [cardioProblem, setCardioProblem, cardioOccurrence] = useProblem();
   // Where the first call stands, for the reminders (K-992): the Monday morning one never rings before the server's day.
   const consented = progress.consented;
   const keptCall = progress.firstCall;
@@ -173,15 +177,47 @@ export default function PlanScreen() {
       {t('onboarding.plan.findsWeights')}
     </Text>
   );
-  const cardioFact =
-    cardio === undefined || cardio.sessionsPerWeek === 0 ? null : (
+  // The cardio as the program sets it, and one tap to say no (ADR-200 #2, #7): off is the person's own plan with no session,
+  // and the coach's default comes back with one tap. Off, the line says what still reads the week.
+  const cardioChoice = async (change: () => ReturnType<typeof coachCardio>) => {
+    if (cardioBusy.current) return;
+    cardioBusy.current = true;
+    setCardioProblem(null);
+    const answer = await change();
+    cardioBusy.current = false;
+    if (answer.kind === 'done') setProgress({ ...latest.current, program: answer.program });
+    else setCardioProblem(t(answer.kind === 'offline' ? 'cardio.offOffline' : 'cardio.offFailed'));
+  };
+  const off = cardioOff(program);
+  const cardioButton = off ? (
+    <Button label={t('cardio.turnOn')} variant="text" onPress={() => void cardioChoice(() => coachCardio(api))} />
+  ) : cardio !== undefined && cardio.sessionsPerWeek > 0 ? (
+    <Button label={t('cardio.notForMe')} variant="text" onPress={() => void cardioChoice(() => putCardio(api, { minutes: cardio.minutes, sessions: [] }))} />
+  ) : null;
+  const cardioLine =
+    cardioProblem === null ? null : (
+      <ProblemText occurrence={cardioOccurrence} style={[styles.small, { color: color.text }]}>
+        {cardioProblem}
+      </ProblemText>
+    );
+  const cardioFact = off ? (
+    <View>
+      <PlanFact testID="plan-fact" label={t('onboarding.plan.cardio')} value={t('cardio.offValue')} note={t('cardio.offNote')} />
+      {cardioButton}
+      {cardioLine}
+    </View>
+  ) : cardio === undefined || cardio.sessionsPerWeek === 0 ? null : (
+    <View>
       <PlanFact
         testID="plan-fact"
         label={t('onboarding.plan.cardio')}
         value={t('onboarding.plan.cardioDose', { sessions: cardio.sessionsPerWeek, minutes: cardio.minutes })}
         note={t(afterLift ? 'onboarding.plan.cardioAfter' : 'onboarding.plan.cardioMixed')}
       />
-    );
+      {cardioButton}
+      {cardioLine}
+    </View>
+  );
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>

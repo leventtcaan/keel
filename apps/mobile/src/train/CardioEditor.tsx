@@ -62,7 +62,14 @@ export function CardioEditor({ program, lifts, busy, onSave, onCoach }: Props) {
       <ListRow icon="figure.run" label={t('editProgram.cardio.title')} switch={{ value: on, onValueChange: flip }} disabled={busy} />
     </ListGroup>
   );
-  if (!on) return <View style={styles.rows}>{switchRow}</View>;
+  // Off, it says what still reads the week (ADR-200 #2): the call keeps reading the weight trend, the steps count.
+  if (!on)
+    return (
+      <View style={styles.rows}>
+        {switchRow}
+        <Text style={[styles.small, { color: color.textSecondary }]}>{t('cardio.offNote')}</Text>
+      </View>
+    );
   return (
     <View style={styles.rows}>
       {switchRow}

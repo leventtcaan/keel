@@ -57,6 +57,10 @@
     "unavailable": "Sign in with Apple isn't available on this device."
   },
   "cardio": {
+    "notForMe": "Not for me",
+    "turnOn": "Turn cardio back on",
+    "offValue": "Off, your call",
+    "offNote": "The week's call keeps reading your weight trend, and your steps still count.",
     "kindTitle": "What you did",
     "talkTitle": "Talk test",
     "kind": {
