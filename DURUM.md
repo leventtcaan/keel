@@ -17,7 +17,7 @@ emekli öğün fotoğrafı çıktı (#971) · mağaza görselleri son düzenden 
 **Bilerek değişmeyen:** rıza düğmesi "Continue" (ADR-083: 1.0 bu ekranda 5.1.1(iv) ile reddedildi, Apple "Continue" istiyor).
 **K1 ONAYLANDI (Levent, 30 Kas: "testlere toplu onay veriyorum"):** gecenin ADR'den doğan test beklentisi değişikliklerinin hepsi. **XS** Size seçeneği eklendi (gh GraphQL, mevcut değerler korundu), `sync_backlog --apply` koşuldu.
 **Levent'e soru (kalan):** (1) [kapandı] K1 toplu onay: gece ADR'den doğan, hiçbiri gevşetmeyen test beklentisi değişiklikleri (liste: side-session-notes `local_db405007…/gezinti/SONUC.md`,
-`son-cila/SONUC.md`, `yemek-gezinti/SONUC.md`, `bu-hafta/KARAR.md`). (2) Terms/Privacy bağlantı adı TR'de İngilizce kalsın mı (belgeler İngilizce, hukuk kararı).
+`son-cila/SONUC.md`, `yemek-gezinti/SONUC.md`, `bu-hafta/KARAR.md`). (2) [kapandı, Levent 30 Kas: "İngilizce kalsın"] Terms/Privacy bağlantı adı TR'de İngilizce (belgeler İngilizce; `tr-intentionally-english.json`).
 (3) GitHub Project "Size" alanına XS seçeneği ekle (`sync_backlog.py` bu yüzden issue açamıyor).
 **Açık teknik:** tutarsız backend testleri `RevenueCatRefreshTests.anAnswerOlderThan…` (antrenman günleri oturumunda) ve `ConsistencyApiTests.theBlockTheNextCall…`.
 
