@@ -44,7 +44,7 @@ export function SetRows({ plan, move, onEdit, children }: Props) {
     <View testID="set-rows" style={styles.list}>
       {plan.rows.map((row, index) => {
         const number = Math.floor(index / sides) + 1;
-        const label = row.side === 'BOTH' ? String(number) : `${number}${t(`workout.side.${row.side}`)}`;
+        const label = row.side === 'BOTH' ? String(number) : t('workout.setSide', { number, side: t(`workout.side.${row.side}`) });
         const name = t('workout.setNumber', { number: setNumberText(number, row.side) });
         const key = `${row.side}-${index}`;
         if (row.skipped === true) {

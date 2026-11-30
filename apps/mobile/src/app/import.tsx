@@ -216,7 +216,7 @@ function Question({ kind, value, onChange }: { kind: 'unit' | 'dumbbells'; value
       <Note text={t(`import.${kind}.note`)} />
       <View style={styles.row}>
         {options.map((option) => (
-          <Chip key={option} label={t(`import.${kind}.${option}`)} selected={value === option} onPress={() => onChange(option)} />
+          <Chip key={option} label={t(`import.${kind}.${option}`)} selected={value === option} touch onPress={() => onChange(option)} />
         ))}
       </View>
     </View>

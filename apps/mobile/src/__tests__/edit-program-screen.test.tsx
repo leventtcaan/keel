@@ -244,6 +244,13 @@ describe('the page', () => {
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/edit-program', params: { part } });
   });
 
+  test('a program from Strong or Hevy (ADR-150 #5): its own row, opening the same import as onboarding', async () => {
+    await show();
+    expect(await screen.findByText(t('editProgram.importRowDetail'))).toBeTruthy();
+    await fireEvent.press(screen.getByText(t('onboarding.own.import.title')));
+    expect(mockPush).toHaveBeenCalledWith('/program-import');
+  });
+
   test('a program from a PDF or a photo (K-1283, ADR-099 #5): its own row, opening the document reader', async () => {
     await show();
     expect(await screen.findByText(t('editProgram.documentRowDetail'))).toBeTruthy();

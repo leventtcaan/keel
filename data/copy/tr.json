@@ -800,6 +800,7 @@
     "rebuildRow": "Antrenman günlerinden yeni bir program",
     "documentRow": "PDF'ten ya da fotoğraftan",
     "documentRowDetail": "Programını telefondaki bir dosyadan oku",
+    "importRowDetail": "Strong veya Hevy dışa aktarımını bu telefonda oku",
     "anyDay": "Herhangi bir gün",
     "dayList": " · ",
     "moveCount": {
@@ -991,7 +992,7 @@
   },
   "workout": {
     "title": "Antrenman",
-    "progress": "{done} / {count} egzersiz",
+    "progress": "{done} / {count} hareket",
     "targetRir": "Hedef: 0-{max}",
     "end": "Bitir",
     "endLabel": "Antrenmanı bitir",
@@ -1011,7 +1012,7 @@
       "discardNoteCardio": "Antrenman kaydedilmez. Kaydettiğin kardiyo kalır.",
       "discardAsk": "Antrenman silinsin mi?",
       "confirm": "Sil",
-      "keep": "Vazgeç",
+      "keep": "Kalsın",
       "back": "Antrenmana dön",
       "discarded": "Antrenman silindi. Hiçbir şey kaydedilmedi.",
       "discardedCardio": "Antrenman silindi. Kaydettiğin kardiyo kalır.",
@@ -1137,6 +1138,7 @@
       "LEFT": "Sol",
       "RIGHT": "Sağ"
     },
+    "setSide": "{number} {side}",
     "set": "{load} × {reps}",
     "bodyweight": "Vücut ağırlığı × {reps}",
     "added": "+{load} × {reps}",
@@ -1152,9 +1154,9 @@
     "invalid": "Ağırlığı ve tekrarı kontrol et.",
     "saveFailed": "Set telefona kaydedilemedi. Tekrar dene.",
     "rir": {
-      "label": "Set {number} · yedek tekrar",
+      "label": "Set {number} · yedekte kalan tekrar",
       "more": "2+",
-      "title": "Cepte kalan tekrar"
+      "title": "Yedekte kalan tekrar"
     },
     "rest": {
       "label": "Dinlenme",
@@ -1213,11 +1215,11 @@
     "nothingSaved": "Kayıt yok, saklanan yok.",
     "keepGoing": "Devam et",
     "kept": "Çevrimdışısın. Kaydettiklerin telefonda saklanır, sonra gönderilir.",
-    "unknownMove": "Bu egzersizi uygulamanın bu sürümü tanımıyor.",
+    "unknownMove": "Bu hareketi uygulamanın bu sürümü tanımıyor.",
     "finishFailed": "Antrenman telefonda bitirilemedi. Tekrar dene.",
     "dayGone": "Bu antrenmanın günü artık programında yok. Yenisini başlatmak için bunu bitir.",
     "loadFailed": "Antrenman açılamadı. Antrenman sekmesinden tekrar dene.",
-    "progressOne": "{done} / 1 egzersiz",
+    "progressOne": "{done} / 1 hareket",
     "warmup": {
       "title": "Isınma",
       "note": "Hafif setler, tükenmeye çok uzak.",
@@ -1337,7 +1339,7 @@
     },
     "liftedKg": "kg kaldırıldı",
     "liftedLb": "lb kaldırıldı",
-    "change": "Geçen sefere göre {percent}%",
+    "change": "Geçen sefere göre %{percent}",
     "sets": {
       "one": "set",
       "other": "set"
@@ -4207,7 +4209,7 @@
     "close": "Kapat",
     "ask": {
       "title": "Kameraya izin ver",
-      "body": "Next Call kamerayı yalnızca gelişim fotoğrafların için kullanır. Fotoğraflar bu telefonda kalır."
+      "body": "Next Call kamerayı burada gelişim fotoğrafların için kullanır. Fotoğraflar bu telefonda kalır."
     },
     "allow": "Devam",
     "off": {
@@ -4433,8 +4435,8 @@
       "effort": {
         "stuck": "{load} ile {sessions} antrenmandır aynı yerdesin.",
         "stuckHeld": "{load} ile {sessions} antrenmandır aynı yerdesin. Bu hafta korundu.",
-        "easierOne": "Aynı {load}, şimdi 1 tekrar yedekle.",
-        "easierMany": "Aynı {load}, şimdi {repsLeft} tekrar yedekle.",
+        "easierOne": "Aynı {load}, şimdi 1 tekrar yedekte.",
+        "easierMany": "Aynı {load}, şimdi {repsLeft} tekrar yedekte.",
         "rising": "{date} tarihinden beri {load} ile {gained} arttı.",
         "repOne": "1 tekrar",
         "repMany": "{count} tekrar"

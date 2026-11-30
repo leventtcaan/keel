@@ -655,6 +655,7 @@
     "rebuildRow": "A new program from your training days",
     "documentRow": "From a PDF or a photo",
     "documentRowDetail": "Read your program from a file on this phone",
+    "importRowDetail": "Read a Strong or Hevy export on this phone",
     "anyDay": "Any day",
     "dayList": " · ",
     "moveCount": { "one": "1 move", "other": "{count} moves" },
@@ -812,7 +813,7 @@
   },
   "workout": {
     "title": "Workout",
-    "progress": "{done} of {count} exercises",
+    "progress": "{done} of {count} moves",
     "targetRir": "Aim for 0-{max}",
     "end": "End",
     "endLabel": "End the workout",
@@ -955,6 +956,7 @@
       "LEFT": "L",
       "RIGHT": "R"
     },
+    "setSide": "{number}{side}",
     "set": "{load} × {reps}",
     "bodyweight": "Bodyweight × {reps}",
     "added": "+{load} × {reps}",
@@ -1026,11 +1028,11 @@
     "nothingSaved": "Nothing logged, nothing saved.",
     "keepGoing": "Keep going",
     "kept": "You're offline. Everything you log is saved on the phone and sent later.",
-    "unknownMove": "This exercise isn't known to this version of the app.",
+    "unknownMove": "This move isn't known to this version of the app.",
     "finishFailed": "The workout couldn't be finished on the phone. Try again.",
     "dayGone": "This workout's day is no longer in your program. Finish it to start a new one.",
     "loadFailed": "This workout couldn't be opened. Try again from the Train tab.",
-    "progressOne": "{done} of 1 exercise",
+    "progressOne": "{done} of 1 move",
     "warmup": {
       "title": "Warm-up",
       "note": "Easy sets, nowhere near failure.",
@@ -3950,7 +3952,7 @@
     "close": "Close",
     "ask": {
       "title": "Allow the camera",
-      "body": "Next Call uses the camera only for your progress photos. They stay on this phone."
+      "body": "Next Call uses the camera here for your progress photos. They stay on this phone."
     },
     "allow": "Continue",
     "off": {

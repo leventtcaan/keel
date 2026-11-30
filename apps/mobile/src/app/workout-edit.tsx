@@ -182,7 +182,7 @@ export default function WorkoutEditScreen() {
 
   const sideChips =
     move?.unilateral === true
-      ? SIDES.map((s) => <Chip key={s} label={t(`workout.sideName.${s}`)} selected={side === s} onPress={() => setSide(s)} />)
+      ? SIDES.map((s) => <Chip key={s} label={t(`workout.sideName.${s}`)} selected={side === s} touch onPress={() => setSide(s)} />)
       : null;
   const addForm =
     move === undefined ? null : (
@@ -190,7 +190,7 @@ export default function WorkoutEditScreen() {
         <Text style={[styles.heading, { color: color.text }]}>{t('sessionEdit.add')}</Text>
         <View style={styles.chips}>
           {order.map((id) => (
-            <Chip key={id} label={exerciseName(id, moves)} selected={id === chosen} onPress={() => setPicked(id)} />
+            <Chip key={id} label={exerciseName(id, moves)} selected={id === chosen} touch onPress={() => setPicked(id)} />
           ))}
         </View>
         <View style={styles.chips}>{sideChips}</View>

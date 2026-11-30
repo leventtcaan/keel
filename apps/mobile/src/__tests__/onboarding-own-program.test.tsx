@@ -9,6 +9,7 @@
 import fs from 'node:fs';
 import * as path from 'node:path';
 
+import { router as appRouter } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
 import type { components } from '@/api/schema';
@@ -156,6 +157,8 @@ const mockApi = {
   DELETE: jest.fn(mockAnswer),
 };
 let mockFile: string | null = null;
+// Onboarding done: Train's Edit program opens the same import (ADR-150 #5).
+let mockOnboardingState: 'needed' | 'done' = 'needed';
 const mockPick = jest.fn(async () => mockFile);
 // The profile is stored when the plan is prepared, and onboarding ends at the plan's Continue (K-967).
 const mockProfile = {
@@ -207,7 +210,7 @@ jest.mock('@/services/ServicesProvider', () => ({
   useSignedIn: () => true,
   useSubscriptionGate: () => 'open',
   useAppearance: () => 'light',
-  useOnboarding: () => 'needed',
+  useOnboarding: () => mockOnboardingState,
   useUnits: () => 'METRIC',
   useAppServices: () => mockServices,
 }));
@@ -934,5 +937,43 @@ describe('#ob-review (ADR-073 #2-#3)', () => {
     await toReview();
     expect(mockApi.GET).toHaveBeenCalledWith('/v1/program/review');
     expect(screen.getByText('Squat: 6-10 reps')).toBeOnTheScreen();
+  });
+});
+
+describe('from Edit program (ADR-150 #5): the same import', () => {
+  test('it says the program read replaces the current one, offers no typing it in, and once used Train opens', async () => {
+    mockOnboardingState = 'done';
+    // Train itself is another test's (its services are not faked here): where it goes is what is checked.
+    const dismissTo = jest.spyOn(appRouter, 'dismissTo').mockImplementation(() => {});
+    try {
+      const router = renderRouter(APP, { initialUrl: '/program-import' });
+      await router;
+      await settle();
+      expect(router.getPathname()).toBe('/program-import');
+      expect(screen.getByText(t('programDocument.replaces'))).toBeOnTheScreen();
+      await press(t('onboarding.programImport.choose'));
+      await press(t('onboarding.programImport.leaveOutLabel', { name: 'Landmine Press' }));
+      await press(t('onboarding.programImport.confirm'));
+      expect(programPuts()).toHaveLength(1);
+      expect(dismissTo).toHaveBeenCalledWith('/train');
+    } finally {
+      dismissTo.mockRestore();
+      mockOnboardingState = 'needed';
+    }
+  });
+
+  test('a file that is not an export: another can be chosen, and no onboarding step is offered', async () => {
+    mockOnboardingState = 'done';
+    mockFile = 'date,exercise,kg\n2025-01-18,Squat,100';
+    try {
+      const router = renderRouter(APP, { initialUrl: '/program-import' });
+      await router;
+      await settle();
+      await press(t('onboarding.programImport.choose'));
+      expect(screen.getByText(t('import.unknown'))).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: t('onboarding.own.type.title') })).toBeNull();
+    } finally {
+      mockOnboardingState = 'needed';
+    }
   });
 });

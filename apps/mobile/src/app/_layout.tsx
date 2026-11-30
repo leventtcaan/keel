@@ -56,6 +56,7 @@ function AppStack() {
         <Stack.Screen name="swap" options={{ presentation: 'modal' }} />
         <Stack.Screen name="edit-program" options={pushed} />
         <Stack.Screen name="program-document" options={pushed} />
+        <Stack.Screen name="program-import" options={pushed} />
         <Stack.Screen name="build-program" options={pushed} />
         <Stack.Screen name="settings" options={pushed} />
         <Stack.Screen name="settings-detail" options={pushed} />
