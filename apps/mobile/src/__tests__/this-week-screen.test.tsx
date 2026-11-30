@@ -1685,6 +1685,15 @@ describe("this week's weigh-ins before the first calls (ADR-089, K-1058, prototy
   });
 
   // ADR-111 Ek 1 #2: with the counter's Weigh in in the hero, the foot has no second door to the same screen; life got in the way takes the line.
+  // ADR-111 Ek 2 (largest text): the count goes under its title rather than past the card's edge.
+  test('the counter title and count wrap rather than run past the card', async () => {
+    firstWeeksWith(weighInWeek(['2026-10-27']));
+    await show();
+    const title = counter().getByText(t('thisWeek.counter.title'));
+    expect(StyleSheet.flatten(title.parent?.props.style)).toMatchObject({ flexWrap: 'wrap' });
+    expect(title).toHaveStyle({ flexShrink: 1 });
+  });
+
   test('with the counter in the hero, the foot has no second weigh-in: life got in the way alone', async () => {
     firstWeeksWith(weighInWeek(['2026-10-27']));
     await show();
