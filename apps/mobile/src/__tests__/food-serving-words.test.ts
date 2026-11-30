@@ -28,14 +28,17 @@ describe('a serving in Turkish', () => {
     expect(servingName('1 container')).toBe('1 kap');
   });
 
-  test('a US measure says its millilitres, so it is not taken for a Turkish one', () => {
-    expect(servingName('1 cup')).toBe('1 kupa (240 ml)');
-    expect(servingName('1 tbsp')).toBe('1 yemek kaşığı (15 ml)');
-    expect(servingName('1 tsp')).toBe('1 tatlı kaşığı (5 ml)');
+  test('a US cup says it is one, so it is not taken for a su bardağı; no volume is written beside a count it would not fit', () => {
+    // Review of #949: "(240 ml)" stood beside "2 cups" and "1/2 cup" too, a volume that was not the amount (U1). Listed for Levent (K1).
+    expect(servingName('1 cup')).toBe('1 ABD kupası');
+    expect(servingName('2 cups')).toBe('2 ABD kupası');
+    expect(servingName('1/2 cup')).toBe('1/2 ABD kupası');
+    expect(servingName('1 tbsp')).toBe('1 yemek kaşığı');
+    expect(servingName('1 tsp')).toBe('1 tatlı kaşığı');
   });
 
   test('punctuation, numbers in brackets and unknown words stay', () => {
-    expect(servingName('1 cup, chopped')).toBe('1 kupa (240 ml), doğranmış');
+    expect(servingName('1 cup, chopped')).toBe('1 ABD kupası, doğranmış');
     expect(servingName('1 packet (0.5 oz)')).toBe('1 paket (0.5 oz)');
     expect(servingName('1 Large')).toBe('1 büyük boy');
     expect(servingName('1 zorbleflap')).toBe('1 zorbleflap');

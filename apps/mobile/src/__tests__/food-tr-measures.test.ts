@@ -54,10 +54,10 @@ describe('the Turkish measures', () => {
   });
 
   test('a chip shows the unit\'s words, never the server\'s id; any other portion is the server\'s label read in the language showing', () => {
-    // K-1341 (ADR-100 Ek 7): the label's known words are read in Turkish, a US cup with its millilitres; listed for Levent (K1).
+    // K-1341 (ADR-100 Ek 7): the label's known words are read in Turkish, a US cup named as one; listed for Levent (K1).
     setActiveLocale('tr');
     const item = itemOf(yogurt);
     expect(portionLabel(item.portions, 'tr:yemek-kasigi')).toBe('yemek kaşığı');
-    expect(portionLabel(item.portions, '1 cup')).toBe('1 kupa (240 ml)');
+    expect(portionLabel(item.portions, '1 cup')).toBe('1 ABD kupası');
   });
 });
