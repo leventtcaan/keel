@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { type AccessibilityActionEvent, Pressable, StyleSheet, View } from 'react-native';
+import { type AccessibilityActionEvent, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 
-import { Text, TextInput } from '@/components/Text';
+import { Text, TextInput, textScaleCap } from '@/components/Text';
 import { Icon } from '@/components/Icon';
 import { useDoneBar } from '@/components/KeyboardDone';
 import { t } from '@/copy';
@@ -85,6 +85,14 @@ function fitTall(text: string, unit: string | undefined): { fontSize: number; wi
   return { fontSize, width: Math.max(tokens.size.touch, Math.ceil(Math.max(text.length, 1) * fontSize * tokens.size.stepperCharEm)) };
 }
 
+/**
+ * The fitted box, at least as wide as the number grown by iOS's text size, up to the ceiling the number's own size has (components/Text):
+ * the fit is worked out in points at the number's size, and a larger text in that box showed "160" as "1" (K-1341).
+ */
+function grown(fit: { fontSize: number; width: number }, fontScale: number): { fontSize: number; width: number; minWidth: number } {
+  return { ...fit, minWidth: Math.ceil(fit.width * Math.max(1, Math.min(fontScale, textScaleCap(fit.fontSize)))) };
+}
+
 /** What was typed as a number, a comma or a dot for the decimal; null when it is no number yet ("", "-", "1,2,3"). */
 function parse(text: string): number | null {
   const typed = text.trim().replace(',', '.');
@@ -98,6 +106,7 @@ function parse(text: string): number | null {
  */
 export function Stepper({ label, value, onChange, onEmpty, step, min = Number.NEGATIVE_INFINITY, max = Number.POSITIVE_INFINITY, unit, decimals, placeholder = '-', steps, compact = false, fixed = false, tall = false }: Props) {
   const { color } = useTheme();
+  const { fontScale } = useWindowDimensions();
   // Its pad has no Return key: the Done bar over the keyboard closes it (K-1065).
   const { id: doneId, bar } = useDoneBar(true);
   const places = decimals ?? decimalsOf(step);
@@ -158,7 +167,7 @@ export function Stepper({ label, value, onChange, onEmpty, step, min = Number.NE
           styles.input,
           compact && styles.inputCompact,
           tall && styles.inputTall,
-          tall ? fitTall(typing ? draft.text : shown, unit) : fitValue(typing ? draft.text : shown),
+          grown(tall ? fitTall(typing ? draft.text : shown, unit) : fitValue(typing ? draft.text : shown), fontScale),
           { color: color.text, borderBottomColor: color.edge },
         ]}
       />

@@ -13,6 +13,7 @@ import { tokens } from '@/theme/tokens';
 import type { Loaded } from '@/today/today';
 
 import { budgetLine } from './budget';
+import { useStacked } from './useStacked';
 import { mid, rangeText } from './single';
 
 type Schemas = components['schemas'];
@@ -34,6 +35,7 @@ type Props = {
 export function DayTotals({ budget, targets, summary, hint }: Props) {
   const { color } = useTheme();
   const [detail, setDetail] = useState(false);
+  const stacked = useStacked();
   const targetKnown = budget.state === 'ready';
   const eaten = targetKnown ? budget.value.eaten : summary?.eaten;
   const unit = t('food.budget.kcalUnit');
@@ -97,7 +99,7 @@ export function DayTotals({ budget, targets, summary, hint }: Props) {
         {headline}
       </Text>
       {kcalBar}
-      <View style={styles.macros}>
+      <View testID="macros" style={[styles.macros, stacked && styles.stacked]}>
         {macro('protein', eaten === undefined ? 0 : mid(eaten.proteinG), targetKnown ? budget.value.targetProteinG : undefined)}
         {macro('carbs', eaten === undefined ? 0 : mid(eaten.carbsG), split?.carbsG)}
         {macro('fat', eaten === undefined ? 0 : mid(eaten.fatG), split?.fatG)}
@@ -114,6 +116,8 @@ export function DayTotals({ budget, targets, summary, hint }: Props) {
 const styles = StyleSheet.create({
   big: { ...tokens.face.displayBold, fontSize: tokens.type.number, fontVariant: ['tabular-nums'] },
   macros: { flexDirection: 'row', gap: tokens.space.md },
+  // The largest text sizes: one macro under the other, never a digit per line (K-1341).
+  stacked: { flexDirection: 'column' },
   macro: { flex: 1, gap: 2 },
   track: { height: tokens.size.track, borderRadius: tokens.radius.track, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: tokens.radius.track },

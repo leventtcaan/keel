@@ -17,6 +17,7 @@ import { foodParams } from './params';
 import { SectionHeader } from './SectionHeader';
 import { kcalText } from './single';
 import type { SlotLog } from './tray';
+import { useStacked } from './useStacked';
 
 type Schemas = components['schemas'];
 
@@ -149,6 +150,7 @@ export function FoodHome({ slot, favorites, favoriteIds, usual, recent, again, t
 /** A whole past meal of this slot as one row: its foods, its calories as one number, a plus; the row itself logs it. */
 function AgainRow({ log, today, slot, slotName, onLog }: { log: SlotLog; today: string; slot: Schemas['MealSlot']; slotName: string; onLog: () => void }) {
   const { color } = useTheme();
+  const stacked = useStacked();
   const yesterday = dayLabel(log.day, today) === t('food.day.yesterday');
   // Each meal's own words: Turkish endings change with the meal's name (ADR-094 Ek 4 #2).
   const title = yesterday ? t(`meal.forSlot.${slot}.yesterday`) : t(`meal.forSlot.${slot}.other`, { day: dayLabel(log.day, today) });
@@ -159,8 +161,8 @@ function AgainRow({ log, today, slot, slotName, onLog }: { log: SlotLog; today: 
       accessibilityRole="button"
       accessibilityLabel={t('meal.again.spoken', { slot: slotName, items: log.items.map((item) => item.name).join('; ') })}
       onPress={onLog}
-      style={({ pressed }) => [styles.again, { backgroundColor: color.surface }, pressed && styles.dim]}>
-      <View style={styles.againTexts}>
+      style={({ pressed }) => [styles.again, stacked && styles.wrap, { backgroundColor: color.surface }, pressed && styles.dim]}>
+      <View style={[styles.againTexts, stacked && styles.ownLine]}>
         <Text style={[styles.againTitle, { color: color.text }]}>
           {title}
         </Text>
@@ -187,4 +189,7 @@ const styles = StyleSheet.create({
   againItems: { fontSize: tokens.type.bodySmall },
   againKcal: { fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.semibold, fontVariant: ['tabular-nums'] },
   dim: { opacity: tokens.opacity.dim },
+  // The largest text sizes (K-1341): the meal's foods on a line of their own, its calories and plus under them.
+  wrap: { flexWrap: 'wrap' },
+  ownLine: { flexBasis: '100%' },
 });
