@@ -13,7 +13,7 @@ import java.util.Set;
  * {@link #PLAIN_LETTERS}, then lower), see FoodStore.search. A plural is read as its singular too ("eggs" finds
  * "Egg, whole"): the words as typed and the words made singular are both what a name may hold.
  */
-record FoodSearchTerms(List<String> words, Set<Integer> known) {
+record FoodSearchTerms(List<String> words, Set<Integer> known, boolean turkish) {
 
     /**
      * {@code known}: the indexes of the words that are words of food names as typed (K-1286, ADR-100 #2a: enough exact finds hold them
@@ -25,12 +25,54 @@ record FoodSearchTerms(List<String> words, Set<Integer> known) {
     }
 
     FoodSearchTerms(List<String> words) {
-        this(words, Set.of());
+        this(words, Set.of(), false);
+    }
+
+    FoodSearchTerms(List<String> words, Set<Integer> known) {
+        this(words, known, false);
     }
 
     /** The same words, these of them known as words of food names: no look-alike is searched or scored for them. */
     FoodSearchTerms withKnown(Set<Integer> indexes) {
-        return new FoodSearchTerms(words, indexes);
+        return new FoodSearchTerms(words, indexes, turkish);
+    }
+
+    /**
+     * The same words read as Turkish (K-1326, the searcher's language is tr): a word with its possessive suffix is the word itself ("Çiçek Balı" holds
+     * "bal", "İnek sütü" holds "süt").
+     */
+    FoodSearchTerms inTurkish() {
+        return new FoodSearchTerms(words, known, true);
+    }
+
+    /** The Turkish possessive endings, folded (ı i u ü; after a vowel sı si su sü): "bal" + ı, "süt" + ü, "bulgur" + u. */
+    private static final List<String> POSSESSIVE = List.of("i", "u", "si", "su");
+
+    /** A word must be this long for its suffixed forms to count: "su" + ı is not "sui" of everything. */
+    static final int MIN_SUFFIX_STEM = 3;
+
+    /** The forms a name may hold the word in, folded: the word, and in Turkish the word with a possessive ending. */
+    static Set<String> forms(String word, boolean turkish) {
+        Set<String> forms = new LinkedHashSet<>(List.of(word));
+        if (turkish && word.length() >= MIN_SUFFIX_STEM) {
+            POSSESSIVE.forEach(ending -> forms.add(word + ending));
+        }
+        return forms;
+    }
+
+    /**
+     * In Turkish, one LIKE pattern per form of the first word (and its singular), each a whole word between spaces: what the pool ranks as the head word
+     * anywhere in the name (K-1326). None in English, whose order stays ADR-085's.
+     */
+    String[] exactWordPatterns() {
+        Set<String> patterns = new LinkedHashSet<>();
+        if (!turkish) {
+            return new String[0];
+        }
+        for (String word : List.of(first(), singular(first()))) {
+            forms(word, turkish).forEach(form -> patterns.add("% " + escape(form) + " %"));
+        }
+        return patterns.toArray(String[]::new);
     }
 
     /**
@@ -100,7 +142,7 @@ record FoodSearchTerms(List<String> words, Set<Integer> known) {
 
     /** The same words, each in its singular. */
     FoodSearchTerms singulars() {
-        return new FoodSearchTerms(words.stream().map(FoodSearchTerms::singular).toList(), known);
+        return new FoodSearchTerms(words.stream().map(FoodSearchTerms::singular).toList(), known, turkish);
     }
 
     /** What the word may be in a name: as typed, and in the singular. */

@@ -75,6 +75,19 @@ class FoodSearchStatementTests {
     }
 
     @Test
+    void theWholeWordAnywhereRanksThePoolAndInTurkishItsPossessiveFormsToo() {
+        // K-1326: the pool's coarse rank reads a later whole word (and, in Turkish, bal + ı) as step 3.
+        FoodStore.Statement turkish = FoodStore.statement(FoodSearchTerms.of("bal").inTurkish(),
+                new FoodStore.Searcher(Optional.empty(), Optional.of("TR"), Optional.of("tr")), false, 100, WEIGHTS, true);
+        FoodStore.Statement english = statement("egg", false);
+
+        assertThat((String[]) turkish.params().get("exactWords")).contains("% bal %", "% bali %", "% balsi %");
+        assertThat((String[]) english.params().get("exactWords")).as("English keeps ADR-085's order").isEmpty();
+        assertThat(turkish.sql()).contains("like any (cast(:exactWords as text[])) then 3");
+        assertThat(placeholders(turkish.sql())).isEqualTo(turkish.params().keySet());
+    }
+
+    @Test
     void aTypoIsAskedForOnlyOnTheSecondRead() {
         FoodStore.Statement exact = statement("bananna", false);
         FoodStore.Statement typos = statement("bananna", true);
