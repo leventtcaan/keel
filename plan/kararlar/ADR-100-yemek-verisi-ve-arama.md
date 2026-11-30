@@ -148,3 +148,24 @@ Yeni tablo `nutrition.food_name` (K-1287, göç). Önce/sonra sonuçları bu ADR
   "Balik kraker". Sonraki iş (K-1326): Türkçe iyelik eki ("Çiçek Balı" = bal + ı) kelimenin kendisi sayılsın ki bal ürünleri pirinçten önce gelsin; balın varsayılan
   porsiyonu "1 packet (0.5 oz)" yerine Türk ölçüsü/yemek kaşığı.
 
+
+## Ek 6 · K-1326a ölçüldü: Türkçe iyelik eki üretimde (agent, 30 Kas 2026; #939, dağıtım ac8995dd)
+- **Değerlendirme seti, üretim tablosu, salt okuma (`./gradlew foodSearchEval`):**
+
+| set | isabet@1 | isabet@3 | ilk sonuç Türkçe adlı | ilk sonuç genel gıda |
+|---|---|---|---|---|
+| tr önce (Ek 5) | 50 | 50 | 50 | 47 |
+| tr sonra | 50 | 50 | 50 | 47 |
+| en önce (Ek 5) | 51 | 51 | — | 45 |
+| en sonra | 51 | 51 | — | 45 |
+
+- Toplamlar tavanda kaldı; değişen, sıranın kendisi: "bal" ilk üçü artık **Bal · Sivas Balı · Süzme Çiçek Balı** (önce Bal, sonra "Baldo Pirinç"). İyelik ekli ad
+  ("Balı") kelimenin kendisi sayılıyor. Tek kaçak yine "crisps" (İngiliz eş adı yok; K-1326'nın kalanı: ~600 ad, İngiliz eş adları, balın Türk porsiyonu).
+
+## Ek 7 · Porsiyon adları da arayüz dilinde (agent, 30 Kas 2026; K-1341, #949)
+- **Bağlam:** veritabanı porsiyonlarını İngilizce adlandırır ("1 large", "1 cup, chopped", "1 packet (0.5 oz)"); Türkçe arayüzde çip, satır ve miktar alanı
+  İngilizce kalıyordu. #4 "adı dil belirler" kuralı porsiyon adına da uzar.
+- **Karar:** telefon porsiyon adındaki bilinen kelimeleri `data/copy` (`meal.item.servingWord`) üzerinden gösterilen dilde okur; sayı, parantez ve bilinmeyen
+  kelime aynen kalır. ABD ölçüsü mililitresini söyler ki Türk ölçüsüyle karışmasın ("1 kupa (240 ml)", "1 yemek kaşığı (15 ml)", "1 tatlı kaşığı (5 ml)");
+  yumurta "1 büyük boy". Sunucuya giden birim değişmez, yalnız görünen söz. Kelime listesi metin dosyasındadır (K2); dil eklemek bir dosya işidir.
+- **Bedel:** liste elle; bilinmeyen kelime İngilizce kalır (zarar yok, yalnız çevrilmemiş). Kayıtlı öğünün kalem adları da istek dilinde okunur (#943).
