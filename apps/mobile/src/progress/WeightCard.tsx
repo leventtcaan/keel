@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -150,6 +151,7 @@ export function WeightCard({ part, units }: { part: WeightPart; units: UnitSyste
       {chart}
       <RangeNoteLine note={range.note} />
       {compare}
+      <Button label={t('weighIns.title')} variant="text" size="sm" onPress={() => router.push('/weigh-ins')} />
     </Section>
   );
 }

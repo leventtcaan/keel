@@ -2069,6 +2069,29 @@
     },
     "earlyNote": "Çizgi oturuyor."
   },
+  "weighIns": {
+    "title": "Tartıların",
+    "note": "Düzeltmek için yazdığın birine dokun. Apple Health'ten geleni burada silebilirsin.",
+    "loading": "Tartıların okunuyor",
+    "unread": "Tartıların okunamadı. Bağlantını kontrol et.",
+    "retry": "Tekrar dene",
+    "none": "Henüz tartı yok.",
+    "earlier": "Daha eski",
+    "save": "Kaydet",
+    "cancel": "Vazgeç",
+    "delete": "Sil",
+    "keep": "Kalsın",
+    "deleteAsk": "Bu tartı silinsin mi?",
+    "deleteBody": "{date} günü {weight}. Trendinden ve haftalık kararından çıkar.",
+    "failed": "Değiştirilemedi. Bağlantını kontrol edip tekrar dene.",
+    "editHint": "Kiloyu düzeltmek için açar",
+    "deleteHint": "Silmeden önce sorar",
+    "source": {
+      "APPLE_HEALTH": "Apple Health'ten",
+      "IMPORT": "Apple Health'ten aktarıldı",
+      "MANUAL": "Yazıldı"
+    }
+  },
   "ledger": {
     "title": "Kararların",
     "intro": "Şimdiye kadarki her haftalık karar, en yeni başta, ardından trendinin ne yaptığıyla.",

@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useCallback } from 'react';
 
 import { ListRow, ListRows } from '@/components/ListGroup';
@@ -38,6 +39,8 @@ export function YouSection() {
       {/* The daily targets the user may set their own of (ADR-110 #2): outside what the call reads, as protein and steps are not its inputs. */}
       <ListRows>
         <ListRow label={t('dailyTargets.title')} navigates onPress={() => openDetail('targets')} />
+        {/* Every weigh-in, the first one too, put right or deleted (ADR-150 #4). */}
+        <ListRow label={t('weighIns.title')} navigates onPress={() => router.push('/weigh-ins')} />
       </ListRows>
     </>
   );

@@ -7623,7 +7623,7 @@ tasks:
     depends_on: []
     why: "30 Kas gece tam gezinti (dis-goz #16): yanlış girilen ilk tartı yalnız kayıt anındaki Undo ile geri alınabiliyordu"
     acceptance:
-      - "Tartı ekranından ve Gelişim'den 'Your weigh-ins'; yeni önce, son 400 gün, Earlier (test)"
+      - "Ayarlar › You'dan ve Gelişim'den 'Your weigh-ins'; yeni önce, son 400 gün, Earlier (test)"
       - "Düzelt: aynı ana yeni tartı, sonra eskisi silinir; Sil onaylı; içe aktarılmış ve Apple Health'ten gelen düzeltilmez (test)"
     tests: ["jest"]
     refs: ["plan/kararlar/ADR-150-gezinti-riza-cark-profil-ice-aktarma.md"]

@@ -34,9 +34,10 @@
    profili her hafta `Profiles` üzerinden okuyor, sözleşme ya da backend değişikliği gerekmez). Boy ve doğum yılı zaten bu sayfadan düzeltiliyor
    (ADR-140: her hafta okunur). Cinsiyet değişince önizleme yoktur: ADR-140'taki gibi evre değişmez; motor bir sonraki hesabında yeni cinsiyeti okur.
    Sayfa bunu tek cümleyle söyler.
-4. **Tartı geçmişi:** tartı ekranından ve Gelişim'in kilo kartından açılan "Your weigh-ins" sayfası (yeni önce; son 400 gün, sözleşmenin bir
+4. **Tartı geçmişi:** Ayarlar › You'dan ve Gelişim'in kilo kartından açılan "Your weigh-ins" sayfası (yeni önce; son 400 gün, sözleşmenin bir
    istekteki tavanı; "Earlier" bir önceki 400 günü ekler). Her satır düzeltilir ya da silinir. Düzeltme yeni değeri **aynı ana** yazar (`POST /v1/weigh-ins`, yeni clientId), sonra eskisini
-   siler (`DELETE /v1/weigh-ins/{id}`): arada tartısız an yok, sözleşme değişmez. Başlangıç tartısı bu listenin en eskisidir, aynı yoldan düzeltilir.
+   siler (`sync/takeBack`, sunucuda silinir ve telefondan unutulur): arada tartısız an yok, sözleşme değişmez. Eskisi silinemezse yenisi de
+   geri alınır ve söylenir. Başlangıç tartısı bu listenin en eskisidir, aynı yoldan düzeltilir.
    İçe aktarılmış (IMPORT) ve Apple Health'ten gelen tartı silinebilir, düzeltilmez (kaynağı orada). Satırda tarih ve kilo; fark ya da yorum yok (U8).
 5. **Strong/Hevy Düzenle'de:** Antrenman › Düzenle'nin "PDF ya da fotoğraf" satırının yanına "Import from Strong or Hevy" satırı. Onboarding'deki içe
    aktarma ekranı tek bileşene (`ProgramImport`, `mode: onboarding | replace`) taşınır; Düzenle'de programın yerine geçtiğini söyler ve kaydedince

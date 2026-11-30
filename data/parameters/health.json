@@ -25,6 +25,14 @@
       "note": "The weigh-in chart's longer view, 'Year' (K-616, ADR-018 §3 'the history is seen at once'): as far back as an import reads (health_weight_import_days), so what was brought in can be seen. The copy says 'Year'; a change here changes that word too."
     },
     {
+      "key": "weigh_in_list_days",
+      "value": 400,
+      "unit": "days",
+      "tag": "urun",
+      "source": "contracts/openapi.yaml#From",
+      "note": "Your weigh-ins (K-1356, ADR-150 #4): the days one read of the list covers, and 'Earlier' adds as many again. The contract's most for one request (From: 'A range is at most 400 days'); the list itself is ADR-150 #4."
+    },
+    {
       "key": "weigh_in_chart_days",
       "value": 28,
       "unit": "days",
