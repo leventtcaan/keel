@@ -347,7 +347,16 @@
         "onboarding.continue"
       ],
       "dynamic": [{ "what": "the first call's date (Mon, Oct 19)", "words": 2 }],
-      "notFirstView": ["onboarding.plan.reflectLabel", "onboarding.plan.workoutLabel", "onboarding.plan.finishFailed"]
+      "notFirstView": [
+        "cardio.notForMe",
+        "cardio.notForMeAsk",
+        "cardio.changePlanLabel",
+        "cardio.offKeep",
+        "cardio.turnOn",
+        "cardio.offValue",
+        "cardio.offNote",
+        "cardio.offOffline",
+        "cardio.offFailed","onboarding.plan.reflectLabel", "onboarding.plan.workoutLabel", "onboarding.plan.finishFailed"]
     },
     {
       "screen": "paywall",

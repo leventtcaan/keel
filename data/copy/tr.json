@@ -57,6 +57,12 @@
     "unavailable": "Apple ile giriş bu cihazda kullanılamıyor."
   },
   "cardio": {
+    "notForMe": "Bana göre değil",
+    "turnOn": "Kardiyoyu yeniden aç",
+    "offValue": "Kapalı, senin kararın",
+    "offNote": "Haftanın kararı tartı eğilimini okumaya devam eder, adımların da sayılır.",
+    "notForMeAsk": "Planında kardiyo olmasın mı?",
+    "changePlanLabel": "Planındaki kardiyo. Değiştir",
     "kindTitle": "Ne yaptın",
     "talkTitle": "Konuşma testi",
     "kind": {
