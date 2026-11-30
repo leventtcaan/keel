@@ -1,7 +1,10 @@
+import { StyleSheet, View } from 'react-native';
+
 import { ListGroup, ListRow } from '@/components/ListGroup';
 import { t } from '@/copy';
 import { dayWords } from '@/subscription/words';
 import { useTrialReminder } from '@/subscription/TrialReminderOffer';
+import { tokens } from '@/theme/tokens';
 
 type TrialReminder = ReturnType<typeof useTrialReminder>;
 
@@ -39,9 +42,14 @@ export function TrialReminderRow() {
 export function TrialReminderGroup() {
   const state = useTrialReminder();
   if (!state.offered) return null;
+  // Its distance from the switch's group comes with it: no trial, no space left at the page's end.
   return (
-    <ListGroup testID="group-trial-reminder">
-      <Row {...state} />
-    </ListGroup>
+    <View style={styles.apart}>
+      <ListGroup testID="group-trial-reminder">
+        <Row {...state} />
+      </ListGroup>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({ apart: { marginTop: tokens.space.lg } });

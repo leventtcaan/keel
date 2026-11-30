@@ -21,6 +21,9 @@ import { palettes } from '@/theme/tokens';
 
 type Schemas = components['schemas'];
 
+// The App Store's page is in the build, so About has its Rate the app row (K-1363 tests it sits with How it works).
+jest.mock('expo-store-review', () => ({ storeUrl: () => 'https://apps.apple.com/app/id6819852276', requestReview: async () => {}, isAvailableAsync: async () => true }));
+
 jest.mock('expo-symbols', () => {
   const { createElement } = jest.requireActual<typeof import('react')>('react');
   return { SymbolView: (props: { name: string; testID?: string }) => createElement('SymbolView', { ...props, testID: props.testID ?? `symbol-${props.name}` }) };
@@ -272,16 +275,39 @@ describe('one group where the rows belong together (K-1363)', () => {
     await showSection('about');
     const group = screen.getByTestId('group-about');
     expect(within(group).getByText(t('settings.guide.row'))).toBeTruthy();
+    expect(within(group).getByText(t('settings.rate.row'))).toBeTruthy();
     expect(screen.queryByTestId('group-guide')).toBeNull();
+    expect(screen.queryByTestId('group-rate')).toBeNull();
   });
 
-  test("Subscription: what it opens is a group apart, under the status's own actions", async () => {
-    await showSection('subscription');
-    const opens = await screen.findByTestId('group-subscription-opens');
-    // Apart: not inside the status's stack, which holds the status group and its notes.
-    const status = screen.getByTestId('group-subscription');
-    expect(within(status).queryByText(t('settings.subscription.opens.titleActive'))).toBeNull();
-    expect(opens.parent?.props.style).not.toEqual(status.parent?.props.style);
+  test("Subscription: the status, then its actions (Restore), then what it opens, in that order", async () => {
+    const was = mockServices.purchases;
+    mockServices.purchases = { ...storeUnavailable, available: true };
+    try {
+      await showSection('subscription');
+      await screen.findByTestId('group-subscription-opens');
+      const order = screen.getAllByText(/.*/).map((node) => String(node.props.children));
+      const at = (words: string) => order.indexOf(words);
+      expect(at(t('subscription.restore'))).toBeGreaterThan(at(t('settings.subscription.manage')));
+      expect(at(t('settings.subscription.opens.titleActive'))).toBeGreaterThan(at(t('subscription.restore')));
+      expect(at(t('settings.subscription.manage'))).toBeGreaterThanOrEqual(0);
+    } finally {
+      mockServices.purchases = was;
+    }
+  });
+
+  test('Reminders with no trial: no group for it, and no space left for one', async () => {
+    const was = mockServices.trialReminder.canRemind;
+    mockServices.trialReminder.canRemind = () => false;
+    try {
+      await showSection('reminders');
+      expect(screen.queryByTestId('group-trial-reminder')).toBeNull();
+      const stack = screen.getByTestId('group-reminders').parent;
+      const last = stack?.children[stack.children.length - 1] as { props?: { style?: unknown } } | string | undefined;
+      expect(typeof last === 'object' ? StyleSheet.flatten(last.props?.style as never) : undefined).not.toMatchObject({ marginTop: expect.any(Number) });
+    } finally {
+      mockServices.trialReminder.canRemind = was;
+    }
   });
 
   test("the units' and the rest's lines sit on the page's edge, as the words above them", async () => {
