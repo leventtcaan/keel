@@ -99,7 +99,7 @@ describe('the page', () => {
     expect(screen.getAllByText(t('dailyTargets.yours'))).toHaveLength(1);
   });
 
-  test('before the first check-in calories are not set here: the row says when, and does not open', async () => {
+  test('with no number to start from yet (no weigh-in) calories are not set here: the row says when, and does not open (ADR-110 Ek 2)', async () => {
     mockDaily = { protein: DAILY.protein, steps: DAILY.steps, bmrKcal: DAILY.bmrKcal };
     await show();
     expect(screen.getByText(t('dailyTargets.caloriesLater'))).toBeTruthy();

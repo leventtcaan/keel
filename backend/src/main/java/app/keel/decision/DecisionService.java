@@ -169,7 +169,8 @@ class DecisionService {
         Week week = closingTheFirstWeek(account, read);
         // Before the first call there is no plan yet: the first one, as the answers would start it, not stored; likewise
         // the estimate a plan without a target would get.
-        CallStore.Plan plan = calls.plan(account).map(existing -> withEstimate(existing, week)).orElseGet(() -> firstPlan(week));
+        CallStore.Plan plan = calls.plan(account).map(existing -> withEstimate(existing, week))
+                .orElseGet(() -> firstPlan(week, ownTargets.startingKcal(account)));
         // What the set log reads of training and recovery is what the data says (K-1218): where it reads, the question is not asked.
         CheckIn dataSays = TrainingTrend.withLog(dataSays(week, counted(account, week, plan).count()), trainingLog(account, week));
         Optional<TrainingStatus> training = training(account, week);
@@ -240,7 +241,17 @@ class DecisionService {
                 calls.replace(account, estimated);
             }
             return estimated;
-        }).orElseGet(() -> calls.start(account, firstPlan(week)));
+        }).orElseGet(() -> {
+            // The first plan starts from the user's own calories where they set them (ADR-110 Ek 2); from here the plan holds them.
+            Optional<Integer> own = ownTargets.startingKcal(account);
+            CallStore.Plan first = calls.start(account, firstPlan(week, own));
+            // Only once the plan holds it (review of #1109: with no weigh-in left the plan starts without a target, as before, and the
+            // user's number waits for the estimate).
+            if (own.isPresent() && own.get().equals(first.targetKcal())) {
+                ownTargets.saveStartingKcal(account, null);
+            }
+            return first;
+        });
         // Not still so (K-516): the state ends yesterday; this week, declared, still waits.
         if (answers.stateOver()) {
             states.end(account, week.today());
@@ -463,11 +474,30 @@ class DecisionService {
 
     /**
      * The first plan: the direction the user chose, and the starting target — the maintenance estimate, watched before
-     * it is judged (K-114). Without a weigh-in there is no estimate yet; the engine says there is not enough data.
+     * it is judged (K-114). Without a weigh-in there is no estimate yet; the engine says there is not enough data. The user's own
+     * calories, set before the first check-in, are the target instead (ADR-110 Ek 2: "your number, the engine goes on"), not watched as
+     * maintenance (ADR-110 Ek 1 #2: the user's number is not the formula's estimate).
      */
-    private CallStore.Plan firstPlan(Week week) {
-        return new CallStore.Plan(startingPhase(week.profile(), week.fatEstimate(), week.parameters()), week.today(), week.today(), estimate(week),
-                true, null);
+    private CallStore.Plan firstPlan(Week week, Optional<Integer> own) {
+        Phase phase = startingPhase(week.profile(), week.fatEstimate(), week.parameters());
+        Integer estimate = estimate(week);
+        // The user's number needs a weigh-in too (review of #1109): the plan's targets are read at a bodyweight; without one the plan
+        // starts without a target, as it always did, and the number is kept for when there is one.
+        return own.filter(kcal -> estimate != null).map(kcal -> new CallStore.Plan(phase, week.today(), week.today(), kcal, false, null))
+                .orElseGet(() -> new CallStore.Plan(phase, week.today(), week.today(), estimate, true, null));
+    }
+
+    /**
+     * The engine's own starting calories (K-114's estimate), before any number of the user's (ADR-110 Ek 2): what Daily targets says is
+     * suggested before the first check-in. None without a weigh-in, or a profile the engine cannot read.
+     */
+    @Transactional(readOnly = true)
+    Optional<Integer> suggestedStartingKcal(AccountId account) {
+        try {
+            return Optional.ofNullable(estimate(week(account)));
+        } catch (ApiException unreadable) {
+            return Optional.empty();
+        }
     }
 
     /** The direction the user chose; "Decide for me", the phase gate on the fat estimate — without one, a cut (ADR-027 #17, G4 K-4). */
@@ -621,7 +651,7 @@ class DecisionService {
             throw new ApiException(ErrorCode.CONFLICT);
         }
         Week week = week(account);
-        Starting starting = starting(week).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+        Starting starting = starting(account, week).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
         PlanTargets targets = startingPlanTargets(account, week, starting).orElseThrow(() -> new ApiException(ErrorCode.CONFLICT));
         return StartingTarget.of(starting.plan(), starting.estimate(), targets, week.parameters());
     }
@@ -634,8 +664,8 @@ class DecisionService {
      * The one computation of the starting target (K-989, K-997): GET /v1/targets/starting and the first week's budget read
      * it alike. None without a weigh-in in the evaluation window.
      */
-    private Optional<Starting> starting(Week week) {
-        return startingEstimate(week).map(estimate -> new Starting(firstPlan(week), estimate));
+    private Optional<Starting> starting(AccountId account, Week week) {
+        return startingEstimate(week).map(estimate -> new Starting(firstPlan(week, ownTargets.startingKcal(account)), estimate));
     }
 
     /**
@@ -1124,7 +1154,7 @@ class DecisionService {
         } catch (ApiException unreadable) {
             return Optional.empty();
         }
-        return starting(week).flatMap(first -> startingPlanTargets(account, week, first));
+        return starting(account, week).flatMap(first -> startingPlanTargets(account, week, first));
     }
 
     /**

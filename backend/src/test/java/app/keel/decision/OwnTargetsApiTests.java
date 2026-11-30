@@ -103,18 +103,62 @@ class OwnTargetsApiTests {
         assertThat(map(send(account, "GET", "/v1/days/" + TODAY + "/budget"))).as("the food budget reads the user's number").containsEntry("targetKcal", 2300);
     }
 
+    // K1 (ADR-110 Ek 2, orchestrator with the owner's full authority, 1 Dec): this test said calories before the first check-in were a
+    // CONFLICT ("Set from your first check-in"). The owner saw 2,700 in his first days and could not make it 2,200; now he can.
     @Test
-    void caloriesBeforeThePlanHasATargetAreAConflictWhileProteinAndStepsCanBeSet() throws Exception {
+    void beforeTheFirstCheckInTheUsersCaloriesAreTheBudgetAndTheStartingTargetWithoutAPlanMadeEarly() throws Exception {
         AccountId account = ready();
+        int suggested = (Integer) map(send(account, "GET", "/v1/targets/starting")).get("targetKcal");
+        assertThat((Map<String, Object>) map(send(account, "GET", "/v1/targets/daily")).get("calories"))
+                .containsEntry("value", suggested).containsEntry("suggested", suggested).containsEntry("own", false);
 
-        assertThat(send(account, "PUT", "/v1/targets", Map.of("targetKcal", 2300)).getResponse().getStatus()).isEqualTo(409);
-        assertThat(store.plan(account)).as("no plan is made early").isEmpty();
+        Map<String, Object> daily = map(send(account, "PUT", "/v1/targets", Map.of("targetKcal", 2200, "proteinG", 170, "stepsPerDay", 9000)));
 
-        Map<String, Object> daily = map(send(account, "PUT", "/v1/targets", Map.of("proteinG", 170, "stepsPerDay", 9000)));
-
-        assertThat(daily).doesNotContainKey("calories");
+        assertThat((Map<String, Object>) daily.get("calories")).containsEntry("value", 2200).containsEntry("suggested", suggested).containsEntry("own", true);
         assertThat((Map<String, Object>) daily.get("protein")).containsEntry("value", 170).containsEntry("own", true);
         assertThat((Map<String, Object>) daily.get("steps")).containsEntry("value", 9000).containsEntry("own", true);
+        assertThat(store.plan(account)).as("no plan is made early (the first week's logic stays)").isEmpty();
+        assertThat(map(send(account, "GET", "/v1/targets/starting"))).as("the first plan starts from it").containsEntry("targetKcal", 2200);
+        assertThat(map(send(account, "GET", "/v1/days/" + TODAY + "/budget"))).as("the food budget reads it").containsEntry("targetKcal", 2200);
+
+        Map<String, Object> back = map(send(account, "DELETE", "/v1/targets/own/CALORIES"));
+        assertThat((Map<String, Object>) back.get("calories")).containsEntry("value", suggested).containsEntry("own", false);
+        assertThat(map(send(account, "GET", "/v1/targets/starting"))).containsEntry("targetKcal", suggested);
+        assertThat((Map<String, Object>) back.get("protein")).as("protein and steps stay the user's").containsEntry("own", true);
+    }
+
+    @Test
+    void withoutAWeighInThereIsNoStartingNumberAndNothingIsSet() throws Exception {
+        AccountId account = TestSessions.newAccount();
+        send(account, "PUT", "/v1/consents/HEALTH_DATA", Map.of("textVersion", ConsentTextVersions.HEALTH_DATA));
+        send(account, "PUT", "/v1/profile", Map.of("goal", "LOSE_FAT", "sex", "MALE", "heightCm", 180, "birthYear", 1996,
+                "programChoice", "BUILD_ONE_FOR_ME", "units", "METRIC",
+                "schedule", Map.of("trainingDays", List.of("MONDAY"), "checkInDay", "MONDAY", "timeZone", "UTC")));
+        TestOnboarding.finishedTwoWeeksAgo(context, account);
+
+        // As the contract says of the page: no weigh-in ever, no protein can be worked out, NOT_FOUND; no plan is made, nothing is kept.
+        assertThat(send(account, "PUT", "/v1/targets", Map.of("targetKcal", 2300)).getResponse().getStatus()).isEqualTo(404);
+        assertThat(send(account, "GET", "/v1/targets/daily").getResponse().getStatus()).isEqualTo(404);
+        assertThat(store.plan(account)).isEmpty();
+    }
+
+    @Test
+    void theFirstCheckInStartsThePlanFromTheUsersNumberAndItStaysTheirs() throws Exception {
+        AccountId account = readyForAFirstCall();
+        int suggested = (Integer) map(send(account, "GET", "/v1/targets/starting")).get("targetKcal");
+        send(account, "PUT", "/v1/targets", Map.of("targetKcal", 2200));
+
+        MvcTestResult call = send(account, "POST", "/v1/check-ins/current/answers", Map.of("clientId", UUID.randomUUID(),
+                "weekOf", CheckInWeek.weekOf(TODAY, TODAY.getDayOfWeek()).toString(), "answers", List.of(Map.of("kind", "TRAINING", "choice", "STABLE"))));
+
+        assertThat(call.getResponse().getStatus()).as(call.getResponse().getContentAsString()).isLessThan(300);
+        CallStore.Plan plan = store.plan(account).orElseThrow();
+        assertThat(plan.targetKcal()).as("the engine goes on from the user's number (U2)").isEqualTo(2200);
+        assertThat(plan.observingMaintenance()).as("the user's number is not the formula's estimate (ADR-110 Ek 1 #2)").isFalse();
+        assertThat(jdbc.sql("select kcal from decision.own_target where account_id = :a").param("a", account.value()).query(Integer.class).optional()
+                .orElse(null)).as("the plan holds it now").isNull();
+        assertThat((Map<String, Object>) map(send(account, "GET", "/v1/targets/daily")).get("calories"))
+                .containsEntry("value", 2200).containsEntry("suggested", suggested).containsEntry("own", true);
     }
 
     @Test
@@ -309,6 +353,22 @@ class OwnTargetsApiTests {
                 insert into decision.plan (account_id, phase, phase_start, plan_start, target_kcal, observing_maintenance)
                 values (:a, 'CUT', :start, :start, :target, false)""").param("a", account.value()).param("start", PLAN_START)
                 .param("target", targetKcal).update();
+        return account;
+    }
+
+    /** Onboarded two weeks ago with today as the check-in day and a fortnight of weigh-ins: the first call is open (K-962). */
+    private AccountId readyForAFirstCall() {
+        AccountId account = TestSessions.newAccount();
+        send(account, "PUT", "/v1/consents/HEALTH_DATA", Map.of("textVersion", ConsentTextVersions.HEALTH_DATA));
+        send(account, "PUT", "/v1/profile", Map.of("goal", "LOSE_FAT", "sex", "MALE", "heightCm", 180, "birthYear", 1996,
+                "programChoice", "BUILD_ONE_FOR_ME", "units", "METRIC",
+                "schedule", Map.of("trainingDays", List.of("MONDAY"), "checkInDay", TODAY.getDayOfWeek().name(), "timeZone", "UTC")));
+        TestOnboarding.finishedTwoWeeksAgo(context, account);
+        for (int day = 14; day >= 0; day--) {
+            assertThat(send(account, "POST", "/v1/weigh-ins", Map.of("clientId", UUID.randomUUID(), "measuredAt",
+                    Instant.now().minusSeconds(60 + day * 86_400L).toString(), "kg", 80.0 + day * 0.05, "source", "MANUAL")).getResponse().getStatus())
+                    .isLessThan(300);
+        }
         return account;
     }
 

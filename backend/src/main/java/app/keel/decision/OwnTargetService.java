@@ -71,17 +71,23 @@ class OwnTargetService {
         var inputs = decisions.targetInputs(account);
 
         CallStore.Plan plan = calls.plan(account).orElse(null);
-        if (calories != null) {
-            requireCaloriePlan(plan);
-        }
         DailyTargets before = daily(account, inputs, plan);
+        if (calories != null && before.calories() == null) {
+            // No number to start from yet: no plan and no weigh-in for the engine's estimate.
+            throw new ApiException(ErrorCode.CONFLICT);
+        }
         // The same own number again is no change: the wait is not started again, nothing is kept.
         calories = same(before.calories(), calories) ? null : calories;
         protein = same(before.protein(), protein) ? null : protein;
         steps = same(before.steps(), steps) ? null : steps;
         Instant at = clock.instant();
         if (calories != null) {
-            replaceCalories(account, plan, inputs.today(), calories);
+            if (plan == null) {
+                // Before the first check-in (ADR-110 Ek 2): kept until the first plan starts from it.
+                own.saveStartingKcal(account, calories);
+            } else {
+                replaceCalories(account, plan, inputs.today(), calories);
+            }
             own.record(account, at, OwnTargets.Field.CALORIES, before.calories().value(), calories, true);
         }
         if (protein != null || steps != null) {
@@ -102,11 +108,11 @@ class OwnTargetService {
         calls.lockTargets(account);
         consent.require(account, ConsentKind.HEALTH_DATA);
         CallStore.Plan plan = calls.plan(account).orElse(null);
-        if (field == OwnTargets.Field.CALORIES) {
-            requireCaloriePlan(plan);
-        }
         var inputs = decisions.targetInputs(account);
         DailyTargets before = daily(account, inputs, plan);
+        if (field == OwnTargets.Field.CALORIES && before.calories() == null) {
+            throw new ApiException(ErrorCode.CONFLICT);
+        }
         DailyTarget target = switch (field) {
             case CALORIES -> before.calories();
             case PROTEIN -> before.protein();
@@ -117,7 +123,13 @@ class OwnTargetService {
         }
         Instant at = clock.instant();
         switch (field) {
-            case CALORIES -> replaceCalories(account, plan, inputs.today(), target.suggested());
+            case CALORIES -> {
+                if (plan == null) {
+                    own.saveStartingKcal(account, null);
+                } else {
+                    replaceCalories(account, plan, inputs.today(), target.suggested());
+                }
+            }
             case PROTEIN -> own.save(account, new OwnTargets.Values(null, override(before.steps())));
             case STEPS -> own.save(account, new OwnTargets.Values(override(before.protein()), null));
         }
@@ -136,8 +148,15 @@ class OwnTargetService {
     }
 
     private DailyTarget calories(AccountId account, CallStore.Plan plan) {
-        if (plan == null || plan.targetKcal() == null) {
-            return null;
+        if (plan == null) {
+            // Before the first check-in (ADR-110 Ek 2): the user's number beside the engine's starting estimate; none without a weigh-in.
+            return decisions.suggestedStartingKcal(account).map(suggested -> DailyTarget.of(own.startingKcal(account).orElse(null), suggested))
+                    .orElse(null);
+        }
+        if (plan.targetKcal() == null) {
+            // A plan begun before any weigh-in (review of #1109): once there is one, the engine's estimate is the suggestion and the user may
+            // set their own; the plan takes it, as for any own number.
+            return decisions.suggestedStartingKcal(account).map(suggested -> DailyTarget.of(null, suggested)).orElse(null);
         }
         int value = plan.targetKcal();
         List<OwnTargets.Change> changes = own.changes(account, OwnTargets.Field.CALORIES);
@@ -164,12 +183,6 @@ class OwnTargetService {
         // An account that just moved time zones can still have yesterday's date on its new calendar.
         LocalDate start = today.isBefore(plan.phaseStart()) ? plan.phaseStart() : today;
         calls.replace(account, new CallStore.Plan(plan.phase(), plan.phaseStart(), start, calories, false, plan.stepsPerDay(), plan.miniCutUntil()));
-    }
-
-    private static void requireCaloriePlan(CallStore.Plan plan) {
-        if (plan == null || plan.targetKcal() == null) {
-            throw new ApiException(ErrorCode.CONFLICT);
-        }
     }
 
     private static boolean same(DailyTarget target, Integer value) {

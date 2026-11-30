@@ -32,7 +32,7 @@ const whole = (text: string): number | null => (/^\d{1,6}$/.test(text.trim()) ? 
  * Settings › You › Daily targets (ADR-110 #2-#4, K-1311), also opened from the Targets line on This week: calories, protein and
  * steps, each with the number in force, the engine's suggestion and "Yours" on the user's own. A row opens in place: the number
  * to type, Save, and Back to suggested on an own number. Calories under the engine's resting estimate (the floor its own calls
- * never go under) ask first, with both numbers; the user may keep theirs (ADR-110 #4). Before the plan has a calorie target the
+ * never go under) ask first, with both numbers; the user may keep theirs (ADR-110 #4). Before the first weigh-in (no number to start from) the
  * calories row says when it can be set. Every number is the server's (U1); the phone sends what was typed and shows the answer.
  * `open`: the row opened at once, its number ready to type (K-1412: the calorie target on the Food page and This week opens Calories).
  */
