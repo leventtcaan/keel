@@ -1,5 +1,5 @@
 import type { components } from '@/api/schema';
-import { t } from '@/copy';
+import { has, t } from '@/copy';
 
 import { PORTION } from './draft';
 import { TURKISH_MEASURE, isTurkishMeasure } from './turkishMeasures';
@@ -16,23 +16,40 @@ const BEGINS_WITH_COUNT = /^\s*(\d+([./]\d+)?|[¼½¾⅓⅔⅛])\s/;
  * Only the words are arranged: no amount is worked out here (U1).
  */
 export function amountLine(name: string, amount: Pick<components['schemas']['Amount'], 'quantity' | 'unit'>): string {
-  const { quantity, unit } = amount;
+  const { quantity } = amount;
+  const unit = servingName(amount.unit);
   if (BEGINS_WITH_COUNT.test(unit)) {
     return quantity === 1 ? t('food.suggestions.itemServing', { name, unit }) : t('food.suggestions.itemServings', { name, quantity: String(quantity), unit });
   }
   return t('food.suggestions.item', { name, quantity: String(quantity), unit });
 }
 
+/**
+ * A serving's name in the language showing (K-1341): the database names servings in English ("1 large", "1 cup, chopped"); each word the
+ * copy file knows (meal.item.servingWord) is read in the language showing, a US measure with its millilitres ("1 kupa (240 ml)"), and the
+ * numbers, brackets and unknown words stay. Only the words shown change: the unit sent is the database's.
+ */
+export function servingName(unit: string): string {
+  return unit.replace(/\p{L}+/gu, (word) => {
+    const key = `meal.item.servingWord.${word.toLowerCase()}`;
+    if (!has(key)) return word;
+    const shown = t(key);
+    return shown === word.toLowerCase() ? word : shown;
+  });
+}
+
 /** A unit on its chip: grams, a recipe's portions and a Turkish measure in the app's words, a serving by its name. */
 export function unitLabel(unit: string): string {
   if (unit === GRAMS) return t('meal.item.grams');
   if (isTurkishMeasure(unit)) return t(`meal.item.measure.${unit.slice(TURKISH_MEASURE.length)}`);
-  return unit === PORTION ? t('meal.item.portions') : unit;
+  return unit === PORTION ? t('meal.item.portions') : servingName(unit);
 }
 
 /** What a chip says for a unit: the server's label for its own portions ("1 large"), the app's words for a Turkish measure. */
 export function portionLabel(portions: readonly { unit: string; label: string }[] | undefined, unit: string): string {
-  return isTurkishMeasure(unit) ? unitLabel(unit) : (portions?.find((p) => p.unit === unit)?.label ?? unitLabel(unit));
+  if (isTurkishMeasure(unit)) return unitLabel(unit);
+  const label = portions?.find((p) => p.unit === unit)?.label;
+  return label === undefined ? unitLabel(unit) : servingName(label);
 }
 
 /**
@@ -40,7 +57,7 @@ export function portionLabel(portions: readonly { unit: string; label: string }[
  * as `amountLine` writes it ("2 × 1 medium"), so the field never reads "2 1 medium".
  */
 export function unitAfterNumber(unit: string): string {
-  return BEGINS_WITH_COUNT.test(unit) ? t('meal.item.servingOf', { unit }) : unitLabel(unit);
+  return BEGINS_WITH_COUNT.test(unit) ? t('meal.item.servingOf', { unit: servingName(unit) }) : unitLabel(unit);
 }
 
 /**
@@ -49,6 +66,6 @@ export function unitAfterNumber(unit: string): string {
  */
 export function amountPhrase(amount: Pick<components['schemas']['Amount'], 'quantity' | 'unit'>): string {
   const { quantity, unit } = amount;
-  if (BEGINS_WITH_COUNT.test(unit)) return quantity === 1 ? unit : t('food.suggestions.times', { quantity: String(quantity), unit });
+  if (BEGINS_WITH_COUNT.test(unit)) return quantity === 1 ? servingName(unit) : t('food.suggestions.times', { quantity: String(quantity), unit: servingName(unit) });
   return t('food.suggestions.amount', { quantity: String(quantity), unit: unitLabel(unit) });
 }
