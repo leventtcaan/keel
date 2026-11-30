@@ -175,3 +175,13 @@ describe('the icon and the splash in the warm notebook (ADR-097, ADR-094)', () =
     for (const path of [options.image, options.dark.image]) expect(png(path).alpha).toBe(true);
   });
 });
+
+test('the permission texts name only what the app does today: no meal photo while its screen is retired (K-1282)', () => {
+  const { RETIRED } = jest.requireActual('../navigation/tabs') as { RETIRED: readonly string[] };
+  expect(RETIRED).toContain('meal-photo');
+  for (const lang of ['en', 'tr'] as const) {
+    const copy = jest.requireActual(`../../../../data/copy/${lang}.json`) as { permissions: { camera: string; photos: string } };
+    const said = `${copy.permissions.camera} ${copy.permissions.photos}`.toLowerCase();
+    expect(said).not.toMatch(lang === 'en' ? /meal/ : /öğün/);
+  }
+});
