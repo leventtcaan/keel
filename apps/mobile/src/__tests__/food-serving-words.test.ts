@@ -3,7 +3,7 @@
  * "1 cup, chopped", "1 packet (0.5 oz)"). A Turkish phone reads the known words in Turkish from the copy files (K2); numbers, grams and the
  * words it does not know stay as they are. The unit itself, what is sent, never changes. An English phone reads the database's words.
  */
-import { amountPhrase, portionLabel, servingName, unitAfterNumber, unitLabel } from '@/food/amountText';
+import { amountLine, amountPhrase, portionLabel, servingName, unitAfterNumber, unitLabel } from '@/food/amountText';
 import { setActiveLocale } from '@/copy/locales';
 
 afterEach(() => setActiveLocale('en'));
@@ -52,5 +52,18 @@ describe('a serving in Turkish', () => {
     expect(amountPhrase({ quantity: 2, unit: '1 large' })).toBe('2 × 1 büyük boy');
     expect(unitLabel('g')).toBe('g');
     expect(unitLabel('tr:su-bardagi')).toBe('su bardağı (200 ml)');
+  });
+
+  test('a part of a portion is written with the language\'s decimal mark: 1,5 in Turkish (simulator, 30 Nov)', () => {
+    expect(amountPhrase({ quantity: 1.5, unit: '1 cup' })).toBe('1,5 × 1 ABD kupası');
+    expect(amountPhrase({ quantity: 12.5, unit: 'g' })).toBe('12,5 g');
+    expect(amountLine('Süt', { quantity: 1.5, unit: '1 cup' })).toBe('Süt · 1,5 × 1 ABD kupası');
+  });
+});
+
+describe('a part of a portion in English', () => {
+  test('keeps the point', () => {
+    expect(amountPhrase({ quantity: 1.5, unit: '1 cup' })).toBe('1.5 × 1 cup');
+    expect(amountLine('Milk', { quantity: 12.5, unit: 'g' })).toBe('Milk · 12.5 g');
   });
 });

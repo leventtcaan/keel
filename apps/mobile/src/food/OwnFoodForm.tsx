@@ -102,7 +102,7 @@ export function OwnFoodForm({ gtin, initialName = '', onCancel, onCreated }: Pro
       <Text accessibilityRole="header" style={[styles.title, { color: color.text }]}>
         {t('meal.own.title')}
       </Text>
-      <TextField label={t('meal.own.name')} value={name} onChangeText={setName} maxLength={foodParams.ownFoodNameMax} />
+      <TextField label={t('meal.own.name')} value={name} onChangeText={setName} maxLength={foodParams.ownFoodNameMax} autoFocus={initialName.trim() === ''} />
       <View style={styles.pair}>
         <View style={styles.half}>
           <TextField label={t('meal.own.serving')} value={serving} onChangeText={setServing} suffix={t('meal.item.grams')} keyboardType="decimal-pad" maxLength={6} />

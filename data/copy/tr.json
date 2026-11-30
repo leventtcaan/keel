@@ -1659,7 +1659,7 @@
     "own": {
       "open": "Kendi yiyeceğimi oluştur",
       "short": "Yiyecek oluştur",
-      "title": "Yiyeceğin",
+      "title": "Kendi yiyeceğin",
       "name": "Ad",
       "serving": "Porsiyon boyutu",
       "kcal": "Kalori",
@@ -1872,6 +1872,7 @@
       "failed": "Barkod aranamadı. Bağlantını kontrol et ya da adıyla bul.",
       "badNumber": "Bu numara barkod gibi okunmuyor. Rakamları kontrol et.",
       "askAgain": "Kamerayı tekrar dene",
+      "scanAgain": "Yeniden tara",
       "noCamera": "Kamera yok. Numarayı aşağıya yaz."
     }
   },

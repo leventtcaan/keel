@@ -19,9 +19,9 @@ export function amountLine(name: string, amount: Pick<components['schemas']['Amo
   const { quantity } = amount;
   const unit = servingName(amount.unit);
   if (BEGINS_WITH_COUNT.test(unit)) {
-    return quantity === 1 ? t('food.suggestions.itemServing', { name, unit }) : t('food.suggestions.itemServings', { name, quantity: String(quantity), unit });
+    return quantity === 1 ? t('food.suggestions.itemServing', { name, unit }) : t('food.suggestions.itemServings', { name, quantity, unit });
   }
-  return t('food.suggestions.item', { name, quantity: String(quantity), unit });
+  return t('food.suggestions.item', { name, quantity, unit });
 }
 
 /**
@@ -66,6 +66,6 @@ export function unitAfterNumber(unit: string): string {
  */
 export function amountPhrase(amount: Pick<components['schemas']['Amount'], 'quantity' | 'unit'>): string {
   const { quantity, unit } = amount;
-  if (BEGINS_WITH_COUNT.test(unit)) return quantity === 1 ? servingName(unit) : t('food.suggestions.times', { quantity: String(quantity), unit: servingName(unit) });
-  return t('food.suggestions.amount', { quantity: String(quantity), unit: unitLabel(unit) });
+  if (BEGINS_WITH_COUNT.test(unit)) return quantity === 1 ? servingName(unit) : t('food.suggestions.times', { quantity, unit: servingName(unit) });
+  return t('food.suggestions.amount', { quantity, unit: unitLabel(unit) });
 }

@@ -234,6 +234,17 @@ test('not looked up (offline, a code the server refuses): it says so', async () 
   expect(screen.getByText(t('meal.barcode.failed'))).toBeOnTheScreen();
 });
 
+test('not looked up offline: the scan is one press away again, and Quick add stays (walk-through of 30 Nov)', async () => {
+  mockLookup = async () => {
+    throw new TypeError('Network request failed');
+  };
+  await openScanner();
+  await scan('5000112548167');
+  expect(screen.getByRole('button', { name: t('meal.quickAdd.open') })).toBeOnTheScreen();
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: t('meal.barcode.scanAgain') })));
+  expect(screen.getByRole('button', { name: t('meal.barcode.close') })).toBeOnTheScreen();
+});
+
 test('the camera is asked for once; refused, it says so and the number can be typed', async () => {
   mockStartPermission = { granted: false, canAskAgain: true };
   mockAnswerPermission = { granted: false, canAskAgain: false };

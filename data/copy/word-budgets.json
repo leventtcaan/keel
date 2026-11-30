@@ -1643,6 +1643,7 @@
         "meal.search.per100gSingle",
         "meal.search.portionLine",
         "meal.search.retry",
+        "meal.barcode.scanAgain",
         "meal.search.searching",
         "meal.search.serverError",
         "meal.search.tooShort",
