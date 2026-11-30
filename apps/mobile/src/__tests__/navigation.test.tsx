@@ -86,7 +86,7 @@ const mockServices = {
 jest.mock('@/services/ServicesProvider', () => ({
   ServicesProvider: ({ children }: { children: unknown }) => children,
   useSignedIn: () => mockSignedIn,
-  useOnboarding: () => 'done', // this file is about a finished account; onboarding-flow.test.tsx is about the rest
+  useOnboarding: () => 'done', // this file is about a finished account; the onboarding-flow-*.test.tsx files are about the rest
   useSubscriptionGate: () => mockGate,
   // One object for the life of the test, as the real services are built once per process: a screen may depend on it.
   useAppServices: () => mockServices,
