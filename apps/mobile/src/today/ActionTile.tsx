@@ -1,11 +1,19 @@
 import type { SFSymbol } from 'expo-symbols';
 import { SymbolView } from 'expo-symbols';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions } from 'react-native';
 
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
 type Props = { testID: string; icon: SFSymbol; label: string; onPress: () => void };
+
+/**
+ * How narrow a tile may be before the two stack: three touch targets at the usual text size, growing with Larger Text, so at a
+ * large size each takes the line and its words wrap between words, never inside one ("weig-h-in").
+ */
+export function useTileWidth(): number {
+  return tokens.size.touch * 3 * Math.max(1, useWindowDimensions().fontScale);
+}
 
 /**
  * One of This week's everyday actions at its foot (ADR-111 #2): the weigh-in and "life got in the way", side by side. A tile on the
@@ -14,13 +22,14 @@ type Props = { testID: string; icon: SFSymbol; label: string; onPress: () => voi
  */
 export function ActionTile({ testID, icon, label, onPress }: Props) {
   const { color } = useTheme();
+  const minWidth = useTileWidth();
   return (
     <Pressable
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [styles.tile, { backgroundColor: color.surface, borderColor: color.edge }, pressed && styles.dim]}>
+      style={({ pressed }) => [styles.tile, { minWidth, backgroundColor: color.surface, borderColor: color.edge }, pressed && styles.dim]}>
       <SymbolView testID="week-action-mark" name={icon} size={tokens.icon.small} tintColor={color.accent} accessible={false} />
       <Text style={[styles.label, { color: color.text }]}>{label}</Text>
     </Pressable>
@@ -31,7 +40,6 @@ const styles = StyleSheet.create({
   tile: {
     flexGrow: 1,
     flexBasis: 0,
-    minWidth: tokens.size.touch * 3,
     minHeight: tokens.size.row,
     flexDirection: 'row',
     alignItems: 'center',
