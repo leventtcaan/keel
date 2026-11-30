@@ -1,0 +1,108 @@
+{
+  "parameters": [
+    {
+      "key": "telemetry_queue_max_rows",
+      "value": 500,
+      "unit": "count",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-230-birinci-taraf-olcum-ve-geri-bildirim.md#Karar",
+      "note": "The phone's queue of events and error reports keeps at most this many rows; the oldest is dropped first (ADR-230 #10)."
+    },
+    {
+      "key": "telemetry_queue_max_age_days",
+      "value": 30,
+      "unit": "days",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-230-birinci-taraf-olcum-ve-geri-bildirim.md#Karar",
+      "note": "A row not sent within this many days is deleted unsent: the server drops events older than 30 days anyway (ADR-230 #9, #10)."
+    },
+    {
+      "key": "telemetry_flush_threshold",
+      "value": 20,
+      "unit": "count",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-230-birinci-taraf-olcum-ve-geri-bildirim.md#Karar",
+      "note": "Sending also starts once this many rows are waiting, besides the app coming to the front and a sign-in (ADR-230 #10)."
+    },
+    {
+      "key": "telemetry_events_per_post",
+      "value": 100,
+      "unit": "count",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-230-birinci-taraf-olcum-ve-geri-bildirim.md#Karar",
+      "note": "At most this many events in one POST /v1/telemetry/events (the contract's maxItems, ADR-230 #9)."
+    },
+    {
+      "key": "telemetry_errors_per_post",
+      "value": 20,
+      "unit": "count",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-230-birinci-taraf-olcum-ve-geri-bildirim.md#Karar",
+      "note": "At most this many error reports in one POST /v1/telemetry/errors (ADR-230 #9)."
+    },
+    {
+      "key": "telemetry_error_name_max_chars",
+      "value": 80,
+      "unit": "chars",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-230-birinci-taraf-olcum-ve-geri-bildirim.md#Karar",
+      "note": "An error's name is cleaned and cut to this length, as the server does (ADR-230 #4)."
+    },
+    {
+      "key": "telemetry_error_message_max_chars",
+      "value": 300,
+      "unit": "chars",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-230-birinci-taraf-olcum-ve-geri-bildirim.md#Karar",
+      "note": "An error's message is cleaned and cut to this length, as the server does (ADR-230 #4)."
+    },
+    {
+      "key": "telemetry_error_frame_max_chars",
+      "value": 200,
+      "unit": "chars",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-230-birinci-taraf-olcum-ve-geri-bildirim.md#Karar",
+      "note": "A stack line is cleaned (digits kept) and cut to this length (ADR-230 #4)."
+    },
+    {
+      "key": "telemetry_error_max_frames",
+      "value": 10,
+      "unit": "count",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-230-birinci-taraf-olcum-ve-geri-bildirim.md#Karar",
+      "note": "At most this many stack lines go with an error (ADR-230 #4)."
+    },
+    {
+      "key": "telemetry_screen_max_chars",
+      "value": 80,
+      "unit": "chars",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-230-birinci-taraf-olcum-ve-geri-bildirim.md#Karar",
+      "note": "A route template longer than this is left out of the report (contract: ClientError.screen)."
+    },
+    {
+      "key": "telemetry_feedback_max_chars",
+      "value": 2000,
+      "unit": "chars",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-230-birinci-taraf-olcum-ve-geri-bildirim.md#Karar",
+      "note": "The feedback box takes at most this many characters (the contract's maxLength, ADR-230 #5)."
+    },
+    {
+      "key": "telemetry_feedback_count_from_chars",
+      "value": 1800,
+      "unit": "chars",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-230-birinci-taraf-olcum-ve-geri-bildirim.md#Karar",
+      "note": "The character count shows under the feedback box from this many characters on: near the limit, never a counter that nags from the first letter."
+    },
+    {
+      "key": "telemetry_call_feedback_remembered",
+      "value": 50,
+      "unit": "count",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-230-birinci-taraf-olcum-ve-geri-bildirim.md#Karar",
+      "note": "How many calls the phone remembers as answered or dismissed, so the one question is never asked twice for a call (ADR-230 #6)."
+    }
+  ]
+}

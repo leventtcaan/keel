@@ -19,6 +19,7 @@ import { sendPlanSeen } from '@/onboarding/planSeen';
 import { daysTo, firstWorkout } from '@/onboarding/prepare';
 import { PlanFact, StartingCall, type StartingCallRow } from '@/onboarding/StartingCall';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
+import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { weekdayDate } from '@/today/today';
@@ -76,6 +77,10 @@ export default function PlanScreen() {
   // read again, as it counts from today. A failure changes nothing here; shown again, it is said again (planSeen.ts).
   const shown = progress.profile !== undefined && progress.program !== undefined && progress.exercises !== undefined;
   const said = progress.planSeen === true;
+  // The plan was put in front of the person: the last step of the walk (ADR-230 #3).
+  useEffect(() => {
+    if (shown) track('ONBOARDING_STEP', { step: 'PLAN' });
+  }, [shown]);
   const saying = useRef(false);
   useEffect(() => {
     if (!shown || said || saying.current) return;
@@ -127,6 +132,7 @@ export default function PlanScreen() {
     });
     try {
       await profile.finish();
+      track('ONBOARDING_FINISHED');
     } catch (error) {
       report({ name: error instanceof Error ? error.name : 'Unknown' });
       setProblem(t('onboarding.plan.finishFailed'));

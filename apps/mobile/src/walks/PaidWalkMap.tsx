@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -5,6 +6,7 @@ import { Text } from '@/components/Text';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
 import { useAppServices } from '@/services/ServicesProvider';
+import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
@@ -20,6 +22,10 @@ export function PaidWalkMapScreen() {
   const { api } = useAppServices();
   const { color } = useTheme();
   const access = useMapAccess(api);
+  // The map was opened (ADR-230 #3): counted once it is the map, not the lock.
+  useEffect(() => {
+    if (access === 'open') track('WALK_MAP_OPENED');
+  }, [access]);
   if (access === 'open') return <WalkMapScreen />;
   let body = null;
   if (access === 'locked') body = <MapLock />;

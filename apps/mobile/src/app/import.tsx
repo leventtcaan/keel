@@ -19,6 +19,7 @@ import { MoveRow } from '@/import/MoveRow';
 import { sendImport } from '@/import/send';
 import { useAppServices } from '@/services/ServicesProvider';
 import { ConsentsSection } from '@/settings/ConsentsSection';
+import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { type Move, ownMove } from '@/train/trainData';
@@ -105,9 +106,11 @@ export default function ImportScreen() {
     try {
       const sent = await sendImport({ api, chunks: built.chunks, onProgress: (done, of) => setProgress({ done, of }) });
       setStage({ kind: 'done', ...sent, built });
+      track('PROGRAM_IMPORTED', { outcome: 'SUCCESS' });
     } catch (error) {
       const name = error instanceof Error ? error.name : 'Unknown';
       report({ name });
+      track('PROGRAM_IMPORTED', { outcome: 'FAILED' });
       setProblem(t(`import.failed.${FAILURES.includes(name) ? name : 'other'}`));
     } finally {
       sending.current = false;

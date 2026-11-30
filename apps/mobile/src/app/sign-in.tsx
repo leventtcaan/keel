@@ -14,6 +14,7 @@ import { ExampleCalls } from '@/onboarding/ExampleCalls';
 import type { SignInResult } from '@/session/appleSignIn';
 import { useAppServices } from '@/services/ServicesProvider';
 import { configuredLegalLinks } from '@/subscription/links';
+import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
@@ -37,6 +38,11 @@ export default function SignInScreen() {
   const [links] = useState(configuredLegalLinks);
   // A ref, not state: two taps in the same moment both see state from before either ran, a ref they share.
   const busy = useRef(false);
+
+  // The welcome screen was seen: counted now, sent once the person is signed in (ADR-230 #2).
+  useEffect(() => {
+    track('ONBOARDING_STEP', { step: 'WELCOME' });
+  }, []);
 
   useEffect(() => {
     let live = true;

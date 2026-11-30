@@ -23,6 +23,7 @@ import { type SubscriptionGate, createSubscriptionGate } from '@/subscription/ga
 import type { LegalLink } from '@/subscription/links';
 import { type PlanPreviews, createPlanPreviews } from '@/subscription/planPreview';
 import { type ReviewPrompt, createReviewPrompt, noStoreReview } from '@/review/reviewPrompt';
+import { type BuildInfo, type FatalFile, type Telemetry, createTelemetry } from '@/telemetry/telemetry';
 import { type TrialReminder, createTrialReminder } from '@/subscription/trialReminder';
 import { type SubscriptionStore, storeUnavailable } from '@/subscription/store';
 import { localDay } from '@/today/today';
@@ -88,6 +89,12 @@ type Deps = {
   storeReview?: () => Promise<void>;
   /** The Terms of Use and Privacy Policy set in the build (links.ts): without both nothing is sold, and the gate stays open. */
   links?: LegalLink[];
+  /** The app and iOS version the first-party counts and error reports go with (ADR-230); none where it cannot be told (tests): nothing is sent. */
+  build?: BuildInfo;
+  /** Where a fatal error is written before the app dies (ADR-230 #4); none where there is no file (tests). */
+  fatalFile?: FatalFile;
+  /** The open screen's route template, for an error report (ADR-230 #4). */
+  screen?: () => string | null;
   now?: () => Date;
 };
 
@@ -190,6 +197,8 @@ export type AppServices = {
   trialReminder: TrialReminder;
   /** When to ask for an App Store rating (K-1254, ADR-095): after a finish with a new best, once the app has been used. */
   reviewPrompt: ReviewPrompt;
+  /** What the app counts and the errors it catches, sent to our own server only (ADR-230): queued here, switched in Settings. */
+  telemetry: Telemetry;
   /** The plan just shown at the end of onboarding, for the paywall after it (K-967): in memory only. */
   planPreviews: PlanPreviews;
   /** Whether the first-use guide was shown on this phone (K-1065). */
@@ -219,11 +228,16 @@ export async function createAppServices({
   purchases = storeUnavailable,
   storeReview = noStoreReview,
   links = [],
+  build,
+  fatalFile,
+  screen,
   now = () => new Date(),
 }: Deps): Promise<AppServices> {
   const session = createSessionManager({ storage, refresh: refreshWithServer({ baseUrl, fetch }) });
   const api = createApiClient({ baseUrl, accessToken: session.accessToken, refresh: session.refresh, fetch });
   const store = await openRecordStore(db);
+  const telemetry = await createTelemetry({ db, kv, api, signedIn: () => session.isSignedIn(), build, fatalFile, screen, report, now });
+  void telemetry.recoverFatal(); // a fatal error the last run left in its file goes into the queue (ADR-230 #4)
   const queue = createSyncQueue({ store, send: sendWithApi(api), report });
   const units = await createUnitsPreference({ kv, api, locale });
   const appearance = await createAppearance({ kv });
@@ -326,6 +340,7 @@ export async function createAppServices({
       // in place of the phone's guess (K-310). Offline, the kept answers stay and the screen offers to try again.
       profile.refresh().catch(() => undefined);
       void gate.refresh(); // and whether this account meets the paywall first (K-706); it reports its own failures
+      void telemetry.flush(); // what waited for a sign-in goes now (ADR-230 #10); it reports its own failures
       return;
     }
     store.clear().catch(reportError);
@@ -349,6 +364,7 @@ export async function createAppServices({
     sessionSwaps.forget().catch(reportError); // and what was swapped in it
     healthAsk.forget().catch(reportError); // and whether Apple Health was asked about: the next person is asked afresh (K-980)
     reviewPrompt.forget().catch(reportError); // and the rating prompt's counts and days (K-1254)
+    telemetry.forget().catch(reportError); // and what waited to be counted: the account's, not the next person's (ADR-230 #10)
     healthWriting.forget().catch(reportError); // and the Apple Health switches (K-412); what was written stays the user's
     trialReminder.forget().catch(reportError); // and the trial reminder: the account's, not the next person's (K-707)
     planPreviews.forget(); // and the plan just shown, kept in memory for the paywall (K-967)
@@ -385,6 +401,7 @@ export async function createAppServices({
     gate,
     trialReminder,
     reviewPrompt,
+    telemetry,
     planPreviews,
     guide,
     walks,

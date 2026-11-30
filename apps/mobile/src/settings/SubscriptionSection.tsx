@@ -138,7 +138,7 @@ export function SubscriptionSection() {
     manageable && purchases.available ? (
       <ListRow icon="creditcard" label={t('settings.subscription.manage')} accessibilityHint={t('settings.subscription.manageNote')} disabled={busy} onPress={manage} />
     ) : null;
-  const plansRow = manageable ? null : <ListRow icon="sparkles" label={t('subscription.seePlans')} navigates onPress={() => router.push('/paywall')} />;
+  const plansRow = manageable ? null : <ListRow icon="sparkles" label={t('subscription.seePlans')} navigates onPress={() => router.push({ pathname: '/paywall', params: { from: 'settings' } })} />;
   // A trial: the day it renews unless cancelled, under its end (ADR-101 Ek 2). No price: this phone has none for it (K6).
   const trialFooter = subscription.status === 'TRIAL' && subscription.accessUntil !== undefined ? trialNext(subscription.accessUntil, null) : undefined;
   const restoreButton = purchases.available ? <Button label={t('subscription.restore')} variant="text" size="sm" disabled={busy} onPress={restore} /> : null;

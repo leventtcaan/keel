@@ -123,7 +123,7 @@ test('never subscribed: not subscribed, what works without one, and the way to t
   expect(screen.getByText(t('settings.subscription.none'))).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: t('settings.subscription.manage') })).toBeNull();
   await press(t('subscription.seePlans'));
-  expect(mockPush).toHaveBeenCalledWith('/paywall');
+  expect(mockPush).toHaveBeenCalledWith({ pathname: '/paywall', params: { from: 'settings' } });
 });
 
 test.each([

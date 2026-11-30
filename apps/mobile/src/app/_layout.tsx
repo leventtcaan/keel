@@ -1,4 +1,5 @@
 import { useFonts } from 'expo-font';
+import { ErrorBoundary as RouterErrorBoundary, type ErrorBoundaryProps } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { type ComponentProps, Fragment, type ReactNode, useEffect, useSyncExternalStore } from 'react';
@@ -10,6 +11,8 @@ import { useOpenOnTap } from '@/notifications/useOpenOnTap';
 import { previousScreenName, pushedScreen } from '@/navigation/pushed';
 import { SavedBanner, SavedProvider } from '@/saved/saved';
 import { ProgramChangesListener } from '@/train/ProgramChangesListener';
+import { reportCaught } from '@/telemetry/track';
+import { useScreenTemplate } from '@/telemetry/useScreenTemplate';
 import { ServicesProvider, useAppServices, useAppearance, useOnboarding, useSignedIn } from '@/services/ServicesProvider';
 import { fontAssets } from '@/theme/fonts';
 import { ThemeProvider, useTheme } from '@/theme/theme';
@@ -19,7 +22,11 @@ import { ThemeProvider, useTheme } from '@/theme/theme';
 void SplashScreen.preventAutoHideAsync();
 
 // A failure while starting (no database, no server address) is shown with a way to try again, not a crash.
-export { ErrorBoundary } from 'expo-router';
+// The router's own error screen, with one more thing: the error that brought it up is reported, fatal (ADR-230 #4).
+export function ErrorBoundary(props: ErrorBoundaryProps) {
+  useEffect(() => reportCaught(props.error), [props.error]);
+  return <RouterErrorBoundary {...props} />;
+}
 
 // The tabs always sit under a screen a link opens straight (keel://settings); without an anchor it would be the only
 // screen, with no tab bar and nothing to go back to.
@@ -42,6 +49,8 @@ function AppStack() {
   const pushed: PushedOptions = ({ route, navigation }) => pushedScreen(color, previousScreenName(navigation.getState(), route.key));
   // A tap on a reminder opens what it is about (K-1278): the meal reminder, meal logging on its slot; only once the tabs are there.
   useOpenOnTap(signedIn && onboarding === 'done');
+  // The open route's template, for an error report (ADR-230 #4): never its parameters.
+  useScreenTemplate();
   // Mounted only once the services are ready (ServicesProvider renders nothing before).
   useEffect(() => {
     void SplashScreen.hideAsync();
@@ -63,6 +72,7 @@ function AppStack() {
         <Stack.Screen name="settings" options={pushed} />
         <Stack.Screen name="settings-detail" options={pushed} />
         <Stack.Screen name="settings-section" options={pushed} />
+        <Stack.Screen name="feedback" options={pushed} />
         <Stack.Screen name="walk" options={pushed} />
         <Stack.Screen name="walk-map" options={pushed} />
         <Stack.Screen name="weigh-in" options={{ presentation: 'modal' }} />

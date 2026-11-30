@@ -7,6 +7,7 @@ import { AccountSection } from './AccountSection';
 import { AppearanceSection } from './AppearanceSection';
 import { CoachSettings } from './CoachSettings';
 import { DataSourcesGroup } from './DataSources';
+import { FeedbackGroup } from './FeedbackGroup';
 import { HealthGroup } from './HealthGroup';
 import { LanguageSection } from './LanguageSection';
 import { LegalGroup } from './LegalGroup';
@@ -53,6 +54,7 @@ export function SettingsSection({ section, granted }: { section: SectionId; gran
             <GuideRow />
             <RateRow />
           </ListGroup>
+          <FeedbackGroup />
           <DataSourcesGroup />
           <LegalGroup />
         </>

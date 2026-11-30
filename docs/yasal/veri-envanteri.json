@@ -1691,6 +1691,14 @@
     ]
    },
    {
+    "what": "Whether Share usage and error reports is on (never sent), and which weekly calls the one 'Did this call help?' question was put for, by call id (never sent); the counts and error reports waiting to be sent are in the SQLite table telemetry_queue, sent to our own server only (ADR-230)",
+    "policy": "data-on-phone",
+    "kv_keys": [
+     "telemetry.askedCalls",
+     "telemetry.share"
+    ]
+   },
+   {
     "what": "Local notifications (reminders, rest timer, trial reminder) — no push token",
     "policy": "data-on-phone"
    }

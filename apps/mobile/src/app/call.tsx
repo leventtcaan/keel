@@ -20,7 +20,9 @@ import { useReduceMotion } from '@/theme/useReduceMotion';
 import { TrendCount } from '@/weighIn/TrendCount';
 import { nearestScenario } from '@/projection/projection';
 import { formatWeight, unitOf, weightInput, weightNumber } from '@/units/units';
-import { appliedSave, applyCall, callFace, declineCall } from '@/today/call';
+import { appliedSave, applyCall, callFace, declineCall, variantOf } from '@/today/call';
+import { CallHelp } from '@/today/CallHelp';
+import { track } from '@/telemetry/track';
 import { ChangeRows } from '@/today/ChangeRows';
 import { changeRows } from '@/today/callChanges';
 import { callEvidence } from '@/today/callEvidence';
@@ -172,6 +174,14 @@ export default function CallScreen() {
     if (foot !== null) announce(t(`callScreen.${foot}`));
   }, [call, readOnly]);
 
+  // This week's call was put in front of the person: counted once per call, with whether it moves the plan (ADR-230 #3).
+  const viewed = useRef<string | null>(null);
+  useEffect(() => {
+    if (readOnly || call?.state !== 'ready' || viewed.current === call.value.id) return;
+    viewed.current = call.value.id;
+    track('CALL_VIEWED', { changed: variantOf(call.value) === 'change' });
+  }, [call, readOnly]);
+
   async function change(decision: Decision, how: 'keep' | 'use') {
     if (sending.current) return;
     sending.current = true;
@@ -220,6 +230,12 @@ export default function CallScreen() {
     const decision = call.value;
     const face = callFace(decision, readOnly);
     const waits = decision.action.type === 'NO_DECISION_YET';
+    // The one question about the call (ADR-230 #6): after the person acted on it (used it, or kept last week's plan), or read a call that
+    // changes nothing. Never for a call that waits, one opened read only, or the first week's (its days are still to be picked).
+    const variant = variantOf(decision);
+    const acted = variant === 'wait' ? false : variant === 'change' ? decision.application.state === 'APPLIED' || decision.application.state === 'DECLINED' : true;
+    const askHelp = !readOnly && !week1 && acted;
+    const movesPlan = variant === 'change';
     // The wait for a body shape read (ADR-027 item 11b): the one "not yet" a waist answers, asked for on this week's call only (K-1272).
     const waitsForWaist = !readOnly && decision.copyKey === NEEDS_WAIST;
     // Built outside the JSX children (the raw-text guard reads them).
@@ -345,6 +361,7 @@ export default function CallScreen() {
         {waitsForWaist ? waistButton : null}
         {failed?.read === decision ? <ProblemText style={[styles.small, { color: color.text }]}>{t(failed.key)}</ProblemText> : null}
         {week1?.note}
+        {askHelp ? <CallHelp key={decision.id} callId={decision.id} changed={movesPlan} /> : null}
       </>
     );
     const second = face.second;

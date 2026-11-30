@@ -441,6 +441,13 @@
       "change": "What changes"
     },
     "gotIt": "Got it",
+    "help": {
+      "question": "Did this call help?",
+      "helped": "Helped",
+      "notSure": "Not sure",
+      "didNotHelp": "Didn't help",
+      "thanks": "Thanks, noted."
+    },
     "practice": {
       "title": "In practice",
       "food": "Food",
@@ -1863,6 +1870,20 @@
       "sheetFailed": "Apple Health didn't open. Try again, or leave it for now.",
       "failed": "Couldn't record your choice. Check your connection and try again."
     }
+  },
+  "feedback": {
+    "title": "Send feedback",
+    "label": "What would you like us to know?",
+    "limit": "{count} of {max}",
+    "sentTitle": "Sent with your message",
+    "app": "App version {version}",
+    "os": "iOS version {version}",
+    "device": "Device {model}",
+    "private": "Leave out anything you'd rather keep private.",
+    "send": "Send",
+    "thanks": "Thanks. We read every message.",
+    "offline": "Couldn't send it: no connection. Your message is still here. Try again in a moment.",
+    "failed": "Couldn't send it. Your message is still here. Try again in a moment."
   },
   "waist": {
     "title": "Your waist",
@@ -4365,6 +4386,13 @@
     "rate": {
       "row": "Rate the app",
       "hint": "Opens the App Store"
+    },
+    "feedback": {
+      "row": "Send feedback"
+    },
+    "telemetry": {
+      "label": "Share usage and error reports",
+      "hint": "Counts of what you use and errors, on our own server. Never what you log."
     },
     "subscription": {
       "title": "Subscription",

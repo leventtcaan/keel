@@ -19,6 +19,7 @@ import { DraftPicks, anyMatched } from '@/food/DraftPicks';
 import { handOffMeal, type HandedMeal } from '@/food/handoff';
 import { notificationParams } from '@/notifications/params';
 import { useAppServices } from '@/services/ServicesProvider';
+import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
 import { useReduceMotion } from '@/theme/useReduceMotion';
 import { tokens } from '@/theme/tokens';
@@ -179,6 +180,8 @@ export default function CoachScreen() {
     setWaiting(true);
     announce(t('coach.thinking'));
     setMode('ask');
+    // Counted, never read: one message went (ADR-230 #3).
+    track('COACH_MESSAGE_SENT');
     setMessages((said) => (again ? said.filter((message) => !('problem' in message && message.text === words)) : [...said, { from: 'user', text: words, typed: true }]));
     const answer: Message =
       to === 'meal'
