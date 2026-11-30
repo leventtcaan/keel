@@ -76,7 +76,7 @@
         "onboarding.program.bring_my_own.title",
         "onboarding.program.bring_my_own.body"
       ],
-      "notFirstView": []
+      "notFirstView": ["onboarding.program.replaceAsk", "onboarding.program.replaceBody", "onboarding.program.replaceGo", "onboarding.program.replaceKeep"]
     },
     {
       "screen": "ob-own",
@@ -94,7 +94,7 @@
         "onboarding.own.type.body",
         "onboarding.own.document.title"
       ],
-      "notFirstView": []
+      "notFirstView": ["onboarding.own.kept"]
     },
     {
       "screen": "ob-type",
@@ -208,7 +208,7 @@
         "onboarding.healthData.allow",
         "onboarding.healthData.notNow"
       ],
-      "notFirstView": ["onboarding.consent.fullText", "consent.health_data.points.collected", "consent.health_data.points.purpose", "consent.health_data.points.withdraw", "consent.health_data.points.scope", "onboarding.consent.continueWithout", "onboarding.continue", "onboarding.healthData.withdraw", "onboarding.healthData.allowed", "onboarding.healthData.declinedNote", "onboarding.healthData.failed", "onboarding.serverError"]
+      "notFirstView": ["onboarding.consent.fullText", "onboarding.consent.hideText", "consent.health_data.points.collected", "consent.health_data.points.purpose", "consent.health_data.points.withdraw", "consent.health_data.points.scope", "onboarding.consent.continueWithout", "onboarding.continue", "onboarding.healthData.withdraw", "onboarding.healthData.allowed", "onboarding.healthData.declinedNote", "onboarding.healthData.failed", "onboarding.serverError"]
     },
     {
       "screen": "ob-about",
@@ -230,10 +230,10 @@
         "onboarding.about.sex",
         "onboarding.about.male",
         "onboarding.about.female",
-        "onboarding.about.pickSex",
+        ["onboarding.about.need.height", "onboarding.about.need.weight", "onboarding.about.need.born", "onboarding.about.need.sex"],
         "onboarding.continue"
       ],
-      "notFirstView": ["units.feetInches", "onboarding.about.waist.centimetres", "onboarding.about.waist.inches", "onboarding.about.waist.why", "waist.invalid"],
+      "notFirstView": ["settings.units.metric", "settings.units.imperial", "units.feetInches", "onboarding.about.waist.centimetres", "onboarding.about.waist.inches", "onboarding.about.waist.why", "waist.invalid"],
       "note": "K-1272 (ADR-098 #4): the optional waist field (label, one line of why) is set outside the 28 words, which the prototype fixes and the screen already fills; the words are said here, not hidden. Whether the budget rises is Levent's call."
     },
     {

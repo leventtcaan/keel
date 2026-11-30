@@ -6,10 +6,14 @@
 import * as path from 'path';
 
 import { act, cleanup, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { Dimensions } from 'react-native';
 
 import { t } from '@/copy';
 import { tokens } from '@/theme/tokens';
 import { onboardingParams } from '@/onboarding/params';
+import { wheelRow } from '@/onboarding/Wheel';
+
+import { confirmAboutWheels, tapWheelRow } from './aboutWheels';
 import type { OnboardingState } from '@/onboarding/profileStatus';
 
 jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
@@ -298,12 +302,24 @@ export async function turn(label: string, actionName: 'increment' | 'decrement',
   await settle();
 }
 
+/** A wheel's row tapped, counted from the middle one (ADR-150 #2; support/aboutWheels.ts). */
+export async function tapRow(label: string, fromMiddle = 0) {
+  await tapWheelRow(label, fromMiddle);
+  await settle();
+}
+
+/** Height and year confirmed on the rows they open on: an untouched wheel is not an answer (ADR-150 #2). */
+export async function confirmSuggestions() {
+  await confirmAboutWheels();
+  await settle();
+}
+
 /** A lift's row opened (tapped by its name, whatever it shows) and its wheel brought to rest on a row: 0 is the empty bar (K-1058). */
 export async function pickLoad(move: string, row = 0) {
   const lift = t(`exercises.${move}.name`);
   await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${lift}, `) }));
   await settle();
-  await fireEvent(screen.getByTestId(`wheel-${lift}`), 'momentumScrollEnd', { nativeEvent: { contentOffset: { y: tokens.size.touch * row } } });
+  await fireEvent(screen.getByTestId(`wheel-${lift}`), 'momentumScrollEnd', { nativeEvent: { contentOffset: { y: wheelRow(Dimensions.get('window').fontScale) * row } } });
   await settle();
 }
 
@@ -349,6 +365,7 @@ export async function walkTo(
   }
   eachStep();
   if (step === 'about') return router;
+  await confirmSuggestions();
   await press(t('onboarding.about.male'));
   if (allow) await turn(t('onboarding.about.weight'), 'increment');
   await press(t('onboarding.continue'));

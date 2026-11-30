@@ -3,7 +3,7 @@
  * the services are faked — the answers that route (signed in, onboarding state) and the profile save. The route's
  * branches themselves are onboarding-route.test.ts; the screens taken off the walk, onboarding-retired.test.tsx.
  */
-import { mockState, mockProfile, mockConsentAnswer, mockApi, mockQueue, mockConsents, mockWithdrawHealthData, mockReport, mockKeepOnPhone, THIS_YEAR, SUGGESTED_YEAR, open, settle, press, choose, wheel, turn, consentCalls, continueButton, walkTo, endWalk } from './support/onboardingFlow';
+import { mockState, mockProfile, mockConsentAnswer, mockApi, mockQueue, mockConsents, mockWithdrawHealthData, mockReport, mockKeepOnPhone, THIS_YEAR, SUGGESTED_YEAR, open, settle, press, choose, wheel, turn, consentCalls, continueButton, walkTo, endWalk, tapRow, confirmSuggestions } from './support/onboardingFlow';
 
 import { AccessibilityInfo, StyleSheet } from 'react-native';
 import { act, fireEvent, screen } from 'expo-router/testing-library';
@@ -21,7 +21,12 @@ describe('#ob-consent: the health data consent (K-312, ADR-007, GDPR Art. 9)', (
     expect(screen.queryByText(t('consent.health_data.points.collected'))).toBeNull();
     await press(t('onboarding.consent.fullText'));
     expect(screen.getByText(t('consent.health_data.points.collected'))).toBeOnTheScreen();
+    // Opened, it closes again with the same link, which says whether it is open.
+    expect(screen.getByRole('button', { name: t('onboarding.consent.hideText') })).toHaveProp('accessibilityState', { expanded: true });
+    await press(t('onboarding.consent.hideText'));
+    expect(screen.queryByText(t('consent.health_data.points.collected'))).toBeNull();
   });
+
 
   test('"Allow" records the version of that text, then moves on', async () => {
     const router = await walkTo('consent');
@@ -84,6 +89,7 @@ describe('#ob-consent: the health data consent (K-312, ADR-007, GDPR Art. 9)', (
 
   test('allowed, the weight counts only once its wheel is moved: the suggestion is never sent as a weigh-in', async () => {
     await walkTo('about', { allow: true });
+    await confirmSuggestions();
     await press(t('onboarding.about.male'));
     expect(continueButton()).toBeDisabled();
     // VoiceOver hears why: the weight is not set yet, and how to set it (review #463).
@@ -133,6 +139,7 @@ describe('#ob-consent: the health data consent (K-312, ADR-007, GDPR Art. 9)', (
 
   test('declined, then back and allowed: the weight is asked', async () => {
     await walkTo('about');
+    await confirmSuggestions();
     expect(screen.queryByRole('adjustable', { name: t('onboarding.about.weight') })).toBeNull();
     await press(t('onboarding.back'));
     await press(t('onboarding.healthData.allow'));
@@ -141,16 +148,18 @@ describe('#ob-consent: the health data consent (K-312, ADR-007, GDPR Art. 9)', (
 
   test('changing the units after setting a weight clears it: 84.5 kg must not become 84.5 lb', async () => {
     await walkTo('about', { allow: true });
+    await confirmSuggestions();
     await press(t('onboarding.about.male'));
     await turn(t('onboarding.about.weight'), 'increment');
     expect(continueButton()).toBeEnabled();
-    await press(t('onboarding.about.imperial'));
+    await press(t('settings.units.imperial'));
     expect(continueButton()).toBeDisabled();
   });
 
   test('imperial weight all the way: 180 lb goes as 81.65 kg', async () => {
     await walkTo('about', { allow: true });
-    await press(t('onboarding.about.imperial'));
+    await confirmSuggestions();
+    await press(t('settings.units.imperial'));
     const start = Number(String(wheel(t('onboarding.about.weight')).props.accessibilityValue.text).split(' ')[0]);
     await turn(t('onboarding.about.weight'), start > 180 ? 'decrement' : 'increment', Math.abs(start - 180));
     await press(t('onboarding.about.male'));
@@ -170,6 +179,7 @@ describe('#ob-consent: the health data consent (K-312, ADR-007, GDPR Art. 9)', (
 
     test('allowed: the waist is asked as an optional field; left empty it blocks nothing and nothing is queued for it', async () => {
       await walkTo('about', { allow: true });
+      await confirmSuggestions();
       expect(waistField()).toBeOnTheScreen();
       expect(screen.getByText(t('onboarding.about.waist.why'))).toBeOnTheScreen();
       await press(t('onboarding.about.male'));
@@ -184,6 +194,7 @@ describe('#ob-consent: the health data consent (K-312, ADR-007, GDPR Art. 9)', (
       const order: string[] = [];
       mockQueue.record.mockImplementation(async (record) => (order.push((record as { kind: string }).kind), true));
       await walkTo('about', { allow: true });
+      await confirmSuggestions();
       await press(t('onboarding.about.female'));
       await turn(t('onboarding.about.weight'), 'increment');
       await typeWaist('72.5');
@@ -199,6 +210,7 @@ describe('#ob-consent: the health data consent (K-312, ADR-007, GDPR Art. 9)', (
 
     test('a waist that is not a number holds Continue back; clearing it frees it', async () => {
       await walkTo('about', { allow: true });
+      await confirmSuggestions();
       await press(t('onboarding.about.female'));
       await turn(t('onboarding.about.weight'), 'increment');
       await typeWaist('abc');
@@ -209,12 +221,14 @@ describe('#ob-consent: the health data consent (K-312, ADR-007, GDPR Art. 9)', (
 
     test('imperial: asked in inches', async () => {
       await walkTo('about', { allow: true });
-      await press(t('onboarding.about.imperial'));
+      await confirmSuggestions();
+      await press(t('settings.units.imperial'));
       expect(screen.getByLabelText(t('onboarding.about.waist.inches'))).toBeOnTheScreen();
     });
 
     test('without the health consent there is no waist field (health data, ADR-030 #25)', async () => {
       await walkTo('about');
+      await confirmSuggestions();
       expect(screen.queryByLabelText(t('onboarding.about.waist.centimetres'))).toBeNull();
     });
   });
@@ -247,6 +261,7 @@ describe('#ob-consent walked again after a close: the last choice is the one tha
     expect(mockWithdrawHealthData).toHaveBeenCalledTimes(1);
     expect(router.getPathname()).toBe('/onboarding/about');
     expect(screen.queryByRole('adjustable', { name: t('onboarding.about.weight') })).toBeNull();
+    await confirmSuggestions();
     await press(t('onboarding.about.male'));
     await press(t('onboarding.continue'));
     await endWalk();
@@ -325,6 +340,7 @@ describe('#ob-consent walked again after a close: the last choice is the one tha
   test('the phone could not answer at all: withdrawn too', async () => {
     mockConsents.held.mockRejectedValue(new Error('locked'));
     await walkTo('about');
+    await confirmSuggestions();
     expect(mockWithdrawHealthData).toHaveBeenCalledTimes(1);
   });
 
@@ -344,37 +360,95 @@ describe('#ob-consent walked again after a close: the last choice is the one tha
     mockState.consentGranted = false;
     mockState.consentHeld = false;
     await walkTo('about');
+    await confirmSuggestions();
     expect(mockWithdrawHealthData).not.toHaveBeenCalled();
     expect(consentCalls()).toEqual([]);
   });
 });
 
-describe('#ob-about (ADR-072 #2)', () => {
-  test('height and year on wheels, starting on the suggestion; sex in two options, for the energy math', async () => {
+describe('#ob-about (ADR-072 #2, ADR-150 #2)', () => {
+  test('height and year on wheels, opening on a suggestion drawn as not set; sex in two options, for the energy math', async () => {
     await walkTo('about');
     expect(screen.getByText(t('onboarding.about.why'))).toBeOnTheScreen();
     expect(wheel(t('onboarding.about.height')).props.accessibilityValue).toEqual({
-      text: `${onboardingParams.wheelStart.height_cm} ${t('units.cmUnit')}`,
+      text: t('onboarding.wheel.unset', { value: `${onboardingParams.wheelStart.height_cm} ${t('units.cmUnit')}` }),
     });
-    expect(wheel(t('onboarding.about.born')).props.accessibilityValue).toEqual({ text: `${SUGGESTED_YEAR} ${t('onboarding.about.year')}` });
+    expect(wheel(t('onboarding.about.born')).props.accessibilityValue).toEqual({
+      text: t('onboarding.wheel.unset', { value: `${SUGGESTED_YEAR} ${t('onboarding.about.year')}` }),
+    });
     expect(screen.getByText(t('onboarding.about.sex'))).toBeOnTheScreen();
-    expect(continueButton()).toBeDisabled(); // the sex is not suggested
     await press(t('onboarding.about.female'));
+    expect(continueButton()).toBeDisabled(); // an untouched wheel is not an answer
+    await confirmSuggestions();
     expect(continueButton()).toBeEnabled();
+    expect(wheel(t('onboarding.about.height')).props.accessibilityValue).toEqual({ text: `${onboardingParams.wheelStart.height_cm} ${t('units.cmUnit')}` });
   });
 
-  test('Continue is grey with a reason: one line under it names the missing sex, and both sex choices are outlined in the accent until one is picked', async () => {
+  test('a tapped row is the answer: the height and year sent are the rows tapped, never the suggestion left alone', async () => {
     await walkTo('about');
-    expect(screen.getByText(t('onboarding.about.pickSex'))).toBeOnTheScreen();
+    await tapRow(t('onboarding.about.height'), 2);
+    await tapRow(t('onboarding.about.born'), -1);
+    await press(t('onboarding.about.male'));
+    await press(t('onboarding.continue'));
+    await endWalk();
+    expect(mockProfile.store).toHaveBeenCalledWith(
+      expect.objectContaining({ heightCm: onboardingParams.wheelStart.height_cm + 2, birthYear: SUGGESTED_YEAR - 1, sex: 'MALE' }),
+    );
+  });
+
+  test('Continue is grey with a reason: the line under it names the first thing missing, in the screen\'s order', async () => {
+    await walkTo('about');
+    expect(screen.getByText(t('onboarding.about.need.height'))).toBeOnTheScreen();
+    await tapRow(t('onboarding.about.height'));
+    expect(screen.getByText(t('onboarding.about.need.born'))).toBeOnTheScreen();
+    await tapRow(t('onboarding.about.born'));
+    expect(screen.getByText(t('onboarding.about.need.sex'))).toBeOnTheScreen();
+    await press(t('onboarding.about.male'));
+    for (const need of ['height', 'born', 'sex', 'weight']) expect(screen.queryByText(t(`onboarding.about.need.${need}`))).toBeNull();
+  });
+
+  test('with the health consent, an unset weight is named too', async () => {
+    await walkTo('about', { allow: true });
+    await confirmSuggestions();
+    await press(t('onboarding.about.male'));
+    expect(screen.getByText(t('onboarding.about.need.weight'))).toBeOnTheScreen();
+    await turn(t('onboarding.about.weight'), 'increment');
+    expect(screen.queryByText(t('onboarding.about.need.weight'))).toBeNull();
+  });
+
+  test('when the sex is what is missing, both sex choices are outlined in the accent until one is picked', async () => {
+    await walkTo('about');
+    await confirmSuggestions();
+    expect(screen.getByText(t('onboarding.about.need.sex'))).toBeOnTheScreen();
     for (const sex of ['male', 'female']) {
       const outline = StyleSheet.flatten(screen.getByRole('button', { name: t(`onboarding.about.${sex}`) }).props.style) as { borderColor: string; borderWidth: number };
       expect(outline.borderColor).toBe(palettes.light.accent);
       expect(outline.borderWidth).toBe(tokens.border.outline);
     }
     await press(t('onboarding.about.female'));
-    expect(screen.queryByText(t('onboarding.about.pickSex'))).toBeNull();
     const chosen = StyleSheet.flatten(screen.getByRole('button', { name: t('onboarding.about.male') }).props.style) as { borderColor: string };
     expect(chosen.borderColor).not.toBe(palettes.light.accent);
+  });
+
+  test('the sex choices are full touch targets', async () => {
+    await walkTo('about');
+    for (const sex of ['male', 'female']) {
+      const style = StyleSheet.flatten(screen.getByRole('button', { name: t(`onboarding.about.${sex}`) }).props.style) as { minHeight: number };
+      expect(style.minHeight).toBe(tokens.size.touch);
+    }
+  });
+
+  test('a height set in one system is the same height in the other, still answered', async () => {
+    await walkTo('about');
+    await turn(t('onboarding.about.height'), 'increment', 5);
+    await press(t('settings.units.imperial'));
+    // Still answered: no "not set" in what VoiceOver hears.
+    expect(String(wheel(t('onboarding.about.height')).props.accessibilityValue.text)).not.toContain(t('onboarding.wheel.unset', { value: '' }).trim());
+    await tapRow(t('onboarding.about.born'));
+    await press(t('onboarding.about.male'));
+    await press(t('onboarding.continue'));
+    await endWalk();
+    expect(mockProfile.store).toHaveBeenCalledWith(expect.objectContaining({ heightCm: onboardingParams.wheelStart.height_cm + 5, units: 'IMPERIAL' }));
   });
 
   test('neither sex is chosen when the question opens: it feeds the energy math, so it is always the answer given', async () => {
@@ -393,7 +467,7 @@ describe('#ob-about (ADR-072 #2)', () => {
 
   test('imperial users get feet and inches; the choice of units is made here too (K-310)', async () => {
     await walkTo('about');
-    await press(t('onboarding.about.imperial'));
+    await press(t('settings.units.imperial'));
     expect(mockKeepOnPhone).toHaveBeenCalledWith('IMPERIAL'); // no profile yet: no network needed
     expect(wheel(t('onboarding.about.height')).props.accessibilityValue.text).toMatch(new RegExp(t('units.ftUnit')));
   });

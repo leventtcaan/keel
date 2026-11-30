@@ -272,9 +272,10 @@ const styles = StyleSheet.create({
   move: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
   moveText: { flex: 1 },
   moveName: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
-  fact: { flexDirection: 'row', gap: tokens.space.md, paddingTop: tokens.space.sm, borderTopWidth: tokens.border.hairline },
-  key: { width: tokens.size.touch * 2, fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.bold },
-  value: { flex: 1 },
+  // The label keeps its column while it fits; at a larger text size or a longer word it takes the line and the value goes under it.
+  fact: { flexDirection: 'row', flexWrap: 'wrap', columnGap: tokens.space.md, rowGap: tokens.space.xs, paddingTop: tokens.space.sm, borderTopWidth: tokens.border.hairline },
+  key: { minWidth: tokens.size.touch * 2, fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.bold },
+  value: { flexGrow: 1, flexBasis: tokens.size.touch * 4 },
   strong: { fontSize: tokens.type.body, fontWeight: tokens.weight.bold },
   small: { fontSize: tokens.type.bodySmall },
   bottom: { paddingHorizontal: tokens.space.lg, paddingBottom: tokens.space.lg, gap: tokens.space.sm },

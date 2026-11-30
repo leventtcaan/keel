@@ -3337,11 +3337,16 @@
       "bring_my_own": {
         "title": "Kendiminki var",
         "body": "Biz inceleriz."
-      }
+      },
+      "replaceAsk": "Seninkinin yerine biz mi kuralım?",
+      "replaceBody": "Getirdiğin programın yerini günlerine göre kurduğumuz program alır.",
+      "replaceGo": "Benim için kur",
+      "replaceKeep": "Benimki kalsın"
     },
     "own": {
       "title": "Programını getir",
       "why": "Işe yarayanlarla karşılaştırırız. Karar senin.",
+      "kept": "Programın kaydedildi: {days}. Onunla devam et ya da yerine geçsin diye yeniden getir.",
       "import": {
         "title": "Strong veya Hevy'den içe aktar",
         "tag": "En hızlı",
@@ -3349,7 +3354,7 @@
       },
       "type": {
         "title": "Elle gir",
-        "body": "Günler, hareketler, set ve tekrar"
+        "body": "Set ve tekrar"
       },
       "document": { "title": "PDF, ekran görüntüsü ya da fotoğraf" }
     },
@@ -3441,6 +3446,7 @@
       "sold": "Asla satılmaz",
       "deleted": "İstediğinde silinir",
       "fullText": "Tam metni oku",
+      "hideText": "Tam metni gizle",
       "continueWithout": "Onsuz devam et"
     },
     "healthData": {
@@ -3463,7 +3469,7 @@
       "sex": "Cinsiyet, enerji hesabı için",
       "male": "Erkek",
       "female": "Kadın",
-      "pickSex": "Devam etmek için cinsiyet seç",
+      "need": { "height": "Boyunu ayarla", "weight": "Kilonu ayarla", "born": "Doğum yılını ayarla", "sex": "Cinsiyetini seç" },
       "waist": {
         "centimetres": "Bel, cm (isteğe bağlı)",
         "inches": "Bel, inç (isteğe bağlı)",

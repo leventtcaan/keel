@@ -3,7 +3,7 @@
  * the services are faked — the answers that route (signed in, onboarding state) and the profile save. The route's
  * branches themselves are onboarding-route.test.ts; the screens taken off the walk, onboarding-retired.test.tsx.
  */
-import { mockState, mockBecome, mockProfile, mockSignOut, mockReport, SUGGESTED_YEAR, open, settle, press, choose, wheel, turn, continueButton, walkTo, endWalk } from './support/onboardingFlow';
+import { mockState, mockBecome, mockProfile, mockSignOut, mockReport, SUGGESTED_YEAR, open, settle, press, choose, wheel, turn, continueButton, walkTo, endWalk, tapRow, confirmSuggestions } from './support/onboardingFlow';
 
 import { router as appRouter } from 'expo-router';
 import { StyleSheet } from 'react-native';
@@ -210,7 +210,8 @@ describe('the walk through', () => {
 
   test('imperial all the way: feet and inches go out as centimetres, with the imperial choice', async () => {
     await walkTo('about');
-    await press(t('onboarding.about.imperial'));
+    await press(t('settings.units.imperial'));
+    await confirmSuggestions();
     await press(t('onboarding.about.male'));
     await press(t('onboarding.continue'));
     await endWalk();
@@ -222,6 +223,7 @@ describe('the walk through', () => {
   test('going back keeps the answers: height, year, sex, the days', async () => {
     await walkTo('about');
     await turn(t('onboarding.about.height'), 'decrement', 4);
+    await tapRow(t('onboarding.about.born'));
     await press(t('onboarding.about.male'));
     await press(t('onboarding.continue'));
     await press(t('onboarding.back'));
@@ -327,6 +329,7 @@ describe('days (ADR-072 #4)', () => {
     await choose(t('onboarding.days.label', { count: 5 }));
     await press(t('onboarding.healthData.notNow'));
     await press(t('onboarding.consent.continueWithout'));
+    await confirmSuggestions();
     await press(t('onboarding.about.male'));
     await press(t('onboarding.continue'));
     await endWalk();
