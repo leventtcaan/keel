@@ -4133,10 +4133,7 @@
     "failed": "Some of this didn't load.",
     "retry": "Try again",
     "hero": {
-      "targets": "Today's targets.",
-      "firstWorkout": "First workout in. Today's targets.",
-      "tap": "Tap one to log it.",
-      "tapLocked": "Tap Cardio to log it.",
+      "firstWorkout": "First workout in. Your baseline is set.",
       "early": "Your numbers build week by week."
     },
     "result": {
@@ -4147,31 +4144,15 @@
       "steady": "Weight steady."
     },
     "targets": {
-      "calories": "Calories",
-      "protein": "Protein",
-      "steps": "Steps",
-      "cardio": "Cardio",
-      "ofKcal": "/ {target} kcal",
-      "ofGrams": "/ {target} g",
-      "noSteps": "No steps yet",
-      "ofSteps": "/ {target}",
-      "ofCardio": "/ {count} this week",
-      "fromMeals": "From your meals",
-      "appleHealth": "Apple Health",
-      "connect": "Connect Apple Health",
-      "each": "{minutes} min each",
       "label": {
-        "calories": "Calories, {eaten} of {target} kilocalories",
         "protein": "Protein, {eaten} of {target} grams",
         "steps": "Steps today {steps}, goal {target}",
-        "stepsOff": "Steps, nothing counted today, goal {target}",
-        "cardio": "Cardio, {done} of {count} this week, {minutes} minutes each"
+        "stepsOff": "Steps, nothing counted today, goal {target}"
       },
       "hint": {
         "meal": "Opens the meal log",
         "health": "Opens Apple Health",
-        "connect": "Opens Settings to connect Apple Health",
-        "cardio": "Opens Train, where the cardio is done"
+        "connect": "Opens Settings to connect Apple Health"
       }
     },
     "muscles": {

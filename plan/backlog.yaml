@@ -7627,3 +7627,20 @@ tasks:
       - "Düzelt: aynı ana yeni tartı, sonra eskisi silinir; Sil onaylı; içe aktarılmış ve Apple Health'ten gelen düzeltilmez (test)"
     tests: ["jest"]
     refs: ["plan/kararlar/ADR-150-gezinti-riza-cark-profil-ice-aktarma.md"]
+
+  - id: K-1361
+    title: "Gelişim gelişimle açılır: hedef kutuları kalkar, fotoğraf düğmesi pencereyle, tartı listesi kilo kartında, kas haritası görünür"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: doing
+    depends_on: []
+    why: "30 Kas son cila gezintisi: Gelişim sıfır hâli Bu hafta'nın günlük hedeflerini tekrar ediyordu; 'First photo: week 4' yanında 'Take photos'; 'Your weigh-ins' tek başına; kas haritası boş görünüyordu"
+    acceptance:
+      - "Gelişim'de hedef kutusu yok; üst cümle sayfa hizasında, kalın alt satır yok (test)"
+      - "Fotoğraf penceresi açılmamışken düğme yok, açıkken var (test)"
+      - "Your weigh-ins kilo kartının içinde, noktalarda ve grafikte (test)"
+      - "Kas haritasında gövde ve planlanan kas kartta görünür (kontrast testi)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-160-gelisim-gelisimle-acilir.md"]

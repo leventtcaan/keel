@@ -146,6 +146,18 @@ describe.each(Object.entries({ light: palettes.light, dark: palettes.dark, focus
   });
 });
 
+// ADR-160 #5: the muscle map on a card read as an empty card before a set was done (the body and the planned muscle at 1.0:1 on the
+// sand). Each step of the map tells from the card and from the next: the body, planned, partly done, done. The legend's words say which.
+describe.each(Object.entries({ light: palettes.light, dark: palettes.dark, focus: focusPalette }))('%s palette: the muscle map on a card', (_, p) => {
+  test('the body and a planned muscle each show on the card, and planned tells from the body and from partly done', () => {
+    expect(contrast(p.mapBody, p.surface)).toBeGreaterThanOrEqual(1.25);
+    expect(contrast(p.mapPlanned, p.surface)).toBeGreaterThanOrEqual(1.3);
+    expect(contrast(p.mapPlanned, p.mapBody)).toBeGreaterThanOrEqual(1.05);
+    expect(contrast(p.accentMid, p.mapPlanned)).toBeGreaterThanOrEqual(1.3);
+    expect(contrast(p.accent, p.accentMid)).toBeGreaterThanOrEqual(1.3);
+  });
+});
+
 // A selected state drawn as a soft fill alone is 1.1:1 on the page; the ring of the accent carries it.
 describe.each(Object.entries(palettes))('%s palette: a soft accent ground that is a control', (_, p) => {
   test('the soft ground alone is not enough on the page (1.4.11): the accent ring around it is', () => {

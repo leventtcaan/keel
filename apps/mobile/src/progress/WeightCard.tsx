@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Text';
 import { Section } from '@/components/Section';
@@ -63,16 +63,14 @@ export function WeightCard({ part, units }: { part: WeightPart; units: UnitSyste
     clear();
   }, [stamp, reset, clear]);
   const days = progressParams.weightRanges.find((r) => r.key === range.key)?.days ?? null;
-  // Every weigh-in to put right, the first one too (ADR-150 #4): before the trend is ready as well as after.
-  const listLink = <Button label={t('weighIns.title')} variant="text" size="sm" onPress={() => router.push('/weigh-ins')} />;
-  if (part.kind === 'dots') {
-    return (
-      <>
-        <WeighInDots count={part.count} min={part.min} note={part.note} />
-        {listLink}
-      </>
-    );
-  }
+  // Every weigh-in to put right, the first one too (ADR-150 #4): before the trend is ready as well as after, the card's own
+  // action, its last line (ADR-160 #4), never a link of its own between the cards.
+  const listLink = (
+    <View style={styles.action}>
+      <Button label={t('weighIns.title')} variant="text" size="sm" onPress={() => router.push('/weigh-ins')} />
+    </View>
+  );
+  if (part.kind === 'dots') return <WeighInDots count={part.count} min={part.min} note={part.note} action={listLink} />;
 
   const drawn = range.data !== null && range.data.length > 0 ? range.data : part.points;
   const shown: ChartPoint[] = drawn.map((p) => ({ day: p.day, value: p.kg, label: formatWeight(p.kg, units) }));
@@ -166,6 +164,7 @@ export function WeightCard({ part, units }: { part: WeightPart; units: UnitSyste
 }
 
 const styles = StyleSheet.create({
+  action: { alignItems: 'flex-start' },
   change: { fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.bold },
   fine: { fontSize: tokens.type.bodySmall },
   big: { ...tokens.face.display, fontSize: tokens.type.heading, fontVariant: ['tabular-nums'] },

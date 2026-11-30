@@ -6,7 +6,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '@/components/Text';
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
-import { DecisionBlock } from '@/components/DecisionBlock';
 import { ListGroup, ListRow } from '@/components/ListGroup';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
@@ -16,10 +15,9 @@ import { LiftsCard } from '@/progress/LiftsCard';
 import { LockLine, MusclesCard, StrengthCard } from '@/progress/Parts';
 import { progressParams } from '@/progress/params';
 import { WeightCard } from '@/progress/WeightCard';
-import { TargetsGrid } from '@/progress/TargetsGrid';
 import { type ProgressRead, loadProgress } from '@/progress/read';
 import { hasShareable } from '@/progress/shareable';
-import { callsOf, heroOf, phaseOf, strengthOf, targetsOf, weightOf } from '@/progress/sections';
+import { callsOf, heroOf, phaseOf, strengthOf, weightOf } from '@/progress/sections';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -38,9 +36,9 @@ function flowWeek(read: Loaded<Schemas['FirstWeeks']>): number | 'over' | null {
 }
 
 /**
- * Progress (K-979, ADR-078, prototype `#progress`; ADR-094 Ek 3): the first days are four tappable targets, this week's planned
- * muscles, a locked strength and the weigh-ins toward the trend; after the first call, one sentence of results. The photos
- * row comes right after the call (and the targets), the calls fold to the latest few. Each part
+ * Progress (K-979, ADR-078, prototype `#progress`; ADR-094 Ek 3, ADR-160): the first days are the weigh-ins toward the trend,
+ * this week's planned muscles and a locked strength (today's targets are This week's); after the first call, one sentence of
+ * results. The photos row comes right after the sentence, the calls fold to the latest few. Each part
  * opens when its own data arrives (the first workout, 7 weigh-ins, the first call); no chart is drawn empty. Every number is
  * the server's, every condition a field it sent; the phone counts nothing and works out no week. Photos stay on this phone
  * and the way to share is the user's.
@@ -56,15 +54,16 @@ export default function ProgressScreen() {
         // What waits on the phone goes first (a meal just logged from this tab's "+"), so the server's day counts it (K-1051).
         await queue.drain().catch(named);
         // The Health read runs beside the server's, never before it; a Health that fails is reported by name and shows no steps.
-        const [parts, trainData, own, stepsToday, firstWeeks, figure] = await Promise.all([
+        // Health is synced beside it (the weigh-ins it brings in); today's steps are This week's, not this tab's (ADR-160 #1).
+        const [parts, trainData, own, , firstWeeks, figure] = await Promise.all([
           loadProgress(api, day),
           training.read(api),
           training.own(api),
-          syncHealth().then((health) => health.stepsToday, (error: unknown) => (named(error), null)),
+          syncHealth().catch(named),
           load(() => api.GET('/v1/first-weeks')),
           bodyFigure().catch((error: unknown) => (named(error), 'male' as Figure)),
         ]);
-        return { progress: { ...parts, stepsToday, moves: movesOf(trainData, own) }, figure, firstWeeks };
+        return { progress: { ...parts, moves: movesOf(trainData, own) }, figure, firstWeeks };
       },
       [api, training, syncHealth, bodyFigure, report, queue],
     ),
@@ -76,13 +75,12 @@ export default function ProgressScreen() {
     const { progress, figure, firstWeeks } = data;
     const phase = phaseOf(progress);
     const hero = heroOf(progress, units);
-    const targets = targetsOf(progress);
     const strength = strengthOf(progress);
     const weight = weightOf(progress);
     const calls = callsOf(progress);
     const lifts = progress.training.state === 'ready' ? progress.training.value.lifts : [];
     const muscles = progress.training.state === 'ready' ? progress.training.value.muscles : [];
-    const failed = [progress.training, progress.consistency, progress.summary, progress.budget, progress.program, progress.calls, progress.trend].some((part) => part?.state === 'failed');
+    const failed = [progress.training, progress.consistency, progress.summary, progress.calls, progress.trend].some((part) => part?.state === 'failed');
 
     // Built outside the JSX below (the raw-text guard reads JSX children).
     const running = phase === 'running';
@@ -95,9 +93,6 @@ export default function ProgressScreen() {
     // it (ADR-094 Ek 3 #5), so the view is the same one before the first call and after.
     const musclesCard = <MusclesCard muscles={muscles} figure={figure} />;
     const callsCard = calls === null ? null : <CallsCard items={calls.items} units={units} folded={progressParams.callsFolded} />;
-    // The first days' targets only while there is no first call (or no consent to read one); not while it is unknown.
-    const first = phase === 'first' || phase === 'locked';
-    const targetsGrid = first && targets.length > 0 ? <TargetsGrid targets={targets} /> : null;
     const lock = phase === 'locked' ? <LockLine /> : null;
     const problem = failed ? (
       <View style={styles.note}>
@@ -105,11 +100,15 @@ export default function ProgressScreen() {
         <Button label={t('progress.retry')} variant="secondary" size="sm" onPress={reload} />
       </View>
     ) : null;
+    // The tab's own sentence, on the page's edge as the cards under it (ADR-160 #2): no block around it, a quiet line under it.
     const top =
       hero === null ? null : (
-        <DecisionBlock testID="progress-hero" title={hero.title}>
-          {hero.sub === null ? null : <Text style={[styles.sub, { color: color.decisionMuted }]}>{hero.sub}</Text>}
-        </DecisionBlock>
+        <View testID="progress-hero" style={styles.hero}>
+          <Text accessibilityRole="header" style={[styles.heroTitle, { color: color.text }]}>
+            {hero.title}
+          </Text>
+          {hero.sub === null ? null : <Text style={[styles.sub, { color: color.textSecondary }]}>{hero.sub}</Text>}
+        </View>
       );
     // The weight trend is the headline of someone cutting: it comes first, the strength and the map after it (Evre 7).
     const parts = running ? (
@@ -132,7 +131,6 @@ export default function ProgressScreen() {
         {problem}
         {top}
         {lock}
-        {targetsGrid}
         <PhotoCard today={day} flowWeek={flowWeek(firstWeeks)} />
         {parts}
         {hasShareable(progress, units) ? <ShareEntry /> : null}
@@ -167,7 +165,9 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: tokens.space.lg, paddingTop: tokens.space.md, paddingBottom: tokens.space.lg, gap: tokens.space.md },
   note: { gap: tokens.space.sm },
   text: { fontSize: tokens.type.body },
-  sub: { fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.bold },
+  hero: { gap: tokens.space.xs },
+  heroTitle: { ...tokens.face.display, fontSize: tokens.type.heading },
+  sub: { fontSize: tokens.type.bodySmall },
   small: { fontSize: tokens.type.bodySmall },
   frame: { flex: 1 },
 });

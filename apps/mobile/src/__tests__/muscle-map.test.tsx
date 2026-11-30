@@ -1,7 +1,7 @@
 /**
  * The one muscle map (ADR-078 #4, ADR-075 #7; the workout's end and Progress, K-974, K-979): front and back, each area
  * filled by the server's share of its muscle's weekly target (MuscleSets): full at the target, partly below it, the
- * planned-only muscles marked lightly, every other area the theme's track (the drawing's own grey ignores the theme).
+ * planned-only muscles in the map's planned colour, every other area the map's body colour (ADR-160 #5) (the drawing's own grey ignores the theme).
  * Several muscles on one area (the three delts) fill it by the most done. Said to VoiceOver as each muscle's sets.
  */
 import { render, screen } from '@testing-library/react-native';
@@ -41,7 +41,7 @@ test('front and back, in the figure asked for', async () => {
   expect(mockBody.mock.calls.every(([p]) => p.gender === 'female')).toBe(true);
 });
 
-test('an area fills by its share: full at the target, partly below, lightly when only planned; the rest is track', async () => {
+test('an area fills by its share: full at the target, partly below, its own colour when only planned; the rest is the map body (ADR-160 #5)', async () => {
   const p = palettes.light;
   await render(
     <ThemeProvider>
@@ -50,9 +50,9 @@ test('an area fills by its share: full at the target, partly below, lightly when
   );
   expect(colourOf('chest')).toBe(p.accent);
   expect(colourOf('quadriceps')).toBe(p.accentMid);
-  expect(colourOf('hamstring')).toBe(p.accentSoft);
-  expect(colourOf('calves')).toBe(p.track);
-  expect(colourOf('head')).toBe(p.track);
+  expect(colourOf('hamstring')).toBe(p.mapPlanned);
+  expect(colourOf('calves')).toBe(p.mapBody);
+  expect(colourOf('head')).toBe(p.mapBody);
 });
 
 test('several muscles on one area: the most done fills it, whichever comes first', async () => {

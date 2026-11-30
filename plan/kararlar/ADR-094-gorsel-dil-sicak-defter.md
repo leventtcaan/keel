@@ -265,6 +265,8 @@ iki sütun kas listesi, C'nin "aynı anda tek panel"i seçilmedi.
     (§3). K1 (Düzen kartının 9 testi, kas başına setin 4 testi, güç haplarının 10 testi ve kaydırma testi, 5 grafik testi, sıra ve
     yüzey testleri, harita çağrısı, iki testin yeni API'ye uyması) Levent onaylı (27 Kas).
 
+11. **(30 Kas, ADR-160)** #1'deki ilk günlerin hedef kutuları kalktı (Bu hafta'nın işi, ADR-098 #3); #2'deki "Fotoğraf çek" yalnız pencere açıkken.
+
 ## Ek 4 · Öğün kaydet: başlık öğün (9c-6, 2026-11-27, Levent)
 Bugünkü öğün kaydet, arama ve porsiyon adımı simülatörde çekildi ve sorunları işaretlendi (`prototip/gorsel-yon/9c6/yemek-simdi.jpg`):
 - "Akşam yemeği" hapta iki satıra kırılıyor, kalori gelince seçili hapın yazısı kayıyor (Levent'in "font kayması").

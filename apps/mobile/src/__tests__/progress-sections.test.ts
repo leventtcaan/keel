@@ -4,11 +4,11 @@
  * counted on the phone.
  */
 import type { ProgressRead } from '@/progress/read';
-import { callsOf, heroOf, phaseOf, strengthOf, targetsOf, weighInDots, weightOf } from '@/progress/sections';
+import { callsOf, heroOf, phaseOf, strengthOf, weighInDots, weightOf } from '@/progress/sections';
 import type { Loaded } from '@/today/today';
 import { weekHead, weekRecordText } from '@/today/week';
 
-import { budget, consistency, decision, decisionPage, lift, liftWeeks, program, starting, summary, trendPoints, training } from './support/progressFixtures';
+import { consistency, decision, decisionPage, lift, liftWeeks, summary, trendPoints, training } from './support/progressFixtures';
 
 const none = { state: 'none' } as const;
 const consent = { state: 'consent' } as const;
@@ -17,20 +17,14 @@ const ready = <T>(value: T): Loaded<T> => ({ state: 'ready', value });
 
 const CONSISTENCY = consistency;
 const TRAINING = training;
-const PROGRAM = program;
-const BUDGET = budget();
 
-/** The first day: nothing sent yet but the plan's starting numbers. */
+/** The first day: nothing sent yet, 3 weigh-ins. */
 const FIRST_DAY: ProgressRead = {
   training: ready(TRAINING(0, 0)),
   consistency: none,
   summary: ready(summary(3)),
-  budget: ready(BUDGET),
-  program: ready(PROGRAM({})),
-  starting: ready(starting()),
   calls: none,
   trend: null,
-  stepsToday: 3240,
   moves: new Map(),
 };
 const WEEK_12: ProgressRead = {
@@ -38,7 +32,6 @@ const WEEK_12: ProgressRead = {
   training: ready(TRAINING(4, 5)),
   consistency: ready(CONSISTENCY({ weightChange: { kg: -3.8, direction: 'DOWN', since: '2026-07-20' } })),
   summary: ready(summary(80, true)),
-  starting: null,
   trend: ready(trendPoints([84, 83.5, 83])),
 };
 const with_ = (read: ProgressRead, over: Partial<ProgressRead>): ProgressRead => ({ ...read, ...over });
@@ -61,73 +54,19 @@ describe('the phase', () => {
   });
 });
 
-describe('the four targets', () => {
-  test('calories, protein, steps and cardio, in that order, each from its own field', () => {
-    expect(targetsOf(FIRST_DAY)).toEqual([
-      { kind: 'calories', eaten: { low: 0, high: 0 }, target: 2916 },
-      { kind: 'protein', eaten: { low: 0, high: 0 }, target: 114 },
-      { kind: 'steps', steps: 3240, target: 7000 },
-      { kind: 'cardio', done: 0, count: 3, minutes: 30 },
-    ]);
-  });
-
-  test('what was eaten stays the range the server sent (U5)', () => {
-    const eaten = { ...BUDGET.eaten, kcal: { low: 1650, high: 1820 }, proteinG: { low: 70, high: 85 } };
-    const [calories, protein] = targetsOf(with_(FIRST_DAY, { budget: ready({ ...BUDGET, eaten }) }));
-    expect(calories).toEqual({ kind: 'calories', eaten: { low: 1650, high: 1820 }, target: 2916 });
-    expect(protein).toEqual({ kind: 'protein', eaten: { low: 70, high: 85 }, target: 114 });
-  });
-
-  test('Health not read: the steps box stays, with no steps', () => {
-    expect(targetsOf(with_(FIRST_DAY, { stepsToday: null }))[2]).toEqual({ kind: 'steps', steps: null, target: 7000 });
-  });
-
-  test('the cardio count is the server\'s: done this week of the sessions a week', () => {
-    const program = ready(PROGRAM({ doneThisWeek: 2, sessionsPerWeek: 4, minutes: 25 }));
-    expect(targetsOf(with_(FIRST_DAY, { program })).at(-1)).toEqual({ kind: 'cardio', done: 2, count: 4, minutes: 25 });
-  });
-
-  test('cardio turned off or no cardio: no cardio box', () => {
-    expect(targetsOf(with_(FIRST_DAY, { program: ready(PROGRAM({ sessionsPerWeek: 0 })) })).map((x) => x.kind)).toEqual(['calories', 'protein', 'steps']);
-    expect(targetsOf(with_(FIRST_DAY, { program: ready(PROGRAM()) })).map((x) => x.kind)).toEqual(['calories', 'protein', 'steps']);
-    expect(targetsOf(with_(FIRST_DAY, { program: none })).map((x) => x.kind)).toEqual(['calories', 'protein', 'steps']);
-  });
-
-  test('no starting steps target: no steps box (nothing is made up)', () => {
-    expect(targetsOf(with_(FIRST_DAY, { starting: none })).map((x) => x.kind)).toEqual(['calories', 'protein', 'cardio']);
-    expect(targetsOf(with_(FIRST_DAY, { starting: failed })).map((x) => x.kind)).toEqual(['calories', 'protein', 'cardio']);
-  });
-
-  test('no day budget: no calories or protein', () => {
-    expect(targetsOf(with_(FIRST_DAY, { budget: none })).map((x) => x.kind)).toEqual(['steps', 'cardio']);
-  });
-
-  test('without the health data consent only cardio is left (it is training, not health data)', () => {
-    const locked = with_(FIRST_DAY, { consistency: consent, budget: consent, summary: consent, starting: consent });
-    expect(targetsOf(locked).map((x) => x.kind)).toEqual(['cardio']);
-  });
-});
-
 describe('the hero', () => {
-  test('the first days: today\'s targets, tap one to log it', () => {
-    expect(heroOf(FIRST_DAY, 'METRIC')).toEqual({ title: "Today's targets.", sub: 'Tap one to log it.' });
+  // K1 (ADR-160 #1-#2): the first days said "Today's targets. Tap one to log it." over four boxes; the boxes are This week's now.
+  test('the first days: the sentence of progress, no line to tap', () => {
+    expect(heroOf(FIRST_DAY, 'METRIC')).toEqual({ title: 'Your numbers build week by week.', sub: null });
   });
 
-  test('after the first workout: it says so, the targets stay', () => {
-    expect(heroOf(with_(FIRST_DAY, { training: ready(TRAINING(0, 3)) }), 'METRIC')).toEqual({
-      title: "First workout in. Today's targets.",
-      sub: 'Tap one to log it.',
-    });
+  test('after the first workout: it says so, the baseline set', () => {
+    expect(heroOf(with_(FIRST_DAY, { training: ready(TRAINING(0, 3)) }), 'METRIC')).toEqual({ title: 'First workout in. Your baseline is set.', sub: null });
   });
 
   test('without the consent there is no first workout line (the calls and the lifts are not read together)', () => {
     const locked = with_(FIRST_DAY, { consistency: consent, training: ready(TRAINING(0, 3)) });
-    expect(heroOf(locked, 'METRIC')?.title).toBe("Today's targets.");
-  });
-
-  test('with no box to tap there is nothing to tap', () => {
-    const bare = with_(FIRST_DAY, { budget: none, starting: none, program: none });
-    expect(heroOf(bare, 'METRIC')).toEqual({ title: "Today's targets.", sub: null });
+    expect(heroOf(locked, 'METRIC')).toEqual({ title: 'Your numbers build week by week.', sub: null });
   });
 
   test('the first call made: one sentence of results and the record', () => {

@@ -126,10 +126,7 @@ async function show(scheme: 'light' | 'dark' = 'light') {
   );
   await act(async () => {});
 }
-const box = (kind: string) => screen.getByTestId(`target-${kind}`);
 type Node = ReturnType<typeof screen.getByTestId>;
-/** Every word under an element, in order, nested texts included. */
-const words = (el: Node): string => el.children.map((child) => (typeof child === 'string' ? child : words(child))).join(' ');
 /** A chart line's corners, in order, as drawn (the polyline's path): each week or day joined, dot or none (ADR-094 Ek 3 #3). */
 const vertices = (id: string): { x: number; y: number }[] => {
   const numbers = (String(screen.getByTestId(id).props.d).match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
@@ -145,93 +142,22 @@ test('what waits on the phone is sent before the server is asked', async () => {
 });
 
 describe('the first days (ADR-078 #1)', () => {
-  test("the title, today's targets and how to use them", async () => {
+  // K1 (ADR-160 #1-#2, tightened): the first days opened on four boxes of today's targets, the numbers This week and Food show.
+  // Progress opens on progress: its sentence, the photos, the weigh-ins, the muscles, the strength lock; no box of today.
+  test("the title and the sentence of progress; no box of today's targets", async () => {
     await show();
     expect(screen.getByRole('header', { name: t('screens.progress.title') })).toBeOnTheScreen();
-    expect(screen.getByText("Today's targets.")).toBeOnTheScreen();
-    expect(screen.getByText('Tap one to log it.')).toBeOnTheScreen();
+    expect(within(screen.getByTestId('progress-hero')).getByRole('header', { name: t('progress.hero.early') })).toBeOnTheScreen();
+    expect(screen.queryAllByTestId(/^target-/)).toHaveLength(0);
+    expect(screen.queryByText(/Today's targets/)).toBeNull();
+    expect(screen.queryByText(/Tap one/)).toBeNull();
   });
 
-  test('with all four boxes the line stays "Tap one to log it" (K-1028 changes only the no-consent face)', async () => {
+  test("the sentence sits on the page's edge as the cards do, with no block of its own (ADR-160 #2)", async () => {
     await show();
-    expect(within(screen.getByTestId('progress-hero')).getByText(t('progress.hero.tap'))).toBeOnTheScreen();
-  });
-
-  test('four boxes, each a button with the number from the server: calories, protein, steps, cardio', async () => {
-    await show();
-    expect(screen.getAllByTestId(/^target-/).map((b) => b.props.testID)).toEqual(['target-calories', 'target-protein', 'target-steps', 'target-cardio']);
-    expect(words(box('calories'))).toContain('0');
-    expect(words(box('calories'))).toContain('/ 2,916 kcal');
-    expect(words(box('protein'))).toContain('/ 114 g');
-    expect(words(box('steps'))).toContain('3,240');
-    expect(words(box('steps'))).toContain('/ 7,000');
-    expect(words(box('steps'))).toContain('Apple Health');
-    expect(words(box('cardio'))).toContain('0');
-    expect(words(box('cardio'))).toContain('/ 3 this week');
-    expect(words(box('cardio'))).toContain('30 min each');
-    for (const kind of ['calories', 'protein', 'steps', 'cardio']) expect(box(kind).props.accessibilityRole).toBe('button');
-  });
-
-  test('what was eaten is a range against the target (U5)', async () => {
-    answers['/v1/days/{day}/budget'] = ok(budget({ kcal: { low: 1650, high: 1820 }, proteinG: { low: 70, high: 85 } }));
-    await show();
-    expect(words(box('calories'))).toContain('1,650-1,820');
-    expect(words(box('protein'))).toContain('70-85');
-    expect(box('calories').props.accessibilityLabel).toBe('Calories, between 1,650 and 1,820 of 2,916 kilocalories');
-  });
-
-  test('every box has 44 pt to touch and says where it goes', async () => {
-    await show();
-    for (const kind of ['calories', 'protein', 'steps', 'cardio']) {
-      const flat = Object.assign({}, ...[box(kind).props.style].flat(2).filter(Boolean)) as { minHeight?: number };
-      expect(flat.minHeight).toBeGreaterThanOrEqual(tokens.size.touch);
-      expect(box(kind).props.accessibilityHint).toBeTruthy();
-    }
-  });
-
-  test('calories and protein open the meal (A3)', async () => {
-    await show();
-    await fireEvent.press(box('calories'));
-    expect(mockPush).toHaveBeenLastCalledWith('/meal');
-    await fireEvent.press(box('protein'));
-    expect(mockPush).toHaveBeenLastCalledWith('/meal');
-  });
-
-  test('steps open Apple Health when it is connected', async () => {
-    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-    await show();
-    await fireEvent.press(box('steps'));
-    expect(open).toHaveBeenCalledWith('x-apple-health://');
-    expect(mockPush).not.toHaveBeenCalled();
-  });
-
-  test('steps with Health not connected say so and lead to where it is connected', async () => {
-    mockSyncHealth.mockResolvedValue({ weighIns: 0, stepsToday: null });
-    await show();
-    expect(words(box('steps'))).toContain('Connect Apple Health');
-    // An empty state, not a target with no number before it (K-1066).
-    expect(words(box('steps'))).toContain(t('progress.targets.noSteps'));
-    expect(words(box('steps'))).not.toContain('/ 7,000');
-    expect(box('steps').props.accessibilityLabel).toBe(t('progress.targets.label.stepsOff', { target: '7,000' }));
-    await fireEvent.press(box('steps'));
-    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/settings-detail', params: { part: 'apple' } });
-  });
-
-  // K1 (K-1274, ADR-098 #4): the cardio sheet and the "+" are gone; the cardio is done on the Train tab (Plan / Done), so its box opens that tab.
-  test('cardio opens the Train tab, where the cardio is done (Plan / Done), not a sheet', async () => {
-    await show();
-    await fireEvent.press(box('cardio'));
-    expect(mockNavigate).toHaveBeenCalledWith('/train');
-    expect(mockPush).not.toHaveBeenCalledWith('/cardio');
-    expect(mockPush).not.toHaveBeenCalledWith('/plus');
-  });
-
-  test('the cardio count is the server\'s', async () => {
-    answers['/v1/program'] = ok(program({ doneThisWeek: 2, sessionsPerWeek: 4, minutes: 25 }));
-    await show();
-    expect(words(box('cardio'))).toContain('2');
-    expect(words(box('cardio'))).toContain('/ 4 this week');
-    expect(words(box('cardio'))).toContain('25 min each');
+    const flat = StyleSheet.flatten(screen.getByTestId('progress-hero').props.style) as { padding?: number; backgroundColor?: string };
+    expect(flat.padding).toBeUndefined();
+    expect(flat.backgroundColor).toBeUndefined();
   });
 
   test("this week's planned muscles, drawn by the one map from the server's sets", async () => {
@@ -279,9 +205,11 @@ describe('the first days (ADR-078 #1)', () => {
     expect(screen.queryByText(t('progress.consistency.title'))).toBeNull();
   });
 
-  test('the day asked for is the phone\'s today', async () => {
+  test("today's numbers are This week's: the day's budget, the starting targets and the cardio count are not asked here (ADR-160 #1)", async () => {
     await show();
-    expect(mockApiCalls).toContain('GET /v1/days/{day}/budget 2026-10-15');
+    expect(mockApiCalls.some((call) => call.startsWith('GET /v1/days/{day}/budget'))).toBe(false);
+    expect(mockApiCalls.some((call) => call.startsWith('GET /v1/targets/starting'))).toBe(false);
+    expect(mockApiCalls.some((call) => call.startsWith('GET /v1/program'))).toBe(false);
   });
 });
 
@@ -290,10 +218,10 @@ describe('after the first workout (ADR-078 Ek 2: strength opens by itself)', () 
     answers['/v1/training-progress'] = ok(training(0, 3, [muscle('quads', 10, 4)]));
   });
 
-  test("the hero says so, the targets stay, and strength lists the baseline instead of the lock", async () => {
+  test("the hero says so and strength lists the baseline instead of the lock", async () => {
     await show();
-    expect(screen.getByText("First workout in. Today's targets.")).toBeOnTheScreen();
-    expect(screen.getAllByTestId(/^target-/)).toHaveLength(4);
+    expect(screen.getByText(t('progress.hero.firstWorkout'))).toBeOnTheScreen();
+    expect(screen.queryAllByTestId(/^target-/)).toHaveLength(0);
     expect(screen.queryByTestId('strength-locked')).toBeNull();
     expect(screen.getAllByTestId(/^strength-row-/).map((r) => r.props.testID)).toEqual(['strength-row-squat', 'strength-row-bench_press', 'strength-row-romanian_deadlift']);
     expect(screen.getByText(t('progress.strength.next'))).toBeOnTheScreen();
@@ -368,12 +296,12 @@ describe('the 12th week (ADR-078 #2)', () => {
     answers = weekTwelve();
   });
 
-  test('one sentence of results and the record, in place of the targets', async () => {
+  test('one sentence of results and the record', async () => {
     await show();
     expect(screen.getByText('Stronger on 4 of 5 lifts. Down 3.8 kg.')).toBeOnTheScreen();
     expect(screen.getByText('11/12 weeks on track')).toBeOnTheScreen();
     expect(screen.queryAllByTestId(/^target-/)).toHaveLength(0);
-    expect(screen.queryByText("Today's targets.")).toBeNull();
+    expect(screen.queryByText(t('progress.hero.early'))).toBeNull();
   });
 
   test('the starting targets are not asked once there is a first call', async () => {
@@ -446,32 +374,23 @@ describe('without the health data consent', () => {
     expect(screen.getByTestId('progress-locked')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: t('thisWeek.food.allowLabel') }));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/settings-detail', params: { part: 'consent' } });
-    expect(screen.queryByTestId('target-calories')).toBeNull();
-    expect(screen.queryByTestId('target-protein')).toBeNull();
-    expect(screen.queryByTestId('target-steps')).toBeNull();
+    expect(screen.queryAllByTestId(/^target-/)).toHaveLength(0);
     expect(screen.queryByText(t('progress.weight.title'))).toBeNull();
     expect(screen.queryByText('Shows after 7 weigh-ins.')).toBeNull();
   });
 
-  test('cardio, the muscles and the strength lock are training, not health data: they stay', async () => {
+  test('the muscles and the strength lock are training, not health data: they stay', async () => {
     await show();
-    expect(screen.getByTestId('target-cardio')).toBeOnTheScreen();
     expect(screen.getByText(t('progress.muscles.title'))).toBeOnTheScreen();
     expect(screen.getByTestId('strength-locked')).toBeOnTheScreen();
   });
 
-  test('no first day claimed with the targets: the hero is the plain one', async () => {
-    await show();
-    expect(screen.getByText("Today's targets.")).toBeOnTheScreen();
-  });
-
-  test('the hero line under it fits the one box that is there: it names Cardio, not "one" of several (K-1028, B5)', async () => {
+  test('no first workout claimed: the hero is the plain one, with no line under it', async () => {
     await show();
     const hero = screen.getByTestId('progress-hero');
-    expect(within(hero).getByText(t('progress.hero.tapLocked'))).toBeOnTheScreen();
-    expect(within(hero).queryByText(t('progress.hero.tap'))).toBeNull();
-    expect(t('progress.hero.tapLocked')).toContain('Cardio');
-    expect(screen.getAllByTestId(/^target-/)).toHaveLength(1);
+    expect(within(hero).getByText(t('progress.hero.early'))).toBeOnTheScreen();
+    expect(within(hero).queryByText(t('progress.hero.firstWorkout'))).toBeNull();
+    expect(screen.queryAllByTestId(/^target-/)).toHaveLength(0);
   });
 });
 
@@ -479,13 +398,12 @@ describe('a part that did not load', () => {
   test('the consistency offline: no first day is shown to someone who may be past it, and it says so with a retry', async () => {
     answers['/v1/consistency'] = 'offline';
     await show();
-    expect(screen.queryByText("Today's targets.")).toBeNull();
-    expect(screen.queryAllByTestId(/^target-/)).toHaveLength(0);
+    expect(screen.queryByTestId('progress-hero')).toBeNull();
     expect(screen.getByText(t('progress.failed'))).toBeOnTheScreen();
     answers['/v1/consistency'] = { status: 404 };
     await fireEvent.press(screen.getByRole('button', { name: t('progress.retry') }));
     await act(async () => {});
-    expect(screen.getByText("Today's targets.")).toBeOnTheScreen();
+    expect(screen.getByText(t('progress.hero.early'))).toBeOnTheScreen();
   });
 
   test('the training progress failing leaves no strength claim and no map, the rest stays', async () => {
@@ -493,7 +411,7 @@ describe('a part that did not load', () => {
     await show();
     expect(screen.queryByTestId('strength-locked')).toBeNull();
     expect(screen.queryByText(t('progress.muscles.title'))).toBeNull();
-    expect(screen.getByTestId('target-calories')).toBeOnTheScreen();
+    expect(screen.getByTestId('section-weight')).toBeOnTheScreen();
     expect(screen.getByText(t('progress.failed'))).toBeOnTheScreen();
   });
 
@@ -501,12 +419,12 @@ describe('a part that did not load', () => {
     mockSyncHealth.mockRejectedValue(new TypeError('x'));
     await show();
     expect(mockServices.report).toHaveBeenCalledWith({ name: 'TypeError' });
-    expect(words(box('steps'))).toContain('Connect Apple Health');
+    expect(screen.getByTestId('section-weight')).toBeOnTheScreen();
   });
 
   test('read again whenever the tab comes into view: the first call just made shows at once', async () => {
     await show();
-    expect(screen.getByText("Today's targets.")).toBeOnTheScreen();
+    expect(screen.getByText(t('progress.hero.early'))).toBeOnTheScreen();
     answers = weekTwelve();
     await act(async () => mockFocus());
     expect(screen.getByText('Stronger on 4 of 5 lifts. Down 3.8 kg.')).toBeOnTheScreen();
@@ -516,10 +434,11 @@ describe('a part that did not load', () => {
 describe.each(['light', 'dark'] as const)('in the %s theme', (scheme) => {
   const flat = (el: Node) => Object.assign({}, ...[el.props.style].flat(2).filter(Boolean)) as { backgroundColor?: string };
 
-  test('the boxes are the theme\'s surface, the hero its inverse block', async () => {
+  test("the cards are the theme's surface, the sentence its text on the page", async () => {
     await show(scheme);
-    expect(flat(box('calories')).backgroundColor).toBe(palettes[scheme].surface);
-    expect(flat(screen.getByTestId('progress-hero')).backgroundColor).toBe(palettes[scheme].decisionBackground);
+    expect(flat(screen.getByTestId('section-weight')).backgroundColor).toBe(palettes[scheme].surface);
+    const title = within(screen.getByTestId('progress-hero')).getByRole('header');
+    expect(StyleSheet.flatten(title.props.style).color).toBe(palettes[scheme].text);
   });
 
   test("the charts draw on the theme (ADR-094 §3, Ek 3 #3): the line in petrol, the latest point in coral (you are here), the held ring in petrol", async () => {
@@ -909,7 +828,7 @@ describe('the map takes a touch (ADR-094 Ek 3 #5)', () => {
 
   test('the planned swatch of the legend is outlined in the control edge (WCAG 1.4.11)', async () => {
     await show();
-    expect(StyleSheet.flatten(screen.getByTestId('legend-planned').props.style)).toMatchObject({ backgroundColor: palettes.light.accentSoft, borderColor: palettes.light.edge });
+    expect(StyleSheet.flatten(screen.getByTestId('legend-planned').props.style)).toMatchObject({ backgroundColor: palettes.light.mapPlanned, borderColor: palettes.light.edge });
   });
 });
 
@@ -1099,11 +1018,25 @@ describe('the order of the cards (Evre 7: the weight trend is the headline of a 
     expect(order).toEqual(['photo-card', 'section-weight', 'section-strength', 'section-muscles', 'section-calls']);
   });
 
-  test('in the first days the targets stay right under the decision, the photos after them', async () => {
+  test('in the first days the sentence, then the photos, then the weight (ADR-160 #1: no target boxes between them)', async () => {
     answers = firstDay();
     await show();
-    const order = screen.getAllByTestId(/^(target-calories|photo-card|section-weight)$/).map((node) => node.props.testID as string);
-    expect(order).toEqual(['target-calories', 'photo-card', 'section-weight']);
+    const order = screen.getAllByTestId(/^(progress-hero|photo-card|section-weight)$/).map((node) => node.props.testID as string);
+    expect(order).toEqual(['progress-hero', 'photo-card', 'section-weight']);
+  });
+
+  // ADR-160 #4: "Your weigh-ins" stood alone between the cards; it is the weight card's own action, before the trend and after it.
+  test.each([
+    ['before the trend (the weigh-ins toward it)', () => firstDay()],
+    ['with the chart', () => weekTwelve()],
+  ])('Your weigh-ins is inside the weight card %s, and opens the list', async (_, read) => {
+    answers = read();
+    await show();
+    const card = screen.getByTestId('section-weight');
+    const link = within(card).getByRole('button', { name: t('weighIns.title') });
+    await fireEvent.press(link);
+    expect(mockPush).toHaveBeenLastCalledWith('/weigh-ins');
+    expect(screen.getAllByRole('button', { name: t('weighIns.title') })).toHaveLength(1);
   });
 });
 
@@ -1138,6 +1071,8 @@ describe('on the system (K-1045, T-8, ADR-070 Ek 2 #7, #8)', () => {
   });
 
   test('Delete all photos is a destructive text button after the primary, not beside it', async () => {
+    // The window open (ADR-160 #3: Take photos comes with it).
+    mockPhotoChecks = [{ takenOn: '2026-08-20', photos: { front: 'file:///docs/2026-08-20-front.jpg' } }];
     await show();
     const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string);
     const take = names.indexOf(t('photos.take'));

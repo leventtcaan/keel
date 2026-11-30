@@ -1,6 +1,6 @@
 /**
- * Which parts of the Progress tab are open, and what they say (K-979, ADR-078 #1-#3, Ek 1, Ek 2). Each part opens when its
- * own data arrives; a part without data stays in its first-day form (a target or a lock), and no chart is drawn empty.
+ * Which parts of the Progress tab are open, and what they say (K-979, ADR-078 #1-#3, Ek 1, Ek 2, ADR-160). Each part opens when its
+ * own data arrives; a part without data stays in its first-day form (the weigh-ins toward the trend, a lock), and no chart is drawn empty.
  * Every condition is a field the server sent: the first call (the consistency answers), the first workout (a lift), the
  * trend (`trendReady`). The phone keeps no counter and works out no week (ADR-078 Ek 2).
  */
@@ -13,14 +13,8 @@ import type { ProgressRead } from './read';
 
 type Schemas = components['schemas'];
 
-export type Target =
-  | { kind: 'calories'; eaten: Schemas['KcalRange']; target: number }
-  | { kind: 'protein'; eaten: Schemas['GramRange']; target: number }
-  | { kind: 'steps'; steps: number | null; target: number }
-  | { kind: 'cardio'; done: number; count: number; minutes: number };
-
 /**
- * Where the user is: before the first call (its targets), after it (its results), without the health data consent (the
+ * Where the user is: before the first call (its first days), after it (its results), without the health data consent (the
  * calls are not there to read), or not known because the consistency could not be read: then no first day is claimed.
  */
 export type Phase = 'first' | 'running' | 'locked' | 'unknown';
@@ -36,22 +30,6 @@ export function phaseOf(read: ProgressRead): Phase {
     default:
       return 'unknown';
   }
-}
-
-/** The boxes of the first days (ADR-078 #1): calories, protein, steps, cardio; each only with its own number from the server. */
-export function targetsOf(read: ProgressRead): Target[] {
-  const targets: Target[] = [];
-  if (read.budget.state === 'ready') {
-    const { eaten, targetKcal, targetProteinG } = read.budget.value;
-    targets.push({ kind: 'calories', eaten: eaten.kcal, target: targetKcal });
-    if (targetProteinG > 0) targets.push({ kind: 'protein', eaten: eaten.proteinG, target: targetProteinG });
-  }
-  if (read.starting?.state === 'ready') targets.push({ kind: 'steps', steps: read.stepsToday, target: read.starting.value.stepsPerDay });
-  const cardio = read.program.state === 'ready' ? read.program.value.cardio : undefined;
-  if (cardio !== undefined && cardio.sessionsPerWeek > 0) {
-    targets.push({ kind: 'cardio', done: cardio.doneThisWeek, count: cardio.sessionsPerWeek, minutes: cardio.minutes });
-  }
-  return targets;
 }
 
 /** The sentence of results (ADR-078 #2): the lifts, then the weight; a part the server did not give is left out, not guessed. */
@@ -83,10 +61,10 @@ export function heroOf(read: ProgressRead, units: UnitSystem): { title: string; 
     const sub = countedWeeks === 0 ? null : weekRecordText({ onTrack: onTrackWeeks, counted: countedWeeks });
     return { title: resultSentence(read, units), sub };
   }
-  // Without the consent the lifts and the calls are not read together: no first workout line there. Nor are the food and
-  // steps boxes, so what is left to tap is the Cardio box: the line says that (K-1028).
+  // The first days open on progress, not on today's targets (those are This week's, ADR-160 #1-#2). Without the consent the
+  // lifts and the calls are not read together: no first workout line there.
   const worked = phase === 'first' && read.training.state === 'ready' && read.training.value.lifts.length > 0;
-  return { title: t(worked ? 'progress.hero.firstWorkout' : 'progress.hero.targets'), sub: targetsOf(read).length === 0 ? null : t(phase === 'locked' ? 'progress.hero.tapLocked' : 'progress.hero.tap') };
+  return { title: t(worked ? 'progress.hero.firstWorkout' : 'progress.hero.early'), sub: null };
 }
 
 /**

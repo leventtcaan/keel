@@ -102,7 +102,10 @@ export function PhotoCard({ today, flowWeek }: Props) {
   const window = photoWindow(last, today, flowWeek);
   // One row near the top of Progress (ADR-094 Ek 3 #2): on the suggested action's ground while a photo is asked for now,
   // on the quiet one while the window has not opened.
-  const ground = ASKED.includes(window.kind) ? color.tintSuggest : color.tintDay;
+  const asked = ASKED.includes(window.kind);
+  const ground = asked ? color.tintSuggest : color.tintDay;
+  // The button comes with the window (ADR-160 #3): before it opens the card says when, and asks nothing now.
+  const take = asked ? <Button label={t('photos.take')} size="sm" onPress={() => router.push('/photo-capture')} /> : null;
   return (
     <View testID="photo-card" style={[styles.card, { backgroundColor: ground }]}>
       <View testID="photo-row" style={styles.row}>
@@ -112,7 +115,7 @@ export function PhotoCard({ today, flowWeek }: Props) {
           </Text>
           <Text style={[styles.small, { color: color.textSecondary }]}>{windowText(window)}</Text>
         </View>
-        <Button label={t('photos.take')} size="sm" onPress={() => router.push('/photo-capture')} />
+        {take}
       </View>
       {count}
       {POSES.some((pose) => comparison(checks, pose) !== null) && <CompareLink />}
