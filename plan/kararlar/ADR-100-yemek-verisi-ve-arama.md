@@ -178,3 +178,33 @@ Yeni tablo `nutrition.food_name` (K-1287, göç). Önce/sonra sonuçları bu ADR
   çipler yalnız dört değeri. Birim çipleri (1 large, g, oz, Türk ölçüleri) seçim olarak kalır; "× 1 large" eki kontrol değil, sayının neyi saydığıdır.
 - **Bedel:** 1'den 2'ye bir yerine iki dokunuş. `portion_quick_quantities` parametresi ve `meal.item.half`, `meal.item.quantitySpoken` metinleri kalktı.
 - **K1:** meal-system ve meal-log-day'de çiplere basan üç beklenti adımlayıcıya ve yazmaya taşındı; Levent'e toplu listede.
+
+
+## Ek 9 · Hız, bölge, Türkçe set ve barkod ölçüldü (agent, 1 Ara 2026; sahibin spor günü bulguları, ADR-210, K-1410…K-1414)
+- **Gecikme, önce (üretim istek günlüğü, 24-30 Kas, yalnız yol/durum/süre):** `POST /v1/foods/search` n=46, p50 2.442 ms, p95 10.449 ms, en çok 30.914 ms.
+  Kök neden ve çare ADR-210'da (43 bin eşleşmenin hepsi puanlanıyordu; iki harf tablonun yarısını okuyordu; PostgreSQL varsayılan ayarda).
+- **Gecikme, sonra (#1072 dağıtıldı; `foodSearchEval`, üretim tablosu, veritabanı süresi, sıcak):**
+
+| koşu | p50 | p95 | en çok | 1,5 sn sınırını geçen |
+|---|---|---|---|---|
+| önce (main 23799d00) | 500 ms | 7.940 ms | 17.772 ms | — |
+| sonra, yeniden başlatmadan hemen sonra (soğuk tampon) | 195 ms | 1.281 ms | 8.960 ms | 5 |
+| sonra, 2. koşu | 95 ms | 289 ms | 450 ms | 0 |
+| sonra, 3. koşu | 102 ms | 310 ms | 393 ms | 0 |
+
+  Sıcak p95 hedefte (< 300 ms sınırında; ağ Türkiye → VPS ~100 ms ayrıca). Kalite aynı (tr 50/50, en 51/52). Kalan yavaş kısım tanınmayan kelimenin
+  yazım hatası okuması ("salep" 1,4-2,2 sn); uygulama 1,5 sn'de keser ve tam eşleşmelerle cevap verir. Telefon tarafı (#1087): aynı kelimeler
+  hafızadan, yeni harf listeyi hemen daraltır.
+- **Bölge (ADR-210 #5):** uygulama yalnız `en`/`tr` gönderiyordu; İngilizce arayüzlü Türkiye kullanıcısı ABD sayılıyordu (ABD ürünü +15, Türk ürünü −150).
+  Artık saat dilimi ülkesiz dilden önce gelir; 1.0.1 derlemeleri için de sunucuda düzeldi.
+- **Türkçe set 50 → 100 (K-1414):** yemekler, etler, balıklar, meyve, içecek, iki harfli kelimeler. Önce: tr isabet@1 92/100, @3 93, Türkçe ad @1 90, genel @1 78.
+  Kaçaklar adsız genel gıdalardı (su, et, dana eti, kuzu eti, hamsi, levrek, kola, mandalina; şalgam için lisansı uygun genel kaynak yok); 7 ad eklendi
+  (`data/food/names.json` 152 → 159, kimlikler üretimden, elle denetim). Sonrası dağıtımdan sonra aşağıda.
+- **Barkod (K-1413):** yol kodda gerçek: kamera (expo-camera) → GTIN adayları (UPC-E açılır) → kişinin kendi yiyeceği → USDA Branded → OFF (bölge önce)
+  → porsiyon adımı; bulunamazsa "Add it" (etiket formu, barkod dolu; kendi yiyecek olarak saklanır ve sonraki taramada ilk bakılan odur) ya da
+  "Search instead". **Kapsam:** Türkiye için OFF dökümünde 27.987 ürün var, dördü (kcal, protein, karbonhidrat, yağ) dolu olan yalnız 2.897
+  (%10,4; 24.902'sinde kcal yok); veritabanımızda 868/869 önekli 2.613 + ABD kaynaklarında 555 barkod. Yani Türkiye'de taranan bir market ürününün
+  bulunma olasılığı en çok ~%10 (OFF'a girilmiş ürünlerde bile; piyasanın tamamında daha düşük). ABD'de USDA Branded 1,8 milyon + OFF 286 bin.
+  Üretim istek günlüğünde 24 Kas'tan beri hiç `barcode-lookup` yok. **Karar:** özellik kalır (ABD'de kapsam yüksek, Türkiye'de "bir kez ekle,
+  sonra bulunur" döngüsü kişinin kendi ürünleri için çalışıyor); bulunamayınca metin bunu söyler (#1086). OFF'a canlı sorgu (bulunamayan barkodu
+  üçüncü tarafa göndermek) V2 gereği yapılmadı; orkestratöre not.

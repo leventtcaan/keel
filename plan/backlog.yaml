@@ -7855,3 +7855,32 @@ tasks:
       - "Barkod bulunamayınca: etiketinden bir kez ekle, sonraki tarama bulur (metin; yol K-1063'ün)"
     tests: ["jest"]
     refs: ["plan/kararlar/ADR-110-gunler-ve-kendi-hedefin.md"]
+  - id: K-1413
+    title: "Barkod yolu ve Türkiye kapsamı ölçüldü (ADR-100 Ek 9)"
+    milestone: M12
+    module: nutrition
+    type: chore
+    size: XS
+    status: done
+    depends_on: []
+    why: "Sahip (30 Kas): barkod gerçekten çalışıyor mu, TR barkodlarında isabet ne"
+    acceptance:
+      - "Yol kodda doğrulandı (kamera → GTIN → kendi yiyecek → USDA → OFF → porsiyon; bulunamazsa Add it / Search instead)"
+      - "Kapsam ölçüldü: OFF Türkiye 27.987 ürün, besin değeri dolu 2.897 (%10,4); üretimde 24 Kas'tan beri barkod isteği yok; karar ADR-100 Ek 9"
+    tests: []
+    refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md"]
+
+  - id: K-1414
+    title: "Türkçe değerlendirme seti 100 sorgu; adsız genel gıdalara Türkçe ad (su, et, kuzu, hamsi, levrek, kola, mandalina)"
+    milestone: M12
+    module: nutrition
+    type: feature
+    size: S
+    status: doing
+    depends_on: [K-1410]
+    why: "Sahip (30 Kas): aranan karışık bulunuyor. Set 50 Türkçe sorguda tavandaydı; 50 yeni sorguda isabet@1 42/50"
+    acceptance:
+      - "search-eval.json 100 Türkçe + 52 İngilizce; önce/sonra ADR-100 Ek 9"
+      - "names.json 7 yeni gıda, kimlikler üretimden, elle denetim; FoodNamesTests yeşil"
+    tests: ["./gradlew test", "./gradlew foodSearchEval"]
+    refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md"]
