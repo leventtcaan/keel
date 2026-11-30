@@ -63,6 +63,8 @@ type Props = {
   since: number;
   band: RestBand;
   onAdjust?: (seconds: number) => void;
+  /** The change already made to this rest, when the screen keeps it (the rest outlives the timer drawn for it); the timer's own otherwise. */
+  shift?: number;
   /**
    * The rest between two moves (K-1370, ADR-170): one line over the dock's Next instead of the dial, titled with the move it is
    * before (already translated), so the move just done keeps its card (its sets, its form question, Up next). It counts and is
@@ -71,13 +73,13 @@ type Props = {
   between?: string;
 };
 
-export function RestTimer({ since, band, onAdjust, between }: Props) {
+export function RestTimer({ since, band, onAdjust, shift, between }: Props) {
   const { color } = useTheme();
   const [now, setNow] = useState(() => Date.now());
   // The change the user made to this rest, in seconds: a new rest starts from the band again.
   const [adjusted, setAdjusted] = useState<{ since: number; seconds: number }>({ since, seconds: 0 });
   const [adjusting, setAdjusting] = useState(false);
-  const change = adjusted.since === since ? adjusted.seconds : 0;
+  const change = shift ?? (adjusted.since === since ? adjusted.seconds : 0);
   useEffect(() => {
     const tick = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(tick);
@@ -134,6 +136,14 @@ export function RestTimer({ since, band, onAdjust, between }: Props) {
     </BottomSheet>
   );
   // One quiet line under the clock: the band while it counts, then what the clock has reached (no word of blame, U7).
+  const lineText =
+    past && band.high !== null
+      ? t('workout.rest.past', { high: restText(band.high + change) })
+      : over
+        ? t('workout.rest.over')
+        : band.high !== null
+          ? t('workout.rest.suggested', { band: bandText(band.low + change, band.high + change) })
+          : null;
   const line =
     past && band.high !== null ? (
       <Text style={[styles.label, { color: color.muted }]}>{t('workout.rest.past', { high: restText(band.high + change) })}</Text>
@@ -150,7 +160,7 @@ export function RestTimer({ since, band, onAdjust, between }: Props) {
         testID="rest-between"
         accessibilityRole="adjustable"
         accessibilityLabel={between}
-        accessibilityValue={{ text: time }}
+        accessibilityValue={{ text: lineText === null ? time : `${time}, ${lineText}` }}
         accessibilityHint={t('workout.rest.adjustHint')}
         accessibilityActions={ACTIONS}
         onAccessibilityAction={spoken}
