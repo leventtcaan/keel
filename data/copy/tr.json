@@ -6137,11 +6137,11 @@
   },
   "addMove": {
     "why": {
-      "day": "{sets} × {reps}: bugünkü diğer {kind} gibi.",
+      "day": "{sets} × {reps}: günün diğer {kind} gibi.",
       "program": "{sets} × {reps}: programındaki diğer {kind} gibi.",
       "start": "{sets} × {reps}: {kind} genelde böyle başlar."
     },
-    "kinds": { "COMPOUND": "büyük hareketlerin", "ISOLATION": "tek eklem hareketlerin" },
+    "kinds": { "COMPOUND": "büyük hareketler", "ISOLATION": "tek eklemli hareketler" },
     "sets": "Set",
     "fewest": "En az tekrar",
     "most": "En çok tekrar",

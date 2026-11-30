@@ -5877,7 +5877,7 @@
   },
   "addMove": {
     "why": {
-      "day": "{sets} × {reps}: like your other {kind} today.",
+      "day": "{sets} × {reps}: like the day’s other {kind}.",
       "program": "{sets} × {reps}: like your other {kind} in your program.",
       "start": "{sets} × {reps}: where {kind} usually start."
     },
