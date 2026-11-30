@@ -128,7 +128,7 @@ class OwnTargetsApiTests {
     }
 
     @Test
-    void withoutAWeighInThereIsNoStartingNumberSoCaloriesWaitWhileProteinAndStepsCanBeSet() throws Exception {
+    void withoutAWeighInThereIsNoStartingNumberAndNothingIsSet() throws Exception {
         AccountId account = TestSessions.newAccount();
         send(account, "PUT", "/v1/consents/HEALTH_DATA", Map.of("textVersion", ConsentTextVersions.HEALTH_DATA));
         send(account, "PUT", "/v1/profile", Map.of("goal", "LOSE_FAT", "sex", "MALE", "heightCm", 180, "birthYear", 1996,
@@ -136,8 +136,10 @@ class OwnTargetsApiTests {
                 "schedule", Map.of("trainingDays", List.of("MONDAY"), "checkInDay", "MONDAY", "timeZone", "UTC")));
         TestOnboarding.finishedTwoWeeksAgo(context, account);
 
-        assertThat(send(account, "PUT", "/v1/targets", Map.of("targetKcal", 2300)).getResponse().getStatus()).isEqualTo(409);
-        assertThat(map(send(account, "GET", "/v1/targets/daily"))).doesNotContainKey("calories");
+        // As the contract says of the page: no weigh-in ever, no protein can be worked out, NOT_FOUND; no plan is made, nothing is kept.
+        assertThat(send(account, "PUT", "/v1/targets", Map.of("targetKcal", 2300)).getResponse().getStatus()).isEqualTo(404);
+        assertThat(send(account, "GET", "/v1/targets/daily").getResponse().getStatus()).isEqualTo(404);
+        assertThat(store.plan(account)).isEmpty();
     }
 
     @Test

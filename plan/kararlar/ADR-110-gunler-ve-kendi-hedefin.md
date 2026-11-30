@@ -109,3 +109,8 @@ Kartlar K-1310 (backend), K-1311 (mobil hedefler), K-1312 (mobil günler); testl
   weigh-in" der, kalori yazmak CONFLICT; protein ve adım yine yazılır.
 - **Değişmeyen:** BMR altı uyarısı (#4) aynen; Back to suggested ilk kontrolden önce kişinin sayısını siler.
 - **K1:** `OwnTargetsApiTests.caloriesBeforeThePlanHasATargetAreAConflict…` bu kararla yeni davranışa taşındı (gevşetmiyor; orkestratörün kararı).
+- **Bağımsız inceleme (Codex, #1109; Opus doğruladı):** (1) hiç tartısı olmayan hesapta sayfa zaten NOT_FOUND (sözleşme), test buna göre;
+  (2) kişi sayısını yazıp tek tartısını silerse ilk plan yine hedefsiz başlar, sayı bir tahmin olunca plana geçer (hedefli ama okunamayan plan yok);
+  (3) tartısız başlamış plana tartıdan sonra kendi sayı yazılabilir (önerilen: motorun tahmini); (4) kabul edildi: kişinin sayısında da `observationDays`
+  dönüyor, ama onu gösteren tek ekran onboarding'in plan ekranı ve kişi sayısını onboarding'den sonra yazabiliyor; (5) kabul edildi: ilk kontrolle eşzamanlı
+  bir okuma bir istek boyunca formülün sayısını görebilir, yazma yolları `lockTargets` ile sıralı.

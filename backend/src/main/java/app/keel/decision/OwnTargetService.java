@@ -154,7 +154,9 @@ class OwnTargetService {
                     .orElse(null);
         }
         if (plan.targetKcal() == null) {
-            return null;
+            // A plan begun before any weigh-in (review of #1109): once there is one, the engine's estimate is the suggestion and the user may
+            // set their own; the plan takes it, as for any own number.
+            return decisions.suggestedStartingKcal(account).map(suggested -> DailyTarget.of(null, suggested)).orElse(null);
         }
         int value = plan.targetKcal();
         List<OwnTargets.Change> changes = own.changes(account, OwnTargets.Field.CALORIES);

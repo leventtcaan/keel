@@ -245,7 +245,11 @@ class DecisionService {
             // The first plan starts from the user's own calories where they set them (ADR-110 Ek 2); from here the plan holds them.
             Optional<Integer> own = ownTargets.startingKcal(account);
             CallStore.Plan first = calls.start(account, firstPlan(week, own));
-            own.ifPresent(kcal -> ownTargets.saveStartingKcal(account, null));
+            // Only once the plan holds it (review of #1109: with no weigh-in left the plan starts without a target, as before, and the
+            // user's number waits for the estimate).
+            if (own.isPresent() && own.get().equals(first.targetKcal())) {
+                ownTargets.saveStartingKcal(account, null);
+            }
             return first;
         });
         // Not still so (K-516): the state ends yesterday; this week, declared, still waits.
@@ -476,8 +480,11 @@ class DecisionService {
      */
     private CallStore.Plan firstPlan(Week week, Optional<Integer> own) {
         Phase phase = startingPhase(week.profile(), week.fatEstimate(), week.parameters());
-        return own.map(kcal -> new CallStore.Plan(phase, week.today(), week.today(), kcal, false, null))
-                .orElseGet(() -> new CallStore.Plan(phase, week.today(), week.today(), estimate(week), true, null));
+        Integer estimate = estimate(week);
+        // The user's number needs a weigh-in too (review of #1109): the plan's targets are read at a bodyweight; without one the plan
+        // starts without a target, as it always did, and the number is kept for when there is one.
+        return own.filter(kcal -> estimate != null).map(kcal -> new CallStore.Plan(phase, week.today(), week.today(), kcal, false, null))
+                .orElseGet(() -> new CallStore.Plan(phase, week.today(), week.today(), estimate, true, null));
     }
 
     /**
