@@ -14,6 +14,8 @@
  * without the native module (an older development build, Expo Go) still starts (K-1026's lesson: a native module that threw at load
  * crashed the app), and anything the phone refuses is not the user's problem.
  */
+import { hasNativeWidgets } from '@/widgets/nativeWidgets';
+
 import { workoutParams } from './params';
 
 type Factory = typeof import('./liveSessionActivity').sessionActivity;
@@ -53,6 +55,7 @@ let shown: string | null = null;
 function native(): Factory | null {
   if (loaded === undefined) {
     try {
+      if (!hasNativeWidgets()) throw new Error('ExpoWidgets is not in this binary');
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       loaded = (require('./liveSessionActivity') as typeof import('./liveSessionActivity')).sessionActivity;
     } catch {

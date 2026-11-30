@@ -33,6 +33,8 @@ function load(options: { missing?: boolean; left?: number } = {}) {
   const left = Array.from({ length: options.left ?? 0 }, instance);
   const start = jest.fn((_props: SessionLiveProps, _url?: string, _stale?: Date) => started);
   const getInstances = jest.fn(() => left);
+  // The binary has the native half unless the test says it is missing; then the layout is not even asked for.
+  jest.doMock('@/widgets/nativeWidgets', () => ({ hasNativeWidgets: () => options.missing !== true }));
   jest.doMock('@/train/liveSessionActivity', () => {
     if (options.missing === true) throw new Error("Cannot find native module 'ExpoWidgets'");
     return { sessionActivity: { start, getInstances } };
