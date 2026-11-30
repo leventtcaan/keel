@@ -272,14 +272,14 @@ describe('errors', () => {
     await settle();
     await telemetry.flush();
     expect(server.posts[0].path).toBe('/v1/telemetry/errors');
-    expect(server.posts[0].body.errors?.[0]).toMatchObject({ fatal: false, name: 'Error', message: 'Could not find … at # am', screen: '/(tabs)/food' });
+    expect(server.posts[0].body.errors?.[0]).toMatchObject({ fatal: false, name: 'Error', message: 'Could not … at # …', screen: '/(tabs)/food' });
   });
 
   test('a fatal error is written to its file at once, before anything asynchronous', async () => {
     const { telemetry, file } = await setup();
     telemetry.reportError(new Error('boom 9'), { fatal: true });
     // no await: the app may be gone now
-    expect(JSON.parse(file.text ?? 'null')).toMatchObject({ fatal: true, message: 'boom #' });
+    expect(JSON.parse(file.text ?? 'null')).toMatchObject({ fatal: true, message: '… #' });
   });
 
   test('a fatal error whose queue write finished leaves no file behind', async () => {
