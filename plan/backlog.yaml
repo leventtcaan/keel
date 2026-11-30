@@ -7166,7 +7166,7 @@ tasks:
     module: mobile
     type: feature
     size: S
-    status: doing
+    status: done
     depends_on: [K-1382]
     why: "ADR-180 #4: belgeden ve Strong/Hevy'den içe aktarmada eski üç teknik soru kalmıştı"
     acceptance:
@@ -7181,7 +7181,7 @@ tasks:
     module: mobile
     type: feature
     size: S
-    status: todo
+    status: done
     depends_on: [K-1381]
     why: "ADR-180 #5: kası olmayan eski kendi hareketleri motorun ve Gelişim'in dışında kalıyordu"
     acceptance:
