@@ -252,9 +252,10 @@ class CustomExerciseTests {
     @Test
     void anOwnMoveWithItsMusclesGetsItsTargetAndIsCountedOnProgress() throws Exception {
         AccountId account = TestSessions.newAccount();
-        Map<String, Object> crunch = new HashMap<>(move(UUID.randomUUID(), "Kneeling band crunch", "ISOLATION", "EXTERNAL", "CABLE", false));
-        crunch.put("muscles", List.of("abs"));
-        String id = (String) map(send(account, "POST", "/v1/custom-exercises", crunch)).get("id");
+        // A compound move: the engine adds load to compound moves only (G6 K-33), an own move as a catalog one.
+        Map<String, Object> squat = new HashMap<>(move(UUID.randomUUID(), "Cyclist squat", "COMPOUND", "EXTERNAL", "BARBELL", false));
+        squat.put("muscles", List.of("quads", "glutes"));
+        String id = (String) map(send(account, "POST", "/v1/custom-exercises", squat)).get("id");
         Map<String, Object> program = map(send(account, "PUT", "/v1/program", Map.of("days", List.of(Map.of("name", "Upper", "weekday", "MONDAY",
                 "exercises", List.of(Map.of("exerciseId", "bench_press", "sets", 3, "reps", Map.of("min", 6, "max", 8)),
                         Map.of("exerciseId", id, "sets", 3, "reps", Map.of("min", 6, "max", 8))))))));
@@ -281,7 +282,7 @@ class CustomExerciseTests {
         assertThat(planned.get(1)).containsEntry("exerciseId", id).containsKeys("nextLoadKg", "nextReps", "lastBestSet");
         Map<String, Object> progress = map(send(account, "GET", "/v1/training-progress", null));
         assertThat((List<Map<String, Object>>) progress.get("lifts")).extracting(lift -> lift.get("exerciseId")).contains(id);
-        assertThat((List<Map<String, Object>>) progress.get("muscles")).filteredOn(muscle -> "abs".equals(muscle.get("muscle"))).singleElement()
+        assertThat((List<Map<String, Object>>) progress.get("muscles")).filteredOn(muscle -> "quads".equals(muscle.get("muscle"))).singleElement()
                 .satisfies(abs -> {
                     // Today's three, and the earlier session's three when it fell in this week too.
                     assertThat((Integer) abs.get("doneSets")).isIn(3, 6);
