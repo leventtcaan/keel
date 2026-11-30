@@ -70,6 +70,27 @@ test('no photo yet, before week 4: when it is due', async () => {
   expect(screen.queryByText(t('photos.delete'))).toBeNull();
 });
 
+// ADR-160 #3: "First photo: week 4." beside "Take photos" said wait and now at once. The button comes with the window (H1 §2.5).
+test.each([
+  ['before week 4', 2, [] as PhotoCheck[]],
+  ['after a photo, before the next window', 'over' as const, [check('2026-09-20')]],
+])('the window not open yet (%s): the card says when, with no Take photos', async (_, flowWeek, checks) => {
+  mockChecks = checks;
+  await show(flowWeek);
+  expect(screen.getByTestId('photo-card')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: t('photos.take') })).toBeNull();
+});
+
+test.each([
+  ['due', 'over' as const, [] as PhotoCheck[]],
+  ['offered any time', null, [] as PhotoCheck[]],
+  ['open since a day', 'over' as const, [check('2026-08-01')]],
+])('the window %s: Take photos is there', async (_, flowWeek, checks) => {
+  mockChecks = checks;
+  await show(flowWeek);
+  expect(screen.getByRole('button', { name: t('photos.take') })).toBeOnTheScreen();
+});
+
 test('no photo yet, week 4 reached or the first weeks over: due', async () => {
   await show('over');
   expect(screen.getByText(t('photos.firstDue'))).toBeOnTheScreen();

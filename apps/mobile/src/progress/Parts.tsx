@@ -86,7 +86,7 @@ export function MusclesCard({ muscles, figure }: { muscles: MuscleSets[]; figure
       ))}
       <View style={styles.legend} accessible={false}>
         <View style={styles.legendItem}>
-          <Swatch testID="legend-planned" fill={color.accentSoft} outlined />
+          <Swatch testID="legend-planned" fill={color.mapPlanned} outlined />
           <Text style={[styles.fine, { color: color.muted }]}>{t('progress.muscles.legendPlanned')}</Text>
         </View>
         <View style={styles.legendItem}>
@@ -146,8 +146,8 @@ export function StrengthCard({ part, lifts, moves, units }: { part: 'locked' | '
   );
 }
 
-/** The weigh-ins toward the trend (ADR-078 #1, U8): which of the 7 are in; the trend itself shows only when it is ready. */
-export function WeighInDots({ count, min, note }: { count: number; min: number; note: DotsNote }) {
+/** The weigh-ins toward the trend (ADR-078 #1, U8): which of the 7 are in; the trend itself shows only when it is ready. `action`: the card's own way on (the weigh-ins list, ADR-160 #4). */
+export function WeighInDots({ count, min, note, action }: { count: number; min: number; note: DotsNote; action?: ReactNode }) {
   const { color } = useTheme();
   const line = note === null ? null : t(note === 'stale' ? 'progress.weight.stale' : 'progress.weight.after', { min });
   const dots = Array.from({ length: min }, (_, i) => (
@@ -159,6 +159,7 @@ export function WeighInDots({ count, min, note }: { count: number; min: number; 
         {dots}
       </View>
       {line === null ? null : <Text style={[styles.fine, { color: color.muted }]}>{line}</Text>}
+      {action}
     </Section>
   );
 }

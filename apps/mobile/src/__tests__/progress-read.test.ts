@@ -1,6 +1,6 @@
 /**
- * What the Progress tab asks of the server (K-979): the parts at once, and the two that wait on them (the plan's starting
- * numbers until a first call exists, the weight average once the trend is ready) at once too, not one after the other.
+ * What the Progress tab asks of the server (K-979, ADR-160 #1): the parts at once, and the weight average once the trend is
+ * ready; nothing of today (This week's).
  */
 import type { ApiClient } from '@/api/client';
 import { loadProgress } from '@/progress/read';
@@ -29,30 +29,28 @@ function gatedApi(answers: Record<string, unknown>) {
 }
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 
-test('the starting numbers and the weight average are asked together, once the first parts are in', async () => {
+// K1 (ADR-160 #1): the day's budget, the program and the starting targets were read for the target boxes, which are This week's
+// now; Progress asks only what it shows. Tightened: those three are never asked.
+test('the parts go out together, the weight average after them once the trend is ready; nothing of today is asked', async () => {
   const { api, asked, held } = gatedApi({ '/v1/weigh-ins/summary': summary(80, true) });
   const reading = loadProgress(api, '2026-10-15');
   await flush();
-  // The first parts go out together.
-  expect([...asked].sort()).toEqual(['/v1/consistency', '/v1/days/{day}/budget', '/v1/decisions', '/v1/program', '/v1/training-progress', '/v1/weigh-ins/summary']);
+  expect([...asked].sort()).toEqual(['/v1/consistency', '/v1/decisions', '/v1/training-progress', '/v1/weigh-ins/summary']);
   for (const h of held.splice(0)) h.release();
   await flush();
-  // No first call (404) and the trend ready: both second parts are out before either answers.
-  expect(asked).toEqual(expect.arrayContaining(['/v1/targets/starting', '/v1/weight-trend']));
+  expect(asked).toContain('/v1/weight-trend');
   for (const h of held.splice(0)) h.release();
   const read = await reading;
   expect(read.trend?.state).toBe('none');
-  expect(read.starting?.state).toBe('none');
+  for (const path of ['/v1/targets/starting', '/v1/days/{day}/budget', '/v1/program']) expect(asked).not.toContain(path);
 });
 
-test('after a first call the starting numbers are not asked; before the trend is ready the average is not', async () => {
+test('before the trend is ready the average is not asked', async () => {
   const { api, asked, held } = gatedApi({ '/v1/consistency': consistency(), '/v1/weigh-ins/summary': summary(3) });
   const reading = loadProgress(api, '2026-10-15');
   await flush();
   for (const h of held.splice(0)) h.release();
   const read = await reading;
-  expect(asked).not.toContain('/v1/targets/starting');
   expect(asked).not.toContain('/v1/weight-trend');
-  expect(read.starting).toBeNull();
   expect(read.trend).toBeNull();
 });

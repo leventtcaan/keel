@@ -1,12 +1,12 @@
 /**
- * Flow test A3 (prototip/akis-testi.md: first-day Progress, the calorie target, the meal, back; K-979). Walked through the real
- * screens with a small stack standing in for the navigator: the target is a button that opens the meal, the meal is the real
- * meal screen (its search, ready to log), and back lands on Progress with its first-day targets as they were.
+ * Flow test A3 (prototip/akis-testi.md: first-day Progress, the weight card's weigh-ins, back; K-979, ADR-160 #4). Walked through
+ * the real screens with a small stack standing in for the navigator: the weight card's action opens the weigh-ins list (the real
+ * screen), and back lands on Progress as it was.
  */
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { useEffect, useState } from 'react';
 
-import MealScreen from '@/app/meal';
+import WeighInsScreen from '@/app/weigh-ins';
 import ProgressScreen from '@/app/(tabs)/progress';
 import { t } from '@/copy';
 import { ThemeProvider } from '@/theme/theme';
@@ -80,10 +80,12 @@ function Stack() {
     mockRedraw = () => redraw((n) => n + 1);
   }, []);
   const top = mockStack[mockStack.length - 1];
-  return top === '/meal' ? <MealScreen /> : <ProgressScreen />;
+  return top === '/weigh-ins' ? <WeighInsScreen /> : <ProgressScreen />;
 }
 
-test('first-day Progress, tap the calorie target, the meal opens, back to the same targets (A3)', async () => {
+// K1 (ADR-160 #1, #4): A3 was "first-day Progress, the calorie target, the meal, back"; the targets are This week's now, and the
+// weigh-ins list is the weight card's action. The flow walks that way.
+test('first-day Progress, Your weigh-ins from the weight card, the list opens, back to the same Progress (A3)', async () => {
   mockStack = ['/progress'];
   await render(
     <ThemeProvider scheme="light">
@@ -91,17 +93,18 @@ test('first-day Progress, tap the calorie target, the meal opens, back to the sa
     </ThemeProvider>,
   );
   await act(async () => {});
-  expect(screen.getByText("Today's targets.")).toBeOnTheScreen();
+  expect(screen.getByText(t('progress.hero.early'))).toBeOnTheScreen();
+  expect(screen.queryAllByTestId(/^target-/)).toHaveLength(0);
 
-  await act(async () => fireEvent.press(screen.getByTestId('target-calories')));
-  expect(mockStack).toEqual(['/progress', '/meal']);
-  expect(screen.getByLabelText(t('meal.search.label'))).toBeOnTheScreen();
-  expect(screen.queryByTestId('target-calories')).toBeNull();
+  const card = screen.getByTestId('section-weight');
+  await act(async () => fireEvent.press(within(card).getByRole('button', { name: t('weighIns.title') })));
+  expect(mockStack).toEqual(['/progress', '/weigh-ins']);
+  expect(screen.queryByTestId('section-weight')).toBeNull();
 
   await act(async () => {
     (jest.requireMock('expo-router') as { router: { back: () => void } }).router.back();
   });
   expect(mockStack).toEqual(['/progress']);
-  expect(screen.getByText("Today's targets.")).toBeOnTheScreen();
-  expect(screen.getAllByTestId(/^target-/)).toHaveLength(4);
+  expect(screen.getByText(t('progress.hero.early'))).toBeOnTheScreen();
+  expect(screen.getByTestId('section-weight')).toBeOnTheScreen();
 });

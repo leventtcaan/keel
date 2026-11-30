@@ -4392,11 +4392,8 @@
     "failed": "Bir kısmı yüklenmedi.",
     "retry": "Tekrar dene",
     "hero": {
-      "targets": "Bugünün hedefleri.",
-      "firstWorkout": "İlk antrenman tamam. Bugünün hedefleri.",
-      "tap": "Kaydetmek için birine dokun.",
-      "tapLocked": "Kaydetmek için Kardiyo'ya dokun.",
-      "early": "Sayıların hafta hafta oluşur."
+      "firstWorkout": "İlk antrenman tamam. Başlangıç noktan belli.",
+      "early": "Sayıların hafta hafta birikir."
     },
     "result": {
       "stronger": "{tracked} hareketin {stronger} tanesinde daha güçlüsün.",
@@ -4406,31 +4403,15 @@
       "steady": "Kilo sabit."
     },
     "targets": {
-      "calories": "Kalori",
-      "protein": "Protein",
-      "steps": "Adım",
-      "cardio": "Kardiyo",
-      "ofKcal": "/ {target} kcal",
-      "ofGrams": "/ {target} g",
-      "noSteps": "Henüz adım yok",
-      "ofSteps": "/ {target}",
-      "ofCardio": "/ bu hafta {count}",
-      "fromMeals": "Öğünlerinden",
-      "appleHealth": "Apple Health",
-      "connect": "Apple Health'i bağla",
-      "each": "her biri {minutes} dk",
       "label": {
-        "calories": "Kalori, {eaten}, hedef {target} kilokalori",
         "protein": "Protein, {eaten}, hedef {target} gram",
         "steps": "Bugünkü adım {steps}, hedef {target}",
-        "stepsOff": "Adım, bugün sayılmış adım yok, hedef {target}",
-        "cardio": "Kardiyo, bu hafta {count} antrenmandan {done}, her biri {minutes} dakika"
+        "stepsOff": "Adım, bugün sayılmış adım yok, hedef {target}"
       },
       "hint": {
         "meal": "Öğün kaydını açar",
         "health": "Apple Health'i açar",
-        "connect": "Apple Health'i bağlamak için Ayarlar'ı açar",
-        "cardio": "Kardiyonun yapıldığı Antrenman'ı açar"
+        "connect": "Apple Health'i bağlamak için Ayarlar'ı açar"
       }
     },
     "muscles": {

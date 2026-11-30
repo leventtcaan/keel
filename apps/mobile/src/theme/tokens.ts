@@ -30,6 +30,9 @@ const light = {
   accentSoft: '#E3EEEE',
   /** Between accentSoft and accent: the muscle map's area partly filled (a share of the week's target, ADR-078 #4). */
   accentMid: '#8DB8BC',
+  /** The muscle map's body on a card, and a planned muscle on it (ADR-160 #5): each tells from the card's sand and from the next fill, so the map reads before a set is done. */
+  mapBody: '#DCD4C6',
+  mapPlanned: '#B3D2D5',
   /** The primary button: petrol, as every action (ADR-094 §3). */
   cta: '#1F6B73',
   onCta: '#FFFFFF',
@@ -82,6 +85,8 @@ const dark: Record<keyof typeof light, string> = {
   onAccent: '#17191B',
   accentSoft: '#16302F',
   accentMid: '#3B7F86',
+  mapBody: '#3A3833',
+  mapPlanned: '#264C4E',
   cta: '#5FB3BB',
   onCta: '#17191B',
   progress: '#F08C70',

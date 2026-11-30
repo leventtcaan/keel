@@ -2,8 +2,8 @@
  * The one muscle map (ADR-078 #4, ADR-075 #7): the workout's end (K-974) and Progress (K-979) draw the same thing from the
  * same data, the server's MuscleSets (each primary muscle's sets this week as a share of its weekly target). Front and
  * back (react-native-body-highlighter, MIT, as the move's screen, K-418); each area filled by its muscle's share: full at
- * the target (accent), partly below it (accentMid), planned but not trained yet (accentSoft, ADR-078 #1), every other area
- * the theme's track (an area left out keeps the drawing's own grey, which ignores the theme). Several muscles on one area
+ * the target (accent), partly below it (accentMid), planned but not trained yet (mapPlanned, ADR-078 #1), every other area
+ * the theme's map body (mapBody, ADR-160 #5; an area left out keeps the drawing's own grey, which ignores the theme). Several muscles on one area
  * (the three delts) fill it by the most done. VoiceOver hears each muscle's sets this week. Nothing is counted here.
  */
 import { useEffect, useState } from 'react';
@@ -86,11 +86,12 @@ export function MuscleMap({ muscles, figure, onPress, small = false }: Props) {
         };
   const reduce = useReduceMotion();
   const fills = areaFills(muscles);
-  const colours: Record<Fill, string> = { full: color.accent, part: color.accentMid, planned: color.accentSoft };
+  // Planned and the body drawn on their own roles, so the map reads on a card before a set is done (ADR-160 #5).
+  const colours: Record<Fill, string> = { full: color.accent, part: color.accentMid, planned: color.mapPlanned };
   const data: Drawn = drawingAreas(figure).map((slug) => {
     const fill = fills.get(slug);
     // The areas named in muscle_map_areas are checked against the drawing (exercise-screen.test).
-    return { slug: slug as Slug, color: fill === undefined ? color.track : colours[fill] };
+    return { slug: slug as Slug, color: fill === undefined ? color.mapBody : colours[fill] };
   });
   // When the data changes the old drawing stays over the new one and fades out (K-1065): every area eases from its colour to
   // the next together. Nothing is drawn twice at rest; Reduce Motion changes it at once.

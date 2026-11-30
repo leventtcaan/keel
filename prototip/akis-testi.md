@@ -9,7 +9,7 @@
 |---|---|---|
 | A | Yeni başlayan: giriş → hedef → deneyim → program bizden → 3 gün → rıza → hakkında → aktivite → hazırlanıyor → plan → paywall → Bu hafta → antrenman (5 hareket, bütün setler) → kardiyo → antrenman sonu → paylaş → geri | Yeni başlayanda ağırlık ekranı atlanır, planda "Session 1 finds your weights"; son hareketten sonra kardiyo adımı |
 | A2 | "+" → tartı → Apple Health izni (anında) → Bu hafta; öğün ekle | İlk tartıda izin sayfası |
-| A3 | İlk gün İlerleme → kalori hedefi → öğün → geri | Hedefler tıklanabilir |
+| A3 | İlk gün Gelişim → Kilo kartı › Your weigh-ins → geri (ADR-160) | Tartı listesi kilo kartının eylemi |
 | A4 | 1. hafta check-in (nasıl geçti) → karar → "Change it" → "Keep 3 days" | Kullanıcının seçimi karara yansır |
 | B | Tecrübeli + kendi programı: içe aktar → inceleme (bir öneriyi kapat: sayı 3 → 2) → rıza → hakkında → aktivite → ağırlıklar → plan (Push) → paywall → Antrenman → Change → Edit → Swap | Kendi programı dallanması uçtan uca |
 | C1 | 12. hafta karar → "Keep last week's plan" → Got it | — |
