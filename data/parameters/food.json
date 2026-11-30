@@ -66,6 +66,14 @@
       "note": "The list of the old words stays while the new words are searched (no clearing per key, K-1208) at this opacity: clearly 'about to change', still readable. A product choice; no source gives a number."
     },
     {
+      "key": "food_search_remembered",
+      "value": 30,
+      "unit": "searches",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-210-yemek-aramasi-hizi-ve-bolge.md#ADR-210",
+      "note": "The answers a food picker keeps while it is open (K-1410, ADR-210 #6): words searched again (a letter deleted, then typed back) are answered at once, without the server. Only answers that came; a failed search is asked again. A product choice: a picker is open for one meal, and thirty searches is more than a meal takes."
+    },
+    {
       "key": "food_search_max_chars",
       "value": 100,
       "unit": "characters",
