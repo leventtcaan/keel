@@ -18,7 +18,7 @@ type Props = {
 };
 
 /**
- * The week's seven days as one row (Levent, 30 Nov 2026: the chips were weak and Sunday fell to a second line): seven equal
+ * The week's seven days as one row (ADR-111 #3: the chips were weak and Sunday fell to a second line): seven equal
  * cells on one line at any width and text size, each a full touch target. The chosen one has the selection's soft petrol
  * ground, a ring and a dot, so it is told by its shape as well as its colour; never the solid petrol of the screen's one
  * primary button (ADR-094 §1). A screen reader hears the day's full name and whether it is chosen.
