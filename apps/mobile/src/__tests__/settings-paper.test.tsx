@@ -230,12 +230,12 @@ describe('the reminders, turned off', () => {
     expect(screen.queryByText(t('settings.reminders.offLine'))).toBeNull();
   });
 
-  test('turned on, the two switches are back and the line names the kinds', async () => {
+  test('turned on, the three switches are back (meals, photo mornings ADR-220, walk) and the line names the kinds', async () => {
     mockReminders = { enabled: true, cue: '' };
     mockPermission = { granted: true, canAskAgain: false };
     await showSection('reminders');
     const switches = screen.queryAllByRole('switch').map((s) => s.props.accessibilityLabel);
-    expect(switches).toEqual([t('settings.reminders.title'), t('settings.reminders.meals'), t('settings.reminders.walk')]);
+    expect(switches).toEqual([t('settings.reminders.title'), t('settings.reminders.meals'), t('settings.reminders.photos'), t('settings.reminders.walk')]);
     expect(screen.getByText(t('settings.reminders.kinds'))).toBeTruthy();
   });
 });

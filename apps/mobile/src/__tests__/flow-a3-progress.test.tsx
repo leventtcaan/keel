@@ -45,6 +45,7 @@ const answers: Record<string, unknown> = {
   '/v1/program': program({}),
   '/v1/targets/starting': starting(),
 };
+const mockRemindersOff = { enabled: false, cue: '' }; // one object: useSyncExternalStore reads it again
 const mockServices = {
   api: {
     GET: async (path: string) =>
@@ -56,6 +57,7 @@ const mockServices = {
   syncHealth: async () => ({ weighIns: 0, stepsToday: 3240 }),
   bodyFigure: async () => 'male',
   photos: { checks: async () => [], forget: async () => {} },
+  reminders: { current: () => mockRemindersOff, subscribe: () => () => {}, keepPhotoLast: async () => {} }, // the photo gap (ADR-220)
   // drain: what waits on the phone is sent before Progress reads (K-1051); nothing waits here.
   queue: { record: jest.fn(async () => true), drain: async () => {} },
   mealRecords: async () => [],

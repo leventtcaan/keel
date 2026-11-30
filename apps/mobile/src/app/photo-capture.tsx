@@ -1,7 +1,7 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Linking, View } from 'react-native';
 
 import { CaptureCamera } from '@/photos/CaptureCamera';
@@ -12,6 +12,7 @@ import { CapturePreview } from '@/photos/CapturePreview';
 import { type PhotoCheck, type Pose, POSES } from '@/photos/library';
 import { photoParams } from '@/photos/params';
 import { summarise } from '@/photos/result';
+import { photoWeeksOf } from '@/photos/window';
 import { useAppServices } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
 import { localDay } from '@/today/today';
@@ -61,7 +62,8 @@ export default function PhotoCaptureRoute() {
 }
 
 function PhotoCaptureScreen() {
-  const { photos, report } = useAppServices();
+  const { photos, report, reminders } = useAppServices();
+  const weeks = photoWeeksOf(useSyncExternalStore(reminders.subscribe, reminders.current).photoWeeks);
   const { color } = useTheme();
   const [permission, requestPermission] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
@@ -196,7 +198,7 @@ function PhotoCaptureScreen() {
     return (
       <CaptureDone
         saved={saved.photos}
-        summary={summarise(checks, saved.photos, saved.day)}
+        summary={summarise(checks, saved.photos, saved.day, weeks)}
         onCompare={() => router.replace('/compare')}
         onDone={() => router.back()}
       />

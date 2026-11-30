@@ -91,6 +91,18 @@
       "tag": "urun",
       "source": "plan/kararlar/ADR-096-para-haritasi.md#Karar",
       "note": "The timeline (K-1261, ADR-096: with a subscription): how long each photo day of the pose stays before the next. Long enough to see the body in each, short enough that a change runs as one movement. Product choice, no source for the number."
+    },
+    {
+      "key": "photo_interval_choices_weeks",
+      "value": [
+        2,
+        3,
+        4
+      ],
+      "unit": "weeks",
+      "tag": "literatur",
+      "source": "arastirma/ham/H1-olcum.md#2.5",
+      "note": "ADR-220 #2: the gaps between progress photos a person can choose. H1 2.5: coaching practice 2-4 weeks, the LSC arithmetic 3-4 weeks; weekly change is too small to see. The default is onboarding.json > photo_interval_weeks (4), the end that shows change most surely."
     }
   ]
 }

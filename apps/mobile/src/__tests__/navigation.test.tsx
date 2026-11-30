@@ -70,6 +70,7 @@ const mockServices = {
     keepRestUntil: async () => {}, // Today hands on the program's week off (ADR-037 › 51b)
     keepFirstCall: async () => {}, // Today hands on the first call's day (K-992)
     keepWeighInWeek: async () => {}, // and the week's weigh-ins (ADR-089 Ek 2)
+    keepPhotoLast: async () => {}, // Progress keeps the last photo's day for the photo morning (ADR-220 #3)
     era: () => 0,
   },  // The Apple Health write switches (K-412): off. One settings object (useSyncExternalStore).
   healthWriting: { current: () => mockHealthWriteOff, subscribe: () => () => {}, shown: () => 'off' },

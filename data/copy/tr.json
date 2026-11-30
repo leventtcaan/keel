@@ -4273,13 +4273,13 @@
       },
       "cadence": {
         "title": "{weeks} haftada bir fotoğraf.",
-        "body": "Haftalık değişim görülemeyecek kadar küçük. {weeks} hafta, bir şeyin görünmeye başladığı en kısa aralık."
+        "body": "Haftalık değişim görülemeyecek kadar küçük. İlk fotoğraftan sonra sıradaki {weeks} hafta sonra gelir; istersen 2 ya da 3."
       },
       "purpose": {
         "title": "Tek iş için kullanılır.",
         "body": "Seni yalnız kendinle karşılaştırır. Buradan silersen tamamen gider."
       },
-      "note": "İlk fotoğrafın vakti gelince, {weeks}. haftada kamera izni isteyeceğiz."
+      "note": "İlk fotoğrafın başlangıç noktan: ilk gün Gelişim'den çek. Kamera izni o an istenir."
     },
     "expectations": {
       "title": "Neler olacak",
@@ -4405,6 +4405,10 @@
     "meal": {
       "title": "{slot} zamanı mı?",
       "body": "Genelde bu saatlerde."
+    },
+    "photo": {
+      "title": "Fotoğraf günü",
+      "body": "Aynı yer, aynı ışık, antrenmandan önce. Son fotoğrafın çerçevenin arkasında soluk durur."
     }
   },
   "subscription": {
@@ -4688,10 +4692,15 @@
       "note": "Geçmişin kaydedildiği gibi kalır.",
       "failed": "Birimler değiştirilemedi. Bağlantını kontrol edip tekrar dene."
     },
+    "photos": {
+      "title": "Gelişim fotoğrafları",
+      "note": "Haftalık değişim fotoğrafta görünmeyecek kadar küçük. 4 haftada bir en emin gösterir; daha erken bakmak istersen 2 ya da 3.",
+      "choiceLabel": "{weeks} haftada bir fotoğraf"
+    },
     "reminders": {
       "title": "Hatırlatıcılar",
-      "kinds": "Antrenman, tartı, haftalık kontrol sabahı, öğünler, sessiz bir hafta.",
-      "offLine": "Açınca antrenman günleri, tartı, kontrol sabahı, öğünler ve sessiz haftalar için.",
+      "kinds": "Antrenman, tartı, haftalık kontrol sabahı, öğünler, fotoğraf günleri, sessiz bir hafta.",
+      "offLine": "Açınca antrenman günleri, tartı, kontrol sabahı, öğünler, fotoğraf günleri ve sessiz haftalar için.",
       "routine": "Rutinin",
       "time": {
         "label": "Olağan antrenman saati",
@@ -4706,8 +4715,9 @@
         },
         "learn": "Seanslarımdan öğren"
       },
-      "what": "Hatırlatıcılar: antrenman ({minutes} dakika önce), tartı sabahları, haftalık kontrol sabahı, alışılmış öğün saatlerin ve sessiz bir haftadan sonra bir not. Hepsi bu telefonda kalır.",
+      "what": "Hatırlatıcılar: antrenman ({minutes} dakika önce), tartı sabahları, haftalık kontrol sabahı, alışılmış öğün saatlerin, gelişim fotoğrafının zamanı gelen sabah ve sessiz bir haftadan sonra bir not. Hepsi bu telefonda kalır.",
       "meals": "Öğün hatırlatıcıları",
+      "photos": "Fotoğraf sabahları",
       "walk": "Akşam yürüyüşü önerisi",
       "turnOn": "Hatırlatıcıları aç",
       "onlyCheckIn": "Yalnız haftalık kontrol sabahı hatırlatıcısı açık.",
@@ -4934,9 +4944,9 @@
   },
   "photos": {
     "title": "Fotoğraflar",
-    "first": "İlk fotoğraf: {week}. hafta.",
-    "firstDue": "İlk fotoğrafının zamanı geldi.",
-    "anytime": "Hazır olunca ilk fotoğrafını çek.",
+    "start": "Başlangıç fotoğrafını çek. Sonrakilerin hepsi onun yanına konur.",
+    "guide": "Aynı yer, aynı ışık, antrenmandan önce.",
+    "every": "{weeks} haftada bir",
     "next": "Sonraki fotoğraf {date} tarihinden itibaren.",
     "open": "Fotoğraf penceresi {date} tarihinden beri açık.",
     "count": {

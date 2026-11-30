@@ -4022,13 +4022,13 @@
       },
       "cadence": {
         "title": "One photo every {weeks} weeks.",
-        "body": "Weekly changes are too small to see. {weeks} weeks is the shortest gap that shows something."
+        "body": "Weekly changes are too small to see. After your first photo the next comes in {weeks} weeks, or 2 or 3 if you choose."
       },
       "purpose": {
         "title": "Used for one thing.",
         "body": "Comparing you with you. Delete them here and they're gone."
       },
-      "note": "We'll ask for the camera in week {weeks}, when the first photo is due."
+      "note": "Your first photo is your starting point: take it on day one, from Progress. The camera is asked for then."
     },
     "expectations": {
       "title": "What to expect",
@@ -4148,6 +4148,10 @@
     "meal": {
       "title": "{slot} time?",
       "body": "Usually around now for you."
+    },
+    "photo": {
+      "title": "Photo day",
+      "body": "Same spot, same light, before training. Your last photo is faded behind the outline."
     }
   },
   "subscription": {
@@ -4431,10 +4435,15 @@
       "note": "Your history stays as logged.",
       "failed": "Couldn't change units. Check your connection and try again."
     },
+    "photos": {
+      "title": "Progress photos",
+      "note": "Weekly change is too small to see in a photo. Every 4 weeks shows it most surely; 2 or 3 if you like to look sooner.",
+      "choiceLabel": "A photo every {weeks} weeks"
+    },
     "reminders": {
       "title": "Reminders",
-      "kinds": "Training, weigh-ins, the check-in morning, meals, a quiet week.",
-      "offLine": "Turn on for training days, weigh-ins, check-in mornings, meals and quiet weeks.",
+      "kinds": "Training, weigh-ins, the check-in morning, meals, photo days, a quiet week.",
+      "offLine": "Turn on for training days, weigh-ins, check-in mornings, meals, photo days and quiet weeks.",
       "routine": "Your routine",
       "time": {
         "label": "Usual training time",
@@ -4449,8 +4458,9 @@
         },
         "learn": "Learn it from my sessions"
       },
-      "what": "Reminders: training ({minutes} minutes before), weigh-in mornings, the check-in morning, your usual meal times, and a note after a quiet week. All stay on this phone.",
+      "what": "Reminders: training ({minutes} minutes before), weigh-in mornings, the check-in morning, your usual meal times, the morning a progress photo is due, and a note after a quiet week. All stay on this phone.",
       "meals": "Meal reminders",
+      "photos": "Photo mornings",
       "walk": "Evening walk idea",
       "turnOn": "Turn on reminders",
     "onlyCheckIn": "Only the check-in morning reminder is on.",
@@ -4677,9 +4687,9 @@
   },
   "photos": {
     "title": "Photos",
-    "first": "First photo: week {week}.",
-    "firstDue": "Your first photo is due.",
-    "anytime": "Take your first photo when you're ready.",
+    "start": "Take your starting photo. Every later one is set beside it.",
+    "guide": "Same spot, same light, before training.",
+    "every": "Every {weeks} weeks",
     "next": "Next photo from {date}.",
     "open": "Photo window open since {date}.",
     "count": {

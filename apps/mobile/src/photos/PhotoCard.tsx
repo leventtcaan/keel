@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useSyncExternalStore } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Text';
@@ -14,37 +14,34 @@ import { shortDate } from '@/train/program';
 
 import { comparison } from './compare';
 import { type PhotoCheck, POSES } from './library';
-import { type PhotoWindow, photoWindow } from './window';
+import { type PhotoWindow, photoWeeksOf, photoWindow } from './window';
 
 function windowText(window: PhotoWindow): string {
   switch (window.kind) {
-    case 'first':
-      return t('photos.first', { week: window.week });
-    case 'firstDue':
-      return t('photos.firstDue');
-    case 'anytime':
-      return t('photos.anytime');
+    case 'start':
+      return t('photos.start');
     case 'next':
       return t('photos.next', { date: shortDate(window.opensOn) });
     case 'open':
-      return t('photos.open', { date: shortDate(window.since) });
+      // The guide comes with the window (ADR-220 #4): the same spot and light as before.
+      return `${t('photos.open', { date: shortDate(window.since) })} ${t('photos.guide')}`;
   }
 }
 
 type Props = {
   /** Today on the phone's calendar. */
   today: string;
-  /** The week of the first eight, 'over' after them, null if it can't be read (the screen reads it: nothing here calls the API). */
-  flowWeek: number | 'over' | null;
 };
 
 /**
- * Photos on Progress (K-614): the window for the next one — open since a day, never "late" (U7, H1 §2.5) — the photo days
- * on this phone, and deleting them all, asked first in a system alert. The reminder is this card, not a notification (ADR-036: three types).
- * Reads only the photos folder (V1).
+ * Photos on Progress (K-614, ADR-220): the starting photo from the first day, then the window for the next one, the person's gap
+ * after the last — open since a day, never "late" (U7, H1 §2.5) — the gap itself (a tap away from its page), the photo days on
+ * this phone, and deleting them all, asked first in a system alert. The day of the last photo is kept for the photo morning's
+ * reminder (ADR-220 #3), only on this phone. Reads only the photos folder (V1).
  */
-export function PhotoCard({ today, flowWeek }: Props) {
-  const { photos, report } = useAppServices();
+export function PhotoCard({ today }: Props) {
+  const { photos, report, reminders } = useAppServices();
+  const weeks = photoWeeksOf(useSyncExternalStore(reminders.subscribe, reminders.current).photoWeeks);
   const { color } = useTheme();
   const [checks, setChecks] = useState<PhotoCheck[] | null>(null);
   // A count, not a flag: a second failure is a new showing, said again (K-815).
@@ -54,9 +51,12 @@ export function PhotoCard({ today, flowWeek }: Props) {
     () =>
       photos
         .checks()
-        .then(setChecks)
+        .then((found) => {
+          setChecks(found);
+          return reminders.keepPhotoLast(found.length === 0 ? null : found[found.length - 1].takenOn);
+        })
         .catch((error: unknown) => report({ name: error instanceof Error ? error.name : 'Unknown' })),
-    [photos, report],
+    [photos, report, reminders],
   );
   // Read whenever Progress comes into view: back from taking photos (K-601), the card shows them.
   useFocusEffect(
@@ -99,7 +99,7 @@ export function PhotoCard({ today, flowWeek }: Props) {
       </View>
     );
 
-  const window = photoWindow(last, today, flowWeek);
+  const window = photoWindow(last, today, weeks);
   // One row near the top of Progress (ADR-094 Ek 3 #2): on the suggested action's ground while a photo is asked for now,
   // on the quiet one while the window has not opened.
   const asked = ASKED.includes(window.kind);
@@ -117,6 +117,9 @@ export function PhotoCard({ today, flowWeek }: Props) {
         </View>
         {take}
       </View>
+      <View style={styles.start}>
+        <Button label={t('photos.every', { weeks })} variant="text" size="sm" onPress={() => router.push({ pathname: '/settings-detail', params: { part: 'photos' } })} />
+      </View>
       {count}
       {POSES.some((pose) => comparison(checks, pose) !== null) && <CompareLink />}
       {deleting}
@@ -129,8 +132,8 @@ export function PhotoCard({ today, flowWeek }: Props) {
   );
 }
 
-/** The windows in which a photo is asked for now: due, offered any time, open since a day. */
-const ASKED: readonly PhotoWindow['kind'][] = ['firstDue', 'anytime', 'open'];
+/** The windows in which a photo is asked for now: the starting photo, and a window open since a day. */
+const ASKED: readonly PhotoWindow['kind'][] = ['start', 'open'];
 
 /** The way to the comparison anchor (K-602): only with two days of one pose to set side by side. */
 function CompareLink() {
@@ -144,6 +147,7 @@ const styles = StyleSheet.create({
   small: { fontSize: tokens.type.bodySmall },
   card: { borderRadius: tokens.radius.card, padding: tokens.space.md, gap: tokens.space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.md },
+  start: { alignItems: 'flex-start' },
   words: { flex: 1, gap: tokens.space.xs },
   title: { ...tokens.face.display, fontSize: tokens.type.body },
 });

@@ -58,10 +58,13 @@ const mockSyncHealth = jest.fn(async () => ({ weighIns: 0, stepsToday: 3240 as n
 let mockPhotoChecks: { takenOn: string; photos: { front?: string } }[] = [];
 /** The catalog the training service reads: empty unless a test needs a move's load model. */
 let mockExercises: unknown[] = [];
+const mockRemindersOff = { enabled: false, cue: '' }; // one object: useSyncExternalStore reads it again
 const mockServices = {
   paidAccess: async () => 'locked' as const, // K-1260: a longer range asks; this account has no subscription
   api: mockApi,
   photos: { checks: jest.fn(async () => mockPhotoChecks), forget: jest.fn(async () => {}) },
+  // The photo gap and the photo morning's day (ADR-220): the default gap, nothing kept.
+  reminders: { current: () => mockRemindersOff, subscribe: () => () => {}, keepPhotoLast: jest.fn(async () => {}) },
   training: {
     read: async () => ({ program: { state: 'none' }, exercises: { state: 'ready', value: mockExercises }, kept: false }),
     own: async () => [],
@@ -941,7 +944,6 @@ describe('privacy (V1): nothing written, nothing about a photo, leaves the phone
     'GET /v1/days/{day}/budget 2026-10-15',
     'GET /v1/program',
     'GET /v1/targets/starting',
-    'GET /v1/first-weeks',
     'GET /v1/decisions',
     'GET /v1/weight-trend',
   ];
@@ -970,34 +972,19 @@ describe('privacy (V1): nothing written, nothing about a photo, leaves the phone
 });
 
 describe('photos (K-614) stay on the tab', () => {
-  test('the photos card, with the first photo due in week 4 while the first weeks run', async () => {
-    answers['/v1/first-weeks'] = ok({ week: 2, risk: [], readsRisk: false, training: true });
+  // ADR-220 #1: the starting photo is offered from the first day; the first weeks are not asked for it (no consent and offline alike).
+  test('the photos card offers the starting photo on the first day, and the first weeks are not read for it', async () => {
     await show();
     expect(screen.getByTestId('photo-card')).toBeOnTheScreen();
-    expect(screen.getByText(t('photos.first', { week: 4 }))).toBeOnTheScreen();
-  });
-
-  test('the first weeks over (404): the first photo is due', async () => {
-    await show();
-    expect(screen.getByText(t('photos.firstDue'))).toBeOnTheScreen();
-  });
-
-  test('no health consent: the week is unknown, the photo offered without being called due', async () => {
-    answers['/v1/first-weeks'] = { status: 403, code: 'CONSENT_REQUIRED' };
-    await show();
-    expect(screen.getByText(t('photos.anytime'))).toBeOnTheScreen();
-  });
-
-  test('offline: the week is unknown, not over', async () => {
-    answers['/v1/first-weeks'] = 'offline';
-    await show();
-    expect(screen.getByText(t('photos.anytime'))).toBeOnTheScreen();
+    expect(screen.getByText(t('photos.start'))).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: t('photos.take') })).toBeOnTheScreen();
+    expect(mockApiCalls.filter((call) => call.includes('/v1/first-weeks'))).toEqual([]);
   });
 
   test('with photos, the window counts from the last one to today', async () => {
     mockPhotoChecks = [{ takenOn: '2026-08-01', photos: { front: 'file:///docs/2026-08-01-front.jpg' } }];
     await show();
-    expect(screen.getByText(t('photos.open', { date: 'Aug 29' }))).toBeOnTheScreen();
+    expect(screen.getByText(`${t('photos.open', { date: 'Aug 29' })} ${t('photos.guide')}`)).toBeOnTheScreen();
   });
 
   test('nothing about a photo is asked of the server', async () => {

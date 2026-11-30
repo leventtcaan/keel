@@ -354,6 +354,38 @@ describe('the meal reminder, the fourth kind', () => {
     expect(reminders()).toHaveProp('value', true);
   });
 
+  test('the photo morning: no switch while reminders are off', async () => {
+    await show();
+    expect(screen.queryByRole('switch', { name: t('settings.reminders.photos') })).toBeNull();
+  });
+
+  test('the photo morning (ADR-220 #3): its own switch while reminders are on, off on its own leaves the rest', async () => {
+    mockSettings = { enabled: true, cue: '' };
+    mockPermission = { granted: true, canAskAgain: false };
+    const setPhotos = jest.fn(async (on: boolean) => mockChange(on ? { photosOff: undefined } : { photosOff: true }));
+    (mockServices.reminders as unknown as { setPhotos: typeof setPhotos }).setPhotos = setPhotos;
+    await show();
+    const photos = () => screen.getByRole('switch', { name: t('settings.reminders.photos') });
+    expect(photos()).toHaveProp('value', true);
+    await act(async () => fireEvent(photos(), 'valueChange', false));
+    expect(setPhotos).toHaveBeenCalledWith(false);
+    expect(photos()).toHaveProp('value', false);
+    expect(reminders()).toHaveProp('value', true);
+  });
+
+  test('the photo gap (ADR-220 #2): a row, on or off, saying the gap and opening its page', async () => {
+    await show();
+    const row = screen.getByRole('button', { name: `${t('settings.photos.title')}, ${t('photos.every', { weeks: 4 })}` });
+    await fireEvent.press(row);
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/settings-detail', params: { part: 'photos' } });
+  });
+
+  test('a gap chosen is the one the row says', async () => {
+    mockSettings = { enabled: false, cue: '', photoWeeks: 2 };
+    await show();
+    expect(screen.getByRole('button', { name: `${t('settings.photos.title')}, ${t('photos.every', { weeks: 2 })}` })).toBeOnTheScreen();
+  });
+
   test('"Turn on all of them" when the check-in morning was on alone', async () => {
     mockSettings = { enabled: true, cue: '', only: 'check_in' };
     mockPermission = { granted: true, canAskAgain: false };

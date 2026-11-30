@@ -54,6 +54,7 @@ const answers: Record<string, unknown> = {
   '/v1/decisions': decisionPage([decision('c2', '2026-10-12'), DECLINED]),
   '/v1/decisions/{id}': DECLINED,
 };
+const mockRemindersOff = { enabled: false, cue: '' }; // one object: useSyncExternalStore reads it again
 const mockServices = {
   api: {
     GET: async (path: string) =>
@@ -66,6 +67,7 @@ const mockServices = {
   // What waits on the phone is sent before the read (K-1051); nothing waits here.
   queue: { drain: async () => {} },
   photos: { checks: async () => [], forget: async () => {} },
+  reminders: { current: () => mockRemindersOff, subscribe: () => () => {}, keepPhotoLast: async () => {} }, // the photo gap (ADR-220)
   // The projection is off (its default, ADR-050): the call screen asks nothing of it.
   projectionSwitch: { on: () => false },
   report: jest.fn(),
