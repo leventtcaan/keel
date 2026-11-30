@@ -205,6 +205,8 @@ export const tokens = {
   border: {
     hairline: 1,
     outline: 1.5,
+    /** A chosen day of the week's row (WeekdayRow): a ring that reads at a glance, with its dot. */
+    selected: 2,
     /** The line under the chosen word of a choice on the paper (ADR-094 Ek 9). */
     underline: 2,
     /** The chosen recommended answer's accent ring (prototype `.opt.hero[aria-pressed]`). */
