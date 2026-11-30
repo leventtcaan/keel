@@ -1927,7 +1927,9 @@
       "scan": "Barkod tara",
       "scanShort": "Tara",
       "title": "Barkod tara",
-      "denied": "Kamera erişimi kapalı. Ayarlar'dan aç ya da numarayı yaz.",
+      "denied": "Next Call için kamera kapalı. Numarayı aşağıya yaz ya da kamerayı iOS Ayarlar'dan aç.",
+      "why": "Kamera paketteki kodu okur. Hiçbir şey kaydedilmez, saklanmaz.",
+      "continue": "Devam",
       "type": "Ya da numarayı yaz",
       "lookUp": "Ara",
       "invalid": "Barkod {min} ile {max} basamaklıdır.",
@@ -1935,7 +1937,6 @@
       "notFound": "Bu ürün yiyecek veritabanında henüz yok. Adıyla bul.",
       "failed": "Barkod aranamadı. Bağlantını kontrol et ya da adıyla bul.",
       "badNumber": "Bu numara barkod gibi okunmuyor. Rakamları kontrol et.",
-      "askAgain": "Kamerayı tekrar dene",
       "scanAgain": "Yeniden tara",
       "noCamera": "Kamera yok. Numarayı aşağıya yaz."
     }
@@ -3995,6 +3996,12 @@
       "done": "Bugünün adımı tamam",
       "doneOf": "{steps} / {target}",
       "noCount": "Hedefin {target} adım. Apple Health açıkken kalanı burada görürsün.",
+      "motion": {
+        "title": "Adımlarını bu iPhone saysın",
+        "body": "iPhone'un adımlarını kendisi sayar. Next Call bu sayının son yedi gününü okur: bugünkü adımlarını hedefinle karşılaştırmak ve her günün toplamını haftalık kararın için. Başka hiçbir şeyi değil.",
+        "continue": "Devam",
+        "off": "Next Call için Hareket ve Fitness kapalı, bu yüzden adımlar burada sayılmıyor. iOS Ayarlar'dan aç ya da Apple Health'i bağla."
+      },
       "unread": "Adım hedefin yüklenemedi. Sonra tekrar dene.",
       "covers": "Hangisi kapatır",
       "row": "Gidiş dönüş {steps} adım · {minutes} dk",
@@ -4696,6 +4703,26 @@
       "title": "Gelişim fotoğrafları",
       "note": "Haftalık değişim fotoğrafta görünmeyecek kadar küçük. 4 haftada bir en emin gösterir; daha erken bakmak istersen 2 ya da 3.",
       "choiceLabel": "{weeks} haftada bir fotoğraf"
+    },
+    "access": {
+      "title": "Telefon izinleri",
+      "note": "Next Call her birini, ona ihtiyaç duyan şeyi ilk kullandığında ister. Kapalı olması sorun değil: geri kalan her şey çalışır.",
+      "notifications": "Bildirimler",
+      "camera": "Kamera",
+      "motion": "Hareket ve Fitness",
+      "photos": "Fotoğraflar",
+      "photosValue": "Gerekmez",
+      "photosNote": "Her fotoğrafı iPhone'un kendi seçicisinden sen seçersin. Next Call yalnız o fotoğrafı alır.",
+      "healthNote": "Ne okunduğu Sağlık uygulamasında, profilin altında Uygulamalar'dan değiştirilir.",
+      "askHint": "iPhone'un sorusunu açar",
+      "settingsHint": "iOS Ayarlar'ı açar",
+      "failed": "Açılamadı. Tekrar dene.",
+      "state": {
+        "granted": "Açık",
+        "denied": "Kapalı",
+        "ask": "Henüz sorulmadı",
+        "unavailable": "Bu iPhone'da yok"
+      }
     },
     "reminders": {
       "title": "Hatırlatıcılar",

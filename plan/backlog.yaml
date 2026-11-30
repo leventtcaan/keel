@@ -7979,3 +7979,21 @@ tasks:
       - "Çekim sonu sonraki seti kişinin aralığıyla söyler; Compare Day 1 çıpası aynen (test)"
     tests: ["jest"]
     refs: ["plan/kararlar/ADR-220-baslangic-fotografi.md", "arastirma/ham/H1-olcum.md"]
+
+  - id: K-1421
+    title: "İzinler doğru anda, bağlamında: adım sayacı arka planda sorulmaz, barkodda neden satırı, reddedilince iOS Ayarları, Ayarlar › Phone access"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: doing
+    depends_on: []
+    why: "30 Kas spor günü (Levent): bazı şeyler için iOS Ayarlar'a girip izin vermek zorunda kaldı. Envanter: Hareket ve Fitness Bu hafta okunurken bağlamsız soruluyordu; barkod açılır açılmaz soruyordu, reddedince Ayarlar düğmesi yoktu; uygulama Ayarları'nda izin durumu yoktu"
+    acceptance:
+      - "Adım okuması izin istemez; Today's walk'ta adım sayılmazken neden + Continue, reddedilince iOS Ayarları (test)"
+      - "Barkod: açılınca sorulmaz, neden satırı + Continue; reddedilince iOS Ayarları, sayı yazılabilir (test)"
+      - "Paylaşım kartı kamerası reddedilince iOS Ayarları düğmesi (test)"
+      - "Ayarlar › Health and data › Phone access: bildirim, kamera, hareket durumu ve tek dokunuş; Apple Health sayfası; foto kitaplığı izin gerekmez (test)"
+      - "Ön ekran düğmeleri Continue, Allow yok (permission-buttons testi)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-221-izinler-baglaminda.md"]

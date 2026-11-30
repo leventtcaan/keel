@@ -11,6 +11,7 @@ import { createPlaces } from '@/walks/places';
 import { createWalks } from '@/walks/store';
 import { walkOptions } from '@/walks/suggest';
 import { WalkTodayScreen } from '@/walks/WalkTodayScreen';
+import { phoneAccessUnavailable } from '@/permissions/phoneAccess';
 
 const mockPush = jest.fn();
 // Each screen's focus effects, so a test can bring the screen back into view (back from the paywall).
@@ -59,6 +60,7 @@ async function services() {
     walks,
     geo: { find: jest.fn(), walk },
     syncHealth: async () => ({ stepsToday }),
+    phoneAccess: phoneAccessUnavailable, // no step counter here (ADR-221): the card asks nothing
     api: {
       GET: async (path: string) => {
         if (path === '/v1/targets') return answer({ stepsPerDay: 10000, trainingSessionsPerWeek: 3 });

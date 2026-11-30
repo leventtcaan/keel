@@ -1,6 +1,6 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useEffect, useRef, useState } from 'react';
-import { Modal, StyleSheet, View } from 'react-native';
+import { AppState, Linking, Modal, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
@@ -19,20 +19,23 @@ import { foodParams } from './params';
 const FOOD_BARCODES = ['ean13', 'ean8', 'upc_a', 'upc_e'] as const;
 
 /**
- * The barcode reader (K-407): the camera, asked for once, reads one code and hands it on as scanned — a UPC-E is
+ * The barcode reader (K-407, ADR-221): the camera, asked for after one line of why, reads one code and hands it on as scanned — a UPC-E is
  * expanded by the server (K-208). The camera sees the same code many times a second: only the first counts. Refused, or a
  * worn label, or no camera on the phone at all: the number can be typed, and the screen says so. Nothing is recorded or kept; the picture never leaves the camera view (V1).
  */
 export function BarcodeScanner({ onCode, onClose }: { onCode: (gtin: string) => void; onClose: () => void }) {
   const reduceMotion = useReduceMotion();
   const { color } = useTheme();
-  const [permission, requestPermission] = useCameraPermissions();
+  const [permission, requestPermission, readPermission] = useCameraPermissions();
   const [typed, setTyped] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   const taken = useRef(false);
-  const asking = useRef(false);
-  // Asked once by itself; refused, it says why — on Android a first "no" can still be asked again, on a tap.
-  const [asked, setAsked] = useState(false);
+  const asking = useRef(false); // two taps in the same moment must not show iOS's sheet twice
+  // Back from iOS Settings: the camera may be on now.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => state === 'active' && void readPermission().catch(() => undefined));
+    return () => subscription.remove();
+  }, [readPermission]);
   // Whether the phone has a camera at all (a simulator has none): false is certain, anything else is "try it".
   const [available, setAvailable] = useState<boolean | null>(null);
   useEffect(() => {
@@ -46,11 +49,13 @@ export function BarcodeScanner({ onCode, onClose }: { onCode: (gtin: string) => 
     };
   }, []);
 
-  useEffect(() => {
-    if (permission === null || permission.granted || !permission.canAskAgain || asking.current) return;
+  const allow = () => {
+    if (asking.current) return;
     asking.current = true;
-    void requestPermission().finally(() => setAsked(true));
-  }, [permission, requestPermission]);
+    void requestPermission()
+      .catch(() => undefined)
+      .finally(() => (asking.current = false));
+  };
 
   const take = (code: string) => {
     if (taken.current) return;
@@ -67,16 +72,18 @@ export function BarcodeScanner({ onCode, onClose }: { onCode: (gtin: string) => 
     take(code);
   };
 
-  // On Android a first "no" can still be asked again; on iOS it is Settings.
-  const askAgain =
-    permission?.canAskAgain === true ? (
-      <Button label={t('meal.barcode.askAgain')} variant="ghost" size="sm" onPress={() => void requestPermission()} />
-    ) : null;
+  // ADR-221: never asked on arrival. Not asked yet: the reason in one line and Continue, then iOS's sheet (on Android a first "no"
+  // can be asked again the same way). Refused for good (iOS asks once): said, with the one way back, iOS Settings. Either way the
+  // number can be typed below.
   const camera =
     available === false ? (
       <View style={styles.typed}>
         <Text style={[styles.text, { color: color.text }]}>{t('meal.barcode.noCamera')}</Text>
-        {permission?.granted === true ? null : askAgain}
+      </View>
+    ) : permission !== null && !permission.granted && permission.canAskAgain ? (
+      <View style={styles.typed} testID="barcode-ask">
+        <Text style={[styles.text, { color: color.text }]}>{t('meal.barcode.why')}</Text>
+        <Button label={t('meal.barcode.continue')} variant="secondary" size="sm" onPress={allow} />
       </View>
     ) : permission?.granted === true ? (
       <CameraView
@@ -86,10 +93,10 @@ export function BarcodeScanner({ onCode, onClose }: { onCode: (gtin: string) => 
         onBarcodeScanned={(result) => take(result.data)}
         onMountError={() => setAvailable(false)}
       />
-    ) : permission !== null && !permission.granted && (asked || !permission.canAskAgain) ? (
-      <View style={styles.typed}>
+    ) : permission !== null && !permission.granted ? (
+      <View style={styles.typed} testID="barcode-denied">
         <Text style={[styles.text, { color: color.text }]}>{t('meal.barcode.denied')}</Text>
-        {askAgain}
+        <Button label={t('settings.reminders.openSettings')} variant="ghost" size="sm" onPress={() => void Linking.openSettings()} />
       </View>
     ) : null;
 

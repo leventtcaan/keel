@@ -742,7 +742,7 @@ describe('without the health data consent', () => {
 });
 
 describe('health and data, with the consent', () => {
-  test('four rows in one group: the two consents with their state, Add to Apple Health, bringing in history; each opens its page', async () => {
+  test('five rows in one group: the two consents with their state, Add to Apple Health, bringing in history, the phone access (ADR-221); each opens its page', async () => {
     await show();
     const group = screen.getByTestId('group-health-card');
     const rows = within(group)
@@ -753,6 +753,7 @@ describe('health and data, with the consent', () => {
       `${t('settings.consents.APPLE_HEALTH')}, ${t('settings.consents.notAllowed')}`,
       t('settings.healthWrite.title'),
       t('settings.import.title'),
+      t('settings.access.title'),
     ]);
     // Their controls are on the pages, not under the rows; and the workout import is a Training row, not here twice.
     expect(screen.queryByText(t('settings.healthWrite.workouts'))).toBeNull();

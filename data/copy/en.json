@@ -1700,7 +1700,9 @@
       "scan": "Scan a barcode",
       "scanShort": "Scan",
       "title": "Scan a barcode",
-      "denied": "Camera access is off. Allow it in Settings, or type the number.",
+      "denied": "The camera is off for Next Call. Type the number below, or turn the camera on in iOS Settings.",
+      "why": "The camera reads the code on the pack. Nothing is recorded or kept.",
+      "continue": "Continue",
       "type": "Or type the number",
       "lookUp": "Look up",
       "invalid": "A barcode is {min} to {max} digits.",
@@ -1708,7 +1710,6 @@
       "notFound": "That product isn't in the food database yet. Find it by name.",
       "failed": "Couldn't look that barcode up. Check your connection, or find it by name.",
       "badNumber": "That number doesn't read as a barcode. Check the digits.",
-      "askAgain": "Try the camera again",
       "scanAgain": "Scan again",
       "noCamera": "No camera here. Type the number below."
     }
@@ -3751,6 +3752,12 @@
       "done": "Today's steps are in",
       "doneOf": "{steps} of {target}",
       "noCount": "Your target is {target} steps. With Apple Health on, this shows what is left.",
+      "motion": {
+        "title": "Count steps with this iPhone",
+        "body": "Your iPhone counts your steps on its own. Next Call reads the last seven days of that count: today's steps against your goal, and each day's total for your weekly call. Nothing else.",
+        "continue": "Continue",
+        "off": "Motion & Fitness is off for Next Call, so steps aren't counted here. Turn it on in iOS Settings, or connect Apple Health."
+      },
       "unread": "Couldn't load your step target. Try again later.",
       "covers": "Which walk covers it",
       "row": "{steps} steps there and back · {minutes} min",
@@ -4439,6 +4446,26 @@
       "title": "Progress photos",
       "note": "Weekly change is too small to see in a photo. Every 4 weeks shows it most surely; 2 or 3 if you like to look sooner.",
       "choiceLabel": "A photo every {weeks} weeks"
+    },
+    "access": {
+      "title": "Phone access",
+      "note": "Next Call asks for each one when you first use what needs it. Off is fine: everything else keeps working.",
+      "notifications": "Notifications",
+      "camera": "Camera",
+      "motion": "Motion & Fitness",
+      "photos": "Photos",
+      "photosValue": "Not needed",
+      "photosNote": "You pick each photo in the iPhone's own picker. Next Call gets only that one.",
+      "healthNote": "What it reads is changed in the Health app, under your profile, then Apps.",
+      "askHint": "Shows the iPhone's question",
+      "settingsHint": "Opens iOS Settings",
+      "failed": "Couldn't open that. Try again.",
+      "state": {
+        "granted": "On",
+        "denied": "Off",
+        "ask": "Not asked yet",
+        "unavailable": "Not on this iPhone"
+      }
     },
     "reminders": {
       "title": "Reminders",

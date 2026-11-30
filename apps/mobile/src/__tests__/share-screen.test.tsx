@@ -7,6 +7,7 @@
  * only reads (GET), and the image is never sent by the app.
  */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Linking } from 'react-native';
 
 import ShareScreen from '@/app/share';
 import { t } from '@/copy';
@@ -413,6 +414,11 @@ describe('a photo of your own', () => {
 
     expect(screen.getByText(t('share.denied'))).toBeOnTheScreen();
     expect(backdrop()).toBe('dark');
+    // Refused for good (iOS asks once): the one way back is a tap away (ADR-221 #3).
+    const settings = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined);
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: t('settings.reminders.openSettings') })));
+    expect(settings).toHaveBeenCalledTimes(1);
+    settings.mockRestore();
   });
 
   test('a picker that fails: said by name only, the ground stays', async () => {

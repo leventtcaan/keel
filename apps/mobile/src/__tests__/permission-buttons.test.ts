@@ -13,6 +13,8 @@ const BEFORE_A_PERMISSION = [
   'meal.consent.allow',
   'state.consent.allow',
   'capture.allow', // the camera's sheet
+  'meal.barcode.continue', // the camera's sheet, for a barcode (ADR-221)
+  'walks.today.motion.continue', // Motion & Fitness, for the phone's step count (ADR-221)
 ];
 
 test.each(BEFORE_A_PERMISSION)('%s says Continue', (key) => {
@@ -21,7 +23,7 @@ test.each(BEFORE_A_PERMISSION)('%s says Continue', (key) => {
 
 test('no button on the way to a permission asks for it: no Allow, Enable or Accept', () => {
   const steering = /\b(allow|enable|accept|grant)\b/i;
-  for (const key of [...BEFORE_A_PERMISSION, 'meal.barcode.askAgain', 'thisWeek.food.allow', 'settings.consents.allow']) {
+  for (const key of [...BEFORE_A_PERMISSION, 'thisWeek.food.allow', 'settings.consents.allow']) {
     expect({ key, words: t(key) }).toEqual({ key, words: expect.not.stringMatching(steering) });
   }
 });

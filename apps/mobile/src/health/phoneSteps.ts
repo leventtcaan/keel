@@ -11,6 +11,7 @@
 import { requireOptionalNativeModule } from 'expo';
 
 import type { ApiClient } from '@/api/client';
+import { type Access, type AccessPort, accessOf } from '@/permissions/phoneAccess';
 import { localDay } from '@/today/today';
 import type { KeyValue } from '@/units/preference';
 
@@ -29,13 +30,32 @@ const defaultLoad = (): PedometerModule => {
   return (require('expo-sensors') as { Pedometer: PedometerModule }).Pedometer;
 };
 
-/** The pedometer when it may be read now (there, there is one, motion allowed; asked once), else null. */
+/**
+ * The pedometer when it may be read now (there is one, Motion & Fitness allowed), else null. It never asks (ADR-221 #1): this runs
+ * whenever This week is read, where iOS's sheet would come with no reason on screen. The asking is the person's tap on Today's walk
+ * (StepsAccess) or in Settings › Phone access, through motionAccess below.
+ */
 async function readable(load: () => PedometerModule): Promise<PedometerModule | null> {
   const pedometer = load();
   if (!(await pedometer.isAvailableAsync())) return null;
-  let permission = await pedometer.getPermissionsAsync();
-  if (permission.status === 'undetermined') permission = await pedometer.requestPermissionsAsync();
-  return permission.granted ? pedometer : null;
+  return (await pedometer.getPermissionsAsync()).granted ? pedometer : null;
+}
+
+/**
+ * Motion & Fitness as a permission (ADR-221): what it is now, and asking for it (iOS's sheet while it still can). No counter on this
+ * phone (a simulator) or no module in the build is "unavailable", as is a read that fails.
+ */
+export function motionAccess(load: () => PedometerModule = defaultLoad): AccessPort {
+  const answer = async (ask: boolean): Promise<Access> => {
+    try {
+      const pedometer = load();
+      if (!(await pedometer.isAvailableAsync())) return 'unavailable';
+      return accessOf(await (ask ? pedometer.requestPermissionsAsync() : pedometer.getPermissionsAsync()));
+    } catch {
+      return 'unavailable';
+    }
+  };
+  return { status: () => answer(false), request: () => answer(true) };
 }
 
 const midnight = (day: Date) => new Date(day.getFullYear(), day.getMonth(), day.getDate());
