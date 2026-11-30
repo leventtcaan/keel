@@ -3,7 +3,7 @@
  * - K-403: the HealthKit permission texts iOS shows are user-facing, so they come from data/copy/en.json like every text
  *   (K2). Writing has its own text (K-412): it is asked only when the user turns a write switch on in Settings. No
  *   background delivery until the reads need it (K-404).
- * - K-408: the photo picker's permission texts, the same way (one camera text for barcodes, meal and progress photos).
+ * - K-408: the photo picker's permission texts, the same way (one camera text for barcodes, progress and sticker photos).
  * - K-976: the one URL scheme the app may ask about (Instagram Stories); the Facebook App ID those Stories need is not here
  *   but EXPO_PUBLIC_FACEBOOK_APP_ID, read in the app (src/share/storyConfig.ts).
  * - K-1212: the permission prompts follow the phone's language, not the in-app choice (iOS reads the prompt text from the app
@@ -56,12 +56,12 @@ export default ({ config }: ConfigContext): ExpoConfig =>
         '@kingstinct/react-native-healthkit',
         { NSHealthShareUsageDescription: en.permissions.healthRead, NSHealthUpdateUsageDescription: en.permissions.healthWrite, background: false },
       ],
-      // Barcodes (K-407) and meal photos (K-408): one camera text, no microphone on either platform.
+      // Barcodes (K-407), progress photos and share stickers: one camera text, no microphone on either platform.
       [
         'expo-camera',
         { cameraPermission: en.permissions.camera, microphonePermission: false, recordAudioAndroid: false, barcodeScannerEnabled: true },
       ],
-      // A meal photo (K-408): the system's camera and photo picker. Here, not in app.json: a plugin there would run after
+      // The system's camera and photo picker (progress photos, a program screenshot, a share sticker's photo; the meal photo is retired, K-1282). Here, not in app.json: a plugin there would run after
       // these and put its own text on the camera.
       ['expo-image-picker', { photosPermission: en.permissions.photos, cameraPermission: en.permissions.camera, microphonePermission: false }],
       // The phone's step counter (K-1275) asks for motion; its one text is the copy file's (K2). The capture screen's level (K-601)

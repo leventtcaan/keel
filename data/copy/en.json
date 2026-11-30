@@ -3873,9 +3873,9 @@
   "permissions": {
     "healthRead": "Next Call reads your steps and weight to make your weekly calls. It never reads heart data, cycle data, medications, health records or location.",
     "healthWrite": "Next Call adds to Apple Health only what you turn on in Settings: the workouts you finish, the weigh-ins you type. It writes nothing else.",
-    "camera": "To read the barcode on a food pack, to take a photo of a meal you want to log, to take your progress photos, or to take a photo to put behind a share sticker. Progress photos and share sticker photos stay on this phone. No video or sound is recorded.",
+    "camera": "To read the barcode on a food pack, to take your progress photos, or to take a photo to put behind a share sticker. Progress photos and share sticker photos stay on this phone. No video or sound is recorded.",
     "motion": "Next Call reads the steps your phone has counted over the last seven days, from its motion sensor, to show today's steps against your goal and to judge your step days when Apple Health isn't connected. It reads only the step count, never your movements, routes or location. The daily totals are kept with your other health data.",
-    "photos": "To choose a photo of a meal you want to log, a progress photo, a screenshot of your training program, or a photo or video to put behind a share sticker. Only the photo or video you pick is used."
+    "photos": "To choose a progress photo, a screenshot of your training program, or a photo or video to put behind a share sticker. Only the photo or video you pick is used."
   },
   "history": {
     "records": "Records",
