@@ -93,7 +93,7 @@ export function DayTotals({ budget, targets, summary, hint }: Props) {
           ...(targetKnown ? [t('food.totals.rangeLeft', { kcal: rangeText(budget.value.left.kcal, unit) })] : []),
         ].join('\n');
   return (
-    <Card testID="totals">
+    <Card testID="totals" key={stacked ? 'stacked' : 'row'}>
       {caption !== null && <Text style={[styles.small, { color: color.muted }]}>{caption}</Text>}
       <Text testID="headline" accessibilityRole="header" style={[styles.big, { color: color.text }]}>
         {headline}

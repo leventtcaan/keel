@@ -99,3 +99,24 @@ describe('at the largest text sizes', () => {
     expect(flat('name-empty-BREAKFAST').flexBasis).toBe('100%');
   });
 });
+
+describe('the text size changed while the screen is open (simulator, 30 Nov)', () => {
+  test('the stacked parts are laid out again from nothing, not restyled in place', async () => {
+    mockStacked = false;
+    const ui = () => (
+      <ThemeProvider scheme="light">
+        <DayTotals budget={BUDGET} targets={TARGETS} />
+        <FoodList rows={[{ key: 'r', testID: 'row', name: 'Greek yogurt, plain', sub: '1 container', kcal: 165, openLabel: 'Open', onOpen: () => {}, onLog: () => {} }]} />
+      </ThemeProvider>
+    );
+    await render(ui());
+    const before = [screen.getByTestId('macros'), screen.getByTestId('row')];
+    await screen.rerender(ui());
+    expect([screen.getByTestId('macros'), screen.getByTestId('row')]).toEqual(before);
+    mockStacked = true;
+    await screen.rerender(ui());
+    // Yoga kept the old row's sizes when only the style changed: each part is a new one.
+    expect(screen.getByTestId('macros')).not.toBe(before[0]);
+    expect(screen.getByTestId('row')).not.toBe(before[1]);
+  });
+});

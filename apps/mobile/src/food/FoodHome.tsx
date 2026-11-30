@@ -158,6 +158,7 @@ function AgainRow({ log, today, slot, slotName, onLog }: { log: SlotLog; today: 
   return (
     <Pressable
       testID={`again-${log.day}`}
+      key={stacked ? 'stacked' : 'row'}
       accessibilityRole="button"
       accessibilityLabel={t('meal.again.spoken', { slot: slotName, items: log.items.map((item) => item.name).join('; ') })}
       onPress={onLog}
