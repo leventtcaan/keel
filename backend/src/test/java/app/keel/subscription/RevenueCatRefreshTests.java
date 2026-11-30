@@ -25,6 +25,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.system.CapturedOutput;
@@ -35,6 +36,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
@@ -75,6 +77,11 @@ class RevenueCatRefreshTests {
     @Autowired
     StubRevenueCat revenueCat;
 
+    /** The thread the refresh runs on (@Async): one for the whole context, so shared by every test in this class. */
+    @Autowired
+    @Qualifier("applicationTaskExecutor")
+    ThreadPoolTaskExecutor background;
+
     private final Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
     private final Instant monthLater = now.plus(Duration.ofDays(30));
     /** keel.subscription.revenuecat.refresh.settle is 5 minutes: an answer made this long after the state counts. */
@@ -82,6 +89,10 @@ class RevenueCatRefreshTests {
 
     @BeforeEach
     void reset() {
+        // A test that does not wait for every refresh it set off (two webhooks, or only the state awaited) can leave one still
+        // to come: it would ask RevenueCat after this test's start and be counted in this test's asks. Every task handed to
+        // the background thread so far is finished first: completed equals submitted (running and queued ones included).
+        ThreadPoolExecutorIdle.await(background, PATIENCE);
         revenueCat.answers.clear();
         revenueCat.asked.clear();
         revenueCat.failure = null;
@@ -443,6 +454,15 @@ class RevenueCatRefreshTests {
     }
 
     /** RevenueCat's REST API, answering what a test sets for an account, and noting who it was asked about. */
+    /** Every task handed to a pool so far has finished (none running, none queued). */
+    static final class ThreadPoolExecutorIdle {
+
+        static void await(ThreadPoolTaskExecutor executor, Duration patience) {
+            java.util.concurrent.ThreadPoolExecutor pool = executor.getThreadPoolExecutor();
+            await().atMost(patience).until(() -> pool.getCompletedTaskCount() == pool.getTaskCount());
+        }
+    }
+
     static final class StubRevenueCat implements RevenueCatSubscribers {
 
         final Map<AccountId, String> answers = new ConcurrentHashMap<>();
