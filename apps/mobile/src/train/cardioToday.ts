@@ -15,8 +15,14 @@ type Schemas = components['schemas'];
 export type TodaysCardio =
   | { kind: 'none' }
   /** `serverId`: the server's id for it when the server's read gave it; else taking it back goes by `clientId` alone. */
-  | { kind: 'typed'; clientId: string; minutes: number; serverId?: string }
-  | { kind: 'health'; minutes: number; activeEnergyKcal?: number };
+  | { kind: 'typed'; clientId: string; minutes: number; serverId?: string; what?: Schemas['CardioKind']; effort?: Schemas['CardioEffort'] }
+  | { kind: 'health'; minutes: number; activeEnergyKcal?: number; what?: Schemas['CardioKind'] };
+
+/** What it was and how it felt, as kept (ADR-200): only the fields said. */
+const said = (body: { kind?: Schemas['CardioKind']; effort?: Schemas['CardioEffort'] }) => ({
+  ...(body.kind === undefined ? {} : { what: body.kind }),
+  ...(body.effort === undefined ? {} : { effort: body.effort }),
+});
 
 export function todaysCardio({
   program,
@@ -31,7 +37,7 @@ export function todaysCardio({
 }): TodaysCardio {
   const logged = kept ? undefined : program?.cardio?.loggedToday;
   if (logged !== undefined && logged.source === 'MANUAL') {
-    return { kind: 'typed', clientId: logged.clientId, minutes: logged.minutes, serverId: logged.id };
+    return { kind: 'typed', clientId: logged.clientId, minutes: logged.minutes, serverId: logged.id, ...said(logged) };
   }
   const listRead = !kept && program?.cardio !== undefined;
   const own = records.find((r) => {
@@ -40,9 +46,17 @@ export function todaysCardio({
     const body = r.body as Schemas['NewCardioSession'];
     return body.day === day && body.source === 'MANUAL';
   });
-  if (own !== undefined) return { kind: 'typed', clientId: own.clientId, minutes: (own.body as Schemas['NewCardioSession']).minutes };
+  if (own !== undefined) {
+    const body = own.body as Schemas['NewCardioSession'];
+    return { kind: 'typed', clientId: own.clientId, minutes: body.minutes, ...said(body) };
+  }
   if (logged !== undefined) {
-    return { kind: 'health', minutes: logged.minutes, ...(logged.activeEnergyKcal === undefined ? {} : { activeEnergyKcal: logged.activeEnergyKcal }) };
+    return {
+      kind: 'health',
+      minutes: logged.minutes,
+      ...(logged.activeEnergyKcal === undefined ? {} : { activeEnergyKcal: logged.activeEnergyKcal }),
+      ...(logged.kind === undefined ? {} : { what: logged.kind }),
+    };
   }
   return { kind: 'none' };
 }

@@ -27,6 +27,8 @@ import { FormCheck } from '@/train/FormCheck';
 import { haptics } from '@/train/haptics';
 import { GoalLine } from '@/train/GoalLine';
 import { CardioStep } from '@/train/CardioStep';
+import type { CardioPick } from '@/train/CardioChoices';
+import { startingKind, weekCount } from '@/train/cardioKinds';
 import { InsightLine } from '@/train/InsightLine';
 import { LoadNote } from '@/train/LoadNote';
 import { calibrationRead, lighterOffer } from '@/train/calibration';
@@ -184,6 +186,8 @@ function Session() {
   // cardio, never another), and counts as logged the moment the phone has it, whether or not the records read back (review).
   const [cardioId, setCardioId] = useState<string | null>(null);
   const [cardioDone, setCardioDone] = useState(false);
+  // What the last step's cardio is (ADR-200 #6): the kind, minutes and talk test picked there; null is the plan's minutes and the kind logged last.
+  const [cardioPicked, setCardioPicked] = useState<CardioPick | null>(null);
   // The rows an added move was given past its sets ("One more set"), by move: this screen's only, a session opened again has them as sets done.
   const [moreSets, setMoreSets] = useState<Record<string, number>>({});
   // The moves swapped away from in this session: they stay in it with what was done on them, but are no longer the
@@ -617,6 +621,7 @@ function Session() {
   const cardioPending = cardioStatus !== 'done';
   const cardioDue = cardioMinutes !== null && cardioStatus === null;
   const cardioShown = cardioOpen && cardioMinutes !== null;
+  const cardioPick: CardioPick = cardioPicked ?? { kind: startingKind(program, records ?? []), minutes: cardioMinutes ?? 0, effort: undefined };
   const logCardio = async () => {
     if (saving.current || cardioMinutes === null) return;
     saving.current = true;
@@ -625,12 +630,12 @@ function Session() {
       const clientId = cardioId ?? newClientId();
       setCardioId(clientId);
       // Saved once: a clientId already on the phone (a try that said it failed) is not saved twice (queue.record).
-      await recordCardio(queue, { clientId, day: sessionDay, minutes: cardioMinutes });
+      await recordCardio(queue, { clientId, day: sessionDay, minutes: cardioPick.minutes, kind: cardioPick.kind, effort: cardioPick.effort });
       setCardioDone(true);
       setUndo(null);
       setProblem((said) => (said?.row === CARDIO ? null : said));
       // Said, not only shown (K-815).
-      announce(t('workout.cardio.loggedSaid', { minutes: cardioMinutes }));
+      announce(t('workout.cardio.loggedSaid', { minutes: cardioPick.minutes }));
     } catch (error) {
       named(error);
       setProblem({ row: CARDIO, text: t('workout.cardio.failed') });
@@ -674,7 +679,7 @@ function Session() {
     setUndo({ said, run: () => setCardioChoice(null) });
     announce(said);
   };
-  const cardioSaid = cardioStatus === 'done' ? t('workout.cardio.loggedSaid', { minutes: cardioMinutes ?? 0 }) : null;
+  const cardioSaid = cardioStatus === 'done' ? t('workout.cardio.loggedSaid', { minutes: cardioPick.minutes }) : null;
   const cardioUndo = !cardioUndoable ? null : (
     <Pressable accessibilityRole="button" accessibilityLabel={t('workout.cardio.undoLabel')} onPress={() => void undoCardio()} disabled={busy} style={styles.link}>
       <Text style={[styles.text, styles.linkText, { color: color.text }]}>{t('workout.undo')}</Text>
@@ -1474,7 +1479,7 @@ function Session() {
   const cardioChoices =
     cardioMinutes === null || !cardioPending ? null : (
       <>
-        <Button label={t('workout.cardio.done', { minutes: cardioMinutes })} variant={cardioStatus === null ? 'primary' : 'secondary'} onPress={() => void logCardio()} disabled={busy} />
+        <Button label={t('workout.cardio.done', { minutes: cardioPick.minutes })} variant={cardioStatus === null ? 'primary' : 'secondary'} onPress={() => void logCardio()} disabled={busy} />
         <View style={styles.pair}>
           <View style={styles.grow}>
             <Button label={t('workout.cardio.later')} variant="secondary" onPress={() => chooseCardio('later')} disabled={busy} />
@@ -1636,7 +1641,13 @@ function Session() {
     cardioMinutes === null ? null : (
       <>
         {entries.length > 0 && dots}
-        <CardioStep minutes={cardioMinutes} optional={todaySession?.short === true} said={cardioSaid} />
+        <CardioStep
+          pick={cardioPick}
+          onPick={setCardioPicked}
+          optional={todaySession?.short === true}
+          said={cardioSaid}
+          count={weekCount(program, sessionDay, cardioLogged)}
+        />
         {cardioUndo}
         {cardioProblem}
       </>
