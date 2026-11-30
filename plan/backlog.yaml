@@ -7450,9 +7450,6 @@ tasks:
 
   - id: K-1324
     title: "Yemek eklemede 'Tartıldı' düğmesi kalkar: gramı kullanıcı verdiyse tartılmış sayılır"
-
-  - id: K-1325
-    title: "Ayarlar'da Koç bölümü koç modeli kapalıyken görünmez"
     milestone: M12
     module: mobile
     type: fix
@@ -7467,3 +7464,21 @@ tasks:
       - "Simülatörde Levent'e önce/sonra"
     tests: ["jest", "simülatör"]
     refs: ["plan/kararlar/ADR-098-iskelet-ve-veri-durustlugu.md", "data/parameters/nutrition.yaml"]
+
+  - id: K-1341
+    title: "Yemek akışı gezintisi: öneri geri dönüşü, öğün ve porsiyon adları arayüz dilinde, porsiyon sayfası sade, boş gün tek söz, en büyük metinde sararak dizilim"
+    milestone: M12
+    module: nutrition
+    type: fix
+    size: M
+    status: doing
+    depends_on: [K-1287]
+    why: "30 Kas gece gezintisi (11 bulgu): Atıştırmalıkta geçmiş yoksa öneri yok; dünden kalan öğün adları Türkçe arayüzde İngilizce; porsiyon adları (1 large, 1 cup) çevrilmiyor; porsiyon sayfasında üç miktar kontrolü; boş gün iki kez söyleniyor; en büyük metinde Yemek sekmesi kırılıyor"
+    acceptance:
+      - "Öğünün kendi geçmişi yoksa Son yediklerin genel son yediklere düşer; ilk kalemden sonra da öneri kalır (test)"
+      - "Kayıtlı öğünün kalem adı isteğin dilinde okunur (foods.names, K-1287 yolu) (test)"
+      - "Porsiyon adlarının ölçü kelimeleri data/copy üzerinden arayüz dilinde (large: büyük, slice: dilim, tbsp: yemek kaşığı) (test)"
+      - "Porsiyon sayfasında miktar tek kontrolle değişir; boş gün bir kez söylenir; başlık hiyerarşisi tek (test)"
+      - "En büyük metinde Yemek ekranları sararak dizilir, kesik ya da harf harf bölünmüş yazı yok (simülatör)"
+    tests: ["jest", "gradle", "simülatör"]
+    refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md"]
