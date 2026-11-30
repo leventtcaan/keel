@@ -1724,10 +1724,13 @@
         "checkIn.choice.week1_feel.too_much",
         "checkIn.choice.week1_feel.about_right",
         "checkIn.choice.week1_feel.could_do_more",
-        "checkIn.screen.send"
+        "checkIn.screen.send",
+        "checkIn.screen.left.other"
       ],
       "notFirstView": [
         "settings.backMark",
+        "checkIn.screen.loading",
+        "checkIn.screen.notYet",
         "checkIn.screen.none",
         "checkIn.screen.waist.question",
         "checkIn.screen.waist.why",

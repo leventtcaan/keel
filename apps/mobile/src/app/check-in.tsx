@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
@@ -23,7 +23,7 @@ import {
   shownQuestions,
   typedWaistCm,
 } from '@/checkIn/checkIn';
-import { t } from '@/copy';
+import { t, tp } from '@/copy';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { newClientId } from '@/sync/send';
 import { useTheme } from '@/theme/theme';
@@ -48,7 +48,12 @@ const SAID: Record<SendProblem, string> = {
  *
  * The waist is the one thing asked here that the server does not ask (K-1272, ADR-098 #4): optional, a measurement that goes
  * through the queue like a weigh-in and is on the server before the answers, so the call reads it. Its number is the
- * engine's alone, never shown (U4).
+ * engine's alone, never shown (U4). A waist the phone could not keep or send stops the send and says so (K-1351): the answers
+ * stay here to go again.
+ *
+ * Read, the screen says what it found (K-1351): a sign while it reads; before the first week has ended there is no check-in yet,
+ * said as that (the server's 404), not as a lost connection; a read that failed offers to read again. While the call cannot be
+ * asked for yet, the line under the button counts the questions left.
  */
 export default function CheckInScreen() {
   const { api, report, queue } = useAppServices();
@@ -112,6 +117,10 @@ export default function CheckInScreen() {
       report({ name: result.problem });
       setProblem(result.problem);
       if (result.problem === 'Moved') read();
+    } catch (error) {
+      // The waist not kept on the phone or not sent: nothing went, the answers stay for another try.
+      report({ name: error instanceof Error ? error.name : 'Unknown' });
+      setProblem('NoConnection');
     } finally {
       sending.current = false;
       setBusy(false);
@@ -133,7 +142,13 @@ export default function CheckInScreen() {
         />
         {said}
       </FormScroll>
-      <Footer checkIn={checkIn} ready={checkIn?.state === 'ready' && answersOf(checkIn.value, picks, units) !== null && typedWaistCm(waist, units) !== 'invalid'} busy={busy} onSend={send} />
+      <Footer
+        checkIn={checkIn}
+        ready={checkIn?.state === 'ready' && answersOf(checkIn.value, picks, units) !== null && typedWaistCm(waist, units) !== 'invalid'}
+        left={checkIn?.state === 'ready' ? questionsLeft(checkIn.value, picks) : 0}
+        busy={busy}
+        onSend={send}
+      />
     </SafeAreaView>
   );
 }
@@ -151,7 +166,7 @@ function Body({ checkIn, picks, onPick, waist, onWaist, onRetry }: BodyProps) {
   const { color } = useTheme();
   const units = useUnits();
   const line = (key: string) => <Text style={[styles.text, { color: color.textSecondary }]}>{t(key)}</Text>;
-  if (checkIn === null) return null;
+  if (checkIn === null) return <ActivityIndicator accessible accessibilityLabel={t('checkIn.screen.loading')} color={color.muted} style={styles.loading} />;
   switch (checkIn.state) {
     case 'consent':
       return (
@@ -160,8 +175,11 @@ function Body({ checkIn, picks, onPick, waist, onWaist, onRetry }: BodyProps) {
           <Button label={t('today.consent.open')} variant="ghost" size="sm" onPress={() => openDetail('consent')} />
         </View>
       );
-    case 'failed':
     case 'none':
+      // Before the first week has ended (the server's 404): nothing to ask yet, and nothing a retry would change.
+      return line('checkIn.screen.notYet');
+    case 'failed':
+    case 'subscription':
       return (
         <View style={styles.note}>
           {line('checkIn.screen.failed')}
@@ -235,14 +253,22 @@ function QuestionBlock({ question, pick, onPick }: { question: Question; pick: s
   );
 }
 
-type FooterProps = { checkIn: Loaded<CheckIn> | null; ready: boolean; busy: boolean; onSend: (checkIn: CheckIn) => Promise<void> };
+/** The questions shown that have no answer yet: what keeps the call from being asked for. */
+function questionsLeft(current: CheckIn, picks: Picks): number {
+  return shownQuestions(current, picks).filter((question) => (picks[question.kind] ?? '').trim() === '').length;
+}
 
-function Footer({ checkIn, ready, busy, onSend }: FooterProps) {
+type FooterProps = { checkIn: Loaded<CheckIn> | null; ready: boolean; left: number; busy: boolean; onSend: (checkIn: CheckIn) => Promise<void> };
+
+function Footer({ checkIn, ready, left, busy, onSend }: FooterProps) {
+  const { color } = useTheme();
   if (checkIn?.state !== 'ready' || checkIn.value.answered) return null;
   const current = checkIn.value;
+  const hint = !ready && left > 0 ? <Text style={[styles.hint, { color: color.textSecondary }]}>{tp('checkIn.screen.left', left)}</Text> : null;
   return (
     <View style={styles.footer}>
       <Button label={t('checkIn.screen.send')} onPress={() => void onSend(current)} disabled={!ready || busy} />
+      {hint}
     </View>
   );
 }
@@ -256,5 +282,7 @@ const styles = StyleSheet.create({
   asked: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
   question: { borderTopWidth: tokens.border.hairline, paddingTop: tokens.space.md, gap: tokens.space.sm },
   answers: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
-  footer: { paddingHorizontal: tokens.space.lg, paddingBottom: tokens.space.lg },
+  footer: { paddingHorizontal: tokens.space.lg, paddingBottom: tokens.space.lg, gap: tokens.space.sm },
+  hint: { fontSize: tokens.type.bodySmall, textAlign: 'center' },
+  loading: { paddingVertical: tokens.space.xl },
 });
