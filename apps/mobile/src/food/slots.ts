@@ -47,6 +47,18 @@ export function usedSlots(history: { slot: Slot }[], also: Slot[] = []): Slot[] 
   return used.length >= 2 ? used : ALL_SLOTS;
 }
 
+/**
+ * The meal a new log opens on, kept to the meals the day shows (walk-through of 30 Nov #6: at night "Log a meal" opened Snack, a meal the
+ * day did not show). A meal of the day stays; another becomes the day's meal before it (a log comes after the eating: at night with no
+ * snacks, the dinner just eaten), else the day's first. A day with no meals of its own yet (`day` empty) changes nothing.
+ */
+export function withinDay(slot: Slot, day: Slot[]): Slot {
+  if (day.length === 0 || day.includes(slot)) return slot;
+  const ordered = ALL_SLOTS.filter((one) => day.includes(one));
+  const before = ordered.filter((one) => ALL_SLOTS.indexOf(one) < ALL_SLOTS.indexOf(slot));
+  return before.at(-1) ?? ordered[0] ?? slot;
+}
+
 /** The slots the user's day is made of that this day has no meal in. */
 export function emptySlotsOf(used: Slot[], logged: Slot[]): Slot[] {
   return used.filter((slot) => !logged.includes(slot));
