@@ -37,5 +37,6 @@ export function UnitsSection() {
 }
 
 const styles = StyleSheet.create({
-  note: { marginHorizontal: tokens.space.xs, fontSize: tokens.type.label },
+  // On the page's edge as the labels above it (K-1363: the paper has no card to sit 4 pt in from).
+  note: { fontSize: tokens.type.label },
 });

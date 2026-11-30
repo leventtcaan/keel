@@ -11,7 +11,7 @@ import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
 import { openDetail } from './detail';
-import { TrialReminderRow } from './TrialReminderRow';
+import { TrialReminderGroup } from './TrialReminderRow';
 import { useAction } from './useAction';
 
 /** The check-in morning alone while the server makes no calls (K-992): nothing rings, so it is never shown as on. */
@@ -24,7 +24,7 @@ export const remindersOn = (settings: ReminderSettings, permission: Notification
 /**
  * The reminders (K-410, ADR-036) as one grouped list, all of them in this one place (K-1062): the switch "Reminders" for the four
  * kinds, "Your routine" (the page with the user's own sentence, RoutineEditor), and the free trial's reminder while there is one
- * (TrialReminderRow). The meal reminder (ADR-090 #2, the fourth kind) has its own switch. The line under the switch names the kinds in one line;
+ * (TrialReminderGroup, a group of its own under the switch's line, K-1363). The meal reminder (ADR-090 #2, the fourth kind) has its own switch. The line under the switch names the kinds in one line;
  * the words are on the routine page, in front of the sentence. When iOS has said no for good, or the
  * check-in morning is on alone, that line says so instead, with the step that fixes it. "On" is shown only when iOS allows
  * it too: never a switch that does nothing.
@@ -144,15 +144,19 @@ export function RemindersSection() {
         <ListRow icon="clock" label={t('settings.reminders.routine')} value={settings.cue} navigates onPress={() => openDetail('routine')} />
         {mealRow}
         {walkRow}
-        <TrialReminderRow />
       </ListGroup>
       {stepButton}
       {problem !== null && <ProblemText style={[styles.note, { color: color.text }]}>{problem}</ProblemText>}
+      {/* The trial's reminder is a group of its own: the line above is the switch's (K-1363). */}
+      <View style={styles.apart}>
+        <TrialReminderGroup />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   stack: { gap: tokens.space.sm },
+  apart: { marginTop: tokens.space.lg },
   note: { fontSize: tokens.type.bodySmall },
 });

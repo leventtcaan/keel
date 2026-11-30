@@ -3062,7 +3062,7 @@
       "centimetres": "Santimetre",
       "inches": "İnç",
       "waist": {
-        "question": "İstersen belini ekle.",
+        "question": "İstersen bel ölçünü ekle.",
         "why": "Güncel bir bel ölçüsü, koçunun kalori değişikliklerini güvenli tutmasına yardım eder. İstemezsen atla.",
         "centimetres": "Bel, cm (isteğe bağlı)",
         "inches": "Bel, inç (isteğe bağlı)"
@@ -3664,19 +3664,19 @@
     "seePlans": "Planları gör",
     "title": "Abone ol",
     "titleTrial": "{trial} boyunca ücretsiz dene",
-    "titleLead": "Ücretsiz dene",
-    "titleFor": "{trial} boyunca",
+    "titleLead": "Ücretsiz deneme süresi",
+    "titleFor": "{trial}",
     "account": "Hesap",
     "accountDone": "Bitti",
     "plan": {
       "annual": "Yıllık",
       "monthly": "Aylık",
-      "annualPrice": "Yılda {price}",
+      "annualPrice": "yılda {price}",
       "annualBilled": "Yılda bir faturalanır",
       "perMonth": "Ayda {perMonth}",
       "save": "%{percent} tasarruf",
       "savesSpoken": "aylık plana göre yüzde {percent} tasarruf",
-      "monthlyPrice": "Ayda {price}",
+      "monthlyPrice": "ayda {price}",
       "monthlyBilled": "Her ay faturalanır",
       "selectLabel": "{plan}, {price}"
     },
@@ -3706,8 +3706,8 @@
       "firstCall": "İlk kararın.",
       "reminder": "İstersen bir hatırlatma.",
       "charge": {
-        "annual": "İptal etmezsen yılda {price} başlar.",
-        "monthly": "İptal etmezsen ayda {price} başlar."
+        "annual": "İptal etmezsen yıllık {price} ödeme başlar.",
+        "monthly": "İptal etmezsen aylık {price} ödeme başlar."
       },
       "chargedToday": {
         "annual": "Yılda {price}, bugün tahsil edilir.",
@@ -3777,7 +3777,7 @@
         "monthly": ", sen iptal edene kadar her ay yenilenir."
       }
     },
-    "cancelNote": "Apple ID'ne yansıtılır. Yenilenmeden en az 24 saat önce bu uygulamanın Ayarlar › Abonelik bölümünden ya da iPhone Ayarları'nda adının altından istediğin zaman iptal edebilirsin; bir daha ücret alınmaz. Ödediğin dönem sonuna kadar senin kalır.",
+    "cancelNote": "Ödeme Apple ID'nden alınır. Yenilenmeden en az 24 saat önce bu uygulamanın Ayarlar › Abonelik bölümünden ya da iPhone Ayarları'nda adının altından istediğin zaman iptal edebilirsin; bir daha ücret alınmaz. Ödediğin dönem sonuna kadar senin kalır.",
     "startTrial": "{trial} başlat",
     "subscribe": "Abone ol",
     "restore": "Satın alımları geri yükle",
@@ -3825,12 +3825,12 @@
       "app": "Uygulama",
       "about": "Hakkında",
       "reads": "Kararın bunlara bakar",
-      "checkIn": "kontrol {day}",
+      "checkIn": "kontrol günü {day}",
       "on": "Açık",
       "off": "Kapalı",
       "healthLine": "Sağlık verisi, Apple Health, içe aktarma",
       "coachLine": "Yapay zekâ izni, ne hatırladığı",
-      "aboutLine": "Nasıl çalışır, puanla, yasal",
+      "aboutLine": "Nasıl çalışır, uygulamayı puanla, yasal",
       "accountLine": "Dışa aktar, çıkış, hesabı sil"
     },
     "coach": {
@@ -3879,7 +3879,7 @@
         "titleActive": "Aboneliğin bunları açık tutuyor",
         "titleNone": "Abonelik bunları açar",
         "weeklyCall": "İlkinden sonra her haftanın kararı, gerekçesiyle",
-        "charts": "Bir yıldan eski kilo, 3 aydan eski güç, iki dönem yan yana",
+        "charts": "Bir yılı aşan kilo ve 3 ayı aşan güç geçmişi, iki dönem yan yana",
         "photos": "İstediğin iki fotoğraf günü yan yana ve zaman şeridi",
         "walkMap": "Yürüyüş haritası ve rotaları",
         "coach": "Koça kendi haftanla ilgili sorular",
@@ -3961,6 +3961,7 @@
       "openSettings": "iOS Ayarlar'ı aç",
       "failed": "Hatırlatıcılar değiştirilemedi. Tekrar dene.",
       "trial": "Deneme hatırlatıcısı",
+      "trialAsk": "Deneme bitmeden hatırlat",
       "cue": {
         "label": "Rutinin, kendi sözlerinle",
         "hint": "Antrenman hatırlatıcısı bunu söyler.",
@@ -4091,7 +4092,7 @@
       "checkInMeans": "Kararın {day} sabahı gelir.",
       "height": "Boy",
       "activity": "Aktivite",
-      "born": "Doğum",
+      "born": "Doğum yılı",
       "sex": "Cinsiyet",
       "sexNote": "Enerji hesabı için. Bir sonraki haftalık kararın bununla hesaplar.",
       "notSet": "Ayarlanmadı",
@@ -4100,7 +4101,7 @@
       "unread": "Yüklenemedi",
       "loading": "Profilin okunuyor",
       "readAgain": "Tekrar dene",
-      "activityNote": "Yeni bir hedefin başladığı bakım tahminini bu belirler. Plan sürerken kaloriyi haftalık karar kilona göre değiştirir."
+      "activityNote": "Yeni bir hedefin başladığı koruma kalorisi tahminini bu belirler. Plan sürerken haftalık kararın kaloriyi kilona göre değiştirir."
     },
     "goalChange": {
       "planNow": "Planın şu an: {phase}",
@@ -4109,7 +4110,7 @@
       "grams": "{g} g",
       "cardio": "Haftada {sessions} × {minutes} dk",
       "cardioNone": "Yok",
-      "watch": "Kalori bakım tahmininden başlar. Haftalık karar ilk adımı {days} günlük tartıdan sonra atar.",
+      "watch": "Kalori, koruma kalorisi tahmininden başlar. Haftalık karar ilk adımı {days} günlük tartıdan sonra atar.",
       "callPassed": "Bu haftanın kararı eski hedefin için verildi, artık geçerli değil.",
       "turnsBack": {
         "CUT": "Belin ve fotoğrafların seni kas kazanmanın başladığı yerin üstünde gösteriyor; haftalık karar bunu büyük ihtimalle yağ yakmaya geri çevirir.",

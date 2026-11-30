@@ -72,7 +72,8 @@ export function RestSection() {
 
 const styles = StyleSheet.create({
   section: { gap: tokens.space.md },
-  note: { marginHorizontal: tokens.space.xs, fontSize: tokens.type.label },
+  // On the page's edge as the labels above it (K-1363: the paper has no card to sit 4 pt in from).
+  note: { fontSize: tokens.type.label },
   row: { gap: tokens.space.sm },
   label: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.md },

@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useCallback } from 'react';
 
-import { ListRow, ListRows } from '@/components/ListGroup';
+import { ListGroup, ListRow } from '@/components/ListGroup';
 import { t } from '@/copy';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { load } from '@/today/today';
@@ -37,11 +37,12 @@ export function YouSection() {
         {unread}
       </DecisionReads>
       {/* The daily targets the user may set their own of (ADR-110 #2): outside what the call reads, as protein and steps are not its inputs. */}
-      <ListRows>
+      {/* One group (K-1363): two loose rows took the page's gap between them, as if each were a group of its own. */}
+      <ListGroup testID="group-you-more">
         <ListRow label={t('dailyTargets.title')} navigates onPress={() => openDetail('targets')} />
         {/* Every weigh-in, the first one too, put right or deleted (ADR-150 #4). */}
         <ListRow label={t('weighIns.title')} navigates onPress={() => router.push('/weigh-ins')} />
-      </ListRows>
+      </ListGroup>
     </>
   );
 }
