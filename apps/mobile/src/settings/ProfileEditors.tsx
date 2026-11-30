@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
-import { Chip } from '@/components/Chip';
+import { WeekdayRow } from '@/components/WeekdayRow';
 import { OptionCard } from '@/components/OptionCard';
 import { ProblemText } from '@/components/ProblemText';
 import { t } from '@/copy';
@@ -21,7 +21,7 @@ import { CM_PER_IN, INCHES_PER_FOOT, type UnitSystem } from '@/units/units';
 
 import { type DirectionPreview, changeDirection, directionNotes, directionRows, previewDirection, turns } from './goalDirection';
 import { type Profile, useProfileEdit } from './profileEdit';
-import { ACTIVITY_VALUES, DAY_VALUES, GOAL_VALUES, activityName, dayName, goalName } from './profileWords';
+import { ACTIVITY_VALUES, GOAL_VALUES, activityName, goalName } from './profileWords';
 import { useAction } from './useAction';
 
 type Schemas = components['schemas'];
@@ -179,11 +179,7 @@ export function CheckInEditor() {
       changed={picked !== current}
       onSave={() => picked !== undefined && page.save((p) => ({ ...p, schedule: { ...p.schedule, checkInDay: picked } }))}>
       <Text style={[styles.note, { color: color.muted }]}>{t('settings.profile.checkInNote')}</Text>
-      <View style={styles.chips}>
-        {DAY_VALUES.map((day) => (
-          <Chip key={day} label={dayName(day)} selected={picked === day} touch onPress={() => setChosen(day)} />
-        ))}
-      </View>
+      <WeekdayRow selected={picked === undefined ? [] : [picked]} onPress={setChosen} />
     </Page>
   );
 }
@@ -264,7 +260,6 @@ export function BornEditor() {
 
 const styles = StyleSheet.create({
   stack: { gap: tokens.space.md },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
   wheels: { flexDirection: 'row' },
   note: { fontSize: tokens.type.bodySmall },
   heading: { ...tokens.face.display, fontSize: tokens.type.heading },
