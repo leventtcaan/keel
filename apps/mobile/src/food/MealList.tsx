@@ -74,7 +74,7 @@ export function MealList({ meals, complete, isToday, emptySlots, onEditItem, onD
       accessibilityLabel={t('food.meals.addTo', { slot: t(`food.slot.${slot}`) })}
       onPress={() => onAdd(slot)}
       style={[styles.emptySlot, stacked && styles.wrap, { backgroundColor: color.surface }]}>
-      <Text testID={`empty-name-${slot}`} style={[styles.name, styles.grow, stacked && styles.ownLine, { color: color.text }]}>{t(`food.slot.${slot}`)}</Text>
+      <Text testID={`name-empty-${slot}`} style={[styles.name, styles.grow, stacked && styles.ownLine, { color: color.text }]}>{t(`food.slot.${slot}`)}</Text>
       {emptyWord}
       <Icon name="plus.circle.fill" tone="accent" />
     </Pressable>
