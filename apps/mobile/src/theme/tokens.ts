@@ -149,6 +149,11 @@ export const tokens = {
    * a screen; a text of `largestPt` or more (the rest clock, a display number) is already large and keeps its size.
    */
   textScale: { maxMultiplier: 2, largestPt: 44 },
+  /**
+   * From this text size on (iOS's fontScale; Larger Text starts past 1.35) a row of side-by-side texts is laid out one under the other
+   * (K-1341): three macros, a meal's name beside its calories and buttons, a food's name beside its calories.
+   */
+  stackFromScale: 1.6,
   type: {
     screenTitle: 34,
     decisionTitle: 30,

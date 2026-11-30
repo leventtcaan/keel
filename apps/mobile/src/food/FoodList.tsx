@@ -9,6 +9,7 @@ import { tokens } from '@/theme/tokens';
 
 import { MacroChips } from './MacroChips';
 import { SectionHeader } from './SectionHeader';
+import { useStacked } from './useStacked';
 
 export type FoodRowData = {
   key: string;
@@ -59,6 +60,7 @@ export function FoodList({ title, rows, testID, dimmed }: { title?: string; rows
 
 function FoodRow({ row, first }: { row: FoodRowData; first: boolean }) {
   const { color } = useTheme();
+  const stacked = useStacked();
   const id = (suffix: string) => (row.testID === undefined ? undefined : `${row.testID}-${suffix}`);
   const badge =
     row.badge === undefined ? null : (
@@ -93,7 +95,7 @@ function FoodRow({ row, first }: { row: FoodRowData; first: boolean }) {
   return (
     <View style={styles.row}>
       {first ? null : <View style={[styles.line, { backgroundColor: color.line }]} />}
-      <Pressable testID={row.testID} accessibilityRole="button" accessibilityLabel={row.openLabel} onPress={row.onOpen} style={styles.main}>
+      <Pressable testID={row.testID} accessibilityRole="button" accessibilityLabel={row.openLabel} onPress={row.onOpen} style={[styles.main, stacked && styles.mainStacked]}>
         <View style={styles.texts}>
           <View style={styles.nameLine}>
             <Text style={[styles.name, { color: color.text }]}>
@@ -126,6 +128,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', minHeight: tokens.size.row },
   line: { position: 'absolute', top: 0, left: tokens.space.md, right: 0, height: StyleSheet.hairlineWidth },
   main: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, paddingVertical: tokens.space.md, paddingLeft: tokens.space.md },
+  // The largest text sizes: the calories under the name, not squeezing it (K-1341).
+  mainStacked: { flexDirection: 'column', alignItems: 'flex-start' },
   texts: { flex: 1, minWidth: 0, gap: tokens.space.xs },
   nameLine: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
   name: { flexShrink: 1, fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },

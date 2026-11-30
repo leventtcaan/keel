@@ -14,6 +14,7 @@ import { type DayMeal, groupBySlot } from './meals';
 import { dayOrder } from './slots';
 import { kcalText, mid } from './single';
 import { SwipeRow } from './SwipeRow';
+import { useStacked } from './useStacked';
 
 type Schemas = components['schemas'];
 type Meal = Schemas['Meal'];
@@ -55,6 +56,7 @@ type ListProps = {
  */
 export function MealList({ meals, complete, isToday, emptySlots, onEditItem, onDeleteItem, onDeleteSlot, onAdd, onLogToday }: ListProps) {
   const { color } = useTheme();
+  const stacked = useStacked();
   const menu = (slot: Slot, logs: Meal[]) =>
     Alert.alert(t(`food.slot.${slot}`), undefined, [
       ...(onLogToday === undefined ? [] : [{ text: t('food.meals.logToday'), onPress: () => onLogToday(logs) }]),
@@ -71,7 +73,7 @@ export function MealList({ meals, complete, isToday, emptySlots, onEditItem, onD
       accessibilityRole="button"
       accessibilityLabel={t('food.meals.addTo', { slot: t(`food.slot.${slot}`) })}
       onPress={() => onAdd(slot)}
-      style={[styles.emptySlot, { backgroundColor: color.surface }]}>
+      style={[styles.emptySlot, stacked && styles.wrap, { backgroundColor: color.surface }]}>
       <Text style={[styles.name, styles.grow, { color: color.text }]}>{t(`food.slot.${slot}`)}</Text>
       {emptyWord}
       <Icon name="plus.circle.fill" tone="accent" />
@@ -111,9 +113,9 @@ export function MealList({ meals, complete, isToday, emptySlots, onEditItem, onD
                     accessibilityRole="button"
                     accessibilityLabel={t('food.meals.correct', { slot: slotName, items: item.name, kcal: kcalText(mid(item.kcal)) })}
                     onPress={() => onEditItem(meal, index)}
-                    style={styles.item}>
+                    style={[styles.item, stacked && styles.wrap]}>
                     {at > 0 && <View style={[styles.line, { backgroundColor: color.line }]} />}
-                    <View style={styles.what}>
+                    <View style={[styles.what, stacked && styles.ownLine]}>
                       <Text style={[styles.name, { color: color.text }]}>{item.name}</Text>
                       {amount !== null && <Text style={[styles.amount, { color: color.muted }]}>{amount}</Text>}
                     </View>
@@ -134,8 +136,8 @@ export function MealList({ meals, complete, isToday, emptySlots, onEditItem, onD
         ) : null;
         return (
           <View key={group.slot} style={styles.meal} testID={`meal-${group.slot}`}>
-            <View style={styles.header}>
-              <Text accessibilityRole="header" style={[styles.slot, { color: color.text }]}>
+            <View testID={`header-${group.slot}`} style={[styles.header, stacked && styles.wrap]}>
+              <Text testID={`slot-${group.slot}`} accessibilityRole="header" style={[styles.slot, stacked && styles.ownLine, { color: color.text }]}>
                 {slotName}
               </Text>
               <Text style={[styles.mealKcal, { color: color.muted }]}>{sent ? slotKcal(group.meals) : t('food.meals.waiting')}</Text>
@@ -154,6 +156,7 @@ export function MealList({ meals, complete, isToday, emptySlots, onEditItem, onD
 /** "Same as yesterday" (K-407): one tap logs yesterday's meal again, as it was. */
 export function RepeatOffers({ offers, onRepeat, busy, title }: { offers: Meal[]; onRepeat: (meal: Meal) => void; busy: boolean; title: string }) {
   const { color } = useTheme();
+  const stacked = useStacked();
   return (
     <View testID="repeat" style={styles.meal}>
       <SectionHeader title={title} />
@@ -168,9 +171,9 @@ export function RepeatOffers({ offers, onRepeat, busy, title }: { offers: Meal[]
               accessibilityState={{ disabled: busy }}
               disabled={busy}
               onPress={() => onRepeat(meal)}
-              style={styles.item}>
+              style={[styles.item, stacked && styles.wrap]}>
               {index > 0 && <View style={[styles.line, { backgroundColor: color.line }]} />}
-              <View style={styles.what}>
+              <View style={[styles.what, stacked && styles.ownLine]}>
                 <Text style={[styles.amount, { color: color.muted }]}>{slot}</Text>
                 <Text style={[styles.name, { color: color.text }]}>
                   {meal.items.map((item) => item.name).join(' · ')}
@@ -202,5 +205,8 @@ const styles = StyleSheet.create({
   kcal: { fontSize: tokens.type.body, fontVariant: ['tabular-nums'] },
   empty: { fontSize: tokens.type.body },
   grow: { flex: 1 },
+  // The largest text sizes (K-1341): a row's texts wrap, a meal's name on a line of its own above its calories and buttons.
+  wrap: { flexWrap: 'wrap' },
+  ownLine: { flexBasis: '100%' },
   emptySlot: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, borderRadius: tokens.radius.card, padding: tokens.space.md, minHeight: tokens.size.touch },
 });
