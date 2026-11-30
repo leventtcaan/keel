@@ -15,7 +15,7 @@ describe('a message', () => {
   test('keeps its words and its code', () => {
     expect(cleanMessage("TypeError: Cannot read property 'kcal' of undefined", 300)).toBe('TypeError: Cannot read property … of undefined');
     expect(cleanMessage("undefined is not a function (near '...foodRows.map...')", 300)).toBe('undefined is not a function (near …)');
-    expect(cleanMessage('Maximum update depth exceeded in useMealDraft', 300)).toBe('Maximum update depth exceeded in useMealDraft');
+    expect(cleanMessage('Maximum update depth exceeded in useEffect', 300)).toBe('Maximum update depth exceeded in useEffect');
     expect(cleanMessage('Network request failed after 3 tries', 300)).toBe('Network request failed after # …');
   });
 
@@ -52,6 +52,22 @@ describe('a message', () => {
     expect(cleanMessage('undefined '.repeat(60), 300).length).toBeLessThanOrEqual(300);
     expect(cleanMessage(null, 300)).toBe('');
     expect(cleanMessage('  \n ', 300)).toBe('');
+  });
+});
+
+describe('something that only looks like code (the K-1430 review)', () => {
+  test.each(['ada.lovelace', 'KitKat', 'getlure.xyz', 'useMealDraft', 'BalKaymak', 'honey.jar()', 'iPhone', 'McDonalds', 'Tavuk.Gogus', 'secretNote', 'Downtown.Gym'])(
+    '%s goes from a message and is no name',
+    (typed) => {
+      expect(cleanMessage(`Cannot read ${typed} of undefined`, 300)).toBe('Cannot read … of undefined');
+      expect(cleanName(typed)).toBe('Error');
+    },
+  );
+
+  test('known code stays: listed APIs, or every part a listed word', () => {
+    expect(cleanMessage('JSON.parse() failed in useState for TypeError and Object.keys', 300)).toBe('JSON.parse() failed in useState for TypeError and Object.keys');
+    expect(cleanName('ReferenceError')).toBe('ReferenceError');
+    expect(cleanName('SyntaxError')).toBe('SyntaxError');
   });
 });
 
@@ -109,7 +125,8 @@ describe('an error as the contract takes it', () => {
     error.name = 'LogFailed';
     error.stack = ['LogFailed: Could not log', 'free text line', ...Array.from({ length: 14 }, (_, i) => `    at fn${i} (/var/app/main.jsbundle:${i + 1}:9)`)].join('\n');
     const report = cleanError(error, { fatal: true, screen: '/(tabs)/food', at }, telemetryParams);
-    expect(report).toMatchObject({ at: '2026-12-01T10:00:00.000Z', fatal: true, name: 'LogFailed', screen: '/(tabs)/food' });
+    // "LogFailed": log is no listed word, so the name is unknown and goes (the K-1430 review: unknown code goes).
+    expect(report).toMatchObject({ at: '2026-12-01T10:00:00.000Z', fatal: true, name: 'Error', screen: '/(tabs)/food' });
     expect(report.message).not.toMatch(/chicken|breast|250/);
     expect(report.frames).toHaveLength(10);
     expect(report.frames[0]).toBe('at fn0 (main.jsbundle:1:9)');

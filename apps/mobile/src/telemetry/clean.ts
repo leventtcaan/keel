@@ -2,8 +2,8 @@
  * Cuts a caught error to its shape before it leaves the phone (ADR-230 #4, V3), exactly as the server does (backend
  * telemetry/ClientText.java, the same word file data/telemetry/error-words.json): an allow list, so what a person typed never
  * reaches a report. A name is an identifier or "Error". A message keeps its first line; addresses and folders go, quoted text becomes
- * "…" (an unclosed quote takes everything after it), digits become "#"; then each word stays only if it is on the word list or is code
- * (a dotted name, camelCase, PascalCase with two humps), every other word becomes "…". A stack line stays only in the form
+ * "…" (an unclosed quote takes everything after it), digits become "#"; then each word stays only if it is on the word list, is a
+ * listed API name, or is code whose every part (at dots and capitals) is a listed word; every other word becomes "…". A stack line stays only in the form
  * `at name (file:line:col)` and is rewritten to it; any other line is dropped.
  */
 import type { components } from '@/api/schema';
@@ -25,10 +25,23 @@ const SPACE = /\s+/;
 /** ASCII punctuation as Java's \p{Punct}, and the ellipsis. */
 const PUNCT = '[!-/:-@\\[-`{-~…]';
 const EDGES = new RegExp(`^(${PUNCT}*)(.*?)(${PUNCT}*)$`, 's');
+const IDENTIFIERS = new Set(words.identifiers as string[]);
 const IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]{0,79}$/;
-const DOTTED = /^[A-Za-z_$][A-Za-z0-9_$]*(\.[A-Za-z_$#][A-Za-z0-9_$#]*)+(\(\))?$/;
-const CAMEL = /^[a-z_$][a-z0-9_$]*[A-Z][A-Za-z0-9_$]*(\(\))?$/;
-const PASCAL = /^[A-Z][a-z0-9]+[A-Z][A-Za-z0-9]*$/;
+/** Code: identifiers joined by dots, perhaps called ("a.b()"); each part is then cut before every capital letter. */
+const CODE = /^[A-Za-z][A-Za-z0-9]*(\.[A-Za-z][A-Za-z0-9]*)*(\(\))?$/;
+const HUMP = /(?=[A-Z])|\./;
+
+/**
+ * Known: on the word list (ignoring case), one of the listed API identifiers exactly, or code whose every part — cut at dots and
+ * before each capital — is on the word list ("TypeError", "JSON.parse()"). Unknown code goes, however much it looks like code
+ * ("ada.lovelace", "KitKat", "getlure.xyz"): a missing word is the accepted cost (the K-1430 review). As ClientText.known.
+ */
+function known(core: string): boolean {
+  const bare = core.endsWith('()') ? core.slice(0, -2) : core;
+  if (WORDS.has(core.toLowerCase()) || IDENTIFIERS.has(bare)) return true;
+  if (!CODE.test(core)) return false;
+  return bare.split(HUMP).every((part) => part === '' || WORDS.has(part.toLowerCase()));
+}
 const MARKS = /^[#.…]+$/;
 const RUN_OF_ELLIPSES = /…(\s*…)+/g;
 /** "at name (file:1:2)", "at name (address at file:1:2)", "at file:1:2", "name@file:1:2". Identifiers and file names only. */
@@ -43,14 +56,14 @@ function keep(token: string): string {
   const edges = EDGES.exec(token);
   if (edges === null) return '…';
   const [, before, core, after] = edges;
-  if (core === '' || MARKS.test(core) || WORDS.has(core.toLowerCase()) || DOTTED.test(core) || CAMEL.test(core) || PASCAL.test(core)) return before + core + after;
+  if (core === '' || MARKS.test(core) || known(core)) return before + core + after;
   return '…';
 }
 
 /** An error's type: an identifier, or "Error". */
 export const cleanName = (text: string | null | undefined): string => {
   const name = (text ?? '').trim();
-  return IDENTIFIER.test(name) ? name : 'Error';
+  return IDENTIFIER.test(name) && known(name) ? name : 'Error';
 };
 
 /** An error's message: its shape only (the first line, allowed words and code, digits as marks). */
