@@ -15,3 +15,9 @@ export const dayName = (day: Schemas['Weekday']): string => t(`onboarding.schedu
 /** A profile made before the question was asked has no level: "Not set", never a guess. */
 export const activityName = (level: Schemas['ActivityLevel'] | undefined): string =>
   level === undefined ? t('settings.profile.notSet') : t(`onboarding.activity.${level}`);
+
+/** The two sexes the energy math knows (onboarding's about you, ADR-150 #3). */
+export const SEX_VALUES: readonly Schemas['Sex'][] = ['MALE', 'FEMALE'];
+
+/** The sex in the words onboarding asked it with. */
+export const sexName = (sex: Schemas['Sex']): string => t(`onboarding.about.${sex === 'MALE' ? 'male' : 'female'}`);

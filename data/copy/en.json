@@ -3805,10 +3805,14 @@
       "height": "Height",
       "activity": "Activity",
       "born": "Born",
+      "sex": "Sex",
+      "sexNote": "For the energy math. Your next weekly call counts with it.",
       "notSet": "Not set",
       "save": "Save",
       "failed": "Couldn't save that. Check your connection and try again.",
       "unread": "Couldn't load",
+      "loading": "Reading your profile",
+      "readAgain": "Try again",
       "activityNote": "This sets the maintenance estimate a new goal starts from. While a plan runs, your weekly call moves the calories by your weight."
     },
     "goalChange": {
@@ -3824,7 +3828,7 @@
         "CUT": "Your waist and photos put you above where building starts, so a weekly call will likely turn this back to cutting.",
         "BULK": "Your waist and photos put you below where cutting stops, so a weekly call will likely turn this back to building."
       },
-      "phaseWord": { "CUT": "cutting", "BULK": "building" },
+      "phaseWord": { "CUT": "losing fat", "BULK": "building muscle" },
       "confirm": "Switch to {phase}",
       "keep": "Keep {phase}"
     },

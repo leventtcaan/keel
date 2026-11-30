@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { type ReactNode, useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Text';
 import type { components } from '@/api/schema';
@@ -22,14 +22,14 @@ import { CM_PER_IN, INCHES_PER_FOOT, type UnitSystem } from '@/units/units';
 
 import { type DirectionPreview, changeDirection, directionNotes, directionRows, previewDirection, turns } from './goalDirection';
 import { type Profile, useProfileEdit } from './profileEdit';
-import { ACTIVITY_VALUES, GOAL_VALUES, activityName, goalName } from './profileWords';
+import { ACTIVITY_VALUES, GOAL_VALUES, SEX_VALUES, activityName, goalName, sexName } from './profileWords';
 import { useAction } from './useAction';
 
 type Schemas = components['schemas'];
 
 /**
- * The pages behind Settings › About you (K-1062): the goal, the check-in day, the height, the day's activity and the year of
- * birth. Each is buttons: the choice (or a wheel) is made, then one Save writes it (profileEdit.ts: the profile read now, this
+ * The pages behind Settings › About you (K-1062): the goal, the check-in day, the height, the day's activity, the year of
+ * birth and the sex (ADR-150 #3: onboarding asks it for the energy math, so it can be put right here). Each is buttons: the choice (or a wheel) is made, then one Save writes it (profileEdit.ts: the profile read now, this
  * answer changed, the rest as it is) and the page closes on the row that shows it. Save stays off until something is different.
  */
 function useProfilePage() {
@@ -38,6 +38,8 @@ function useProfilePage() {
   const { busy, problem, run } = useAction();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [unread, setUnread] = useState(false);
+  // Counts up on "Try again": the profile is read once more.
+  const [reads, setReads] = useState(0);
 
   useEffect(() => {
     let live = true; // an answer after the page closed changes nothing
@@ -49,7 +51,11 @@ function useProfilePage() {
     return () => {
       live = false;
     };
-  }, [api]);
+  }, [api, reads]);
+  const readAgain = () => {
+    setUnread(false);
+    setReads((n) => n + 1);
+  };
 
   const save = (change: (current: Profile) => Profile) =>
     void run(
@@ -60,14 +66,24 @@ function useProfilePage() {
       {},
       'settings.profile.failed',
     );
-  return { profile, unread, busy, problem, save };
+  return { profile, unread, busy, problem, save, readAgain };
 }
 
-/** The page's frame: what is not read yet says so; the choice, then Save, and what went wrong under it. */
+/**
+ * The page's frame: while the profile is read, a sign that it is; not read, said with a way to read it again (K-1353); then
+ * the choice, Save, and what went wrong under it.
+ */
 function Page({ page, changed, onSave, children }: { page: ReturnType<typeof useProfilePage>; changed: boolean; onSave: () => void; children: ReactNode }) {
   const { color } = useTheme();
-  if (page.unread) return <Text style={[styles.note, { color: color.muted }]}>{t('settings.profile.unread')}</Text>;
-  if (page.profile === null) return null;
+  if (page.unread) {
+    return (
+      <View style={styles.stack}>
+        <Text style={[styles.note, { color: color.muted }]}>{t('settings.profile.unread')}</Text>
+        <Button label={t('settings.profile.readAgain')} variant="secondary" size="sm" onPress={page.readAgain} />
+      </View>
+    );
+  }
+  if (page.profile === null) return <ActivityIndicator accessible accessibilityLabel={t('settings.profile.loading')} color={color.muted} style={styles.loading} />;
   return (
     <View style={styles.stack}>
       {children}
@@ -141,7 +157,7 @@ export function GoalEditor() {
         <Button label={t('settings.goalChange.confirm', { phase: t(`settings.goalChange.phaseWord.${after}`) })} disabled={busy} onPress={confirm} />
         <Button
           label={t('settings.goalChange.keep', { phase: t(`settings.goalChange.phaseWord.${before}`) })}
-          variant="ghost"
+          variant="secondary"
           disabled={busy}
           onPress={() => setReview(null)}
         />
@@ -263,8 +279,29 @@ export function BornEditor() {
   );
 }
 
+/**
+ * The sex (ADR-150 #3): the energy math's, as onboarding asked it. Saved with the rest of the profile as it is; the weekly call
+ * reads the profile each week, so the next one counts with it (no preview: the phase and the goal do not change).
+ */
+export function SexEditor() {
+  const page = useProfilePage();
+  const { color } = useTheme();
+  const [chosen, setChosen] = useState<Schemas['Sex'] | null>(null);
+  const current = page.profile?.sex;
+  const picked = chosen ?? current;
+  return (
+    <Page page={page} changed={chosen !== null && chosen !== current} onSave={() => picked !== undefined && page.save((p) => ({ ...p, sex: picked }))}>
+      <Text style={[styles.note, { color: color.muted }]}>{t('settings.profile.sexNote')}</Text>
+      {SEX_VALUES.map((sex) => (
+        <OptionCard key={sex} title={sexName(sex)} selected={picked === sex} onPress={() => setChosen(sex)} />
+      ))}
+    </Page>
+  );
+}
+
 const styles = StyleSheet.create({
   stack: { gap: tokens.space.md },
+  loading: { paddingVertical: tokens.space.xl },
   wheels: { flexDirection: 'row' },
   note: { fontSize: tokens.type.bodySmall },
   heading: { ...tokens.face.display, fontSize: tokens.type.heading },
