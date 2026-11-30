@@ -3,7 +3,7 @@ import { ActionSheetIOS, Pressable, StyleSheet, Text, View } from 'react-native'
 
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
-import { Chip } from '@/components/Chip';
+import { WeekdayRow } from '@/components/WeekdayRow';
 import { announce } from '@/components/ProblemText';
 import { Icon } from '@/components/Icon';
 import { TextField } from '@/components/TextField';
@@ -275,19 +275,7 @@ function DayCard({ day, at, open, onOpen, alone, dayCount, needMoves, taken, byI
       {head}
       <TextField label={t('programEditor.dayName')} value={day.name} onChangeText={(name) => onChange((all) => renamed(all, at, name))} maxLength={P.programDayNameMaxChars} />
       {remove}
-      <View style={styles.row}>
-        {WEEKDAYS.map((w) => (
-          <Chip
-            key={w}
-            label={t(`programEditor.weekdayShort.${w}`)}
-            accessibilityLabel={t(`programEditor.weekdayName.${w}`)}
-            selected={day.weekday === w}
-            disabled={taken(w)}
-            touch
-            onPress={() => toggle(w)}
-          />
-        ))}
-      </View>
+      <WeekdayRow selected={day.weekday === undefined ? [] : [day.weekday]} unavailable={WEEKDAYS.filter(taken)} onPress={toggle} />
       {anyDay}
       {noMoves}
       {day.moves.map((move, index) => [
