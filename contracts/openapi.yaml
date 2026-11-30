@@ -1489,6 +1489,46 @@ paths:
           $ref: "#/components/responses/CustomExerciseSaved"
         default:
           $ref: "#/components/responses/Error"
+  /v1/custom-exercises/{exerciseId}/muscles:
+    put:
+      tags: [training]
+      operationId: setCustomExerciseMuscles
+      summary: Where an own move made before its muscles were asked is felt (K-1384, ADR-180 #5)
+      description: |
+        Once: an own move that names no muscles (made before 1.0.2) is given them, and from then the engine and Progress read
+        it as a move of its kind and region. A move that names its muscles keeps them (VALIDATION_FAILED); the same muscles
+        sent again answer as stored (a retry). Names as NewCustomExercise.muscles. Only its owner (NOT_FOUND otherwise).
+      parameters:
+        - name: exerciseId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: '"custom:<uuid>"'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [muscles]
+              properties:
+                muscles:
+                  type: array
+                  minItems: 1
+                  maxItems: 4
+                  uniqueItems: true
+                  items:
+                    type: string
+      responses:
+        "200":
+          description: The move with its muscles
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomExercise"
+        default:
+          $ref: "#/components/responses/Error"
   /v1/workouts:
     get:
       tags: [training]

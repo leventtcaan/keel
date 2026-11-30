@@ -290,6 +290,26 @@ class CustomExerciseTests {
                 });
     }
 
+    /** K-1384: a move made before 1.0.2 is given its muscles once; a retry answers as stored; other muscles are refused. */
+    @Test
+    void aMoveWithoutMusclesIsGivenThemOnceAndOnlyByItsOwner() throws Exception {
+        AccountId account = TestSessions.newAccount();
+        String id = (String) map(send(account, "POST", "/v1/custom-exercises", move(UUID.randomUUID(), "Landmine twist", "ISOLATION", "EXTERNAL",
+                "BARBELL", false))).get("id");
+        String uri = "/v1/custom-exercises/" + id + "/muscles";
+
+        MvcTestResult given = send(account, "PUT", uri, Map.of("muscles", List.of("obliques", "abs")));
+
+        assertThat(given).hasStatusOk();
+        assertThat(map(given)).containsEntry("muscles", List.of("obliques", "abs"));
+        assertThat(send(account, "PUT", uri, Map.of("muscles", List.of("obliques", "abs")))).as("a retry").hasStatusOk();
+        assertThat(send(account, "PUT", uri, Map.of("muscles", List.of("chest")))).as("its muscles stay").hasStatus(400);
+        assertThat(send(account, "PUT", uri, Map.of("muscles", List.of()))).as("none").hasStatus(400);
+        assertThat(send(TestSessions.newAccount(), "PUT", uri, Map.of("muscles", List.of("abs")))).as("another user's").hasStatus(404);
+        assertThat(list(send(account, "GET", "/v1/custom-exercises", null))).singleElement()
+                .satisfies(move -> assertThat(move).containsEntry("muscles", List.of("obliques", "abs")));
+    }
+
     @Test
     void anotherUsersMoveIsNotInAProgram() throws Exception {
         String id = (String) map(send(TestSessions.newAccount(), "POST", "/v1/custom-exercises", move(UUID.randomUUID(), "Landmine press", "COMPOUND",

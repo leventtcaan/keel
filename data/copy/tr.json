@@ -6177,7 +6177,9 @@
       "sides": { "both": "iki taraf birlikte", "one": "tek taraf" },
       "change": "Değiştir",
       "continue": "Devam",
-      "similar": "Bunlardan biri mi?"
+      "similar": "Bunlardan biri mi?",
+      "whereFor": "{name} nerede hissediliyor? Sonra Gelişim'de sayılır.",
+      "notNow": "Şimdi değil"
     }
   },
   "movePicker": {

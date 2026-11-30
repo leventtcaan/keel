@@ -5917,7 +5917,9 @@
       "sides": { "both": "both sides together", "one": "one side at a time" },
       "change": "Change",
       "continue": "Continue",
-      "similar": "Is it one of these?"
+      "similar": "Is it one of these?",
+      "whereFor": "Where do you feel {name}? It then counts on Progress.",
+      "notNow": "Not now"
     }
   },
   "movePicker": {

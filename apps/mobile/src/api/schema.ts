@@ -1230,6 +1230,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/custom-exercises/{exerciseId}/muscles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Where an own move made before its muscles were asked is felt (K-1384, ADR-180
+         * @description Once: an own move that names no muscles (made before 1.0.2) is given them, and from then the engine and Progress read
+         *     it as a move of its kind and region. A move that names its muscles keeps them (VALIDATION_FAILED); the same muscles
+         *     sent again answer as stored (a retry). Names as NewCustomExercise.muscles. Only its owner (NOT_FOUND otherwise).
+         */
+        put: operations["setCustomExerciseMuscles"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workouts": {
         parameters: {
             query?: never;
@@ -6406,6 +6428,36 @@ export interface operations {
         responses: {
             200: components["responses"]["CustomExerciseSaved"];
             201: components["responses"]["CustomExerciseSaved"];
+            default: components["responses"]["Error"];
+        };
+    };
+    setCustomExerciseMuscles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description "custom:<uuid>" */
+                exerciseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    muscles: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description The move with its muscles */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomExercise"];
+                };
+            };
             default: components["responses"]["Error"];
         };
     };

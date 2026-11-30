@@ -42,6 +42,8 @@ import { MoreSheet, type MoreRow } from '@/train/MoreSheet';
 import { MoveThumb } from '@/train/MoveThumb';
 import type { SaveOutcome } from '@/train/OwnMoveForm';
 import { OwnMoveQuestions } from '@/train/OwnMoveQuestions';
+import { OwnMoveMusclesAsk } from '@/train/OwnMoveMusclesAsk';
+import type { Region } from '@/train/ownAnswers';
 import { AddMoveCard, type Choice, type Scope } from '@/train/AddMoveCard';
 import { placed } from '@/train/addMove';
 import { editProgram } from '@/train/changes';
@@ -113,7 +115,13 @@ export default function WorkoutScreen() {
 
 function Session() {
   const reduceMotion = useReduceMotion();
-  const { api, training, workoutRecords, workoutEdits, queue, report, restAlert, healthWriting, sessionPause, sessionSkips, sessionSwaps, reminders } = useAppServices();
+  const services = useAppServices();
+  const { api, training, workoutRecords, workoutEdits, queue, report, restAlert, healthWriting, sessionPause, sessionSkips, sessionSwaps, reminders } = services;
+  // The own moves without muscles already asked where they are felt (K-1384): asked once, on the phone.
+  const [musclesAsked, setMusclesAsked] = useState<string[] | null>(null);
+  useEffect(() => {
+    void services.musclesAsked?.read().then(setMusclesAsked).catch(() => setMusclesAsked([]));
+  }, [services.musclesAsked]);
   const { day: opened } = useLocalSearchParams<{ day?: string }>();
   const units = useUnits();
   const { color } = useTheme();
@@ -850,6 +858,24 @@ function Session() {
   };
   // Saved online (ADR-035): kept on the phone from the server's answer at once, so it is there offline later; then the
   // own moves read again.
+  // Where an own move made before 1.0.2 is felt (K-1384): given once on the server, the move then read with its muscles; asked
+  // once either way. Not sent (offline): it is asked again another day, nothing is lost.
+  const askMuscles = (exerciseId: string, region: Region | null) => {
+    setMusclesAsked((before) => [...(before ?? []), exerciseId]);
+    if (region === null) {
+      void services.musclesAsked?.mark(exerciseId).catch(named);
+      return;
+    }
+    void api
+      .PUT('/v1/custom-exercises/{exerciseId}/muscles', { params: { path: { exerciseId } }, body: { muscles: [...workoutParams.ownMoveRegions[region].muscles] } })
+      .then(async ({ data: kept }) => {
+        if (kept === undefined) return;
+        await services.musclesAsked?.mark(exerciseId);
+        await training.saved(kept);
+        setOwn((before) => before.map((m) => (m.id === kept.id ? ownMove(kept) : m)));
+      })
+      .catch(named);
+  };
   const saveOwn = async (body: components['schemas']['NewCustomExercise']): Promise<SaveOutcome> => {
     try {
       const { data: kept, error } = await api.POST('/v1/custom-exercises', { body });
@@ -1784,6 +1810,9 @@ function Session() {
       {/* Up next is for the move done, whose Next is in the dock, and for the rest where the move changes; not for the set (K-1207). */}
       {row === null ? upNext : null}
       {oneMore}
+      {moveId !== undefined && move !== undefined && move.name !== undefined && move.muscles.length === 0 && musclesAsked !== null && !musclesAsked.includes(moveId) ? (
+        <OwnMoveMusclesAsk name={move.name} onAnswer={(region) => askMuscles(moveId, region)} onDismiss={() => askMuscles(moveId, null)} />
+      ) : null}
       {addPanel}
       {addCard}
       {everyFailed && <ProblemText style={[styles.small, { color: color.text }]}>{t('addMove.everyFailed')}</ProblemText>}
