@@ -398,3 +398,10 @@
   main CI'ı onboarding testinin zaman aşımıyla bir kez kırıldı (yeniden koşuldu, yeşil); simülatörde Türkçe "bal" → Bal (kare repoda). Levent kararları: Ek 2-4 (ülke değil dil).
   Sıradaki K-1326.
 
+
+## 2026-11-30 · 1.0.1 gece cilası (Levent uyurken, tam yetki)
+- yaptım: ~60 PR (#894–#982): Bu hafta yeniden, hedef/günlük hedef, bildirimler, yemek adları ve akışı, yazı ölçeği tavanı, Gelişim, Ayarlar EN/TR, izin metinleri, mağaza görselleri; derleme 15
+- karar: ADR-110/140/150/160, ADR-100 Ek 4–8, ADR-101 Ek 1–2; rıza "Continue" kaldı (ADR-083)
+- takıldım: ASC oturumu düştü (parola Levent'te); iki tutarsız backend testi
+- sıradaki: Levent ASC'ye girer → derleme 15 bağla + görselleri yükle → TestFlight 5 dk → Submit (Levent)
+- AI: orkestratör + oturumlar/ajanlar yazdı; Codex/agy/Sonnet dış göz; Levent K1 toplu onayı bekliyor
