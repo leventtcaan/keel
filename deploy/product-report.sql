@@ -11,6 +11,8 @@
 --   active         as weekly-report.sql: the person did something themselves that UTC day (a workout started, a manual cardio
 --                  session, a manual weigh-in, a waist, a photo check, a meal, a check-in).
 --   week 2 / 4     days 7..13 / 21..27 after the account's UTC day; only accounts old enough are counted.
+--   small groups   no total row (a hidden week could be found by subtracting the others from it); a week of fewer than
+--                  keel.min_cell accounts shows only "under N".
 --   recent         the last keel.recent_days days (default 30) before keel.report_as_of.
 --
 -- Parameters (set before running; defaults in params): keel.report_as_of (now), keel.cohort_weeks (8), keel.min_cell (5),
@@ -83,10 +85,10 @@ grouped as (
            count(*) filter (where week_2_settled) as week_2_eligible, count(*) filter (where week_2_settled and week_2_active) as week_2_active,
            count(*) filter (where week_4_settled) as week_4_eligible, count(*) filter (where week_4_settled and week_4_active) as week_4_active
     from per_account
-    group by grouping sets ((cohort), ())
+    group by cohort
 )
-select coalesce(g.cohort::text, 'total (window)') as cohort,
-       g.started,
+select g.cohort::text as cohort,
+       case when g.started >= p.min_cell then g.started::text else 'under ' || p.min_cell end as started,
        case when g.started >= p.min_cell then g.onboarded end      as onboarded,
        case when g.started >= p.min_cell then g.worked_out end     as first_workout,
        case when g.started >= p.min_cell then g.weighed_in end     as first_weigh_in,
@@ -95,7 +97,7 @@ select coalesce(g.cohort::text, 'total (window)') as cohort,
        case when g.started >= p.min_cell and g.week_2_eligible >= p.min_cell then round(100.0 * g.week_2_active / g.week_2_eligible, 1) end as week_2_pct,
        case when g.started >= p.min_cell and g.week_4_eligible >= p.min_cell then round(100.0 * g.week_4_active / g.week_4_eligible, 1) end as week_4_pct
 from grouped g cross join params p
-order by g.cohort is null, g.cohort desc;
+order by g.cohort desc;
 
 \echo '#section money'
 with params as (

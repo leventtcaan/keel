@@ -110,6 +110,22 @@ class ThePage(unittest.TestCase):
         self.assertIn("The timer \\| beeps, too loud", page, "a pipe in a text does not break the table")
         self.assertIn("_Bu bölümde veri yok._", page)
 
+    def test_no_cell_can_be_markdown_or_html(self):
+        # Feedback is anyone's words (the K-1433 review): a link, an image, a script, emphasis, a heading or a second row must
+        # all stay text.
+        hostile = ("[click](https://evil.example) ![x](https://evil.example/p.png) <script>alert(1)</script> <img src=x onerror=y> "
+                   "**bold** _it_ `code` # heading & more \\ back | pipe\n| forged | row |")
+        cell = report._cell(hostile)
+        self.assertNotIn("\n", cell)
+        self.assertNotRegex(cell, r"(?<!\\)[\[\]()!`*_#|]", "every Markdown character is escaped")
+        self.assertNotIn("<", cell)
+        self.assertNotIn(">", cell)
+        self.assertIn("&lt;script&gt;", cell)
+        self.assertIn("&amp; more", cell)
+        self.assertIn("\\\\ back", cell, "a backslash is itself escaped, so it cannot undo the next escape")
+        self.assertEqual(report._cell("41.7"), "41.7")
+        self.assertEqual(report._cell(""), "—")
+
     def test_main_writes_the_page_where_it_is_told(self):
         with tempfile.TemporaryDirectory() as d:
             saved = pathlib.Path(d) / "saved.txt"

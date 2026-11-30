@@ -96,8 +96,17 @@ def sections(output: str) -> dict[str, list[list[str]]]:
     return {name: list(csv.reader(io.StringIO("\n".join(lines)))) for name, lines in found.items()}
 
 
+MARKDOWN = re.compile(r"([\\`*_\[\]()!#|~])")
+HTML = {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}
+
+
 def _cell(value: str) -> str:
-    return "—" if value == "" else value.replace("|", "\\|")
+    """A table cell as plain text: feedback is anyone's words, so no Markdown, link, image or HTML in it can act (K-1433 review)."""
+    if value == "":
+        return "—"
+    text = " ".join(value.split())  # a line break would end the table row
+    text = MARKDOWN.sub(r"\\\1", text)
+    return "".join(HTML.get(ch, ch) for ch in text)
 
 
 def render(tables: dict[str, list[list[str]]], made: datetime.date, as_of: str | None) -> str:

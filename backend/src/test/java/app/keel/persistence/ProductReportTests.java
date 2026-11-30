@@ -40,6 +40,7 @@ class ProductReportTests {
     private static final String AS_OF = "2025-03-10 12:00+00";
     private static final String ACCOUNTS = "00000000-0000-0000-0000-000000000c0%";
     private static final List<String> PEOPLE = List.of("1", "2", "3", "4", "5").stream().map(n -> ACCOUNTS.replace("%", n)).toList();
+    private static final List<String> SMALL_WEEK = List.of("6", "7").stream().map(n -> ACCOUNTS.replace("%", n)).toList();
 
     @Autowired
     DataSource dataSource;
@@ -102,10 +103,34 @@ class ProductReportTests {
     void theFunnelFollowsTheSignUpWeekAndItsWeeksTwoAndFour() throws Exception {
         Map<String, Object> week = section("funnel").stream().filter(row -> "2025-02-03".equals(row.get("cohort"))).findFirst().orElseThrow();
 
-        assertThat(week).containsEntry("started", 5L).containsEntry("onboarded", 0L).containsEntry("first_workout", 2L)
+        assertThat(week).containsEntry("started", "5").containsEntry("onboarded", 0L).containsEntry("first_workout", 2L)
                 .containsEntry("first_weigh_in", 1L).containsEntry("first_meal", 0L).containsEntry("first_real_call", 0L);
         assertThat((BigDecimal) week.get("week_2_pct")).isEqualByComparingTo("20.0");
         assertThat((BigDecimal) week.get("week_4_pct")).isEqualByComparingTo("20.0");
+    }
+
+    @Test
+    void aSmallWeekShowsOnlyThatItIsSmallAndNoTotalGivesItAway() throws Exception {
+        // Two more accounts a week later: their week is under five. With a total row, total minus the five-account week
+        // would give the two away (the review of K-1433); there is no total, and the small week shows no figure at all.
+        for (String id : SMALL_WEEK) {
+            jdbc.sql("insert into identity.account (id, apple_subject, created_at) values (:id::uuid, :subject, '2025-02-10 10:00+00')")
+                    .param("id", id).param("subject", "synthetic-" + id).update();
+        }
+        jdbc.sql("""
+                insert into training.workout (id, account_id, client_id, started_at, unclean_exercise_ids, paused_seconds)
+                values (gen_random_uuid(), :id::uuid, gen_random_uuid(), '2025-02-11 10:00+00', '{}', 0)""").param("id", SMALL_WEEK.getFirst()).update();
+
+        List<Map<String, Object>> funnel = section("funnel");
+
+        assertThat(funnel).extracting(row -> row.get("cohort")).doesNotContain("total (window)").contains("2025-02-03", "2025-02-10");
+        Map<String, Object> small = funnel.stream().filter(row -> "2025-02-10".equals(row.get("cohort"))).findFirst().orElseThrow();
+        assertThat(small).containsEntry("started", "under 5");
+        assertThat(small).allSatisfy((column, value) -> {
+            if (!column.equals("cohort") && !column.equals("started")) {
+                assertThat(value).as(column).isNull();
+            }
+        });
     }
 
     @Test
