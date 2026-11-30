@@ -95,12 +95,14 @@ class FoodRankingTests {
 
     @Test
     void weightsThatCannotRankAreRefusedAtStart() {
-        assertThatThrownBy(() -> new FoodRanking.Weights(20, 25, 30, 15, 8, 5, 4, 100, 0.45, 0, 2, 150)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new FoodRanking.Weights(0, 25, 30, 15, 8, 5, 4, 100, 0.45, 20, 2, 150)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new FoodRanking.Weights(20, 25, 30, 15, 8, 5, 4, 0, 0.45, 20, 2, 150)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new FoodRanking.Weights(20, 25, 30, 15, 8, 5, 4, 100, 0, 20, 2, 150)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new FoodRanking.Weights(20, 25, 30, 15, 8, -1, 4, 100, 0.45, 20, 2, 150)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new FoodRanking.Weights(20, 25, 30, 15, 8, 5, 4, 100, 0.45, 20, 0, 150)).as("typo-known-word-hits").isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new FoodRanking.Weights(20, 25, 30, 15, 8, 5, 4, 100, 0.45, 20, 1, -1)).as("foreign-product-penalty").isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new FoodRanking.Weights(20, 25, 30, 15, 8, 5, 4, 100, 0.45, 0, 2, 150, 1500, 3, 1500)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new FoodRanking.Weights(0, 25, 30, 15, 8, 5, 4, 100, 0.45, 20, 2, 150, 1500, 3, 1500)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new FoodRanking.Weights(20, 25, 30, 15, 8, 5, 4, 0, 0.45, 20, 2, 150, 1500, 3, 1500)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new FoodRanking.Weights(20, 25, 30, 15, 8, 5, 4, 100, 0, 20, 2, 150, 1500, 3, 1500)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new FoodRanking.Weights(20, 25, 30, 15, 8, -1, 4, 100, 0.45, 20, 2, 150, 1500, 3, 1500)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new FoodRanking.Weights(20, 25, 30, 15, 8, 5, 4, 100, 0.45, 20, 0, 150, 1500, 3, 1500)).as("typo-known-word-hits").isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new FoodRanking.Weights(20, 25, 30, 15, 8, 5, 4, 100, 0.45, 20, 1, -1, 1500, 3, 1500)).as("foreign-product-penalty").isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new FoodRanking.Weights(20, 25, 30, 15, 8, 5, 4, 100, 0.45, 20, 1, 150, 99, 3, 1500)).as("prefilter under the pool").isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new FoodRanking.Weights(20, 25, 30, 15, 8, 5, 4, 100, 0.45, 20, 1, 150, 1500, 0, 1500)).as("short-word-letters").isInstanceOf(IllegalArgumentException.class);
     }
 }

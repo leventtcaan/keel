@@ -15,7 +15,14 @@ services:
     restart: unless-stopped
     # Its log never holds a row or a statement (V3): a failed insert's DETAIL shows the row's values, health data among
     # them; the statement shows what was sent. Terse keeps the error itself.
-    command: ["postgres", "-c", "log_error_verbosity=terse", "-c", "log_min_error_statement=panic"]
+    # K-1410 (ADR-210): the food table and its search index (about 930 MB) are read for every search. With the default 128 MB of shared
+    # buffers each search read its 25 thousand pages again through the kernel; 1.5 GB keeps them in PostgreSQL's own memory (the VPS has
+    # 8 GB, about 6 GB free). The disk is an SSD: a random read costs about what a sequential one does (1.1, not the spinning-disk 4),
+    # so the planner reads the matches by the trigram index rather than the whole table. The search's parallel workers share memory in
+    # /dev/shm, Docker's 64 MB is too small for them under the larger buffers.
+    command: ["postgres", "-c", "log_error_verbosity=terse", "-c", "log_min_error_statement=panic",
+              "-c", "shared_buffers=1536MB", "-c", "effective_cache_size=5GB", "-c", "random_page_cost=1.1", "-c", "work_mem=16MB"]
+    shm_size: 256m
     environment:
       POSTGRES_DB: keel
       POSTGRES_USER: keel

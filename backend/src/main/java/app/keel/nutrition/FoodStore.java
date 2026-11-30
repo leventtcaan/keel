@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -161,16 +162,51 @@ class FoodStore {
      * miss them) — the operator is served by the index at any threshold.
      */
     private List<Row> typos(FoodSearchTerms terms, Searcher searcher, int pool, boolean folded) {
-        return transaction.execute(status -> {
-            jdbc.sql("select set_config('pg_trgm.word_similarity_threshold', :threshold, true)")
-                    .param("threshold", Double.toString(weights.typoSimilarity())).query().singleValue();
-            return candidates(terms, searcher, true, pool, folded);
-        });
+        try {
+            return transaction.execute(status -> {
+                jdbc.sql("select set_config('pg_trgm.word_similarity_threshold', :threshold, true)")
+                        .param("threshold", Double.toString(weights.typoSimilarity())).query().singleValue();
+                return bounded(statement(terms, searcher, true, pool, weights, folded));
+            });
+        } catch (DataAccessException e) {
+            if (!timedOut(e)) {
+                throw e;
+            }
+            // K-1410: the look-alikes are an extra; past the time limit the exact finds answer alone.
+            return List.of();
+        }
     }
 
+    /**
+     * The matches, read within {@code timeout-millis} (K-1410); past it, the generic foods alone (a small indexed set, read without the
+     * limit): a word that matches half the table answers with the foods it names, never a wait. The request log shows the time.
+     */
     private List<Row> candidates(FoodSearchTerms terms, Searcher searcher, boolean typos, int pool, boolean folded) {
-        Statement statement = statement(terms, searcher, typos, pool, weights, folded);
+        try {
+            return transaction.execute(status -> bounded(statement(terms, searcher, typos, pool, weights, folded)));
+        } catch (DataAccessException e) {
+            if (!timedOut(e)) {
+                throw e;
+            }
+            Statement generic = statement(terms, searcher, typos, pool, weights, folded, true);
+            return jdbc.sql(generic.sql()).params(generic.params()).query((row, n) -> row(row)).list();
+        }
+    }
+
+    /** The statement under the time limit, inside the caller's transaction (set_config(..., true) lasts until it ends). */
+    private List<Row> bounded(Statement statement) {
+        jdbc.sql("select set_config('statement_timeout', :limit, true)").param("limit", Integer.toString(weights.timeoutMillis())).query().singleValue();
         return jdbc.sql(statement.sql()).params(statement.params()).query((row, n) -> row(row)).list();
+    }
+
+    /** PostgreSQL's "canceling statement due to statement timeout" (SQLSTATE 57014), however Spring wrapped it. */
+    static boolean timedOut(Throwable e) {
+        for (Throwable cause = e; cause != null; cause = cause.getCause()) {
+            if (cause instanceof java.sql.SQLException sql && "57014".equals(sql.getSQLState())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static Row row(java.sql.ResultSet row) throws java.sql.SQLException {
@@ -258,10 +294,23 @@ class FoodStore {
 
     /** {@code folded}: over search_folded (every Turkish letter plain, V64) and names folded by nutrition.fold_text. */
     static Statement statement(FoodSearchTerms terms, Searcher searcher, boolean typos, int pool, FoodRanking.Weights weights, boolean folded) {
+        return statement(terms, searcher, typos, pool, weights, folded, false);
+    }
+
+    /** {@code genericOnly}: the generic foods alone, as for a query of short words (K-1410: the answer when the full read passed its time limit). */
+    static Statement statement(FoodSearchTerms terms, Searcher searcher, boolean typos, int pool, FoodRanking.Weights weights, boolean folded,
+            boolean genericOnly) {
         FoodSearchTerms singular = terms.singulars();
         Map<String, Object> params = new LinkedHashMap<>();
         String column = folded ? FOLDED : LEGACY;
         String matches = matches(terms, typos, params, column);
+        // K-1410: a query of short words only ("et", "su") is read in the generic foods; the text is matched off the trigram index (it cannot
+        // serve two letters and would read all of itself), on the generic foods' own index (V71).
+        boolean shortOnly = genericOnly || terms.words().stream().allMatch(word -> word.length() < weights.shortWordLetters());
+        if (shortOnly) {
+            matches = "f.source <> 'BRANDED' and " + matches.replace("f." + column + " like any", "(f." + column + " || '') like any");
+        }
+        params.put("prefilter", Math.max(pool, weights.prefilter()));
         // How many words of the query start a word of the name: the coarse all-words part of the pool's cut (FoodScoring is the final score).
         StringBuilder started = new StringBuilder("0");
         for (int i = 0; i < terms.words().size(); i++) {
@@ -295,20 +344,29 @@ class FoodStore {
         String foldedLocal = folded ? "nutrition.fold_text(fn.name)" : "lower(translate(fn.name, 'ıİ', 'ii'))";
         String foldedAll = folded ? "nutrition.fold_text(matching.localized)" : "lower(translate(matching.localized, 'ıİ', 'ii'))";
         String foldedBrand = folded ? "nutrition.fold_text(coalesce(f.brand, ''))" : "lower(translate(coalesce(f.brand, ''), 'ıİ', 'ii'))";
+        // K-1410: the matches are cut on the stored search text first (no folding, no expression per row), and the costly score below is
+        // worked out once per kept row (materialized: otherwise every use of spaced_name runs its regular expression again).
         String sql = """
-                with matching as (
+                with cut as materialized (
+                    select f.id
+                    from nutrition.food f
+                    where {matches}
+                    order by (f.source = 'BRANDED'), (f.source = 'BRANDED' and cast(:region as text) <> '' and f.region <> cast(:region as text)),
+                             case when f.{column} like cast(:firstLike as text) || '%' then 0 when ' ' || f.{column} like '% ' || cast(:firstLike as text) || '%' then 1 else 2 end,
+                             length(f.{column}), f.id
+                    limit :prefilter),
+                matching as materialized (
                     select f.*,
                            {folded_name} as folded_name,
                            {folded_brand} as folded_brand
-                    from nutrition.food f
-                    where {matches}),
+                    from cut join nutrition.food f on f.id = cut.id),
                 named as (
                     -- the name in the searcher's language (K-1287), folded as the own name is
                     select matching.*, {folded_local} as folded_local,
                            -- every language's names and aliases, each between bars: "| honey | bal | suzme bal |"
                            '| ' || coalesce({folded_all}, '') || ' |' as barred_names
                     from matching left join nutrition.food_name fn on fn.food_id = matching.id and fn.lang = cast(:lang as text)),
-                spaced as (
+                spaced as materialized (
                     select named.*,
                            -- the name as words behind a space: commas, brackets, slashes, hyphens, runs of spaces become one space
                            ' ' || regexp_replace(folded_name, '[[:space:],;:()/"-]+', ' ', 'g') as spaced_name,
@@ -336,7 +394,7 @@ class FoodStore {
                     order by folded_name, coalesce(brand, ''), score desc, source_rank, length(name), name, id) best
                 order by score desc, source_rank, length(name), name, id
                 limit :pool"""
-                .replace("{folded_name}", foldedName).replace("{folded_brand}", foldedBrand).replace("{matches}", matches).replace("{started}", started).replace("{alike}", alike).replace("{rank}", rankCase("whole", "first", "firstLike"))
+                .replace("{folded_name}", foldedName).replace("{folded_brand}", foldedBrand).replace("{matches}", matches).replace("{column}", column).replace("{started}", started).replace("{alike}", alike).replace("{rank}", rankCase("whole", "first", "firstLike"))
                 .replace("{rankS}", rankCase("wholeS", "firstS", "firstLikeS")).replace("{rankL}", rankCase("whole", "first", "firstLike", "folded_local", "spaced_local"))
                 .replace("{rankLS}", rankCase("wholeS", "firstS", "firstLikeS", "folded_local", "spaced_local")).replace("{folded_local}", foldedLocal)
                 .replace("{rankA}", rankNames("whole", "firstLike")).replace("{rankAS}", rankNames("wholeS", "firstLikeS")).replace("{folded_all}", foldedAll)

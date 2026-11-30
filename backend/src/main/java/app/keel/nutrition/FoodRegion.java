@@ -9,8 +9,8 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Which region's foods a user sees first (K-1061, ADR-090 #1): from the request's {@code Accept-Language} (iOS sends the
- * device's languages: "en-US", "tr-TR"), else from the time zone of the profile. A preference for ranking only — a region
+ * Which region's foods a user sees first (K-1061, ADR-090 #1): from the country of the request's {@code Accept-Language} ("en-US",
+ * "tr-TR"), else from the time zone of the profile, else from the language alone (K-1410: the app sends "en" or "tr" only). A preference for ranking only — a region
  * the database has no foods for (or none known) is no preference, and every food stays findable.
  */
 final class FoodRegion {
@@ -24,9 +24,31 @@ final class FoodRegion {
     private FoodRegion() {
     }
 
+    /**
+     * The country the first language names, when the database has foods for it ("tr-TR"); else the profile's time zone; else the region a
+     * language alone points to. K-1410: the app sends its language without a country ("en"), and an English user in Istanbul was read as
+     * American (US products first, Turkish ones pushed down); the time zone says where the user shops, the bare language only guesses.
+     */
     static Optional<String> of(String acceptLanguage, Optional<ZoneId> zone) {
-        Optional<String> byLanguage = fromLanguages(acceptLanguage);
-        return byLanguage.isPresent() ? byLanguage : zone.flatMap(FoodRegion::fromZone);
+        Optional<String> country = firstCountry(acceptLanguage);
+        if (country.isPresent()) {
+            return country;
+        }
+        Optional<String> byZone = zone.flatMap(FoodRegion::fromZone);
+        return byZone.isPresent() ? byZone : fromLanguages(acceptLanguage);
+    }
+
+    /** The country of the first language by weight, when it names one the database has foods for. */
+    private static Optional<String> firstCountry(String header) {
+        if (header == null || header.isBlank()) {
+            return Optional.empty();
+        }
+        try {
+            return Locale.LanguageRange.parse(header.strip()).stream().max(Comparator.comparingDouble(Locale.LanguageRange::getWeight))
+                    .map(range -> Locale.forLanguageTag(range.getRange()).getCountry()).filter(KNOWN::contains);
+        } catch (IllegalArgumentException malformed) {
+            return Optional.empty();
+        }
     }
 
     /** The first language of the header, by weight, that points to a known region ("en-GB, en;q=0.8" → US through "en"). */

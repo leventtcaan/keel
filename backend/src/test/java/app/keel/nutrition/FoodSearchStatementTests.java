@@ -88,6 +88,43 @@ class FoodSearchStatementTests {
     }
 
     @Test
+    void theMatchesAreCutCheaplyBeforeTheCostlyScoreGenericFoodsAndTheRegionsOwnFirst() {
+        // K-1410: "cheddar" matched 43,639 rows and every one was folded and scored (12 s on production); the cut reads only stored text.
+        FoodStore.Statement statement = FoodStore.statement(FoodSearchTerms.of("cheddar"), US, false, 100, WEIGHTS, true);
+
+        assertThat(statement.sql()).contains("with cut as materialized (").contains("matching as materialized (")
+                .contains("order by (f.source = 'BRANDED'), (f.source = 'BRANDED' and cast(:region as text) <> '' and f.region <> cast(:region as text)),")
+                .contains("limit :prefilter)").contains("spaced as materialized (");
+        assertThat(statement.params()).containsEntry("prefilter", WEIGHTS.prefilter());
+        assertThat(WEIGHTS.prefilter()).as("many times the pool, so the costly score still chooses").isGreaterThanOrEqualTo(10 * WEIGHTS.pool());
+        assertThat(placeholders(statement.sql())).isEqualTo(statement.params().keySet());
+    }
+
+    @Test
+    void aQueryOfOnlyShortWordsReadsTheGenericFoodsAlone() {
+        // K-1410: "et" matched half the table (32 s); two letters say a food ("et", "su", "un"), not a product, and no trigram index serves them.
+        FoodStore.Statement shortOnly = FoodStore.statement(FoodSearchTerms.of("et"), US, false, 100, WEIGHTS, true);
+        FoodStore.Statement mixed = FoodStore.statement(FoodSearchTerms.of("et sote"), US, false, 100, WEIGHTS, true);
+
+        assertThat(shortOnly.sql()).contains("f.source <> 'BRANDED' and");
+        assertThat(mixed.sql()).as("a longer word is served by the index").doesNotContain("f.source <> 'BRANDED' and");
+        assertThat(WEIGHTS.shortWordLetters()).isEqualTo(3);
+        assertThat(placeholders(shortOnly.sql())).isEqualTo(shortOnly.params().keySet());
+    }
+
+    @Test
+    void aReadPastItsTimeLimitIsToldFromOtherFailuresAndAnsweredByTheGenericFoods() {
+        // K-1410: PostgreSQL's statement timeout (57014), however deep Spring wraps it; any other failure is not one.
+        var timeout = new org.springframework.dao.QueryTimeoutException("x", new java.sql.SQLException("canceling statement", "57014"));
+        var other = new org.springframework.dao.DataAccessResourceFailureException("x", new java.sql.SQLException("gone", "08006"));
+
+        assertThat(FoodStore.timedOut(timeout)).isTrue();
+        assertThat(FoodStore.timedOut(other)).isFalse();
+        assertThat(FoodStore.statement(FoodSearchTerms.of("cheddar"), US, false, 100, WEIGHTS, true, true).sql()).contains("f.source <> 'BRANDED' and");
+        assertThat(WEIGHTS.timeoutMillis()).isPositive();
+    }
+
+    @Test
     void aTypoIsAskedForOnlyOnTheSecondRead() {
         FoodStore.Statement exact = statement("bananna", false);
         FoodStore.Statement typos = statement("bananna", true);

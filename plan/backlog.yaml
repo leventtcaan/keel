@@ -7772,3 +7772,20 @@ tasks:
       - "İzin yoksa açarken istenir; verilmezse anahtarın altında iOS Ayarlar satırı (test)"
     tests: ["jest"]
     refs: ["plan/kararlar/ADR-170-hareketler-arasi-dinlenme-ve-sesli-uyari.md"]
+  - id: K-1410
+    title: "Yemek araması hızlı ve doğru bölgede: eşleşmeler ucuz kesilir, kısa kelime genel gıdada, süre sınırı, PostgreSQL ayarı, bölge saat diliminden"
+    milestone: M12
+    module: nutrition
+    type: fix
+    size: M
+    status: doing
+    depends_on: []
+    why: "Sahip (30 Kas, Türkiye): arama bazen çok bekletti, ABD ürünleri öne çıkıyor. Üretim istek günlüğü p50 2,4 sn, p95 10,4 sn; 'cheddar' 43 bin satırı puanlıyor (12 sn), 'et' 32 sn; uygulama yalnız 'en' gönderiyor, sunucu bunu ABD sayıyordu (ADR-210)"
+    acceptance:
+      - "Eşleşmeler saklı metinle prefilter satıra kesilir, genel gıdalar ve bölgenin ürünleri önce; pahalı puan bir kez (test)"
+      - "Her kelimesi short-word-letters'tan kısa sorgu yalnız genel gıdalarda (test, V71 dizini)"
+      - "Okuma timeout-millis'i geçerse genel gıdalar cevap verir; yazım hatası okuması atlanır (test)"
+      - "Bölge: dilin ülkesi, sonra saat dilimi, sonra dil tahmini (test)"
+      - "foodSearchEval kalite aynı (tr 50/50, en 51/52), veritabanı süresi p50/p95 raporda; dağıtımdan sonra üretim istek günlüğü p95 < 300 ms hedefiyle ADR-100 Ek"
+    tests: ["./gradlew test", "./gradlew foodSearchEval", "python3 tools/test_deploy.py"]
+    refs: ["plan/kararlar/ADR-210-yemek-aramasi-hizi-ve-bolge.md", "plan/kararlar/ADR-100-yemek-verisi-ve-arama.md"]
