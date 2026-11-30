@@ -7,7 +7,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import CheckInScreen from '@/app/check-in';
 import type { components } from '@/api/schema';
-import { t } from '@/copy';
+import { t, tp } from '@/copy';
 import { ThemeProvider } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
@@ -426,4 +426,52 @@ test('imperial: the waist is typed in inches and goes in centimetres', async () 
 test('no body fat figure is shown on the check-in (U4)', async () => {
   await show();
   expect(JSON.stringify(screen.toJSON())).not.toMatch(/%|body fat|fat percent/i);
+});
+
+describe('what the screen found, said as it is (K-1351)', () => {
+  test('while it reads, a sign that it is reading, never a blank page', async () => {
+    let answer: (value: Answer) => void = () => {};
+    mockCheckIn = () => new Promise<Answer>((resolve) => (answer = resolve));
+    await show();
+    expect(screen.getByLabelText(t('checkIn.screen.loading'))).toBeOnTheScreen();
+    await act(async () => answer(ok({ weekOf: '2026-10-05', answered: false, questions: [TRAINING] })));
+    expect(screen.queryByLabelText(t('checkIn.screen.loading'))).toBeNull();
+    expect(screen.getByText(t('checkIn.question.training'))).toBeOnTheScreen();
+  });
+
+  test('before the first week has ended (404): no check-in yet, said as that, with nothing to retry', async () => {
+    mockCheckIn = async () => refused(404, 'NOT_FOUND');
+    await show();
+    expect(screen.getByText(t('checkIn.screen.notYet'))).toBeOnTheScreen();
+    expect(screen.queryByText(t('checkIn.screen.failed'))).toBeNull();
+    expect(screen.queryByRole('button', { name: t('checkIn.screen.retry') })).toBeNull();
+  });
+
+  test('an answer it does not expect (403 ENTITLEMENT_REQUIRED) is not a blank page: it can be read again', async () => {
+    mockCheckIn = async () => refused(403, 'ENTITLEMENT_REQUIRED');
+    await show();
+    expect(screen.getByText(t('checkIn.screen.failed'))).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: t('checkIn.screen.retry') })).toBeOnTheScreen();
+  });
+
+  test('while the call cannot be asked for, the line under the button counts the questions left', async () => {
+    await show();
+    expect(screen.getByText(tp('checkIn.screen.left', 2))).toBeOnTheScreen();
+    await press(t('checkIn.choice.training.stable'));
+    expect(screen.getByText(tp('checkIn.screen.left', 1))).toBeOnTheScreen();
+    await press(t('checkIn.choice.cycle_stopped.no'));
+    expect(screen.queryByText(tp('checkIn.screen.left', 1))).toBeNull();
+    expect(sendButton()).toBeEnabled();
+  });
+
+  test('a waist the phone could not keep: said, nothing sent, the answers stay to go again', async () => {
+    mockQueue.record.mockRejectedValueOnce(new Error('Disk full'));
+    mockCheckIn = async () => ok({ weekOf: '2026-10-05', answered: false, questions: [] });
+    await show();
+    await fireEvent.changeText(screen.getByLabelText(t('checkIn.screen.waist.centimetres')), '84');
+    await press(t('checkIn.screen.send'));
+    expect(screen.getByText(t('checkIn.screen.sendFailed'))).toBeOnTheScreen();
+    expect(mockPOST).not.toHaveBeenCalled();
+    expect(sendButton()).toBeEnabled();
+  });
 });
