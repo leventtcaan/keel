@@ -12,7 +12,9 @@ type Props = { testID: string; icon: SFSymbol; label: string; onPress: () => voi
  * large size each takes the line and its words wrap between words, never inside one ("weig-h-in").
  */
 export function useTileWidth(): number {
-  return tokens.size.touch * 3 * Math.max(1, useWindowDimensions().fontScale);
+  const { fontScale, width } = useWindowDimensions();
+  // Never wider than the page between its margins: a tile that takes the line fits it.
+  return Math.min(tokens.size.touch * 3 * Math.max(1, fontScale), width - tokens.space.lg * 2);
 }
 
 /**
