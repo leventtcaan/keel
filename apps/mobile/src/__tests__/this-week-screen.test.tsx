@@ -399,6 +399,26 @@ describe("the first week (ADR-077 #1, Ek 2)", () => {
     expect(screen.getByText(t('thisWeek.hero.firstCall', { day: 'Mon, Oct 19' }))).toBeOnTheScreen();
     expect(screen.getByText(t('thisWeek.hero.inDays', { count: 7 }))).toBeOnTheScreen();
   });
+
+  // ADR-111 Ek 3 #1-#2: one door to the weigh-in and one place for its count, as in the call's state: the hero.
+  test('the hero has the weigh-ins so far and Weigh in; the foot has only "Life got in the way?"; the food card no weigh-in tile', async () => {
+    mockAnswers['/v1/weigh-ins/summary'] = ok({ weighInCount: 1, trendMinWeighIns: 7, trendReady: false });
+    await show();
+    const block = within(screen.getByTestId('hero'));
+    expect(block.getByText(t('thisWeek.hero.weighIns'))).toBeOnTheScreen();
+    expect(block.getByText(t('progress.weight.count', { count: 1, min: 7 }))).toBeOnTheScreen();
+    expect(block.getByRole('button', { name: t('thisWeek.counter.weighIn') })).toBeOnTheScreen();
+    expect(screen.getAllByText(t('progress.weight.count', { count: 1, min: 7 }))).toHaveLength(1);
+    expect(screen.queryByTestId('number-weight')).toBeNull();
+    expect(screen.queryByTestId('week-action-weigh-in')).toBeNull();
+    expect(screen.getByTestId('week-action-life')).toBeOnTheScreen();
+  });
+
+  test('the hero\'s Weigh in opens the weigh-in', async () => {
+    await show();
+    await fireEvent.press(within(screen.getByTestId('hero')).getByRole('button', { name: t('thisWeek.counter.weighIn') }));
+    expect(mockPush).toHaveBeenCalledWith('/weigh-in');
+  });
 });
 
 // ADR-092 Ek 2 #1 (Levent, 26 Nov; 9c-6b-1): the coach is reached from under the week's call by one line, no tab. Levent saw the

@@ -29,6 +29,8 @@ type Props = {
   hero: HeroFace;
   /** Today on the phone's calendar: the days to a date the server gave are counted from it. */
   today: string;
+  /** The weigh-ins so far and the number the trend needs, while no counter of the week is read: the first week's hero says them. */
+  weighIns?: { count: number; min: number } | null;
   onChanged: () => void;
 };
 
@@ -51,12 +53,36 @@ function when(lead: 'thisWeek.hero.nextCall' | 'thisWeek.hero.firstCall', day: s
 const DAYS_A_WEEK = 7;
 
 /**
+ * The first week without the week's counter (ADR-111 Ek 3 #1-#2): the weigh-ins so far against what the trend needs, and the
+ * screen's one Weigh in, so the count is not a bare "1 of 7" in the food card and the weigh-in has one door, as with a call.
+ */
+function WeighInsSoFar({ weighIns }: { weighIns: { count: number; min: number } | null }) {
+  const { color } = useTheme();
+  const vars = weighIns === null ? null : { count: weighIns.count, min: weighIns.min };
+  // Built outside the JSX children (the raw-text guard reads them).
+  const so = vars === null ? null : (
+    <View accessible accessibilityLabel={t('progress.weight.spoken', vars)} style={[styles.row, styles.foot]}>
+      <Text style={[styles.meta, { color: color.decisionMuted }]}>{t('thisWeek.hero.weighIns')}</Text>
+      <Text style={[styles.count, { color: color.decisionText }]}>{t('progress.weight.count', vars)}</Text>
+    </View>
+  );
+  return (
+    <>
+      {so}
+      <View style={styles.weighIn}>
+        <Button label={t('thisWeek.counter.weighIn')} size="sm" onPress={() => router.push('/weigh-in')} />
+      </View>
+    </>
+  );
+}
+
+/**
  * The one block at the top of This week (ADR-077 #1, prototype `#home` and `#home-mon`): the first week and the first
  * call's day; this week's call by its label and its one line, the next call's day; declined, "Not applied" and the one tap
  * that uses the call after all (K-963); Monday's "Open your call" while the check-in waits; without the consent, the calls
  * are off and the way to Settings (ADR-072 Ek 1). A paused week is the state's own card, not this block.
  */
-export function Hero({ hero, today, onChanged }: Props) {
+export function Hero({ hero, today, weighIns = null, onChanged }: Props) {
   const { api, report } = useAppServices();
   const units = useUnits();
   const saved = useSaved();
@@ -177,6 +203,7 @@ export function Hero({ hero, today, onChanged }: Props) {
       return (
         <DecisionBlock testID="hero" hero eyebrow={t('thisWeek.hero.start')} title={t('thisWeek.hero.firstWeek')}>
           {week === undefined ? line(t('thisWeek.hero.weighIn')) : <WeighInCounter week={week} today={today} />}
+          {week === undefined ? <WeighInsSoFar weighIns={weighIns} /> : null}
           {short ? foot(t('thisWeek.counter.shortFoot'), null) : call === null ? null : foot(call[0], count(call[1]))}
         </DecisionBlock>
       );
@@ -215,6 +242,7 @@ const styles = StyleSheet.create({
   // The days to the next call: secondary, on the meta's line, not a second headline (ADR-111 Ek 1 #5).
   count: { ...tokens.face.displayBold, fontSize: tokens.type.body },
   chevron: { alignItems: 'flex-end', justifyContent: 'center' },
+  weighIn: { alignSelf: 'flex-start' },
   ritual: {
     alignSelf: 'center',
     width: tokens.size.primaryButton * 2,

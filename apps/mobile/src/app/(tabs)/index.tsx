@@ -23,6 +23,7 @@ import { StateCard } from '@/today/StateCard';
 import type { TodayData } from '@/today/today';
 import { ActionTile } from '@/today/ActionTile';
 import { TodayBlock } from '@/today/TodayBlock';
+import { weightNumber } from '@/today/numbers';
 import { TodayCard } from '@/today/TodayCard';
 import { todayCardOf } from '@/today/todayWorkout';
 import { useToday } from '@/today/useToday';
@@ -102,7 +103,9 @@ export default function TodayScreen() {
     // A state in force is the paused card on top; with none, its one quiet way in is at the foot, beside the weigh-in (ADR-098 #2: the
     // "+" is gone, so these two have their door here). The Monday check-in is the one hero: no second ask beside it.
     const stateCard = hero.kind === 'monday' ? null : <StateCard state={data.state} onChanged={reload} />;
-    const counterInHero = (hero.kind === 'call' || hero.kind === 'firstWeek') && hero.weighInWeek !== undefined;
+    // The first week's hero always has its Weigh in (the week's counter, or the count so far: ADR-111 Ek 3 #1); a call's, with the counter.
+    const counterInHero = hero.kind === 'firstWeek' || (hero.kind === 'call' && hero.weighInWeek !== undefined);
+    const waiting = weightNumber(data.weight, units);
     // The hero's counter has its own Weigh in: no second door to the same screen (ADR-111 Ek 1 #2). Built outside the JSX (raw-text guard).
     const weighInTile = counterInHero ? null : (
       <ActionTile testID="week-action-weigh-in" icon="scalemass" label={t('thisWeek.foot.weighIn')} onPress={() => router.push('/weigh-in')} />
@@ -128,7 +131,7 @@ export default function TodayScreen() {
     const call =
       hero.kind === 'paused' || hero.kind === 'none' ? null : (
         <View ref={guideCallStep(hero) ? callRef : undefined} collapsable={false}>
-          <Hero hero={hero} today={today} onChanged={reload} />
+          <Hero hero={hero} today={today} weighIns={waiting?.kind === 'waiting' ? waiting : null} onChanged={reload} />
         </View>
       );
     // The coach under the call (ADR-092 Ek 2 #1): only where there is a call to ask about, read or still locked.
@@ -151,7 +154,7 @@ export default function TodayScreen() {
       );
     guideLines = { workout: workoutLine(card, read?.program ?? null, today) };
     // Today's numbers right under the hero (K-1206): the food line with "Log", protein, steps and the weight trend are on the first screen.
-    const numbers = <TodayBlock budget={data.budget} targets={data.targets} starting={data.starting} stepsToday={data.stepsToday} weight={data.weight} walk={data.walk} units={units} />;
+    const numbers = <TodayBlock budget={data.budget} targets={data.targets} starting={data.starting} stepsToday={data.stepsToday} weight={data.weight} walk={data.walk} units={units} weighInsInHero={counterInHero} />;
     const opened = openDay === null ? null : stripDays(monday, today, sessions, trainedDays(data.week?.workouts), loggedDays(data.week?.weighIns)).find((d) => d.date === openDay);
     if (opened !== undefined && opened !== null)
       daySheet = (

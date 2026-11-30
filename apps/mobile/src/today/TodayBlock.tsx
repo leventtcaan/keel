@@ -22,6 +22,8 @@ type Props = {
   /** The steps left as a walk (K-1216); none, nothing is shown. */
   walk?: WalkRead | null;
   units: UnitSystem;
+  /** The hero says the weigh-ins (its counter, or the first week's count): no second "1 of 7" here (ADR-111 Ek 3 #2). */
+  weighInsInHero?: boolean;
 };
 
 /**
@@ -29,7 +31,9 @@ type Props = {
  * weight trend. At most four numbers. Where the food line has no budget to show (no consent, none, not read), the other numbers
  * stand in a card of their own; none to show, none drawn.
  */
-export function TodayBlock({ budget, targets, starting, stepsToday, weight, walk = null, units }: Props) {
+export function TodayBlock({ budget, targets, starting, stepsToday, weight, walk = null, units, weighInsInHero = false }: Props) {
+  const read = weightNumber(weight, units);
+  const weightShown = weighInsInHero && read?.kind === 'waiting' ? null : read;
   // The targets in force and the way to set one's own (ADR-110 #2): under the numbers that count against them.
   const protein = proteinNumber(budget)?.target ?? (targets.state === 'ready' ? (targets.value.proteinG ?? null) : null);
   const steps = stepsNumber(targets, starting, stepsToday)?.target ?? null;
@@ -38,11 +42,11 @@ export function TodayBlock({ budget, targets, starting, stepsToday, weight, walk
   const line = protein === null || steps === null ? null : <TargetsLine kcal={kcal} proteinG={protein} steps={steps} />;
   const numbers = (
     <>
-      <TodayNumbers protein={proteinNumber(budget)} steps={stepsNumber(targets, starting, stepsToday)} weight={weightNumber(weight, units)} walk={walk} units={units} />
+      <TodayNumbers protein={proteinNumber(budget)} steps={stepsNumber(targets, starting, stepsToday)} weight={weightShown} walk={walk} units={units} />
       {line}
     </>
   );
-  const empty = proteinNumber(budget) === null && stepsNumber(targets, starting, stepsToday) === null && weightNumber(weight, units) === null;
+  const empty = proteinNumber(budget) === null && stepsNumber(targets, starting, stepsToday) === null && weightShown === null;
   if (budget.state === 'ready') return <FoodLine budget={budget} footer={numbers} />;
   return (
     <>

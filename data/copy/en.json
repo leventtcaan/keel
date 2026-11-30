@@ -240,6 +240,7 @@
       "start": "Your start",
       "firstWeek": "First week",
       "weighIn": "Weigh in most mornings.",
+      "weighIns": "Weigh-ins so far",
       "firstCall": "First call {day}",
       "nextCall": "Next call {day}",
       "inDays": "{count} days",
