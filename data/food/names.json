@@ -1,4 +1,4 @@
-{
+  {
  "version": "1",
  "source": "Written by the project (ADR-100 #4, K-1287): a generic food's name and the words a user types for it, per language. 'check' is a Wikidata item whose Turkish and English labels both matched (labels are CC0), or 'manual': checked by hand. Names only; no nutrient value comes from here. The USDA ids are FoodData Central SR Legacy foods; the 'tr:' ids are the home dishes of tr-dishes.json.",
  "foods": [
@@ -2240,6 +2240,132 @@
      "aliases": [
       "walnut baklava"
      ]
+    }
+   }
+  },
+  {
+   "food": "fdc:173647",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Water",
+     "aliases": [
+      "drinking water",
+      "tap water"
+     ]
+    },
+    "tr": {
+     "name": "Su",
+     "aliases": [
+      "içme suyu",
+      "musluk suyu"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:171759",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Beef",
+     "aliases": [
+      "lean beef",
+      "beef steak"
+     ]
+    },
+    "tr": {
+     "name": "Dana eti",
+     "aliases": [
+      "et",
+      "kırmızı et",
+      "kuşbaşı",
+      "biftek"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:172486",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Lamb",
+     "aliases": [
+      "lean lamb",
+      "leg of lamb"
+     ]
+    },
+    "tr": {
+     "name": "Kuzu eti",
+     "aliases": [
+      "kuzu but"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:174182",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Anchovy",
+     "aliases": [
+      "anchovies"
+     ]
+    },
+    "tr": {
+     "name": "Hamsi",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:175142",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Sea bass",
+     "aliases": []
+    },
+    "tr": {
+     "name": "Levrek",
+     "aliases": []
+    }
+   }
+  },
+  {
+   "food": "fdc:174852",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Cola",
+     "aliases": [
+      "cola drink"
+     ]
+    },
+    "tr": {
+     "name": "Kola",
+     "aliases": [
+      "gazlı içecek"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:169105",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Mandarin",
+     "aliases": [
+      "tangerine",
+      "clementine"
+     ]
+    },
+    "tr": {
+     "name": "Mandalina",
+     "aliases": []
     }
    }
   }
