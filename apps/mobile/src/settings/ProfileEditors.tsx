@@ -181,6 +181,10 @@ export function CheckInEditor() {
       onSave={() => picked !== undefined && page.save((p) => ({ ...p, schedule: { ...p.schedule, checkInDay: picked } }))}>
       <Text style={[styles.note, { color: color.muted }]}>{t('settings.profile.checkInNote')}</Text>
       <WeekdayRow selected={picked === undefined ? [] : [picked]} onPress={setChosen} />
+      {/* What the chosen day means, in one line (ADR-111 Ek 1 #4). */}
+      {picked === undefined ? null : (
+        <Text style={[styles.note, { color: color.text }]}>{t('settings.profile.checkInMeans', { day: t(`programEditor.weekdayName.${picked}`) })}</Text>
+      )}
     </Page>
   );
 }

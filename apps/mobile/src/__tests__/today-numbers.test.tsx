@@ -139,7 +139,10 @@ describe('the trend is hidden until the server says it is ready (U8)', () => {
 describe('what is not there is said, not zero', () => {
   test('nothing measured (no Apple Health, no phone counter): the goal alone, marked as a goal, no bar, spoken as a goal; a tap opens the walk page', async () => {
     await show({ stepsToday: null });
-    expect(screen.getByTestId('number-steps-badge')).toBeOnTheScreen(); // the goal's own glyph; the words are in the spoken label (word budget)
+    // K1 (ADR-111 Ek 1 #3): the tile says what it is and that nothing was counted, instead of a goal glyph with no words.
+    expect(screen.queryByTestId('number-steps-badge')).toBeNull();
+    expect(screen.getByText(t('thisWeek.numbers.stepsName'))).toBeOnTheScreen();
+    expect(screen.getByText(t('thisWeek.numbers.stepsNoneNote'))).toBeOnTheScreen();
     expect(screen.getByText(t('thisWeek.numbers.stepsNone', { target: '10,000' }))).toBeOnTheScreen();
     expect(screen.queryByText(/^[-–] \//)).toBeNull();
     expect(screen.queryByText(/^0 \//)).toBeNull();

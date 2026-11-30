@@ -398,7 +398,8 @@ describe('about you (K-1062)', () => {
     ]);
     expect(button(rowName('checkIn', t('onboarding.schedule.dayName.MONDAY')))).toBeOnTheScreen();
     await press(rowName('checkIn', t('onboarding.schedule.dayName.MONDAY')));
-    expect(mockPush).toHaveBeenCalledWith({ pathname: '/settings-detail', params: { part: 'checkin' } });
+    // K1 (ADR-111 Ek 1 #4): the check-in day is a short sheet of its own, not a page of empty screen.
+    expect(mockPush).toHaveBeenCalledWith('/check-in-day');
   });
 
   test('the height reads in the user\'s units', async () => {
@@ -581,6 +582,15 @@ describe('about you (K-1062)', () => {
     await act(async () => wheel.props.onAccessibilityAction({ nativeEvent: { actionName: 'increment' } }));
     await press(t('settings.profile.save'));
     expect(put()[0].body).toMatchObject({ heightCm: 183 }); // 6 ft 0 in
+  });
+
+  test('the check-in day: the week in one row, and what the chosen day means in one line (ADR-111 Ek 1 #4)', async () => {
+    await showDetail('checkin');
+    expect(screen.getByTestId('weekday-row')).toBeOnTheScreen();
+    expect(screen.getByText(t('settings.profile.checkInMeans', { day: 'Monday' }))).toBeOnTheScreen();
+    await press(t('programEditor.weekdayName.SATURDAY'));
+    expect(screen.getByText(t('settings.profile.checkInMeans', { day: 'Saturday' }))).toBeOnTheScreen();
+    expect(button(t('settings.profile.save'))).toBeEnabled();
   });
 
   test('the year of birth page: a wheel of the years an adult can be born in; saved as that year', async () => {

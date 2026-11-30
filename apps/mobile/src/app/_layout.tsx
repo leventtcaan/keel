@@ -52,6 +52,7 @@ function AppStack() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="today-change" options={{ presentation: 'formSheet', sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true }} />
         <Stack.Screen name="add-day" options={{ presentation: 'formSheet', sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true }} />
+        <Stack.Screen name="check-in-day" options={{ presentation: 'formSheet', sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true }} />
         <Stack.Screen name="swap" options={{ presentation: 'modal' }} />
         <Stack.Screen name="edit-program" options={pushed} />
         <Stack.Screen name="program-document" options={pushed} />

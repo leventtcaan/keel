@@ -21,6 +21,8 @@ const num = (n: number) => formatNumber(n);
 type TileProps = {
   id: string;
   icon: SFSymbol;
+  /** What the number is, beside its glyph ("Protein", "Steps"): a glyph alone does not say it (ADR-111 Ek 1 #3). */
+  name?: string;
   value: string;
   note?: string | null;
   badge?: SFSymbol;
@@ -35,7 +37,7 @@ type TileProps = {
  * One number of today: its glyph, the number, its bar or (the weight only) the change under it. It sits on the strip's
  * sand ground with no tile of its own (ADR-094 §3: no white box in a group). The whole number is the way to its place.
  */
-function Tile({ id, icon, value, note = null, badge, share = null, label, hint, onPress }: TileProps) {
+function Tile({ id, icon, name, value, note = null, badge, share = null, label, hint, onPress }: TileProps) {
   const { color } = useTheme();
   const noteText =
     note === null ? null : (
@@ -45,10 +47,14 @@ function Tile({ id, icon, value, note = null, badge, share = null, label, hint, 
     );
   // Built outside the JSX children (the raw-text guard reads them).
   const mark = badge === undefined ? null : <Icon name={badge} size="small" tone="muted" testID={`number-${id}-badge`} />;
+  const nameText = name === undefined ? null : <Text style={[styles.name, { color: color.textSecondary }]}>{name}</Text>;
   const bar = share === null ? null : <ProgressBar value={share.value} label={share.label} />;
   const head = (
     <View style={styles.head}>
-      <Icon name={icon} size="small" tone="muted" />
+      <View style={styles.named}>
+        <Icon name={icon} size="small" tone="muted" />
+        {nameText}
+      </View>
       {mark}
     </View>
   );
@@ -90,7 +96,7 @@ export function TodayNumbers({ protein, steps, weight, walk = null, units }: Pro
   if (protein !== null) {
     const [eaten, target] = [num(protein.eaten), num(protein.target)];
     tiles.push(
-      <Tile key="protein" id="protein" icon="p.circle" value={t('thisWeek.numbers.protein', { eaten, target })} label={t('progress.targets.label.protein', { eaten, target })}
+      <Tile key="protein" id="protein" icon="p.circle" name={t('thisWeek.numbers.proteinName')} value={t('thisWeek.numbers.protein', { eaten, target })} label={t('progress.targets.label.protein', { eaten, target })}
         share={protein.target > 0 ? { value: protein.eaten / protein.target, label: t('progress.targets.label.protein', { eaten, target }) } : null}
         hint={t('progress.targets.hint.meal')} onPress={() => router.navigate('/food')} />,
     );
@@ -99,13 +105,13 @@ export function TodayNumbers({ protein, steps, weight, walk = null, units }: Pro
     const target = num(steps.target);
     if (steps.steps === null) {
       tiles.push(
-        <Tile key="steps" id="steps" icon="figure.walk" value={t('thisWeek.numbers.stepsNone', { target })} badge="target" label={t('progress.targets.label.stepsOff', { target })}
+        <Tile key="steps" id="steps" icon="figure.walk" name={t('thisWeek.numbers.stepsName')} value={t('thisWeek.numbers.stepsNone', { target })} note={t('thisWeek.numbers.stepsNoneNote')} label={t('progress.targets.label.stepsOff', { target })}
           hint={t('thisWeek.numbers.stepsHint')} onPress={() => router.push('/walk')} />,
       );
     } else {
       const count = num(steps.steps);
       tiles.push(
-        <Tile key="steps" id="steps" icon="figure.walk" value={t('thisWeek.numbers.steps', { steps: count, target })} label={t('progress.targets.label.steps', { steps: count, target })}
+        <Tile key="steps" id="steps" icon="figure.walk" name={t('thisWeek.numbers.stepsName')} value={t('thisWeek.numbers.steps', { steps: count, target })} label={t('progress.targets.label.steps', { steps: count, target })}
           share={steps.target > 0 ? { value: steps.steps / steps.target, label: t('progress.targets.label.steps', { steps: count, target }) } : null}
           hint={t('thisWeek.numbers.stepsHint')} onPress={() => router.push('/walk')} />,
       );
@@ -173,6 +179,8 @@ const styles = StyleSheet.create({
   walk: { fontSize: tokens.type.label, fontWeight: tokens.weight.semibold, fontVariant: ['tabular-nums'] },
   tile: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, minHeight: tokens.size.touch, paddingVertical: tokens.space.xs, gap: tokens.space.xs },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  named: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.xs, flexShrink: 1 },
+  name: { fontSize: tokens.type.label, fontWeight: tokens.weight.semibold, flexShrink: 1 },
   value: { ...tokens.face.displayBold, fontSize: tokens.type.body, fontVariant: ['tabular-nums'] },
   note: { fontSize: tokens.type.label, fontWeight: tokens.weight.semibold, fontVariant: ['tabular-nums'] },
   weight: {

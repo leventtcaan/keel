@@ -71,19 +71,23 @@ export function DailyTargetsEditor() {
     [changed],
   );
 
-  const send = async (what: What, value: number) => {
+  // A request that throws (no connection) is said as a failure, and the buttons come back: never a busy page that says nothing.
+  const sendSafely = async (request: () => Promise<{ data?: Daily; response: Response }>) => {
     setBusy(true);
+    try {
+      const { data, response } = await request();
+      answered(data, response.status);
+    } catch {
+      setProblem(t('dailyTargets.failed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const send = (what: What, value: number) => {
     setAsking(null);
-    const { data, response } = await api.PUT('/v1/targets', { body: { [BODY[what]]: value } });
-    setBusy(false);
-    answered(data, response.status);
+    return sendSafely(() => api.PUT('/v1/targets', { body: { [BODY[what]]: value } }));
   };
-  const back = async (what: What) => {
-    setBusy(true);
-    const { data, response } = await api.DELETE('/v1/targets/own/{field}', { params: { path: { field: FIELD[what] } } });
-    setBusy(false);
-    answered(data, response.status);
-  };
+  const back = (what: What) => sendSafely(() => api.DELETE('/v1/targets/own/{field}', { params: { path: { field: FIELD[what] } } }));
   const save = (what: What) => {
     const value = whole(text);
     if (value === null) return;
