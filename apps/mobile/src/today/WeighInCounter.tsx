@@ -31,7 +31,8 @@ export function WeighInCounter({ week, today }: Props) {
   return (
     <View testID="weigh-in-counter" style={[styles.frame, { borderTopColor: color.decisionLine }]}>
       <View accessible accessibilityLabel={spoken} style={styles.block}>
-        <View style={styles.row}>
+        {/* At a large text size the count goes under its title rather than past the card's edge (ADR-111 Ek 2). */}
+        <View style={[styles.row, styles.wraps]}>
           <Text style={[styles.title, { color: color.decisionText }]}>{t('thisWeek.counter.title')}</Text>
           <View style={styles.row}>
             <Text style={[styles.number, { color: counter.reached ? color.accentInk : color.decisionText }]}>
@@ -62,7 +63,8 @@ const styles = StyleSheet.create({
   frame: { gap: tokens.space.sm, borderTopWidth: tokens.border.hairline, paddingTop: tokens.space.md, marginTop: tokens.space.sm },
   block: { gap: tokens.space.sm },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.space.xs },
-  title: { fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.semibold },
+  title: { fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.semibold, flexShrink: 1 },
+  wraps: { flexWrap: 'wrap' },
   // Secondary to the call above it (ADR-111 Ek 1 #5).
   number: { ...tokens.face.displayBold, fontSize: tokens.type.body },
   pips: { flexDirection: 'row', gap: tokens.space.xs },
