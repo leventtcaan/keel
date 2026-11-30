@@ -29,6 +29,11 @@ type Props = {
   scroll?: { ref: RefObject<ScrollView | null>; y: MutableRefObject<number> };
   /** A step's line when it depends on the state of its part (today's workout); already translated. Else the step's own copy. */
   lines?: Partial<Record<StepId, string>>;
+  /**
+   * This week is the screen in view. The guide is a layer over the whole window, so opened through a link to another screen (a
+   * notification's tap) it would point at This week's places over that one: it waits, and goes on from its step when back.
+   */
+  active?: boolean;
 };
 
 function measure(target: Target | undefined): Promise<Frame | null> {
@@ -70,7 +75,7 @@ export function GuideOverlay(props: Props) {
   return useGuide().open ? <Walk {...props} /> : null;
 }
 
-function Walk({ targets, scroll, lines }: Props) {
+function Walk({ targets, scroll, lines, active = true }: Props) {
   const guide = useGuide();
   const window = useWindowDimensions();
   const insets = useContext(SafeAreaInsetsContext) ?? { top: 0, bottom: 0 };
@@ -85,6 +90,11 @@ function Walk({ targets, scroll, lines }: Props) {
 
   useEffect(() => {
     const id = ids[at];
+    // Away from This week: nothing drawn, and the part is measured again on return (the screen may have scrolled meanwhile).
+    if (!active) {
+      setRect(null);
+      return;
+    }
     if (id === undefined) return;
     let live = true;
     // Where the tab bar starts: where the bottom inset says.
@@ -120,10 +130,10 @@ function Walk({ targets, scroll, lines }: Props) {
     return () => {
       live = false;
     };
-  }, [ids, at, targets, scroll, window, insets.bottom, insets.top, close]);
+  }, [ids, at, active, targets, scroll, window, insets.bottom, insets.top, close]);
 
   const id = ids[at];
-  if (rect === null || id === undefined) return null;
+  if (!active || rect === null || id === undefined) return null;
   return (
     <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={close}>
       <Pressable

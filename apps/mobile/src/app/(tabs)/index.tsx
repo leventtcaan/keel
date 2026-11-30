@@ -54,12 +54,16 @@ export default function TodayScreen() {
   // would open over that one, pointing at parts nobody can see.
   const loadedRef = useRef(false);
   const focusedRef = useRef(false);
+  // The same as state, for the guide's layer: drawn only while This week is the screen in view (a link may open another over it).
+  const [focused, setFocused] = useState(false);
   useFocusEffect(
     useCallback(() => {
       focusedRef.current = true;
+      setFocused(true);
       if (loadedRef.current) arrive();
       return () => {
         focusedRef.current = false;
+        setFocused(false);
       };
     }, [arrive]),
   );
@@ -210,7 +214,7 @@ export default function TodayScreen() {
           {top}
         </ScrollView>
         {daySheet}
-        <GuideOverlay targets={targets} scroll={scroll} lines={guideLines} />
+        <GuideOverlay targets={targets} scroll={scroll} lines={guideLines} active={focused} />
       </View>
     </SafeAreaView>
   );

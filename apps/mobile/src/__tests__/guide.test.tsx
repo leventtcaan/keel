@@ -192,6 +192,45 @@ test('a part with no size to point at (not drawn) is skipped over', async () => 
   expect(step('tabs')).toBeOnTheScreen();
 });
 
+// Opened through a link to another screen (a notification's tap), the guide was drawn over that screen with This week's places.
+describe('only over This week in view', () => {
+  async function showOn(active: boolean) {
+    const kept = store();
+    const mark = createGuideMark({ kv: kept.kv });
+    const tree = (on: boolean) => (
+      <ThemeProvider>
+        <GuideProvider mark={mark}>
+          <Arrive />
+          <GuideOverlay targets={TARGETS} active={on} />
+        </GuideProvider>
+      </ThemeProvider>
+    );
+    const view = await render(tree(active));
+    await flush();
+    return { ...kept, rerender: async (on: boolean) => { await view.rerender(tree(on)); await flush(); } };
+  }
+
+  test('opened while another screen is over This week, it waits; back on This week it starts', async () => {
+    const { rerender } = await showOn(false);
+    expect(screen.getByTestId('arrive')).toHaveTextContent('open');
+    expect(step('call')).toBeNull();
+    expect(screen.queryByTestId('guide-backdrop')).toBeNull();
+    await rerender(true);
+    expect(step('call')).toBeOnTheScreen();
+  });
+
+  test('left for another screen mid-walk, it is gone there and goes on from the same step on return', async () => {
+    const { rerender } = await showOn(true);
+    await tap(t('guide.next'));
+    expect(step('workout')).toBeOnTheScreen();
+    await rerender(false);
+    expect(step('workout')).toBeNull();
+    expect(screen.queryByTestId('guide-backdrop')).toBeNull();
+    await rerender(true);
+    expect(step('workout')).toBeOnTheScreen();
+  });
+});
+
 describe('where the parts are', () => {
   const window = { width: 400, height: 800 };
 
