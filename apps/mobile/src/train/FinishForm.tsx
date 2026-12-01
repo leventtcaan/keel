@@ -1,14 +1,15 @@
-import { StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
-import { Chip } from '@/components/Chip';
 import { TextField } from '@/components/TextField';
 import { t } from '@/copy';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
 import { workoutParams } from './params';
+import { FormCheck } from './FormCheck';
 import { exerciseName } from './program';
 import type { Move } from './trainData';
 
@@ -35,28 +36,24 @@ type Props = {
  * the default: the question is asked, never assumed against the user.
  */
 export function FinishForm({ moves, named, unclean, onMark, note, onNote, onFinish, onBack, busy, saving = false }: Props) {
+  // The session's note (K-422), there to write on a tap, not a field waiting at every finish (K-1445): open once written in.
+  // Opened by a tap (the keyboard comes with it); a draft kept from before shows its field, no keyboard until touched.
+  const [writing, setWriting] = useState<'tapped' | 'draft' | null>(note !== '' ? 'draft' : null);
   const { color } = useTheme();
+  const noteField = writing !== null ? (
+    <TextField label={t('workout.note.session')} value={note} onChangeText={onNote} maxLength={workoutParams.noteMaxChars} multiline autoFocus={writing === 'tapped'} />
+  ) : (
+    <Pressable accessibilityRole="button" onPress={() => setWriting('tapped')} style={styles.add}>
+      <Text style={[styles.text, styles.link, { color: color.accent }]}>{t('workout.note.sessionAdd')}</Text>
+    </Pressable>
+  );
   return (
     <View testID="finish-form" style={styles.form}>
-      {moves.length === 0 ? null : <Text style={[styles.heading, { color: color.text }]}>{t('workout.form.title')}</Text>}
+      {/* K-1445 (ADR-244): the same one line as on the move's card, per move left before its last set; no question that waits. */}
       {moves.map((id) => (
-        <View key={id} style={styles.move}>
-          <Text style={[styles.text, styles.name, { color: color.text }]}>{exerciseName(id, named)}</Text>
-          <Chip
-            label={t('workout.form.clean')}
-            accessibilityLabel={`${exerciseName(id, named)}: ${t('workout.form.clean')}`}
-            selected={!unclean.has(id)}
-            onPress={() => onMark(id, true)}
-          />
-          <Chip
-            label={t('workout.form.unclean')}
-            accessibilityLabel={`${exerciseName(id, named)}: ${t('workout.form.unclean')}`}
-            selected={unclean.has(id)}
-            onPress={() => onMark(id, false)}
-          />
-        </View>
+        <FormCheck key={id} named name={exerciseName(id, named)} clean={!unclean.has(id)} onMark={(clean) => onMark(id, clean)} />
       ))}
-      <TextField label={t('workout.note.session')} value={note} onChangeText={onNote} maxLength={workoutParams.noteMaxChars} multiline />
+      {noteField}
       <Button label={t(saving ? 'workout.saving' : 'workout.finishNow')} onPress={onFinish} disabled={busy} busy={saving} />
       <Button label={t('workout.keepGoing')} variant="secondary" onPress={onBack} disabled={busy} />
     </View>
@@ -65,8 +62,7 @@ export function FinishForm({ moves, named, unclean, onMark, note, onNote, onFini
 
 const styles = StyleSheet.create({
   form: { gap: tokens.space.md },
-  move: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
-  name: { flex: 1 },
-  heading: { fontSize: tokens.type.heading, fontWeight: tokens.weight.bold },
+  add: { minHeight: tokens.size.touch, justifyContent: 'center', alignSelf: 'flex-start' },
+  link: { textDecorationLine: 'underline' },
   text: { fontSize: tokens.type.body },
 });

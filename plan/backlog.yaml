@@ -8172,3 +8172,18 @@ tasks:
       - "Cihazda müzikle duyulduğu Levent'in 1.0.2 denemesinde"
     tests: ["jest"]
     refs: ["plan/kararlar/ADR-243-dinlenme-sesi-seansta.md"]
+
+  - id: K-1445
+    title: "Sadelik denetimi: bitişte form tek satır, oturum notu dokunuşla; giriş envanteri"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: done
+    depends_on: [K-1440]
+    why: "1.0.2 (1 Ara, Levent): az metin, az soru; seansta yazı yazdırma, yemekte en fazla bir arama"
+    acceptance:
+      - "Envanter ADR-244'te, her girdi için gerekli/varsayılan/tek dokunuş kararı"
+      - "Bitiş: hareket başına 'Form wasn't clean' satırı, not 'Add a note' ile açılır (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-244-sadelik-denetimi.md"]

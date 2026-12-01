@@ -1296,7 +1296,8 @@
       "note": "Formu temiz olmayan hareket, temiz olana kadar bir sonraki sefere aynı ağırlık ve tekrarla kalır.",
       "clean": "Temiz",
       "unclean": "Temiz değil",
-      "notClean": "Form temiz değildi"
+      "notClean": "Form temiz değildi",
+      "notCleanNamed": "{name}: form temiz değildi"
     },
     "previous": "Önceki",
     "previousLabel": "Önceki set, {set}",
@@ -1329,7 +1330,8 @@
     "note": {
       "add": "Not ekle",
       "label": "Bu sete not",
-      "session": "Bu antrenmana not (isteğe bağlı)"
+      "session": "Bu antrenmana not (isteğe bağlı)",
+      "sessionAdd": "Not ekle"
     },
     "add": {
       "open": "Hareket ekle",
