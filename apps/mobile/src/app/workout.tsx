@@ -53,7 +53,7 @@ import { nextInGroup, supersetsInForce } from '@/train/superset';
 import { askFirst } from '@/settings/askFirst';
 import { RestTimer } from '@/train/RestTimer';
 import { CardioDone } from '@/train/CardioDone';
-import { minutesSince } from '@/train/cardioClock';
+import { minutesSince, runKey } from '@/train/cardioClock';
 import { type LiveAction } from '@/train/liveSession';
 import { type SessionNow, SessionLive } from '@/train/SessionLive';
 import { type RestBand, bandFor, recommendedBand } from '@/train/restBand';
@@ -217,6 +217,8 @@ function Session() {
   const [cardioDone, setCardioDone] = useState(false);
   // The cardio's clock (K-1442): when Start was pressed, kept with the day so a killed app finds it again.
   const [cardioStartedAt, setCardioStartedAt] = useState<number | null>(null);
+  // The minutes logged, said with the cardio; the goal it was started for stays what it was (an Undo starts from the goal again).
+  const [cardioLoggedMinutes, setCardioLoggedMinutes] = useState<number | null>(null);
   // What the last step's cardio is (ADR-200 #6): the kind, minutes and talk test picked there; null is the plan's minutes and the kind logged last.
   const [cardioPicked, setCardioPicked] = useState<CardioPick | null>(null);
   // The rows an added move was given past its sets ("One more set"), by move: this screen's only, a session opened again has them as sets done.
@@ -349,8 +351,12 @@ function Session() {
   const sessionDay = startDay !== null && startDay !== localDay(new Date(openedAt)) ? startDay : todayFor(program, data?.kept === true, new Date(openedAt));
   useEffect(() => {
     let live = true;
-    void cardioClock.read(sessionDay).then((at) => {
-      if (live && at !== null) setCardioStartedAt(at);
+    // A cardio under way when the app was killed: its clock, what it was started with, and the step it is on (review of K-1442).
+    void cardioClock.read(sessionDay).then((run) => {
+      if (!live || run === null) return;
+      setCardioStartedAt(run.startedAt);
+      setCardioPicked({ kind: run.kind, minutes: run.minutes, effort: run.effort });
+      setCardioOpen(true);
     });
     return () => {
       live = false;
@@ -639,8 +645,9 @@ function Session() {
       const lengthMs = Math.max(0, end.getTime() - Date.parse(active.startedAt));
       const pausedMs = Math.min(lengthMs, pausedFor(pauseRef.current, end.getTime()));
       await queue.record(finishRecord(active.clientId, newClientId(), end, [...unclean], sessionNote, Math.floor(pausedMs / 1000), taken));
-      // Finished, its pause, skips and swaps are done with (the time paused went with the finish, K-998).
+      // Finished, its pause, skips and swaps are done with (the time paused went with the finish, K-998), and a cardio clock left running.
       void sessionPause.forget().catch(named);
+      void cardioClock.stop();
       void sessionSkips.forget().catch(named);
       void sessionSwaps.forget().catch(named);
       // What was done, against last time (K-406); a workout without a work set has nothing to show.
@@ -689,7 +696,7 @@ function Session() {
       setCardioId(clientId);
       // Saved once: a clientId already on the phone (a try that said it failed) is not saved twice (queue.record).
       await recordCardio(queue, { clientId, day: sessionDay, minutes, kind: cardioPick.kind, effort: cardioPick.effort });
-      if (minutes !== cardioPick.minutes) setCardioPicked({ ...cardioPick, minutes });
+      setCardioLoggedMinutes(minutes);
       setCardioStartedAt(null);
       void cardioClock.stop();
       setCardioDone(true);
@@ -718,6 +725,7 @@ function Session() {
       if (await workoutEdits.forgetUnsent(target)) {
         setCardioId(null);
         setCardioDone(false);
+        setCardioLoggedMinutes(null);
         setProblem((said) => (said?.row === CARDIO ? null : said));
         // Said, not only shown (K-815).
         announce(t('workout.cardio.undoneSaid'));
@@ -739,7 +747,8 @@ function Session() {
     const at = Date.now();
     setUndo(null);
     setCardioStartedAt(at);
-    void cardioClock.start(sessionDay, at, cardioPick.minutes, cardioPick.kind === undefined ? t('workout.cardio.title') : t(`cardio.kind.${cardioPick.kind}`));
+    const run = { startedAt: at, minutes: cardioPick.minutes, kind: cardioPick.kind, effort: cardioPick.effort };
+    void cardioClock.start(sessionDay, run, cardioPick.kind === undefined ? t('workout.cardio.title') : t(`cardio.kind.${cardioPick.kind}`));
   };
   /** Stop: nothing logged, the step as it was before Start. */
   const stopCardio = () => {
@@ -758,8 +767,8 @@ function Session() {
     cardioStatus !== 'done'
       ? null
       : cardioPick.kind === undefined
-        ? t('workout.cardio.loggedSaid', { minutes: cardioPick.minutes })
-        : t('cardio.loggedKind', { kind: t(`cardio.kind.${cardioPick.kind}`), minutes: cardioPick.minutes });
+        ? t('workout.cardio.loggedSaid', { minutes: cardioLoggedMinutes ?? cardioPick.minutes })
+        : t('cardio.loggedKind', { kind: t(`cardio.kind.${cardioPick.kind}`), minutes: cardioLoggedMinutes ?? cardioPick.minutes });
   const cardioUndo = !cardioUndoable ? null : (
     <Pressable accessibilityRole="button" accessibilityLabel={t('workout.cardio.undoLabel')} onPress={() => void undoCardio()} disabled={busy} style={styles.link}>
       <Text style={[styles.text, styles.linkText, { color: color.text }]}>{t('workout.undo')}</Text>
@@ -800,6 +809,7 @@ function Session() {
   const later = () => {
     if (active !== null && pauseRef.current.pausedAt === null) holdPause(toggle(pauseRef.current, new Date().getTime()), active.clientId);
     endRest();
+    void cardioClock.stop(); // a cardio clock does not run on while the session waits (review of K-1442)
     announce(t('workout.ending.laterSaid', { hours: workoutParams.unfinishedSessionCloseHours }));
     router.back();
   };
@@ -829,6 +839,8 @@ function Session() {
       // On the server first once it may be there, with no send meanwhile (setEdits.discard).
       await workoutEdits.discard(active.clientId);
       void sessionPause.forget().catch(named);
+      void cardioClock.stop();
+      setCardioStartedAt(null);
       void sessionSkips.forget().catch(named);
       void sessionSwaps.forget().catch(named);
       endRest();
@@ -1620,7 +1632,7 @@ function Session() {
               endsAt: cardioStartedAt + workoutParams.cardioMinutesMax * 60_000,
               canDone: true,
               canRest: false,
-              doneKey: '',
+              doneKey: runKey({ startedAt: cardioStartedAt }),
             }
       : betweenMoves && restBefore !== null
         ? // The next move's first set, as the page says it (K-1441): what to load while walking over.
@@ -1642,7 +1654,7 @@ function Session() {
   // A press on the lock screen or in the Dynamic Island (K-1441, ADR-241) does what the screen's own button does.
   const onLiveAction = (action: LiveAction, key: string) => {
     // "Set done" logs the set it was drawn for, and only while that set is still the one to do (review: a superset moves on).
-    if (action === 'done' && liveNow?.phase === 'cardio' && !busy) void logCardio();
+    if (action === 'done' && liveNow?.phase === 'cardio' && key === liveNow.doneKey && !busy) void logCardio();
     else if (action === 'done' && liveNow?.phase === 'set' && liveNow.canDone && key === rowKey && !busy) void log();
     else if (action === 'more' && (resting || betweenMoves)) shiftRest(shiftNow.current + workoutParams.restAdjustSeconds);
     else if (action === 'skip' && resting) readyRest();
@@ -1908,7 +1920,11 @@ function Session() {
         {entries.length > 0 && dots}
         <CardioStep
           pick={cardioPick}
-          onPick={setCardioPicked}
+          onPick={(next) => {
+            setCardioPicked(next);
+            // The talk test marked while the clock runs is kept with it.
+            if (cardioStartedAt !== null) void cardioClock.keep(sessionDay, { startedAt: cardioStartedAt, minutes: next.minutes, kind: next.kind, effort: next.effort });
+          }}
           optional={todaySession?.short === true}
           said={cardioSaid}
           count={weekCount(program, sessionDay, cardioLogged)}

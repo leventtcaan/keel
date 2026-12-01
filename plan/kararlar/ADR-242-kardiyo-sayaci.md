@@ -23,6 +23,14 @@ gerekiyordu. Kart da eski stildeydi: yedi chip, dakika, üç konuşma testi sat�
 7. **Apple Health (K-1443, ayrı PR):** saat durduğunda aynı aralıkta Health'te bir kardiyo egzersizi varsa (Apple Watch), süresi öneri
    olarak gösterilir. Bu, Health'ten egzersiz okuma izni ister; o PR'da ayrıca karar.
 
+## Codex incelemesinden
+- Seans bitince, sonraya bırakılınca ya da silinince sayaç ve bildirimi temizlenir; yalnız arka plana almak korur.
+- Saklanan yalnız başlangıç değil, tür, hedef ve konuşma testi; öldürülen uygulama açılınca kardiyo adımı kendiliğinden açılır.
+- Başlat/durdur sırayla: izin beklenirken gelen durdurma bildirim bırakmaz.
+- Log it hedefi bu koşunun anahtarını taşır (`cardio-<başlangıç>`); başka bir an için çizilmiş basış bırakılır.
+- Uygulama öndeyken de hedefte bildirim (afiş + ses) gösterilir; biten kardiyonun gösterilmiş bildirimi listeden kalkar.
+- Konuşma testi saat çalışırken işaretlenebilir; kaydedilen dakika hedefin üstüne yazılmaz (Undo hedefe döner).
+
 ## Sonuç
 - Kişi "Start"a basar, telefonu cebe koyar; 30 dakikada kilit ekranı haber verir, tek dokunuşla kayıt.
 - K1 (ADR'den, gevşetmeyen): kardiyo adımının tek birincil düğmesi Done yerine Start; seçimler Change'in arkasında.

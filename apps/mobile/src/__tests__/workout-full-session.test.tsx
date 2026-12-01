@@ -146,7 +146,7 @@ const mockServices = {
   queue: { record: (outbound: Outbound) => mockRecord(outbound) },
   report: jest.fn(),
   // The rest timer's voice in the background (K-411).
-  cardioClock: { read: jest.fn(async (_day: string): Promise<number | null> => null), start: jest.fn(async (_day: string, _at: number, _minutes: number, _kind: string) => {}), stop: jest.fn(async () => {}) },
+  cardioClock: { read: jest.fn(async (_day: string) => null), start: jest.fn(async () => {}), keep: jest.fn(async () => {}), stop: jest.fn(async () => {}) },
   restAlert: { start: jest.fn(async (_since: number) => {}), stop: jest.fn(async () => {}) },
   // What was skipped in the open session, kept with its workout (K-972).
   sessionSkips: {

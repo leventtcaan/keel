@@ -91,6 +91,8 @@ export function CardioStep({ pick, onPick, optional, said, count, startedAt = nu
       </View>
       <Text style={[styles.small, { color: color.textSecondary }]}>{t('workout.cardio.after')}</Text>
       {running ? <CardioClockFace startedAt={startedAt} minutes={pick.minutes} /> : null}
+      {/* How the talk test went, markable while it runs (review of K-1442; ADR-200 #4): not only before or after. */}
+      {running ? <CardioChoices pick={pick} onChange={onPick} talkLabel={false} minutes={false} kinds={false} /> : null}
       {said === null && !running && !changing ? change : null}
       {said === null && !running && changing ? <CardioChoices pick={pick} onChange={onPick} talkLabel={false} /> : null}
       {said !== null && <InsightLine text={said} />}
