@@ -10,7 +10,7 @@ import { useAppServices } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { findMoves } from '@/train/moves';
-import type { SaveOutcome } from '@/train/OwnMoveForm';
+import type { SaveOutcome } from '@/train/ownAnswers';
 import { OwnMoveQuestions } from '@/train/OwnMoveQuestions';
 import { exerciseName } from '@/train/program';
 import type { Move } from '@/train/trainData';

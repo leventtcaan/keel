@@ -40,7 +40,7 @@ import { moveInsight } from '@/train/insight';
 import { MoveDots } from '@/train/MoveDots';
 import { MoreSheet, type MoreRow } from '@/train/MoreSheet';
 import { MoveThumb } from '@/train/MoveThumb';
-import type { SaveOutcome } from '@/train/OwnMoveForm';
+import type { SaveOutcome } from '@/train/ownAnswers';
 import { OwnMoveQuestions } from '@/train/OwnMoveQuestions';
 import { OwnMoveMusclesAsk } from '@/train/OwnMoveMusclesAsk';
 import type { Region } from '@/train/ownAnswers';

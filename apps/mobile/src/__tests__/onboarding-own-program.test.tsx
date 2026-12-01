@@ -1,7 +1,7 @@
 /**
  * Bringing a program (K-968, ADR-073 #1, Ek 2): #ob-own offers the import, and the import reads the file on this phone
  * into a draft of the program (import/draft.ts). The user sees the draft; a name no catalog move was matched to is
- * picked, made the user's own move (OwnMoveForm) or left out; only their confirmation sends the program (PUT
+ * picked, made the user's own move (OwnMoveQuestions) or left out; only their confirmation sends the program (PUT
  * /v1/program). #ob-review then shows the server's review of it (ADR-073 #2-#3): each suggestion on or off, "Use mine
  * with N changes" applies the ones on, "Keep mine as is" changes nothing. Routes are rendered from the real src/app
  * folder; the services are faked.
@@ -356,7 +356,7 @@ describe('the import: a draft, read on this phone', () => {
     expect(router.getPathname()).toBe('/onboarding/review');
   });
 
-  /** Landmine Press made the user's own move: the engine's questions answered (OwnMoveForm, U1). */
+  /** Landmine Press made the user's own move: the engine's questions answered (OwnMoveQuestions, U1). */
   async function answerOwn() {
     await press(t('import.ownLabel', { file: 'Landmine Press' }));
     // K-1383: its name answers both plain questions; nothing is asked.
