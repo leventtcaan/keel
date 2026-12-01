@@ -19,7 +19,7 @@ Health'ten okunup gönderilmeyenler, yerel bildirimler girmez.
 | Apple veri türü | Amaç | Kimliğe bağlı | İzleme | Envanterden dayanak |
 |---|---|---|---|---|
 | Health & Fitness › Health | App Functionality | Evet | Hayır | Tartı, bel, görünüş, fotoğraf sonucu, aktivite günü, öğün ve tarifler, plan ve kararlar, beyan edilen durum, koç sorularına cevaplar, profil (yaş, boy, cinsiyet, kaçınılan besinler) — HEALTH_DATA rızasıyla |
-| Health & Fitness › Fitness | App Functionality | Evet | Hayır | Antrenman ve set kaydı, program ve geçmişi, salon ekipmanı, kendi hareketleri |
+| Health & Fitness › Fitness | App Functionality | Evet | Hayır | Antrenman ve set kaydı, program ve geçmişi, salon ekipmanı, kendi hareketleri; kardiyo kaydı (Apple Health egzersizinden önerilen süre ve tür kişi kullanırsa, kaynak APPLE_HEALTH; 1.0.2, K-1443) |
 | Identifiers › User ID | App Functionality | Evet | Hayır | Apple'ın bu uygulamaya özgü kullanıcı kimliği (`identity.account`); RevenueCat'e giden opak hesap UUID'si |
 | Usage Data › Product Interaction | App Functionality, Analytics | Evet | Hayır | Günlük kullanım sayaçları (`subscription.daily_use`): koç mesajı ve öğün fotoğrafı analizi sayısı, içerik yok — kota için; ürün olayları (`telemetry.product_event`, ADR-230): kapalı liste, sağlık değeri ve serbest metin yok |
 | Diagnostics › Crash Data | App Functionality | Evet | Hayır | Yakalanan JS hataları (`telemetry.client_error`, ADR-230 #4): tür, temizlenmiş mesaj, yığın satırları |

@@ -171,7 +171,10 @@ const mockServices = {
   report: jest.fn(),
   // The rest timer's voice in the background (K-411).
   restSound: { offered: jest.fn(async () => {}), set: jest.fn(async (_on: boolean) => {}), turnOn: jest.fn(async () => ({ granted: true, canAskAgain: false })) },
-  cardioClock: { read: jest.fn(async (_day: string): Promise<{ startedAt: number; minutes: number; kind: undefined; effort: undefined } | null> => null), start: jest.fn(async (_day: string, _run: object, _kind: string) => {}), keep: jest.fn(async () => {}), stop: jest.fn(async () => {}) },
+  // Apple Health (K-1443): off unless a test turns it on.
+  health: { available: false, readWorkouts: jest.fn(async (_from: Date, _to: Date): Promise<{ start: Date; end: Date; activityType: number }[]> => []), requestWorkouts: jest.fn(async () => {}) },
+  consents: { granted: jest.fn(async (_kind: string) => true) },
+  cardioClock: { read: jest.fn(async (_day: string): Promise<{ startedAt: number; minutes: number; kind: undefined; effort: undefined } | null> => null), start: jest.fn(async (_day: string, _run: object, _kind: string) => {}), keep: jest.fn(async () => {}), stop: jest.fn(async () => {}), workoutsAsked: jest.fn(async () => false), markWorkoutsAsked: jest.fn(async () => {}) },
   restAlert: { start: jest.fn(async (_since: number, _low?: number) => {}), stop: jest.fn(async () => {}) },
   // The rest the timer aims for (K-1214): the recommended band unless a test chooses its own.
   restPreference: { current: () => mockRestChoice, subscribe: () => () => {}, set: jest.fn(async () => {}) },
@@ -4816,6 +4819,67 @@ describe('the last step: cardio (K-973, ADR-074 #3, ADR-075 #6)', () => {
         expect(cardioRecords()).toEqual([{ kind: 'cardio', body: expect.objectContaining({ minutes: 1 }) }]);
       } finally {
         jest.useRealTimers();
+      }
+    });
+
+    // K-1443 (ADR-245): a watch's workout of the same time is offered at Done.
+    test('Health connected: the reason and Continue first, then a workout of the same time offered; Use logs its minutes and kind from Health', async () => {
+      jest.useFakeTimers({ advanceTimers: true });
+      jest.setSystemTime(new Date('2026-09-28T17:30:00Z'));
+      mockServices.health.available = true;
+      try {
+        await show();
+        await toCardio();
+        await fireEvent.press(dock().getByRole('button', { name: t('workout.cardio.startLabel', { minutes: 30 }) }));
+        const start = Date.now();
+        mockServices.health.readWorkouts.mockImplementationOnce(async () => [{ start: new Date(start - 60_000), end: new Date(start + 32 * 60_000), activityType: 13 }]);
+        jest.setSystemTime(start + 20 * 60_000);
+        await act(async () => jest.advanceTimersByTime(1000));
+        await fireEvent.press(dock().getByRole('button', { name: t('workout.cardio.running', { minutes: 20 }) }));
+        const card = within(await screen.findByTestId('cardio-health'));
+        expect(card.getByText(t('workout.cardio.health.askTitle'))).toBeOnTheScreen();
+        expect(cardioRecords()).toEqual([]); // nothing logged while it asks
+        await fireEvent.press(card.getByRole('button', { name: t('workout.cardio.health.askYes') }));
+        await waitFor(() => expect(mockServices.health.requestWorkouts).toHaveBeenCalled());
+        const found = within(await screen.findByTestId('cardio-health'));
+        expect(found.getByText(t('workout.cardio.health.found', { kind: t('cardio.kind.BIKE'), minutes: 33 }))).toBeOnTheScreen();
+        await fireEvent.press(found.getByRole('button', { name: t('workout.cardio.health.use', { minutes: 33 }) }));
+        expect(cardioRecords()).toEqual([{ kind: 'cardio', body: expect.objectContaining({ minutes: 33, kind: 'BIKE', source: 'APPLE_HEALTH' }) }]);
+      } finally {
+        mockServices.health.available = false;
+        jest.useRealTimers();
+      }
+    });
+
+    test('Health connected, already asked, nothing there: Done logs the timed minutes at once', async () => {
+      mockServices.health.available = true;
+      mockServices.cardioClock.workoutsAsked.mockImplementation(async () => true);
+      try {
+        await show();
+        await toCardio();
+        await fireEvent.press(dock().getByRole('button', { name: t('workout.cardio.startLabel', { minutes: 30 }) }));
+        await fireEvent.press(dock().getByRole('button', { name: t('workout.cardio.running', { minutes: 1 }) }));
+        await waitFor(() => expect(cardioRecords()).toEqual([{ kind: 'cardio', body: expect.objectContaining({ minutes: 1, source: 'MANUAL' }) }]));
+        expect(mockServices.health.requestWorkouts).not.toHaveBeenCalled();
+      } finally {
+        mockServices.health.available = false;
+        mockServices.cardioClock.workoutsAsked.mockImplementation(async () => false);
+      }
+    });
+
+    test('Not now logs the timed minutes, and is not asked again', async () => {
+      mockServices.health.available = true;
+      try {
+        await show();
+        await toCardio();
+        await fireEvent.press(dock().getByRole('button', { name: t('workout.cardio.startLabel', { minutes: 30 }) }));
+        await fireEvent.press(dock().getByRole('button', { name: t('workout.cardio.running', { minutes: 1 }) }));
+        await fireEvent.press(within(await screen.findByTestId('cardio-health')).getByRole('button', { name: t('workout.cardio.health.askNo') }));
+        await waitFor(() => expect(cardioRecords()).toEqual([{ kind: 'cardio', body: expect.objectContaining({ source: 'MANUAL' }) }]));
+        expect(mockServices.cardioClock.markWorkoutsAsked).toHaveBeenCalled();
+        expect(mockServices.health.requestWorkouts).not.toHaveBeenCalled();
+      } finally {
+        mockServices.health.available = false;
       }
     });
 

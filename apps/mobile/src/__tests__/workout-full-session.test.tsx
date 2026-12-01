@@ -146,7 +146,10 @@ const mockServices = {
   queue: { record: (outbound: Outbound) => mockRecord(outbound) },
   report: jest.fn(),
   // The rest timer's voice in the background (K-411).
-  cardioClock: { read: jest.fn(async (_day: string) => null), start: jest.fn(async () => {}), keep: jest.fn(async () => {}), stop: jest.fn(async () => {}) },
+  // Apple Health (K-1443): off unless a test turns it on.
+  health: { available: false, readWorkouts: jest.fn(async (_from: Date, _to: Date): Promise<{ start: Date; end: Date; activityType: number }[]> => []), requestWorkouts: jest.fn(async () => {}) },
+  consents: { granted: jest.fn(async (_kind: string) => true) },
+  cardioClock: { read: jest.fn(async (_day: string) => null), start: jest.fn(async () => {}), keep: jest.fn(async () => {}), stop: jest.fn(async () => {}), workoutsAsked: jest.fn(async () => false), markWorkoutsAsked: jest.fn(async () => {}) },
   restAlert: { start: jest.fn(async (_since: number) => {}), stop: jest.fn(async () => {}) },
   // What was skipped in the open session, kept with its workout (K-972).
   sessionSkips: {

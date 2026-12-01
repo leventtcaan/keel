@@ -491,14 +491,15 @@ class PermissionsMatchTheApp(unittest.TestCase):
     def test_sleep_and_active_energy_are_not_read(self):
         # K-1271, ADR-098 #4: neither is asked of Apple Health, so no permission text, no inventory line and no policy
         # sentence about what the app reads may name them (rows already stored are the server's, listed under their tables).
+        # K1 (K-1443, ADR-245, the founder's decision of 2 Dec): cardio workouts are read again, apart, at a timed cardio's end.
         phone = inventory()["phone"]
-        self.assertEqual(sorted(set(phone["health_read"]) & {"SleepAnalysis", "ActiveEnergyBurned", "Workout"}), [])
+        self.assertEqual(sorted(set(phone["health_read"]) & {"SleepAnalysis", "ActiveEnergyBurned"}), [])
         read = next(p for p in phone["permissions"] if p["copy_key"] == "healthRead")
         copy = json.loads(COPY.read_text(encoding="utf-8"))
         for text in (read["what"], copy["permissions"]["healthRead"]):
-            self.assertIsNone(re.search(r"sleep|active energy|workout", text, re.I), text)
+            self.assertIsNone(re.search(r"sleep|active energy", text, re.I), text)
         section = " ".join(_section(PRIVACY.read_text(encoding="utf-8"), "data-apple-health").split())
-        self.assertIsNone(re.search(r"sleep|active energy|reads[^.]*workout|workouts logged in other apps", section, re.I), section)
+        self.assertIsNone(re.search(r"sleep|active energy|workouts logged in other apps", section, re.I), section)
 
     def test_the_copy_has_them(self):
         texts = json.loads(COPY.read_text(encoding="utf-8"))["permissions"]

@@ -55,6 +55,22 @@
       "tag": "urun",
       "source": "plan/kararlar/ADR-074-kardiyo-recetesi.md#Ek 1",
       "note": "The Apple Health workouts that count as cardio done (K-959, ADR-074 #6): the cardio kinds, the steady ones the coaching prescribes (G2 K-33; ADR-074 #2 names cycling, incline walking, elliptical) and the interval ones too, since the log records what happened while the prescription stays low tempo (ADR-074 Ek 1; G2 K-34). HKWorkoutActivityType raw values: 13 cycling, 16 elliptical, 24 hiking, 30 mixed metabolic cardio, 35 rowing, 37 running, 44 stair climbing, 46 swimming, 52 walking, 60 cross-country skiing, 63 HIIT, 64 jump rope, 68 stairs, 69 step training, 70 wheelchair walk pace, 71 wheelchair run pace, 73 mixed cardio, 74 hand cycling. Not counted: strength (50, the app's own sessions), sports and mind-body."
+    },
+    {
+      "key": "health_workout_cardio_kinds",
+      "value": { "13": "BIKE", "16": "CROSS_TRAINER", "24": "WALK_OUTSIDE", "35": "ROWER", "44": "STAIRS", "52": "WALK", "68": "STAIRS", "69": "STAIRS" },
+      "unit": "hk_workout_activity_type_to_cardio_kind",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-245-health-egzersizinden-kardiyo-suresi.md#Karar",
+      "note": "An Apple Health workout's kind as the cardio log names it (K-1443): HKWorkoutActivityType raw values (13 cycling, 16 elliptical, 24 hiking, 35 rowing, 44 stair climbing, 52 walking, 68 stairs, 69 step training) to CardioKind; any other cardio type of health_cardio_workout_types is OTHER. Walking is WALK (Health does not say indoors or out)."
+    },
+    {
+      "key": "health_workout_overlap_margin_minutes",
+      "value": 5,
+      "unit": "minutes",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-245-health-egzersizinden-kardiyo-suresi.md#Karar",
+      "note": "How far before the app's Start a watch's workout may begin and still be this cardio (K-1443): a watch is often started a little before or after the phone; no research number, a margin of tolerance."
     }
   ]
 }

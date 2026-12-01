@@ -1583,7 +1583,7 @@
   "permissions": [
    {
     "copy_key": "healthRead",
-    "what": "Read from Apple Health: steps and body weight",
+    "what": "Read from Apple Health: steps, body weight, and cardio workouts (their start, end and kind, read on the phone at the end of a timed cardio to offer its time; only what the person logs leaves the phone)",
     "policy": "data-apple-health"
    },
    {
@@ -1676,6 +1676,7 @@
      "subscription.trialReminder",
      "train.cardioClock",
      "train.exercises",
+     "train.healthWorkoutsAsked",
      "train.gym",
      "train.history",
      "train.own",
@@ -1710,7 +1711,8 @@
   ],
   "health_read": [
    "StepCount",
-   "BodyMass"
+   "BodyMass",
+   "Workout"
   ],
   "health_write": [
    "Workout",

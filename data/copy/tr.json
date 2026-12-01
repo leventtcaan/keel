@@ -1192,7 +1192,8 @@
       "clockLabel": "Kardiyo, {time} / {minutes} dk",
       "alert": {"title": "{minutes} dk bitti, kaydedeyim mi?", "body": "Kilit ekranında Kaydet'e dokun ya da uygulamayı aç."},
       "liveDetail": "Hedef {minutes} dk · konuşma testi",
-      "logIt": "Kaydet"
+      "logIt": "Kaydet",
+      "health": {"askTitle": "Saatinde de tuttun mu?", "askBody": "Next Call bu kardiyonun süresini Apple Health'ten okuyabilir. Yalnız egzersizler, yalnız bu telefonda; neyin kaydedileceğini sen seçersin.", "askYes": "Devam", "askNo": "Şimdi değil", "found": "Apple Health'te {kind}, {minutes} dk var", "use": "{minutes} dk kullan", "keep": "{minutes} dk kaydet", "foundSaid": "Apple Health'te {kind}, {minutes} dakika var. Onu kullan ya da kendi süreni kaydet."}
     },
     "insight": {
       "up": {
@@ -5851,7 +5852,7 @@
     }
   },
   "permissions": {
-    "healthRead": "Next Call, haftalık kararlarını vermek için adımlarını ve kilonu okur. Kalp verisini, döngü verisini, kullandığın ilaç bilgisini, sağlık kayıtlarını ve konumu asla okumaz.",
+    "healthRead": "Next Call, haftalık kararlarını vermek ve kardiyonu kaydetmek için adımlarını, kilonu ve kardiyo egzersizlerini okur. Kalp verisini, döngü verisini, kullandığın ilaç bilgisini, sağlık kayıtlarını ve konumu asla okumaz.",
     "healthWrite": "Next Call, Apple Health'e yalnızca Ayarlar'da açtığın verileri ekler: bitirdiğin antrenmanlar ve yazdığın tartılar. Başka hiçbir şey yazmaz.",
     "camera": "Yiyecek paketindeki barkodu okumak, gelişim fotoğraflarını çekmek ya da paylaşım çıkartmasının arkasına koyacağın fotoğrafı çekmek için. Gelişim fotoğrafları ve paylaşım çıkartması fotoğrafları bu telefonda kalır. Video ya da ses kaydedilmez.",
     "motion": "Next Call, Apple Health bağlı değilken bugünkü adımlarını hedefinle yan yana göstermek ve adım günlerini değerlendirmek için telefonunun son yedi günde saydığı adımları hareket sensöründen okur. Yalnızca adım sayısını okur; hareketlerini, rotalarını ya da konumunu asla okumaz. Günlük toplamlar diğer sağlık verilerinle birlikte saklanır.",

@@ -57,13 +57,16 @@ test("available: the sheet asks to read exactly the consent's list, and to write
   ]);
 });
 
-test('sleep, active energy and workouts are not read: not asked for, and no way to read them (K-1271, ADR-098 #4)', () => {
+// K1 (K-1443, ADR-245, the founder's decision of 2 Dec): workouts were never read. They are now, apart: not with steps and weight up
+// front, only through their own ask at a timed cardio's end. Sleep and active energy are still not read.
+test('sleep and active energy are not read; workouts are not asked with the rest (K-1271, ADR-098 #4; K-1443)', () => {
   expect(READ_TYPES.filter((type) => /Sleep|ActiveEnergy|Workout/.test(type))).toEqual([]);
   const access = healthKitAccess(
     () => kit(),
     () => false,
   );
-  expect(Object.keys(access).filter((name) => /sleep|energy|workout/i.test(name))).toEqual([]);
+  expect(Object.keys(access).filter((name) => /sleep|energy/i.test(name))).toEqual([]);
+  expect(Object.keys(access).filter((name) => /workout/i.test(name)).sort()).toEqual(['readWorkouts', 'requestWorkouts']);
 });
 
 test('never heart, cycle, medication, clinical or location data (ADR-018 §4)', () => {

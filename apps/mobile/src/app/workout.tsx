@@ -54,6 +54,8 @@ import { askFirst } from '@/settings/askFirst';
 import { RestTimer } from '@/train/RestTimer';
 import { CardioDone } from '@/train/CardioDone';
 import { minutesSince, runKey } from '@/train/cardioClock';
+import { type HealthCardio, healthSuggestion, healthWindow } from '@/train/cardioFromHealth';
+import { bothHealthConsents } from '@/health/consent';
 import { tonesAllowed } from '@/train/restSound';
 import { type LiveAction } from '@/train/liveSession';
 import { type SessionNow, SessionLive } from '@/train/SessionLive';
@@ -256,6 +258,8 @@ function Session() {
   const [cardioStartedAt, setCardioStartedAt] = useState<number | null>(null);
   // The minutes logged, said with the cardio; the goal it was started for stays what it was (an Undo starts from the goal again).
   const [cardioLoggedMinutes, setCardioLoggedMinutes] = useState<number | null>(null);
+  // Apple Health at the cardio's Done (K-1443): its reason asked once, or the workout it has to offer.
+  const [cardioHealth, setCardioHealth] = useState<null | { phase: 'ask' } | ({ phase: 'found' } & HealthCardio)>(null);
   // What the last step's cardio is (ADR-200 #6): the kind, minutes and talk test picked there; null is the plan's minutes and the kind logged last.
   const [cardioPicked, setCardioPicked] = useState<CardioPick | null>(null);
   // The rows an added move was given past its sets ("One more set"), by move: this screen's only, a session opened again has them as sets done.
@@ -722,17 +726,20 @@ function Session() {
   const cardioDue = cardioMinutes !== null && cardioStatus === null;
   const cardioShown = cardioOpen && cardioMinutes !== null;
   const cardioPick: CardioPick = cardioPicked ?? { kind: startingKind(program, records ?? []), minutes: cardioMinutes ?? 0, effort: undefined };
-  const logCardio = async () => {
+  const logCardio = async (fromHealth: HealthCardio | null = null) => {
     if (saving.current || cardioMinutes === null) return;
     saving.current = true;
     setBusy(true);
-    // Timed (K-1442): the minutes gone by, stopped early or past the goal; otherwise the minutes chosen.
-    const minutes = cardioStartedAt === null ? cardioPick.minutes : minutesSince(cardioStartedAt, new Date().getTime());
+    setCardioHealth(null);
+    // Timed (K-1442): the minutes gone by, stopped early or past the goal; otherwise the minutes chosen. From Health (K-1443): its own.
+    const minutes = fromHealth !== null ? fromHealth.minutes : cardioStartedAt === null ? cardioPick.minutes : minutesSince(cardioStartedAt, new Date().getTime());
+    const kind = fromHealth !== null ? fromHealth.kind : cardioPick.kind;
     try {
       const clientId = cardioId ?? newClientId();
       setCardioId(clientId);
       // Saved once: a clientId already on the phone (a try that said it failed) is not saved twice (queue.record).
-      await recordCardio(queue, { clientId, day: sessionDay, minutes, kind: cardioPick.kind, effort: cardioPick.effort });
+      await recordCardio(queue, { clientId, day: sessionDay, minutes, kind, effort: cardioPick.effort, source: fromHealth === null ? 'MANUAL' : 'APPLE_HEALTH' });
+      if (fromHealth !== null) setCardioPicked({ ...cardioPick, kind: fromHealth.kind });
       setCardioLoggedMinutes(minutes);
       setCardioStartedAt(null);
       void cardioClock.stop();
@@ -779,6 +786,33 @@ function Session() {
   };
   // Later today and Skip today send nothing: no catch-up is made (U7, ADR-074 #3); a cardio done later is marked Done on the Train tab (K-1274).
   // A choice is said in the Undo bar, which takes it back (the step is as it was); a Done is said on the step, with its own Undo.
+  /**
+   * Done on a timed cardio (K-1443, ADR-245): where Apple Health is connected, a watch's workout of the same time is offered first.
+   * The reason and Continue come once, then Apple's sheet for workouts alone; after that Health is read at once. Nothing found (or
+   * the same minutes), the cardio is logged as timed.
+   */
+  const doneCardio = async () => {
+    if (cardioStartedAt === null || !services.health.available || !(await bothHealthConsents(services.consents))) return void logCardio();
+    if (!(await cardioClock.workoutsAsked())) return void setCardioHealth({ phase: 'ask' });
+    await lookUpHealth();
+  };
+  const lookUpHealth = async () => {
+    if (cardioStartedAt === null) return void logCardio();
+    const now = new Date().getTime();
+    const { from, to } = healthWindow(cardioStartedAt, now);
+    const workouts = await services.health.readWorkouts(from, to).catch(() => []);
+    const found = healthSuggestion(workouts, cardioStartedAt, now, minutesSince(cardioStartedAt, now));
+    if (found === null) return void logCardio();
+    setCardioHealth({ phase: 'found', ...found });
+    announce(t('workout.cardio.health.foundSaid', { kind: t(`cardio.kind.${found.kind}`), minutes: found.minutes }));
+  };
+  const answerHealthAsk = async (go: boolean) => {
+    void cardioClock.markWorkoutsAsked();
+    setCardioHealth(null);
+    if (!go) return void logCardio();
+    await services.health.requestWorkouts().catch(() => undefined);
+    await lookUpHealth();
+  };
   /** Start (K-1442): the clock counts from now, here and on the lock screen; "done" is set for the goal. */
   const startCardio = () => {
     const at = Date.now();
@@ -1783,7 +1817,7 @@ function Session() {
   const cardioChoices =
     cardioMinutes === null || !cardioPending ? null : cardioRunning ? (
       <>
-        <CardioDone startedAt={cardioStartedAt} onPress={() => void logCardio()} disabled={busy} />
+        <CardioDone startedAt={cardioStartedAt} onPress={() => void doneCardio()} disabled={busy} />
         <Button label={t('workout.cardio.stop')} accessibilityLabel={t('workout.cardio.stopLabel')} variant="secondary" onPress={stopCardio} disabled={busy} />
       </>
     ) : (
@@ -1950,6 +1984,38 @@ function Session() {
       {finishProblem}
     </>
   );
+  // Apple Health at the cardio's Done (K-1443): the reason with Continue, once; or the watch's workout, to use or not. Built outside
+  // the JSX (the raw-text guard reads what is inside it).
+  const asking = cardioHealth?.phase === 'ask';
+  const healthFound = cardioHealth !== null && cardioHealth.phase === 'found' ? cardioHealth : null;
+  const ownMinutes = cardioStartedAt === null ? cardioPick.minutes : minutesSince(cardioStartedAt, new Date().getTime());
+  const healthTitle = asking
+    ? t('workout.cardio.health.askTitle')
+    : healthFound === null
+      ? ''
+      : t('workout.cardio.health.found', { kind: t(`cardio.kind.${healthFound.kind}`), minutes: healthFound.minutes });
+  const healthBody = asking ? <Text style={[styles.small, { color: color.muted }]}>{t('workout.cardio.health.askBody')}</Text> : null;
+  const healthYes = asking ? (
+    <Button label={t('workout.cardio.health.askYes')} size="sm" onPress={() => void answerHealthAsk(true)} disabled={busy} />
+  ) : healthFound === null ? null : (
+    <Button label={t('workout.cardio.health.use', { minutes: healthFound.minutes })} size="sm" onPress={() => void logCardio(healthFound)} disabled={busy} />
+  );
+  const healthNo = asking ? (
+    <Button label={t('workout.cardio.health.askNo')} variant="secondary" size="sm" onPress={() => void answerHealthAsk(false)} disabled={busy} />
+  ) : (
+    <Button label={t('workout.cardio.health.keep', { minutes: ownMinutes })} variant="secondary" size="sm" onPress={() => void logCardio()} disabled={busy} />
+  );
+  const cardioHealthCard =
+    cardioHealth === null ? null : (
+      <View testID="cardio-health" style={[styles.restCard, { backgroundColor: color.surface }]}>
+        <Text style={[styles.text, styles.doneName, { color: color.text }]}>{healthTitle}</Text>
+        {healthBody}
+        <View style={styles.pair}>
+          <View style={styles.grow}>{healthYes}</View>
+          <View style={styles.grow}>{healthNo}</View>
+        </View>
+      </View>
+    );
   // The last step in the session's place (K-973): the moves stay one tap away on their dots.
   const cardioPage =
     cardioMinutes === null ? null : (
@@ -1967,6 +2033,7 @@ function Session() {
           count={weekCount(program, sessionDay, cardioLogged)}
           startedAt={cardioStatus === 'done' ? null : cardioStartedAt}
         />
+        {cardioHealthCard}
         {cardioUndo}
         {cardioProblem}
       </>

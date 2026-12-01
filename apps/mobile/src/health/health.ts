@@ -11,7 +11,14 @@ export type HealthAccess = {
   readWeights(from: Date, to: Date): Promise<HealthWeight[]>;
   /** Steps per calendar day on the phone, Health's own sums (K-404); a day without data is absent. */
   readDailyTotals(from: Date, to: Date): Promise<HealthDayTotals[]>;
+  /** Apple's sheet for workouts alone (K-1443, ADR-245): asked where it is needed, at the end of a timed cardio, after its reason. */
+  requestWorkouts(): Promise<void>;
+  /** The cardio workouts (health_cardio_workout_types) in Apple Health between two moments: when, and Apple's activity type. */
+  readWorkouts(from: Date, to: Date): Promise<HealthWorkout[]>;
 };
+
+/** A workout another app or a watch wrote to Apple Health (K-1443): read on the phone only, to offer its time for the cardio logged. */
+export type HealthWorkout = { start: Date; end: Date; activityType: number };
 
 /** A day's steps as Health sums them (sources not counted twice). Sleep and active energy are not read (K-1271, ADR-098 #4). */
 export type HealthDayTotals = { day: string; steps?: number };
@@ -29,6 +36,12 @@ export const healthUnavailable: HealthAccess = {
     throw new Error('Apple Health is not available in this build');
   },
   readDailyTotals: async () => {
+    throw new Error('Apple Health is not available in this build');
+  },
+  requestWorkouts: async () => {
+    throw new Error('Apple Health is not available in this build');
+  },
+  readWorkouts: async () => {
     throw new Error('Apple Health is not available in this build');
   },
 };
