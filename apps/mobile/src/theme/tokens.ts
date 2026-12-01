@@ -125,6 +125,7 @@ export const tokens = {
     /** A choice the person picks: onboarding answers, option cards. */
     option: 16,
     chip: 8,
+    check: 6,
     track: 3,
   },
   space: {
@@ -241,6 +242,8 @@ export const tokens = {
     control: 50,
     /** Apple's minimum touch target (ADR-070 #6). */
     touch: 44,
+    /** A tick box beside a line (K-1440: "Form wasn't clean"). */
+    check: 24,
     /** The screen's one primary button: a 52 pt pill (ADR-094 §3). */
     primaryButton: 52,
     /** A field for a few sentences (Send feedback, ADR-230 #5): about five lines of body text before it grows. */

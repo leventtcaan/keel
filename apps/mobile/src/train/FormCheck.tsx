@@ -1,7 +1,6 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Text';
-import { Chip } from '@/components/Chip';
 import { t } from '@/copy';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -14,30 +13,31 @@ type Props = {
 };
 
 /**
- * A move's form, asked on its card once its last set is done (9b; ADR-094 Ek 2 › Uygulama #5), while the move is fresh: clean is picked,
- * so the way on (Next, in the dock) is one tap as before; a move whose form was not clean keeps its weight and reps next time (G6 K-31,
- * K-217). The question is asked, never assumed against the person.
+ * A move's form, once its last set is done (9b; K-1440, ADR-240): one quiet line, never a question that waits. Clean is what the
+ * engine assumes, so only the other answer is a tap: "Form wasn't clean", a box ticked and unticked by the same tap. A move whose
+ * form was not clean keeps its weight and reps next time (G6 K-31, K-217); dropping the line would take that away from the person.
  */
 export function FormCheck({ name, clean, onMark }: Props) {
   const { color } = useTheme();
+  const mark = clean ? null : <Text style={[styles.mark, { color: color.onAccent }]}>{t('workout.doneMark')}</Text>;
   return (
-    <View testID="form-check" accessibilityHint={t('workout.form.note')} style={[styles.box, { backgroundColor: color.surface }]}>
-      <Text style={[styles.title, { color: color.text }]}>{t('workout.form.title')}</Text>
-      <View style={styles.choices}>
-        <View style={styles.grow}>
-          <Chip touch label={t('workout.form.clean')} accessibilityLabel={`${name}: ${t('workout.form.clean')}`} selected={clean} onPress={() => onMark(true)} />
-        </View>
-        <View style={styles.grow}>
-          <Chip touch label={t('workout.form.unclean')} accessibilityLabel={`${name}: ${t('workout.form.unclean')}`} selected={!clean} onPress={() => onMark(false)} />
-        </View>
-      </View>
-    </View>
+    <Pressable
+      testID="form-check"
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: !clean }}
+      accessibilityLabel={`${name}: ${t('workout.form.notClean')}`}
+      accessibilityHint={t('workout.form.note')}
+      onPress={() => onMark(!clean)}
+      style={styles.row}>
+      <View style={[styles.box, { borderColor: clean ? color.edge : color.accent, backgroundColor: clean ? 'transparent' : color.accent }]}>{mark}</View>
+      <Text style={[styles.label, { color: color.muted }]}>{t('workout.form.notClean')}</Text>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  box: { gap: tokens.space.sm, padding: tokens.space.md, borderRadius: tokens.radius.card },
-  title: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
-  choices: { flexDirection: 'row', gap: tokens.space.sm },
-  grow: { flex: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, minHeight: tokens.size.touch, paddingHorizontal: tokens.space.xs },
+  box: { width: tokens.size.check, height: tokens.size.check, borderRadius: tokens.radius.check, borderWidth: tokens.border.selected, alignItems: 'center', justifyContent: 'center' },
+  mark: { fontSize: tokens.type.label, fontWeight: tokens.weight.bold },
+  label: { fontSize: tokens.type.body },
 });

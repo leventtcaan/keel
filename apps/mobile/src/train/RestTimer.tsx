@@ -68,14 +68,15 @@ type Props = {
   /** The change already made to this rest, when the screen keeps it (the rest outlives the timer drawn for it); the timer's own otherwise. */
   shift?: number;
   /**
-   * The rest between two moves (K-1370, ADR-170): one line over the dock's Next instead of the dial, titled with the move it is
-   * before (already translated), so the move just done keeps its card (its sets, its form question, Up next). It counts and is
-   * felt the same; Next is the way past it, as Ready is for the dial.
+   * The rest between two moves (K-1370, ADR-170; K-1440, ADR-240): the dial with a title, the move it is before (already
+   * translated). It is the page's main thing, as between sets; it counts and is felt the same; Next is the way past it.
    */
   between?: string;
+  /** With `between`: one line over the dock's Next (the move done's card is open to edit a set), not the dial. */
+  compact?: boolean;
 };
 
-export function RestTimer({ since, band, onAdjust, shift, between, warn = null }: Props) {
+export function RestTimer({ since, band, onAdjust, shift, between, compact = false, warn = null }: Props) {
   const { color } = useTheme();
   const [now, setNow] = useState(() => Date.now());
   // The change the user made to this rest, in seconds: a new rest starts from the band again.
@@ -157,7 +158,15 @@ export function RestTimer({ since, band, onAdjust, shift, between, warn = null }
         {t('workout.rest.suggested', { band: bandText(band.low + change, band.high + change) })}
       </Text>
     ) : null;
-  if (between !== undefined)
+  const dial = (
+    <View style={styles.dial}>
+      <RestArc share={length <= 0 ? 0 : Math.max(0, left) / length} />
+      <Text style={[styles.time, { color: over ? color.accent : color.text }]}>{time}</Text>
+    </View>
+  );
+  // The rest between two moves (K-1440, ADR-240): the same dial as between sets, the page's one big thing, titled with the move it is
+  // before. The whole of it is the adjustable element (a screen reader swipes it; a press and hold opens the 15 s sheet).
+  if (between !== undefined && compact)
     return (
       <Pressable
         testID="rest-between"
@@ -175,6 +184,29 @@ export function RestTimer({ since, band, onAdjust, shift, between, warn = null }
           {line}
         </View>
         <Text style={[styles.betweenTime, { color: over ? color.accent : color.text }]}>{time}</Text>
+        {sheet}
+      </Pressable>
+    );
+  if (between !== undefined)
+    return (
+      <Pressable
+        testID="rest-between"
+        accessibilityRole="adjustable"
+        accessibilityLabel={between}
+        accessibilityValue={{ text: lineText === null ? time : `${time}, ${lineText}` }}
+        accessibilityHint={t('workout.rest.adjustHint')}
+        accessibilityActions={ACTIONS}
+        onAccessibilityAction={spoken}
+        onLongPress={() => setAdjusting(true)}
+        delayLongPress={400}
+        style={styles.rest}>
+        <Text style={[styles.label, { color: color.text }]}>{between}</Text>
+        {dial}
+        {line}
+        <View testID="rest-steps" style={styles.line}>
+          {step15(-step, 'less')}
+          {step15(step, 'more')}
+        </View>
         {sheet}
       </Pressable>
     );
