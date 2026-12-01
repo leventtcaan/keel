@@ -40,12 +40,27 @@ export type SessionLiveProps = {
   restWord: string;
   /** Said once the activity is out of date (the app killed and the rest long over). */
   stale: string;
+  /**
+   * The buttons (K-1441, ADR-241): "Set done" while a set with a known load is to do; "Skip rest" and "+15 s" while a rest counts.
+   * Pressed on the lock screen, the system runs the press in the app's process (a `LiveActivityIntent`), and the session screen does
+   * what its own buttons do (`onAction`). Off, the button is not drawn.
+   */
+  canDone: boolean;
+  canRest: boolean;
+  doneWord: string;
+  skipWord: string;
+  moreWord: string;
   /** The rest, for its clock: began and ends (the band's low end, moved by -15 / +15). Zero outside a rest. */
   since: number;
   endsAt: number;
   light: LiveColors;
   dark: LiveColors;
 };
+
+/** What a button on the lock screen or in the Dynamic Island asks for (its `target`). */
+export type LiveAction = 'done' | 'skip' | 'more';
+const ACTIONS: readonly string[] = ['done', 'skip', 'more'];
+const SOURCE = 'KeelSession';
 
 let loaded: Factory | null | undefined;
 let current: Activity | null = null;
@@ -103,6 +118,24 @@ export const liveSession = {
     } catch {
       current = null; // Nothing to show; the session on the screen is the same.
       shown = null;
+    }
+  },
+  /**
+   * A button pressed on the activity (K-1441): `handler` gets what it asks for while the screen holds it. The press reaches JS
+   * only while the app's process is alive (the system wakes a suspended one for it); a killed app's first run does not see it,
+   * and the activity says it is out of date. Returns the way to stop listening.
+   */
+  onAction(handler: (action: LiveAction) => void): () => void {
+    try {
+      if (native() === null) return () => undefined;
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const widgets = require('expo-widgets') as typeof import('expo-widgets');
+      const subscription = widgets.addUserInteractionListener((event) => {
+        if (event.source === SOURCE && ACTIONS.includes(event.target)) handler(event.target as LiveAction);
+      });
+      return () => subscription.remove();
+    } catch {
+      return () => undefined;
     }
   },
   /** The session is over or left (Finish, Later, discarded, signed out): every activity of it goes at once. */

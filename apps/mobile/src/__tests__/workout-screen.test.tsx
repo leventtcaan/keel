@@ -217,10 +217,24 @@ const mockServices = {
 };
 jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices, useUnits: () => mockUnits, useRestChoice: () => mockRestChoice, useRestSound: () => mockRestSound }));
 // The session on the lock screen (K-1390): the native side is the port's; the screen is checked by what it tells the port.
-type MockLive = { phase: string; move: string; detail: string; count: string; then: string; since: number; endsAt: number };
-const mockLive = { show: jest.fn((_props: MockLive) => {}), stop: jest.fn(() => {}) };
+type MockLive = { phase: string; move: string; detail: string; count: string; then: string; since: number; endsAt: number; canDone: boolean; canRest: boolean };
+const mockLive = {
+  show: jest.fn((_props: MockLive) => {}),
+  stop: jest.fn(() => {}),
+  // The lock screen's buttons (K-1441): the handler the screen gives, to press as the system would.
+  handler: null as ((action: 'done' | 'skip' | 'more') => void) | null,
+};
 jest.mock('@/train/liveSession', () => ({
-  liveSession: { show: (props: MockLive) => mockLive.show(props), stop: () => mockLive.stop() },
+  liveSession: {
+    show: (props: MockLive) => mockLive.show(props),
+    stop: () => mockLive.stop(),
+    onAction: (handler: (action: 'done' | 'skip' | 'more') => void) => {
+      mockLive.handler = handler;
+      return () => {
+        mockLive.handler = null;
+      };
+    },
+  },
 }));
 const lastLive = () => mockLive.show.mock.calls[mockLive.show.mock.calls.length - 1]?.[0];
 
@@ -6066,13 +6080,16 @@ describe('the session on the lock screen and the Dynamic Island (K-1390)', () =>
     expect(mockLive.show).not.toHaveBeenCalled();
   });
 
-  test('the session screen opens the activity on its move: the name, which set, the move after it, and no clock', async () => {
+  // K1 (K-1441, ADR-241): the detail was "Set 1 of 3"; it now carries the set's target too, what "Set done" logs.
+  test('the session screen opens the activity on its move: the name, which set and its target, the move after it, and no clock', async () => {
     await show();
     await screen.findByText(t('workout.log', { number: 1 }));
     expect(lastLive()).toMatchObject({
       phase: 'set',
       move: t('exercises.bench_press.name'),
-      detail: t('workout.setOf', { number: 1, count: 3 }),
+      detail: expect.stringMatching(new RegExp(`^${t('workout.setOf', { number: 1, count: 3 })} · [\\d.]+ kg × \\d+$`)),
+      canDone: true,
+      canRest: false,
       count: t('workout.live.count', { number: 1, count: 3 }),
       then: t('workout.live.then', { name: t('exercises.one_arm_dumbbell_row.name') }),
       since: 0,
@@ -6111,8 +6128,50 @@ describe('the session on the lock screen and the Dynamic Island (K-1390)', () =>
     await fireEvent.press(await toSet(t('workout.log', { number: 3 })));
     await screen.findByRole('button', { name: /^Next: / });
     const row = t('exercises.one_arm_dumbbell_row.name');
-    expect(lastLive()).toMatchObject({ phase: 'rest', move: row, detail: t('workout.rest.between', { name: row }) });
+    // K1 (K-1441): the detail was "Rest before One-arm row"; it is now that move's first set, as the rest's page says it.
+    expect(lastLive()).toMatchObject({ phase: 'rest', move: row, detail: screen.getByTestId('rest-before-set').props.children, canRest: true });
     expect(lastLive().endsAt - lastLive().since).toBe(workoutParams.restSecondsMin * 1000);
+  });
+
+  // K-1441 (ADR-241): the session run from the lock screen; each press does what the screen's own button does.
+  test('"Set done" on the lock screen logs the set under way, as Log set does, and the rest begins', async () => {
+    await show();
+    await screen.findByText(t('workout.log', { number: 1 }));
+    await act(async () => mockLive.handler?.('done'));
+    expect(await screen.findByTestId('rest')).toBeOnTheScreen();
+    expect(sets()).toHaveLength(1);
+    expect(lastLive()).toMatchObject({ phase: 'rest', canDone: false, canRest: true });
+  });
+
+  test('"+15 s" moves the rest; "Skip rest" ends it as Ready does', async () => {
+    await show();
+    await logFirst();
+    await screen.findByTestId('rest');
+    const before = lastLive().endsAt;
+    await act(async () => mockLive.handler?.('more'));
+    expect(lastLive().endsAt).toBe(before + workoutParams.restAdjustSeconds * 1000);
+    await act(async () => mockLive.handler?.('skip'));
+    expect(screen.queryByTestId('rest')).toBeNull();
+    expect(await screen.findByText(t('workout.log', { number: 2 }))).toBeOnTheScreen();
+  });
+
+  test('"Skip rest" between two moves goes on to the next move, as Next does', async () => {
+    await show();
+    await logFirst();
+    await fireEvent.press(await toSet(t('workout.log', { number: 2 })));
+    await fireEvent.press(await toSet(t('workout.log', { number: 3 })));
+    await screen.findByTestId('rest-between');
+    await act(async () => mockLive.handler?.('skip'));
+    expect(screen.queryByTestId('rest-between')).toBeNull();
+    expect(lastLive()).toMatchObject({ phase: 'set', move: t('exercises.one_arm_dumbbell_row.name') });
+  });
+
+  test('a press that is not for the moment does nothing: "Set done" during a rest logs no set', async () => {
+    await show();
+    await logFirst();
+    await screen.findByTestId('rest');
+    await act(async () => mockLive.handler?.('done'));
+    expect(sets()).toHaveLength(1);
   });
 
   test('a pause says so and has no clock', async () => {

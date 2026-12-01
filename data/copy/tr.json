@@ -1059,7 +1059,11 @@
     "live": {
       "count": "{number}/{count}",
       "then": "Sonra {name}",
-      "stale": "Devam etmek için uygulamayı aç"
+      "stale": "Devam etmek için uygulamayı aç",
+      "done": "Set bitti",
+      "skip": "Dinlenmeyi geç",
+      "more": "+{seconds} sn",
+      "setDetail": "Set {number}/{count} · {set}"
     },
     "progress": "{done} / {count} hareket",
     "targetRir": "Hedef: 0-{max}",

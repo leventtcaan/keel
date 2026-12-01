@@ -8109,3 +8109,19 @@ tasks:
       - "Biten hareketin noktası setleri açar, dinlenme Next'in üstünde sürer (test); simülatör önce/sonra karesi"
     tests: ["jest", "simülatör"]
     refs: ["plan/kararlar/ADR-240-hareketler-arasi-dinlenme-sayfasi.md"]
+
+  - id: K-1441
+    title: "Kilit ekranından seans: set hedefi, sıradaki set, Set done / Skip rest / +15 s düğmeleri"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: done
+    depends_on: [K-1390, K-1440]
+    why: "1.0.2 salon bulgusu (1 Ara): kilit ekranında yalnız set sayısı vardı, Levent telefonu açmak zorundaydı"
+    acceptance:
+      - "Set: 'Set N of M · ağırlık × tekrar' ve Set done; dinlenme: saat, sıradaki set, Skip rest ve +15 s (test)"
+      - "Düğme ekranın kendi işlevini yapar: log, Ready, Next, +15 (test); dinlenmede Set done bir şey kaydetmez (test)"
+      - "Native modülsüz derleme açılır (test); kilit ekranı ve Dynamic Island karesi yeni derlemede"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-241-kilit-ekranindan-seans.md", "plan/kararlar/ADR-190-seans-live-activity.md"]

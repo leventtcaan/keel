@@ -880,7 +880,11 @@
     "live": {
       "count": "{number}/{count}",
       "then": "Then {name}",
-      "stale": "Open the app to carry on"
+      "stale": "Open the app to carry on",
+      "done": "Set done",
+      "skip": "Skip rest",
+      "more": "+{seconds} s",
+      "setDetail": "Set {number} of {count} · {set}"
     },
     "progress": "{done} of {count} moves",
     "targetRir": "Aim for 0-{max}",

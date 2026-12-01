@@ -10,8 +10,8 @@
  * Dynamic Island is always black, so it takes the dark side's colours. Out of date (killed, the rest long over), it says so
  * instead of a clock it can no longer vouch for.
  */
-import { HStack, Spacer, Text, VStack } from '@expo/ui/swift-ui';
-import { activityBackgroundTint, font, foregroundStyle, frame, lineLimit, monospacedDigit, padding } from '@expo/ui/swift-ui/modifiers';
+import { Button, HStack, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import { activityBackgroundTint, buttonStyle, controlSize, font, foregroundStyle, frame, lineLimit, monospacedDigit, padding, tint } from '@expo/ui/swift-ui/modifiers';
 import { createLiveActivity } from 'expo-widgets';
 
 import type { SessionLiveProps } from './liveSession';
@@ -47,6 +47,27 @@ export const sessionActivity = createLiveActivity<SessionLiveProps>('KeelSession
   );
   const trailing = (size: number, colors: typeof side, width?: number) =>
     resting ? clock(size, colors.progress, width) : props.count === '' ? name(colors.action) : count(size, colors.action);
+  // The session run from the lock screen (K-1441, ADR-241): one wide button for the set, two for the rest. Each press runs in the
+  // app's process (`LiveActivityIntent`), which does what the screen's own button does. Not drawn once out of date or paused.
+  const buttons = (colors: typeof side) => {
+    if (stale) return null;
+    if (resting && props.canRest)
+      return (
+        <HStack spacing={8}>
+          <Button target="skip" label={props.skipWord} modifiers={[buttonStyle('borderedProminent'), controlSize('large'), tint(colors.action), frame({ maxWidth: 400 })]} />
+          <Button target="more" label={props.moreWord} modifiers={[buttonStyle('bordered'), controlSize('large'), tint(colors.action)]} />
+        </HStack>
+      );
+    if (props.phase === 'set' && props.canDone)
+      return <Button target="done" label={props.doneWord} modifiers={[buttonStyle('borderedProminent'), controlSize('large'), tint(colors.action), frame({ maxWidth: 400 })]} />;
+    return null;
+  };
+  const islandBottom = (
+    <VStack alignment="leading" spacing={6}>
+      {props.then === '' ? null : <Text modifiers={[font({ size: 13 }), foregroundStyle(island.muted), lineLimit(1)]}>{props.then}</Text>}
+      {buttons(island)}
+    </VStack>
+  );
   return {
     banner: (
       <VStack alignment="leading" spacing={6} modifiers={[padding({ all: 16 }), activityBackgroundTint(side.ground)]}>
@@ -56,6 +77,7 @@ export const sessionActivity = createLiveActivity<SessionLiveProps>('KeelSession
           {trailing(34, side)}
         </HStack>
         {then}
+        {buttons(side)}
       </VStack>
     ),
     compactLeading: resting ? (
@@ -67,7 +89,6 @@ export const sessionActivity = createLiveActivity<SessionLiveProps>('KeelSession
     minimal: resting ? clock(11, island.progress, 36) : count(11, island.action),
     expandedLeading: <VStack modifiers={[padding({ leading: 4 })]}>{lines(island)}</VStack>,
     expandedTrailing: trailing(26, island, 80),
-    expandedBottom:
-      props.then === '' ? undefined : <Text modifiers={[font({ size: 13 }), foregroundStyle(island.muted), lineLimit(1)]}>{props.then}</Text>,
+    expandedBottom: islandBottom,
   };
 });

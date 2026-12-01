@@ -18,6 +18,11 @@ const set: SessionLiveProps = {
   stale: 'Open the app to carry on',
   since: 0,
   endsAt: 0,
+  canDone: true,
+  canRest: false,
+  doneWord: 'Set done',
+  skipWord: 'Skip rest',
+  moreWord: '+15 s',
   light: colors,
   dark: colors,
 };
