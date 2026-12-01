@@ -1,7 +1,7 @@
 # Exercise catalog, 1.0.2 additions (K-1380, ADR-180). Muscles, main first, as the source lists them: https://github.com/yuhonas/free-exercise-db (exercises/One-Arm_Kettlebell_Swings)
 # (Unlicense), mapped to data/muscles.yaml. Name and search aliases: data/copy/en.json and tr.json › exercises.kettlebell_swing.
 # No clips, form image or cues yet: the move screen says the general tips (demo.ts tipsFor). offered: false: found by search and
-# matched in imports, logged, counted and progressed like any move; the engine does not offer it on its own (ADR-180 #1).
+# matched in imports, logged, counted and progressed like any move; offered as a swap (ADR-180 Ek 1), not by the program review's top-up (ADR-180 #1).
 id: kettlebell_swing
 kind: compound
 muscles: [hamstrings, glutes]
@@ -11,6 +11,8 @@ equipment: dumbbell
 unilateral: false
 setup: []
 offered: false
+# Not offered as a swap (K-1447): a kettlebell's load would be rounded on the gym's dumbbell rack, which may have no such bell.
+swap: false
 clips:
   first_rep: clips/kettlebell_swing/first-rep.mp4
   last_rep: clips/kettlebell_swing/last-rep.mp4

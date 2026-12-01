@@ -19,6 +19,7 @@ export const subscriptionParams = {
   /** The header the phone lists its features in, and the token for a locked call (K-1202); the server reads the same from quota.yaml. */
   clientFeaturesHeader: param<string>('client_features_header'),
   lockedCallsToken: param<string>('locked_calls_feature_token'),
+  moves102Token: param<string>('moves_102_feature_token'),
   /** From this many meals typed by hand in a day, a photo or text is suggested, while the AI is on (ADR-091 #1). */
   photoSuggestionAfterManualMeals: param<number>('photo_suggestion_after_manual_meals'),
 };

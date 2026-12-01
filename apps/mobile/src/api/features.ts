@@ -8,4 +8,9 @@ import { subscriptionParams } from '@/subscription/params';
 export const clientFeatures = {
   header: subscriptionParams.clientFeaturesHeader,
   lockedCalls: subscriptionParams.lockedCallsToken,
+  /** The 1.0.2 catalog additions' names are in this build (K-1447, ADR-180 Ek 1): they may be offered as swaps. */
+  moves102: subscriptionParams.moves102Token,
 };
+
+/** The header's value: every feature this phone shows, comma separated. */
+export const clientFeaturesValue = [clientFeatures.lockedCalls, clientFeatures.moves102].join(',');

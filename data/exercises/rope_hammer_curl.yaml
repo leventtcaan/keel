@@ -3,7 +3,7 @@
 # The source names the biceps first; forearms lead here as for the hammer curl (Güray G1 K-67: a neutral grip trains the
 # brachialis and forearm, not the biceps).
 # No clips, form image or cues yet: the move screen says the general tips (demo.ts tipsFor). offered: false: found by search and
-# matched in imports, logged, counted and progressed like any move; the engine does not offer it on its own (ADR-180 #1).
+# matched in imports, logged, counted and progressed like any move; offered as a swap (ADR-180 Ek 1), not by the program review's top-up (ADR-180 #1).
 id: rope_hammer_curl
 kind: isolation
 muscles: [forearms, biceps]

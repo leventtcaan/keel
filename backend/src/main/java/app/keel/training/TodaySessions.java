@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -121,7 +122,7 @@ class TodaySessions {
         if (scope == Scope.TODAY) {
             // The session as it is today: each planned move, or the one swapped in for it earlier today.
             List<String> inSession = planned.stream().map(move -> change.swaps().getOrDefault(move, move)).toList();
-            if (!to.equals(exerciseId) && !SwapOptions.of(exerciseId, inSession, catalog, gyms.current(account)).contains(to)) {
+            if (!to.equals(exerciseId) && !SwapOptions.of(exerciseId, inSession, catalog, Optional.empty()).contains(to)) {
                 throw new ApiException(ErrorCode.VALIDATION_FAILED);
             }
             requireToday(TodayChanges.week(program.days(), monday, kept, shortMoves), programDayId, today);
@@ -129,7 +130,9 @@ class TodaySessions {
             changes.put(account, programDayId, monday, change.swapped(exerciseId, to));
             return program;
         }
-        if (!SwapOptions.of(exerciseId, planned, catalog, gyms.current(account)).contains(to)) {
+        // Checked against every swap, the gym aside: what the gym says it has not got is only not offered (ADR-032), and taking a
+        // swap back (Undo sends the old move as a new swap) must not be refused by it (Codex review of K-1447).
+        if (!SwapOptions.of(exerciseId, planned, catalog, Optional.empty()).contains(to)) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED);
         }
         List<ProgramStore.Day> days = program.days().stream().map(other -> !other.id().equals(programDayId) ? other

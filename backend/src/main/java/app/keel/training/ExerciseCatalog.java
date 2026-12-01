@@ -54,13 +54,17 @@ public final class ExerciseCatalog {
 
     private final Map<String, Exercise> byId;
     private final Set<String> unoffered;
+    /** Moves never offered as a swap (`swap: false`): a load the gym's equipment cannot round yet (kettlebells, K-1447). */
+    private final Set<String> noSwap;
     private final Map<String, Region> regions;
     private final Set<String> arms;
     private final List<Set<String>> swapGroups;
 
-    private ExerciseCatalog(Map<String, Exercise> byId, Set<String> unoffered, Map<String, Region> regions, Set<String> arms, List<Set<String>> swapGroups) {
+    private ExerciseCatalog(Map<String, Exercise> byId, Set<String> unoffered, Set<String> noSwap, Map<String, Region> regions, Set<String> arms,
+            List<Set<String>> swapGroups) {
         this.byId = byId;
         this.unoffered = unoffered;
+        this.noSwap = noSwap;
         this.regions = regions;
         this.arms = arms;
         this.swapGroups = swapGroups;
@@ -68,7 +72,7 @@ public final class ExerciseCatalog {
 
     /** The catalog from its files (file name → parsed YAML); IllegalArgumentException naming the first problem. */
     // Every field a move file may have; anything else is a typo that would silently drop data (K-210 review).
-    private static final Set<String> FIELDS = Set.of("id", "kind", "muscles", "alternatives", "load", "equipment", "unilateral", "setup", "clips", "review", "image", "image_review", "loop", "loop_review", "offered");
+    private static final Set<String> FIELDS = Set.of("id", "kind", "muscles", "alternatives", "load", "equipment", "unilateral", "setup", "clips", "review", "image", "image_review", "loop", "loop_review", "offered", "swap");
 
     /** Whether data/muscles.yaml names it: what a user's own move may name (ADR-180 #5). */
     public boolean isMuscle(String muscle) {
@@ -108,6 +112,7 @@ public final class ExerciseCatalog {
         }
         List<Exercise> moves = new ArrayList<>();
         Set<String> unoffered = new java.util.HashSet<>();
+        Set<String> noSwap = new java.util.HashSet<>();
         filesByName.forEach((file, document) -> {
             Map<String, Object> move = (Map<String, Object>) document;
             Set<String> unknown = new java.util.TreeSet<>(move.keySet());
@@ -140,6 +145,10 @@ public final class ExerciseCatalog {
             require(!alternatives.contains(id), file + ": a move is not its own alternative");
             require(move.get("unilateral") instanceof Boolean, file + ": unilateral is true or false");
             require(!move.containsKey("offered") || move.get("offered") instanceof Boolean, file + ": offered is true or false");
+            require(!move.containsKey("swap") || move.get("swap") instanceof Boolean, file + ": swap is true or false");
+            if (Boolean.FALSE.equals(move.get("swap"))) {
+                noSwap.add(id);
+            }
             if (Boolean.FALSE.equals(move.get("offered"))) {
                 unoffered.add(id);
             }
@@ -158,7 +167,7 @@ public final class ExerciseCatalog {
                 require(byId.containsKey(alternative), move.id() + ": alternative " + alternative + " is not in the catalog");
             }
         }
-        return new ExerciseCatalog(byId, Set.copyOf(unoffered), Map.copyOf(regions), arms, List.copyOf(swapGroups));
+        return new ExerciseCatalog(byId, Set.copyOf(unoffered), Set.copyOf(noSwap), Map.copyOf(regions), arms, List.copyOf(swapGroups));
     }
 
     /** The muscles with their own weekly minimum, arm_weekly_sets_min (data/muscles.yaml arm_muscles; G1 K-61). */
@@ -180,13 +189,26 @@ public final class ExerciseCatalog {
     }
 
     /**
-     * The moves the engine offers on its own (ADR-180 #1): a swap's same-muscle moves, the program review's top-up. A move
-     * with {@code offered: false} (the 1.0.2 additions) is in {@link #all()}, found, matched, logged, counted and progressed
-     * like any other, and offered only where a move names it as its alternative; which of them the engine offers by itself
-     * is a coaching choice still to make, so the lists the engine was measured with (the founding 40) stay as they were.
+     * The moves the program review tops a program up with (ADR-180 #1): the founding 40 the engine was measured with. A move
+     * with {@code offered: false} (the 1.0.2 additions) is in {@link #all()}, found, matched, logged, counted, progressed and,
+     * since ADR-180 Ek 1, offered as a swap ({@link #swappable()}); a program is never built or topped up with it.
      */
     public List<Exercise> offered() {
         return byId.values().stream().filter(move -> !unoffered.contains(move.id())).toList();
+    }
+
+    /**
+     * The moves a swap may offer (ADR-180 Ek 1; the founder's decision of 2 Dec 2026): every move of the catalog, the 1.0.2
+     * additions with them, their muscles sourced (free-exercise-db, Unlicense) and checked. Swaps only: the program's own moves
+     * and the review's top-up stay {@link #offered()}.
+     */
+    public List<Exercise> swappable() {
+        return byId.values().stream().filter(move -> !noSwap.contains(move.id())).toList();
+    }
+
+    /** Whether the move is one of {@link #offered()}: the founding moves the engine was measured with. */
+    public boolean isOffered(Exercise move) {
+        return !unoffered.contains(move.id());
     }
 
     public Optional<Exercise> find(String id) {

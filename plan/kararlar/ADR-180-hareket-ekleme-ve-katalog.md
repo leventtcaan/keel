@@ -78,3 +78,20 @@ Düşük: veri dosyaları, bir alan (`offered`), bir sütun.
 **K1 (ADR'den doğan, gevşetmeyen beklenti değişiklikleri, Levent'e toplu):** `import-match` katalog boyu 40 → 138 ve "Deadlift (Barbell)"
 artık önerilen değil kesin `deadlift`; `move-picker` gruplara `core`, popüler karışıma `cable_crunch`, göğüs listesine yeni göğüs hareketleri,
 A-Z sırası kimlikle değil görünen adla; `ExerciseCatalogTests` 30-40 sınırı önerilen hareketlere, tüm katalog 130-200.
+
+## Ek 1 · 1.0.2 eklemeleri değişim önerilerine açıldı (2 Ara 2026, Levent: "diğerleri senin önerinle ilerle")
+- **Ne:** 98 yeni hareket artık motorun değişim önerilerinde (Swap, Taken?) çıkar. **Yalnız değişimde:** program üretimi (şablonlar) ve program
+  incelemesinin tamamlaması (`ProgramReviews`, `offered()`) aynı kalır; `offered: false` artık "programa ve tamamlamaya girmez" demektir.
+- **Neden güvenli:** kas verisi kaynaklı (free-exercise-db, Unlicense, her dosyanın başında) ve agy ile doğrulanmıştı; değişim kuralları
+  aynı (aynı tür, aynı ana kas ya da `swap_groups` ile duran kas, G6 K-35, G1 K-77), gün içinde zaten olan ve salonun olmadığını söylediği
+  ekipman çıkar.
+- **Sıra:** hareketin kendi alternatifleri, sonra ölçülmüş kurucu hareketler (aynı kas, sonra duran kas), sonra eklemeler (aynı sırayla),
+  her grupta kimliğe göre. Kurucu listelerin başı değişmez.
+- **Kod:** `ExerciseCatalog.swappable()` (bütün katalog) ve `isOffered()`; `SwapOptions` onları okur. Veri dosyalarının baş yorumu güncellendi.
+- **K1 (Levent kararından, gevşetmeyen):** değişim testleri kurucu hareketler üzerinde aynen tutar; eklemeler için yeni test (sıra ve tür).
+- **Codex incelemesinden:** (1) eklemeler yalnız adlarını bilen telefona: `X-Keel-Features` içinde `moves-1-0-2` (parametre `quota.yaml`,
+  `subscription.json`); 1.0.1 eski listeyi aynen alır (ham kimlik göstermez). (2) Değişim isteği salon filtresi olmadan doğrulanır: salonun
+  "yok" dediği yalnız önerilmez; Undo (eski hareketi yeni bir değişim olarak gönderir) barı olmayan salonda da çalışır. (3) `kettlebell_swing`
+  `swap: false`: yükü salonun dambıl rafına yuvarlanırdı; kettlebell ayrı modellenene kadar öneri olmaz. (4) Sözleşmenin `swapOptions` sırası
+  güncellendi, mobil tipler yeniden üretildi.
+
