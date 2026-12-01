@@ -56,6 +56,8 @@ apply_host_files() {
   host_file keel-off-refresh.service "$etc/systemd/system/keel-off-refresh.service" && units=1
   host_file keel-off-refresh.timer "$etc/systemd/system/keel-off-refresh.timer" && units=1
   if ((units)); then sudo systemctl daemon-reload; sudo systemctl enable --now keel-backup.timer keel-off-refresh.timer; fi
+  # Enabled whatever changed (Codex review of K-1448): a failed enable is tried again on the next release, and stops this one (set -e).
+  sudo systemctl is-enabled --quiet keel-off-refresh.timer || sudo systemctl enable --now keel-off-refresh.timer
   if host_file journald-keel.conf "$etc/systemd/journald.conf.d/zz-keel.conf"; then sudo systemctl restart systemd-journald; fi
   # The CI key's forced command (K-902), root's so the key cannot change it; only a release of main updates it.
   if [[ -d $lib ]]; then host_file ci-deploy.sh "$lib/ci-deploy" 755 || true; fi

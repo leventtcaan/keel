@@ -41,16 +41,27 @@ class OffImportRunner implements ApplicationRunner {
         this.directory = Path.of(environment.getRequiredProperty("keel.off.import-dir"));
     }
 
+    // Set once the start's own import is queued, behind USDA's (ADR-088 Ek 2): a scheduled check before it would put OFF first.
+    private volatile boolean started;
+
     @Override
     public void run(ApplicationArguments args) {
         recheck();
+        started = true;
     }
 
     /**
      * The weekly refresh (K-1448, ADR-100 Ek 10): deploy/keel-off-refresh.timer fetches the dump on Sunday night; this takes each
-     * region's file in when it changed (an unchanged one is a hash and nothing more), with no restart. At start too.
+     * region's file in when it changed (an unchanged one is a hash and nothing more), with no restart. Hourly, once the start's import
+     * is queued (Codex review).
      */
     @Scheduled(cron = "${keel.off.recheck}", zone = "UTC")
+    void scheduledRecheck() {
+        if (started) {
+            recheck();
+        }
+    }
+
     void recheck() {
         for (Path file : files(directory)) {
             String region = region(file.getFileName().toString()).orElseThrow();

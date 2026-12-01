@@ -12,6 +12,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import textwrap
 import unittest
@@ -184,6 +185,8 @@ class Retention(unittest.TestCase):
         service = (DEPLOY / "keel-off-refresh.service").read_text()
         self.assertIn("User=keel", service)
         self.assertIn("ExecStart=/opt/keel/deploy/fetch-off.sh", service)
+        known = subprocess.run([sys.executable, "-I", str(DEPLOY / "off_filter.py"), "--known"], capture_output=True, text=True, check=True)
+        self.assertEqual(known.stdout.split(), ["TR", "US"])  # what fetch-off.sh may add from the disk; another region file is left as it is
         sources = "\n".join(p.read_text() for p in (ROOT / "backend/src/main").rglob("*.java"))
         self.assertNotRegex(sources, r"openfoodfacts\.(org|net)/api|world\.openfoodfacts")
 
@@ -464,6 +467,8 @@ class Release(unittest.TestCase):
         self.assertTrue((self.home / "etc/systemd/system/keel-backup.timer").is_file())
         self.assertTrue((self.home / "etc/systemd/system/keel-off-refresh.timer").is_file())
         self.assertIn("systemctl daemon-reload", self.log.read_text())
+        # Asked on every release, files changed or not (Codex review of K-1448): a timer left disabled is enabled again.
+        self.assertIn("systemctl is-enabled --quiet keel-off-refresh.timer", self.log.read_text())
         forced = self.home / "lib/ci-deploy"
         self.assertEqual(forced.read_bytes(), (DEPLOY / "ci-deploy.sh").read_bytes())
         self.assertTrue(forced.stat().st_mode & 0o111)

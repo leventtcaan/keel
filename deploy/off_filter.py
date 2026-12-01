@@ -39,6 +39,10 @@ def sold_in(region, code, tags):
 
 
 def main(argv):
+    if len(argv) == 2 and argv[1] == "--known":
+        # The regions this filter can keep, one a line (fetch-off.sh asks before it adds a region it found on disk, K-1448).
+        sys.stdout.write("\n".join(sorted(REGIONS)) + "\n")
+        return 0
     if len(argv) < 2:
         sys.stderr.write(__doc__)
         return 2

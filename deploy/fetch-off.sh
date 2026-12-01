@@ -15,9 +15,12 @@ regions=("$@")
 if [[ ${#regions[@]} -eq 0 && -n ${REGIONS:-} ]]; then read -r -a regions <<< "$REGIONS"; fi
 if [[ ${#regions[@]} -eq 0 ]]; then
   regions=(TR US)
+  known=" $(python3 -I /opt/keel/deploy/off_filter.py --known | tr '\n' ' ') "
   for kept in off-??.jsonl; do
     [[ -e $kept ]] || continue
     region=${kept#off-}; region=${region%.jsonl}; region=${region^^}
+    # A region the filter cannot keep would stop the whole run (Codex review): its file is left as it is, said.
+    if [[ $known != *" $region "* ]]; then echo "$kept: the filter does not know $region; left as it is" >&2; continue; fi
     [[ " ${regions[*]} " == *" $region "* ]] || regions+=("$region")
   done
 fi

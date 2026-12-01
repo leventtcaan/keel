@@ -105,8 +105,8 @@ class OffImportRegionTests {
 
     // K-1448, ADR-100 Ek 10: the weekly refresh's backend half. The check runs on the cron in application.yml (UTC), at start too.
     @Test
-    void theFilesAreCheckedWeeklyByTheCronInTheConfiguration() throws Exception {
-        java.lang.reflect.Method recheck = OffImportRunner.class.getDeclaredMethod("recheck");
+    void theFilesAreCheckedHourlyByTheCronInTheConfiguration() throws Exception {
+        java.lang.reflect.Method recheck = OffImportRunner.class.getDeclaredMethod("scheduledRecheck");
         org.springframework.scheduling.annotation.Scheduled scheduled = recheck.getAnnotation(org.springframework.scheduling.annotation.Scheduled.class);
         assertThat(scheduled.cron()).isEqualTo("${keel.off.recheck}");
         assertThat(scheduled.zone()).isEqualTo("UTC");
@@ -115,10 +115,10 @@ class OffImportRegionTests {
         var sources = new org.springframework.boot.env.YamlPropertySourceLoader().load("application",
                 new org.springframework.core.io.FileSystemResource("src/main/resources/application.yml"));
         assertThat(sources.stream().map(source -> source.getProperty("keel.off.recheck")).filter(java.util.Objects::nonNull))
-                .containsExactly("0 30 6 * * SUN");
-        // A valid Spring cron, on a Sunday.
-        java.time.ZonedDateTime next = org.springframework.scheduling.support.CronExpression.parse("0 30 6 * * SUN")
-                .next(java.time.ZonedDateTime.parse("2026-12-02T00:00:00Z"));
-        assertThat(next).isEqualTo(java.time.ZonedDateTime.parse("2026-12-06T06:30:00Z"));
+                .containsExactly("0 15 * * * *");
+        // A valid Spring cron, every hour (a fetch that caught up late is in within the hour).
+        java.time.ZonedDateTime next = org.springframework.scheduling.support.CronExpression.parse("0 15 * * * *")
+                .next(java.time.ZonedDateTime.parse("2026-12-02T10:20:00Z"));
+        assertThat(next).isEqualTo(java.time.ZonedDateTime.parse("2026-12-02T11:15:00Z"));
     }
 }
