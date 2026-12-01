@@ -8156,3 +8156,19 @@ tasks:
       - "Health egzersiz okuma izni yalnız Health bağlıysa, anında sorulmaz (test)"
     tests: ["jest"]
     refs: ["plan/kararlar/ADR-242-kardiyo-sayaci.md"]
+
+  - id: K-1444
+    title: "Dinlenme sesi seansta: kadranda hoparlör düğmesi, ilk dinlenmede tek seferlik teklif"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: done
+    depends_on: [K-1371]
+    why: "1.0.2 salon bulgusu (1 Ara): ses Ayarlar'a gömülüydü, Levent bulamadı"
+    acceptance:
+      - "Hoparlör switch'i aç/kapa, açınca bu dinlenmenin uyarısı yeniden kurulur (test)"
+      - "Teklif yalnız hiç ellenmemişe, bir cevapla kalıcı biter (test)"
+      - "Cihazda müzikle duyulduğu Levent'in 1.0.2 denemesinde"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-243-dinlenme-sesi-seansta.md"]

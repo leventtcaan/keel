@@ -60,3 +60,20 @@ test('the tones are allowed only when iOS allows notifications, not quietly, wit
   expect(tonesAllowed({ granted: true, canAskAgain: false, sound: false })).toBe(false);
   expect(tonesAllowed({ granted: false, canAskAgain: false })).toBe(false);
 });
+
+// K-1444 (ADR-243): the first rest offers the sound once, to someone who never touched it.
+test('offered once: never touched, the offer stands; answered, it is gone for good', async () => {
+  const kv = memoryKv();
+  const sound = await createRestSound({ kv, permission: answer(true), ask: answer(true) });
+  expect(sound.offer()).toBe(true);
+  await sound.offered();
+  expect(sound.offer()).toBe(false);
+  expect((await createRestSound({ kv, permission: answer(true), ask: answer(true) })).offer()).toBe(false);
+});
+
+test('someone who already chose in Settings (on or off) is not offered it', async () => {
+  for (const choice of ['on', 'off']) {
+    const sound = await createRestSound({ kv: memoryKv({ 'train.restSound': choice }), permission: answer(true), ask: answer(true) });
+    expect(sound.offer()).toBe(false);
+  }
+});

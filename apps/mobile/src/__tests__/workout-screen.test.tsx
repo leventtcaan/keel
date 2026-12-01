@@ -114,6 +114,7 @@ const mockRecord = jest.fn(keep);
 let mockUnits: 'METRIC' | 'IMPERIAL' = 'METRIC';
 let mockRestChoice: RestChoice = { mode: 'RECOMMENDED', custom: { COMPOUND: 120, ISOLATION: 120 } };
 let mockRestSound = false;
+let mockRestSoundOffer = false;
 let mockPause: { workout: string; pause: { pausedAt: number | null; pausedMs: number } } | null = null;
 let mockSkips: { workout: string; skips: Record<string, unknown> } | null = null;
 let mockSwaps: { workout: string; swaps: Record<string, string> } | null = null;
@@ -169,6 +170,7 @@ const mockServices = {
   queue: { record: (outbound: Outbound) => mockRecord(outbound) },
   report: jest.fn(),
   // The rest timer's voice in the background (K-411).
+  restSound: { offered: jest.fn(async () => {}), set: jest.fn(async (_on: boolean) => {}), turnOn: jest.fn(async () => ({ granted: true, canAskAgain: false })) },
   cardioClock: { read: jest.fn(async (_day: string): Promise<{ startedAt: number; minutes: number; kind: undefined; effort: undefined } | null> => null), start: jest.fn(async (_day: string, _run: object, _kind: string) => {}), keep: jest.fn(async () => {}), stop: jest.fn(async () => {}) },
   restAlert: { start: jest.fn(async (_since: number, _low?: number) => {}), stop: jest.fn(async () => {}) },
   // The rest the timer aims for (K-1214): the recommended band unless a test chooses its own.
@@ -216,7 +218,13 @@ const mockServices = {
   // Apple Health writing (K-412): the switch decides inside; the screen only says a session finished.
   healthWriting: { workoutFinished: jest.fn(async (_workout: unknown) => {}) },
 };
-jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices, useUnits: () => mockUnits, useRestChoice: () => mockRestChoice, useRestSound: () => mockRestSound }));
+jest.mock('@/services/ServicesProvider', () => ({
+  useAppServices: () => mockServices,
+  useUnits: () => mockUnits,
+  useRestChoice: () => mockRestChoice,
+  useRestSound: () => mockRestSound,
+  useRestSoundOffer: () => mockRestSoundOffer,
+}));
 // The session on the lock screen (K-1390): the native side is the port's; the screen is checked by what it tells the port.
 type MockLive = { phase: string; move: string; detail: string; count: string; then: string; since: number; endsAt: number; canDone: boolean; canRest: boolean; doneKey: string };
 const mockLive = {
@@ -248,6 +256,7 @@ function reset() {
   mockPause = null;
   mockRestChoice = { mode: 'RECOMMENDED', custom: { COMPOUND: 120, ISOLATION: 120 } };
   mockRestSound = false;
+  mockRestSoundOffer = false;
   mockSkips = null;
   mockSwaps = null;
   mockMore = null;
@@ -1662,6 +1671,52 @@ describe('the rest between two moves (K-1370)', () => {
     expect(screen.queryByTestId('rest-between')).toBeNull();
     await fireEvent.press(within(screen.getByTestId('session-header')).getByRole('button', { name: t('workout.resumeLabel') }));
     expect(screen.queryByTestId('rest-between')).toBeNull();
+  });
+});
+
+// K-1444 (ADR-243, the founder in the gym: the rest's sound was in Settings, and he never found it).
+describe('the rest sound from the rest (K-1444)', () => {
+  const toRest = async () => {
+    await show();
+    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await screen.findByTestId('rest');
+  };
+
+  test('a speaker beside -15 / +15 says whether the sound is on; a tap turns it on and sets this rest again', async () => {
+    await toRest();
+    const speaker = screen.getByRole('switch', { name: t('workout.rest.soundToggle') });
+    expect(speaker).not.toBeChecked();
+    const starts = mockServices.restAlert.start.mock.calls.length;
+    await fireEvent.press(speaker);
+    await waitFor(() => expect(mockServices.restSound.turnOn).toHaveBeenCalled());
+    await waitFor(() => expect(mockServices.restAlert.start.mock.calls.length).toBeGreaterThan(starts));
+    expect(mockServices.restSound.offered).toHaveBeenCalled();
+  });
+
+  test('on, a tap turns it off', async () => {
+    mockRestSound = true;
+    await toRest();
+    const speaker = screen.getByRole('switch', { name: t('workout.rest.soundToggle') });
+    expect(speaker).toBeChecked();
+    await fireEvent.press(speaker);
+    await waitFor(() => expect(mockServices.restSound.set).toHaveBeenCalledWith(false));
+  });
+
+  test('the first rest of someone who never touched it offers it once; Not now ends the offer, Turn on turns it on', async () => {
+    mockRestSoundOffer = true;
+    await toRest();
+    const offer = within(screen.getByTestId('rest-sound-offer'));
+    expect(offer.getByText(t('workout.rest.offerTitle'))).toBeOnTheScreen();
+    await fireEvent.press(offer.getByRole('button', { name: t('workout.rest.offerNo') }));
+    expect(mockServices.restSound.offered).toHaveBeenCalled();
+    expect(mockServices.restSound.turnOn).not.toHaveBeenCalled();
+    await fireEvent.press(offer.getByRole('button', { name: t('workout.rest.offerYes') }));
+    await waitFor(() => expect(mockServices.restSound.turnOn).toHaveBeenCalled());
+  });
+
+  test('no offer once answered', async () => {
+    await toRest();
+    expect(screen.queryByTestId('rest-sound-offer')).toBeNull();
   });
 });
 

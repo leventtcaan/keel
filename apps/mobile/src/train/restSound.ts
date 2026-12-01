@@ -8,6 +8,8 @@ import type { NotificationPermission } from '@/notifications/reminders';
 import type { KeyValue } from '@/units/preference';
 
 const KEY = 'train.restSound';
+/** Whether the session has offered the sound once (K-1444, ADR-243): at the first rest, never again after an answer. */
+const OFFERED = 'train.restSoundOffered';
 
 /**
  * Whether iOS lets the tones play (review of K-1371): allowed, not the quiet delivery of a provisional answer (no sound, ADR-120 #7),
@@ -26,6 +28,8 @@ type Options = {
 
 export async function createRestSound({ kv, permission, ask }: Options) {
   let on = (await kv.getItemAsync(KEY)) === 'on';
+  // Someone who already chose (on, or off in Settings) is not offered it: only a sound never touched is.
+  let offered = (await kv.getItemAsync(OFFERED)) === 'yes' || (await kv.getItemAsync(KEY)) !== null;
   const listeners = new Set<() => void>();
   const change = (next: boolean) => {
     on = next;
@@ -37,6 +41,14 @@ export async function createRestSound({ kv, permission, ask }: Options) {
     subscribe: (listener: () => void): (() => void) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
+    },
+    /** Whether the first rest still offers it (synchronous, for rendering; it changes with the answer, said to the listeners). */
+    offer: (): boolean => !offered && !on,
+    /** The offer answered ("Not now", or turned on): never again. */
+    offered: async (): Promise<void> => {
+      offered = true;
+      listeners.forEach((listener) => listener());
+      await kv.setItemAsync(OFFERED, 'yes');
     },
     set: async (next: boolean): Promise<void> => {
       await kv.setItemAsync(KEY, next ? 'on' : 'off');
@@ -57,6 +69,8 @@ export async function createRestSound({ kv, permission, ask }: Options) {
     permission,
     forget: async (): Promise<void> => {
       await kv.removeItemAsync(KEY);
+      await kv.removeItemAsync(OFFERED);
+      offered = false;
       change(false);
     },
   };

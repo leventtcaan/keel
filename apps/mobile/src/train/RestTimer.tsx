@@ -5,6 +5,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { Text } from '@/components/Text';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { t } from '@/copy';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -74,9 +75,34 @@ type Props = {
   between?: string;
   /** With `between`: one line over the dock's Next (the move done's card is open to edit a set), not the dial. */
   compact?: boolean;
+  /**
+   * The rest's sound in reach (K-1444, ADR-243: buried in Settings, it was never found): a speaker beside -15 / +15 turns it on
+   * and off, and the first rest of someone who never touched it offers it once, calmly.
+   */
+  sound?: { on: boolean; offer: boolean; onToggle: (next: boolean) => void; onDecline: () => void };
 };
 
-export function RestTimer({ since, band, onAdjust, shift, between, compact = false, warn = null }: Props) {
+/** The speaker beside the 15 s steps, and the one-time offer under them (K-1444). */
+function RestSound({ sound }: { sound: NonNullable<Props['sound']> }) {
+  const { color } = useTheme();
+  const offer = !sound.offer ? null : (
+    <View testID="rest-sound-offer" style={[styles.offer, { backgroundColor: color.surface }]}>
+      <Text style={[styles.offerTitle, { color: color.text }]}>{t('workout.rest.offerTitle')}</Text>
+      <Text style={[styles.offerBody, { color: color.muted }]}>{t('workout.rest.offerBody')}</Text>
+      <View style={styles.pair}>
+        <View style={styles.grow}>
+          <Button label={t('workout.rest.offerYes')} size="sm" onPress={() => sound.onToggle(true)} />
+        </View>
+        <View style={styles.grow}>
+          <Button label={t('workout.rest.offerNo')} variant="secondary" size="sm" onPress={sound.onDecline} />
+        </View>
+      </View>
+    </View>
+  );
+  return offer;
+}
+
+export function RestTimer({ since, band, onAdjust, shift, between, compact = false, warn = null, sound }: Props) {
   const { color } = useTheme();
   const [now, setNow] = useState(() => Date.now());
   // The change the user made to this rest, in seconds: a new rest starts from the band again.
@@ -130,6 +156,20 @@ export function RestTimer({ since, band, onAdjust, shift, between, compact = fal
       onPress={() => adjust(by)}
     />
   );
+  // The speaker (K-1444): a switch, its state said and shown (filled waves on, a slash off).
+  const speaker =
+    sound === undefined ? null : (
+      <Pressable
+        testID="rest-sound"
+        accessibilityRole="switch"
+        accessibilityLabel={t('workout.rest.soundToggle')}
+        accessibilityState={{ checked: sound.on }}
+        onPress={() => sound.onToggle(!sound.on)}
+        style={[styles.speaker, { backgroundColor: color.surface }]}>
+        <Icon name={sound.on ? 'speaker.wave.2.fill' : 'speaker.slash'} tone={sound.on ? 'accent' : 'muted'} />
+      </Pressable>
+    );
+  const soundOffer = sound === undefined ? null : <RestSound sound={sound} />;
   const sheet = !adjusting ? null : (
     <BottomSheet onClose={() => setAdjusting(false)} testID="rest-adjust">
       <Text style={[styles.title, { color: color.text }]}>{t('workout.rest.adjustTitle')}</Text>
@@ -187,8 +227,8 @@ export function RestTimer({ since, band, onAdjust, shift, between, compact = fal
         {sheet}
       </Pressable>
     );
-  if (between !== undefined)
-    return (
+  const head =
+    between === undefined ? null : (
       <Pressable
         testID="rest-between"
         accessibilityRole="adjustable"
@@ -203,12 +243,21 @@ export function RestTimer({ since, band, onAdjust, shift, between, compact = fal
         <Text style={[styles.label, { color: color.text }]}>{between}</Text>
         {dial}
         {line}
+        {sheet}
+      </Pressable>
+    );
+  // The steps and the sound beside the adjustable clock, not inside it, so a screen reader reaches each of them (K-1444).
+  if (between !== undefined)
+    return (
+      <View style={styles.rest}>
+        {head}
         <View testID="rest-steps" style={styles.line}>
           {step15(-step, 'less')}
           {step15(step, 'more')}
+          {speaker}
         </View>
-        {sheet}
-      </Pressable>
+        {soundOffer}
+      </View>
     );
   return (
     <View testID="rest" accessibilityRole="timer" style={styles.rest}>
@@ -234,7 +283,9 @@ export function RestTimer({ since, band, onAdjust, shift, between, compact = fal
       <View testID="rest-steps" style={styles.line}>
         {step15(-step, 'less')}
         {step15(step, 'more')}
+        {speaker}
       </View>
+      {soundOffer}
       {sheet}
     </View>
   );
@@ -249,6 +300,10 @@ const styles = StyleSheet.create({
   title: { fontSize: tokens.type.heading, fontWeight: tokens.weight.bold },
   pair: { flexDirection: 'row', gap: tokens.space.sm },
   grow: { flex: 1 },
+  speaker: { width: tokens.size.touch, height: tokens.size.touch, borderRadius: tokens.radius.button, alignItems: 'center', justifyContent: 'center' },
+  offer: { alignSelf: 'stretch', gap: tokens.space.xs, padding: tokens.space.md, borderRadius: tokens.radius.card },
+  offerTitle: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
+  offerBody: { fontSize: tokens.type.bodySmall },
   between: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.md, paddingHorizontal: tokens.space.md, paddingVertical: tokens.space.sm, borderRadius: tokens.radius.card },
   betweenText: { flex: 1, gap: tokens.space.xs },
   betweenTime: { ...tokens.face.displayBold, fontSize: tokens.type.number, fontVariant: ['tabular-nums'] },
