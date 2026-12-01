@@ -145,6 +145,9 @@ function Session() {
   // The user's 15 s changes to this rest (K-1207), kept with the rest and not with the timer drawn: the line over Next and the dial
   // are two timers of one rest, so moving from one to the other keeps the change the alert was moved by (review of K-1370).
   const [restShift, setRestShift] = useState(0);
+  // The rest between two moves has the page (K-1440); the done move's dot tapped during it shows that move's card (its sets, to edit
+  // one) until the rest ends: kept as the rest it was opened in, so a new rest has the page again.
+  const [peekRest, setPeekRest] = useState<number | null>(null);
   // The rest's voice in the background (K-411): set when a rest starts, moved by the next, gone when the session is left.
   useEffect(() => {
     if (rest !== null) void restAlert.start(rest, restBand.low);
@@ -1226,6 +1229,7 @@ function Session() {
       })}
       selected={selected}
       onPick={(id) => {
+        if (id === moveId && rest !== null && restBefore !== null && moveId === restMove) setPeekRest(rest);
         setPicked(id);
         setEditing(null);
         // What was said on the cardio step stays with it.
@@ -1603,6 +1607,31 @@ function Session() {
       </>
     );
 
+  // The rest between two moves as the page (K-1440, ADR-240; the founder in the gym: a bar over Next was a second's glance, then the
+  // form question had the screen): the dial, the move it is before with that move's first set to make, its Taken?, and the move
+  // done's form as one quiet line. Next in the dock ends it, as before.
+  const betweenFull = betweenMoves && peekRest !== rest;
+  const beforeAt = restBefore === null ? -1 : entries.findIndex((e) => e.exerciseId === restBefore);
+  const beforePlan = beforeAt < 0 ? null : (plans[beforeAt] ?? null);
+  const beforeMove = restBefore === null ? undefined : moves.get(restBefore);
+  const beforeLine = (() => {
+    if (beforePlan === null || beforePlan.current === null || beforeMove === undefined) return null;
+    const first = beforePlan.rows[beforePlan.current];
+    if (first === undefined) return null;
+    const number = setNumberText(Math.floor(beforePlan.current / (beforeMove.unilateral ? 2 : 1)) + 1, first.side);
+    const { loadKg, reps } = first.suggested;
+    const set = loadKg !== null && reps !== null ? setText({ loadKg, reps }, beforeMove, units) : reps !== null ? t('workout.goal.reps', { reps }) : null;
+    return set === null ? t('workout.setNumber', { number }) : t('workout.rest.justDone', { number, set });
+  })();
+  const beforeSet =
+    beforeLine === null ? null : (
+      <View style={[styles.restCard, { backgroundColor: color.tintDay }]}>
+        <Text testID="rest-before-set" style={[styles.nextSet, { color: color.text }]}>
+          {beforeLine}
+        </Text>
+      </View>
+    );
+
   // The dock (ADR-075 #1): one place for the one thing to do now, so the button never moves. The set under way; the
   // move done, the next one with sets left; nothing left, the finish. While the rest counts, Ready.
   const logLabel =
@@ -1705,7 +1734,7 @@ function Session() {
   // The rest between two moves (K-1370): over the dock's Next, while the move just done keeps its card. Not while paused (the
   // pause ends the rest), nor over the cardio step; picked on another move with sets left, the rest has the screen as ever.
   const betweenBar =
-    rest === null || restBefore === null || !betweenShown || resting || pause.pausedAt !== null || discarded !== null || cardioShown || row !== null ? null : (
+    betweenFull || rest === null || restBefore === null || !betweenShown || resting || pause.pausedAt !== null || discarded !== null || cardioShown || row !== null ? null : (
       <RestTimer
         since={rest}
         band={restBand}
@@ -1827,6 +1856,20 @@ function Session() {
     else setMoreOpen(false);
   };
   const sheet = sheetBody === null ? null : <BottomSheet onClose={closeSheet}>{sheetBody}</BottomSheet>;
+  const betweenPage =
+    !betweenFull || rest === null || restBefore === null || move === undefined ? null : (
+      <>
+        {entries.length > 0 && dots}
+        <RestTimer since={rest} band={restBand} shift={restShift} warn={restWarn} between={t('workout.rest.between', { name: name(restBefore) })} onAdjust={shiftRest} />
+        {upNext}
+        {beforeSet}
+        {/* What the move done's sets said (the weight found, or the analysis against last time), then its form, one tap. */}
+        {weightFound}
+        {analysisLine}
+        <FormCheck name={name(move.id)} clean={!unclean.has(move.id)} onMark={(clean) => markForm(move.id, clean)} />
+        {oneMore}
+      </>
+    );
   const session = (
     <>
       {entries.length > 0 && dots}
@@ -1876,7 +1919,7 @@ function Session() {
             }}>
             {data?.kept === true && <Text style={[styles.small, { color: color.muted }]}>{t('workout.kept')}</Text>}
             {loadFailed}
-            {discarded !== null ? discardedPanel : cardioShown ? cardioPage : resting ? restPage : session}
+            {discarded !== null ? discardedPanel : cardioShown ? cardioPage : resting ? restPage : betweenPage ?? session}
           </ScrollView>
           {undoBar}
         </View>

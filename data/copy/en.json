@@ -1090,7 +1090,8 @@
       "title": "How was your form?",
       "note": "A move whose form wasn't clean keeps its weight and reps next time, until it is.",
       "clean": "Clean",
-      "unclean": "Not clean"
+      "unclean": "Not clean",
+      "notClean": "Form wasn't clean"
     },
     "previous": "Previous",
     "previousLabel": "Previous set, {set}",

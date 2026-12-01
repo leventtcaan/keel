@@ -588,23 +588,25 @@ describe('the form question at the end of the move', () => {
     return within(await screen.findByTestId('form-check'));
   };
 
-  test('after the last set the card asks how the form was, clean picked; not asked before it', async () => {
+  // K1 (K-1440, ADR-240): was a "How was your form?" box with Clean picked and Not clean beside it. The same answer, one line: clean is
+  // what the engine assumes, so the line is "Form wasn't clean", unticked; one tap ticks it.
+  test("after the last set one quiet line offers \"Form wasn't clean\", unticked; not before it", async () => {
     await show();
     await screen.findByText(t('workout.log', { number: 1 }));
     expect(screen.queryByTestId('form-check')).toBeNull();
-    const form = await doBench();
-    expect(form.getByText(t('workout.form.title'))).toBeOnTheScreen();
-    expect(form.getByRole('button', { name: `Bench press: ${t('workout.form.clean')}` })).toBeSelected();
-    expect(form.getByRole('button', { name: `Bench press: ${t('workout.form.unclean')}` })).not.toBeSelected();
+    await doBench();
+    const line = screen.getByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` });
+    expect(line).not.toBeChecked();
+    expect(screen.queryByText(t('workout.form.title'))).toBeNull(); // no question waits
     // The way on is the dock's, as before: Next.
     expect(within(screen.getByTestId('dock')).getByRole('button', { name: /^Next: / })).toBeOnTheScreen();
   });
 
   test('not clean on the card is sent with the finish, and the finish does not ask about that move again', async () => {
     await show();
-    const form = await doBench();
-    await fireEvent.press(form.getByRole('button', { name: `Bench press: ${t('workout.form.unclean')}` }));
-    expect(form.getByRole('button', { name: `Bench press: ${t('workout.form.unclean')}` })).toBeSelected();
+    await doBench();
+    await fireEvent.press(screen.getByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` }));
+    expect(screen.getByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` })).toBeChecked();
     await endAndFinish();
     const sheet = within(await screen.findByTestId('finish-form'));
     expect(sheet.queryByLabelText(`Bench press: ${t('workout.form.clean')}`)).toBeNull(); // the card's answer stands
@@ -1542,7 +1544,7 @@ describe('the rest between two moves (K-1370)', () => {
     expect(between.getByText('2:00')).toBeOnTheScreen();
     expect(between.getByText(t('workout.rest.suggested', { band: '2-3 min' }))).toBeOnTheScreen();
     expect(mockServices.restAlert.start).toHaveBeenLastCalledWith(expect.any(Number), workoutParams.restSecondsMin);
-    expect(screen.getByTestId('form-check')).toBeOnTheScreen(); // the form question of the move done stays
+    expect(screen.getByTestId('form-check')).toBeOnTheScreen(); // the form line of the move done is on the rest's page
     expect(within(screen.getByTestId('dock')).getByRole('button', { name: t('workout.next', { name: rowName }) })).toBeOnTheScreen();
   });
 
@@ -1603,11 +1605,31 @@ describe('the rest between two moves (K-1370)', () => {
   test("the last set deleted from the move done's card: the rest it began goes, and its alert", async () => {
     await doBench();
     const stops = mockServices.restAlert.stop.mock.calls.length;
+    // K-1440: the rest has the page; the done move's dot opens its card, the rest counting on over Next.
+    await fireEvent.press(screen.getByRole('button', { name: /^Bench press, / }));
+    expect(within(screen.getByTestId('dock')).getByTestId('rest-between')).toBeOnTheScreen();
     await fireEvent.press(within(screen.getByTestId('set-rows')).getAllByRole('button').at(-1)!);
     await fireEvent.press(within(screen.getByTestId('edit-set')).getByRole('button', { name: t('workout.edit.delete') }));
     await waitFor(() => expect(screen.queryByTestId('rest-between')).toBeNull());
     expect(screen.queryByTestId('rest')).toBeNull();
     expect(mockServices.restAlert.stop.mock.calls.length).toBeGreaterThan(stops);
+  });
+
+  // K-1440 (ADR-240, the founder in the gym: the rest was a second's glance, then the form question had the screen).
+  test("it has the page: the dial, the next move with its first set, and the form as one line; no set card of the move done", async () => {
+    await doBench();
+    expect(screen.queryByTestId('set-rows')).toBeNull();
+    expect(within(screen.getByTestId('dock')).queryByTestId('rest-between')).toBeNull(); // not a bar over Next
+    expect(within(screen.getByTestId('session-scroll')).getByTestId('rest-between')).toBeOnTheScreen();
+    expect(screen.getByTestId('rest-before-set')).toHaveTextContent(/^Set 1/);
+    expect(screen.getByTestId('form-check')).toBeOnTheScreen();
+  });
+
+  test("the move done's dot shows its sets, with the rest over Next", async () => {
+    await doBench();
+    await fireEvent.press(screen.getByRole('button', { name: /^Bench press, / }));
+    expect(screen.getByTestId('set-rows')).toBeOnTheScreen();
+    expect(within(screen.getByTestId('dock')).getByTestId('rest-between')).toBeOnTheScreen();
   });
 
   test('a pause ends it, and it does not come back with Resume', async () => {
@@ -4458,7 +4480,9 @@ describe('the analysis line after the sets (K-973, ADR-075 #4)', () => {
     // K-1207: what the sets said is on the rest, while it runs; the last set of a move has no rest, and there it is under the move's
     // set rows (K1, K-1238: the rows are open, no folded line to open).
     await waitFor(() => {
-      if (screen.queryByTestId('rest') === null && screen.queryByTestId('set-rows') === null) throw new Error('neither the rest nor the set rows');
+      // K-1440: after a move's last set the rest before the next move has the page (its dial, and what the sets said).
+      if (screen.queryByTestId('rest') === null && screen.queryByTestId('set-rows') === null && screen.queryByTestId('rest-between') === null)
+        throw new Error('neither the rest nor the set rows');
     });
   };
   beforeEach(() => serve(BENCH));
@@ -5608,7 +5632,9 @@ describe('Taken: a move whose equipment is busy', () => {
     await pulldownDone();
     await fireEvent.press(screen.getByTestId('up-next-taken'));
     await fireEvent.press(screen.getByRole('button', { name: t('swap.close') }));
-    expect(head().getByText(PULLDOWN)).toBeOnTheScreen();
+    // K1 (K-1440): the move under way is the pulldown just done, whose rest before the next move has the page.
+    expect(screen.getByTestId('rest-between')).toBeOnTheScreen();
+    expect(screen.getByRole('checkbox', { name: `${PULLDOWN}: ${t('workout.form.notClean')}` })).toBeOnTheScreen();
     expect(mockMore).toBeNull();
   });
 });

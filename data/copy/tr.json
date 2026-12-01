@@ -1272,7 +1272,8 @@
       "title": "Formun nasıldı?",
       "note": "Formu temiz olmayan hareket, temiz olana kadar bir sonraki sefere aynı ağırlık ve tekrarla kalır.",
       "clean": "Temiz",
-      "unclean": "Temiz değil"
+      "unclean": "Temiz değil",
+      "notClean": "Form temiz değildi"
     },
     "previous": "Önceki",
     "previousLabel": "Önceki set, {set}",

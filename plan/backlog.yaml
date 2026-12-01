@@ -8093,3 +8093,19 @@ tasks:
       - "Sıcak defter, açık/koyu ve tinted; simülatör kareleri"
     tests: ["jest", "simülatör"]
     refs: ["plan/kararlar/ADR-191-widgetlar.md", "plan/kararlar/ADR-048-kilit-ekrani-widget.md"]
+
+  - id: K-1440
+    title: "Hareketler arası dinlenme ekranın ana öğesi; form sorusu tek dokunuşluk satır"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: done
+    depends_on: [K-1370]
+    why: "1.0.2 salon bulgusu (1 Ara): son setten sonra dinlenme altta küçük satırdı, ekranı form sorusu kaplıyordu"
+    acceptance:
+      - "Son setten sonra, gidilecek hareket varsa: kadran, sıradaki hareket ve ilk seti, analiz, form satırı; set kartı yok (test)"
+      - "Form: 'Form wasn't clean' checkbox, varsayılan boş, bir dokunuş; finish'e uncleanExerciseIds olarak gider (test)"
+      - "Biten hareketin noktası setleri açar, dinlenme Next'in üstünde sürer (test); simülatör önce/sonra karesi"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-240-hareketler-arasi-dinlenme-sayfasi.md"]
