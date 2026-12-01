@@ -1864,12 +1864,12 @@ function Session() {
         {upNext}
         {beforeSet}
         {/* The move done, under its own name: what its sets said (the weight found, or the analysis), then its form, one tap. */}
-        <View testID="rest-done-move" style={[styles.restCard, { backgroundColor: color.surface }]}>
-          <Text style={[styles.text, styles.doneName, { color: color.text }]}>{name(move.id)}</Text>
-          {weightFound}
-          {analysisLine}
-          <FormCheck name={name(move.id)} clean={!unclean.has(move.id)} onMark={(clean) => markForm(move.id, clean)} />
-        </View>
+        <Text testID="rest-done-move" style={[styles.small, styles.doneName, { color: color.muted }]}>
+          {name(move.id)}
+        </Text>
+        {weightFound}
+        {analysisLine}
+        <FormCheck name={name(move.id)} clean={!unclean.has(move.id)} onMark={(clean) => markForm(move.id, clean)} />
         {oneMore}
       </>
     );
@@ -1974,7 +1974,7 @@ const styles = StyleSheet.create({
   small: { fontSize: tokens.type.bodySmall },
   nextSet: { ...tokens.face.display, fontSize: tokens.type.heading },
   doneSet: { ...tokens.face.display, fontSize: tokens.type.number },
-  doneName: { fontWeight: tokens.weight.semibold },
+  doneName: { fontWeight: tokens.weight.semibold, marginTop: tokens.space.sm },
   restCard: { gap: tokens.space.xs, paddingHorizontal: tokens.space.lg, paddingVertical: tokens.space.md, borderRadius: tokens.radius.card },
   setCount: { fontSize: tokens.type.body },
 });
