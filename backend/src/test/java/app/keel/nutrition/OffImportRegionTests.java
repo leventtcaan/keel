@@ -110,8 +110,12 @@ class OffImportRegionTests {
         org.springframework.scheduling.annotation.Scheduled scheduled = recheck.getAnnotation(org.springframework.scheduling.annotation.Scheduled.class);
         assertThat(scheduled.cron()).isEqualTo("${keel.off.recheck}");
         assertThat(scheduled.zone()).isEqualTo("UTC");
-        String yaml = Files.readString(Path.of("src/main/resources/application.yml"));
-        assertThat(yaml).contains("recheck: \"0 30 6 * * SUN\"");
+        // Read as Spring reads the file: the key is "keel.off.recheck" (a bare `off` would be YAML's false and the property absent, so
+        // a server with KEEL_OFF_IMPORT_DIR set would not start).
+        var sources = new org.springframework.boot.env.YamlPropertySourceLoader().load("application",
+                new org.springframework.core.io.FileSystemResource("src/main/resources/application.yml"));
+        assertThat(sources.stream().map(source -> source.getProperty("keel.off.recheck")).filter(java.util.Objects::nonNull))
+                .containsExactly("0 30 6 * * SUN");
         // A valid Spring cron, on a Sunday.
         java.time.ZonedDateTime next = org.springframework.scheduling.support.CronExpression.parse("0 30 6 * * SUN")
                 .next(java.time.ZonedDateTime.parse("2026-12-02T00:00:00Z"));

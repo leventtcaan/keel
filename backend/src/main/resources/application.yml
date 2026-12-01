@@ -46,7 +46,7 @@ keel:
   # Open Food Facts (K-1448, ADR-100 Ek 10): the import directory comes from the environment (KEEL_OFF_IMPORT_DIR); each region's file
   # is taken in at start and, when it changed, at this weekly check: Sunday 06:30 UTC, after deploy/keel-off-refresh.timer's fetch
   # (03:00 UTC, about an hour).
-  off:
+  "off": # quoted: a bare off is YAML 1.1 for false
     recheck: "0 30 6 * * SUN"
   # A server is production unless a profile says otherwise (K-907): production needs the Sign in with Apple key
   # (ADR-062 #3) and a coach model that is real or off — never the fake below, which keeps requests in memory. So a server
