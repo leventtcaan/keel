@@ -25,6 +25,7 @@ const set: SessionLiveProps = {
   doneWord: 'Set done',
   skipWord: 'Skip rest',
   moreWord: '+15 s',
+  logWord: 'Log it',
   light: colors,
   dark: colors,
 };

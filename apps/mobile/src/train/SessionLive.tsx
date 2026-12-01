@@ -49,6 +49,7 @@ export function SessionLive({ now, onAction }: { now: SessionNow | null; onActio
       doneWord: t('workout.live.done'),
       skipWord: t('workout.live.skip'),
       moreWord: t('workout.live.more', { seconds: workoutParams.restAdjustSeconds }),
+      logWord: t('workout.cardio.logIt'),
       light: colors('light'),
       dark: colors('dark'),
     });

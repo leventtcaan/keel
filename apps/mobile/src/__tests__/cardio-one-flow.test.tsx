@@ -259,11 +259,14 @@ describe('the cardio sheet', () => {
 
 describe("the workout's last step", () => {
   const pick: CardioPick = { kind: 'BIKE', minutes: 30, effort: undefined };
-  test('the pace is on one line, label then value; the choices are there before Done', async () => {
+  // K1 (K-1442, ADR-242): the choices were open from the start; they are the plan's, chosen already, and open on Change.
+  test('the pace is on one line, label then value; the choices are one tap away (Change) before Done', async () => {
     await themed(<CardioStep pick={pick} onPick={jest.fn()} optional={false} said={null} count={null} />);
     expect(screen.getByRole('header', { name: 'Bike' })).toBeOnTheScreen();
     expect(screen.getByText(t('workout.cardio.pace'))).toBeOnTheScreen();
     expect(screen.getByText(t('workout.cardio.talk'))).toBeOnTheScreen();
+    expect(screen.queryByTestId('cardio-kinds')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.cardio.change') }));
     expect(screen.getByTestId('cardio-talk-test')).toBeOnTheScreen();
     expect(screen.getByTestId('cardio-kinds')).toBeOnTheScreen();
   });

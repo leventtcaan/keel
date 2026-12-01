@@ -22,11 +22,20 @@ export const sessionActivity = createLiveActivity<SessionLiveProps>('KeelSession
   const island = props.dark;
   const stale = environment.isStale === true;
   const resting = props.phase === 'rest' && !stale;
+  const cardio = props.phase === 'cardio' && !stale;
   const range = { lower: new Date(props.since), upper: new Date(props.endsAt) };
   const clock = (size: number, color: string, width?: number) => (
     <Text
       timerInterval={range}
       countsDown
+      modifiers={[font({ size, weight: 'semibold', design: 'rounded' }), monospacedDigit(), foregroundStyle(color), ...(width ? [frame({ width })] : [])]}
+    />
+  );
+  // The cardio's clock counts up from its start (K-1442).
+  const up = (size: number, color: string, width?: number) => (
+    <Text
+      timerInterval={range}
+      countsDown={false}
       modifiers={[font({ size, weight: 'semibold', design: 'rounded' }), monospacedDigit(), foregroundStyle(color), ...(width ? [frame({ width })] : [])]}
     />
   );
@@ -46,7 +55,7 @@ export const sessionActivity = createLiveActivity<SessionLiveProps>('KeelSession
     <Text modifiers={[font({ size: 13, weight: 'semibold' }), foregroundStyle(color), lineLimit(1), frame({ maxWidth: 72 })]}>{props.move}</Text>
   );
   const trailing = (size: number, colors: typeof side, width?: number) =>
-    resting ? clock(size, colors.progress, width) : props.count === '' ? name(colors.action) : count(size, colors.action);
+    resting ? clock(size, colors.progress, width) : cardio ? up(size, colors.progress, width) : props.count === '' ? name(colors.action) : count(size, colors.action);
   // The session run from the lock screen (K-1441, ADR-241): one wide button for the set, two for the rest. Each press runs in the
   // app's process (`LiveActivityIntent`), which does what the screen's own button does. Not drawn once out of date or paused.
   const buttons = (colors: typeof side) => {
@@ -58,6 +67,8 @@ export const sessionActivity = createLiveActivity<SessionLiveProps>('KeelSession
           <Button target="more" label={props.moreWord} modifiers={[buttonStyle('bordered'), controlSize('large'), tint(colors.action)]} />
         </HStack>
       );
+    if (cardio)
+      return <Button target="done" label={props.logWord} modifiers={[buttonStyle('borderedProminent'), controlSize('large'), tint(colors.action), frame({ maxWidth: 400 })]} />;
     if (props.phase === 'set' && props.canDone)
       return <Button target={`done:${props.doneKey}`} label={props.doneWord} modifiers={[buttonStyle('borderedProminent'), controlSize('large'), tint(colors.action), frame({ maxWidth: 400 })]} />;
     return null;
@@ -86,7 +97,7 @@ export const sessionActivity = createLiveActivity<SessionLiveProps>('KeelSession
       name(island.ink)
     ),
     compactTrailing: trailing(14, island, 48),
-    minimal: resting ? clock(11, island.progress, 36) : count(11, island.action),
+    minimal: resting ? clock(11, island.progress, 36) : cardio ? up(11, island.progress, 36) : count(11, island.action),
     expandedLeading: <VStack modifiers={[padding({ leading: 4 })]}>{lines(island)}</VStack>,
     expandedTrailing: trailing(26, island, 80),
     expandedBottom: islandBottom,

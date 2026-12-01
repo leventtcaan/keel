@@ -6,6 +6,7 @@
 import * as Notifications from 'expo-notifications';
 
 import type { Reminder } from './plan';
+import { CARDIO_ID } from '@/train/cardioClock';
 import { type AlertAccess, REST_ID, REST_SOON_ID } from '@/train/restAlert';
 
 import type { NotificationAccess, NotificationPermission } from './reminders';
@@ -68,7 +69,7 @@ export function deviceAlerts(): AlertAccess {
     cancel: async (id) => {
       await Notifications.cancelScheduledNotificationAsync(id);
       // A rest's notification already shown leaves the list with its rest (K-1371); any other one shown stays where iOS put it.
-      if (REST_IDS.includes(id)) await Notifications.dismissNotificationAsync(id);
+      if (REST_IDS.includes(id) || id === CARDIO_ID) await Notifications.dismissNotificationAsync(id);
     },
   };
 }
@@ -81,6 +82,8 @@ const REST_IDS = [REST_ID, REST_SOON_ID];
  * as with no handler at all. The answer is iOS's UNNotificationPresentationOptions (expo-notifications 57.x types).
  */
 export function presentInFront(id: string, soundOn: boolean): Notifications.NotificationBehavior {
+  // The cardio's goal (K-1442): the screen may be open on the bike, its clock counting; the goal is said there too, with a sound.
+  if (id === CARDIO_ID) return { shouldPlaySound: true, shouldShowBanner: true, shouldShowList: true, shouldSetBadge: false };
   return { shouldPlaySound: soundOn && REST_IDS.includes(id), shouldShowBanner: false, shouldShowList: false, shouldSetBadge: false };
 }
 

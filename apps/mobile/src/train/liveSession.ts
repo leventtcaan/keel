@@ -26,8 +26,8 @@ export type LiveColors = { ground: string; ink: string; muted: string; action: s
 
 /** What the activity shows: all words from the copy file, colours from the theme; times are ms since the epoch. */
 export type SessionLiveProps = {
-  /** `set`: a set to do; `rest`: the rest between two; `paused`: the session is paused (no clock). */
-  phase: 'set' | 'rest' | 'paused';
+  /** `set`: a set to do; `rest`: the rest between two; `paused`: the session is paused (no clock); `cardio`: its clock counts up (K-1442). */
+  phase: 'set' | 'rest' | 'paused' | 'cardio';
   /** The move the next set is of. */
   move: string;
   /** Under the name: "Set 3 of 4", or in a rest "Up next · Set 3 · 80 kg × 8", or "Paused". */
@@ -54,6 +54,8 @@ export type SessionLiveProps = {
   doneWord: string;
   skipWord: string;
   moreWord: string;
+  /** The cardio's button: "Log it" (K-1442). */
+  logWord: string;
   /** The rest, for its clock: began and ends (the band's low end, moved by -15 / +15). Zero outside a rest. */
   since: number;
   endsAt: number;
@@ -91,6 +93,7 @@ function native(): Factory | null {
 
 /** The system's clock needs a range: a rest moved shorter than it has run ends a second after it began, never before. */
 function ranged(props: SessionLiveProps): SessionLiveProps {
+  if (props.phase === 'cardio') return props;
   if (props.phase !== 'rest') return { ...props, since: 0, endsAt: 0 };
   return { ...props, endsAt: Math.max(props.endsAt, props.since + 1000) };
 }
@@ -98,6 +101,7 @@ function ranged(props: SessionLiveProps): SessionLiveProps {
 /** When the activity stops vouching for itself: the rest's end, or a while after a set (the app may have been killed meanwhile). */
 export function staleAt(props: SessionLiveProps, now: number): Date {
   const minutes = workoutParams.liveActivityStaleMinutes * 60_000;
+  if (props.phase === 'cardio') return new Date(Math.max(props.endsAt, now));
   return new Date(props.phase === 'rest' ? Math.max(props.endsAt, now) + minutes : now + minutes);
 }
 
