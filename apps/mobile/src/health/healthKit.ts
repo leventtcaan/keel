@@ -32,7 +32,7 @@ type Sample = {
 };
 type Statistics = { startDate?: Date; sumQuantity?: { quantity: number } };
 type StatisticsOptions = { unit: string; filter: { date: { startDate: Date; endDate: Date } } };
-type Workout = { startDate: Date; endDate: Date; workoutActivityType: number };
+type Workout = { startDate: Date; endDate: Date; workoutActivityType: number; duration: { unit: string; quantity: number } };
 type Kit = {
   isHealthDataAvailable(): boolean;
   // The installed 16.x signature (lib/typescript/healthkit.d.ts, types/Workouts.d.ts): limit 0 is "all".
@@ -140,7 +140,8 @@ export function healthKitAccess(load: () => unknown = loadLibrary, inExpoGo: () 
       const workouts = await kit.queryWorkoutSamples({ limit: 0, filter: { date: { startDate: from, endDate: to } } });
       return workouts
         .filter((w) => healthParams.cardioWorkoutTypes.includes(w.workoutActivityType))
-        .map((w) => ({ start: w.startDate, end: w.endDate, activityType: w.workoutActivityType }));
+        // `duration` is HKWorkout.duration in seconds, pauses left out (the installed bridge, ios/WorkoutProxy.swift: unit .second()).
+        .map((w) => ({ start: w.startDate, end: w.endDate, activityType: w.workoutActivityType, seconds: w.duration.quantity }));
     },
     // Steps as Health's daily sums (sources not counted twice), days from the phone's local midnight (K-404).
     readDailyTotals: async (from, to) => {

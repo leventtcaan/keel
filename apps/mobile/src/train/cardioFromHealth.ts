@@ -19,11 +19,13 @@ export function healthWindow(startedAt: number, now: number): { from: Date; to: 
 
 /** The workout to offer, or null: none overlapping, or one that says no more than the app's own clock (same whole minutes). */
 export function healthSuggestion(workouts: readonly HealthWorkout[], startedAt: number, now: number, ownMinutes: number): HealthCardio | null {
-  const { from } = healthWindow(startedAt, now);
-  const overlap = (w: HealthWorkout) => Math.min(w.end.getTime(), now) - Math.max(w.start.getTime(), from.getTime());
+  // Searched from a little before Start (a watch started early), matched only on the clock's own time (Codex review: a walk ended
+  // before Start is not this cardio).
+  const overlap = (w: HealthWorkout) => Math.min(w.end.getTime(), now) - Math.max(w.start.getTime(), startedAt);
   const best = [...workouts].filter((w) => overlap(w) > 0).sort((a, b) => overlap(b) - overlap(a))[0];
   if (best === undefined) return null;
-  const minutes = Math.min(workoutParams.cardioMinutesMax, Math.max(1, Math.round((best.end.getTime() - best.start.getTime()) / 60_000)));
+  // Health's own length, pauses left out (HKWorkout.duration), not its end less its start.
+  const minutes = Math.min(workoutParams.cardioMinutesMax, Math.max(1, Math.round(best.seconds / 60)));
   if (minutes === ownMinutes) return null;
   const named = healthParams.workoutCardioKinds[String(best.activityType)];
   const kind = CARDIO_KINDS.find((k) => k === named) ?? 'OTHER';

@@ -18,7 +18,7 @@ export type HealthAccess = {
 };
 
 /** A workout another app or a watch wrote to Apple Health (K-1443): read on the phone only, to offer its time for the cardio logged. */
-export type HealthWorkout = { start: Date; end: Date; activityType: number };
+export type HealthWorkout = { start: Date; end: Date; activityType: number; /** Health's own length, pauses left out (HKWorkout.duration). */ seconds: number };
 
 /** A day's steps as Health sums them (sources not counted twice). Sleep and active energy are not read (K-1271, ADR-098 #4). */
 export type HealthDayTotals = { day: string; steps?: number };

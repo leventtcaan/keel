@@ -147,9 +147,9 @@ const mockServices = {
   report: jest.fn(),
   // The rest timer's voice in the background (K-411).
   // Apple Health (K-1443): off unless a test turns it on.
-  health: { available: false, readWorkouts: jest.fn(async (_from: Date, _to: Date): Promise<{ start: Date; end: Date; activityType: number }[]> => []), requestWorkouts: jest.fn(async () => {}) },
+  health: { available: false, readWorkouts: jest.fn(async (_from: Date, _to: Date): Promise<{ start: Date; end: Date; activityType: number; seconds: number }[]> => []), requestWorkouts: jest.fn(async () => {}) },
   consents: { granted: jest.fn(async (_kind: string) => true) },
-  cardioClock: { read: jest.fn(async (_day: string) => null), start: jest.fn(async () => {}), keep: jest.fn(async () => {}), stop: jest.fn(async () => {}), workoutsAsked: jest.fn(async () => false), markWorkoutsAsked: jest.fn(async () => {}) },
+  cardioClock: { read: jest.fn(async (_day: string) => null), start: jest.fn(async () => {}), keep: jest.fn(async () => {}), stop: jest.fn(async () => {}), workoutsAnswer: jest.fn(async (): Promise<'yes' | 'no' | null> => null), answerWorkouts: jest.fn(async (_a: 'yes' | 'no') => {}) },
   restAlert: { start: jest.fn(async (_since: number) => {}), stop: jest.fn(async () => {}) },
   // What was skipped in the open session, kept with its workout (K-972).
   sessionSkips: {

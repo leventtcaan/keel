@@ -172,9 +172,9 @@ const mockServices = {
   // The rest timer's voice in the background (K-411).
   restSound: { offered: jest.fn(async () => {}), set: jest.fn(async (_on: boolean) => {}), turnOn: jest.fn(async () => ({ granted: true, canAskAgain: false })) },
   // Apple Health (K-1443): off unless a test turns it on.
-  health: { available: false, readWorkouts: jest.fn(async (_from: Date, _to: Date): Promise<{ start: Date; end: Date; activityType: number }[]> => []), requestWorkouts: jest.fn(async () => {}) },
+  health: { available: false, readWorkouts: jest.fn(async (_from: Date, _to: Date): Promise<{ start: Date; end: Date; activityType: number; seconds: number }[]> => []), requestWorkouts: jest.fn(async () => {}) },
   consents: { granted: jest.fn(async (_kind: string) => true) },
-  cardioClock: { read: jest.fn(async (_day: string): Promise<{ startedAt: number; minutes: number; kind: undefined; effort: undefined } | null> => null), start: jest.fn(async (_day: string, _run: object, _kind: string) => {}), keep: jest.fn(async () => {}), stop: jest.fn(async () => {}), workoutsAsked: jest.fn(async () => false), markWorkoutsAsked: jest.fn(async () => {}) },
+  cardioClock: { read: jest.fn(async (_day: string): Promise<{ startedAt: number; minutes: number; kind: undefined; effort: undefined } | null> => null), start: jest.fn(async (_day: string, _run: object, _kind: string) => {}), keep: jest.fn(async () => {}), stop: jest.fn(async () => {}), workoutsAnswer: jest.fn(async (): Promise<'yes' | 'no' | null> => null), answerWorkouts: jest.fn(async (_a: 'yes' | 'no') => {}) },
   restAlert: { start: jest.fn(async (_since: number, _low?: number) => {}), stop: jest.fn(async () => {}) },
   // The rest the timer aims for (K-1214): the recommended band unless a test chooses its own.
   restPreference: { current: () => mockRestChoice, subscribe: () => () => {}, set: jest.fn(async () => {}) },
@@ -4832,7 +4832,7 @@ describe('the last step: cardio (K-973, ADR-074 #3, ADR-075 #6)', () => {
         await toCardio();
         await fireEvent.press(dock().getByRole('button', { name: t('workout.cardio.startLabel', { minutes: 30 }) }));
         const start = Date.now();
-        mockServices.health.readWorkouts.mockImplementationOnce(async () => [{ start: new Date(start - 60_000), end: new Date(start + 32 * 60_000), activityType: 13 }]);
+        mockServices.health.readWorkouts.mockImplementationOnce(async () => [{ start: new Date(start - 60_000), end: new Date(start + 32 * 60_000), activityType: 13, seconds: 33 * 60 }]);
         jest.setSystemTime(start + 20 * 60_000);
         await act(async () => jest.advanceTimersByTime(1000));
         await fireEvent.press(dock().getByRole('button', { name: t('workout.cardio.running', { minutes: 20 }) }));
@@ -4853,7 +4853,7 @@ describe('the last step: cardio (K-973, ADR-074 #3, ADR-075 #6)', () => {
 
     test('Health connected, already asked, nothing there: Done logs the timed minutes at once', async () => {
       mockServices.health.available = true;
-      mockServices.cardioClock.workoutsAsked.mockImplementation(async () => true);
+      mockServices.cardioClock.workoutsAnswer.mockImplementation(async () => 'yes');
       try {
         await show();
         await toCardio();
@@ -4863,7 +4863,7 @@ describe('the last step: cardio (K-973, ADR-074 #3, ADR-075 #6)', () => {
         expect(mockServices.health.requestWorkouts).not.toHaveBeenCalled();
       } finally {
         mockServices.health.available = false;
-        mockServices.cardioClock.workoutsAsked.mockImplementation(async () => false);
+        mockServices.cardioClock.workoutsAnswer.mockImplementation(async () => null);
       }
     });
 
@@ -4876,8 +4876,41 @@ describe('the last step: cardio (K-973, ADR-074 #3, ADR-075 #6)', () => {
         await fireEvent.press(dock().getByRole('button', { name: t('workout.cardio.running', { minutes: 1 }) }));
         await fireEvent.press(within(await screen.findByTestId('cardio-health')).getByRole('button', { name: t('workout.cardio.health.askNo') }));
         await waitFor(() => expect(cardioRecords()).toEqual([{ kind: 'cardio', body: expect.objectContaining({ source: 'MANUAL' }) }]));
-        expect(mockServices.cardioClock.markWorkoutsAsked).toHaveBeenCalled();
+        expect(mockServices.cardioClock.answerWorkouts).toHaveBeenCalledWith('no');
         expect(mockServices.health.requestWorkouts).not.toHaveBeenCalled();
+      } finally {
+        mockServices.health.available = false;
+      }
+    });
+
+    test('Not now kept: Health is never read on a later cardio (Codex review, V3)', async () => {
+      mockServices.health.available = true;
+      mockServices.cardioClock.workoutsAnswer.mockImplementation(async () => 'no');
+      try {
+        await show();
+        await toCardio();
+        await fireEvent.press(dock().getByRole('button', { name: t('workout.cardio.startLabel', { minutes: 30 }) }));
+        await fireEvent.press(dock().getByRole('button', { name: t('workout.cardio.running', { minutes: 1 }) }));
+        await waitFor(() => expect(cardioRecords()).toHaveLength(1));
+        expect(mockServices.health.readWorkouts).not.toHaveBeenCalled();
+        expect(screen.queryByTestId('cardio-health')).toBeNull();
+      } finally {
+        mockServices.health.available = false;
+        mockServices.cardioClock.workoutsAnswer.mockImplementation(async () => null);
+      }
+    });
+
+    test('Stop while Health is asked: the card goes and nothing is logged (Codex review)', async () => {
+      mockServices.health.available = true;
+      try {
+        await show();
+        await toCardio();
+        await fireEvent.press(dock().getByRole('button', { name: t('workout.cardio.startLabel', { minutes: 30 }) }));
+        await fireEvent.press(dock().getByRole('button', { name: t('workout.cardio.running', { minutes: 1 }) }));
+        await screen.findByTestId('cardio-health');
+        await fireEvent.press(dock().getByRole('button', { name: t('workout.cardio.stopLabel') }));
+        expect(screen.queryByTestId('cardio-health')).toBeNull();
+        expect(cardioRecords()).toEqual([]);
       } finally {
         mockServices.health.available = false;
       }

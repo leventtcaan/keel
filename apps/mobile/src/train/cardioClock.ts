@@ -82,12 +82,13 @@ export function createCardioClock({ kv, access, report }: Options) {
         }
       });
     },
-    /** Whether the reason for reading workouts from Apple Health was shown and answered (K-1443). */
-    async workoutsAsked(): Promise<boolean> {
-      return (await kv.getItemAsync(WORKOUTS_ASKED).catch(() => null)) === 'yes';
+    /** The answer to reading workouts from Apple Health (K-1443): Continue, Not now, or not asked yet (null). Not now is never read. */
+    async workoutsAnswer(): Promise<'yes' | 'no' | null> {
+      const kept = await kv.getItemAsync(WORKOUTS_ASKED).catch(() => null);
+      return kept === 'yes' || kept === 'no' ? kept : null;
     },
-    async markWorkoutsAsked(): Promise<void> {
-      await kv.setItemAsync(WORKOUTS_ASKED, 'yes').catch(reportError);
+    async answerWorkouts(answer: 'yes' | 'no'): Promise<void> {
+      await kv.setItemAsync(WORKOUTS_ASKED, answer).catch(reportError);
     },
     /** What was chosen changed while it runs (the talk test): kept with it, the clock as it was. */
     keep(day: string, run: CardioRun): Promise<void> {

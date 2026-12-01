@@ -96,3 +96,8 @@ describe('the server\'s list is read (review of K-980: the same rule as the meal
     expect(read(program(), [synced])).toEqual({ kind: 'typed', clientId: 'c-7', minutes: 25 });
   });
 });
+
+// K-1443 (ADR-245; Codex review): a cardio logged here with its time from a Health workout is the person's own, done, and undoable until sent.
+test("a cardio logged on this phone with its time from Apple Health is today's, the phone's own (not asked again)", () => {
+  expect(read(program(cardio()), [record('h-1', { source: 'APPLE_HEALTH', minutes: 33 })])).toEqual({ kind: 'typed', clientId: 'h-1', minutes: 33 });
+});

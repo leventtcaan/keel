@@ -16,6 +16,12 @@
 5. Belgeler: izin metni `permissions.healthRead` EN/TR, veri envanteri (izin + anahtar), gizlilik politikası Apple Health bölümü, App Privacy
    tablosu ve `docs/magaza/1.0.2.md` App Review notu.
 
+## Codex incelemesinden
+- "Not now" ayrı saklanır; sonraki kardiyolarda Health okunmaz (V3). Yalnız Continue okumaya izin verir.
+- Done anı bir kez alınır: sorgu aralığı, "Log N min" ve kayıt aynı anı okur. Stop bekleyen sorguyu ve kartı bırakır.
+- Eşleşme sayacın kendi aralığıyla örtüşmeli (pay yalnız aramada); önerilen dakika Health'in kendi süresi (`HKWorkout.duration`, duraklama hariç).
+- Bu telefonda Health süresiyle kaydedilen kardiyo Antrenman'da kişinin kendi kaydı sayılır (geri alınabilir, yeniden sorulmaz).
+
 ## Rıza metni neden değişmedi
 Apple Health rızası (`consent.apple_health.body`, sürümlü) sürekli okunanı anlatır: adım ve kilo, sunucuya gider. Egzersiz sürekli
 okunmaz, sunucuya gitmez; zamanlanmış kardiyonun sonunda bir kez kendi nedeniyle ve Apple'ın ayrı penceresiyle istenir, kişi "Use"a
