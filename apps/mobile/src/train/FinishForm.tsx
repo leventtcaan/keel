@@ -37,12 +37,13 @@ type Props = {
  */
 export function FinishForm({ moves, named, unclean, onMark, note, onNote, onFinish, onBack, busy, saving = false }: Props) {
   // The session's note (K-422), there to write on a tap, not a field waiting at every finish (K-1445): open once written in.
-  const [writing, setWriting] = useState(note !== '');
+  // Opened by a tap (the keyboard comes with it); a draft kept from before shows its field, no keyboard until touched.
+  const [writing, setWriting] = useState<'tapped' | 'draft' | null>(note !== '' ? 'draft' : null);
   const { color } = useTheme();
-  const noteField = writing ? (
-    <TextField label={t('workout.note.session')} value={note} onChangeText={onNote} maxLength={workoutParams.noteMaxChars} multiline autoFocus />
+  const noteField = writing !== null ? (
+    <TextField label={t('workout.note.session')} value={note} onChangeText={onNote} maxLength={workoutParams.noteMaxChars} multiline autoFocus={writing === 'tapped'} />
   ) : (
-    <Pressable accessibilityRole="button" onPress={() => setWriting(true)} style={styles.add}>
+    <Pressable accessibilityRole="button" onPress={() => setWriting('tapped')} style={styles.add}>
       <Text style={[styles.text, styles.link, { color: color.accent }]}>{t('workout.note.sessionAdd')}</Text>
     </Pressable>
   );

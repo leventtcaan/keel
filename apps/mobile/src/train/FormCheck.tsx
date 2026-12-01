@@ -41,5 +41,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, minHeight: tokens.size.touch, paddingHorizontal: tokens.space.xs },
   box: { width: tokens.size.check, height: tokens.size.check, borderRadius: tokens.radius.check, borderWidth: tokens.border.selected, alignItems: 'center', justifyContent: 'center' },
   mark: { fontSize: tokens.type.label, fontWeight: tokens.weight.bold },
-  label: { fontSize: tokens.type.body },
+  // The rest of the row, wrapping under a long name or a large text size (Codex review of K-1445).
+  label: { flex: 1, flexShrink: 1, fontSize: tokens.type.body },
 });
