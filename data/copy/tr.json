@@ -1172,7 +1172,7 @@
       "talkNote": "Kısa cümlelerle konuşabilirsin",
       "after": "Ağırlıktan sonra, önce değil.",
       "forms": "Bisiklet, eğimli yürüyüş ya da cross-trainer. Sprint yok.",
-      "done": "Bitti, {minutes} dk",
+      "done": "Yaptın mı? {minutes} dk kaydet",
       "later": "Bugün sonra",
       "skip": "Bugünü atla",
       "loggedSaid": "Kardiyo kaydedildi: {minutes} dakika.",
@@ -1181,7 +1181,18 @@
       "failed": "Kardiyo telefona kaydedilemedi. Tekrar dene.",
       "undoLabel": "Kaydedilen kardiyoyu geri al",
       "undoneSaid": "Kardiyo geri alındı.",
-      "undoLate": "Bu kardiyo zaten kaydedildi, buradan geri alınamaz."
+      "undoLate": "Bu kardiyo zaten kaydedildi, buradan geri alınamaz.",
+      "start": "Kardiyoya başla",
+      "startLabel": "Kardiyoya başla, {minutes} dk",
+      "running": "Bitti · {minutes} dk",
+      "stop": "Durdur",
+      "stopLabel": "Kardiyoyu durdur, kaydetme",
+      "change": "Değiştir",
+      "of": "/ {minutes} dk",
+      "clockLabel": "Kardiyo, {time} / {minutes} dk",
+      "alert": {"title": "{minutes} dk bitti, kaydedeyim mi?", "body": "Kilit ekranında Kaydet'e dokun ya da uygulamayı aç."},
+      "liveDetail": "Hedef {minutes} dk · konuşma testi",
+      "logIt": "Kaydet"
     },
     "insight": {
       "up": {

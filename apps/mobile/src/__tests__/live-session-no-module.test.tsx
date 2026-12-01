@@ -51,7 +51,7 @@ test('a binary that says it has it but whose packages fail to load: they are ask
     port = (require('@/train/liveSession') as typeof import('@/train/liveSession')).liveSession;
   });
   const colors = { ground: '#000000', ink: '#000000', muted: '#000000', action: '#000000', progress: '#000000' };
-  const props = { ...now('rest'), since: 1000, endsAt: 121_000, restWord: 'Rest', stale: 'Open', interactive: true, doneWord: 'Done', skipWord: 'Skip', moreWord: '+15', light: colors, dark: colors };
+  const props = { ...now('rest'), since: 1000, endsAt: 121_000, restWord: 'Rest', stale: 'Open', interactive: true, doneWord: 'Done', skipWord: 'Skip', moreWord: '+15', logWord: 'Log', light: colors, dark: colors };
   expect(() => port.show(props)).not.toThrow();
   expect(() => port.show({ ...props, endsAt: 136_000 })).not.toThrow();
   expect(() => port.stop()).not.toThrow();

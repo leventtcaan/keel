@@ -993,7 +993,7 @@
       "talkNote": "You can talk, in short sentences",
       "after": "After lifting, not before.",
       "forms": "Bike, incline walk or cross-trainer. No sprints.",
-      "done": "Done, {minutes} min",
+      "done": "Already done? Log {minutes} min",
       "later": "Later today",
       "skip": "Skip today",
       "loggedSaid": "Cardio logged: {minutes} min.",
@@ -1002,7 +1002,18 @@
       "failed": "That cardio couldn't be saved on the phone. Try again.",
       "undoLabel": "Undo the logged cardio",
       "undoneSaid": "Cardio taken back.",
-      "undoLate": "That cardio is already saved, so it can't be taken back here."
+      "undoLate": "That cardio is already saved, so it can't be taken back here.",
+      "start": "Start cardio",
+      "startLabel": "Start the cardio, {minutes} min",
+      "running": "Done · {minutes} min",
+      "stop": "Stop",
+      "stopLabel": "Stop the cardio, nothing logged",
+      "change": "Change",
+      "of": "of {minutes} min",
+      "clockLabel": "Cardio, {time} of {minutes} min",
+      "alert": {"title": "{minutes} min done, log it?", "body": "Tap Log it on the lock screen, or open the app."},
+      "liveDetail": "Goal {minutes} min · talk test",
+      "logIt": "Log it"
     },
     "insight": {
       "up": { "one": "+1 rep vs last time.", "other": "+{count} reps vs last time." },

@@ -1674,6 +1674,7 @@
      "state.current",
      "subscription.gate",
      "subscription.trialReminder",
+     "train.cardioClock",
      "train.exercises",
      "train.gym",
      "train.history",

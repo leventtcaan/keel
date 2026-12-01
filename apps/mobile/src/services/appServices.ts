@@ -28,6 +28,7 @@ import { type TrialReminder, createTrialReminder } from '@/subscription/trialRem
 import { type SubscriptionStore, storeUnavailable } from '@/subscription/store';
 import { localDay } from '@/today/today';
 import { type Opens, createOpens } from '@/today/opens';
+import { type CardioClock, createCardioClock } from '@/train/cardioClock';
 import { type SessionPause, createSessionPause } from '@/train/pause';
 import { createAdopt } from '@/train/openSession';
 import { type SetEdits, createSetEdits } from '@/train/setEdits';
@@ -181,6 +182,8 @@ export type AppServices = {
   restAlert: RestAlert;
   /** The open session's pause, kept with its workout (K-972). */
   sessionPause: SessionPause;
+  /** The cardio's clock after the weights, kept with its day, and its "done" at the target (K-1442). */
+  cardioClock: CardioClock;
   /** The open session's skipped sets and moves, kept with its workout (K-972). */
   sessionSkips: SessionSkips;
   /** The open session's swapped moves, kept with its workout (K-972). */
@@ -263,6 +266,7 @@ export async function createAppServices({
     mutedUntil: () => state.until() });
   const restAlert = createRestAlert({ access: alerts, report, sound: () => restSound.current() });
   const sessionPause = createSessionPause(kv);
+  const cardioClock = createCardioClock({ kv, access: alerts, report });
   const sessionSkips = createSessionSkips(kv);
   const sessionSwaps = createSessionSwaps(kv);
   const healthWriting = await createHealthWriting({ kv, access: healthWrite, report });
@@ -371,6 +375,7 @@ export async function createAppServices({
     projectionSwitch.forget().catch(reportError); // and the projection's switch and what it showed (K-606)
     kv.removeItemAsync(FIGURE).catch(reportError); // and the profile's sex (ADR-037 › 49)
     kv.removeItemAsync(MUSCLES_ASKED).catch(reportError); // and the own moves asked where they are felt (K-1384)
+    void cardioClock.stop(); // and a cardio's clock and its "done" (K-1442; it reports its own failure)
     void restAlert.stop(); // and a rest's alert (K-411; it reports its own failure)
     liveSession.stop(); // and the session on the lock screen (K-1390; it swallows its own failure)
     homeWidgets.clear(); // and the week on the widgets (K-1391): they say where to start, nothing of this account's
@@ -447,6 +452,7 @@ export async function createAppServices({
     },
     restAlert,
     sessionPause,
+    cardioClock,
     sessionSkips,
     sessionSwaps,
     healthWriting,

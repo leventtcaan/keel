@@ -8125,3 +8125,34 @@ tasks:
       - "Native modülsüz derleme açılır (test); kilit ekranı ve Dynamic Island karesi yeni derlemede"
     tests: ["jest", "simülatör"]
     refs: ["plan/kararlar/ADR-241-kilit-ekranindan-seans.md", "plan/kararlar/ADR-190-seans-live-activity.md"]
+
+  - id: K-1442
+    title: "Kardiyo sayacı: Start, ekranda ve kilit ekranında saat, hedefte bildirim, tek dokunuşla geçen dakikayı kaydet"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: done
+    depends_on: [K-1441]
+    why: "1.0.2 salon bulgusu (1 Ara): kardiyoya geçince uygulamanın işi bitiyordu, kayıt için uygulama açık kalmalıydı; düğmeler eski stil"
+    acceptance:
+      - "Start saati başlatır, başlangıç günüyle saklanır, hedefte bildirim kurulur; Done geçen dakikayı kaydeder; Stop kaydetmez (test)"
+      - "Kilit ekranı kardiyo hâli ve Log it (test); öldürülen uygulama saati bulur (test)"
+      - "Seçimler chip değil karo, Change'in arkasında (test); simülatör önce/sonra karesi"
+    tests: ["jest", "simülatör"]
+    refs: ["plan/kararlar/ADR-242-kardiyo-sayaci.md"]
+
+  - id: K-1443
+    title: "Kardiyo: Apple Health'te aynı aralıkta egzersiz varsa süreyi öner"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: todo
+    depends_on: [K-1442]
+    why: "1.0.2 salon bulgusu: Apple Watch ile kardiyo yapan kişi süreyi ikinci kez saymasın"
+    acceptance:
+      - "Saat durduğunda [başlangıç, şimdi] aralığında health_cardio_workout_types türünde egzersiz varsa süresi öneri; yoksa geçen dakika (test)"
+      - "Health egzersiz okuma izni yalnız Health bağlıysa, anında sorulmaz (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-242-kardiyo-sayaci.md"]

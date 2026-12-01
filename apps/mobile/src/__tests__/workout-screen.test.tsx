@@ -169,6 +169,7 @@ const mockServices = {
   queue: { record: (outbound: Outbound) => mockRecord(outbound) },
   report: jest.fn(),
   // The rest timer's voice in the background (K-411).
+  cardioClock: { read: jest.fn(async (_day: string): Promise<number | null> => null), start: jest.fn(async (_day: string, _at: number, _minutes: number, _kind: string) => {}), stop: jest.fn(async () => {}) },
   restAlert: { start: jest.fn(async (_since: number, _low?: number) => {}), stop: jest.fn(async () => {}) },
   // The rest the timer aims for (K-1214): the recommended band unless a test chooses its own.
   restPreference: { current: () => mockRestChoice, subscribe: () => () => {}, set: jest.fn(async () => {}) },
@@ -4699,6 +4700,69 @@ describe('the last step: cardio (K-973, ADR-074 #3, ADR-075 #6)', () => {
     expect(screen.queryByText(/kcal|calorie/i)).toBeNull();
   });
 
+  // K-1442 (ADR-242, the founder in the gym: on the bike the app had nothing to do, and Done had to be tapped with it open).
+  describe('the cardio timed (K-1442)', () => {
+    test('Start: the clock counts here and on the lock screen, "done" is set for the goal, and Done logs the minutes gone by', async () => {
+      jest.useFakeTimers({ advanceTimers: true });
+      jest.setSystemTime(new Date('2026-09-28T17:30:00Z')); // the fixture's session, open half an hour: it has its activity
+      try {
+        await show();
+        await toCardio();
+        await fireEvent.press(dock().getByRole('button', { name: t('workout.cardio.startLabel', { minutes: 30 }) }));
+        expect(screen.getByTestId('cardio-clock')).toBeOnTheScreen();
+        expect(mockServices.cardioClock.start).toHaveBeenCalledWith('2026-09-28', expect.any(Number), 30, expect.any(String));
+        expect(lastLive()).toMatchObject({ phase: 'cardio', canDone: true });
+        expect(dock().queryByRole('button', { name: t('workout.finish') })).toBeNull(); // the clock runs: Done or Stop
+        jest.setSystemTime(Date.now() + 18 * 60_000 + 20_000);
+        await act(async () => jest.advanceTimersByTime(1000));
+        await fireEvent.press(dock().getByRole('button', { name: t('workout.cardio.running', { minutes: 18 }) }));
+        expect(cardioRecords()).toEqual([{ kind: 'cardio', body: expect.objectContaining({ day: '2026-09-28', minutes: 18 }) }]);
+        expect(mockServices.cardioClock.stop).toHaveBeenCalled();
+        expect(await screen.findByText(t('workout.cardio.loggedSaid', { minutes: 18 }))).toBeOnTheScreen();
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    test('Stop logs nothing and the step is as it was', async () => {
+      await show();
+      await toCardio();
+      await fireEvent.press(dock().getByRole('button', { name: t('workout.cardio.startLabel', { minutes: 30 }) }));
+      await fireEvent.press(dock().getByRole('button', { name: t('workout.cardio.stopLabel') }));
+      expect(screen.queryByTestId('cardio-clock')).toBeNull();
+      expect(cardioRecords()).toEqual([]);
+      expect(mockServices.cardioClock.stop).toHaveBeenCalled();
+      expect(dock().getByRole('button', { name: t('workout.cardio.startLabel', { minutes: 30 }) })).toBeOnTheScreen();
+    });
+
+    test('"Log it" on the lock screen logs the cardio under way', async () => {
+      jest.useFakeTimers({ advanceTimers: true });
+      jest.setSystemTime(new Date('2026-09-28T17:30:00Z'));
+      try {
+        await show();
+        await toCardio();
+        await fireEvent.press(dock().getByRole('button', { name: t('workout.cardio.startLabel', { minutes: 30 }) }));
+        expect(lastLive()).toMatchObject({ phase: 'cardio' });
+        await act(async () => mockLive.handler?.('done'));
+        expect(cardioRecords()).toEqual([{ kind: 'cardio', body: expect.objectContaining({ minutes: 1 }) }]);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    test('a clock kept on the phone for the day (the app killed meanwhile) is found again', async () => {
+      mockServices.cardioClock.read.mockImplementation(async () => Date.now() - 5 * 60_000);
+      try {
+        await show();
+        await toCardio();
+        expect(screen.getByTestId('cardio-clock')).toBeOnTheScreen();
+        expect(dock().getByRole('button', { name: t('workout.cardio.running', { minutes: 5 }) })).toBeOnTheScreen();
+      } finally {
+        mockServices.cardioClock.read.mockImplementation(async () => null);
+      }
+    });
+  });
+
   test('Done is kept on the phone first: the day, the minutes, typed; offline too; and said', async () => {
     mockData = { ...mockData, kept: true };
     const said = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
@@ -4758,10 +4822,11 @@ describe('the last step: cardio (K-973, ADR-074 #3, ADR-075 #6)', () => {
     expect(within(screen.getByTestId('undo-bar')).getByText(t('workout.cardio.skipSaid'))).toBeOnTheScreen();
   });
 
-  test('one primary button at a time: Done until a choice is made, then Finish workout', async () => {
+  // K1 (K-1442, ADR-242): the one primary was Done; it is Start now (Done, the minutes chosen, stays one tap away).
+  test('one primary button at a time: Start until a choice is made, then Finish workout', async () => {
     await show();
     await toCardio();
-    expect(filled()).toEqual([t('workout.cardio.done', { minutes: 30 })]);
+    expect(filled()).toEqual([t('workout.cardio.startLabel', { minutes: 30 })]);
     await fireEvent.press(dock().getByRole('button', { name: t('workout.cardio.later') }));
     expect(filled()).toEqual([t('workout.finish')]);
   });
