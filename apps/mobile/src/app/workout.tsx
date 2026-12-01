@@ -52,6 +52,7 @@ import { SupersetLink } from '@/train/SupersetLink';
 import { nextInGroup, supersetsInForce } from '@/train/superset';
 import { askFirst } from '@/settings/askFirst';
 import { RestTimer } from '@/train/RestTimer';
+import { type LiveAction } from '@/train/liveSession';
 import { type SessionNow, SessionLive } from '@/train/SessionLive';
 import { type RestBand, bandFor, recommendedBand } from '@/train/restBand';
 import { type RestSpan, readySpan, restSecondsOf, startSpan } from '@/train/restRecord';
@@ -162,7 +163,10 @@ function Session() {
     void restAlert.stop();
   };
   /** This rest made `seconds` longer (or shorter) in all: the timer drawn and the alert in the background follow (K-1207). */
+  // The change as last made, for presses that come faster than a render (two +15 s from the lock screen are 30 s).
+  const shiftNow = useRef(0);
   const shiftRest = (seconds: number) => {
+    shiftNow.current = seconds;
     setRestShift(seconds);
     if (rest !== null) void restAlert.start(rest + seconds * 1000, restBand.low);
   };
@@ -179,6 +183,7 @@ function Session() {
     setRestBand(bandFor(before.kind, restChoice));
     setRestBefore(before.id === from.id ? null : before.id);
     setRestShift(0);
+    shiftNow.current = 0;
     setRestMove(from.id);
     setRest(now);
   };
@@ -1544,21 +1549,57 @@ function Session() {
   // The rest between two moves (K-1370) as the bar over Next shows it: the activity is then the next move's, with the same clock.
   const betweenMoves = rest !== null && restBefore !== null && betweenShown && !resting && pause.pausedAt === null && discarded === null && !cardioShown && row === null;
   const restEnds = rest === null ? 0 : rest + (restBand.low + restShift) * 1000;
+  const beforeAt = restBefore === null ? -1 : entries.findIndex((e) => e.exerciseId === restBefore);
+  const beforePlan = beforeAt < 0 ? null : (plans[beforeAt] ?? null);
+  const beforeMove = restBefore === null ? undefined : moves.get(restBefore);
+  const beforeLine = (() => {
+    if (beforePlan === null || beforePlan.current === null || beforeMove === undefined) return null;
+    const first = beforePlan.rows[beforePlan.current];
+    if (first === undefined) return null;
+    const number = setNumberText(Math.floor(beforePlan.current / (beforeMove.unilateral ? 2 : 1)) + 1, first.side);
+    const { loadKg, reps } = first.suggested;
+    const set = loadKg !== null && reps !== null ? setText({ loadKg, reps }, beforeMove, units) : reps !== null ? t('workout.goal.reps', { reps }) : null;
+    return set === null ? t('workout.setNumber', { number }) : t('workout.rest.justDone', { number, set });
+  })();
+  // The set under way as "Set 2 of 3 · 110 kg × 9" (K-1441): what "Set done" on the lock screen logs.
+  const liveEntry = move === undefined || row === null ? null : parseEntry(entry.load, entry.reps, move, units, entry.loadKg);
+  const liveSetDetail =
+    liveEntry === null || move === undefined || plan === null || plan.current === null
+      ? heading
+      : t('workout.live.setDetail', {
+          number: Math.floor(plan.current / sides) + 1,
+          count: plan.rows.length / sides,
+          // A side of a one-sided move is said, as Log set says it: "Set 1 of 3 · 20 kg × 10 · Left".
+          set: row === null || row.side === 'BOTH' ? setText(liveEntry, move, units) : t('workout.live.sided', { set: setText(liveEntry, move, units), side: t(`workout.sideName.${row.side}`) }),
+        });
   const liveNow: SessionNow | null =
     discarded !== null || stale || cardioShown || moveId === undefined
       ? null
       : betweenMoves && restBefore !== null
-        ? { phase: 'rest', move: name(restBefore), detail: t('workout.rest.between', { name: name(restBefore) }), count: '', then: '', since: rest ?? 0, endsAt: restEnds }
+        ? // The next move's first set, as the page says it (K-1441): what to load while walking over.
+          { phase: 'rest', move: name(restBefore), detail: beforeLine ?? t('workout.rest.between', { name: name(restBefore) }), count: '', then: '', since: rest ?? 0, endsAt: restEnds, canDone: false, canRest: true, doneKey: '' }
         : {
             phase: resting ? 'rest' : pause.pausedAt !== null ? 'paused' : 'set',
             move: name(moveId),
             // A move with every set done says what comes after it, in its place.
-            detail: resting && nextLine !== null ? nextLine.shown : pause.pausedAt !== null ? t('workout.paused') : heading === '' ? thenText : heading,
+            detail: resting && nextLine !== null ? nextLine.shown : pause.pausedAt !== null ? t('workout.paused') : heading === '' ? thenText : liveSetDetail,
             count: plan === null || plan.current === null ? '' : t('workout.live.count', { number: Math.floor(plan.current / sides) + 1, count: plan.rows.length / sides }),
             then: heading === '' && !resting ? '' : thenText,
             since: resting && rest !== null ? rest : 0,
             endsAt: resting ? restEnds : 0,
+            // "Set done" logs what the screen would (the load typed, else the target); a set whose load is still to pick waits for the app.
+            canDone: !resting && !finishing && pause.pausedAt === null && row !== null && !needsWeight && liveEntry !== null,
+            canRest: resting,
+            doneKey: rowKey,
           };
+  // A press on the lock screen or in the Dynamic Island (K-1441, ADR-241) does what the screen's own button does.
+  const onLiveAction = (action: LiveAction, key: string) => {
+    // "Set done" logs the set it was drawn for, and only while that set is still the one to do (review: a superset moves on).
+    if (action === 'done' && liveNow?.phase === 'set' && liveNow.canDone && key === rowKey && !busy) void log();
+    else if (action === 'more' && (resting || betweenMoves)) shiftRest(shiftNow.current + workoutParams.restAdjustSeconds);
+    else if (action === 'skip' && resting) readyRest();
+    else if (action === 'skip' && betweenMoves && nextId !== undefined) goNext(nextId);
+  };
   // The set just done, and what it said against last time (the weight found, or the analysis), on one quiet card (ADR-094 Ek 2).
   const justDone = (() => {
     if (!resting) return null;
@@ -1617,18 +1658,6 @@ function Session() {
     frame.current.scrolled = 0;
     scroller.current?.scrollTo({ y: 0, animated: false });
   }, [betweenFull]);
-  const beforeAt = restBefore === null ? -1 : entries.findIndex((e) => e.exerciseId === restBefore);
-  const beforePlan = beforeAt < 0 ? null : (plans[beforeAt] ?? null);
-  const beforeMove = restBefore === null ? undefined : moves.get(restBefore);
-  const beforeLine = (() => {
-    if (beforePlan === null || beforePlan.current === null || beforeMove === undefined) return null;
-    const first = beforePlan.rows[beforePlan.current];
-    if (first === undefined) return null;
-    const number = setNumberText(Math.floor(beforePlan.current / (beforeMove.unilateral ? 2 : 1)) + 1, first.side);
-    const { loadKg, reps } = first.suggested;
-    const set = loadKg !== null && reps !== null ? setText({ loadKg, reps }, beforeMove, units) : reps !== null ? t('workout.goal.reps', { reps }) : null;
-    return set === null ? t('workout.setNumber', { number }) : t('workout.rest.justDone', { number, set });
-  })();
   const beforeSet =
     beforeLine === null ? null : (
       <View style={[styles.restCard, { backgroundColor: color.tintDay }]}>
@@ -1905,7 +1934,7 @@ function Session() {
 
   return (
     <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
-      <SessionLive now={liveNow} />
+      <SessionLive now={liveNow} onAction={onLiveAction} />
       {/* The page and the dock rise above the keyboard (a number pad has no return key): Log set stays in reach. */}
       <KeyboardAvoidingView testID="keyboard-avoiding" style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.top}>

@@ -1,12 +1,17 @@
 import { useEffect, useRef } from 'react';
+import { Platform } from 'react-native';
 
 import { t } from '@/copy';
 import { palettes } from '@/theme/tokens';
 
-import { type LiveColors, type SessionLiveProps, liveSession } from './liveSession';
+import { type LiveAction, type LiveColors, type SessionLiveProps, liveSession } from './liveSession';
+import { workoutParams } from './params';
 
 /** What the session screen knows of itself; the words of the activity's frame and its colours are added here. */
-export type SessionNow = Pick<SessionLiveProps, 'phase' | 'move' | 'detail' | 'count' | 'then' | 'since' | 'endsAt'>;
+export type SessionNow = Pick<SessionLiveProps, 'phase' | 'move' | 'detail' | 'count' | 'then' | 'since' | 'endsAt' | 'canDone' | 'canRest' | 'doneKey'>;
+
+/** Buttons on a Live Activity reach the app from iOS 17 (`LiveActivityIntent`). */
+const INTERACTIVE = Platform.OS === 'ios' && Number.parseInt(String(Platform.Version), 10) >= 17;
 
 const colors = (side: 'light' | 'dark'): LiveColors => {
   const p = palettes[side];
@@ -18,7 +23,13 @@ const colors = (side: 'light' | 'dark'): LiveColors => {
  * moves the activity whenever what the screen says changes (a set logged, a rest started or moved, a pause), and ends it when the
  * screen gives `null` (discarded) or goes (Finish, Later, back with nothing kept). The system clock does the counting.
  */
-export function SessionLive({ now }: { now: SessionNow | null }) {
+export function SessionLive({ now, onAction }: { now: SessionNow | null; onAction?: (action: LiveAction, key: string) => void }) {
+  // The screen's latest way to act: a press comes in long after the render that drew the button.
+  const act = useRef(onAction);
+  useEffect(() => {
+    act.current = onAction;
+  });
+  useEffect(() => liveSession.onAction((action, key) => act.current?.(action, key)), []);
   const key = now === null ? null : JSON.stringify(now);
   // Shown once on this screen: a `null` before that is the screen still loading, and must not end the activity a killed run left,
   // which the first `show` takes over.
@@ -30,7 +41,17 @@ export function SessionLive({ now }: { now: SessionNow | null }) {
       return;
     }
     shown.current = true;
-    liveSession.show({ ...now, restWord: t('workout.rest.label'), stale: t('workout.live.stale'), light: colors('light'), dark: colors('dark') });
+    liveSession.show({
+      ...now,
+      interactive: INTERACTIVE,
+      restWord: t('workout.rest.label'),
+      stale: t('workout.live.stale'),
+      doneWord: t('workout.live.done'),
+      skipWord: t('workout.live.skip'),
+      moreWord: t('workout.live.more', { seconds: workoutParams.restAdjustSeconds }),
+      light: colors('light'),
+      dark: colors('dark'),
+    });
     // `key` is `now` by value: a new object with the same words is no change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);

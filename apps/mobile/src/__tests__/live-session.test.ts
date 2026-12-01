@@ -18,6 +18,13 @@ const set: SessionLiveProps = {
   stale: 'Open the app to carry on',
   since: 0,
   endsAt: 0,
+  canDone: true,
+  canRest: false,
+  doneKey: 'bench_press-1',
+  interactive: true,
+  doneWord: 'Set done',
+  skipWord: 'Skip rest',
+  moreWord: '+15 s',
   light: colors,
   dark: colors,
 };
@@ -25,8 +32,12 @@ const rest: SessionLiveProps = { ...set, phase: 'rest', detail: 'Up next · Set 
 const NOW = 1_000_000;
 const MINUTES = workoutParams.liveActivityStaleMinutes * 60_000;
 
-type Instance = { update: jest.Mock; end: jest.Mock };
-const instance = (): Instance => ({ update: jest.fn(async () => undefined), end: jest.fn(async () => undefined) });
+type Instance = { update: jest.Mock; end: jest.Mock; getId: () => string };
+let ids = 0;
+const instance = (): Instance => {
+  const id = `activity-${++ids}`;
+  return { update: jest.fn(async () => undefined), end: jest.fn(async () => undefined), getId: () => id };
+};
 
 function load(options: { missing?: boolean; left?: number } = {}) {
   const started = instance();
@@ -35,6 +46,9 @@ function load(options: { missing?: boolean; left?: number } = {}) {
   const getInstances = jest.fn(() => left);
   // The binary has the native half unless the test says it is missing; then the layout is not even asked for.
   jest.doMock('@/widgets/nativeWidgets', () => ({ hasNativeWidgets: () => options.missing !== true }));
+  // The press, as expo-widgets 57.0.28 sends it: `source` is the activity's id (`context.activityID`), `target` the button's.
+  const listeners: ((event: { source: string; target: string; timestamp: number; type: string }) => void)[] = [];
+  jest.doMock('expo-widgets', () => ({ addUserInteractionListener: (listener: (typeof listeners)[number]) => (listeners.push(listener), { remove: jest.fn() }) }), { virtual: true });
   jest.doMock('@/train/liveSessionActivity', () => {
     if (options.missing === true) throw new Error("Cannot find native module 'ExpoWidgets'");
     return { sessionActivity: { start, getInstances } };
@@ -44,7 +58,8 @@ function load(options: { missing?: boolean; left?: number } = {}) {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     port = (require('@/train/liveSession') as typeof import('@/train/liveSession')).liveSession;
   });
-  return { port, start, started, left, getInstances };
+  const press = (source: string, target: string) => listeners.forEach((l) => l({ source, target, timestamp: 0, type: 'ExpoWidgetsUserInteraction' }));
+  return { port, start, started, left, getInstances, press };
 }
 
 afterEach(() => jest.resetModules());
@@ -114,5 +129,22 @@ describe('liveSession', () => {
     expect(() => port.show(set, NOW)).not.toThrow();
     expect(() => port.stop()).not.toThrow();
     expect(start).not.toHaveBeenCalled();
+  });
+
+  // Codex review of K-1441: the press names the activity by its id, and "Set done" carries the set it was drawn for.
+  test("a press on this session's activity reaches the screen with its set; another activity's press does not", () => {
+    const { port, started, press } = load();
+    port.show(set, NOW);
+    const handler = jest.fn();
+    const stop = port.onAction(handler);
+    press(started.getId(), 'done:bench_press-1');
+    press(started.getId(), 'more');
+    press('someone-else', 'skip');
+    press(started.getId(), 'unknown');
+    expect(handler.mock.calls).toEqual([
+      ['done', 'bench_press-1'],
+      ['more', ''],
+    ]);
+    stop();
   });
 });

@@ -40,12 +40,36 @@ export type SessionLiveProps = {
   restWord: string;
   /** Said once the activity is out of date (the app killed and the rest long over). */
   stale: string;
+  /**
+   * The buttons (K-1441, ADR-241): "Set done" while a set with a known load is to do; "Skip rest" and "+15 s" while a rest counts.
+   * Pressed on the lock screen, the system runs the press in the app's process (a `LiveActivityIntent`), and the session screen does
+   * what its own buttons do (`onAction`). Off, the button is not drawn.
+   */
+  canDone: boolean;
+  canRest: boolean;
+  /** The set "Set done" is for (the screen's row key): a press on an older drawing, for a set since done, is let go (Codex review). */
+  doneKey: string;
+  /** Buttons only where they reach the app: iOS 17 and later (`LiveActivityIntent`); before it the activity is read-only. */
+  interactive: boolean;
+  doneWord: string;
+  skipWord: string;
+  moreWord: string;
   /** The rest, for its clock: began and ends (the band's low end, moved by -15 / +15). Zero outside a rest. */
   since: number;
   endsAt: number;
   light: LiveColors;
   dark: LiveColors;
 };
+
+/** What a button on the lock screen or in the Dynamic Island asks for (its `target`). */
+export type LiveAction = 'done' | 'skip' | 'more';
+const ACTIONS: readonly string[] = ['done', 'skip', 'more'];
+
+/** The button's `target` read back: "done:<row key>", "skip", "more". */
+export function readTarget(target: string): { action: LiveAction; key: string } | null {
+  const [action, ...rest] = target.split(':');
+  return action !== undefined && ACTIONS.includes(action) ? { action: action as LiveAction, key: rest.join(':') } : null;
+}
 
 let loaded: Factory | null | undefined;
 let current: Activity | null = null;
@@ -103,6 +127,29 @@ export const liveSession = {
     } catch {
       current = null; // Nothing to show; the session on the screen is the same.
       shown = null;
+    }
+  },
+  /**
+   * A button pressed on the activity (K-1441): `handler` gets what it asks for while the screen holds it. The press reaches JS
+   * only while the app's process is alive (the system wakes a suspended one for it); a killed app's first run does not see it,
+   * and the activity says it is out of date. Returns the way to stop listening.
+   */
+  onAction(handler: (action: LiveAction, key: string) => void): () => void {
+    try {
+      const factory = native();
+      if (factory === null) return () => undefined;
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const widgets = require('expo-widgets') as typeof import('expo-widgets');
+      const subscription = widgets.addUserInteractionListener((event) => {
+        // A Live Activity's press names the activity by its id (expo-widgets 57.0.28 draws it with `context.activityID`), not the
+        // layout's name: this session's activity, or one a killed run left and the screen has not taken over yet.
+        const ours = current?.getId() === event.source || factory.getInstances().some((one) => one.getId() === event.source);
+        const read = ours ? readTarget(event.target) : null;
+        if (read !== null) handler(read.action, read.key);
+      });
+      return () => subscription.remove();
+    } catch {
+      return () => undefined;
     }
   },
   /** The session is over or left (Finish, Later, discarded, signed out): every activity of it goes at once. */
