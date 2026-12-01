@@ -65,6 +65,7 @@ class TodayChangeApiTests {
     ProgramStore programs;
 
     @Test
+    @SuppressWarnings("unchecked")
     void theProgramCarriesThisWeeksSessionsAndEachMovesSwapOptions() throws Exception {
         AccountId account = TestSessions.newAccount();
 
@@ -75,7 +76,8 @@ class TodayChangeApiTests {
                 "exerciseIds", List.of("bench_press", "overhead_press", "barbell_row", "triceps_pushdown", "incline_dumbbell_press"),
                 "movePreview", Map.of("shifts", List.of(Map.of("programDayId", dayId(program, 0), "date", "2026-10-08"),
                         Map.of("programDayId", dayId(program, 1), "date", "2026-10-09")))));
-        assertThat(move(program, 1, "squat").get("swapOptions")).isEqualTo(List.of("hack_squat", "leg_press", "bulgarian_split_squat"));
+        // K1 (ADR-180 Ek 1, the founder's decision of 2 Dec 2026): the founding moves first, exactly as before, then the 1.0.2 additions.
+        assertThat((List<Object>) move(program, 1, "squat").get("swapOptions")).startsWith("hack_squat", "leg_press", "bulgarian_split_squat").contains("goblet_squat");
     }
 
     @Test

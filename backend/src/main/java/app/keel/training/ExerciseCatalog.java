@@ -180,13 +180,26 @@ public final class ExerciseCatalog {
     }
 
     /**
-     * The moves the engine offers on its own (ADR-180 #1): a swap's same-muscle moves, the program review's top-up. A move
-     * with {@code offered: false} (the 1.0.2 additions) is in {@link #all()}, found, matched, logged, counted and progressed
-     * like any other, and offered only where a move names it as its alternative; which of them the engine offers by itself
-     * is a coaching choice still to make, so the lists the engine was measured with (the founding 40) stay as they were.
+     * The moves the program review tops a program up with (ADR-180 #1): the founding 40 the engine was measured with. A move
+     * with {@code offered: false} (the 1.0.2 additions) is in {@link #all()}, found, matched, logged, counted, progressed and,
+     * since ADR-180 Ek 1, offered as a swap ({@link #swappable()}); a program is never built or topped up with it.
      */
     public List<Exercise> offered() {
         return byId.values().stream().filter(move -> !unoffered.contains(move.id())).toList();
+    }
+
+    /**
+     * The moves a swap may offer (ADR-180 Ek 1; the founder's decision of 2 Dec 2026): every move of the catalog, the 1.0.2
+     * additions with them, their muscles sourced (free-exercise-db, Unlicense) and checked. Swaps only: the program's own moves
+     * and the review's top-up stay {@link #offered()}.
+     */
+    public List<Exercise> swappable() {
+        return all();
+    }
+
+    /** Whether the move is one of {@link #offered()}: the founding moves the engine was measured with. */
+    public boolean isOffered(Exercise move) {
+        return !unoffered.contains(move.id());
     }
 
     public Optional<Exercise> find(String id) {

@@ -8201,3 +8201,18 @@ tasks:
       - "OwnMoveForm.tsx, ownMove.ts ve own-move.test.ts yok; SaveOutcome ownAnswers.ts'te; npm run check yeşil"
     tests: ["jest"]
     refs: ["plan/kararlar/ADR-244-sadelik-denetimi.md"]
+
+  - id: K-1447
+    title: "98 yeni hareket değişim önerilerine açıldı; program üretimi ve tamamlama aynı"
+    milestone: M12
+    module: engine
+    type: feature
+    size: S
+    status: done
+    depends_on: [K-1380]
+    why: "1.0.2 (2 Ara, Levent onayı): kas verisi kaynaklı ve doğrulanmış eklemeler değişimde de çıksın"
+    acceptance:
+      - "SwapOptions bütün kataloğu okur; kurucu hareketler önce, eklemeler sonra (test)"
+      - "ProgramReviews tamamlaması ve şablonlar yalnız offered() (test: offered 30-40)"
+    tests: ["gradle"]
+    refs: ["plan/kararlar/ADR-180-hareket-ekleme-ve-katalog.md"]
