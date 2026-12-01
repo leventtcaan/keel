@@ -139,4 +139,22 @@ class SwapOptionsTests {
     private static BigDecimal kg(String kg) {
         return new BigDecimal(kg);
     }
+
+    @Test
+    void aPhoneWithoutTheAdditionsNamesIsOfferedTheFoundingMovesAsBefore() {
+        // ADR-180 Ek 1 (Codex review): an earlier phone would show the additions' raw ids, so they are left out, alternatives too.
+        assertThat(SwapOptions.of("squat", List.of("squat"), catalog, Optional.empty(), false)).containsExactly("hack_squat", "leg_press",
+                "bulgarian_split_squat");
+        assertThat(SwapOptions.of("lat_pulldown", List.of("lat_pulldown"), catalog, Optional.empty(), false))
+                .allSatisfy(id -> assertThat(catalog.isOffered(catalog.find(id).orElseThrow())).as(id).isTrue());
+    }
+
+    @Test
+    void aKettlebellIsNotOfferedAsASwap() {
+        // Its load would be rounded on the gym's dumbbell rack (Codex review of K-1447): `swap: false`.
+        for (String id : List.of("romanian_deadlift", "power_clean", "hip_thrust")) {
+            assertThat(SwapOptions.of(id, List.of(id), catalog, Optional.empty())).as(id).doesNotContain("kettlebell_swing");
+        }
+    }
 }
+

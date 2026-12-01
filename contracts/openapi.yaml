@@ -4550,9 +4550,10 @@ components:
         swapOptions:
           type: array
           description: |
-            The moves this one can be swapped for (K-964, ADR-073 #6): the catalog's alternatives, then the moves of the same
-            primary muscle and kind (G6 K-35), then the moves of the same kind whose primary muscle stands in for it
-            (data/muscles.yaml swap_groups: a vertical pull and a row, ADR-090 Ek 2), each the current gym has the equipment
+            The moves this one can be swapped for (K-964, ADR-073 #6): the catalog's alternatives, then the founding moves of the
+            same primary muscle and kind (G6 K-35), then the founding moves of the same kind whose primary muscle stands in for it
+            (data/muscles.yaml swap_groups: a vertical pull and a row, ADR-090 Ek 2), then the 1.0.2 additions in the same order
+            (ADR-180 Ek 1, only for a phone that lists moves-1-0-2 in X-Keel-Features), each the current gym has the equipment
             for (ADR-032; any without a gym), none already on the day. Empty for the user's own move. This server always
             sends it.
           items:

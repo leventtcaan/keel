@@ -21,10 +21,21 @@ final class SwapOptions {
     private SwapOptions() {
     }
 
+    /** Every swap the catalog has, the 1.0.2 additions with them: a swap's check (a phone that sends one knows its name). */
     static List<String> of(String exerciseId, Collection<String> onTheDay, ExerciseCatalog catalog, Optional<GymStore.Gym> gym) {
+        return of(exerciseId, onTheDay, catalog, gym, true);
+    }
+
+    /**
+     * The swaps to offer. {@code additions}: whether the 1.0.2 additions may be among them, only for a phone that has their names
+     * (ADR-180 Ek 1, X-Keel-Features moves-1-0-2); an earlier one would show their raw ids, so it is offered the founding moves.
+     */
+    static List<String> of(String exerciseId, Collection<String> onTheDay, ExerciseCatalog catalog, Optional<GymStore.Gym> gym, boolean additions) {
         return catalog.find(exerciseId).map(move -> {
             String muscle = move.muscles().getFirst();
-            Stream<ExerciseCatalog.Exercise> alternatives = move.alternatives().stream().flatMap(id -> catalog.find(id).stream());
+            List<String> swappable = catalog.swappable().stream().map(ExerciseCatalog.Exercise::id).toList();
+            Stream<ExerciseCatalog.Exercise> alternatives = move.alternatives().stream().flatMap(id -> catalog.find(id).stream())
+                    .filter(other -> swappable.contains(other.id()) && (additions || catalog.isOffered(other)));
             // The founding moves first, same muscle then stand-ins, as the engine was measured with them; then the 1.0.2 additions
             // in the same order (ADR-180 Ek 1). By id in each.
             List<ExerciseCatalog.Exercise> sameMuscle = catalog.swappable().stream()
@@ -34,7 +45,8 @@ final class SwapOptions {
                     .filter(other -> other.kind() == move.kind() && catalog.standsIn(muscle, other.muscles().getFirst()))
                     .sorted(Comparator.comparing(ExerciseCatalog.Exercise::id)).toList();
             Stream<ExerciseCatalog.Exercise> founding = Stream.concat(sameMuscle.stream(), standingIn.stream()).filter(catalog::isOffered);
-            Stream<ExerciseCatalog.Exercise> added = Stream.concat(sameMuscle.stream(), standingIn.stream()).filter(other -> !catalog.isOffered(other));
+            Stream<ExerciseCatalog.Exercise> added = !additions ? Stream.empty()
+                    : Stream.concat(sameMuscle.stream(), standingIn.stream()).filter(other -> !catalog.isOffered(other));
             return Stream.of(alternatives, founding, added).flatMap(Function.identity())
                     .filter(other -> !onTheDay.contains(other.id()) && !other.id().equals(exerciseId))
                     .filter(other -> gym.map(inUse -> mayHave(inUse, other.equipment())).orElse(true)).map(ExerciseCatalog.Exercise::id).distinct()

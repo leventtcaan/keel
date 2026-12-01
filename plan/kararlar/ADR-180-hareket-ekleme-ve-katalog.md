@@ -89,4 +89,9 @@ A-Z sırası kimlikle değil görünen adla; `ExerciseCatalogTests` 30-40 sını
   her grupta kimliğe göre. Kurucu listelerin başı değişmez.
 - **Kod:** `ExerciseCatalog.swappable()` (bütün katalog) ve `isOffered()`; `SwapOptions` onları okur. Veri dosyalarının baş yorumu güncellendi.
 - **K1 (Levent kararından, gevşetmeyen):** değişim testleri kurucu hareketler üzerinde aynen tutar; eklemeler için yeni test (sıra ve tür).
+- **Codex incelemesinden:** (1) eklemeler yalnız adlarını bilen telefona: `X-Keel-Features` içinde `moves-1-0-2` (parametre `quota.yaml`,
+  `subscription.json`); 1.0.1 eski listeyi aynen alır (ham kimlik göstermez). (2) Değişim isteği salon filtresi olmadan doğrulanır: salonun
+  "yok" dediği yalnız önerilmez; Undo (eski hareketi yeni bir değişim olarak gönderir) barı olmayan salonda da çalışır. (3) `kettlebell_swing`
+  `swap: false`: yükü salonun dambıl rafına yuvarlanırdı; kettlebell ayrı modellenene kadar öneri olmaz. (4) Sözleşmenin `swapOptions` sırası
+  güncellendi, mobil tipler yeniden üretildi.
 

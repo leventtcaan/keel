@@ -45,6 +45,12 @@ parameters:
     tag: urun
     source: "plan/kararlar/ADR-091-evre-8-kararlari.md#Ek 1"
     note: "The token of client_features_header that says the phone shows a locked call (LockedDecision). Only for such a client may the server hold a call back or answer 403 ENTITLEMENT_REQUIRED on a call's detail (ADR-091 Ek 1)."
+  - key: moves_102_feature_token
+    value: "moves-1-0-2"
+    unit: token
+    tag: urun
+    source: "plan/kararlar/ADR-180-hareket-ekleme-ve-katalog.md#Ek 1"
+    note: "The token of client_features_header that says the phone has the names of the 1.0.2 catalog additions (K-1447). Only such a phone is offered them as swaps; an earlier one, which would show their raw ids, is served the founding moves as before."
   - key: legacy_clients_unlocked_until
     value: "2027-01-15"
     unit: date

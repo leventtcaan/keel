@@ -11,6 +11,8 @@ equipment: dumbbell
 unilateral: false
 setup: []
 offered: false
+# Not offered as a swap (K-1447): a kettlebell's load would be rounded on the gym's dumbbell rack, which may have no such bell.
+swap: false
 clips:
   first_rep: clips/kettlebell_swing/first-rep.mp4
   last_rep: clips/kettlebell_swing/last-rep.mp4

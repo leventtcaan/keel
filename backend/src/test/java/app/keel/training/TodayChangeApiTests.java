@@ -76,8 +76,9 @@ class TodayChangeApiTests {
                 "exerciseIds", List.of("bench_press", "overhead_press", "barbell_row", "triceps_pushdown", "incline_dumbbell_press"),
                 "movePreview", Map.of("shifts", List.of(Map.of("programDayId", dayId(program, 0), "date", "2026-10-08"),
                         Map.of("programDayId", dayId(program, 1), "date", "2026-10-09")))));
-        // K1 (ADR-180 Ek 1, the founder's decision of 2 Dec 2026): the founding moves first, exactly as before, then the 1.0.2 additions.
-        assertThat((List<Object>) move(program, 1, "squat").get("swapOptions")).startsWith("hack_squat", "leg_press", "bulgarian_split_squat").contains("goblet_squat");
+        // A phone that does not say it has the 1.0.2 additions' names (this request sends no X-Keel-Features) is offered the founding
+        // moves exactly as before (ADR-180 Ek 1).
+        assertThat(move(program, 1, "squat").get("swapOptions")).isEqualTo(List.of("hack_squat", "leg_press", "bulgarian_split_squat"));
     }
 
     @Test
@@ -310,6 +311,35 @@ class TodayChangeApiTests {
         logged(account, "2026-10-07T08:00:00Z", dayId(program, 1), "squat", 100);
 
         assertThat(send(account, "POST", "/v1/program/today", Map.of("programDayId", dayId(program, 0), "change", "SKIP"))).hasStatusOk();
+    }
+
+    // Codex review of K-1447: a swap is checked against every swap, the gym aside, so taking one back (Undo sends the old move as a
+    // new swap) is not refused because the gym says it has no barbell.
+    @Test
+    void aSwapFromNowOnIsTakenBackEvenWhereTheGymHasNoBarbell() throws Exception {
+        AccountId account = TestSessions.newAccount();
+        Map<String, Object> program = map(send(account, "PUT", "/v1/program", week("WEDNESDAY", "THURSDAY", "SATURDAY")));
+        Object push = dayId(program, 0);
+        assertThat(send(account, "PUT", "/v1/gyms/" + java.util.UUID.randomUUID(), Map.of("name", "Home", "current", true,
+                "platesKg", List.of(), "dumbbellsKg", List.of(10, 20), "machines", List.of()))).hasStatusOk();
+
+        assertThat(send(account, "POST", "/v1/program/swap", swap(push, "bench_press", "dumbbell_bench_press", "FROM_NOW_ON"))).hasStatusOk();
+        Map<String, Object> back = map(send(account, "POST", "/v1/program/swap", swap(push, "dumbbell_bench_press", "bench_press", "FROM_NOW_ON")));
+
+        assertThat(sessions(back).getFirst().get("exerciseIds")).asList().startsWith("bench_press");
+    }
+
+    // ADR-180 Ek 1: a phone that lists moves-1-0-2 in X-Keel-Features is offered the 1.0.2 additions too, after the founding moves.
+    @Test
+    @SuppressWarnings("unchecked")
+    void aPhoneWithTheAdditionsNamesIsOfferedThemToo() throws Exception {
+        AccountId account = TestSessions.newAccount();
+        assertThat(send(account, "PUT", "/v1/program", week("WEDNESDAY", "THURSDAY", "SATURDAY"))).hasStatusOk();
+        Map<String, Object> program = map(mvc.get().uri("/v1/program").header("Authorization", TestSessions.bearer(context, account))
+                .header("X-Keel-Features", "locked-calls,moves-1-0-2").exchange());
+
+        assertThat((List<Object>) move(program, 1, "squat").get("swapOptions")).startsWith("hack_squat", "leg_press", "bulgarian_split_squat")
+                .contains("goblet_squat");
     }
 
     @Test

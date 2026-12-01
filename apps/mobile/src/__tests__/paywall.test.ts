@@ -208,6 +208,7 @@ test('the wait is the parameter file\'s, read as written', () => {
     savingBadgeMinPercent: value('saving_badge_min_percent'),
     clientFeaturesHeader: value('client_features_header'),
     lockedCallsToken: value('locked_calls_feature_token'),
+    moves102Token: value('moves_102_feature_token'),
     photoSuggestionAfterManualMeals: value('photo_suggestion_after_manual_meals'),
   });
 });

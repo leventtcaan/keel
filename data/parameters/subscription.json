@@ -57,6 +57,14 @@
       "note": "The token the phone sends in client_features_header to say it shows a locked call (K-1202). Equal to quota.yaml locked_calls_feature_token; without it the server never holds a call back."
     },
     {
+      "key": "moves_102_feature_token",
+      "value": "moves-1-0-2",
+      "unit": "token",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-180-hareket-ekleme-ve-katalog.md#Ek 1",
+      "note": "The token the phone sends in client_features_header to say it has the names of the 1.0.2 catalog additions (K-1447): only then are they offered as swaps. Equal to quota.yaml moves_102_feature_token."
+    },
+    {
       "key": "photo_suggestion_after_manual_meals",
       "value": 3,
       "unit": "count",
