@@ -50,7 +50,7 @@ export const sessionActivity = createLiveActivity<SessionLiveProps>('KeelSession
   // The session run from the lock screen (K-1441, ADR-241): one wide button for the set, two for the rest. Each press runs in the
   // app's process (`LiveActivityIntent`), which does what the screen's own button does. Not drawn once out of date or paused.
   const buttons = (colors: typeof side) => {
-    if (stale) return null;
+    if (stale || !props.interactive) return null;
     if (resting && props.canRest)
       return (
         <HStack spacing={8}>
@@ -59,7 +59,7 @@ export const sessionActivity = createLiveActivity<SessionLiveProps>('KeelSession
         </HStack>
       );
     if (props.phase === 'set' && props.canDone)
-      return <Button target="done" label={props.doneWord} modifiers={[buttonStyle('borderedProminent'), controlSize('large'), tint(colors.action), frame({ maxWidth: 400 })]} />;
+      return <Button target={`done:${props.doneKey}`} label={props.doneWord} modifiers={[buttonStyle('borderedProminent'), controlSize('large'), tint(colors.action), frame({ maxWidth: 400 })]} />;
     return null;
   };
   const islandBottom = (

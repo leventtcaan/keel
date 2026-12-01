@@ -30,6 +30,13 @@ kaldırıyorum, ne kadar dinleniyorum" demeli ve en sık iki işi (seti bitirdim
    app to carry on" der (ADR-190 §3). Bu sınır kabul: açık bir seansın uygulaması iOS'ta nadiren öldürülür ve yanlış bir şey kaydedilmez.
 5. Her basış, ekranın kendi düğmesinin işlevini çağırır (`log`, `readyRest`, `goNext`, `shiftRest`); ayrı bir yol yok, kayıt aynı kuyruktan.
 
+## Codex incelemesinden (PR #1133)
+- Basışın `source`'u etkinliğin kimliğidir (`WidgetsDynamicView(name: context.activityID, kind: .liveActivity…)`), düzen adı değil: port
+  basışı bu seansın etkinliği (ya da devralınmamış bir önceki) ile eşler.
+- "Set done" hedefi çizildiği seti taşır (`done:<satır anahtarı>`); set değiştiyse (süperset, ekrandan kayıt) basış bırakılır.
+- iOS 17 öncesinde düğme çizilmez (orada `Button` intent'siz çizilir, basış uygulamaya ulaşmaz); etkinlik salt görünümdür.
+- Tek taraflı harekette taraf yazılır ("· Left"); bitiş formu açıkken Set done yok; art arda iki +15 s 30 sn eder.
+
 ## Sonuç
 - Kişi kilit ekranından seti bitirir, dinlenmeyi geçer ya da uzatır; telefonu açması gereken an yalnız ağırlık değiştirmek ya da yeni hareket.
 - Native doğrulama simülatörde/cihazda ister (yeni derleme). K1: kilit ekranı "detail" beklentileri set hedefiyle ve hareketler arası ilk setle

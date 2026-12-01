@@ -884,7 +884,8 @@
       "done": "Set done",
       "skip": "Skip rest",
       "more": "+{seconds} s",
-      "setDetail": "Set {number} of {count} · {set}"
+      "setDetail": "Set {number} of {count} · {set}",
+      "sided": "{set} · {side}"
     },
     "progress": "{done} of {count} moves",
     "targetRir": "Aim for 0-{max}",

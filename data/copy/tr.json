@@ -1063,7 +1063,8 @@
       "done": "Set bitti",
       "skip": "Dinlenmeyi geç",
       "more": "+{seconds} sn",
-      "setDetail": "Set {number}/{count} · {set}"
+      "setDetail": "Set {number}/{count} · {set}",
+      "sided": "{set} · {side}"
     },
     "progress": "{done} / {count} hareket",
     "targetRir": "Hedef: 0-{max}",

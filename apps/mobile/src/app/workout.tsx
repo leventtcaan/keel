@@ -163,7 +163,10 @@ function Session() {
     void restAlert.stop();
   };
   /** This rest made `seconds` longer (or shorter) in all: the timer drawn and the alert in the background follow (K-1207). */
+  // The change as last made, for presses that come faster than a render (two +15 s from the lock screen are 30 s).
+  const shiftNow = useRef(0);
   const shiftRest = (seconds: number) => {
+    shiftNow.current = seconds;
     setRestShift(seconds);
     if (rest !== null) void restAlert.start(rest + seconds * 1000, restBand.low);
   };
@@ -180,6 +183,7 @@ function Session() {
     setRestBand(bandFor(before.kind, restChoice));
     setRestBefore(before.id === from.id ? null : before.id);
     setRestShift(0);
+    shiftNow.current = 0;
     setRestMove(from.id);
     setRest(now);
   };
@@ -1562,13 +1566,18 @@ function Session() {
   const liveSetDetail =
     liveEntry === null || move === undefined || plan === null || plan.current === null
       ? heading
-      : t('workout.live.setDetail', { number: Math.floor(plan.current / sides) + 1, count: plan.rows.length / sides, set: setText(liveEntry, move, units) });
+      : t('workout.live.setDetail', {
+          number: Math.floor(plan.current / sides) + 1,
+          count: plan.rows.length / sides,
+          // A side of a one-sided move is said, as Log set says it: "Set 1 of 3 · 20 kg × 10 · Left".
+          set: row === null || row.side === 'BOTH' ? setText(liveEntry, move, units) : t('workout.live.sided', { set: setText(liveEntry, move, units), side: t(`workout.sideName.${row.side}`) }),
+        });
   const liveNow: SessionNow | null =
     discarded !== null || stale || cardioShown || moveId === undefined
       ? null
       : betweenMoves && restBefore !== null
         ? // The next move's first set, as the page says it (K-1441): what to load while walking over.
-          { phase: 'rest', move: name(restBefore), detail: beforeLine ?? t('workout.rest.between', { name: name(restBefore) }), count: '', then: '', since: rest ?? 0, endsAt: restEnds, canDone: false, canRest: true }
+          { phase: 'rest', move: name(restBefore), detail: beforeLine ?? t('workout.rest.between', { name: name(restBefore) }), count: '', then: '', since: rest ?? 0, endsAt: restEnds, canDone: false, canRest: true, doneKey: '' }
         : {
             phase: resting ? 'rest' : pause.pausedAt !== null ? 'paused' : 'set',
             move: name(moveId),
@@ -1579,13 +1588,15 @@ function Session() {
             since: resting && rest !== null ? rest : 0,
             endsAt: resting ? restEnds : 0,
             // "Set done" logs what the screen would (the load typed, else the target); a set whose load is still to pick waits for the app.
-            canDone: !resting && pause.pausedAt === null && row !== null && !needsWeight && liveEntry !== null,
+            canDone: !resting && !finishing && pause.pausedAt === null && row !== null && !needsWeight && liveEntry !== null,
             canRest: resting,
+            doneKey: rowKey,
           };
   // A press on the lock screen or in the Dynamic Island (K-1441, ADR-241) does what the screen's own button does.
-  const onLiveAction = (action: LiveAction) => {
-    if (action === 'done' && liveNow?.phase === 'set' && liveNow.canDone && !busy) void log();
-    else if (action === 'more' && (resting || betweenMoves)) shiftRest(restShift + workoutParams.restAdjustSeconds);
+  const onLiveAction = (action: LiveAction, key: string) => {
+    // "Set done" logs the set it was drawn for, and only while that set is still the one to do (review: a superset moves on).
+    if (action === 'done' && liveNow?.phase === 'set' && liveNow.canDone && key === rowKey && !busy) void log();
+    else if (action === 'more' && (resting || betweenMoves)) shiftRest(shiftNow.current + workoutParams.restAdjustSeconds);
     else if (action === 'skip' && resting) readyRest();
     else if (action === 'skip' && betweenMoves && nextId !== undefined) goNext(nextId);
   };
