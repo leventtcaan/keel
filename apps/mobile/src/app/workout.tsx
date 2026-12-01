@@ -1863,10 +1863,13 @@ function Session() {
         <RestTimer since={rest} band={restBand} shift={restShift} warn={restWarn} between={t('workout.rest.between', { name: name(restBefore) })} onAdjust={shiftRest} />
         {upNext}
         {beforeSet}
-        {/* What the move done's sets said (the weight found, or the analysis against last time), then its form, one tap. */}
-        {weightFound}
-        {analysisLine}
-        <FormCheck name={name(move.id)} clean={!unclean.has(move.id)} onMark={(clean) => markForm(move.id, clean)} />
+        {/* The move done, under its own name: what its sets said (the weight found, or the analysis), then its form, one tap. */}
+        <View testID="rest-done-move" style={[styles.restCard, { backgroundColor: color.surface }]}>
+          <Text style={[styles.text, styles.doneName, { color: color.text }]}>{name(move.id)}</Text>
+          {weightFound}
+          {analysisLine}
+          <FormCheck name={name(move.id)} clean={!unclean.has(move.id)} onMark={(clean) => markForm(move.id, clean)} />
+        </View>
         {oneMore}
       </>
     );
@@ -1971,6 +1974,7 @@ const styles = StyleSheet.create({
   small: { fontSize: tokens.type.bodySmall },
   nextSet: { ...tokens.face.display, fontSize: tokens.type.heading },
   doneSet: { ...tokens.face.display, fontSize: tokens.type.number },
+  doneName: { fontWeight: tokens.weight.semibold },
   restCard: { gap: tokens.space.xs, paddingHorizontal: tokens.space.lg, paddingVertical: tokens.space.md, borderRadius: tokens.radius.card },
   setCount: { fontSize: tokens.type.body },
 });
