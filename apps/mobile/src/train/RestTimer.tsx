@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { type AccessibilityActionEvent, Pressable, StyleSheet, View } from 'react-native';
+import { type AccessibilityActionEvent, Linking, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { Text } from '@/components/Text';
@@ -79,7 +79,7 @@ type Props = {
    * The rest's sound in reach (K-1444, ADR-243: buried in Settings, it was never found): a speaker beside -15 / +15 turns it on
    * and off, and the first rest of someone who never touched it offers it once, calmly.
    */
-  sound?: { on: boolean; offer: boolean; onToggle: (next: boolean) => void; onDecline: () => void };
+  sound?: { on: boolean; offer: boolean; blocked?: boolean; onToggle: (next: boolean) => void; onDecline: () => void };
 };
 
 /** The speaker beside the 15 s steps, and the one-time offer under them (K-1444). */
@@ -91,7 +91,7 @@ function RestSound({ sound }: { sound: NonNullable<Props['sound']> }) {
       <Text style={[styles.offerBody, { color: color.muted }]}>{t('workout.rest.offerBody')}</Text>
       <View style={styles.pair}>
         <View style={styles.grow}>
-          <Button label={t('workout.rest.offerYes')} size="sm" onPress={() => sound.onToggle(true)} />
+          <Button label={t('workout.rest.offerYes')} variant="secondary" size="sm" onPress={() => sound.onToggle(true)} />
         </View>
         <View style={styles.grow}>
           <Button label={t('workout.rest.offerNo')} variant="secondary" size="sm" onPress={sound.onDecline} />
@@ -99,7 +99,19 @@ function RestSound({ sound }: { sound: NonNullable<Props['sound']> }) {
       </View>
     </View>
   );
-  return offer;
+  // On, but iOS keeps the tones from playing: said under the speaker, with the way to allow them (as Settings › Rest says it).
+  const blocked = sound.blocked !== true ? null : (
+    <View testID="rest-sound-blocked" style={[styles.offer, { backgroundColor: color.surface }]}>
+      <Text style={[styles.offerBody, { color: color.text }]}>{t('settings.rest.soundBlocked')}</Text>
+      <Button label={t('settings.rest.soundOpenSettings')} variant="secondary" size="sm" onPress={() => void Linking.openSettings()} />
+    </View>
+  );
+  return (
+    <>
+      {offer}
+      {blocked}
+    </>
+  );
 }
 
 export function RestTimer({ since, band, onAdjust, shift, between, compact = false, warn = null, sound }: Props) {

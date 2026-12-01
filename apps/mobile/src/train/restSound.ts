@@ -52,6 +52,7 @@ export async function createRestSound({ kv, permission, ask }: Options) {
     },
     set: async (next: boolean): Promise<void> => {
       await kv.setItemAsync(KEY, next ? 'on' : 'off');
+      offered = true; // a choice made (Settings or the rest) is an answer: no offer after it (Codex review of K-1444)
       change(next);
     },
     /**
@@ -60,6 +61,7 @@ export async function createRestSound({ kv, permission, ask }: Options) {
      */
     turnOn: async (): Promise<NotificationPermission> => {
       await kv.setItemAsync(KEY, 'on');
+      offered = true;
       change(true);
       const now = await permission();
       // Quiet delivery is no sound: the full answer is asked for, which iOS shows its sheet for (a provisional answer can still ask).

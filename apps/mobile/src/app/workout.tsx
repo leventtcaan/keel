@@ -54,6 +54,7 @@ import { askFirst } from '@/settings/askFirst';
 import { RestTimer } from '@/train/RestTimer';
 import { CardioDone } from '@/train/CardioDone';
 import { minutesSince, runKey } from '@/train/cardioClock';
+import { tonesAllowed } from '@/train/restSound';
 import { type LiveAction } from '@/train/liveSession';
 import { type SessionNow, SessionLive } from '@/train/SessionLive';
 import { type RestBand, bandFor, recommendedBand } from '@/train/restBand';
@@ -178,17 +179,33 @@ function Session() {
    * The rest's sound from the rest itself (K-1444, ADR-243): on asks iOS where it has not answered (the person chose it, at the
    * moment it is for); the rest under way is set again so its tones play; either answer ends the first rest's offer.
    */
+  // iOS keeps the tones from playing (notifications off, quiet delivery, the app's sounds off): said by the speaker, with the way there.
+  const [soundBlocked, setSoundBlocked] = useState(false);
   const restSoundControl = {
     on: soundOn,
     offer: soundOffer,
+    blocked: soundOn && soundBlocked,
     onToggle: (next: boolean) => {
       void services.restSound.offered();
-      announce(t(next ? 'workout.rest.soundOnSaid' : 'workout.rest.soundOffSaid'));
+      // The rest this was pressed in, set again once the choice is kept: only while it still runs and has not ended (Codex review).
+      const span = restSpan.current;
+      const since = rest;
+      const again = () => {
+        if (span === null || since === null || restSpan.current !== span) return;
+        if (since + (restBand.low + shiftNow.current) * 1000 <= Date.now()) return;
+        void restAlert.start(since + shiftNow.current * 1000, restBand.low);
+      };
       if (!next) {
-        void services.restSound.set(false).then(() => (rest === null ? undefined : restAlert.start(rest + shiftNow.current * 1000, restBand.low)));
+        announce(t('workout.rest.soundOffSaid'));
+        void services.restSound.set(false).then(again);
         return;
       }
-      void services.restSound.turnOn().then(() => (rest === null ? undefined : restAlert.start(rest + shiftNow.current * 1000, restBand.low)));
+      void services.restSound.turnOn().then((answer) => {
+        const allowed = tonesAllowed(answer);
+        setSoundBlocked(!allowed);
+        announce(t(allowed ? 'workout.rest.soundOnSaid' : 'settings.rest.soundBlocked'));
+        again();
+      });
     },
     onDecline: () => void services.restSound.offered(),
   };

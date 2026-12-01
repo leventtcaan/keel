@@ -77,3 +77,10 @@ test('someone who already chose in Settings (on or off) is not offered it', asyn
     expect(sound.offer()).toBe(false);
   }
 });
+
+test('a choice made in Settings ends the offer at once, without a restart (Codex review of K-1444)', async () => {
+  const sound = await createRestSound({ kv: memoryKv(), permission: answer(true), ask: answer(true) });
+  await sound.set(true);
+  await sound.set(false);
+  expect(sound.offer()).toBe(false);
+});

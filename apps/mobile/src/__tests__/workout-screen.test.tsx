@@ -1714,6 +1714,15 @@ describe('the rest sound from the rest (K-1444)', () => {
     await waitFor(() => expect(mockServices.restSound.turnOn).toHaveBeenCalled());
   });
 
+  test('on where iOS keeps the tones from playing: said under the speaker, with the way to iOS Settings', async () => {
+    mockServices.restSound.turnOn.mockImplementationOnce(async () => ({ granted: false, canAskAgain: false }));
+    await toRest();
+    await fireEvent.press(screen.getByRole('switch', { name: t('workout.rest.soundToggle') }));
+    mockRestSound = true;
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.rest.moreLabel', { seconds: workoutParams.restAdjustSeconds }) })); // a render with it on
+    expect(await screen.findByTestId('rest-sound-blocked')).toBeOnTheScreen();
+  });
+
   test('no offer once answered', async () => {
     await toRest();
     expect(screen.queryByTestId('rest-sound-offer')).toBeNull();
