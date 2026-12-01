@@ -63,3 +63,6 @@ export function workedOut({ name: typed, region, moveWith }: OwnAnswers): Worked
   const load = equipment === 'BODYWEIGHT' ? 'BODYWEIGHT_PLUS_EXTERNAL' : 'EXTERNAL';
   return { body: { name, kind, load, equipment, unilateral: says(name, words.unilateral), muscles: [...muscles] }, muscles: [...muscles] };
 }
+
+/** What a save of the user's own move came to (K-416): kept, kept on the phone to send later, or refused by the server. */
+export type SaveOutcome = 'saved' | 'offline' | 'refused';

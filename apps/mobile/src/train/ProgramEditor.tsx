@@ -16,7 +16,7 @@ import { askFirst } from '@/settings/askFirst';
 import { placed } from './addMove';
 import { CountStepper as Stepper } from './CountStepper';
 import { MovePicker } from './MovePicker';
-import type { SaveOutcome } from './OwnMoveForm';
+import type { SaveOutcome } from './ownAnswers';
 import { workoutParams as P } from './params';
 import { exerciseName } from './program';
 import {
@@ -50,7 +50,7 @@ type Props = {
   /** The catalog's moves and the user's own (pending ones too): what a day's moves are found among, and named by. */
   moves: Move[];
   /**
-   * An own move answered with the engine's questions (OwnMoveForm, U1): the screen makes it a move (onboarding keeps it
+   * An own move answered with the engine's questions (OwnMoveQuestions, U1): the screen makes it a move (onboarding keeps it
    * pending until the program is sent; ADR-073 Ek 2), or says why it could not.
    */
   makeOwn: (body: Schemas['NewCustomExercise']) => Promise<Move | Exclude<SaveOutcome, 'saved'>>;

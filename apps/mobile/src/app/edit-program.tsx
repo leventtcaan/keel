@@ -23,7 +23,7 @@ import { trainedWeekdays } from '@/train/addDay';
 import { liftDays } from '@/train/cardio';
 import { CardioEditor } from '@/train/CardioEditor';
 import { type Changed, type Undone, applySuggestion, coachCardio, editProgram, putCardio, rebuild, undoChange } from '@/train/changes';
-import type { SaveOutcome } from '@/train/OwnMoveForm';
+import type { SaveOutcome } from '@/train/ownAnswers';
 import { exerciseName } from '@/train/program';
 import { type EditedDay, draftFits, editedDays, programEditOf, targetsLost } from '@/train/programEdit';
 import { BuildProgramPrompt } from '@/train/BuildProgramPrompt';

@@ -3,7 +3,7 @@
  * small body with the group's area lit) and the equipment chips under it; "Popular for <group>" first, then the rest. A row is the
  * move's equipment icon, its name and "Chest · Barbell"; tapping it opens a short preview in place (the muscles, the equipment, its
  * three cues) with "Add to <day>", and the "+" at the row's end adds it at once for someone who knows the name. Not knowing move
- * names is the normal case here; the user's own move (OwnMoveForm) is still one button away.
+ * names is the normal case here; the user's own move (OwnMoveQuestions) is still one button away.
  */
 import { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -24,7 +24,7 @@ import { AddMoveCard, type Choice, type Scope } from './AddMoveCard';
 import { type Group, type Section, groupsOf, pickerSections, subtitleOf } from './pickerSections';
 import { MoveThumb } from './MoveThumb';
 import { MuscleGlyph } from './MuscleGlyph';
-import type { SaveOutcome } from './OwnMoveForm';
+import type { SaveOutcome } from './ownAnswers';
 import { OwnMoveQuestions } from './OwnMoveQuestions';
 import { workoutParams as P } from './params';
 import { exerciseName } from './program';

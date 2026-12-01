@@ -21,7 +21,7 @@ import { tokens } from '@/theme/tokens';
 
 import { findMoves } from './moves';
 import { MOVE_WITH, type MoveWith, type Region, moveWithOf, regionOf, regionsOf, workedOut } from './ownAnswers';
-import type { SaveOutcome } from './OwnMoveForm';
+import type { SaveOutcome } from './ownAnswers';
 import { workoutParams as P } from './params';
 import { exerciseName } from './program';
 import type { Move } from './trainData';

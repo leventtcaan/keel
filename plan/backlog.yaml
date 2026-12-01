@@ -8187,3 +8187,17 @@ tasks:
       - "Bitiş: hareket başına 'Form wasn't clean' satırı, not 'Add a note' ile açılır (test)"
     tests: ["jest"]
     refs: ["plan/kararlar/ADR-244-sadelik-denetimi.md"]
+
+  - id: K-1446
+    title: "Kullanılmayan OwnMoveForm ve onun saf yardımcısı (ownMove.ts) testleriyle silindi"
+    milestone: M12
+    module: mobile
+    type: chore
+    size: XS
+    status: done
+    depends_on: []
+    why: "1.0.2 sadelik denetimi (ADR-244): OwnMoveForm hiç çizilmiyordu, yerini OwnMoveQuestions aldı (K-1382); Levent 2 Ara'da silmeyi onayladı (K1 test silme)"
+    acceptance:
+      - "OwnMoveForm.tsx, ownMove.ts ve own-move.test.ts yok; SaveOutcome ownAnswers.ts'te; npm run check yeşil"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-244-sadelik-denetimi.md"]

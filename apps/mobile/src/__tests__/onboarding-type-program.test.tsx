@@ -1,6 +1,6 @@
 /**
  * "Type it in" (K-968, ADR-073 #1b): #ob-own's other way in. The program editor (train/ProgramEditor, K-970 reuses it):
- * days with a name and, if the user wants, a weekday; moves from the catalog by search or the user's own (OwnMoveForm);
+ * days with a name and, if the user wants, a weekday; moves from the catalog by search or the user's own (OwnMoveQuestions);
  * sets and a rep range each, within the contract's OwnProgram. "Use this program" sends it (PUT /v1/program) and the walk
  * goes on to its review (#ob-review), as from the import. Routes are rendered from the real src/app folder; the services are faked.
  */
