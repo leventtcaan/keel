@@ -1085,6 +1085,13 @@
       "adjustHint": "Press and hold to change the rest",
       "adjustTitle": "Rest",
       "between": "Rest before {name}",
+      "soundToggle": "Rest sound",
+      "soundOnSaid": "Rest sound on",
+      "soundOffSaid": "Rest sound off",
+      "offerTitle": "A sound in your earbuds when the rest ends?",
+      "offerBody": "Two soft tones, over your music. Change it here any time.",
+      "offerYes": "Turn on",
+      "offerNo": "Not now",
       "alert": {
         "title": "Rest's up",
         "body": "{min} of rest. Next set when you're ready.",

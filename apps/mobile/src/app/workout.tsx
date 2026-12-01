@@ -13,7 +13,7 @@ import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { TextField } from '@/components/TextField';
 import { t } from '@/copy';
-import { useAppServices, useRestChoice, useRestSound, useUnits } from '@/services/ServicesProvider';
+import { useAppServices, useRestChoice, useRestSound, useRestSoundOffer, useUnits } from '@/services/ServicesProvider';
 import { NoAnswer } from '@/sync/queue';
 import { useSaved } from '@/saved/saved';
 import { newClientId } from '@/sync/send';
@@ -54,6 +54,7 @@ import { askFirst } from '@/settings/askFirst';
 import { RestTimer } from '@/train/RestTimer';
 import { CardioDone } from '@/train/CardioDone';
 import { minutesSince, runKey } from '@/train/cardioClock';
+import { tonesAllowed } from '@/train/restSound';
 import { type LiveAction } from '@/train/liveSession';
 import { type SessionNow, SessionLive } from '@/train/SessionLive';
 import { type RestBand, bandFor, recommendedBand } from '@/train/restBand';
@@ -140,7 +141,9 @@ function Session() {
   // The band this rest aims for: the recommended one, or the user's own value for the kind of move it followed (K-1214).
   const restChoice = useRestChoice();
   // With the rest's sound on, the second its first tone plays is felt too (K-1371).
-  const restWarn = useRestSound() ? workoutParams.restWarnSeconds : null;
+  const soundOn = useRestSound();
+  const restWarn = soundOn ? workoutParams.restWarnSeconds : null;
+  const soundOffer = useRestSoundOffer();
   const [restBand, setRestBand] = useState<RestBand>(recommendedBand);
   // The move a rest between two moves leads to (K-1370), null for a rest between the sets of one move: the line over Next and Next
   // itself belong to that rest only, read from the move just done.
@@ -171,6 +174,40 @@ function Session() {
     shiftNow.current = seconds;
     setRestShift(seconds);
     if (rest !== null) void restAlert.start(rest + seconds * 1000, restBand.low);
+  };
+  /**
+   * The rest's sound from the rest itself (K-1444, ADR-243): on asks iOS where it has not answered (the person chose it, at the
+   * moment it is for); the rest under way is set again so its tones play; either answer ends the first rest's offer.
+   */
+  // iOS keeps the tones from playing (notifications off, quiet delivery, the app's sounds off): said by the speaker, with the way there.
+  const [soundBlocked, setSoundBlocked] = useState(false);
+  const restSoundControl = {
+    on: soundOn,
+    offer: soundOffer,
+    blocked: soundOn && soundBlocked,
+    onToggle: (next: boolean) => {
+      void services.restSound.offered();
+      // The rest this was pressed in, set again once the choice is kept: only while it still runs and has not ended (Codex review).
+      const span = restSpan.current;
+      const since = rest;
+      const again = () => {
+        if (span === null || since === null || restSpan.current !== span) return;
+        if (since + (restBand.low + shiftNow.current) * 1000 <= Date.now()) return;
+        void restAlert.start(since + shiftNow.current * 1000, restBand.low);
+      };
+      if (!next) {
+        announce(t('workout.rest.soundOffSaid'));
+        void services.restSound.set(false).then(again);
+        return;
+      }
+      void services.restSound.turnOn().then((answer) => {
+        const allowed = tonesAllowed(answer);
+        setSoundBlocked(!allowed);
+        announce(t(allowed ? 'workout.rest.soundOnSaid' : 'settings.rest.soundBlocked'));
+        again();
+      });
+    },
+    onDecline: () => void services.restSound.offered(),
   };
   const readyRest = () => {
     const taken = readySpan(restSpan.current, new Date().getTime());
@@ -1698,7 +1735,7 @@ function Session() {
       <>
         {/* The moves strip stays over the rest (ADR-094 Ek 2): where the session is, done in ink, this one in coral. */}
         {entries.length > 0 && dots}
-        <RestTimer since={rest} band={restBand} shift={restShift} warn={restWarn} onAdjust={shiftRest} />
+        <RestTimer since={rest} band={restBand} shift={restShift} warn={restWarn} onAdjust={shiftRest} sound={restSoundControl} />
         {/* What the set said (the weight found, or the analysis against last time) is said with the set, where there is room for it. */}
         {justDone}
         {nextSet}
@@ -1971,7 +2008,7 @@ function Session() {
     !betweenFull || rest === null || restBefore === null || move === undefined ? null : (
       <>
         {entries.length > 0 && dots}
-        <RestTimer since={rest} band={restBand} shift={restShift} warn={restWarn} between={t('workout.rest.between', { name: name(restBefore) })} onAdjust={shiftRest} />
+        <RestTimer since={rest} band={restBand} shift={restShift} warn={restWarn} between={t('workout.rest.between', { name: name(restBefore) })} onAdjust={shiftRest} sound={restSoundControl} />
         {upNext}
         {beforeSet}
         {/* The move done, under its own name: what its sets said (the weight found, or the analysis), then its form, one tap. */}

@@ -196,6 +196,7 @@ jest.mock('@/services/ServicesProvider', () => ({
   useUnits: () => mockUnits,
   useRestChoice: () => ({ mode: 'RECOMMENDED', custom: { COMPOUND: 120, ISOLATION: 120 } }),
   useRestSound: () => false,
+  useRestSoundOffer: () => false,
 }));
 
 function reset() {

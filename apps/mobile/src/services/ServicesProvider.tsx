@@ -255,6 +255,12 @@ export function useRestSound(): boolean {
   return useSyncExternalStore(restSound.subscribe, restSound.current);
 }
 
+/** Whether the first rest offers the rest's sound (K-1444): never touched, and not answered yet. */
+export function useRestSoundOffer(): boolean {
+  const { restSound } = useAppServices();
+  return useSyncExternalStore(restSound.subscribe, restSound.offer);
+}
+
 /** The rest the timer aims for: recommended, or the user's own value per kind of move (K-1214). */
 export function useRestChoice(): RestChoice {
   const { restPreference } = useAppServices();

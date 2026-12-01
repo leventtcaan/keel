@@ -1262,6 +1262,13 @@
       "adjustHint": "Dinlenmeyi değiştirmek için basılı tut",
       "adjustTitle": "Dinlenme",
       "between": "{name} öncesi dinlenme",
+      "soundToggle": "Dinlenme sesi",
+      "soundOnSaid": "Dinlenme sesi açık",
+      "soundOffSaid": "Dinlenme sesi kapalı",
+      "offerTitle": "Dinlenme bitince kulaklığında bir ses olsun mu?",
+      "offerBody": "Müziğinin üstünde iki yumuşak ton. Buradan istediğin zaman değiştir.",
+      "offerYes": "Aç",
+      "offerNo": "Şimdi değil",
       "alert": {
         "title": "Dinlenme bitti",
         "body": "{min} dinlenme. Hazır olunca sıradaki set.",
