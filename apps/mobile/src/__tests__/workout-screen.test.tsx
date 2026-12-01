@@ -442,10 +442,13 @@ test('a note goes with the set it was written for, and the next set starts witho
   expect(sets()[1].body).not.toHaveProperty('note');
 });
 
-test('the session note is asked at the finish, and goes with it (K-422)', async () => {
+// K1 (K-1445, ADR-244): the note's field was open at every finish; it opens on "Add a note" (nothing typed is asked).
+test('the session note is one tap away at the finish, and goes with it (K-422)', async () => {
   await show();
   await fireEvent.press(await screen.findByText('Log set 1'));
   await endAndFinish();
+  expect(screen.queryByLabelText('Note on this workout (optional)')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: t('workout.note.sessionAdd') }));
   await fireEvent.changeText(await screen.findByLabelText('Note on this workout (optional)'), 'Slept 5 hours');
   await fireEvent.press(screen.getByText('Finish'));
   const finish = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'finish');
@@ -474,8 +477,8 @@ test("finishing asks about each move's form; a move marked not clean is sent, an
   await show();
   await fireEvent.press(await screen.findByText('Log set 1'));
   await endAndFinish();
-  expect(screen.getByText('How was your form?')).toBeTruthy();
-  await fireEvent.press(screen.getByLabelText('Bench press: Not clean'));
+  // K1 (K-1445): was a "How was your form?" heading with two chips per move; one line per move now.
+  await fireEvent.press(screen.getByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` }));
   await fireEvent.press(screen.getByText('Finish'));
   const finish = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'finish');
   expect(finish).toMatchObject({ kind: 'finish', workoutClientId: 'w1', body: { uncleanExerciseIds: ['bench_press'] } });
@@ -633,7 +636,7 @@ describe('the form question at the end of the move', () => {
     expect(screen.getByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` })).toBeChecked();
     await endAndFinish();
     const sheet = within(await screen.findByTestId('finish-form'));
-    expect(sheet.queryByLabelText(`Bench press: ${t('workout.form.clean')}`)).toBeNull(); // the card's answer stands
+    expect(sheet.queryByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` })).toBeNull(); // the card's answer stands
     expect(sheet.queryByText(t('workout.form.title'))).toBeNull();
     await fireEvent.press(screen.getByText('Finish'));
     const finish = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'finish');
@@ -645,8 +648,8 @@ test('a move marked not clean and then clean again is sent as clean', async () =
   await show();
   await fireEvent.press(await screen.findByText('Log set 1'));
   await endAndFinish();
-  await fireEvent.press(screen.getByLabelText('Bench press: Not clean'));
-  await fireEvent.press(screen.getByLabelText('Bench press: Clean'));
+  await fireEvent.press(screen.getByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` }));
+  await fireEvent.press(screen.getByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` })); // the same tap takes it back
   await fireEvent.press(screen.getByText('Finish'));
   const finish = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'finish');
   expect(finish).toMatchObject({ body: { uncleanExerciseIds: [] } });
@@ -1035,7 +1038,7 @@ describe('a move added to the session, outside the plan (K-416)', () => {
     await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
     await backToCard(); // the rest has the screen after a set (K-1207); the sheet is on the card
     await more(t('workout.finish'));
-    expect(await screen.findByText('How was your form?')).toBeOnTheScreen();
+    expect(await screen.findByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` })).toBeOnTheScreen();
   });
 
   // Evre 7 C2 and C4 (interruptions): finishing with moves left asks once, with the system alert, and keeping going changes nothing.
@@ -1047,7 +1050,7 @@ describe('a move added to the session, outside the plan (K-416)', () => {
     await more(t('workout.finish'));
     expect(alert).toHaveBeenCalledTimes(1);
     expect(String(alert.mock.calls[0][0])).toMatch(/moves? left/);
-    expect(screen.queryByText('How was your form?')).toBeNull();
+    expect(screen.queryByTestId('finish-form')).toBeNull();
     expect(screen.getByText(t('workout.log', { number: 2 }))).toBeOnTheScreen();
     expect(sets()).toHaveLength(1);
   });
@@ -1058,7 +1061,7 @@ describe('a move added to the session, outside the plan (K-416)', () => {
     await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
     await backToCard(); // the rest has the screen after a set (K-1207); the sheet is on the card
     await more(t('workout.finish'));
-    expect(await screen.findByText('How was your form?')).toBeOnTheScreen();
+    expect(await screen.findByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` })).toBeOnTheScreen();
   });
 
   test('two moves added: the second keeps its card through both sides, though its first set puts it before the other', async () => {
@@ -1125,7 +1128,7 @@ describe("the user's own move (K-416, ADR-035)", () => {
     await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
     expect(sets().at(-1)?.body).toMatchObject({ exerciseId: 'custom:1', loadKg: 30, reps: 10 });
     await endAndFinish();
-    expect(await screen.findByLabelText(`Landmine press: ${t('workout.form.clean')}`)).toBeOnTheScreen();
+    expect(await screen.findByLabelText(`Landmine press: ${t('workout.form.notClean')}`)).toBeOnTheScreen();
   });
 });
 

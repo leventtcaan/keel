@@ -1114,7 +1114,8 @@
       "note": "A move whose form wasn't clean keeps its weight and reps next time, until it is.",
       "clean": "Clean",
       "unclean": "Not clean",
-      "notClean": "Form wasn't clean"
+      "notClean": "Form wasn't clean",
+      "notCleanNamed": "{name}: form wasn't clean"
     },
     "previous": "Previous",
     "previousLabel": "Previous set, {set}",
@@ -1142,7 +1143,8 @@
     "note": {
       "add": "Add a note",
       "label": "Note on this set",
-      "session": "Note on this workout (optional)"
+      "session": "Note on this workout (optional)",
+      "sessionAdd": "Add a note"
     },
     "add": {
       "open": "Add a move",

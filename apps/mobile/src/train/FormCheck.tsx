@@ -10,6 +10,8 @@ type Props = {
   name: string;
   clean: boolean;
   onMark: (clean: boolean) => void;
+  /** In a list of moves (the finish): the line says the move's name too. */
+  named?: boolean;
 };
 
 /**
@@ -17,7 +19,7 @@ type Props = {
  * engine assumes, so only the other answer is a tap: "Form wasn't clean", a box ticked and unticked by the same tap. A move whose
  * form was not clean keeps its weight and reps next time (G6 K-31, K-217); dropping the line would take that away from the person.
  */
-export function FormCheck({ name, clean, onMark }: Props) {
+export function FormCheck({ name, clean, onMark, named = false }: Props) {
   const { color } = useTheme();
   const mark = clean ? null : <Text style={[styles.mark, { color: color.onAccent }]}>{t('workout.doneMark')}</Text>;
   return (
@@ -30,7 +32,7 @@ export function FormCheck({ name, clean, onMark }: Props) {
       onPress={() => onMark(!clean)}
       style={styles.row}>
       <View style={[styles.box, { borderColor: clean ? color.edge : color.accent, backgroundColor: clean ? 'transparent' : color.accent }]}>{mark}</View>
-      <Text style={[styles.label, { color: color.muted }]}>{t('workout.form.notClean')}</Text>
+      <Text style={[styles.label, { color: named ? color.text : color.muted }]}>{named ? t('workout.form.notCleanNamed', { name }) : t('workout.form.notClean')}</Text>
     </Pressable>
   );
 }
