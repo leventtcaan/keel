@@ -1,0 +1,11 @@
+# Every Sunday at 03:00 UTC (Open Food Facts writes its dump nightly); a run missed while the server was off runs at the next start.
+[Unit]
+Description=keel Open Food Facts subsets, weekly
+
+[Timer]
+OnCalendar=Sun *-*-* 03:00:00 UTC
+Persistent=true
+RandomizedDelaySec=15m
+
+[Install]
+WantedBy=timers.target

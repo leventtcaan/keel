@@ -102,4 +102,19 @@ class OffImportRegionTests {
         assertThat(OffImporter.dataset("TR")).as("Turkey's record keeps its name from K-1042").isEqualTo("OFF");
         assertThat(OffImporter.dataset("US")).isEqualTo("OFF_US");
     }
+
+    // K-1448, ADR-100 Ek 10: the weekly refresh's backend half. The check runs on the cron in application.yml (UTC), at start too.
+    @Test
+    void theFilesAreCheckedWeeklyByTheCronInTheConfiguration() throws Exception {
+        java.lang.reflect.Method recheck = OffImportRunner.class.getDeclaredMethod("recheck");
+        org.springframework.scheduling.annotation.Scheduled scheduled = recheck.getAnnotation(org.springframework.scheduling.annotation.Scheduled.class);
+        assertThat(scheduled.cron()).isEqualTo("${keel.off.recheck}");
+        assertThat(scheduled.zone()).isEqualTo("UTC");
+        String yaml = Files.readString(Path.of("src/main/resources/application.yml"));
+        assertThat(yaml).contains("recheck: \"0 30 6 * * SUN\"");
+        // A valid Spring cron, on a Sunday.
+        java.time.ZonedDateTime next = org.springframework.scheduling.support.CronExpression.parse("0 30 6 * * SUN")
+                .next(java.time.ZonedDateTime.parse("2026-12-02T00:00:00Z"));
+        assertThat(next).isEqualTo(java.time.ZonedDateTime.parse("2026-12-06T06:30:00Z"));
+    }
 }

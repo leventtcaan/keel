@@ -52,7 +52,10 @@ apply_host_files() {
   local units=0
   host_file keel-backup.service "$etc/systemd/system/keel-backup.service" && units=1
   host_file keel-backup.timer "$etc/systemd/system/keel-backup.timer" && units=1
-  if ((units)); then sudo systemctl daemon-reload; sudo systemctl enable --now keel-backup.timer; fi
+  # The weekly Open Food Facts refresh (K-1448, ADR-100 Ek 10).
+  host_file keel-off-refresh.service "$etc/systemd/system/keel-off-refresh.service" && units=1
+  host_file keel-off-refresh.timer "$etc/systemd/system/keel-off-refresh.timer" && units=1
+  if ((units)); then sudo systemctl daemon-reload; sudo systemctl enable --now keel-backup.timer keel-off-refresh.timer; fi
   if host_file journald-keel.conf "$etc/systemd/journald.conf.d/zz-keel.conf"; then sudo systemctl restart systemd-journald; fi
   # The CI key's forced command (K-902), root's so the key cannot change it; only a release of main updates it.
   if [[ -d $lib ]]; then host_file ci-deploy.sh "$lib/ci-deploy" 755 || true; fi

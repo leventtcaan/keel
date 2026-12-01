@@ -14,6 +14,7 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.env.Environment;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
@@ -42,6 +43,15 @@ class OffImportRunner implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
+        recheck();
+    }
+
+    /**
+     * The weekly refresh (K-1448, ADR-100 Ek 10): deploy/keel-off-refresh.timer fetches the dump on Sunday night; this takes each
+     * region's file in when it changed (an unchanged one is a hash and nothing more), with no restart. At start too.
+     */
+    @Scheduled(cron = "${keel.off.recheck}", zone = "UTC")
+    void recheck() {
         for (Path file : files(directory)) {
             String region = region(file.getFileName().toString()).orElseThrow();
             queue.submit(() -> importer.loadIfChanged(file, region));

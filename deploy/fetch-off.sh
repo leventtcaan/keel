@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Puts the Open Food Facts subsets (ADR-088, ADR-090 #1; ODbL) in /opt/keel/off/off-<region>.jsonl on the VPS (off-tr.jsonl for Turkey,
 # off-us.jsonl for the United States), where the backend imports each at start when it changed.
-# As keel on the VPS: /opt/keel/deploy/fetch-off.sh [REGION ...]   (default: TR US; REGIONS in the environment does the same).
+# As keel on the VPS: /opt/keel/deploy/fetch-off.sh [REGION ...]   (REGIONS in the environment does the same). With neither: TR, US and
+# every region already in /opt/keel/off, so the weekly refresh (keel-off-refresh.timer, K-1448) keeps each subset that was ever imported.
 # The nightly dump (13 GB compressed) is streamed through deploy/off_filter.py once, for every region, and never written to disk
 # whole; only the small filtered files are kept. Each is written in a work directory and moved into place, so the backend never sees
 # half a file; a region whose filter kept no product is left as it was. The filter prints its counts on stderr.
@@ -11,7 +12,15 @@ dir=/opt/keel/off
 mkdir -p "$dir"
 cd "$dir"
 regions=("$@")
-[[ ${#regions[@]} -gt 0 ]] || read -r -a regions <<< "${REGIONS:-TR US}"
+if [[ ${#regions[@]} -eq 0 && -n ${REGIONS:-} ]]; then read -r -a regions <<< "$REGIONS"; fi
+if [[ ${#regions[@]} -eq 0 ]]; then
+  regions=(TR US)
+  for kept in off-??.jsonl; do
+    [[ -e $kept ]] || continue
+    region=${kept#off-}; region=${region%.jsonl}; region=${region^^}
+    [[ " ${regions[*]} " == *" $region "* ]] || regions+=("$region")
+  done
+fi
 work=$(mktemp -d "$dir/.work.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 curl -fsSL https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz | gunzip -c | python3 -I /opt/keel/deploy/off_filter.py "$work" "${regions[@]}"

@@ -175,6 +175,18 @@ class Retention(unittest.TestCase):
         self.assertRegex(timer, r"(?m)^OnCalendar=\*-\*-\* \d\d:\d\d:00 UTC$")
         self.assertIn("Persistent=true", timer)
 
+    def test_the_open_food_facts_subsets_are_refreshed_weekly_and_no_barcode_is_asked_of_it(self):
+        # K-1448, ADR-100 Ek 10: the public dump weekly (as keel, catching up), the backend's own check after it; and V2: nothing in
+        # the server asks Open Food Facts about a barcode (the dump is all that is ever downloaded).
+        timer = (DEPLOY / "keel-off-refresh.timer").read_text()
+        self.assertRegex(timer, r"(?m)^OnCalendar=Sun \*-\*-\* \d\d:\d\d:00 UTC$")
+        self.assertIn("Persistent=true", timer)
+        service = (DEPLOY / "keel-off-refresh.service").read_text()
+        self.assertIn("User=keel", service)
+        self.assertIn("ExecStart=/opt/keel/deploy/fetch-off.sh", service)
+        sources = "\n".join(p.read_text() for p in (ROOT / "backend/src/main").rglob("*.java"))
+        self.assertNotRegex(sources, r"openfoodfacts\.(org|net)/api|world\.openfoodfacts")
+
     def test_the_backup_is_encrypted_before_it_is_written(self):
         backup = (DEPLOY / "backup.sh").read_text()
         self.assertRegex(backup, r"pg_dump [^|\n]*\| age -R /opt/keel/backup-recipient\.txt > ")
@@ -304,7 +316,8 @@ class Release(unittest.TestCase):
         (self.home / "bin").mkdir()
         (self.home / "etc/systemd/system").mkdir(parents=True)
         (self.home / "etc/systemd/journald.conf.d").mkdir(parents=True)
-        for name in ("release.sh", "Caddyfile", "keel-backup.service", "keel-backup.timer", "journald-keel.conf", "ci-deploy.sh"):
+        for name in ("release.sh", "Caddyfile", "keel-backup.service", "keel-backup.timer", "keel-off-refresh.service", "keel-off-refresh.timer",
+                     "journald-keel.conf", "ci-deploy.sh"):
             (self.home / "deploy" / name).write_bytes((DEPLOY / name).read_bytes())
         (self.home / ".env").write_text("KEEL_DOMAIN=example.org\n")
         self.log = self.home / "calls.log"
@@ -449,6 +462,7 @@ class Release(unittest.TestCase):
         self.run_release("keel-backend:new")
         self.assertEqual((self.home / "etc/systemd/journald.conf.d/zz-keel.conf").read_text(), (DEPLOY / "journald-keel.conf").read_text())
         self.assertTrue((self.home / "etc/systemd/system/keel-backup.timer").is_file())
+        self.assertTrue((self.home / "etc/systemd/system/keel-off-refresh.timer").is_file())
         self.assertIn("systemctl daemon-reload", self.log.read_text())
         forced = self.home / "lib/ci-deploy"
         self.assertEqual(forced.read_bytes(), (DEPLOY / "ci-deploy.sh").read_bytes())
