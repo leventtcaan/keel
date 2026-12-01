@@ -9,6 +9,7 @@
 import { isRunningInExpoGo } from 'expo';
 
 import type { HealthAccess, HealthWriteAccess } from './health';
+import { healthParams } from './params';
 import { healthUnavailable, healthWriteUnavailable } from './health';
 
 /**
@@ -31,8 +32,11 @@ type Sample = {
 };
 type Statistics = { startDate?: Date; sumQuantity?: { quantity: number } };
 type StatisticsOptions = { unit: string; filter: { date: { startDate: Date; endDate: Date } } };
+type Workout = { startDate: Date; endDate: Date; workoutActivityType: number; duration: { unit: string; quantity: number } };
 type Kit = {
   isHealthDataAvailable(): boolean;
+  // The installed 16.x signature (lib/typescript/healthkit.d.ts, types/Workouts.d.ts): limit 0 is "all".
+  queryWorkoutSamples(options: { limit: number; filter: { date: { startDate: Date; endDate: Date } } }): Promise<readonly Workout[]>;
   requestAuthorization(request: { toRead: readonly string[] }): Promise<boolean>;
   // The installed 16.x signature (lib/typescript/healthkit.d.ts): limit 0 is "all"; the unit converts on the device.
   queryQuantitySamples(
@@ -75,6 +79,9 @@ type WriteKit = {
 type Mark = { HKExternalUUID: string; HKSyncIdentifier: string; HKSyncVersion: number };
 
 /** What is written, and nothing else (ADR-018 §1): a session as a workout, a weigh-in as body mass. */
+/** Workouts, read apart from READ_TYPES: asked in their own place (K-1443, ADR-245). */
+export const WORKOUT_TYPE = 'HKWorkoutTypeIdentifier';
+
 export const WRITE_TYPES = { workout: 'HKWorkoutTypeIdentifier', weight: 'HKQuantityTypeIdentifierBodyMass' } as const;
 const SHARING_AUTHORIZED = 2;
 // HKWorkoutActivityType.traditionalStrengthTraining in the installed library's WorkoutActivityType (generated enum).
@@ -123,6 +130,18 @@ export function healthKitAccess(load: () => unknown = loadLibrary, inExpoGo: () 
         filter: { date: { startDate: from, endDate: to } },
       });
       return samples.filter((sample) => !isOwn(sample)).map((sample) => ({ id: sample.uuid, at: sample.startDate.toISOString(), kg: sample.quantity }));
+    },
+    // Workouts alone, at the end of a timed cardio (K-1443, ADR-245): not with the steps and weight asked up front.
+    requestWorkouts: async () => {
+      await kit.requestAuthorization({ toRead: [WORKOUT_TYPE] });
+    },
+    // The cardio kinds only (the app's own strength sessions are type 50, not among them); the times are Health's.
+    readWorkouts: async (from, to) => {
+      const workouts = await kit.queryWorkoutSamples({ limit: 0, filter: { date: { startDate: from, endDate: to } } });
+      return workouts
+        .filter((w) => healthParams.cardioWorkoutTypes.includes(w.workoutActivityType))
+        // `duration` is HKWorkout.duration in seconds, pauses left out (the installed bridge, ios/WorkoutProxy.swift: unit .second()).
+        .map((w) => ({ start: w.startDate, end: w.endDate, activityType: w.workoutActivityType, seconds: w.duration.quantity }));
     },
     // Steps as Health's daily sums (sources not counted twice), days from the phone's local midnight (K-404).
     readDailyTotals: async (from, to) => {

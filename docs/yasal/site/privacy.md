@@ -178,7 +178,7 @@ The food database comes from USDA FoodData Central (public domain). It holds no 
 
 ### Apple Health {#data-apple-health}
 
-If you connect Apple Health (a separate consent, on top of the health data consent), the app reads steps and body weight. It does not read heart data, cycle data, medications, health records or location from Apple Health. If you turn it
+If you connect Apple Health (a separate consent, on top of the health data consent), the app reads steps and body weight. At the end of a cardio you timed in the app, it can also read your cardio workouts (when they started and ended, and their kind) to offer the time a watch or another app recorded; iOS asks you for this separately, then. Those workouts are read on your phone only: what you log (minutes and kind) is sent like any cardio you log. It does not read heart data, cycle data, medications, health records or location from Apple Health. If you turn it
 on in Settings, it writes your logged workouts and weigh-ins to Apple Health. Withdrawing the Apple Health consent stops
 reading; what was already sent to our server stays under the health data consent above, and what was written to Apple
 Health stays in Apple Health (you can delete it in the Health app).

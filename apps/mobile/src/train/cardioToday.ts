@@ -44,7 +44,8 @@ export function todaysCardio({
     if (r.kind !== 'cardio' || r.state === 'REJECTED') return false;
     if (listRead && r.state !== 'PENDING') return false;
     const body = r.body as Schemas['NewCardioSession'];
-    return body.day === day && body.source === 'MANUAL';
+    // Logged here, typed or its time taken from a Health workout (K-1443): the person's own record, undoable until sent.
+    return body.day === day && (body.source === 'MANUAL' || body.source === 'APPLE_HEALTH');
   });
   if (own !== undefined) {
     const body = own.body as Schemas['NewCardioSession'];

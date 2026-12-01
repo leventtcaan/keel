@@ -15,6 +15,8 @@ import type { AlertAccess } from './restAlert';
 
 export const CARDIO_ID = 'cardio';
 const KEY = 'train.cardioClock';
+/** Whether reading the cardio's time from Apple Health was offered (K-1443): its reason and Continue come once. */
+const WORKOUTS_ASKED = 'train.healthWorkoutsAsked';
 
 /** The cardio under way: when it began, and the goal, kind and talk test it began with. */
 export type CardioRun = { startedAt: number; minutes: number; kind: CardioKind | undefined; effort: CardioEffort | undefined };
@@ -80,11 +82,24 @@ export function createCardioClock({ kv, access, report }: Options) {
         }
       });
     },
+    /** The answer to reading workouts from Apple Health (K-1443): Continue, Not now, or not asked yet (null). Not now is never read. */
+    async workoutsAnswer(): Promise<'yes' | 'no' | null> {
+      const kept = await kv.getItemAsync(WORKOUTS_ASKED).catch(() => null);
+      return kept === 'yes' || kept === 'no' ? kept : null;
+    },
+    async answerWorkouts(answer: 'yes' | 'no'): Promise<void> {
+      await kv.setItemAsync(WORKOUTS_ASKED, answer).catch(reportError);
+    },
     /** What was chosen changed while it runs (the talk test): kept with it, the clock as it was. */
     keep(day: string, run: CardioRun): Promise<void> {
       return inTurn(async () => {
         await kv.setItemAsync(KEY, JSON.stringify({ day, ...run })).catch(reportError);
       });
+    },
+    /** At sign-out: the clock and its "done", and whether Health's workouts were offered (the next person is asked afresh). */
+    async forget(): Promise<void> {
+      await this.stop();
+      await kv.removeItemAsync(WORKOUTS_ASKED).catch(reportError);
     },
     /** Logged, stopped, or the session left: nothing kept, and no "done" for a cardio that is over (nor one already shown). */
     stop(): Promise<void> {

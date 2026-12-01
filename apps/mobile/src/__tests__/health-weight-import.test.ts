@@ -18,6 +18,8 @@ function health(weights: HealthWeight[], available = true) {
     requestRead: async () => {},
     readWeights: async (from, to) => (asked.push({ from, to }), weights),
     readDailyTotals: async () => [],
+    requestWorkouts: async () => undefined,
+    readWorkouts: async () => [],
   };
   return { access, asked };
 }

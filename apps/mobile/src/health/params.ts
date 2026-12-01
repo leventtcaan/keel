@@ -15,4 +15,7 @@ export const healthParams = {
   historyDays: param<number>('weigh_in_history_days'),
   listDays: param<number>('weigh_in_list_days'),
   activityReadDays: param<number>('health_activity_read_days'),
+  cardioWorkoutTypes: param<number[]>('health_cardio_workout_types'),
+  workoutCardioKinds: param<Record<string, string>>('health_workout_cardio_kinds'),
+  workoutMarginMinutes: param<number>('health_workout_overlap_margin_minutes'),
 };

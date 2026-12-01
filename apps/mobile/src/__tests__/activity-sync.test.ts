@@ -15,6 +15,8 @@ function health(totals: Awaited<ReturnType<HealthAccess['readDailyTotals']>>, av
     requestRead: async () => {},
     readWeights: async () => [],
     readDailyTotals: async () => (asked.push('totals'), totals),
+    requestWorkouts: async () => undefined,
+    readWorkouts: async () => [],
   };
   return { access, asked };
 }

@@ -194,8 +194,10 @@ describe('what Apple Health is read for is what the texts say (K-1271)', () => {
     ['English', english],
     ['Turkish', turkish],
   ])('%s: the consent, the Settings line, the card and the iOS permission text do not name sleep, active energy, workouts or the calorie cut', (_, texts) => {
-    // The sentence about adding your own workouts to Apple Health is the separate write choice, not a read.
-    for (const text of texts().map((one) => one.replace(/(Adding your logged workouts|Kaydettiğin antrenmanları)[^.]*\./, ''))) {
+    // The sentence about adding your own workouts to Apple Health is the separate write choice, not a read. K1 (K-1443, ADR-245, the
+    // founder's decision of 2 Dec): iOS's own permission text names the cardio workouts read at a timed cardio's end (asked there, apart); nothing else does.
+    const apart = /(reads your steps, weight and cardio workouts|adımlarını, kilonu ve kardiyo egzersizlerini okur)/;
+    for (const text of texts().map((one) => one.replace(/(Adding your logged workouts|Kaydettiğin antrenmanları)[^.]*\./, '').replace(apart, ''))) {
       expect(text).not.toMatch(/\bsleep\b|active energy|workout|\buyku|aktif enerji|antrenman|calorie cut|kalori kısıtı|definasyon/i);
     }
   });

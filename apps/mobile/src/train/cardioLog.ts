@@ -17,8 +17,15 @@ type Schemas = components['schemas'];
  */
 export function recordCardio(
   queue: Services,
-  { clientId, day, minutes, kind, effort }: { clientId: string; day: string; minutes: number; kind?: Schemas['CardioKind']; effort?: Schemas['CardioEffort'] },
+  {
+    clientId,
+    day,
+    minutes,
+    kind,
+    effort,
+    source = 'MANUAL',
+  }: { clientId: string; day: string; minutes: number; kind?: Schemas['CardioKind']; effort?: Schemas['CardioEffort']; source?: Schemas['CardioLogSource'] },
 ): Promise<unknown> {
-  const body: Schemas['NewCardioSession'] = { clientId, day, minutes, source: 'MANUAL', ...(kind === undefined ? {} : { kind }), ...(effort === undefined ? {} : { effort }) };
+  const body: Schemas['NewCardioSession'] = { clientId, day, minutes, source, ...(kind === undefined ? {} : { kind }), ...(effort === undefined ? {} : { effort }) };
   return queue.record({ kind: 'cardio', body });
 }

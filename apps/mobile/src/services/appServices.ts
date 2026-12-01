@@ -375,7 +375,7 @@ export async function createAppServices({
     projectionSwitch.forget().catch(reportError); // and the projection's switch and what it showed (K-606)
     kv.removeItemAsync(FIGURE).catch(reportError); // and the profile's sex (ADR-037 › 49)
     kv.removeItemAsync(MUSCLES_ASKED).catch(reportError); // and the own moves asked where they are felt (K-1384)
-    void cardioClock.stop(); // and a cardio's clock and its "done" (K-1442; it reports its own failure)
+    void cardioClock.forget(); // and a cardio's clock and its "done" (K-1442), and whether Health's workouts were offered (K-1443)
     void restAlert.stop(); // and a rest's alert (K-411; it reports its own failure)
     liveSession.stop(); // and the session on the lock screen (K-1390; it swallows its own failure)
     homeWidgets.clear(); // and the week on the widgets (K-1391): they say where to start, nothing of this account's
