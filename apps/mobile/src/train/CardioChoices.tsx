@@ -80,10 +80,10 @@ export function CardioChoices({ pick, onChange, minutes = true, talkLabel = true
 const styles = StyleSheet.create({
   block: { gap: tokens.space.sm },
   label: { fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.bold },
-  kinds: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
+  kinds: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm, justifyContent: 'space-between' },
   tile: {
-    flexBasis: '30%',
-    flexGrow: 1,
+    // Three to a row, the last row as wide as the others ("Something else" is one tile, not a bar).
+    width: '31%',
     alignItems: 'center',
     gap: tokens.space.xs,
     paddingVertical: tokens.space.md,
