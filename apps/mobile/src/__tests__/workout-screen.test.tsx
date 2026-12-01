@@ -1630,6 +1630,15 @@ describe('the rest between two moves (K-1370)', () => {
     await fireEvent.press(screen.getByRole('button', { name: /^Bench press, / }));
     expect(screen.getByTestId('set-rows')).toBeOnTheScreen();
     expect(within(screen.getByTestId('dock')).getByTestId('rest-between')).toBeOnTheScreen();
+    expect(within(screen.getByTestId('dock')).queryByTestId('rest-steps')).toBeNull(); // one line over Next, not the dial
+  });
+
+  // Codex review of K-1440: from the next move's dot back to the move done, its sets on the first tap.
+  test("from the next move's dot, the move done's dot opens its sets at once", async () => {
+    await doBench();
+    await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${rowName}, `) }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Bench press, / }));
+    expect(screen.getByTestId('set-rows')).toBeOnTheScreen();
   });
 
   test('a pause ends it, and it does not come back with Resume', async () => {

@@ -72,9 +72,11 @@ type Props = {
    * translated). It is the page's main thing, as between sets; it counts and is felt the same; Next is the way past it.
    */
   between?: string;
+  /** With `between`: one line over the dock's Next (the move done's card is open to edit a set), not the dial. */
+  compact?: boolean;
 };
 
-export function RestTimer({ since, band, onAdjust, shift, between, warn = null }: Props) {
+export function RestTimer({ since, band, onAdjust, shift, between, compact = false, warn = null }: Props) {
   const { color } = useTheme();
   const [now, setNow] = useState(() => Date.now());
   // The change the user made to this rest, in seconds: a new rest starts from the band again.
@@ -164,6 +166,27 @@ export function RestTimer({ since, band, onAdjust, shift, between, warn = null }
   );
   // The rest between two moves (K-1440, ADR-240): the same dial as between sets, the page's one big thing, titled with the move it is
   // before. The whole of it is the adjustable element (a screen reader swipes it; a press and hold opens the 15 s sheet).
+  if (between !== undefined && compact)
+    return (
+      <Pressable
+        testID="rest-between"
+        accessibilityRole="adjustable"
+        accessibilityLabel={between}
+        accessibilityValue={{ text: lineText === null ? time : `${time}, ${lineText}` }}
+        accessibilityHint={t('workout.rest.adjustHint')}
+        accessibilityActions={ACTIONS}
+        onAccessibilityAction={spoken}
+        onLongPress={() => setAdjusting(true)}
+        delayLongPress={400}
+        style={[styles.between, { backgroundColor: color.surface }]}>
+        <View style={styles.betweenText}>
+          <Text style={[styles.label, { color: color.text }]}>{between}</Text>
+          {line}
+        </View>
+        <Text style={[styles.betweenTime, { color: over ? color.accent : color.text }]}>{time}</Text>
+        {sheet}
+      </Pressable>
+    );
   if (between !== undefined)
     return (
       <Pressable
@@ -226,4 +249,7 @@ const styles = StyleSheet.create({
   title: { fontSize: tokens.type.heading, fontWeight: tokens.weight.bold },
   pair: { flexDirection: 'row', gap: tokens.space.sm },
   grow: { flex: 1 },
+  between: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.md, paddingHorizontal: tokens.space.md, paddingVertical: tokens.space.sm, borderRadius: tokens.radius.card },
+  betweenText: { flex: 1, gap: tokens.space.xs },
+  betweenTime: { ...tokens.face.displayBold, fontSize: tokens.type.number, fontVariant: ['tabular-nums'] },
 });

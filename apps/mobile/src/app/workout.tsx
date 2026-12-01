@@ -1229,7 +1229,7 @@ function Session() {
       })}
       selected={selected}
       onPick={(id) => {
-        if (id === moveId && rest !== null && restBefore !== null && moveId === restMove) setPeekRest(rest);
+        if (rest !== null && restBefore !== null && id === restMove) setPeekRest(rest);
         setPicked(id);
         setEditing(null);
         // What was said on the cardio step stays with it.
@@ -1611,6 +1611,12 @@ function Session() {
   // form question had the screen): the dial, the move it is before with that move's first set to make, its Taken?, and the move
   // done's form as one quiet line. Next in the dock ends it, as before.
   const betweenFull = betweenMoves && peekRest !== rest;
+  // Codex review of K-1440: the page may have been scrolled down to the last set; the dial is the page's top, so it comes into view.
+  useEffect(() => {
+    if (!betweenFull || frame.current.scrolled === 0) return;
+    frame.current.scrolled = 0;
+    scroller.current?.scrollTo({ y: 0, animated: false });
+  }, [betweenFull]);
   const beforeAt = restBefore === null ? -1 : entries.findIndex((e) => e.exerciseId === restBefore);
   const beforePlan = beforeAt < 0 ? null : (plans[beforeAt] ?? null);
   const beforeMove = restBefore === null ? undefined : moves.get(restBefore);
@@ -1741,6 +1747,7 @@ function Session() {
         shift={restShift}
         warn={restWarn}
         between={t('workout.rest.between', { name: name(restBefore) })}
+        compact
         onAdjust={shiftRest}
       />
     );

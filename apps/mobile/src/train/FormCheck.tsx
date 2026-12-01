@@ -29,7 +29,7 @@ export function FormCheck({ name, clean, onMark }: Props) {
       accessibilityHint={t('workout.form.note')}
       onPress={() => onMark(!clean)}
       style={styles.row}>
-      <View style={[styles.box, { borderColor: clean ? color.line : color.accent, backgroundColor: clean ? 'transparent' : color.accent }]}>{mark}</View>
+      <View style={[styles.box, { borderColor: clean ? color.edge : color.accent, backgroundColor: clean ? 'transparent' : color.accent }]}>{mark}</View>
       <Text style={[styles.label, { color: color.muted }]}>{t('workout.form.notClean')}</Text>
     </Pressable>
   );
