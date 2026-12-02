@@ -273,14 +273,18 @@ görür" sözüyle de çelişki).
 1. `NO_DECISION_YET`, sebebi ne olursa olsun, **tam karar değildir**: ücretsiz hakkı harcamaz, hak bitmiş olsa da **asla kilitlenmez**,
    gerekçesi ("bel ölçüsü lazım" gibi) her zaman açık görünür. Ücretsiz hak yalnız bir öneri veren (eylem içeren) kararda kullanılır.
    Kod: `FreeCalls.full` (tür `NO_DECISION_YET` ise false), `FreeCalls.use` (checkIn'in tek yolu: harcar mı, tutulur mu).
-2. Geçmişin düzeltmesi `V75__subscription_not_yet_gives_the_free_call_back.sql` (yalnız veri, şema değişmez; eski imaj üstünde çalışır):
-   okunmuş pencerede harcamış her "henüz yok"un hakkı geri verilir; tutulmamış bir "henüz yok"un aldığı yer kadar hesabın tutulan
-   gerçek kararları (en eskiden) açılır, uygulanmadan, `PENDING` olarak ("Bu kararı kullan" uygular); tutulan her "henüz yok" açılır.
-   Hangi "henüz yok"un harcadığı gerekçesinden okunur (yukarıdaki liste; `data_insufficient` yalnız kesimde ve bir sonraki bakış tam
-   bir hafta sonraysa, yani yoğun veri adımı). İdempotent: Flyway bir kez çalıştırır; elle yeniden koşulursa geri verme ve açma
-   geçmişten okunup atlanır.
-3. Sayım `deploy/not-yet-free-calls.sql`: salt okunur oturum, yalnız sayılar. **2 Ara 2026 üretim: 0 hesap etkilenmiş**
-   (`decision.weekly_call` boş, `subscription.free_call_use` boş).
+2. Her karar artık hakkı harcayıp harcamadığını saklar: `decision.weekly_call.spent_free_call` (V75, yalnız sütun ekler; eski imaj
+   üstünde çalışır). Geçmişin düzeltmesi göçte değil, karar modülünde `NotYetRefund`'da, her açılışta: `spent_free_call` boş "henüz
+   yok"ları (düzeltmeden önce ya da bir geri dönüşte eski imajın sakladıkları) okur; okunmuş pencerede harcamış her birinin hakkını
+   `FreeCallUse.giveBack` ile geri verir; tutulmamış bir "henüz yok"un aldığı yer kadar hesabın tutulan gerçek kararlarını (en eskiden)
+   açar, uygulamadan, `PENDING` olarak ("Bu kararı kullan" uygular); tutulan her "henüz yok"u açar ve hepsini okundu (`false`) işaretler.
+   İdempotent: ikinci koşu boş satır bulur. Hangi "henüz yok"un harcadığı gerekçesinden okunur (yukarıdaki liste; `data_insufficient`
+   yalnız kesimde ve bir sonraki bakış tam bir hafta sonraysa, yani yoğun veri adımı); sayaçtan (V56) önceki kararlar hiç harcamamıştır.
+   Neden göç değil: göç yalnız kendi modülünün şemasına dokunur (ADR-023, `MigrationConventionTests`); geri verme hem `decision` hem
+   `subscription` verisidir, modül sınırı karar modülünün `subscription` API'sinden geçer. Bir geri dönüşte eski imajın harcattığı hak
+   da, sütun boş kaldığı için, düzeltilmiş imaj açılınca geri verilir.
+3. Sayım `deploy/not-yet-free-calls.sql`: salt okunur oturum, yalnız sayılar (V56 ile V75 arası). **2 Ara 2026 üretim: 0 hesap
+   etkilenmiş** (`decision.weekly_call` boş, `subscription.free_call_use` boş).
 
 ### Neden
 "Henüz yok" bir öneri değil, eksik ya da bekleyen veriyi söyler; onu satmak ya da gizlemek U3'ün ("henüz karar yok" diyebilir) ve U2'nin
@@ -291,7 +295,8 @@ görür" sözüyle de çelişki).
 |---|---|
 | Yalnız bazı sebepleri ("bel", "profil") muaf tutmak | Her sebep aynı: öneri yok; liste büyüdükçe yeni bir sebep yine hakkı yer |
 | Geçmişi düzeltmemek | Etkilenen kişi hakkını geri alamaz; üretimde 0 olsa da göç 1.0.1 yayınına kadar oluşabilecek kaydı da kapsar |
-| Göçte izin sayısını (`free_full_calls`) okumak | SQL göçü parametre dosyasını okuyamaz (K2); "aldığı yer kadar aç" kuralı sayıya ihtiyaç duymaz |
+| Geri vermeyi bir SQL göçünde yapmak | Göç iki modülün şemasına dokunurdu (ADR-023); bir kez çalıştığı için geri dönüşte eski imajın harcattığını kaçırırdı |
+| İzin sayısını (`free_full_calls`) okumak | "Aldığı yer kadar aç" kuralı sayıya ihtiyaç duymaz |
 
 ### Sonuçlar
 Olumlu: ilk ücretsiz karar her zaman gerçek bir öneri. Olumsuz (kabul): geçmiş düzeltmesi gerekçeden okur, `windowRead` saklanmadığı için
@@ -300,9 +305,10 @@ göstermeyen telefondaki bir "henüz yok" sonradan tutulan bir kararı açabilir
 kararların harcaması okunamaz, geri verilmez.
 
 ### Etkilenen
-Ek 1 "Tam karar ayrımı" (bu ek ile tamamlandı) · `data/parameters/quota.yaml › free_full_calls` notu · `FreeCalls`, `DecisionService.checkIn`.
+Ek 1 "Tam karar ayrımı" (bu ek ile tamamlandı) · `data/parameters/quota.yaml › free_full_calls` notu · `FreeCalls`, `DecisionService.checkIn`,
+`CallStore.keep`, `NotYetRefund`, `FreeCallUse.giveBack` · V75 · `docs/yasal/veri-envanteri.json` (`spent_free_call`).
 
 ### Doğrulama
 `FreeCallsTests` (her "henüz yok" sebebi için: tam değil, hakkı harcamaz, ardından gelen ilk gerçek karar ücretsiz ve açık, hak bittikten
-sonra kilitlenmez) · `NotYetFreeCallRefundTests` (V75: geri verme, ilk gerçek kararın açılması, erken "henüz yok"a dokunmama, ikinci koşuda
-değişiklik yok; CI'da, Docker).
+sonra kilitlenmez) · `NotYetRefundTests` (geri verme, ilk gerçek kararın açılması, erken ve döngü "henüz yok"una, düzeltilmiş sunucunun
+kararına ve V56 öncesine dokunmama, ikinci koşuda değişiklik yok; CI'da, Docker).

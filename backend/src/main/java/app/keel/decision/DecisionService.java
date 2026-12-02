@@ -282,7 +282,7 @@ class DecisionService {
         boolean held = use.heldBack();
         CallStore.Call call = new CallStore.Call(UUID.randomUUID(), clientId, weekOf, week.today(), clock.instant(), parameters.versionHash(),
                 StoredSnapshot.of(snapshot, counted, week.waistSpanDays(), window.kinds()), kept, application(decision));
-        if (!calls.keep(account, call, held)) {
+        if (!calls.keep(account, call, held, use.spends())) {
             // The same clientId or this week, stored at the same moment by another request.
             return calls.byClient(account, clientId).orElseThrow(() -> new ApiException(ErrorCode.CONFLICT));
         }

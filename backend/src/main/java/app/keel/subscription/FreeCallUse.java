@@ -22,6 +22,12 @@ public class FreeCallUse {
                 .query(Long.class).optional().orElse(0L);
     }
 
+    /** Free calls a "not yet" spent before ADR-091 Ek 8, given back; never under zero. */
+    public void giveBack(AccountId account, long calls) {
+        jdbc.sql("update subscription.free_call_use set used = greatest(used - :calls, 0) where account_id = :account")
+                .param("calls", calls).param("account", account.value()).update();
+    }
+
     /** One more full call made. */
     public void record(AccountId account) {
         jdbc.sql("""
