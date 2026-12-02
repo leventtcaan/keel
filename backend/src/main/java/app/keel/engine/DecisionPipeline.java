@@ -87,8 +87,12 @@ public final class DecisionPipeline {
         }
         // The call that closes the first week reads sessions, not the scale (K-962, ADR-077 #4; U8): no food or weight call
         // that week, whatever the data, and no rung of the ladder either; training going wrong has already spoken above.
+        // A plan started on the scale's own history (K-1450, ADR-053 Ek 1) has its window full already: a first week on track says nothing
+        // the weight call would not, so it gives way; a week to change (sessions to move, a day to add) is still the one change this week.
         Optional<Decision> firstWeek = snapshot.firstWeek()
-                .flatMap(week -> FirstWeekAdjustment.decide(week, snapshot.checkIn().week1Feel(), snapshot.today(), parameters));
+                .flatMap(week -> FirstWeekAdjustment.decide(week, snapshot.checkIn().week1Feel(), snapshot.today(), parameters)
+                        .filter(call -> !(week.historyRead() && call.action() instanceof Action.Continue
+                                && call.reasons().getFirst().rule().equals(FirstWeekAdjustment.FIRST_WEEK_ON_TRACK))));
         if (firstWeek.isPresent()) {
             return Outcome.before(firstWeek.get());
         }

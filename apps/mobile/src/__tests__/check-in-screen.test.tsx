@@ -54,7 +54,8 @@ const mockQueue = {
   }),
 };
 let mockUnits: 'METRIC' | 'IMPERIAL' = 'METRIC';
-const mockServices = { api: { GET: mockGET, POST: mockPOST }, report: jest.fn(), queue: mockQueue };
+const mockSyncHealth = jest.fn(async () => ({ weighIns: 0, stepsToday: null }));
+const mockServices = { api: { GET: mockGET, POST: mockPOST }, report: jest.fn(), queue: mockQueue, syncHealth: mockSyncHealth };
 jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices, useUnits: () => mockUnits }));
 
 beforeEach(() => {
@@ -266,6 +267,22 @@ test('the check-in that cannot be read says so, and can be read again', async ()
   expect(screen.getByText(t('checkIn.screen.failed'))).toBeOnTheScreen();
   mockCheckIn = async () => ok({ weekOf: '2026-10-05', answered: false, questions: [TRAINING] });
   await press(t('checkIn.screen.retry'));
+  expect(screen.getByText(t('checkIn.question.training'))).toBeOnTheScreen();
+});
+
+test("Apple Health is read before the check-in (K-1450): opened from a reminder, the first call still reads the scale's last weeks", async () => {
+  const order: string[] = [];
+  mockSyncHealth.mockImplementationOnce(async () => (order.push('sync'), { weighIns: 0, stepsToday: null }));
+  mockGET.mockImplementationOnce(async () => (order.push('read'), mockCheckIn()));
+  await show();
+  expect(order).toEqual(['sync', 'read']);
+  expect(screen.getByText(t('checkIn.question.training'))).toBeOnTheScreen();
+});
+
+test('a Health read that fails is reported and the check-in still opens', async () => {
+  mockSyncHealth.mockImplementationOnce(async () => Promise.reject(new TypeError('HealthKit')));
+  await show();
+  expect(mockServices.report).toHaveBeenCalledWith({ name: 'TypeError' });
   expect(screen.getByText(t('checkIn.question.training'))).toBeOnTheScreen();
 });
 

@@ -22,10 +22,17 @@ type Deps = {
   now: Date;
 };
 
-/** How many weigh-ins were new on the phone. */
+/**
+ * How many weigh-ins were new on the phone. The regular read, then the scale's last weeks before it (K-1450, ADR-053 Ek 1):
+ * health_weight_history_days back, kept as IMPORT and sent before the read ends (only what is new: once), so a smart scale's history is on the server by the
+ * first check-in without a tap. The first call reads it only when every week of its window has the full count.
+ */
 export async function syncHealthWeights(deps: Deps): Promise<number> {
-  const from = new Date(deps.now.getTime() - HEALTH_WEIGHT_READ_DAYS * DAY_MS);
-  return readAndRecord(deps, from, deps.now, 'APPLE_HEALTH', true);
+  const recent = new Date(deps.now.getTime() - HEALTH_WEIGHT_READ_DAYS * DAY_MS);
+  const added = await readAndRecord(deps, recent, deps.now, 'APPLE_HEALTH', true);
+  if (healthParams.weightHistoryDays <= HEALTH_WEIGHT_READ_DAYS) return added;
+  const history = new Date(deps.now.getTime() - healthParams.weightHistoryDays * DAY_MS);
+  return added + (await readAndRecord(deps, history, recent, 'IMPORT', true));
 }
 
 /**
@@ -54,6 +61,9 @@ async function readAndRecord(
   const weights = await health.readWeights(from, to);
   let added = 0;
   for (const weight of weights) {
+    // Only the span asked for: the two reads meet at a moment, and a sample on it is the regular read's.
+    const at = Date.parse(weight.at);
+    if (!(at >= from.getTime() && (at < to.getTime() || (source === 'APPLE_HEALTH' && at <= to.getTime())))) continue;
     const kg = roundTo(weight.kg, storedKgDecimals);
     if (!(kg > 0 && kg <= onboardingParams.weighInMaxKg)) continue;
     const isNew = await queue.record({

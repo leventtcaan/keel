@@ -29,9 +29,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Imported history is seen, not decided on (ADR-018 §3, ADR-053): the first call still comes at the first check-in as a
- * "not yet" — a year of weigh-ins brought in from Apple Health and sessions from another app change no call, no
- * question and no tally. Without that, three imported weeks of fast loss made the safety net raise calories on day one:
- * a call on data the app never saw being measured (U8).
+ * "not yet" — weigh-ins brought in from Apple Health thinner than the window needs, and sessions from another app, change no call, no
+ * question and no tally. The one exception (K-1450, ADR-053 Ek 1): a history with the full count in every week of the decision window
+ * is the scale measuring as the app would, and the first call reads it — three weeks of fast loss raise calories on the first Monday.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -51,7 +51,7 @@ class FirstDecisionNotBeforeMondayTests {
     void theFirstCallIsNotYetAndTheSameWithImportedHistory() throws Exception {
         AccountId own = ready();
         AccountId imported = ready();
-        importWeighIns(imported);
+        importThinWeighIns(imported);
 
         Map<String, Object> ownCall = map(answer(own));
         MvcTestResult importedResult = answer(imported);
@@ -66,7 +66,7 @@ class FirstDecisionNotBeforeMondayTests {
     void theCheckInAsksTheSameQuestions() throws Exception {
         AccountId own = ready();
         AccountId imported = ready();
-        importWeighIns(imported);
+        importThinWeighIns(imported);
         importSessionThisWeek(imported);
 
         assertThat(map(send(imported, "GET", "/v1/check-ins/current", null))).isEqualTo(map(send(own, "GET", "/v1/check-ins/current", null)));
@@ -76,7 +76,7 @@ class FirstDecisionNotBeforeMondayTests {
     void anImportedSessionThisWeekIsNotCountedAsDone() throws Exception {
         AccountId own = ready();
         AccountId imported = ready();
-        importWeighIns(imported);
+        importThinWeighIns(imported);
         importSessionThisWeek(imported);
         assertThat(answer(own)).hasStatusOk();
         assertThat(answer(imported)).hasStatusOk();
@@ -102,10 +102,33 @@ class FirstDecisionNotBeforeMondayTests {
         assertThat(list(send(imported, "GET", "/v1/weigh-ins" + range, null))).filteredOn(w -> "IMPORT".equals(w.get("source"))).hasSize(21);
     }
 
+    @Test
+    void aFullHistoryMakesTheFirstCallARealOne() throws Exception {
+        AccountId imported = ready();
+        importWeighIns(imported);
+
+        Map<String, Object> call = map(answer(imported));
+
+        assertThat(((Map<?, ?>) call.get("action")).get("type")).as("the safety net reads three dense weeks of 1.5 kg a week")
+                .isEqualTo("INCREASE_CALORIES");
+    }
+
     /** Three weeks of daily weigh-ins before today, 87 kg down to 82.6 — 1.5 kg a week, over the weekly loss cap. */
     private void importWeighIns(AccountId account) {
+        importWeighIns(account, daysAgo -> true);
+    }
+
+    /** The same weeks with two weigh-ins in each (and today's own): under the full count, so the old rule holds. */
+    private void importThinWeighIns(AccountId account) {
+        importWeighIns(account, daysAgo -> daysAgo % 7 == 1 || daysAgo % 7 == 4);
+    }
+
+    private void importWeighIns(AccountId account, java.util.function.IntPredicate onDay) {
         Instant now = Instant.now();
         for (int daysAgo = 21; daysAgo >= 1; daysAgo--) {
+            if (!onDay.test(daysAgo)) {
+                continue;
+            }
             double kg = Math.round((82.6 + (daysAgo - 1) * 1.5 / 7) * 100) / 100.0;
             assertThat(send(account, "POST", "/v1/weigh-ins", Map.of("clientId", UUID.randomUUID(), "measuredAt",
                     now.minus(daysAgo, ChronoUnit.DAYS).toString(), "kg", kg, "source", "IMPORT")).getResponse().getStatus()).isLessThan(300);

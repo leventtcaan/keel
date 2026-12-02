@@ -5430,7 +5430,7 @@
     },
     "import": {
       "title": "Import weigh-ins",
-      "note": "Older weigh-ins from Apple Health. They never change a call.",
+      "note": "A year of weigh-ins from Apple Health, for the Year view. Your scale's last 4 weeks come in on their own.",
       "weighIns": "Weigh-ins from Apple Health",
       "weighInsHint": "Read only when you tap.",
       "import": "Import",

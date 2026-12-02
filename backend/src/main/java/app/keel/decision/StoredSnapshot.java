@@ -100,8 +100,13 @@ record StoredSnapshot(LocalDate today, Sex sex, Phase phase, LocalDate planStart
 
     /** The first week the call closed (K-962): its counts, its missed weekdays, and the experience; null when not asked. */
     /** {@code weekdays}: the plan's training weekdays, kept since K-1000; null in a call kept before (read as none). */
+    /** {@code historyRead}: kept since K-1450, only when true (a call kept before it, or any plan started on its check-in, reads false). */
     record FirstWeek(int planned, int done, int trainingDays, List<DayOfWeek> missed, Experience experience,
-            @JsonInclude(JsonInclude.Include.NON_EMPTY) List<DayOfWeek> weekdays) {
+            @JsonInclude(JsonInclude.Include.NON_EMPTY) List<DayOfWeek> weekdays, @JsonInclude(JsonInclude.Include.NON_NULL) Boolean historyRead) {
+
+        FirstWeek(int planned, int done, int trainingDays, List<DayOfWeek> missed, Experience experience, List<DayOfWeek> weekdays) {
+            this(planned, done, trainingDays, missed, experience, weekdays, null);
+        }
     }
 
     record Training(int stalledSessions, int weeksLoadHeld, int monthsStalled, boolean restedLastWeek, boolean loadsBelowLastWeek,
@@ -148,7 +153,7 @@ record StoredSnapshot(LocalDate today, Sex sex, Phase phase, LocalDate planStart
                 snapshot.fatProxyHighPct().orElse(null), snapshot.safetyHold(), snapshot.miniCutUntil().orElse(null),
                 snapshot.fatProxyEnergyPct().orElse(null), snapshot.context().orElse(null),
                 snapshot.firstWeek().map(week -> new FirstWeek(week.planned(), week.done(), week.trainingDays(), week.missed(),
-                        week.experience().orElse(null), week.weekdays())).orElse(null));
+                        week.experience().orElse(null), week.weekdays(), week.historyRead() ? Boolean.TRUE : null)).orElse(null));
     }
 
     /** The Snapshot again; the cycle answer as not reported (never kept). */
@@ -171,6 +176,7 @@ record StoredSnapshot(LocalDate today, Sex sex, Phase phase, LocalDate planStart
                 Optional.ofNullable(fatProxyEnergyPct).or(() -> Optional.ofNullable(fatProxyPct)), Optional.ofNullable(context),
                 // Kept since K-962, on the call that closes the first week only.
                 Optional.ofNullable(firstWeek).map(week -> new FirstWeekAdjustment.Week(week.planned(), week.done(), week.trainingDays(),
-                        week.missed(), Optional.ofNullable(week.experience()), Optional.ofNullable(week.weekdays()).orElse(List.of()))));
+                        week.missed(), Optional.ofNullable(week.experience()), Optional.ofNullable(week.weekdays()).orElse(List.of()),
+                        Boolean.TRUE.equals(week.historyRead()))));
     }
 }

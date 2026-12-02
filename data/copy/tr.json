@@ -5687,7 +5687,7 @@
     },
     "import": {
       "title": "Tartıları içe aktar",
-      "note": "Apple Health'teki eski tartılar. Hiçbir kararı değiştirmezler.",
+      "note": "Apple Health'ten bir yıllık tartı, Yıl görünümü için. Tartının son 4 haftası kendiliğinden gelir.",
       "weighIns": "Apple Health'ten tartılar",
       "weighInsHint": "Yalnız dokunduğunda okunur.",
       "import": "İçe aktar",
