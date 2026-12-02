@@ -8347,6 +8347,11 @@ tasks:
     title: "Kuzey yıldızı: kilitli, aynen devam, yerinde kalan ve geri alınan karar ayrı sayılır"
     milestone: M12
     module: deploy
+
+  - id: K-1456
+    title: "Mağaza metni gerçek farkı söyler: haftanın tek kararı, kaynağıyla; abonelik açıklaması düzelir"
+    milestone: M12
+    module: docs
     type: chore
     size: XS
     status: done
@@ -8357,3 +8362,10 @@ tasks:
       - "Rapor dosyası yazmaz, sağlık değeri adlandırmaz (test_olcum_raporu)"
     tests: ["gradle", "python"]
     refs: ["plan/kararlar/ADR-256-kuzey-yildizi.md"]
+
+    why: "1.0.2 ürün çekirdeği (2 Ara, Levent): konumlandırma"
+    acceptance:
+      - "Promosyon ve açıklama EN/TR, Apple sınırları içinde (test)"
+      - "Abonelik açıklaması kaydı ücretli göstermez (test: forbidden-phrases)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-255-konumlandirma.md"]
