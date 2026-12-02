@@ -278,7 +278,8 @@ görür" sözüyle de çelişki).
    yok"ları (düzeltmeden önce ya da bir geri dönüşte eski imajın sakladıkları) okur; okunmuş pencerede harcamış her birinin hakkını
    `FreeCallUse.giveBack` ile geri verir; tutulmamış bir "henüz yok"un aldığı yer kadar hesabın tutulan gerçek kararlarını (en eskiden)
    açar, uygulamadan, `PENDING` olarak ("Bu kararı kullan" uygular); tutulan her "henüz yok"u açar ve hepsini okundu (`false`) işaretler.
-   İdempotent: ikinci koşu boş satır bulur. Hangi "henüz yok"un harcadığı gerekçesinden okunur (yukarıdaki liste; `data_insufficient`
+   İdempotent ve eşzamanlılığa dayanıklı: bir çağrıyı okundu işaretleyen tek `UPDATE … RETURNING` onu sahiplenir (satır kilidiyle),
+   geri verme yalnız gerçekten değişen satırlara, hepsi tek işlemde (`TransactionTemplate`); ikinci koşu ya da aynı anda açılan ikinci sunucu 0 satır alır. Hangi "henüz yok"un harcadığı gerekçesinden okunur (yukarıdaki liste; `data_insufficient`
    yalnız kesimde ve bir sonraki bakış tam bir hafta sonraysa, yani yoğun veri adımı); sayaçtan (V56) önceki kararlar hiç harcamamıştır.
    Neden göç değil: göç yalnız kendi modülünün şemasına dokunur (ADR-023, `MigrationConventionTests`); geri verme hem `decision` hem
    `subscription` verisidir, modül sınırı karar modülünün `subscription` API'sinden geçer. Bir geri dönüşte eski imajın harcattığı hak

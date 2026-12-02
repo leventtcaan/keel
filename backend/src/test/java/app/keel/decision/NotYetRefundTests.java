@@ -17,7 +17,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 /**
  * ADR-091 Ek 8: a "not yet" kept before the fix (or by the previous image after a rollback: {@code spent_free_call} null) that was
  * made on a read window gives its spend of the free call back; the real call held back in the free place it took opens, kept as
- * made; no "not yet" stays held. Run twice, nothing more moves; a call the fixed server kept is never read.
+ * made; no "not yet" stays held. Run twice, the second claims nothing (0) and nothing more moves; a call the fixed server kept is
+ * never read.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @Import(PostgresTestConfiguration.class)
@@ -65,10 +66,10 @@ class NotYetRefundTests {
         call(fixed, 1, "NO_DECISION_YET", "wait_one_more_week", "CUT", 7, false, false);
         used(fixed, 1);
 
-        refund.giveBack();
+        assertThat(refund.giveBack()).as("no waist, waited, sparse").isEqualTo(3);
         assertAfterTheRefund(noWaist, waited, early, sparse, cycle, fixed);
 
-        refund.giveBack();
+        assertThat(refund.giveBack()).as("a second run claims nothing").isZero();
         assertAfterTheRefund(noWaist, waited, early, sparse, cycle, fixed);
     }
 
@@ -81,7 +82,7 @@ class NotYetRefundTests {
         call(old, 1, "ADJUST_CALORIES", "calorie_ladder_step", "CUT", 7, true, null);
         used(old, 2);
 
-        refund.giveBack();
+        assertThat(refund.giveBack()).isZero();
 
         assertThat(used(old)).isEqualTo(2);
         assertThat(heldWeeks(old)).containsExactly(MONDAY.plusWeeks(1));

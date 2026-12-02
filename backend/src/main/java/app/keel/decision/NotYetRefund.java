@@ -11,7 +11,8 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Gives back the free call a "not yet" spent (ADR-091 Ek 8). Before the fix, a NO_DECISION_YET made after the decision window was
@@ -31,10 +32,12 @@ class NotYetRefund {
 
     private final JdbcClient jdbc;
     private final FreeCallUse freeCallUse;
+    private final TransactionTemplate transaction;
 
-    NotYetRefund(JdbcClient jdbc, FreeCallUse freeCallUse) {
+    NotYetRefund(JdbcClient jdbc, FreeCallUse freeCallUse, PlatformTransactionManager transactions) {
         this.jdbc = jdbc;
         this.freeCallUse = freeCallUse;
+        this.transaction = new TransactionTemplate(transactions);
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -45,10 +48,20 @@ class NotYetRefund {
     private record Unread(UUID id, UUID account, boolean held, boolean spent) {
     }
 
-    /** The unread "not yet" calls, given back and marked read; returns how many spends were given back. */
-    @Transactional
-    public int giveBack() {
-        List<Unread> unread = jdbc.sql("""
+    /**
+     * The unread "not yet" calls, given back and marked read, in one transaction; returns how many spends were given back. A call is
+     * claimed by the one statement that marks it read (its held flag as it was before, returned from the row it locked): a second
+     * run, or another server starting at the same moment, claims nothing and gives nothing back.
+     */
+    int giveBack() {
+        Integer given = transaction.execute(status -> giveBackClaimed(claim()));
+        return given == null ? 0 : given;
+    }
+
+    /** Marks every unread "not yet" read and opens it; returns each as it was, with whether it spent. */
+    private List<Unread> claim() {
+        return jdbc.sql("""
+                with unread as (
                 select c.id, c.account_id, c.held_back,
                        coalesce(not coalesce((c.decision ->> 'safety')::boolean, false)
                            and not exists (select 1 from jsonb_array_elements(c.decision -> 'reasons') r where r ->> 'rule' = 'cycle_check_needed')
@@ -64,11 +77,19 @@ class NotYetRefund {
                   from decision.weekly_call c
                  where c.spent_free_call is null
                    and c.decision -> 'action' ->> 'type' = 'NO_DECISION_YET'
-                 order by c.account_id, c.decided_at
-                   for update of c skip locked""")
+                   for update of c skip locked)
+                update decision.weekly_call w
+                   set spent_free_call = false, held_back = false
+                  from unread
+                 where w.id = unread.id
+                   and w.spent_free_call is null
+                returning unread.id, unread.account_id, unread.held_back, unread.spent""")
                 .query((row, n) -> new Unread(row.getObject("id", UUID.class), row.getObject("account_id", UUID.class), row.getBoolean("held_back"),
                         row.getBoolean("spent")))
                 .list();
+    }
+
+    private int giveBackClaimed(List<Unread> unread) {
         Map<UUID, List<Unread>> byAccount = new LinkedHashMap<>();
         unread.forEach(call -> byAccount.computeIfAbsent(call.account(), account -> new ArrayList<>()).add(call));
         int given = 0;
@@ -87,9 +108,6 @@ class NotYetRefund {
                 freeCallUse.giveBack(new AccountId(account.getKey()), spent);
                 given += (int) spent;
             }
-        }
-        for (Unread call : unread) {
-            jdbc.sql("update decision.weekly_call set held_back = false, spent_free_call = false where id = :id").param("id", call.id()).update();
         }
         return given;
     }
