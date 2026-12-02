@@ -5921,6 +5921,37 @@
       "steady": "Steady since {date}",
       "chartSpoken": "Weight, 7-day average: {first} on {firstDate}, {last} on {lastDate}. Lowest {low}, highest {high}."
     },
+    "signals": {
+      "title": "{onTrack} of {counted} signals on track",
+      "titleOf": "{onTrack} of {counted} signals on track ({all} watched)",
+      "none": "Signals start once there is data to read",
+      "details": "Strength and muscles",
+      "hide": "Hide strength and muscles",
+      "weight": {
+        "name": "Weight",
+        "ON_TRACK": "Moving the way your goal asks",
+        "NOT_YET": "Not moving that way yet",
+        "UNKNOWN": "Not enough weigh-ins to tell"
+      },
+      "strength": {
+        "name": "Strength",
+        "ON_TRACK": "Lifts going up or holding",
+        "NOT_YET": "Lifts slipping",
+        "UNKNOWN": "Log lifts with reps in reserve to read it"
+      },
+      "training": {
+        "name": "Training",
+        "ON_TRACK": "Last week's sessions done",
+        "NOT_YET": "Last week's sessions short of the plan",
+        "UNKNOWN": "No sessions planned last week"
+      },
+      "nutrition": {
+        "name": "Protein and steps",
+        "ON_TRACK": "Last week's days on track",
+        "NOT_YET": "Last week's days short of the plan",
+        "UNKNOWN": "Nothing to count yet"
+      }
+    },
     "calls": {
       "title": "Calls",
       "notApplied": "Not applied",

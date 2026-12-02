@@ -5541,7 +5541,6 @@ components:
           $ref: "#/components/schemas/WeighInWeek"
         readiness:
           $ref: "#/components/schemas/Readiness"
-
         signals:
           $ref: "#/components/schemas/ProgressSignals"
         record:

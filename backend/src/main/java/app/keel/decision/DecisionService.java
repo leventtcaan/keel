@@ -1050,7 +1050,8 @@ class DecisionService {
         measurements.dailyWeights(account, week.today().minusDays(window - 1L), week.today()).stream()
                 .filter(weighIn -> weighIn.date().isAfter(firstCall)).forEach(windows::add);
         WeightSeries weights = new WeightSeries(windows);
-        return new ConsistencyNow(now, firstCall, WeightChange.of(weights, firstCall, week.today(), week.parameters()));
+        return new ConsistencyNow(now, firstCall, WeightChange.of(weights, firstCall, week.today(), week.parameters()),
+                signals(account, week, plan, now));
     }
 
     /**
@@ -1080,8 +1081,22 @@ class DecisionService {
         return Optional.of(Readiness.of(call, on));
     }
 
-    /** This week's consistency and the record (K-420), and the period's weight change since the record began (K-988). */
-    record ConsistencyNow(WeekLogs.Now now, LocalDate since, Optional<WeightChange.Change> weightChange) {
+    /**
+     * Progress in four signals (K-1454, ADR-253): the weight trend over the decision window against the phase, what the set log reads of
+     * strength, last whole week's sessions and its protein and step days. Each from a rule with its source; no score.
+     */
+    private ProgressSignals signals(AccountId account, Week week, CallStore.Plan plan, WeekLogs.Now now) {
+        Parameters p = week.parameters();
+        LocalDate since = week.today().minusDays(p.wholeNumber(ParameterKey.DECISION_WINDOW_DAYS) - 1L);
+        int trend = p.wholeNumber(ParameterKey.TREND_DISPLAY_DAYS);
+        WeightSeries window = new WeightSeries(measurements.dailyWeights(account, since.minusDays(trend - 1L), week.today()));
+        Optional<WeekTally> lastWeek = now.weeksOver().isEmpty() ? Optional.empty() : Optional.of(now.weeksOver().getLast());
+        return ProgressSignals.of(plan.phase(), WeightChange.of(window, since, week.today(), p), trainingLog(account, week).training(), lastWeek,
+                BigDecimal.valueOf(p.number(ParameterKey.ON_TRACK_MIN_RATIO)));
+    }
+
+    /** This week's consistency and the record (K-420), the period's weight change since the record began (K-988), the four signals (K-1454). */
+    record ConsistencyNow(WeekLogs.Now now, LocalDate since, Optional<WeightChange.Change> weightChange, ProgressSignals signals) {
     }
 
     /**

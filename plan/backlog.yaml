@@ -8326,3 +8326,19 @@ tasks:
       - "Ayarlar › Abonelik listesinde harita yok, defter var (test)"
     tests: ["jest"]
     refs: ["plan/kararlar/ADR-254-kirpma.md"]
+
+  - id: K-1454
+    title: "Gelişim üstte '4 sinyalden kaçı yolunda'; güç ve kas haritası ayrıntıda, güç en çok 3 hareket"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: done
+    depends_on: []
+    why: "1.0.2 ürün çekirdeği (2 Ara, Levent): Gelişim tek bakışta cevap versin"
+    acceptance:
+      - "GET /v1/consistency signals: dört sinyal, bilinmeyen sayılmaz (test)"
+      - "Gelişim'de sinyaller başta, güç ve kaslar dokununca (test)"
+      - "Güç en çok strength_lifts_shown hareket (test)"
+    tests: ["gradle", "jest"]
+    refs: ["plan/kararlar/ADR-253-gelisim-sade.md"]
