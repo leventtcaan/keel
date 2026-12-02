@@ -25,6 +25,12 @@ haftada aynı satır "Not applied" der ve yine yalnız ölçülenleri yazar; kim
    sayfa sınırı) aynı satırlarla gösterir; satır kararı salt okunur açar. Kilitli karar defterde günüyle ve "hazır" olarak durur.
 4. Ücretli liste (madde 6) "karar defteri"ni sayar; defterin kendisi kilitli değil, kilitli kararların sonucu yazmaz.
 
+## Codex incelemesinden
+Uygulandı: kilitli bir sonraki kararın antrenman okuması yazılmaz (yalnız tarih sınırı); sonrası adımları kararın ertesi gününden;
+kilo, Gelişim grafiğiyle aynı tartılardan (içe aktarılanlar dahil; karar motorunun okuması değişmedi); satırın sesli etiketi ölçüm satırını
+da okur; defter her dönüşte yeniden okunur; "Not used yet" ve "Put back" durumları yazar; sayfa için tartı ve adım bir kez okunur;
+"erken" eşiği `ledger_too_early_days` (7). Açık (küçük): kilitli karar ekranından deftere bağlantı; abonelik listesi madde 6'da.
+
 ## Neden
 - Tezi görünür kılan tek yüzey: rakipler hedef ayarlar ama kararın sonucunu geriye dönük göstermez (urun-haritasi BOSLUKLAR b-2).
 - Yeni kural yok: üç ölçü uygulamada zaten var olan okumalar (trend, adım günü, antrenman okuması); eşik yalnız H1 §3.4'ün haftalık gün sayısı.

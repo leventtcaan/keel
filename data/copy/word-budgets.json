@@ -1289,7 +1289,7 @@
         "progress.weight.after",
         "weighIns.title"
       ],
-      "notFirstView": ["progress.calls.ledgerOpen", 
+      "notFirstView": ["progress.calls.pending", "progress.calls.undone", "progress.calls.ledgerOpen", 
         "progress.calls.rowLabelLocked",
         "lockedCall.ledger",
         "progress.failed",

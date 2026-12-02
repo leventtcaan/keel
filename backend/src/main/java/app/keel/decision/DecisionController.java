@@ -81,15 +81,14 @@ class DecisionController {
         // Each call with the trend weight it read (K-611): the ledger says what came after it, never why. And what followed it, to the
         // next call or today (K-1452, ADR-251): the call just newer is the one before it on this page, or the page's cursor.
         Optional<CallStore.Call> cursor = Optional.ofNullable(before).flatMap(id -> decisions.find(account, id));
+        Map<UUID, CallOutcome> outcomes = decisions.outcomes(account, shown, cursor, locked);
         return new DecisionPage(shown.stream().filter(call -> client.showsLock() || !locked.contains(call.id())).map(call -> {
                     if (locked.contains(call.id())) {
                         return lockedView(call, nextCall, client);
                     }
                     Map<String, Object> view = sent(account, call, latest, nextCall);
                     decisions.trendRead(call).ifPresent(kg -> view.put("readTrendKg", kg));
-                    int at = shown.indexOf(call);
-                    Optional<CallStore.Call> newer = at > 0 ? Optional.of(shown.get(at - 1)) : cursor;
-                    view.put("outcome", decisions.outcome(account, call, newer).view());
+                    Optional.ofNullable(outcomes.get(call.id())).ifPresent(outcome -> view.put("outcome", outcome.view()));
                     return view;
                 }).toList(),
                 page.size() > size ? shown.getLast().id().toString() : null);

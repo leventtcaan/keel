@@ -6189,6 +6189,8 @@
       "rowLabelLocked": "{date} kararı, hazır",
       "more": "ve {count} karar daha",
       "ledger": "Karar defteri",
+      "pending": "Henüz kullanılmadı",
+      "undone": "Geri alındı",
       "ledgerOpen": "Karar defterini aç",
       "ledgerLead": "Her karar ve ardından ölçülenler.",
       "ledgerEmpty": "İlk kararın ve ardından olanlar burada görünür.",

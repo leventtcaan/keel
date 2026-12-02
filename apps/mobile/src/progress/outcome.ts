@@ -5,17 +5,17 @@
 import type { components } from '@/api/schema';
 import { t, tp } from '@/copy';
 import { formatNumber } from '@/copy/format';
+import { progressParams } from '@/progress/params';
 import { formatWeight, type UnitSystem } from '@/units/units';
 
 type Outcome = components['schemas']['CallOutcome'];
 
-/** Under a week since the call and still running: too early to say anything of it. */
-const TOO_EARLY_DAYS = 7;
 
 /** The one line under a call in the ledger; null when the call has none (a locked call, an old server). */
 export function outcomeLine(outcome: Outcome | undefined, units: UnitSystem): string | null {
   if (outcome === undefined) return null;
-  if (!outcome.settled && outcome.days < TOO_EARLY_DAYS) return tp('progress.calls.outcome.early', outcome.days);
+  // Under ledger_too_early_days since the call and still running: too early to say anything of it.
+  if (!outcome.settled && outcome.days < progressParams.ledgerTooEarlyDays) return tp('progress.calls.outcome.early', outcome.days);
   const parts: string[] = [];
   if (outcome.weightFromKg !== undefined && outcome.weightToKg !== undefined) {
     parts.push(t('progress.calls.outcome.weight', { from: formatWeight(outcome.weightFromKg, units), to: formatWeight(outcome.weightToKg, units) }));

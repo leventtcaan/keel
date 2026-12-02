@@ -18,7 +18,7 @@ import java.util.Optional;
  * no blame for a call not used). From the day the call was made to the next call, or to today while it is the latest:
  * <ul>
  *   <li>the trend weight on each end (the same trend the app shows, trend_display_days);</li>
- *   <li>the mean daily steps of the week before it and of the days after it, each only on a week's worth of days with a count
+ *   <li>the mean daily steps of the week before it and of the days after it (from the day after), each only on a week's worth of days with a count
  *       (min_logged_days_per_week, H1 §3.4);</li>
  *   <li>what the next call read of training (the set log where it reads, else the answer), when it read one.</li>
  * </ul>
@@ -46,7 +46,9 @@ record CallOutcome(LocalDate until, int days, boolean settled, Optional<BigDecim
         Optional<BigDecimal> to = days == 0 ? Optional.empty()
                 : WeightTrend.at(new WeightSeries(series.between(madeOn.plusDays(1), until)), until, Math.min(trendDays, days)).map(CallOutcome::tenth);
         Optional<Integer> before = meanSteps(steps, madeOn.minusDays(DAYS_PER_WEEK), madeOn.minusDays(1), minDaysWithSteps);
-        Optional<Integer> after = days == 0 ? Optional.empty() : meanSteps(steps, madeOn, until.minusDays(nextMadeOn.isPresent() ? 1 : 0), minDaysWithSteps);
+        // From the day after: the call's own day is mostly lived before it was made.
+        Optional<Integer> after = days == 0 ? Optional.empty()
+                : meanSteps(steps, madeOn.plusDays(1), until.minusDays(nextMadeOn.isPresent() ? 1 : 0), minDaysWithSteps);
         Optional<CheckIn.Training> training = nextTraining.filter(read -> read == CheckIn.Training.IMPROVING || read == CheckIn.Training.STABLE
                 || read == CheckIn.Training.DECLINING);
         return new CallOutcome(until, days, nextMadeOn.isPresent(), from.filter(kg -> to.isPresent()), to.filter(kg -> from.isPresent()),

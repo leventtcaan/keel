@@ -64,8 +64,8 @@ public class Measurements {
         return firstOfEachDay(read, zone);
     }
 
-    /** The same days with the imported history too: for the trend the user sees (K-616). */
-    List<WeighIn> dailyWeightsWithImported(AccountId account, LocalDate from, LocalDate to) {
+    /** The same days with the imported history too: for the trend the user sees (K-616), and the ledger that shows it (K-1452). */
+    public List<WeighIn> dailyWeightsWithImported(AccountId account, LocalDate from, LocalDate to) {
         return daily(account, from, to, true);
     }
 

@@ -5929,6 +5929,8 @@
       "rowLabelLocked": "Call of {date}, ready",
       "more": "and {count} more",
       "ledger": "Call ledger",
+      "pending": "Not used yet",
+      "undone": "Put back",
       "ledgerOpen": "Open the call ledger",
       "ledgerLead": "Every call, and what was measured after it.",
       "ledgerEmpty": "Your first call lands here, and what came after it.",

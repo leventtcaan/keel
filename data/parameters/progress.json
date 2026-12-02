@@ -25,6 +25,14 @@
       "note": "How many calls the call ledger reads (K-1452, ADR-251): about a year of weekly calls, the most one page of GET /v1/decisions gives (the contract's limit)."
     },
     {
+      "key": "ledger_too_early_days",
+      "value": 7,
+      "unit": "days",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-251-karar-defteri.md#Karar",
+      "note": "The latest call, still running, says nothing of what followed it before this many days (K-1452, ADR-251 #2): a week, the rhythm of the calls; under it the line is 'Too early to tell'."
+    },
+    {
       "key": "calls_folded",
       "value": 3,
       "unit": "count",

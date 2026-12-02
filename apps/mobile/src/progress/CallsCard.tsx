@@ -60,6 +60,9 @@ export function CallsCard({
     const title = t(`${call.copyKey}.title`);
     const date = shortDate(call.madeOn);
     const declined = call.application.state === 'DECLINED';
+    // How the call stands in the plan (ADR-251 #2): not applied, not used yet, put back; an applied one needs no word (U7: no blame).
+    const standing =
+      call.application.state === 'PENDING' ? t('progress.calls.pending') : call.application.state === 'UNDONE' ? t('progress.calls.undone') : null;
     // The date tells the rows apart (three calls can all be "Keep going exactly as you are."): then what the call moved, old to new;
     // the words of the call only when they differ from the row above, else "No change".
     const moved = changeRows(call, units).slice(0, MOVED_SHOWN).map((row) =>
@@ -81,7 +84,9 @@ export function CallsCard({
         key={call.id}
         testID={`call-${call.id}`}
         accessibilityRole="button"
-        accessibilityLabel={t(declined ? 'progress.calls.rowLabelNotApplied' : 'progress.calls.rowLabel', { title, date })}
+        accessibilityLabel={[t(declined ? 'progress.calls.rowLabelNotApplied' : 'progress.calls.rowLabel', { title, date }), standing, after]
+          .filter((part) => part !== null)
+          .join('. ')}
         onPress={() => router.push({ pathname: '/call', params: { id: call.id, from } })}
         style={({ pressed }) => [styles.row, pressed && styles.dim]}>
         <View style={styles.grow}>
@@ -93,6 +98,7 @@ export function CallsCard({
             </Text>
           ))}
           {declined ? <Text style={[styles.fine, { color: color.textSecondary }]}>{t('progress.calls.notApplied')}</Text> : null}
+          {standing === null ? null : <Text style={[styles.fine, { color: color.textSecondary }]}>{standing}</Text>}
           {afterLine}
         </View>
         <SymbolView name="chevron.right" size={tokens.type.bodySmall} tintColor={color.muted} />

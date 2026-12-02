@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -29,15 +30,20 @@ export default function LedgerScreen() {
   const [calls, setCalls] = useState<Loaded<Calls> | null>(null);
   const [reads, setReads] = useState(0);
 
-  useEffect(() => {
-    let live = true;
-    void load(() => api.GET('/v1/decisions', { params: { query: { limit: progressParams.ledgerShown } } })).then((read) => {
-      if (live) setCalls(read);
-    });
-    return () => {
-      live = false;
-    };
-  }, [api, reads]);
+  // Read on each return too: a call opened from here and unlocked there (a subscription) shows open when the user comes back.
+  useFocusEffect(
+    useCallback(() => {
+      let live = true;
+      void load(() => api.GET('/v1/decisions', { params: { query: { limit: progressParams.ledgerShown } } })).then((read) => {
+        if (live) setCalls(read);
+      });
+      return () => {
+        live = false;
+      };
+      // `reads` reads again on "Try again": not read in the body, a change of it is the point.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [api, reads]),
+  );
 
   // Built outside the JSX children (the raw-text guard reads them).
   const body =
