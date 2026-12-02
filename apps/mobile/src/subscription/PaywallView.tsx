@@ -10,6 +10,7 @@ import { t } from '@/copy';
 import { coachSold, readCoachOffered } from '@/food/aiLogging';
 import { useAppServices } from '@/services/ServicesProvider';
 import { stateWords } from '@/settings/SubscriptionSection';
+import { hasStoreSubscription } from '@/subscription/status';
 import { AccountButton, AccountSheet } from '@/subscription/AccountSheet';
 import { BrandMark } from '@/subscription/BrandMark';
 import { ExampleCard } from '@/subscription/ExampleCard';
@@ -274,6 +275,20 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
     const callIsOpen = readyCall !== null && opened === readyCall.id;
     // A free trial, with its end: said as one (ADR-101 Ek 2), not as a subscription.
     const trial = step.subscription?.status === 'TRIAL' && step.subscription.accessUntil !== undefined ? step.subscription.accessUntil : null;
+    // Subscribed, the sheet still has a way to act (ADR-260 #5): cancel or change the plan on the App Store, as Settings › Subscription.
+    const held = step.subscription;
+    const manageLink =
+      held !== undefined && hasStoreSubscription(held) && purchases.available ? (
+        <QuietLink
+          label={t('settings.subscription.manage')}
+          onPress={() =>
+            void purchases
+              .identify(held.appUserId)
+              .then(() => purchases.manage())
+              .catch((error: unknown) => report({ name: nameOf(error) }))
+          }
+        />
+      ) : null;
     body = (
       <View style={styles.part}>
         {text(trial === null ? subscribedLine(coachOffered) : trialLine(coachOffered, trial))}
@@ -284,6 +299,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
           ? text(trialNext(trial, step.plan ?? null), 'textSecondary')
           : step.subscription?.status !== undefined && text(stateWords(step.subscription), 'textSecondary')}
         <TrialReminderOffer />
+        {manageLink}
         {onward}
       </View>
     );

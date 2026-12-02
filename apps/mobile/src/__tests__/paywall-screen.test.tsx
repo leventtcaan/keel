@@ -230,6 +230,13 @@ test('already subscribed: the status and the day it renews or ends come from wha
   expect(screen.getByText('Renews on Nov 12, 2026')).toBeOnTheScreen();
 });
 
+test('already subscribed: a way to cancel or change the plan on the App Store, as Settings has (ADR-260 #5)', async () => {
+  mockAnswers = [ok({ ...TRIAL, status: 'ACTIVE', accessUntil: '2026-11-12T12:00:00Z' })];
+  await show();
+  await press(t('settings.subscription.manage'));
+  expect(mockStore.manage).toHaveBeenCalledTimes(1);
+});
+
 test('no connection: nothing can be bought; trying again asks again', async () => {
   mockAnswers = ['offline'];
   await show();

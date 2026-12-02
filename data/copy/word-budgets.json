@@ -526,6 +526,7 @@
         "subscription.subscribed.coach",
         "subscription.subscribed.meals",
         "subscription.subscribed.calls",
+        "settings.subscription.manage",
         "subscription.lookAgain",
         "subscription.waiting",
         "subscription.confirming",
