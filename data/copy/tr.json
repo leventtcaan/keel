@@ -5404,6 +5404,8 @@
       }
     },
     "values": {
+        "ledger": "Karar defteri",
+        "trends": "Yıllık eğilimler",
       "built": "Günlerine göre kurulan program",
       "own": "Programın, ince ayarlı",
       "call": "İlk kararından sonra her {day} bir karar, gerekçesiyle",
@@ -5581,6 +5583,7 @@
         "titleActive": "Aboneliğin bunları açık tutuyor",
         "titleNone": "Abonelik bunları açar",
         "weeklyCall": "İlkinden sonra her haftanın kararı, gerekçesiyle",
+        "ledger": "Karar defteri: ilk kararından sonraki her kararın ardından olanlar",
         "charts": "Bir yılı aşan kilo ve 3 ayı aşan güç geçmişi, iki dönem yan yana",
         "photos": "İstediğin iki fotoğraf günü yan yana ve zaman şeridi",
         "walkMap": "Yürüyüş haritası ve rotaları",

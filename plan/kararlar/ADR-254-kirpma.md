@@ -1,0 +1,41 @@
+# ADR-254 · Kırpma: karara değer katmayan yüzeyler ve satılan liste
+
+- **Durum:** KABUL (Levent, 2 Ara 2026: "yürüyüş haritası, kardiyo süresi ayrıntısı, fotoğraf look yolu gibi değer vermeyenleri kaldır ya da
+  sadeleştir; ADR'ye yaz; paywall listesi 'her hafta karar + karar defteri + uzun eğilimler'". Her maddenin seçimi agent önerisi.)
+- **Kart:** K-1455 · **Sürüm:** 1.0.2 · **İlgili:** ADR-098 #4 (toplanan sinyal karara bağlanır ya da öne çıkarılmaz), ADR-093 (yürüyüş haritası),
+  ADR-096 (para haritası), ADR-101 #6, ADR-245 (kardiyo süresi Health'ten), ADR-251 (karar defteri), urun-haritasi BOSLUKLAR (c)
+
+## Ölçüt
+Kullanıcının kararında bir şey değiştirmeyen, ama ekranda yer, bakım ve ücretli katmanın hikâyesinde ağırlık taşıyan yüzey kırpılır.
+
+## Karar
+1. **Yürüyüş haritası ürün yüzeyinden kalkar.** Bugünün yürüyüşü artık kalan adım, çubuk, dakika ve kişinin yürüyüşlerinden hangisinin
+   karşıladığı; harita, kilit kartı ve "yer ekle" yok. Ayarlar › Yürüyüşlerim'de "harita" düğmesi yok. Yazılı yürüyüşler ve haritadan
+   kalmış yerlerin adları durur. Abonelik listesinden çıkar.
+   - **Silinmeyen (Levent'in K1 onayına):** `walk-map` rotası ve ekranı, `PaidWalkMap`, `WalkMapScreen`, `MapLock`, `MapMark`, `RouteSlip`,
+     `react-native-maps` bağımlılığı ve onların testleri (`walks-map-screen.test.tsx`, `walks-today.test.tsx`'in harita bölümü,
+     `places-module.test.ts`). Silmek testleri siler; test silme Levent'e sorulur (K1). Bu sürümde bunlara hiçbir yoldan ulaşılmaz.
+   - `walks-today.test.tsx`'in harita testleri (6), haritanın olmadığını doğrulayan tek testle değişti (K1, ADR'den, gevşetmez).
+2. **Kardiyo süresi kalır.** Aynı gün Levent ADR-245'i ("Health okunsun") kabul etti: saatle yapılan kardiyonun süresi ve türü tek dokunuşla
+   gelir. Kardiyo karara girmez (HARITA 1.3); süre reçetenin yapıldığını kayda geçirir, ayrı bir ayrıntı ekranı yok. Bağlamak kaynaklı bir
+   kural ister (U14); yok. Kırpılacak ayrıntı bulunmadı.
+3. **Satılan liste (paywall ve Ayarlar › Abonelik):** paywall'da her haftanın kararı (nedeniyle), karar defteri, yıllık eğilimler; koç yalnız
+   sunucunun modeli açıkken. "Kardiyo ve yemek haftana göre ayarlanır" satırı satılmaz (karar ücretsiz ilk kararda da bunu yapar).
+   Ayarlar listesi: her haftanın kararı, karar defteri (ilk karardan sonrakilerin sonucu), uzun grafikler, iki fotoğraf günü yan yana.
+   Yürüyüş haritası listeden çıktı.
+4. **Fotoğraf "look" yolu** (`/v1/photo-checks`, `/v1/body-looks`, telefon kuyruğunun `photoCheck`/`bodyLook` türleri, omurganın "looks worse"
+   dalı): hiçbir ekran beslemiyor, `Look` hep UNKNOWN; kullanıcıya görünmüyor. Kaldırmak motor ve uç testlerini siler: Levent'in K1 onayına,
+   kod bu sürümde dokunulmadan kalır. Fotoğraflar arşiv olarak kalır (Levent).
+
+## Codex incelemesinden
+Uygulandı: eski `keel://walk-map` bağlantısı Bugünün yürüyüşüne yönlenir; sağlık verisi rızası olmayan paywall'da da yıllık eğilimler satırı;
+kelime bütçesinin yüzleri yeni satırları sayar ("adjust" çıktı). Haritanın kilidi artık hiçbir koşulda çizilmez (erişim okunmuyor), ayrı test
+gerekmedi.
+
+## Sonuç
+Olumlu: ücretli katman tezle anlatılır (karar, sonucu, eğilim); Bugünün yürüyüşü tek amaçlı. Olumsuz: haritayı kullanan az sayıdaki kişi
+onu kaybeder; silinmeyen kod bir sürüm daha taşınır.
+
+## Doğrulama
+`walks-today.test.tsx` (harita yok), `subscription-section.test.tsx`, `paywall-coach-offer.test.tsx`, kelime bütçesi (paywall 104 içinde).
+Simülatör kareleri `1.0.2/urun-cekirdegi/6-kirpma/`.

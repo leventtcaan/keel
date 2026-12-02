@@ -102,18 +102,21 @@ describe('the second value line (K-1268)', () => {
     mockPreview = PREVIEW;
     await show();
     expect(screen.getByText(t('subscription.values.coach'))).toBeOnTheScreen();
+    // K1 (ADR-254 #3): the ledger and the long trends are the lines now, the coach added once sold; "adjust" is not sold any more.
+    expect(screen.getByText(t('subscription.values.ledger'))).toBeOnTheScreen();
     expect(screen.queryByText(t('subscription.values.adjust'))).toBeNull();
   });
 
   test.each([
     ['the server has no provider (its AI offer is 404)', 'none' as const],
     ['the offer cannot be read', 'offline' as const],
-  ])('%s: never the coach, the cardio and food that adjust instead', async (_case, offer) => {
+  ])('%s: never the coach; the call ledger and the long trends (ADR-254 #3)', async (_case, offer) => {
     mockOffer = offer;
     mockPreview = PREVIEW;
     await show();
     expect(screen.queryByText(t('subscription.values.coach'))).toBeNull();
-    expect(screen.getByText(t('subscription.values.adjust'))).toBeOnTheScreen();
+    expect(screen.getByText(t('subscription.values.ledger'))).toBeOnTheScreen();
+    expect(screen.getByText(t('subscription.values.trends'))).toBeOnTheScreen();
   });
 
   test('met later from Settings (no plan just shown), with no provider: the weekly call and the adjusting, no coach', async () => {
