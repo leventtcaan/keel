@@ -5133,7 +5133,7 @@
       "sex": "Cinsiyet, enerji hesabı için",
       "male": "Erkek",
       "female": "Kadın",
-      "need": { "height": "Boyunu ayarla", "weight": "Kilonu ayarla", "born": "Doğum yılını ayarla", "sex": "Cinsiyetini seç" },
+      "need": { "height": "Boy çarkını çevir", "weight": "Kilo çarkını çevir", "born": "Yıl çarkını çevir", "sex": "Cinsiyetini seç" },
       "waist": {
         "centimetres": "Bel, cm (isteğe bağlı)",
         "inches": "Bel, inç (isteğe bağlı)",

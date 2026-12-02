@@ -42,7 +42,7 @@ export function WeightChart({ from, to, weighIns, trend }: Props) {
         <View
           key={p.day}
           testID="trend-point"
-          style={[styles.trend, { left: x(Date.parse(`${p.day}T12:00:00Z`)), top: y(p.kg), backgroundColor: color.text }]}
+          style={[styles.trend, { left: x(Date.parse(`${p.day}T12:00:00Z`)), top: y(p.kg), backgroundColor: color.accent }]}
         />
       ))}
     </View>

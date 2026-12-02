@@ -19,7 +19,7 @@ type Props<T extends string> = {
 
 /**
  * A segmented control (ADR-070 Ek 2 #2, prototype `.seg`): two to three exclusive choices side by side in one track, the
- * chosen one raised in the text colour. It is for a setting that is always one of a few (Light, Dark, System); a choice
+ * chosen one in the selection's soft petrol with its ring (ADR-260 #6; it was the text colour). It is for a setting that is always one of a few (Light, Dark, System); a choice
  * among many, or one that triggers an action, stays a Chip. Each segment is a button that says whether it is selected, and
  * is at least size.touch tall.
  */
@@ -36,8 +36,8 @@ export function Segmented<T extends string>({ options, value, onChange, testID }
             accessibilityLabel={option.label}
             accessibilityState={{ selected }}
             onPress={() => onChange(option.value)}
-            style={[styles.segment, selected && { backgroundColor: color.text }]}>
-            <Text style={[styles.label, { color: selected ? color.background : color.text }]}>
+            style={[styles.segment, selected && { backgroundColor: color.accentSoft, borderColor: color.accent, borderWidth: tokens.border.hairline }]}>
+            <Text style={[styles.label, { color: selected ? color.accentInk : color.text }]}>
               {option.label}
             </Text>
           </Pressable>
