@@ -39,3 +39,12 @@ onu kaybeder; silinmeyen kod bir sürüm daha taşınır.
 ## Doğrulama
 `walks-today.test.tsx` (harita yok), `subscription-section.test.tsx`, `paywall-coach-offer.test.tsx`, kelime bütçesi (paywall 104 içinde).
 Simülatör kareleri `1.0.2/urun-cekirdegi/6-kirpma/`.
+
+## Ek 1 · Yürüyüş haritası silindi (3 Ara 2026)
+Levent (3 Ara, koordinatör aracılığıyla: "ne öneriyorsan onu yap"; öneri silmekti) onayıyla haritanın kodu (`walk-map` rotası, `PaidWalkMap`,
+`WalkMapScreen`, `MapLock`, `MapMark`, `RouteSlip`, `mapAccess`, `places`, `route`), yerel `modules/places` (MapKit araması), `react-native-maps`
+paketi, testleri (`walks-map-screen`, `places-module`, `walks-places-store`, `walks-route`), kopya anahtarları ve yalnız onların okuduğu dört
+parametre kalktı. `walk-map` emekli rotalara girdi (bağlantı Bu hafta'yı açar). Telefonda kalmış yerler (`places.items`) uygulamanın açılışında
+silinir. Apple Haritalar'a giden adres ve nokta da kalktı: gizlilik politikası ve veri envanteri güncellendi; App Privacy beyanı değişmez (konum
+zaten toplanmıyordu). Yerel modül ve paket kalktığı için sonraki derlemeyle gider.
+

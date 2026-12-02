@@ -27,6 +27,6 @@ export const TABS: readonly TabRoute[] = [
 
 /**
  * Screens taken off the surface (ADR-069 #3) and deleted (K-1277, ADR-098): no file, no route, so a link to one opens This week.
- * The call ledger came back as its own screen (K-1452, ADR-251), so it is not among them. The names stay as the record the paywall's words and the AI check read (the meal photo among them: with the AI off, no dead end, K-909). The coach is back (ADR-092), opened from a call's starter questions. Order as in the root layout. `subscribe` (the K-706 gate) went with ADR-091 #1. `food` is a tab since ADR-098 (it was a page, ADR-086).
+ * The call ledger came back as its own screen (K-1452, ADR-251), so it is not among them; the walk map left (ADR-254 Ek 1). The names stay as the record the paywall's words and the AI check read (the meal photo among them: with the AI off, no dead end, K-909). The coach is back (ADR-092), opened from a call's starter questions. Order as in the root layout. `subscribe` (the K-706 gate) went with ADR-091 #1. `food` is a tab since ADR-098 (it was a page, ADR-086).
  */
-export const RETIRED = ['meal-photo', 'recipes', 'recipe', 'why', 'scoff', 'projection', 'what-if', 'workout-summary', 'subscribe'] as const;
+export const RETIRED = ['meal-photo', 'recipes', 'recipe', 'why', 'scoff', 'projection', 'what-if', 'workout-summary', 'subscribe', 'walk-map'] as const;

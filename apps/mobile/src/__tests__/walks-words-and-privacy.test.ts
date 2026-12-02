@@ -47,13 +47,10 @@ test('no location library or API is imported anywhere in the app (the Apple Heal
   expect(offenders).toEqual([]);
 });
 
-// K-1227 (ADR-093): the walk map shows Apple Maps through react-native-maps, in that one screen, which never asks for where the phone is.
-test('react-native-maps is imported by the walk map screen alone, and that screen keeps the user location off', () => {
+// ADR-254 Ek 1: the walk map left the app; no map library is imported anywhere, so no address or point goes to Apple Maps.
+test('no map library is imported anywhere', () => {
   const importers = sourceFiles()
-    .filter((file) => /from 'react-native-maps'/.test(fs.readFileSync(file, 'utf8')))
+    .filter((file) => /from 'react-native-maps'|modules\/places/.test(fs.readFileSync(file, 'utf8')))
     .map((file) => path.relative(SRC, file));
-  expect(importers).toEqual(['walks/WalkMapScreen.tsx']);
-  const screen = fs.readFileSync(path.join(SRC, 'walks/WalkMapScreen.tsx'), 'utf8');
-  expect(screen).toMatch(/showsUserLocation=\{false\}/);
-  expect(screen).toMatch(/showsMyLocationButton=\{false\}/);
+  expect(importers).toEqual([]);
 });

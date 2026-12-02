@@ -54,9 +54,6 @@ import { type LanguagePreference, createLanguage } from '@/copy/language';
 import { type AppearancePreference, createAppearance } from '@/theme/appearance';
 import { type RestPreference, createRestPreference } from '@/train/restBand';
 import { type KeyValue, type UnitsPreference, createUnitsPreference } from '@/units/preference';
-import { placesModule } from '../../modules/places';
-import { type Places, createPlaces } from '@/walks/places';
-import { type Point, findPlaces, walkBetween } from '@/walks/route';
 import { type Walks, createWalks } from '@/walks/store';
 
 
@@ -107,6 +104,9 @@ type Deps = {
 /** Whose the progress photos on this phone are: the SHA-256 of the account's Apple user id (ADR-055 › 101). */
 const PHOTO_OWNER = 'photos.owner';
 
+
+/** Where the walk map kept the user's places (K-1227); removed, never read (ADR-254 Ek 1). */
+const PLACES_GONE = 'places.items';
 export type AppServices = {
   session: SessionManager;
   api: ApiClient;
@@ -217,10 +217,6 @@ export type AppServices = {
   guide: GuideMark;
   /** The user's named walks, one-way distances typed by them, on this phone only (K-1216). */
   walks: Walks;
-  /** The places the user saved for walks (K-1227), on this phone only. */
-  places: Places;
-  /** Apple Maps for them (K-1227): an address to places, and the walk between two (the straight line x a factor when Apple has none). */
-  geo: { find: (text: string) => ReturnType<typeof findPlaces>; walk: (from: Point, to: Point) => ReturnType<typeof walkBetween> };
 };
 
 export async function createAppServices({
@@ -297,8 +293,8 @@ export async function createAppServices({
   const planPreviews = createPlanPreviews();
   const guide = createGuideMark({ kv });
   const walks = await createWalks({ kv });
-  const places = await createPlaces({ kv });
-  const geo = { find: (text: string) => findPlaces(placesModule(), text), walk: (from: Point, to: Point) => walkBetween(placesModule(), from, to) };
+  // The walk map left the app (ADR-254 Ek 1): the places it kept go from the phone at the first start without it.
+  await kv.removeItemAsync(PLACES_GONE).catch(reportName);
   // Each answer the gate reads (every start, every sign-in) lets the trial reminder follow it: a trial cancelled anywhere —
   // in Apple's sheet, in iOS Settings — loses its reminder at the next start (K-707 review).
   const gate = await createSubscriptionGate({ kv, api, purchases, links, report, onRead: (read) => void trialReminder.keep(read).catch(reportName) });
@@ -313,7 +309,6 @@ export async function createAppServices({
     await kv.removeItemAsync(MUSCLES_ASKED); // and the own moves asked where they are felt (K-1384)
     await guide.forget(); // and the first-use guide's mark (K-1065)
     await walks.forget(); // and the walks (K-1216)
-    await places.forget(); // and the places (K-1227)
     await projectionSwitch.forget(); // and the projection's switch and what it showed (K-606)
     // Not the progress photos (ADR-055 › 101): the only copy, and the person may be the same one coming back; whose they
     // are is settled at the next sign-in (claimPhotos).
@@ -390,7 +385,6 @@ export async function createAppServices({
     planPreviews.forget(); // and the plan just shown, kept in memory for the paywall (K-967)
     guide.forget().catch(reportError); // and the first-use guide's mark: the next person has not seen it (K-1065)
     walks.forget().catch(reportError); // and the user's walks: personal, the next person starts with none (K-1216)
-    places.forget().catch(reportError); // and their places (K-1227)
     gate.forget().catch(reportError); // and whether this account met the paywall: the next one is asked afresh (K-706)
     photoCache.clear().catch(reportError); // and a meal photo's files a read cut short left in the cache (K-811, V1)
     purchases.forget().catch(reportError); // and the App Store's account: the next person's purchases are not this account's (K-702)
@@ -426,8 +420,6 @@ export async function createAppServices({
     planPreviews,
     guide,
     walks,
-    places,
-    geo,
     bodyFigure: async () => ((await kv.getItemAsync(FIGURE)) === 'female' ? 'female' : 'male'),
     musclesAsked: {
       read: async () => {
