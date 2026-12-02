@@ -217,3 +217,19 @@ Yeni tablo `nutrition.food_name` (K-1287, göç). Önce/sonra sonuçları bu ADR
   Üretim istek günlüğünde 24 Kas'tan beri hiç `barcode-lookup` yok. **Karar:** özellik kalır (ABD'de kapsam yüksek, Türkiye'de "bir kez ekle,
   sonra bulunur" döngüsü kişinin kendi ürünleri için çalışıyor); bulunamayınca metin bunu söyler (#1086). OFF'a canlı sorgu (bulunamayan barkodu
   üçüncü tarafa göndermek) V2 gereği yapılmadı; orkestratöre not.
+
+## Ek 10 · Bulunamayan barkod OFF'a sorulmaz; OFF dökümü haftalık yenilenir (2 Ara 2026, Levent: "diğerleri senin önerinle ilerle"; K-1448)
+- **Canlı sorgu yok (V2):** bulunamayan barkod Open Food Facts'e (ya da başka bir üçüncü tarafa) gönderilmez; Ek 9'daki karar kalıcı.
+  Bulunmazsa "Add it" (kişinin kendi yiyeceği, sonraki taramada ilk bakılan) ya da "Search instead" (#1086).
+- **Onun yerine haftalık döküm:** `deploy/keel-off-refresh.timer` her Pazar 03:00 UTC (kaçırılırsa açılışta, ±15 dk) `fetch-off.sh`'yi
+  keel kullanıcısıyla çalıştırır (en çok 3 saat, düşük öncelik). Bölgeler: TR, US ve `/opt/keel/off`'ta zaten olan her bölge dosyası
+  (K-1288 bir ülke eklediğinde kendiliğinden haftalığa girer). Mevcut araç aynen: döküm bir kez akar, diske yalnız süzülmüş küçük dosyalar
+  yazılır, yarım dosya görülmez, ürünü kalmayan bölge eski hâliyle kalır.
+- **Backend yeniden başlatılmadan alır:** `OffImportRunner` açılışta ve `keel.off.recheck` ile saatte bir (açılışın içe aktarımı USDA'nın
+  arkasına sıraya girdikten sonra) her bölge dosyasını `loadIfChanged` ile kontrol eder; değişmeyen dosya bir hash'ten ibarettir. Geç
+  telafi edilen indirme de bir saat içinde girer.
+- **Codex incelemesinden:** süzücünün tanımadığı bölge dosyası (ör. GB, K-1288'den önce) atlanır ve söylenir, çalışmayı durdurmaz
+  (`off_filter.py --known`); `release.sh` zamanlayıcıyı dosya değişmese de etkin değilse etkinleştirir, olmazsa sürüm durur.
+- **Kurulum:** `release.sh` birim dosyalarını ana makineye kopyalar ve zamanlayıcıyı etkinleştirir (yedek zamanlayıcısıyla aynı yol); ilk
+  sürümle kendiliğinden kurulur. Test: `tools/test_deploy.py` (zamanlayıcı, servis, sunucu kodunda OFF API çağrısı olmadığı).
+

@@ -102,4 +102,23 @@ class OffImportRegionTests {
         assertThat(OffImporter.dataset("TR")).as("Turkey's record keeps its name from K-1042").isEqualTo("OFF");
         assertThat(OffImporter.dataset("US")).isEqualTo("OFF_US");
     }
+
+    // K-1448, ADR-100 Ek 10: the weekly refresh's backend half. The check runs on the cron in application.yml (UTC), at start too.
+    @Test
+    void theFilesAreCheckedHourlyByTheCronInTheConfiguration() throws Exception {
+        java.lang.reflect.Method recheck = OffImportRunner.class.getDeclaredMethod("scheduledRecheck");
+        org.springframework.scheduling.annotation.Scheduled scheduled = recheck.getAnnotation(org.springframework.scheduling.annotation.Scheduled.class);
+        assertThat(scheduled.cron()).isEqualTo("${keel.off.recheck}");
+        assertThat(scheduled.zone()).isEqualTo("UTC");
+        // Read as Spring reads the file: the key is "keel.off.recheck" (a bare `off` would be YAML's false and the property absent, so
+        // a server with KEEL_OFF_IMPORT_DIR set would not start).
+        var sources = new org.springframework.boot.env.YamlPropertySourceLoader().load("application",
+                new org.springframework.core.io.FileSystemResource("src/main/resources/application.yml"));
+        assertThat(sources.stream().map(source -> source.getProperty("keel.off.recheck")).filter(java.util.Objects::nonNull))
+                .containsExactly("0 15 * * * *");
+        // A valid Spring cron, every hour (a fetch that caught up late is in within the hour).
+        java.time.ZonedDateTime next = org.springframework.scheduling.support.CronExpression.parse("0 15 * * * *")
+                .next(java.time.ZonedDateTime.parse("2026-12-02T10:20:00Z"));
+        assertThat(next).isEqualTo(java.time.ZonedDateTime.parse("2026-12-02T11:15:00Z"));
+    }
 }

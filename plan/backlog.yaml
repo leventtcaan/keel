@@ -8216,3 +8216,18 @@ tasks:
       - "ProgramReviews tamamlaması ve şablonlar yalnız offered() (test: offered 30-40)"
     tests: ["gradle"]
     refs: ["plan/kararlar/ADR-180-hareket-ekleme-ve-katalog.md"]
+  - id: K-1448
+    title: "OFF dökümü haftalık yenilenir; bulunamayan barkod üçüncü tarafa sorulmaz"
+    milestone: M12
+    module: nutrition
+    type: feature
+    size: S
+    status: done
+    depends_on: [K-1413]
+    why: "1.0.2 (2 Ara, Levent onayı): barkod kapsamı dökümle büyüsün, barkod OFF'a gitmesin (V2)"
+    acceptance:
+      - "keel-off-refresh.timer haftalık, release.sh kurar (test_deploy)"
+      - "OffImportRunner haftalık yeniden kontrol, yeniden başlatma yok (test)"
+      - "Sunucu kodunda OFF API çağrısı yok (test_deploy)"
+    tests: ["gradle", "python"]
+    refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md"]

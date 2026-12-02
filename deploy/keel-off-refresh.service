@@ -1,0 +1,17 @@
+# The weekly Open Food Facts refresh (K-1448, ADR-100 Ek 10): deploy/fetch-off.sh as keel, every region already imported and TR, US.
+# The backend takes each changed file in at its next check (keel.off.recheck), no restart. Nothing is asked of Open Food Facts per
+# barcode: a scan that misses stays on the server (V2); only the public dump is downloaded.
+[Unit]
+Description=keel Open Food Facts subsets, weekly refresh
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=keel
+Group=keel
+ExecStart=/opt/keel/deploy/fetch-off.sh
+# The dump takes about an hour (ADR-088 Ek 1); a stuck download is ended after three.
+TimeoutStartSec=3h
+Nice=10
+IOSchedulingClass=idle
