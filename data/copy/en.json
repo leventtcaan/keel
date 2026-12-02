@@ -398,6 +398,7 @@
       "spanWeeks": "{weeks} weeks",
       "spanDay": "{days} day",
       "spanDays": "{days} days",
+      "changeDown": "-{size} in {span}", "changeUp": "+{size} in {span}", "changeSteady": "{size} in {span}",
       "spokenDown": "Down {size} over {span}",
       "spokenUp": "Up {size} over {span}",
       "spokenSteady": "Steady at {size} over {span}",

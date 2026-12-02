@@ -505,6 +505,7 @@
       "spanWeeks": "{weeks} hafta",
       "spanDay": "{days} gün",
       "spanDays": "{days} gün",
+      "changeDown": "{span} içinde -{size}", "changeUp": "{span} içinde +{size}", "changeSteady": "{span} içinde {size}",
       "spokenDown": "{span} içinde {size} düştü",
       "spokenUp": "{span} içinde {size} yükseldi",
       "spokenSteady": "{span} boyunca {size} sabit",
