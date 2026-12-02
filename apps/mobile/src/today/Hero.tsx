@@ -169,7 +169,7 @@ export function Hero({ hero, today, weighIns = null, onChanged }: Props) {
       // The week's weigh-ins while no call has read the scale (ADR-089 Ek 1): under the control, with a button of its own.
       const weighIns = hero.weighInWeek === undefined ? null : <WeighInCounter week={hero.weighInWeek} today={today} />;
       // Where the next call stands, every day (K-1453, ADR-252): one line under the counter, never what the call would say.
-      const standing = readinessLine(hero.readiness);
+      const standing = readinessLine(hero.readiness, hero.weighInWeek === undefined || counterOf(hero.weighInWeek, today).state === 'enough');
       const readyLine =
         standing === null ? null : (
           <Text testID="readiness" style={[styles.meta, { color: color.decisionMuted }]}>

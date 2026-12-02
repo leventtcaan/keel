@@ -27,6 +27,11 @@ test('any other not-yet is said by its own title', () => {
   );
 });
 
+test('ready but the counter still asks for mornings: no "everything is in" against it', () => {
+  expect(readinessLine({ callOn: MONDAY, ready: true }, false)).toBeNull();
+  expect(readinessLine({ callOn: MONDAY, ready: false, waitingOn: 'observing', from: MONDAY }, false)).not.toBeNull();
+});
+
 test('weigh-ins short is the counter to say; no readiness is no line', () => {
   expect(readinessLine({ callOn: MONDAY, ready: false, waitingOn: 'data_insufficient', from: MONDAY })).toBeNull();
   expect(readinessLine(undefined)).toBeNull();

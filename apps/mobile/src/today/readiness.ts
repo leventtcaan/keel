@@ -19,10 +19,14 @@ const OWN_WORDS: Record<string, string> = {
   profile_needed: 'thisWeek.readiness.profile',
 };
 
-export function readinessLine(readiness: Readiness | undefined): string | null {
+/**
+ * {@code weighInsEnough}: the counter's block has its count. "Everything is in" is said only then: the call can read a thinner week (the
+ * window flexes, K-1204) while the counter still asks for more mornings, and the two lines would contradict each other.
+ */
+export function readinessLine(readiness: Readiness | undefined, weighInsEnough = true): string | null {
   if (readiness === undefined) return null;
   const day = callDayName(readiness.callOn);
-  if (readiness.ready) return t('thisWeek.readiness.ready', { day });
+  if (readiness.ready) return weighInsEnough ? t('thisWeek.readiness.ready', { day }) : null;
   const rule = readiness.waitingOn;
   if (rule === undefined || rule === 'data_insufficient') return null;
   const date = readiness.from === undefined ? '' : weekdayDate(readiness.from);
