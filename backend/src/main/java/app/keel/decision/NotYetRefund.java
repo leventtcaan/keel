@@ -31,11 +31,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 class NotYetRefund {
 
     private final JdbcClient jdbc;
+    private final CallStore calls;
     private final FreeCallUse freeCallUse;
     private final TransactionTemplate transaction;
 
-    NotYetRefund(JdbcClient jdbc, FreeCallUse freeCallUse, PlatformTransactionManager transactions) {
+    NotYetRefund(JdbcClient jdbc, CallStore calls, FreeCallUse freeCallUse, PlatformTransactionManager transactions) {
         this.jdbc = jdbc;
+        this.calls = calls;
         this.freeCallUse = freeCallUse;
         this.transaction = new TransactionTemplate(transactions);
     }
@@ -49,17 +51,29 @@ class NotYetRefund {
     }
 
     /**
-     * The unread "not yet" calls, given back and marked read, in one transaction; returns how many spends were given back. A call is
-     * claimed by the one statement that marks it read (its held flag as it was before, returned from the row it locked): a second
-     * run, or another server starting at the same moment, claims nothing and gives nothing back.
+     * The unread "not yet" calls, given back and marked read, one account per transaction; returns how many spends were given back.
+     * Each account's run takes the lock its check-in takes ({@link CallStore#lockTargets}), so a check-in at the same moment reads the
+     * count before or after the refund, never in between. A call is claimed by the one statement that marks it read (its held flag as
+     * it was before, returned from the row it locked): a second run, or another server starting at the same moment, claims nothing
+     * and gives nothing back.
      */
     int giveBack() {
-        Integer given = transaction.execute(status -> giveBackClaimed(claim()));
-        return given == null ? 0 : given;
+        List<UUID> accounts = jdbc.sql("""
+                select distinct account_id from decision.weekly_call
+                 where spent_free_call is null and decision -> 'action' ->> 'type' = 'NO_DECISION_YET'""").query(UUID.class).list();
+        int given = 0;
+        for (UUID account : accounts) {
+            Integer one = transaction.execute(status -> {
+                calls.lockTargets(new AccountId(account));
+                return giveBackClaimed(claim(account));
+            });
+            given += one == null ? 0 : one;
+        }
+        return given;
     }
 
-    /** Marks every unread "not yet" read and opens it; returns each as it was, with whether it spent. */
-    private List<Unread> claim() {
+    /** Marks the account's unread "not yet" calls read and opens them; returns each as it was, with whether it spent. */
+    private List<Unread> claim(UUID account) {
         return jdbc.sql("""
                 with unread as (
                 select c.id, c.account_id, c.held_back,
@@ -75,7 +89,8 @@ class NotYetRefund {
                            and c.decided_at >= (select h.installed_on::timestamptz from flyway_schema_history h where h.version = '56' and h.success),
                            false) as spent
                   from decision.weekly_call c
-                 where c.spent_free_call is null
+                 where c.account_id = :account
+                   and c.spent_free_call is null
                    and c.decision -> 'action' ->> 'type' = 'NO_DECISION_YET'
                    for update of c skip locked)
                 update decision.weekly_call w
@@ -84,6 +99,7 @@ class NotYetRefund {
                  where w.id = unread.id
                    and w.spent_free_call is null
                 returning unread.id, unread.account_id, unread.held_back, unread.spent""")
+                .param("account", account)
                 .query((row, n) -> new Unread(row.getObject("id", UUID.class), row.getObject("account_id", UUID.class), row.getBoolean("held_back"),
                         row.getBoolean("spent")))
                 .list();

@@ -8,6 +8,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -24,13 +25,20 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 @Import(PostgresTestConfiguration.class)
 class NotYetRefundTests {
 
-    private static final LocalDate MONDAY = LocalDate.of(2026, 11, 2);
-
     @Autowired
     JdbcClient jdbc;
 
     @Autowired
     NotYetRefund refund;
+
+    /** A week after V56 was installed in this database: the calls below are counted ones; 400 weeks before it, they are not. */
+    private LocalDate monday;
+
+    @BeforeEach
+    void afterTheFreeCallsWereCounted() {
+        monday = jdbc.sql("select installed_on::date from flyway_schema_history where version = '56' and success").query(LocalDate.class).single()
+                .plusWeeks(1);
+    }
 
     @Test
     void aNotYetOnAReadWindowGivesTheFreeCallBackToTheFirstRealCallAndNoNotYetStaysHeld() {
@@ -85,7 +93,7 @@ class NotYetRefundTests {
         assertThat(refund.giveBack()).isZero();
 
         assertThat(used(old)).isEqualTo(2);
-        assertThat(heldWeeks(old)).containsExactly(MONDAY.plusWeeks(1));
+        assertThat(heldWeeks(old)).containsExactly(monday.plusWeeks(1));
     }
 
     private void assertAfterTheRefund(UUID noWaist, UUID waited, UUID early, UUID sparse, UUID cycle, UUID fixed) {
@@ -97,7 +105,7 @@ class NotYetRefundTests {
         assertThat(used(fixed)).as("kept by the fixed server").isEqualTo(1);
         assertThat(heldWeeks(noWaist)).as("her first real call is the free one").isEmpty();
         assertThat(heldWeeks(waited)).as("no not-yet stays held").isEmpty();
-        assertThat(heldWeeks(sparse)).as("only the place the not-yet took opens").containsExactly(MONDAY.plusWeeks(2));
+        assertThat(heldWeeks(sparse)).as("only the place the not-yet took opens").containsExactly(monday.plusWeeks(2));
         for (UUID account : List.of(noWaist, waited, early, sparse, cycle)) {
             assertThat(jdbc.sql("""
                     select count(*) from decision.weekly_call
@@ -114,7 +122,7 @@ class NotYetRefundTests {
     }
 
     private void call(UUID account, int week, String type, String rule, String phase, int reviewInDays, boolean held, Boolean spent) {
-        LocalDate day = MONDAY.plusWeeks(week);
+        LocalDate day = monday.plusWeeks(week);
         String decision = """
                 {"action": {"type": "%s"}, "reasons": [{"rule": "%s", "source": {"reference": "arastirma/x.md#1", "tag": "LITERATURE"}}],
                  "confidence": "LOW", "nextReview": "%s", "copyKey": "decision.x"}""".formatted(type, rule, day.plusDays(reviewInDays));
