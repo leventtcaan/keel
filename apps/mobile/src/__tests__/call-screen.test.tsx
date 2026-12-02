@@ -326,6 +326,14 @@ describe("this week's call", () => {
       expect(screen.getByText(t('lockedCall.title'))).toBeOnTheScreen();
       expect(mockGET).toHaveBeenCalledWith('/v1/decisions/{id}', { params: { path: { id: 'd9' } } });
     });
+
+    test('opened from the ledger, no way back to it but the header (K-1458)', async () => {
+      mockParams = { id: 'd9', from: 'ledger' };
+      mockAnswers['/v1/decisions/{id}'] = ok(LOCKED);
+      await show();
+      expect(screen.getByText(t('lockedCall.title'))).toBeOnTheScreen();
+      expect(screen.queryByText(t('progress.calls.ledgerOpen'))).toBeNull();
+    });
   });
 
   test('no call yet (404): its own line, not a fault', async () => {
