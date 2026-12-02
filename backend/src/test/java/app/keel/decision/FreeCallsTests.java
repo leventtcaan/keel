@@ -104,6 +104,56 @@ class FreeCallsTests {
         assertThat(new FreeCalls(3).heldBack(true, true, 3, false)).isTrue();
     }
 
+    /**
+     * Every reason a "not yet" is made with, read window or not (WeeklySpine, DecisionPipeline, CalorieLadder, DataSufficiency,
+     * InitialTarget, StateMode, SafetyHold): none is a recommendation, so none is full (ADR-091 Ek 8).
+     */
+    private static final List<String> NOT_YET_REASONS = List.of("fat_estimate_needed", "profile_needed", "plan_target_needed",
+            "data_insufficient", "no_training_this_week", "wait_one_more_week", "check_in_needed_training", "check_in_needed_recovery",
+            "check_in_needed_adherence", "calorie_change_too_soon", "window_not_full", "observing", "declared_context",
+            SafetyHold.CYCLE_CHECK_NEEDED.value());
+
+    @Test
+    void aNotYetIsNeverFullWhateverItsReasonEvenOnAReadWindow() {
+        for (String reason : NOT_YET_REASONS) {
+            assertThat(FreeCalls.full(true, call("NO_DECISION_YET", reason))).as(reason).isFalse();
+            assertThat(FreeCalls.full(false, call("NO_DECISION_YET", reason))).as(reason).isFalse();
+        }
+    }
+
+    @Test
+    void aNotYetSpendsNothingSoTheFirstRealCallAfterItIsFreeAndOpen() {
+        FreeCalls free = new FreeCalls(1);
+        for (String reason : NOT_YET_REASONS) {
+            long used = 0;
+            FreeCalls.Use notYet = free.use(true, true, call("NO_DECISION_YET", reason), used, false);
+            assertThat(notYet).as(reason).isEqualTo(new FreeCalls.Use(false, false));
+            used += notYet.spends() ? 1 : 0;
+
+            FreeCalls.Use real = free.use(true, true, ORDINARY, used, false);
+            assertThat(real).as("the real call after " + reason).isEqualTo(new FreeCalls.Use(true, false));
+        }
+    }
+
+    @Test
+    void aNotYetAfterTheFreeCallIsUsedUpIsNeverHeldBack() {
+        FreeCalls free = new FreeCalls(1);
+        for (String reason : NOT_YET_REASONS) {
+            assertThat(free.use(true, true, call("NO_DECISION_YET", reason), 1, false)).as(reason).isEqualTo(new FreeCalls.Use(false, false));
+            assertThat(free.use(true, true, call("NO_DECISION_YET", reason), 7, false)).as(reason).isEqualTo(new FreeCalls.Use(false, false));
+        }
+        assertThat(free.use(true, true, ORDINARY, 1, false)).as("a real call past the allowance").isEqualTo(new FreeCalls.Use(true, true));
+    }
+
+    @Test
+    void theUseOfACallIsWhatFullAndHeldBackSay() {
+        FreeCalls free = new FreeCalls(1);
+
+        assertThat(free.use(true, false, ORDINARY, 3, false)).as("window not read").isEqualTo(new FreeCalls.Use(false, false));
+        assertThat(free.use(false, true, ORDINARY, 3, false)).as("a phone that cannot show a lock").isEqualTo(new FreeCalls.Use(true, false));
+        assertThat(free.use(true, true, ORDINARY, 3, true)).as("subscribed").isEqualTo(new FreeCalls.Use(true, false));
+    }
+
     private static Map<String, Object> call(String type, String... rules) {
         return Map.of("action", Map.of("type", type), "reasons", java.util.Arrays.stream(rules)
                 .map(rule -> Map.of("rule", rule, "source", Map.of("reference", "arastirma/x.md#1", "tag", "LITERATURE"))).toList());

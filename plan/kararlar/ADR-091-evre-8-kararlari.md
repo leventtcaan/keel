@@ -81,6 +81,7 @@ kararları, bildirilen durum haftası, mini kesim dönüşü, faz kapısı, antr
 Bunlar `windowRead = false` döner ve **asla kilitlenmez**. Güvenlik ağı (`SafetyNet`, kalıcı kayıtta `safety` işareti ya da
 `SafetyNet.RULES` içinde bir gerekçe; `SafetyCalls.restsOnTheSafetyNet`) ve döngü sorusu bekleyen karar (`CYCLE_CHECK_NEEDED`, V4) tam
 karar olsa bile **hiçbir hesapta kilitlenmez, her zaman uygulanır** (U6, sağlık) ve ücretsiz hakkı da harcamaz.
+Pencere okunmuş olsa bile hiçbir "henüz yok" (`NO_DECISION_YET`) tam karar değildir: **Ek 8**.
 
 ### Ücretsiz hak
 `data/parameters/quota.yaml › free_full_calls: 1` (tag `urun`, kaynak ADR-091 #1; K2: kodda sayı yok). Hesabın ömür boyu ilk
@@ -255,3 +256,53 @@ Ek 2 #1 (yumuşak teklif) ve Ek 3'ün dördüncü maddesi ("onboarding sonunda k
 `navigation.test.tsx` (onboarding sonrası sekmeler, paywall kendiliğinden yok), `plan-preview.test.ts` (plan yalnız o gün), `trial-at-locked-call.test.tsx` (kart: deneme okununca süreyle,
 okunamazsa "Planları gör"), `paywall-timeline.test.ts` (ilk satır), `paywall-warm-notebook.test.tsx` (plan kahramanı aynı açılışta; satın alınca
 yalnız sunucu açık dönerse "açıldı"), `call-screen.test.tsx` (odakta yeniden okuma), kopya ve bütçe testleri; simülatörde önce/sonra fotosu.
+
+## Ek 8 · "Henüz yok" ücretsiz hakkı harcamaz, hiç kilitlenmez (2 Ara 2026)
+- **Durum:** KABUL (agent; Levent'in yönergesiyle, para/adalet hatası düzeltmesi) · **Tarih:** 2026-12-02
+
+### Bağlam
+Ek 1 "tam karar"ı `windowRead` ile tanımladı ve `quota.yaml` notu "'henüz yok' sayılmaz" dedi; ama motor pencereyi okuduktan **sonra**
+da `NO_DECISION_YET` verebiliyor: haftalık omurganın "bir hafta daha" (`wait_one_more_week`), "bu hafta antrenman yok"
+(`no_training_this_week`), check-in cevabı gereken (`check_in_needed_*`) kararları; kalori adımının `profile_needed`,
+`fat_estimate_needed` (belini girmemiş kadın), `plan_target_needed`, `calorie_change_too_soon` ve kesimin yoğun veri bekleyen
+`data_insufficient`'ı. `FreeCalls.full` bunları tam sayıyordu: kişinin tek ücretsiz kararı bir "henüz yok"la gidiyor, ilk gerçek
+öneri kilitleniyordu. Kişi ücretli hiçbir şey görmeden ödemeye itiliyordu (Ek 7'nin "kişi ödemeye başlamadan en az bir ücretli kararı
+görür" sözüyle de çelişki).
+
+### Karar
+1. `NO_DECISION_YET`, sebebi ne olursa olsun, **tam karar değildir**: ücretsiz hakkı harcamaz, hak bitmiş olsa da **asla kilitlenmez**,
+   gerekçesi ("bel ölçüsü lazım" gibi) her zaman açık görünür. Ücretsiz hak yalnız bir öneri veren (eylem içeren) kararda kullanılır.
+   Kod: `FreeCalls.full` (tür `NO_DECISION_YET` ise false), `FreeCalls.use` (checkIn'in tek yolu: harcar mı, tutulur mu).
+2. Geçmişin düzeltmesi `V75__subscription_not_yet_gives_the_free_call_back.sql` (yalnız veri, şema değişmez; eski imaj üstünde çalışır):
+   okunmuş pencerede harcamış her "henüz yok"un hakkı geri verilir; tutulmamış bir "henüz yok"un aldığı yer kadar hesabın tutulan
+   gerçek kararları (en eskiden) açılır, uygulanmadan, `PENDING` olarak ("Bu kararı kullan" uygular); tutulan her "henüz yok" açılır.
+   Hangi "henüz yok"un harcadığı gerekçesinden okunur (yukarıdaki liste; `data_insufficient` yalnız kesimde ve bir sonraki bakış tam
+   bir hafta sonraysa, yani yoğun veri adımı). İdempotent: Flyway bir kez çalıştırır; elle yeniden koşulursa geri verme ve açma
+   geçmişten okunup atlanır.
+3. Sayım `deploy/not-yet-free-calls.sql`: salt okunur oturum, yalnız sayılar. **2 Ara 2026 üretim: 0 hesap etkilenmiş**
+   (`decision.weekly_call` boş, `subscription.free_call_use` boş).
+
+### Neden
+"Henüz yok" bir öneri değil, eksik ya da bekleyen veriyi söyler; onu satmak ya da gizlemek U3'ün ("henüz karar yok" diyebilir) ve U2'nin
+(kararı veri değiştirir) ruhuna aykırı: kişi neyi girmesi gerektiğini görmeli. Hak bir kez verildiği için yanlış harcanması geri dönmez.
+
+### Seçilmeyenler
+| Seçenek | Neden değil |
+|---|---|
+| Yalnız bazı sebepleri ("bel", "profil") muaf tutmak | Her sebep aynı: öneri yok; liste büyüdükçe yeni bir sebep yine hakkı yer |
+| Geçmişi düzeltmemek | Etkilenen kişi hakkını geri alamaz; üretimde 0 olsa da göç 1.0.1 yayınına kadar oluşabilecek kaydı da kapsar |
+| Göçte izin sayısını (`free_full_calls`) okumak | SQL göçü parametre dosyasını okuyamaz (K2); "aldığı yer kadar aç" kuralı sayıya ihtiyaç duymaz |
+
+### Sonuçlar
+Olumlu: ilk ücretsiz karar her zaman gerçek bir öneri. Olumsuz (kabul): geçmiş düzeltmesi gerekçeden okur, `windowRead` saklanmadığı için
+yaklaşık: erken `data_insufficient` bir sonraki bakışı tam bir hafta sonraya düşerse hak fazladan geri verilir; o an abone olan ya da kilit
+göstermeyen telefondaki bir "henüz yok" sonradan tutulan bir kararı açabilir (kişi lehine, en fazla bir karar). Sağlık onayıyla silinmiş
+kararların harcaması okunamaz, geri verilmez.
+
+### Etkilenen
+Ek 1 "Tam karar ayrımı" (bu ek ile tamamlandı) · `data/parameters/quota.yaml › free_full_calls` notu · `FreeCalls`, `DecisionService.checkIn`.
+
+### Doğrulama
+`FreeCallsTests` (her "henüz yok" sebebi için: tam değil, hakkı harcamaz, ardından gelen ilk gerçek karar ücretsiz ve açık, hak bittikten
+sonra kilitlenmez) · `NotYetFreeCallRefundTests` (V75: geri verme, ilk gerçek kararın açılması, erken "henüz yok"a dokunmama, ikinci koşuda
+değişiklik yok; CI'da, Docker).

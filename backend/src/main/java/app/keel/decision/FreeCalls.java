@@ -17,7 +17,8 @@ import org.yaml.snakeyaml.Yaml;
  * pays for. A <b>full call</b> is one made on a decision window that was read ({@code DecisionPipeline.windowRead}); the first
  * {@code free_full_calls} of an account (data/parameters/quota.yaml: a product limit, K2) are free, the next ones are held
  * back until the account has the subscription. The safety net and the cycle question are never full: never held, never
- * spending the allowance (U6).
+ * spending the allowance (U6). Nor is any "not yet" (NO_DECISION_YET), whatever its reason: it recommends nothing, so it is never
+ * held, its reason is always shown, and it leaves the free call to the first call that recommends something (ADR-091 Ek 8).
  */
 record FreeCalls(int allowance) {
 
@@ -46,13 +47,24 @@ record FreeCalls(int allowance) {
             ActionType.STOP_LOAD_INCREASE.name(), ActionType.FIX_RECOVERY.name());
 
     /**
-     * Whether the kept call is a full one: the window was read, and it rests on neither the safety net nor the cycle question,
-     * and it is no call that takes load off.
+     * Whether the kept call is a full one: the window was read, it recommends something (no "not yet", ADR-091 Ek 8), it rests on
+     * neither the safety net nor the cycle question, and it is no call that takes load off.
      */
     @SuppressWarnings("unchecked")
     static boolean full(boolean windowRead, Map<String, Object> kept) {
         Object type = ((Map<String, Object>) kept.getOrDefault("action", Map.of())).get("type");
-        return windowRead && !SafetyCalls.restsOnTheSafetyNet(kept) && !waitsForTheCycleQuestion(kept) && !LOAD_REDUCING.contains(type);
+        return windowRead && !ActionType.NO_DECISION_YET.name().equals(type) && !SafetyCalls.restsOnTheSafetyNet(kept)
+                && !waitsForTheCycleQuestion(kept) && !LOAD_REDUCING.contains(type);
+    }
+
+    /** What a call just made does to the free allowance: whether it spends one, and whether it is held back (checkIn's one path). */
+    record Use(boolean spends, boolean heldBack) {
+    }
+
+    /** The {@link Use} of a call just made: full calls spend the allowance; only a full one past it may be held back. */
+    Use use(boolean lockAware, boolean windowRead, Map<String, Object> kept, long earlierFull, boolean entitled) {
+        boolean full = full(windowRead, kept);
+        return new Use(full, heldBack(lockAware, full, earlierFull, entitled));
     }
 
     @SuppressWarnings("unchecked")
