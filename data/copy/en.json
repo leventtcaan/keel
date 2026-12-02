@@ -321,6 +321,14 @@
         "other": "{count} questions first."
       }
     },
+    "readiness": {
+      "ready": "Everything {day}'s call reads is in.",
+      "observing": "Watching your real maintenance until {date}. Food calls start then.",
+      "window": "{day}'s call waits for the plan's full window: calls from {date}.",
+      "waist": "A waist measurement lets {day}'s call lower calories.",
+      "profile": "{day}'s call needs your age and height (Settings).",
+      "waiting": "{day}'s call will wait: {what}"
+    },
     "counter": {
       "title": "Weigh-ins this week",
       "of": "{count} of {needed}",

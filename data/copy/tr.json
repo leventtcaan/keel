@@ -425,6 +425,14 @@
         "other": "Önce {count} soru."
       }
     },
+    "readiness": {
+      "ready": "{day} kararının okuduğu her şey tamam.",
+      "observing": "{date} tarihine dek gerçek bakım kalorin izleniyor. Yemek kararları o gün başlar.",
+      "window": "{day} kararı planın tam penceresini bekliyor: kararlar {date} itibarıyla.",
+      "waist": "Bir bel ölçümü, {day} kararının kaloriyi düşürebilmesini sağlar.",
+      "profile": "{day} kararı yaşını ve boyunu bekliyor (Ayarlar).",
+      "waiting": "{day} kararı bekleyecek: {what}"
+    },
     "counter": {
       "title": "Bu haftaki tartılar",
       "of": "{count} / {needed}",

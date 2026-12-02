@@ -1,0 +1,32 @@
+/**
+ * Where the next call stands, said mid-week (K-1453, ADR-252): the server's Readiness, the engine run on today's data as of the next
+ * check-in day. One line: ready, or what it waits on and from when. Never the call it would make (U2), never a count of the phone's (U1).
+ * Weigh-ins short is the counter's to say (ADR-089): no second line for it.
+ */
+import type { components } from '@/api/schema';
+import { t } from '@/copy';
+
+import { weekdayDate } from './today';
+import { callDayName } from './weighInWeek';
+
+type Readiness = components['schemas']['Readiness'];
+
+/** The rules with their own words; any other "not yet" is said by its title. */
+const OWN_WORDS: Record<string, string> = {
+  observing: 'thisWeek.readiness.observing',
+  window_not_full: 'thisWeek.readiness.window',
+  fat_estimate_needed: 'thisWeek.readiness.waist',
+  profile_needed: 'thisWeek.readiness.profile',
+};
+
+export function readinessLine(readiness: Readiness | undefined): string | null {
+  if (readiness === undefined) return null;
+  const day = callDayName(readiness.callOn);
+  if (readiness.ready) return t('thisWeek.readiness.ready', { day });
+  const rule = readiness.waitingOn;
+  if (rule === undefined || rule === 'data_insufficient') return null;
+  const date = readiness.from === undefined ? '' : weekdayDate(readiness.from);
+  const own = OWN_WORDS[rule];
+  if (own !== undefined) return t(own, { day, date });
+  return t('thisWeek.readiness.waiting', { day, what: t(`decision.no_decision_yet.${rule}.title`) });
+}
