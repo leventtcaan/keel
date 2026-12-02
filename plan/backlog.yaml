@@ -8347,6 +8347,16 @@ tasks:
     title: "Kuzey yıldızı: kilitli, aynen devam, yerinde kalan ve geri alınan karar ayrı sayılır"
     milestone: M12
     module: deploy
+    type: chore
+    size: XS
+    status: done
+    depends_on: []
+    why: "1.0.2 ürün çekirdeği (2 Ara, Levent): tezin ölçüsü şişmesin (CODEX-KARSI #4)"
+    acceptance:
+      - "north_star beş sütun, küçük hücre boş (test, sentetik satırlar)"
+      - "Rapor dosyası yazmaz, sağlık değeri adlandırmaz (test_olcum_raporu)"
+    tests: ["gradle", "python"]
+    refs: ["plan/kararlar/ADR-256-kuzey-yildizi.md"]
 
   - id: K-1456
     title: "Mağaza metni gerçek farkı söyler: haftanın tek kararı, kaynağıyla; abonelik açıklaması düzelir"
@@ -8356,13 +8366,6 @@ tasks:
     size: XS
     status: done
     depends_on: [K-1455]
-    why: "1.0.2 ürün çekirdeği (2 Ara, Levent): tezin ölçüsü şişmesin (CODEX-KARSI #4)"
-    acceptance:
-      - "north_star beş sütun, küçük hücre boş (test, sentetik satırlar)"
-      - "Rapor dosyası yazmaz, sağlık değeri adlandırmaz (test_olcum_raporu)"
-    tests: ["gradle", "python"]
-    refs: ["plan/kararlar/ADR-256-kuzey-yildizi.md"]
-
     why: "1.0.2 ürün çekirdeği (2 Ara, Levent): konumlandırma"
     acceptance:
       - "Promosyon ve açıklama EN/TR, Apple sınırları içinde (test)"
