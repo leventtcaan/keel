@@ -12,7 +12,7 @@ import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { changeRows } from '@/today/callChanges';
 import { outcomeLine } from '@/progress/outcome';
-import { isLocked } from '@/today/today';
+import { isLocked, labelKey } from '@/today/today';
 import { shortDate } from '@/train/program';
 import type { UnitSystem } from '@/units/units';
 
@@ -90,7 +90,11 @@ export function CallsCard({
         onPress={() => router.push({ pathname: '/call', params: { id: call.id, from } })}
         style={({ pressed }) => [styles.row, pressed && styles.dim]}>
         <View style={styles.grow}>
-          <Text style={[styles.title, { color: color.text }]}>{date}</Text>
+          {/* The call's name beside its date (ADR-260 #3): "Keep going", "Move more", "New calorie target" read apart at a glance. */}
+          <View style={styles.head}>
+            <Text style={[styles.title, { color: color.text }]}>{date}</Text>
+            <Text style={[styles.name, { color: color.accentInk }]}>{t(labelKey(call.copyKey))}</Text>
+          </View>
           {words === null ? null : <Text style={[styles.fine, { color: color.textSecondary }]}>{words}</Text>}
           {moved.map((line) => (
             <Text key={line} style={[styles.fine, { color: color.accent }]}>
@@ -146,6 +150,8 @@ const MOVED_SHOWN = 2;
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, minHeight: tokens.size.touch },
   grow: { flex: 1 },
+  head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: tokens.space.sm },
+  name: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
   title: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
   fine: { fontSize: tokens.type.bodySmall },
   dim: { opacity: tokens.opacity.dim },

@@ -237,7 +237,8 @@ function Body({ program, today, date, kind, stale, finishedDay, movedAway, moves
 
 const styles = StyleSheet.create({
   card: { borderRadius: tokens.radius.card, padding: tokens.space.md, gap: tokens.space.sm },
-  head: { flexDirection: 'row', justifyContent: 'space-between', gap: tokens.space.sm },
+  // Wraps at the largest text sizes (ADR-260 #4): "about 95 min · 9 moves" went off the right edge.
+  head: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: tokens.space.sm },
   // The session's name in the serif (ADR-094 §2), as This week's card names it.
   title: { ...tokens.face.display, fontSize: tokens.type.decisionTitle },
   more: { minHeight: tokens.size.touch, justifyContent: 'center' },

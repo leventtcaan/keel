@@ -43,7 +43,7 @@
       "first": "Tap Start. Session 1 finds your weights.",
       "done": "Today's done. Next: {session}, {weekday}.",
       "doneLast": "Today's done. Nice work.",
-      "other": "Today's training shows here."
+      "other": "On training days, your session shows here."
     },
     "tabs": {
       "title": "Train, Food and Progress",
@@ -5949,7 +5949,7 @@
       "nutrition": {
         "name": "Protein and steps",
         "ON_TRACK": "Last week's days on track",
-        "NOT_YET": "Last week's days short of the plan",
+        "NOT_YET": "Short of target on too many days last week",
         "UNKNOWN": "Last week not read"
       }
     },
