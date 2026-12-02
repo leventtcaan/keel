@@ -475,11 +475,16 @@ class DecisionService {
     }
 
     /**
-     * The plan as the count reads it: never from before the first day in the app. A phase started on the scale's history (K-1450) is
-     * counted from that day, not over the history's weeks, which had no plan to follow (ADR-053 Ek 1 #3); every other phase starts on a
-     * call, after the first day, and is read as it is.
+     * The plan as the count reads it. A phase started on the scale's history (K-1450) is counted from the first day in the app, not over
+     * the history's weeks, which had no plan to follow (ADR-053 Ek 1 #3): the history read before the first call, or a phase that began
+     * before the first call's day. Every other plan is read as it is.
      */
     private CallStore.Plan countedFrom(AccountId account, Week week, CallStore.Plan plan) {
+        Optional<LocalDate> firstCall = calls.firstMadeOn(account);
+        boolean fromHistory = firstCall.map(day -> plan.phaseStart().isBefore(day)).orElse(week.historyStart().isPresent());
+        if (!fromHistory) {
+            return plan;
+        }
         LocalDate first = firstDay(account, week.profile().timeZone());
         return first.isAfter(plan.phaseStart()) ? new CallStore.Plan(plan.phase(), first, plan.planStart().isAfter(first) ? plan.planStart() : first,
                 plan.targetKcal(), plan.observingMaintenance(), plan.stepsPerDay(), plan.miniCutUntil()) : plan;
