@@ -2209,7 +2209,7 @@
       "bulk_step": "A small step: {kcal} kcal a day more.",
       "busy_minimum_dose": "In a busy week, less training keeps what you've built.",
       "calorie_change_too_soon": "A new target needs a couple of weeks before judging.",
-      "carb_squeeze": "Eating less would cut into your training fuel, so you move more instead.",
+      "carb_squeeze": "Eating less would cut training fuel, so you move more.",
       "cardio_after_lift": "Cardio comes after the weights, never before.",
       "cardio_after_lift_over_line": "Cardio after weights works best short.",
       "cardio_build_dose": "While building, cardio stays light, after lifting.",
