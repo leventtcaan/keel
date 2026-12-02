@@ -83,12 +83,16 @@ export function DayTotals({ budget, targets, summary, hint }: Props) {
   // Protein first (ADR-250): what is left of its target, or done; the macros row then holds carbs and fat.
   const proteinTarget = targetKnown && budget.value.targetProteinG > 0 ? budget.value.targetProteinG : null;
   const proteinEaten = eaten === undefined ? 0 : mid(eaten.proteinG);
-  const proteinLeft = proteinTarget === null ? 0 : Math.max(0, Math.round(proteinTarget - proteinEaten));
+  // Reached on the middle itself, as the week's count reads it (WeekTallies, ADR-098); only the number shown is rounded, up, so a day
+  // half a gram short never reads as done.
+  const proteinMiddle = eaten === undefined ? 0 : (eaten.proteinG.low + eaten.proteinG.high) / 2;
+  const proteinReached = proteinTarget !== null && proteinMiddle >= proteinTarget;
+  const proteinLeft = proteinTarget === null || proteinReached ? 0 : Math.ceil(proteinTarget - proteinMiddle);
   const proteinLead =
     proteinTarget === null ? null : (
       <View testID="protein-lead" style={styles.lead}>
         <Text accessibilityRole="header" style={[styles.big, { color: color.text }]}>
-          {proteinLeft > 0 ? t('food.totals.proteinLeft', { value: formatNumber(proteinLeft), unit: grams }) : t('food.totals.proteinDone')}
+          {proteinReached ? t('food.totals.proteinDone') : t('food.totals.proteinLeft', { value: formatNumber(proteinLeft), unit: grams })}
         </Text>
         <View
           accessible
@@ -126,11 +130,12 @@ export function DayTotals({ budget, targets, summary, hint }: Props) {
             fat: rangeText(eaten.fatG, grams),
           }),
           ...(targetKnown ? [t('food.totals.rangeLeft', { kcal: rangeText(budget.value.left.kcal, unit) })] : []),
+          ...(proteinTarget !== null && targetKnown ? [t('food.totals.rangeProteinLeft', { protein: rangeText(budget.value.left.proteinG, grams) })] : []),
         ].join('\n');
   return (
     <Card testID="totals" key={stacked ? 'stacked' : 'row'}>
-      {caption !== null && <Text style={[styles.small, { color: color.muted }]}>{caption}</Text>}
       {proteinLead}
+      {caption !== null && <Text style={[styles.small, { color: color.muted }]}>{caption}</Text>}
       <Text
         testID="headline"
         {...(proteinLead === null ? { accessibilityRole: 'header' as const } : {})}

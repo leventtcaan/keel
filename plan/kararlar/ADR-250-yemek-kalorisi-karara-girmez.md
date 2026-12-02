@@ -25,13 +25,19 @@ Sonuç: kaynaklı bir ölçüm, kaynaksız bir karar kullanımı. U14 ile karara
 ## Karar
 1. **Karar yenen kaloriyi okumaz** (değişmedi, artık açıkça söylenir). `IntakeCalibration` kod olarak kalır, hiçbir karar yolu çağırmaz;
    silinmesi testlerini de siler (K1: test silme Levent'e sorulur), bu yüzden bu ADR'de silinmedi.
-2. **Yemek ekranında günün tek sayısı protein:** hedefi varsa büyük sayı "{n} g protein left" ya da "Protein done for today" (eksi sayı yok, U7),
+2. **Yemek ekranında günün tek sayısı protein:** hedefi varsa büyük sayı "{n} g protein left" ya da "Protein target reached" (eksi sayı yok, U7; tamam, haftanın sayımı gibi yuvarlanmamış orta noktadan; gösterilen kalan yukarı yuvarlanır),
    altında çubuk ve "yenen / hedef g". Kalori kalır, bir basamak küçük: kalan, çubuk, yenen ve hedef (hedef dokununca düzenlenir).
    Makro satırında karbonhidrat ve yağ. Hedef yoksa ekran eskisi gibi.
-3. **Dürüst satır** (kartın altında): "Your Monday call reads your scale and your protein days. Calories here are for you." TR: "Pazartesi kararın
-   tartını ve protein günlerini okur. Buradaki kalori senin için."
+3. **Dürüst satır** (kartın altında): "Your weekly call reads your scale and your protein days. Calories here are for you." TR: "Haftalık kararın
+   tartını ve protein günlerini okur. Buradaki kalori senin için." (Check-in günü kişinin seçimi; "Monday" denmez.) Ayrıntıda kalan protein
+   aralığı da yazar (U5).
 4. **K-1292** (ölçülen bakım kalorisi okuması) bu sürümde yapılmaz: gösterilecek sayı karara girmeyen bir tahmin olur ve 6-8 hafta yoğun kayıt ister.
    Kart açık kalır, ürün yeniden isterse ayrı ADR.
+
+## Codex incelemesinden
+Uygulandı: check-in günü sabit değil ("weekly"), tamamlanma yuvarlanmadan, kalori aşımı etiketi kendi sayısının hemen üstünde, geçmiş günde
+"bugün" denmez, kalan protein aralığı ayrıntıda. Açık (küçük): kalori bütçesi henüz yokken (ilk tartısız check-in) ayrı protein hedefi
+başa geçmez; geçmiş günde bugünkü hedefle kıyaslanır (ekran zaten öyleydi).
 
 ## Neden bu, diğerleri değil
 | Seçenek | Neden değil |

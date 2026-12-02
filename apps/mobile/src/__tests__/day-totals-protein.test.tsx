@@ -44,6 +44,11 @@ test('protein reached: done, never a negative number (U7)', async () => {
   expect(screen.getByRole('header')).toHaveTextContent(t('food.totals.proteinDone'));
 });
 
+test('half a gram short is not done, as the week counts it: 1 g left (the middle is not rounded first)', async () => {
+  await show(budget([150, 169]));
+  expect(screen.getByRole('header')).toHaveTextContent(t('food.totals.proteinLeft', { value: '1', unit: t('food.totals.gramsShort') }));
+});
+
 test('a day with no target to measure against reads as before: what was eaten, no protein lead, no line', async () => {
   await render(
     <ThemeProvider>

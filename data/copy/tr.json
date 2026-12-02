@@ -1566,9 +1566,10 @@
       "rangeEaten": "Alınan: {kcal}; protein {protein}; karbonhidrat {carbs}; yağ {fat}",
       "rangeLeft": "Kalan: {kcal}",
       "proteinLeft": "{value} {unit} protein kaldı",
-      "proteinDone": "Bugünün proteini tamam",
+      "proteinDone": "Protein hedefi tamam",
       "proteinBar": "{eaten} / {target} {unit} protein yendi",
-      "reads": "Pazartesi kararın tartını ve protein günlerini okur. Buradaki kalori senin için."
+      "reads": "Haftalık kararın tartını ve protein günlerini okur. Buradaki kalori senin için.",
+      "rangeProteinLeft": "Kalan protein: {protein}"
     },
     "copy": {
       "open": "Önceki bir günü kopyala",

@@ -1363,9 +1363,10 @@
       "rangeEaten": "Eaten: {kcal}; protein {protein}; carbs {carbs}; fat {fat}",
       "rangeLeft": "Left: {kcal}",
       "proteinLeft": "{value} {unit} protein left",
-      "proteinDone": "Protein done for today",
+      "proteinDone": "Protein target reached",
       "proteinBar": "{eaten} of {target} {unit} protein eaten",
-      "reads": "Your Monday call reads your scale and your protein days. Calories here are for you."
+      "reads": "Your weekly call reads your scale and your protein days. Calories here are for you.",
+      "rangeProteinLeft": "Protein left: {protein}"
     },
     "copy": {
       "open": "Copy an earlier day",
