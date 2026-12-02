@@ -8,6 +8,7 @@ import { WordChoice } from '@/components/WordChoice';
 import { t } from '@/copy';
 import { useAppServices, useRestChoice, useRestSound } from '@/services/ServicesProvider';
 import { type RestChoice, type RestKind, clampCustom, recommendedBand } from '@/train/restBand';
+import { restTone } from '@/train/restTone';
 import { tonesAllowed } from '@/train/restSound';
 import { workoutParams } from '@/train/params';
 import { bandText, restText } from '@/train/session';
@@ -71,7 +72,7 @@ export function RestSection() {
   const blocked =
     soundOn && allowed === false ? (
       <View style={styles.row}>
-        <Text style={[styles.note, { color: color.text }]}>{t('settings.rest.soundBlocked')}</Text>
+        <Text style={[styles.note, { color: color.text }]}>{t(restTone.inApp() ? 'settings.rest.soundBlockedLocked' : 'settings.rest.soundBlocked')}</Text>
         <Button label={t('settings.rest.soundOpenSettings')} variant="secondary" size="sm" onPress={() => void Linking.openSettings()} />
       </View>
     ) : null;

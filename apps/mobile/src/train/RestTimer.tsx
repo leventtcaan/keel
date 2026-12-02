@@ -79,7 +79,7 @@ type Props = {
    * The rest's sound in reach (K-1444, ADR-243: buried in Settings, it was never found): a speaker beside -15 / +15 turns it on
    * and off, and the first rest of someone who never touched it offers it once, calmly.
    */
-  sound?: { on: boolean; offer: boolean; blocked?: boolean; onToggle: (next: boolean) => void; onDecline: () => void };
+  sound?: { on: boolean; offer: boolean; blocked?: boolean; inApp?: boolean; onToggle: (next: boolean) => void; onDecline: () => void };
 };
 
 /** The speaker beside the 15 s steps, and the one-time offer under them (K-1444). */
@@ -102,7 +102,8 @@ function RestSound({ sound }: { sound: NonNullable<Props['sound']> }) {
   // On, but iOS keeps the tones from playing: said under the speaker, with the way to allow them (as Settings › Rest says it).
   const blocked = sound.blocked !== true ? null : (
     <View testID="rest-sound-blocked" style={[styles.offer, { backgroundColor: color.surface }]}>
-      <Text style={[styles.offerBody, { color: color.text }]}>{t('settings.rest.soundBlocked')}</Text>
+      {/* The app plays them itself with the screen on (K-1449): only the locked phone is without them. */}
+      <Text style={[styles.offerBody, { color: color.text }]}>{t(sound.inApp === true ? 'settings.rest.soundBlockedLocked' : 'settings.rest.soundBlocked')}</Text>
       <Button label={t('settings.rest.soundOpenSettings')} variant="secondary" size="sm" onPress={() => void Linking.openSettings()} />
     </View>
   );
@@ -137,6 +138,7 @@ export function RestTimer({ since, band, onAdjust, shift, between, compact = fal
   useEffect(() => {
     if (felt.current === left) return;
     felt.current = left;
+    // The tones are the rest's own, played by the session screen whether or not this timer is drawn (K-1449, useRestTones).
     if (left === 0) haptics.restEnd();
     else if (warn !== null && left === warn) haptics.restWarn();
     else if (left > 0 && left <= workoutParams.restTickLastSeconds) haptics.restTick();
