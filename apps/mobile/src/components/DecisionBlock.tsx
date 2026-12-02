@@ -25,11 +25,13 @@ type Props = {
   /** This week's call as the screen's hero (ADR-111 #1): a ground of its own, the selection's soft petrol with its ring, and the
    * large serif. Never the solid petrol of the screen's one primary button (ADR-094 §1). */
   hero?: boolean;
+  /** On a page of its own (the call screen, ADR-260 #2): no side inset, so the title lines up with every section under it. */
+  flush?: boolean;
   testID?: string;
 };
 
 /** The weekly call. It sits on the page in the serif voice; the inverted black block is gone (ADR-094 §1). */
-export function DecisionBlock({ eyebrow, aside, title, children, onPress, pressLabel, pressHint, footer, hero = false, testID }: Props) {
+export function DecisionBlock({ eyebrow, aside, title, children, onPress, pressLabel, pressHint, footer, hero = false, flush = false, testID }: Props) {
   const { color } = useTheme();
   const heading = (
     <Text accessibilityRole="header" style={[styles.title, styles.titleBeside, hero && styles.heroTitle, { color: color.decisionText }]}>
@@ -76,7 +78,7 @@ export function DecisionBlock({ eyebrow, aside, title, children, onPress, pressL
   return (
     <View
       testID={testID}
-      style={[styles.block, hero ? { backgroundColor: color.accentSoft, borderColor: color.accent, borderWidth: tokens.border.hairline } : { backgroundColor: color.decisionBackground }]}>
+      style={[styles.block, hero ? { backgroundColor: color.accentSoft, borderColor: color.accent, borderWidth: tokens.border.hairline } : { backgroundColor: color.decisionBackground }, flush && !hero && styles.flush]}>
       {opening}
       {footer === undefined ? null : <InverseSurface>{footer}</InverseSurface>}
     </View>
@@ -85,6 +87,7 @@ export function DecisionBlock({ eyebrow, aside, title, children, onPress, pressL
 
 const styles = StyleSheet.create({
   block: { borderRadius: tokens.radius.card, padding: tokens.space.lg, gap: tokens.space.sm },
+  flush: { paddingHorizontal: 0 },
   press: { gap: tokens.space.sm },
   dim: { opacity: tokens.opacity.dim },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.space.sm },

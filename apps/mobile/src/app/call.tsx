@@ -348,7 +348,7 @@ export default function CallScreen() {
         </View>
         <Animated.View
           style={{ opacity: rise, transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [tokens.motion.revealRise, 0] }) }] }}>
-          <DecisionBlock testID="call-block" title={t(labelKey(decision.copyKey))}>
+          <DecisionBlock testID="call-block" flush title={t(labelKey(decision.copyKey))}>
             <Text style={[styles.line, { color: color.decisionTextSecondary }]}>{t(`${decision.copyKey}.title`)}</Text>
             {foot}
           </DecisionBlock>
@@ -397,7 +397,7 @@ export default function CallScreen() {
     dock =
       week1?.dock ??
       (readOnly ? null : (
-        <View style={styles.dock}>
+        <View testID="call-dock" style={[styles.dock, { borderTopColor: color.line }]}>
           {weighIn ?? (using ? secondWay : gotIt)}
           {weighIn ? gotIt : using ? gotIt : secondWay}
         </View>
@@ -442,5 +442,6 @@ const styles = StyleSheet.create({
   reason: { flexDirection: 'row', alignItems: 'flex-start', gap: tokens.space.sm, borderTopWidth: tokens.border.hairline, paddingVertical: tokens.space.sm },
   waits: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, borderTopWidth: tokens.border.hairline, paddingVertical: tokens.space.sm },
   meta: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: tokens.space.sm },
-  dock: { paddingHorizontal: tokens.space.lg, paddingBottom: tokens.space.lg, gap: tokens.space.sm },
+  // A hairline over the buttons (son cila, ADR-260 #2): the scroll's last line meets an edge, not a half-cut chip under a button.
+  dock: { paddingHorizontal: tokens.space.lg, paddingTop: tokens.space.md, paddingBottom: tokens.space.lg, gap: tokens.space.sm, borderTopWidth: tokens.border.hairline },
 });

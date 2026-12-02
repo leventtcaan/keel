@@ -242,7 +242,7 @@ export function useWeek1(decision: Schemas['Decision'] | null): Week1 | null {
   return {
     rows,
     dock: (
-      <View style={styles.dock}>
+      <View style={[styles.dock, { borderTopColor: color.line }]}>
         <Button label={t(picked ? 'callScreen.week1.done' : 'callScreen.week1.soundsRight')} disabled={busy || !complete} onPress={() => void submit()} />
         <Button label={t('callScreen.week1.changeIt')} variant="ghost" disabled={busy} onPress={() => setChanging(true)} />
       </View>
@@ -253,7 +253,7 @@ export function useWeek1(decision: Schemas['Decision'] | null): Week1 | null {
 }
 
 const styles = StyleSheet.create({
-  dock: { paddingHorizontal: tokens.space.lg, paddingBottom: tokens.space.lg, gap: tokens.space.sm },
+  dock: { paddingHorizontal: tokens.space.lg, paddingTop: tokens.space.md, paddingBottom: tokens.space.lg, gap: tokens.space.sm, borderTopWidth: tokens.border.hairline },
   change: { padding: tokens.space.lg, gap: tokens.space.md },
   group: { gap: tokens.space.sm },
   head: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
