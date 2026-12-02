@@ -459,7 +459,7 @@ describe('what the call changes, and why in a line (K-978 part 2)', () => {
     );
     await show();
     expect(screen.getByText('2 of 3 sessions happened. The plan stays.')).toBeOnTheScreen();
-    expect(screen.getByText('Food and weight wait until day 14.')).toBeOnTheScreen();
+    expect(screen.getByText('Calories hold until day 14 while the scale finds your real maintenance.')).toBeOnTheScreen();
     expect(screen.queryByText(t('decision.ruleShort.energy_floor'))).toBeNull();
   });
 
@@ -507,7 +507,7 @@ describe('what the call changes, and why in a line (K-978 part 2)', () => {
   test('a call without observationDays says nothing of waiting', async () => {
     mockAnswers['/v1/decisions/current'] = ok(calories());
     await show();
-    expect(screen.queryByText(/Food and weight wait/)).toBeNull();
+    expect(screen.queryByText(/Calories hold until day/)).toBeNull();
   });
 
   test("the safety call: its phase change shown, and no way to keep last week's plan", async () => {

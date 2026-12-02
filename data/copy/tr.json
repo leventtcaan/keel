@@ -597,7 +597,7 @@
       "line": "{sessions}, {weighIns}, {pace}",
       "lineCounts": "{sessions}, {weighIns}"
     },
-    "observation": "Beslenme ve kilo {days}. güne kadar bekler.",
+    "observation": "Kalori {days}. güne kadar aynı kalır: tartı bu sürede gerçek bakım kalorini bulur.",
     "week1": {
       "soundsRight": "Uygun görünüyor",
       "done": "Bitti",

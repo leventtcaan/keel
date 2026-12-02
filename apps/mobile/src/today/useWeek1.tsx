@@ -133,8 +133,11 @@ export function useWeek1(decision: Schemas['Decision'] | null): Week1 | null {
     // The day always comes from the server, filled by the program's own generator (POST /v1/program/days), whatever `canAddDay` says
     // (absent on an older server): the server is the one that knows, and its "no" is said here with another try. There is no editor
     // day to fall back to (Evre 7 B1: an empty "No moves yet" day is never offered).
+    // Where the count starts (K-1460): the program's days now, while it has fewer than the call's; once the day is added (or
+    // the program is not read yet) the count stands alone, never a guessed "before".
+    const daysNow = program?.state === 'ready' ? program.value.days.length : null;
     rows = [
-      row('days', t('callScreen.week1.daysLabel'), null, String(call.toDays)),
+      row('days', t('callScreen.week1.daysLabel'), daysNow !== null && daysNow < call.toDays ? String(daysNow) : null, String(call.toDays)),
       row('new', t('callScreen.week1.newDay'), null, day === undefined ? t('callScreen.week1.noDay') : short(day)),
     ];
     submit = async () => {

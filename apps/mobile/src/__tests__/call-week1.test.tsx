@@ -382,6 +382,21 @@ describe('one more day (K-1012): the suggestion comes filled, like the move', ()
     expect(screen.queryByText(w('addInEdit').replace('{day}', 'Saturday'))).toBeNull();
   });
 
+  test('the count says where it starts: the program\'s days now, struck through, then the new count (K-1460)', async () => {
+    mockAnswers['/v1/program'] = ok(threeDays());
+    await show();
+    expect(screen.getByText('3')).toBeOnTheScreen();
+    expect(screen.getByText('4')).toBeOnTheScreen();
+    expect(screen.getByLabelText(t('callScreen.changes.spoken', { what: w('daysLabel'), from: '3', to: '4' }))).toBeOnTheScreen();
+  });
+
+  test('a program already at the new count (the day was added) shows the count alone', async () => {
+    mockAnswers['/v1/program'] = ok({ ...threeDays(), days: [...threeDays().days, { id: 'd', nameKey: 'full_body_a', weekday: 'SUNDAY', exercises: [exercise('d1')] }] });
+    await show();
+    expect(screen.getByText('4')).toBeOnTheScreen();
+    expect(screen.queryByText('3')).toBeNull();
+  });
+
   test('"Sounds right", two days: the suggested weekday to POST /v1/program/days, then "saved" and back to the week; the editor is not opened', async () => {
     await show();
     await press(w('soundsRight'));

@@ -483,7 +483,7 @@
       "line": "{sessions}, {weighIns}, {pace}",
       "lineCounts": "{sessions}, {weighIns}"
     },
-    "observation": "Food and weight wait until day {days}.",
+    "observation": "Calories hold until day {days} while the scale finds your real maintenance.",
     "week1": {
       "soundsRight": "Sounds right",
       "done": "Done",
