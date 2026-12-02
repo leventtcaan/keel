@@ -44,4 +44,9 @@ Levent dinlenme sesini bulamadı: Ayarlar › Training › Rest'in içindeydi. S
    tepe −2 dBFS, ikinci harmonikli. Bildirim de aynı dosyaları kullanır.
 **Cihazda kanıtlanacak:** (a) ekran açık, sessiz mod açık, kulaklıkta müzik: iki ton duyulur, müzik kısılıp geri gelir; (b) ekran kilitli,
 zil modu: bildirim tonu duyulur; (c) ekran kilitli, sessiz mod: ton beklenmez (yalnız titreşim/bildirim) — bu iOS sınırı.
+**Codex incelemesinden:** tonlar çizilen sayaca değil dinlenmenin kendisine bağlı (`useRestTones`, `rest_tone_tick_ms` 250 ms): başka
+hareketin kartı açıkken de çalar; tam saniye değil eşik geçişi (atlanan saniye tonu kaybettirmez), her dinlenmede bir kez, 5 sn'den geç
+olan çalınmaz; ekran dinlenmenin bitişinde serbest kalır (Ready beklenmez; +15 yeni bitiş verirse yeniden sayar). Ton çalamazsa ses oturumu
+kapatılır (müzik kısık kalmaz). Metinler ayrıldı: ekran açıkken sessiz modda da çalar, kilitliyken sessiz modda titrer; bildirim izni
+yoksa yalnız kilitli telefonda ton olmaz (`settings.rest.soundBlockedLocked`).
 

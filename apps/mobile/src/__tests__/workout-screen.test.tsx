@@ -222,6 +222,8 @@ const mockServices = {
   healthWriting: { workoutFinished: jest.fn(async (_workout: unknown) => {}) },
 };
 // The screen kept awake during a rest with the sound on (K-1449).
+const mockTone = { play: jest.fn(async (_kind: string) => {}), inApp: jest.fn(() => true) };
+jest.mock('@/train/restTone', () => ({ restTone: { play: (kind: string) => mockTone.play(kind), inApp: () => mockTone.inApp() } }));
 const mockAwake = { activate: jest.fn(async (_tag?: string) => {}), deactivate: jest.fn(async (_tag?: string) => {}) };
 jest.mock('expo-keep-awake', () => ({
   activateKeepAwakeAsync: (tag?: string) => mockAwake.activate(tag),
@@ -1742,6 +1744,27 @@ describe('the rest sound from the rest (K-1444)', () => {
     expect(mockAwake.activate).toHaveBeenCalledWith('keel-rest');
     await fireEvent.press(screen.getByRole('button', { name: t('workout.rest.readyLabel', { number: 2 }) }));
     expect(mockAwake.deactivate).toHaveBeenCalledWith('keel-rest');
+  });
+
+  test('the tones belong to the rest, played when their moment comes, and the screen sleeps at the end without Ready (Codex review)', async () => {
+    jest.useFakeTimers({ advanceTimers: true });
+    mockRestSound = true;
+    try {
+      await toRest();
+      const end = Date.now() + workoutParams.restSecondsMin * 1000;
+      jest.setSystemTime(end - workoutParams.restWarnSeconds * 1000 + 100);
+      await act(async () => jest.advanceTimersByTime(workoutParams.restToneTickMs));
+      expect(mockTone.play.mock.calls).toEqual([['soon']]);
+      // On another move's card meanwhile: the rest's end tone comes all the same.
+      await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${t('exercises.one_arm_dumbbell_row.name')}, `) }));
+      jest.setSystemTime(end + 100);
+      await act(async () => jest.advanceTimersByTime(workoutParams.restToneTickMs));
+      expect(mockTone.play.mock.calls).toEqual([['soon'], ['end']]);
+      await act(async () => jest.advanceTimersByTime(workoutParams.restToneTickMs));
+      expect(mockAwake.deactivate).toHaveBeenCalledWith('keel-rest');
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   test('with the sound off, the screen is never held awake', async () => {

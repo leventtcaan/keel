@@ -58,6 +58,8 @@ import { minutesSince, runKey } from '@/train/cardioClock';
 import { type HealthCardio, healthSuggestion, healthWindow } from '@/train/cardioFromHealth';
 import { bothHealthConsents } from '@/health/consent';
 import { tonesAllowed } from '@/train/restSound';
+import { restTone } from '@/train/restTone';
+import { useRestTones } from '@/train/useRestTones';
 import { type LiveAction } from '@/train/liveSession';
 import { type SessionNow, SessionLive } from '@/train/SessionLive';
 import { type RestBand, bandFor, recommendedBand } from '@/train/restBand';
@@ -148,14 +150,6 @@ function Session() {
   const restChoice = useRestChoice();
   // With the rest's sound on, the second its first tone plays is felt too (K-1371).
   const soundOn = useRestSound();
-  // With the sound on, the screen stays awake while a rest counts (K-1449, ADR-243 Ek 1): a phone on the bench keeps the app in front,
-  // where it plays the tones itself, in silent mode too and over the music; locked, only the notification's sound is left.
-  const restAwake = soundOn && rest !== null;
-  useEffect(() => {
-    if (!restAwake) return;
-    void activateKeepAwakeAsync(REST_AWAKE).catch(() => undefined);
-    return () => void deactivateKeepAwake(REST_AWAKE).catch(() => undefined);
-  }, [restAwake]);
   const restWarn = soundOn ? workoutParams.restWarnSeconds : null;
   const soundOffer = useRestSoundOffer();
   const [restBand, setRestBand] = useState<RestBand>(recommendedBand);
@@ -199,6 +193,7 @@ function Session() {
     on: soundOn,
     offer: soundOffer,
     blocked: soundOn && soundBlocked,
+    inApp: restTone.inApp(),
     onToggle: (next: boolean) => {
       void services.restSound.offered();
       // The rest this was pressed in, set again once the choice is kept: only while it still runs and has not ended (Codex review).
@@ -217,7 +212,7 @@ function Session() {
       void services.restSound.turnOn().then((answer) => {
         const allowed = tonesAllowed(answer);
         setSoundBlocked(!allowed);
-        announce(t(allowed ? 'workout.rest.soundOnSaid' : 'settings.rest.soundBlocked'));
+        announce(t(allowed ? 'workout.rest.soundOnSaid' : restTone.inApp() ? 'settings.rest.soundBlockedLocked' : 'settings.rest.soundBlocked'));
         again();
       });
     },
@@ -1686,6 +1681,15 @@ function Session() {
   // The rest between two moves (K-1370) as the bar over Next shows it: the activity is then the next move's, with the same clock.
   const betweenMoves = rest !== null && restBefore !== null && betweenShown && !resting && pause.pausedAt === null && discarded === null && !cardioShown && row === null;
   const restEnds = rest === null ? 0 : rest + (restBand.low + restShift) * 1000;
+  // The rest's tones, played by the app while it is in front, whichever card is open (K-1449, ADR-243 Ek 1: in silent mode too, over
+  // the music); with the sound on the screen stays awake until the rest's end, so a phone on the bench keeps the app in front.
+  useRestTones({
+    since: rest,
+    endsAt: restEnds,
+    soundOn,
+    play: (kind) => void restTone.play(kind),
+    awake: (on) => void (on ? activateKeepAwakeAsync(REST_AWAKE) : deactivateKeepAwake(REST_AWAKE)).catch(() => undefined),
+  });
   const beforeAt = restBefore === null ? -1 : entries.findIndex((e) => e.exerciseId === restBefore);
   const beforePlan = beforeAt < 0 ? null : (plans[beforeAt] ?? null);
   const beforeMove = restBefore === null ? undefined : moves.get(restBefore);

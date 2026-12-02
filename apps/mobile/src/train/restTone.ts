@@ -42,20 +42,25 @@ export const restTone = {
   async play(kind: ToneKind): Promise<void> {
     const kit = load();
     if (kit === null) return;
+    let active = false;
+    let done: { remove(): void } | null = null;
     try {
       await kit.setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'duckOthers', shouldPlayInBackground: false, allowsRecording: false });
       await kit.setIsAudioActiveAsync(true);
+      active = true;
       const player = players[kind] ?? (players[kind] = kit.createAudioPlayer(SOURCES[kind]));
       player.volume = 1;
-      const done = player.addListener('playbackStatusUpdate', (status) => {
+      done = player.addListener('playbackStatusUpdate', (status) => {
         if (!status.didJustFinish) return;
-        done.remove();
+        done?.remove();
         void kit.setIsAudioActiveAsync(false).catch(() => undefined);
       });
       await player.seekTo(0);
       player.play();
     } catch {
-      // No tone: the haptics still mark the rest's end.
+      // No tone: the haptics still mark the rest's end. A session made active is given back, or the music would stay low (Codex review).
+      done?.remove();
+      if (active) void kit.setIsAudioActiveAsync(false).catch(() => undefined);
     }
   },
 };

@@ -11,7 +11,6 @@ import { haptics } from '@/train/haptics';
 import { workoutParams } from '@/train/params';
 import { type RestBand, recommendedBand } from '@/train/restBand';
 import { RestTimer } from '@/train/RestTimer';
-import { restTone } from '@/train/restTone';
 
 beforeAll(() => jest.useFakeTimers({ now: new Date(2026, 9, 1, 18, 0, 0) }));
 afterAll(() => jest.useRealTimers());
@@ -179,35 +178,3 @@ describe('the warning second (K-1371)', () => {
   });
 });
 
-// K-1449 (ADR-243 Ek 1; the founder in build 28, music in his earbuds: no sound). With the sound on, the app plays the tones itself
-// at the warning second and at the end; with it off, never.
-describe('the tones played by the app (K-1449)', () => {
-  const warn = workoutParams.restWarnSeconds;
-  const before = () => Date.now() - (workoutParams.restSecondsMin - warn - 1) * 1000;
-
-  test('the first tone at the warning second, the last at the end, each once, with the sound on', async () => {
-    const played = jest.spyOn(restTone, 'play').mockImplementation(async () => undefined);
-    try {
-      await show(before(), undefined, recommendedBand(), warn);
-      expect(played).not.toHaveBeenCalled();
-      await act(async () => jest.advanceTimersByTime(1000));
-      expect(played.mock.calls).toEqual([['soon']]);
-      // A second at a time, as the clock arrives (one long jump would skip the zero the effect reads).
-      for (let second = 0; second < warn + 2; second++) await act(async () => jest.advanceTimersByTime(1000));
-      expect(played.mock.calls).toEqual([['soon'], ['end']]);
-    } finally {
-      played.mockRestore();
-    }
-  });
-
-  test('none with the sound off', async () => {
-    const played = jest.spyOn(restTone, 'play').mockImplementation(async () => undefined);
-    try {
-      await show(before());
-      await act(async () => jest.advanceTimersByTime((warn + 3) * 1000));
-      expect(played).not.toHaveBeenCalled();
-    } finally {
-      played.mockRestore();
-    }
-  });
-});

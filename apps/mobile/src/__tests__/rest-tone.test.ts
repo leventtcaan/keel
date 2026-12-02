@@ -13,7 +13,7 @@ function load(options: { native: boolean }) {
     createAudioPlayer: jest.fn((_source: unknown) => player),
   };
   jest.doMock('@/train/nativeAudio', () => ({ hasNativeAudio: () => options.native }));
-  jest.doMock('expo-audio', () => kit, { virtual: true });
+  jest.doMock('expo-audio', () => kit);
   let tone!: typeof import('@/train/restTone').restTone;
   jest.isolateModules(() => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -56,4 +56,13 @@ test('a refusal of the phone is swallowed', async () => {
   const { tone, kit } = load({ native: true });
   kit.setAudioModeAsync.mockRejectedValueOnce(new Error('session refused'));
   await expect(tone.play('end')).resolves.toBeUndefined();
+});
+
+test('a tone that cannot be played gives the music back and lets its listener go (Codex review)', async () => {
+  const { tone, kit, player } = load({ native: true });
+  player.seekTo.mockRejectedValueOnce(new Error('not ready'));
+  await tone.play('end');
+  expect(kit.setIsAudioActiveAsync).toHaveBeenLastCalledWith(false);
+  const subscription = player.addListener.mock.results[0]?.value as { remove: jest.Mock };
+  expect(subscription.remove).toHaveBeenCalled();
 });

@@ -80,6 +80,14 @@
       "note": "K-1371 (the founder in the gym, 30 Nov 2026: most people train with music in their headphones): with the rest's sound on (Settings > Training > Rest), a short tone this many seconds before the rest's end and another at it, with a haptic at this second (haptics.restWarn). A product choice, not a coaching rule [kaynak yok]: long enough to put the phone down and take the bar."
     },
     {
+      "key": "rest_tone_tick_ms",
+      "value": 250,
+      "unit": "milliseconds",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-243-dinlenme-sesi-seansta.md#Ek 1",
+      "note": "K-1449: how often, while a rest with its sound on counts in front, the app looks whether a tone's moment was crossed (useRestTones). A quarter second: a tone is never more than that late, and no second is skipped."
+    },
+    {
       "key": "undo_banner_ms",
       "value": 5000,
       "unit": "milliseconds",
