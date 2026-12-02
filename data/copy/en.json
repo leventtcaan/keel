@@ -4882,7 +4882,7 @@
       "sex": "Sex, for the energy math",
       "male": "Male",
       "female": "Female",
-      "need": { "height": "Set your height", "weight": "Set your weight", "born": "Set your birth year", "sex": "Pick your sex" },
+      "need": { "height": "Turn the height wheel", "weight": "Turn the weight wheel", "born": "Turn the year wheel", "sex": "Pick your sex" },
       "waist": {
         "centimetres": "Waist, cm (optional)",
         "inches": "Waist, in (optional)",

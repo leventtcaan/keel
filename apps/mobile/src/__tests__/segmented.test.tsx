@@ -36,10 +36,12 @@ function Held({ onChange }: { onChange?: (value: string) => void }) {
 describe.each(['light', 'dark'] as const)('in the %s theme', (scheme) => {
   const p = palettes[scheme];
 
-  test('the chosen segment is filled with the text colour and its words take the background colour; the others sit on the track', async () => {
+  // K1 (ADR-260 #6): the chosen segment was filled with the text colour, a black pill off the palette; it takes the selection's soft
+  // petrol with its ring, as every other choice since ADR-094 (the days picker, the hero).
+  test('the chosen segment takes the soft petrol with its ring and the call ink; the others sit on the track', async () => {
     await renderIn(scheme, <Held />);
-    expect(flat(segment('Light'))).toMatchObject({ backgroundColor: p.text });
-    expect(flat(screen.getByText('Light'))).toMatchObject({ color: p.background });
+    expect(flat(segment('Light'))).toMatchObject({ backgroundColor: p.accentSoft, borderColor: p.accent });
+    expect(flat(screen.getByText('Light'))).toMatchObject({ color: p.accentInk });
     expect(flat(segment('Dark'))).not.toHaveProperty('backgroundColor');
     expect(flat(screen.getByText('Dark'))).toMatchObject({ color: p.text });
   });
