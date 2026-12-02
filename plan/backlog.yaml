@@ -8375,6 +8375,9 @@ tasks:
 
   - id: K-1458
     title: "Kilitli kararda da karar defteri bağlantısı ve hafta ortası satırı"
+
+  - id: K-1459
+    title: "Kalori bütçesi yokken de Yemek'te protein başta"
     milestone: M12
     module: mobile
     type: feature
@@ -8402,3 +8405,10 @@ tasks:
       - "Gözlem satırı kaloriyi ve tartının bakım kalorisini bulmasını söyler, EN/TR (test)"
     tests: ["jest"]
     refs: ["plan/kararlar/ADR-260-yatirimci-cilasi.md"]
+
+    depends_on: [K-1451]
+    why: "1.0.2 ürün çekirdeği (2 Ara, koordinatör): ilk tahminden önce de istenen yük protein"
+    acceptance:
+      - "Bütçe yokken Günlük hedefler'in proteini başa geçer, kalori hedefi uydurulmaz (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-250-yemek-kalorisi-karara-girmez.md"]

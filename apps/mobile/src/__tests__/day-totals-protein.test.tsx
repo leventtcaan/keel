@@ -59,3 +59,19 @@ test('a day with no target to measure against reads as before: what was eaten, n
   expect(screen.queryByText(t('food.totals.reads'))).toBeNull();
   expect(screen.getByTestId('macro-protein')).toBeOnTheScreen();
 });
+
+test('no budget yet, but a protein target (K-1459): protein still leads, on what was eaten; no calorie target is made up', async () => {
+  await render(
+    <ThemeProvider>
+      <DayTotals
+        budget={{ state: 'none' } as never}
+        targets={{ state: 'none' } as never}
+        summary={{ day: '2026-12-02', meals: 1, eaten: { kcal: R(400, 500), proteinG: R(20, 30), carbsG: R(40, 50), fatG: R(10, 12) } } as never}
+        proteinTargetG={150}
+      />
+    </ThemeProvider>,
+  );
+  expect(screen.getByRole('header')).toHaveTextContent(t('food.totals.proteinLeft', { value: '125', unit: t('food.totals.gramsShort') }));
+  expect(screen.getByText(t('food.totals.eaten', { value: '450', unit: t('food.budget.kcalUnit') }))).toBeOnTheScreen();
+  expect(screen.getByText(t('food.totals.reads'))).toBeOnTheScreen();
+});

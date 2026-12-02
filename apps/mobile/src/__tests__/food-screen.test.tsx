@@ -158,6 +158,28 @@ test('no calorie target yet: the budget comes with the first one, and no targets
   expect(screen.queryByTestId('targets')).toBeNull();
 });
 
+test('no calorie target yet, but a protein one from Daily targets (K-1459): protein leads the day', async () => {
+  mockAnswers['/v1/targets'] = ok({ stepsPerDay: 8000, trainingSessionsPerWeek: 3 });
+  mockAnswers['/v1/days/{day}/budget'] = refused(404, 'NOT_FOUND');
+  mockAnswers['/v1/targets/daily'] = ok({ protein: { value: 160, suggested: 160, own: false }, steps: { value: 8000, suggested: 8000, own: false }, bmrKcal: 1800 });
+  await show();
+  expect(screen.getByText(t('food.totals.proteinLeft', { value: '160', unit: t('food.totals.gramsShort') }))).toBeOnTheScreen();
+  expect(screen.getByText(t('food.budget.none'))).toBeOnTheScreen();
+});
+
+test('a day with a budget reads no Daily targets; without one, a Daily targets read that fails is the old card (K-1459)', async () => {
+  await show();
+  expect(mockGET.mock.calls.some(([path]) => path === '/v1/targets/daily')).toBe(false);
+  mockGET.mockClear();
+  mockAnswers['/v1/targets'] = ok({ stepsPerDay: 8000, trainingSessionsPerWeek: 3 });
+  mockAnswers['/v1/days/{day}/budget'] = refused(404, 'NOT_FOUND');
+  mockAnswers['/v1/targets/daily'] = refused(500, 'INTERNAL');
+  await show();
+  expect(mockGET.mock.calls.some(([path]) => path === '/v1/targets/daily')).toBe(true);
+  expect(screen.queryByTestId('protein-lead')).toBeNull();
+  expect(screen.getByText(t('food.budget.none'))).toBeOnTheScreen();
+});
+
 test('without the health data consent: one line and the way to Settings', async () => {
   mockAnswers = { '/v1/days/{day}/budget': refused(403, 'CONSENT_REQUIRED'), '/v1/targets': refused(403, 'CONSENT_REQUIRED') };
   await show();

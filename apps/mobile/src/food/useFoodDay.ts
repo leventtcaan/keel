@@ -20,6 +20,11 @@ export type FoodDay = {
   day: string;
   budget: Loaded<Schemas['DayBudget']>;
   targets: Loaded<Schemas['Targets']>;
+  /**
+   * Today's protein target from Daily targets (K-1459, ADR-250) when the day has no calorie budget yet (before the first estimate):
+   * protein does not wait for calories. Null with a budget (it carries its own), on another day, or when it could not be read.
+   */
+  proteinTarget: number | null;
   /** The day's meals; null behind the health data consent (the server said so). */
   meals: DayMeal[] | null;
   /** Whether the server's list was read: if not, the meals are only the phone's, and "nothing logged" cannot be said. */
@@ -75,6 +80,10 @@ export function useFoodDay(selected: string | null): { today: string; day: strin
         // Only today is a training day to say; a read that fails is no line (K-1217).
         day === today ? trainingToday({ api, workoutRecords: workouts }, new Date()).catch(() => null) : Promise.resolve(null),
       ]);
+      // No budget yet (no calorie number to start from): the day's protein target is Daily targets' own, which is always there.
+      // Read after the others, only then: one more round trip for the few without a budget, none for everyone else.
+      const daily = budget.state === 'none' && day === today ? await load(() => api.GET('/v1/targets/daily')) : null;
+      const proteinTarget = daily !== null && daily.state === 'ready' ? daily.value.protein.value : null;
       const suggestions = suggested !== null && suggested.state === 'ready' ? suggested.value : [];
       const summaries = days.state === 'ready' ? days.value.filter((entry) => entry.meals > 0) : [];
       // A dot means the day has a meal: the strip's read says so for every day, the day shown is told by the list the page shows.
@@ -84,7 +93,7 @@ export function useFoodDay(selected: string | null): { today: string; day: strin
       const logged = history.state === 'ready' ? history.value : [];
       const slots = usedSlots(logged, shownSlots);
       const patternDays = new Set(logged.map((meal) => localDay(new Date(meal.eatenAt)))).size;
-      if (shown.state === 'consent') return { day, budget, targets, meals: null, mealsRead: false, offers: [], suggestions: [], summary, loggedDays, summaries, slots, patternDays, training };
+      if (shown.state === 'consent') return { day, budget, targets, proteinTarget, meals: null, mealsRead: false, offers: [], suggestions: [], summary, loggedDays, summaries, slots, patternDays, training };
       const mealsRead = shown.state === 'ready';
       const meals = dayMeals(mealsRead ? shown.value : null, local, day);
       if (mealsRead) {
@@ -93,7 +102,7 @@ export function useFoodDay(selected: string | null): { today: string; day: strin
       }
       // Without the day's list a slot already logged could be offered again.
       const offers = mealsRead && before.state === 'ready' ? repeatOffers(before.value, meals) : [];
-      return { day, budget, targets, meals, mealsRead, offers, suggestions, summary, loggedDays, summaries, slots, patternDays, training };
+      return { day, budget, targets, proteinTarget, meals, mealsRead, offers, suggestions, summary, loggedDays, summaries, slots, patternDays, training };
     },
     [api, selected],
   );
