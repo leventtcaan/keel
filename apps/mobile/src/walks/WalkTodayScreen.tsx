@@ -16,29 +16,21 @@ import { tokens } from '@/theme/tokens';
 import { useReadOnFocus } from '@/today/useReadOnFocus';
 
 import { walkParams as W } from './params';
-import type { Place } from './places';
 import { stepsPerKm, type WalkOption, walkOptions } from './suggest';
 import { readTodaySteps, stepsLeft } from './todaySteps';
 const num = (n: number) => formatNumber(Math.round(n));
 
-/** The two places of a walk kept from the map, when both are still kept; a typed walk has none. */
-function endsOf(option: Pick<WalkOption, 'route'>, places: Place[]): [Place, Place] | null {
-  const from = places.find((p) => p.id === option.route.from);
-  const to = places.find((p) => p.id === option.route.to);
-  return from === undefined || to === undefined ? null : [from, to];
-}
 
 /**
  * Today's walk (K-1251, ADR-094 Ek 6, direction A: a page of its own): the steps left today (the engine's target less Apple Health's
  * count, U1) with the coral bar and the minutes; and which of the user's walks covers it, the one K-1216's suggestion picks marked. A walk
- * that does not cover it is not said short (U7). The map left the product (ADR-254 #1: it adds nothing to a call); a walk kept from it
- * keeps its places' names. Opened from This week's walk line and from the cardio sheet.
+ * that does not cover it is not said short (U7). The map left the product (ADR-254 #1: it adds nothing to a call); a walk once kept from it
+ * keeps the name it was saved with. Opened from This week's walk line and from the cardio sheet.
  */
 export function WalkTodayScreen() {
-  const { api, syncHealth, walks, places: placeStore, report } = useAppServices();
+  const { api, syncHealth, walks, report } = useAppServices();
   const { color } = useTheme();
   const routes = useSyncExternalStore(walks.subscribe, walks.current);
-  const places = useSyncExternalStore(placeStore.subscribe, placeStore.current);
   const { data } = useReadOnFocus(
     useCallback(() => readTodaySteps({ api, syncHealth, report }), [api, syncHealth, report]),
   );
@@ -66,8 +58,7 @@ export function WalkTodayScreen() {
   }
 
   const rows = options.map((option) => {
-    const ends = endsOf(option, places);
-    const name = ends === null ? option.route.name : t('walkMap.routeName', { from: ends[0].name, to: ends[1].name });
+    const name = option.route.name;
     const values = { name, steps: num(option.roundTripSteps), minutes: option.minutes };
     return (
       <ListRow

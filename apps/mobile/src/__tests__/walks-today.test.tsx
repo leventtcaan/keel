@@ -1,14 +1,11 @@
 /**
- * Today's walk (K-1251, ADR-094 Ek 6): the steps left, the map of the walk that covers them and which walk covers it, on a page of its own,
- * opened from This week's walk line and from the cardio sheet. The map is the paid part (Levent, 27 Nov: option 1): without a subscription a
- * lock card and "See plans" stand in its place; the steps, the minutes and the walks stay free. A subscription that cannot be read is not a lock.
+ * Today's walk (K-1251, ADR-094 Ek 6): the steps left and which walk covers them, on a page of its own, opened from This week's walk line
+ * and from the cardio sheet. The walk map left the app (ADR-254 Ek 1); a walk once kept from it keeps the name it was saved with.
  */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { t } from '@/copy';
 import { ThemeProvider } from '@/theme/theme';
-import { PaidWalkMapScreen } from '@/walks/PaidWalkMap';
-import { createPlaces } from '@/walks/places';
 import { createWalks } from '@/walks/store';
 import { walkOptions } from '@/walks/suggest';
 import { WalkTodayScreen } from '@/walks/WalkTodayScreen';
@@ -27,13 +24,6 @@ jest.mock('expo-router', () => ({
     }, [effect]);
   },
 }));
-jest.mock('react-native-maps', () => {
-  const { View } = require('react-native');
-  const MapView = ({ children }: { children: unknown }) => <View testID="map">{children as never}</View>;
-  const Marker = ({ testID, title, children }: { testID?: string; title?: string; children?: unknown }) => <View testID={testID ?? `marker-${title ?? 'draft'}`}>{children as never}</View>;
-  const Polyline = () => <View testID="polyline" />;
-  return { __esModule: true, default: MapView, Marker, Polyline };
-});
 
 let mockServices: Record<string, unknown>;
 jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices, useUnits: () => 'METRIC' }));
@@ -51,13 +41,10 @@ const answer = (data: unknown) => ({ data, response: { status: 200 } });
 
 async function services() {
   const kv = memoryKv();
-  const places = await createPlaces({ kv });
   const walks = await createWalks({ kv });
   return {
     report: jest.fn(),
-    places,
     walks,
-    geo: { find: jest.fn(), walk },
     syncHealth: async () => ({ stepsToday }),
     api: {
       GET: async (path: string) => {
@@ -83,13 +70,10 @@ beforeEach(async () => {
   mockServices = await services();
 });
 
-/** The two places and the walk between them, as the map screen keeps them; and a walk typed in km. */
+/** A walk once kept from the map (it knows two place ids, the places themselves are gone), and a walk typed in km. */
 async function keepWalks() {
-  const places = mockServices.places as Awaited<ReturnType<typeof createPlaces>>;
   const walks = mockServices.walks as Awaited<ReturnType<typeof createWalks>>;
-  const home = await places.add({ name: 'Campus', lat: 36.89, lng: 30.65 });
-  const gym = await places.add({ name: 'Gym', lat: 36.9, lng: 30.67 });
-  await walks.add({ name: 'Gym', km: 3.165, from: home.id, to: gym.id });
+  await walks.add({ name: 'Gym', km: 3.165, from: 'p1', to: 'p2' });
   await walks.add({ name: 'Market', km: 0.6 });
 }
 
@@ -131,7 +115,7 @@ describe("today's walk", () => {
     expect(screen.getByText('4,200 of 10,000 · about 53 min of walking')).toBeTruthy();
     expect(screen.getByRole('progressbar').props.accessibilityValue).toMatchObject({ now: 42 });
     expect(screen.getByText('Which walk covers it')).toBeTruthy();
-    expect(screen.getByLabelText('Campus to Gym covers today’s steps: 8,476 steps there and back, about 77 minutes.')).toBeTruthy();
+    expect(screen.getByLabelText('Gym covers today’s steps: 8,476 steps there and back, about 77 minutes.')).toBeTruthy();
     expect(screen.getByLabelText('Market: 1,607 steps there and back, about 15 minutes.')).toBeTruthy();
     expect(screen.getAllByText('Covers it')).toHaveLength(1);
     expect(screen.queryByText(/short|missing|4,193/)).toBeNull();
@@ -168,28 +152,5 @@ describe("today's walk", () => {
     expect(screen.getByText('No walks yet. Add the ones you really take.')).toBeTruthy();
     await fireEvent.press(screen.getByText('Add or change walks'));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/settings-detail', params: { part: 'walks' } });
-  });
-});
-
-describe('the walk map screen is the paid part too', () => {
-  const openMap = async () => {
-    await render(
-      <ThemeProvider scheme="light">
-        <PaidWalkMapScreen />
-      </ThemeProvider>,
-    );
-    await act(async () => {});
-  };
-  test('without a subscription, the lock and no map', async () => {
-    subscription = { appUserId: 'u', active: false };
-    await openMap();
-    expect(screen.getByText('Walk map')).toBeTruthy();
-    expect(screen.getByText('The map and routes come with a subscription.')).toBeTruthy();
-    expect(screen.queryByTestId('map')).toBeNull();
-  });
-  test('with one, the map screen', async () => {
-    await openMap();
-    expect(screen.getByTestId('map')).toBeTruthy();
-    expect(screen.getByLabelText('Search an address or a place')).toBeTruthy();
   });
 });
