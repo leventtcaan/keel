@@ -373,7 +373,7 @@ class DecisionService {
         }
         LocalDate windowFrom = today.minusDays(p.wholeNumber(ParameterKey.DECISION_WINDOW_DAYS) - 1L);
         List<WeighIn> withHistory = measurements.dailyWeightsWithHistory(account, evaluationFrom, today, windowFrom, today.plusDays(1));
-        // The scale's history, Levent's word: only a window the imported weigh-ins fill in. The app's own weigh-ins alone (a first call
+        // The scale's history (ADR-053 Ek 1): only a window the imported weigh-ins fill in. The app's own weigh-ins alone (a first call
         // made weeks late) keep the observation, as before.
         if (withHistory.size() == measurements.dailyWeights(account, evaluationFrom, today).size()) {
             return Optional.empty();
