@@ -147,9 +147,12 @@ class DecisionService {
             boolean safetyHold, Optional<DeclaredContext> declared, OptionalInt waistSpanDays, Optional<FirstWeekAdjustment.Week> firstWeek,
             Optional<LocalDate> historyStart, boolean beforeFirstCall) {
 
-        /** The same week read as of {@code day}: the engine run for the next check-in on the data there is now (K-1453). */
-        Week on(LocalDate day) {
-            return new Week(profile, day, weekOf, sex, parameters, body, weights, dataSays, fatEstimate, fatForEnergy, safetyHold, declared,
+        /**
+         * The same week read as of {@code day}, with the state declared in that day's own seven days: the engine run for the next
+         * check-in on the data there is now (K-1453).
+         */
+        Week on(LocalDate day, Optional<DeclaredContext> declaredThen) {
+            return new Week(profile, day, weekOf, sex, parameters, body, weights, dataSays, fatEstimate, fatForEnergy, safetyHold, declaredThen,
                     waistSpanDays, firstWeek, historyStart, beforeFirstCall);
         }
 
@@ -1066,10 +1069,14 @@ class DecisionService {
         }
         Week now = week(account);
         LocalDate on = nextCallOn(account, now.profile(), now.today()).filter(day -> !day.isBefore(now.today())).orElse(now.today());
-        Week then = now.on(on);
+        // As the check-in of that day reads them: its seven days' declared state, its training windows (the logs end today either way).
+        Week then = now.on(on, states.latest(account, on.minusDays(DAYS_PER_WEEK - 1L), on));
         CallStore.Plan inForce = withEstimate(plan.get(), then);
-        CheckIn dataSays = TrainingTrend.withLog(dataSays(then, counted(account, then, inForce).count()), trainingLog(account, now));
-        Decision call = DecisionPipeline.decide(snapshot(then, inForce, dataSays, false, false, training(account, now)), then.parameters());
+        if (inForce.planStart().isAfter(on)) {
+            return Optional.empty(); // a plan that starts later on the user's calendar now (a time zone moved west): nothing to say yet
+        }
+        CheckIn dataSays = TrainingTrend.withLog(dataSays(then, counted(account, then, inForce).count()), trainingLog(account, then));
+        Decision call = DecisionPipeline.decide(snapshot(then, inForce, dataSays, false, false, training(account, then)), then.parameters());
         return Optional.of(Readiness.of(call, on));
     }
 

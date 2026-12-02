@@ -426,6 +426,7 @@
       }
     },
     "readiness": {
+      "weeks": "{day} kararı önceki haftaları da okur ve biri eksik kaldı: kararlar {date} itibarıyla.",
       "ready": "{day} kararının okuduğu her şey tamam.",
       "observing": "{date} tarihine dek gerçek bakım kalorin izleniyor. Yemek kararları o gün başlar.",
       "window": "{day} kararı planın tam penceresini bekliyor: kararlar {date} itibarıyla.",

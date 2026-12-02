@@ -28,7 +28,9 @@ export function readinessLine(readiness: Readiness | undefined, weighInsEnough =
   const day = callDayName(readiness.callOn);
   if (readiness.ready) return weighInsEnough ? t('thisWeek.readiness.ready', { day }) : null;
   const rule = readiness.waitingOn;
-  if (rule === undefined || rule === 'data_insufficient') return null;
+  if (rule === undefined) return null;
+  // Weigh-ins short this week is the counter's to say; short in an earlier week of the window, with this one full, is this line's.
+  if (rule === 'data_insufficient') return weighInsEnough && readiness.from !== undefined ? t('thisWeek.readiness.weeks', { day, date: weekdayDate(readiness.from) }) : null;
   const date = readiness.from === undefined ? '' : weekdayDate(readiness.from);
   const own = OWN_WORDS[rule];
   if (own !== undefined) return t(own, { day, date });

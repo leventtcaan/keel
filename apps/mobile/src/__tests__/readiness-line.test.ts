@@ -32,7 +32,13 @@ test('ready but the counter still asks for mornings: no "everything is in" again
   expect(readinessLine({ callOn: MONDAY, ready: false, waitingOn: 'observing', from: MONDAY }, false)).not.toBeNull();
 });
 
-test('weigh-ins short is the counter to say; no readiness is no line', () => {
-  expect(readinessLine({ callOn: MONDAY, ready: false, waitingOn: 'data_insufficient', from: MONDAY })).toBeNull();
+test('weigh-ins short this week is the counter to say; an earlier short week with this one full is said here', () => {
+  expect(readinessLine({ callOn: MONDAY, ready: false, waitingOn: 'data_insufficient', from: '2026-12-14' }, false)).toBeNull();
+  expect(readinessLine({ callOn: MONDAY, ready: false, waitingOn: 'data_insufficient', from: '2026-12-14' }, true)).toBe(
+    t('thisWeek.readiness.weeks', { day, date: weekdayDate('2026-12-14') }),
+  );
+});
+
+test('no readiness is no line', () => {
   expect(readinessLine(undefined)).toBeNull();
 });

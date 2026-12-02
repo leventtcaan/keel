@@ -322,6 +322,7 @@
       }
     },
     "readiness": {
+      "weeks": "{day}'s call reads earlier weeks too, and one was short: calls from {date}.",
       "ready": "Everything {day}'s call reads is in.",
       "observing": "Watching your real maintenance until {date}. Food calls start then.",
       "window": "{day}'s call waits for the plan's full window: calls from {date}.",

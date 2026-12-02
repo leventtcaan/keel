@@ -19,6 +19,11 @@ gerekiyorsa: "A waist measurement lets Monday's call lower calories." Hiçbir g�
    kendi başlığıyla ("Monday's call will wait: Give the new target time to work."). Renk ve suçlama yok (U7).
 5. Yeni eşik yok: hepsi motorun kendi kuralları (U14); LLM yok (U1).
 
+## Codex incelemesinden
+Uygulandı: beyan edilen durum ve antrenman pencereleri sonraki check-in gününe göre okunur; bu hafta dolu ama pencerenin önceki bir
+haftası eksikse satır onu söyler ("one was short: calls from …"); plan ileri bir günde başlıyorsa (saat dilimi) satır yok, `/v1/consistency`
+bozulmaz. Açık (küçük): kilitli karar kartında satır yok.
+
 ## Neden, Ö-7 ile gerilim
 Karar haftada bir kalır (pencere gürültüsü, J1 D1). "Bugün bitseydi" önizlemesi (BOSLUKLAR b-3) kişiyi ara okumaya göre davranmaya iter;
 bu yüzden yalnız "veri yeterli mi" söylenir. Yorum seyrek, durum görünür.
