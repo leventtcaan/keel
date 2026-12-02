@@ -23,6 +23,11 @@ eğilimi yerinde. Güç grafiği ve kas haritası "Strength and muscles" dokunu�
 4. **Güç en çok `strength_lifts_shown` (3) hareket:** programın sırasıyla ilk üçü.
 5. Renk: yolunda petrol işareti, henüz değil boş daire, bilinmeyen eksi; kırmızı yok.
 
+## Codex incelemesinden
+Uygulandı: kilo, pencerenin ilk ve son haftasının trendi, kararın okuduğu tartılarla (ilk kararın geçmişi dahil); kesimde kayıp tavanını
+(G2 K-17, H3 Ç1) aşan düşüş "yolunda" sayılmaz; geçen tam hafta rekordan ayrı okunur (ilk karardan önceki hafta da); güç kartı gösterilen üç
+hareketten seçilir; metinler eşiğin söylediğini söyler ("on plan", "not read"); büyük yazıda düğme etiketi satır kırar.
+
 ## Doğrulama
 `ProgressSignalsTests` (kesim 3/4, kazanım ve düşen güç, bilinmeyen sayılmaz, beyan edilen hafta), telefonda `progress-signals.test.tsx`.
 Simülatör kareleri `1.0.2/urun-cekirdegi/5-gelisim/`.

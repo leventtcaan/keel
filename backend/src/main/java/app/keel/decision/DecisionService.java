@@ -1087,11 +1087,24 @@ class DecisionService {
      */
     private ProgressSignals signals(AccountId account, Week week, CallStore.Plan plan, WeekLogs.Now now) {
         Parameters p = week.parameters();
-        LocalDate since = week.today().minusDays(p.wholeNumber(ParameterKey.DECISION_WINDOW_DAYS) - 1L);
+        int windowDays = p.wholeNumber(ParameterKey.DECISION_WINDOW_DAYS);
         int trend = p.wholeNumber(ParameterKey.TREND_DISPLAY_DAYS);
-        WeightSeries window = new WeightSeries(measurements.dailyWeights(account, since.minusDays(trend - 1L), week.today()));
-        Optional<WeekTally> lastWeek = now.weeksOver().isEmpty() ? Optional.empty() : Optional.of(now.weeksOver().getLast());
-        return ProgressSignals.of(plan.phase(), WeightChange.of(window, since, week.today(), p), trainingLog(account, week).training(), lastWeek,
+        // The window's first week against its last, on the weigh-ins the call reads (the history a first call started on included, ADR-053 Ek 1).
+        LocalDate firstWeekEnd = week.today().minusDays(windowDays - trend);
+        WeightSeries weights = new WeightSeries(week.weights());
+        Optional<WeightChange.Change> change = WeightChange.of(weights, firstWeekEnd, week.today(), p);
+        // Down faster than the weekly loss cap (G2 K-17, H3 Ç1: min(cap kg, cap % of the trend weight)) is not on track, whatever its direction.
+        boolean tooFast = change.filter(c -> c.direction() == WeightChange.Direction.DOWN).flatMap(c -> WeightTrend.at(weights, week.today(), trend)
+                .map(kg -> c.kg().abs().divide(BigDecimal.valueOf((windowDays - trend) / (double) DAYS_PER_WEEK), java.math.MathContext.DECIMAL64)
+                        .compareTo(BigDecimal.valueOf(p.number(ParameterKey.WEEKLY_LOSS_CAP_KG))
+                                .min(kg.multiply(BigDecimal.valueOf(p.number(ParameterKey.WEEKLY_LOSS_CAP_PCT_BODYWEIGHT))))) > 0))
+                .orElse(false);
+        // Last whole calendar week, read on its own (the record starts at the first call; a week before it still has its logs).
+        LocalDate lastMonday = week.today().with(java.time.temporal.TemporalAdjusters.previousOrSame(Consistency.WEEK_STARTS_ON)).minusWeeks(1);
+        List<WeekTally> over = logs.consistency(account, week.profile(), week.today(), plan, lastMonday, bodyweight(account, week), week.body().ageYears(), p)
+                .weeksOver();
+        Optional<WeekTally> lastWeek = over.isEmpty() ? Optional.empty() : Optional.of(over.getLast());
+        return ProgressSignals.of(plan.phase(), change, tooFast, trainingLog(account, week).training(), lastWeek,
                 BigDecimal.valueOf(p.number(ParameterKey.ON_TRACK_MIN_RATIO)));
     }
 

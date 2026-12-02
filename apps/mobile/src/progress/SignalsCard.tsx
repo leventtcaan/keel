@@ -58,7 +58,7 @@ export function SignalsCard({ signals, open, onToggle }: { signals: Signals; ope
         accessibilityState={{ expanded: open }}
         onPress={onToggle}
         style={({ pressed }) => [styles.more, pressed && styles.dim]}>
-        <Text style={[styles.moreText, { color: color.accent }]}>{toggleLabel}</Text>
+        <Text style={[styles.moreText, styles.shrink, { color: color.accent }]}>{toggleLabel}</Text>
         <SymbolView name={open ? 'chevron.up' : 'chevron.down'} size={tokens.type.bodySmall} tintColor={color.accent} />
       </Pressable>
     </Card>
@@ -73,5 +73,7 @@ const styles = StyleSheet.create({
   words: { fontSize: tokens.type.bodySmall },
   more: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.xs, minHeight: tokens.size.touch },
   moreText: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
+  // The largest text sizes: the label wraps, the chevron keeps its place inside the touch target.
+  shrink: { flexShrink: 1 },
   dim: { opacity: tokens.opacity.dim },
 });

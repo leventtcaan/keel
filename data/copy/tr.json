@@ -6201,15 +6201,15 @@
       },
       "training": {
         "name": "Antrenman",
-        "ON_TRACK": "Geçen haftanın seansları tamam",
+        "ON_TRACK": "Geçen haftanın seansları plana uygun",
         "NOT_YET": "Geçen haftanın seansları planın gerisinde",
-        "UNKNOWN": "Geçen hafta planlı seans yoktu"
+        "UNKNOWN": "Geçen hafta okunmadı"
       },
       "nutrition": {
         "name": "Protein ve adım",
         "ON_TRACK": "Geçen haftanın günleri yolunda",
         "NOT_YET": "Geçen haftanın günleri planın gerisinde",
-        "UNKNOWN": "Henüz sayılacak bir şey yok"
+        "UNKNOWN": "Geçen hafta okunmadı"
       }
     },
     "calls": {

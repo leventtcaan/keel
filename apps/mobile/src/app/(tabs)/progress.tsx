@@ -66,14 +66,19 @@ export default function ProgressScreen() {
 
   let body = null;
   if (data !== null) {
-    const { progress, figure } = data;
+    const { progress: read, figure } = data;
+    // At most strength_lifts_shown of the program's lifts (K-1454, ADR-253), the main ones in the program's order: the strength part is
+    // chosen on the lifts it shows.
+    const progress =
+      read.training.state === 'ready'
+        ? { ...read, training: { ...read.training, value: { ...read.training.value, lifts: read.training.value.lifts.slice(0, progressParams.strengthLiftsShown) } } }
+        : read;
     const phase = phaseOf(progress);
     const hero = heroOf(progress, units);
     const strength = strengthOf(progress);
     const weight = weightOf(progress);
     const calls = callsOf(progress);
-    // At most strength_lifts_shown of the program's lifts (K-1454, ADR-253): the main ones, in the program's order.
-    const lifts = progress.training.state === 'ready' ? progress.training.value.lifts.slice(0, progressParams.strengthLiftsShown) : [];
+    const lifts = progress.training.state === 'ready' ? progress.training.value.lifts : [];
     const signals = progress.consistency.state === 'ready' ? progress.consistency.value.signals : undefined;
     const muscles = progress.training.state === 'ready' ? progress.training.value.muscles : [];
     const failed = [progress.training, progress.consistency, progress.summary, progress.calls, progress.trend].some((part) => part?.state === 'failed');

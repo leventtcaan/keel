@@ -5941,15 +5941,15 @@
       },
       "training": {
         "name": "Training",
-        "ON_TRACK": "Last week's sessions done",
+        "ON_TRACK": "Last week's sessions on plan",
         "NOT_YET": "Last week's sessions short of the plan",
-        "UNKNOWN": "No sessions planned last week"
+        "UNKNOWN": "Last week not read"
       },
       "nutrition": {
         "name": "Protein and steps",
         "ON_TRACK": "Last week's days on track",
         "NOT_YET": "Last week's days short of the plan",
-        "UNKNOWN": "Nothing to count yet"
+        "UNKNOWN": "Last week not read"
       }
     },
     "calls": {

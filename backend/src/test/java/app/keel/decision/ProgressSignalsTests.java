@@ -21,7 +21,7 @@ class ProgressSignalsTests {
 
     @Test
     void aCutGoingDownLiftsHoldingSessionsDoneAndHalfTheFoodDaysIsThreeOfFour() {
-        ProgressSignals signals = ProgressSignals.of(Phase.CUT, Optional.of(new WeightChange.Change(new BigDecimal("-0.8"), WeightChange.Direction.DOWN)),
+        ProgressSignals signals = ProgressSignals.of(Phase.CUT, Optional.of(new WeightChange.Change(new BigDecimal("-0.8"), WeightChange.Direction.DOWN)), false,
                 CheckIn.Training.STABLE, Optional.of(week(3, 3, 7, 4, 7, 3)), ON_TRACK);
 
         assertThat(states(signals)).containsExactly("ON_TRACK", "ON_TRACK", "ON_TRACK", "NOT_YET");
@@ -30,7 +30,7 @@ class ProgressSignalsTests {
 
     @Test
     void aBulkNeedsTheScaleGoingUpAndDecliningLiftsAreNotYet() {
-        ProgressSignals signals = ProgressSignals.of(Phase.BULK, Optional.of(new WeightChange.Change(new BigDecimal("-0.3"), WeightChange.Direction.DOWN)),
+        ProgressSignals signals = ProgressSignals.of(Phase.BULK, Optional.of(new WeightChange.Change(new BigDecimal("-0.3"), WeightChange.Direction.DOWN)), false,
                 CheckIn.Training.DECLINING, Optional.empty(), ON_TRACK);
 
         assertThat(states(signals)).containsExactly("NOT_YET", "NOT_YET", "UNKNOWN", "UNKNOWN");
@@ -38,8 +38,16 @@ class ProgressSignalsTests {
     }
 
     @Test
+    void aCutFasterThanTheLossCapIsNotOnTrack() {
+        ProgressSignals signals = ProgressSignals.of(Phase.CUT, Optional.of(new WeightChange.Change(new BigDecimal("-3.0"), WeightChange.Direction.DOWN)), true,
+                CheckIn.Training.STABLE, Optional.empty(), ON_TRACK);
+
+        assertThat(states(signals).getFirst()).isEqualTo("NOT_YET");
+    }
+
+    @Test
     void nothingToReadIsUnknownAndNotCounted() {
-        ProgressSignals signals = ProgressSignals.of(Phase.CUT, Optional.empty(), CheckIn.Training.UNKNOWN,
+        ProgressSignals signals = ProgressSignals.of(Phase.CUT, Optional.empty(), false, CheckIn.Training.UNKNOWN,
                 Optional.of(week(0, 0, 0, 0, 0, 0)), ON_TRACK);
 
         assertThat(states(signals)).containsOnly("UNKNOWN");
@@ -49,7 +57,7 @@ class ProgressSignalsTests {
     @Test
     void aPausedWeekSaysNothingOfTrainingOrFood() {
         WeekTally paused = new WeekTally(MONDAY, new ActionTally(3, 0), new ActionTally(7, 0), new ActionTally(7, 0), new ActionTally(4, 0), true);
-        ProgressSignals signals = ProgressSignals.of(Phase.CUT, Optional.empty(), CheckIn.Training.UNKNOWN, Optional.of(paused), ON_TRACK);
+        ProgressSignals signals = ProgressSignals.of(Phase.CUT, Optional.empty(), false, CheckIn.Training.UNKNOWN, Optional.of(paused), ON_TRACK);
 
         assertThat(states(signals).subList(2, 4)).containsOnly("UNKNOWN");
     }

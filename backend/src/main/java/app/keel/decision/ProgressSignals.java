@@ -14,7 +14,8 @@ import java.util.Optional;
  * Progress in four signals (K-1454, ADR-253): how many are on track, each from a rule that already has its source; no score out of ten
  * (ADR-253: equal weights would be a choice of their own, U14), no sleep or HRV (not read, ADR-098 #4).
  * <ul>
- *   <li><b>weight</b>: the trend over the decision window moves the way the phase asks (a cut down, a bulk up; G2 K-17);</li>
+ *   <li><b>weight</b>: the trend over the decision window moves the way the phase asks (a cut down, a bulk up), a cut no faster than the
+ *       weekly loss cap (G2 K-17);</li>
  *   <li><b>strength</b>: the set log reads the compound lifts improving or holding (H3 B15, G2's tree); declining is not on track;</li>
  *   <li><b>training</b>: last whole week's sessions done over planned at on_track_min_ratio (G2 K-60);</li>
  *   <li><b>nutrition</b>: last whole week's protein and step days done over planned at the same ratio (ADR-020 L-6).</li>
@@ -29,10 +30,12 @@ record ProgressSignals(List<Signal> signals) {
     record Signal(String kind, State state) {
     }
 
-    static ProgressSignals of(Phase phase, Optional<WeightChange.Change> windowChange, CheckIn.Training strength, Optional<WeekTally> lastWeek,
-            BigDecimal onTrack) {
+    /** {@code tooFast}: down faster than the weekly loss cap (G2 K-17): never on track. */
+    static ProgressSignals of(Phase phase, Optional<WeightChange.Change> windowChange, boolean tooFast, CheckIn.Training strength,
+            Optional<WeekTally> lastWeek, BigDecimal onTrack) {
         List<Signal> signals = new ArrayList<>();
-        signals.add(new Signal("weight", windowChange.map(change -> towardThePhase(phase, change) ? State.ON_TRACK : State.NOT_YET).orElse(State.UNKNOWN)));
+        signals.add(new Signal("weight", windowChange.map(change -> towardThePhase(phase, change) && !tooFast ? State.ON_TRACK : State.NOT_YET)
+                .orElse(State.UNKNOWN)));
         signals.add(new Signal("strength", switch (strength) {
             case IMPROVING, STABLE -> State.ON_TRACK;
             case DECLINING -> State.NOT_YET;
