@@ -21,6 +21,7 @@ import { labelKey } from './today';
 import { WeighInCounter } from './WeighInCounter';
 import { type Hero as HeroFace, daysBetween, weekdayOf } from './week';
 import { counterOf } from './weighInWeek';
+import { readinessLine } from './readiness';
 import { openDetail } from '@/settings/detail';
 
 type Schemas = components['schemas'];
@@ -167,6 +168,14 @@ export function Hero({ hero, today, weighIns = null, onChanged }: Props) {
       const problem = failed?.read === decision ? <ProblemText style={[styles.meta, { color: color.decisionMuted }]}>{t(failed.key)}</ProblemText> : null;
       // The week's weigh-ins while no call has read the scale (ADR-089 Ek 1): under the control, with a button of its own.
       const weighIns = hero.weighInWeek === undefined ? null : <WeighInCounter week={hero.weighInWeek} today={today} />;
+      // Where the next call stands, every day (K-1453, ADR-252): one line under the counter, never what the call would say.
+      const standing = readinessLine(hero.readiness, hero.weighInWeek === undefined || counterOf(hero.weighInWeek, today).state === 'enough');
+      const readyLine =
+        standing === null ? null : (
+          <Text testID="readiness" style={[styles.meta, { color: color.decisionMuted }]}>
+            {standing}
+          </Text>
+        );
       return (
         <DecisionBlock
           testID="hero"
@@ -179,11 +188,12 @@ export function Hero({ hero, today, weighIns = null, onChanged }: Props) {
           pressLabel={`${t(labelKey(decision.copyKey))}. ${said}`}
           pressHint={t('thisWeek.hero.openCall')}
           footer={
-            off || weighIns !== null ? (
+            off || weighIns !== null || readyLine !== null ? (
               <>
                 {off ? foot(t(pending ? 'thisWeek.hero.pending' : 'thisWeek.hero.notAppliedShort'), use) : null}
                 {off ? problem : null}
                 {weighIns}
+                {readyLine}
               </>
             ) : undefined
           }>

@@ -5456,6 +5456,26 @@ components:
           description: The last day, on the user's calendar. Not with `days`.
 
     # ── decision (the engine's Decision, field for field — ContractTests) ────────────────────────────────────
+    Readiness:
+      type: object
+      required: [callOn, ready]
+      description: |
+        In GET /v1/consistency, after the first call (K-1453, ADR-252): the engine run as of the next check-in day on the data there is now,
+        with no answer yet. Only whether the call waits and on what; never the call it would make (U2). A "not yet" for an answer the
+        check-in asks itself (training, recovery, adherence, the cycle) is ready.
+      properties:
+        callOn:
+          type: string
+          format: date
+        ready:
+          type: boolean
+        waitingOn:
+          type: string
+          description: The rule of the "not yet" (decision.no_decision_yet.<rule>); present only when not ready.
+        from:
+          type: string
+          format: date
+          description: The day that "not yet" names; present only when not ready.
     Consistency:
       type: object
       required: [weekOf, training, protein, steps, weighIns, planned, done, record, weeks]
@@ -5492,6 +5512,8 @@ components:
           $ref: "#/components/schemas/WeightChange"
         weighInWeek:
           $ref: "#/components/schemas/WeighInWeek"
+        readiness:
+          $ref: "#/components/schemas/Readiness"
         record:
           type: object
           required: [onTrackWeeks, countedWeeks, currentRun, forgivenWeeks]

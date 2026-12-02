@@ -8281,3 +8281,19 @@ tasks:
       - "Telefon her okumada son 28 günü IMPORT olarak getirir (test)"
     tests: ["gradle", "jest"]
     refs: ["plan/kararlar/ADR-053-gecmis-ice-aktarma.md"]
+
+  - id: K-1453
+    title: "Bu hafta'da her gün tek satır: sonraki karar hazır mı, ne bekliyor"
+    milestone: M12
+    module: decision
+    type: feature
+    size: S
+    status: done
+    depends_on: []
+    why: "1.0.2 ürün çekirdeği (2 Ara, Levent): hafta içinde motorun durumu görünsün, karar değil"
+    acceptance:
+      - "GET /v1/consistency readiness: ready ya da waitingOn + from; eylem yok (test)"
+      - "Check-in'in sorduğu henüz-değil hazır sayılır (test)"
+      - "Bu hafta'da sayacın altında tek satır EN/TR (test)"
+    tests: ["gradle", "jest"]
+    refs: ["plan/kararlar/ADR-252-hafta-ortasi-okuma.md"]

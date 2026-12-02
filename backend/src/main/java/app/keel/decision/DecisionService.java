@@ -147,6 +147,15 @@ class DecisionService {
             boolean safetyHold, Optional<DeclaredContext> declared, OptionalInt waistSpanDays, Optional<FirstWeekAdjustment.Week> firstWeek,
             Optional<LocalDate> historyStart, boolean beforeFirstCall) {
 
+        /**
+         * The same week read as of {@code day}, with the state declared in that day's own seven days: the engine run for the next
+         * check-in on the data there is now (K-1453).
+         */
+        Week on(LocalDate day, Optional<DeclaredContext> declaredThen) {
+            return new Week(profile, day, weekOf, sex, parameters, body, weights, dataSays, fatEstimate, fatForEnergy, safetyHold, declaredThen,
+                    waistSpanDays, firstWeek, historyStart, beforeFirstCall);
+        }
+
         Week withFirstWeek(Optional<FirstWeekAdjustment.Week> week) {
             return new Week(profile, today, weekOf, sex, parameters, body, weights, dataSays, fatEstimate, fatForEnergy, safetyHold, declared,
                     waistSpanDays, historyStart.isPresent() ? week.map(FirstWeekAdjustment.Week::withHistoryRead) : week, historyStart, beforeFirstCall);
@@ -1042,6 +1051,33 @@ class DecisionService {
                 .filter(weighIn -> weighIn.date().isAfter(firstCall)).forEach(windows::add);
         WeightSeries weights = new WeightSeries(windows);
         return new ConsistencyNow(now, firstCall, WeightChange.of(weights, firstCall, week.today(), week.parameters()));
+    }
+
+    /**
+     * Where the next call stands (K-1453, ADR-252): the engine, as the check-in would run it with no answer yet, on the data there is now,
+     * as of the next check-in day. Only whether it waits and on what (Readiness); its call is never said. Empty before the first call
+     * (the first weeks say theirs) and without the health data consent.
+     */
+    @Transactional(readOnly = true)
+    Optional<Readiness> readiness(AccountId account) {
+        if (!consent.granted(account, ConsentKind.HEALTH_DATA) || calls.firstMadeOn(account).isEmpty()) {
+            return Optional.empty();
+        }
+        Optional<CallStore.Plan> plan = calls.plan(account);
+        if (plan.isEmpty()) {
+            return Optional.empty();
+        }
+        Week now = week(account);
+        LocalDate on = nextCallOn(account, now.profile(), now.today()).filter(day -> !day.isBefore(now.today())).orElse(now.today());
+        // As the check-in of that day reads them: its seven days' declared state, its training windows (the logs end today either way).
+        Week then = now.on(on, states.latest(account, on.minusDays(DAYS_PER_WEEK - 1L), on));
+        CallStore.Plan inForce = withEstimate(plan.get(), then);
+        if (inForce.planStart().isAfter(on)) {
+            return Optional.empty(); // a plan that starts later on the user's calendar now (a time zone moved west): nothing to say yet
+        }
+        CheckIn dataSays = TrainingTrend.withLog(dataSays(then, counted(account, then, inForce).count()), trainingLog(account, then));
+        Decision call = DecisionPipeline.decide(snapshot(then, inForce, dataSays, false, false, training(account, then)), then.parameters());
+        return Optional.of(Readiness.of(call, on));
     }
 
     /** This week's consistency and the record (K-420), and the period's weight change since the record began (K-988). */

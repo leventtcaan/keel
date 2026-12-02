@@ -3866,6 +3866,23 @@ export interface components {
              */
             until?: string;
         };
+        /**
+         * @description In GET /v1/consistency, after the first call (K-1453, ADR-252): the engine run as of the next check-in day on the data there is now,
+         *     with no answer yet. Only whether the call waits and on what; never the call it would make (U2). A "not yet" for an answer the
+         *     check-in asks itself (training, recovery, adherence, the cycle) is ready.
+         */
+        Readiness: {
+            /** Format: date */
+            callOn: string;
+            ready: boolean;
+            /** @description The rule of the "not yet" (decision.no_decision_yet.<rule>); present only when not ready. */
+            waitingOn?: string;
+            /**
+             * Format: date
+             * @description The day that "not yet" names; present only when not ready.
+             */
+            from?: string;
+        };
         Consistency: {
             /**
              * Format: date
@@ -3887,6 +3904,7 @@ export interface components {
             paused?: boolean;
             weightChange?: components["schemas"]["WeightChange"];
             weighInWeek?: components["schemas"]["WeighInWeek"];
+            readiness?: components["schemas"]["Readiness"];
             /** @description Weeks over since the first call; a week is on track at on_track_min_ratio (K-111). Never reset. */
             record: {
                 onTrackWeeks: number;

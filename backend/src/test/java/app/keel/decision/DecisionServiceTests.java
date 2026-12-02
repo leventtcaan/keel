@@ -303,6 +303,19 @@ class DecisionServiceTests {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void afterTheFirstCallTheWeekSaysWhatTheNextCallWaitsOnNeverTheCall() throws Exception {
+        // K-1453, ADR-252: the first call starts the plan's observation, so the next one waits on it, until the day it names.
+        AccountId account = ready("LOSE_FAT");
+        answer(account, UUID.randomUUID(), thisWeek(), List.of());
+
+        Map<String, Object> readiness = (Map<String, Object>) map(send(account, "GET", "/v1/consistency", null)).get("readiness");
+
+        assertThat(readiness).containsEntry("ready", false).containsEntry("waitingOn", "observing").containsKeys("callOn", "from")
+                .doesNotContainKeys("action", "copyKey");
+    }
+
+    @Test
     void aCallGoesOutWithTheKindOfItsSourcesAndKeepsTheirPathsOnTheServer() throws Exception {
         // K-523 (ADR-041 #72): the app is told what kind of source a reason rests on; where it is written down
         // (arastirma/…, which may name a person) stays with the kept call, for audit.

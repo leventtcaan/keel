@@ -173,6 +173,8 @@ class DecisionController {
                 consistency.since())));
         // The weigh-ins the next call reads, every week after the first call (K-1278, ADR-098 #5): the engine's own block, as FirstWeeks has it before.
         decisions.weighInWeek(account).map(FirstWeeksController.WeighInWeekView::of).ifPresent(block -> view.put("weighInWeek", block));
+        // Where the next call stands, every day (K-1453, ADR-252): whether it waits and on what, never what it would say.
+        decisions.readiness(account).ifPresent(readiness -> view.put("readiness", readiness.view()));
         view.put("record", Map.of("onTrackWeeks", now.record().onTrackWeeks(), "countedWeeks", now.record().countedWeeks(),
                 "currentRun", now.record().currentRun(), "forgivenWeeks", now.record().forgivenWeeks()));
         // The weeks over, oldest first, for the 12 weeks grid (K-1016): states from the record's own walk.
