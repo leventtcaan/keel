@@ -16,6 +16,7 @@ export const progressParams = {
   callsFolded: param<number>('calls_folded'),
   ledgerShown: param<number>('ledger_calls_shown'),
   ledgerTooEarlyDays: param<number>('ledger_too_early_days'),
+  strengthLiftsShown: param<number>('strength_lifts_shown'),
   weightRanges: param<ChartRange[]>('weight_chart_ranges'),
   strengthRanges: param<ChartRange[]>('strength_chart_ranges'),
   weightAllWindowDays: param<number>('weight_all_window_days'),

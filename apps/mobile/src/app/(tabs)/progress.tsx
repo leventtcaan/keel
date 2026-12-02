@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -10,6 +10,7 @@ import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
 import { PhotoCard } from '@/photos/PhotoCard';
 import { CallsCard } from '@/progress/CallsCard';
+import { SignalsCard } from '@/progress/SignalsCard';
 import { LiftsCard } from '@/progress/LiftsCard';
 import { LockLine, MusclesCard, StrengthCard } from '@/progress/Parts';
 import { progressParams } from '@/progress/params';
@@ -39,6 +40,8 @@ export default function ProgressScreen() {
   const { api, training, syncHealth, bodyFigure, report, queue } = useAppServices();
   const units = useUnits();
   const { color } = useTheme();
+  // The details under the signals (K-1454, ADR-253): strength and the muscle map, shut at first.
+  const [details, setDetails] = useState(false);
   const { day, data, reload } = useReadOnFocus(
     useCallback(
       async (day: string): Promise<Read> => {
@@ -63,13 +66,20 @@ export default function ProgressScreen() {
 
   let body = null;
   if (data !== null) {
-    const { progress, figure } = data;
+    const { progress: read, figure } = data;
+    // At most strength_lifts_shown of the program's lifts (K-1454, ADR-253), the main ones in the program's order: the strength part is
+    // chosen on the lifts it shows.
+    const progress =
+      read.training.state === 'ready'
+        ? { ...read, training: { ...read.training, value: { ...read.training.value, lifts: read.training.value.lifts.slice(0, progressParams.strengthLiftsShown) } } }
+        : read;
     const phase = phaseOf(progress);
     const hero = heroOf(progress, units);
     const strength = strengthOf(progress);
     const weight = weightOf(progress);
     const calls = callsOf(progress);
     const lifts = progress.training.state === 'ready' ? progress.training.value.lifts : [];
+    const signals = progress.consistency.state === 'ready' ? progress.consistency.value.signals : undefined;
     const muscles = progress.training.state === 'ready' ? progress.training.value.muscles : [];
     const failed = [progress.training, progress.consistency, progress.summary, progress.calls, progress.trend].some((part) => part?.state === 'failed');
 
@@ -101,8 +111,25 @@ export default function ProgressScreen() {
           {hero.sub === null ? null : <Text style={[styles.sub, { color: color.textSecondary }]}>{hero.sub}</Text>}
         </View>
       );
+    // After the first call the four signals lead (K-1454, ADR-253) and strength and the map are their details, shut at first. Before
+    // it (no signals yet) the page is as it was.
+    const signalsCard =
+      signals === undefined ? null : <SignalsCard signals={signals} open={details} onToggle={() => setDetails((now) => !now)} />;
+    const detailParts =
+      signals === undefined ? null : details ? (
+        <>
+          {strengthCard}
+          {musclesCard}
+        </>
+      ) : null;
     // The weight trend is the headline of someone cutting: it comes first, the strength and the map after it (Evre 7).
-    const parts = running ? (
+    const parts = signals !== undefined ? (
+      <>
+        {detailParts}
+        {weightCard}
+        {callsCard}
+      </>
+    ) : running ? (
       <>
         {weightCard}
         {strengthCard}
@@ -122,6 +149,7 @@ export default function ProgressScreen() {
         {problem}
         {top}
         {lock}
+        {signalsCard}
         <PhotoCard today={day} />
         {parts}
         {hasShareable(progress, units) ? <ShareEntry /> : null}

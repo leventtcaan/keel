@@ -1050,7 +1050,8 @@ class DecisionService {
         measurements.dailyWeights(account, week.today().minusDays(window - 1L), week.today()).stream()
                 .filter(weighIn -> weighIn.date().isAfter(firstCall)).forEach(windows::add);
         WeightSeries weights = new WeightSeries(windows);
-        return new ConsistencyNow(now, firstCall, WeightChange.of(weights, firstCall, week.today(), week.parameters()));
+        return new ConsistencyNow(now, firstCall, WeightChange.of(weights, firstCall, week.today(), week.parameters()),
+                signals(account, week, plan, now));
     }
 
     /**
@@ -1080,8 +1081,35 @@ class DecisionService {
         return Optional.of(Readiness.of(call, on));
     }
 
-    /** This week's consistency and the record (K-420), and the period's weight change since the record began (K-988). */
-    record ConsistencyNow(WeekLogs.Now now, LocalDate since, Optional<WeightChange.Change> weightChange) {
+    /**
+     * Progress in four signals (K-1454, ADR-253): the weight trend over the decision window against the phase, what the set log reads of
+     * strength, last whole week's sessions and its protein and step days. Each from a rule with its source; no score.
+     */
+    private ProgressSignals signals(AccountId account, Week week, CallStore.Plan plan, WeekLogs.Now now) {
+        Parameters p = week.parameters();
+        int windowDays = p.wholeNumber(ParameterKey.DECISION_WINDOW_DAYS);
+        int trend = p.wholeNumber(ParameterKey.TREND_DISPLAY_DAYS);
+        // The window's first week against its last, on the weigh-ins the call reads (the history a first call started on included, ADR-053 Ek 1).
+        LocalDate firstWeekEnd = week.today().minusDays(windowDays - trend);
+        WeightSeries weights = new WeightSeries(week.weights());
+        Optional<WeightChange.Change> change = WeightChange.of(weights, firstWeekEnd, week.today(), p);
+        // Down faster than the weekly loss cap (G2 K-17, H3 Ç1: min(cap kg, cap % of the trend weight)) is not on track, whatever its direction.
+        boolean tooFast = change.filter(c -> c.direction() == WeightChange.Direction.DOWN).flatMap(c -> WeightTrend.at(weights, week.today(), trend)
+                .map(kg -> c.kg().abs().divide(BigDecimal.valueOf((windowDays - trend) / (double) DAYS_PER_WEEK), java.math.MathContext.DECIMAL64)
+                        .compareTo(BigDecimal.valueOf(p.number(ParameterKey.WEEKLY_LOSS_CAP_KG))
+                                .min(kg.multiply(BigDecimal.valueOf(p.number(ParameterKey.WEEKLY_LOSS_CAP_PCT_BODYWEIGHT))))) > 0))
+                .orElse(false);
+        // Last whole calendar week, read on its own (the record starts at the first call; a week before it still has its logs).
+        LocalDate lastMonday = week.today().with(java.time.temporal.TemporalAdjusters.previousOrSame(Consistency.WEEK_STARTS_ON)).minusWeeks(1);
+        List<WeekTally> over = logs.consistency(account, week.profile(), week.today(), plan, lastMonday, bodyweight(account, week), week.body().ageYears(), p)
+                .weeksOver();
+        Optional<WeekTally> lastWeek = over.isEmpty() ? Optional.empty() : Optional.of(over.getLast());
+        return ProgressSignals.of(plan.phase(), change, tooFast, trainingLog(account, week).training(), lastWeek,
+                BigDecimal.valueOf(p.number(ParameterKey.ON_TRACK_MIN_RATIO)));
+    }
+
+    /** This week's consistency and the record (K-420), the period's weight change since the record began (K-988), the four signals (K-1454). */
+    record ConsistencyNow(WeekLogs.Now now, LocalDate since, Optional<WeightChange.Change> weightChange, ProgressSignals signals) {
     }
 
     /**

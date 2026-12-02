@@ -33,6 +33,14 @@
       "note": "The latest call, still running, says nothing of what followed it before this many days (K-1452, ADR-251 #2): a week, the rhythm of the calls; under it the line is 'Too early to tell'."
     },
     {
+      "key": "strength_lifts_shown",
+      "value": 3,
+      "unit": "count",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-253-gelisim-sade.md#Karar",
+      "note": "How many of the program's lifts Progress's strength part offers (K-1454, ADR-253): the first three, in the program's order, the main compound lifts the strength signal reads."
+    },
+    {
       "key": "calls_folded",
       "value": 3,
       "unit": "count",

@@ -6181,6 +6181,37 @@
       "steady": "{date} tarihinden beri sabit",
       "chartSpoken": "Kilo, 7 günlük ortalama: {firstDate} tarihinde {first}, {lastDate} tarihinde {last}. En düşük {low}, en yüksek {high}."
     },
+    "signals": {
+      "title": "{counted} sinyalden {onTrack} tanesi yolunda",
+      "titleOf": "{counted} sinyalden {onTrack} tanesi yolunda ({all} izleniyor)",
+      "none": "Okunacak veri gelince sinyaller başlar",
+      "details": "Güç ve kaslar",
+      "hide": "Güç ve kasları gizle",
+      "weight": {
+        "name": "Kilo",
+        "ON_TRACK": "Hedefinin istediği yönde",
+        "NOT_YET": "Henüz o yönde değil",
+        "UNKNOWN": "Söylemek için tartı yetmiyor"
+      },
+      "strength": {
+        "name": "Güç",
+        "ON_TRACK": "Kaldırışlar artıyor ya da yerinde",
+        "NOT_YET": "Kaldırışlar düşüyor",
+        "UNKNOWN": "Okumak için yedek tekrarla set kaydet"
+      },
+      "training": {
+        "name": "Antrenman",
+        "ON_TRACK": "Geçen haftanın seansları plana uygun",
+        "NOT_YET": "Geçen haftanın seansları planın gerisinde",
+        "UNKNOWN": "Geçen hafta okunmadı"
+      },
+      "nutrition": {
+        "name": "Protein ve adım",
+        "ON_TRACK": "Geçen haftanın günleri yolunda",
+        "NOT_YET": "Geçen haftanın günleri planın gerisinde",
+        "UNKNOWN": "Geçen hafta okunmadı"
+      }
+    },
     "calls": {
       "title": "Kararlar",
       "notApplied": "Uygulanmadı",

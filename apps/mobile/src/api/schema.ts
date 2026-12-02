@@ -3883,6 +3883,21 @@ export interface components {
              */
             from?: string;
         };
+        /**
+         * @description Progress in four signals (K-1454, ADR-253): weight (the trend over the decision window the way the phase asks), strength (the set
+         *     log's reading), training (last whole week's sessions) and nutrition (its protein and step days), each on_track_min_ratio where it
+         *     is a ratio. A signal with nothing to read is UNKNOWN and not counted. No score.
+         */
+        ProgressSignals: {
+            onTrack: number;
+            counted: number;
+            signals: {
+                /** @enum {string} */
+                kind: "weight" | "strength" | "training" | "nutrition";
+                /** @enum {string} */
+                state: "ON_TRACK" | "NOT_YET" | "UNKNOWN";
+            }[];
+        };
         Consistency: {
             /**
              * Format: date
@@ -3905,6 +3920,7 @@ export interface components {
             weightChange?: components["schemas"]["WeightChange"];
             weighInWeek?: components["schemas"]["WeighInWeek"];
             readiness?: components["schemas"]["Readiness"];
+            signals?: components["schemas"]["ProgressSignals"];
             /** @description Weeks over since the first call; a week is on track at on_track_min_ratio (K-111). Never reset. */
             record: {
                 onTrackWeeks: number;

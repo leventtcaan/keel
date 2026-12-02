@@ -8,6 +8,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import { Linking, StyleSheet } from 'react-native';
 
 import ProgressScreen from '@/app/(tabs)/progress';
+import { progressParams } from '@/progress/params';
 import { t } from '@/copy';
 import { ThemeProvider } from '@/theme/theme';
 import { palettes, tokens } from '@/theme/tokens';
@@ -349,7 +350,8 @@ describe('the 12th week (ADR-078 #2)', () => {
   test('strength is not locked; its baseline lists the lifts', async () => {
     await show();
     expect(screen.queryByTestId('strength-locked')).toBeNull();
-    expect(screen.getAllByTestId(/^strength-row-/)).toHaveLength(5);
+    // At most strength_lifts_shown of them (K-1454, ADR-253): the program's first three.
+    expect(screen.getAllByTestId(/^strength-row-/)).toHaveLength(progressParams.strengthLiftsShown);
   });
 
   test('after the first call but before anything to say: one plain line', async () => {
@@ -609,14 +611,15 @@ describe('strength: the lifts, the best set, the effort (ADR-078 #2, Ek 3)', () 
     expect(screen.getByTestId('strength-chart')).toBeOnTheScreen();
   });
 
-  test('25 lifts: one name to tap, the list holds all 25, the chart is still there (K-1028, B1)', async () => {
+  test('25 lifts: the program first three (K-1454, ADR-253), one name to tap, the chart is still there (K-1028, B1)', async () => {
     const ids = Array.from({ length: 25 }, (_, i) => `lift_${i}`);
     const lifts = ids.map((id, i) => lift(id, i === 0, { weeks: liftWeeks([100, 102.5, 105]) }));
     answers['/v1/training-progress'] = ok({ ...training(1, 25), lifts });
     await show();
-    expect(screen.getByText(t('progress.strength.count', { count: 25 }))).toBeOnTheScreen();
+    const shown = progressParams.strengthLiftsShown;
+    expect(screen.getByText(t('progress.strength.count', { count: shown }))).toBeOnTheScreen();
     const [options] = await pick(t('progress.strength.pickCancel'));
-    expect(options.options).toHaveLength(26);
+    expect(options.options).toHaveLength(shown + 1);
     expect(chart()).toBeOnTheScreen();
     expect(screen.getByTestId('strength-best')).toBeOnTheScreen();
   });
@@ -1077,5 +1080,34 @@ describe('on the system (K-1045, T-8, ADR-070 Ek 2 #7, #8)', () => {
     await show();
     expect(screen.getByText('11/12 weeks on track')).toBeOnTheScreen();
     expect(screen.queryByText(/weeks · /)).toBeNull();
+  });
+});
+
+describe('the four signals (K-1454, ADR-253)', () => {
+  const signals = (states: string[]) => ({
+    onTrack: states.filter((state) => state === 'ON_TRACK').length,
+    counted: states.filter((state) => state !== 'UNKNOWN').length,
+    signals: (['weight', 'strength', 'training', 'nutrition'] as const).map((kind, i) => ({ kind, state: states[i] as 'ON_TRACK' | 'NOT_YET' | 'UNKNOWN' })),
+  });
+
+  beforeEach(() => {
+    answers = weekTwelve();
+  });
+
+  test('"3 of 4 signals on track" leads, each signal in its words; strength and the map wait behind one tap', async () => {
+    answers['/v1/consistency'] = ok(consistency({ signals: signals(['ON_TRACK', 'ON_TRACK', 'ON_TRACK', 'NOT_YET']) }));
+    await show();
+    expect(screen.getByText(t('progress.signals.title', { onTrack: 3, counted: 4, all: 4 }))).toBeOnTheScreen();
+    expect(screen.getByText(t('progress.signals.nutrition.NOT_YET'))).toBeOnTheScreen();
+    expect(screen.queryAllByTestId(/^strength-row-/)).toHaveLength(0);
+    await fireEvent.press(screen.getByTestId('signals-details'));
+    expect(screen.getAllByTestId(/^strength-row-/).length).toBeGreaterThan(0);
+  });
+
+  test('a signal with nothing to read is not counted, and no score out of ten anywhere', async () => {
+    answers['/v1/consistency'] = ok(consistency({ signals: signals(['ON_TRACK', 'UNKNOWN', 'ON_TRACK', 'ON_TRACK']) }));
+    await show();
+    expect(screen.getByText(t('progress.signals.titleOf', { onTrack: 3, counted: 3, all: 4 }))).toBeOnTheScreen();
+    expect(screen.queryByText(/\/ ?10\b|out of 10/)).toBeNull();
   });
 });

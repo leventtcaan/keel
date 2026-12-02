@@ -183,6 +183,8 @@ class DecisionController {
                 "currentRun", now.record().currentRun(), "forgivenWeeks", now.record().forgivenWeeks()));
         // The weeks over, oldest first, for the 12 weeks grid (K-1016): states from the record's own walk.
         view.put("weeks", now.weeks().stream().map(cell -> Map.of("weekOf", cell.weekOf(), "state", cell.state())).toList());
+        // Progress in four signals (K-1454, ADR-253): how many are on track, each named; no score.
+        view.put("signals", consistency.signals().view());
         return view;
     }
 
