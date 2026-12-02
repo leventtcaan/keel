@@ -49,3 +49,6 @@ da okur; defter her dönüşte yeniden okunur; "Not used yet" ve "Put back" duru
 ## Doğrulama
 `CallOutcomeTests` (iki uç, en son karar, tek uç yok, adım günleri), `LedgerOutcomeApiTests` (CI), telefonda `call-outcome.test.ts`,
 `progress-screen.test.tsx`. Simülatör kareleri `1.0.2/urun-cekirdegi/3-karar-defteri/`.
+
+## Ek 1 · Kilitli kararda da (K-1458, 2 Ara 2026)
+Kilitli karar ekranında karar defteri bağlantısı (defter ücretsiz; kilitli kararın sonucu yine görünmez). Koordinatör isteği.

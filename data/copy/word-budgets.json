@@ -719,7 +719,7 @@
         { "what": "a walk's name (Gym), the route in the steps-left line (K-1216)", "words": 1 }
       ],
       "uncounted": ["thisWeek.numbers.spanWeeks", "thisWeek.numbers.spanDays", "thisWeek.strip.letter.MONDAY", "thisWeek.strip.letter.TUESDAY", "thisWeek.strip.letter.WEDNESDAY", "thisWeek.strip.letter.THURSDAY", "thisWeek.strip.letter.FRIDAY", "thisWeek.strip.letter.SATURDAY", "thisWeek.strip.letter.SUNDAY"],
-      "notFirstView": [
+      "notFirstView": ["thisWeek.readiness.weighIns", 
         "lockedCall.lineTrial",
         "lockedCall.tryFree",
         "lockedCall.title",
@@ -1078,7 +1078,7 @@
         ["thisWeek.numbers.down", "thisWeek.numbers.up", "thisWeek.numbers.steady"]
       ],
       "uncounted": ["thisWeek.strip.letter.MONDAY", "thisWeek.strip.letter.TUESDAY", "thisWeek.strip.letter.WEDNESDAY", "thisWeek.strip.letter.THURSDAY", "thisWeek.strip.letter.FRIDAY", "thisWeek.strip.letter.SATURDAY", "thisWeek.strip.letter.SUNDAY"],
-      "notFirstView": ["today.call.eyebrow", 
+      "notFirstView": ["thisWeek.readiness.weighIns", "today.call.eyebrow", 
         "lockedCall.lineTrial",
         "lockedCall.tryFree",
         "walks.today.hint",

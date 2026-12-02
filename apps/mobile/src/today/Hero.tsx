@@ -20,7 +20,7 @@ import { LockedCallView } from './LockedCallView';
 import { labelKey } from './today';
 import { WeighInCounter } from './WeighInCounter';
 import { type Hero as HeroFace, daysBetween, weekdayOf } from './week';
-import { counterOf } from './weighInWeek';
+import { callDayName, counterOf } from './weighInWeek';
 import { readinessLine } from './readiness';
 import { openDetail } from '@/settings/detail';
 
@@ -202,8 +202,20 @@ export function Hero({ hero, today, weighIns = null, onChanged }: Props) {
         </DecisionBlock>
       );
     }
-    case 'locked':
-      return <LockedCallView call={hero.call} testID="hero" />;
+    case 'locked': {
+      // The next call's standing (K-1458, ADR-252). No counter on this block: weigh-ins short is said here, without naming which week.
+      const standing =
+        hero.readiness?.waitingOn === 'data_insufficient'
+          ? t('thisWeek.readiness.weighIns', { day: callDayName(hero.readiness.callOn) })
+          : readinessLine(hero.readiness);
+      const under =
+        standing === null ? null : (
+          <Text testID="readiness" style={[styles.meta, { color: color.decisionMuted }]}>
+            {standing}
+          </Text>
+        );
+      return <LockedCallView call={hero.call} testID="hero" under={under} />;
+    }
     case 'firstWeek': {
       const call = hero.firstCallOn === null ? null : when('thisWeek.hero.firstCall', hero.firstCallOn, today);
       // With the counter (ADR-089) the line "Weigh in most mornings." is the counter's job. A short week gives no day for a

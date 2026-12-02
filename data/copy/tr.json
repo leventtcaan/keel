@@ -426,6 +426,7 @@
       }
     },
     "readiness": {
+      "weighIns": "{day} kararı önce biraz daha tartı bekliyor.",
       "weeks": "{day} kararı önceki haftaları da okur ve biri eksik kaldı: kararlar {date} itibarıyla.",
       "ready": "{day} kararının okuduğu her şey tamam.",
       "observing": "{date} tarihine dek gerçek bakım kalorin izleniyor. Yemek kararları o gün başlar.",

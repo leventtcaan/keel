@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet } from 'react-native';
@@ -47,7 +48,8 @@ function useTrialOnOffer(): Plan['trial'] {
  * trial, the card says it, the store's length on the button (ADR-091 Ek 7: the trial is offered here, where the first paid
  * call is); the purchase and its terms stay the paywall's (Apple 3.1.2).
  */
-export function LockedCallView({ call, testID = 'locked-call' }: { call: LockedCall; testID?: string }) {
+/** {@code under}: what follows the line inside the block, the next call's standing on This week (K-1458, ADR-252); nothing of the call. */
+export function LockedCallView({ call, testID = 'locked-call', under = null }: { call: LockedCall; testID?: string; under?: ReactNode }) {
   const { color } = useTheme();
   const trial = useTrialOnOffer();
   const date = weekdayDate(call.weekOf);
@@ -59,6 +61,7 @@ export function LockedCallView({ call, testID = 'locked-call' }: { call: LockedC
   return (
     <DecisionBlock testID={testID} title={t('lockedCall.title')} footer={plans}>
       {line}
+      {under}
     </DecisionBlock>
   );
 }

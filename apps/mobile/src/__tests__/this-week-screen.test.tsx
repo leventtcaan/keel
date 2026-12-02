@@ -681,6 +681,18 @@ describe('a call not unlocked (ADR-091 Ek 1, K-1202): ready, and nothing of what
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/paywall', params: { week: LOCKED.weekOf } });
   });
 
+  test("the next call's standing under it (K-1458, ADR-252): what it waits on, never this call", async () => {
+    mockAnswers['/v1/consistency'] = ok({ ...CONSISTENCY, readiness: { callOn: '2026-12-28', ready: false, waitingOn: 'fat_estimate_needed', from: '2026-12-28' } });
+    await show();
+    expect(within(screen.getByTestId('hero')).getByTestId('readiness')).toHaveTextContent(t('thisWeek.readiness.waist', { day: 'Monday', date: 'Mon, Dec 28' }));
+  });
+
+  test('weigh-ins short, on a locked card with no counter: said without naming a week', async () => {
+    mockAnswers['/v1/consistency'] = ok({ ...CONSISTENCY, readiness: { callOn: '2026-12-28', ready: false, waitingOn: 'data_insufficient', from: '2027-01-04' } });
+    await show();
+    expect(within(screen.getByTestId('hero')).getByTestId('readiness')).toHaveTextContent(t('thisWeek.readiness.weighIns', { day: 'Monday' }));
+  });
+
   test('no action, no number, no reason, no way to use it, no next call day', async () => {
     await show();
     const block = within(screen.getByTestId('hero'));

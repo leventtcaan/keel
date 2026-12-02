@@ -283,12 +283,15 @@ describe("this week's call", () => {
   describe('a call not unlocked (ADR-091 Ek 1, K-1202)', () => {
     const LOCKED: Schemas['LockedDecision'] = { id: 'd9', madeOn: '2026-12-28', weekOf: '2026-12-28', nextCallOn: '2027-01-04', locked: true };
 
-    test('the call is ready, for which week; one button, to the plans; nothing of what it says', async () => {
+    test('the call is ready, for which week; one button to the plans, and the free ledger; nothing of what it says', async () => {
       mockAnswers['/v1/decisions/current'] = ok(LOCKED);
       await show();
       expect(screen.getByText(t('lockedCall.title'))).toBeOnTheScreen();
       expect(screen.getByText(t('lockedCall.line', { date: 'Mon, Dec 28' }))).toBeOnTheScreen();
-      expect(screen.getAllByRole('button')).toHaveLength(1);
+      // K1 (K-1458, ADR-251): the call ledger is one tap away here too; the plans stay the one primary.
+      expect(screen.getAllByRole('button')).toHaveLength(2);
+      await press(t('progress.calls.ledgerOpen'));
+      expect(mockPush).toHaveBeenCalledWith('/ledger');
       expect(screen.queryByText(t('callScreen.gotIt'))).toBeNull();
       expect(screen.queryByText(t('callScreen.keep'))).toBeNull();
       expect(screen.queryByText(/Confidence/)).toBeNull();
@@ -322,6 +325,14 @@ describe("this week's call", () => {
       await show();
       expect(screen.getByText(t('lockedCall.title'))).toBeOnTheScreen();
       expect(mockGET).toHaveBeenCalledWith('/v1/decisions/{id}', { params: { path: { id: 'd9' } } });
+    });
+
+    test('opened from the ledger, no way back to it but the header (K-1458)', async () => {
+      mockParams = { id: 'd9', from: 'ledger' };
+      mockAnswers['/v1/decisions/{id}'] = ok(LOCKED);
+      await show();
+      expect(screen.getByText(t('lockedCall.title'))).toBeOnTheScreen();
+      expect(screen.queryByText(t('progress.calls.ledgerOpen'))).toBeNull();
     });
   });
 

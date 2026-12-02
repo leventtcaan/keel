@@ -31,3 +31,6 @@ bu yüzden yalnız "veri yeterli mi" söylenir. Yorum seyrek, durum görünür.
 ## Doğrulama
 `ReadinessTests`, `DecisionServiceTests.afterTheFirstCallTheWeekSaysWhatTheNextCallWaitsOnNeverTheCall` (CI), telefonda
 `readiness-line.test.ts`. Simülatör kareleri `1.0.2/urun-cekirdegi/4-hafta-ortasi/`.
+
+## Ek 1 · Kilitli kararda da (K-1458, 2 Ara 2026)
+Bu hafta kartı kilitli bir kararken de sonraki kararın durum satırı görünür; sayaç o kartta olmadığından "hazır" satırı yalnız sunucunun sözüyle. Kilitli kararın içeriğinden hiçbir şey yok.
