@@ -53,3 +53,10 @@ değiştirdiğini görür (kalori ikinci satırda, aynı ekranda).
 ## Doğrulama
 `day-totals-protein.test.tsx` (protein başta, kalori ikinci, satır; hedefte "done"; hedefsiz gün eskisi gibi), yemek ekranı testleri değişmeden geçer.
 Simülatör kareleri `1.0.2/urun-cekirdegi/2-yemek-kalorisi/`.
+
+## Ek 2 · `IntakeCalibration` silindi (3 Ara 2026)
+Levent (3 Ara, koordinatör aracılığıyla: "ne öneriyorsan onu yap"; öneri silmekti) onayıyla `IntakeCalibration`, `IntakeBias`, `DailyIntake`,
+testleri (`BiasCalibrationTests`) ve yalnız onların okuduğu üç parametre (`energy_per_kg_weight_change`, `logging_bias_daily_smoothing`,
+`logging_bias_min_windows`) kalktı. Karar #1'deki "kod olarak kalır"ın yerini alır. Ölçülen bakım kalorisi (K-1292) yeniden istenirse kod ve
+kaynak notları git geçmişinden geri gelir: son hâli bu Ek'in birleştiği commit'in bir öncesinde.
+
