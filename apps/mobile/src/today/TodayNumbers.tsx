@@ -1,20 +1,20 @@
-import { Text } from '@/components/Text';
-import { formatNumber } from '@/copy/format';
-import { router } from 'expo-router';
-import type { SFSymbol } from 'expo-symbols';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from "@/components/Text";
+import { formatNumber } from "@/copy/format";
+import { router } from "expo-router";
+import type { SFSymbol } from "expo-symbols";
+import { Pressable, StyleSheet, View } from "react-native";
 
-import { Icon } from '@/components/Icon';
-import { ProgressBar } from '@/components/ProgressBar';
-import { TrendLine } from '@/components/TrendLine';
-import { t } from '@/copy';
-import { useTheme } from '@/theme/theme';
-import { tokens } from '@/theme/tokens';
-import { type UnitSystem, formatWeight } from '@/units/units';
-import type { WalkRead } from '@/walks/read';
-import { walkLabel, walkLine } from '@/walks/words';
+import { Icon } from "@/components/Icon";
+import { ProgressBar } from "@/components/ProgressBar";
+import { TrendLine } from "@/components/TrendLine";
+import { t } from "@/copy";
+import { useTheme } from "@/theme/theme";
+import { tokens } from "@/theme/tokens";
+import { type UnitSystem, formatWeight } from "@/units/units";
+import type { WalkRead } from "@/walks/read";
+import { walkLabel, walkLine } from "@/walks/words";
 
-import type { WeightNumber } from './numbers';
+import type { WeightNumber } from "./numbers";
 
 const num = (n: number) => formatNumber(n);
 
@@ -37,18 +37,41 @@ type TileProps = {
  * One number of today: its glyph, the number, its bar or (the weight only) the change under it. It sits on the strip's
  * sand ground with no tile of its own (ADR-094 §3: no white box in a group). The whole number is the way to its place.
  */
-function Tile({ id, icon, name, value, note = null, badge, share = null, label, hint, onPress }: TileProps) {
+function Tile({
+  id,
+  icon,
+  name,
+  value,
+  note = null,
+  badge,
+  share = null,
+  label,
+  hint,
+  onPress,
+}: TileProps) {
   const { color } = useTheme();
   const noteText =
     note === null ? null : (
-      <Text style={[styles.note, { color: color.textSecondary }]}>
-        {note}
-      </Text>
+      <Text style={[styles.note, { color: color.textSecondary }]}>{note}</Text>
     );
   // Built outside the JSX children (the raw-text guard reads them).
-  const mark = badge === undefined ? null : <Icon name={badge} size="small" tone="muted" testID={`number-${id}-badge`} />;
-  const nameText = name === undefined ? null : <Text style={[styles.name, { color: color.textSecondary }]}>{name}</Text>;
-  const bar = share === null ? null : <ProgressBar value={share.value} label={share.label} />;
+  const mark =
+    badge === undefined ? null : (
+      <Icon
+        name={badge}
+        size="small"
+        tone="muted"
+        testID={`number-${id}-badge`}
+      />
+    );
+  const nameText =
+    name === undefined ? null : (
+      <Text style={[styles.name, { color: color.textSecondary }]}>{name}</Text>
+    );
+  const bar =
+    share === null ? null : (
+      <ProgressBar value={share.value} label={share.label} />
+    );
   const head = (
     <View style={styles.head}>
       <View style={styles.named}>
@@ -65,11 +88,10 @@ function Tile({ id, icon, name, value, note = null, badge, share = null, label, 
       accessibilityLabel={label}
       accessibilityHint={hint}
       onPress={onPress}
-      style={({ pressed }) => [styles.tile, pressed && styles.dim]}>
+      style={({ pressed }) => [styles.tile, pressed && styles.dim]}
+    >
       {head}
-      <Text style={[styles.value, { color: color.text }]}>
-        {value}
-      </Text>
+      <Text style={[styles.value, { color: color.text }]}>{value}</Text>
       {bar}
       {noteText}
     </Pressable>
@@ -90,62 +112,144 @@ type Props = {
  * drawn only when its part was read; a number that is not there is said as such (steps nowhere measured: the goal alone, marked with the
  * target glyph and spoken as a goal, never drawn as a count; the walk page on a tap), never a zero. Nothing is worked out here (U1): the figures are `numbers.ts`'s.
  */
-export function TodayNumbers({ protein, steps, weight, walk = null, units }: Props) {
+export function TodayNumbers({
+  protein,
+  steps,
+  weight,
+  walk = null,
+  units,
+}: Props) {
   const { color } = useTheme();
   const tiles = [];
   if (protein !== null) {
     const [eaten, target] = [num(protein.eaten), num(protein.target)];
     tiles.push(
-      <Tile key="protein" id="protein" icon="p.circle" name={t('thisWeek.numbers.proteinName')} value={t('thisWeek.numbers.protein', { eaten, target })} label={t('progress.targets.label.protein', { eaten, target })}
-        share={protein.target > 0 ? { value: protein.eaten / protein.target, label: t('progress.targets.label.protein', { eaten, target }) } : null}
-        hint={t('progress.targets.hint.meal')} onPress={() => router.navigate('/food')} />,
+      <Tile
+        key="protein"
+        id="protein"
+        icon="p.circle"
+        name={t("thisWeek.numbers.proteinName")}
+        value={t("thisWeek.numbers.protein", { eaten, target })}
+        label={t("progress.targets.label.protein", { eaten, target })}
+        share={
+          protein.target > 0
+            ? {
+                value: protein.eaten / protein.target,
+                label: t("progress.targets.label.protein", { eaten, target }),
+              }
+            : null
+        }
+        hint={t("progress.targets.hint.meal")}
+        onPress={() => router.navigate("/food")}
+      />,
     );
   }
   if (steps !== null) {
     const target = num(steps.target);
     if (steps.steps === null) {
       tiles.push(
-        <Tile key="steps" id="steps" icon="figure.walk" name={t('thisWeek.numbers.stepsName')} value={t('thisWeek.numbers.stepsNone', { target })} note={t('thisWeek.numbers.stepsNoneNote')} label={t('progress.targets.label.stepsOff', { target })}
-          hint={t('thisWeek.numbers.stepsHint')} onPress={() => router.push('/walk')} />,
+        <Tile
+          key="steps"
+          id="steps"
+          icon="figure.walk"
+          name={t("thisWeek.numbers.stepsName")}
+          value={t("thisWeek.numbers.stepsNone", { target })}
+          note={t("thisWeek.numbers.stepsNoneNote")}
+          label={t("progress.targets.label.stepsOff", { target })}
+          hint={t("thisWeek.numbers.stepsHint")}
+          onPress={() => router.push("/walk")}
+        />,
       );
     } else {
       const count = num(steps.steps);
       tiles.push(
-        <Tile key="steps" id="steps" icon="figure.walk" name={t('thisWeek.numbers.stepsName')} value={t('thisWeek.numbers.steps', { steps: count, target })} label={t('progress.targets.label.steps', { steps: count, target })}
-          share={steps.target > 0 ? { value: steps.steps / steps.target, label: t('progress.targets.label.steps', { steps: count, target }) } : null}
-          hint={t('thisWeek.numbers.stepsHint')} onPress={() => router.push('/walk')} />,
+        <Tile
+          key="steps"
+          id="steps"
+          icon="figure.walk"
+          name={t("thisWeek.numbers.stepsName")}
+          value={t("thisWeek.numbers.steps", { steps: count, target })}
+          label={t("progress.targets.label.steps", { steps: count, target })}
+          share={
+            steps.target > 0
+              ? {
+                  value: steps.steps / steps.target,
+                  label: t("progress.targets.label.steps", {
+                    steps: count,
+                    target,
+                  }),
+                }
+              : null
+          }
+          hint={t("thisWeek.numbers.stepsHint")}
+          onPress={() => router.push("/walk")}
+        />,
       );
     }
   }
-  if (weight?.kind === 'waiting') {
+  if (weight?.kind === "waiting") {
     tiles.push(
-      <Tile key="weight" id="weight" icon="scalemass" value={t('progress.weight.count', { count: weight.count, min: weight.min })} label={t('progress.weight.spoken', { count: weight.count, min: weight.min })}
-        hint={t('thisWeek.numbers.weightWaitingHint')} onPress={() => router.push('/weigh-in')} />,
+      <Tile
+        key="weight"
+        id="weight"
+        icon="scalemass"
+        value={t("progress.weight.count", {
+          count: weight.count,
+          min: weight.min,
+        })}
+        label={t("progress.weight.spoken", {
+          count: weight.count,
+          min: weight.min,
+        })}
+        hint={t("thisWeek.numbers.weightWaitingHint")}
+        onPress={() => router.push("/weigh-in")}
+      />,
     );
   }
   // The weight's trend has a line of its own under the day's numbers (9c-3, prototype gorsel-yon/y5-e1): the kilos in the
   // serif voice, the change under them, the shape of the trend beside them. The whole line opens Progress.
   let weightLine = null;
-  if (weight?.kind === 'trend') {
+  if (weight?.kind === "trend") {
     const shown = formatWeight(weight.kg, units);
     const { change } = weight;
     const label =
       change === null
-        ? t('thisWeek.numbers.weightLabel', { weight: shown })
-        : t('thisWeek.numbers.weightLabelChange', {
+        ? t("thisWeek.numbers.weightLabel", { weight: shown })
+        : t("thisWeek.numbers.weightLabelChange", {
             weight: shown,
-            change: t(`thisWeek.numbers.spoken${change.direction === 'down' ? 'Down' : change.direction === 'up' ? 'Up' : 'Steady'}`, { size: change.size, span: change.span }),
+            change: t(
+              `thisWeek.numbers.spoken${change.direction === "down" ? "Down" : change.direction === "up" ? "Up" : "Steady"}`,
+              { size: change.size, span: change.span },
+            ),
           });
-    const noteText = change === null ? null : <Text style={[styles.note, { color: color.textSecondary }]}>{t(`thisWeek.numbers.${change.direction}`, { size: change.size })}</Text>;
+    const noteText =
+      change === null ? null : (
+        <Text style={[styles.note, { color: color.textSecondary }]}>
+          {t(
+            `thisWeek.numbers.change${change.direction === "down" ? "Down" : change.direction === "up" ? "Up" : "Steady"}`,
+            { size: change.size, span: change.span },
+          )}
+        </Text>
+      );
     weightLine = (
       <Pressable
         testID="number-weight"
         accessibilityRole="button"
         accessibilityLabel={label}
-        accessibilityHint={t('thisWeek.numbers.weightHint')}
-        onPress={() => router.navigate('/progress')}
+        accessibilityHint={t("thisWeek.numbers.weightHint")}
+        onPress={() => router.navigate("/progress")}
         // Set apart from the numbers above it by a hairline; first in its card (no numbers above), no line.
-        style={({ pressed }) => [styles.weight, tiles.length > 0 || (walk !== null && steps?.steps != null) ? { borderTopWidth: tokens.border.hairline, borderTopColor: color.line } : null, pressed && styles.dim]}>
+        style={({ pressed }) => [
+          styles.weight,
+          tiles.length > 0 || (walk !== null && steps?.steps != null)
+            ? {
+                borderTopWidth: tokens.border.hairline,
+                borderTopColor: color.line,
+              }
+            : null,
+          pressed && styles.dim,
+        ]}
+      >
         <View style={styles.weightWords}>
           <Text style={[styles.kilos, { color: color.text }]}>{shown}</Text>
           {noteText}
@@ -155,13 +259,22 @@ export function TodayNumbers({ protein, steps, weight, walk = null, units }: Pro
     );
   }
   if (tiles.length === 0 && weightLine === null) return null;
-  const row = tiles.length === 0 ? null : <View style={styles.row}>{tiles}</View>;
+  const row =
+    tiles.length === 0 ? null : <View style={styles.row}>{tiles}</View>;
   // The steps left as a walk (K-1216), under the numbers (first screen, budget 74, K-1216): an offer in one line, never a debt (U7). A text
   // button in the accent (ADR-094 §3) that opens Today's walk (K-1251, Ek 6), where the map and which walk covers it are.
   const walkText =
     walk === null || steps?.steps == null ? null : (
-      <Pressable testID="walk-line" accessibilityRole="button" accessibilityLabel={walkLabel(walk.remaining, walk.suggestion)} accessibilityHint={t('walks.today.hint')} onPress={() => router.push('/walk')}>
-        <Text style={[styles.walk, { color: color.accent }]}>{walkLine(walk.remaining, walk.suggestion)}</Text>
+      <Pressable
+        testID="walk-line"
+        accessibilityRole="button"
+        accessibilityLabel={walkLabel(walk.remaining, walk.suggestion)}
+        accessibilityHint={t("walks.today.hint")}
+        onPress={() => router.push("/walk")}
+      >
+        <Text style={[styles.walk, { color: color.accent }]}>
+          {walkLine(walk.remaining, walk.suggestion)}
+        </Text>
       </Pressable>
     );
   return (
@@ -175,23 +288,60 @@ export function TodayNumbers({ protein, steps, weight, walk = null, units }: Pro
 
 const styles = StyleSheet.create({
   stack: { gap: tokens.space.sm },
-  row: { flexDirection: 'row', gap: tokens.space.sm },
-  walk: { fontSize: tokens.type.label, fontWeight: tokens.weight.semibold, fontVariant: ['tabular-nums'] },
-  tile: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, minHeight: tokens.size.touch, paddingVertical: tokens.space.xs, gap: tokens.space.xs },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  named: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.xs, flexShrink: 1 },
-  name: { fontSize: tokens.type.label, fontWeight: tokens.weight.semibold, flexShrink: 1 },
-  value: { ...tokens.face.displayBold, fontSize: tokens.type.body, fontVariant: ['tabular-nums'] },
-  note: { fontSize: tokens.type.label, fontWeight: tokens.weight.semibold, fontVariant: ['tabular-nums'] },
+  row: { flexDirection: "row", gap: tokens.space.sm },
+  walk: {
+    fontSize: tokens.type.label,
+    fontWeight: tokens.weight.semibold,
+    fontVariant: ["tabular-nums"],
+  },
+  tile: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
+    minHeight: tokens.size.touch,
+    paddingVertical: tokens.space.xs,
+    gap: tokens.space.xs,
+  },
+  head: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  named: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: tokens.space.xs,
+    flexShrink: 1,
+  },
+  name: {
+    fontSize: tokens.type.label,
+    fontWeight: tokens.weight.semibold,
+    flexShrink: 1,
+  },
+  value: {
+    ...tokens.face.displayBold,
+    fontSize: tokens.type.body,
+    fontVariant: ["tabular-nums"],
+  },
+  note: {
+    fontSize: tokens.type.label,
+    fontWeight: tokens.weight.semibold,
+    fontVariant: ["tabular-nums"],
+  },
   weight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: tokens.space.md,
     minHeight: tokens.size.touch,
     paddingTop: tokens.space.sm,
   },
   weightWords: { flexShrink: 1, gap: tokens.space.xs },
-  kilos: { ...tokens.face.display, fontSize: tokens.type.heading, fontVariant: ['tabular-nums'] },
+  kilos: {
+    ...tokens.face.display,
+    fontSize: tokens.type.heading,
+    fontVariant: ["tabular-nums"],
+  },
   dim: { opacity: tokens.opacity.dim },
 });
