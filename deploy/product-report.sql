@@ -34,27 +34,34 @@ weeks as (
     from params p
 ),
 calls as (
-    select date_trunc('week', c.decided_at at time zone 'UTC')::date as week, c.account_id, c.held_back, c.application,
-           c.decision -> 'action' ->> 'type' as action
+    -- Applied and put back as they stood at the report's moment (applied_at, undone_at, declined_at); held back is the lock's state now
+    -- (when a held call was released is not kept), said so on the report's page.
+    select date_trunc('week', c.decided_at at time zone 'UTC')::date as week, c.account_id, c.held_back,
+           c.decision -> 'action' ->> 'type' as action,
+           c.applied_at <= p.as_of and not coalesce(c.undone_at <= p.as_of, false) as kept,
+           coalesce(c.undone_at <= p.as_of, false) or coalesce(c.declined_at <= p.as_of, false) as put_back
     from decision.weekly_call c cross join params p
     where c.decided_at <= p.as_of and c.decision -> 'action' ->> 'type' <> 'NO_DECISION_YET'
 ),
 called as (
     select week,
-           count(distinct account_id) filter (where not held_back and action <> 'CONTINUE')                                 as changing,
-           count(distinct account_id) filter (where not held_back and action = 'CONTINUE')                                  as continuing,
-           count(distinct account_id) filter (where held_back)                                                             as held,
-           count(*) filter (where not held_back and action <> 'CONTINUE' and application = 'APPLIED')                      as kept,
-           count(*) filter (where not held_back and action <> 'CONTINUE' and application in ('UNDONE', 'DECLINED'))        as put_back
+           count(distinct account_id) filter (where not held_back and action <> 'CONTINUE')                as changing,
+           count(distinct account_id) filter (where not held_back and action = 'CONTINUE')                 as continuing,
+           count(distinct account_id) filter (where held_back)                                            as held,
+           count(*) filter (where not held_back and action <> 'CONTINUE' and kept)                        as kept,
+           count(distinct account_id) filter (where not held_back and action <> 'CONTINUE' and kept)      as kept_people,
+           count(*) filter (where not held_back and action <> 'CONTINUE' and put_back)                    as put_back,
+           count(distinct account_id) filter (where not held_back and action <> 'CONTINUE' and put_back)  as put_back_people
     from calls
     group by 1
 )
+-- A call count is shown only when the people behind it reach the smallest cell (ADR-081), never on the calls alone.
 select w.week::text as week,
-       case when coalesce(c.changing, 0) >= p.min_cell then c.changing end       as people_with_a_changing_call,
-       case when coalesce(c.continuing, 0) >= p.min_cell then c.continuing end   as people_with_a_continue,
-       case when coalesce(c.held, 0) >= p.min_cell then c.held end               as people_with_a_held_call,
-       case when coalesce(c.kept, 0) >= p.min_cell then c.kept end               as changing_calls_kept,
-       case when coalesce(c.put_back, 0) >= p.min_cell then c.put_back end       as changing_calls_put_back
+       case when coalesce(c.changing, 0) >= p.min_cell then c.changing end            as people_with_a_changing_call,
+       case when coalesce(c.continuing, 0) >= p.min_cell then c.continuing end        as people_with_a_continue,
+       case when coalesce(c.held, 0) >= p.min_cell then c.held end                    as people_with_a_held_call,
+       case when coalesce(c.kept_people, 0) >= p.min_cell then c.kept end             as changing_calls_kept,
+       case when coalesce(c.put_back_people, 0) >= p.min_cell then c.put_back end     as changing_calls_put_back
 from weeks w cross join params p left join called c on c.week = w.week
 order by w.week desc;
 
