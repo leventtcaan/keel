@@ -48,6 +48,12 @@ test('the hero of a locked call is the locked hero, carrying only the locked vie
   expect(heroOf(today({ state: 'locked', value: LOCKED }))).toEqual({ kind: 'locked', call: LOCKED });
 });
 
+test("a locked call keeps the next call's standing (K-1458, ADR-252): about the next call, nothing of this one", () => {
+  const readiness = { callOn: '2027-01-04', ready: false, waitingOn: 'observing', from: '2027-01-07' };
+  const data = { ...today({ state: 'locked', value: LOCKED }), consistency: { state: 'ready', value: { readiness } } } as unknown as TodayData;
+  expect(heroOf(data)).toEqual({ kind: 'locked', call: LOCKED, readiness });
+});
+
 test('the coach has nothing to say "why" about a locked call', () => {
   expect(chips(today({ state: 'locked', value: LOCKED }), '2026-12-22')).not.toContain('today.chips.why');
 });

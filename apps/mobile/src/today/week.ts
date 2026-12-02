@@ -105,7 +105,7 @@ export type Hero =
   | { kind: 'paused' }
   | { kind: 'monday'; week: number | null; questions: number }
   | { kind: 'call'; decision: Schemas['Decision']; declined: boolean; weighInWeek?: Schemas['WeighInWeek']; readiness?: Schemas['Readiness'] }
-  | { kind: 'locked'; call: LockedCall }
+  | { kind: 'locked'; call: LockedCall; readiness?: Schemas['Readiness'] }
   | { kind: 'firstWeek'; firstCallOn: string | null; weighInWeek?: Schemas['WeighInWeek'] }
   | { kind: 'callsOff' }
   | { kind: 'none' };
@@ -133,10 +133,11 @@ export function heroOf(data: TodayData): Hero {
   // Where the next call stands (K-1453, ADR-252): after the first call, on the call's block.
   const readiness = data.consistency.state === 'ready' ? data.consistency.value.readiness : undefined;
   const ready = readiness === undefined ? {} : { readiness };
+  // A locked call keeps the next call's standing too (K-1458): it is about the next call, never this one's content.
   if (decision.state === 'ready')
     return { kind: 'call', decision: decision.value, declined: decision.value.application.state === 'DECLINED', ...counter, ...ready };
   // A call the account has not unlocked (ADR-091 Ek 1): ready, nothing of what it says.
-  if (decision.state === 'locked') return { kind: 'locked', call: decision.value };
+  if (decision.state === 'locked') return { kind: 'locked', call: decision.value, ...ready };
   if (decision.state === 'consent') return { kind: 'callsOff' };
   if (decision.state === 'none') {
     const firstCallOn = data.firstWeeks?.state === 'ready' ? (data.firstWeeks.value.firstCallOn ?? null) : null;

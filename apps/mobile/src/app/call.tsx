@@ -223,7 +223,17 @@ export default function CallScreen() {
   let dock = null;
   if (call?.state === 'consent') body = note('today.consent.body', { label: t('today.consent.open'), onPress: () => openDetail('consent') });
   else if (call?.state === 'subscription') body = note('callScreen.subscription', { label: t('subscription.seePlans'), onPress: () => router.push('/paywall') });
-  else if (call?.state === 'locked') body = <LockedCallView call={call.value} />;
+  else if (call?.state === 'locked') {
+    // The ledger is free and one tap away here too (K-1458, ADR-251): not from the ledger itself, which is one step back. Built outside
+    // the JSX children (the raw-text guard reads them).
+    const toLedger = from === 'ledger' ? null : <Button label={t('progress.calls.ledgerOpen')} variant="text" size="sm" onPress={() => router.push('/ledger')} />;
+    body = (
+      <>
+        <LockedCallView call={call.value} />
+        {toLedger}
+      </>
+    );
+  }
   else if (call?.state === 'none') body = note('callScreen.none');
   else if (call?.state === 'failed') body = note('callScreen.failed', { label: t('callScreen.retry'), onPress: read });
   else if (call?.state === 'ready') {

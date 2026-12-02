@@ -8372,3 +8372,18 @@ tasks:
       - "Abonelik açıklaması kaydı ücretli göstermez (test: store-subscription-words)"
     tests: ["jest"]
     refs: ["plan/kararlar/ADR-255-konumlandirma.md"]
+
+  - id: K-1458
+    title: "Kilitli kararda da karar defteri bağlantısı ve hafta ortası satırı"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: XS
+    status: done
+    depends_on: [K-1452, K-1453]
+    why: "1.0.2 ürün çekirdeği (2 Ara, koordinatör): kilitli kararda iki açık"
+    acceptance:
+      - "Kilitli karar ekranında 'Open the call ledger', defterden açılınca yok (test)"
+      - "Bu hafta'da kilitli kart sonraki kararın durum satırını taşır, kararın içeriğini değil (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-251-karar-defteri.md", "plan/kararlar/ADR-252-hafta-ortasi-okuma.md"]

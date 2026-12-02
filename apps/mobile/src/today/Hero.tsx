@@ -202,8 +202,17 @@ export function Hero({ hero, today, weighIns = null, onChanged }: Props) {
         </DecisionBlock>
       );
     }
-    case 'locked':
-      return <LockedCallView call={hero.call} testID="hero" />;
+    case 'locked': {
+      // The next call's standing (K-1458, ADR-252): the counter is not on this block, so "everything is in" is said only by the server.
+      const standing = readinessLine(hero.readiness);
+      const under =
+        standing === null ? null : (
+          <Text testID="readiness" style={[styles.meta, { color: color.decisionMuted }]}>
+            {standing}
+          </Text>
+        );
+      return <LockedCallView call={hero.call} testID="hero" under={under} />;
+    }
     case 'firstWeek': {
       const call = hero.firstCallOn === null ? null : when('thisWeek.hero.firstCall', hero.firstCallOn, today);
       // With the counter (ADR-089) the line "Weigh in most mornings." is the counter's job. A short week gives no day for a
