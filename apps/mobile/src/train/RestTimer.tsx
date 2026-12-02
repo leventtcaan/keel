@@ -11,6 +11,7 @@ import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
 import { haptics } from './haptics';
+import { restTone } from './restTone';
 import { workoutParams } from './params';
 import type { RestBand } from './restBand';
 import { bandText, restText } from './session';
@@ -137,8 +138,14 @@ export function RestTimer({ since, band, onAdjust, shift, between, compact = fal
   useEffect(() => {
     if (felt.current === left) return;
     felt.current = left;
-    if (left === 0) haptics.restEnd();
-    else if (warn !== null && left === warn) haptics.restWarn();
+    // With the sound on (`warn` set), the tones too, played by the app while it is in front (K-1449: over the music, in silent mode).
+    if (left === 0) {
+      if (warn !== null) void restTone.play('end');
+      haptics.restEnd();
+    } else if (warn !== null && left === warn) {
+      void restTone.play('soon');
+      haptics.restWarn();
+    }
     else if (left > 0 && left <= workoutParams.restTickLastSeconds) haptics.restTick();
   }, [left]);
   const adjust = (by: number) => {

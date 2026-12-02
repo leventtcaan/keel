@@ -8231,3 +8231,20 @@ tasks:
       - "Sunucu kodunda OFF API çağrısı yok (test_deploy)"
     tests: ["gradle", "python"]
     refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md"]
+
+  - id: K-1449
+    title: "Dinlenme sesi cihazda duyulmadı: uygulama öndeyken expo-audio ile çalar, ses açıkken dinlenmede ekran açık, tonlar yeniden"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: done
+    depends_on: [K-1444]
+    why: "1.0.2 derleme 28 (2 Ara, Levent): kulaklıkta müzikle dinlenme sesi yok"
+    acceptance:
+      - "Öndeyken uyarı ve bitişte ton (sessiz modda, duckOthers, sonra oturum kapanır) (test)"
+      - "Ses açıkken dinlenme boyunca ekran açık, sonra kapanır (test)"
+      - "Tonlar 0,44 / 0,82 sn, −2 dBFS (tools/rest_tones.py); paketlemede Resources (prebuild)"
+      - "Cihazda Levent: ekran açık + sessiz mod + müzik ile iki ton"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-243-dinlenme-sesi-seansta.md"]

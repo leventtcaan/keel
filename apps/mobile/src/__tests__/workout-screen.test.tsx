@@ -221,6 +221,12 @@ const mockServices = {
   // Apple Health writing (K-412): the switch decides inside; the screen only says a session finished.
   healthWriting: { workoutFinished: jest.fn(async (_workout: unknown) => {}) },
 };
+// The screen kept awake during a rest with the sound on (K-1449).
+const mockAwake = { activate: jest.fn(async (_tag?: string) => {}), deactivate: jest.fn(async (_tag?: string) => {}) };
+jest.mock('expo-keep-awake', () => ({
+  activateKeepAwakeAsync: (tag?: string) => mockAwake.activate(tag),
+  deactivateKeepAwake: (tag?: string) => mockAwake.deactivate(tag),
+}));
 jest.mock('@/services/ServicesProvider', () => ({
   useAppServices: () => mockServices,
   useUnits: () => mockUnits,
@@ -1727,6 +1733,20 @@ describe('the rest sound from the rest (K-1444)', () => {
     mockRestSound = true;
     await fireEvent.press(screen.getByRole('button', { name: t('workout.rest.moreLabel', { seconds: workoutParams.restAdjustSeconds }) })); // a render with it on
     expect(await screen.findByTestId('rest-sound-blocked')).toBeOnTheScreen();
+  });
+
+  // K-1449 (ADR-243 Ek 1): a phone on the bench keeps the app in front during a rest, where the app plays the tones itself.
+  test('with the sound on, the screen stays awake while a rest counts, and sleeps again after it; with it off, never', async () => {
+    mockRestSound = true;
+    await toRest();
+    expect(mockAwake.activate).toHaveBeenCalledWith('keel-rest');
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.rest.readyLabel', { number: 2 }) }));
+    expect(mockAwake.deactivate).toHaveBeenCalledWith('keel-rest');
+  });
+
+  test('with the sound off, the screen is never held awake', async () => {
+    await toRest();
+    expect(mockAwake.activate).not.toHaveBeenCalled();
   });
 
   test('no offer once answered', async () => {

@@ -17,6 +17,7 @@ import { healthKitAccess, healthKitWrite } from '@/health/healthKit';
 import { syncActivityDays } from '@/health/activitySync';
 import { phoneStepDays, stepsOfToday, syncPhoneStepDays } from '@/health/phoneSteps';
 import { localDay } from '@/today/today';
+import { restTone } from '@/train/restTone';
 import { bothHealthConsents } from '@/health/consent';
 import { importHealthWeights, syncHealthWeights } from '@/health/weightSync';
 import { deviceAlerts, deviceNotifications, handleInFront } from '@/notifications/deviceNotifications';
@@ -122,7 +123,9 @@ async function build(): Promise<PhoneServices> {
   if (await services.session.isSignedIn()) services.profile.refresh().catch(() => undefined);
   startAutoSync(services.queue.drainInBackground, deviceTriggers);
   // In front, the rest's two notifications play their tone when the rest's sound is on; nothing else is shown in front (K-1371).
-  handleInFront(() => services.restSound.current());
+  // Where this build plays the tones itself (K-1449, expo-audio: in silent mode too, over the music), the notification stays quiet
+  // in front, so a tone is never heard twice.
+  handleInFront(() => services.restSound.current() && !restTone.inApp());
   // The quiet spell starts again from each open, and iOS's answer is read afresh (K-410); for the app's life.
   trackOpens(services.reminders.opened, services.session.isSignedIn, (listener) => {
     const subscription = AppState.addEventListener('change', (state) => state === 'active' && listener());

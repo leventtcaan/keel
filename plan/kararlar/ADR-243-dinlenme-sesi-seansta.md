@@ -22,3 +22,26 @@ Levent dinlenme sesini bulamadı: Ayarlar › Training › Rest'in içindeydi. S
 
 ## Sonuç
 - Ses, ihtiyaç duyulduğu ekranda, tek dokunuş uzaklıkta; teklif bir kez gelir, ısrar yok.
+
+## Ek 1 · Ses cihazda duyulmadı: uygulama kendisi çalar, tonlar yeniden (2 Ara 2026, K-1449)
+**Bulgu (Levent, derleme 28, kulaklıkta müzikle):** dinlenme sesi yok.
+**Kod ve paket incelemesi (kanıtlı):**
+- Paketleme doğru: `expo-notifications` 57.0.21 eklentisi iki WAV'ı ana hedefin Resources aşamasına koyuyor (yerel `expo prebuild`:
+  `rest_end.wav in Resources`); `sound: 'rest_end.wav'` yerelde `UNNotificationSound(named:)` olur; ön planda `shouldPlaySound` `.sound`
+  seçeneğini ekler; izin isteği `allowSound: true`, provisional izin `tonesAllowed` ile sessiz sayılır ve açınca tam izin istenir.
+- Tonların kendisi zayıftı: `rest_soon` 0,18 sn, `rest_end` 0,50 sn, tepe −10 dBFS, saf sinüs.
+- Yol tek başına bildirim sesiydi: ekran kilitlenince uygulama arkadadır ve iOS'ta bildirim sesi zil/sessiz anahtarına ve uyarı
+  ses düzeyine bağlıdır; sessiz modda çalmaz **[doğrulanmadı: cihaz yok; Apple'ın bildirim sesi davranışı]**. Salonda telefon çoğu
+  zaman sessizdedir.
+**Karar:**
+1. **Uygulama öndeyken tonları kendisi çalar** (`expo-audio` 57.0.5, kurulu sürümde doğrulandı): `playsInSilentMode: true`,
+   `interruptionMode: 'duckOthers'` (müzik tonda kısılır), bitince `setIsAudioActiveAsync(false)` (notifyOthersOnDeactivation, müzik
+   geri gelir). Arka plan ses modu ve mikrofon yok (eklenti: `enableBackgroundPlayback: false`, `microphonePermission: false`).
+   Bu yapı varsa ön planda bildirim sesi çalınmaz (çift ton yok); yoksa eskisi gibi bildirim.
+2. **Ses açıkken dinlenme boyunca ekran açık kalır** (`expo-keep-awake`, kendi etiketi): sehpadaki telefon uygulamayı önde tutar, ton
+   sessiz modda da müziğin üstünde çalar. Kilitliyse (cepte) bildirim sesi kalır.
+3. **Tonlar yeniden** (`tools/rest_tones.py`): `rest_soon` iki kısa bip 1319 Hz (0,44 sn), `rest_end` üç yükselen nota (0,82 sn),
+   tepe −2 dBFS, ikinci harmonikli. Bildirim de aynı dosyaları kullanır.
+**Cihazda kanıtlanacak:** (a) ekran açık, sessiz mod açık, kulaklıkta müzik: iki ton duyulur, müzik kısılıp geri gelir; (b) ekran kilitli,
+zil modu: bildirim tonu duyulur; (c) ekran kilitli, sessiz mod: ton beklenmez (yalnız titreşim/bildirim) — bu iOS sınırı.
+

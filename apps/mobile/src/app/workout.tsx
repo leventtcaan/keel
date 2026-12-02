@@ -13,6 +13,7 @@ import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { TextField } from '@/components/TextField';
 import { t } from '@/copy';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useAppServices, useRestChoice, useRestSound, useRestSoundOffer, useUnits } from '@/services/ServicesProvider';
 import { NoAnswer } from '@/sync/queue';
 import { useSaved } from '@/saved/saved';
@@ -101,6 +102,9 @@ import { type ExercisePlan, NONE_SKIPPED, activeWorkout, extraPlan, finishRecord
  * the last one, Finish. The accent is for the one thing to do now (the primary button) and the clock; links, marks and selection are
  * neutral (src/__tests__/focus-colors.test.ts).
  */
+/** The keep-awake tag of a rest with its sound on (K-1449): its own, so it ends only what it started. */
+const REST_AWAKE = 'keel-rest';
+
 export default function WorkoutScreen() {
   // Light status bar text only while the session is in front: a screen opened from it (how to, history) is the
   // person's own theme and sets its own.
@@ -144,6 +148,14 @@ function Session() {
   const restChoice = useRestChoice();
   // With the rest's sound on, the second its first tone plays is felt too (K-1371).
   const soundOn = useRestSound();
+  // With the sound on, the screen stays awake while a rest counts (K-1449, ADR-243 Ek 1): a phone on the bench keeps the app in front,
+  // where it plays the tones itself, in silent mode too and over the music; locked, only the notification's sound is left.
+  const restAwake = soundOn && rest !== null;
+  useEffect(() => {
+    if (!restAwake) return;
+    void activateKeepAwakeAsync(REST_AWAKE).catch(() => undefined);
+    return () => void deactivateKeepAwake(REST_AWAKE).catch(() => undefined);
+  }, [restAwake]);
   const restWarn = soundOn ? workoutParams.restWarnSeconds : null;
   const soundOffer = useRestSoundOffer();
   const [restBand, setRestBand] = useState<RestBand>(recommendedBand);

@@ -82,6 +82,9 @@ export default ({ config }: ConfigContext): ExpoConfig =>
       // The rest's two tones (K-1371, ADR-170 #2), our own short WAVs: bundled for iOS to play with a rest's notifications. Local
       // notifications only, as before: no push token is asked for and nothing reaches a server.
       ['expo-notifications', { sounds: ['./assets/sounds/rest_soon.wav', './assets/sounds/rest_end.wav'] }],
+      // The rest's tones played in front (K-1449, ADR-243 Ek 1): playback only. No microphone (no permission text), no background
+      // audio mode (the notification is the voice there).
+      ['expo-audio', { microphonePermission: false, enableBackgroundPlayback: false, recordAudioAndroid: false }],
       // The session on the lock screen and the Dynamic Island (K-1390, ADR-190): the widget extension target and the App Group it
       // shares with the app, both named from the bundle id so they follow it. Local only: no push (start, update and end on the phone).
       ['expo-widgets', { bundleIdentifier: `${bundleId()}.ExpoWidgetsTarget`, groupIdentifier: `group.${bundleId()}`, enablePushNotifications: false, widgets: [TODAY_WIDGET] }],
