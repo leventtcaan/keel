@@ -37,8 +37,10 @@ MARK = "#section "
 SECTIONS = {
     "leading_indicators": ("Öncü göstergeler (ADR-081)",
                            "Kayıt haftası başına: başlayan, ilk gerçek karara gün, 2. hafta tutma, planı değişeni gören."),
-    "north_star": ("Kuzey yıldızı: haftalık gerçek karar alan kişi",
-                   "Bir haftada 'henüz karar yok' olmayan bir karar alan kişi sayısı. Ürünün tezi bu sayıdır."),
+    "north_star": ("Kuzey yıldızı: haftalık açık, 'aynen devam' olmayan karar",
+                   "İlk sütun: haftada açık (kilitli olmayan) ve 'aynen devam' olmayan karar alan kişi (planı değiştirmeyen tavsiyeler, ör. uyumu "
+                   "düzelt, dahil). Sonra 'aynen devam' alan ve kilitli karar alan kişi (kilit şimdiki hâliyle). Son iki sütun bu kararlardan rapor "
+                   "anında planı değiştirmiş olarak duran ve geri alınan/reddedilen karar sayısı; varsayılan uygulama dokunuş sayılmaz."),
     "funnel": ("Huni (kayıt haftasına göre)",
                "Hesap → onboarding bitti → ilk antrenman → ilk tartı → ilk öğün → ilk gerçek karar; 2. ve 4. hafta aktif olanların payı."),
     "money": ("Para hunisi (son günler)",
@@ -109,13 +111,20 @@ def _cell(value: str) -> str:
     return "".join(HTML.get(ch, ch) for ch in text)
 
 
+OLD_NORTH_STAR = ("Kuzey yıldızı (eski ölçü, K-1457 öncesi): 'henüz yok' olmayan her karar",
+                  "Bu çıktı eski sorgudan: kilitli ve 'aynen devam' kararları da sayar. Yeni ölçüyle karşılaştırılmaz (ADR-256).")
+
+
 def render(tables: dict[str, list[list[str]]], made: datetime.date, as_of: str | None) -> str:
     lines = [f"# keel ölçüm raporu · {made.isoformat()}", "",
              f"Rapor anı: {as_of or 'şimdi'} (UTC). Kaynak: üretim veritabanı, salt okunur. Beşten küçük grup sayı göstermez (—).",
              "Kendi hesabımız ve test hesapları sayılara girer. Bu sayfa depoya girmez.", ""]
     for name, (title, about) in SECTIONS.items():
-        lines += [f"## {title}", "", about, ""]
         rows = tables.get(name)
+        # A north star saved before K-1457 (ADR-256) counted every call but "not yet", locked and "continue" ones too: said as that.
+        if name == "north_star" and rows and "people_with_a_real_call" in rows[0]:
+            title, about = OLD_NORTH_STAR
+        lines += [f"## {title}", "", about, ""]
         if not rows:
             lines += ["_Bu bölümde veri yok._", ""]
             continue

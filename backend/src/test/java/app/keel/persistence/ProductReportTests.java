@@ -93,10 +93,45 @@ class ProductReportTests {
 
     @AfterEach
     void removeTheSyntheticRows() {
-        for (String table : List.of("telemetry.product_event", "telemetry.client_error", "telemetry.feedback", "training.workout", "measurement.weigh_in")) {
+        for (String table : List.of("telemetry.product_event", "telemetry.client_error", "telemetry.feedback", "training.workout", "measurement.weigh_in",
+                "decision.weekly_call")) {
             jdbc.sql("delete from " + table + " where account_id::text like :accounts").param("accounts", ACCOUNTS).update();
         }
         jdbc.sql("delete from identity.account where id::text like :accounts").param("accounts", ACCOUNTS).update();
+    }
+
+    @Test
+    void theNorthStarCountsOpenChangingCallsApartFromContinueAndHeldCallsAndWhatStayedApplied() throws Exception {
+        // K-1457, ADR-256: the week of Feb 24, five people kept going (CONTINUE); the week of Mar 3, five changing calls, four stayed applied and
+        // one was put back; one more person's call that week was held back by the lock.
+        for (String id : PEOPLE) {
+            call(id, "2025-02-25 08:00+00", "CONTINUE", "NOT_NEEDED", false);
+        }
+        for (int i = 0; i < PEOPLE.size(); i++) {
+            call(PEOPLE.get(i), "2025-03-04 08:00+00", "ADJUST_CALORIES", i == 0 ? "UNDONE" : "APPLIED", false);
+        }
+        call(SMALL_WEEK.getFirst(), "2025-03-04 09:00+00", "ADJUST_CALORIES", "PENDING", true);
+
+        Map<String, Map<String, Object>> byWeek = new java.util.HashMap<>();
+        section("north_star").forEach(row -> byWeek.put((String) row.get("week"), row));
+
+        assertThat(byWeek.get("2025-02-24")).containsEntry("people_with_a_continue", 5L).containsEntry("people_with_a_changing_call", null);
+        assertThat(byWeek.get("2025-03-03")).containsEntry("people_with_a_changing_call", 5L).containsEntry("people_with_a_continue", null)
+                .as("four kept and one put back: both under the smallest cell").containsEntry("changing_calls_kept", null)
+                .containsEntry("changing_calls_put_back", null).containsEntry("people_with_a_held_call", null);
+    }
+
+    private void call(String account, String at, String action, String application, boolean heldBack) {
+        jdbc.sql("""
+                insert into decision.weekly_call (id, account_id, client_id, week_of, made_on, decided_at, parameters_hash, snapshot, decision,
+                                                  application, held_back, undone_at, applied_at, plan_before, plan_after)
+                values (gen_random_uuid(), :id::uuid, gen_random_uuid(), (:at::timestamptz)::date, (:at::timestamptz)::date, :at::timestamptz, 'synthetic',
+                        '{}'::jsonb, jsonb_build_object('action', jsonb_build_object('type', :action::text)), :application, :held,
+                        case when :application = 'UNDONE' then :at::timestamptz end,
+                        case when :application in ('APPLIED', 'UNDONE') then :at::timestamptz end,
+                        case when :application in ('APPLIED', 'UNDONE') then '{}'::jsonb end,
+                        case when :application in ('APPLIED', 'UNDONE') then '{}'::jsonb end)""")
+                .param("id", account).param("at", at).param("action", action).param("application", application).param("held", heldBack).update();
     }
 
     @Test

@@ -21,9 +21,9 @@ SAMPLE = """#section leading_indicators
 cohort,started,first_call_reached
 2026-11-23,under 5,
 #section north_star
-week,people_with_a_real_call
-2026-11-30,
-2026-11-23,7
+week,people_with_a_changing_call,people_with_a_continue,people_with_a_held_call,changing_calls_kept,changing_calls_put_back
+2026-11-30,,,,,
+2026-11-23,7,5,,6,
 #section funnel
 cohort,started,onboarded,first_workout,first_weigh_in,first_meal,first_real_call,week_2_pct,week_4_pct
 2026-11-23,12,10,8,6,5,5,41.7,
@@ -71,7 +71,9 @@ class TheSql(unittest.TestCase):
     TIMES_AND_KEYS = {"id", "account_id", "measured_at", "measured_on", "taken_on", "eaten_at", "decided_at", "applied_at", "source", "day",
                       "started_at", "imported_from", "onboarded_at", "decision", "created_at", "status", "access_until",
                       # the event's own name (telemetry.product_event.name, a closed list): the file reads no other table's name
-                      "name"}
+                      "name",
+                      # a call's own state (K-1457, ADR-256): whether it stayed applied or was put back, whether the lock held it back
+                      "application", "held_back", "undone_at", "declined_at"}
 
     def code(self):
         return re.sub(r"--[^\n]*", "", self.SQL.read_text())
@@ -102,6 +104,13 @@ class TheSql(unittest.TestCase):
 
 
 class ThePage(unittest.TestCase):
+    def test_a_north_star_saved_before_k1457_says_it_is_the_old_measure(self):
+        old = SAMPLE.replace("week,people_with_a_changing_call,people_with_a_continue,people_with_a_held_call,changing_calls_kept,"
+                             "changing_calls_put_back\n2026-11-30,,,,,\n2026-11-23,7,5,,6,", "week,people_with_a_real_call\n2026-11-23,7")
+        page = report.render(report.sections(old), datetime.date(2026, 12, 1), None)
+        self.assertIn(f"## {report.OLD_NORTH_STAR[0]}", page)
+        self.assertNotIn(f"## {report.SECTIONS['north_star'][0]}", page)
+
     def test_a_saved_output_renders_one_page_with_every_heading(self):
         page = report.render(report.sections(SAMPLE), datetime.date(2026, 12, 1), None)
         for title, _ in report.SECTIONS.values():
