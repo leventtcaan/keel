@@ -84,7 +84,7 @@ test('the heaviest weight a body may have is kept; over it is not', async () => 
   expect(await syncHealthWeights({ health: health(weights).access, queue: q, consented: async () => true, now: NOW })).toBe(1);
 });
 
-test("the scale's last weeks come with the regular read, kept as IMPORT and sent in the background (K-1450, ADR-053 Ek 1)", async () => {
+test("the scale's last weeks come with the regular read, kept as IMPORT and sent before the read ends (K-1450, ADR-053 Ek 1)", async () => {
   const older: HealthWeight = { id: 'C0000000-0000-4000-8000-000000000010', at: '2026-09-10T05:30:00.000Z', kg: 82.1 };
   const tooOld: HealthWeight = { id: 'C0000000-0000-4000-8000-000000000011', at: '2026-08-20T05:30:00.000Z', kg: 83.0 };
   const h = health([SAMPLE, older, tooOld]);
@@ -99,5 +99,5 @@ test("the scale's last weeks come with the regular read, kept as IMPORT and sent
     { kind: 'weighIn', body: { clientId: 'e621e1f8-c36c-495a-93fc-0c247a3e6e5f', measuredAt: SAMPLE.at, kg: 81.44, source: 'APPLE_HEALTH' } },
     { kind: 'weighIn', body: { clientId: 'c0000000-0000-4000-8000-000000000010', measuredAt: older.at, kg: 82.1, source: 'IMPORT' } },
   ]);
-  expect(q.drain).toHaveBeenCalledTimes(1);
+  expect(q.drain).toHaveBeenCalledTimes(2);
 });

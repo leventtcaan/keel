@@ -119,10 +119,11 @@ final class CallChanges {
 
     /**
      * On the call that closes the first week (its snapshot keeps that week, K-962): the days the scale is watched before
-     * the first calorie call, the engine's maintenance_observation_days for the user's sex (ADR-077 #4). Empty on any other.
+     * the first calorie call, the engine's maintenance_observation_days for the user's sex (ADR-077 #4). Empty on any other, and on
+     * a plan started on the scale's history (K-1450): its window was full on that check-in, nothing is watched first.
      */
     static Optional<Integer> observationDays(StoredSnapshot snapshot, ParameterSet parameters) {
-        if (snapshot == null || snapshot.firstWeek() == null) {
+        if (snapshot == null || snapshot.firstWeek() == null || Boolean.TRUE.equals(snapshot.firstWeek().historyRead())) {
             return Optional.empty();
         }
         return Optional.of(parameters.forSex(snapshot.sex()).wholeNumber(ParameterKey.MAINTENANCE_OBSERVATION_DAYS));

@@ -56,7 +56,7 @@ const SAID: Record<SendProblem, string> = {
  * asked for yet, the line under the button counts the questions left.
  */
 export default function CheckInScreen() {
-  const { api, report, queue } = useAppServices();
+  const { api, report, queue, syncHealth } = useAppServices();
   const units = useUnits();
   const { color } = useTheme();
   const [checkIn, setCheckIn] = useState<Loaded<CheckIn> | null>(null);
@@ -84,7 +84,13 @@ export default function CheckInScreen() {
   const read = () => setReads((n) => n + 1);
   useEffect(() => {
     let live = true;
-    void loadCheckIn(api).then((found) => {
+    // Opened from a reminder, This week may not have read Apple Health yet: the scale's last weeks (K-1450, ADR-053 Ek 1) are read and
+    // sent first, so the first call reads them. A read that fails is reported and the check-in still opens.
+    const synced =
+      reads === 0
+        ? syncHealth().catch((error: unknown) => report({ name: error instanceof Error ? error.name : 'Unknown' }))
+        : Promise.resolve();
+    void synced.then(() => loadCheckIn(api)).then((found) => {
       if (!live) return;
       setCheckIn(found);
       setPicks({});
@@ -94,6 +100,7 @@ export default function CheckInScreen() {
     return () => {
       live = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the services are the screen's for its life; only a new read reads again
   }, [api, reads]);
 
   async function send(current: CheckIn) {

@@ -470,7 +470,19 @@ class DecisionService {
 
     /** The window's count from the logs (K-220): its ratio is the adherence the engine reads; its numbers are kept (K-526). */
     private WeekLogs.Counted counted(AccountId account, Week week, CallStore.Plan plan) {
-        return logs.counted(account, week.profile(), week.today(), plan, bodyweight(account, week), week.body().ageYears(), week.parameters());
+        return logs.counted(account, week.profile(), week.today(), countedFrom(account, week, plan), bodyweight(account, week), week.body().ageYears(),
+                week.parameters());
+    }
+
+    /**
+     * The plan as the count reads it: never from before the first day in the app. A phase started on the scale's history (K-1450) is
+     * counted from that day, not over the history's weeks, which had no plan to follow (ADR-053 Ek 1 #3); every other phase starts on a
+     * call, after the first day, and is read as it is.
+     */
+    private CallStore.Plan countedFrom(AccountId account, Week week, CallStore.Plan plan) {
+        LocalDate first = firstDay(account, week.profile().timeZone());
+        return first.isAfter(plan.phaseStart()) ? new CallStore.Plan(plan.phase(), first, plan.planStart().isAfter(first) ? plan.planStart() : first,
+                plan.targetKcal(), plan.observingMaintenance(), plan.stepsPerDay(), plan.miniCutUntil()) : plan;
     }
 
     // Today's trend weight, or the last weight known however old (K-216 review).
@@ -520,9 +532,11 @@ class DecisionService {
         // The user's number needs a weigh-in too (review of #1109): the plan's targets are read at a bodyweight; without one the plan
         // starts without a target, as it always did, and the number is kept for when there is one.
         // On the scale's own history the plan starts where that history's window does (K-1450): the call reads it as its window.
+        // The phase starts there too: a plan never starts before its phase (V11's phase_start <= plan_start); what is counted as followed
+        // still starts on the first day in the app (counted).
         LocalDate planStart = week.historyStart().orElse(week.today());
-        return own.filter(kcal -> estimate != null).map(kcal -> new CallStore.Plan(phase, week.today(), planStart, kcal, false, null))
-                .orElseGet(() -> new CallStore.Plan(phase, week.today(), planStart, estimate, true, null));
+        return own.filter(kcal -> estimate != null).map(kcal -> new CallStore.Plan(phase, planStart, planStart, kcal, false, null))
+                .orElseGet(() -> new CallStore.Plan(phase, planStart, planStart, estimate, true, null));
     }
 
     /**

@@ -108,6 +108,12 @@ gösterir, telefonda `ImportTests` (ayrıştırma, eşleme, birim), dosyanın a�
 5. **Telefon:** her Health okuması son `health_weight_history_days` (28, J1 D1'in en uzun penceresi) günü de getirir; son
    `health_weight_read_days` (7) dışındakiler `IMPORT` olarak saklanır, arka planda gider. Kişi Ayarlar'a gitmeden geçmişi ilk pazartesiye
    yetişir. Ayarlar notu: "A year of weigh-ins from Apple Health, for the Year view. Your scale's last 4 weeks come in on their own."
+- **Codex incelemesinden:** (a) evre de plan başında başlar (V11 `phase_start <= plan_start`); uyum sayımı her planda uygulamadaki ilk
+  günden önce başlamaz, geçmiş haftaları "uyulmadı" saymaz. (b) Geçmişle başlayan planın ilk karar satırında "beslenme kararı gözlemden
+  sonra" uyarısı çıkmaz (`CallChanges.observationDays`). (c) Hatırlatıcıdan doğrudan açılan check-in önce Health'i okur ve gönderir.
+  Kabul edilmeyen: Ayarlar'dan içe aktarılan da penceredeyse sayılır (aynı Health örnekleri, aynı kalite; Levent'in ölçütü kaynak değil
+  kalite); ilk karardan sonra geç eşitlenen eski bir Health tartısı sonraki pencereye girer (normal Health eşitlemesi de böyle).
+  Açık (küçük): gün ekleme kararını tek başına verecek ilk hafta sorusu, kilo dalının sorularından sonra soruluyor.
 - **Kabul edilen risk:** geçmiş kişinin kendi beslenmesini ölçer, başlangıç tahmini (formül) ölçülmez; düz geçmişte ilk açık formül
   hedefinden iner. Normal gözlemde de kişinin hedefi yediği doğrulanmaz; fark yok. Geçmişte hızlı kayıp artık ilk pazartesi güvenlik
   ağına takılır: bu doğru davranış (veri gerçek).
