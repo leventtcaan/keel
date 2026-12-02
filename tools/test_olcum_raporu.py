@@ -71,7 +71,9 @@ class TheSql(unittest.TestCase):
     TIMES_AND_KEYS = {"id", "account_id", "measured_at", "measured_on", "taken_on", "eaten_at", "decided_at", "applied_at", "source", "day",
                       "started_at", "imported_from", "onboarded_at", "decision", "created_at", "status", "access_until",
                       # the event's own name (telemetry.product_event.name, a closed list): the file reads no other table's name
-                      "name"}
+                      "name",
+                      # a call's own state (K-1457, ADR-256): whether it stayed applied or was put back, whether the lock held it back
+                      "application", "held_back"}
 
     def code(self):
         return re.sub(r"--[^\n]*", "", self.SQL.read_text())

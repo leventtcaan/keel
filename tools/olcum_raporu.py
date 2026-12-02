@@ -37,8 +37,9 @@ MARK = "#section "
 SECTIONS = {
     "leading_indicators": ("Öncü göstergeler (ADR-081)",
                            "Kayıt haftası başına: başlayan, ilk gerçek karara gün, 2. hafta tutma, planı değişeni gören."),
-    "north_star": ("Kuzey yıldızı: haftalık gerçek karar alan kişi",
-                   "Bir haftada 'henüz karar yok' olmayan bir karar alan kişi sayısı. Ürünün tezi bu sayıdır."),
+    "north_star": ("Kuzey yıldızı: haftalık değiştiren karar (açık)",
+                   "Haftada açık (kilitli olmayan) ve planı değiştiren karar alan kişi; ayrıca 'aynen devam' alan, kilitli karar alan kişi; "
+                   "açık değiştiren kararlardan yerinde kalan ve geri alınan sayısı (varsayılan uygulama dokunuş sayılmaz). Ürünün tezi ilk sütundur."),
     "funnel": ("Huni (kayıt haftasına göre)",
                "Hesap → onboarding bitti → ilk antrenman → ilk tartı → ilk öğün → ilk gerçek karar; 2. ve 4. hafta aktif olanların payı."),
     "money": ("Para hunisi (son günler)",

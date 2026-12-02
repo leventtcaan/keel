@@ -8342,3 +8342,18 @@ tasks:
       - "Güç en çok strength_lifts_shown hareket (test)"
     tests: ["gradle", "jest"]
     refs: ["plan/kararlar/ADR-253-gelisim-sade.md"]
+
+  - id: K-1457
+    title: "Kuzey yıldızı: kilitli, aynen devam, yerinde kalan ve geri alınan karar ayrı sayılır"
+    milestone: M12
+    module: deploy
+    type: chore
+    size: XS
+    status: done
+    depends_on: []
+    why: "1.0.2 ürün çekirdeği (2 Ara, Levent): tezin ölçüsü şişmesin (CODEX-KARSI #4)"
+    acceptance:
+      - "north_star beş sütun, küçük hücre boş (test, sentetik satırlar)"
+      - "Rapor dosyası yazmaz, sağlık değeri adlandırmaz (test_olcum_raporu)"
+    tests: ["gradle", "python"]
+    refs: ["plan/kararlar/ADR-256-kuzey-yildizi.md"]

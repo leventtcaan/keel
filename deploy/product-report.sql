@@ -8,6 +8,10 @@
 --
 -- Definitions:
 --   real call      a decision.weekly_call whose action is not NO_DECISION_YET (U3), as weekly-report.sql.
+--   north star     (K-1457, ADR-256) the real calls split: a changing call (not CONTINUE) the person could open (not held back by the
+--                  lock), a CONTINUE they could open, and a call held back; then of the open changing calls, how many stayed applied
+--                  and how many were put back (UNDONE or DECLINED). A call is applied by default as it is made (ADR-077 #3), so
+--                  'applied' is only what was not put back, never a tap.
 --   active         as weekly-report.sql: the person did something themselves that UTC day (a workout started, a manual cardio
 --                  session, a manual weigh-in, a waist, a photo check, a meal, a check-in).
 --   week 2 / 4     days 7..13 / 21..27 after the account's UTC day; only accounts old enough are counted.
@@ -29,14 +33,28 @@ weeks as (
                            date_trunc('week', p.as_of at time zone 'UTC')::date, interval '7 days')::date as week
     from params p
 ),
-called as (
-    select date_trunc('week', c.decided_at at time zone 'UTC')::date as week, count(distinct c.account_id) as people
+calls as (
+    select date_trunc('week', c.decided_at at time zone 'UTC')::date as week, c.account_id, c.held_back, c.application,
+           c.decision -> 'action' ->> 'type' as action
     from decision.weekly_call c cross join params p
     where c.decided_at <= p.as_of and c.decision -> 'action' ->> 'type' <> 'NO_DECISION_YET'
+),
+called as (
+    select week,
+           count(distinct account_id) filter (where not held_back and action <> 'CONTINUE')                                 as changing,
+           count(distinct account_id) filter (where not held_back and action = 'CONTINUE')                                  as continuing,
+           count(distinct account_id) filter (where held_back)                                                             as held,
+           count(*) filter (where not held_back and action <> 'CONTINUE' and application = 'APPLIED')                      as kept,
+           count(*) filter (where not held_back and action <> 'CONTINUE' and application in ('UNDONE', 'DECLINED'))        as put_back
+    from calls
     group by 1
 )
 select w.week::text as week,
-       case when coalesce(c.people, 0) >= p.min_cell then c.people end as people_with_a_real_call
+       case when coalesce(c.changing, 0) >= p.min_cell then c.changing end       as people_with_a_changing_call,
+       case when coalesce(c.continuing, 0) >= p.min_cell then c.continuing end   as people_with_a_continue,
+       case when coalesce(c.held, 0) >= p.min_cell then c.held end               as people_with_a_held_call,
+       case when coalesce(c.kept, 0) >= p.min_cell then c.kept end               as changing_calls_kept,
+       case when coalesce(c.put_back, 0) >= p.min_cell then c.put_back end       as changing_calls_put_back
 from weeks w cross join params p left join called c on c.week = w.week
 order by w.week desc;
 
