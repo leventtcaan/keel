@@ -5476,6 +5476,33 @@ components:
           type: string
           format: date
           description: The day that "not yet" names; present only when not ready.
+
+    ProgressSignals:
+      type: object
+      required: [onTrack, counted, signals]
+      description: |
+        Progress in four signals (K-1454, ADR-253): weight (the trend over the decision window the way the phase asks), strength (the set
+        log's reading), training (last whole week's sessions) and nutrition (its protein and step days), each on_track_min_ratio where it
+        is a ratio. A signal with nothing to read is UNKNOWN and not counted. No score.
+      properties:
+        onTrack:
+          type: integer
+          minimum: 0
+        counted:
+          type: integer
+          minimum: 0
+        signals:
+          type: array
+          items:
+            type: object
+            required: [kind, state]
+            properties:
+              kind:
+                type: string
+                enum: [weight, strength, training, nutrition]
+              state:
+                type: string
+                enum: [ON_TRACK, NOT_YET, UNKNOWN]
     Consistency:
       type: object
       required: [weekOf, training, protein, steps, weighIns, planned, done, record, weeks]
@@ -5514,6 +5541,9 @@ components:
           $ref: "#/components/schemas/WeighInWeek"
         readiness:
           $ref: "#/components/schemas/Readiness"
+
+        signals:
+          $ref: "#/components/schemas/ProgressSignals"
         record:
           type: object
           required: [onTrackWeeks, countedWeeks, currentRun, forgivenWeeks]
