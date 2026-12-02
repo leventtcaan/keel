@@ -1361,7 +1361,11 @@
       "hint": "{count} meals a day, about {kcal} kcal each",
       "nothing": "Nothing logged.",
       "rangeEaten": "Eaten: {kcal}; protein {protein}; carbs {carbs}; fat {fat}",
-      "rangeLeft": "Left: {kcal}"
+      "rangeLeft": "Left: {kcal}",
+      "proteinLeft": "{value} {unit} protein left",
+      "proteinDone": "Protein done for today",
+      "proteinBar": "{eaten} of {target} {unit} protein eaten",
+      "reads": "Your Monday call reads your scale and your protein days. Calories here are for you."
     },
     "copy": {
       "open": "Copy an earlier day",

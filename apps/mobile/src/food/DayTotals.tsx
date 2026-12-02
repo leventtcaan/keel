@@ -29,7 +29,9 @@ type Props = {
 };
 
 /**
- * What the day came to, as single numbers (ADR-090 #5, K-1063): the calories left as the big number, eaten and the target under it (the
+ * What the day came to, as single numbers (ADR-090 #5, K-1063). Protein leads where it has a target (K-1451, ADR-250): the call reads
+ * protein days and the scale, never the calories logged, so the one number asked of the day is protein; one line under the card says so.
+ * Then the calories left, eaten and the target under it (the
  * target opens its editor, K-1412), and protein, carbs and fat as
  * eaten over target, where a target exists. A day with no target shows what was eaten. "Details" opens the ranges the numbers are the
  * middle of (U5). Past days read the same way; the target is the one in force.
@@ -78,6 +80,35 @@ export function DayTotals({ budget, targets, summary, hint }: Props) {
       </View>
     );
   };
+  // Protein first (ADR-250): what is left of its target, or done; the macros row then holds carbs and fat.
+  const proteinTarget = targetKnown && budget.value.targetProteinG > 0 ? budget.value.targetProteinG : null;
+  const proteinEaten = eaten === undefined ? 0 : mid(eaten.proteinG);
+  const proteinLeft = proteinTarget === null ? 0 : Math.max(0, Math.round(proteinTarget - proteinEaten));
+  const proteinLead =
+    proteinTarget === null ? null : (
+      <View testID="protein-lead" style={styles.lead}>
+        <Text accessibilityRole="header" style={[styles.big, { color: color.text }]}>
+          {proteinLeft > 0 ? t('food.totals.proteinLeft', { value: formatNumber(proteinLeft), unit: grams }) : t('food.totals.proteinDone')}
+        </Text>
+        <View
+          accessible
+          accessibilityLabel={t('food.totals.proteinBar', { eaten: formatNumber(Math.round(proteinEaten)), target: formatNumber(proteinTarget), unit: grams })}
+          style={[styles.track, { backgroundColor: color.track }]}
+        >
+          <AnimatedFill testID="macro-fill-protein" percent={(proteinEaten / proteinTarget) * 100} style={[styles.fill, { backgroundColor: color.progress }]} />
+        </View>
+        <Text style={[styles.macroValue, { color: color.textSecondary }]}>
+          {t('food.totals.ofTarget', { eaten: proteinEaten, target: proteinTarget, unit: grams })}
+        </Text>
+      </View>
+    );
+  // What the call reads, said once under the numbers (ADR-250); built outside the JSX children (the raw-text guard reads them).
+  const readsLine =
+    proteinLead === null ? null : (
+      <Text testID="totals-reads" style={[styles.small, { color: color.muted }]}>
+        {t('food.totals.reads')}
+      </Text>
+    );
   const target = targetKnown ? budget.value.targetKcal : undefined;
   const eatenKcal = eaten === undefined ? 0 : mid(eaten.kcal);
   const kcalBar =
@@ -99,13 +130,18 @@ export function DayTotals({ budget, targets, summary, hint }: Props) {
   return (
     <Card testID="totals" key={stacked ? 'stacked' : 'row'}>
       {caption !== null && <Text style={[styles.small, { color: color.muted }]}>{caption}</Text>}
-      <Text testID="headline" accessibilityRole="header" style={[styles.big, { color: color.text }]}>
+      {proteinLead}
+      <Text
+        testID="headline"
+        {...(proteinLead === null ? { accessibilityRole: 'header' as const } : {})}
+        style={[proteinLead === null ? styles.big : styles.second, { color: color.text }]}
+      >
         {headline}
       </Text>
       {kcalBar}
       {kcalSplit}
       <View testID="macros" style={[styles.macros, stacked && styles.stacked]}>
-        {macro('protein', eaten === undefined ? 0 : mid(eaten.proteinG), targetKnown ? budget.value.targetProteinG : undefined)}
+        {proteinLead === null && macro('protein', eaten === undefined ? 0 : mid(eaten.proteinG), targetKnown ? budget.value.targetProteinG : undefined)}
         {macro('carbs', eaten === undefined ? 0 : mid(eaten.carbsG), split?.carbsG)}
         {macro('fat', eaten === undefined ? 0 : mid(eaten.fatG), split?.fatG)}
       </View>
@@ -114,12 +150,16 @@ export function DayTotals({ budget, targets, summary, hint }: Props) {
         <Text style={[styles.small, { color: color.accent }]}>{t(detail ? 'meal.item.detailHide' : 'meal.item.detail')}</Text>
       </Pressable>
       {detail && <Text style={[styles.small, { color: color.textSecondary }]}>{rangeLines}</Text>}
+      {readsLine}
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
   big: { ...tokens.face.displayBold, fontSize: tokens.type.number, fontVariant: ['tabular-nums'] },
+  // The calories under protein's lead: a number still, one step down (ADR-250).
+  second: { ...tokens.face.displayBold, fontSize: tokens.type.body, fontVariant: ['tabular-nums'] },
+  lead: { gap: tokens.space.xs },
   macros: { flexDirection: 'row', gap: tokens.space.md },
   // The largest text sizes: one macro under the other, never a digit per line (K-1341).
   stacked: { flexDirection: 'column' },

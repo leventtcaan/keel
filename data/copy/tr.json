@@ -1564,7 +1564,11 @@
       "hint": "Günde {count} öğün, öğün başına yaklaşık {kcal} kcal",
       "nothing": "Kayıt yok.",
       "rangeEaten": "Alınan: {kcal}; protein {protein}; karbonhidrat {carbs}; yağ {fat}",
-      "rangeLeft": "Kalan: {kcal}"
+      "rangeLeft": "Kalan: {kcal}",
+      "proteinLeft": "{value} {unit} protein kaldı",
+      "proteinDone": "Bugünün proteini tamam",
+      "proteinBar": "{eaten} / {target} {unit} protein yendi",
+      "reads": "Pazartesi kararın tartını ve protein günlerini okur. Buradaki kalori senin için."
     },
     "copy": {
       "open": "Önceki bir günü kopyala",

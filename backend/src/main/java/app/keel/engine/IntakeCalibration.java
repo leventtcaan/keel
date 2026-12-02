@@ -13,7 +13,8 @@ import java.util.Optional;
  * Learns how far a user's logs run from what their weight shows (K-115, Ö-14). Photo and quick logs can under-count
  * systematically; an adaptive target built on them would read "low expenditure" and aim wrong. Here the weight trend is
  * the reference and the logs are what gets corrected — never the other way round. The engine's decisions do not read
- * logged food at all (no Snapshot field carries it); this estimate is for what the app shows and for logged adherence.
+ * logged food at all (no Snapshot field carries it), and ADR-250 keeps it so: the coaching tree finds maintenance on the scale (G2 K-8),
+ * declared intake runs low (G2 K-13), and a fixed kcal per kg is not turned into a calorie step (H6 A4). Nothing calls this yet.
  *
  * <p>Per decision window (21/28 days, back from today): expenditure in logged units = mean logged kcal − (weight change
  * between the first and the last week × energy_per_kg_weight_change ÷ days between them). Its gap to the reference —
