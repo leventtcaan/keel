@@ -8355,7 +8355,7 @@ tasks:
     type: chore
     size: XS
     status: done
-    depends_on: []
+    depends_on: [K-1455]
     why: "1.0.2 ürün çekirdeği (2 Ara, Levent): tezin ölçüsü şişmesin (CODEX-KARSI #4)"
     acceptance:
       - "north_star beş sütun, küçük hücre boş (test, sentetik satırlar)"
@@ -8366,6 +8366,6 @@ tasks:
     why: "1.0.2 ürün çekirdeği (2 Ara, Levent): konumlandırma"
     acceptance:
       - "Promosyon ve açıklama EN/TR, Apple sınırları içinde (test)"
-      - "Abonelik açıklaması kaydı ücretli göstermez (test: forbidden-phrases)"
+      - "Abonelik açıklaması kaydı ücretli göstermez (test: store-subscription-words)"
     tests: ["jest"]
     refs: ["plan/kararlar/ADR-255-konumlandirma.md"]
