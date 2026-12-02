@@ -67,7 +67,7 @@ const SAID: Record<string, string> = {
  * once, as the prototype does, unless Reduce Motion is on.
  */
 export default function CallScreen() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, from } = useLocalSearchParams<{ id?: string; from?: string }>();
   const readOnly = id !== undefined;
   const { api, report, projectionSwitch } = useAppServices();
   const units = useUnits();
@@ -323,6 +323,8 @@ export default function CallScreen() {
       </Text>
     );
     const waistButton = <Button label={t('callScreen.addWaist')} variant="secondary" size="sm" onPress={() => router.push('/waist')} />;
+    // Every call and what came after it (K-1452, ADR-251); not from the ledger itself, which is one step back.
+    const toLedger = from === 'ledger' ? null : <Button label={t('progress.calls.ledgerOpen')} variant="text" size="sm" onPress={() => router.push('/ledger')} />;
     const askButton = <Button label={t('coach.askAbout')} variant="secondary" size="sm" onPress={() => router.push({ pathname: '/coach', params: { decisionId: decision.id } })} />;
     body = (
       <>
@@ -357,6 +359,7 @@ export default function CallScreen() {
         <View style={styles.meta}>
           <Text style={[styles.small, { color: color.textSecondary }]}>{t('callScreen.nextCall', { date: weekdayDate(decision.nextCallOn) })}</Text>
         </View>
+        {toLedger}
         {waits ? null : askButton}
         {waitsForWaist ? waistButton : null}
         {failed?.read === decision ? <ProblemText style={[styles.small, { color: color.text }]}>{t(failed.key)}</ProblemText> : null}

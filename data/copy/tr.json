@@ -6187,7 +6187,35 @@
       "rowLabel": "{title}, {date}",
       "rowLabelNotApplied": "{title}, {date}, uygulanmadı",
       "rowLabelLocked": "{date} kararı, hazır",
-      "more": "ve {count} karar daha"
+      "more": "ve {count} karar daha",
+      "ledger": "Karar defteri",
+      "ledgerOpen": "Karar defterini aç",
+      "ledgerLead": "Her karar ve ardından ölçülenler.",
+      "ledgerEmpty": "İlk kararın ve ardından olanlar burada görünür.",
+      "ledgerFailed": "Defter yüklenemedi. Yeniden dene.",
+      "outcome": {
+        "early": {
+          "one": "Söylemek için erken: {count} gün oldu",
+          "other": "Söylemek için erken: {count} gün oldu"
+        },
+        "after": {
+          "one": "{count} gün sonra",
+          "other": "{count} gün sonra"
+        },
+        "soFar": {
+          "one": "Şimdiye dek {count} gün",
+          "other": "Şimdiye dek {count} gün"
+        },
+        "line": "{lead}: {parts}",
+        "nothing": "{lead}: iki ucu ölçülen yok",
+        "weight": "kilo {from} → {to}",
+        "steps": "adım günde {from} → {to}",
+        "training": {
+          "IMPROVING": "kaldırışlar artıyor",
+          "STABLE": "kaldırışlar yerinde",
+          "DECLINING": "kaldırışlar düşüyor"
+        }
+      }
     }
   },
   "strength": {

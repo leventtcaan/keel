@@ -5927,7 +5927,35 @@
       "rowLabel": "{title}, {date}",
       "rowLabelNotApplied": "{title}, {date}, not applied",
       "rowLabelLocked": "Call of {date}, ready",
-      "more": "and {count} more"
+      "more": "and {count} more",
+      "ledger": "Call ledger",
+      "ledgerOpen": "Open the call ledger",
+      "ledgerLead": "Every call, and what was measured after it.",
+      "ledgerEmpty": "Your first call lands here, and what came after it.",
+      "ledgerFailed": "The ledger couldn't load. Try again.",
+      "outcome": {
+        "early": {
+          "one": "Too early to tell: {count} day in",
+          "other": "Too early to tell: {count} days in"
+        },
+        "after": {
+          "one": "{count} day after",
+          "other": "{count} days after"
+        },
+        "soFar": {
+          "one": "{count} day so far",
+          "other": "{count} days so far"
+        },
+        "line": "{lead}: {parts}",
+        "nothing": "{lead}: nothing measured on both ends",
+        "weight": "weight {from} → {to}",
+        "steps": "steps {from} → {to} a day",
+        "training": {
+          "IMPROVING": "lifts going up",
+          "STABLE": "lifts holding",
+          "DECLINING": "lifts slipping"
+        }
+      }
     }
   },
   "strength": {

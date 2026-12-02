@@ -8269,6 +8269,11 @@ tasks:
     title: "Tartının Health geçmişi yoğunsa ilk karar ilk pazartesi gelir"
     milestone: M12
     module: engine
+
+  - id: K-1452
+    title: "Karar defteri: her kararın yanında ardından ölçülen tartı, adım ve güç"
+    milestone: M12
+    module: decision
     type: feature
     size: M
     status: done
@@ -8297,3 +8302,11 @@ tasks:
       - "Bu hafta'da sayacın altında tek satır EN/TR (test)"
     tests: ["gradle", "jest"]
     refs: ["plan/kararlar/ADR-252-hafta-ortasi-okuma.md"]
+
+    why: "1.0.2 ürün çekirdeği (2 Ara, Levent): kararın sonucunu görünür kılmak, 'loglama uygulaması' hissinin tersi"
+    acceptance:
+      - "GET /v1/decisions açık kararda outcome: iki uçlu ölçüler, yoksa yok (test)"
+      - "Telefonda tek satır, erken/so far/after; yargı sözcüğü yok (test)"
+      - "Gelişim ve karar ekranından /ledger (test)"
+    tests: ["gradle", "jest"]
+    refs: ["plan/kararlar/ADR-251-karar-defteri.md"]

@@ -85,6 +85,7 @@ function AppStack() {
         <Stack.Screen name="workout-edit" options={pushed} />
         <Stack.Screen name="check-in" options={pushed} />
         <Stack.Screen name="call" options={pushed} />
+        <Stack.Screen name="ledger" options={pushed} />
         <Stack.Screen name="state" options={pushed} />
         {/* Coming back after a gap (K-981): over the tabs, answered rather than swiped away. */}
         <Stack.Screen name="return" options={{ gestureEnabled: false }} />

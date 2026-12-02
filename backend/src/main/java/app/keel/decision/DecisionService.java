@@ -1337,6 +1337,24 @@ class DecisionService {
     }
 
     /** The trend weight a kept call read (K-611); none when it read no window. */
+    /**
+     * What came after a call, for the ledger (K-1452, ADR-251): to the next call ({@code newer}) or today. Health data, read under the
+     * consent like the call. Nothing is judged; CallOutcome says what was measured on both ends.
+     */
+    @Transactional(readOnly = true)
+    CallOutcome outcome(AccountId account, CallStore.Call call, Optional<CallStore.Call> newer) {
+        Parameters p = parameters.forSex(call.snapshot().sex());
+        int trendDays = p.wholeNumber(ParameterKey.TREND_DISPLAY_DAYS);
+        LocalDate today = LocalDate.now(clock.withZone(profiles.of(account).map(ProfileFacts::timeZone).orElse(java.time.ZoneOffset.UTC)));
+        LocalDate until = newer.map(CallStore.Call::madeOn).orElse(today);
+        LocalDate from = call.madeOn().minusDays(Math.max(trendDays, DAYS_PER_WEEK));
+        List<WeighIn> weights = measurements.dailyWeights(account, from, until);
+        Map<LocalDate, Integer> steps = measurements.stepsByDay(account, from, until);
+        Optional<CheckIn.Training> training = newer.map(next -> next.snapshot().checkIn().training());
+        return CallOutcome.of(call.madeOn(), newer.map(CallStore.Call::madeOn), today, weights, steps, training, trendDays,
+                p.wholeNumber(ParameterKey.MIN_LOGGED_DAYS_PER_WEEK));
+    }
+
     Optional<BigDecimal> trendRead(CallStore.Call call) {
         return DecisionBasis.trendRead(call.snapshot(), parameters.forSex(call.snapshot().sex()));
     }

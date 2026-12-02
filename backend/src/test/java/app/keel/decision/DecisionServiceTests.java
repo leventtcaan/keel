@@ -316,6 +316,29 @@ class DecisionServiceTests {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void theLedgerSaysWhatCameAfterEachCallToTheNextOrToday() throws Exception {
+        // K-1452, ADR-251: measured on both ends, the next call's day or today; nothing judged.
+        AccountId account = ready("LOSE_FAT");
+        String latest = (String) map(answer(account, UUID.randomUUID(), thisWeek(), List.of())).get("id");
+        jdbc.sql("""
+                insert into decision.weekly_call (id, account_id, client_id, week_of, made_on, decided_at, parameters_hash, snapshot, decision, application)
+                select gen_random_uuid(), account_id, gen_random_uuid(), week_of - 14, made_on - 14, decided_at - make_interval(days => 14),
+                       parameters_hash, snapshot, decision, application from decision.weekly_call where id = :id""")
+                .param("id", UUID.fromString(latest)).update();
+        weighIn(account, java.time.Instant.now().minus(16, java.time.temporal.ChronoUnit.DAYS), 85.0);
+
+        List<Map<String, Object>> items = (List<Map<String, Object>>) map(send(account, "GET", "/v1/decisions", null)).get("items");
+        Map<String, Object> newest = (Map<String, Object>) items.get(0).get("outcome");
+        Map<String, Object> before = (Map<String, Object>) items.get(1).get("outcome");
+
+        assertThat(newest).containsEntry("settled", false).containsEntry("days", 0).doesNotContainKeys("weightFromKg", "weightToKg");
+        assertThat(before).containsEntry("settled", true).containsEntry("days", 14).containsEntry("until", items.get(0).get("madeOn"));
+        assertThat(((Number) before.get("weightFromKg")).doubleValue()).isEqualTo(85.0);
+        assertThat(((Number) before.get("weightToKg")).doubleValue()).isEqualTo(82.4);
+    }
+
+    @Test
     void aCallGoesOutWithTheKindOfItsSourcesAndKeepsTheirPathsOnTheServer() throws Exception {
         // K-523 (ADR-041 #72): the app is told what kind of source a reason rests on; where it is written down
         // (arastirma/…, which may name a person) stays with the kept call, for audit.
