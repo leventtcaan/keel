@@ -5147,6 +5147,8 @@
       }
     },
     "values": {
+        "ledger": "The call ledger",
+        "trends": "Year-long trends",
       "built": "Program built for your days",
       "own": "Your program, tuned",
       "call": "A call every {day} after your first one, with the reason",
@@ -5324,6 +5326,7 @@
         "titleActive": "Your subscription keeps these open",
         "titleNone": "A subscription opens",
         "weeklyCall": "Each week's call after your first, with its reasons",
+        "ledger": "The call ledger: what came after each call past your first",
         "charts": "Weight past a year, strength past 3 months, two periods side by side",
         "photos": "Any two photo days side by side, and the timeline",
         "walkMap": "The walk map and its routes",

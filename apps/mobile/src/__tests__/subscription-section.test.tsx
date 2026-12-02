@@ -233,7 +233,8 @@ test('renewing: no reminder offer', async () => {
 
 // ADR-101 #6 (K-1291): what the subscription opens is named, never only felt. The list is ADR-096's map, only what works today:
 // no coach and no meal from a photo while the model is off, so neither is listed here (the paywall says the coach only when sold).
-const OPENS = ['weeklyCall', 'charts', 'photos', 'walkMap'].map((key) => t(`settings.subscription.opens.${key}`));
+// K1 (ADR-254 #1, #3): the walk map left the product; the call ledger is what a subscription opens past the first call.
+const OPENS = ['weeklyCall', 'ledger', 'charts', 'photos'].map((key) => t(`settings.subscription.opens.${key}`));
 
 test.each([
   ['TRIAL', true],

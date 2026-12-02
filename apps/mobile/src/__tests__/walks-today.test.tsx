@@ -5,6 +5,7 @@
  */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
+import { t } from '@/copy';
 import { ThemeProvider } from '@/theme/theme';
 import { PaidWalkMapScreen } from '@/walks/PaidWalkMap';
 import { createPlaces } from '@/walks/places';
@@ -26,7 +27,6 @@ jest.mock('expo-router', () => ({
     }, [effect]);
   },
 }));
-const refocus = () => act(async () => mockFocus.forEach((effect) => effect()));
 jest.mock('react-native-maps', () => {
   const { View } = require('react-native');
   const MapView = ({ children }: { children: unknown }) => <View testID="map">{children as never}</View>;
@@ -137,67 +137,14 @@ describe("today's walk", () => {
     expect(screen.queryByText(/short|missing|4,193/)).toBeNull();
   });
 
-  test('with a subscription, the map draws the covering walk between its two places, measured once', async () => {
-    await keepWalks();
-    await open();
-    expect(screen.getByTestId('map')).toBeTruthy();
-    // K1 (ADR-094 Ek 7 #2): the walk is two lines now, its paper edge and the petrol line on it.
-    expect(screen.getAllByTestId('polyline')).toHaveLength(2);
-    expect(screen.getByTestId('marker-Campus')).toBeTruthy();
-    expect(screen.getByTestId('marker-Gym')).toBeTruthy();
-    expect(walk).toHaveBeenCalledTimes(1);
-    expect(walk.mock.calls[0][0]).toMatchObject({ name: 'Campus' });
-    expect(walk.mock.calls[0][1]).toMatchObject({ name: 'Gym' });
-  });
-
-  test('without one, a lock card and See plans stand where the map was; the steps and the walks stay', async () => {
-    subscription = { appUserId: 'u', active: false };
+  test('the map left the product (ADR-254 #1): no map, no lock, no places asked for; the steps and the walks stay', async () => {
     await keepWalks();
     await open();
     expect(screen.queryByTestId('map')).toBeNull();
+    expect(screen.queryByText(t('walks.today.locked'))).toBeNull();
+    expect(screen.queryByText(t('walks.today.noPlaces'))).toBeNull();
     expect(walk).not.toHaveBeenCalled();
-    expect(screen.getByText('The map and routes come with a subscription.')).toBeTruthy();
-    expect(screen.getByText('5,800 steps left')).toBeTruthy();
-    expect(screen.getAllByText('Covers it')).toHaveLength(1);
-    await fireEvent.press(screen.getByText('See plans'));
-    expect(mockPush).toHaveBeenCalledWith('/paywall');
-  });
-
-  test('back from the paywall with a subscription, the map is there: the subscription is read again whenever the page comes into view', async () => {
-    subscription = { appUserId: 'u', active: false };
-    await keepWalks();
-    await open();
-    expect(screen.queryByTestId('map')).toBeNull();
-    subscription = { appUserId: 'u', active: true };
-    await refocus();
-    expect(screen.getByTestId('map')).toBeTruthy();
-  });
-
-  test('when the walk that covers it is a typed one, no other walk is drawn as if it were', async () => {
-    await keepWalks();
-    const walks = mockServices.walks as Awaited<ReturnType<typeof createWalks>>;
-    // 2 x 2.4 km x 1,339 = 6,427 steps there and back: closer over the 5,800 left than the map walk's 8,476, so it is the pick
-    await walks.add({ name: 'Park', km: 2.4 });
-    await open();
-    expect(screen.getByLabelText('Park covers today’s steps: 6,427 steps there and back, about 58 minutes.')).toBeTruthy();
-    expect(screen.getByTestId('map')).toBeTruthy();
-    expect(screen.queryByTestId('polyline')).toBeNull();
-    expect(walk).not.toHaveBeenCalled();
-  });
-
-  test('a subscription that cannot be read is not a lock: the map is said not to load', async () => {
-    subscription = 'fails';
-    await keepWalks();
-    await open();
-    expect(screen.queryByText('The map and routes come with a subscription.')).toBeNull();
-    expect(screen.getByText("Couldn't load the map. Try again later.")).toBeTruthy();
-  });
-
-  test('with no places, the map asks for them', async () => {
-    await open();
-    expect(screen.getByText('Add your places to see the walk on the map.')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Add places'));
-    expect(mockPush).toHaveBeenCalledWith('/walk-map');
+    expect(screen.getByText(t('walks.today.covers'))).toBeOnTheScreen();
   });
 
   test('without a count from Apple Health, the target alone and no steps said as left', async () => {

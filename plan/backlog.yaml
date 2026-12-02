@@ -8310,3 +8310,19 @@ tasks:
       - "Gelişim ve karar ekranından /ledger (test)"
     tests: ["gradle", "jest"]
     refs: ["plan/kararlar/ADR-251-karar-defteri.md"]
+
+  - id: K-1455
+    title: "Kırpma: yürüyüş haritası yüzeyden kalkar; paywall listesi karar + defter + eğilimler"
+    milestone: M12
+    module: mobile
+    type: chore
+    size: S
+    status: done
+    depends_on: []
+    why: "1.0.2 ürün çekirdeği (2 Ara, Levent): değer vermeyeni kırp, ücretli katman tezle anlatılsın"
+    acceptance:
+      - "Bugünün yürüyüşünde harita, kilit ve yer ekle yok (test)"
+      - "Paywall: her haftanın kararı, karar defteri, yıllık eğilimler; koç yalnız satılırken (test)"
+      - "Ayarlar › Abonelik listesinde harita yok, defter var (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-254-kirpma.md"]

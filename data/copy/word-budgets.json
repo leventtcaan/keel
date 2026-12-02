@@ -373,7 +373,7 @@
         "src/subscription/YourPlanCard.tsx",
         "src/subscription/AccountSheet.tsx"
       ],
-      "keys": [
+      "keys": ["subscription.values.ledger", "subscription.values.trends", 
         ["subscription.example.weight.eyebrow", "subscription.example.set.eyebrow"],
         "subscription.example.tag",
         ["subscription.example.weight.title", "subscription.example.set.title"],

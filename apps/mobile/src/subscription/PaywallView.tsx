@@ -324,8 +324,9 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
       values = [program, { words: t('subscription.values.after') }, other];
     } else {
       const call = plan === null ? t('subscription.values.weeklyCall') : t('subscription.values.call', { day: t(`onboarding.schedule.dayName.${plan.checkInDay}`) });
-      const second: ValueRow = { words: t(coachSold(coachOffered) ? 'subscription.values.coach' : 'subscription.values.adjust') };
-      values = [{ words: call }, second];
+      // Each week's call, the call ledger and the long trends (ADR-254 #3); the coach only once the server's model is on.
+      values = [{ words: call }, { words: t('subscription.values.ledger') }, { words: t('subscription.values.trends') }];
+      if (coachSold(coachOffered)) values.push({ words: t('subscription.values.coach') });
     }
     const choose = (id: string) => setStep((now) => (now.at === 'plans' && now.busy === null ? { ...now, chosen: id, note: null } : now));
     body = (

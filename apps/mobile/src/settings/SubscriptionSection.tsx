@@ -28,7 +28,8 @@ type Subscription = components['schemas']['Subscription'];
  * model is on (K-1268, as the paywall); a meal from a photo is not listed (its screen is retired, K-1282). Calls also need the health
  * data consent (ADR-074), said under the list.
  */
-const OPENS = ['weeklyCall', 'charts', 'photos', 'walkMap'] as const;
+// The walk map left the product (ADR-254 #1); the call ledger opens each call's outcome past the first (ADR-251, ADR-254 #3).
+const OPENS = ['weeklyCall', 'ledger', 'charts', 'photos'] as const;
 
 /** The list under the status: "keeps these open" while access lasts, "opens" without it; the same things either way. */
 function Opens({ active }: { active: boolean }) {
