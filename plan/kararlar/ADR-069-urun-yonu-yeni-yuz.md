@@ -69,3 +69,6 @@ ADR-016 (görsel dil, yerine yenisi gelecek), ADR-018 (Health izni zamanı), ADR
 ## Doğrulama
 Prototipte: Today'in ilk görünümü ≤40 kelime ve onboarding ekranları ≤25 kelime (sayım), sekme sayısı 3, inen ekranlara giriş yok. Levent ekran
 ekran onaylar. Kodda: rota testleri inen ekranlara erişim olmadığını, anayasa denetimi (`tools/anayasa-denetimi.sh`) U4/U6 ihlali olmadığını gösterir.
+
+## Not (2 Ara 2026)
+#3 içindeki defter ekranı kısmının yerini ADR-251 alır: karar defteri `/ledger` olarak geri döndü (Gelişim ve karar ekranından).

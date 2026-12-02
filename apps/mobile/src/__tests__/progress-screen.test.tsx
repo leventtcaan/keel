@@ -916,11 +916,11 @@ describe('calls (ADR-078 #2, Ek 3)', () => {
     expect(flat.minHeight).toBeGreaterThanOrEqual(tokens.size.touch);
   });
 
-  test('no way leads to the ledger screen, which is off the surface (ADR-069 #3)', async () => {
+  test('the call ledger is one tap from the card (K-1452, ADR-251; ADR-069 #3 took it off the surface, this brings it back)', async () => {
     answers['/v1/decisions'] = ok(decisionPage([decision('c2', '2026-10-12')], 'cursor'));
     await show();
-    for (const button of screen.getAllByRole('button')) await fireEvent.press(button);
-    expect(mockPush).not.toHaveBeenCalledWith('/ledger');
+    await fireEvent.press(screen.getByTestId('calls-ledger'));
+    expect(mockPush).toHaveBeenCalledWith('/ledger');
   });
 
   test('no call yet: no card', async () => {

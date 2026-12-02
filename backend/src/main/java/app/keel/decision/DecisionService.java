@@ -1337,6 +1337,35 @@ class DecisionService {
     }
 
     /** The trend weight a kept call read (K-611); none when it read no window. */
+    /**
+     * What came after each call of a ledger page, for the ledger (K-1452, ADR-251): to the next call or today. {@code shown} is newest
+     * first; the call just newer than the page's first is {@code cursor} (the page's `before`). The weigh-ins (with the imported ones, as
+     * the trend the user sees) and the steps are read once for the page's whole span. A locked next call bounds the span but its reading of
+     * training is not shown (ADR-091: what a locked call read stays behind the lock). Nothing is judged.
+     */
+    @Transactional(readOnly = true)
+    Map<UUID, CallOutcome> outcomes(AccountId account, List<CallStore.Call> shown, Optional<CallStore.Call> cursor, Set<UUID> locked) {
+        if (shown.isEmpty()) {
+            return Map.of();
+        }
+        Parameters p = parameters.forSex(shown.getFirst().snapshot().sex());
+        int trendDays = p.wholeNumber(ParameterKey.TREND_DISPLAY_DAYS);
+        LocalDate today = LocalDate.now(clock.withZone(profiles.of(account).map(ProfileFacts::timeZone).orElse(java.time.ZoneOffset.UTC)));
+        LocalDate from = shown.getLast().madeOn().minusDays(Math.max(trendDays, DAYS_PER_WEEK));
+        LocalDate to = cursor.map(CallStore.Call::madeOn).orElse(today);
+        List<WeighIn> weights = measurements.dailyWeightsWithImported(account, from, to);
+        Map<LocalDate, Integer> steps = measurements.stepsByDay(account, from, to);
+        Map<UUID, CallOutcome> outcomes = new java.util.HashMap<>();
+        for (int at = 0; at < shown.size(); at++) {
+            CallStore.Call call = shown.get(at);
+            Optional<CallStore.Call> newer = at > 0 ? Optional.of(shown.get(at - 1)) : cursor;
+            Optional<CheckIn.Training> training = newer.filter(next -> !locked.contains(next.id())).map(next -> next.snapshot().checkIn().training());
+            outcomes.put(call.id(), CallOutcome.of(call.madeOn(), newer.map(CallStore.Call::madeOn), today, weights, steps, training, trendDays,
+                    p.wholeNumber(ParameterKey.MIN_LOGGED_DAYS_PER_WEEK)));
+        }
+        return outcomes;
+    }
+
     Optional<BigDecimal> trendRead(CallStore.Call call) {
         return DecisionBasis.trendRead(call.snapshot(), parameters.forSex(call.snapshot().sex()));
     }

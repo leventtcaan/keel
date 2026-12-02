@@ -17,6 +17,22 @@
       "note": "How many of the latest calls Progress's Calls card lists (K-979): twelve, one call a week over the same weeks (progress_grid_weeks, windows.yaml). The ledger screen is off the surface (ADR-069 #3), so Progress is where calls are read."
     },
     {
+      "key": "ledger_calls_shown",
+      "value": 50,
+      "unit": "count",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-251-karar-defteri.md#Karar",
+      "note": "How many calls the call ledger reads (K-1452, ADR-251): about a year of weekly calls, the most one page of GET /v1/decisions gives (the contract's limit)."
+    },
+    {
+      "key": "ledger_too_early_days",
+      "value": 7,
+      "unit": "days",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-251-karar-defteri.md#Karar",
+      "note": "The latest call, still running, says nothing of what followed it before this many days (K-1452, ADR-251 #2): a week, the rhythm of the calls; under it the line is 'Too early to tell'."
+    },
+    {
       "key": "calls_folded",
       "value": 3,
       "unit": "count",

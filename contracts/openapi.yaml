@@ -5642,6 +5642,8 @@ components:
           description: |
             In the ledger (GET /v1/decisions) only: the latest weekly mean of the window the call read (K-611), so the
             ledger can say what came after it — never why. Absent when the call read no window.
+        outcome:
+          $ref: "#/components/schemas/CallOutcome"
         application:
           $ref: "#/components/schemas/Application"
         declinable:
@@ -5996,6 +5998,39 @@ components:
         locked:
           type: boolean
           enum: [true]
+    CallOutcome:
+      type: object
+      required: [until, days, settled]
+      description: |
+        In the ledger (GET /v1/decisions) only, on an unlocked call (K-1452, ADR-251): what was measured after the call, to the next
+        call or today — never whether it "worked" (U2, U7). Each measure is given with both its ends or not at all.
+      properties:
+        until:
+          type: string
+          format: date
+          description: The next call's day, or today while this is the latest call.
+        days:
+          type: integer
+          minimum: 0
+        settled:
+          type: boolean
+          description: True when the next call has been made; false while the span still runs.
+        weightFromKg:
+          type: number
+          description: The trend weight on the call's day (trend_display_days), to a tenth.
+        weightToKg:
+          type: number
+          description: The trend weight at the end, read from weigh-ins after the call only.
+        stepsBefore:
+          type: integer
+          description: Mean daily steps over the week before the call, on at least min_logged_days_per_week days with a count.
+        stepsAfter:
+          type: integer
+          description: Mean daily steps over the days after it, on as many days.
+        training:
+          type: string
+          enum: [IMPROVING, STABLE, DECLINING]
+          description: What the next call read of training (the set log where it reads, else the answer); absent when it read none.
     CallView:
       description: |
         A call as the phone reads it (K-1202, ADR-091 Ek 1): the full Decision, or the LockedDecision of a call the account has

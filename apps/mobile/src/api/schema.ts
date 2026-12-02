@@ -4000,6 +4000,7 @@ export interface components {
              *     ledger can say what came after it — never why. Absent when the call read no window.
              */
             readTrendKg?: number;
+            outcome?: components["schemas"]["CallOutcome"];
             application: components["schemas"]["Application"];
             /**
              * @description Whether "Keep last week's plan" may be offered now (K-963, ADR-077 #3), decided by the server: the latest call,
@@ -4251,6 +4252,33 @@ export interface components {
             nextCallOn: string;
             /** @enum {boolean} */
             locked: true;
+        };
+        /**
+         * @description In the ledger (GET /v1/decisions) only, on an unlocked call (K-1452, ADR-251): what was measured after the call, to the next
+         *     call or today — never whether it "worked" (U2, U7). Each measure is given with both its ends or not at all.
+         */
+        CallOutcome: {
+            /**
+             * Format: date
+             * @description The next call's day, or today while this is the latest call.
+             */
+            until: string;
+            days: number;
+            /** @description True when the next call has been made; false while the span still runs. */
+            settled: boolean;
+            /** @description The trend weight on the call's day (trend_display_days), to a tenth. */
+            weightFromKg?: number;
+            /** @description The trend weight at the end, read from weigh-ins after the call only. */
+            weightToKg?: number;
+            /** @description Mean daily steps over the week before the call, on at least min_logged_days_per_week days with a count. */
+            stepsBefore?: number;
+            /** @description Mean daily steps over the days after it, on as many days. */
+            stepsAfter?: number;
+            /**
+             * @description What the next call read of training (the set log where it reads, else the answer); absent when it read none.
+             * @enum {string}
+             */
+            training?: "IMPROVING" | "STABLE" | "DECLINING";
         };
         /**
          * @description A call as the phone reads it (K-1202, ADR-091 Ek 1): the full Decision, or the LockedDecision of a call the account has
