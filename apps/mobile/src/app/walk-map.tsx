@@ -1,4 +1,9 @@
-import { PaidWalkMapScreen } from '@/walks/PaidWalkMap';
+import { Redirect } from 'expo-router';
 
-/** The walk map (K-1227): saved places on Apple Maps and the dotted walk between two of them; with a subscription (K-1251, ADR-094 Ek 6). Opened from Today's walk and My walks. */
-export default PaidWalkMapScreen;
+/**
+ * The walk map left the product (ADR-254 #1): an old link to it opens Today's walk. Its screen and tests stay until their removal is
+ * approved (K1); no way leads to it from here.
+ */
+export default function WalkMapRoute() {
+  return <Redirect href="/walk" />;
+}

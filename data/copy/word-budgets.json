@@ -384,8 +384,8 @@
         "subscription.titleLead",
         "subscription.titleFor",
         "subscription.trialSpan.week",
-        ["subscription.values.built", "subscription.values.own", "subscription.values.adjust", "subscription.values.coach"],
-        "subscription.values.after",
+        ["subscription.values.built", "subscription.values.own", "subscription.values.ledger", "subscription.values.coach"],
+        ["subscription.values.after", "subscription.values.trends"],
         [
           "subscription.values.call",
           "subscription.values.weeklyCall",
@@ -481,7 +481,7 @@
             "subscription.plan.monthly",
             "subscription.plan.monthlyBilled",
             ["subscription.values.call", "subscription.values.weeklyCall"],
-            ["subscription.values.coach", "subscription.values.adjust"],
+            ["subscription.values.coach", "subscription.values.ledger"], "subscription.values.trends",
             "subscription.startTrial",
             "subscription.trial.week"
           ],

@@ -27,6 +27,11 @@ Kullanıcının kararında bir şey değiştirmeyen, ama ekranda yer, bakım ve 
    dalı): hiçbir ekran beslemiyor, `Look` hep UNKNOWN; kullanıcıya görünmüyor. Kaldırmak motor ve uç testlerini siler: Levent'in K1 onayına,
    kod bu sürümde dokunulmadan kalır. Fotoğraflar arşiv olarak kalır (Levent).
 
+## Codex incelemesinden
+Uygulandı: eski `keel://walk-map` bağlantısı Bugünün yürüyüşüne yönlenir; sağlık verisi rızası olmayan paywall'da da yıllık eğilimler satırı;
+kelime bütçesinin yüzleri yeni satırları sayar ("adjust" çıktı). Haritanın kilidi artık hiçbir koşulda çizilmez (erişim okunmuyor), ayrı test
+gerekmedi.
+
 ## Sonuç
 Olumlu: ücretli katman tezle anlatılır (karar, sonucu, eğilim); Bugünün yürüyüşü tek amaçlı. Olumsuz: haritayı kullanan az sayıdaki kişi
 onu kaybeder; silinmeyen kod bir sürüm daha taşınır.
