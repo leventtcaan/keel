@@ -8264,3 +8264,20 @@ tasks:
       - "Hedefsiz gün eskisi gibi (test)"
     tests: ["jest"]
     refs: ["plan/kararlar/ADR-250-yemek-kalorisi-karara-girmez.md"]
+
+  - id: K-1450
+    title: "Tartının Health geçmişi yoğunsa ilk karar ilk pazartesi gelir"
+    milestone: M12
+    module: engine
+    type: feature
+    size: M
+    status: done
+    depends_on: []
+    why: "1.0.2 ürün çekirdeği (2 Ara, Levent): akıllı tartısı olan ilk kararı 3-4 hafta beklemesin"
+    acceptance:
+      - "Penceresinin her haftasında 4+ tartı olan geçmiş: plan pencerenin ilk gününde başlar, ilk çağrı tam karar (test)"
+      - "Bir hafta eksikse eski kural: ilk çağrı aynı (test)"
+      - "Geçmişle başlayan planda yolunda ilk hafta kilo kararına yer bırakır; taşıma/gün ekleme önce (test)"
+      - "Telefon her okumada son 28 günü IMPORT olarak getirir (test)"
+    tests: ["gradle", "jest"]
+    refs: ["plan/kararlar/ADR-053-gecmis-ice-aktarma.md"]

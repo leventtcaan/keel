@@ -52,12 +52,25 @@ public final class FirstWeekAdjustment {
      * @param experience how long the user has trained; empty when not asked
      * @param weekdays the plan's training weekdays (K-1000: the suggested days are none of them); empty when not known, as
      *     in a call kept before them: then no day is suggested
+     * @param historyRead the plan started on the scale's own history (K-1450, ADR-053 Ek 1): the window is full on the first check-in,
+     *     so an on-track first week gives way to the weight call; a change to the week (move, add a day) still comes first
      */
-    public record Week(int planned, int done, int trainingDays, List<DayOfWeek> missed, Optional<Experience> experience, List<DayOfWeek> weekdays) {
+    public record Week(int planned, int done, int trainingDays, List<DayOfWeek> missed, Optional<Experience> experience, List<DayOfWeek> weekdays,
+            boolean historyRead) {
 
         /** The same week on these training weekdays, in the week's order (what the suggested days are not). */
         public Week withWeekdays(java.util.Collection<DayOfWeek> days) {
-            return new Week(planned, done, trainingDays, missed, experience, days.stream().sorted().distinct().toList());
+            return new Week(planned, done, trainingDays, missed, experience, days.stream().sorted().distinct().toList(), historyRead);
+        }
+
+        /** The same week, its plan started on the scale's history (K-1450). */
+        public Week withHistoryRead() {
+            return new Week(planned, done, trainingDays, missed, experience, weekdays, true);
+        }
+
+        /** A week whose plan starts on its first check-in, as every plan did before K-1450. */
+        public Week(int planned, int done, int trainingDays, List<DayOfWeek> missed, Optional<Experience> experience, List<DayOfWeek> weekdays) {
+            this(planned, done, trainingDays, missed, experience, weekdays, false);
         }
 
         /** A week without its training weekdays: nothing suggested. */

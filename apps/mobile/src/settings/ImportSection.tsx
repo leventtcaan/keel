@@ -17,8 +17,8 @@ import { useAction } from './useAction';
 type Outcome = { found: number } | 'consent' | null;
 
 /**
- * Import weigh-ins (K-616, ADR-018 §3, ADR-053): Apple Health's older weigh-ins, read once when the user asks, never on its
- * own. They join the history and never change a call; one line says so before the tap. Where HealthKit is not in the build
+ * Import weigh-ins (K-616, ADR-018 §3, ADR-053): a year of Apple Health's weigh-ins, read once when the user asks. They join the
+ * history; the scale's last weeks already come with each read (K-1450, ADR-053 Ek 1), and one line says so before the tap. Where HealthKit is not in the build
  * (Expo Go), it says so. Without the Apple Health consent the page does not stop at a sentence: the consent is right under it,
  * a button away (K-1062). The workouts file has its own screen (Settings › Training › Import workouts).
  */

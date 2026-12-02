@@ -14,6 +14,7 @@ import app.keel.engine.Experience;
 import app.keel.engine.FatEstimate;
 import app.keel.engine.FirstWeekAdjustment;
 import app.keel.engine.FirstWeeks;
+import app.keel.engine.HistoryStart;
 import app.keel.engine.InitialTarget;
 import app.keel.engine.MacroTargets;
 import app.keel.engine.MiniCutGate;
@@ -143,11 +144,12 @@ class DecisionService {
     /** What the week's check-in reads: the user's calendar, body and parameters, and what the data already says. */
     private record Week(ProfileFacts profile, LocalDate today, LocalDate weekOf, Sex sex, Parameters parameters, Profile body,
             List<WeighIn> weights, CheckIn dataSays, Optional<FatEstimate.Estimate> fatEstimate, Optional<BigDecimal> fatForEnergy,
-            boolean safetyHold, Optional<DeclaredContext> declared, OptionalInt waistSpanDays, Optional<FirstWeekAdjustment.Week> firstWeek) {
+            boolean safetyHold, Optional<DeclaredContext> declared, OptionalInt waistSpanDays, Optional<FirstWeekAdjustment.Week> firstWeek,
+            Optional<LocalDate> historyStart, boolean beforeFirstCall) {
 
         Week withFirstWeek(Optional<FirstWeekAdjustment.Week> week) {
             return new Week(profile, today, weekOf, sex, parameters, body, weights, dataSays, fatEstimate, fatForEnergy, safetyHold, declared,
-                    waistSpanDays, week);
+                    waistSpanDays, historyStart.isPresent() ? week.map(FirstWeekAdjustment.Week::withHistoryRead) : week, historyStart, beforeFirstCall);
         }
     }
 
@@ -338,7 +340,10 @@ class DecisionService {
         }
         Sex sex = Sex.valueOf(profile.sex().name());
         Parameters p = parameters.forSex(sex);
-        List<WeighIn> weights = measurements.dailyWeights(account, today.minusDays(p.wholeNumber(ParameterKey.EVALUATION_WINDOW_DAYS) - 1L), today);
+        LocalDate evaluationFrom = today.minusDays(p.wholeNumber(ParameterKey.EVALUATION_WINDOW_DAYS) - 1L);
+        Optional<LocalDate> historyStart = historyStart(account, today, evaluationFrom, p);
+        List<WeighIn> weights = historyStart.map(start -> measurements.dailyWeightsWithHistory(account, evaluationFrom, today, start,
+                calls.firstMadeOn(account).orElse(today.plusDays(1)))).orElseGet(() -> measurements.dailyWeights(account, evaluationFrom, today));
         // The photo check (the phone compared it; V1) from seven days before the week's check-in day: the window starts
         // with the week, so it does not slide off a check at midnight. The waist over the decision window.
         LocalDate weekOf = CheckInWeek.weekOf(today, profile.checkInDay());
@@ -351,7 +356,29 @@ class DecisionService {
                 FatEstimate.of(fat.fromLook(), fat.fromWaist()), FatEstimate.forEnergy(fat.fromLook(), fat.fromWaist(), p),
                 SafetyHolds.from(calls.outcomes(account)),
                 // A state declared on a day of this check-in week (K-516, ADR-038).
-                states.latest(account, today.minusDays(DAYS_PER_WEEK - 1L), today), WaistTrend.spanDays(waists), Optional.empty());
+                states.latest(account, today.minusDays(DAYS_PER_WEEK - 1L), today), WaistTrend.spanDays(waists), Optional.empty(), historyStart,
+                calls.firstMadeOn(account).isEmpty());
+    }
+
+    /**
+     * The day the plan starts on the scale's own history (K-1450, ADR-053 Ek 1). Before the first call: the decision window's first day,
+     * when the window read with the imported weigh-ins has the full count every week (HistoryStart); else none, and the plan starts on
+     * the first call's day as before. Once calls are made: the plan's start, while it is a day before the first call (the plan the first
+     * call started on its history); a later plan (a new direction) starts on its own day and reads no history.
+     */
+    private Optional<LocalDate> historyStart(AccountId account, LocalDate today, LocalDate evaluationFrom, Parameters p) {
+        Optional<LocalDate> firstCall = calls.firstMadeOn(account);
+        if (firstCall.isPresent()) {
+            return calls.plan(account).map(CallStore.Plan::planStart).filter(start -> start.isBefore(firstCall.get()));
+        }
+        LocalDate windowFrom = today.minusDays(p.wholeNumber(ParameterKey.DECISION_WINDOW_DAYS) - 1L);
+        List<WeighIn> withHistory = measurements.dailyWeightsWithHistory(account, evaluationFrom, today, windowFrom, today.plusDays(1));
+        // The scale's history, Levent's word: only a window the imported weigh-ins fill in. The app's own weigh-ins alone (a first call
+        // made weeks late) keep the observation, as before.
+        if (withHistory.size() == measurements.dailyWeights(account, evaluationFrom, today).size()) {
+            return Optional.empty();
+        }
+        return HistoryStart.planStart(today, new WeightSeries(withHistory), p);
     }
 
     /**
@@ -429,8 +456,15 @@ class DecisionService {
         return checkIn -> DecisionPipeline.decide(snapshot(week, plan, checkIn, false, false, training), week.parameters());
     }
 
-    /** What the data says, with how the plan was followed over the window, counted from the logs (K-220). */
+    /**
+     * What the data says, with how the plan was followed over the window, counted from the logs (K-220). The first call on the scale's
+     * own history (K-1450, ADR-053 Ek 1 #3) reads weeks that had no plan in them: the plan there was the user's own eating, followed by
+     * definition, so without a whole week in the app to count it reads as followed; a counted week always wins.
+     */
     private CheckIn dataSays(Week week, Optional<Consistency.WindowCount> counted) {
+        if (counted.isEmpty() && week.beforeFirstCall() && week.historyStart().isPresent()) {
+            return week.dataSays().withAdherence(BigDecimal.ONE);
+        }
         return counted.map(count -> week.dataSays().withAdherence(count.ratio())).orElse(week.dataSays());
     }
 
@@ -485,8 +519,10 @@ class DecisionService {
         Integer estimate = estimate(week);
         // The user's number needs a weigh-in too (review of #1109): the plan's targets are read at a bodyweight; without one the plan
         // starts without a target, as it always did, and the number is kept for when there is one.
-        return own.filter(kcal -> estimate != null).map(kcal -> new CallStore.Plan(phase, week.today(), week.today(), kcal, false, null))
-                .orElseGet(() -> new CallStore.Plan(phase, week.today(), week.today(), estimate, true, null));
+        // On the scale's own history the plan starts where that history's window does (K-1450): the call reads it as its window.
+        LocalDate planStart = week.historyStart().orElse(week.today());
+        return own.filter(kcal -> estimate != null).map(kcal -> new CallStore.Plan(phase, week.today(), planStart, kcal, false, null))
+                .orElseGet(() -> new CallStore.Plan(phase, week.today(), planStart, estimate, true, null));
     }
 
     /**

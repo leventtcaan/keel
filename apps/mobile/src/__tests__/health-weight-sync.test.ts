@@ -5,6 +5,7 @@
  */
 import type { HealthAccess, HealthWeight } from '@/health/health';
 import { HEALTH_WEIGHT_READ_DAYS, syncHealthWeights } from '@/health/weightSync';
+import { healthParams } from '@/health/params';
 import { onboardingParams } from '@/onboarding/params';
 
 const NOW = new Date('2026-10-01T09:00:00Z');
@@ -81,4 +82,22 @@ test('the heaviest weight a body may have is kept; over it is not', async () => 
     { ...SAMPLE, id: 'A0000000-0000-4000-8000-000000000004', kg: onboardingParams.weighInMaxKg + 0.01 },
   ];
   expect(await syncHealthWeights({ health: health(weights).access, queue: q, consented: async () => true, now: NOW })).toBe(1);
+});
+
+test("the scale's last weeks come with the regular read, kept as IMPORT and sent in the background (K-1450, ADR-053 Ek 1)", async () => {
+  const older: HealthWeight = { id: 'C0000000-0000-4000-8000-000000000010', at: '2026-09-10T05:30:00.000Z', kg: 82.1 };
+  const tooOld: HealthWeight = { id: 'C0000000-0000-4000-8000-000000000011', at: '2026-08-20T05:30:00.000Z', kg: 83.0 };
+  const h = health([SAMPLE, older, tooOld]);
+  const q = queue();
+
+  expect(await syncHealthWeights({ health: h.access, queue: q, consented: async () => true, now: NOW })).toBe(2);
+
+  expect(h.asked).toHaveLength(2);
+  expect(NOW.getTime() - h.asked[1].from.getTime()).toBe(healthParams.weightHistoryDays * 24 * 3600 * 1000);
+  expect(h.asked[1].to).toEqual(h.asked[0].from);
+  expect(q.records).toEqual([
+    { kind: 'weighIn', body: { clientId: 'e621e1f8-c36c-495a-93fc-0c247a3e6e5f', measuredAt: SAMPLE.at, kg: 81.44, source: 'APPLE_HEALTH' } },
+    { kind: 'weighIn', body: { clientId: 'c0000000-0000-4000-8000-000000000010', measuredAt: older.at, kg: 82.1, source: 'IMPORT' } },
+  ]);
+  expect(q.drain).toHaveBeenCalledTimes(1);
 });

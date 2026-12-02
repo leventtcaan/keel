@@ -46,6 +46,24 @@ public class Measurements {
         return daily(account, from, to, false);
     }
 
+    /**
+     * The days the engine reads with the scale's own history in one span (K-1450, ADR-053 Ek 1): an imported weigh-in counts only on a
+     * day from {@code historyFrom} up to the day before {@code historyUntil}, the history a first call started its plan on; outside it,
+     * as {@link #dailyWeights}. A day with both keeps its first, whatever the source.
+     */
+    public List<WeighIn> dailyWeightsWithHistory(AccountId account, LocalDate from, LocalDate to, LocalDate historyFrom, LocalDate historyUntil) {
+        ZoneId zone = zoneOf(account);
+        List<MeasurementStore.WeighIn> read = store.weighIns(account, from.atStartOfDay(zone).toInstant(), to.plusDays(1).atStartOfDay(zone).toInstant(), true)
+                .stream().filter(weighIn -> {
+                    if (weighIn.source() != MeasurementStore.Source.IMPORT) {
+                        return true;
+                    }
+                    LocalDate day = weighIn.measuredAt().atZone(zone).toLocalDate();
+                    return !day.isBefore(historyFrom) && day.isBefore(historyUntil);
+                }).toList();
+        return firstOfEachDay(read, zone);
+    }
+
     /** The same days with the imported history too: for the trend the user sees (K-616). */
     List<WeighIn> dailyWeightsWithImported(AccountId account, LocalDate from, LocalDate to) {
         return daily(account, from, to, true);

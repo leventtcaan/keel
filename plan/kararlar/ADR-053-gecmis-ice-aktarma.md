@@ -1,5 +1,5 @@
 # ADR-053 · Geçmiş içe aktarma: görülür, karara girmez (K-609, K-615, K-616)
-- **Durum:** KABUL (agent, teknik — ADR-019; ADR-018 §3'ün uygulaması)
+- **Durum:** KABUL (agent, teknik — ADR-019; ADR-018 §3'ün uygulaması) · **Ek 1** (K-1450, Levent 2 Ara 2026): yoğun tartı geçmişi ilk kararı ilk pazartesiye çeker
 - **Tarih:** 2026-10-04 · **Karar veren:** agent
 
 ## Bağlam
@@ -84,3 +84,34 @@ sözleşme (`Workout.importedFrom`, `WorkoutImport`), ADR-015 (training → cons
 ## Doğrulama
 `FirstDecisionNotBeforeMondayTests` (aynı çağrılar, ilk çağrı NO_DECISION_YET), `WorkoutImportApiTests`, `WeightTrend` içe aktarılanı
 gösterir, telefonda `ImportTests` (ayrıştırma, eşleme, birim), dosyanın ağa gitmediğini gösteren test.
+
+## Ek 1 · Tartının kendi geçmişi ilk kararı ilk pazartesiye çeker (K-1450, 2 Ara 2026)
+- **Durum:** KABUL (Levent, 2 Ara 2026: "Apple Health'te aynı kalitede tartı geçmişi olanın ilk kararı ilk pazartesi gelsin; kanıt penceresi
+  J1 D1'e uysun; içe aktarılan tartı yeterli değilse eski kural kalır". Uygulama ayrıntısı agent önerisi, ADR-019.)
+- **Neden:** akıllı tartısı olan kişi bugün ilk kalori kararını 3-4. haftada (kadında 5.) görüyor; o haftalarda ürün yalnız kayıt istiyor.
+  ADR-053'ün dışlaması bir kanıt kuralı değil, "doğrulanmamış tek seferlik veri" korkusuydu (ADR-018 §3). Tartı Health'e her sabah yazıyorsa
+  veri, uygulamanın kendi ölçeceğiyle aynı kalitede: aynı yoğunluk kuralı (her hafta `min_weighins_per_week`, H1 §3.4) onu doğrular.
+
+1. **Kural (motor, `HistoryStart`):** ilk çağrıda (hiç çağrı yokken) karar penceresi (`decision_window_days`: erkek 21, kadın 28 gün,
+   J1 D1) içe aktarılanla birlikte okunur. Pencerenin **her** tam haftasında en az `min_weighins_per_week` (4) tartı varsa plan pencerenin
+   ilk gününde başlar (`plan_start` = bugün − pencere + 1). Yalnız içe aktarılanın katkısı olan pencere: uygulamanın kendi tartısı tek başına
+   (ilk çağrısını haftalarca geciktiren kişi) eski gözlemi yaşar; motor zinciri aynen çalışır: güvenlik ağı (hızlı kayıp kaloriyi artırır),
+   gözlemin sonu, omurga, merdiven ve bütün tabanlar. Bir hafta eksikse plan bugün başlar, eski kural kalır (ADR-053 #1).
+2. **Okunan aralık:** içe aktarılan tartı yalnız [plan başı, ilk çağrının günü) aralığında okunur, yani ilk kararın dayandığı geçmiş;
+   sonraki haftaların penceresi o günleri hâlâ içerir. Yeni bir yön (evre değişimi) kendi gününde başlar ve geçmiş okumaz. Ayarlar'dan
+   bir yıllık içe aktarma ve sonradan gelen eski tartı karara girmez (ADR-053 #1 aynen).
+3. **Uyum (omurganın "plana uyuldu mu" kapısı):** geçmiş haftalarda plan yoktu; plan kişinin kendi beslenmesiydi, tanım gereği uyuldu
+   (G2 K-9: koç başlangıcı son aylardaki beslenmeden kurar). Uygulamada sayılacak tam bir hafta yoksa ilk çağrı uyumu "uyuldu" okur;
+   sayılmış bir hafta varsa sayılan kazanır. Yalnız ilk çağrıda.
+4. **İlk hafta (ADR-077 #4):** geçmişle başlayan planda ilk haftanın "yolunda, aynen devam" kararı yerini kilo kararına bırakır (pencere
+   zaten dolu). Kaçan seansları taşıma ve gün ekleme hâlâ önce gelir: bir hafta bir değişiklik.
+5. **Telefon:** her Health okuması son `health_weight_history_days` (28, J1 D1'in en uzun penceresi) günü de getirir; son
+   `health_weight_read_days` (7) dışındakiler `IMPORT` olarak saklanır, arka planda gider. Kişi Ayarlar'a gitmeden geçmişi ilk pazartesiye
+   yetişir. Ayarlar notu: "A year of weigh-ins from Apple Health, for the Year view. Your scale's last 4 weeks come in on their own."
+- **Kabul edilen risk:** geçmiş kişinin kendi beslenmesini ölçer, başlangıç tahmini (formül) ölçülmez; düz geçmişte ilk açık formül
+  hedefinden iner. Normal gözlemde de kişinin hedefi yediği doğrulanmaz; fark yok. Geçmişte hızlı kayıp artık ilk pazartesi güvenlik
+  ağına takılır: bu doğru davranış (veri gerçek).
+- **K1 (ADR'den, gevşetmeyen):** `FirstDecisionNotBeforeMondayTests`'in "aynı çağrı" testleri artık seyrek geçmişle (haftada 2) kurulur;
+  yoğun geçmişle yeni test ilk çağrının güvenlik ağı kararı olduğunu bekler. Levent'in toplu onayına.
+- **Doğrulama:** `HistoryStartTests` (sınırlar, kadın 28 gün, düz geçmiş açığı açar, hızlı kayıp yakalanır, ilk hafta yerini bırakır),
+  `FirstDecisionNotBeforeMondayTests.aFullHistoryMakesTheFirstCallARealOne`, telefonda `health-weight-sync.test.ts`.
