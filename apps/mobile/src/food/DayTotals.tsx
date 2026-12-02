@@ -26,6 +26,8 @@ type Props = {
   summary?: Schemas['DaySummary'];
   /** One line under the numbers, small: what a meal of the user's day is about (the target over the slots they use). */
   hint?: string | null;
+  /** Today's protein target when there is no budget yet (K-1459): protein leads without calories too. */
+  proteinTargetG?: number | null;
 };
 
 /**
@@ -36,7 +38,7 @@ type Props = {
  * eaten over target, where a target exists. A day with no target shows what was eaten. "Details" opens the ranges the numbers are the
  * middle of (U5). Past days read the same way; the target is the one in force.
  */
-export function DayTotals({ budget, targets, summary, hint }: Props) {
+export function DayTotals({ budget, targets, summary, hint, proteinTargetG = null }: Props) {
   const { color } = useTheme();
   const [detail, setDetail] = useState(false);
   const stacked = useStacked();
@@ -81,7 +83,9 @@ export function DayTotals({ budget, targets, summary, hint }: Props) {
     );
   };
   // Protein first (ADR-250): what is left of its target, or done; the macros row then holds carbs and fat.
-  const proteinTarget = targetKnown && budget.value.targetProteinG > 0 ? budget.value.targetProteinG : null;
+  // The budget's target; without a budget yet, Daily targets' own (K-1459): protein does not wait for a calorie number.
+  const ownProtein = proteinTargetG !== null && proteinTargetG > 0 ? proteinTargetG : null;
+  const proteinTarget = targetKnown ? (budget.value.targetProteinG > 0 ? budget.value.targetProteinG : null) : ownProtein;
   const proteinEaten = eaten === undefined ? 0 : mid(eaten.proteinG);
   // Reached on the middle itself, as the week's count reads it (WeekTallies, ADR-098); only the number shown is rounded, up, so a day
   // half a gram short never reads as done.

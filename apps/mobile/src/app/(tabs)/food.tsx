@@ -215,7 +215,13 @@ export default function FoodScreen() {
   ) : null;
   const totals =
     data === null || needsConsent ? null : (
-      <DayTotals budget={data.budget} targets={data.targets} {...(data.summary === undefined ? {} : { summary: data.summary })} hint={hint} />
+      <DayTotals
+        budget={data.budget}
+        targets={data.targets}
+        {...(data.summary === undefined ? {} : { summary: data.summary })}
+        hint={hint}
+        proteinTargetG={data.proteinTarget}
+      />
     );
   const noBudget = noTarget ? <Text style={[styles.text, { color: color.textSecondary }]}>{t('food.budget.none')}</Text> : null;
   const meals =
