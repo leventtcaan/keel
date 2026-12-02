@@ -45,6 +45,10 @@ describe('last time beside today', () => {
     expect(line).toBe('Last 185 lb × 8 → 190 lb × 8');
   });
 
+  test('today asks the same as last time: no arrow to the same set, the last time alone (ADR-260 #4)', () => {
+    expect(lastTodayLine(planned({ lastBestSet: { loadKg: 26, reps: 10 }, nextLoadKg: 26, nextReps: 10 }), bench, 'METRIC')).toBe('Last 26 kg × 10');
+  });
+
   test('no target yet: only what was done last time', () => {
     expect(lastTodayLine(planned({ lastBestSet: { loadKg: 80, reps: 8 } }), bench, 'METRIC')).toBe('Last 80 kg × 8');
   });

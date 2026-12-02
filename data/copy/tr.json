@@ -43,7 +43,7 @@
       "first": "Başlat'a dokun. İlk antrenman ağırlıklarını bulur.",
       "done": "Bugünlük bitti. Sıradaki: {session}, {weekday}.",
       "doneLast": "Bugünlük bitti. Güzel iş.",
-      "other": "Bugünün antrenmanı burada görünür."
+      "other": "Antrenman günlerinde seansın burada görünür."
     },
     "tabs": {
       "title": "Antrenman, beslenme ve gelişim",
@@ -6159,7 +6159,7 @@
       "nutrition": {
         "name": "Protein ve adım",
         "ON_TRACK": "Geçen haftanın günleri yolunda",
-        "NOT_YET": "Geçen haftanın günleri planın gerisinde",
+        "NOT_YET": "Geçen hafta hedefin gerisinde kalan gün çok",
         "UNKNOWN": "Geçen hafta okunmadı"
       }
     },
