@@ -81,6 +81,7 @@ export function useFoodDay(selected: string | null): { today: string; day: strin
         day === today ? trainingToday({ api, workoutRecords: workouts }, new Date()).catch(() => null) : Promise.resolve(null),
       ]);
       // No budget yet (no calorie number to start from): the day's protein target is Daily targets' own, which is always there.
+      // Read after the others, only then: one more round trip for the few without a budget, none for everyone else.
       const daily = budget.state === 'none' && day === today ? await load(() => api.GET('/v1/targets/daily')) : null;
       const proteinTarget = daily !== null && daily.state === 'ready' ? daily.value.protein.value : null;
       const suggestions = suggested !== null && suggested.state === 'ready' ? suggested.value : [];
