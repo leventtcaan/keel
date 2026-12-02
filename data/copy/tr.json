@@ -2453,7 +2453,7 @@
       "bulk_step": "Küçük adım: günde {kcal} kcal daha fazla.",
       "busy_minimum_dose": "Yoğun haftada daha az antrenman, yaptıklarını korur.",
       "calorie_change_too_soon": "Yeni hedef, değerlendirmeden önce birkaç hafta ister.",
-      "carb_squeeze": "Daha düşük hedef antrenman yakıtını sıkıştırır.",
+      "carb_squeeze": "Daha az yemek antrenman yakıtından keser; bu yüzden hareket artar.",
       "cardio_after_lift": "Kardiyo ağırlıklardan sonra gelir, asla önce değil.",
       "cardio_after_lift_over_line": "Ağırlıklardan sonra kardiyo kısa olunca en iyi çalışır.",
       "cardio_build_dose": "Kas yaparken kardiyo hafif kalır, kaldırıştan sonra.",

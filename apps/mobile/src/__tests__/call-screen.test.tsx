@@ -12,7 +12,7 @@ import CallScreen from '@/app/call';
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
 import { ThemeProvider } from '@/theme/theme';
-import { palettes } from '@/theme/tokens';
+import { palettes, tokens } from '@/theme/tokens';
 import { WithSaved, banner, undoButton } from './support/saved';
 
 type Schemas = components['schemas'];
@@ -117,6 +117,13 @@ describe("this week's call", () => {
     expect(screen.getByText(t('callScreen.confidence', { level: t('callScreen.level.MEDIUM') }))).toBeOnTheScreen();
     expect(screen.getByText(t('callScreen.nextCall', { date: 'Mon, Jan 4' }))).toBeOnTheScreen();
     expect(screen.getByText('Mon, Dec 28')).toBeOnTheScreen(); // the day it was made
+  });
+
+  test('the call lines up with its sections, and a hairline sits over the buttons (ADR-260 #2)', async () => {
+    mockAnswers['/v1/decisions/current'] = ok(decision());
+    await show();
+    expect(screen.getByTestId('call-block')).toHaveStyle({ paddingHorizontal: 0 });
+    expect(screen.getByTestId('call-dock')).toHaveStyle({ borderTopWidth: tokens.border.hairline });
   });
 
   test('"Got it" goes back to the week', async () => {
