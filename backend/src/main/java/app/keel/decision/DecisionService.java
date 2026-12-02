@@ -275,16 +275,18 @@ class DecisionService {
                 snapshot(week, plan, tried,answers.menstrualLossReported(), answers.cycleResolved(), status), week.parameters()), answeredIn, log);
         Map<String, Object> kept = DecisionJson.of(decision);
         // Logging free, the call paid (ADR-091 Ek 1): a full call past the free allowance of an account without the subscription is
-        // kept, so subscribing shows it, but not applied: the plan stays as it was. The safety net is never full, so never held (U6).
-        boolean full = FreeCalls.full(DecisionPipeline.windowRead(snapshot, week.parameters()), kept);
-        boolean held = full && freeCalls.heldBack(enforced, true, freeCallUse.used(account), entitlements.active(account, clock.instant()));
+        // kept, so subscribing shows it, but not applied: the plan stays as it was. The safety net is never full, so never held (U6);
+        // nor is a "not yet", whatever its reason (ADR-091 Ek 8): it spends nothing and its reason is always shown.
+        FreeCalls.Use use = freeCalls.use(enforced, DecisionPipeline.windowRead(snapshot, week.parameters()), kept, freeCallUse.used(account),
+                entitlements.active(account, clock.instant()));
+        boolean held = use.heldBack();
         CallStore.Call call = new CallStore.Call(UUID.randomUUID(), clientId, weekOf, week.today(), clock.instant(), parameters.versionHash(),
                 StoredSnapshot.of(snapshot, counted, week.waistSpanDays(), window.kinds()), kept, application(decision));
-        if (!calls.keep(account, call, held)) {
+        if (!calls.keep(account, call, held, use.spends())) {
             // The same clientId or this week, stored at the same moment by another request.
             return calls.byClient(account, clientId).orElseThrow(() -> new ApiException(ErrorCode.CONFLICT));
         }
-        if (full) {
+        if (use.spends()) {
             freeCallUse.record(account); // outside the health data: wiping the calls does not give the free one back
         }
         return held ? call : appliedByDefault(account, call);

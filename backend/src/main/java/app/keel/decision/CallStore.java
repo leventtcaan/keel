@@ -158,18 +158,21 @@ class CallStore {
 
     /** Keeps the call; false when this account already has one for that week or that clientId (the caller reads it back). */
     boolean keep(AccountId account, Call call) {
-        return keep(account, call, false);
+        return keep(account, call, false, false);
     }
 
-    /** Keeps the call, held back or not for an account without the subscription ({@code heldBack}: kept, not applied, shown as its week only; K-1201). */
-    boolean keep(AccountId account, Call call, boolean heldBack) {
+    /**
+     * Keeps the call, held back or not for an account without the subscription ({@code heldBack}: kept, not applied, shown as its week
+     * only; K-1201), and whether it spent the free call ({@code spentFreeCall}, ADR-091 Ek 8: never null from here, see NotYetRefund).
+     */
+    boolean keep(AccountId account, Call call, boolean heldBack, boolean spentFreeCall) {
         return jdbc.sql("""
                 insert into decision.weekly_call (id, account_id, client_id, week_of, made_on, decided_at, parameters_hash, snapshot, decision, application,
-                    held_back)
+                    held_back, spent_free_call)
                 values (:id, :account, :client, :week, :madeOn, :at, :hash, cast(:snapshot as jsonb), cast(:decision as jsonb), :application,
-                    :heldBack)
+                    :heldBack, :spentFreeCall)
                 on conflict do nothing""")
-                .param("heldBack", heldBack)
+                .param("heldBack", heldBack).param("spentFreeCall", spentFreeCall)
                 .param("id", call.id()).param("account", account.value()).param("client", call.clientId()).param("week", call.weekOf())
                 .param("madeOn", call.madeOn()).param("at", call.decidedAt().atOffset(ZoneOffset.UTC)).param("hash", call.parametersHash())
                 .param("snapshot", json.writeValueAsString(call.snapshot())).param("decision", json.writeValueAsString(call.decision()))

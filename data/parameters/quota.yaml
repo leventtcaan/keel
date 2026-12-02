@@ -32,7 +32,7 @@ parameters:
     unit: count
     tag: urun
     source: "plan/kararlar/ADR-091-evre-8-kararlari.md#Ek 1"
-    note: "Kayıt bedava, karar ücretli (ADR-091 #1, K-1201): abonelik olmadan hesabın ömür boyu ilk bu kadar TAM kararı (karar penceresi okunmuş haftalık karar; ilk hafta antrenman kararı, gözlem, 'henüz yok' ve güvenlik ağı sayılmaz) kilitsizdir. Sonrakiler saklanır ama abonelik olana dek kilitli kalır."
+    note: "Kayıt bedava, karar ücretli (ADR-091 #1, K-1201): abonelik olmadan hesabın ömür boyu ilk bu kadar TAM kararı (karar penceresi okunmuş ve bir öneri veren haftalık karar) kilitsizdir. Sonrakiler saklanır ama abonelik olana dek kilitli kalır. Sayılmaz, hakkı harcamaz, hiç kilitlenmez: ilk hafta antrenman kararı, gözlem, güvenlik ağı, yük azaltan çağrılar ve HER 'henüz yok' (NO_DECISION_YET), sebebi ne olursa olsun, pencere okunmuş olsa bile (bel ölçüsü, profil, hedef, yoğun veri, 'bu hafta antrenman yok', 'bir hafta daha'); gerekçesi her zaman açık görünür (ADR-091 Ek 8)."
   - key: client_features_header
     value: "X-Keel-Features"
     unit: header_name

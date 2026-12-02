@@ -1238,7 +1238,8 @@
     "plan_before",
     "plan_after",
     "held_move",
-    "held_back"
+    "held_back",
+    "spent_free_call"
    ],
    "basis": "explicit consent (GDPR Art. 9(2)(a)) — HEALTH_DATA",
    "gated_by": "HEALTH_DATA",
