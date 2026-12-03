@@ -532,7 +532,9 @@
       "held": "{move}, load held",
       "moveTarget": "{load} × {reps}",
       "spoken": "{what}: was {from}, now {to}",
-      "spokenValue": "{what}: {to}"
+      "spokenValue": "{what}: {to}",
+      "spokenProposed": "{what}: {from} now, {to} if you go ahead",
+      "spokenPick": "{what}: {from} now. Pick its day under {change}"
     }
   },
   "today": {

@@ -39,11 +39,15 @@ export type WeightNumber =
     }
   | { kind: 'waiting'; count: number; min: number };
 
-/** The period the change covers, as it is spoken (the accessibility label, not the first view's words): whole weeks ("12 weeks"), under a week in days ("5 days"). */
-function spanText(from: string, to: string): string {
+/**
+ * The period the change covers ("12 weeks", "11 days"). Never rounded up (ADR-274 #3: 11 days read "2 weeks"): whole weeks when it is
+ * whole weeks; under change_span_days_below (progress.json) otherwise in days; from it the whole weeks it lasted, rounded down, so it never claims more time
+ * than the change took.
+ */
+export function spanText(from: string, to: string): string {
   const days = Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / DAY_MS);
-  const weeks = Math.round(days / 7);
-  if (days < 7) return t(days === 1 ? 'thisWeek.numbers.spanDay' : 'thisWeek.numbers.spanDays', { days });
+  if (days < 7 || (days < progressParams.changeSpanDaysBelow && days % 7 !== 0)) return t(days === 1 ? 'thisWeek.numbers.spanDay' : 'thisWeek.numbers.spanDays', { days });
+  const weeks = Math.floor(days / 7);
   return t(weeks === 1 ? 'thisWeek.numbers.spanWeek' : 'thisWeek.numbers.spanWeeks', { weeks });
 }
 

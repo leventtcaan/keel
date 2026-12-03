@@ -35,13 +35,20 @@ const NEW_DAY = 'new';
 
 const short = (day: Weekday) => t(`programEditor.weekdayShort.${day}`);
 const full = (day: Weekday) => t(`programEditor.weekdayName.${day}`);
-const row = (id: string, label: string, from: string | null, to: string): ChangeRow => ({
+const row = (id: string, label: string, from: string | null, to: string, picked = true): ChangeRow => ({
   id,
   kind: from === null ? 'new' : 'change',
   label,
   from,
   to,
-  spoken: from === null ? t('callScreen.changes.spokenValue', { what: label, to }) : t('callScreen.changes.spoken', { what: label, from, to }),
+  // Before "Sounds right" nothing has changed: a screen reader hears a proposal, never "was 3, now 4" (ADR-274 #1). No day yet: where
+  // to pick it, since "Sounds right" waits for one.
+  spoken:
+    from === null
+      ? t('callScreen.changes.spokenValue', { what: label, to })
+      : picked
+        ? t('callScreen.changes.spokenProposed', { what: label, from, to })
+        : t('callScreen.changes.spokenPick', { what: label, from, change: t('callScreen.week1.changeIt') }),
 });
 
 export type Week1 = {
@@ -173,7 +180,7 @@ export function useWeek1(decision: Schemas['Decision'] | null): Week1 | null {
     suggestion = left.flatMap(({ from, to }) => (to === undefined ? [] : [t('callScreen.week1.suggestion', { to: full(to), from: full(from) })])).join(t('callScreen.week1.join'));
     rows = left.map(({ from }, i) => {
       const to = slots[i].chosen;
-      return row(from, t('callScreen.week1.session', { day: short(from) }), short(from), to === undefined ? t('callScreen.week1.noDay') : short(to));
+      return row(from, t('callScreen.week1.session', { day: short(from) }), short(from), to === undefined ? t('callScreen.week1.noDay') : short(to), to !== undefined);
     });
     submit = async () => {
       if (sending.current) return;
