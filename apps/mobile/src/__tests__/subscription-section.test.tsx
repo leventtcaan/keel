@@ -280,3 +280,28 @@ test("the server's coach model on: the coach is named too", async () => {
   await show(sub('ACTIVE', true));
   expect(within(screen.getByTestId('group-subscription-opens')).getByText(t('settings.subscription.opens.coach'))).toBeOnTheScreen();
 });
+
+describe('the plan by name and price (ADR-272)', () => {
+  test('the store says the plan held: its name and price under the status', async () => {
+    mockStore = { ...store(), held: jest.fn(async () => ({ period: 'annual' as const, price: '$59.99' })) };
+    await show(sub('ACTIVE', true));
+    expect(screen.getByText(t('settings.subscription.plan.annual', { price: '$59.99' }))).toBeOnTheScreen();
+    expect(mockStore.identify).toHaveBeenCalledWith(ID);
+  });
+
+  test('a trial: the price it renews at, with its day', async () => {
+    mockStore = { ...store(), held: jest.fn(async () => ({ period: 'monthly' as const, price: '$12.99' })) };
+    await show(sub('TRIAL', true));
+    expect(screen.getByText(t('subscription.trialThen.monthly', { price: '$12.99', date: 'Oct 11, 2026' }))).toBeOnTheScreen();
+  });
+
+  test('the store cannot say, or nothing on the App Store: no line, never a guess', async () => {
+    mockStore = { ...store(), held: jest.fn(async () => Promise.reject(Object.assign(new Error('x'), { name: 'StoreError_10' }))) };
+    await show(sub('ACTIVE', true));
+    expect(screen.queryByTestId('subscription-plan')).toBeNull();
+    expect(mockReport).toHaveBeenCalledWith('StoreError_10');
+    mockStore = { ...store(), held: jest.fn(async () => ({ period: 'annual' as const, price: '$59.99' })) };
+    await show(sub('EXPIRED', false));
+    expect(mockStore.held).not.toHaveBeenCalled();
+  });
+});

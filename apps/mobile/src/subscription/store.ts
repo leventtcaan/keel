@@ -22,6 +22,12 @@ export type Plan = {
 
 export type Bought = 'bought' | 'cancelled' | 'pending';
 
+/**
+ * The plan the person is on, as the store sells that product now in their storefront (ADR-272): its period and price. Read from the
+ * store's own records (RevenueCat's CustomerInfo names the product; the offering or the product gives its price), never from the server.
+ */
+export type HeldPlan = Pick<Plan, 'period' | 'price'>;
+
 export type SubscriptionStore = {
   available: boolean;
   /** The account the purchases belong to: its opaque id from the server (ADR-056 #3). Before anything else. */
@@ -39,6 +45,8 @@ export type SubscriptionStore = {
   restore(): Promise<void>;
   /** Apple's own page for the subscription: change the plan or cancel it (ADR-057 D4). */
   manage(): Promise<void>;
+  /** The plan this Apple ID is subscribed to, after `identify`; null when the store has none active or cannot say. Absent in the preview. */
+  held?(): Promise<HeldPlan | null>;
 };
 
 const unavailable = async (): Promise<never> => {

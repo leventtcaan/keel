@@ -34,7 +34,16 @@ const MONTHLY: Package = {
   product: { identifier: 'keel_monthly', priceString: '$12.99', price: 12.99, currencyCode: 'USD', pricePerMonthString: '$12.99', introPrice: null },
 };
 
-function sdk(options: { annual?: Package | null; monthly?: Package | null; eligibility?: Record<string, number> | Error; buy?: unknown } = {}) {
+function sdk(
+  options: {
+    annual?: Package | null;
+    monthly?: Package | null;
+    eligibility?: Record<string, number> | Error;
+    buy?: unknown;
+    active?: string[];
+    products?: { identifier: string; priceString: string; subscriptionPeriod: string | null }[];
+  } = {},
+) {
   const calls: string[] = [];
   const fake = {
     calls,
@@ -59,6 +68,8 @@ function sdk(options: { annual?: Package | null; monthly?: Package | null; eligi
     }),
     restorePurchases: jest.fn(async () => void calls.push('restore')),
     showManageSubscriptions: jest.fn(async () => void calls.push('manage')),
+    getCustomerInfo: jest.fn(async () => ({ activeSubscriptions: options.active ?? [] })),
+    getProducts: jest.fn(async (ids: string[]) => (options.products ?? []).filter((product) => ids.includes(product.identifier))),
   };
   return fake;
 }
@@ -269,4 +280,38 @@ test("restoring and managing are the SDK's, after the account is identified", as
   await store.restore();
   await store.manage();
   expect(fake.calls).toEqual([`configure ${ID}`, 'restore', 'manage']);
+});
+
+describe('the plan held (ADR-272): its name and price from the store, never made up', () => {
+  test('the active product in the current offering: its period and the store price', async () => {
+    const store = make(sdk({ active: ['keel_annual'] }));
+    await store.identify(ID);
+    expect(await store.held?.()).toEqual({ period: 'annual', price: '$59.99' });
+  });
+
+  test('a product no longer in the offering: asked of the store by its id, its period from StoreKit', async () => {
+    const fake = sdk({ active: ['keel_monthly_old'], products: [{ identifier: 'keel_monthly_old', priceString: '$9.99', subscriptionPeriod: 'P1M' }] });
+    const store = make(fake);
+    await store.identify(ID);
+    expect(await store.held?.()).toEqual({ period: 'monthly', price: '$9.99' });
+    expect(fake.getProducts).toHaveBeenCalledWith(['keel_monthly_old']);
+  });
+
+  test('nothing active, or a period not sold here: none', async () => {
+    const none = make(sdk({ active: [] }));
+    await none.identify(ID);
+    expect(await none.held?.()).toBeNull();
+    const weekly = make(sdk({ active: ['keel_weekly'], products: [{ identifier: 'keel_weekly', priceString: '$2.99', subscriptionPeriod: 'P1W' }] }));
+    await weekly.identify(ID);
+    expect(await weekly.held?.()).toBeNull();
+  });
+
+  test('only as the account the server names, and a failure by its code alone (V3)', async () => {
+    const fake = sdk({ active: ['keel_annual'] });
+    const store = make(fake);
+    await expect(store.held?.()).rejects.toMatchObject({ name: 'NotIdentified' });
+    await store.identify(ID);
+    fake.getCustomerInfo.mockRejectedValueOnce({ code: '10', message: 'network down for someone@example.com' });
+    await expect(store.held?.()).rejects.toMatchObject({ name: 'StoreError_10' });
+  });
 });

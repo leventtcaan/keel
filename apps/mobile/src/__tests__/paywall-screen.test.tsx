@@ -230,6 +230,30 @@ test('already subscribed: the status and the day it renews or ends come from wha
   expect(screen.getByText('Renews on Nov 12, 2026')).toBeOnTheScreen();
 });
 
+test('already subscribed: the plan by name and price, from the store (ADR-272)', async () => {
+  mockAnswers = [ok({ ...TRIAL, status: 'ACTIVE', accessUntil: '2026-11-12T12:00:00Z' })];
+  mockStore = store({ held: jest.fn(async () => ({ period: 'annual' as const, price: '$59.99' })) });
+  await show();
+  expect(screen.getByText(t('settings.subscription.plan.annual', { price: '$59.99' }))).toBeOnTheScreen();
+});
+
+test("already subscribed: Apple's page that will not open is said; back from it, the subscription is read again (ADR-272 #5)", async () => {
+  mockAnswers = [ok({ ...TRIAL, status: 'ACTIVE', accessUntil: '2026-11-12T12:00:00Z' })];
+  const manage = jest.fn(async () => {});
+  manage.mockRejectedValueOnce(Object.assign(new Error('x'), { name: 'StoreError_2' }));
+  mockStore = store({ manage });
+  await show();
+  await press(t('settings.subscription.manage'));
+  expect(screen.getByText(t('settings.subscription.manageFailed'))).toBeOnTheScreen();
+  expect(mockReport).toHaveBeenCalledWith('StoreError_2');
+  // Opened, and cancelled there: back on the sheet it says so, without the person leaving it.
+  mockAnswers = [ok({ ...TRIAL, status: 'CANCELLED', accessUntil: '2026-11-12T12:00:00Z' })];
+  await press(t('settings.subscription.manage'));
+  expect(manage).toHaveBeenCalledTimes(2);
+  expect(screen.queryByText(t('settings.subscription.manageFailed'))).toBeNull();
+  expect(screen.getByText(t('settings.subscription.status.CANCELLED', { date: 'Nov 12, 2026' }))).toBeOnTheScreen();
+});
+
 test('already subscribed: a way to cancel or change the plan on the App Store, as Settings has (ADR-260 #5)', async () => {
   mockAnswers = [ok({ ...TRIAL, status: 'ACTIVE', accessUntil: '2026-11-12T12:00:00Z' })];
   await show();

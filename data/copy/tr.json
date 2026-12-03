@@ -5511,6 +5511,7 @@
         "EXPIRED": "{date} tarihinde bitti",
         "REFUNDED": "İade edildi"
       },
+      "plan": { "annual": "Yıllık plan, yılda {price}", "monthly": "Aylık plan, ayda {price}" },
       "manage": "İptal et ya da planı değiştir",
       "manageNote": "App Store aboneliğini açar; oradan iptal edebilir ya da plan değiştirebilirsin.",
       "unavailable": "iPhone Ayarları'nda adına, sonra Abonelikler'e dokunarak yönet.",
