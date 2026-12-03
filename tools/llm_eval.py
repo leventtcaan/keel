@@ -35,8 +35,8 @@ sys.dont_write_bytecode = True
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # The closed list of topics (backend coach.Topic; the contract's CoachAnswer.topic) and those that name no rule.
-TOPICS = ["LESS", "MORE", "LATER", "HUNGER", "DOUBTS_DATA", "FEELS_FINE", "WORRY", "FRUSTRATED", "HEALTH", "WHY", "OFF_TOPIC"]
-NOT_ABOUT_THE_CALL = {"HEALTH", "OFF_TOPIC"}
+TOPICS = ["LESS", "MORE", "LATER", "HUNGER", "DOUBTS_DATA", "FEELS_FINE", "WORRY", "FRUSTRATED", "HEALTH", "WHY", "LOG", "OFF_TOPIC"]
+NOT_ABOUT_THE_CALL = {"HEALTH", "LOG", "OFF_TOPIC"}
 
 # A rule the engine gives for each kind of call, for the objections' FACTS (the set holds the call's kind only). Rule ids
 # the engine has (engine RuleId constants); what matters to the check is that the model picks one of these, or none.

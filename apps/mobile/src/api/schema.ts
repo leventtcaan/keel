@@ -4641,25 +4641,27 @@ export interface components {
             /**
              * @description MODEL — the model's checked words (`reply`) when the topic is about the call, with the topic and the call's leading
              *     rule; a topic not about the call (HEALTH, OFF_TOPIC) carries no `reply` and the app says its own sentence
-             *     (coach.topic.<topic>, ADR-043 #76) and nothing of the call standing (U6: a doctor comes first). An app that
-             *     does not know `reply` shows coach.topic.<topic>, then decision.rule.<rule>, then coach.answer.stands as before.
+             *     (coach.topic.<topic>, ADR-043 #76) and nothing of the call standing (U6: a doctor comes first). LOG (the person
+             *     tells what they ate, lifted, weighed or did, K-1480) is not about the call either but carries its checked `reply`,
+             *     with no rule. An app that does not know `reply` shows coach.topic.<topic>, then decision.rule.<rule>, then
+             *     coach.answer.stands as before.
              *     DETERMINISTIC — the engine's own words (copyKey).
              * @enum {string}
              */
             mode: "MODEL" | "DETERMINISTIC";
             /**
-             * @description The model's words, in MODEL mode when the topic is about the call; the server checked them (ADR-092 #2): every
-             *     number in them is one the engine gave, nothing in them changes or concedes the call.
+             * @description The model's words, in MODEL mode when the topic is about the call or LOG; the server checked them (ADR-092 #2):
+             *     every number in them is one the engine or a tool gave, nothing in them changes or concedes the call.
              */
             reply?: string;
             /**
              * @description What the message is about, in MODEL mode only.
              * @enum {string}
              */
-            topic?: "LESS" | "MORE" | "LATER" | "HUNGER" | "DOUBTS_DATA" | "FEELS_FINE" | "WORRY" | "FRUSTRATED" | "HEALTH" | "WHY" | "OFF_TOPIC";
+            topic?: "LESS" | "MORE" | "LATER" | "HUNGER" | "DOUBTS_DATA" | "FEELS_FINE" | "WORRY" | "FRUSTRATED" | "HEALTH" | "WHY" | "LOG" | "OFF_TOPIC";
             /**
              * @description Which of the call's own rules answers the message (one of its reasons), in MODEL mode when the topic is about the
-             *     call; absent for HEALTH and OFF_TOPIC.
+             *     call; absent for HEALTH, LOG and OFF_TOPIC.
              */
             rule?: string;
             /** @description The engine's own words, in DETERMINISTIC mode (data/copy/en.json › coach.answer.*). */
@@ -4669,7 +4671,9 @@ export interface components {
              * @description What the coach prepared for the person to save with one tap (ADR-277 #3, #8), in MODEL mode only. The server checked
              *     every draft (every number the person's own or the database's) and keeps none of them: nothing is written until the
              *     person taps Save, which sends the draft's fields to the same route the app's own form uses, with the clientId and the
-             *     time the phone adds then. Absent when there is none; an app that does not know a kind shows nothing for it.
+             *     time the phone adds then. None for HEALTH and OFF_TOPIC, and on a pushback on the call only drafts that enter data
+             *     (MEAL, WEIGH_IN, SETS, CARDIO; ADR-277 #7, U2); none on an introductory question. Absent when there is none; an app
+             *     that does not know a kind shows nothing for it.
              */
             drafts?: components["schemas"]["CoachDraft"][];
         };
@@ -4779,7 +4783,7 @@ export interface components {
             /** @description The engine's own sentence or the topic's, in the app's copy (coach.answer.*, coach.topic.*), when there is no `text`. */
             copyKey?: string;
             /** @enum {string} */
-            topic?: "LESS" | "MORE" | "LATER" | "HUNGER" | "DOUBTS_DATA" | "FEELS_FINE" | "WORRY" | "FRUSTRATED" | "HEALTH" | "WHY" | "OFF_TOPIC";
+            topic?: "LESS" | "MORE" | "LATER" | "HUNGER" | "DOUBTS_DATA" | "FEELS_FINE" | "WORRY" | "FRUSTRATED" | "HEALTH" | "WHY" | "LOG" | "OFF_TOPIC";
             /**
              * Format: uuid
              * @description The call the exchange was about.

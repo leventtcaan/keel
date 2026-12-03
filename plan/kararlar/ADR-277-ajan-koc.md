@@ -173,3 +173,26 @@ ister. `draft_sets` açık bir antrenman ister. `tools/llm_eval.py` hâlâ ADR-0
 - **Veri türleri:** `get_progress` → `progress`, `get_today_plan` → `training plan`, `get_food_day` → `meal log`; onay metni 3 (K-1483)
   bunları adlandırana dek sunulmazlar (2-draft adlandırmıyor). Anahtarlar birim taşır (`kg…`, `kcal…`, `proteinG…`): olgu birimi addan.
 - **ADR-015 haritası** `package-info`'larla eşitlendi; `ModularityTests` artık ikisini mekanik olarak eşler.
+
+## Ek 4 · draft_meal sunucu tarafı, LOG konusu, canlı ölçüm (K-1480 PR 1, 4 Ara 2026, agent, teknik)
+- **Akış:** model `{slot, items[{food, quantity, unit}]}` verir (strict şema; kcal/protein alanı yok). Sunucu: kalemler `MealReplyCheck`'ten
+  (yazıdan öğünle aynı denetim); yiyecek `MealDraft.sure` (eşleştirici emin → ilk aday, telefonun emin kalemde seçtiği); miktar kişinin bu
+  turdaki mesajında yazılı bir sayı (`ReplyNumbers`, rakam ya da sözcük; "a/an/one/bir" = 1); ölçü g/ml/oz ya da yiyeceğin kendi "1 <ölçü>"
+  porsiyonu (`nutrition.MealEstimates`, yeni dar açık okuyucu); kcal/protein `FoodEstimator`'ın aralığı (`/v1/food-estimates` ile aynı).
+  Biri tutmazsa taslak yok, `{"draft":"none"}`: kişi öğün ekranında seçer. Hiçbir şey yazılmaz.
+- **Modele giden:** `{"draft":"ready","foods":[{name, quantity, measure}]}`: yiyecek adı ve kişinin kendi miktarı (taslağın doğruladığı
+  sayı; cevap "iki dilim" diyebilsin diye olgu), içeriği hiçbir zaman (U1). Ad veritabanının kayıtlı adı (koç mesajında dil başlığı yok).
+- **Konu `LOG` (Ek 2 bulgusu):** "ne yedim/kaldırdım/tarttım/yaptım" kendi konusu: karar hakkında değil (kural yok), ama denetlenmiş sözleri
+  gösterilir. `Topic.drafts` #7'yi uygular: HEALTH/OFF_TOPIC taslaksız, itirazda yalnız veri girişi, WHY/HUNGER/LOG hepsi. Deneme turunda
+  taslak aracı zaten sunulmaz (#2), cevap da taslak taşımaz. Sözleşme `topic` listesine `LOG`; `coach.topic.log` metni.
+- **Onay (#9):** `draft_meal` → `meal log`; 2-draft adlandırmıyor, üretimde metin 3'e (K-1483) dek sunulmaz (test her iki durumu kapsar).
+- **Veri bulgusu (ürün sahibine):** veritabanındaki pide (`tr:kiymali-pide`, `tr:kasarli-pide`) yalnız "1 piece (280 g)" porsiyonlu; "dilim"
+  yok. Yani üretimde "iki dilim pide" taslak vermez, öğün ekranına düşer (kural gereği: dilim gramı uydurulmaz). "pide" iki yemeğe de tam
+  sözcükle uyar, eşleştirici ilkini seçer (telefonun bugün yaptığı gibi). Dilim porsiyonu kaynaklı bir gramla `tr-dishes.json`'a girerse çalışır.
+- **Canlı (sentetik veri, `gpt-5-nano-2025-08-07`, `minimal`, max-output 400; sentetik pide "1 slice", aralık 470-610 kcal):** zincir uçtan
+  uca çalıştı: "öğlen iki dilim pide yedim" → `draft_meal(LUNCH, pide, 2, slice)` → ready → LOG cevabı denetimden geçti → MEAL taslağı
+  470-610 kcal; iki adım ≈3,4k girdi + 80-100 çıktı token. **Ama güvenilirlik düşük:** istem sürümleri arasında 8'lik denemelerde aracı
+  çağırma %0-60 (bir sürümde 5/5); Türkçe cümlede model sık sık aracı hiç çağırmadı ya da ölçüyü "dilim" yazdı (sunucu İngilizce ölçü
+  bekliyor → taslak yok); çağırmadan "Meal logged" diyen cevap denetimden geçebiliyor (sayısız). `low` effort 8'de 7 çağırdı ama adım
+  başı 400-900 çıktı token yaktı (max-output 400 yetmedi). Sonuç: K-1482 eval'i çağırma oranını, yerel ölçü sözcüklerini (sunucuda veri
+  dosyasıyla eşleme ya da istem) ve "kaydedildi" ifadesini kırmızı takıma almalı; effort seçimi orada ölçülerek verilir.

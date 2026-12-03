@@ -138,6 +138,15 @@ class MealDraft {
                 .orElseGet(() -> new Draft(Mode.DETERMINISTIC, List.of()));
     }
 
+    /**
+     * The food these words name for sure (ADR-277 #3, K-1480: the coach's draft_meal matches as the meal parse does): the one the app
+     * starts a sure item on, its first candidate; none when the matcher is not sure — the person picks.
+     */
+    Optional<FoodFinder.FoodMatch> sure(String food) {
+        Item item = matched(new MealReplyCheck.Item(food, BigDecimal.ONE, "g"), null);
+        return item.confident() ? item.candidates().stream().findFirst() : Optional.empty();
+    }
+
     private Item matched(MealReplyCheck.Item item, Certainty certainty) {
         Amount amount = new Amount(item.quantity(), item.unit(), certainty);
         List<String> words = words(item.food());

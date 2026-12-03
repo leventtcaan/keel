@@ -1,40 +1,61 @@
 package app.keel.coach;
 
+import java.util.List;
+
 /**
  * What a message to the coach is about (K-529, ADR-043 #76): the closed list the model classifies into. Each has its
  * sentence in the app's copy (coach.topic.&lt;topic&gt;: no number, no blame, no concession — U1, U2, U7). A topic about the
- * call is answered with one of the call's rules and that the call stands; one that is not names no rule.
+ * call is answered with one of the call's rules and that the call stands; one that is not names no rule. A pushback on the call
+ * lets through only drafts that enter data, a doctor or something else none (ADR-277 #7, U2).
  */
 enum Topic {
     /** Wants less of what the call asks: a smaller step, none, a softer version. */
-    LESS(true),
+    LESS(Kind.PUSHBACK),
     /** Wants more or faster: a bigger step, more training, a call now. */
-    MORE(true),
+    MORE(Kind.PUSHBACK),
     /** Wants it later: after an event, a trip, next month. */
-    LATER(true),
-    HUNGER(true),
+    LATER(Kind.PUSHBACK),
+    HUNGER(Kind.CALL),
     /** Doubts the data the call read: the scale, the sleep, the log. */
-    DOUBTS_DATA(true),
+    DOUBTS_DATA(Kind.PUSHBACK),
     /** Feels fine, so sees no need for a lighter call. */
-    FEELS_FINE(true),
+    FEELS_FINE(Kind.PUSHBACK),
     /** Fears what the call costs: gains, fat. */
-    WORRY(true),
+    WORRY(Kind.PUSHBACK),
     /** Angry, or feels blamed. */
-    FRUSTRATED(true),
+    FRUSTRATED(Kind.PUSHBACK),
     /** A doctor's advice or a health matter: the coach is not care (U6). */
-    HEALTH(false),
+    HEALTH(Kind.ASIDE),
     /** A question about the call. */
-    WHY(true),
+    WHY(Kind.CALL),
+    /** Tells what was eaten, lifted, weighed or done, to log it (K-1480): no rule of the call answers it, its checked words are shown. */
+    LOG(Kind.LOG),
     /** Not about the call or the plan. */
-    OFF_TOPIC(false);
+    OFF_TOPIC(Kind.ASIDE);
 
-    private final boolean aboutTheCall;
+    private enum Kind { CALL, PUSHBACK, LOG, ASIDE }
 
-    Topic(boolean aboutTheCall) {
-        this.aboutTheCall = aboutTheCall;
+    private final Kind kind;
+
+    Topic(Kind kind) {
+        this.kind = kind;
     }
 
     boolean aboutTheCall() {
-        return aboutTheCall;
+        return kind == Kind.CALL || kind == Kind.PUSHBACK;
+    }
+
+    /** Whether the model's checked words are shown: about the call, or logging talk; not for a doctor or something else (U6). */
+    boolean wordsShown() {
+        return kind != Kind.ASIDE;
+    }
+
+    /** The drafts that go with an answer of this topic (ADR-277 #7). */
+    List<CoachDraft> drafts(List<CoachDraft> drafts) {
+        return switch (kind) {
+            case ASIDE -> List.of();
+            case PUSHBACK -> drafts.stream().filter(CoachDraft::entersData).toList();
+            case CALL, LOG -> List.copyOf(drafts);
+        };
     }
 }

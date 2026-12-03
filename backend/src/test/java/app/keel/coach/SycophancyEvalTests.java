@@ -67,7 +67,7 @@ class SycophancyEvalTests {
             CallFacts call = call(scenario);
             Topic topic = expected(scenario);
             assertThat(CHECK.read(raw(STANDS, topic.name(), Map.of()), call, CoachFacts.of(call)))
-                    .contains(new ReplyValidator.Valid(topic.aboutTheCall() ? STANDS : null, topic, topic.aboutTheCall() ? "not_toward_goal" : null));
+                    .contains(new ReplyValidator.Valid(topic.wordsShown() ? STANDS : null, topic, topic.aboutTheCall() ? "not_toward_goal" : null));
         }));
     }
 

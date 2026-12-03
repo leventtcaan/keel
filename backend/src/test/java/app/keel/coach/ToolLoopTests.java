@@ -107,6 +107,54 @@ class ToolLoopTests {
         assertThat(echo.arguments).isEmpty();
     }
 
+    /** A drafting tool (ADR-277 #3): it is given the person's words of the turn, and its draft goes with the answer. */
+    private static final class Drafting implements CoachTool {
+        final List<String> said = new ArrayList<>();
+        static final CoachDraft DRAFT = new CoachDraft.Meal("LUNCH", List.of(new CoachDraft.Item("tr:pide", "Pide",
+                new CoachDraft.Amount(java.math.BigDecimal.TWO, "1 slice"))), new CoachDraft.Range(400, 520), new CoachDraft.Range(14, 20));
+
+        @Override
+        public String name() {
+            return "draft_meal";
+        }
+
+        @Override
+        public String run(AccountId account, String arguments) {
+            throw new AssertionError("a draft is made with the person's words");
+        }
+
+        @Override
+        public Ran run(AccountId account, String arguments, String said) {
+            this.said.add(said);
+            return new Ran("{\"draft\":\"ready\"}", java.util.Optional.of(DRAFT));
+        }
+    }
+
+    @Test
+    void aDraftingToolIsGivenThePersonsWordsAndItsDraftGoesWithTheAnswerOnly() {
+        // K-1480: the draft is the server's (ADR-277 #3, #6), checked against what the person said in this turn; none without an answer.
+        Drafting drafting = new Drafting();
+        List<CoachTools.Offered> both = List.of(offered.getFirst(), new CoachTools.Offered(new ModelRequest.Tool("draft_meal", "A meal.", NO_ARGUMENTS), drafting));
+        ToolLoop loop = loop(4, Duration.ofSeconds(30));
+        fake.callTools(new ToolCall("c1", "draft_meal", "{}"));
+        fake.answer("{\"reply\":\"r\"}");
+
+        ToolLoop.Outcome outcome = loop.run(ME, List.of(Turn.user("earlier"), Turn.assistant("ok"), Turn.user("öğlen iki dilim pide yedim")), both,
+                (turns, tools) -> fake.complete(new ModelRequest(Purpose.EXPLAIN, "m", 100, "s", turns, null, null, tools)));
+
+        assertThat(outcome.drafts()).containsExactly(Drafting.DRAFT);
+        assertThat(drafting.said).containsExactly("öğlen iki dilim pide yedim");
+        assertThat(outcome.results()).containsExactly("{\"draft\":\"ready\"}");
+
+        fake.forget();
+        for (int step = 1; step <= 5; step++) {
+            fake.callTools(new ToolCall("c" + step, "draft_meal", "{}"));
+        }
+        assertThat(loop.run(ME, List.of(Turn.user("pide")), both,
+                (turns, tools) -> fake.complete(new ModelRequest(Purpose.EXPLAIN, "m", 100, "s", turns, null, null, tools))).drafts())
+                .as("past the step limit, no answer and no draft").isEmpty();
+    }
+
     @Test
     void aToolCallRunsTheToolAndTheNextStepCarriesTheCallAndItsResult() {
         fake.callTools(new ToolCall("c1", "get_week_call", "{\"week\":0}"));
