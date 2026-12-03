@@ -289,10 +289,12 @@ describe('the plan by name and price (ADR-272)', () => {
     expect(mockStore.identify).toHaveBeenCalledWith(ID);
   });
 
-  test('a trial: the price it renews at, with its day', async () => {
+  test('a trial: the plan held with its list price, and the renewal line without a price (the plan that renews can differ)', async () => {
     mockStore = { ...store(), held: jest.fn(async () => ({ period: 'monthly' as const, price: '$12.99' })) };
     await show(sub('TRIAL', true));
-    expect(screen.getByText(t('subscription.trialThen.monthly', { price: '$12.99', date: 'Oct 11, 2026' }))).toBeOnTheScreen();
+    expect(screen.getByText(t('settings.subscription.plan.monthly', { price: '$12.99' }))).toBeOnTheScreen();
+    expect(screen.getByText(t('subscription.trialRenews', { date: 'Oct 11, 2026' }))).toBeOnTheScreen();
+    expect(screen.queryByText(t('subscription.trialThen.monthly', { price: '$12.99', date: 'Oct 11, 2026' }))).toBeNull();
   });
 
   test('the store cannot say, or nothing on the App Store: no line, never a guess', async () => {

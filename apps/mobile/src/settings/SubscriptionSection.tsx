@@ -143,8 +143,9 @@ export function SubscriptionSection() {
       <ListRow icon="creditcard" label={t('settings.subscription.manage')} accessibilityHint={t('settings.subscription.manageNote')} disabled={busy} onPress={manage} />
     ) : null;
   const plansRow = manageable ? null : <ListRow icon="sparkles" label={t('subscription.seePlans')} navigates onPress={() => router.push({ pathname: '/paywall', params: { from: 'settings' } })} />;
-  // A trial: the day it renews unless cancelled, under its end (ADR-101 Ek 2), with the plan's price when the store gave it (ADR-272).
-  const trialFooter = subscription.status === 'TRIAL' && subscription.accessUntil !== undefined ? trialNext(subscription.accessUntil, held) : undefined;
+  // A trial: the day it renews unless cancelled, under its end (ADR-101 Ek 2). No price there: the plan it renews into can differ from the
+  // one held (a change waits for the renewal), so the held plan's list price is its own line, never a promise of the next charge (ADR-272).
+  const trialFooter = subscription.status === 'TRIAL' && subscription.accessUntil !== undefined ? trialNext(subscription.accessUntil, null) : undefined;
   const planRow = held === null ? null : <ListRow icon="calendar" label={heldPlanWords(held)} testID="subscription-plan" />;
   const restoreButton = purchases.available ? <Button label={t('subscription.restore')} variant="text" size="sm" disabled={busy} onPress={restore} /> : null;
   return (

@@ -246,8 +246,8 @@ test("already subscribed: Apple's page that will not open is said; back from it,
   await press(t('settings.subscription.manage'));
   expect(screen.getByText(t('settings.subscription.manageFailed'))).toBeOnTheScreen();
   expect(mockReport).toHaveBeenCalledWith('StoreError_2');
-  // Opened, and cancelled there: back on the sheet it says so, without the person leaving it.
-  mockAnswers = [ok({ ...TRIAL, status: 'CANCELLED', accessUntil: '2026-11-12T12:00:00Z' })];
+  // Opened, and cancelled there; the store's notice reaches the server a look later: the sheet keeps looking and then says so.
+  mockAnswers = [ok({ ...TRIAL, status: 'ACTIVE', accessUntil: '2026-11-12T12:00:00Z' }), ok({ ...TRIAL, status: 'CANCELLED', accessUntil: '2026-11-12T12:00:00Z' })];
   await press(t('settings.subscription.manage'));
   expect(manage).toHaveBeenCalledTimes(2);
   expect(screen.queryByText(t('settings.subscription.manageFailed'))).toBeNull();

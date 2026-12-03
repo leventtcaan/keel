@@ -18,6 +18,7 @@ import { type ReadyCall, ReadyCallHero, WeightExample, callOpened, loadReadyCall
 import { YourPlanCard } from '@/subscription/YourPlanCard';
 import { configuredLegalLinks } from '@/subscription/links';
 import { type Opened, confirmActive, openPaywall, restorePurchases, subscribe, wait } from '@/subscription/paywall';
+import { subscriptionParams } from '@/subscription/params';
 import { PlanOption, TimelineCard, type ValueRow, Values } from '@/subscription/PaywallParts';
 import type { PlanPreview } from '@/subscription/planPreview';
 import { savingPercent } from '@/subscription/saving';
@@ -40,6 +41,11 @@ type Step =
   | { at: 'active'; subscription?: components['schemas']['Subscription']; plan?: Plan }
   /** Bought; the server has not seen it yet (ADR-057 D2). */
   | { at: 'waiting'; looking: boolean };
+
+/** Whether opening again found the subscription as it was: the same status and the same end. */
+function sameAs(step: Step, before: components['schemas']['Subscription']): boolean {
+  return step.at === 'active' && step.subscription?.status === before.status && step.subscription?.accessUntil === before.accessUntil;
+}
 
 /** The screen's step for what opening found. */
 function stepOf(opened: Opened): Step {
@@ -293,7 +299,14 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
         setManageFailed(true);
         return;
       }
-      setStep(await opening());
+      // The store's notice can reach the server a while after the change (ADR-057 D2): looked at a few times, the interval apart, until
+      // what the server keeps differs from what was on the sheet; then, or after the last look, the sheet shows what it keeps.
+      let now = await opening();
+      for (let look = 1; look < subscriptionParams.confirmAttempts && sameAs(now, subscription); look++) {
+        await wait(subscriptionParams.confirmIntervalMs);
+        now = await opening();
+      }
+      setStep(now);
     };
     const manageLink =
       kept !== undefined && hasStoreSubscription(kept) && purchases.available ? (
@@ -302,6 +315,8 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
     const manageNote = manageFailed ? text(t('settings.subscription.manageFailed')) : null;
     // The plan by name and price, from the store (ADR-272): the one bought here, else the one the store says this Apple ID holds.
     const plan = step.plan ?? held;
+    // The trial's next charge: only the plan bought on this screen says it (ADR-101 Ek 2); a held plan may not be what renews (ADR-272).
+    const trialPlan = step.plan ?? null;
     const planLine = plan === null || trial !== null ? null : text(heldPlanWords(plan), 'textSecondary');
     body = (
       <View style={styles.part}>
@@ -310,7 +325,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
         {callIsOpen && <Button label={t('subscription.seeCall')} onPress={() => router.back()} />}
         {/* What the server already says of it: the status and the day it renews or ends (as Settings says it). */}
         {trial !== null
-          ? text(trialNext(trial, plan), 'textSecondary')
+          ? text(trialNext(trial, trialPlan), 'textSecondary')
           : step.subscription?.status !== undefined && text(stateWords(step.subscription), 'textSecondary')}
         {planLine}
         <TrialReminderOffer />
