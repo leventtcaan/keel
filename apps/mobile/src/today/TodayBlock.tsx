@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import type { components } from '@/api/schema';
 import { Card } from '@/components/Card';
 import type { UnitSystem } from '@/units/units';
@@ -24,6 +26,8 @@ type Props = {
   units: UnitSystem;
   /** The hero says the weigh-ins (its counter, or the first week's count): no second "1 of 7" here (ADR-111 Ek 3 #2). */
   weighInsInHero?: boolean;
+  /** Under the numbers, above the targets: the way to count steps while none are counted (ADR-271), the screen's. */
+  stepsCall?: ReactNode;
 };
 
 /**
@@ -31,7 +35,7 @@ type Props = {
  * weight trend. At most four numbers. Where the food line has no budget to show (no consent, none, not read), the other numbers
  * stand in a card of their own; none to show, none drawn.
  */
-export function TodayBlock({ budget, targets, starting, stepsToday, weight, walk = null, units, weighInsInHero = false }: Props) {
+export function TodayBlock({ budget, targets, starting, stepsToday, weight, walk = null, units, weighInsInHero = false, stepsCall = null }: Props) {
   const read = weightNumber(weight, units);
   const weightShown = weighInsInHero && read?.kind === 'waiting' ? null : read;
   // The targets in force and the way to set one's own (ADR-110 #2): under the numbers that count against them.
@@ -40,9 +44,12 @@ export function TodayBlock({ budget, targets, starting, stepsToday, weight, walk
   // Before the first call the starting target stands in, so the line says the same three numbers in every state (ADR-111 Ek 3 #3).
   const kcal = targets.state === 'ready' ? (targets.value.targetKcal ?? null) : starting?.state === 'ready' ? starting.value.targetKcal : null;
   const line = protein === null || steps === null ? null : <TargetsLine kcal={kcal} proteinG={protein} steps={steps} />;
+  // Only while the steps tile says "Not counted": the call is about that tile.
+  const call = stepsNumber(targets, starting, stepsToday)?.steps === null ? stepsCall : null;
   const numbers = (
     <>
       <TodayNumbers protein={proteinNumber(budget)} steps={stepsNumber(targets, starting, stepsToday)} weight={weightShown} walk={walk} units={units} />
+      {call}
       {line}
     </>
   );

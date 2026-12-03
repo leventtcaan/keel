@@ -490,6 +490,13 @@
       "cardioDone": "Kardiyo bitti",
       "cardioOptional": "Kardiyo isteğe bağlı"
     },
+    "stepsCall": {
+      "health": "Kararın adımları okur. Apple Health onları sayabilir.",
+      "motion": "Kararın adımları okur. Bu iPhone onları sayabilir.",
+      "motionOff": "Hareket ve Fitness kapalı, adımlar sayılmıyor.",
+      "continue": "Devam",
+      "settings": "iOS Ayarlar'ı aç"
+    },
     "numbers": {
       "protein": "{eaten} / {target} g",
       "steps": "{steps} / {target}",

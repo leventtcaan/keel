@@ -383,6 +383,13 @@
       "cardioDone": "Cardio done",
       "cardioOptional": "Cardio optional"
     },
+    "stepsCall": {
+      "health": "Your call reads steps. Apple Health can count them.",
+      "motion": "Your call reads steps. This iPhone can count them.",
+      "motionOff": "Motion & Fitness is off, so steps go uncounted.",
+      "continue": "Continue",
+      "settings": "Open iOS Settings"
+    },
     "numbers": {
       "protein": "{eaten} / {target} g",
       "steps": "{steps} / {target}",
