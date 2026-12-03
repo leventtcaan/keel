@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -52,7 +53,9 @@ class SleepAndActiveEnergyDeletedMigrationTests {
         day(account, LocalDate.of(2026, 9, 30), null, null, 300);
         day(account, LocalDate.of(2026, 10, 1), 8200, null, null);
 
-        for (String statement : Arrays.stream(Files.readString(V76).split(";")).filter(part -> !part.isBlank()).toList()) {
+        // The comments go first: they may hold a semicolon, and the statements are run one by one.
+        String sql = Files.readAllLines(V76).stream().filter(line -> !line.strip().startsWith("--")).collect(Collectors.joining("\n"));
+        for (String statement : Arrays.stream(sql.split(";")).filter(part -> !part.isBlank()).toList()) {
             jdbc.sql(statement).update();
         }
 

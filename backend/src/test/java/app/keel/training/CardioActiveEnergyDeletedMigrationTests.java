@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -44,7 +45,9 @@ class CardioActiveEnergyDeletedMigrationTests {
         session(account, "APPLE_HEALTH", null);
         session(account, "MANUAL", null);
 
-        for (String statement : Arrays.stream(Files.readString(V77).split(";")).filter(part -> !part.isBlank()).toList()) {
+        // The comments go first: they may hold a semicolon, and the statements are run one by one.
+        String sql = Files.readAllLines(V77).stream().filter(line -> !line.strip().startsWith("--")).collect(Collectors.joining("\n"));
+        for (String statement : Arrays.stream(sql.split(";")).filter(part -> !part.isBlank()).toList()) {
             jdbc.sql(statement).update();
         }
 
