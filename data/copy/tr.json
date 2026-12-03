@@ -365,7 +365,7 @@
     "unread": "Hedeflerin okunamadı. Birazdan yeniden dene."
   },
   "thisWeek": {
-    "targets": {"label": "Hedefler", "values": "{kcal} kcal · {protein} g · {steps} adım", "valuesNoKcal": "{protein} g · {steps} adım", "edit": "Düzenle", "editLabel": "Günlük hedeflerini düzenle"},
+    "targets": {"label": "Hedefler", "kcal": "{kcal} kcal", "protein": "{protein} g", "steps": "{steps} adım", "join": " · ", "edit": "Düzenle", "editLabel": "Günlük hedeflerini düzenle"},
     "settings": "Ayarlar",
     "week": "{week}. hafta",
     "onTrack": "{onTrack}/{counted} hafta hedefte",
@@ -1533,10 +1533,8 @@
     "reachedOne": "Hedef eforuna ulaşan egzersiz: {reached} / 1"
   },
   "food": {
-    "kcalSplit": {
-      "eaten": "Yenen {value}",
-      "target": "Hedef {value} kcal",
-      "targetLabel": "Günlük kalori hedefi, {value} kcal. Değiştir"
+    "eatenLine": {
+      "text": "Yenen {value}\u00a0{unit}"
     },
     "photoSuggestion": {
       "line": "Sonraki sefer daha hızlı: öğünü fotoğraftan ya da bir cümleyle kaydet.",

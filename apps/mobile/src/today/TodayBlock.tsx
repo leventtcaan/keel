@@ -38,8 +38,16 @@ export function TodayBlock({ budget, targets, starting, stepsToday, weight, walk
   const protein = proteinNumber(budget)?.target ?? (targets.state === 'ready' ? (targets.value.proteinG ?? null) : null);
   const steps = stepsNumber(targets, starting, stepsToday)?.target ?? null;
   // Before the first call the starting target stands in, so the line says the same three numbers in every state (ADR-111 Ek 3 #3).
-  const kcal = targets.state === 'ready' ? (targets.value.targetKcal ?? null) : starting?.state === 'ready' ? starting.value.targetKcal : null;
-  const line = protein === null || steps === null ? null : <TargetsLine kcal={kcal} proteinG={protein} steps={steps} />;
+  // The budget's own target when Targets did not come: the line is the one way to change it (ADR-270), so it does not wait for steps.
+  const kcal =
+    targets.state === 'ready'
+      ? (targets.value.targetKcal ?? null)
+      : starting?.state === 'ready'
+        ? starting.value.targetKcal
+        : budget.state === 'ready' && budget.value.targetKcal > 0
+          ? budget.value.targetKcal
+          : null;
+  const line = <TargetsLine kcal={kcal} proteinG={protein} steps={steps} />;
   const numbers = (
     <>
       <TodayNumbers protein={proteinNumber(budget)} steps={stepsNumber(targets, starting, stepsToday)} weight={weightShown} walk={walk} units={units} />
