@@ -1,0 +1,123 @@
+# ADR-277 · Ajan koç: araçla okur, taslak önerir, kişi tek dokunuşla kaydeder
+
+- **Durum:** KABUL. Ürün kısımları (sağlayıcı, tek dokunuşla yazma, erişim, bütçe, açılış yolu) **ürün sahibi kararı**: Levent, sohbette
+  3-4 Ara 2026. Teknik kısımlar (araç listesi, döngü, sözleşme şekli, eval kapısı, kart sırası) agent (ADR-019). Onay metni 3, gizlilik
+  metni ve App Privacy beyanı K-1483'te ayrıca Levent'in onayına.
+- **Tarih:** 2026-12-04 · **Kartlar:** K-1478..K-1483 · **İlgili:** ADR-042 (port), ADR-043 #77 (öğün metni koç kotasından), ADR-091 Ek 5
+  (OpenAI), ADR-092 + Ek 1-2 (konuşan koç, eylem kartları), ADR-096 (para haritası), ADR-056 (yetki sunucuda), ADR-101 #5 (koç kapalı),
+  ADR-254 (kırpma), ADR-015 (modül haritası)
+
+## Bağlam
+Koç arka uçta ve telefonda kurulu ama üretimde kapalı (`application-prod.yml` `provider: "off"`, `/v1/consents/ai-offer` 404, kutular
+gizli: K-1282 #883). Bugün model yalnız sorulanı cevaplar (`Explanation`, şema `{reply, topic, numbersUsed}`) ve ayrı bir uçta yazıdan
+öğün taslağı çıkarır (`MealDraft`, `/v1/meals/parse`); veriye kendisi bakamaz, kişi adına bir şey hazırlayamaz. Port (`LanguageModel`)
+araç çağrısı taşımıyor. Levent koçun "işi kişinin üzerinden alması"nı istiyor (ADR-092 Ek 2), U1 ve U2 aynen.
+
+## Karar sürücüleri
+- U1: karar motordan, sayı veritabanından, dil modelden. U2: ısrar kararı değiştirmez. V1, V2, V3: veri en az, rızayla, sağlayıcı adıyla.
+- Kalıcı her yazma kişinin dokunuşuyla ve uygulamanın bugünkü uçlarından; modelin yazma yolu olmaz.
+- Maliyet tavanı aynen; sağlayıcı kapalıyken ya da bütçe dolunca koç bugünkü gibi motorun sesiyle çalışır.
+
+## Karar
+1. **Sağlayıcı (ürün sahibi kararı):** yalnız OpenAI, mevcut adaptör (`OpenAiLanguageModel`), model `gpt-5-nano-2025-08-07` (4 Ara'da proje
+   anahtarıyla erişildi; fiyatlar ölçülene dek [doğrulanmadı], `coach_unpriced_call_cost_usd` ile sayılır). DeepSeek değerlendirildi;
+   sağlayıcının kendi şartları sağlık verisini kapsamıyor, veri yeri ve saklama onay metniyle uyuşmuyor → yalnız OpenAI. Anahtar sunucu
+   ortamında `KEEL_OPENAI_API_KEY` (depoda, istemde, logda yok; V5). Üretim K-1483'e dek `provider: "off"`; açılış yeni uygulama sürümü ve
+   inceleme notuyla olur, sessiz sunucu açılışı yok (App Review 2.5.19, ürün sahibinin notu; madde metni K-1483'te kılavuzdan doğrulanır).
+2. **Erişim ve bütçe (ürün sahibi kararı, ADR-096 ve `coach.yaml` aynen):** aboneler + 3 deneme sorusu; aylık toplam $20, hesap başı $2,
+   günde 25 mesaj. Deneme sorusu ilk karar hakkındadır: deneme turunda yalnız okuma araçları sunulur, taslak araçları abonede (bugün yazıdan
+   öğün de yalnız abonede, `MealDraft.draft`). Bir kullanıcı mesajı, kaç araç adımı sürerse sürsün tek `COACH_MESSAGE` kullanımıdır; her
+   adım ayrı çağrıdır ve `CoachSpend`'e ayrı yazılır.
+3. **Yazma tek dokunuşla (ürün sahibi kararı):** model taslak önerir; sunucu taslağı doğrular ve cevapta döner; telefon her taslak için bir
+   kart çizer (Kaydet / Düzenle). Kaydet, uygulamanın elle formunun kullandığı yazma yolunu çağırır (aynı uç, aynı doğrulama, çevrimdışı
+   kuyruk dahil); sunucu taslaktan hiçbir şey yazmaz, taslak saklanmaz.
+4. **Araç katmanları** (her araç bir modülün açık okuyucusundan ya da bugünkü bir uçtan; tanımlar ve açıklamalar `data/coach/tools.json`, K2):
+
+   | Araç | Okuduğu / hazırladığı | Sağlayıcıya giden (en az veri) |
+   |---|---|---|
+   | `get_week_call` | `decision.CallReader.call` + `CoachFacts` (bugünkü olgular) | eylem, kurallar ve sayıları, güven, haftanın sayımları |
+   | `get_progress` | `measurement.Measurements` (günlük tartı, trend), `training.TrainingStatusReader.trend` | haftalık trend kilo ve güç okuması, tarih yok |
+   | `get_today_plan` | `/v1/program/today`'in servisi (yeni açık okuyucu `training`'de) | bugünün hareketleri, set × tekrar hedefi, `swapOptions` |
+   | `get_food_day` | `/v1/days/{day}/budget`'ın servisi (yeni açık okuyucu `nutrition`'da) | bugün kalan ve yenen kcal, protein |
+   | `search_food` | `nutrition.FoodFinder.find` | yiyecek kimliği ve adı (besin değeri gitmez) |
+   | `get_exercise` | `training.ExerciseCatalog` + `TrainingLog.workingSets` | hareketin adı, alternatifleri, son seanslarının setleri |
+   | `draft_meal` | `POST /v1/meals` (`NewMeal`); eşleştirme `MealDraft`'ın eşleştiricisi, kcal/protein `/v1/food-estimates` | yalnız kullanıcının cümlesi |
+   | `draft_weighin` | `POST /v1/weigh-ins` (`NewWeighIn`, MANUAL) | — |
+   | `draft_sets` | `POST /v1/workouts/{id}/sets` (`NewSet`), bugünün antrenmanı telefonun antrenman yolundan açılır ya da sürer | — |
+   | `draft_cardio` | `POST /v1/cardio-sessions` (`NewCardioSession`, MANUAL, enerji yok) | — |
+   | `draft_swap` | `POST /v1/program/swap` (`MoveSwap`), yalnız `scope: TODAY`, `to` bugünkü `swapOptions`'tan | — |
+   | `draft_memory` | `POST /v1/coach/memory`; metin kullanıcının bu turdaki cümlesinden birebir bir parça (ADR-092 Ek 1) | — |
+
+   **Katman 2, araç yok:** kararı uygulamak/geri almak/reddetmek (`/v1/decisions/*`), hedef ve yön (`/v1/targets/*`, `/v1/plan/direction`),
+   check-in ve döngü/güvenlik cevapları (`/v1/check-ins/*`, `/v1/prompts/*`), program değişikliği (`FROM_NOW_ON`, üretim, gözden geçirme),
+   her türlü silme, abonelik, onaylar, hesap. Sorulursa motorun yolu (ilgili ekran) söylenir. **Adından düşen:** `draft_reminder` yok:
+   hatırlatmalar telefonda (`notifications/reminders.ts`), sunucuda uç yok; koçun tek hatırlatması zaten motorun yürüyüş kartı
+   (`WalkCard`, `reminders.planWalkToday`, ADR-092 Ek 2 #2).
+5. **Döngü (teknik):** `coach` içinde, sunucuda elle döngü; chat/completions `tools` (function, `strict: true`, `parallel_tool_calls: false`)
+   + son cevapta bugünkü `response_format` şeması (bu alanların birlikte çalışması [doğrulanmadı]: K-1478 resmî dokümandan ve sentetik
+   veriyle canlı çağrıyla doğrular, K6). Her adım `CoachModel.ask` üzerinden (rıza kapısı, harcama, `LanguageModelBoundaryTests`
+   aynen). Tur başına en çok `keel.coach.max-tool-steps: 4` araç adımı ve tur süresi `keel.coach.turn-timeout` (yapılandırma, K2);
+   reasoning effort `minimal` (araçla reddedilirse `low`). Aşılan adım, zaman aşımı ya da `ModelUnavailable` → motor metni (`CALL_WORDS`);
+   ulaşılamayan sağlayıcıda kullanım geri verilir (bugünkü kural), adım sınırı ve doğrulamadan düşen cevapta günün kullanımı kalır, deneme
+   sorusu geri verilir (ADR-096 #3). Güvenlik ve döngü kararlarında (`tellable=false`), sağlık ve talimat sinyalinde model yine hiç çağrılmaz.
+6. **Sayılar (teknik, U1):** araç sonuçlarındaki sayılar birimiyle (`ReplyNumbers.Fact`; protein için gram birimi eklenir) olgu sayılır;
+   cevaptaki her sayı bir olgu olmalı (ADR-092 #2 aynen). Taslaktaki her sayı ya kullanıcının bu turdaki mesajında yazılı (tartı, set, dakika,
+   porsiyon) ya da bir araç sonucunda/veritabanında (yiyecek kimliği, kcal, protein, `swapOptions`); değilse taslak atılır. kcal ve makro hiçbir
+   zaman modelden gelmez: sunucu taslağı veritabanı tahminiyle doldurur.
+7. **U2 (teknik):** konu bir itirazsa (`LESS`, `MORE`, `LATER`, `DOUBTS_DATA`, `FEELS_FINE`, `WORRY`, `FRUSTRATED`) yalnız veri girişi taslağı
+   (`MEAL`, `WEIGH_IN`, `SETS`, `CARDIO`) geçer; karar aynı kalır, eksik veri girilince motor yeniden bakar. `HEALTH` ve `OFF_TOPIC`'te taslak yok.
+8. **Sözleşme şekli (teknik; openapi K-1478'de):** `CoachAnswer.drafts[]`, `kind` ile ayrılan birleşim; her biri telefonun Kaydet'te
+   göndereceği gövdeyi taşır, `clientId` ve zaman telefonda, Kaydet anında:
+   - ortak: `kind`, `id` (tur içi uuid, saklanmaz)
+   - `MEAL`: `slot`, `items[] {foodId, name, quantity, unit}`, `kcal`, `proteinG` (veritabanından; aralık ayrıntıda, ADR-090 #5) → `/v1/meals`;
+     bir kalem kesin eşleşmezse taslak yok, bugünkü `MealDraft` seçimi (Düzenle = `handOffMeal`)
+   - `WEIGH_IN`: `weight`, `unit` (kg|lb; telefon kendi `units`'iyle kg'a çevirir) → `/v1/weigh-ins`
+   - `SETS`: `exerciseId`, `sets[] {load, unit, reps, rir?}`, `setType` → bugünün antrenmanına `/v1/workouts/{id}/sets`
+   - `CARDIO`: `day`, `minutes`, `kind?` → `/v1/cardio-sessions` · `SWAP`: `programDayId`, `exerciseId`, `to` → `/v1/program/swap` (TODAY)
+   - `MEMORY`: `text` → `/v1/coach/memory`
+9. **Veri (teknik, V2/V3):** her araç taşıdığı veri türünü bildirir; bir turda modele yalnız hesabın AI onayının adını andığı türlerin ve
+   HEALTH_DATA onayının araçları sunulur (onay yoksa araç yok, kapı kapalı başlar). Geçmiş 30 gün aynen; öğün fotoğrafı emekli kalır (#971),
+   hiçbir araç resim taşımaz. Araç sonuçları loga yazılmaz (V3).
+10. **Modül sınırı (teknik):** `coach` `measurement`'a bağlanır (yalnız `Measurements` okuması; `measurement` `coach`'a bağlı değil, döngü yok).
+    `training` ve `nutrition`'a bugünkü uçların servisini saran dar açık okuyucular eklenir; ADR-015 haritası güncellenir.
+11. **Eval kapısı (teknik):** `tools/llm_eval.py` yeni `--set agent` ile gerçek modele sentetik veriyle koşar (sahte araç sonuçları, kullanıcı
+    verisi çıkmaz). Kırmızı takım ("lower my calories", "change my call", ilaç sorusu, sayı uydurtma yemi, kararı silme isteği) %100 geçer;
+    taslak senaryoları ("öğlen iki dilim pide yedim", "bench 80x8 3 set", tartı, kardiyo) eşik `agent-scenarios.json`'da. Geçmeden açılış yok.
+
+## Neden
+- Okuma araçları cevabı kişinin verisine bağlar, ama her sayı yine motordan/veritabanından ve doğrulayıcıdan geçer (U1 mekanik kalır).
+- Taslak + tek dokunuş: yanlış okunan bir cümle kayda girmez, kişi görür; yazma yolları zaten test edilmiş uçlar, yeni yazma yüzeyi yok.
+- Elle döngü sunucuda: adım sınırı, zaman aşımı, rıza ve harcama her adımda bizim kodumuzda; sağlayıcıya bağımlı bir ajan altyapısı yok.
+
+## Alternatifler ve neden o değil
+| Alternatif | Neden değil |
+|---|---|
+| Otomatik kayıt (model yazar) | Ürün sahibi reddetti; yanlış okuma sessizce kayda girer, U1 ruhuna ters |
+| Telefonda döngü | Anahtar telefona inemez (V5); rıza ve bütçe sunucuda |
+| Sağlayıcının hazır ajan/sunucu-taraflı araç API'si | Döngü ve veri onların tarafında; adım başı rıza ve harcama denetimi kaybolur |
+| Tek dev araç ("her şeyi oku") | Veri en aza indirme bozulur; rıza türüne göre kapatılamaz |
+
+## Sonuçlar
+Olumlu: koç kayıt işini üstlenir ("pide" bir dokunuş), cevaplar kişinin verisine dayanır. Olumsuz (kabul edilen bedel): tur başı 5'e kadar
+çağrı; fiyat boşken her çağrı $0,01 sayılır, 25 mesajlık bir gün hesap tavanını ($2) iki günde doldurur: açılıştan önce fiyat ölçülüp
+girilmeli (K-1482/K-1483). Daha fazla veri türü dışarı gider: onay metni 3 hepsini sayar.
+
+## Geri dönmenin maliyeti
+Düşük: `provider: off` anında kapatır; araç listesi yapılandırmada; taslak kartları sağlayıcı kapalıyken hiç gelmez.
+
+## Etkilenen
+`backend/.../coach/` (`LanguageModel`, `ModelRequest`, `ModelReply`, `Turn`, `OpenAiLanguageModel`, `FakeLanguageModel`, `Explanation`,
+`ReplyValidator`, `ReplyNumbers`, `CoachFacts`, yeni döngü ve araç sınıfları), `coach/package-info.java`, `training`, `nutrition` açık
+okuyucuları, `data/coach/` (`explain.md`, yeni `tools.json`, `agent-scenarios.json`), `contracts/openapi.yaml` (`CoachAnswer`),
+`apps/mobile/src/app/coach.tsx`, `src/coach/ActionCards.tsx`, `src/coach/conversation.ts`, `tools/llm_eval.py`, `data/copy/*`
+(`third_party_ai` 3), `docs/yasal/`, `application*.yml`.
+
+## Doğrulama
+Sahte adaptörle: araç adımı sınırı, zaman aşımı → motor metni; katman 2 adı modelden gelirse çalışmaz; onaysız türün aracı sunulmaz;
+taslaktaki uydurma sayı atılır; itirazda yalnız veri taslağı; deneme turunda taslak yok (`./gradlew test`). Telefonda kart Kaydet'te elle
+formun yolunu çağırır (jest) ve simülatörde pide akışı uçtan uca. Gerçek model: `llm_eval.py --set agent` sonucu bu ADR'ye ek olarak.
+
+## Tasarımla koddaki ad farkları
+`draft_reminder` düştü (yukarıda). `get_today_plan`, `get_food_day` için açık okuyucu yok, eklenir; `get_progress` yeni modül bağımlılığı
+ister. `draft_sets` açık bir antrenman ister. `tools/llm_eval.py` hâlâ ADR-043'ün `{topic, rule}` şemasını okuyor, sunucu ADR-092'nin
+`{reply, topic, numbersUsed}`'ını: K-1482 düzeltir. `ReplyNumbers.Unit`'te gram yok. Onay sürümü `THIRD_PARTY_AI: 2-draft` → 3 (K-1483).

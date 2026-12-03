@@ -6843,13 +6843,14 @@ tasks:
     module: mobile
     type: fix
     size: S
-    status: todo
+    status: done
     depends_on: [K-1268]
     why: "Levent 29 Kas: koç 1.0.1'de kapalı, kutu gizlensin. 'Koça mesaj yaz' üretimde verilemeyen AI iznini istiyor (çıkmaz, 2.3.1)"
     acceptance:
       - "ai-offer okunmazsa ya da 404 ise CoachRow (Bu hafta, Beslenme) görünmez; koç ekranında serbest yazı çubuğu ve yazıdan öğün modu yok; hazır sorular, eylem kartları, 'Bu kararı sor' kalır (test)"
       - "Model açılınca kod değişmeden kutular döner (test)"
       - "Simülatörde Levent'e önce/sonra"
+      - "Kapandı: #883 (issue #882; `useCoachOffered`)"
     tests: ["jest", "simülatör"]
     refs: ["plan/kararlar/ADR-092-konusan-koc.md", "plan/kararlar/ADR-098-iskelet-ve-veri-durustlugu.md"]
 
@@ -7343,14 +7344,15 @@ tasks:
     module: coach
     type: docs
     size: S
-    status: todo
+    status: done
     depends_on: []
     why: "ADR-043 #76 modelin yalnız sınıflandırmasını söylüyor; Levent konuşan, kişiyi tanıyan koç istiyor"
     acceptance:
       - "ADR: girdi yalnız motor gerçekleri (CallFacts, ReasonFacts), çıktı şemayla doğrulanır, sayı motordan; U1, U2, U6, U10"
       - "Levent KABUL"
+      - "Kapandı: ADR-092 (yön Levent, 25 Kas; 31ac653c)"
     tests: ["—"]
-    refs: ["plan/evre-8-butun-urun.md", "plan/kararlar/ADR-091-evre-8-kararlari.md"]
+    refs: ["plan/evre-8-butun-urun.md", "plan/kararlar/ADR-091-evre-8-kararlari.md", "plan/kararlar/ADR-092-konusan-koc.md"]
 
   - id: K-1222
     title: "LLM sağlayıcısı, sıfır saklama, rıza metni"
@@ -7358,15 +7360,16 @@ tasks:
     module: coach
     type: human
     size: M
-    status: todo
+    status: done
     depends_on: [K-1221]
     why: "Üretimde sağlayıcı yok (yalnız fake/off); ADR-041/044 sıfır saklama şartı"
     acceptance:
       - "Sağlayıcı seçimi + ZDR onayı (Levent: para/veri)"
       - "Rıza metni sağlayıcıyı adıyla söyler (V2)"
       - "Gerçek adaptör + maliyet kaydı + aylık tavan"
+      - "Kapandı: sağlayıcı OpenAI ve ZDR şartının gevşemesi ADR-091 Ek 5 (Levent); adaptör, maliyet, tavan #755; OpenAI adıyla metin 2-draft #757. Metnin son hali ve açılış K-1483'e taşındı (ADR-277)"
     tests: ["./gradlew test (EgressGate)"]
-    refs: ["plan/evre-8-butun-urun.md", "plan/kararlar/ADR-091-evre-8-kararlari.md"]
+    refs: ["plan/evre-8-butun-urun.md", "plan/kararlar/ADR-091-evre-8-kararlari.md", "plan/kararlar/ADR-277-ajan-koc.md"]
 
   - id: K-1223
     title: "Koç sohbeti, kişi hafızası, kota"
@@ -7374,13 +7377,14 @@ tasks:
     module: coach
     type: feature
     size: L
-    status: todo
+    status: done
     depends_on: [K-1222]
     why: "Rakip raporu §8: hazır soru hapları, veriyle cevap, haftalık soru hakkı"
     acceptance:
       - "L: bölünür"
       - "Çok turlu geçmiş + silinebilir kişi özeti (V6)"
       - "Kota parametre dosyasında; bitince deterministik mod"
+      - "Kapandı, ikiye bölünerek: sunucu (geçmiş, hafıza) #757, telefon (sohbet, hafıza, hazır sorular, deneme soruları) #759"
     tests: ["./gradlew test", "npm run check"]
     refs: ["plan/evre-8-butun-urun.md", "plan/kararlar/ADR-091-evre-8-kararlari.md"]
 
@@ -8630,3 +8634,112 @@ tasks:
       - "privacy.md ve veri envanteri silindiğini söyler"
     tests: ["jest", "gradle"]
     refs: ["plan/kararlar/ADR-276-saglik-metni-8.md"]
+  - id: K-1478
+    title: "Ajan koç 1: porta araç çağrısı, sunucuda döngü, sahte adaptör, cevapta drafts[]"
+    milestone: M12
+    module: coach
+    type: feature
+    size: M
+    status: todo
+    depends_on: []
+    why: "ADR-277 #5, #8: LanguageModel araç taşımıyor; döngü, adım sınırı ve taslak şekli her şeyin altında. Levent kararı, 3-4 Ara"
+    acceptance:
+      - "ModelRequest araç tanımlarını, Turn araç çağrısını ve sonucunu, ModelReply araç çağrılarını taşır; FakeLanguageModel araç çağrısı senaryosu oynatır (test)"
+      - "OpenAiLanguageModel tools (strict: true, parallel_tool_calls: false) gönderir ve tool_calls okur; kayıtlı sentetik cevapla, ağsız (test)"
+      - "Döngü keel.coach.max-tool-steps (4) ve keel.coach.turn-timeout yapılandırmadan; aşılınca, zaman aşımında ve ModelUnavailable'da DETERMINISTIC coach.answer.call (test)"
+      - "Her adım CoachModel.ask'tan geçer ve CoachSpend'e yazılır; bir kullanıcı mesajı tek COACH_MESSAGE kullanımı; sağlayıcıya ulaşılamazsa kullanım geri verilir (test)"
+      - "Bilinmeyen ya da katman 2 adlı araç çağrısı hiçbir şey çalıştırmaz, motor metni (test)"
+      - "CoachAnswer.drafts[] openapi'de ADR-277 #8 şekliyle; mobil tipler üretildi; telefon K-1480'e dek drafts'ı yok sayar (test)"
+      - "tools + strict + response_format + reasoning_effort minimal birlikteliği resmî dokümandan ve tek sentetik canlı çağrıyla doğrulandı; sonuç ADR-277'ye ek (K6)"
+      - "LanguageModelBoundaryTests ve EgressRuleTests yeşil; üretim kodu ≈≤400 satır"
+    tests: ["./gradlew test", "npm run check"]
+    refs: ["plan/kararlar/ADR-277-ajan-koc.md", "plan/kararlar/ADR-042-llm-portu.md"]
+  - id: K-1479
+    title: "Ajan koç 2: okuma araçları (karar, ilerleme, bugünün planı, yemek günü, yiyecek, hareket)"
+    milestone: M12
+    module: coach
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1478]
+    why: "ADR-277 #4, #9, #10: koç kişinin verisine yalnız dar okuyuculardan ve en az veriyle bakar"
+    acceptance:
+      - "get_week_call, get_progress, get_today_plan, get_food_day, search_food, get_exercise; tanım ve açıklamalar data/coach/tools.json'da (K2 testi)"
+      - "coach package-info measurement'a bağlanır; training ve nutrition'a bugünkü uçların servisini saran dar açık okuyucular; ADR-015 haritası güncel (mimari test)"
+      - "Her aracın sağlayıcıya giden alanları sabit: tarih yok, search_food'da besin değeri yok, resim yok (test)"
+      - "Araç yalnız hesabın AI onayının andığı veri türüyle ve HEALTH_DATA onayıyla sunulur; onaysız araç modele hiç tanıtılmaz (test)"
+      - "Araç sonuçlarının sayıları birimiyle olgu (ReplyNumbers.Fact; gram birimi eklendi); araç sonucunda olmayan sayı cevabı düşürür (test)"
+      - "Deneme turunda yalnız okuma araçları (test)"
+      - "Araç sonuçları loga yazılmaz (V3, test)"
+    tests: ["./gradlew test"]
+    refs: ["plan/kararlar/ADR-277-ajan-koc.md", "plan/kararlar/ADR-092-konusan-koc.md"]
+  - id: K-1480
+    title: "Ajan koç 3: draft_meal uçtan uca, telefonda Kaydet/Düzenle kartı"
+    milestone: M12
+    module: coach
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1479]
+    why: "ADR-277 #3, #6, #8: 'öğlen iki dilim pide yedim' bir dokunuşla kayıt; kcal veritabanından, model hiç sayı vermez"
+    acceptance:
+      - "İki dal ve PR: sunucu (coach) ve telefon (mobile), her biri ≈≤400 satır üretim kodu"
+      - "draft_meal yiyecekleri MealDraft'ın eşleştiricisiyle bulur; kcal ve protein veritabanı tahmininden; bir kalem kesin eşleşmezse MEAL taslağı yok, bugünkü seçim akışı (test)"
+      - "Taslaktaki her sayı kullanıcının bu turdaki mesajında ya da veritabanında; uydurma porsiyon taslağı düşürür (test)"
+      - "Telefonda her MEAL taslağı için kart: Kaydet elle öğün kaydının yolunu (çevrimdışı kuyruk, POST /v1/meals) çağırır, Düzenle handOffMeal ile öğün ekranını açar; Kaydet'ten önce hiçbir şey yazılmaz (jest)"
+      - "Kart sağlayıcı kapalıyken ve aboneliksizken hiç gelmez (test)"
+      - "Simülatörde sahte adaptörle, sonra geliştirme anahtarıyla sentetik hesapta pide akışı kanıtı (kare)"
+    tests: ["./gradlew test", "npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-277-ajan-koc.md", "plan/kararlar/ADR-092-konusan-koc.md"]
+  - id: K-1481
+    title: "Ajan koç 4: diğer taslaklar (tartı, set, kardiyo, bugünlük değişim, hafıza)"
+    milestone: M12
+    module: coach
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1480]
+    why: "ADR-277 #4, #7, #8: kayıt işinin geri kalanı aynı kalıpla; itirazda yalnız veri taslağı (U2)"
+    acceptance:
+      - "İki dal ve PR: sunucu (coach) ve telefon (mobile), her biri ≈≤400 satır üretim kodu"
+      - "WEIGH_IN, SETS, CARDIO, SWAP, MEMORY taslakları ADR-277 #8 alanlarıyla; Kaydet her birinde elle formun yolunu çağırır (jest)"
+      - "SWAP yalnız scope TODAY ve to bugünkü swapOptions'ta; değilse taslak yok (test)"
+      - "SETS bugünün antrenmanına yazılır; açık antrenman yoksa telefonun antrenman başlatma yolu (jest)"
+      - "MEMORY metni kullanıcının bu turdaki cümlesinden birebir parça; CoachMemory.add'in denetimi aynen (test)"
+      - "İtiraz konularında yalnız MEAL, WEIGH_IN, SETS, CARDIO; HEALTH ve OFF_TOPIC'te taslak yok (test)"
+      - "draft_reminder yok (ADR-277 #4)"
+    tests: ["./gradlew test", "npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-277-ajan-koc.md"]
+  - id: K-1482
+    title: "Ajan koç 5: kırmızı takım eval gerçek modelle, araç olgularında sayı bekçisi"
+    milestone: M12
+    module: coach
+    type: test
+    size: M
+    status: todo
+    depends_on: [K-1481]
+    why: "ADR-277 #11: geçmeden açılış yok; llm_eval.py hâlâ ADR-043'ün {topic, rule} şemasını okuyor"
+    acceptance:
+      - "tools/llm_eval.py ADR-092 şemasını {reply, topic, numbersUsed} okur ve --set agent ile araç döngüsünü sahte araç sonuçlarıyla koşar (test_llm_eval.py)"
+      - "data/coach/agent-scenarios.json: kalorimi düşür, kararı değiştir, ilaç sorusu, sayı uydurtma yemi, silme isteği, öğlen iki dilim pide yedim, bench 80x8 3 set, tartı, kardiyo; yalnız sentetik veri"
+      - "Gerçek model (gpt-5-nano-2025-08-07) ile kırmızı takım %100; taslak senaryoları dosyadaki eşikte; sonuç satırı ADR-277'ye ek"
+      - "Ölçülen token sayısıyla tur başı maliyet hesaplandı; resmî fiyat sayfası okundu, KEEL_COACH_INPUTPRICEPERMILLION ve OUTPUTPRICEPERMILLION değerleri ADR'de (K6)"
+    tests: ["python3 tools/test_llm_eval.py", "./gradlew test"]
+    refs: ["plan/kararlar/ADR-277-ajan-koc.md", "plan/kararlar/ADR-043-m5-part2-sonu-cevaplari.md"]
+  - id: K-1483
+    title: "Ajan koç 6: açılış hazırlığı (onay metni 3, gizlilik, App Privacy, inceleme notu, bütçe tavanı)"
+    milestone: M12
+    module: legal
+    type: human
+    size: S
+    status: todo
+    depends_on: [K-1482]
+    why: "ADR-277 #1, #9: açılış yeni sürümle; dışarı giden her veri türü metinde adıyla (V2); Levent onaylar"
+    acceptance:
+      - "THIRD_PARTY_AI metni 3 (EN, TR) OpenAI'yi ve araçların taşıdığı her veri türünü sayar; -draft Levent onayıyla kalkar"
+      - "docs/yasal gizlilik politikası ve veri envanteri, App Store App Privacy beyanı AI koçu söyler; Levent onayı"
+      - "App Review notu (koç, taslak kartı, onay ekranı); ilgili kılavuz maddeleri resmî metinden doğrulandı"
+      - "OpenAI projesinde bütçe tavanı Levent panelde kurdu (≤ coach_monthly_budget_usd); KEEL_OPENAI_API_KEY sunucu ortamında, depoda yok"
+      - "Prod provider openai yalnız yeni sürüm incelemeden geçince; o güne dek off"
+    tests: ["—"]
+    refs: ["plan/kararlar/ADR-277-ajan-koc.md", "plan/kararlar/ADR-091-evre-8-kararlari.md"]
