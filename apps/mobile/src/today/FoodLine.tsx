@@ -10,7 +10,7 @@ import { Button } from '@/components/Button';
 import { ProgressBar } from '@/components/ProgressBar';
 import { t } from '@/copy';
 import { budgetLine } from '@/food/budget';
-import { KcalSplit } from '@/food/KcalSplit';
+import { EatenLine } from '@/food/EatenLine';
 import { mid, rangeText } from '@/food/single';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -81,8 +81,9 @@ export function FoodLine({ budget, footer = null }: { budget: Loaded<Schemas['Da
       <ProgressBar value={eatenKcal / targetKcal} label={t('food.totals.barLabel', { eaten: formatNumber(eatenKcal), target: formatNumber(targetKcal), unit })} />
     ) : null;
   const amountText = amount === null ? null : <Text style={[styles.amount, { color: color.text }]}>{amount}</Text>;
-  // Eaten and the target, as the Food page writes them; outside the row that opens the food day, so the target is a button of its own (K-1412).
-  const split = targetKcal > 0 ? <KcalSplit eaten={eatenKcal} target={targetKcal} /> : null;
+  // What was eaten, as the Food page writes it (K-1412). The target stands once, in the Targets line under the numbers, the one way to
+  // change it (ADR-270).
+  const split = targetKcal > 0 && eatenKcal > 0 ? <EatenLine testID="food-line-eaten" value={eatenKcal} unit={unit} /> : null;
   return (
     <View testID="food-line" style={[styles.card, { backgroundColor: color.surface }]}>
       <View style={styles.line}>
