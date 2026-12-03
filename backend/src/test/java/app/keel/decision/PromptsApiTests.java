@@ -237,7 +237,7 @@ class PromptsApiTests {
                 values (:id, :a, :client, :week, :made, now() - interval '1 day', 'test', cast(:snapshot as jsonb), '{}', 'APPLIED',
                     now() - interval '1 day', cast(:before as jsonb), cast(:after as jsonb))""").param("id", UUID.randomUUID()).param("a", account.value())
                 .param("snapshot", JSON.writeValueAsString(new StoredSnapshot(today.minusDays(1), Sex.MALE, Phase.CUT, cutBegan, List.of(), null, null,
-                        new StoredSnapshot.Answered(CheckIn.Look.UNKNOWN, CheckIn.Training.UNKNOWN, CheckIn.Recovery.UNKNOWN, CheckIn.Waist.UNKNOWN,
+                        new StoredSnapshot.Answered(CheckIn.Training.UNKNOWN, CheckIn.Recovery.UNKNOWN, CheckIn.Waist.UNKNOWN,
                                 null, CheckIn.Appetite.UNKNOWN), null, true, cutBegan, null, null, false, null, null, null)))
                 .param("client", UUID.randomUUID()).param("week", today.minusDays(1)).param("made", today.minusDays(1))
                 .param("before", watched).param("after", deficit).update();

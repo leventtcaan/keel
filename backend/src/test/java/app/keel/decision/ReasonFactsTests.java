@@ -31,7 +31,7 @@ class ReasonFactsTests {
 
     @Test
     void aRuleOnTheWeightWindowSaysTheChangeAWeekAndTheWeeksRead() {
-        for (String rule : List.of("not_toward_goal", "toward_goal", "stall_window", "bulk_stall", "wait_one_more_week", "genetic_limit",
+        for (String rule : List.of("not_toward_goal", "toward_goal", "stall_window", "bulk_stall", "wait_one_more_week",
                 "weight_steady_waist_down")) {
             assertThat(ReasonFacts.of(rule, WINDOW, null, Map.of())).as(rule).isEqualTo(Map.of("kgPerWeek", new BigDecimal("0.0"), "weeks", 3));
         }
@@ -113,7 +113,7 @@ class ReasonFactsTests {
 
     @Test
     void aRuleWithNothingOfItsOwnToCountHasNoFacts() {
-        for (String rule : List.of("energy_floor", "declared_context", "observing", "training_first", "low_energy_safety")) {
+        for (String rule : List.of("energy_floor", "declared_context", "observing", "performance_red_flag", "low_energy_safety")) {
             assertThat(ReasonFacts.of(rule, WINDOW, null, Map.of())).as(rule).isEmpty();
         }
     }

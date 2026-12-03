@@ -78,9 +78,8 @@ import org.springframework.transaction.annotation.Transactional;
  * answers, the plan — never their tables; the engine decides; the call is kept with its Snapshot and the parameters'
  * hash. The week is the user's check-in day in their own time zone (L3 P13).
  *
- * <p>What the data says is read, not asked (K-213): how it looks from the week's photo check, where the waist went over
- * the decision window. The plan's target is in it (K-216), with the exercise burn not known. The fat estimate comes from
- * the look picked and the waist (K-224; U4: internal only). Where training stands is read from the set log (K-221, TrainingStatusReader); adherence is counted from
+ * <p>What the data says is read, not asked (K-213): where the waist went over the decision window. The plan's target is in
+ * it (K-216), with the exercise burn not known. The fat estimate comes from the waist (K-224; U4: internal only). Where training stands is read from the set log (K-221, TrainingStatusReader); adherence is counted from
  * the logs over the window (K-220, WeekLogs).
  *
  * <p>Applying a call (K-216): only the latest, only what it is about, and only on the plan it judged; the call keeps when
@@ -162,10 +161,6 @@ class DecisionService {
         }
     }
 
-    /** The fat estimate's inputs: the latest look and the waist's RFM (K-224). */
-    private record FatInputs(Optional<BigDecimal> fromLook, Optional<BigDecimal> fromWaist) {
-    }
-
     /** This week's check-in and its questions (K-213): only what the engine would wait for, within the budget. */
     @Transactional(readOnly = true)
     CheckInView currentCheckIn(AccountId account) {
@@ -241,7 +236,7 @@ class DecisionService {
         } catch (IllegalArgumentException unreadable) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, unreadable);
         }
-        // What the data says (look, waist) is not overwritten by an answer. A question the engine can wait for is taken
+        // What the data says (the waist) is not overwritten by an answer. A question the engine can wait for is taken
         // even if this moment's data would not ask it: data can change between asking and answering (K-213 review).
         if (!answered.stream().map(Answers.Answer::kind).allMatch(CheckInQuestions::answerable)) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED);
@@ -275,7 +270,7 @@ class DecisionService {
         Optional<Consistency.WindowCount> counted = window.count();
         CheckIn dataSays = dataSays(week, counted);
         // Appetite and how the first week felt are the user's answers (K-227, ADR-077 #4): no data says them.
-        CheckIn answeredIn = new CheckIn(dataSays.look(), answers.checkIn().training(), answers.checkIn().recovery(), dataSays.waist(),
+        CheckIn answeredIn = new CheckIn(answers.checkIn().training(), answers.checkIn().recovery(), dataSays.waist(),
                 dataSays.adherence(), answers.checkIn().appetite(), week1Feel(answers.checkIn().week1Feel(), week.firstWeek().isPresent()));
         // The set log wins where it reads (K-1218, ADR-091 Ek 7): the call is made on it, kept with it, and says it beside the answer.
         TrainingTrend.Reading log = trainingLog(account, week);
@@ -333,7 +328,7 @@ class DecisionService {
         }
     }
 
-    /** The profile, today and the week on the user's calendar, the body, the weights, and what the data says (look, waist). */
+    /** The profile, today and the week on the user's calendar, the body, the weights, and what the data says (the waist). */
     private Week week(AccountId account) {
         return week(account, ErrorCode.CONFLICT);
     }
@@ -353,16 +348,14 @@ class DecisionService {
         Optional<LocalDate> historyStart = historyStart(account, today, evaluationFrom, p);
         List<WeighIn> weights = historyStart.map(start -> measurements.dailyWeightsWithHistory(account, evaluationFrom, today, start,
                 calls.firstMadeOn(account).orElse(today.plusDays(1)))).orElseGet(() -> measurements.dailyWeights(account, evaluationFrom, today));
-        // The photo check (the phone compared it; V1) from seven days before the week's check-in day: the window starts
-        // with the week, so it does not slide off a check at midnight. The waist over the decision window.
+        // The waist over the decision window.
         LocalDate weekOf = CheckInWeek.weekOf(today, profile.checkInDay());
-        CheckIn.Look look = measurements.photoLook(account, weekOf.minusDays(DAYS_PER_WEEK - 1L), today).orElse(CheckIn.Look.UNKNOWN);
         List<WaistTrend.Reading> waists = measurements.waists(account, today.minusDays(p.wholeNumber(ParameterKey.DECISION_WINDOW_DAYS) - 1L), today);
         CheckIn.Waist waist = WaistTrend.direction(waists, p);
-        CheckIn dataSays = new CheckIn(look, CheckIn.Training.UNKNOWN, CheckIn.Recovery.UNKNOWN, waist, Optional.empty(), CheckIn.Appetite.UNKNOWN);
-        FatInputs fat = fatInputs(account, profile, today, p);
+        CheckIn dataSays = new CheckIn(CheckIn.Training.UNKNOWN, CheckIn.Recovery.UNKNOWN, waist, Optional.empty(), CheckIn.Appetite.UNKNOWN);
+        Optional<BigDecimal> fromWaist = fatFromWaist(account, profile, today, p);
         return new Week(profile, today, weekOf, sex, p, new Profile(age, profile.heightCm()), weights, dataSays,
-                FatEstimate.of(fat.fromLook(), fat.fromWaist()), FatEstimate.forEnergy(fat.fromLook(), fat.fromWaist(), p),
+                FatEstimate.of(fromWaist), FatEstimate.forEnergy(fromWaist, p),
                 SafetyHolds.from(calls.outcomes(account)),
                 // A state declared on a day of this check-in week (K-516, ADR-038).
                 states.latest(account, today.minusDays(DAYS_PER_WEEK - 1L), today), WaistTrend.spanDays(waists), Optional.empty(), historyStart,
@@ -421,20 +414,17 @@ class DecisionService {
 
     /**
      * The engine's internal fat estimate (K-224, ADR-027 #11; U4: it leaves the engine as nothing but its decisions): the
-     * latest look picked and the latest waist day in the evaluation window, both kept as the lower and the higher (H8 C),
-     * and for the low-energy rule the waist's band read cautiously (K-230); a waist no body could have gives none (H8 A4).
+     * latest waist day in the evaluation window, and for the low-energy rule the waist's band read cautiously (K-230); a waist
+     * no body could have gives none (H8 A4).
      */
-    private FatInputs fatInputs(AccountId account, ProfileFacts profile, LocalDate today, Parameters p) {
+    private Optional<BigDecimal> fatFromWaist(AccountId account, ProfileFacts profile, LocalDate today, Parameters p) {
         LocalDate from = today.minusDays(p.wholeNumber(ParameterKey.EVALUATION_WINDOW_DAYS) - 1L);
-        Optional<BigDecimal> fromLook = measurements.latestLookLevel(account, from, today)
-                .filter(level -> level <= FatEstimate.levels(p)).map(level -> FatEstimate.fromLook(level, p));
         List<WaistTrend.Reading> waists = measurements.waists(account, from, today);
-        Optional<BigDecimal> fromWaist = waists.stream().map(WaistTrend.Reading::day).max(LocalDate::compareTo).flatMap(last -> {
+        return waists.stream().map(WaistTrend.Reading::day).max(LocalDate::compareTo).flatMap(last -> {
             List<BigDecimal> onLastDay = waists.stream().filter(reading -> reading.day().equals(last)).map(WaistTrend.Reading::cm).toList();
             BigDecimal cm = onLastDay.stream().reduce(BigDecimal.ZERO, BigDecimal::add).divide(BigDecimal.valueOf(onLastDay.size()), MathContext.DECIMAL64);
             return FatEstimate.rfm(profile.heightCm(), cm, p);
         });
-        return new FatInputs(fromLook, fromWaist);
     }
 
     /**
@@ -593,8 +583,8 @@ class DecisionService {
         }
         return profiles.of(account).map(profile -> {
             Parameters p = parameters.forSex(Sex.valueOf(profile.sex().name()));
-            FatInputs fat = fatInputs(account, profile, LocalDate.now(clock.withZone(profile.timeZone())), p);
-            return startingPhase(profile, FatEstimate.of(fat.fromLook(), fat.fromWaist()), p);
+            Optional<BigDecimal> fromWaist = fatFromWaist(account, profile, LocalDate.now(clock.withZone(profile.timeZone())), p);
+            return startingPhase(profile, FatEstimate.of(fromWaist), p);
         });
     }
 
@@ -1183,7 +1173,7 @@ class DecisionService {
         consent.require(account, ConsentKind.HEALTH_DATA);
         ProfileFacts profile = profiles.of(account).orElseThrow(() -> new ApiException(ErrorCode.CONFLICT));
         LocalDate today = LocalDate.now(clock.withZone(profile.timeZone()));
-        // The whole week (weights, look, waist) only when the risk reads consistency's weeks: not for a week that says nothing.
+        // The whole week (weights, waist) only when the risk reads consistency's weeks: not for a week that says nothing.
         return firstWeeks(account, profile, today, parameters.forSex(Sex.valueOf(profile.sex().name())), () -> week(account));
     }
 
@@ -1416,7 +1406,7 @@ class DecisionService {
         CallStore.Plan inForce = withEstimate(plan.get(), week);
         CheckIn dataSays = dataSays(week, counted(account, week, inForce).count());
         StoredSnapshot.Answered answered = latest.get().snapshot().checkIn();
-        CheckIn now = new CheckIn(dataSays.look(), CheckIn.Training.UNKNOWN, answered.recovery(), dataSays.waist(), dataSays.adherence(),
+        CheckIn now = new CheckIn(CheckIn.Training.UNKNOWN, answered.recovery(), dataSays.waist(), dataSays.adherence(),
                 answered.appetite());
         Snapshot today = snapshot(week, inForce, now, false, false, training(account, week));
         List<Map<String, Object>> scenarios = WhatIf.scenarios(today, week.parameters()).stream()

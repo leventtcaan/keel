@@ -161,6 +161,7 @@ class AccountDataTests {
         assertThat((List<?>) measurement.get("weighIns")).hasSize(2);
         assertThat((List<?>) measurement.get("waistMeasurements")).hasSize(1);
         assertThat((List<?>) measurement.get("photoChecks")).hasSize(1);
+        assertThat((List<?>) measurement.get("bodyLooks")).hasSize(1);
         assertThat((List<?>) measurement.get("activityDays")).hasSize(1);
         assertThat((List<?>) ((Map<String, Object>) sections.get("training")).get("workouts")).hasSize(2);
         assertThat((Map<String, Object>) ((Map<String, Object>) sections.get("training")).get("program")).containsEntry("source", "GENERATED");

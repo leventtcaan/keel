@@ -54,8 +54,6 @@ class MeasurementApiTests {
         assertThat(support.get(account, "/v1/weigh-ins?from=2026-09-01&to=2026-09-30")).hasStatus(403);
         assertThat(support.get(account, "/v1/weight-trend?from=2026-09-01&to=2026-09-30")).hasStatus(403);
         assertThat(support.send(account, "POST", "/v1/waist-measurements", waist("2026-09-30", 88))).hasStatus(403);
-        assertThat(support.send(account, "POST", "/v1/photo-checks", Map.of("clientId", UUID.randomUUID(), "takenOn", "2026-09-30",
-                "look", "SAME"))).hasStatus(403);
         assertThat(support.send(account, "PUT", "/v1/activity-days", Map.of("day", "2026-09-30", "steps", 8000))).hasStatus(403);
         assertThat(support.get(account, "/v1/waist-measurements?from=2026-09-01&to=2026-09-30")).hasStatus(403);
         assertThat(support.delete(account, "/v1/weigh-ins/" + UUID.randomUUID())).hasStatus(403);
@@ -109,17 +107,6 @@ class MeasurementApiTests {
 
         assertThat(list(support.get(account, "/v1/waist-measurements?from=2026-09-30&to=2026-09-30")))
                 .singleElement().satisfies(w -> assertThat(w).containsEntry("cm", 88.5).containsEntry("measuredOn", "2026-09-30"));
-    }
-
-    @Test
-    void aPhotoCheckCarriesOnlyWhatThePhoneConcluded() throws Exception {
-        AccountId account = support.consentingAccount();
-
-        MvcTestResult created = support.send(account, "POST", "/v1/photo-checks",
-                Map.of("clientId", UUID.randomUUID(), "takenOn", "2026-09-30", "look", "BETTER"));
-
-        assertThat(created).hasStatus(201);
-        assertThat(map(created).keySet()).containsExactlyInAnyOrder("id", "clientId", "takenOn", "look");
     }
 
     @Test
@@ -193,8 +180,6 @@ class MeasurementApiTests {
         assertThat(support.send(account, "POST", "/v1/weigh-ins", Map.of("measuredAt", "2026-09-30T05:00:00Z", "kg", 80, "source", "MANUAL")))
                 .as("no clientId").hasStatus(400);
         assertThat(support.send(account, "POST", "/v1/waist-measurements", waist("2026-09-30", -1))).hasStatus(400);
-        assertThat(support.send(account, "POST", "/v1/photo-checks", Map.of("clientId", UUID.randomUUID(), "takenOn", "2026-09-30",
-                "look", "SEXY"))).hasStatus(400);
         assertThat(support.send(account, "PUT", "/v1/activity-days", Map.of("day", "2026-09-30", "steps", -5))).hasStatus(400);
         assertThat(support.get(account, "/v1/weigh-ins?from=2026-09-30&to=2026-09-01")).as("to before from").hasStatus(400);
     }

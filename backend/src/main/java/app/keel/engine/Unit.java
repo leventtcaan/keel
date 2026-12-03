@@ -63,8 +63,6 @@ public enum Unit {
     REPS("reps", Kind.WHOLE, Bound.POSITIVE),
     // The daily step target (G2 K-42).
     STEPS_PER_DAY("steps_per_day", Kind.WHOLE, Bound.POSITIVE),
-    // How many reference looks the user picks from (K-224).
-    LEVELS("levels", Kind.WHOLE, Bound.POSITIVE),
     // How many suggestions the program review shows at most (K-955, ADR-073 #2).
     SUGGESTIONS("suggestions", Kind.WHOLE, Bound.POSITIVE),
     // How many moves a short session keeps (K-964, ADR-073 #5).

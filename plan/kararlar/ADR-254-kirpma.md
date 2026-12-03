@@ -47,4 +47,14 @@ paketi, testleri (`walks-map-screen`, `places-module`, `walks-places-store`, `wa
 parametre kalktı. `walk-map` emekli rotalara girdi (bağlantı Bu hafta'yı açar). Telefonda kalmış yerler (`places.items`) uygulamanın açılışında
 silinir. Apple Haritalar'a giden adres ve nokta da kalktı: gizlilik politikası ve veri envanteri güncellendi; App Privacy beyanı değişmez (konum
 zaten toplanmıyordu). Yerel modül ve paket kalktığı için sonraki derlemeyle gider.
+## Ek 2 · Fotoğraf "look" yolu silindi (3 Ara 2026)
+Levent (3 Ara, koordinatör aracılığıyla: "ne öneriyorsan onu yap"; öneri silmekti) onayıyla: `POST /v1/photo-checks` ve `POST /v1/body-looks`
+uçları, sözleşmedeki şemaları ve check-in cevabındaki LOOK; motorda `CheckIn.Look`, omurganın "looks worse" dalı (eğitim/toparlanma/genetik
+sınır alt ağacı, kural kimlikleri `training_first`, `recovery_poor`, `genetic_limit` ve metinleri), `FatEstimate`'in görünüş girdisi ve üç
+`look_level*` parametresi; telefon kuyruğunun `photoCheck`/`bodyLook` türleri; yalnız bunları sınayan testler ve "looks worse" senaryoları
+(WC-05/06/07/24, GS-18/19) kalktı. Yağ tahmini artık yalnız belden (RFM). Hiçbir ekran bunları beslemediği için üretimdeki kararlar değişmez.
+**Kalan:** `measurement.photo_check` ve `measurement.body_look` tabloları (göç yok) ve hesabın dışa aktarma/silme yolu, eski satırlar varsa
+veri hakları için. Omurgada artık ulaşılmayan toparlanma sorusu (`check_in_needed_recovery`) ve kalori merdiveninin "geri çek" adımı duruyor;
+silinmeleri ayrı karar. Sağlık verisi rıza metni hâlâ "seçtiğin görünüş"ten söz ediyor: metin sürümlü, değişikliği yeniden onay ister,
+Levent'e bırakıldı.
 

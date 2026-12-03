@@ -2,7 +2,6 @@ package app.keel.engine.spec;
 
 import app.keel.engine.CheckIn;
 import app.keel.engine.CheckIn.Appetite;
-import app.keel.engine.CheckIn.Look;
 import app.keel.engine.CheckIn.Recovery;
 import app.keel.engine.CheckIn.Training;
 import app.keel.engine.CheckIn.Waist;
@@ -40,7 +39,7 @@ final class SpecScenario {
     static final LocalDate TODAY = LocalDate.of(2026, 10, 26);
 
     private static final Set<String> KNOWN = Set.of("sex", "phase", "days_since_start", "weighins_last_7", "adherence",
-            "days_in_window", "trend", "flat_weeks", "look", "training", "recovery", "waist", "bodyweight_kg", "weekly_loss_kg",
+            "days_in_window", "trend", "flat_weeks", "training", "recovery", "waist", "bodyweight_kg", "weekly_loss_kg",
             "bodyweight_8w_ago_kg", "calories_after_step_below_bmr", "fat_proxy_pct", "target_kcal", "exercise_kcal",
             "menstrual_loss_reported", "user_pushback", "new_data", "lift", "stalled_sessions", "load_increase_stopped",
             "plan_missed_weeks", "months_without_progress", "loads_below_last_week", "appetite", "forcing_food", "bulk_months");
@@ -139,9 +138,6 @@ final class SpecScenario {
     private static CheckIn checkIn(Map<String, Object> given) {
         CheckIn checkIn = CheckIn.NONE.withAdherence(decimal(given, "adherence", "0.9"))
                 .withTraining(Training.valueOf(text(given, "training", "stable").toUpperCase(Locale.ROOT)));
-        if (given.containsKey("look")) {
-            checkIn = checkIn.withLook(Look.valueOf(text(given, "look", "").toUpperCase(Locale.ROOT)));
-        }
         if (given.containsKey("recovery")) {
             checkIn = checkIn.withRecovery(Recovery.valueOf(text(given, "recovery", "").toUpperCase(Locale.ROOT)));
         }

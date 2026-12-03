@@ -114,10 +114,10 @@ class DecisionServiceTests {
 
     @Test
     void leftToTheEngineALeanBodyStartsBuilding() {
-        // Look 1 for a man is 10 %, under the surplus line (12): the gate turns to building (ADR-027 #17).
+        // A waist of 66 cm at 180 cm is RFM 9.5 %, under the surplus line (12): the gate turns to building (ADR-027 #17).
         AccountId account = ready("DECIDE_FOR_ME");
-        send(account, "POST", "/v1/body-looks", Map.of("clientId", UUID.randomUUID(), "takenOn", LocalDate.now(java.time.ZoneOffset.UTC).toString(),
-                "level", 1));
+        send(account, "POST", "/v1/waist-measurements", Map.of("clientId", UUID.randomUUID(), "measuredOn", LocalDate.now(java.time.ZoneOffset.UTC).toString(),
+                "cm", 66.0));
 
         assertThat(answer(account, UUID.randomUUID(), thisWeek(), List.of())).hasStatus(200);
         assertThat(jdbc.sql("select phase from decision.plan where account_id = :a").param("a", account.value()).query(String.class).single())
@@ -128,7 +128,7 @@ class DecisionServiceTests {
     void anAnswerTheEngineCannotReadIsRefused() {
         AccountId account = ready("LOSE_FAT");
 
-        assertThat(answer(account, UUID.randomUUID(), thisWeek(), List.of(Map.of("kind", "LOOK", "choice", "AMAZING")))).hasStatus(400);
+        assertThat(answer(account, UUID.randomUUID(), thisWeek(), List.of(Map.of("kind", "TRAINING", "choice", "AMAZING")))).hasStatus(400);
     }
 
     @Test

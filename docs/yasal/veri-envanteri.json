@@ -237,7 +237,7 @@
    "table": "measurement.photo_check",
    "module": "measurement",
    "class": "health",
-   "purpose": "What you concluded from comparing your progress photos (better, same, worse) — never the photo.",
+   "purpose": "What an earlier version of the app sent as your conclusion from comparing progress photos (better, same, worse) — never the photo. Nothing writes it any more (ADR-254); rows from before are kept only so they can be exported and erased.",
    "columns": [
     "id",
     "account_id",
@@ -262,7 +262,7 @@
    "table": "measurement.body_look",
    "module": "measurement",
    "class": "health",
-   "purpose": "The reference look you picked as closest to yours (a level, never a percentage).",
+   "purpose": "The reference look an earlier version of the app sent as the one closest to yours (a level, never a percentage). Nothing writes it any more (ADR-254); rows from before are kept only so they can be exported and erased.",
    "columns": [
     "id",
     "account_id",

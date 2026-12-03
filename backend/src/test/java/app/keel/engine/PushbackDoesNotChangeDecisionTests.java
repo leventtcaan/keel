@@ -4,7 +4,6 @@ import static app.keel.engine.EngineFixtures.parameters;
 import static app.keel.engine.EngineFixtures.series;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import app.keel.engine.CheckIn.Look;
 import app.keel.engine.CheckIn.Training;
 import java.lang.reflect.RecordComponent;
 import java.math.BigDecimal;
@@ -43,8 +42,8 @@ class PushbackDoesNotChangeDecisionTests {
 
     @Test
     void askingAgainWithoutNewDataGivesTheSameDecision() {
-        // Spec WC-15: toward the goal, looking better → continue; the user pushes back; nothing new → still continue.
-        Snapshot snapshot = moving().withCheckIn(CheckIn.NONE.withLook(Look.BETTER).withTraining(Training.STABLE)
+        // Spec WC-15: toward the goal → continue; the user pushes back; nothing new → still continue.
+        Snapshot snapshot = moving().withCheckIn(CheckIn.NONE.withTraining(Training.STABLE)
                 .withAdherence(new BigDecimal("0.84")));
         Decision first = DecisionPipeline.decide(snapshot, parameters(Sex.MALE));
 
@@ -67,7 +66,7 @@ class PushbackDoesNotChangeDecisionTests {
 
     @Provide
     Arbitrary<CheckIn> checkIns() {
-        return Combinators.combine(Arbitraries.of(Look.values()), Arbitraries.of(Training.values()),
+        return Combinators.combine(Arbitraries.of(Training.values()),
                 Arbitraries.of(CheckIn.Recovery.values()), Arbitraries.of(CheckIn.Waist.values()),
                 Arbitraries.bigDecimals().between(BigDecimal.ZERO, BigDecimal.ONE).ofScale(2).optional(),
                 Arbitraries.of(CheckIn.Appetite.values()))

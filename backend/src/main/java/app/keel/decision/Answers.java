@@ -9,7 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The check-in answers as the engine reads them (K-212): choices for how it looks, training, recovery, appetite and how the
+ * The check-in answers as the engine reads them (K-212): choices for training, recovery, appetite and how the
  * first week felt (ADR-077 #4).
  * Anything not answered stays UNKNOWN and the engine asks instead of guessing (U3). The scales and the waist are read with
  * the questions that ask them (K-213). The cycle question is a woman's (V4, K-222): taken from anyone it stopped a man's
@@ -18,7 +18,7 @@ import java.util.Set;
 final class Answers {
 
     /** Contract QuestionKind. */
-    enum Kind { TRAINING, RECOVERY, SLEEP_QUALITY, ENERGY, LOOK, WAIST, APPETITE, CYCLE_STOPPED, STATE_STILL, WEEK1_FEEL }
+    enum Kind { TRAINING, RECOVERY, SLEEP_QUALITY, ENERGY, WAIST, APPETITE, CYCLE_STOPPED, STATE_STILL, WEEK1_FEEL }
 
     /** Contract Answer: exactly the field its question's format names is set. */
     record Answer(Kind kind, Integer scale, String choice, BigDecimal cm) {
@@ -28,7 +28,7 @@ final class Answers {
     record Read(CheckIn checkIn, boolean menstrualLossReported, boolean cycleResolved, boolean stateOver, boolean stillSo) {
     }
 
-    private static final Set<Kind> CHOICES = EnumSet.of(Kind.LOOK, Kind.TRAINING, Kind.RECOVERY, Kind.APPETITE, Kind.CYCLE_STOPPED,
+    private static final Set<Kind> CHOICES = EnumSet.of(Kind.TRAINING, Kind.RECOVERY, Kind.APPETITE, Kind.CYCLE_STOPPED,
             Kind.STATE_STILL, Kind.WEEK1_FEEL);
 
     private Answers() {
@@ -42,7 +42,6 @@ final class Answers {
 
     /** IllegalArgumentException for an answer the engine cannot read: a choice it does not have, a kind twice, the wrong field. */
     static Read read(List<Answer> answers, Sex sex) {
-        CheckIn.Look look = CheckIn.Look.UNKNOWN;
         CheckIn.Training training = CheckIn.Training.UNKNOWN;
         CheckIn.Recovery recovery = CheckIn.Recovery.UNKNOWN;
         CheckIn.Appetite appetite = CheckIn.Appetite.UNKNOWN;
@@ -57,7 +56,6 @@ final class Answers {
             require(CHOICES.contains(answer.kind()), answer.kind() + " is read with its question (K-213)");
             require(answer.choice() != null && answer.scale() == null && answer.cm() == null, answer.kind() + " is a choice");
             switch (answer.kind()) {
-                case LOOK -> look = choice(CheckIn.Look.class, answer.choice());
                 case TRAINING -> training = choice(CheckIn.Training.class, answer.choice());
                 case RECOVERY -> recovery = choice(CheckIn.Recovery.class, answer.choice());
                 case APPETITE -> appetite = choice(CheckIn.Appetite.class, answer.choice());
@@ -75,7 +73,7 @@ final class Answers {
                 default -> throw new IllegalStateException("unreachable: " + answer.kind());
             }
         }
-        return new Read(new CheckIn(look, training, recovery, CheckIn.Waist.UNKNOWN, Optional.empty(), appetite, week1Feel), cycleStopped, cycleResolved,
+        return new Read(new CheckIn(training, recovery, CheckIn.Waist.UNKNOWN, Optional.empty(), appetite, week1Feel), cycleStopped, cycleResolved,
                 stateOver, stillSo);
     }
 

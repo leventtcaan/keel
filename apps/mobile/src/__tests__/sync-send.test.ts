@@ -25,8 +25,6 @@ function send(fetch: ReturnType<typeof server>) {
 const cases: [Outbound, string][] = [
   [{ kind: 'weighIn', body: { clientId: ID, measuredAt: '2026-09-30T07:00:00+03:00', kg: 81.5, source: 'MANUAL' } }, '/v1/weigh-ins'],
   [{ kind: 'waist', body: { clientId: ID, measuredOn: '2026-09-30', cm: 84 } }, '/v1/waist-measurements'],
-  [{ kind: 'bodyLook', body: { clientId: ID, takenOn: '2026-09-30', level: 4 } }, '/v1/body-looks'],
-  [{ kind: 'photoCheck', body: { clientId: ID, takenOn: '2026-09-30', look: 'SAME' } }, '/v1/photo-checks'],
   [{ kind: 'meal', body: { clientId: ID, eatenAt: '2026-09-30T13:00:00+03:00', slot: 'LUNCH', repeatOf: ID } }, '/v1/meals'],
   [{ kind: 'workout', body: { clientId: ID, startedAt: '2026-09-30T18:00:00+03:00' } }, '/v1/workouts'],
   // K-973 (ADR-074 #6, ADR-075 #6): the cardio done at the end of a session is kept on the phone first, like its sets.

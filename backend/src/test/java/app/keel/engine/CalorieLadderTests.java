@@ -30,8 +30,6 @@ class CalorieLadderTests {
     private static final int BULK_STEP = MALE.wholeNumber(ParameterKey.BULK_STEP_KCAL);
     private static final Reason NOT_TOWARD = new Reason(new RuleId("not_toward_goal"),
             new Source("arastirma/03-guray-karar-omurgasi.md#2.4", SourceTag.EXPERIENCE));
-    private static final Reason GENETIC_LIMIT = new Reason(new RuleId("genetic_limit"),
-            new Source("arastirma/03-guray-karar-omurgasi.md#2.4", SourceTag.EXPERIENCE));
     private static final Reason CUT_STEP_REASON = new Reason(new RuleId("cut_step"),
             new Source("arastirma/ham/guray/G7-whisper-arsiv.md#K-97", SourceTag.EXPERIENCE));
     private static final Reason BULK_STEP_REASON = new Reason(new RuleId("bulk_step"),
@@ -65,13 +63,12 @@ class CalorieLadderTests {
     }
 
     @Test
-    void theGeneticLimitPullsBackOneStepOfEachPhase() {
+    void theLadderStepsTheOtherWayToo() {
         // ADR-020 L-5: cut → a full step up (K-97 counts both directions); bulk → a bulk step down (G3 K-10's size).
-        assertThat(CalorieLadder.step(up(GENETIC_LIMIT), plan(Phase.CUT, 2000), LOW_BMR, MALE).action())
+        assertThat(CalorieLadder.step(up(NOT_TOWARD), plan(Phase.CUT, 2000), LOW_BMR, MALE).action())
                 .isEqualTo(new Action.AdjustCalories(CUT_STEP));
-        Decision bulk = CalorieLadder.step(down(GENETIC_LIMIT), plan(Phase.BULK, 3000), LOW_BMR, MALE);
+        Decision bulk = CalorieLadder.step(down(NOT_TOWARD), plan(Phase.BULK, 3000), LOW_BMR, MALE);
         assertThat(bulk.action()).isEqualTo(new Action.AdjustCalories(-BULK_STEP));
-        assertThat(bulk.copyKey()).isEqualTo(new CopyKey("decision.adjust_calories.genetic_limit"));
     }
 
     @Test
@@ -191,13 +188,13 @@ class CalorieLadderTests {
     }
 
     @Test
-    void aBulkPulledBackByTheGeneticLimitStillRespectsTheEnergyFloor() {
+    void aBulkSteppedDownStillRespectsTheEnergyFloor() {
         // 60 kg fat-free, 300 kcal exercise: floor 1801. 2000 - 250 = 1750 is in the low band; 2051 - 250 = 1801 is not.
         Snapshot bulk = new Snapshot(TODAY, Sex.MALE, Phase.BULK, TODAY.minusDays(21), series(EngineFixtures.daily(TODAY.minusDays(30), TODAY, "80.0")),
                 Optional.of(new BigDecimal("25"))).withEnergy(new EnergyBudget(2000, 300)).withProfile(new Profile(30, 180));
 
-        assertThat(CalorieLadder.step(down(GENETIC_LIMIT), bulk, LOW_BMR, MALE).action()).isEqualTo(new Action.Continue());
-        assertThat(CalorieLadder.step(down(GENETIC_LIMIT), bulk.withEnergy(new EnergyBudget(2051, 300)), LOW_BMR, MALE).action())
+        assertThat(CalorieLadder.step(down(NOT_TOWARD), bulk, LOW_BMR, MALE).action()).isEqualTo(new Action.Continue());
+        assertThat(CalorieLadder.step(down(NOT_TOWARD), bulk.withEnergy(new EnergyBudget(2051, 300)), LOW_BMR, MALE).action())
                 .isEqualTo(new Action.AdjustCalories(-BULK_STEP));
     }
 
@@ -225,7 +222,7 @@ class CalorieLadderTests {
 
     @Test
     void everyCopyKeyItCanReturnHasATitleAndBodyInEnJson() {
-        for (String key : List.of("decision.adjust_calories.not_toward_goal", "decision.adjust_calories.genetic_limit",
+        for (String key : List.of("decision.adjust_calories.not_toward_goal",
                 "decision.continue.energy_floor", "decision.no_decision_yet.calorie_change_too_soon",
                 "decision.change_movement.carb_squeeze")) {
             assertThat(EngineFixtures.copyGroup(new CopyKey(key))).as(key)

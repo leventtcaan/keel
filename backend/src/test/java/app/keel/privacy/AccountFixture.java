@@ -57,8 +57,11 @@ final class AccountFixture {
         send(account, "POST", "/v1/weigh-ins", Map.of("clientId", UUID.randomUUID(), "measuredAt", "2026-09-30T05:00:00Z", "kg", 82.4,
                 "source", "MANUAL"));
         send(account, "POST", "/v1/waist-measurements", Map.of("clientId", UUID.randomUUID(), "measuredOn", "2026-09-30", "cm", 88));
-        send(account, "POST", "/v1/photo-checks", Map.of("clientId", UUID.randomUUID(), "takenOn", "2026-09-30", "look", "SAME"));
-        send(account, "POST", "/v1/body-looks", Map.of("clientId", UUID.randomUUID(), "takenOn", "2026-09-30", "level", 3));
+        // A photo check and a look kept from before ADR-254: nothing writes them now, but export and erase must still cover the rows.
+        jdbc.sql("insert into measurement.photo_check (id, account_id, client_id, taken_on, look) values (gen_random_uuid(), :account, gen_random_uuid(), date '2026-09-30', 'SAME')")
+                .param("account", account.value()).update();
+        jdbc.sql("insert into measurement.body_look (id, account_id, client_id, taken_on, level) values (gen_random_uuid(), :account, gen_random_uuid(), date '2026-09-30', 3)")
+                .param("account", account.value()).update();
         send(account, "PUT", "/v1/activity-days", Map.of("day", "2026-09-30", "steps", 8000));
         // A generated program the user edited (a squat at 3 to 5 reps, outside K-21): the review has a suggestion to apply (K-1060: the
         // review no longer brings six days down, ADR-090 #3).

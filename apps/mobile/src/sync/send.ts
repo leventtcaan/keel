@@ -26,10 +26,6 @@ function post(api: ApiClient, record: Outbound, parentServerId: string | null): 
       return api.POST('/v1/weigh-ins', { body: record.body });
     case 'waist':
       return api.POST('/v1/waist-measurements', { body: record.body });
-    case 'bodyLook':
-      return api.POST('/v1/body-looks', { body: record.body });
-    case 'photoCheck':
-      return api.POST('/v1/photo-checks', { body: record.body });
     case 'meal':
       return api.POST('/v1/meals', { body: record.body });
     case 'workout':

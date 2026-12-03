@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import app.keel.engine.CheckIn.Appetite;
-import app.keel.engine.CheckIn.Look;
 import app.keel.engine.CheckIn.Training;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -163,7 +162,7 @@ class DecisionPipelineTests {
                 .withCheckIn(ON_PLAN).withEnergy(EnergyBudget.exerciseUnknown(2000)).withProfile(new Profile(30, 168));
         Parameters hers = parameters(Sex.FEMALE);
         Optional<BigDecimal> fromWaist = FatEstimate.rfm(168, new BigDecimal("80"), hers);
-        Optional<BigDecimal> proxy = FatEstimate.of(Optional.empty(), fromWaist).map(FatEstimate.Estimate::lowerPct);
+        Optional<BigDecimal> proxy = FatEstimate.of(fromWaist).map(FatEstimate.Estimate::lowerPct);
 
         assertThat(proxy).as("a waist a body could have gives an estimate").isPresent();
         assertThat(DecisionPipeline.decide(woman, hers).reasons().getFirst().rule()).as("no waist: today's wait, asking for the estimate")
@@ -220,7 +219,7 @@ class DecisionPipelineTests {
     Arbitrary<Snapshot> snapshots() {
         Arbitrary<List<String>> weeks = Arbitraries.bigDecimals().between(new BigDecimal("60"), new BigDecimal("90")).ofScale(1)
                 .map(BigDecimal::toPlainString).list().ofSize(4);
-        Arbitrary<CheckIn> checkIns = Combinators.combine(Arbitraries.of(Look.values()), Arbitraries.of(Training.values()),
+        Arbitrary<CheckIn> checkIns = Combinators.combine(Arbitraries.of(Training.values()),
                 Arbitraries.of(CheckIn.Recovery.values()), Arbitraries.of(CheckIn.Waist.values()),
                 Arbitraries.bigDecimals().between(BigDecimal.ZERO, BigDecimal.ONE).ofScale(2).optional(),
                 Arbitraries.of(Appetite.values()))

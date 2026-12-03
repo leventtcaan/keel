@@ -70,21 +70,3 @@ parameters:
     tag: literatur
     source: "arastirma/ham/H8-yag-tahmini.md#A3"
     note: "YALNIZ İÇ DEĞİŞKEN (U4). TÜRETİLMİŞ (H8 A3): Woolcott & Bergman 2018'in kesinliği IQR erkek 4,2, kadın 4,9 puan → σ ≈ 3,1 / 3,6 → %90 bant ≈ ±5 / ±6 puan. LEA ağı ve tabanı RFM'i bu kadar düşük okur (daha az yağ → daha çok yağsız kütle → daha yüksek taban; Levent (c), ADR-028 #22, K-230); en az rfm_plausible_min_pct. Faz kapısı ve L-4 nokta tahminle kalır."
-  - key: look_level_first_pct
-    by_sex: {male: 10, female: 20}
-    unit: percent_internal_only
-    tag: tecrube
-    source: "arastirma/04-faz3-urun.md#Ö-4"
-    note: "YALNIZ İÇ DEĞİŞKEN (U4). Referans görünüşün ilk seviyesi. Ö-4: %12 fit, %15-20 bant, %20 tavan (göbek testi, G6 K-9); kadın +10 puan (J1 B1). Kullanıcı sayı değil görsel seçer (H8 B)."
-  - key: look_level_step_pct
-    value: 5
-    unit: percent_internal_only
-    tag: tecrube
-    source: "arastirma/04-faz3-urun.md#Ö-4"
-    note: "Seviyeler arası 5 puan: Ö-4 bantlarını (12 / 15-20 / 20+) ayırabilecek en kaba adım; görsel bir tahminin kendi belirsizliğinden ince değil."
-  - key: look_levels
-    value: 7
-    unit: levels
-    tag: tecrube
-    source: "arastirma/04-faz3-urun.md#Ö-4"
-    note: "Erkekte %10-40, kadında %20-50: kapının eşiklerini (surplus 12/22, tavan 20/30, önce yağ 25/35, alt sınır 8/18) kapsar."

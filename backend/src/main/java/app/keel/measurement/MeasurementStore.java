@@ -10,7 +10,6 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -25,6 +24,7 @@ class MeasurementStore {
 
     enum Source { MANUAL, APPLE_HEALTH, IMPORT }
 
+    /** Kept for the export only (ADR-254 Ek 2): nothing writes a photo check or a body look any more. */
     enum Look { BETTER, SAME, WORSE }
 
     record WeighIn(UUID id, UUID clientId, Instant measuredAt, BigDecimal kg, Source source) {
@@ -122,39 +122,15 @@ class MeasurementStore {
                 .param("account", account.value()).query((row, n) -> waist(row)).list();
     }
 
-    Stored<PhotoCheck> add(AccountId account, UUID clientId, LocalDate takenOn, Look look) {
-        int created = jdbc.sql("""
-                insert into measurement.photo_check (id, account_id, client_id, taken_on, look)
-                values (:id, :account, :client, :on, :look) on conflict (account_id, client_id) do nothing""")
-                .param("id", UUID.randomUUID()).param("account", account.value()).param("client", clientId)
-                .param("on", takenOn).param("look", look.name()).update();
-        return new Stored<>(jdbc.sql("select * from measurement.photo_check where account_id = :account and client_id = :client")
-                .param("account", account.value()).param("client", clientId)
-                .query((row, n) -> new PhotoCheck(uuid(row, "id"), uuid(row, "client_id"), row.getObject("taken_on", LocalDate.class),
-                        Look.valueOf(row.getString("look")))).single(), created == 1);
-    }
-
-    Stored<BodyLook> add(AccountId account, UUID clientId, LocalDate takenOn, int level) {
-        int created = jdbc.sql("""
-                insert into measurement.body_look (id, account_id, client_id, taken_on, level)
-                values (:id, :account, :client, :on, :level) on conflict (account_id, client_id) do nothing""")
-                .param("id", UUID.randomUUID()).param("account", account.value()).param("client", clientId)
-                .param("on", takenOn).param("level", level).update();
-        return new Stored<>(bodyLooks("account_id = :account and client_id = :client", Map.of("account", account.value(), "client", clientId))
-                .getFirst(), created == 1);
-    }
-
-    /** Every look of the account, oldest first; {@code where} over the account's rows. */
+    /** Every look of the account, oldest first (the export). */
     List<BodyLook> bodyLooks(AccountId account) {
-        return bodyLooks("account_id = :account", Map.of("account", account.value()));
-    }
-
-    private List<BodyLook> bodyLooks(String where, Map<String, Object> params) {
-        return jdbc.sql("select * from measurement.body_look where " + where + " order by taken_on, id").params(params)
+        return jdbc.sql("select * from measurement.body_look where account_id = :account order by taken_on, id")
+                .param("account", account.value())
                 .query((row, n) -> new BodyLook(uuid(row, "id"), uuid(row, "client_id"), row.getObject("taken_on", LocalDate.class), row.getInt("level")))
                 .list();
     }
 
+    /** Every photo check of the account, oldest first (the export). */
     List<PhotoCheck> photoChecks(AccountId account) {
         return jdbc.sql("select * from measurement.photo_check where account_id = :account order by taken_on, id")
                 .param("account", account.value())

@@ -2149,7 +2149,6 @@
       "female_fat_offset": "Women's bodies naturally carry more fat, so the points for changing direction sit higher.",
       "forgiven_week_used": "A single off week doesn't end your run; this was one.",
       "full_rest_week": "After a run of missed sessions, a full week off lets you come back fresh.",
-      "genetic_limit": "Closer to your natural limit, gains come slower, so the pace eases to match.",
       "hunger_first_days": "Hunger in the first days of eating less is common, and it usually settles.",
       "isolation_not_tracked": "Small single-joint lifts don't judge your progress; the big lifts do.",
       "load_held_still_stalled": "Holding the weight didn't move the stall, so a lighter week comes next.",
@@ -2180,14 +2179,12 @@
       "profile_needed": "Your age and height show what your body needs at rest, and a lower target stays above it.",
       "rapid_loss": "A lot lost in a short time means calories go up a step.",
       "return_after_break": "After a few weeks away, the first session back starts a step lighter, so the strength you kept isn't spent in a week.",
-      "recovery_poor": "When training holds but sleep and energy don't, recovery is what to fix.",
       "sessions_missed": "Planned sessions didn't happen, so the coach asks what got in the way.",
       "stall_window": "In a cut, weight that hasn't moved toward your goal over the whole window means the plan changes.",
       "steps_dropped": "Your daily steps dropped, so the coach asks what changed.",
       "surplus_zone": "Lean enough that cutting further costs more than it gives: building is next.",
       "technique_gate": "When form wasn't clean, weight and reps hold until it is.",
       "toward_goal": "Your weight is moving toward your goal, so nothing changes.",
-      "training_first": "Training gets sorted before any food decision.",
       "wait_one_more_week": "One flat week is usually water; real change tends to show the week after.",
       "window_not_full": "Your plan is judged over its full window, not before."
     },
@@ -2232,7 +2229,6 @@
       "female_fat_offset": "Women's bodies carry more fat, so the thresholds sit higher.",
       "forgiven_week_used": "One off week doesn't end your run.",
       "full_rest_week": "After missed sessions, a full week off helps you return.",
-      "genetic_limit": "Near your natural limit, gains slow, so the pace eases.",
       "hunger_first_days": "Hunger in the first days is common and settles.",
       "isolation_not_tracked": "Small single-joint lifts don't judge progress; big lifts do.",
       "load_held_still_stalled": "Weeks at the same weight: {weeks}. Still stalled.",
@@ -2264,14 +2260,12 @@
       "profile_needed": "Age and height show what your body needs at rest.",
       "rapid_loss": "Calories up {kcal} kcal a day after a fast drop.",
       "return_after_break": "After weeks away, the first session starts a step lighter.",
-      "recovery_poor": "Training holds but sleep and energy don't: fix recovery.",
       "sessions_missed": "Planned sessions didn't happen, so the coach asks why.",
       "stall_window": "{kgPerWeek} a week over {weeks} weeks: too slow for a cut.",
       "steps_dropped": "Your daily steps dropped.",
       "surplus_zone": "Lean enough that cutting further costs more than it gives.",
       "technique_gate": "Weight and reps hold until form is clean.",
       "toward_goal": "{kgPerWeek} a week, {weeks} weeks, toward your goal.",
-      "training_first": "Training comes before food decisions.",
       "wait_one_more_week": "One flat week is usually water.",
       "window_not_full": "Your plan is judged over its full window."
     },
@@ -2430,10 +2424,6 @@
       "loads_regressed": {
         "title": "Look at food and sleep first.",
         "body": "This week you couldn't lift what you lifted last week. Going backwards is rarely about the training itself: check how you ate and slept, one thing at a time."
-      },
-      "recovery_poor": {
-        "title": "Your training is fine. Your recovery isn't.",
-        "body": "The work is getting done but you're not bouncing back. Protein and sleep come first this week; food amounts stay the same."
       }
     },
     "continue": {
@@ -2475,10 +2465,6 @@
       "performance_red_flag": {
         "title": "Lifts come first. No calorie cut this week.",
         "body": "Your training is slipping while your weight isn't moving toward your goal. Cutting more now would cost muscle. Calories stay, and the focus is getting your sessions back on track."
-      },
-      "training_first": {
-        "title": "Training first, food decisions later.",
-        "body": "Your training is going backwards. Before anything about food changes, look at how you train: rest between sessions, sleep, and not doing too much."
       }
     },
     "adjust_calories": {
@@ -2491,10 +2477,6 @@
       "below_target_pace": {
         "title": "One step to pick up the pace.",
         "body": "You followed the plan and your weight is moving, but slower than a steady pace for your body weight. One clear step now, then a few weeks to see it work."
-      },
-      "genetic_limit": {
-        "title": "Ease the pace a little.",
-        "body": "Your weight is moving, training and recovery are fine, but the mirror isn't keeping up. That's the pace your body can use right now, so calories move one step back toward maintenance."
       }
     },
     "mini_cut": {
