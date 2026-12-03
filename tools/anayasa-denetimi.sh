@@ -37,6 +37,7 @@ echo "== server: architecture rules and the coach's text checks"
 # The database-free tests that read the phrase lists, outside the architecture package (run whole).
 SERVER_SUITES=(
   app.keel.coach.AdversarialCoachTests
+  app.keel.coach.DraftMealToolTests
   app.keel.coach.ForbiddenWordsTests
   app.keel.coach.MealReplyCheckTests
   app.keel.coach.NoCaloriesFromModelTests
