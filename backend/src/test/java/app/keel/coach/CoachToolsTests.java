@@ -76,7 +76,7 @@ class CoachToolsTests {
     void theRepositoryHasTheReadToolsAndEachDeclaresItsDataAndKind() {
         // ADR-277 #4 (K-1479): the tier-0 read tools, their definitions and descriptions in data/coach/tools.json (K2); each declares the data
         // type it carries, as the AI consent names it (#9).
-        assertThat(ToolDefinitions.fromClasspath()).containsKeys("get_week_call", "search_food", "get_exercise");
+        assertThat(ToolDefinitions.fromClasspath()).containsOnlyKeys("get_week_call", "get_progress", "get_today_plan", "get_food_day", "search_food", "get_exercise");
         assertThat(ToolDefinitions.declaredFromClasspath()).containsOnlyKeys(ToolDefinitions.fromClasspath().keySet())
                 .allSatisfy((name, declared) -> {
                     assertThat(declared.dataType()).isNotBlank();
@@ -89,7 +89,9 @@ class CoachToolsTests {
     void theServersReadToolsAreTheRepositorysOneByOne() {
         // Every tool the server runs has its definition, and every definition a tool: none is told of that cannot run.
         assertThat(List.of(new WeekCallTool(account -> java.util.Optional.empty()).name(), new FoodSearchTool((words, limit) -> List.of(), 5).name(),
-                new ExerciseTool(id -> java.util.Optional.empty(), (account, id) -> List.of()).name()))
+                new ExerciseTool(id -> java.util.Optional.empty(), (account, id) -> List.of()).name(), new ProgressTool(account -> java.util.Optional.empty(),
+                        account -> new app.keel.training.TrainingReads.Strength(0, 0)).name(), new TodayPlanTool(account -> java.util.Optional.empty()).name(),
+                new FoodDayTool(account -> java.util.Optional.empty()).name()))
                 .containsExactlyInAnyOrderElementsOf(ToolDefinitions.fromClasspath().keySet());
     }
 

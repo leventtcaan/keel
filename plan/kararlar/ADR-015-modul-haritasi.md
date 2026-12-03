@@ -19,11 +19,11 @@ Paket kökü `app.keel` (geçici; ürün adı gelince değişebilir). Modüller:
 | `measurement` | Kilo, bel, fotoğraftan türetilmiş değerler, trendler | profile, consent, engine (ADR-026) |
 | `nutrition` | Öğün kayıtları, besin eşleme, günlük bütçe | profile, consent (ADR-026), engine (ADR-026) |
 | `training` | Program, seanslar, setler, egzersiz kataloğu | profile, engine (ADR-026), consent (ADR-053: içe aktarma sağlık rızasıyla) |
-| `decision` | Haftalık check-in, Snapshot kurma, motoru çağırma, karar kaydı | engine, profile, measurement, nutrition, training, consent (ADR-026), identity (ADR-040: hesabın açıldığı an, `AccountDates`) |
+| `decision` | Haftalık check-in, Snapshot kurma, motoru çağırma, karar kaydı | engine, profile, measurement, nutrition, training, consent (ADR-026), identity (ADR-040: hesabın açıldığı an, `AccountDates`), subscription |
 | `subscription` | Yetki, kota sayaçları | identity, profile (K-508: kotanın günü kullanıcının saat diliminde) |
 | `privacy` | Tek egress kapısı, veri dışa aktarma, silme olayı, silmede Apple girişinin iptali (ADR-062) | consent, identity |
 | `telemetry` | Birinci taraf ürün olayları, JS hata raporu, geri bildirim (ADR-230); hesapla silinir | — (yalnız shared) |
-| `coach` | Dil katmanı: anlatım, serbest metin → kayıt, soru bütçesi | decision, nutrition, training, subscription, privacy |
+| `coach` | Dil katmanı: anlatım, serbest metin → kayıt, soru bütçesi, araçla okuma (ADR-277) | decision, nutrition, training, subscription, privacy, consent, measurement (ADR-277 #10: yalnız okuma) |
 
 - Hesap silme `privacy`'den **olay** olarak yayınlanır; modüller dinler (döngü oluşmaz).
 - Liste `ModularityTests` ile sabitlenir; değişikliği sorulur (K5).
@@ -51,4 +51,9 @@ Orta (paket taşıma).
 `subscription` → `profile` bağımlılığı eklendi: günlük kota kullanıcının kendi gününde sayılır (saat dilimi profilde). Ters yön yok
 (`profile` yalnız `identity` ve `consent`'e bağlı), döngü yok (`ModularityTests`). Limitler `data/parameters/quota.yaml`'dan, `QuestionBudget` gibi
 doğrudan okunur — `engine` bağımlılığı gerekmedi.
+
+## Değişiklik — K-1479 (4 Ara 2026, agent, teknik)
+`coach` → `measurement` eklendi (ADR-277 #10): koçun `get_progress` aracı haftalık trend kiloyu `measurement`'ın açık okuyucusundan okur.
+`measurement` `coach`'a bağlı değil, döngü yok. Tablo `package-info`'larla eşitlendi (`coach` → `consent` ve `decision` → `subscription`
+zaten izinliydi, tabloda yoktu); `ModularityTests.theModuleMapOfAdr015IsWhatEachModuleAllows` artık ikisini birlikte tutar.
 

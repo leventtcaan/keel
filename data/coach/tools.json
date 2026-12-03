@@ -8,6 +8,27 @@
       "parameters": {"type": "object", "additionalProperties": false, "properties": {}, "required": []}
     },
     {
+      "name": "get_progress",
+      "description": "The user's progress: the weekly trend weight and its change over the last week, and how many tracked lifts got stronger.",
+      "dataType": "progress",
+      "kind": "read",
+      "parameters": {"type": "object", "additionalProperties": false, "properties": {}, "required": []}
+    },
+    {
+      "name": "get_today_plan",
+      "description": "Today's training session: each exercise with this week's sets, the rep range, reps in reserve, the next target and its swap options.",
+      "dataType": "training plan",
+      "kind": "read",
+      "parameters": {"type": "object", "additionalProperties": false, "properties": {}, "required": []}
+    },
+    {
+      "name": "get_food_day",
+      "description": "Today's food budget: the kcal and protein targets, what was eaten and what is left.",
+      "dataType": "meal log",
+      "kind": "read",
+      "parameters": {"type": "object", "additionalProperties": false, "properties": {}, "required": []}
+    },
+    {
       "name": "search_food",
       "description": "Find foods in the food database by name. Returns ids and names only, no nutrition.",
       "dataType": "coach question",

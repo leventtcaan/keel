@@ -161,3 +161,15 @@ ister. `draft_sets` açık bir antrenman ister. `tools/llm_eval.py` hâlâ ADR-0
   "why did my calories change?" araçsız cevaplanır (bir adım ve ~1,3k token tasarruf); FACTS boşken `get_week_call` seçildi; yemek
   sorusunda `search_food` seçildi; üç cevap da sayı bekçisinden geçti. Yemek sorusu `OFF_TOPIC` etiketlendi (cevap gösterilmez):
   yemek konuşması K-1480'de konu listesiyle birlikte ele alınır.
+
+## Ek 3 · Okuma araçları, ikinci yarı (K-1479 PR 2, 4 Ara 2026, agent, teknik)
+- **Dar açık okuyucular** bugünkü ucun kendi yöntemini sarar (aynı rıza, aynı okuma): `nutrition.FoodDay` (`/v1/days/{day}/budget`,
+  kişinin bugünü; aralıklar yemek sayfasındaki gibi orta değer, ADR-090 #5), `training.TrainingReads.today` (`GET /v1/program`'ın bugünü:
+  atlanmamış bugünkü seans, takas ve kısa sürüm uygulanmış; bu haftanın set sayısı, tekrar aralığı, RIR, sonraki hedef, `swapOptions`),
+  `measurement.WeeklyWeight` (`/v1/weight-trend`: son trend kilo ve bir hafta önceki trende göre farkı).
+- **Tablodan sapma:** `get_progress`'in güç okuması `TrainingStatusReader.trend` değil `GET /v1/training-progress`'in sayımı
+  (`strongerLifts`/`trackedLifts`, `TrainingReads.strength`): `trend` `engine.Parameters` ve `decision`'ın beyan günlerini ister, `coach`
+  `engine` tiplerine dokunamaz (ADR-015). İlerleme ekranının kendi okuması, tarih yok.
+- **Veri türleri:** `get_progress` → `progress`, `get_today_plan` → `training plan`, `get_food_day` → `meal log`; onay metni 3 (K-1483)
+  bunları adlandırana dek sunulmazlar (2-draft adlandırmıyor). Anahtarlar birim taşır (`kg…`, `kcal…`, `proteinG…`): olgu birimi addan.
+- **ADR-015 haritası** `package-info`'larla eşitlendi; `ModularityTests` artık ikisini mekanik olarak eşler.
