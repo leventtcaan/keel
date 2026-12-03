@@ -3,12 +3,13 @@
  * health entry made offline can still check it before anything is kept. A grant or a withdrawal made here is
  * remembered at once. Unknown — never asked, or the server could not say — is "not given": nothing health is kept on a
  * guess. What is kept belongs to the account and goes at sign-out with it. It is kept with the version of the text the
- * phone shows (K-429): after the text is revised, a yes kept before is a yes to the old text, not given.
+ * phone shows (K-429): after the text is revised, a yes kept before is a yes to the old text, not given, unless the new text covers
+ * it (it asked for more, ADR-275), as the server reads it.
  */
 import type { ApiClient } from '@/api/client';
 import type { KeyValue } from '@/units/preference';
 
-import { type ConsentKind, consentVersion, loadConsents, type PhoneConsentStatus } from './consents';
+import { type ConsentKind, consentVersion, coveredVersions, loadConsents, type PhoneConsentStatus } from './consents';
 
 const KEY = (kind: ConsentKind) => `consent.${kind}`;
 const KINDS: ConsentKind[] = ['HEALTH_DATA', 'APPLE_HEALTH', 'THIRD_PARTY_AI'];
@@ -32,7 +33,8 @@ export function createConsentState({ api, kv }: { api: ApiClient; kv: KeyValue }
       } catch (error) {
         // Offline: what was last known here. A server that answered no is not "unknown": not given.
         if (!offline(error)) return false;
-        return (await kv.getItemAsync(KEY(kind))) === kept(kind, 'GRANTED');
+        const known = await kv.getItemAsync(KEY(kind));
+        return [consentVersion(kind), ...coveredVersions(kind)].some((version) => known === `GRANTED@${version}`);
       }
     },
     /**
