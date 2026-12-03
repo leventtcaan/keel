@@ -9,6 +9,7 @@ import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
 import { DecisionBlock } from '@/components/DecisionBlock';
 import { RangeText } from '@/components/RangeText';
+import { shortDate } from '@/train/program';
 import { TrendLine } from '@/components/TrendLine';
 import { ProblemText, announce } from '@/components/ProblemText';
 import { t, tp } from '@/copy';
@@ -129,14 +130,19 @@ export default function CallScreen() {
 
   // The weeks the call read (GET /v1/decisions/{id}/basis, as Why this call reads them), drawn as a small chart (9c-4a). Not
   // there (no subscription, no consent, none): no chart, the call stands as it is.
-  const [basis, setBasis] = useState<{ id: string; weeks: number[]; adherence?: number } | null>(null);
+  const [basis, setBasis] = useState<{ id: string; weeks: number[]; ends: string[]; adherence?: number } | null>(null);
   const [chartWidth, setChartWidth] = useState(0);
   const readId = call?.state === 'ready' ? call.value.id : null;
   useEffect(() => {
     if (readId === null) return;
     let live = true;
     void load(() => api.GET('/v1/decisions/{id}/basis', { params: { path: { id: readId } } })).then((found) => {
-      if (live) setBasis(found.state === 'ready' ? { id: readId, weeks: found.value.weeks.map((week) => week.kg), adherence: found.value.adherence } : null);
+      if (live)
+        setBasis(
+          found.state === 'ready'
+            ? { id: readId, weeks: found.value.weeks.map((week) => week.kg), ends: found.value.weeks.map((week) => week.ends), adherence: found.value.adherence }
+            : null,
+        );
     });
     return () => {
       live = false;
@@ -297,17 +303,30 @@ export default function CallScreen() {
     // One way to the coach about this call (ADR-092 #7); its starter questions are in the coach itself. Counted in the screen's words.
     // The six weeks the call read, the server's numbers: the first and the latest labelled, nothing worked out here (U1).
     const weeks = basis?.id === decision.id && basis.weeks.length >= 2 ? basis.weeks : null;
+    // The chart's time axis (ADR-273): the first and the latest week's last day, under the line's two ends; the server's days.
+    const ends = weeks !== null && basis !== null && basis.ends.length === basis.weeks.length ? basis.ends : null;
+    const axis =
+      ends === null ? null : (
+        <View testID="call-weeks-axis" style={[styles.chartEnds, styles.axis, { borderTopColor: color.line }]}>
+          <Text style={[styles.tiny, { color: color.muted }]}>{shortDate(ends[0])}</Text>
+          <Text style={[styles.tiny, { color: color.muted }]}>{shortDate(ends[ends.length - 1])}</Text>
+        </View>
+      );
     const chart =
       weeks === null ? null : (
         // One element for VoiceOver: what the weeks went from and to, in words (the drawing and its two labels are not read apart).
         <View
           testID="call-weeks"
           accessible
-          accessibilityLabel={t('callScreen.weeksSpoken', { weeks: weeks.length - 1, first: formatWeight(weeks[0], units), latest: formatWeight(weeks[weeks.length - 1], units) })}
+          accessibilityLabel={[
+            t('callScreen.weeksSpoken', { weeks: weeks.length - 1, first: formatWeight(weeks[0], units), latest: formatWeight(weeks[weeks.length - 1], units) }),
+            ...(ends === null ? [] : [t('callScreen.weeksAxis', { first: shortDate(ends[0]), latest: shortDate(ends[ends.length - 1]) })]),
+          ].join('. ')}
           style={[styles.chart, { backgroundColor: color.tintTime }]}
           onLayout={(e) => setChartWidth(e.nativeEvent.layout.width - 2 * tokens.space.md)}>
           {/* The chart's height is kept from the start, so nothing under it moves once its width is known. */}
           <View testID="call-weeks-box" style={styles.chartBox}>{chartWidth > 0 ? <TrendLine points={weeks} width={chartWidth} height={tokens.size.callChartHeight} /> : null}</View>
+          {axis}
           <View style={styles.chartEnds}>
             <Text style={[styles.small, { color: color.textSecondary }]}>{weightNumber(weeks[0], units)}</Text>
             <Text style={[styles.small, styles.strong, { color: color.text }]}>{formatWeight(weeks[weeks.length - 1], units)}</Text>
@@ -336,6 +355,13 @@ export default function CallScreen() {
     // Every call and what came after it (K-1452, ADR-251); not from the ledger itself, which is one step back.
     const toLedger = from === 'ledger' ? null : <Button label={t('progress.calls.ledgerOpen')} variant="text" size="sm" onPress={() => router.push('/ledger')} />;
     const askButton = <Button label={t('coach.askAbout')} variant="secondary" size="sm" onPress={() => router.push({ pathname: '/coach', params: { decisionId: decision.id } })} />;
+    // What the confidence means, in one line (ADR-273): the engine's density rule (K-112) in words, no number. Built outside the JSX
+    // children (the raw-text guard reads them).
+    const confidenceMeans = waits ? null : (
+      <Text testID="call-confidence-means" style={[styles.small, styles.means, { color: color.muted }]}>
+        {t(`callScreen.confidenceMeans.${decision.confidence}`)}
+      </Text>
+    );
     body = (
       <>
         {/* The date and the confidence on one line (prototype y5-e2), a dot between them; waiting, no confidence to say. */}
@@ -346,6 +372,7 @@ export default function CallScreen() {
             <Text style={[styles.small, { color: color.muted }]}>{t('callScreen.confidence', { level: t(`callScreen.level.${decision.confidence}`) })}</Text>
           )}
         </View>
+        {confidenceMeans}
         <Animated.View
           style={{ opacity: rise, transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [tokens.motion.revealRise, 0] }) }] }}>
           <DecisionBlock testID="call-block" flush title={t(labelKey(decision.copyKey))}>
@@ -439,6 +466,9 @@ const styles = StyleSheet.create({
   chartBox: { height: tokens.size.callChartHeight },
   ahead: { borderRadius: tokens.radius.card, padding: tokens.space.md, gap: tokens.space.xs },
   chartEnds: { flexDirection: 'row', justifyContent: 'space-between' },
+  axis: { borderTopWidth: tokens.border.hairline, paddingTop: tokens.space.xs },
+  tiny: { fontSize: tokens.type.label, fontVariant: ['tabular-nums'] },
+  means: { marginTop: -tokens.space.sm },
   reason: { flexDirection: 'row', alignItems: 'flex-start', gap: tokens.space.sm, borderTopWidth: tokens.border.hairline, paddingVertical: tokens.space.sm },
   waits: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, borderTopWidth: tokens.border.hairline, paddingVertical: tokens.space.sm },
   meta: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: tokens.space.sm },

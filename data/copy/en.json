@@ -448,6 +448,12 @@
     "undone": "Undone. Your plan is back as it was.",
     "confidence": "Confidence {level}",
     "level": { "LOW": "Low", "MEDIUM": "Medium", "HIGH": "High" },
+    "confidenceMeans": {
+      "LOW": "Too little data to decide yet.",
+      "MEDIUM": "Enough data to decide; more makes it surer.",
+      "HIGH": "Enough data to act on with little doubt."
+    },
+    "weeksAxis": "Weeks from {first} to {latest}",
     "nextCall": "Next call {date}",
     "ahead": {
       "one": "In 1 week",
