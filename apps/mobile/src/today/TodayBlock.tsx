@@ -26,7 +26,7 @@ type Props = {
   units: UnitSystem;
   /** The hero says the weigh-ins (its counter, or the first week's count): no second "1 of 7" here (ADR-111 Ek 3 #2). */
   weighInsInHero?: boolean;
-  /** Under the numbers, above the targets: the way to count steps while none are counted (ADR-271), the screen's. */
+  /** Right under the steps tile while it says "Not counted": the way to count them (ADR-271), the screen's. */
   stepsCall?: ReactNode;
 };
 
@@ -44,12 +44,9 @@ export function TodayBlock({ budget, targets, starting, stepsToday, weight, walk
   // Before the first call the starting target stands in, so the line says the same three numbers in every state (ADR-111 Ek 3 #3).
   const kcal = targets.state === 'ready' ? (targets.value.targetKcal ?? null) : starting?.state === 'ready' ? starting.value.targetKcal : null;
   const line = protein === null || steps === null ? null : <TargetsLine kcal={kcal} proteinG={protein} steps={steps} />;
-  // Only while the steps tile says "Not counted": the call is about that tile.
-  const call = stepsNumber(targets, starting, stepsToday)?.steps === null ? stepsCall : null;
   const numbers = (
     <>
-      <TodayNumbers protein={proteinNumber(budget)} steps={stepsNumber(targets, starting, stepsToday)} weight={weightShown} walk={walk} units={units} />
-      {call}
+      <TodayNumbers protein={proteinNumber(budget)} steps={stepsNumber(targets, starting, stepsToday)} weight={weightShown} walk={walk} units={units} stepsCall={stepsCall} />
       {line}
     </>
   );
