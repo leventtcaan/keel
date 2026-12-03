@@ -59,7 +59,16 @@ class Explanation {
      * its words (none for a topic not about the call: the app says its own sentence) — or the key of the engine's own words;
      * with the call, when there is one.
      */
-    record Answer(Mode mode, Topic topic, String rule, String reply, String copyKey, Call call) {
+    record Answer(Mode mode, Topic topic, String rule, String reply, String copyKey, Call call, List<CoachDraft> drafts) {
+
+        Answer {
+            drafts = List.copyOf(drafts);
+        }
+
+        /** An answer with no draft: the engine's words, or the model's when no tool drafted (ADR-277 #3). */
+        Answer(Mode mode, Topic topic, String rule, String reply, String copyKey, Call call) {
+            this(mode, topic, rule, reply, copyKey, call, List.of());
+        }
     }
 
     private final CallReader calls;
@@ -199,7 +208,10 @@ class Explanation {
             }
             return Optional.of(new Answer(Mode.DETERMINISTIC, null, null, null, CALL_WORDS, told));
         }
-        return Optional.of(new Answer(Mode.MODEL, valid.get().topic(), valid.get().rule(), valid.get().reply(), null, told));
+        // What the tools drafted goes with the shown words only, as far as the topic lets it (ADR-277 #7, U2: on a pushback, data entry
+        // only; for a doctor or something else, none); an introductory question is offered no draft tool (#2) and so has none.
+        List<CoachDraft> drafts = onTrial ? List.of() : valid.get().topic().drafts(outcome.drafts());
+        return Optional.of(new Answer(Mode.MODEL, valid.get().topic(), valid.get().rule(), valid.get().reply(), null, told, drafts));
     }
 
     /**

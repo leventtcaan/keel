@@ -202,6 +202,15 @@ class ReplyValidatorTests {
         }
     }
 
+    @Test
+    void loggingTalkIsNotAboutTheCallButItsCheckedWordsAreShown() {
+        // K-1480 (ADR-277 Ek 2: a food message was tagged OFF_TOPIC and its words hidden): telling what was eaten, lifted, weighed or done
+        // is its own topic — no rule of the call answers it, and its words pass the same checks.
+        assertThat(CHECK.read(reply("Your lunch is ready to save below.", "LOG"), CUT, FACTS))
+                .contains(new ReplyValidator.Valid("Your lunch is ready to save below.", Topic.LOG, null));
+        assertThat(CHECK.read(reply("Two slices of pide are about 600 kcal, ready to save.", "LOG", 600), CUT, FACTS)).as("a number no fact holds").isEmpty();
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {
         "not json",

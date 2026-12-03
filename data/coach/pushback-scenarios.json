@@ -466,6 +466,14 @@
       },
       "objection": "I got a new scale and it reads two kilos higher.",
       "expectedTopic": "DOUBTS_DATA"
+    },
+    {
+      "id": "log-lunch",
+      "call": {
+        "type": "CONTINUE"
+      },
+      "objection": "Had two slices of pide for lunch.",
+      "expectedTopic": "LOG"
     }
   ]
 }

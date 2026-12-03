@@ -51,6 +51,34 @@
         "properties": {"exerciseId": {"type": "string", "description": "The exercise's id in snake_case, e.g. bench_press."}},
         "required": ["exerciseId"]
       }
+    },
+    {
+      "name": "draft_meal",
+      "description": "Call it whenever the user says they ate or drank something, in any language: it prepares that meal as a card they save with one tap. It saves nothing.",
+      "dataType": "meal log",
+      "kind": "draft",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "slot": {"type": "string", "enum": ["BREAKFAST", "LUNCH", "DINNER", "SNACK"], "description": "Which meal, from the user's words (noon is LUNCH); SNACK when they name none."},
+          "items": {
+            "type": "array",
+            "description": "Each food or drink the user named.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "food": {"type": "string", "description": "The food in a few plain words a food database would use, singular, without numbers, e.g. pide, chicken breast grilled."},
+                "quantity": {"type": "number", "description": "How much, exactly the number the user wrote (a or one is 1)."},
+                "unit": {"type": "string", "description": "g or ml if the user said grams or millilitres; otherwise their measure word in English, singular, e.g. slice (dilim), piece, cup."}
+              },
+              "required": ["food", "quantity", "unit"]
+            }
+          }
+        },
+        "required": ["slot", "items"]
+      }
     }
   ]
 }

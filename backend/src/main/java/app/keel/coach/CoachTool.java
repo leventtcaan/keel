@@ -9,10 +9,22 @@ import app.keel.shared.AccountId;
  */
 interface CoachTool {
 
+    /** What a call gave: the JSON text the model is given and, for a draft tool, the draft the person may save (ADR-277 #3, #8). */
+    record Ran(String result, java.util.Optional<CoachDraft> draft) {
+    }
+
     String name();
 
     /** What the tool read, as the JSON text the model is given; the arguments are the model's JSON text, for the tool to check. */
     String run(AccountId account, String arguments);
+
+    /**
+     * As {@link #run(AccountId, String)}, in a turn where the person said {@code said}: a draft tool checks its numbers against those
+     * words (ADR-277 #6) and prepares a draft; a read prepares none.
+     */
+    default Ran run(AccountId account, String arguments, String said) {
+        return new Ran(run(account, arguments), java.util.Optional.empty());
+    }
 
     /** A text argument the model gave, stripped; none when the arguments are not JSON, lack it or it is blank. */
     static java.util.Optional<String> text(String arguments, String field) {

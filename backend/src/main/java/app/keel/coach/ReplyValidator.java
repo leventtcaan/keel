@@ -25,7 +25,8 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * Anything else — more fields, a different type, a reply that fails one — is not shown: the engine's own sentence is. A topic that
  * is not about the call (HEALTH, OFF_TOPIC) is read but its words are not shown: the app says its own sentence (U6: a doctor
- * comes first). The rule that answers is the call's leading one; the model does not choose it.
+ * comes first). Logging talk (LOG, K-1480) is not about the call either, but its checked words are shown, with no rule. The rule
+ * that answers is the call's leading one; the model does not choose it.
  */
 final class ReplyValidator {
 
@@ -109,10 +110,10 @@ final class ReplyValidator {
     private static Optional<Valid> parse(String raw, CallFacts call) {
         Map<?, ?> reply = JSON.readValue(raw, Map.class);
         Topic topic = topic((String) reply.get("topic")).orElseThrow();
-        if (!topic.aboutTheCall()) {
+        if (!topic.wordsShown()) {
             return Optional.of(new Valid(null, topic, null));
         }
-        String rule = call.reasons().isEmpty() ? null : call.reasons().getFirst().rule();
+        String rule = !topic.aboutTheCall() || call.reasons().isEmpty() ? null : call.reasons().getFirst().rule();
         return Optional.of(new Valid(((String) reply.get("reply")).strip(), topic, rule));
     }
 

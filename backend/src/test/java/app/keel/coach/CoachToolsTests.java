@@ -75,24 +75,41 @@ class CoachToolsTests {
     @Test
     void theRepositoryHasTheReadToolsAndEachDeclaresItsDataAndKind() {
         // ADR-277 #4 (K-1479): the tier-0 read tools, their definitions and descriptions in data/coach/tools.json (K2); each declares the data
-        // type it carries, as the AI consent names it (#9).
-        assertThat(ToolDefinitions.fromClasspath()).containsOnlyKeys("get_week_call", "get_progress", "get_today_plan", "get_food_day", "search_food", "get_exercise");
+        // type it carries, as the AI consent names it (#9). K-1480: draft_meal, a draft of the meal log.
+        assertThat(ToolDefinitions.fromClasspath()).containsOnlyKeys("get_week_call", "get_progress", "get_today_plan", "get_food_day", "search_food", "get_exercise",
+                "draft_meal");
         assertThat(ToolDefinitions.declaredFromClasspath()).containsOnlyKeys(ToolDefinitions.fromClasspath().keySet())
                 .allSatisfy((name, declared) -> {
                     assertThat(declared.dataType()).isNotBlank();
-                    assertThat(declared.drafts()).as(name + " reads").isFalse();
+                    assertThat(declared.drafts()).as(name + " reads or drafts").isEqualTo(name.startsWith("draft_"));
                 });
+        assertThat(ToolDefinitions.declaredFromClasspath().get("draft_meal").dataType()).isEqualTo("meal log");
         assertThat(ToolDefinitions.fromClasspath().values()).allSatisfy(tool -> assertThat(tool.description()).isNotBlank().hasSizeLessThan(200));
     }
 
     @Test
-    void theServersReadToolsAreTheRepositorysOneByOne() {
+    void theServersToolsAreTheRepositorysOneByOne() {
         // Every tool the server runs has its definition, and every definition a tool: none is told of that cannot run.
         assertThat(List.of(new WeekCallTool(account -> java.util.Optional.empty()).name(), new FoodSearchTool((words, limit) -> List.of(), 5).name(),
                 new ExerciseTool(id -> java.util.Optional.empty(), (account, id) -> List.of()).name(), new ProgressTool(account -> java.util.Optional.empty(),
                         account -> new app.keel.training.TrainingReads.Strength(0, 0)).name(), new TodayPlanTool(account -> java.util.Optional.empty()).name(),
-                new FoodDayTool(account -> java.util.Optional.empty()).name()))
+                new FoodDayTool(account -> java.util.Optional.empty()).name(), new DraftMealTool(food -> java.util.Optional.empty(), null, null).name()))
                 .containsExactlyInAnyOrderElementsOf(ToolDefinitions.fromClasspath().keySet());
+    }
+
+    @Test
+    void draftMealIsOfferedOnlyWhenTheAiConsentNamesTheMealLogAndNeverOnTrial() {
+        // ADR-277 #9 (K-1480): consent text 2-draft does not name the meal log, so in production draft_meal stays off until text 3 (K-1483);
+        // with a consent that names it, a subscriber's turn is offered it, an introductory question never (#2).
+        String repository = CoachInstructions.read("tools.json");
+        CoachTools withoutMealLog = new CoachTools(List.of(new Named("search_food"), new Named("draft_meal")), ToolDefinitions.read(repository),
+                ToolDefinitions.declared(repository), new Given(true, Set.of("coach question", "meal note", "meal photo")));
+        CoachTools withMealLog = new CoachTools(List.of(new Named("search_food"), new Named("draft_meal")), ToolDefinitions.read(repository),
+                ToolDefinitions.declared(repository), new Given(true, Set.of("coach question", "meal log")));
+
+        assertThat(offered(withoutMealLog, false)).containsExactly("search_food");
+        assertThat(offered(withMealLog, false)).containsExactly("search_food", "draft_meal");
+        assertThat(offered(withMealLog, true)).containsExactly("search_food");
     }
 
     @ParameterizedTest

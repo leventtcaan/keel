@@ -17,7 +17,8 @@ import org.springframework.stereotype.Component;
  * coach gives: CoachModel.ask, so gated and counted). The loop ends with the model's answer, or with none — the coach then says what
  * the engine wrote — past keel.coach.max-tool-steps, past keel.coach.turn-timeout (looked at before each further step), or when the
  * model names a tool it was not offered: then nothing of its calls runs (tier 2 has no tool at all). A provider that fails fails the
- * turn as it would without tools; so does a tool that fails (ToolFailed, K-1479). What the tools read is never logged (V3).
+ * turn as it would without tools; so does a tool that fails (ToolFailed, K-1479). What the tools read is never logged (V3). A draft
+ * tool is given what the person said in the turn (its last turn) and its draft goes with the answer, none without one (K-1480).
  */
 @Component
 @EnableConfigurationProperties(ToolLoopProperties.class)
@@ -25,11 +26,19 @@ class ToolLoop {
 
     enum End { ANSWERED, STEP_LIMIT, TIMEOUT, NOT_OFFERED }
 
-    /** How the turn ended, the model's answer when it gave one, and what the tools read in it (facts the answer may say, ADR-277 #6). */
-    record Outcome(End end, ModelReply reply, List<String> results) {
+    /**
+     * How the turn ended, the model's answer when it gave one, what the tools read in it (facts the answer may say, ADR-277 #6) and the
+     * drafts they prepared (#3; none without an answer).
+     */
+    record Outcome(End end, ModelReply reply, List<String> results, List<CoachDraft> drafts) {
 
         Outcome {
             results = List.copyOf(results);
+            drafts = List.copyOf(drafts);
+        }
+
+        static Outcome none(End end) {
+            return new Outcome(end, null, List.of(), List.of());
         }
 
         Optional<ModelReply> answered() {
@@ -57,33 +66,37 @@ class ToolLoop {
         List<ModelRequest.Tool> definitions = offered.stream().map(CoachTools.Offered::definition).toList();
         List<Turn> sent = new ArrayList<>(turns);
         List<String> results = new ArrayList<>();
+        List<CoachDraft> drafts = new ArrayList<>();
+        // What the person said in this turn (its last turn, theirs): what a draft's numbers are checked against (ADR-277 #6).
+        String said = !turns.isEmpty() && turns.getLast().role() == Turn.Role.USER ? turns.getLast().text() : "";
         for (int steps = 0; ; steps++) {
             ModelReply reply = step.ask(List.copyOf(sent), definitions);
             if (reply.toolCalls().isEmpty()) {
-                return new Outcome(End.ANSWERED, reply, results);
+                return new Outcome(End.ANSWERED, reply, results, drafts);
             }
             if (steps == properties.maxToolSteps()) {
-                return new Outcome(End.STEP_LIMIT, null, List.of());
+                return Outcome.none(End.STEP_LIMIT);
             }
             if (!reply.toolCalls().stream().allMatch(call -> runnable.containsKey(call.name()))) {
-                return new Outcome(End.NOT_OFFERED, null, List.of());
+                return Outcome.none(End.NOT_OFFERED);
             }
             sent.add(Turn.calling(reply.toolCalls()));
             for (ToolCall call : reply.toolCalls()) {
-                String result = read(runnable.get(call.name()), account, call.arguments());
-                results.add(result);
-                sent.add(Turn.toolResult(call.id(), result));
+                CoachTool.Ran ran = read(runnable.get(call.name()), account, call.arguments(), said);
+                results.add(ran.result());
+                ran.draft().ifPresent(drafts::add);
+                sent.add(Turn.toolResult(call.id(), ran.result()));
             }
             if (!clock.instant().isBefore(deadline)) {
-                return new Outcome(End.TIMEOUT, null, List.of());
+                return Outcome.none(End.TIMEOUT);
             }
         }
     }
 
     /** What the tool read; a tool that fails ends the turn as a failure of ours (ToolFailed), with nothing it was asked or read. */
-    private static String read(CoachTool tool, AccountId account, String arguments) {
+    private static CoachTool.Ran read(CoachTool tool, AccountId account, String arguments, String said) {
         try {
-            return tool.run(account, arguments);
+            return tool.run(account, arguments, said);
         } catch (RuntimeException failed) {
             throw new ToolFailed(failed);
         }
