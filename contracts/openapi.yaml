@@ -6589,6 +6589,171 @@ components:
           description: The engine's own words, in DETERMINISTIC mode (data/copy/en.json › coach.answer.*).
         call:
           $ref: "#/components/schemas/CoachCall"
+        drafts:
+          type: array
+          maxItems: 10
+          description: |
+            What the coach prepared for the person to save with one tap (ADR-277 #3, #8), in MODEL mode only. The server checked
+            every draft (every number the person's own or the database's) and keeps none of them: nothing is written until the
+            person taps Save, which sends the draft's fields to the same route the app's own form uses, with the clientId and the
+            time the phone adds then. Absent when there is none; an app that does not know a kind shows nothing for it.
+          items:
+            $ref: "#/components/schemas/CoachDraft"
+    CoachDraft:
+      description: |
+        One draft of the coach's (ADR-277 #8): `kind` names which, `id` tells the drafts of one answer apart (not kept).
+      oneOf:
+        - $ref: "#/components/schemas/CoachMealDraft"
+        - $ref: "#/components/schemas/CoachWeighInDraft"
+        - $ref: "#/components/schemas/CoachSetsDraft"
+        - $ref: "#/components/schemas/CoachCardioDraft"
+        - $ref: "#/components/schemas/CoachSwapDraft"
+        - $ref: "#/components/schemas/CoachMemoryDraft"
+      discriminator:
+        propertyName: kind
+        mapping:
+          MEAL: "#/components/schemas/CoachMealDraft"
+          WEIGH_IN: "#/components/schemas/CoachWeighInDraft"
+          SETS: "#/components/schemas/CoachSetsDraft"
+          CARDIO: "#/components/schemas/CoachCardioDraft"
+          SWAP: "#/components/schemas/CoachSwapDraft"
+          MEMORY: "#/components/schemas/CoachMemoryDraft"
+    CoachMealDraft:
+      type: object
+      description: |
+        A meal for POST /v1/meals (NewMeal with items). Every food is the database's, matched for sure; the energy and the protein
+        are the database's estimate (U5: the record screen shows the middle, the range in the detail), never the model's.
+      required: [kind, id, slot, items, kcal, proteinG]
+      properties:
+        kind:
+          const: MEAL
+        id:
+          type: string
+          format: uuid
+        slot:
+          $ref: "#/components/schemas/MealSlot"
+        items:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/CoachDraftItem"
+        kcal:
+          $ref: "#/components/schemas/KcalRange"
+        proteinG:
+          $ref: "#/components/schemas/GramRange"
+    CoachDraftItem:
+      type: object
+      description: A food of a meal draft, as ItemRequest sends it, with its name to show.
+      required: [foodId, name, amount]
+      properties:
+        foodId:
+          type: string
+        name:
+          type: string
+        amount:
+          $ref: "#/components/schemas/Amount"
+    CoachWeighInDraft:
+      type: object
+      description: A weigh-in for POST /v1/weigh-ins (MANUAL), in the unit the person wrote; the phone turns it into kg with its units.
+      required: [kind, id, weight, unit]
+      properties:
+        kind:
+          const: WEIGH_IN
+        id:
+          type: string
+          format: uuid
+        weight:
+          type: number
+          exclusiveMinimum: 0
+        unit:
+          type: string
+          enum: [kg, lb]
+    CoachSetsDraft:
+      type: object
+      description: Sets of one move for today's workout (POST /v1/workouts/{id}/sets), in the unit the person wrote.
+      required: [kind, id, exerciseId, setType, sets]
+      properties:
+        kind:
+          const: SETS
+        id:
+          type: string
+          format: uuid
+        exerciseId:
+          type: string
+        setType:
+          $ref: "#/components/schemas/SetType"
+        sets:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            type: object
+            required: [load, unit, reps]
+            properties:
+              load:
+                type: number
+                minimum: 0
+              unit:
+                type: string
+                enum: [kg, lb]
+              reps:
+                type: integer
+                minimum: 0
+                maximum: 100
+              rir:
+                type: integer
+                minimum: 0
+                maximum: 10
+    CoachCardioDraft:
+      type: object
+      description: A cardio session for POST /v1/cardio-sessions (MANUAL, no energy).
+      required: [kind, id, day, minutes]
+      properties:
+        kind:
+          const: CARDIO
+        id:
+          type: string
+          format: uuid
+        day:
+          type: string
+          format: date
+        minutes:
+          type: integer
+          minimum: 1
+          maximum: 600
+        cardioKind:
+          $ref: "#/components/schemas/CardioKind"
+    CoachSwapDraft:
+      type: object
+      description: Today's swap of a planned move for POST /v1/program/swap (scope TODAY only); `to` is one of today's swapOptions.
+      required: [kind, id, programDayId, exerciseId, to]
+      properties:
+        kind:
+          const: SWAP
+        id:
+          type: string
+          format: uuid
+        programDayId:
+          type: string
+          format: uuid
+        exerciseId:
+          type: string
+        to:
+          type: string
+    CoachMemoryDraft:
+      type: object
+      description: A memory for POST /v1/coach/memory, a piece of the person's own sentence in this turn, word for word (ADR-092 Ek 1).
+      required: [kind, id, text]
+      properties:
+        kind:
+          const: MEMORY
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+          maxLength: 200
     CoachMessage:
       type: object
       required: [id, role, createdAt]

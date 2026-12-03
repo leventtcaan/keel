@@ -4665,6 +4665,109 @@ export interface components {
             /** @description The engine's own words, in DETERMINISTIC mode (data/copy/en.json › coach.answer.*). */
             copyKey?: string;
             call?: components["schemas"]["CoachCall"];
+            /**
+             * @description What the coach prepared for the person to save with one tap (ADR-277 #3, #8), in MODEL mode only. The server checked
+             *     every draft (every number the person's own or the database's) and keeps none of them: nothing is written until the
+             *     person taps Save, which sends the draft's fields to the same route the app's own form uses, with the clientId and the
+             *     time the phone adds then. Absent when there is none; an app that does not know a kind shows nothing for it.
+             */
+            drafts?: components["schemas"]["CoachDraft"][];
+        };
+        /** @description One draft of the coach's (ADR-277 #8): `kind` names which, `id` tells the drafts of one answer apart (not kept). */
+        CoachDraft: components["schemas"]["CoachMealDraft"] | components["schemas"]["CoachWeighInDraft"] | components["schemas"]["CoachSetsDraft"] | components["schemas"]["CoachCardioDraft"] | components["schemas"]["CoachSwapDraft"] | components["schemas"]["CoachMemoryDraft"];
+        /**
+         * @description A meal for POST /v1/meals (NewMeal with items). Every food is the database's, matched for sure; the energy and the protein
+         *     are the database's estimate (U5: the record screen shows the middle, the range in the detail), never the model's.
+         */
+        CoachMealDraft: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "MEAL";
+            /** Format: uuid */
+            id: string;
+            slot: components["schemas"]["MealSlot"];
+            items: components["schemas"]["CoachDraftItem"][];
+            kcal: components["schemas"]["KcalRange"];
+            proteinG: components["schemas"]["GramRange"];
+        };
+        /** @description A food of a meal draft, as ItemRequest sends it, with its name to show. */
+        CoachDraftItem: {
+            foodId: string;
+            name: string;
+            amount: components["schemas"]["Amount"];
+        };
+        /** @description A weigh-in for POST /v1/weigh-ins (MANUAL), in the unit the person wrote; the phone turns it into kg with its units. */
+        CoachWeighInDraft: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "WEIGH_IN";
+            /** Format: uuid */
+            id: string;
+            weight: number;
+            /** @enum {string} */
+            unit: "kg" | "lb";
+        };
+        /** @description Sets of one move for today's workout (POST /v1/workouts/{id}/sets), in the unit the person wrote. */
+        CoachSetsDraft: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "SETS";
+            /** Format: uuid */
+            id: string;
+            exerciseId: string;
+            setType: components["schemas"]["SetType"];
+            sets: {
+                load: number;
+                /** @enum {string} */
+                unit: "kg" | "lb";
+                reps: number;
+                rir?: number;
+            }[];
+        };
+        /** @description A cardio session for POST /v1/cardio-sessions (MANUAL, no energy). */
+        CoachCardioDraft: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "CARDIO";
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            day: string;
+            minutes: number;
+            cardioKind?: components["schemas"]["CardioKind"];
+        };
+        /** @description Today's swap of a planned move for POST /v1/program/swap (scope TODAY only); `to` is one of today's swapOptions. */
+        CoachSwapDraft: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "SWAP";
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            programDayId: string;
+            exerciseId: string;
+            to: string;
+        };
+        /** @description A memory for POST /v1/coach/memory, a piece of the person's own sentence in this turn, word for word (ADR-092 Ek 1). */
+        CoachMemoryDraft: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "MEMORY";
+            /** Format: uuid */
+            id: string;
+            text: string;
         };
         CoachMessage: {
             /** Format: uuid */

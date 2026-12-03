@@ -52,6 +52,15 @@ describe('linesOf', () => {
     expect(linesOf({ mode: 'MODEL', topic, rule: 'cut_step', call: CALL }, date)).toEqual([{ key: `coach.topic.${topic.toLowerCase()}` }]);
   });
 
+  test('drafts the server sends are not shown yet (ADR-277 #8, cards come in K-1480): the lines are those of the answer without them', () => {
+    const drafts: Schemas['CoachDraft'][] = [
+      { kind: 'WEIGH_IN', id: '00000000-0000-4000-8000-000000000001', weight: 82.4, unit: 'kg' },
+      { kind: 'MEMORY', id: '00000000-0000-4000-8000-000000000002', text: 'I train before work' },
+    ];
+    const answer: Schemas['CoachAnswer'] = { mode: 'MODEL', topic: 'WHY', reply: 'The call stands.', call: CALL };
+    expect(linesOf({ ...answer, drafts }, date)).toEqual(linesOf(answer, date));
+  });
+
   test("the engine's own words without a key: the call as it stands, never an empty answer", () => {
     expect(linesOf({ mode: 'DETERMINISTIC', call: CALL }, date)).toEqual([{ key: 'coach.answer.call' }]);
   });
