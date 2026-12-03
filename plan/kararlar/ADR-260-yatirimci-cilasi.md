@@ -37,6 +37,13 @@ karelerle doğrulandı. Sahte sunucu kararı kanıtlamaz: demo yolunun kararlar�
    12 weeks" (ekran okuyucunun zaten duyduğu süre, grafiğin penceresi; kısaltma yok).
 9. **Kararın altındaki bağlantılar nereye gittiğini söyler (K-1466, #1161).** "In practice: Training / Walk" → "Go to: Train / Walk".
 
+10. **Bağımsız incelemenin bulguları (K-1467, #1164).** Codex altı PR'ın farkını salt okuyarak inceledi; Opus tek tek doğruladı:
+   gözlem satırı fazla vaat ediyordu → "Calories hold until day N while your scale is read."; "Move more"un kısa nedeni "so you move more"
+   diyordu, adım hedefi zaten yükseltilmiş düzeydeyse doğru değil (PlanChange yüksek olanı tutar) → "Eating less would cut your training
+   fuel."; aynı sette bugünün hedefi kaybolmuştu → "Last 26 kg × 10, same today"; defter testi aynı etiketi iki kez bakıyordu → değişen
+   satır "Move more" olmalı; segmented testi halkanın çizildiğini (borderWidth) de bakar; kilo süresi ev ekranı kelime bütçesine sayılır,
+   bütçe içinde kalmak için "-5.7 kg, 12 weeks" (TR "12 hafta: -5,7 kg").
+
 ## Bilerek dokunulmayan (iki göz önerdi, gerekçeyle kaldı)
 - Çarkların "ayarlanmamış" açılması (ADR-150 #2): başlangıç sayıları varsayılandan değil cevaptan gelir; yalnız ipucu metni değişti.
 - Hafta şeridindeki mercan çizgi: kaçırılan gün değil, Pazartesiden bugüne geçen zaman (WeekStrip, ADR-094); kayıt öncesi günler boş nokta.
@@ -50,6 +57,8 @@ karelerle doğrulandı. Sahte sunucu kararı kanıtlamaz: demo yolunun kararlar�
 - Adım sayılmıyorken ("Not counted") adım kararı ölçülemez: kutucuk yürüyüş sayfasını açıyor, Apple Health'e bağlama çağrısı yok.
 - Abone sayfası hâlâ kısa (durum, yenileme, yönetim): planın adı ve fiyatı sunucunun aboneliğinde yok.
 - Karar ekranında "Confidence Medium"un anlamı söylenmiyor; grafiğin tarih ekseni yok.
+- İncelemeden alınmayan (P2): ilk haftanın satırı onaydan önce ekran okuyucuda "was 3, now 4" der; paywall'da App Store yönetimi
+  açılamazsa not yok ve dönüşte abonelik yeniden okunmuyor (Ayarlar okur); sürenin hafta yuvarlaması (11 gün "2 weeks").
 
 ## K1 notu (Levent'e toplu)
 Metin ya da görünüm bu ADR ile değişti, beklenti yeniye çevrildi, hiçbiri gevşemedi: `call-screen.test.tsx` (gözlem satırı 2, "Go to" 1),

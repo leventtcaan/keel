@@ -8499,3 +8499,19 @@ tasks:
       - "Başlık ve bütçe (test)"
     tests: ["jest"]
     refs: ["plan/kararlar/ADR-260-yatirimci-cilasi.md"]
+
+  - id: K-1467
+    title: "Yatırımcı cilası: bağımsız incelemenin bulguları (dürüst bekleme ve neden satırı, bugünün seti, bütçe)"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: XS
+    status: done
+    depends_on: [K-1460, K-1461, K-1462, K-1464, K-1465]
+    why: "Son cila (3 Ara gece): Codex incelemesi"
+    acceptance:
+      - "Aynı set: Last … same today (test)"
+      - "Defter testi değişen satırı Move more diye doğrular (test)"
+      - "Ev ekranı bütçesi süreyi sayar ve içinde kalır (copy-budget)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-260-yatirimci-cilasi.md"]
