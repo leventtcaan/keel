@@ -443,7 +443,7 @@
     "level": { "LOW": "Low", "MEDIUM": "Medium", "HIGH": "High" },
     "confidenceMeans": {
       "LOW": "Too little data to decide yet.",
-      "MEDIUM": "Enough weigh-ins to decide; more make it surer.",
+      "MEDIUM": "Enough data to decide; more makes it surer.",
       "HIGH": "Enough data to act on with little doubt."
     },
     "weeksAxis": "Weeks from {first} to {latest}",

@@ -138,6 +138,14 @@ describe('the call in the warm notebook (9c-4a)', () => {
     expect(within(axis).getByText('Dec 7')).toBeOnTheScreen();
   });
 
+  test('a basis with no weeks (a first-week or a waiting call): no chart and no axis, the call stands (review P1)', async () => {
+    mockAnswers['/v1/decisions/{id}/basis'] = ok(BASIS([]));
+    await show();
+    expect(screen.queryByTestId('call-weeks')).toBeNull();
+    expect(screen.queryByTestId('call-weeks-axis')).toBeNull();
+    expect(screen.getByTestId('call-date-line')).toBeOnTheScreen();
+  });
+
   test('the confidence says what it means, in one line (ADR-273)', async () => {
     await show();
     expect(screen.getByTestId('call-confidence-means')).toHaveTextContent(t('callScreen.confidenceMeans.MEDIUM'));

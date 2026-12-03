@@ -15,7 +15,7 @@ HIGH. Yani MEDIUM = karar verecek kadar tartı var ama her hafta yoğun değil.
 
 ## Karar
 1. **Tek satır, tarih satırının altında, sayı yok (K2):**
-   - MEDIUM: "Enough weigh-ins to decide; more make it surer." (TR "Karar için yeterli tartı var; fazlası onu kesinleştirir.")
+   - MEDIUM: "Enough data to decide; more makes it surer." (TR "Karar için yeterli veri var; fazlası onu kesinleştirir.")
    - HIGH: "Enough data to act on with little doubt." (TR "Az şüpheyle uygulanacak kadar veri var.")
    - LOW: "Too little data to decide yet." (TR "Karar için henüz veri az.") — "bekleyen" kararda güven gösterilmediği için satır da yok.
    Satır kuralı söyler, kişiyi suçlamaz (U7): "daha çok tart" emri değil, neyin güveni artırdığı.
@@ -23,6 +23,11 @@ HIGH. Yani MEDIUM = karar verecek kadar tartı var ama her hafta yoğun değil.
    değerlerinden (U1: hesap yok). Kilolar eksenin altında aynen. Ekran okuyucu tek öğe olarak kilo cümlesinin ardından "Weeks from Nov 2 to
    Dec 7" duyar.
 3. Karar ekranı kelime bütçesi 53 → 65 (satır 8 + iki tarih 4 kelime), kaynak bu ADR.
+
+## Codex incelemesinden (#1173)
+Doğrulandı ve uygulandı: (P1) `basis` başarılı ama `weeks: []` dönünce eksen `shortDate(undefined)` ile ekranı düşürüyordu → eksen yalnız grafik
+çizildiğinde (en az iki hafta), boş liste için test; (P2) MEDIUM her kararda tartıdan söz ediyordu, oysa ilk haftanın ve yük merdiveninin
+MEDIUM'u tartıdan gelmez → metin veri türünü söylemez ("Enough data to decide; more makes it surer.").
 
 ## Neden bu, diğerleri değil
 | Seçenek | Neden değil |
@@ -32,7 +37,7 @@ HIGH. Yani MEDIUM = karar verecek kadar tartı var ama her hafta yoğun değil.
 | Her haftaya etiket | 6-7 etiket dar ekranda çakışır; iki uç zamanı söyler |
 
 ## Doğrulama
-`call-warm-notebook.test.tsx` (eksen iki ucu "Nov 2", "Dec 7"; ekran okuyucu etiketi kilo + tarih; güven satırı MEDIUM), `copy-budget.test.ts` (65).
+`call-warm-notebook.test.tsx` (haftasız temelde grafik ve eksen yok, ekran ayakta; eksen iki ucu "Nov 2", "Dec 7"; ekran okuyucu etiketi kilo + tarih; güven satırı MEDIUM), `copy-budget.test.ts` (65).
 Test verisindeki geçersiz tarih ("2026-11-37") gerçek tarih aritmetiğine çevrildi (beklenti değil, veri). Simülatör kareleri `1.0.2/aciklar/4-guven/`.
 
 ## K1 notu (toplu onay, 3 Ara)

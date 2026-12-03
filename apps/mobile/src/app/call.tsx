@@ -304,7 +304,7 @@ export default function CallScreen() {
     // The six weeks the call read, the server's numbers: the first and the latest labelled, nothing worked out here (U1).
     const weeks = basis?.id === decision.id && basis.weeks.length >= 2 ? basis.weeks : null;
     // The chart's time axis (ADR-273): the first and the latest week's last day, under the line's two ends; the server's days.
-    const ends = basis?.id === decision.id && basis.ends.length === basis.weeks.length ? basis.ends : null;
+    const ends = weeks !== null && basis !== null && basis.ends.length === basis.weeks.length ? basis.ends : null;
     const axis =
       ends === null ? null : (
         <View testID="call-weeks-axis" style={[styles.chartEnds, styles.axis, { borderTopColor: color.line }]}>

@@ -554,7 +554,7 @@
     },
     "confidenceMeans": {
       "LOW": "Karar için henüz veri az.",
-      "MEDIUM": "Karar için yeterli tartı var; fazlası onu kesinleştirir.",
+      "MEDIUM": "Karar için yeterli veri var; fazlası onu kesinleştirir.",
       "HIGH": "Az şüpheyle uygulanacak kadar veri var."
     },
     "weeksAxis": "{first} ile {latest} arasındaki haftalar",
