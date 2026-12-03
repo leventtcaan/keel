@@ -269,7 +269,7 @@
     "unread": "Your targets could not be read. Try again in a moment."
   },
   "thisWeek": {
-    "targets": {"label": "Targets", "values": "{kcal} kcal · {protein} g · {steps} steps", "valuesNoKcal": "{protein} g · {steps} steps", "edit": "Edit", "editLabel": "Edit your daily targets"},
+    "targets": {"label": "Targets", "values": "{kcal} kcal · {protein} g · {steps} steps", "valuesNoSteps": "{kcal} kcal · {protein} g", "valuesProtein": "{protein} g", "valuesNoKcal": "{protein} g · {steps} steps", "edit": "Edit", "editLabel": "Edit your daily targets"},
     "settings": "Settings",
     "week": "Week {week}",
     "onTrack": "{onTrack}/{counted} weeks on track",
@@ -1330,10 +1330,8 @@
     "reachedOne": "{reached} of 1 exercise reached your target effort"
   },
   "food": {
-    "kcalSplit": {
-      "eaten": "Eaten {value}",
-      "target": "Target {value} kcal",
-      "targetLabel": "Daily calorie target, {value} kcal. Change it"
+    "eatenLine": {
+      "text": "Eaten {value}\u00a0{unit}"
     },
     "photoSuggestion": {
       "line": "Faster next time: log a meal from a photo or a sentence.",

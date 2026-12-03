@@ -13,7 +13,9 @@ import { tokens } from '@/theme/tokens';
 import type { Loaded } from '@/today/today';
 
 import { budgetLine } from './budget';
-import { KcalSplit } from './KcalSplit';
+import { TargetsLine } from '@/today/TargetsLine';
+
+import { EatenLine } from './EatenLine';
 import { useStacked } from './useStacked';
 import { mid, rangeText } from './single';
 
@@ -33,9 +35,9 @@ type Props = {
 /**
  * What the day came to, as single numbers (ADR-090 #5, K-1063). Protein leads where it has a target (K-1451, ADR-250): the call reads
  * protein days and the scale, never the calories logged, so the one number asked of the day is protein; one line under the card says so.
- * Then the calories left, eaten and the target under it (the
- * target opens its editor, K-1412), and protein, carbs and fat as
- * eaten over target, where a target exists. A day with no target shows what was eaten. "Details" opens the ranges the numbers are the
+ * Then the calories left. Each of the two says what is left, its bar and what was eaten (K-1412); the targets stand once, in the
+ * Targets line at the foot of the card, the one way to change them (ADR-270, ADR-110 #2). Carbs and fat as eaten over target, where a
+ * target exists. A day with no target shows what was eaten. "Details" opens the ranges the numbers are the
  * middle of (U5). Past days read the same way; the target is the one in force.
  */
 export function DayTotals({ budget, targets, summary, hint, proteinTargetG = null }: Props) {
@@ -92,6 +94,8 @@ export function DayTotals({ budget, targets, summary, hint, proteinTargetG = nul
   const proteinMiddle = eaten === undefined ? 0 : (eaten.proteinG.low + eaten.proteinG.high) / 2;
   const proteinReached = proteinTarget !== null && proteinMiddle >= proteinTarget;
   const proteinLeft = proteinTarget === null || proteinReached ? 0 : Math.ceil(proteinTarget - proteinMiddle);
+  // What was eaten under the bar (K-1412), none at nothing eaten (ADR-270); built outside the JSX children (the raw-text guard reads them).
+  const proteinEatenLine = proteinEaten > 0 ? <EatenLine testID="protein-eaten" value={Math.round(proteinEaten)} unit={grams} /> : null;
   const proteinLead =
     proteinTarget === null ? null : (
       <View testID="protein-lead" style={styles.lead}>
@@ -105,9 +109,7 @@ export function DayTotals({ budget, targets, summary, hint, proteinTargetG = nul
         >
           <AnimatedFill testID="macro-fill-protein" percent={(proteinEaten / proteinTarget) * 100} style={[styles.fill, { backgroundColor: color.progress }]} />
         </View>
-        <Text style={[styles.macroValue, { color: color.textSecondary }]}>
-          {t('food.totals.ofTarget', { eaten: proteinEaten, target: proteinTarget, unit: grams })}
-        </Text>
+        {proteinEatenLine}
       </View>
     );
   // What the call reads, said once under the numbers (ADR-250); built outside the JSX children (the raw-text guard reads them).
@@ -121,8 +123,13 @@ export function DayTotals({ budget, targets, summary, hint, proteinTargetG = nul
   const eatenKcal = eaten === undefined ? 0 : mid(eaten.kcal);
   const kcalBar =
     target === undefined || target <= 0 ? null : <ProgressBar value={eatenKcal / target} label={t('food.totals.barLabel', { eaten: formatNumber(eatenKcal), target: formatNumber(target), unit })} />;
-  // Eaten and the target written under the bar, the target one tap from its editor (K-1412).
-  const kcalSplit = target === undefined || target <= 0 ? null : <KcalSplit eaten={eatenKcal} target={target} />;
+  // What was eaten, under the bar (K-1412); nothing eaten yet, no "Eaten 0": the number left is the target itself (ADR-270).
+  const kcalEaten = target === undefined || target <= 0 || eatenKcal <= 0 ? null : <EatenLine testID="kcal-eaten" value={eatenKcal} unit={unit} />;
+  // The targets in force, once, and the one way to change them (ADR-270): Daily targets, opened on Calories (K-1412).
+  const targetsLine =
+    proteinTarget === null ? null : (
+      <TargetsLine kcal={target !== undefined && target > 0 ? target : null} proteinG={proteinTarget} open="calories" />
+    );
   const rangeLines =
     eaten === undefined
       ? t('food.totals.nothing')
@@ -148,7 +155,7 @@ export function DayTotals({ budget, targets, summary, hint, proteinTargetG = nul
         {headline}
       </Text>
       {kcalBar}
-      {kcalSplit}
+      {kcalEaten}
       <View testID="macros" style={[styles.macros, stacked && styles.stacked]}>
         {proteinLead === null && macro('protein', eaten === undefined ? 0 : mid(eaten.proteinG), targetKnown ? budget.value.targetProteinG : undefined)}
         {macro('carbs', eaten === undefined ? 0 : mid(eaten.carbsG), split?.carbsG)}
@@ -159,6 +166,7 @@ export function DayTotals({ budget, targets, summary, hint, proteinTargetG = nul
         <Text style={[styles.small, { color: color.accent }]}>{t(detail ? 'meal.item.detailHide' : 'meal.item.detail')}</Text>
       </Pressable>
       {detail && <Text style={[styles.small, { color: color.textSecondary }]}>{rangeLines}</Text>}
+      {targetsLine}
       {readsLine}
     </Card>
   );

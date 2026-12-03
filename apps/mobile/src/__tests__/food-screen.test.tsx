@@ -99,7 +99,10 @@ test("today's day is asked for, on the phone's calendar", async () => {
 test('what is left is one number, the middle of the server range; protein, carbs and fat are eaten over target (U5 as amended)', async () => {
   await show();
   expect(screen.getByText(t('food.totals.left', { value: '865', unit: t('food.budget.kcalUnit') }))).toBeOnTheScreen();
-  expect(screen.getByText('88 / 140 g')).toBeOnTheScreen();
+  // Protein leads (ADR-250): 52 g left, what was eaten under its bar; the target once, in the Targets line (ADR-270).
+  expect(screen.getByText(t('food.totals.proteinLeft', { value: '52', unit: 'g' }))).toBeOnTheScreen();
+  expect(screen.getByTestId('protein-eaten')).toHaveTextContent(t('food.eatenLine.text', { value: '88', unit: 'g' }));
+  expect(screen.queryByText('88 / 140 g')).toBeNull();
   // The carbs and fat targets are the plan's (Targets): 250 and 70.
   expect(screen.getByText('115 / 250 g')).toBeOnTheScreen();
   expect(screen.getByText('48 / 70 g')).toBeOnTheScreen();
@@ -123,7 +126,11 @@ test('nothing logged yet: what is left is the target itself, one number (K-409 r
   });
   await show();
   expect(screen.getByText(t('food.totals.left', { value: '2,300', unit: t('food.budget.kcalUnit') }))).toBeOnTheScreen();
-  expect(screen.getByText('0 / 140 g')).toBeOnTheScreen();
+  // Nothing eaten: no "Eaten 0" and no "0 / 140 g" beside "140 g protein left" (ADR-270); the target is in the Targets line.
+  expect(screen.getByText(t('food.totals.proteinLeft', { value: '140', unit: 'g' }))).toBeOnTheScreen();
+  expect(screen.queryByText('0 / 140 g')).toBeNull();
+  expect(screen.queryByTestId('protein-eaten')).toBeNull();
+  expect(screen.queryByTestId('kcal-eaten')).toBeNull();
 });
 
 test('past the target it says so plainly, by how much, and asks nothing back (U7)', async () => {

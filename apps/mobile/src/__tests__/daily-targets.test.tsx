@@ -219,11 +219,23 @@ describe('the Targets line on This week', () => {
     );
     expect(screen.getByText(t('thisWeek.targets.valuesNoKcal', { protein: '150', steps: '7,000' }))).toBeTruthy();
   });
+
+  test('without steps (the Food page): the food targets alone; protein alone before a calorie target (ADR-270)', async () => {
+    await render(
+      <ThemeProvider>
+        <TargetsLine kcal={2350} proteinG={150} />
+        <TargetsLine kcal={null} proteinG={140} />
+      </ThemeProvider>,
+    );
+    expect(screen.getByText(t('thisWeek.targets.valuesNoSteps', { kcal: '2,350', protein: '150' }))).toBeTruthy();
+    expect(screen.getByText(t('thisWeek.targets.valuesProtein', { protein: '140' }))).toBeTruthy();
+  });
 });
 
 // K-1412 (owner, 30 Nov): only "left" showed; what was eaten and the target were a screen reader's alone, and 2,700 could not be found to
-// change. The two numbers are written, the same on the Food page and on This week, and the target opens Daily targets on Calories.
-describe('eaten and target, written, and the target one tap from its editor', () => {
+// change. ADR-270: what was eaten is written under each bar; the target stands once, in the Targets line, the one way to change it (the
+// Food page opens Daily targets on Calories). No second pencil beside a number.
+describe('eaten written, the target once, one way to its editor', () => {
   const R = (low: number, high: number) => ({ low, high });
   const BUDGET: Schemas['DayBudget'] = {
     day: '2026-11-30',
@@ -232,30 +244,33 @@ describe('eaten and target, written, and the target one tap from its editor', ()
     eaten: { kcal: R(1180, 1300), proteinG: R(60, 70), carbsG: R(120, 140), fatG: R(40, 50) },
     left: { kcal: R(1400, 1520), proteinG: R(80, 90) },
   };
-  const eatenText = t('food.kcalSplit.eaten', { value: '1,240' });
-  const targetName = t('food.kcalSplit.targetLabel', { value: '2,700' });
+  const kcal = t('food.budget.kcalUnit');
 
-  test('the Food page: eaten and the target under the number left; the target opens Daily targets on Calories', async () => {
+  test('the Food page: eaten under each bar, the targets in one line with Edit, opening Daily targets on Calories', async () => {
     await render(
       <ThemeProvider>
         <DayTotals budget={{ state: 'ready', value: BUDGET }} targets={{ state: 'none' }} />
       </ThemeProvider>,
     );
-    expect(screen.getByText(eatenText)).toBeTruthy();
-    expect(screen.getByText(t('food.kcalSplit.target', { value: '2,700' }))).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: targetName }));
+    expect(screen.getByTestId('kcal-eaten')).toHaveTextContent(t('food.eatenLine.text', { value: '1,240', unit: kcal }));
+    expect(screen.getByTestId('protein-eaten')).toHaveTextContent(t('food.eatenLine.text', { value: '65', unit: 'g' }));
+    expect(screen.getByText(t('thisWeek.targets.valuesNoSteps', { kcal: '2,700', protein: '150' }))).toBeTruthy();
+    // One way to change a target on the card: the Targets line, never a second button.
+    expect(screen.getAllByRole('button', { name: t('thisWeek.targets.editLabel') })).toHaveLength(1);
+    expect(screen.queryByText(/2,700 kcal$/)).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: t('thisWeek.targets.editLabel') }));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/settings-detail', params: { part: 'targets', open: 'calories' } });
   });
 
-  test('This week: the same two numbers on the food line, the same way to the editor', async () => {
+  test('This week: eaten on the food line, and no target button there: the Targets line under the numbers is the way', async () => {
     await render(
       <ThemeProvider>
         <FoodLine budget={{ state: 'ready', value: BUDGET }} />
       </ThemeProvider>,
     );
-    expect(screen.getByText(eatenText)).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: targetName }));
-    expect(mockPush).toHaveBeenCalledWith({ pathname: '/settings-detail', params: { part: 'targets', open: 'calories' } });
+    expect(screen.getByTestId('food-line-eaten')).toHaveTextContent(t('food.eatenLine.text', { value: '1,240', unit: kcal }));
+    expect(screen.queryByRole('button', { name: t('thisWeek.targets.editLabel') })).toBeNull();
+    expect(screen.queryByText(/2,700/)).toBeNull();
   });
 
   test('Daily targets opened on Calories: the number to type is open at once, with what the coach does with it', async () => {

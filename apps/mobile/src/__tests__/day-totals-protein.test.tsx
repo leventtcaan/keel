@@ -39,6 +39,15 @@ test('protein left is the headline, its bar and eaten over target under it; calo
   expect(screen.getByTestId('macro-carbs')).toBeOnTheScreen();
 });
 
+test('one simple card (ADR-270): what is left and what was eaten, the target never beside them; the targets once, with Edit', async () => {
+  await show(budget([60, 80]));
+  const g = t('food.totals.gramsShort');
+  expect(screen.getByTestId('protein-eaten')).toHaveTextContent(t('food.eatenLine.text', { value: '70', unit: g }));
+  expect(screen.queryByText(t('food.totals.ofTarget', { eaten: 70, target: 160, unit: g }))).toBeNull();
+  expect(screen.getByText(t('thisWeek.targets.valuesNoSteps', { kcal: '2,300', protein: '160' }))).toBeOnTheScreen();
+  expect(screen.getAllByRole('button', { name: t('thisWeek.targets.editLabel') })).toHaveLength(1);
+});
+
 test('protein reached: done, never a negative number (U7)', async () => {
   await show(budget([170, 190]));
   expect(screen.getByRole('header')).toHaveTextContent(t('food.totals.proteinDone'));
