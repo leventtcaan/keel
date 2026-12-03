@@ -65,3 +65,7 @@ Levent (3 Ara, "ne öneriyorsan onu yap") onayıyla Ek 2'de kalanlar silindi: om
 Kalori merdiveni artık yalnız omurganın istediği iki yönü yapar: kesimde aşağı, bulk'ta yukarı; kesimde yukarı ve bulk'ta aşağı
 `IllegalArgumentException`. Eski kararların metinleri (`decision.no_decision_yet.check_in_needed_recovery.*`), `CheckIn.Recovery`
 (set kaydından okunur), `Action.FixRecovery` ve saklı görüntülerin `recovery` alanı eski kayıtlar için durur.
+**Codex incelemesinden (#1175):** (P2, uygulandı) ADR-024 `/v1`'i bozmaz: eski sözleşmeyle `RECOVERY` cevabı gönderen istemcinin check-in'i
+reddediliyordu → `RECOVERY` sözleşmede "emekli" olarak kalır, cevabı kabul edilir ve motora girmez (`CheckInPartsTests`). (P3, alınmadı) eski
+kayıtların `check_in_needed_recovery` gerekçe cümlesi: kural yalnız "looks worse" dalında üretiliyordu ve `Look` üretimde hep UNKNOWN'dı, yani
+saklı hiçbir kararda bu gerekçe yok; #1163'ün kaldırdığı kuralların cümleleri gibi silindi.
