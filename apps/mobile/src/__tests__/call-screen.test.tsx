@@ -466,7 +466,7 @@ describe('what the call changes, and why in a line (K-978 part 2)', () => {
     );
     await show();
     expect(screen.getByText('2 of 3 sessions happened. The plan stays.')).toBeOnTheScreen();
-    expect(screen.getByText('Calories hold until day 14 while the scale finds your real maintenance.')).toBeOnTheScreen();
+    expect(screen.getByText('Calories hold until day 14 while your scale is read.')).toBeOnTheScreen();
     expect(screen.queryByText(t('decision.ruleShort.energy_floor'))).toBeNull();
   });
 

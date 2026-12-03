@@ -712,7 +712,7 @@
         ["thisWeek.numbers.steps", "thisWeek.numbers.stepsNone"], "thisWeek.numbers.proteinName", "thisWeek.numbers.stepsName", "thisWeek.numbers.stepsNoneNote",
         ["walks.line.route", "walks.line.minutes"],
         ["units.kg", "units.lb", "progress.weight.count"],
-        ["thisWeek.numbers.down", "thisWeek.numbers.up", "thisWeek.numbers.steady"]
+        ["thisWeek.numbers.changeDown", "thisWeek.numbers.changeUp", "thisWeek.numbers.changeSteady"]
       ],
       "dynamic": [
         { "what": "the counter's call day and, in a short week, the date (Monday, Wed, Nov 18)", "words": 3 },
@@ -762,7 +762,7 @@
             ["thisWeek.numbers.steps", "thisWeek.numbers.stepsNone"], "thisWeek.numbers.proteinName", "thisWeek.numbers.stepsName", "thisWeek.numbers.stepsNoneNote",
         ["walks.line.route", "walks.line.minutes"],
             ["units.kg", "units.lb", "progress.weight.count"],
-            ["thisWeek.numbers.down", "thisWeek.numbers.up", "thisWeek.numbers.steady"]
+            ["thisWeek.numbers.changeDown", "thisWeek.numbers.changeUp", "thisWeek.numbers.changeSteady"]
           ],
           "dynamic": [
             { "what": "the counter's call day and, in a short week, the date (Monday, Wed, Nov 18)", "words": 3 },
@@ -796,7 +796,7 @@
             ["thisWeek.numbers.steps", "thisWeek.numbers.stepsNone"], "thisWeek.numbers.proteinName", "thisWeek.numbers.stepsName", "thisWeek.numbers.stepsNoneNote",
         ["walks.line.route", "walks.line.minutes"],
             ["units.kg", "units.lb", "progress.weight.count"],
-            ["thisWeek.numbers.down", "thisWeek.numbers.up", "thisWeek.numbers.steady"]
+            ["thisWeek.numbers.changeDown", "thisWeek.numbers.changeUp", "thisWeek.numbers.changeSteady"]
           ],
           "dynamic": [
             { "what": "the counter's call day and, in a short week, the date (Monday, Wed, Nov 18)", "words": 3 },
@@ -829,7 +829,7 @@
             ["thisWeek.numbers.steps", "thisWeek.numbers.stepsNone"], "thisWeek.numbers.proteinName", "thisWeek.numbers.stepsName", "thisWeek.numbers.stepsNoneNote",
         ["walks.line.route", "walks.line.minutes"],
             ["units.kg", "units.lb", "progress.weight.count"],
-            ["thisWeek.numbers.down", "thisWeek.numbers.up", "thisWeek.numbers.steady"]
+            ["thisWeek.numbers.changeDown", "thisWeek.numbers.changeUp", "thisWeek.numbers.changeSteady"]
           ],
           "dynamic": [
             { "what": "the counter's call day and, in a short week, the date (Monday, Wed, Nov 18)", "words": 3 },
@@ -864,7 +864,7 @@
             ["thisWeek.numbers.steps", "thisWeek.numbers.stepsNone"], "thisWeek.numbers.proteinName", "thisWeek.numbers.stepsName", "thisWeek.numbers.stepsNoneNote",
         ["walks.line.route", "walks.line.minutes"],
             ["units.kg", "units.lb", "progress.weight.count"],
-            ["thisWeek.numbers.down", "thisWeek.numbers.up", "thisWeek.numbers.steady"]
+            ["thisWeek.numbers.changeDown", "thisWeek.numbers.changeUp", "thisWeek.numbers.changeSteady"]
           ],
           "dynamic": [
             { "what": "the counter's call day and, in a short week, the date (Monday, Wed, Nov 18)", "words": 3 },
@@ -899,7 +899,7 @@
             ["thisWeek.numbers.steps", "thisWeek.numbers.stepsNone"], "thisWeek.numbers.proteinName", "thisWeek.numbers.stepsName", "thisWeek.numbers.stepsNoneNote",
         ["walks.line.route", "walks.line.minutes"],
             ["units.kg", "units.lb", "progress.weight.count"],
-            ["thisWeek.numbers.down", "thisWeek.numbers.up", "thisWeek.numbers.steady"]
+            ["thisWeek.numbers.changeDown", "thisWeek.numbers.changeUp", "thisWeek.numbers.changeSteady"]
           ],
           "dynamic": [
             { "what": "the counter's call day and, in a short week, the date (Monday, Wed, Nov 18)", "words": 3 },
@@ -940,7 +940,7 @@
             ["thisWeek.numbers.steps", "thisWeek.numbers.stepsNone"], "thisWeek.numbers.proteinName", "thisWeek.numbers.stepsName", "thisWeek.numbers.stepsNoneNote",
         ["walks.line.route", "walks.line.minutes"],
             ["units.kg", "units.lb", "progress.weight.count"],
-            ["thisWeek.numbers.down", "thisWeek.numbers.up", "thisWeek.numbers.steady"]
+            ["thisWeek.numbers.changeDown", "thisWeek.numbers.changeUp", "thisWeek.numbers.changeSteady"]
           ],
           "dynamic": [
             { "what": "the counter's call day and, in a short week, the date (Monday, Wed, Nov 18)", "words": 3 },
@@ -980,7 +980,7 @@
             ["thisWeek.numbers.steps", "thisWeek.numbers.stepsNone"], "thisWeek.numbers.proteinName", "thisWeek.numbers.stepsName", "thisWeek.numbers.stepsNoneNote",
         ["walks.line.route", "walks.line.minutes"],
             ["units.kg", "units.lb", "progress.weight.count"],
-            ["thisWeek.numbers.down", "thisWeek.numbers.up", "thisWeek.numbers.steady"]
+            ["thisWeek.numbers.changeDown", "thisWeek.numbers.changeUp", "thisWeek.numbers.changeSteady"]
           ],
         "dynamic": [
           { "what": "the counter's call day and, in a short week, the date (Monday, Wed, Nov 18)", "words": 3 }
@@ -1035,7 +1035,7 @@
             ["thisWeek.numbers.steps", "thisWeek.numbers.stepsNone"], "thisWeek.numbers.proteinName", "thisWeek.numbers.stepsName", "thisWeek.numbers.stepsNoneNote",
         ["walks.line.route", "walks.line.minutes"],
             ["units.kg", "units.lb", "progress.weight.count"],
-            ["thisWeek.numbers.down", "thisWeek.numbers.up", "thisWeek.numbers.steady"]
+            ["thisWeek.numbers.changeDown", "thisWeek.numbers.changeUp", "thisWeek.numbers.changeSteady"]
           ],
           "dynamic": [
             { "what": "the state's name and since when (a busy week, Tue, Dec 22)", "words": 5 }
@@ -1076,7 +1076,7 @@
         "thisWeek.numbers.protein",
         ["thisWeek.numbers.steps", "thisWeek.numbers.stepsNone"], "thisWeek.numbers.proteinName", "thisWeek.numbers.stepsName", "thisWeek.numbers.stepsNoneNote",
         ["units.kg", "units.lb", "progress.weight.count"],
-        ["thisWeek.numbers.down", "thisWeek.numbers.up", "thisWeek.numbers.steady"]
+        ["thisWeek.numbers.changeDown", "thisWeek.numbers.changeUp", "thisWeek.numbers.changeSteady"]
       ],
       "uncounted": ["thisWeek.strip.letter.MONDAY", "thisWeek.strip.letter.TUESDAY", "thisWeek.strip.letter.WEDNESDAY", "thisWeek.strip.letter.THURSDAY", "thisWeek.strip.letter.FRIDAY", "thisWeek.strip.letter.SATURDAY", "thisWeek.strip.letter.SUNDAY"],
       "notFirstView": ["thisWeek.readiness.weighIns", "today.call.eyebrow", 

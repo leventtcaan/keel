@@ -43,6 +43,6 @@ export function lastTodayLine(planned: Schemas['PlannedExercise'], move: Schemas
   if (last === null || move === undefined) return null;
   if (planned.nextLoadKg === undefined || planned.nextReps === undefined) return t('train.lastOnly', { last });
   const today = setText({ loadKg: planned.nextLoadKg, reps: planned.nextReps }, move, units);
-  // The same set again reads as an arrow to nowhere (ADR-260 #4): the last time alone; today's ask stands on the right.
-  return today === last ? t('train.lastOnly', { last }) : t('train.lastToday', { last, today });
+  // The same set again reads as an arrow to nowhere (ADR-260 #4): said as the same today, so today's exact target is not lost.
+  return today === last ? t('train.lastAgain', { last }) : t('train.lastToday', { last, today });
 }

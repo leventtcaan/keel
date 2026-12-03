@@ -868,13 +868,18 @@ describe('calls (ADR-078 #2, Ek 3)', () => {
   test('each row names its call beside its date, so a hold and a change read apart at a glance (ADR-260 #3)', async () => {
     answers['/v1/decisions'] = ok(
       decisionPage([
-        decision('c3', '2026-10-19', { changes: [{ what: 'STEPS', before: { stepsPerDay: 7000 }, after: { stepsPerDay: 10000 } }] }),
+        decision('c3', '2026-10-19', {
+          copyKey: 'decision.change_movement.carb_squeeze',
+          action: { type: 'CHANGE_MOVEMENT' },
+          changes: [{ what: 'STEPS', before: { stepsPerDay: 7000 }, after: { stepsPerDay: 10000 } }],
+        }),
         decision('c2', '2026-10-12'),
       ]),
     );
     await show();
     expect(within(screen.getByTestId('call-c2')).getByText(t('decision.continue.label'))).toBeOnTheScreen();
-    expect(within(screen.getByTestId('call-c3')).getByText(t('decision.continue.label'))).toBeOnTheScreen();
+    expect(within(screen.getByTestId('call-c3')).getByText(t('decision.change_movement.label'))).toBeOnTheScreen();
+    expect(within(screen.getByTestId('call-c3')).queryByText(t('decision.continue.label'))).toBeNull();
   });
 
   test('rows with the same words under their dates say the words once, then "No change"', async () => {
