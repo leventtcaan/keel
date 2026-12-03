@@ -51,11 +51,14 @@ describe('the phone counter', () => {
     expect(asked).toEqual([]);
   });
 
-  test('not asked yet: asks once, reads when allowed', async () => {
+  // K1 (ADR-271): the read asked iOS itself when Motion & Fitness was not asked yet, before anything said why; it reads only now, and
+  // the steps call on This week asks, after its reason. Stronger: the read must never ask.
+  test('not asked yet: no count, and the read never asks (the steps call does, ADR-271)', async () => {
     const request = jest.fn(async () => answer('granted'));
     const { module } = pedometer({ getPermissionsAsync: async () => answer('undetermined'), requestPermissionsAsync: request });
-    expect(await phoneStepsFor(() => module)(NOW)).toBe(4321);
-    expect(request).toHaveBeenCalledTimes(1);
+    expect(await phoneStepsFor(() => module)(NOW)).toBeNull();
+    expect(await phoneStepDaysFor(() => module)(NOW)).toBeNull();
+    expect(request).not.toHaveBeenCalled();
   });
 
   test('a read that fails says nothing: no count, never zero', async () => {

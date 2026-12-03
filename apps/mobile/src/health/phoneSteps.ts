@@ -29,12 +29,14 @@ const defaultLoad = (): PedometerModule => {
   return (require('expo-sensors') as { Pedometer: PedometerModule }).Pedometer;
 };
 
-/** The pedometer when it may be read now (there, there is one, motion allowed; asked once), else null. */
+/**
+ * The pedometer when it may be read now (there, there is one, motion allowed), else null. A read never asks (ADR-271): iOS's sheet
+ * comes only from the steps call on This week, after its reason, where the person taps Continue.
+ */
 async function readable(load: () => PedometerModule): Promise<PedometerModule | null> {
   const pedometer = load();
   if (!(await pedometer.isAvailableAsync())) return null;
-  let permission = await pedometer.getPermissionsAsync();
-  if (permission.status === 'undetermined') permission = await pedometer.requestPermissionsAsync();
+  const permission = await pedometer.getPermissionsAsync();
   return permission.granted ? pedometer : null;
 }
 
@@ -129,4 +131,37 @@ export async function stepsOfToday(health: number | null, phone: (now: Date) => 
 }
 
 export const phoneStepsToday = phoneStepsFor();
+
+/** Motion & Fitness for this app (ADR-271): not on this phone, never asked, allowed, refused. */
+export type MotionState = 'unavailable' | 'undetermined' | 'granted' | 'denied';
+
+/** The counter's permission, read and asked where the person asked for it (the steps call), never by a read in the background. */
+export type MotionAccess = { state(): Promise<MotionState>; ask(): Promise<MotionState> };
+
+const stateOf = (permission: Permission): MotionState => (permission.granted ? 'granted' : permission.status === 'undetermined' ? 'undetermined' : 'denied');
+
+export function motionAccessFor(load: () => PedometerModule = defaultLoad): MotionAccess {
+  const there = async (): Promise<PedometerModule | null> => {
+    try {
+      const pedometer = load();
+      return (await pedometer.isAvailableAsync()) ? pedometer : null;
+    } catch {
+      return null;
+    }
+  };
+  return {
+    state: async () => {
+      const pedometer = await there();
+      if (pedometer === null) return 'unavailable';
+      return stateOf(await pedometer.getPermissionsAsync().catch(() => ({ status: 'denied' as const, granted: false, canAskAgain: false })));
+    },
+    ask: async () => {
+      const pedometer = await there();
+      if (pedometer === null) return 'unavailable';
+      return stateOf(await pedometer.requestPermissionsAsync().catch(() => ({ status: 'denied' as const, granted: false, canAskAgain: false })));
+    },
+  };
+}
+
+export const motionAccess = motionAccessFor();
 export const phoneStepDays = phoneStepDaysFor();

@@ -13,6 +13,7 @@ const BEFORE_A_PERMISSION = [
   'meal.consent.allow',
   'state.consent.allow',
   'capture.allow', // the camera's sheet
+  'thisWeek.stepsCall.continue', // Apple Health's sheet or Motion & Fitness (ADR-271)
 ];
 
 test.each(BEFORE_A_PERMISSION)('%s says Continue', (key) => {

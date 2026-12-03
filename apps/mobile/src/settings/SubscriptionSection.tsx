@@ -11,6 +11,7 @@ import { useCoachOffered } from '@/coach/useCoachOffered';
 import { t } from '@/copy';
 import { coachSold } from '@/food/aiLogging';
 import { useAppServices } from '@/services/ServicesProvider';
+import { heldPlanWords, useHeldPlan } from '@/subscription/held';
 import { restorePurchases, wait } from '@/subscription/paywall';
 import { hasStoreSubscription } from '@/subscription/status';
 import { dayWords, trialNext } from '@/subscription/words';
@@ -63,7 +64,7 @@ export function stateWords(subscription: Subscription): string {
  * Under it, what the subscription opens, named (ADR-101 #6); nothing is listed while the subscription cannot be read.
  */
 export function SubscriptionSection() {
-  const { api, purchases } = useAppServices();
+  const { api, purchases, report } = useAppServices();
   const { color } = useTheme();
   const { busy, problem, run } = useAction();
   const [read, setRead] = useState<Read>({ state: 'loading' });
@@ -86,6 +87,8 @@ export function SubscriptionSection() {
     }, [reading]),
   );
   const refresh = async () => setRead(await reading());
+  // The plan by name and price, from the store (ADR-272); read again with each read of the subscription.
+  const held = useHeldPlan(purchases, read.state === 'ready' ? read.subscription : null, report);
   const retry = async () => {
     setRead({ state: 'loading' });
     await refresh();
@@ -140,8 +143,10 @@ export function SubscriptionSection() {
       <ListRow icon="creditcard" label={t('settings.subscription.manage')} accessibilityHint={t('settings.subscription.manageNote')} disabled={busy} onPress={manage} />
     ) : null;
   const plansRow = manageable ? null : <ListRow icon="sparkles" label={t('subscription.seePlans')} navigates onPress={() => router.push({ pathname: '/paywall', params: { from: 'settings' } })} />;
-  // A trial: the day it renews unless cancelled, under its end (ADR-101 Ek 2). No price: this phone has none for it (K6).
+  // A trial: the day it renews unless cancelled, under its end (ADR-101 Ek 2). No price there: the plan it renews into can differ from the
+  // one held (a change waits for the renewal), so the held plan's list price is its own line, never a promise of the next charge (ADR-272).
   const trialFooter = subscription.status === 'TRIAL' && subscription.accessUntil !== undefined ? trialNext(subscription.accessUntil, null) : undefined;
+  const planRow = held === null ? null : <ListRow icon="calendar" label={heldPlanWords(held)} testID="subscription-plan" />;
   const restoreButton = purchases.available ? <Button label={t('subscription.restore')} variant="text" size="sm" disabled={busy} onPress={restore} /> : null;
   return (
     // The status and what acts on it, then what the subscription opens, a group apart (K-1363: its title sat 8 pt under the
@@ -152,6 +157,7 @@ export function SubscriptionSection() {
           footer={manageable && !purchases.available ? t('settings.subscription.unavailable') : trialFooter}
           testID="group-subscription">
           <ListRow icon="star" label={stateWords(subscription)} />
+          {planRow}
           {manageRow}
           {plansRow}
         </ListGroup>

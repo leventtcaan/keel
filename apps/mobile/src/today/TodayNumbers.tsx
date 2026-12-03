@@ -2,6 +2,7 @@ import { Text } from "@/components/Text";
 import { formatNumber } from "@/copy/format";
 import { router } from "expo-router";
 import type { SFSymbol } from "expo-symbols";
+import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { Icon } from "@/components/Icon";
@@ -105,6 +106,8 @@ type Props = {
   /** The steps left as a walk the user knows (K-1216): one line under the numbers. */
   walk?: WalkRead | null;
   units: UnitSystem;
+  /** Right under the tiles while the steps say "Not counted": the way to count them (ADR-271). */
+  stepsCall?: ReactNode;
 };
 
 /**
@@ -118,6 +121,7 @@ export function TodayNumbers({
   weight,
   walk = null,
   units,
+  stepsCall = null,
 }: Props) {
   const { color } = useTheme();
   const tiles = [];
@@ -280,6 +284,7 @@ export function TodayNumbers({
   return (
     <View style={styles.stack}>
       {row}
+      {steps !== null && steps.steps === null ? stepsCall : null}
       {walkText}
       {weightLine}
     </View>
