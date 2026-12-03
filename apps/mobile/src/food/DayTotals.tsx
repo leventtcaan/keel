@@ -175,7 +175,7 @@ export function DayTotals({ budget, targets, summary, hint, proteinTargetG = nul
 const styles = StyleSheet.create({
   big: { ...tokens.face.displayBold, fontSize: tokens.type.number, fontVariant: ['tabular-nums'] },
   // The calories under protein's lead: a number still, one step down (ADR-250).
-  second: { ...tokens.face.displayBold, fontSize: tokens.type.body, fontVariant: ['tabular-nums'] },
+  second: { ...tokens.face.displayBold, fontSize: tokens.type.body, fontVariant: ['tabular-nums'], marginTop: tokens.space.sm },
   lead: { gap: tokens.space.xs },
   macros: { flexDirection: 'row', gap: tokens.space.md },
   // The largest text sizes: one macro under the other, never a digit per line (K-1341).
