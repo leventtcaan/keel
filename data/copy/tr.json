@@ -2777,8 +2777,8 @@
       "fullText": "Tam metni oku"
     },
     "health_data": {
-      "version": "6",
-      "covers": "5",
+      "version": "7",
+      "covers": "5, 6",
       "title": "Sağlık verin, koçluğun için",
       "headings": {
         "collected": "Ne tutuyoruz",
@@ -2787,7 +2787,7 @@
         "scope": "Neleri kapsar"
       },
       "points": {
-        "collected": "Kilon, belin, adımların, uykun ve aktif enerjin; gelişim fotoğraflarından ve seçtiğin görünümden çıkardığın sonuç; öğünlerin ve tariflerin; planın ve haftalık kontrol cevapların; uygulamaya hasta ya da ağrılı olduğunu söylemen sağlık verisidir.",
+        "collected": "Kilon, belin, adımların, uykun ve aktif enerjin; öğünlerin ve tariflerin; planın ve haftalık kontrol cevapların; uygulamaya hasta ya da ağrılı olduğunu söylemen sağlık verisidir.",
         "purpose": "Sağlık verini haftalık kararlarını vermek ve gelişimini göstermek için kullanırız. Ayrıca koçluğun işe yarayıp yaramadığını yalnızca tüm kullanıcılar üzerinden toplamlar halinde sayarız; kişi ya da değer bazında asla. Verini satmayız, reklam için kullanmayız. İstediğin zaman dışa aktarabilir ya da silebilirsin.",
         "withdraw": "Bu onayı Ayarlar'dan geri çekebilirsin: sağlık verin geçmiş kararlarınla birlikte kalıcı olarak silinir. Sağlık verisi olmayan antrenman kaydın kalır. Yeniden izin verene kadar kararlar durur.",
         "scope": "Başka bir uygulamadan geçmiş antrenmanları aktarmak da bu onayı gerektirir, çünkü bunlar kilonu içerebilir. Uygulamaya seyahatte, yoğun bir haftada ya da yeni bir salonda olduğunu söylemek sağlık verisi değildir ve onay gerektirmez: onayı geri çekersen kalır, yalnızca hesabınla birlikte silinir."

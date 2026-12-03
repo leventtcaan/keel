@@ -41,15 +41,23 @@ function serverCovers(): Record<string, string[]> {
 }
 
 test('the earlier Apple Health text still stands (Levent, 29 Nov): the new one asks for less, so no one is asked again', () => {
-  expect(serverCovers()).toEqual({ HEALTH_DATA: ['5'], APPLE_HEALTH: ['1-draft'] });
+  expect(serverCovers()).toEqual({ HEALTH_DATA: ['5', '6'], APPLE_HEALTH: ['1-draft'] });
   expect(coveredVersions('APPLE_HEALTH')).toEqual(['1-draft']);
   expect(coveredVersions('THIRD_PARTY_AI')).toEqual([]);
 });
 
-test('the health data text 5 still stands for 6 (ADR-130): 6 no longer keeps the foods to avoid, so no one is asked again', () => {
-  expect(coveredVersions('HEALTH_DATA')).toEqual(['5']);
+test('the health data texts 5 and 6 still stand for 7 (ADR-130, ADR-275): 7 asks for less, so no one is asked again', () => {
+  expect(coveredVersions('HEALTH_DATA')).toEqual(['5', '6']);
   expect(t('consent.health_data.points.collected')).not.toMatch(/avoid/i);
-  expect(tr.consent.health_data.covers).toBe('5');
+  expect(tr.consent.health_data.covers).toBe('5, 6');
+});
+
+test('text 7 no longer names what the app stopped collecting: the photo conclusion and the look (ADR-275)', () => {
+  expect(t('consent.health_data.version')).toBe('7');
+  expect(t('consent.health_data.points.collected')).not.toMatch(/look|photo/i);
+  expect(tr.consent.health_data.points.collected).not.toMatch(/görünüm|fotoğraf/i);
+  // What is still collected is still named.
+  expect(t('consent.health_data.points.collected')).toMatch(/weight, waist, steps/);
 });
 
 test('a grant to a covered earlier text reads as given, not OUTDATED; any other earlier text is OUTDATED', async () => {
@@ -115,7 +123,8 @@ test('the health data text: sick and pain are health data, traveling, a busy wee
 
 test('nothing of the paragraph is dropped: what is kept, what for, never sold, export and delete, imports, withdrawal (K-1032)', () => {
   const kept = t('consent.health_data.points.collected');
-  for (const what of ['weight', 'waist', 'steps', 'sleep', 'active energy', 'progress photos', 'the look you pick', 'meals and recipes', 'plan', 'check-in answers']) {
+  // K1 (ADR-275): text 7 drops the photo conclusion and the look (the app no longer collects them); everything else is still named.
+  for (const what of ['weight', 'waist', 'steps', 'sleep', 'active energy', 'meals and recipes', 'plan', 'check-in answers', 'sick or in pain']) {
     expect(kept).toContain(what);
   }
   expect(t('consent.health_data.points.scope')).toMatch(/importing past workouts[^.]*another app[^.]*consent[^.]*weight/i);
@@ -129,14 +138,14 @@ test('nothing of the paragraph is dropped: what is kept, what for, never sold, e
   expect(purpose).toMatch(/export or delete[^.]*any time/i);
 });
 
-test('a new text is a new version (GDPR Art. 7(1)): version 6 (ADR-130), so a yes to version 4 is asked again', () => {
-  expect(consentVersion('HEALTH_DATA')).toBe('6');
+test('a new text is a new version (GDPR Art. 7(1)): version 7 (ADR-275), so a yes to version 4 is asked again', () => {
+  expect(consentVersion('HEALTH_DATA')).toBe('7');
 });
 
 test('a grant the server holds to version 4 reads OUTDATED: not given, asked again, to the text shown now', async () => {
   const answer = { data: [{ kind: 'HEALTH_DATA', status: 'GRANTED', textVersion: '4' }], response: new Response(null, { status: 200 }) };
   expect(await loadConsents({ GET: async () => answer } as never)).toEqual({ HEALTH_DATA: 'OUTDATED' });
-  const current = { data: [{ kind: 'HEALTH_DATA', status: 'GRANTED', textVersion: '6' }], response: new Response(null, { status: 200 }) };
+  const current = { data: [{ kind: 'HEALTH_DATA', status: 'GRANTED', textVersion: '7' }], response: new Response(null, { status: 200 }) };
   expect(await loadConsents({ GET: async () => current } as never)).toEqual({ HEALTH_DATA: 'GRANTED' });
 });
 

@@ -145,15 +145,28 @@ class ConsentTests {
     }
 
     @Test
-    void aYesToVersion5OfTheHealthTextStillHoldsForVersion6() throws Exception {
-        // ADR-130: version 6 no longer keeps the foods to avoid; 5 asked for more, so a yes to it stands (keel.consent.covers).
-        // A new yes still names the text shown now.
-        AccountId account = TestSessions.newAccount();
-        insert(account, "HEALTH_DATA", "5", null, null);
+    void aYesToVersions5And6OfTheHealthTextStillHoldsForVersion7() throws Exception {
+        // ADR-130: 6 no longer keeps the foods to avoid; ADR-275: 7 no longer names the photo conclusion and the look. 5 and 6
+        // asked for more, so a yes to either stands (keel.consent.covers).
+        for (String earlier : java.util.List.of("5", "6")) {
+            AccountId account = TestSessions.newAccount();
+            insert(account, "HEALTH_DATA", earlier, null, null);
+            assertThat(gate.granted(account, ConsentKind.HEALTH_DATA)).isTrue();
+        }
+    }
 
+    @Test
+    void aNewYesFromAnAppStillShowingACoveredTextIsTakenAsGivenToThatText() throws Exception {
+        // K1 (ADR-275): a yes to 6 was refused once 6 was not current, so the app in the store (showing 6) could not take a new
+        // person's consent. It is taken now, kept as given to 6, and stands; a text that asked for less (4, 1-draft) still does not.
+        AccountId account = TestSessions.newAccount();
+        MvcTestResult older = put(account, "HEALTH_DATA", Map.of("textVersion", "6"));
+        assertThat(older).hasStatusOk();
+        assertThat(read(older)).containsEntry("status", "GRANTED").containsEntry("textVersion", "6");
         assertThat(gate.granted(account, ConsentKind.HEALTH_DATA)).isTrue();
-        assertThat(put(account, "HEALTH_DATA", Map.of("textVersion", "5"))).hasStatus(400);
-        assertThat(put(account, "HEALTH_DATA", Map.of("textVersion", "6"))).hasStatusOk();
+        assertThat(put(TestSessions.newAccount(), "HEALTH_DATA", Map.of("textVersion", "5"))).hasStatusOk();
+        assertThat(put(TestSessions.newAccount(), "HEALTH_DATA", Map.of("textVersion", "4"))).hasStatus(400);
+        assertThat(put(TestSessions.newAccount(), "HEALTH_DATA", Map.of("textVersion", ConsentTextVersions.HEALTH_DATA))).hasStatusOk();
     }
 
     @Test

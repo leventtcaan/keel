@@ -72,9 +72,10 @@ class ConsentController {
     @Transactional
     Consent grant(AccountId account, @PathVariable String kind, @RequestBody Grant grant) {
         ConsentKind consent = kind(kind);
-        // To the current text; the AI consent names exactly the provider and data the server uses (Apple 5.1.2(i), V2),
-        // the other two name neither.
-        if (!properties.current(consent, grant.textVersion(), grant.provider(), grant.dataTypes())) {
+        // To the current text, or to an earlier one it covers (ADR-275): an app in the store still shows that text, which asked
+        // for more, so its yes is a yes to the current one and is kept as given to the text the person saw. The AI consent names
+        // exactly the provider and data the server uses (Apple 5.1.2(i), V2) and is never covered; the other two name neither.
+        if (!properties.holds(consent, grant.textVersion(), grant.provider(), grant.dataTypes())) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED);
         }
         return Consent.of(consent, Optional.of(events.append(account, consent, ConsentEvents.Action.GRANTED,

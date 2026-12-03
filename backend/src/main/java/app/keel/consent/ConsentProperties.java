@@ -7,8 +7,8 @@ import java.util.Set;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * The version of each consent text the app shows now (K-204). A grant names the version the user saw; only the current
- * one is accepted. The texts are in data/copy/en.json › consent.*; while their version ends in "-draft" they wait for
+ * The version of each consent text the app shows now (K-204). A grant names the version the user saw; the current one is
+ * accepted, and an earlier one the current covers (ADR-275: an app still in the store shows it). The texts are in data/copy/en.json › consent.*; while their version ends in "-draft" they wait for
  * the product owner's approval (ADR-020). `covers` lists, per consent, earlier texts a grant still stands for: texts that
  * asked for more than the current one (the product owner, 29 Nov: Apple Health 2 reads less than 1-draft, so no one is asked again).
  * Never the AI consent: its grant names a provider and data.

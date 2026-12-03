@@ -35,6 +35,13 @@ class ConsentCoversTests {
     }
 
     @Test
+    void theAiConsentIsNeverCoveredEvenIfListed() {
+        ConsentProperties listed = new ConsentProperties(Map.of(ConsentKind.THIRD_PARTY_AI, "2-draft"),
+                Map.of(ConsentKind.THIRD_PARTY_AI, List.of("1-draft")), null);
+        assertThat(listed.holds(ConsentKind.THIRD_PARTY_AI, "1-draft", null, null)).isFalse();
+    }
+
+    @Test
     void noCoversMeansOnlyTheCurrentText() {
         ConsentProperties none = new ConsentProperties(Map.of(ConsentKind.APPLE_HEALTH, "2"), null, null);
         assertThat(none.holds(ConsentKind.APPLE_HEALTH, "1-draft", null, null)).isFalse();
