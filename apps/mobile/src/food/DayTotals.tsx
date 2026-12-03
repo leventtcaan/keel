@@ -126,10 +126,7 @@ export function DayTotals({ budget, targets, summary, hint, proteinTargetG = nul
   // What was eaten, under the bar (K-1412); nothing eaten yet, no "Eaten 0": the number left is the target itself (ADR-270).
   const kcalEaten = target === undefined || target <= 0 || eatenKcal <= 0 ? null : <EatenLine testID="kcal-eaten" value={eatenKcal} unit={unit} />;
   // The targets in force, once, and the one way to change them (ADR-270): Daily targets, opened on Calories (K-1412).
-  const targetsLine =
-    proteinTarget === null ? null : (
-      <TargetsLine kcal={target !== undefined && target > 0 ? target : null} proteinG={proteinTarget} open="calories" />
-    );
+  const targetsLine = <TargetsLine kcal={target ?? null} proteinG={proteinTarget} open="calories" />;
   const rangeLines =
     eaten === undefined
       ? t('food.totals.nothing')

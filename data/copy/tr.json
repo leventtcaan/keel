@@ -365,7 +365,7 @@
     "unread": "Hedeflerin okunamadı. Birazdan yeniden dene."
   },
   "thisWeek": {
-    "targets": {"label": "Hedefler", "values": "{kcal} kcal · {protein} g · {steps} adım", "valuesNoSteps": "{kcal} kcal · {protein} g", "valuesProtein": "{protein} g", "valuesNoKcal": "{protein} g · {steps} adım", "edit": "Düzenle", "editLabel": "Günlük hedeflerini düzenle"},
+    "targets": {"label": "Hedefler", "kcal": "{kcal} kcal", "protein": "{protein} g", "steps": "{steps} adım", "join": " · ", "edit": "Düzenle", "editLabel": "Günlük hedeflerini düzenle"},
     "settings": "Ayarlar",
     "week": "{week}. hafta",
     "onTrack": "{onTrack}/{counted} hafta hedefte",

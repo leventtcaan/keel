@@ -44,7 +44,7 @@ test('one simple card (ADR-270): what is left and what was eaten, the target nev
   const g = t('food.totals.gramsShort');
   expect(screen.getByTestId('protein-eaten')).toHaveTextContent(t('food.eatenLine.text', { value: '70', unit: g }));
   expect(screen.queryByText(t('food.totals.ofTarget', { eaten: 70, target: 160, unit: g }))).toBeNull();
-  expect(screen.getByText(t('thisWeek.targets.valuesNoSteps', { kcal: '2,300', protein: '160' }))).toBeOnTheScreen();
+  expect(screen.getByText('2,300 kcal · 160 g')).toBeOnTheScreen();
   expect(screen.getAllByRole('button', { name: t('thisWeek.targets.editLabel') })).toHaveLength(1);
 });
 

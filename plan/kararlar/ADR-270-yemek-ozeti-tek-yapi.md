@@ -36,6 +36,15 @@ dibine inmesi gerekir (Targets satırı); yenen ile kalan yan yana toplanmalı.
 kalori satırında hedef düğmesi yok; adımsız Targets satırı), `food-screen.test.tsx` (hiç yenmediyse "Eaten 0" ve "0 / 140 g" yok). Simülatör
 kareleri `1.0.2/aciklar/1-yemek/`.
 
+## Codex incelemesinden (#1170)
+Doğrulandı ve uygulandı: (P1) büyük yazı testi üç "yenen / hedef" bekliyordu, artık iki makro + proteinin yenen satırı, bölünmez boşluk denetimi
+aynen; (P2) Targets okunamayınca Bu hafta'da satır adım hedefini bekliyordu: satır bilinen her hedefle çıkar, kalori bütçenin kendi hedefinden;
+(P2) ekran okuyucu ipuçları kapalıyken sayılar duyulmuyordu: sayılar düğmenin değeri (`accessibilityValue`); (P3) protein hedefi 0 olan
+bütçede kalori hedefi ve kapısı kayboluyordu: satır yalnız bilinen parçaları yazar ("2,350 kcal"), hiçbiri yoksa yok. Satır artık parçalardan
+kurulur (`thisWeek.targets.kcal/protein/steps/join`), sabit kombinasyon anahtarları kalktı.
+
 ## K1 notu (toplu onay, 3 Ara)
-Beklentisi değişen: `daily-targets.test.tsx` (K-1412 bloğu: ✎ hedef düğmesi yerine Targets satırı; aynı hedefe, aynı sayfaya), `food-screen.test.tsx`
-("88 / 140 g", "0 / 140 g" yerine kalan ve yenen). Gevşeyen yok: her test eskisinden fazla şey bakar (tek kapı, tekrar yok).
+Beklentisi değişen: `daily-targets.test.tsx` (K-1412 bloğu: ✎ hedef düğmesi yerine Targets satırı; aynı hedefe, aynı sayfaya; satır metni
+anahtar yerine yazılı dize), `food-screen.test.tsx` ve `food-day-navigator.test.tsx` ("88 / 140 g", "0 / 140 g", "45 / 150 g" yerine kalan ve
+yenen), `food-large-text.test.tsx` (3 → 2 makro + proteinin yenen satırı, bölünmez boşluk). Gevşeyen yok: her test eskisinden fazla şey bakar
+(tek kapı, tekrar yok, sesli değer).

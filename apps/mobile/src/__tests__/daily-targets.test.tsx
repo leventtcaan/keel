@@ -206,7 +206,7 @@ describe('the Targets line on This week', () => {
         <TargetsLine kcal={2350} proteinG={150} steps={8000} />
       </ThemeProvider>,
     );
-    expect(screen.getByText(t('thisWeek.targets.values', { kcal: '2,350', protein: '150', steps: '8,000' }))).toBeTruthy();
+    expect(screen.getByText('2,350 kcal · 150 g · 8,000 steps')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: t('thisWeek.targets.editLabel') }));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/settings-detail', params: { part: 'targets' } });
   });
@@ -217,7 +217,7 @@ describe('the Targets line on This week', () => {
         <TargetsLine kcal={null} proteinG={150} steps={7000} />
       </ThemeProvider>,
     );
-    expect(screen.getByText(t('thisWeek.targets.valuesNoKcal', { protein: '150', steps: '7,000' }))).toBeTruthy();
+    expect(screen.getByText('150 g · 7,000 steps')).toBeTruthy();
   });
 
   test('without steps (the Food page): the food targets alone; protein alone before a calorie target (ADR-270)', async () => {
@@ -227,8 +227,32 @@ describe('the Targets line on This week', () => {
         <TargetsLine kcal={null} proteinG={140} />
       </ThemeProvider>,
     );
-    expect(screen.getByText(t('thisWeek.targets.valuesNoSteps', { kcal: '2,350', protein: '150' }))).toBeTruthy();
-    expect(screen.getByText(t('thisWeek.targets.valuesProtein', { protein: '140' }))).toBeTruthy();
+    expect(screen.getByText('2,350 kcal · 150 g')).toBeTruthy();
+    expect(screen.getByText('140 g')).toBeTruthy();
+  });
+
+  test('a calorie target alone, and nothing known: the one known, or no line (review: the way never hangs on another number)', async () => {
+    await render(
+      <ThemeProvider>
+        <TargetsLine kcal={2350} proteinG={null} />
+      </ThemeProvider>,
+    );
+    expect(screen.getByText('2,350 kcal')).toBeTruthy();
+    await render(
+      <ThemeProvider>
+        <TargetsLine kcal={null} proteinG={null} />
+      </ThemeProvider>,
+    );
+    expect(screen.queryByTestId('targets-line')).toBeNull();
+  });
+
+  test('the numbers are the button\'s value: a screen reader with hints off still hears them', async () => {
+    await render(
+      <ThemeProvider>
+        <TargetsLine kcal={2350} proteinG={150} steps={8000} />
+      </ThemeProvider>,
+    );
+    expect(screen.getByRole('button', { name: t('thisWeek.targets.editLabel') }).props.accessibilityValue).toEqual({ text: '2,350 kcal · 150 g · 8,000 steps' });
   });
 });
 
@@ -254,7 +278,7 @@ describe('eaten written, the target once, one way to its editor', () => {
     );
     expect(screen.getByTestId('kcal-eaten')).toHaveTextContent(t('food.eatenLine.text', { value: '1,240', unit: kcal }));
     expect(screen.getByTestId('protein-eaten')).toHaveTextContent(t('food.eatenLine.text', { value: '65', unit: 'g' }));
-    expect(screen.getByText(t('thisWeek.targets.valuesNoSteps', { kcal: '2,700', protein: '150' }))).toBeTruthy();
+    expect(screen.getByText('2,700 kcal · 150 g')).toBeTruthy();
     // One way to change a target on the card: the Targets line, never a second button.
     expect(screen.getAllByRole('button', { name: t('thisWeek.targets.editLabel') })).toHaveLength(1);
     expect(screen.queryByText(/2,700 kcal$/)).toBeNull();
