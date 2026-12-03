@@ -165,7 +165,7 @@ export default function TodayScreen() {
       );
     guideLines = { workout: workoutLine(card, read?.program ?? null, today) };
     // Today's numbers right under the hero (K-1206): the food line with "Log", protein, steps and the weight trend are on the first screen.
-    const numbers = <TodayBlock budget={data.budget} targets={data.targets} starting={data.starting} stepsToday={data.stepsToday} weight={data.weight} walk={data.walk} units={units} weighInsInHero={counterInHero} stepsCall={<StepsCall onCounted={reload} />} />;
+    const numbers = <TodayBlock budget={data.budget} targets={data.targets} starting={data.starting} stepsToday={data.stepsToday} weight={data.weight} walk={data.walk} units={units} weighInsInHero={counterInHero} stepsCall={<StepsCall key={data.readAt?.getTime() ?? 0} onCounted={reload} />} />;
     const opened = openDay === null ? null : stripDays(monday, today, sessions, trainedDays(data.week?.workouts), loggedDays(data.week?.weighIns)).find((d) => d.date === openDay);
     if (opened !== undefined && opened !== null)
       daySheet = (

@@ -4,22 +4,15 @@
  * read again on return. Nothing without the health data consent, nothing where neither source can be, never asked by itself.
  */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { AppState, Linking } from 'react-native';
+import { Linking } from 'react-native';
 
 import { t } from '@/copy';
-import { createHealthAsk } from '@/health/justInTime';
 import { motionAccessFor, type PedometerModule } from '@/health/phoneSteps';
 import { stepsWay } from '@/health/stepsAccess';
 import { ThemeProvider } from '@/theme/theme';
 import { StepsCall } from '@/today/StepsCall';
 import { TodayBlock } from '@/today/TodayBlock';
 
-const kept = new Map<string, string>();
-const kv = {
-  getItemAsync: async (key: string) => kept.get(key) ?? null,
-  setItemAsync: async (key: string, value: string) => void kept.set(key, value),
-  removeItemAsync: async (key: string) => void kept.delete(key),
-};
 let mockAvailable = true;
 let mockGranted: Record<string, boolean> = {};
 let mockMotion: 'unavailable' | 'undetermined' | 'granted' | 'denied' = 'undetermined';
@@ -39,17 +32,17 @@ const mockServices = {
       mockGranted[kind] = true;
     }),
   },
-  healthAsk: createHealthAsk({ kv }),
   motion: { state: jest.fn(async () => mockMotion), ask: mockAsk },
   report: jest.fn(),
 };
 jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices }));
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ router: { push: (to: unknown) => mockPush(to), navigate: () => {} } }));
 
 const openSettings = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined);
 
 beforeEach(() => {
   jest.clearAllMocks();
-  kept.clear();
   mockAvailable = true;
   mockGranted = { HEALTH_DATA: true };
   mockMotion = 'undetermined';
@@ -120,14 +113,13 @@ describe('the counter permission is read and asked, never asked by a read', () =
 });
 
 describe('the line under "Not counted"', () => {
-  test('Apple Health: why, Continue; Continue is Apple sheet then the consent, and the steps are read again', async () => {
-    const onCounted = await show();
+  test('Apple Health: why, Continue; Continue opens its consent page (steps and weight, the text agreed to), nothing recorded here', async () => {
+    await show();
     expect(screen.getByText(t('thisWeek.stepsCall.health'))).toBeOnTheScreen();
-    expect(mockRequestRead).not.toHaveBeenCalled(); // never asked by itself
     await act(async () => fireEvent.press(screen.getByRole('button', { name: t('thisWeek.stepsCall.continue') })));
-    expect(mockRequestRead).toHaveBeenCalledTimes(1);
-    expect(mockServices.consents.remember).toHaveBeenCalledWith('APPLE_HEALTH', 'GRANTED');
-    expect(onCounted).toHaveBeenCalledTimes(1);
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/settings-detail', params: { part: 'apple' } });
+    expect(mockRequestRead).not.toHaveBeenCalled();
+    expect(mockServices.consents.remember).not.toHaveBeenCalled();
   });
 
   test('the iPhone counter: Continue asks Motion & Fitness; allowed, the steps are read again and the line goes', async () => {
@@ -141,23 +133,22 @@ describe('the line under "Not counted"', () => {
     expect(screen.queryByTestId('steps-call')).toBeNull();
   });
 
-  test('refused: one tap to iOS Settings; back on, the steps are read again', async () => {
+  test('refused: one tap to iOS Settings; mounted again with the next read of the week, the way is read again', async () => {
     mockGranted = { HEALTH_DATA: true, APPLE_HEALTH: true };
     mockMotion = 'denied';
-    const listeners: ((state: string) => void)[] = [];
-    const spy = jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
-      listeners.push(listener as (state: string) => void);
-      return { remove: jest.fn() } as never;
-    });
-    const onCounted = await show();
+    await show();
     expect(screen.getByText(t('thisWeek.stepsCall.motionOff'))).toBeOnTheScreen();
     await act(async () => fireEvent.press(screen.getByRole('button', { name: t('thisWeek.stepsCall.settings') })));
     expect(openSettings).toHaveBeenCalledTimes(1);
+    // Back from iOS Settings the screen reads the week once (its own focus read) and mounts the call afresh: now allowed, no line.
     mockMotion = 'granted';
-    await act(async () => listeners.forEach((listener) => listener('active')));
-    expect(onCounted).toHaveBeenCalledTimes(1);
+    await render(
+      <ThemeProvider scheme="light">
+        <StepsCall key="after" onCounted={jest.fn()} />
+      </ThemeProvider>,
+    );
+    await act(async () => {});
     expect(screen.queryByTestId('steps-call')).toBeNull();
-    spy.mockRestore();
   });
 
   test('nothing to offer: nothing drawn', async () => {

@@ -29,12 +29,14 @@ const defaultLoad = (): PedometerModule => {
   return (require('expo-sensors') as { Pedometer: PedometerModule }).Pedometer;
 };
 
-/** The pedometer when it may be read now (there, there is one, motion allowed; asked once), else null. */
+/**
+ * The pedometer when it may be read now (there, there is one, motion allowed), else null. A read never asks (ADR-271): iOS's sheet
+ * comes only from the steps call on This week, after its reason, where the person taps Continue.
+ */
 async function readable(load: () => PedometerModule): Promise<PedometerModule | null> {
   const pedometer = load();
   if (!(await pedometer.isAvailableAsync())) return null;
-  let permission = await pedometer.getPermissionsAsync();
-  if (permission.status === 'undetermined') permission = await pedometer.requestPermissionsAsync();
+  const permission = await pedometer.getPermissionsAsync();
   return permission.granted ? pedometer : null;
 }
 
