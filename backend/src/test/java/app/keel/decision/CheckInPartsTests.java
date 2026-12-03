@@ -99,6 +99,22 @@ class CheckInPartsTests {
     }
 
     @Test
+    void aRetiredRecoveryAnswerIsAcceptedAndChangesNothing() {
+        // ADR-024: a client on the old contract may still send it; the check-in is not refused and the engine does not read it.
+        Answers.Read read = Answers.read(List.of(
+                new Answers.Answer(Answers.Kind.TRAINING, null, "STABLE", null),
+                new Answers.Answer(Answers.Kind.RECOVERY, null, "POOR", null)), Sex.MALE);
+
+        assertThat(read.checkIn()).isEqualTo(Answers.read(List.of(new Answers.Answer(Answers.Kind.TRAINING, null, "STABLE", null)), Sex.MALE).checkIn());
+        assertThat(read.checkIn().recovery()).isEqualTo(CheckIn.Recovery.UNKNOWN);
+        assertThatIllegalArgumentException().isThrownBy(() -> Answers.read(List.of(new Answers.Answer(Answers.Kind.RECOVERY, null, "UNKNOWN", null)), Sex.MALE));
+        assertThat(CheckInQuestions.answerable(Answers.Kind.RECOVERY)).isTrue();
+        assertThat(CheckInQuestions.needed(checkIn -> new Decision(new Action.NoDecisionYet(), List.of(new Reason(new RuleId("check_in_needed_training"),
+                new Source("arastirma/03-guray-karar-omurgasi.md#2.4", SourceTag.EXPERIENCE))), Confidence.MEDIUM, LocalDate.of(2026, 10, 12),
+                new CopyKey("decision.no_decision_yet.check_in_needed_training")), CheckIn.NONE, 5)).doesNotContain(Answers.Kind.RECOVERY);
+    }
+
+    @Test
     void anActionsDataIsWrittenPlainly() {
         assertThat(DecisionJson.of(decision(new Action.Deload(new BigDecimal("0.50")))).get("action"))
                 .isEqualTo(Map.of("type", "DELOAD", "setsFactor", new BigDecimal("0.5")));
@@ -110,10 +126,9 @@ class CheckInPartsTests {
     void answersBecomeTheEnginesCheckIn() {
         Answers.Read read = Answers.read(List.of(
                 new Answers.Answer(Answers.Kind.TRAINING, null, "STABLE", null),
-                new Answers.Answer(Answers.Kind.RECOVERY, null, "POOR", null),
                 new Answers.Answer(Answers.Kind.APPETITE, null, "GONE", null)), Sex.MALE);
 
-        assertThat(read.checkIn()).isEqualTo(new CheckIn(CheckIn.Training.STABLE, CheckIn.Recovery.POOR,
+        assertThat(read.checkIn()).isEqualTo(new CheckIn(CheckIn.Training.STABLE, CheckIn.Recovery.UNKNOWN,
                 CheckIn.Waist.UNKNOWN, java.util.Optional.empty(), CheckIn.Appetite.GONE));
         assertThat(read.menstrualLossReported()).isFalse();
         assertThat(Answers.read(List.of(), Sex.MALE).checkIn()).as("nothing answered: all unknown, the engine asks").isEqualTo(CheckIn.NONE);

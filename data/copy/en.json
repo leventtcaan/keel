@@ -2147,7 +2147,6 @@
       "cardio_cut_dose": "While losing fat, a short cardio session follows your training days, so the week burns a little more without taking from your lifting.",
       "cardio_off_day_low_intensity": "With few training days, the extra cardio goes on a rest day at an easy pace, so the day still lets you recover.",
       "check_in_needed_adherence": "Before a new plan, the coach needs to know how much of this one happened.",
-      "check_in_needed_recovery": "Before going further, the coach checks how you're sleeping and recovering.",
       "check_in_needed_training": "Before food changes, the coach checks that your lifts are holding up.",
       "closer_to_failure": "Work sets count most when they end close to failure; sets left far from it get a nudge closer.",
       "cut_step": "Calories change by one clear step: big enough to show on the scale, small enough to keep up.",
@@ -2228,7 +2227,6 @@
       "cardio_cut_dose": "While losing fat, short cardio follows training days.",
       "cardio_off_day_low_intensity": "Extra cardio goes on a rest day, easy pace.",
       "check_in_needed_adherence": "First, how much of the plan happened.",
-      "check_in_needed_recovery": "First, how you're sleeping and recovering.",
       "check_in_needed_training": "First, whether your lifts are holding up.",
       "closer_to_failure": "Work sets count most near failure.",
       "cut_step": "{kcal} kcal a day less.",
@@ -4504,7 +4502,6 @@
     },
     "question": {
       "training": "How did training go this week?",
-      "recovery": "How are you recovering between sessions?",
       "cycle_stopped": "Has your period stopped in recent months?",
       "appetite": "How's your appetite lately?",
       "state_still": "Is what you told us about still going on?",
@@ -4512,7 +4509,6 @@
     },
     "reason": {
       "training": "It decides what changes: food or training.",
-      "recovery": "It decides whether food or rest changes next.",
       "cycle_stopped": "A missed period is the clearest sign your plan is too low. Your answer isn't saved; a change to your plan is.",
       "appetite": "After a long bulk, forcing food down is a sign the bulk has stopped paying off.",
       "state_still": "Your weeks have been paused for a while. If it's over, your weekly calls start again; if not, they stay paused. Either is fine.",
@@ -4524,10 +4520,6 @@
         "stable": "About the same",
         "declining": "Getting weaker",
         "not_trained": "Haven't trained"
-      },
-      "recovery": {
-        "good": "Recovering well",
-        "poor": "Still tired, sore or sleeping badly"
       },
       "cycle_stopped": {
         "yes": "Yes",

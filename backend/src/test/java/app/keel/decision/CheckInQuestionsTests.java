@@ -51,16 +51,13 @@ class CheckInQuestionsTests {
     private static final LocalDate MONDAY = LocalDate.of(2026, 10, 12);
     private static final Source DAYS = new Source("arastirma/ham/guray/G6-eski-arsiv.md#K-36", SourceTag.EXPERIENCE);
 
-    // "I could do more" adds the day whatever else is answered; otherwise training, then recovery, as the spine asks them.
+    // "I could do more" adds the day whatever else is answered; otherwise training, as the spine asks it.
     private static final Function<CheckIn, Decision> SPINE_AND_FEEL = checkIn -> {
         if (checkIn.week1Feel() == CheckIn.Week1Feel.COULD_DO_MORE) {
             return call(new Action.AddTrainingDay(4, 4), "first_week_add_day");
         }
         if (checkIn.training() == CheckIn.Training.UNKNOWN) {
             return call(new Action.NoDecisionYet(), "check_in_needed_training");
-        }
-        if (checkIn.recovery() == CheckIn.Recovery.UNKNOWN) {
-            return call(new Action.NoDecisionYet(), "check_in_needed_recovery");
         }
         return call(new Action.Continue(), "first_week_on_track");
     };
@@ -72,11 +69,10 @@ class CheckInQuestionsTests {
         Function<CheckIn, Decision> spine = checkIn -> switch (checkIn.training()) {
             case UNKNOWN -> call(new Action.NoDecisionYet(), "check_in_needed_training");
             case NOT_TRAINED -> call(new Action.NoDecisionYet(), "no_training_this_week");
-            default -> checkIn.recovery() == CheckIn.Recovery.UNKNOWN ? call(new Action.NoDecisionYet(), "check_in_needed_recovery")
-                    : call(new Action.Continue(), "toward_goal");
+            default -> call(new Action.Continue(), "toward_goal");
         };
 
-        assertThat(CheckInQuestions.needed(spine, CheckIn.NONE, 5)).containsExactly(Answers.Kind.TRAINING, Answers.Kind.RECOVERY);
+        assertThat(CheckInQuestions.needed(spine, CheckIn.NONE, 5)).containsExactly(Answers.Kind.TRAINING);
         assertThat(CheckInQuestions.needed(spine, CheckIn.NONE.withTraining(CheckIn.Training.NOT_TRAINED), 5)).isEmpty();
         assertThat(CheckInQuestions.describe(Answers.Kind.TRAINING).choices()).containsExactly("IMPROVING", "STABLE", "DECLINING", "NOT_TRAINED");
         assertThat(CheckInQuestions.answerable(Answers.Kind.TRAINING)).isTrue();
@@ -84,49 +80,46 @@ class CheckInQuestionsTests {
 
     @Test
     void aSufficientSetLogTakesTheTrainingQuestionOutAndAThinOneLeavesIt() {
-        // K-1218, ADR-091 #4: where the log reads, training is what the data says, so the engine does not wait for the answer; the
-        // recovery question is still asked (the log never says it is good). A log that cannot read changes nothing.
+        // K-1218, ADR-091 #4: where the log reads, training is what the data says, so the engine does not wait for the answer.
+        // A log that cannot read changes nothing.
         Function<CheckIn, Decision> spine = checkIn -> checkIn.training() == CheckIn.Training.UNKNOWN
                 ? call(new Action.NoDecisionYet(), "check_in_needed_training")
-                : checkIn.recovery() == CheckIn.Recovery.UNKNOWN ? call(new Action.NoDecisionYet(), "check_in_needed_recovery")
-                        : call(new Action.Continue(), "toward_goal");
+                : call(new Action.Continue(), "toward_goal");
         CheckIn withLog = app.keel.engine.TrainingTrend.withLog(CheckIn.NONE,
                 new app.keel.engine.TrainingTrend.Reading(CheckIn.Training.IMPROVING, CheckIn.Recovery.UNKNOWN));
         CheckIn thin = app.keel.engine.TrainingTrend.withLog(CheckIn.NONE, app.keel.engine.TrainingTrend.Reading.UNKNOWN);
 
-        assertThat(CheckInQuestions.needed(spine, withLog, 5)).containsExactly(Answers.Kind.RECOVERY);
-        assertThat(CheckInQuestions.needed(spine, thin, 5)).containsExactly(Answers.Kind.TRAINING, Answers.Kind.RECOVERY);
+        assertThat(CheckInQuestions.needed(spine, withLog, 5)).isEmpty();
+        assertThat(CheckInQuestions.needed(spine, thin, 5)).containsExactly(Answers.Kind.TRAINING);
     }
 
     @Test
-    void recoveryIsOnlyAfterTheTrainingChoicesThatLeaveItNeeded() {
-        // K-1031 review: after "Haven't trained" or "Getting weaker" the engine does not read recovery, so the question says it is
-        // only for the other answers (U1: the phone reads this, it does not know the tree).
+    void aQuestionIsOnlyAfterTheTrainingChoicesThatLeaveItNeeded() {
+        // K-1031 review: after "Haven't trained" or "Getting weaker" the engine does not read the later question, so it says it is
+        // only for the other answers (U1: the phone reads this, it does not know the tree). The later question is the appetite.
         Function<CheckIn, Decision> spine = checkIn -> switch (checkIn.training()) {
             case UNKNOWN -> call(new Action.NoDecisionYet(), "check_in_needed_training");
             case NOT_TRAINED -> call(new Action.NoDecisionYet(), "no_training_this_week");
             case DECLINING -> call(new Action.FixTraining(), "performance_red_flag");
-            default -> checkIn.recovery() == CheckIn.Recovery.UNKNOWN ? call(new Action.NoDecisionYet(), "check_in_needed_recovery")
+            default -> checkIn.appetite() == CheckIn.Appetite.GONE ? call(new Action.MiniCut(4, 6), "appetite_gone")
                     : call(new Action.Continue(), "toward_goal");
         };
-        List<Answers.Kind> asked = CheckInQuestions.needed(spine, CheckIn.NONE, 5);
+        List<Answers.Kind> asked = List.of(Answers.Kind.TRAINING, Answers.Kind.APPETITE);
 
-        assertThat(asked).containsExactly(Answers.Kind.TRAINING, Answers.Kind.RECOVERY);
-        assertThat(CheckInQuestions.onlyAfter(spine, CheckIn.NONE, asked, 5)).containsOnlyKeys(Answers.Kind.RECOVERY)
-                .containsEntry(Answers.Kind.RECOVERY, new CheckInQuestions.OnlyAfter(Answers.Kind.TRAINING, List.of("IMPROVING", "STABLE")));
+        assertThat(CheckInQuestions.onlyAfter(spine, CheckIn.NONE, asked, 5)).containsOnlyKeys(Answers.Kind.APPETITE)
+                .containsEntry(Answers.Kind.APPETITE, new CheckInQuestions.OnlyAfter(Answers.Kind.TRAINING, List.of("IMPROVING", "STABLE")));
     }
 
     @Test
     void aQuestionEveryAnswerLeavesNeededCarriesNoCondition() {
-        Function<CheckIn, Decision> everyAnswerAsksRecovery = checkIn -> checkIn.training() == CheckIn.Training.UNKNOWN
+        Function<CheckIn, Decision> everyAnswerAsksAppetite = checkIn -> checkIn.training() == CheckIn.Training.UNKNOWN
                 ? call(new Action.NoDecisionYet(), "check_in_needed_training")
-                : checkIn.recovery() == CheckIn.Recovery.UNKNOWN ? call(new Action.NoDecisionYet(), "check_in_needed_recovery")
+                : checkIn.appetite() == CheckIn.Appetite.GONE ? call(new Action.MiniCut(4, 6), "appetite_gone")
                         : call(new Action.Continue(), "toward_goal");
-        List<Answers.Kind> asked = CheckInQuestions.needed(everyAnswerAsksRecovery, CheckIn.NONE, 5);
+        List<Answers.Kind> asked = List.of(Answers.Kind.TRAINING, Answers.Kind.APPETITE);
 
-        assertThat(asked).containsExactly(Answers.Kind.TRAINING, Answers.Kind.RECOVERY);
-        assertThat(CheckInQuestions.onlyAfter(everyAnswerAsksRecovery, CheckIn.NONE, asked, 5)).isEmpty();
-        assertThat(CheckInQuestions.describe(Answers.Kind.RECOVERY).onlyAfter()).isNull();
+        assertThat(CheckInQuestions.onlyAfter(everyAnswerAsksAppetite, CheckIn.NONE, asked, 5)).isEmpty();
+        assertThat(CheckInQuestions.describe(Answers.Kind.APPETITE).onlyAfter()).isNull();
     }
 
     @Test
@@ -141,12 +134,12 @@ class CheckInQuestionsTests {
 
     @Test
     void theFeelCountsAgainstTheBudget() {
-        CheckIn trained = CheckIn.NONE.withTraining(CheckIn.Training.STABLE).withRecovery(CheckIn.Recovery.GOOD);
+        CheckIn trained = CheckIn.NONE.withTraining(CheckIn.Training.STABLE);
 
-        assertThat(CheckInQuestions.needed(SPINE_AND_FEEL, CheckIn.NONE, 2)).as("the budget is full")
-                .containsExactly(Answers.Kind.TRAINING, Answers.Kind.RECOVERY);
+        assertThat(CheckInQuestions.needed(SPINE_AND_FEEL, CheckIn.NONE, 1)).as("the budget is full")
+                .containsExactly(Answers.Kind.TRAINING);
         assertThat(CheckInQuestions.needed(SPINE_AND_FEEL, CheckIn.NONE, 3))
-                .containsExactly(Answers.Kind.TRAINING, Answers.Kind.RECOVERY, Answers.Kind.WEEK1_FEEL);
+                .containsExactly(Answers.Kind.TRAINING, Answers.Kind.WEEK1_FEEL);
         assertThat(CheckInQuestions.needed(SPINE_AND_FEEL, trained, 2)).containsExactly(Answers.Kind.WEEK1_FEEL);
     }
 

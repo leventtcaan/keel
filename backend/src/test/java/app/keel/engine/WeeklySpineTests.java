@@ -440,7 +440,7 @@ class WeeklySpineTests {
         for (String key : List.of("decision.continue.toward_goal", "decision.fix_training.performance_red_flag",
                 "decision.fix_adherence.adherence_low", "decision.fix_adherence.adherence_partial",
                 "decision.no_decision_yet.wait_one_more_week", "decision.no_decision_yet.check_in_needed_training",
-                "decision.no_decision_yet.check_in_needed_recovery", "decision.no_decision_yet.check_in_needed_adherence",
+                "decision.no_decision_yet.check_in_needed_adherence",
                 "decision.no_decision_yet.no_training_this_week")) {
             assertThat(EngineFixtures.copyGroup(new CopyKey(key))).as(key)
                     .hasEntrySatisfying("title", title -> assertThat(title).isInstanceOf(String.class))

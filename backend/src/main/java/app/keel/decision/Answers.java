@@ -9,7 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The check-in answers as the engine reads them (K-212): choices for training, recovery, appetite and how the
+ * The check-in answers as the engine reads them (K-212): choices for training, appetite and how the
  * first week felt (ADR-077 #4).
  * Anything not answered stays UNKNOWN and the engine asks instead of guessing (U3). The scales and the waist are read with
  * the questions that ask them (K-213). The cycle question is a woman's (V4, K-222): taken from anyone it stopped a man's
@@ -17,7 +17,7 @@ import java.util.Set;
  */
 final class Answers {
 
-    /** Contract QuestionKind. */
+    /** Contract QuestionKind. RECOVERY is retired: never asked, its answer is accepted and ignored (ADR-024, K-1475). */
     enum Kind { TRAINING, RECOVERY, SLEEP_QUALITY, ENERGY, WAIST, APPETITE, CYCLE_STOPPED, STATE_STILL, WEEK1_FEEL }
 
     /** Contract Answer: exactly the field its question's format names is set. */
@@ -43,7 +43,6 @@ final class Answers {
     /** IllegalArgumentException for an answer the engine cannot read: a choice it does not have, a kind twice, the wrong field. */
     static Read read(List<Answer> answers, Sex sex) {
         CheckIn.Training training = CheckIn.Training.UNKNOWN;
-        CheckIn.Recovery recovery = CheckIn.Recovery.UNKNOWN;
         CheckIn.Appetite appetite = CheckIn.Appetite.UNKNOWN;
         CheckIn.Week1Feel week1Feel = CheckIn.Week1Feel.UNKNOWN;
         boolean cycleStopped = false;
@@ -57,7 +56,7 @@ final class Answers {
             require(answer.choice() != null && answer.scale() == null && answer.cm() == null, answer.kind() + " is a choice");
             switch (answer.kind()) {
                 case TRAINING -> training = choice(CheckIn.Training.class, answer.choice());
-                case RECOVERY -> recovery = choice(CheckIn.Recovery.class, answer.choice());
+                case RECOVERY -> choice(CheckIn.Recovery.class, answer.choice()); // retired question: a valid answer, read into nothing
                 case APPETITE -> appetite = choice(CheckIn.Appetite.class, answer.choice());
                 case WEEK1_FEEL -> week1Feel = choice(CheckIn.Week1Feel.class, answer.choice());
                 case CYCLE_STOPPED -> {
@@ -73,7 +72,7 @@ final class Answers {
                 default -> throw new IllegalStateException("unreachable: " + answer.kind());
             }
         }
-        return new Read(new CheckIn(training, recovery, CheckIn.Waist.UNKNOWN, Optional.empty(), appetite, week1Feel), cycleStopped, cycleResolved,
+        return new Read(new CheckIn(training, CheckIn.Recovery.UNKNOWN, CheckIn.Waist.UNKNOWN, Optional.empty(), appetite, week1Feel), cycleStopped, cycleResolved,
                 stateOver, stillSo);
     }
 

@@ -45,7 +45,6 @@ public final class WeeklySpine {
     static final RuleId PERFORMANCE_RED_FLAG = new RuleId("performance_red_flag");
     static final RuleId NO_TRAINING_THIS_WEEK = new RuleId("no_training_this_week");
     static final RuleId CHECK_IN_NEEDED_TRAINING = new RuleId("check_in_needed_training");
-    static final RuleId CHECK_IN_NEEDED_RECOVERY = new RuleId("check_in_needed_recovery");
     static final RuleId CHECK_IN_NEEDED_ADHERENCE = new RuleId("check_in_needed_adherence");
 
     private static final Source TREE = new Source("arastirma/03-guray-karar-omurgasi.md#2.4", SourceTag.EXPERIENCE);
@@ -305,7 +304,7 @@ public final class WeeklySpine {
     }
 
     /** A check-in answer the spine can be missing; adherence is not one — it is counted from the logs (ADR-020 L-6). */
-    public enum Missing { TRAINING, RECOVERY }
+    public enum Missing { TRAINING }
 
     /** The answer this decision waits for, if it is a "not yet: tell me …" (K-213 asks exactly that). */
     public static java.util.Optional<Missing> missingAnswer(Decision decision) {
@@ -313,10 +312,7 @@ public final class WeeklySpine {
             return java.util.Optional.empty();
         }
         RuleId rule = decision.reasons().getFirst().rule();
-        if (rule.equals(CHECK_IN_NEEDED_TRAINING)) {
-            return java.util.Optional.of(Missing.TRAINING);
-        }
-        return rule.equals(CHECK_IN_NEEDED_RECOVERY) ? java.util.Optional.of(Missing.RECOVERY) : java.util.Optional.empty();
+        return rule.equals(CHECK_IN_NEEDED_TRAINING) ? java.util.Optional.of(Missing.TRAINING) : java.util.Optional.empty();
     }
 
     /** No decision yet, naming the missing answer so the app can ask exactly that (U2, U3). */

@@ -6,13 +6,12 @@ import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** The spine names the answer it waits for (K-213): training or recovery; nothing else is a question. */
+/** The spine names the answer it waits for (K-213): training; nothing else is a question. */
 class MissingAnswerTests {
 
     @Test
     void theSpinesCheckInNeedsAreItsQuestions() {
         assertThat(WeeklySpine.missingAnswer(waiting(WeeklySpine.CHECK_IN_NEEDED_TRAINING))).contains(WeeklySpine.Missing.TRAINING);
-        assertThat(WeeklySpine.missingAnswer(waiting(WeeklySpine.CHECK_IN_NEEDED_RECOVERY))).contains(WeeklySpine.Missing.RECOVERY);
     }
 
     @Test

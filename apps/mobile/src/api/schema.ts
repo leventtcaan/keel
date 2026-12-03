@@ -1425,8 +1425,8 @@ export interface paths {
          *     without a profile yet, or answers before the first call's day (K-990) are 409 CONFLICT. A goal of DECIDE_FOR_ME starts where the phase gate puts the fat estimate,
          *     a cut without one. Health data: CONSENT_REQUIRED without the HEALTH_DATA consent, as for every /v1/decisions route.
          *     Taken: TRAINING (IMPROVING, STABLE, DECLINING, or NOT_TRAINED: "Haven't trained", a week without training whether or
-         *     not it was logged, K-1031, ADR-077 Ek 12) and RECOVERY, the questions the engine can wait for — also when the data has changed since they
-         *     were asked, so a question shown is never refused —, APPETITE (NORMAL/GONE: asked on a long bulk when GONE would
+         *     not it was logged, K-1031, ADR-077 Ek 12), the question the engine can wait for — also when the data has changed since it
+         *     was asked, so a question shown is never refused —, APPETITE (NORMAL/GONE: asked on a long bulk when GONE would
          *     change the call, inside the week's budget; a gone appetite is the mini cut's reason) and CYCLE_STOPPED (YES/NO)
          *     from a woman: asked in the low energy band or when the call would wait for it after a hard stop, never kept, a
          *     man's is VALIDATION_FAILED. STATE_STILL (YES/NO, K-516): asked once a state has been declared on a day of each of the
@@ -3686,6 +3686,7 @@ export interface components {
         /**
          * @description What the engine can be missing (its CheckIn) plus the scales the app asks with. Adherence is not asked: it is the
          *     week's consistency, counted from the logs (ADR-020 L-6). WEEK1_FEEL: "How did week 1 feel?" (ADR-077 #4).
+         *     RECOVERY is retired: never asked any more; an answer to it (GOOD or POOR) is accepted and ignored (ADR-024).
          * @enum {string}
          */
         QuestionKind: "TRAINING" | "RECOVERY" | "SLEEP_QUALITY" | "ENERGY" | "WAIST" | "APPETITE" | "CYCLE_STOPPED" | "STATE_STILL" | "WEEK1_FEEL";
@@ -3700,7 +3701,7 @@ export interface components {
             reasonCopyKey: string;
             /**
              * @description The engine reads this question only after an earlier one of the same check-in was answered with one of `choices`
-             *     (K-1031: recovery is not read after "Haven't trained" or "Getting weaker"). The app skips it otherwise: not shown,
+             *     (K-1031: a question the tree reads only after some answers to an earlier one). The app skips it otherwise: not shown,
              *     not required, not sent. Absent when every answer to the earlier question leaves this one needed. The app only
              *     reads this condition; the tree stays on the server (U1).
              */

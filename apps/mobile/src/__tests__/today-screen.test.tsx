@@ -520,7 +520,7 @@ describe("this week's check-in (K-501)", () => {
   const checkIn = (answered: boolean, questions: Schemas['Question'][]) => ok({ weekOf: '2026-09-28', answered, questions });
 
   test('not answered yet: a card that says how much it asks, and opens the check-in', async () => {
-    mockAnswers['/v1/check-ins/current'] = checkIn(false, [question('TRAINING'), question('RECOVERY')]);
+    mockAnswers['/v1/check-ins/current'] = checkIn(false, [question('TRAINING'), question('APPETITE')]);
     await showPart(checkInPart);
     expect(screen.getByText(t('today.checkIn.title'))).toBeOnTheScreen();
     expect(screen.getByText(t('today.checkIn.questions', { count: 2 }))).toBeOnTheScreen();
