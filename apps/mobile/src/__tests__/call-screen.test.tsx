@@ -674,7 +674,7 @@ describe('the way to the coach (ADR-092 #7)', () => {
   });
 });
 
-// K-1217 (#725): under the call, "In practice": up to three ways to the daily places the call changed (calories to the food
+// K-1217 (#725): under the call, "Go to" (was "In practice", ADR-260 #9): up to three ways to the daily places the call changed (calories to the food
 // page, load and volume to Train, steps to the walk on Home). Only the call's own changes and action decide; the phone chooses nothing.
 describe('this week in practice (K-1217)', () => {
   const calories = { what: 'CALORIES', before: { targetKcal: 2100 }, after: { targetKcal: 1850 } } as Schemas['DecisionChange'];
@@ -690,7 +690,7 @@ describe('this week in practice (K-1217)', () => {
   test('a calorie change: the title and one link, to the food page', async () => {
     mockAnswers['/v1/decisions/current'] = ok(adjust());
     await show();
-    expect(screen.getByText('In practice')).toBeOnTheScreen();
+    expect(screen.getByText('Go to')).toBeOnTheScreen();
     expect(screen.getByText(t('callScreen.practice.food'))).toBeOnTheScreen();
     expect(screen.queryByText(t('callScreen.practice.train'))).toBeNull();
     await fireEvent.press(link(t('callScreen.practice.foodLabel')));
