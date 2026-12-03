@@ -15,7 +15,7 @@ import { apiBaseUrl } from '@/api/config';
 import type { HealthAccess } from '@/health/health';
 import { healthKitAccess, healthKitWrite } from '@/health/healthKit';
 import { syncActivityDays } from '@/health/activitySync';
-import { phoneStepDays, stepsOfToday, syncPhoneStepDays } from '@/health/phoneSteps';
+import { type MotionAccess, motionAccess, phoneStepDays, stepsOfToday, syncPhoneStepDays } from '@/health/phoneSteps';
 import { localDay } from '@/today/today';
 import { restTone } from '@/train/restTone';
 import { bothHealthConsents } from '@/health/consent';
@@ -56,6 +56,8 @@ export type PhoneServices = AppServices & {
   signInWithApple(): Promise<SignInResult>;
   appleAvailable(): Promise<boolean>;
   health: HealthAccess;
+  /** The iPhone's own step counter's permission (Motion & Fitness), read and asked by the steps call (ADR-271). */
+  motion: MotionAccess;
   /**
    * Reads Apple Health with both consents: new scale weigh-ins into the queue (K-402), steps, sleep and active energy to
    * the server (K-404). How many weigh-ins were new, and today's steps as Health counts them.
@@ -162,6 +164,7 @@ async function build(): Promise<PhoneServices> {
       signInWithApple({ apple: AppleAuthentication, nonce: deviceNonce, api: services.api, session: services.session, claimPhotos: services.claimPhotos }),
     appleAvailable: () => AppleAuthentication.isAvailableAsync(),
     health,
+    motion: motionAccess,
     syncHealth: async () => {
       // Both consents, asked once for the two reads (K-402, K-404).
       const both = await bothHealthConsents(services.consents);
