@@ -395,7 +395,9 @@ class CardioLogTests {
     }
 
     @Test
-    void activeEnergyIsAWatchsReadingFromAppleHealthBehindTheHealthDataConsent() throws Exception {
+    void activeEnergyIsAWatchsReadingFromAppleHealthBehindTheHealthDataConsentAndIsNotKept() throws Exception {
+        // K1 (ADR-276, health data text 8): an earlier app still sends the watch's energy. It is still checked and still needs
+        // the health data consent (it reaches the server), but it is not kept: the session is, without it.
         AccountId account = withAProgram("LOSE_FAT", "INACTIVE", MON_WED_FRI);
 
         assertThat(log(account, UUID.randomUUID(), TODAY, "APPLE_HEALTH", 280)).hasStatus(403).bodyJson().extractingPath("$.code")
@@ -405,7 +407,9 @@ class CardioLogTests {
         MvcTestResult measured = log(account, UUID.randomUUID(), TODAY, "APPLE_HEALTH", 280);
 
         assertThat(measured).hasStatus(201);
-        assertThat(map(measured)).containsEntry("activeEnergyKcal", 280).containsEntry("source", "APPLE_HEALTH");
+        assertThat(map(measured)).containsEntry("source", "APPLE_HEALTH").containsEntry("minutes", 30).doesNotContainKey("activeEnergyKcal");
+        assertThat(jdbc.sql("select active_energy_kcal from training.cardio_session where account_id = :a").param("a", account.value())
+                .query((row, n) -> row.getObject("active_energy_kcal", Integer.class)).list()).containsExactly((Integer) null);
     }
 
     @Test

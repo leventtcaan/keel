@@ -59,8 +59,8 @@ export type PhoneServices = AppServices & {
   /** The iPhone's own step counter's permission (Motion & Fitness), read and asked by the steps call (ADR-271). */
   motion: MotionAccess;
   /**
-   * Reads Apple Health with both consents: new scale weigh-ins into the queue (K-402), steps, sleep and active energy to
-   * the server (K-404). How many weigh-ins were new, and today's steps as Health counts them.
+   * Reads Apple Health with both consents: new scale weigh-ins into the queue (K-402), steps to the server (K-404; sleep and
+   * active energy are not read, K-1271). How many weigh-ins were new, and today's steps as Health counts them.
    */
   syncHealth(): Promise<{ weighIns: number; stepsToday: number | null }>;
   /**

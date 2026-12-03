@@ -141,3 +141,4 @@
 | [ADR-273](kararlar/ADR-273-guvenin-anlami-ve-tarih-ekseni.md) | Karar ekranında güvenin anlamı tek satır (sayısız, K-112 kuralı); grafiğe tarih ekseni (sunucunun hafta sonları) | KABUL |
 | [ADR-274](kararlar/ADR-274-inceleme-p2-leri.md) | ADR-260 incelemesinin P2leri: ilk haftanın satırı onaydan önce öneri olarak okunur; süre yukarı yuvarlanmaz (eşik parametre); paywall P2 ADR-272 #5 | KABUL |
 | [ADR-275](kararlar/ADR-275-saglik-metni-7.md) | Sağlık verisi metni 7: fotoğraf sonucu ve görünüş kalkar; 5 ve 6 kapsanır (yeniden sorulmaz); kapsanan metne yeni evet alınır (mağazadaki uygulama kesintisiz); tablolar ve veri hakları kalır | KABUL |
+| [ADR-276](kararlar/ADR-276-saglik-metni-8.md) | Sağlık verisi metni 8: uyku ve aktif enerji kalkar; 5, 6, 7 kapsanır; sunucu eski uygulamadan alır ama tutmaz, adımsız gün satır bırakmaz; V76/V77 tutulanları kalıcı siler (Levent, 3 Ara) | KABUL |

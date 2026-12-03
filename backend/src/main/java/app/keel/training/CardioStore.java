@@ -34,8 +34,9 @@ class CardioStore {
     enum Effort { FULL_SENTENCES, SHORT_SENTENCES, FEW_WORDS }
 
     /**
-     * A cardio session done; {@code activeEnergyKcal} only as an Apple Watch measured it (ADR-074 #5); {@code kind} and
-     * {@code effort} when the person said them (ADR-200), absent on the sessions kept before.
+     * A cardio session done; {@code activeEnergyKcal} only as an Apple Watch measured it (ADR-074 #5), and no longer kept
+     * (ADR-276): what an earlier version kept was deleted (V77); {@code kind} and {@code effort} when the person said them
+     * (ADR-200), absent on the sessions kept before.
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record Logged(UUID id, UUID clientId, LocalDate day, int minutes, Source source, Integer activeEnergyKcal, Kind kind, Effort effort) {
@@ -83,12 +84,13 @@ class CardioStore {
         jdbc.sql("delete from training.cardio_plan where account_id = :account").param("account", account.value()).update();
     }
 
-    Stored log(AccountId account, UUID clientId, LocalDate day, int minutes, Source source, Integer activeEnergyKcal, Kind kind, Effort effort) {
+    /** A session kept without any active energy: the server keeps none (ADR-276). */
+    Stored log(AccountId account, UUID clientId, LocalDate day, int minutes, Source source, Kind kind, Effort effort) {
         int created = jdbc.sql("""
-                insert into training.cardio_session (id, account_id, client_id, day, minutes, source, active_energy_kcal, kind, effort)
-                values (:id, :account, :client, :day, :minutes, :source, :energy, :kind, :effort) on conflict (account_id, client_id) do nothing""")
+                insert into training.cardio_session (id, account_id, client_id, day, minutes, source, kind, effort)
+                values (:id, :account, :client, :day, :minutes, :source, :kind, :effort) on conflict (account_id, client_id) do nothing""")
                 .param("id", UUID.randomUUID()).param("account", account.value()).param("client", clientId).param("day", day)
-                .param("minutes", minutes).param("source", source.name()).param("energy", activeEnergyKcal)
+                .param("minutes", minutes).param("source", source.name())
                 .param("kind", kind == null ? null : kind.name()).param("effort", effort == null ? null : effort.name()).update();
         return new Stored(jdbc.sql("select * from training.cardio_session where account_id = :account and client_id = :client")
                 .param("account", account.value()).param("client", clientId).query((row, n) -> logged(row)).single(), created == 1);

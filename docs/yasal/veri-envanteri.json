@@ -287,7 +287,7 @@
    "table": "measurement.activity_day",
    "module": "measurement",
    "class": "health",
-   "purpose": "A day's steps from Apple Health, or from the phone's own counter where Apple Health has none; when building muscle, the last two weeks' average decides whether the plan needs cardio on top (ADR-200). Sleep minutes and active energy are only on days an earlier version of the app sent; the app no longer reads or sends them.",
+   "purpose": "A day's steps from Apple Health, or from the phone's own counter where Apple Health has none; when building muscle, the last two weeks' average decides whether the plan needs cardio on top (ADR-200). The app no longer reads or sends sleep minutes or active energy, and the server keeps neither: what an earlier version sent was deleted on 3 December 2026 (ADR-276), so those two columns stay empty.",
    "columns": [
     "account_id",
     "day",
@@ -709,7 +709,7 @@
    "table": "training.cardio_session",
    "module": "training",
    "class": "training",
-   "purpose": "Cardio sessions you did: the day, how long, what it was (a bike, a walk outside) and how it felt on the talk test when you said so, and whether typed or from Apple Health. The active energy column is only on sessions an earlier version stored; the app no longer reads it.",
+   "purpose": "Cardio sessions you did: the day, how long, what it was (a bike, a walk outside) and how it felt on the talk test when you said so, and whether typed or from Apple Health. The app no longer reads active energy and the server keeps none: what an earlier version stored was deleted on 3 December 2026 (ADR-276), so that column stays empty.",
    "columns": [
     "id",
     "account_id",
@@ -734,7 +734,7 @@
     "Health & Fitness › Fitness",
     "Health & Fitness › Health"
    ],
-   "note": "The active energy needs HEALTH_DATA and is cleared when it is withdrawn; the session itself is training data (CardioController.java, TrainingAccountData.java)."
+   "note": "An earlier version's active energy still needs HEALTH_DATA to be sent and is not kept (ADR-276); the session itself is training data (CardioController.java, TrainingAccountData.java)."
   },
   {
    "table": "training.return_answer",

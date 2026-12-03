@@ -145,10 +145,10 @@ class ConsentTests {
     }
 
     @Test
-    void aYesToVersions5And6OfTheHealthTextStillHoldsForVersion7() throws Exception {
-        // ADR-130: 6 no longer keeps the foods to avoid; ADR-275: 7 no longer names the photo conclusion and the look. 5 and 6
-        // asked for more, so a yes to either stands (keel.consent.covers).
-        for (String earlier : java.util.List.of("5", "6")) {
+    void aYesToVersions5To7OfTheHealthTextStillHoldsForVersion8() throws Exception {
+        // ADR-130: 6 no longer keeps the foods to avoid; ADR-275: 7 no longer names the photo conclusion and the look; ADR-276: 8
+        // no longer names sleep and active energy. 5, 6 and 7 asked for more, so a yes to any of them stands (keel.consent.covers).
+        for (String earlier : java.util.List.of("5", "6", "7")) {
             AccountId account = TestSessions.newAccount();
             insert(account, "HEALTH_DATA", earlier, null, null);
             assertThat(gate.granted(account, ConsentKind.HEALTH_DATA)).isTrue();

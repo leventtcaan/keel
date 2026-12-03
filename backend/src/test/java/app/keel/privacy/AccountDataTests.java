@@ -204,9 +204,9 @@ class AccountDataTests {
     }
 
     @Test
-    void sleepAndActiveEnergyStoredByAnEarlierAppVersionAreStillExportedAndDeleted() throws Exception {
-        // K-1271 (ADR-098 #4): the app no longer reads or sends them, but the server keeps taking them from old versions and
-        // keeps what it holds: the user's export names them, and deleting the account removes the row that holds them.
+    void sleepAndActiveEnergySentByAnEarlierAppVersionAreNeitherKeptNorExported() throws Exception {
+        // K-1271 (ADR-098 #4): the app no longer reads or sends them. K1 (ADR-276, health data text 8): the server still takes
+        // them from old versions but keeps none, so the export holds the day's steps only; deleting the account removes the row.
         AccountId account = accountWithDataEverywhere();
         send(account, "PUT", "/v1/activity-days", Map.of("day", "2026-09-29", "steps", 7000, "sleepMinutes", 431, "activeEnergyKcal", 517));
 
@@ -216,7 +216,13 @@ class AccountDataTests {
         Map<String, Object> sections = (Map<String, Object>) JSON.readValue(result.getResponse().getContentAsString(), Map.class).get("sections");
         Map<String, Object> measurement = (Map<String, Object>) sections.get("measurement");
         assertThat((List<Map<String, Object>>) measurement.get("activityDays")).anySatisfy(
-                day -> assertThat(day).containsEntry("day", "2026-09-29").containsEntry("sleepMinutes", 431).containsEntry("activeEnergyKcal", 517));
+                day -> {
+                    assertThat(day).containsEntry("day", "2026-09-29").containsEntry("steps", 7000);
+                    assertThat(day.get("sleepMinutes")).isNull();
+                    assertThat(day.get("activeEnergyKcal")).isNull();
+                });
+        assertThat(result.getResponse().getContentAsString()).doesNotContainPattern(JsonNumbers.asValue("431"))
+                .doesNotContainPattern(JsonNumbers.asValue("517"));
 
         assertThat(mvc.delete().uri("/v1/account").header("Authorization", bearer(account)).exchange()).hasStatus(202);
         awaitNoRowsOf(account);

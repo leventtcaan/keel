@@ -56,8 +56,8 @@ Health data is a special category under the GDPR (Art. 9). The app keeps it only
 - what you concluded from comparing your progress photos (better, same or worse) — never the photo itself;
 - the reference look you picked as closest to yours (a level, never a percentage);
 - a day's steps, from Apple Health if you connect it, or else from the phone's own motion sensor if you allow Motion & Fitness
-  (the app no longer reads sleep or active energy; if an earlier version of the app
-  sent a day's sleep minutes or active energy, they remain in your export and go with your health data);
+  (the app no longer reads sleep or active energy, and we no longer keep them: any sleep minutes or active energy an
+  earlier version of the app sent, with a day's steps or a cardio session, were deleted for good on 3 December 2026);
 - your meals and saved recipes, with the calorie and macro ranges estimated when you logged them;
 - your plan (phase, daily calorie and step targets), and every weekly call with the data it was made from, so you can see
   why it was made and undo it. Each call also keeps an internal estimate the rules computed from your waist and the look you

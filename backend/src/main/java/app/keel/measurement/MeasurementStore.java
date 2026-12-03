@@ -153,15 +153,20 @@ class MeasurementStore {
                         row.getObject("sleep_minutes", Integer.class), row.getObject("active_energy_kcal", Integer.class))).list();
     }
 
-    /** The day's values replace what was stored for it (Apple Health resends a day as it fills up). */
-    void put(AccountId account, ActivityDay day) {
+    /**
+     * The day's steps replace what was stored for it (Apple Health resends a day as it fills up). Only the steps are kept:
+     * sleep and active energy are not (ADR-276), so the day's row holds neither and a day without steps is no row at all.
+     */
+    void put(AccountId account, LocalDate day, Integer steps) {
+        if (steps == null) {
+            jdbc.sql("delete from measurement.activity_day where account_id = :account and day = :day")
+                    .param("account", account.value()).param("day", day).update();
+            return;
+        }
         jdbc.sql("""
-                insert into measurement.activity_day (account_id, day, steps, sleep_minutes, active_energy_kcal)
-                values (:account, :day, :steps, :sleep, :energy)
-                on conflict (account_id, day) do update set steps = excluded.steps, sleep_minutes = excluded.sleep_minutes,
-                    active_energy_kcal = excluded.active_energy_kcal""")
-                .param("account", account.value()).param("day", day.day()).param("steps", day.steps())
-                .param("sleep", day.sleepMinutes()).param("energy", day.activeEnergyKcal()).update();
+                insert into measurement.activity_day (account_id, day, steps) values (:account, :day, :steps)
+                on conflict (account_id, day) do update set steps = excluded.steps, sleep_minutes = null, active_energy_kcal = null""")
+                .param("account", account.value()).param("day", day).param("steps", steps).update();
     }
 
     Optional<ActivityDay> activityDay(AccountId account, LocalDate day) {

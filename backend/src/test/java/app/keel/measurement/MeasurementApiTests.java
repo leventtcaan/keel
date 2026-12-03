@@ -19,13 +19,14 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 /**
  * The engine's main time series (K-206): weigh-ins (typed or from Apple Health), waist, what the phone concluded from a
- * progress photo (never the photo, V1), a day's steps, sleep and active energy — each health data, so each needs the
- * health-data consent (ADR-007, ADR-026). Days are the user's local days; the trend is the engine's.
+ * progress photo (never the photo, V1), a day's steps (sleep and active energy are taken from an earlier app and not kept,
+ * ADR-276) — each health data, so each needs the health-data consent (ADR-007, ADR-026). Days are the user's local days; the trend is the engine's.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -37,6 +38,9 @@ class MeasurementApiTests {
 
     @Autowired
     ApplicationContext context;
+
+    @Autowired
+    JdbcClient jdbc;
 
     MeasurementTestSupport support;
 
@@ -117,11 +121,35 @@ class MeasurementApiTests {
         MvcTestResult replaced = support.send(account, "PUT", "/v1/activity-days",
                 Map.of("day", "2026-09-30", "steps", 8200, "sleepMinutes", 430, "activeEnergyKcal", 520));
         assertThat(replaced).hasStatusOk();
-        assertThat(map(replaced)).isEqualTo(Map.of("day", "2026-09-30", "steps", 8200, "sleepMinutes", 430, "activeEnergyKcal", 520));
+        // K1 (ADR-276): sleep and active energy are no longer kept, so the answer, what a later read returns, has the steps only.
+        assertThat(map(replaced)).isEqualTo(Map.of("day", "2026-09-30", "steps", 8200));
 
         // Replace, not merge: a value the new PUT leaves out is gone.
         assertThat(map(support.send(account, "PUT", "/v1/activity-days", Map.of("day", "2026-09-30", "steps", 9000))))
                 .isEqualTo(Map.of("day", "2026-09-30", "steps", 9000));
+    }
+
+    @Test
+    void sleepAndActiveEnergyFromAnEarlierAppAreTakenButNeverKept() throws Exception {
+        // ADR-276 (health data text 8): the app in the store (1.0.0) still sends them. The answer is a 200, so it does not retry,
+        // and nothing of them is kept: a day with steps holds the steps only, a day without steps is no row at all.
+        AccountId account = support.consentingAccount();
+        assertThat(support.send(account, "PUT", "/v1/activity-days",
+                Map.of("day", "2026-09-30", "steps", 8200, "sleepMinutes", 430, "activeEnergyKcal", 520))).hasStatusOk();
+        support.send(account, "PUT", "/v1/activity-days", Map.of("day", "2026-09-29", "steps", 5000));
+
+        MvcTestResult noSteps = support.send(account, "PUT", "/v1/activity-days", Map.of("day", "2026-09-29", "sleepMinutes", 430));
+        MvcTestResult onlyEnergy = support.send(account, "PUT", "/v1/activity-days", Map.of("day", "2026-09-28", "activeEnergyKcal", 520));
+
+        assertThat(noSteps).hasStatusOk();
+        assertThat(map(noSteps)).isEqualTo(Map.of("day", "2026-09-29"));
+        assertThat(onlyEnergy).hasStatusOk();
+        assertThat(map(onlyEnergy)).isEqualTo(Map.of("day", "2026-09-28"));
+        assertThat(jdbc.sql("select day, steps, sleep_minutes, active_energy_kcal from measurement.activity_day where account_id = :a")
+                .param("a", account.value())
+                .query((row, n) -> List.of(row.getObject("day", LocalDate.class).toString(), String.valueOf(row.getObject("steps")),
+                        String.valueOf(row.getObject("sleep_minutes")), String.valueOf(row.getObject("active_energy_kcal"))))
+                .list()).containsExactly(List.of("2026-09-30", "8200", "null", "null"));
     }
 
     @Test
