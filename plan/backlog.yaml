@@ -8679,7 +8679,7 @@ tasks:
     module: coach
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: [K-1479]
     why: "ADR-277 #3, #6, #8: 'öğlen iki dilim pide yedim' bir dokunuşla kayıt; kcal veritabanından, model hiç sayı vermez"
     acceptance:
