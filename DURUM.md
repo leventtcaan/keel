@@ -5,6 +5,11 @@ guncelleme: 2026-11-30
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
 
+## ▶ 1.0.2 YATIRIMCI HAZIRLIĞI (3 Ara 03:31 — TestFlight derleme 32; 1.0.1 App Review'da)
+**Birleşenler:** salon düzeltmeleri ADR-240..245 · ürün çekirdeği ADR-250..256 (ilk karar erken, protein öncelikli yemek, karar defteri, hafta ortası okuma, "3 of 4 signals", yürüyüş haritası kırpıldı, mağaza metni, kuzey yıldızı) · ölü kod silindi (#1153 #1156 #1163) · yatırımcı cilası ADR-260 (#1154–#1165) · ücretsiz hak hatası #1142.
+**Demo:** `side-session-notes/local_db405007…/1.0.2/son-cila/SONUC.md` (telefonda adım adım; onboarding'de "Under a year" ya da üstü seç) · yatırımcı paketi `…/yatirimci/` (SUNUM, DEMO, SORULAR, METRIKLER, OZET; repoya girmez).
+**Açık:** yemek özeti kalabalık (protein iki yerde) · "Not counted" adımda Health çağrısı yok · abone sayfasında plan adı/fiyat yok · "Confidence Medium" açıklaması · Codex P2'leri (ADR-260) · look kalıntıları: toparlanma sorusu ve "kaloriyi geri çek" adımı ölü, onay metni "look"u anıyor (yeni sürüm + yeniden onay) · Levent: Güray kurallarının yazılı kullanım hakkı (SORULAR #15), istenen yatırım (#20) · K1: ADR-260'ın 11 test beklentisi.
+
 ## ▶ 1.0.1 İNCELEMEDE (30 Kas 09:08Z, WAITING_FOR_REVIEW — derleme 15, 21 yeni görsel üç yerelde; Levent isteyince agent gönderdi)
 **Yapıldı:** derleme 15 1.0.1'e bağlı; `docs/magaza/screenshots/1.0.1/{en-us,en-gb,tr}` (#985 son hâl) ASC'ye yüklendi; reviewSubmission d478a6dc gönderildi.
 **Sıradaki:** App Review'u bekle (günlerce sürerse Contact Us); onaylanınca Release Levent'te; sonra K-1294 (iptal tutma mesajı).
