@@ -8412,3 +8412,90 @@ tasks:
       - "Bütçe yokken Günlük hedefler'in proteini başa geçer, kalori hedefi uydurulmaz (test)"
     tests: ["jest"]
     refs: ["plan/kararlar/ADR-250-yemek-kalorisi-karara-girmez.md"]
+
+  - id: K-1461
+    title: "Yatırımcı cilası: karar ekranı hizalı, düğmelerin üstünde çizgi, adım kararının nedeni kendi sözüyle"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: XS
+    status: done
+    depends_on: []
+    why: "Son cila (3 Ara gece, Levent): yatırımcı demosu"
+    acceptance:
+      - "Karar bloğu yan boşluksuz, dock çizgili (test)"
+      - "carb_squeeze kısa satırı 10 kelime içinde (RuleShortLinesTests)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-260-yatirimci-cilasi.md"]
+
+  - id: K-1462
+    title: "Yatırımcı cilası: defter satırı kararın adını taşır; aynı set için ok yok; Train başlığı büyük metinde kırılır"
+    milestone: M12
+    module: mobile
+    type: feat
+    size: XS
+    status: done
+    depends_on: []
+    why: "Son cila (3 Ara gece, Levent): yatırımcı demosu"
+    acceptance:
+      - "Defter satırında etiket (test)"
+      - "Aynı sette yalnız Last (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-260-yatirimci-cilasi.md"]
+
+  - id: K-1463
+    title: "Yatırımcı cilası: abone sayfasında Cancel or change plan"
+    milestone: M12
+    module: mobile
+    type: feat
+    size: XS
+    status: done
+    depends_on: []
+    why: "Son cila (3 Ara gece, Levent): yatırımcı demosu"
+    acceptance:
+      - "Aboneyken App Store yönetimi açılır (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-260-yatirimci-cilasi.md"]
+
+  - id: K-1464
+    title: "Yatırımcı cilası: seçim yumuşak petrol, tartı eğilimi vurgu, çark ipucu"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: XS
+    status: done
+    depends_on: []
+    why: "Son cila (3 Ara gece, Levent): yatırımcı demosu"
+    acceptance:
+      - "Segmented seçili renk (test, K1 notu)"
+      - "ob-about bütçe içinde (copy-budget)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-260-yatirimci-cilasi.md"]
+
+  - id: K-1465
+    title: "Yatırımcı cilası: Bu hafta kilo değişimi süresini söyler"
+    milestone: M12
+    module: mobile
+    type: feat
+    size: XS
+    status: done
+    depends_on: []
+    why: "Son cila (3 Ara gece, Levent): yatırımcı demosu"
+    acceptance:
+      - "Görünen metinde süre (test, K1 notu)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-260-yatirimci-cilasi.md"]
+
+  - id: K-1466
+    title: "Yatırımcı cilası: kararın altındaki bağlantılar Go to"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: XS
+    status: done
+    depends_on: []
+    why: "Son cila (3 Ara gece, Levent): yatırımcı demosu"
+    acceptance:
+      - "Başlık ve bütçe (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-260-yatirimci-cilasi.md"]
