@@ -552,6 +552,12 @@
       "MEDIUM": "Orta",
       "HIGH": "Yüksek"
     },
+    "confidenceMeans": {
+      "LOW": "Karar için henüz veri az.",
+      "MEDIUM": "Karar için yeterli tartı var; fazlası onu kesinleştirir.",
+      "HIGH": "Az şüpheyle uygulanacak kadar veri var."
+    },
+    "weeksAxis": "{first} ile {latest} arasındaki haftalar",
     "nextCall": "Sonraki karar {date}",
     "ahead": {
       "one": "1 hafta sonra",
