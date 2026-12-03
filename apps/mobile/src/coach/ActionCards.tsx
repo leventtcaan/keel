@@ -9,9 +9,16 @@ import { announce } from '@/components/ProblemText';
 import { t } from '@/copy';
 import { amountLine } from '@/food/amountText';
 import { handOffMeal } from '@/food/handoff';
+import { savedMeal } from '@/food/savedMeal';
+import { mid } from '@/food/single';
+import { useSaved } from '@/saved/saved';
 import { useAppServices } from '@/services/ServicesProvider';
+import { mealSource } from '@/telemetry/mealSource';
+import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
+
+import { type MealDraft, handedOf, newMealOf } from './mealDraft';
 
 type Schemas = components['schemas'];
 
@@ -80,8 +87,65 @@ export function MealCard({ suggestion }: { suggestion: Schemas['Suggestion'] }) 
   );
 }
 
+/** Where a meal the coach drafted is: still a draft, being saved, saved, or a save that failed. */
+type Drafted = 'draft' | 'saving' | 'saved' | 'failed';
+
+/**
+ * A meal the coach drafted from the person's words (K-1480, ADR-277 #3): the database's foods in their measure and the single numbers
+ * of the ranges (U5: the record's middle; the ranges in the meal's detail). Save logs it as the meal form does — the offline queue's
+ * meal (POST /v1/meals), counted as a meal from words, with the app's banner and Undo; Edit hands the foods to the meal screen to
+ * change. Nothing is written before Save.
+ */
+export function MealDraftCard({ draft }: { draft: MealDraft }) {
+  const { api, queue, takeBack, report } = useAppServices();
+  const saved = useSaved();
+  const [state, setState] = useState<Drafted>('draft');
+  const slot = t(`food.slot.${draft.slot}`);
+  const save = async () => {
+    if (state === 'saving' || state === 'saved') return;
+    setState('saving');
+    const meal = newMealOf(draft, new Date());
+    try {
+      await queue.record({ kind: 'meal', body: meal });
+    } catch (error) {
+      report({ name: error instanceof Error ? error.name : 'Unknown' });
+      setState('failed');
+      announce(t('meal.saveFailed'));
+      return;
+    }
+    track('MEAL_LOGGED', { source: mealSource(draft.items.map((item) => item.foodId), 'WORDS', { own: () => false, favorites: new Set() }) });
+    setState('saved');
+    announce(t('coach.draft.meal.saved', { slot }));
+    saved(savedMeal({ clientId: meal.clientId, slot: draft.slot, items: draft.items.length }, { api, takeBack, report }));
+  };
+  const edit = () => {
+    handOffMeal(handedOf(draft));
+    router.push('/meal');
+  };
+  const problem = state === 'failed' ? <Words words={t('meal.saveFailed')} /> : null;
+  const ways =
+    state === 'saved' ? (
+      <Words words={t('coach.draft.meal.saved', { slot })} />
+    ) : (
+      <View style={styles.ways}>
+        <Button label={t('coach.draft.save')} onPress={() => void save()} busy={state === 'saving'} disabled={state === 'saving'} />
+        <Button label={t('coach.draft.edit')} variant="secondary" onPress={edit} disabled={state === 'saving'} />
+      </View>
+    );
+  return (
+    <Card id="draft" title={t('coach.draft.meal.title', { slot })}>
+      {draft.items.map((item) => (
+        <Words key={item.foodId} words={amountLine(item.name, item.amount)} strong />
+      ))}
+      <Words words={t('coach.draft.meal.numbers', { kcal: mid(draft.kcal), protein: mid(draft.proteinG) })} />
+      {problem}
+      {ways}
+    </Card>
+  );
+}
+
 /** A card the engine's suggestion is on: the coral ground and the petrol button (ADR-094 §3), its title in the serif voice. */
-function Card({ id, title, children }: { id: 'walk' | 'meal'; title: string; children: ReactNode }) {
+function Card({ id, title, children }: { id: 'walk' | 'meal' | 'draft'; title: string; children: ReactNode }) {
   const { color } = useTheme();
   return (
     <View testID={`coach-action-${id}`} style={[styles.card, { backgroundColor: color.tintSuggest }]}>
@@ -102,4 +166,5 @@ const styles = StyleSheet.create({
   card: { borderRadius: tokens.radius.card, padding: tokens.space.md, gap: tokens.space.sm },
   title: { ...tokens.face.display, fontSize: tokens.type.heading },
   words: { fontSize: tokens.type.body },
+  ways: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
 });

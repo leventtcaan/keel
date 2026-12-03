@@ -10,6 +10,8 @@ import type { components } from '@/api/schema';
 import { has } from '@/copy';
 import { type CallRead, chips, load, type TodayData } from '@/today/today';
 
+import { type MealDraft, mealDrafts } from './mealDraft';
+
 type Schemas = components['schemas'];
 
 /** A line the coach says: a copy key and its values. */
@@ -17,24 +19,39 @@ export type Line = { key: string; values?: Record<string, string> };
 
 /**
  * What the coach says back: the model's checked words (`text`, ADR-092) before its lines, the call it is about, a way on (today's
- * session, by its program day).
+ * session, by its program day), and the meals it drafted for the person to save (ADR-277 #3, K-1480).
  */
-export type Said = { lines: Line[]; text?: string; heading?: string; call?: Schemas['CoachCall']; open?: { key: string; day: string } };
+export type Said = {
+  lines: Line[];
+  text?: string;
+  heading?: string;
+  call?: Schemas['CoachCall'];
+  open?: { key: string; day: string };
+  drafts?: MealDraft[];
+};
 
 /** How a day is shown ("Mon, Oct 5"), handed in so this stays a pure reading of the answer. */
 type DayWords = (day: string) => string;
 
 /** Topics not about the call: their own sentence and nothing of the call standing (U6: a doctor first), whatever came. */
-const NOT_ABOUT_THE_CALL = new Set<Schemas['CoachAnswer']['topic']>(['HEALTH', 'OFF_TOPIC']);
+const NOT_ABOUT_THE_CALL = new Set<Schemas['CoachAnswer']['topic']>(['HEALTH', 'LOG', 'OFF_TOPIC']);
+
+/** Logging talk (K-1480): not about the call, but the server shows its checked words, and its drafts with them. */
+const LOGGING = 'LOG';
+
+/** Whether the model's checked words are shown: about the call, or logging talk; never for a doctor or something else (U6). */
+const wordsShown = (answer: Schemas['CoachAnswer']) =>
+  answer.mode === 'MODEL' && answer.reply !== undefined && (answer.topic === undefined || answer.topic === LOGGING || !NOT_ABOUT_THE_CALL.has(answer.topic));
 
 export function linesOf(answer: Schemas['CoachAnswer'], date: DayWords): Line[] {
   // The engine's own words; a key missing is the call as it stands, never an empty answer.
   if (answer.mode === 'DETERMINISTIC') return [{ key: answer.copyKey ?? 'coach.answer.call' }];
   const lines: Line[] = [];
   const aboutTheCall = answer.topic === undefined || !NOT_ABOUT_THE_CALL.has(answer.topic);
-  // The model's words, checked on the server, say the topic and the rule themselves; the call then stands, in the app's words.
-  if (answer.reply !== undefined && aboutTheCall) {
-    if (answer.call !== undefined) lines.push(stands(answer.call.nextCallOn, date));
+  // The model's words, checked on the server, say the topic and the rule themselves; the call then stands, in the app's words —
+  // after logging talk, nothing more: it is not about the call.
+  if (wordsShown(answer)) {
+    if (aboutTheCall && answer.call !== undefined) lines.push(stands(answer.call.nextCallOn, date));
     return lines;
   }
   if (answer.topic !== undefined) lines.push({ key: `coach.topic.${answer.topic.toLowerCase()}` });
@@ -124,8 +141,11 @@ export async function ask(api: ApiClient, text: string, date: DayWords, decision
   const { value } = answer;
   // A topic not about the call shows no card either: nothing says the call stands after "your doctor comes first" (U6).
   const aboutTheCall = value.mode === 'DETERMINISTIC' || !NOT_ABOUT_THE_CALL.has(value.topic);
-  const words = value.mode === 'MODEL' && aboutTheCall ? value.reply : undefined;
-  return { state: 'ready', said: { lines: linesOf(value, date), text: words, call: aboutTheCall ? value.call : undefined }, standard: value.mode === 'DETERMINISTIC' };
+  const shown = wordsShown(value);
+  // The meals the coach drafted go with its shown words only (ADR-277 #7: the server sends none for a doctor or something else).
+  const drafts = shown ? mealDrafts(value.drafts) : [];
+  const said: Said = { lines: linesOf(value, date), text: shown ? value.reply : undefined, call: aboutTheCall ? value.call : undefined };
+  return { state: 'ready', said: drafts.length > 0 ? { ...said, drafts } : said, standard: value.mode === 'DETERMINISTIC' };
 }
 
 export type Read = { state: 'ready'; draft: Schemas['MealDraft'] } | { state: 'consent' } | { state: 'subscription' } | { state: 'failed' };
