@@ -13,15 +13,15 @@ import java.util.regex.Pattern;
  * The numbers a reply says, and whether each is one of the facts' (ADR-092 #2, U1). Digits are read as written ("1,900", "1.900"
  * (Turkish thousands: an integer), "0.4", "0,4", every script's digits after {@link Words#normalize}) and so are number words in
  * English and Turkish, compounds included ("twenty-five", "two hundred and fifty", "yirmibeş", "yüzelli", "binbeşyüz"): a number
- * spelled out is still a number. A number matches a fact when it is the fact's size (the sign is a direction, not a size) or the
- * fact rounded to the reply's own decimals (half up, or cut off), or, written with a percent sign, the fact as a fraction; and
- * when it names a unit (kcal, kg, steps, weeks) the fact is of that same kind: 500 kcal is not 500 steps, nor 3 kcal the 3
+ * spelled out is still a number. A number matches a fact when it is the fact's size (the sign is a direction the words say, not a
+ * size: "down by 150 kcal" for -150, K-1479 keeps it so for what a tool read) or the fact rounded to the reply's own decimals (half up, or cut off), or, written with a percent sign, the fact as a fraction; and
+ * when it names a unit (kcal, kg, steps, weeks, grams) the fact is of that same kind: 500 kcal is not 500 steps, nor 3 kcal the 3
  * sessions done. A number with more decimals than the fact has is a number the engine never said.
  */
 final class ReplyNumbers {
 
     /** The kind of a quantity: what a reply's number names after it, what a fact is. Counts of sessions, days and the like are NONE. */
-    enum Unit { NONE, KCAL, KG, STEPS, WEEKS }
+    enum Unit { NONE, KCAL, KG, STEPS, WEEKS, GRAMS }
 
     /** A number in a reply: its value, whether a percent sign follows it and the unit it names. */
     record Said(BigDecimal value, boolean percent, Unit unit) {
@@ -46,7 +46,8 @@ final class ReplyNumbers {
             Map.entry("kilograms", Unit.KG), Map.entry("lb", Unit.KG), Map.entry("lbs", Unit.KG), Map.entry("pound", Unit.KG), Map.entry("pounds", Unit.KG),
             Map.entry("step", Unit.STEPS), Map.entry("steps", Unit.STEPS), Map.entry("adım", Unit.STEPS), Map.entry("adımlık", Unit.STEPS),
             Map.entry("week", Unit.WEEKS), Map.entry("weeks", Unit.WEEKS), Map.entry("hafta", Unit.WEEKS), Map.entry("haftadır", Unit.WEEKS),
-            Map.entry("haftalık", Unit.WEEKS), Map.entry("haftada", Unit.WEEKS));
+            Map.entry("haftalık", Unit.WEEKS), Map.entry("haftada", Unit.WEEKS),
+            Map.entry("g", Unit.GRAMS), Map.entry("gr", Unit.GRAMS), Map.entry("gram", Unit.GRAMS), Map.entry("grams", Unit.GRAMS));
 
     // Words that mean a number by themselves.
     private static final Map<String, BigDecimal> SINGLES = Map.ofEntries(

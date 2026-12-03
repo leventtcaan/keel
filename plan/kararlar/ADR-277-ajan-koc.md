@@ -143,3 +143,21 @@ ister. `draft_sets` açık bir antrenman ister. `tools/llm_eval.py` hâlâ ADR-0
   çalışmaz; kullanım doğrulamadan düşen cevaptaki gibi kalır, deneme sorusu geri verilir. (f) Araç çalışırken hata verirse tur bugünkü
   "sağlayıcı dışı hata" yolundan gider (kullanım geri, 5xx); K-1479 okuma araçlarıyla gerekirse motor metnine çevirir.
   (g) `data/coach/tools.json` şimdilik boş; tanımlar strict şekilde değilse sunucu başlamaz (`ToolDefinitions`).
+
+## Ek 2 · Okuma araçları, ilk yarı (K-1479 PR 1, 4 Ara 2026, agent, teknik)
+- **İki PR:** kart ≈400 satıra sığmıyor. PR 1: altyapı + `get_week_call`, `search_food`, `get_exercise`; PR 2: `training`/`nutrition`
+  dar okuyucuları, `coach` → `measurement` bağı (#10), `get_progress`, `get_today_plan`, `get_food_day`. Kart PR 2'de `done`.
+- **Veri türü ve tür (#9, #2):** `tools.json`'da her araç `dataType` (AI onayının adıyla) ve `kind` (`read` | `draft`) bildirir; ikisi
+  modele gitmez, eksikse sunucu başlamaz. Araç yalnız HEALTH_DATA + türünü anan AI onayıyla sunulur; deneme turunda yalnız `read`.
+  `get_week_call` ve `search_food` → `coach question` (giden: bugün sistem isteminde zaten giden karar olguları / yalnız veritabanı adları);
+  `get_exercise` → `workout log` (onay metni 2-draft bunu anmıyor: K-1483'teki metin 3 anana dek sunulmaz).
+- **İşaret (Ek 1 gözlemi):** `ReplyNumbers` sayıyı büyüklüğüyle okur (işaret yön, cümle onu kelimeyle söyler): "150 kcal down" -150'ye
+  doğru, `numbersUsed`'da iki işaret de geçer; yanlış büyüklük (15, 160, 1500) ve yanlış birim yine düşer. Yön yanlışlığı ("150 more")
+  sayı bekçisinin işi değil; K-1482 kırmızı takımı.
+- **Hata veren araç → motor metni**, kullanım ve deneme sorusu geri (sağlayıcı düşmüş gibi; kişinin suçu değil). `ToolFailed` mesajı
+  argüman ve sonuç taşımaz; `Turn.toString` metni göstermez (V3).
+- **`get_exercise`:** pencere `coach_history_days` (30 gün, #9 aynen), seans = antrenman başlangıcı, yeniden eskiye; set `{kg, reps, rir}`.
+- **`explain.md`:** araç paragrafı eklendi. Canlı (sentetik, `gpt-5-nano-2025-08-07`, `minimal`): FACTS kararı taşıdığı için
+  "why did my calories change?" araçsız cevaplanır (bir adım ve ~1,3k token tasarruf); FACTS boşken `get_week_call` seçildi; yemek
+  sorusunda `search_food` seçildi; üç cevap da sayı bekçisinden geçti. Yemek sorusu `OFF_TOPIC` etiketlendi (cevap gösterilmez):
+  yemek konuşması K-1480'de konu listesiyle birlikte ele alınır.

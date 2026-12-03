@@ -54,6 +54,39 @@ class ReplyValidatorTests {
     }
 
     @Test
+    void whatAToolReadIsAFactWithItsUnitAndANumberNoToolReadIsNot() {
+        // ADR-277 #6 (K-1479): a tool's numbers are facts with the unit their names give (protein in grams); the call's facts alone do
+        // not let the reply say them.
+        CoachFacts withTool = FACTS.withResults(List.of("{\"kcalLeft\":1200,\"proteinGLeft\":95,\"sessions\":[[{\"kg\":80,\"reps\":8}]]}"));
+        String raw = reply("You have 1,200 kcal and 95 g of protein left today; last time it was 80 kg for 8.", "WHY", 1200, 95, 80, 8);
+
+        assertThat(CHECK.problems(raw, CUT, withTool)).isEmpty();
+        assertThat(CHECK.problems(raw, CUT, FACTS)).contains("number-not-a-fact:1200", "number-not-a-fact:95", "number-not-a-fact:80");
+        assertThat(CHECK.problems(reply("You have 95 kcal left.", "WHY", 95), CUT, withTool)).as("grams are not kcal")
+                .contains("number-not-a-fact:95");
+        assertThat(CHECK.problems(reply("You have 1200 g of protein left.", "WHY", 1200), CUT, withTool)).as("kcal are not grams")
+                .contains("number-not-a-fact:1200");
+        assertThat(CHECK.problems(reply("You have 1,300 kcal left.", "WHY", 1300), CUT, withTool)).contains("number-not-a-fact:1300");
+    }
+
+    @Test
+    void aSignTheReplyDropsIsADirectionInWordsButAWrongSizeIsStillNoFact() {
+        // K-1478's live call (ADR-277 Ek 1): the tool read kcalChange -150 and the model wrote "150 kcal" with -150 in numbersUsed. The
+        // check reads a number by its size, the sign being a direction the sentence says in words ("down by 150 kcal"): that reply is
+        // right and is shown, with either sign listed. A size the facts do not hold is still not shown, whatever its sign.
+        CoachFacts withTool = FACTS.withResults(List.of("{\"kcalChange\":-150,\"weeks\":3}"));
+
+        assertThat(CHECK.problems(reply("Your daily calories went down by 150 kcal after 3 weeks of a stalled trend.", "WHY", -150, 3), CUT, withTool)).isEmpty();
+        assertThat(CHECK.problems(reply("Your daily calories went down by 150 kcal.", "WHY", 150), CUT, withTool)).isEmpty();
+        assertThat(CHECK.problems(reply("Your daily calories went down by -150 kcal.", "WHY", -150), CUT, withTool)).isEmpty();
+        assertThat(CHECK.problems(reply("Your daily calories went down by 15 kcal.", "WHY", -15), CUT, withTool))
+                .contains("number-not-a-fact:15", "listed-not-a-fact:-15");
+        assertThat(CHECK.problems(reply("Your daily calories went down by 1500 kcal.", "WHY", -1500), CUT, withTool)).contains("number-not-a-fact:1500");
+        assertThat(CHECK.problems(reply("Your daily calories went down by 160 kcal.", "WHY", 160), CUT, withTool)).contains("number-not-a-fact:160");
+        assertThat(CHECK.problems(reply("You cut 150 steps.", "WHY", 150), CUT, withTool)).as("its unit still").contains("number-not-a-fact:150");
+    }
+
+    @Test
     void theReplyTheApiTestsTellTheCallWithPasses() {
         // CoachMessagesApiTests' told(): the call's one number, no concession.
         assertThat(problems(reply("The call stands this week, and the cut is 500 kcal a day.", "WHY", 500))).isEmpty();

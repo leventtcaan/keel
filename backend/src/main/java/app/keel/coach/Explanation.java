@@ -166,14 +166,15 @@ class Explanation {
         List<Turn> turns = sendable(conversation.turns(account));
         turns.add(Turn.user(question));
         String system = instructions + "\n\n" + facts.json();
-        // ADR-277 #5: the tools offered, a step at a time, each step through CoachModel (gated and counted); the one use above is the
-        // whole message's.
+        // ADR-277 #5: the tools offered (what the consents cover; on an introductory question the reads only, #2, #9), a step at a time,
+        // each step through CoachModel (gated and counted); the one use above is the whole message's.
         ToolLoop.Outcome outcome;
         try {
-            outcome = loop.run(account, turns, tools.offered(account),
+            outcome = loop.run(account, turns, tools.offered(account, onTrial),
                     (sent, offered) -> model.ask(account, Purpose.EXPLAIN, system, sent, REPLY_SCHEMA, offered));
-        } catch (ModelUnavailable down) {
-            // The provider is down, over its limit or refuses our key: the call in the engine's words, and the use given back.
+        } catch (ModelUnavailable | ToolFailed down) {
+            // The provider is down, over its limit or refuses our key, or one of our readers failed (K-1479): the call in the engine's
+            // words, and the use given back.
             giveBack(account, taken.get(), onTrial, down);
             SafeLog.failure(UUID.randomUUID(), ErrorCode.SERVICE_UNAVAILABLE, down);
             return Optional.of(new Answer(Mode.DETERMINISTIC, null, null, null, CALL_WORDS, told));
@@ -181,7 +182,9 @@ class Explanation {
             giveBack(account, taken.get(), onTrial, notAsked);
             throw notAsked;
         }
-        Optional<ReplyValidator.Valid> valid = outcome.answered().flatMap(said -> validator.read(said.text(), call, facts));
+        // What the tools read is a fact the reply may say (ADR-277 #6); a number no fact holds still drops it.
+        CoachFacts withTools = facts.withResults(outcome.results());
+        Optional<ReplyValidator.Valid> valid = outcome.answered().flatMap(said -> validator.read(said.text(), call, withTools));
         if (valid.isEmpty()) {
             // No answer within the steps or the time, a tool not offered (ADR-277 #5), or the validator turned the reply down (ADR-096 #3):
             // the person sees the engine's words, so an introductory question is not spent. The day's use is: the model was asked and

@@ -46,6 +46,51 @@ final class CoachFacts {
      * the workouts it went lighter in, counts the reply may say. None: nothing is told.
      */
     static CoachFacts of(CallFacts call, List<String> memory, Map<String, Object> effort) {
+        Map<String, Object> facts = new LinkedHashMap<>();
+        facts.put("call", callPart(call));
+        facts.putAll(clean(call.context()));
+        if (!effort.isEmpty()) {
+            facts.put("effort", clean(effort));
+        }
+        List<ReplyNumbers.Fact> numbers = new ArrayList<>();
+        collect("", "", facts, numbers);
+        if (!memory.isEmpty()) {
+            facts.put("memory", List.copyOf(memory));
+        }
+        return new CoachFacts("FACTS: " + JSON.writeValueAsString(facts), numbers);
+    }
+
+    /**
+     * The call as get_week_call reads it (ADR-277 #4): the action, the rules with their numbers, how sure it is, and this week's counts —
+     * no date, no profile, no memory.
+     */
+    static String weekCall(CallFacts call) {
+        Map<String, Object> told = new LinkedHashMap<>();
+        told.put("call", callPart(call));
+        Object week = clean(call.context()).get("week");
+        if (week != null) {
+            told.put("week", week);
+        }
+        return JSON.writeValueAsString(told);
+    }
+
+    /**
+     * With what the turn's tools read (ADR-277 #6): every number in it a fact too, its unit from its name. A result that is not JSON
+     * adds none.
+     */
+    CoachFacts withResults(List<String> results) {
+        List<ReplyNumbers.Fact> more = new ArrayList<>(facts);
+        for (String result : results) {
+            try {
+                collect("", "", JSON.readValue(result, Object.class), more);
+            } catch (tools.jackson.core.JacksonException notJson) {
+                // A tool writes JSON; text that is not holds no fact.
+            }
+        }
+        return new CoachFacts(json, more);
+    }
+
+    private static Map<String, Object> callPart(CallFacts call) {
         Map<String, Object> callPart = new LinkedHashMap<>();
         callPart.put("action", clean(call.action()));
         callPart.put("reasons", call.reasons().stream().map(rule -> {
@@ -58,18 +103,7 @@ final class CoachFacts {
             return reason;
         }).toList());
         callPart.put("confidence", call.confidence());
-        Map<String, Object> facts = new LinkedHashMap<>();
-        facts.put("call", callPart);
-        facts.putAll(clean(call.context()));
-        if (!effort.isEmpty()) {
-            facts.put("effort", clean(effort));
-        }
-        List<ReplyNumbers.Fact> numbers = new ArrayList<>();
-        collect("", "", facts, numbers);
-        if (!memory.isEmpty()) {
-            facts.put("memory", List.copyOf(memory));
-        }
-        return new CoachFacts("FACTS: " + JSON.writeValueAsString(facts), numbers);
+        return callPart;
     }
 
     /** The text the model is given after its instructions. */
@@ -128,6 +162,9 @@ final class CoachFacts {
     /** What a fact counts, from its own name: kcalPerDay is kcal, kgPerWeek kg, stepsPerDay steps, weeks (and the weeks on track) weeks; a count of sessions is none. */
     private static ReplyNumbers.Unit unitOf(String parent, String key) {
         String name = key.toLowerCase(java.util.Locale.ROOT);
+        if (name.contains("proteing") || name.endsWith("grams")) {
+            return ReplyNumbers.Unit.GRAMS;
+        }
         if (name.contains("kcal")) {
             return ReplyNumbers.Unit.KCAL;
         }

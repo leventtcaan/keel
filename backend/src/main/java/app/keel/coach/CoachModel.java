@@ -30,6 +30,11 @@ class CoachModel {
         return egress.allowsAi(account, properties.providerName(), properties.dataTypes().get(purpose));
     }
 
+    /** Whether the AI consent names this data, to the provider the coach sends to (a tool's, ADR-277 #9). */
+    boolean mayCarry(AccountId account, String dataType) {
+        return egress.allowsAi(account, properties.providerName(), dataType);
+    }
+
     ModelReply ask(AccountId account, Purpose purpose, String system, List<Turn> turns) {
         return ask(account, purpose, system, turns, null);
     }

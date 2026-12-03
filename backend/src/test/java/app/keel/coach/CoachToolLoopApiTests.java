@@ -61,13 +61,31 @@ class CoachToolLoopApiTests {
                 @Override
                 public String run(AccountId account, String arguments) {
                     RUNS.add(arguments);
-                    return "{\"action\":\"ADJUST_CALORIES\"}";
+                    if (FAILS.get()) {
+                        throw new IllegalStateException("the reader failed");
+                    }
+                    return RESULT.get();
                 }
             };
-            return new CoachTools(List.of(tool), ToolDefinitions.read("""
-                    {"tools": [{"name": "get_week_call", "description": "This week's call.",
-                      "parameters": {"type": "object", "additionalProperties": false, "properties": {}, "required": []}}]}"""));
+            String definitions = """
+                    {"tools": [{"name": "get_week_call", "description": "This week's call.", "dataType": "coach question", "kind": "read",
+                      "parameters": {"type": "object", "additionalProperties": false, "properties": {}, "required": []}}]}""";
+            CoachTools.Consents everything = new CoachTools.Consents() {
+                @Override
+                public boolean health(AccountId account) {
+                    return true;
+                }
+
+                @Override
+                public boolean carries(AccountId account, String dataType) {
+                    return true;
+                }
+            };
+            return new CoachTools(List.of(tool), ToolDefinitions.read(definitions), ToolDefinitions.declared(definitions), everything);
         }
+
+        static final java.util.concurrent.atomic.AtomicBoolean FAILS = new java.util.concurrent.atomic.AtomicBoolean();
+        static final java.util.concurrent.atomic.AtomicReference<String> RESULT = new java.util.concurrent.atomic.AtomicReference<>();
     }
 
     @Autowired
@@ -89,7 +107,37 @@ class CoachToolLoopApiTests {
         fake = (FakeLanguageModel) model;
         fake.forget();
         StandInTool.RUNS.clear();
+        StandInTool.FAILS.set(false);
+        StandInTool.RESULT.set("{\"action\":\"ADJUST_CALORIES\"}");
         jdbc.sql("delete from coach.model_spend").update();
+    }
+
+    @Test
+    void aNumberAToolReadMayBeSaidAndOneItDidNotReadDropsTheReply() throws Exception {
+        // ADR-277 #6 (K-1479): what the tool read is a fact of the turn, with its unit; not a fact before it is read.
+        AccountId account = withACutStep();
+        StandInTool.RESULT.set("{\"kcalLeft\":1200}");
+        String left = "You have 1,200 kcal left today, and the cut is 500 kcal a day.";
+        fake.callTools(new ToolCall("c1", "get_week_call", "{}"));
+        fake.answer(JSON.writeValueAsString(Map.of("reply", left, "topic", "WHY", "numbersUsed", List.of(1200, 500))));
+
+        assertThat(ok(ask(account, "How much is left?"))).containsEntry("mode", "MODEL").containsEntry("reply", left);
+
+        fake.answer(JSON.writeValueAsString(Map.of("reply", left, "topic", "WHY", "numbersUsed", List.of(1200, 500))));
+        assertThat(ok(ask(account, "And now?"))).as("no tool read it this turn").containsEntry("mode", "DETERMINISTIC");
+    }
+
+    @Test
+    void aToolThatFailsGivesTheEnginesWordsAndTheUseBack() throws Exception {
+        // K-1479 (ADR-277 Ek 1 (f)): a reader of ours that fails is no fault of the person's — as a provider that is down.
+        AccountId account = withACutStep();
+        StandInTool.FAILS.set(true);
+        fake.callTools(new ToolCall("c1", "get_week_call", "{}"));
+        fake.answer(told());
+
+        assertThat(ok(ask(account, "Why?"))).containsEntry("mode", "DETERMINISTIC").containsEntry("copyKey", "coach.answer.call");
+        assertThat(fake.requests()).as("no step after the failure").hasSize(1);
+        assertThat(used(account)).isZero();
     }
 
     private static String told() {

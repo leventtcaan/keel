@@ -12,12 +12,17 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * The coach's tools as the model is told of them (data/coach/tools.json, K2; ADR-277 #4): a name, what it is for, and the JSON
  * schema of its arguments in the shape strict function calling takes — every object closed (additionalProperties false) and every
- * field required. A definition that is not stops the start.
+ * field required. A definition that is not stops the start. Each tool also declares what it carries (K-1479, ADR-277 #9): the data
+ * type, as the AI consent names it, and its kind — a read, or a draft the person saves — neither of which the model is told.
  */
 final class ToolDefinitions {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final Pattern NAME = Pattern.compile("[a-z][a-z0-9_]{0,63}");
+
+    /** What a tool carries, as the AI consent names it, and whether it drafts (a trial's turn offers reads only, ADR-277 #2). */
+    record Declared(String dataType, boolean drafts) {
+    }
 
     private ToolDefinitions() {
     }
@@ -26,20 +31,27 @@ final class ToolDefinitions {
         return read(CoachInstructions.read("tools.json"));
     }
 
+    static Map<String, Declared> declaredFromClasspath() {
+        return declared(CoachInstructions.read("tools.json"));
+    }
+
+    static Map<String, Declared> declared(String json) {
+        Map<String, Declared> declared = new LinkedHashMap<>();
+        for (Map<String, Object> tool : entries(json)) {
+            Object kind = tool.get("kind");
+            if (!(tool.get("dataType") instanceof String type) || type.isBlank() || !("read".equals(kind) || "draft".equals(kind))) {
+                throw new IllegalStateException("data/coach/tools.json: every tool declares the data it carries and its kind, read or draft ("
+                        + tool.get("name") + ")");
+            }
+            declared.put(String.valueOf(tool.get("name")), new Declared(type, "draft".equals(kind)));
+        }
+        return Map.copyOf(declared);
+    }
+
     @SuppressWarnings("unchecked")
     static Map<String, ModelRequest.Tool> read(String json) {
-        Object tools;
-        try {
-            tools = JSON.readValue(json, Map.class).get("tools");
-        } catch (JacksonException notJson) {
-            throw new IllegalStateException("data/coach/tools.json is not JSON");
-        }
-        if (!(tools instanceof List<?> list)) {
-            throw new IllegalStateException("data/coach/tools.json holds a list of tools");
-        }
         Map<String, ModelRequest.Tool> read = new LinkedHashMap<>();
-        for (Object entry : list) {
-            Map<String, Object> tool = entry instanceof Map<?, ?> map ? (Map<String, Object>) map : Map.of();
+        for (Map<String, Object> tool : entries(json)) {
             String name = tool.get("name") instanceof String text && NAME.matcher(text).matches() ? text : null;
             if (name == null || !(tool.get("description") instanceof String description) || description.isBlank()
                     || !(tool.get("parameters") instanceof Map<?, ?> parameters) || !strict(parameters) || read.containsKey(name)) {
@@ -49,6 +61,20 @@ final class ToolDefinitions {
             read.put(name, new ModelRequest.Tool(name, description, (Map<String, Object>) parameters));
         }
         return Map.copyOf(read);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Map<String, Object>> entries(String json) {
+        Object tools;
+        try {
+            tools = JSON.readValue(json, Map.class).get("tools");
+        } catch (JacksonException notJson) {
+            throw new IllegalStateException("data/coach/tools.json is not JSON");
+        }
+        if (!(tools instanceof List<?> list)) {
+            throw new IllegalStateException("data/coach/tools.json holds a list of tools");
+        }
+        return list.stream().map(entry -> entry instanceof Map<?, ?> map ? (Map<String, Object>) map : Map.<String, Object>of()).toList();
     }
 
     /** An object closed and all its fields required, and so every object within it. */

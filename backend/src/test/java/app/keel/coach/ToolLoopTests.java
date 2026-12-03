@@ -206,6 +206,49 @@ class ToolLoopTests {
     }
 
     @Test
+    void theAnswerComesWithWhatTheToolsReadForTheNumbersCheck() {
+        // ADR-277 #6: what a tool read is a fact the reply may say; the loop hands it on with the answer.
+        fake.callTools(call("c1", "get_week_call"));
+        fake.callTools(call("c2", "get_week_call"));
+        fake.answer("{\"reply\":\"r\"}");
+
+        assertThat(run(loop(4, Duration.ofSeconds(30))).results()).containsExactly("{\"read\":1}", "{\"read\":2}");
+    }
+
+    @Test
+    void aToolThatFailsEndsTheTurnAsAFailureOfOursAndNothingOfItIsInTheFailure() {
+        // K-1479 (ADR-277 Ek 1 (f)): a reader that fails ends the turn; the coach then says the engine's words and gives the use back
+        // (Explanation, as for a provider that is down). The failure names no argument and nothing read (V3).
+        CoachTool failing = new CoachTool() {
+            @Override
+            public String name() {
+                return "get_week_call";
+            }
+
+            @Override
+            public String run(AccountId account, String arguments) {
+                throw new IllegalStateException("weight 82.4 for " + arguments);
+            }
+        };
+        fake.callTools(new ToolCall("c1", "get_week_call", "{\"secret\":\"82.4 kg\"}"));
+        fake.answer("{\"reply\":\"r\"}");
+
+        assertThatThrownBy(() -> new ToolLoop(new ToolLoopProperties(4, Duration.ofSeconds(30)), clock).run(ME, List.of(Turn.user("why?")),
+                List.of(new CoachTools.Offered(new ModelRequest.Tool("get_week_call", "The call.", NO_ARGUMENTS), failing)),
+                (turns, tools) -> fake.complete(new ModelRequest(Purpose.EXPLAIN, "m", 100, "s", turns, null, null, tools))))
+                .isInstanceOf(ToolFailed.class).hasMessageNotContaining("82.4").hasCauseInstanceOf(IllegalStateException.class);
+        assertThat(fake.requests()).as("no step after the failure").hasSize(1);
+    }
+
+    @Test
+    void aToolsResultIsNeverInATurnsText() {
+        // V3: what a tool read is health data; a turn printed (a failure's message, a debugger's line) shows its role only.
+        assertThat(Turn.toolResult("c1", "{\"kg\":82.4}").toString()).doesNotContain("82.4");
+        assertThat(Turn.user("I weigh 82.4").toString()).doesNotContain("82.4");
+        assertThat(Turn.calling(List.of(new ToolCall("c1", "get_exercise", "{\"exerciseId\":\"bench_press\"}"))).toString()).doesNotContain("bench_press");
+    }
+
+    @Test
     @SuppressWarnings("unchecked")
     void theLimitsAreTheConfigurations() throws Exception {
         // K2: four tool steps and the turn's time are keel.coach's, not the code's (ADR-277 #5).

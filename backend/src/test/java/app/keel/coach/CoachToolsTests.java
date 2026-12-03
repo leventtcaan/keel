@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import app.keel.shared.AccountId;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -33,10 +34,92 @@ class CoachToolsTests {
                 "properties": {"week": {"type": "object", "additionalProperties": false, "required": ["offset"],
                   "properties": {"offset": {"type": "integer"}}}}}}]}""";
 
+    /** The consents a test gives: HEALTH_DATA or not, and the data types the AI consent names. */
+    private record Given(boolean health, Set<String> carried) implements CoachTools.Consents {
+        @Override
+        public boolean health(AccountId account) {
+            return health;
+        }
+
+        @Override
+        public boolean carries(AccountId account, String dataType) {
+            return carried.contains(dataType);
+        }
+    }
+
+    private static final Given ALL = new Given(true, Set.of("coach question", "workout log"));
+
+    private static final String READ_AND_DRAFT = """
+            {"tools": [
+              {"name": "get_week_call", "description": "The call.", "dataType": "coach question", "kind": "read",
+               "parameters": {"type": "object", "additionalProperties": false, "properties": {}, "required": []}},
+              {"name": "get_exercise", "description": "A move.", "dataType": "workout log", "kind": "read",
+               "parameters": {"type": "object", "additionalProperties": false, "properties": {}, "required": []}},
+              {"name": "draft_weighin", "description": "A weigh-in.", "dataType": "coach question", "kind": "draft",
+               "parameters": {"type": "object", "additionalProperties": false, "properties": {}, "required": []}}]}""";
+
+    private static CoachTools tools(Given consents, String... names) {
+        return new CoachTools(java.util.Arrays.stream(names).<CoachTool>map(Named::new).toList(), ToolDefinitions.read(READ_AND_DRAFT),
+                ToolDefinitions.declared(READ_AND_DRAFT), consents);
+    }
+
+    private static List<String> offered(CoachTools tools, boolean onTrial) {
+        return tools.offered(ME, onTrial).stream().map(offered -> offered.definition().name()).toList();
+    }
+
     @Test
     void theRepositorysToolsAreReadAndEveryOneIsStrict() {
-        // K-1478 ships the loop with no tool; K-1479 adds the read tools to the same file.
         assertThat(ToolDefinitions.fromClasspath()).allSatisfy((name, tool) -> assertThat(tool.name()).isEqualTo(name));
+    }
+
+    @Test
+    void theRepositoryHasTheReadToolsAndEachDeclaresItsDataAndKind() {
+        // ADR-277 #4 (K-1479): the tier-0 read tools, their definitions and descriptions in data/coach/tools.json (K2); each declares the data
+        // type it carries, as the AI consent names it (#9).
+        assertThat(ToolDefinitions.fromClasspath()).containsKeys("get_week_call", "search_food", "get_exercise");
+        assertThat(ToolDefinitions.declaredFromClasspath()).containsOnlyKeys(ToolDefinitions.fromClasspath().keySet())
+                .allSatisfy((name, declared) -> {
+                    assertThat(declared.dataType()).isNotBlank();
+                    assertThat(declared.drafts()).as(name + " reads").isFalse();
+                });
+        assertThat(ToolDefinitions.fromClasspath().values()).allSatisfy(tool -> assertThat(tool.description()).isNotBlank().hasSizeLessThan(200));
+    }
+
+    @Test
+    void theServersReadToolsAreTheRepositorysOneByOne() {
+        // Every tool the server runs has its definition, and every definition a tool: none is told of that cannot run.
+        assertThat(List.of(new WeekCallTool(account -> java.util.Optional.empty()).name(), new FoodSearchTool((words, limit) -> List.of(), 5).name(),
+                new ExerciseTool(id -> java.util.Optional.empty(), (account, id) -> List.of()).name()))
+                .containsExactlyInAnyOrderElementsOf(ToolDefinitions.fromClasspath().keySet());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            // no data type, a blank one, no kind, a kind that is neither
+            "{\"tools\":[{\"name\":\"a\",\"description\":\"d\",\"kind\":\"read\",\"parameters\":{}}]}",
+            "{\"tools\":[{\"name\":\"a\",\"description\":\"d\",\"dataType\":\" \",\"kind\":\"read\",\"parameters\":{}}]}",
+            "{\"tools\":[{\"name\":\"a\",\"description\":\"d\",\"dataType\":\"coach question\",\"parameters\":{}}]}",
+            "{\"tools\":[{\"name\":\"a\",\"description\":\"d\",\"dataType\":\"coach question\",\"kind\":\"write\",\"parameters\":{}}]}"})
+    void aToolThatDoesNotDeclareItsDataAndKindStopsTheStart(String json) {
+        assertThatIllegalStateException().isThrownBy(() -> ToolDefinitions.declared(json)).withMessageContaining("tools.json");
+    }
+
+    @Test
+    void aToolIsOfferedOnlyWithHealthDataAndAnAiConsentThatNamesItsData() {
+        // ADR-277 #9 (V2): never told of a tool whose data the AI consent does not name, and of none without HEALTH_DATA.
+        assertThat(offered(tools(ALL, "get_week_call", "get_exercise"), false)).containsExactly("get_week_call", "get_exercise");
+        assertThat(offered(tools(new Given(true, Set.of("coach question")), "get_week_call", "get_exercise"), false)).containsExactly("get_week_call");
+        assertThat(offered(tools(new Given(true, Set.of()), "get_week_call", "get_exercise"), false)).isEmpty();
+        assertThat(offered(tools(new Given(false, Set.of("coach question", "workout log")), "get_week_call", "get_exercise"), false)).isEmpty();
+    }
+
+    @Test
+    void anIntroductoryQuestionIsOfferedTheReadToolsOnly() {
+        // ADR-277 #2: the trial is about the first call; drafts are the subscriber's.
+        CoachTools tools = tools(ALL, "get_week_call", "get_exercise", "draft_weighin");
+
+        assertThat(offered(tools, true)).containsExactly("get_week_call", "get_exercise");
+        assertThat(offered(tools, false)).containsExactly("get_week_call", "get_exercise", "draft_weighin");
     }
 
     @Test
@@ -71,20 +154,19 @@ class CoachToolsTests {
     @Test
     void aToolIsOfferedWithItsDefinition() {
         Named tool = new Named("get_week_call");
-        CoachTools tools = new CoachTools(List.of(tool), ToolDefinitions.read(WEEK_CALL));
+        CoachTools tools = new CoachTools(List.of(tool), ToolDefinitions.read(READ_AND_DRAFT), ToolDefinitions.declared(READ_AND_DRAFT), ALL);
 
-        assertThat(tools.offered(ME)).singleElement().satisfies(offered -> {
+        assertThat(tools.offered(ME, false)).singleElement().satisfies(offered -> {
             assertThat(offered.definition().name()).isEqualTo("get_week_call");
             assertThat(offered.tool()).isSameAs(tool);
         });
-        assertThat(new CoachTools(List.of(), ToolDefinitions.read(WEEK_CALL)).offered(ME)).as("a definition alone runs nothing").isEmpty();
+        assertThat(new CoachTools(List.of(), ToolDefinitions.read(READ_AND_DRAFT), ToolDefinitions.declared(READ_AND_DRAFT), ALL).offered(ME, false))
+                .as("a definition alone runs nothing").isEmpty();
     }
 
     @Test
     void aToolWithoutADefinitionOrANameTwiceStopsTheStart() {
-        assertThatIllegalStateException().isThrownBy(() -> new CoachTools(List.of(new Named("get_progress")), ToolDefinitions.read(WEEK_CALL)))
-                .withMessageContaining("get_progress");
-        assertThatIllegalStateException().isThrownBy(() -> new CoachTools(List.of(new Named("get_week_call"), new Named("get_week_call")),
-                ToolDefinitions.read(WEEK_CALL)));
+        assertThatIllegalStateException().isThrownBy(() -> tools(ALL, "get_progress")).withMessageContaining("get_progress");
+        assertThatIllegalStateException().isThrownBy(() -> tools(ALL, "get_week_call", "get_week_call"));
     }
 }
