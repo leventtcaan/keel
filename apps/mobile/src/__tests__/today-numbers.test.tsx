@@ -10,7 +10,7 @@ import type { components } from '@/api/schema';
 import { t } from '@/copy';
 import { ThemeProvider } from '@/theme/theme';
 import { TodayBlock } from '@/today/TodayBlock';
-import { type WeightRead, proteinNumber, stepsNumber, weightNumber } from '@/today/numbers';
+import { type WeightRead, proteinNumber, stepsNumber, weightNumber, spanText } from '@/today/numbers';
 import type { Loaded } from '@/today/today';
 import { formatWeight } from '@/units/units';
 
@@ -82,6 +82,17 @@ describe('the four numbers', () => {
     await show({ weight: { ...READY_WEIGHT, trend: ready([{ day: '2026-12-20', kg: 80 }, { day: '2026-12-25', kg: 80.5 }]) } });
     expect(screen.getByText('+0.5 kg, 5 days')).toBeOnTheScreen();
     expect(screen.getByLabelText(/Up 0\.5 kg over 5 days/)).toBeOnTheScreen();
+  });
+
+  test('the period is never rounded up (ADR-274 #3): 11 days are 11 days, whole weeks are weeks, longer ones the weeks they lasted', async () => {
+    expect(spanText('2026-12-14', '2026-12-25')).toBe(t('thisWeek.numbers.spanDays', { days: 11 }));
+    expect(spanText('2026-12-11', '2026-12-25')).toBe(t('thisWeek.numbers.spanWeeks', { weeks: 2 }));
+    expect(spanText('2026-12-18', '2026-12-25')).toBe(t('thisWeek.numbers.spanWeek', { weeks: 1 }));
+    expect(spanText('2026-12-15', '2026-12-25')).toBe(t('thisWeek.numbers.spanDays', { days: 10 }));
+    expect(spanText('2026-10-02', '2026-12-27')).toBe(t('thisWeek.numbers.spanWeeks', { weeks: 12 })); // 86 days: 12 whole weeks, not 13
+    expect(spanText('2026-11-25', '2026-12-25')).toBe(t('thisWeek.numbers.spanWeeks', { weeks: 4 })); // 30 days
+    await show({ weight: { ...READY_WEIGHT, trend: ready([{ day: '2026-12-14', kg: 80.6 }, { day: '2026-12-25', kg: 80.3 }]) } });
+    expect(screen.getByText('-0.3 kg, 11 days')).toBeOnTheScreen();
   });
 
   test('up and steady read the same way', async () => {

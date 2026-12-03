@@ -1958,6 +1958,8 @@
       "uncounted": [],
       "notFirstView": [
         "callScreen.changes.spoken",
+        "callScreen.changes.spokenProposed",
+        "callScreen.changes.spokenPick",
         "callScreen.changes.spokenValue",
         "callScreen.keep",
         "callScreen.gotIt",
