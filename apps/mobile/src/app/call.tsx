@@ -355,6 +355,13 @@ export default function CallScreen() {
     // Every call and what came after it (K-1452, ADR-251); not from the ledger itself, which is one step back.
     const toLedger = from === 'ledger' ? null : <Button label={t('progress.calls.ledgerOpen')} variant="text" size="sm" onPress={() => router.push('/ledger')} />;
     const askButton = <Button label={t('coach.askAbout')} variant="secondary" size="sm" onPress={() => router.push({ pathname: '/coach', params: { decisionId: decision.id } })} />;
+    // What the confidence means, in one line (ADR-273): the engine's density rule (K-112) in words, no number. Built outside the JSX
+    // children (the raw-text guard reads them).
+    const confidenceMeans = waits ? null : (
+      <Text testID="call-confidence-means" style={[styles.small, styles.means, { color: color.muted }]}>
+        {t(`callScreen.confidenceMeans.${decision.confidence}`)}
+      </Text>
+    );
     body = (
       <>
         {/* The date and the confidence on one line (prototype y5-e2), a dot between them; waiting, no confidence to say. */}
@@ -365,12 +372,7 @@ export default function CallScreen() {
             <Text style={[styles.small, { color: color.muted }]}>{t('callScreen.confidence', { level: t(`callScreen.level.${decision.confidence}`) })}</Text>
           )}
         </View>
-        {/* What the confidence means, in one line (ADR-273): the engine's density rule (K-112) in words, no number. */}
-        {waits ? null : (
-          <Text testID="call-confidence-means" style={[styles.small, styles.means, { color: color.muted }]}>
-            {t(`callScreen.confidenceMeans.${decision.confidence}`)}
-          </Text>
-        )}
+        {confidenceMeans}
         <Animated.View
           style={{ opacity: rise, transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [tokens.motion.revealRise, 0] }) }] }}>
           <DecisionBlock testID="call-block" flush title={t(labelKey(decision.copyKey))}>
