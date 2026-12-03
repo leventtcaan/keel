@@ -90,7 +90,7 @@ beforeAll(async () => {
 
 const BASIS = (kgs: number[]): Schemas['DecisionBasis'] => ({
   phase: 'CUT',
-  weeks: kgs.map((kg, i) => ({ ends: `2026-11-${String(2 + 7 * i).padStart(2, '0')}`, kg })),
+  weeks: kgs.map((kg, i) => ({ ends: new Date(Date.UTC(2026, 10, 2 + 7 * i)).toISOString().slice(0, 10), kg })),
   answers: {},
 } as Schemas['DecisionBasis']);
 const CHANGED = decision({ changes: [{ what: 'STEPS', before: { stepsPerDay: 7000 }, after: { stepsPerDay: 10000 } } as Schemas['Decision']['changes'][number]] });
@@ -124,8 +124,31 @@ describe('the call in the warm notebook (9c-4a)', () => {
   test('the weeks are one element for VoiceOver, said in words; the chart keeps its height before it is drawn', async () => {
     mockAnswers['/v1/decisions/{id}/basis'] = ok(BASIS([89.6, 89.0, 88.4, 88.0, 87.7, 87.4]));
     await show();
-    expect(screen.getByLabelText(t('callScreen.weeksSpoken', { weeks: 5, first: '89.6 kg', latest: '87.4 kg' }))).toBeOnTheScreen();
+    // The weights and, since ADR-273, the weeks' dates: one element, said in words.
+    const spoken = `${t('callScreen.weeksSpoken', { weeks: 5, first: '89.6 kg', latest: '87.4 kg' })}. ${t('callScreen.weeksAxis', { first: 'Nov 2', latest: 'Dec 7' })}`;
+    expect(screen.getByLabelText(spoken)).toBeOnTheScreen();
     expect(StyleSheet.flatten(screen.getByTestId('call-weeks-box').props.style)).toMatchObject({ height: expect.any(Number) });
+  });
+
+  test('the chart has its time axis: the first and the latest week, the server\'s days (ADR-273)', async () => {
+    mockAnswers['/v1/decisions/{id}/basis'] = ok(BASIS([89.6, 89.0, 88.4, 88.0, 87.7, 87.4]));
+    await show();
+    const axis = screen.getByTestId('call-weeks-axis');
+    expect(within(axis).getByText('Nov 2')).toBeOnTheScreen();
+    expect(within(axis).getByText('Dec 7')).toBeOnTheScreen();
+  });
+
+  test('a basis with no weeks (a first-week or a waiting call): no chart and no axis, the call stands (review P1)', async () => {
+    mockAnswers['/v1/decisions/{id}/basis'] = ok(BASIS([]));
+    await show();
+    expect(screen.queryByTestId('call-weeks')).toBeNull();
+    expect(screen.queryByTestId('call-weeks-axis')).toBeNull();
+    expect(screen.getByTestId('call-date-line')).toBeOnTheScreen();
+  });
+
+  test('the confidence says what it means, in one line (ADR-273)', async () => {
+    await show();
+    expect(screen.getByTestId('call-confidence-means')).toHaveTextContent(t('callScreen.confidenceMeans.MEDIUM'));
   });
 
   test.each([
