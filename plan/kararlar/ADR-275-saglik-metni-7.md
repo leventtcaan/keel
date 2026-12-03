@@ -29,6 +29,10 @@ rızası verilemez. Aynı boşluk bugün de var: 1.0.0 metin 5'i gösteriyor ve 
    ("görünüş, fotoğraf sonucu") yayımlanmış yasal metinler; eski satırlar tutulduğu sürece doğrular, ama yeni toplama yok. Güncellemeleri
    gizlilik politikası değişikliğidir, bu ADR'de yapılmadı.
 
+## Codex incelemesinden (#1176)
+Doğrulandı ve uygulandı: (P2) telefon çevrimdışıyken önbellekteki `GRANTED@6`'yı yalnız `GRANTED@7` ile karşılaştırıyordu; güncellemeden sonra
+bağlantı gelene dek tartı rıza istiyordu → çevrimdışı da güncel ya da kapsanan sürümler (`consentState.granted`), sunucunun okuduğu gibi.
+
 ## Neden bu, diğerleri değil
 | Seçenek | Neden değil |
 |---|---|
@@ -38,7 +42,7 @@ rızası verilemez. Aynı boşluk bugün de var: 1.0.0 metin 5'i gösteriyor ve 
 
 ## Doğrulama
 `consent-versions.test.ts` (sürüm 7, kapsananlar 5 ve 6, sunucu listesiyle aynı, metin 7'de look/fotoğraf yok, kalan maddeler duruyor),
-`ConsentCoversTests` (yapay zekâ listelense de kapsanmaz), `ConsentTests` (5 ve 6'ya eski evet geçerli; 6 ve 5'e yeni evet alınır ve 6 diye
+`consent-state.test.ts` (çevrimdışı GRANTED@5/@6 verilmiş, WITHDRAWN@6 değil), `ConsentCoversTests` (yapay zekâ listelense de kapsanmaz), `ConsentTests` (5 ve 6'ya eski evet geçerli; 6 ve 5'e yeni evet alınır ve 6 diye
 kaydedilir; 4 reddedilir; 7 alınır; CI'da, veritabanlı).
 
 ## K1 notu (toplu onay, 3 Ara)

@@ -99,6 +99,19 @@ test('a grant to the text shown now is given, online and offline', async () => {
   expect(await offline.granted('HEALTH_DATA')).toBe(true);
 });
 
+test('a yes the phone kept to a text the current one covers is taken offline, as the server reads it (ADR-275)', async () => {
+  for (const version of ['5', '6']) {
+    const kv = memoryKv();
+    kv.items.set('consent.HEALTH_DATA', `GRANTED@${version}`);
+    const offline = createConsentState({ api: { GET: async () => Promise.reject(new TypeError('offline')) } as never, kv });
+    expect(await offline.granted('HEALTH_DATA')).toBe(true);
+  }
+  const kv = memoryKv();
+  kv.items.set('consent.HEALTH_DATA', 'WITHDRAWN@6');
+  const offline = createConsentState({ api: { GET: async () => Promise.reject(new TypeError('offline')) } as never, kv });
+  expect(await offline.granted('HEALTH_DATA')).toBe(false);
+});
+
 test('a yes the phone kept before the text was revised is not taken offline (K-429): it was a yes to the old text', async () => {
   const kv = memoryKv();
   kv.items.set('consent.HEALTH_DATA', 'GRANTED'); // as the build before K-429 kept it
