@@ -71,13 +71,15 @@ class Explanation {
     private final CoachConversation conversation;
     private final CoachMemory memory;
     private final TrialQuestions trial;
+    private final CoachTools tools;
+    private final ToolLoop loop;
     private final ReplyValidator validator;
     private final Signals health = Signals.health();
     private final Signals injection = Signals.injection();
     private final String instructions;
 
     Explanation(CallReader calls, Quota quota, Entitlements entitlements, Clock clock, CoachModel model, CoachSpend spend, CoachConversation conversation,
-            CoachMemory memory, TrialQuestions trial, CoachProperties properties) {
+            CoachMemory memory, TrialQuestions trial, CoachTools tools, ToolLoop loop, CoachProperties properties) {
         this.calls = calls;
         this.quota = quota;
         this.entitlements = entitlements;
@@ -87,6 +89,8 @@ class Explanation {
         this.conversation = conversation;
         this.memory = memory;
         this.trial = trial;
+        this.tools = tools;
+        this.loop = loop;
         this.validator = new ReplyValidator(properties.maxReplyChars(), ForbiddenWords.fromClasspath(), ReplyRules.fromClasspath());
         this.instructions = CoachInstructions.read("explain.md");
     }
@@ -161,9 +165,13 @@ class Explanation {
         CoachFacts facts = CoachFacts.of(call, memories, subscribed ? effort(account) : Map.of());
         List<Turn> turns = sendable(conversation.turns(account));
         turns.add(Turn.user(question));
-        ModelReply said;
+        String system = instructions + "\n\n" + facts.json();
+        // ADR-277 #5: the tools offered, a step at a time, each step through CoachModel (gated and counted); the one use above is the
+        // whole message's.
+        ToolLoop.Outcome outcome;
         try {
-            said = model.ask(account, Purpose.EXPLAIN, instructions + "\n\n" + facts.json(), turns, REPLY_SCHEMA);
+            outcome = loop.run(account, turns, tools.offered(account),
+                    (sent, offered) -> model.ask(account, Purpose.EXPLAIN, system, sent, REPLY_SCHEMA, offered));
         } catch (ModelUnavailable down) {
             // The provider is down, over its limit or refuses our key: the call in the engine's words, and the use given back.
             giveBack(account, taken.get(), onTrial, down);
@@ -173,11 +181,12 @@ class Explanation {
             giveBack(account, taken.get(), onTrial, notAsked);
             throw notAsked;
         }
-        Optional<ReplyValidator.Valid> valid = validator.read(said.text(), call, facts);
+        Optional<ReplyValidator.Valid> valid = outcome.answered().flatMap(said -> validator.read(said.text(), call, facts));
         if (valid.isEmpty()) {
-            // The validator turned the reply down (ADR-096 #3): the person sees the engine's words, so an introductory question is not
-            // spent. The day's use is: the model was asked and cost, and the day's limit is what keeps replies the person could make the
-            // validator refuse from being free without end (with the month's caps).
+            // No answer within the steps or the time, a tool not offered (ADR-277 #5), or the validator turned the reply down (ADR-096 #3):
+            // the person sees the engine's words, so an introductory question is not spent. The day's use is: the model was asked and
+            // cost, and the day's limit is what keeps replies the person could make the validator refuse from being free without end
+            // (with the month's caps).
             if (onTrial) {
                 try {
                     trial.giveBack(account);

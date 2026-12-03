@@ -349,6 +349,11 @@ keel:
     provider-name: none
     model: fake
     max-output: 400 # tokens
+    # The tool loop of one message (ADR-277 #5): at most this many tool steps, each a call of its own (gated and counted), so at
+    # most five calls; and the whole turn within this time, looked at before each further step (each call has its own timeout
+    # below). Past either, the engine's words.
+    max-tool-steps: 4
+    turn-timeout: 30s
     # Prices per million tokens are not set: unknown until checked on the provider's page ([doğrulanmadı], K6), and a call then counts
     # at coach_unpriced_call_cost_usd (data/parameters/coach.yaml) — never at nothing (CoachSpend).
     # OpenAI (provider: openai, ADR-092; the model, the prices and the key are set where it is switched on: application-prod.yml).

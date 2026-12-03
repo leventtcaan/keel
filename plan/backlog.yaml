@@ -8640,7 +8640,7 @@ tasks:
     module: coach
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: []
     why: "ADR-277 #5, #8: LanguageModel araç taşımıyor; döngü, adım sınırı ve taslak şekli her şeyin altında. Levent kararı, 3-4 Ara"
     acceptance:

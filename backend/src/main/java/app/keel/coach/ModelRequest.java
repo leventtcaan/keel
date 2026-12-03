@@ -8,9 +8,21 @@ import java.util.Objects;
 /**
  * One call to a language model: what it is for (a label for the counts, never sent), the model and the output limit
  * from keel.coach (K2), the instructions and the turns; the schema its answer must follow (none: any JSON object) and the
- * channel a provider's adapter posts through — the privacy module's, bound to the account and the data (none for the fake).
+ * channel a provider's adapter posts through — the privacy module's, bound to the account and the data (none for the fake); the
+ * tools the model may call this step (ADR-277 #5; none: it can only answer).
  */
-record ModelRequest(Purpose purpose, String model, int maxOutputTokens, String system, List<Turn> turns, Schema schema, AiChannel channel) {
+record ModelRequest(Purpose purpose, String model, int maxOutputTokens, String system, List<Turn> turns, Schema schema, AiChannel channel,
+        List<Tool> tools) {
+
+    /** A tool the model may call: its name, what it is for, and the JSON schema of its arguments (strict, data/coach/tools.json). */
+    record Tool(String name, String description, Map<String, Object> parameters) {
+
+        Tool {
+            Objects.requireNonNull(name, "name");
+            Objects.requireNonNull(description, "description");
+            parameters = Map.copyOf(parameters);
+        }
+    }
 
     /** A JSON schema the reply must follow (strict: nothing the schema does not name). */
     record Schema(String name, Map<String, Object> definition) {
@@ -26,6 +38,12 @@ record ModelRequest(Purpose purpose, String model, int maxOutputTokens, String s
         Objects.requireNonNull(model, "model");
         Objects.requireNonNull(system, "system");
         turns = List.copyOf(turns);
+        tools = tools == null ? List.of() : List.copyOf(tools);
+    }
+
+    /** A call with no tools. */
+    ModelRequest(Purpose purpose, String model, int maxOutputTokens, String system, List<Turn> turns, Schema schema, AiChannel channel) {
+        this(purpose, model, maxOutputTokens, system, turns, schema, channel, List.of());
     }
 
     /** A call with no schema and no channel: what the fake and the tests ask. */

@@ -121,3 +121,25 @@ formun yolunu çağırır (jest) ve simülatörde pide akışı uçtan uca. Ger�
 `draft_reminder` düştü (yukarıda). `get_today_plan`, `get_food_day` için açık okuyucu yok, eklenir; `get_progress` yeni modül bağımlılığı
 ister. `draft_sets` açık bir antrenman ister. `tools/llm_eval.py` hâlâ ADR-043'ün `{topic, rule}` şemasını okuyor, sunucu ADR-092'nin
 `{reply, topic, numbersUsed}`'ını: K-1482 düzeltir. `ReplyNumbers.Unit`'te gram yok. Onay sürümü `THIRD_PARTY_AI: 2-draft` → 3 (K-1483).
+
+## Ek 1 · Araç + yapılandırılmış cevap birlikteliği canlı doğrulandı; uygulamadaki ufak farklar (K-1478, 4 Ara 2026, agent, teknik)
+- **Resmî doküman** (developers.openai.com, Chat Completions create referansı ve function calling rehberi, 4 Ara): `tools[]` girdisi
+  `{type: function, function: {name, description, parameters, strict}}`, `parallel_tool_calls` (varsayılan true), `response_format`
+  `json_schema` ayrı ayrı belgeli; strict araç şeması her nesnede `additionalProperties: false` ve her alan `required`. Araçlarla
+  `response_format`'ın birlikte kullanımı ve `reasoning_effort: minimal`'ın araçla kısıtı **belgede yok** (ne izin ne yasak) → canlı çağrı.
+- **Canlı çağrı** (sentetik veri, uydurma soru ve olgular; `gpt-5-nano-2025-08-07`, `store: false`): aynı gövdede `tools` (tek araç,
+  `strict: true`) + `parallel_tool_calls: false` + `response_format` (`coach_reply`, strict) + `reasoning_effort: minimal`.
+  1. adım: 200, `finish_reason: tool_calls`, `content: null`, tek `tool_calls` (`get_week_call`, `"{}"`); kullanım 226 girdi / 20 çıktı
+     (akıl yürütme 0). 2. adım: `content`'siz `assistant` + `tool_calls` mesajı ve `role: tool` sonucu geri gönderildi → 200,
+     `finish_reason: stop`, şemaya uyan JSON; kullanım 284 / 91 (akıl yürütme 0). **Sonuç: birliktelik çalışıyor; `minimal` araçla
+     kabul edildi, `low`'a düşme gerekmedi.** İki adım 510 girdi + 111 çıktı token.
+- **Gözlem (K-1479'a):** olgu `kcalChange: -150` iken cevap metni "150 kcal" dedi, `numbersUsed` `[-150, 3]`: işaret düşüyor;
+  `ReplyNumbers` araç sonuçlarını olgu sayarken işaretli/işaretsiz eşleşmesine bakılmalı.
+- **Uygulamadaki farklar:** (a) `CARDIO` taslağında tür alanı `cardioKind` (birleşimin ayırıcısı zaten `kind`). (b) `MEAL` kalemi
+  `{foodId, name, amount: Amount}`: `ItemRequest`'in gövdesi aynen (Kaydet onu gönderir); `kcal` `KcalRange`, `proteinG` `GramRange`
+  (U5, `ContractTests`). (c) `keel.coach.turn-timeout: 30s`; her adımdan önce bakılır, tek çağrının kendi zaman aşımı
+  `keel.coach.openai.timeout` (20 sn) kalır, yani en kötü tur ≈ 30 sn + bir çağrı. (d) Son izinli çağrıda da araçlar sunulur; 4 adımdan
+  sonra yine araç isteyen cevap `STEP_LIMIT` → motor metni. (e) Sunulmayan araç adı (katman 2 ya da uydurma) turu bitirir, hiçbir çağrı
+  çalışmaz; kullanım doğrulamadan düşen cevaptaki gibi kalır, deneme sorusu geri verilir. (f) Araç çalışırken hata verirse tur bugünkü
+  "sağlayıcı dışı hata" yolundan gider (kullanım geri, 5xx); K-1479 okuma araçlarıyla gerekirse motor metnine çevirir.
+  (g) `data/coach/tools.json` şimdilik boş; tanımlar strict şekilde değilse sunucu başlamaz (`ToolDefinitions`).

@@ -36,9 +36,14 @@ class CoachModel {
 
     /** As {@link #ask(AccountId, Purpose, String, List)}, the reply bound to a JSON schema; what the call cost is recorded (ADR-092 #4). */
     ModelReply ask(AccountId account, Purpose purpose, String system, List<Turn> turns, ModelRequest.Schema schema) {
+        return ask(account, purpose, system, turns, schema, List.of());
+    }
+
+    /** One step of a tool loop (ADR-277 #5): as the call above, with the tools the model may call; each step is gated and counted. */
+    ModelReply ask(AccountId account, Purpose purpose, String system, List<Turn> turns, ModelRequest.Schema schema, List<ModelRequest.Tool> tools) {
         String dataType = properties.dataTypes().get(purpose);
         ModelRequest request = new ModelRequest(purpose, properties.model(), properties.maxOutput(), system, turns, schema,
-                egress.aiChannel(account, properties.providerName(), dataType));
+                egress.aiChannel(account, properties.providerName(), dataType), tools);
         ModelReply reply;
         try {
             reply = egress.sendToAi(account, properties.providerName(), dataType, () -> model.complete(request));

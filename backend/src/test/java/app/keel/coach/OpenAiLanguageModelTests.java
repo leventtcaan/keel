@@ -97,6 +97,79 @@ class OpenAiLanguageModelTests {
         assertThat(body.path("messages").path(1).path("content").asString()).isEqualTo("why?");
     }
 
+    private static final ModelRequest.Tool WEEK_CALL = new ModelRequest.Tool("get_week_call", "This week's call.",
+            Map.of("type", "object", "additionalProperties", false, "properties", Map.of(), "required", List.of()));
+
+    /** As OpenAI answered a synthetic tool call on 4 Dec 2026 (K-1478 live check): no content, one call, finish_reason tool_calls. */
+    private static final String CALLING = "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_1\","
+            + "\"type\":\"function\",\"function\":{\"name\":\"get_week_call\",\"arguments\":\"{}\"}}],\"refusal\":null},\"finish_reason\":\"tool_calls\"}],"
+            + "\"usage\":{\"prompt_tokens\":226,\"completion_tokens\":20}}";
+
+    @Test
+    void theToolsGoAsStrictFunctionsOneCallAtATimeWithTheReplySchemaStillBound() {
+        // ADR-277 #5: function tools, strict, no parallel calls; the reply schema stays for the last answer (checked live, K-1478).
+        Channel channel = new Channel().then(new AiResponse(200, OK));
+
+        model(null, "minimal").complete(new ModelRequest(Purpose.EXPLAIN, "m", 600, "s", List.of(Turn.user("why?")), SCHEMA, channel, List.of(WEEK_CALL)));
+
+        JsonNode body = JSON.readTree(channel.bodies.getFirst());
+        assertThat(body.path("tools")).hasSize(1);
+        JsonNode tool = body.path("tools").path(0);
+        assertThat(tool.path("type").asString()).isEqualTo("function");
+        assertThat(tool.path("function").path("name").asString()).isEqualTo("get_week_call");
+        assertThat(tool.path("function").path("description").asString()).isEqualTo("This week's call.");
+        assertThat(tool.path("function").path("strict").asBoolean()).isTrue();
+        assertThat(tool.path("function").path("parameters").path("additionalProperties").asBoolean(true)).isFalse();
+        assertThat(body.path("parallel_tool_calls").isBoolean()).isTrue();
+        assertThat(body.path("parallel_tool_calls").asBoolean(true)).isFalse();
+        assertThat(body.path("response_format").path("json_schema").path("name").asString()).isEqualTo("coach_reply");
+        assertThat(body.path("reasoning_effort").asString()).isEqualTo("minimal");
+    }
+
+    @Test
+    void withoutToolsNeitherToolsNorParallelCallsAreSent() {
+        Channel channel = new Channel().then(new AiResponse(200, OK));
+
+        model(null, null).complete(request(channel, SCHEMA));
+
+        JsonNode body = JSON.readTree(channel.bodies.getFirst());
+        assertThat(body.has("tools")).isFalse();
+        assertThat(body.has("parallel_tool_calls")).isFalse();
+    }
+
+    @Test
+    void aToolCallIsReadWithItsIdNameAndArgumentsAndNoText() {
+        ModelReply reply = model(null, null).complete(request(new Channel().then(new AiResponse(200, CALLING)), SCHEMA));
+
+        assertThat(reply.toolCalls()).containsExactly(new ToolCall("call_1", "get_week_call", "{}"));
+        assertThat(reply.text()).isEmpty();
+        assertThat(reply.inputTokens()).isEqualTo(226);
+        assertThat(reply.outputTokens()).isEqualTo(20);
+        assertThat(model(null, null).complete(request(new Channel().then(new AiResponse(200, OK)), SCHEMA)).toolCalls()).isEmpty();
+    }
+
+    @Test
+    void theModelsCallAndTheToolsResultGoBackAsTheirOwnMessages() {
+        Channel channel = new Channel().then(new AiResponse(200, OK));
+        List<Turn> turns = List.of(Turn.user("why?"), Turn.calling(List.of(new ToolCall("call_1", "get_week_call", "{}"))),
+                Turn.toolResult("call_1", "{\"action\":\"CONTINUE\"}"));
+
+        model(null, null).complete(new ModelRequest(Purpose.EXPLAIN, "m", 600, "s", turns, SCHEMA, channel, List.of(WEEK_CALL)));
+
+        JsonNode messages = JSON.readTree(channel.bodies.getFirst()).path("messages");
+        JsonNode calling = messages.path(2);
+        assertThat(calling.path("role").asString()).isEqualTo("assistant");
+        assertThat(calling.has("content")).as("a call carries no words").isFalse();
+        assertThat(calling.path("tool_calls").path(0).path("id").asString()).isEqualTo("call_1");
+        assertThat(calling.path("tool_calls").path(0).path("type").asString()).isEqualTo("function");
+        assertThat(calling.path("tool_calls").path(0).path("function").path("name").asString()).isEqualTo("get_week_call");
+        assertThat(calling.path("tool_calls").path(0).path("function").path("arguments").asString()).isEqualTo("{}");
+        JsonNode result = messages.path(3);
+        assertThat(result.path("role").asString()).isEqualTo("tool");
+        assertThat(result.path("tool_call_id").asString()).isEqualTo("call_1");
+        assertThat(result.path("content").asString()).isEqualTo("{\"action\":\"CONTINUE\"}");
+    }
+
     @Test
     void aModelWithATemperatureAndNoEffortGetsOnlyThat() {
         Channel channel = new Channel().then(new AiResponse(200, OK));
