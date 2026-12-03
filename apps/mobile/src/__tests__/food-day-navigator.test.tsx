@@ -205,7 +205,9 @@ describe('the day navigator', () => {
     expect(screen.getByText('150 g')).toBeOnTheScreen();
     expect(screen.getAllByText(kcal(220)).length).toBeGreaterThan(0);
     expect(screen.getByText(t('food.totals.left', { value: '1,650', unit: t('food.budget.kcalUnit') }))).toBeOnTheScreen();
-    expect(screen.getByText('45 / 150 g')).toBeOnTheScreen();
+    // Protein: what is left, and what was eaten under its bar; the target once, in the Targets line (ADR-270).
+    expect(screen.getByTestId('protein-eaten')).toHaveTextContent(t('food.eatenLine.text', { value: '45', unit: 'g' }));
+    expect(screen.queryByText('45 / 150 g')).toBeNull();
   });
 
   test('today\'s items say their amount in the portion\'s words: "1 large", "2 × 1 slice"', async () => {
