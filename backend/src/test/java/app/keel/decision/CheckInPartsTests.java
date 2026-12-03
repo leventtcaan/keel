@@ -109,12 +109,11 @@ class CheckInPartsTests {
     @Test
     void answersBecomeTheEnginesCheckIn() {
         Answers.Read read = Answers.read(List.of(
-                new Answers.Answer(Answers.Kind.LOOK, null, "BETTER", null),
                 new Answers.Answer(Answers.Kind.TRAINING, null, "STABLE", null),
                 new Answers.Answer(Answers.Kind.RECOVERY, null, "POOR", null),
                 new Answers.Answer(Answers.Kind.APPETITE, null, "GONE", null)), Sex.MALE);
 
-        assertThat(read.checkIn()).isEqualTo(new CheckIn(CheckIn.Look.BETTER, CheckIn.Training.STABLE, CheckIn.Recovery.POOR,
+        assertThat(read.checkIn()).isEqualTo(new CheckIn(CheckIn.Training.STABLE, CheckIn.Recovery.POOR,
                 CheckIn.Waist.UNKNOWN, java.util.Optional.empty(), CheckIn.Appetite.GONE));
         assertThat(read.menstrualLossReported()).isFalse();
         assertThat(Answers.read(List.of(), Sex.MALE).checkIn()).as("nothing answered: all unknown, the engine asks").isEqualTo(CheckIn.NONE);
@@ -132,10 +131,10 @@ class CheckInPartsTests {
 
     @Test
     void anAnswerOutsideItsChoicesOrTwiceIsRefused() {
-        assertThatIllegalArgumentException().isThrownBy(() -> Answers.read(List.of(new Answers.Answer(Answers.Kind.LOOK, null, "AMAZING", null)), Sex.MALE));
-        assertThatIllegalArgumentException().isThrownBy(() -> Answers.read(List.of(new Answers.Answer(Answers.Kind.LOOK, 7, null, null)), Sex.MALE));
-        assertThatIllegalArgumentException().isThrownBy(() -> Answers.read(List.of(new Answers.Answer(Answers.Kind.LOOK, null, "SAME", null),
-                new Answers.Answer(Answers.Kind.LOOK, null, "BETTER", null)), Sex.MALE));
+        assertThatIllegalArgumentException().isThrownBy(() -> Answers.read(List.of(new Answers.Answer(Answers.Kind.TRAINING, null, "AMAZING", null)), Sex.MALE));
+        assertThatIllegalArgumentException().isThrownBy(() -> Answers.read(List.of(new Answers.Answer(Answers.Kind.TRAINING, 7, null, null)), Sex.MALE));
+        assertThatIllegalArgumentException().isThrownBy(() -> Answers.read(List.of(new Answers.Answer(Answers.Kind.TRAINING, null, "STABLE", null),
+                new Answers.Answer(Answers.Kind.TRAINING, null, "IMPROVING", null)), Sex.MALE));
         // Read with their questions (K-213): the scales and the waist. Each in its own well-formed shape, so the refusal is
         // for the kind, not the shape.
         for (Answers.Answer later : List.of(new Answers.Answer(Answers.Kind.SLEEP_QUALITY, 3, null, null),
@@ -143,7 +142,7 @@ class CheckInPartsTests {
             assertThatIllegalArgumentException().as(later.kind().name()).isThrownBy(() -> Answers.read(List.of(later), Sex.MALE));
         }
         // UNKNOWN is the engine's word for "not answered", not an answer.
-        assertThatIllegalArgumentException().isThrownBy(() -> Answers.read(List.of(new Answers.Answer(Answers.Kind.LOOK, null, "UNKNOWN", null)), Sex.MALE));
+        assertThatIllegalArgumentException().isThrownBy(() -> Answers.read(List.of(new Answers.Answer(Answers.Kind.TRAINING, null, "UNKNOWN", null)), Sex.MALE));
     }
 
     @Test

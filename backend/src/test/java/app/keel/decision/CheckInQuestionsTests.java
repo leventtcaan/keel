@@ -105,7 +105,7 @@ class CheckInQuestionsTests {
         Function<CheckIn, Decision> spine = checkIn -> switch (checkIn.training()) {
             case UNKNOWN -> call(new Action.NoDecisionYet(), "check_in_needed_training");
             case NOT_TRAINED -> call(new Action.NoDecisionYet(), "no_training_this_week");
-            case DECLINING -> call(new Action.FixTraining(), "training_first");
+            case DECLINING -> call(new Action.FixTraining(), "performance_red_flag");
             default -> checkIn.recovery() == CheckIn.Recovery.UNKNOWN ? call(new Action.NoDecisionYet(), "check_in_needed_recovery")
                     : call(new Action.Continue(), "toward_goal");
         };

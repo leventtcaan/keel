@@ -12,8 +12,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The engine's internal fat estimate (K-224, ADR-027 #11; U4: never shown): from waist and height (RFM, Woolcott &
- * Bergman 2018, H8 A1) and from the reference look the user picks (Ö-4); when both exist, both are kept and each rule
- * reads the one cautious for it (H8 C, ADR-027 #11).
+ * Bergman 2018, H8 A1), the only input since the photo look went (ADR-254).
  */
 class FatEstimateTests {
 
@@ -42,72 +41,44 @@ class FatEstimateTests {
     }
 
     @Test
-    void aLookLevelIsItsBandFromTheFirstInEvenSteps() {
-        // Men from 10 %, women from 20 % (J1 B1: +10), in steps of 5.
-        assertThat(FatEstimate.fromLook(1, MALE)).isEqualByComparingTo("10");
-        assertThat(FatEstimate.fromLook(3, MALE)).isEqualByComparingTo("20");
-        assertThat(FatEstimate.fromLook(3, FEMALE)).isEqualByComparingTo("30");
-    }
-
-    @Test
-    void twoEstimatesKeepTheLowerAndTheHigherAndOneAloneIsBoth() {
-        // K-224 review, ADR-027 #11 "the cautious one": which one is cautious depends on the rule, so neither is dropped.
-        BigDecimal twenty = new BigDecimal("20");
+    void theWaistsEstimateIsBothEndsAndNoWaistIsNoEstimate() {
         BigDecimal twentyFour = new BigDecimal("24");
-        assertThat(FatEstimate.of(Optional.of(twenty), Optional.of(twentyFour))).contains(new FatEstimate.Estimate(twenty, twentyFour));
-        assertThat(FatEstimate.of(Optional.of(twentyFour), Optional.of(twenty))).contains(new FatEstimate.Estimate(twenty, twentyFour));
-        assertThat(FatEstimate.of(Optional.empty(), Optional.of(twentyFour))).contains(new FatEstimate.Estimate(twentyFour, twentyFour));
-        assertThat(FatEstimate.of(Optional.of(twenty), Optional.empty())).contains(new FatEstimate.Estimate(twenty, twenty));
-        assertThat(FatEstimate.of(Optional.empty(), Optional.empty())).isEmpty();
+        assertThat(FatEstimate.of(Optional.of(twentyFour))).contains(new FatEstimate.Estimate(twentyFour, twentyFour));
+        assertThat(FatEstimate.of(Optional.empty())).isEmpty();
     }
 
     @Test
     void theLowEnergyRuleReadsTheWaistsEstimateAtItsCautiousEnd() {
         // K-230, ADR-028 #22 (c): RFM's 90 % band is about ± 5 points for men and ± 6 for women (H8 A3). Less fat is the
         // cautious end for energy availability — more fat-free mass, a higher floor. 24 → 19; 34.75 → 28.75.
-        assertThat(FatEstimate.forEnergy(Optional.empty(), Optional.of(new BigDecimal("24")), MALE))
+        assertThat(FatEstimate.forEnergy(Optional.of(new BigDecimal("24")), MALE))
                 .hasValueSatisfying(pct -> assertThat(pct).isEqualByComparingTo("19"));
-        assertThat(FatEstimate.forEnergy(Optional.empty(), Optional.of(new BigDecimal("34.75")), FEMALE))
+        assertThat(FatEstimate.forEnergy(Optional.of(new BigDecimal("34.75")), FEMALE))
                 .hasValueSatisfying(pct -> assertThat(pct).isEqualByComparingTo("28.75"));
-    }
-
-    @Test
-    void theLookStandsAsItIsAndOfTheTwoTheCautiousIsRead() {
-        // The look has no measured band (Ö-4); with the waist too, the lower of the look and the waist's cautious end
-        // (ADR-027 #11: "the cautious one").
-        BigDecimal look = new BigDecimal("20");
-        assertThat(FatEstimate.forEnergy(Optional.of(look), Optional.empty(), MALE)).hasValueSatisfying(pct -> assertThat(pct).isEqualByComparingTo("20"));
-        assertThat(FatEstimate.forEnergy(Optional.of(look), Optional.of(new BigDecimal("24")), MALE))
-                .hasValueSatisfying(pct -> assertThat(pct).isEqualByComparingTo("19"));
-        assertThat(FatEstimate.forEnergy(Optional.of(new BigDecimal("15")), Optional.of(new BigDecimal("24")), MALE))
-                .hasValueSatisfying(pct -> assertThat(pct).isEqualByComparingTo("15"));
-        assertThat(FatEstimate.forEnergy(Optional.empty(), Optional.empty(), MALE)).isEmpty();
     }
 
     @Test
     void theCautiousEndStopsAtEssentialFat() {
         // No body is under essential fat's low end (J1 B2: men 2, women 10): 5 − 5 = 0 reads 2, 13 − 6 = 7 reads 10.
-        assertThat(FatEstimate.forEnergy(Optional.empty(), Optional.of(new BigDecimal("5")), MALE))
+        assertThat(FatEstimate.forEnergy(Optional.of(new BigDecimal("5")), MALE))
                 .hasValueSatisfying(pct -> assertThat(pct).isEqualByComparingTo("2"));
-        assertThat(FatEstimate.forEnergy(Optional.empty(), Optional.of(new BigDecimal("13")), FEMALE))
+        assertThat(FatEstimate.forEnergy(Optional.of(new BigDecimal("13")), FEMALE))
                 .hasValueSatisfying(pct -> assertThat(pct).isEqualByComparingTo("10"));
     }
 
+    @Test
+    void noWaistGivesNoEnergyEnd() {
+        assertThat(FatEstimate.forEnergy(Optional.empty(), MALE)).isEmpty();
+    }
+
     @Property
-    boolean theEnergyEndIsBetweenEssentialFatAndTheLowerEstimate(@ForAll Sex sex, @ForAll @IntRange(min = 0, max = 600) int tenthsOverTheMin,
-            @ForAll @IntRange(min = 0, max = 7) int lookLevel) {
+    boolean theEnergyEndIsBetweenEssentialFatAndTheEstimate(@ForAll Sex sex, @ForAll @IntRange(min = 0, max = 600) int tenthsOverTheMin) {
         Parameters p = parameters(sex);
         BigDecimal min = BigDecimal.valueOf(p.number(ParameterKey.RFM_PLAUSIBLE_MIN_PCT));
         Optional<BigDecimal> waist = Optional.of(min.add(BigDecimal.valueOf(tenthsOverTheMin, 1)));
-        Optional<BigDecimal> look = lookLevel == 0 ? Optional.empty() : Optional.of(FatEstimate.fromLook(lookLevel, p));
 
-        BigDecimal energy = FatEstimate.forEnergy(look, waist, p).orElseThrow();
+        BigDecimal energy = FatEstimate.forEnergy(waist, p).orElseThrow();
 
-        return energy.compareTo(min) >= 0 && energy.compareTo(FatEstimate.of(look, waist).orElseThrow().lowerPct()) <= 0;
-    }
-
-    @Test
-    void theLevelsAreTheParameterFilesCount() {
-        assertThat(FatEstimate.levels(MALE)).isEqualTo(7);
+        return energy.compareTo(min) >= 0 && energy.compareTo(FatEstimate.of(waist).orElseThrow().lowerPct()) <= 0;
     }
 }

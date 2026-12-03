@@ -244,7 +244,7 @@ class TrainingTrendTests {
     }
 
     private static final Function<CheckIn, Decision> SPINE = checkIn -> switch (checkIn.training()) {
-        case DECLINING -> decision(new Action.FixTraining(), "training_first");
+        case DECLINING -> decision(new Action.FixTraining(), "performance_red_flag");
         case UNKNOWN -> decision(new Action.NoDecisionYet(), "check_in_needed_training");
         default -> decision(new Action.Continue(), "toward_goal");
     };
@@ -270,23 +270,23 @@ class TrainingTrendTests {
     @Test
     void eachLogReadingHasItsOwnReason() {
         Function<CheckIn, Decision> readsTheAnswer = checkIn -> checkIn.training() == Training.STABLE
-                ? decision(new Action.Continue(), "toward_goal") : decision(new Action.FixTraining(), "training_first");
+                ? decision(new Action.Continue(), "toward_goal") : decision(new Action.FixTraining(), "performance_red_flag");
 
         assertThat(rules(TrainingTrend.decide(readsTheAnswer, CheckIn.NONE.withTraining(Training.DECLINING),
                 new Reading(Training.STABLE, Recovery.UNKNOWN)))).containsExactly("toward_goal", "training_log_stable");
         assertThat(rules(TrainingTrend.decide(readsTheAnswer, CheckIn.NONE.withTraining(Training.STABLE),
-                new Reading(Training.DECLINING, Recovery.UNKNOWN)))).containsExactly("training_first", "training_log_declining");
+                new Reading(Training.DECLINING, Recovery.UNKNOWN)))).containsExactly("performance_red_flag", "training_log_declining");
     }
 
     @Test
     void aPoorRecoveryTheLogFoundIsSaidToo() {
         Function<CheckIn, Decision> spine = checkIn -> checkIn.recovery() == Recovery.POOR
-                ? decision(new Action.FixRecovery(), "recovery_poor") : decision(new Action.Continue(), "toward_goal");
+                ? decision(new Action.FixRecovery(), "loads_regressed") : decision(new Action.Continue(), "toward_goal");
         Decision decided = TrainingTrend.decide(spine, CheckIn.NONE.withTraining(Training.STABLE).withRecovery(Recovery.GOOD),
                 new Reading(Training.UNKNOWN, Recovery.POOR));
 
         assertThat(decided.action()).isEqualTo(new Action.FixRecovery());
-        assertThat(rules(decided)).containsExactly("recovery_poor", "recovery_log_poor");
+        assertThat(rules(decided)).containsExactly("loads_regressed", "recovery_log_poor");
     }
 
     @Test
@@ -300,6 +300,6 @@ class TrainingTrendTests {
         Function<CheckIn, Decision> blind = checkIn -> decision(new Action.Continue(), "toward_goal");
         assertThat(rules(TrainingTrend.decide(blind, CheckIn.NONE.withTraining(Training.DECLINING), improving))).containsExactly("toward_goal");
         // The log does not know: the answer stands, and nothing is said about a log.
-        assertThat(rules(TrainingTrend.decide(SPINE, CheckIn.NONE.withTraining(Training.DECLINING), Reading.UNKNOWN))).containsExactly("training_first");
+        assertThat(rules(TrainingTrend.decide(SPINE, CheckIn.NONE.withTraining(Training.DECLINING), Reading.UNKNOWN))).containsExactly("performance_red_flag");
     }
 }

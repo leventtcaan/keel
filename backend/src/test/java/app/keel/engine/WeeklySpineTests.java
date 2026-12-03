@@ -5,7 +5,6 @@ import static app.keel.engine.EngineFixtures.series;
 import static app.keel.engine.EngineFixtures.weighIn;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import app.keel.engine.CheckIn.Look;
 import app.keel.engine.CheckIn.Recovery;
 import app.keel.engine.CheckIn.Training;
 import app.keel.engine.CheckIn.Waist;
@@ -22,9 +21,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * the coaching weekly tree (03 §2.4, "the algorithm", 2024-08-19): is weight moving toward the goal? No → adherence,
- * training, then calories (the amount is K-107's). Yes → looks better → change nothing; looks worse → training →
- * recovery → genetic limit, pull calories back (both directions, ADR-020 L-5). One flat check-in is not a plateau
- * (G2 K-64). Adherence is the consistency ratio (ADR-020 L-6); between 50 and 70 % calories are not touched (L-9).
+ * training, then calories (the amount is K-107's). Yes → change nothing (the "looks worse" branch went with the photo
+ * look, ADR-254). One flat check-in is not a plateau (G2 K-64). Adherence is the consistency ratio (ADR-020 L-6); between 50 and 70 % calories are not touched (L-9).
  */
 class WeeklySpineTests {
 
@@ -38,76 +36,13 @@ class WeeklySpineTests {
     // ── moving toward the goal ──────────────────────────────────────────────────────────────────────────────
 
     @Test
-    void towardTheGoalAndLookingBetterChangesNothing() {
-        // Spec WC-03: cut, 80.0 → 79.0 kg over the window, looks better.
-        SpineResult result = spine(Sex.MALE, Phase.CUT, ON_PLAN.withLook(Look.BETTER), "80.0", "79.5", "79.0");
+    void towardTheGoalChangesNothing() {
+        // Spec WC-03: cut, 80.0 → 79.0 kg over the window.
+        SpineResult result = spine(Sex.MALE, Phase.CUT, ON_PLAN, "80.0", "79.5", "79.0");
 
         assertThat(decided(result).action()).isEqualTo(new Action.Continue());
         assertThat(decided(result).reasons()).containsExactly(new Reason(new RuleId("toward_goal"), SPINE));
         assertThat(decided(result).copyKey()).isEqualTo(new CopyKey("decision.continue.toward_goal"));
-    }
-
-    @Test
-    void lookingTheSameOrNotYetPhotographedAlsoChangesNothing() {
-        // "Worse" is what opens the rest of the tree; the same look or no photo this week does not.
-        assertThat(decided(spine(Sex.MALE, Phase.CUT, ON_PLAN.withLook(Look.SAME), "80.0", "79.5", "79.0")).action())
-                .isEqualTo(new Action.Continue());
-        assertThat(decided(spine(Sex.MALE, Phase.CUT, ON_PLAN, "80.0", "79.5", "79.0")).action())
-                .isEqualTo(new Action.Continue());
-    }
-
-    @Test
-    void towardTheGoalButLookingWorseWithTrainingDecliningFixesTrainingFirst() {
-        // Spec WC-05: bulk gaining, looks worse, loads going backwards → training first, no calorie decision.
-        SpineResult result = spine(Sex.MALE, Phase.BULK,
-                ON_PLAN.withLook(Look.WORSE).withTraining(Training.DECLINING), "70.0", "70.5", "71.0");
-
-        assertThat(decided(result).action()).isEqualTo(new Action.FixTraining());
-        assertThat(decided(result).reasons().getFirst().rule()).isEqualTo(new RuleId("training_first"));
-    }
-
-    @Test
-    void trainingFineButRecoveryPoorFixesRecovery() {
-        // Spec WC-06.
-        SpineResult result = spine(Sex.MALE, Phase.BULK,
-                ON_PLAN.withLook(Look.WORSE).withRecovery(Recovery.POOR), "70.0", "70.5", "71.0");
-
-        assertThat(decided(result).action()).isEqualTo(new Action.FixRecovery());
-        assertThat(decided(result).reasons().getFirst().rule()).isEqualTo(new RuleId("recovery_poor"));
-    }
-
-    @Test
-    void everythingFineButLookingWorseOnABulkPullsTheSurplusBack() {
-        // Spec WC-07: genetic limit on a bulk → fewer calories.
-        SpineResult result = spine(Sex.MALE, Phase.BULK,
-                ON_PLAN.withLook(Look.WORSE).withRecovery(Recovery.GOOD), "70.0", "70.5", "71.0");
-
-        assertThat(result).isEqualTo(new SpineResult.CaloriesNeeded(CalorieDirection.DOWN,
-                List.of(new Reason(new RuleId("genetic_limit"), SPINE))));
-    }
-
-    @Test
-    void everythingFineButLookingWorseOnACutNarrowsTheDeficit() {
-        // ADR-020 L-5, spec WC-24: the tree's "pull calories back" runs both ways — on a cut, less deficit.
-        SpineResult result = spine(Sex.MALE, Phase.CUT,
-                ON_PLAN.withLook(Look.WORSE).withRecovery(Recovery.GOOD), "80.0", "79.5", "79.0");
-
-        assertThat(result).isEqualTo(new SpineResult.CaloriesNeeded(CalorieDirection.UP,
-                List.of(new Reason(new RuleId("genetic_limit"), SPINE))));
-    }
-
-    @Test
-    void theGeneticLimitNeedsThePlanFollowedBeforeCaloriesMove() {
-        // G2 K-60: the calorie side is looked at only from 70 % of the plan on — on every branch, not only the flat one.
-        CheckIn worseButFine = ON_PLAN.withLook(Look.WORSE).withRecovery(Recovery.GOOD);
-
-        assertThat(decided(spine(Sex.MALE, Phase.CUT, worseButFine.withAdherence(new BigDecimal("0.3")), "80.0", "79.5", "79.0"))
-                .reasons().getFirst().rule()).isEqualTo(new RuleId("adherence_low"));
-        assertThat(decided(spine(Sex.MALE, Phase.BULK, worseButFine.withAdherence(new BigDecimal("0.6")), "70.0", "70.5", "71.0"))
-                .reasons().getFirst().rule()).isEqualTo(new RuleId("adherence_partial"));
-        CheckIn noAdherence = new CheckIn(Look.WORSE, Training.STABLE, Recovery.GOOD, Waist.UNKNOWN, java.util.Optional.empty());
-        assertThat(decided(spine(Sex.MALE, Phase.CUT, noAdherence, "80.0", "79.5", "79.0")))
-                .satisfies(d -> isCheckInNeeded(d, "adherence"));
     }
 
     @Test
@@ -123,8 +58,6 @@ class WeeklySpineTests {
 
         assertThat(spine(Sex.MALE, Phase.CUT, improving, "80.0", "80.0", "80.0"))
                 .isEqualTo(spine(Sex.MALE, Phase.CUT, ON_PLAN, "80.0", "80.0", "80.0"));
-        assertThat(spine(Sex.MALE, Phase.BULK, improving.withLook(Look.WORSE).withRecovery(Recovery.GOOD), "70.0", "70.5", "71.0"))
-                .isInstanceOf(SpineResult.CaloriesNeeded.class);
     }
 
     @Test
@@ -186,13 +119,9 @@ class WeeklySpineTests {
 
     @Test
     void aBranchThatNeedsAnUnansweredSignalAsksInsteadOfGuessing() {
-        // U3: looking worse, and training or recovery unknown → no decision yet, ask.
-        CheckIn worse = ON_PLAN.withLook(Look.WORSE);
-
-        assertThat(decided(spine(Sex.MALE, Phase.CUT, worse.withTraining(Training.UNKNOWN), "80.0", "79.5", "79.0")))
+        // U3: a flat cut and training unknown → no decision yet, ask.
+        assertThat(decided(spine(Sex.MALE, Phase.CUT, ON_PLAN.withTraining(Training.UNKNOWN), "80.0", "80.0", "80.0")))
                 .satisfies(d -> isCheckInNeeded(d, "training"));
-        assertThat(decided(spine(Sex.MALE, Phase.CUT, worse, "80.0", "79.5", "79.0")))
-                .satisfies(d -> isCheckInNeeded(d, "recovery"));
     }
 
     // ── not moving toward the goal ──────────────────────────────────────────────────────────────────────────
@@ -280,7 +209,7 @@ class WeeklySpineTests {
 
     @Test
     void withoutAnAdherenceFigureAFlatWeightAsks() {
-        CheckIn noAdherence = new CheckIn(Look.UNKNOWN, Training.STABLE, Recovery.UNKNOWN, Waist.UNKNOWN, java.util.Optional.empty());
+        CheckIn noAdherence = new CheckIn(Training.STABLE, Recovery.UNKNOWN, Waist.UNKNOWN, java.util.Optional.empty());
 
         assertThat(decided(spine(Sex.MALE, Phase.CUT, noAdherence, "80.0", "80.0", "80.0")))
                 .satisfies(d -> isCheckInNeeded(d, "adherence"));
@@ -325,7 +254,6 @@ class WeeklySpineTests {
 
     private static final Source GAUGE = new Source("arastirma/ham/guray/G7-whisper-arsiv.md#K-98", SourceTag.EXPERIENCE);
     private static final Reason NO_TRAINING_CUT = new Reason(new RuleId("no_training_this_week"), GAUGE);
-    private static final Reason NO_TRAINING_LOOK = new Reason(new RuleId("no_training_this_week"), SPINE);
 
     @Test
     void aFlatCutWithNoTrainingThisWeekCannotPassTheCalorieGate() {
@@ -363,34 +291,9 @@ class WeeklySpineTests {
     }
 
     @Test
-    void movingTowardTheGoalButLookingWorseCannotBeJudgedWithNoTraining() {
-        // 03 §2.4: "how is training going?" decides between fixing training and looking at recovery. No training is neither
-        // answer, and the genetic-limit end of the branch (calories back) needs both to be fine: no call yet.
-        for (Phase phase : Phase.values()) {
-            SpineResult result = spine(Sex.MALE, phase, ON_PLAN.withLook(Look.WORSE).withTraining(Training.NOT_TRAINED),
-                    phase == Phase.CUT ? new String[] {"80.0", "79.5", "79.0"} : new String[] {"70.0", "70.5", "71.0"});
-
-            assertThat(decided(result).action()).as(phase.name()).isEqualTo(new Action.NoDecisionYet());
-            assertThat(decided(result).reasons()).as(phase.name()).containsExactly(NO_TRAINING_LOOK);
-        }
-    }
-
-    @Test
-    void recoveryIsNotAskedAfterNoTrainingBecauseItsBranchSitsUnderTrainingFine() {
-        // The recovery question (03 §2.4) is the branch for "training fine". Whatever it says, the call is the same.
-        CheckIn worse = ON_PLAN.withLook(Look.WORSE).withTraining(Training.NOT_TRAINED);
-        SpineResult asked = spine(Sex.MALE, Phase.CUT, worse, "80.0", "79.5", "79.0");
-
-        assertThat(WeeklySpine.missingAnswer(decided(asked))).isEmpty();
-        for (Recovery recovery : Recovery.values()) {
-            assertThat(spine(Sex.MALE, Phase.CUT, worse.withRecovery(recovery), "80.0", "79.5", "79.0")).isEqualTo(asked);
-        }
-    }
-
-    @Test
-    void lookingBetterOrTheSameNeverReadsTrainingSoNoTrainingChangesNothing() {
-        assertThat(spine(Sex.MALE, Phase.CUT, ON_PLAN.withLook(Look.BETTER).withTraining(Training.NOT_TRAINED), "80.0", "79.5", "79.0"))
-                .isEqualTo(spine(Sex.MALE, Phase.CUT, ON_PLAN.withLook(Look.BETTER), "80.0", "79.5", "79.0"));
+    void movingTowardTheGoalNeverReadsTrainingSoNoTrainingChangesNothing() {
+        assertThat(spine(Sex.MALE, Phase.CUT, ON_PLAN.withTraining(Training.NOT_TRAINED), "80.0", "79.5", "79.0"))
+                .isEqualTo(spine(Sex.MALE, Phase.CUT, ON_PLAN, "80.0", "79.5", "79.0"));
     }
 
     @Test
@@ -401,10 +304,10 @@ class WeeklySpineTests {
     }
 
     @Property
-    boolean aCutWithNoTrainingNeverMovesCaloriesWhateverTheScaleDoes(@ForAll("weekOfKgs") List<String> kgs, @ForAll Look look,
+    boolean aCutWithNoTrainingNeverMovesCaloriesWhateverTheScaleDoes(@ForAll("weekOfKgs") List<String> kgs,
             @ForAll Recovery recovery, @ForAll Waist waist) {
         // G7 K-98: the criterion for cutting calories is that training still comes out.
-        CheckIn checkIn = ON_PLAN.withTraining(Training.NOT_TRAINED).withLook(look).withRecovery(recovery).withWaist(waist);
+        CheckIn checkIn = ON_PLAN.withTraining(Training.NOT_TRAINED).withRecovery(recovery).withWaist(waist);
         return !(spine(Sex.MALE, Phase.CUT, checkIn, kgs.toArray(String[]::new)) instanceof SpineResult.CaloriesNeeded);
     }
 
@@ -528,14 +431,13 @@ class WeeklySpineTests {
 
     @Test
     void spineDecisionsLookAgainNextWeek() {
-        assertThat(decided(spine(Sex.MALE, Phase.CUT, ON_PLAN.withLook(Look.BETTER), "80.0", "79.5", "79.0")).nextReview())
+        assertThat(decided(spine(Sex.MALE, Phase.CUT, ON_PLAN, "80.0", "79.5", "79.0")).nextReview())
                 .isEqualTo(TODAY.plusDays(7));
     }
 
     @Test
     void everyCopyKeyItCanReturnHasATitleAndBodyInEnJson() {
-        for (String key : List.of("decision.continue.toward_goal", "decision.fix_training.training_first",
-                "decision.fix_training.performance_red_flag", "decision.fix_recovery.recovery_poor",
+        for (String key : List.of("decision.continue.toward_goal", "decision.fix_training.performance_red_flag",
                 "decision.fix_adherence.adherence_low", "decision.fix_adherence.adherence_partial",
                 "decision.no_decision_yet.wait_one_more_week", "decision.no_decision_yet.check_in_needed_training",
                 "decision.no_decision_yet.check_in_needed_recovery", "decision.no_decision_yet.check_in_needed_adherence",
@@ -550,9 +452,9 @@ class WeeklySpineTests {
 
     @Property
     boolean underOnTrackAdherenceCaloriesNeverMove(@ForAll("weekOfKgs") List<String> kgs, @ForAll("lowAdherence") BigDecimal adherence,
-            @ForAll Phase phase, @ForAll Look look, @ForAll Recovery recovery) {
+            @ForAll Phase phase, @ForAll Recovery recovery) {
         // G2 K-60, ADR-020 L-9: calories move only when at least on_track_min_ratio of the plan was done — on any branch.
-        CheckIn checkIn = ON_PLAN.withAdherence(adherence).withLook(look).withRecovery(recovery);
+        CheckIn checkIn = ON_PLAN.withAdherence(adherence).withRecovery(recovery);
         return !(spine(Sex.MALE, phase, checkIn, kgs.toArray(String[]::new)) instanceof SpineResult.CaloriesNeeded);
     }
 

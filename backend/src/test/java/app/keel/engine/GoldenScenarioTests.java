@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import app.keel.engine.CheckIn.Appetite;
-import app.keel.engine.CheckIn.Look;
 import app.keel.engine.CheckIn.Recovery;
 import app.keel.engine.CheckIn.Training;
 import app.keel.engine.CheckIn.Waist;
@@ -199,9 +198,6 @@ class GoldenScenarioTests {
         }
         if (answers.get("waist") instanceof String waist) {
             checkIn = checkIn.withWaist(Waist.valueOf(waist.toUpperCase(Locale.ROOT)));
-        }
-        if (answers.get("look") instanceof String look) {
-            checkIn = checkIn.withLook(Look.valueOf(look.toUpperCase(Locale.ROOT)));
         }
         if (answers.get("recovery") instanceof String recovery) {
             checkIn = checkIn.withRecovery(Recovery.valueOf(recovery.toUpperCase(Locale.ROOT)));

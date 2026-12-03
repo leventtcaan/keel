@@ -13,6 +13,7 @@ import app.keel.engine.Snapshot;
 import app.keel.engine.TrainingStatus;
 import app.keel.engine.WeighIn;
 import app.keel.engine.WeightSeries;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
@@ -58,32 +59,34 @@ record StoredSnapshot(LocalDate today, Sex sex, Phase phase, LocalDate planStart
      */
     /**
      * {@code waistSpanDays}: days between the window's first and last waist reading (K-603); none on a call kept before.
-     * {@code week1Feel}: how the first week felt (ADR-077 #4), kept only when answered.
+     * {@code week1Feel}: how the first week felt (ADR-077 #4), kept only when answered. A call kept before ADR-254 also holds a
+     * {@code look} (always UNKNOWN: nothing ever sent one); it is read past and no longer written.
      */
-    record Answered(CheckIn.Look look, CheckIn.Training training, CheckIn.Recovery recovery, CheckIn.Waist waist, BigDecimal adherence,
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record Answered(CheckIn.Training training, CheckIn.Recovery recovery, CheckIn.Waist waist, BigDecimal adherence,
             CheckIn.Appetite appetite, @JsonInclude(JsonInclude.Include.NON_NULL) Integer adherenceDone,
             @JsonInclude(JsonInclude.Include.NON_NULL) Integer adherencePlanned, @JsonInclude(JsonInclude.Include.NON_NULL) Integer waistSpanDays,
             @JsonInclude(JsonInclude.Include.NON_NULL) CheckIn.Week1Feel week1Feel, @JsonInclude(JsonInclude.Include.NON_NULL) Kinds kinds) {
 
         /** Without the counts by kind: a call kept before K-1278, or one that counted none. */
-        Answered(CheckIn.Look look, CheckIn.Training training, CheckIn.Recovery recovery, CheckIn.Waist waist, BigDecimal adherence,
+        Answered(CheckIn.Training training, CheckIn.Recovery recovery, CheckIn.Waist waist, BigDecimal adherence,
                 CheckIn.Appetite appetite, Integer adherenceDone, Integer adherencePlanned, Integer waistSpanDays, CheckIn.Week1Feel week1Feel) {
-            this(look, training, recovery, waist, adherence, appetite, adherenceDone, adherencePlanned, waistSpanDays, week1Feel, null);
+            this(training, recovery, waist, adherence, appetite, adherenceDone, adherencePlanned, waistSpanDays, week1Feel, null);
         }
 
-        Answered(CheckIn.Look look, CheckIn.Training training, CheckIn.Recovery recovery, CheckIn.Waist waist, BigDecimal adherence,
+        Answered(CheckIn.Training training, CheckIn.Recovery recovery, CheckIn.Waist waist, BigDecimal adherence,
                 CheckIn.Appetite appetite, Integer adherenceDone, Integer adherencePlanned, Integer waistSpanDays) {
-            this(look, training, recovery, waist, adherence, appetite, adherenceDone, adherencePlanned, waistSpanDays, null, null);
+            this(training, recovery, waist, adherence, appetite, adherenceDone, adherencePlanned, waistSpanDays, null, null);
         }
 
-        Answered(CheckIn.Look look, CheckIn.Training training, CheckIn.Recovery recovery, CheckIn.Waist waist, BigDecimal adherence,
+        Answered(CheckIn.Training training, CheckIn.Recovery recovery, CheckIn.Waist waist, BigDecimal adherence,
                 CheckIn.Appetite appetite) {
-            this(look, training, recovery, waist, adherence, appetite, null, null, null, null, null);
+            this(training, recovery, waist, adherence, appetite, null, null, null, null, null);
         }
 
-        Answered(CheckIn.Look look, CheckIn.Training training, CheckIn.Recovery recovery, CheckIn.Waist waist, BigDecimal adherence,
+        Answered(CheckIn.Training training, CheckIn.Recovery recovery, CheckIn.Waist waist, BigDecimal adherence,
                 CheckIn.Appetite appetite, Integer adherenceDone, Integer adherencePlanned) {
-            this(look, training, recovery, waist, adherence, appetite, adherenceDone, adherencePlanned, null, null, null);
+            this(training, recovery, waist, adherence, appetite, adherenceDone, adherencePlanned, null, null, null);
         }
     }
 
@@ -142,7 +145,7 @@ record StoredSnapshot(LocalDate today, Sex sex, Phase phase, LocalDate planStart
                 snapshot.fatProxyPct().orElse(null),
                 snapshot.energy().map(energy -> new Energy(energy.targetKcal(), energy.exerciseKcalPerDay().isPresent()
                         ? energy.exerciseKcalPerDay().getAsInt() : null)).orElse(null),
-                new Answered(in.look(), in.training(), in.recovery(), in.waist(), in.adherence().orElse(null), in.appetite(),
+                new Answered(in.training(), in.recovery(), in.waist(), in.adherence().orElse(null), in.appetite(),
                         adherenceCount.map(Consistency.WindowCount::done).orElse(null), adherenceCount.map(Consistency.WindowCount::planned).orElse(null),
                         waistSpanDays.isPresent() ? waistSpanDays.getAsInt() : null,
                         in.week1Feel() == CheckIn.Week1Feel.UNKNOWN ? null : in.week1Feel(), kinds.orElse(null)),
@@ -163,7 +166,7 @@ record StoredSnapshot(LocalDate today, Sex sex, Phase phase, LocalDate planStart
                 Optional.ofNullable(fatProxyPct), Optional.ofNullable(energy).map(e -> e.exerciseKcalPerDay() == null ? EnergyBudget.exerciseUnknown(e.targetKcal())
                         : new EnergyBudget(e.targetKcal(), e.exerciseKcalPerDay())),
                 false,
-                new CheckIn(checkIn.look(), checkIn.training(), checkIn.recovery(), checkIn.waist(), Optional.ofNullable(checkIn.adherence()),
+                new CheckIn(checkIn.training(), checkIn.recovery(), checkIn.waist(), Optional.ofNullable(checkIn.adherence()),
                         checkIn.appetite(), Optional.ofNullable(checkIn.week1Feel()).orElse(CheckIn.Week1Feel.UNKNOWN)),
                 Optional.ofNullable(profile).map(body -> new Profile(body.ageYears(), body.heightCm())), observingMaintenance, phaseStart,
                 Optional.ofNullable(training).map(t -> new TrainingStatus(t.stalledSessions(), t.weeksLoadHeld(), t.monthsStalled(),

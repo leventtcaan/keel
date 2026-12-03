@@ -12,10 +12,11 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
 
-/** Measurement's part of the user's data (K-214): every weigh-in, waist, photo check, activity day and look (levels, K-224). */
+/** Measurement's part of the user's data (K-214): every weigh-in, waist, activity day, and any photo check or look (levels, K-224) kept from before ADR-254. */
 @Component
 class MeasurementAccountData implements AccountDataExport {
 
+    // photo_check and body_look are kept for export and erase only (ADR-254 Ek 2): nothing writes them any more, rows from before may exist.
     private static final List<String> TABLES = List.of("weigh_in", "waist", "photo_check", "activity_day", "body_look");
 
     private final JdbcClient jdbc;

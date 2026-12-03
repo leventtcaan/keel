@@ -70,15 +70,12 @@ class IdempotencyTests {
     }
 
     @Test
-    void waistAndPhotoChecksAreIdempotentToo() {
+    void waistIsIdempotentToo() {
         AccountId account = support.consentingAccount();
         Map<String, Object> waist = MeasurementApiTests.waist("2026-09-30", 88);
-        Map<String, Object> photo = Map.of("clientId", UUID.randomUUID(), "takenOn", "2026-09-30", "look", "SAME");
 
         assertThat(support.send(account, "POST", "/v1/waist-measurements", waist)).hasStatus(201);
         assertThat(support.send(account, "POST", "/v1/waist-measurements", waist)).hasStatus(200);
-        assertThat(support.send(account, "POST", "/v1/photo-checks", photo)).hasStatus(201);
-        assertThat(support.send(account, "POST", "/v1/photo-checks", photo)).hasStatus(200);
     }
 
     @Test

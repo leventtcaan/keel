@@ -311,8 +311,8 @@ paths:
       summary: Withdraw a consent; the features it covers stop and the data it covered is deleted
       description: |
         The features behind the consent stop at once. Withdrawing HEALTH_DATA also deletes, irreversibly and in the
-        same request, every health record it covered — weigh-ins, waist measurements, photo checks, looks, activity
-        days, meals, weekly calls and the plan (K-231, ADR-028 #21); training and the profile
+        same request, every health record it covered — weigh-ins, waist measurements, activity
+        days, any photo check or look kept from before ADR-254, meals, weekly calls and the plan (K-231, ADR-028 #21); training and the profile
         stay. Because of that it must be confirmed (`confirmDataDeletion=true`, otherwise VALIDATION_FAILED); the app
         offers the export first. APPLE_HEALTH and THIRD_PARTY_AI cover no stored data and need no confirmation.
         Withdrawing a consent that is not given changes nothing.
@@ -460,46 +460,6 @@ paths:
           $ref: "#/components/responses/WaistMeasurementCreated"
         "200":
           $ref: "#/components/responses/WaistMeasurementCreated"
-        default:
-          $ref: "#/components/responses/Error"
-  /v1/photo-checks:
-    post:
-      tags: [measurement]
-      operationId: recordPhotoCheck
-      summary: What the phone concluded from a progress photo; the photo itself never leaves the phone (V1)
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/NewPhotoCheck"
-      responses:
-        "201":
-          $ref: "#/components/responses/PhotoCheckCreated"
-        "200":
-          $ref: "#/components/responses/PhotoCheckCreated"
-        default:
-          $ref: "#/components/responses/Error"
-  /v1/body-looks:
-    post:
-      tags: [measurement]
-      operationId: recordBodyLook
-      summary: The reference look closest to the user's own, as a level (K-224); never a percent in or out (U4)
-      description: |
-        The app shows reference looks (the belly test, Ö-4) and sends the level picked, 1 to look_levels (7). The engine
-        reads it, with the waist, as its internal estimate; no response anywhere carries a percent. Health data:
-        CONSENT_REQUIRED without the HEALTH_DATA consent.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/NewBodyLook"
-      responses:
-        "201":
-          $ref: "#/components/responses/BodyLookCreated"
-        "200":
-          $ref: "#/components/responses/BodyLookCreated"
         default:
           $ref: "#/components/responses/Error"
   /v1/activity-days:
@@ -1727,10 +1687,9 @@ paths:
       summary: This week's check-in and the few questions it needs (question budget, U9)
       description: |
         Only what the data does not already say is asked: weight, steps, sleep hours and training arrive on their own;
-        how it looks comes from the week's photo check (from seven days before the check-in day) and the waist from its
-        measurements. A question is asked only when
+        the waist comes from its measurements. A question is asked only when
         the engine would wait for its answer this week (found by running it on the data and on each possible answer), at
-        most question_budget_per_week (question_budget_per_week_anomaly when the photo or waist disagrees with the phase).
+        most question_budget_per_week (question_budget_per_week_anomaly when the waist disagrees with the phase).
         No questions, and `answered`, once the week has its call — or once the last call's week overlaps it (the check-in
         day moved). NOT_FOUND before the first call's day (FirstWeeks.firstCallOn, K-990): the first week, from the day
         onboarding finished, is watched before it is decided on (U8, ADR-077 Ek 2). Choice texts:
@@ -1763,7 +1722,7 @@ paths:
         last state_still_after_paused_weeks weeks and is in force today; NO ends it yesterday (this week, declared, still
         waits). WEEK1_FEEL (TOO_MUCH/ABOUT_RIGHT/COULD_DO_MORE, ADR-077 #4): asked at the call that closes the first week,
         only when COULD_DO_MORE would change it (every planned session done, not a beginner, fewer training days than the
-        ideal), inside the week's budget. Any other kind is VALIDATION_FAILED (400): how it looks and the waist come from the
+        ideal), inside the week's budget. Any other kind is VALIDATION_FAILED (400): the waist comes from the
         data, the rest are read with their own questions later.
       requestBody:
         required: true
@@ -2757,18 +2716,6 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/WaistMeasurement"
-    BodyLookCreated:
-      description: Stored (201), or already stored with this clientId (200)
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/BodyLook"
-    PhotoCheckCreated:
-      description: Stored (201), or already stored with this clientId (200)
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/PhotoCheck"
     CustomExerciseSaved:
       description: Stored (201), or already stored with this clientId (200)
       content:
@@ -3332,54 +3279,6 @@ components:
     WaistMeasurement:
       allOf:
         - $ref: "#/components/schemas/NewWaistMeasurement"
-        - type: object
-          required: [id]
-          properties:
-            id:
-              type: string
-              format: uuid
-    Look:
-      type: string
-      description: The photo compared with the last one, judged on the phone.
-      enum: [BETTER, SAME, WORSE]
-    NewBodyLook:
-      type: object
-      required: [clientId, takenOn, level]
-      properties:
-        clientId:
-          $ref: "#/components/schemas/ClientId"
-        takenOn:
-          type: string
-          format: date
-        level:
-          type: integer
-          minimum: 1
-          maximum: 7
-          description: The reference look picked, leanest first; what it means is the engine's (U4).
-    BodyLook:
-      allOf:
-        - $ref: "#/components/schemas/NewBodyLook"
-        - type: object
-          required: [id]
-          properties:
-            id:
-              type: string
-              format: uuid
-    NewPhotoCheck:
-      type: object
-      description: Derived on the phone; no image, no measurement of the body leaves it (V1).
-      required: [clientId, takenOn, look]
-      properties:
-        clientId:
-          $ref: "#/components/schemas/ClientId"
-        takenOn:
-          type: string
-          format: date
-        look:
-          $ref: "#/components/schemas/Look"
-    PhotoCheck:
-      allOf:
-        - $ref: "#/components/schemas/NewPhotoCheck"
         - type: object
           required: [id]
           properties:
@@ -5286,7 +5185,7 @@ components:
       description: |
         What the engine can be missing (its CheckIn) plus the scales the app asks with. Adherence is not asked: it is the
         week's consistency, counted from the logs (ADR-020 L-6). WEEK1_FEEL: "How did week 1 feel?" (ADR-077 #4).
-      enum: [TRAINING, RECOVERY, SLEEP_QUALITY, ENERGY, LOOK, WAIST, APPETITE, CYCLE_STOPPED, STATE_STILL, WEEK1_FEEL]
+      enum: [TRAINING, RECOVERY, SLEEP_QUALITY, ENERGY, WAIST, APPETITE, CYCLE_STOPPED, STATE_STILL, WEEK1_FEEL]
     Question:
       type: object
       required: [kind, format, copyKey, reasonCopyKey]
@@ -5829,9 +5728,6 @@ components:
           type: object
           description: The check-in answers given; one left open is absent.
           properties:
-            look:
-              type: string
-              enum: [BETTER, SAME, WORSE]
             training:
               type: string
               description: |

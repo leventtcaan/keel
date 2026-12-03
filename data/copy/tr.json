@@ -2393,7 +2393,6 @@
       "female_fat_offset": "Kadın bedeni doğal olarak daha fazla yağ taşır, bu yüzden yön değiştirme eşikleri daha yüksektir.",
       "forgiven_week_used": "Tek bir aksak hafta gidişatını bozmaz; bu hafta o haftaydı.",
       "full_rest_week": "Üst üste kaçan antrenmanlardan sonra bir hafta tam ara, tazelenip dönmeni sağlar.",
-      "genetic_limit": "Doğal sınırına yaklaştıkça kazanımlar yavaşlar, tempo da buna göre yumuşar.",
       "hunger_first_days": "Az yemenin ilk günlerinde açlık yaygındır ve genelde yatışır.",
       "isolation_not_tracked": "Küçük tek eklemli hareketler ilerlemeni belirlemez; büyük hareketler belirler.",
       "load_held_still_stalled": "Ağırlığı sabit tutmak durgunluğu çözmedi, bu yüzden sıradaki hafta hafif hafta.",
@@ -2424,14 +2423,12 @@
       "profile_needed": "Yaşın ve boyun, vücudunun dinlenirken neye ihtiyaç duyduğunu gösterir; daha düşük hedef bunun üstünde kalır.",
       "rapid_loss": "Kısa sürede çok kilo verildiyse kalori bir adım artar.",
       "return_after_break": "Birkaç haftalık aradan sonra dönüşteki ilk antrenman bir adım hafif başlar, böylece koruduğun güç bir haftada harcanmaz.",
-      "recovery_poor": "Antrenman sürüyor ama uyku ve enerji sürmüyorsa düzeltilecek şey toparlanmadır.",
       "sessions_missed": "Planlanan antrenmanlar yapılmadı, bu yüzden neyin engel olduğu sorulur.",
       "stall_window": "Definasyonda kilo tüm pencere boyunca hedefine doğru ilerlemediyse plan değişir.",
       "steps_dropped": "Günlük adımların düştü, bu yüzden neyin değiştiği sorulur.",
       "surplus_zone": "Daha fazla kesmenin verdiğinden çok aldığı kadar zayıfsın: sıradaki adım kas yapmak.",
       "technique_gate": "Form temiz olmadıysa, temiz olana kadar ağırlık ve tekrar sabit kalır.",
       "toward_goal": "Kilon hedefine doğru gidiyor, bu yüzden hiçbir şey değişmez.",
-      "training_first": "Beslenme kararlarından önce antrenman düzene sokulur.",
       "wait_one_more_week": "Tek bir durağan hafta çoğunlukla sudur; gerçek değişim genelde sonraki hafta görünür.",
       "window_not_full": "Planın tam penceresi boyunca değerlendirilir, öncesinde değil."
     },
@@ -2476,7 +2473,6 @@
       "female_fat_offset": "Kadın bedeni daha fazla yağ taşır, eşikler daha yüksektir.",
       "forgiven_week_used": "Tek bir aksak hafta gidişatı bozmaz.",
       "full_rest_week": "Kaçan antrenmanlardan sonra bir hafta tam ara dönüşe yardım eder.",
-      "genetic_limit": "Doğal sınıra yakınken kazanımlar yavaşlar, tempo yumuşar.",
       "hunger_first_days": "İlk günlerdeki açlık yaygındır ve yatışır.",
       "isolation_not_tracked": "Küçük tek eklemli hareketler ilerlemeyi belirlemez; büyükler belirler.",
       "load_held_still_stalled": "Aynı ağırlıkta geçen hafta: {weeks}. Hâlâ durgun.",
@@ -2508,14 +2504,12 @@
       "profile_needed": "Yaş ve boy, vücudunun dinlenirken ihtiyacını gösterir.",
       "rapid_loss": "Hızlı düşüşten sonra kalori günde {kcal} kcal artar.",
       "return_after_break": "Aradan sonra ilk antrenman bir adım hafif başlar.",
-      "recovery_poor": "Antrenman sürüyor, uyku ve enerji sürmüyor: toparlanmayı düzelt.",
       "sessions_missed": "Planlanan antrenmanlar yapılmadı, bu yüzden nedeni sorulur.",
       "stall_window": "{weeks} hafta boyunca haftada {kgPerWeek}: definasyon için fazla yavaş.",
       "steps_dropped": "Günlük adımların düştü.",
       "surplus_zone": "Daha fazla kesmenin verdiğinden çok aldığı kadar zayıfsın.",
       "technique_gate": "Form temiz olana kadar ağırlık ve tekrar sabit kalır.",
       "toward_goal": "{weeks} hafta boyunca haftada {kgPerWeek}, hedefine doğru.",
-      "training_first": "Antrenman, beslenme kararlarından önce gelir.",
       "wait_one_more_week": "Tek bir durağan hafta çoğunlukla sudur.",
       "window_not_full": "Planın tam penceresi boyunca değerlendirilir."
     },
@@ -2674,10 +2668,6 @@
       "loads_regressed": {
         "title": "Önce beslenmene ve uykuna bak.",
         "body": "Bu hafta geçen hafta kaldırdığını kaldıramadın. Geriye gitmek nadiren antrenmanın kendisiyle ilgilidir: nasıl yediğine ve uyuduğuna, tek tek bak."
-      },
-      "recovery_poor": {
-        "title": "Antrenmanın iyi. Toparlanman değil.",
-        "body": "İş yapılıyor ama kendine gelemiyorsun. Bu hafta önce protein ve uyku; yemek miktarları aynı kalır."
       }
     },
     "continue": {
@@ -2719,10 +2709,6 @@
       "performance_red_flag": {
         "title": "Önce kaldırışlar. Bu hafta kalori kesintisi yok.",
         "body": "Kilon hedefine doğru gitmezken antrenmanın geriliyor. Şimdi daha fazla kesmek kasa mal olur. Kalori kalır, odak antrenmanlarını yoluna sokmak."
-      },
-      "training_first": {
-        "title": "Önce antrenman, beslenme kararları sonra.",
-        "body": "Antrenmanın geriye gidiyor. Beslenmeyle ilgili bir şey değişmeden önce nasıl antrenman yaptığına bak: antrenmanlar arası dinlenme, uyku ve fazla yüklenmemek."
       }
     },
     "adjust_calories": {
@@ -2735,10 +2721,6 @@
       "below_target_pace": {
         "title": "Tempoyu yükseltmek için bir adım.",
         "body": "Plana uydun ve kilon gidiyor, ama vücut ağırlığına göre sabit tempodan yavaş. Şimdi tek net bir adım, sonra işlediğini görmek için birkaç hafta."
-      },
-      "genetic_limit": {
-        "title": "Tempoyu biraz yumuşat.",
-        "body": "Kilon gidiyor, antrenman ve toparlanma iyi, ama ayna yetişemiyor. Vücudunun şu anda kullanabileceği tempo bu, bu yüzden kalori koruma düzeyine doğru bir adım geri döner."
       }
     },
     "mini_cut": {

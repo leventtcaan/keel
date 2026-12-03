@@ -1,7 +1,5 @@
 package app.keel.engine;
 
-import app.keel.engine.CheckIn.Look;
-import app.keel.engine.CheckIn.Recovery;
 import app.keel.engine.CheckIn.Training;
 import app.keel.engine.CheckIn.Waist;
 import java.math.BigDecimal;
@@ -23,11 +21,9 @@ import java.util.Optional;
  * │        → held for only one week, or moved the week before (cut, waist not up; ADR-027 #0) / under
  * │          bulk_stall_weeks (bulk) → wait (G2 K-64, G3 K-10)
  * │        → calories toward the goal (cut down, bulk up; the amount is K-107's)
- * └─ yes → looks better, the same or not photographed → continue
- *          looks worse → training declining → fix training
- *                        → recovery poor → fix recovery
- *                        → no training this week → no call yet: neither answer of the tree (ADR-077 Ek 12)
- *                        → plan followed (as above) → genetic limit → pull calories back (bulk down, cut up; L-5)
+ * └─ yes → a cut slower than its pace floor, plan followed, training holding → calories toward the goal (K-1205)
+ *          otherwise → continue
+ *          (the tree's "looks worse" branch went with the photo look, ADR-254)
  * </pre>
  *
  * <p>"Toward the goal" compares the mean of the decision window's first week with its last (21 days for men, 28 for
@@ -47,9 +43,6 @@ public final class WeeklySpine {
     static final RuleId ADHERENCE_LOW = new RuleId("adherence_low");
     static final RuleId ADHERENCE_PARTIAL = new RuleId("adherence_partial");
     static final RuleId PERFORMANCE_RED_FLAG = new RuleId("performance_red_flag");
-    static final RuleId TRAINING_FIRST = new RuleId("training_first");
-    static final RuleId RECOVERY_POOR = new RuleId("recovery_poor");
-    static final RuleId GENETIC_LIMIT = new RuleId("genetic_limit");
     static final RuleId NO_TRAINING_THIS_WEEK = new RuleId("no_training_this_week");
     static final RuleId CHECK_IN_NEEDED_TRAINING = new RuleId("check_in_needed_training");
     static final RuleId CHECK_IN_NEEDED_RECOVERY = new RuleId("check_in_needed_recovery");
@@ -80,39 +73,9 @@ public final class WeeklySpine {
     }
 
     private static SpineResult towardGoal(Snapshot snapshot, Window window, Parameters parameters) {
-        CheckIn checkIn = snapshot.checkIn();
-        // "Looks better?" — yes → continue. SAME and "no photo this week" continue too: nothing says the plan needs
-        // help, and continuing changes nothing (ADR-021, open question for the product owner).
-        if (checkIn.look() != Look.WORSE) {
-            return belowTargetPace(snapshot, window, parameters).orElseGet(() -> decided(snapshot, new Action.Continue(), TOWARD_GOAL, TREE));
-        }
-        if (checkIn.training() == Training.UNKNOWN) {
-            return checkInNeeded(snapshot, CHECK_IN_NEEDED_TRAINING);
-        }
-        if (checkIn.training() == Training.DECLINING) {
-            return decided(snapshot, new Action.FixTraining(), TRAINING_FIRST, TREE);
-        }
-        // "Haven't trained" (K-1031, ADR-077 Ek 12): the tree's two answers are about how training went; with none, there is
-        // neither "fix training" nor "training fine", and recovery (the branch under "fine") is not reached. The call that
-        // would follow (calories back) needs both to be fine, so: no call yet, and nothing further is asked.
-        if (checkIn.training() == Training.NOT_TRAINED) {
-            return decided(snapshot, new Action.NoDecisionYet(), NO_TRAINING_THIS_WEEK, TREE);
-        }
-        if (checkIn.recovery() == Recovery.UNKNOWN) {
-            return checkInNeeded(snapshot, CHECK_IN_NEEDED_RECOVERY);
-        }
-        if (checkIn.recovery() == Recovery.POOR) {
-            return decided(snapshot, new Action.FixRecovery(), RECOVERY_POOR, TREE);
-        }
-        // Moving, training and recovery fine, still looking worse: the genetic limit for this pace. Pull calories back
-        // toward maintenance — a smaller surplus on a bulk, a smaller deficit on a cut (ADR-020 L-5). Calories move only
-        // on a plan that was followed (G2 K-60).
-        Optional<SpineResult> planNotFollowed = adherenceGate(snapshot, parameters);
-        if (planNotFollowed.isPresent()) {
-            return planNotFollowed.get();
-        }
-        CalorieDirection back = snapshot.phase() == Phase.BULK ? CalorieDirection.DOWN : CalorieDirection.UP;
-        return new SpineResult.CaloriesNeeded(back, List.of(new Reason(GENETIC_LIMIT, TREE)));
+        // Moving toward the goal: continue unless a cut is slower than its pace floor (K-1205). Nothing else says the plan needs
+        // help, and continuing changes nothing (ADR-021).
+        return belowTargetPace(snapshot, window, parameters).orElseGet(() -> decided(snapshot, new Action.Continue(), TOWARD_GOAL, TREE));
     }
 
     /**

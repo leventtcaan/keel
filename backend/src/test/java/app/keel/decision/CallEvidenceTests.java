@@ -91,7 +91,7 @@ class CallEvidenceTests {
     }
 
     private static StoredSnapshot snapshot(StoredSnapshot.Kinds kinds, List<StoredSnapshot.Weight> weights) {
-        StoredSnapshot.Answered answered = new StoredSnapshot.Answered(CheckIn.Look.UNKNOWN, CheckIn.Training.UNKNOWN, CheckIn.Recovery.UNKNOWN,
+        StoredSnapshot.Answered answered = new StoredSnapshot.Answered(CheckIn.Training.UNKNOWN, CheckIn.Recovery.UNKNOWN,
                 CheckIn.Waist.UNKNOWN, new BigDecimal("1"), CheckIn.Appetite.UNKNOWN, 16, 16, null, null, kinds);
         return new StoredSnapshot(TODAY, Sex.MALE, Phase.CUT, TODAY.minusDays(60), weights, null, null, answered, new StoredSnapshot.Body(30, 180), false,
                 TODAY.minusDays(60), null, null, false, null, null, null);

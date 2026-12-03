@@ -96,21 +96,21 @@ class DecisionBasisTests {
     @Test
     void aCallKeptBeforeTheWaistsSpanWasSaysNoSignal() {
         // K-603 review: whether the readings were weeks apart (H1 §1.5) is not known for it — nothing is said.
-        StoredSnapshot.Answered noSpan = new StoredSnapshot.Answered(CheckIn.Look.UNKNOWN, CheckIn.Training.UNKNOWN, CheckIn.Recovery.UNKNOWN,
+        StoredSnapshot.Answered noSpan = new StoredSnapshot.Answered(CheckIn.Training.UNKNOWN, CheckIn.Recovery.UNKNOWN,
                 CheckIn.Waist.DOWN, null, CheckIn.Appetite.UNKNOWN);
         assertThat(DecisionBasis.of(snapshot(TODAY.minusDays(60), weeks("81.2", "81.0", "81.0"), noSpan), MALE).signals()).isNull();
     }
 
     /** The waist trend the call read, from readings waist_signal_min_span_days apart (K-603). */
     private static StoredSnapshot.Answered waist(CheckIn.Waist waist) {
-        return new StoredSnapshot.Answered(CheckIn.Look.UNKNOWN, CheckIn.Training.UNKNOWN, CheckIn.Recovery.UNKNOWN, waist, null, CheckIn.Appetite.UNKNOWN,
+        return new StoredSnapshot.Answered(CheckIn.Training.UNKNOWN, CheckIn.Recovery.UNKNOWN, waist, null, CheckIn.Appetite.UNKNOWN,
                 null, null, MALE.wholeNumber(app.keel.engine.ParameterKey.WAIST_SIGNAL_MIN_SPAN_DAYS));
     }
 
     @Test
     void aNewCallsAdherenceIsShownAsItsCount() {
         // K-526 (ADR-041 #63, Ö-25): "16 of 19 actions" says more than 84 %.
-        StoredSnapshot.Answered answered = new StoredSnapshot.Answered(CheckIn.Look.UNKNOWN, CheckIn.Training.UNKNOWN, CheckIn.Recovery.UNKNOWN,
+        StoredSnapshot.Answered answered = new StoredSnapshot.Answered(CheckIn.Training.UNKNOWN, CheckIn.Recovery.UNKNOWN,
                 CheckIn.Waist.UNKNOWN, new BigDecimal("0.8421052631578947"), CheckIn.Appetite.UNKNOWN, 16, 19);
 
         DecisionBasis basis = DecisionBasis.of(snapshot(TODAY.minusDays(60), weeks("82.0", "81.5", "81.0"), answered), MALE);
@@ -120,14 +120,13 @@ class DecisionBasisTests {
 
     @Test
     void theAnswersGivenAndNotTheOnesLeftOpen() {
-        StoredSnapshot.Answered answered = new StoredSnapshot.Answered(CheckIn.Look.BETTER, CheckIn.Training.UNKNOWN, CheckIn.Recovery.POOR,
+        StoredSnapshot.Answered answered = new StoredSnapshot.Answered(CheckIn.Training.UNKNOWN, CheckIn.Recovery.POOR,
                 CheckIn.Waist.UNKNOWN, new BigDecimal("0.8"), CheckIn.Appetite.UNKNOWN);
         DecisionBasis basis = DecisionBasis.of(snapshot(TODAY.minusDays(60), weeks("82.0", "81.5", "81.0"), answered), MALE);
 
         assertThat(basis.adherence()).isEqualByComparingTo("0.8");
         // A call kept before K-526 has the ratio only: no count is made up for it (ADR-041 #63).
         assertThat(basis.adherenceCount()).isNull();
-        assertThat(basis.answers().look()).isEqualTo(CheckIn.Look.BETTER);
         assertThat(basis.answers().recovery()).isEqualTo(CheckIn.Recovery.POOR);
         assertThat(basis.answers().training()).isNull();
         assertThat(basis.answers().waist()).isNull();
@@ -137,7 +136,7 @@ class DecisionBasisTests {
     @Test
     void howTheFirstWeekFeltIsShownSoTheScreenCanSayItBack() {
         // K-962, ADR-077 #4: the answer the first week's call read; none on any other call.
-        StoredSnapshot.Answered felt = new StoredSnapshot.Answered(CheckIn.Look.UNKNOWN, CheckIn.Training.UNKNOWN, CheckIn.Recovery.UNKNOWN,
+        StoredSnapshot.Answered felt = new StoredSnapshot.Answered(CheckIn.Training.UNKNOWN, CheckIn.Recovery.UNKNOWN,
                 CheckIn.Waist.UNKNOWN, null, CheckIn.Appetite.UNKNOWN, null, null, null, CheckIn.Week1Feel.TOO_MUCH);
 
         assertThat(DecisionBasis.of(snapshot(TODAY.minusDays(6), List.of(new StoredSnapshot.Weight(TODAY, new BigDecimal("82.0"))), felt), MALE).answers().week1Feel()).isEqualTo(CheckIn.Week1Feel.TOO_MUCH);
@@ -188,7 +187,7 @@ class DecisionBasisTests {
     }
 
     private static StoredSnapshot snapshot(LocalDate planStart, List<StoredSnapshot.Weight> weights) {
-        return snapshot(planStart, weights, new StoredSnapshot.Answered(CheckIn.Look.UNKNOWN, CheckIn.Training.UNKNOWN, CheckIn.Recovery.UNKNOWN,
+        return snapshot(planStart, weights, new StoredSnapshot.Answered(CheckIn.Training.UNKNOWN, CheckIn.Recovery.UNKNOWN,
                 CheckIn.Waist.UNKNOWN, null, CheckIn.Appetite.UNKNOWN));
     }
 

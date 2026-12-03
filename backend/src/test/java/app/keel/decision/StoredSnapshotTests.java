@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * The Snapshot kept with its call (K-212, ADR-003 §6): every input comes back as it was, through JSON — except the
@@ -39,6 +40,19 @@ class StoredSnapshotTests {
         StoredSnapshot back = JSON.readValue(JSON.writeValueAsString(StoredSnapshot.of(full)), StoredSnapshot.class);
 
         assertThat(back.toSnapshot()).isEqualTo(full);
+    }
+
+    @Test
+    void aCallKeptBeforeTheLookWentStillReadsAndMakesTheSameSnapshot() throws Exception {
+        // ADR-254: every stored call has "look":"UNKNOWN" in its check-in answers; the field is gone from the code, not from the rows.
+        Snapshot full = full(false);
+        ObjectNode kept = (ObjectNode) JSON.readTree(JSON.writeValueAsString(StoredSnapshot.of(full)));
+        ((ObjectNode) kept.get("checkIn")).put("look", "UNKNOWN");
+
+        StoredSnapshot back = JSON.readValue(JSON.writeValueAsString(kept), StoredSnapshot.class);
+
+        assertThat(back.toSnapshot()).isEqualTo(full);
+        assertThat(JSON.writeValueAsString(StoredSnapshot.of(full))).doesNotContain("look");
     }
 
     @Test
@@ -188,7 +202,7 @@ class StoredSnapshotTests {
         return new Snapshot(TODAY, Sex.MALE, Phase.CUT, TODAY.minusDays(21),
                 new WeightSeries(List.of(new WeighIn(TODAY.minusDays(2), new BigDecimal("82.4")), new WeighIn(TODAY, new BigDecimal("82.1")))),
                 Optional.of(new BigDecimal("18.5")), Optional.of(new EnergyBudget(2200, 350)), menstrualLoss,
-                new CheckIn(CheckIn.Look.BETTER, CheckIn.Training.STABLE, CheckIn.Recovery.GOOD, CheckIn.Waist.DOWN,
+                new CheckIn(CheckIn.Training.STABLE, CheckIn.Recovery.GOOD, CheckIn.Waist.DOWN,
                         Optional.of(new BigDecimal("0.85")), CheckIn.Appetite.NORMAL),
                 Optional.of(new Profile(30, 180)), true, TODAY.minusDays(60), Optional.of(new TrainingStatus(2, 1, 0, false, true, 1)));
     }

@@ -1,6 +1,5 @@
 package app.keel.measurement;
 
-import app.keel.engine.CheckIn;
 import app.keel.engine.WaistTrend;
 import app.keel.engine.WeighIn;
 import app.keel.profile.ProfileFacts;
@@ -106,38 +105,8 @@ public class Measurements {
         return steps;
     }
 
-    /**
-     * The latest look picked from {@code from} to {@code to}, both included (K-224): its level. Two on the latest day (no
-     * time to order them): the lower, the side the safety rules read most protectively (H8 C).
-     */
-    public Optional<Integer> latestLookLevel(AccountId account, LocalDate from, LocalDate to) {
-        return latestLevel(store.bodyLooks(account), from, to);
-    }
-
-    static Optional<Integer> latestLevel(List<MeasurementStore.BodyLook> looks, LocalDate from, LocalDate to) {
-        List<MeasurementStore.BodyLook> inDays = looks.stream().filter(look -> !look.takenOn().isBefore(from) && !look.takenOn().isAfter(to)).toList();
-        return inDays.stream().map(MeasurementStore.BodyLook::takenOn).max(LocalDate::compareTo)
-                .flatMap(latest -> inDays.stream().filter(look -> look.takenOn().equals(latest)).map(MeasurementStore.BodyLook::level)
-                        .min(Integer::compareTo));
-    }
-
     /** Waist measurements from {@code from} to {@code to}, both included, for the engine's WaistTrend (K-213). */
     public List<WaistTrend.Reading> waists(AccountId account, LocalDate from, LocalDate to) {
         return store.waists(account, from, to).stream().map(waist -> new WaistTrend.Reading(waist.measuredOn(), waist.cm())).toList();
-    }
-
-    /** The latest photo check's conclusion in the days given, as the phone compared it (V1: the photo stays on the phone). */
-    public Optional<CheckIn.Look> photoLook(AccountId account, LocalDate from, LocalDate to) {
-        return latestLook(store.photoChecks(account), from, to);
-    }
-
-    /** The latest day's verdict; two checks that disagree on that day say nothing (the day has no time to order them). */
-    static Optional<CheckIn.Look> latestLook(List<MeasurementStore.PhotoCheck> checks, LocalDate from, LocalDate to) {
-        List<MeasurementStore.PhotoCheck> inDays = checks.stream().filter(check -> !check.takenOn().isBefore(from) && !check.takenOn().isAfter(to))
-                .toList();
-        return inDays.stream().map(MeasurementStore.PhotoCheck::takenOn).max(LocalDate::compareTo)
-                .map(latest -> inDays.stream().filter(check -> check.takenOn().equals(latest)).map(MeasurementStore.PhotoCheck::look).distinct().toList())
-                .filter(looks -> looks.size() == 1)
-                .map(looks -> CheckIn.Look.valueOf(looks.getFirst().name()));
     }
 }

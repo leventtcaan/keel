@@ -50,8 +50,8 @@ REASONS_BY_KIND = {
     "MINI_CUT": ["appetite_gone"],
     "CHANGE_PHASE": ["bulk_ceiling", "fat_first"],
     "FIX_ADHERENCE": ["adherence_low"],
-    "FIX_RECOVERY": ["recovery_poor"],
-    "FIX_TRAINING": ["training_first"],
+    "FIX_RECOVERY": ["loads_regressed"],
+    "FIX_TRAINING": ["performance_red_flag"],
     "STOP_LOAD_INCREASE": ["plateau"],
     "CHANGE_MOVEMENT": ["bmr_floor"],
 }

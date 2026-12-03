@@ -68,7 +68,7 @@ class QuestionBudgetTests {
 
     @Test
     void whatTheDataAlreadySaysIsNotAsked() {
-        CheckIn trainingKnown = new CheckIn(CheckIn.Look.UNKNOWN, CheckIn.Training.STABLE, CheckIn.Recovery.UNKNOWN, CheckIn.Waist.UNKNOWN,
+        CheckIn trainingKnown = new CheckIn(CheckIn.Training.STABLE, CheckIn.Recovery.UNKNOWN, CheckIn.Waist.UNKNOWN,
                 java.util.Optional.empty(), CheckIn.Appetite.UNKNOWN);
 
         assertThat(CheckInQuestions.needed(SPINE, trainingKnown, 2)).containsExactly(Answers.Kind.RECOVERY);
@@ -77,11 +77,11 @@ class QuestionBudgetTests {
 
     @Test
     void theDataDisagreeingWithItselfOpensTheLargerBudget() {
-        assertThat(CheckInQuestions.anomaly(with(CheckIn.Look.WORSE, CheckIn.Waist.UNKNOWN), Phase.CUT)).isTrue();
-        assertThat(CheckInQuestions.anomaly(with(CheckIn.Look.UNKNOWN, CheckIn.Waist.UP), Phase.CUT)).isTrue();
-        assertThat(CheckInQuestions.anomaly(with(CheckIn.Look.UNKNOWN, CheckIn.Waist.DOWN), Phase.BULK)).isTrue();
-        assertThat(CheckInQuestions.anomaly(with(CheckIn.Look.BETTER, CheckIn.Waist.DOWN), Phase.CUT)).isFalse();
-        assertThat(CheckInQuestions.anomaly(with(CheckIn.Look.SAME, CheckIn.Waist.FLAT), Phase.BULK)).isFalse();
+        assertThat(CheckInQuestions.anomaly(with(CheckIn.Waist.UP), Phase.CUT)).isTrue();
+        assertThat(CheckInQuestions.anomaly(with(CheckIn.Waist.DOWN), Phase.BULK)).isTrue();
+        assertThat(CheckInQuestions.anomaly(with(CheckIn.Waist.UNKNOWN), Phase.CUT)).isFalse();
+        assertThat(CheckInQuestions.anomaly(with(CheckIn.Waist.DOWN), Phase.CUT)).isFalse();
+        assertThat(CheckInQuestions.anomaly(with(CheckIn.Waist.FLAT), Phase.BULK)).isFalse();
     }
 
     @Test
@@ -89,7 +89,7 @@ class QuestionBudgetTests {
         // K-513, ADR-040 #4: a risky week of the first eight is an anomaly's budget (U9: at most 5) — a cap, not a reason to ask.
         assertThat(CheckInQuestions.largerBudget(CheckIn.NONE, Phase.CUT, true)).isTrue();
         assertThat(CheckInQuestions.largerBudget(CheckIn.NONE, Phase.CUT, false)).isFalse();
-        assertThat(CheckInQuestions.largerBudget(with(CheckIn.Look.WORSE, CheckIn.Waist.UNKNOWN), Phase.CUT, false)).isTrue();
+        assertThat(CheckInQuestions.largerBudget(with(CheckIn.Waist.UP), Phase.CUT, false)).isTrue();
     }
 
     @Test
@@ -112,24 +112,6 @@ class QuestionBudgetTests {
         };
 
         assertThat(CheckInQuestions.needed(stuck, CheckIn.NONE, 2)).containsExactly(Answers.Kind.TRAINING);
-    }
-
-    @Test
-    void theRealEngineAsksTrainingThenRecoveryOnACutThatLooksWorse() {
-        // Against DecisionPipeline itself, not a copy of the spine: a reason put before the check-in rule would show here.
-        Parameters p = engineParameters().forSex(Sex.MALE);
-        LocalDate today = LocalDate.of(2026, 9, 30);
-        List<WeighIn> weights = new ArrayList<>();
-        for (int day = 27; day >= 0; day--) {
-            weights.add(new WeighIn(today.minusDays(day), new BigDecimal("86.0").subtract(new BigDecimal("0.1").multiply(BigDecimal.valueOf(27 - day)))));
-        }
-        Function<CheckIn, Decision> engine = checkIn -> DecisionPipeline.decide(new Snapshot(today, Sex.MALE, Phase.CUT, today.minusDays(42),
-                new WeightSeries(weights), Optional.empty(), Optional.empty(), false, checkIn, Optional.of(new Profile(30, 180)), false,
-                today.minusDays(42), Optional.empty()), p);
-
-        assertThat(CheckInQuestions.needed(engine, with(CheckIn.Look.WORSE, CheckIn.Waist.UNKNOWN), 5))
-                .containsExactly(Answers.Kind.TRAINING, Answers.Kind.RECOVERY);
-        assertThat(CheckInQuestions.needed(engine, with(CheckIn.Look.SAME, CheckIn.Waist.UNKNOWN), 5)).as("toward the goal, looking the same").isEmpty();
     }
 
     @Test
@@ -287,8 +269,8 @@ class QuestionBudgetTests {
         }
     }
 
-    private static CheckIn with(CheckIn.Look look, CheckIn.Waist waist) {
-        return new CheckIn(look, CheckIn.Training.UNKNOWN, CheckIn.Recovery.UNKNOWN, waist, java.util.Optional.empty(), CheckIn.Appetite.UNKNOWN);
+    private static CheckIn with(CheckIn.Waist waist) {
+        return new CheckIn(CheckIn.Training.UNKNOWN, CheckIn.Recovery.UNKNOWN, waist, java.util.Optional.empty(), CheckIn.Appetite.UNKNOWN);
     }
 
     private static Decision waiting(String rule) {

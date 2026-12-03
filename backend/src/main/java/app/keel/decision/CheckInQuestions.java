@@ -27,7 +27,7 @@ import java.util.stream.Stream;
 /**
  * Which questions a check-in asks (K-213, U9; 04 §8.5 — the gain is in staying quiet): the engine runs on what the data
  * already says; if it would wait for an answer, that is a question, and it runs again on each possible answer to find
- * the next. No more than the week's budget. The data disagreeing with itself (looks worse, or the waist going against
+ * the next. No more than the week's budget. The data disagreeing with itself (the waist going against
  * the phase) opens the larger budget.
  */
 final class CheckInQuestions {
@@ -148,7 +148,7 @@ final class CheckInQuestions {
 
     static boolean anomaly(CheckIn dataSays, Phase phase) {
         boolean waistAgainst = phase == Phase.CUT ? dataSays.waist() == CheckIn.Waist.UP : dataSays.waist() == CheckIn.Waist.DOWN;
-        return dataSays.look() == CheckIn.Look.WORSE || waistAgainst;
+        return waistAgainst;
     }
 
     static Question describe(Answers.Kind kind) {

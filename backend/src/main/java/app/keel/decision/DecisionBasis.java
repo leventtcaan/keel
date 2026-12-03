@@ -49,7 +49,7 @@ record DecisionBasis(Phase phase, List<WeekMean> weeks, BigDecimal changeKgPerWe
 
     /** The answers given; one left open is null (not shown). */
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    record Answers(CheckIn.Look look, CheckIn.Training training, CheckIn.Recovery recovery, CheckIn.Waist waist, CheckIn.Appetite appetite,
+    record Answers(CheckIn.Training training, CheckIn.Recovery recovery, CheckIn.Waist waist, CheckIn.Appetite appetite,
             CheckIn.Week1Feel week1Feel) {
     }
 
@@ -69,7 +69,7 @@ record DecisionBasis(Phase phase, List<WeekMean> weeks, BigDecimal changeKgPerWe
                 answered.waistSpanDays() == null ? OptionalInt.empty() : OptionalInt.of(answered.waistSpanDays()), parameters).stream()
                 .map(reason -> new Signal(reason.rule().value(), new Kind(reason.source().tag()))).toList();
         return new DecisionBasis(snapshot.phase(), weeks, change(weeks), answered.adherence(), count,
-                new Answers(given(answered.look(), CheckIn.Look.UNKNOWN), given(answered.training(), CheckIn.Training.UNKNOWN),
+                new Answers(given(answered.training(), CheckIn.Training.UNKNOWN),
                         given(answered.recovery(), CheckIn.Recovery.UNKNOWN), given(answered.waist(), CheckIn.Waist.UNKNOWN),
                         given(answered.appetite(), CheckIn.Appetite.UNKNOWN),
                         // How the first week felt (K-962), so the screen can say it back; kept only on that call.

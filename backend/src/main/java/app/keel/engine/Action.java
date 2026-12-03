@@ -36,7 +36,7 @@ public sealed interface Action {
     record NoDecisionYet() implements Action {
     }
 
-    /** Moving toward the goal and looking right: change nothing. */
+    /** Moving toward the goal: change nothing. */
     record Continue() implements Action {
     }
 

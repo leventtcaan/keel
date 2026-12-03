@@ -150,20 +150,6 @@ scenarios:
     overrides: {4: {loads_below_last_week: true}}
     expect: [observing, window_not_full, continue/toward_goal, fix_recovery/loads_regressed]
 
-  - id: GS-18
-    title: "Cut moving but looking worse, training fine, recovery poor: protein and sleep"
-    user: {sex: male, phase: cut}
-    weeks: [80.0, 79.4, 78.8, 78.2]
-    overrides: {4: {look: worse, recovery: poor}}
-    expect: [observing, window_not_full, continue/toward_goal, fix_recovery/recovery_poor]
-
-  - id: GS-19
-    title: "Cut moving but looking worse with everything fine: genetic limit, ease the deficit (L-5)"
-    user: {sex: male, phase: cut}
-    weeks: [80.0, 79.4, 78.8, 78.2]
-    overrides: {4: {look: worse, recovery: good}}
-    expect: [observing, window_not_full, continue/toward_goal, "adjust_calories:500/genetic_limit"]
-
   - id: GS-20
     title: "Beginner who weighs in twice a week: the engine asks for data until the window is long enough, then decides (U3, K-1204)"
     user: {sex: male, phase: cut}

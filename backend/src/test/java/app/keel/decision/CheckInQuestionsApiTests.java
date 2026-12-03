@@ -34,7 +34,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The week's check-in and its questions (K-213, contract /v1/check-ins/current): the engine runs on what the data says
- * — the week's photo check, the waist over the window — and asks only what it would wait for, each with its reason.
+ * — the waist over the window — and asks only what it would wait for, each with its reason.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -66,26 +66,25 @@ class CheckInQuestionsApiTests {
     }
 
     @Test
-    void aCutThatLooksWorseAsksAboutTrainingAndRecoveryWithTheirReasons() throws Exception {
-        // Losing weight but the week's photo looks worse: the spine waits for training, then recovery (03 §2.4).
-        AccountId account = losingButLookingWorse();
+    void aStalledCutAsksAboutTrainingWithItsReason() throws Exception {
+        // Weight flat on a cut past its observation: the spine waits for training (K-98, 03 §2.4).
+        AccountId account = stalledCut();
 
         List<Map<String, Object>> questions = (List<Map<String, Object>>) map(send(account, "GET", "/v1/check-ins/current", null)).get("questions");
 
-        assertThat(questions).extracting(question -> question.get("kind")).containsExactly("TRAINING", "RECOVERY");
+        assertThat(questions).extracting(question -> question.get("kind")).containsExactly("TRAINING");
         assertThat(questions.getFirst()).containsEntry("format", "CHOICE").containsEntry("choices", List.of("IMPROVING", "STABLE", "DECLINING", "NOT_TRAINED"))
                 .containsEntry("copyKey", "checkIn.question.training").containsEntry("reasonCopyKey", "checkIn.reason.training");
-        // Recovery is read only after the training answers that leave it needed; training, the first question, has no condition.
+        // Training, the first question, has no condition.
         assertThat(questions.getFirst()).doesNotContainKey("onlyAfter");
-        assertThat(questions.get(1)).containsEntry("onlyAfter", Map.of("kind", "TRAINING", "choices", List.of("IMPROVING", "STABLE")));
     }
 
     @Test
     void anAnswerToAQuestionNotAskedIsRefusedAndTheAskedOnesMakeTheCall() throws Exception {
-        AccountId account = losingButLookingWorse();
+        AccountId account = stalledCut();
 
-        // LOOK comes from the photo check: an answer would overwrite what the data says. The engine never waits for it.
-        assertThat(answer(account, List.of(Map.of("kind", "LOOK", "choice", "BETTER")))).hasStatus(400);
+        // Sleep is read with its own question, not here: an answer to a question the engine never waits for is refused.
+        assertThat(answer(account, List.of(Map.of("kind", "SLEEP_QUALITY", "scale", 3)))).hasStatus(400);
         MvcTestResult call = answer(account, List.of(Map.of("kind", "TRAINING", "choice", "DECLINING")));
 
         assertThat(call).hasStatusOk();
@@ -97,9 +96,9 @@ class CheckInQuestionsApiTests {
     void havingNotTrainedMakesNoCallThatPromisesAQuestionAndTheWeekIsTaken() throws Exception {
         // K-1031, ADR-077 Ek 12: "Haven't trained" is a fact. The cut cannot pass K-98's gate, so the call waits with its own reason.
         // The answer is a call like any other: this week's check-in is taken, the next one opens on the next check-in day.
-        AccountId account = losingButLookingWorse();
+        AccountId account = stalledCut();
 
-        MvcTestResult call = answer(account, List.of(Map.of("kind", "TRAINING", "choice", "NOT_TRAINED"), Map.of("kind", "RECOVERY", "choice", "GOOD")));
+        MvcTestResult call = answer(account, List.of(Map.of("kind", "TRAINING", "choice", "NOT_TRAINED")));
 
         assertThat(call).hasStatusOk();
         Map<String, Object> decision = map(call);
@@ -108,16 +107,6 @@ class CheckInQuestionsApiTests {
         assertThat(((List<Map<String, Object>>) decision.get("reasons")).getFirst()).containsEntry("rule", "no_training_this_week");
         assertThat(decision.get("nextCallOn")).as("the next call is dated, not promised by a question").isNotNull();
         assertThat(map(send(account, "GET", "/v1/check-ins/current", null))).containsEntry("answered", true).containsEntry("questions", List.of());
-    }
-
-    @Test
-    void bothQuestionsAskedAreTakenAndMakeTheCall() throws Exception {
-        AccountId account = losingButLookingWorse();
-
-        MvcTestResult call = answer(account, List.of(Map.of("kind", "TRAINING", "choice", "STABLE"), Map.of("kind", "RECOVERY", "choice", "POOR")));
-
-        assertThat(call).hasStatusOk();
-        assertThat((Map<String, Object>) map(call).get("action")).containsEntry("type", "FIX_RECOVERY");
     }
 
     @Test
@@ -134,21 +123,10 @@ class CheckInQuestionsApiTests {
     void aRefusedAnswerLeavesNoPlanBehind() {
         AccountId account = ready();
 
-        assertThat(answer(account, List.of(Map.of("kind", "LOOK", "choice", "SAME")))).hasStatus(400);
+        assertThat(answer(account, List.of(Map.of("kind", "SLEEP_QUALITY", "scale", 3)))).hasStatus(400);
 
         assertThat(jdbc.sql("select count(*) from decision.plan where account_id = :a").param("a", account.value()).query(Integer.class).single())
                 .isZero();
-    }
-
-    @Test
-    void theWeeksPhotoWindowStartsSevenDaysBeforeItsCheckInDay() throws Exception {
-        LocalDate weekOf = thisWeek();
-        AccountId outside = losingWithAPhotoOn(weekOf.minusDays(7));
-        AccountId inside = losingWithAPhotoOn(weekOf.minusDays(6));
-
-        assertThat(map(send(outside, "GET", "/v1/check-ins/current", null))).containsEntry("questions", List.of());
-        assertThat((List<Map<String, Object>>) map(send(inside, "GET", "/v1/check-ins/current", null)).get("questions"))
-                .extracting(question -> question.get("kind")).containsExactly("TRAINING", "RECOVERY");
     }
 
     @Test
@@ -171,7 +149,7 @@ class CheckInQuestionsApiTests {
     void theAdherenceIsCountedFromTheWeeksLogs() throws Exception {
         // K-220: training on Mondays (1 a week), weighed every day (4 a week asked), no food or steps logged — so neither
         // planned. One workout in the window's first week: (1 + 4 × weeks) done of 5 × weeks planned.
-        AccountId account = losingButLookingWorse();
+        AccountId account = stalledCut();
         List<LocalDate> weeks = WeekTallies.weeks(LocalDate.now(ZoneOffset.UTC), 21);
         MvcTestResult workout = send(account, "POST", "/v1/workouts", Map.of("clientId", UUID.randomUUID(), "startedAt",
                 weeks.getFirst().atTime(10, 0).toInstant(ZoneOffset.UTC).toString()));
@@ -180,7 +158,7 @@ class CheckInQuestionsApiTests {
         assertThat(send(account, "POST", "/v1/workouts/" + map(workout).get("id") + "/sets", Map.of("clientId", UUID.randomUUID(),
                 "exerciseId", "bench_press", "setType", "WORKING", "loadKg", 60, "reps", 8, "rir", 2)).getResponse().getStatus()).isLessThan(300);
 
-        answer(account, List.of(Map.of("kind", "TRAINING", "choice", "STABLE"), Map.of("kind", "RECOVERY", "choice", "GOOD")));
+        answer(account, List.of(Map.of("kind", "TRAINING", "choice", "STABLE")));
 
         String snapshot = jdbc.sql("select snapshot::text from decision.weekly_call where account_id = :a").param("a", account.value())
                 .query(String.class).single();
@@ -190,62 +168,52 @@ class CheckInQuestionsApiTests {
     }
 
     @Test
-    void theFatEstimateKeepsTheLookAndTheWaistAndStaysInside() throws Exception {
-        // K-224: a man of 180 cm picks look 3 (10 + 2 × 5 = 20 %); his waist of 90 cm gives RFM 64 − 20 × 2 = 24 %: the
-        // engine keeps 20 as the lower and 24 as the higher (K-224 review). The call the app gets carries no percent (U4).
+    void theFatEstimateComesFromTheWaistAndStaysInside() throws Exception {
+        // K-224: a man of 180 cm with a waist of 90 cm gives RFM 64 − 20 × 2 = 24 %: the engine keeps it as the lower and the higher.
+        // The call the app gets carries no percent (U4).
         AccountId account = ready();
-        LocalDate today = LocalDate.now(ZoneOffset.UTC);
-        waist(account, today, 90.0);
-        assertThat(send(account, "POST", "/v1/body-looks", Map.of("clientId", UUID.randomUUID(), "takenOn", today.toString(), "level", 3))
-                .getResponse().getStatus()).isLessThan(300);
+        waist(account, LocalDate.now(ZoneOffset.UTC), 90.0);
 
         MvcTestResult call = answer(account, List.of());
 
         String snapshot = jdbc.sql("select snapshot::text from decision.weekly_call where account_id = :a").param("a", account.value())
                 .query(String.class).single();
-        assertThat(JSON.readValue(snapshot, StoredSnapshot.class).fatProxyPct()).isEqualByComparingTo("20");
+        assertThat(JSON.readValue(snapshot, StoredSnapshot.class).fatProxyPct()).isEqualByComparingTo("24");
         assertThat(JSON.readValue(snapshot, StoredSnapshot.class).fatProxyHighPct()).isEqualByComparingTo("24");
-        assertThat(call.getResponse().getContentAsString()).doesNotContainIgnoringCase("fatProxy").doesNotContain("\"20\"");
+        assertThat(call.getResponse().getContentAsString()).doesNotContainIgnoringCase("fatProxy").doesNotContain("\"24\"");
     }
 
     @Test
     void theLowEnergyRuleKeepsTheWaistsCautiousEnd() throws Exception {
-        // K-230: the same man; for energy availability the waist's 24 % is read 5 points lower (19), under the look's 20.
+        // K-230: the same man; for energy availability the waist's 24 % is read 5 points lower (19).
         AccountId account = ready();
-        LocalDate today = LocalDate.now(ZoneOffset.UTC);
-        waist(account, today, 90.0);
-        assertThat(send(account, "POST", "/v1/body-looks", Map.of("clientId", UUID.randomUUID(), "takenOn", today.toString(), "level", 3))
-                .getResponse().getStatus()).isLessThan(300);
+        waist(account, LocalDate.now(ZoneOffset.UTC), 90.0);
 
         answer(account, List.of());
 
         StoredSnapshot kept = JSON.readValue(jdbc.sql("select snapshot::text from decision.weekly_call where account_id = :a")
                 .param("a", account.value()).query(String.class).single(), StoredSnapshot.class);
-        assertThat(kept.fatProxyPct()).as("the phase gate and L-4 keep the point").isEqualByComparingTo("20");
+        assertThat(kept.fatProxyPct()).as("the phase gate and L-4 keep the point").isEqualByComparingTo("24");
         assertThat(kept.fatProxyEnergyPct()).isEqualByComparingTo("19");
     }
 
     @Test
-    void aWaistTypedWrongLeavesTheLookAlone() throws Exception {
-        // K-224 review: 9 typed for 90 is RFM −336 % — no body — so the engine reads the look only, not a fat-free mass
-        // larger than the man.
+    void aWaistTypedWrongGivesNoEstimate() throws Exception {
+        // K-224 review: 9 typed for 90 is RFM -336 % — no body — so the engine reads no estimate, not a fat-free mass larger than the man.
         AccountId account = ready();
-        LocalDate today = LocalDate.now(ZoneOffset.UTC);
-        waist(account, today, 9.0);
-        assertThat(send(account, "POST", "/v1/body-looks", Map.of("clientId", UUID.randomUUID(), "takenOn", today.toString(), "level", 3))
-                .getResponse().getStatus()).isLessThan(300);
+        waist(account, LocalDate.now(ZoneOffset.UTC), 9.0);
 
         answer(account, List.of());
 
         StoredSnapshot kept = JSON.readValue(jdbc.sql("select snapshot::text from decision.weekly_call where account_id = :a")
                 .param("a", account.value()).query(String.class).single(), StoredSnapshot.class);
-        assertThat(kept.fatProxyPct()).isEqualByComparingTo("20");
-        assertThat(kept.fatProxyHighPct()).isEqualByComparingTo("20");
+        assertThat(kept.fatProxyPct()).isNull();
+        assertThat(kept.fatProxyHighPct()).isNull();
     }
 
     @Test
     void aWomanOnAPlanTooLowIsAskedAboutHerCycleFirst() throws Exception {
-        // V4 (K-222): 60 kg at look 3 (30 %) is 42 kg fat-free; 1200 kcal is 28.6 per kg, under her line (30): low.
+        // V4 (K-222): 60 kg at 30 % (the waist read cautiously) is 42 kg fat-free; 1200 kcal is 28.6 per kg, under her line (30): low.
         AccountId account = womanOnALowPlan();
 
         List<Map<String, Object>> questions = (List<Map<String, Object>>) map(send(account, "GET", "/v1/check-ins/current", null)).get("questions");
@@ -387,7 +355,7 @@ class CheckInQuestionsApiTests {
         AccountId fed = womanOnALowPlan();
         jdbc.sql("update decision.plan set target_kcal = 2000 where account_id = :a").param("a", fed.value()).update();
         AccountId noEstimate = womanOnALowPlan();
-        jdbc.sql("delete from measurement.body_look where account_id = :a").param("a", noEstimate.value()).update();
+        jdbc.sql("delete from measurement.waist where account_id = :a").param("a", noEstimate.value()).update();
 
         for (AccountId account : List.of(fed, noEstimate)) {
             List<Map<String, Object>> questions = (List<Map<String, Object>>) map(send(account, "GET", "/v1/check-ins/current", null)).get("questions");
@@ -401,7 +369,7 @@ class CheckInQuestionsApiTests {
         assertThat(no.getResponse().getStatus()).isEqualTo(200);
         assertThat((Map<String, Object>) map(no).get("action")).containsEntry("type", "INCREASE_CALORIES");
 
-        assertThat(answer(losingButLookingWorse(), List.of(Map.of("kind", "CYCLE_STOPPED", "choice", "YES"))).getResponse().getStatus()).isEqualTo(400);
+        assertThat(answer(stalledCut(), List.of(Map.of("kind", "CYCLE_STOPPED", "choice", "YES"))).getResponse().getStatus()).isEqualTo(400);
     }
 
     @Test
@@ -446,7 +414,7 @@ class CheckInQuestionsApiTests {
 
     @Test
     void aCutIsNotAskedAboutAppetite() throws Exception {
-        List<Map<String, Object>> questions = (List<Map<String, Object>>) map(send(losingButLookingWorse(), "GET", "/v1/check-ins/current", null))
+        List<Map<String, Object>> questions = (List<Map<String, Object>>) map(send(stalledCut(), "GET", "/v1/check-ins/current", null))
                 .get("questions");
         assertThat(questions).extracting(question -> question.get("kind")).doesNotContain("APPETITE");
     }
@@ -474,14 +442,10 @@ class CheckInQuestionsApiTests {
     }
 
     /**
-     * A cut past its observation: four weeks of daily weigh-ins going down 0.1 kg a day, the plan six weeks old, and a
-     * photo check this week that looks worse.
+     * A cut past its observation: four weeks of daily weigh-ins at the same weight and the plan six weeks old, so the scale
+     * says "not toward the goal" and the spine waits for training (K-98).
      */
-    private AccountId losingButLookingWorse() {
-        return losingWithAPhotoOn(LocalDate.now(ZoneOffset.UTC));
-    }
-
-    private AccountId losingWithAPhotoOn(LocalDate takenOn) {
+    private AccountId stalledCut() {
         AccountId account = ready(false);
         LocalDate today = LocalDate.now(ZoneOffset.UTC);
         jdbc.sql("""
@@ -490,11 +454,9 @@ class CheckInQuestionsApiTests {
         for (int day = 28; day >= 0; day--) {
             Instant at = today.minusDays(day).atStartOfDay(ZoneOffset.UTC).plusHours(6).toInstant();
             if (at.isBefore(Instant.now())) {
-                weighIn(account, at, 86.0 - 0.1 * (28 - day));
+                weighIn(account, at, 86.0);
             }
         }
-        assertThat(send(account, "POST", "/v1/photo-checks", Map.of("clientId", UUID.randomUUID(), "takenOn", takenOn.toString(), "look", "WORSE"))
-                .getResponse().getStatus()).isLessThan(300);
         return account;
     }
 
@@ -521,7 +483,7 @@ class CheckInQuestionsApiTests {
 
     /**
      * A woman whose hard stop was applied weeks ago (K-229): the plan builds at 2200 kcal, her estimate is over the bulk
-     * ceiling (the reference look at its fullest), so the phase gate would turn her to a cut — a deficit again.
+     * ceiling (a waist of 127 cm at 165 cm gives RFM 50 %), so the phase gate would turn her to a cut — a deficit again.
      */
     private AccountId womanHeldAfterAHardStop() {
         AccountId account = TestSessions.newAccount();
@@ -561,12 +523,11 @@ class CheckInQuestionsApiTests {
                 weighIn(account, at, 60.0);
             }
         }
-        assertThat(send(account, "POST", "/v1/body-looks", Map.of("clientId", UUID.randomUUID(), "takenOn", today.toString(), "level", 7))
-                .getResponse().getStatus()).isLessThan(300);
+        waist(account, today, 127.0);
         return account;
     }
 
-    /** A woman of 60 kg who picked look 3 (30 %), on a 1200 kcal cut: energy availability in the low band. */
+    /** A woman of 60 kg with a waist of 82.5 cm (RFM 36 %, 30 % read cautiously), on a 1200 kcal cut: energy availability in the low band. */
     private AccountId womanOnALowPlan() {
         AccountId account = TestSessions.newAccount();
         send(account, "PUT", "/v1/consents/HEALTH_DATA", Map.of("textVersion", ConsentTextVersions.HEALTH_DATA));
@@ -584,8 +545,7 @@ class CheckInQuestionsApiTests {
                 weighIn(account, at, 60.0);
             }
         }
-        assertThat(send(account, "POST", "/v1/body-looks", Map.of("clientId", UUID.randomUUID(), "takenOn", today.toString(), "level", 3))
-                .getResponse().getStatus()).isLessThan(300);
+        waist(account, today, 82.5);
         return account;
     }
 

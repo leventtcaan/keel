@@ -5,7 +5,6 @@ import static app.keel.engine.EngineFixtures.series;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import app.keel.engine.CheckIn.Appetite;
-import app.keel.engine.CheckIn.Look;
 import app.keel.engine.CheckIn.Training;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -127,8 +126,8 @@ class DecisionPipelineOrderTests {
     // The spine's own "not yet" (asking for a signal) is LOW even on dense data.
     @Test
     void aSpineNotYetOnDenseDataIsStillLow() {
-        Snapshot askTraining = user(Phase.CUT, weekly("80.0", "79.5", "79.0"))
-                .withCheckIn(CheckIn.NONE.withAdherence(new BigDecimal("0.9")).withLook(Look.WORSE));
+        Snapshot askTraining = user(Phase.CUT, weekly("80.0", "80.0", "80.0"))
+                .withCheckIn(CheckIn.NONE.withAdherence(new BigDecimal("0.9")));
 
         Decision decision = DecisionPipeline.decide(askTraining, MALE);
         assertThat(decision.action()).isEqualTo(new Action.NoDecisionYet());
@@ -257,7 +256,7 @@ class DecisionPipelineOrderTests {
     @Provide
     Arbitrary<Snapshot> anySnapshot() {
         Arbitrary<List<String>> weeks = Arbitraries.of("-1.2", "-0.6", "-0.3", "0.0", "0.0", "0.3", "0.6").list().ofSize(5);
-        Arbitrary<CheckIn> checkIns = Combinators.combine(Arbitraries.of(Look.values()), Arbitraries.of(Training.values()),
+        Arbitrary<CheckIn> checkIns = Combinators.combine(Arbitraries.of(Training.values()),
                 Arbitraries.of(CheckIn.Recovery.values()), Arbitraries.of(CheckIn.Waist.values()),
                 Arbitraries.of(new BigDecimal("0.4"), new BigDecimal("0.8"), new BigDecimal("0.95")).optional(),
                 Arbitraries.of(Appetite.values())).as(CheckIn::new);

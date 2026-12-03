@@ -13,9 +13,8 @@ import java.util.Objects;
  * @param planStart the day the current calorie target took effect — any change, a safety increase included; a plan is
  *     judged only after its decision window
  * @param weights every weigh-in up to today, imported history included (ADR-018)
- * @param fatProxyPct the internal body-fat estimate from the visual/waist proxy, if there is one — the lower when the
- *     look and the waist disagree, which the cut gate and the safety net read (K-224). U4: an input only; no Decision
- *     carries it, and it is never shown as a number
+ * @param fatProxyPct the internal body-fat estimate from the waist, if there is one, which the cut gate and the safety net
+ *     read (K-224). U4: an input only; no Decision carries it, and it is never shown as a number
  * @param energy the plan's calories and exercise burn, when both are known (energy availability, K-104)
  * @param menstrualLossReported the answer to the one-tap question shown when energy availability is low (J1 C6,
  *     ADR-020 L-1). Health data (GDPR Art. 9) that ADR-020 says is not kept: whoever stores a Snapshot (the decision
@@ -33,7 +32,7 @@ import java.util.Objects;
  *     never kept, hidden from toString
  * @param miniCutUntil the day the mini cut the plan is on ends (K-227, G7 K-102); empty on any other plan
  * @param fatProxyEnergyPct the end of the fat estimate the low-energy rule reads (K-230, ADR-028 #22): the waist's
- *     estimate at the cautious end of its band, or the look, whichever is lower — never above fatProxyPct, present exactly
+ *     estimate at the cautious end of its band — never above fatProxyPct, present exactly
  *     when it is; fatProxyPct itself unless given. U4 as fatProxyPct
  * @param context a state the user declared on a day of this check-in week (K-516, ADR-038). Health data like the cycle
  *     answer: hidden from toString

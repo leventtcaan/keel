@@ -257,8 +257,8 @@ export interface paths {
         /**
          * Withdraw a consent; the features it covers stop and the data it covered is deleted
          * @description The features behind the consent stop at once. Withdrawing HEALTH_DATA also deletes, irreversibly and in the
-         *     same request, every health record it covered — weigh-ins, waist measurements, photo checks, looks, activity
-         *     days, meals, weekly calls and the plan (K-231, ADR-028 #21); training and the profile
+         *     same request, every health record it covered — weigh-ins, waist measurements, activity
+         *     days, any photo check or look kept from before ADR-254, meals, weekly calls and the plan (K-231, ADR-028 #21); training and the profile
          *     stay. Because of that it must be confirmed (`confirmDataDeletion=true`, otherwise VALIDATION_FAILED); the app
          *     offers the export first. APPLE_HEALTH and THIRD_PARTY_AI cover no stored data and need no confirmation.
          *     Withdrawing a consent that is not given changes nothing.
@@ -364,45 +364,6 @@ export interface paths {
         get: operations["listWaistMeasurements"];
         put?: never;
         post: operations["recordWaistMeasurement"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/photo-checks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** What the phone concluded from a progress photo; the photo itself never leaves the phone (V1) */
-        post: operations["recordPhotoCheck"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/body-looks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * The reference look closest to the user's own, as a level (K-224); never a percent in or out (U4)
-         * @description The app shows reference looks (the belly test, Ö-4) and sends the level picked, 1 to look_levels (7). The engine
-         *     reads it, with the waist, as its internal estimate; no response anywhere carries a percent. Health data:
-         *     CONSENT_REQUIRED without the HEALTH_DATA consent.
-         */
-        post: operations["recordBodyLook"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1431,10 +1392,9 @@ export interface paths {
         /**
          * This week's check-in and the few questions it needs (question budget, U9)
          * @description Only what the data does not already say is asked: weight, steps, sleep hours and training arrive on their own;
-         *     how it looks comes from the week's photo check (from seven days before the check-in day) and the waist from its
-         *     measurements. A question is asked only when
+         *     the waist comes from its measurements. A question is asked only when
          *     the engine would wait for its answer this week (found by running it on the data and on each possible answer), at
-         *     most question_budget_per_week (question_budget_per_week_anomaly when the photo or waist disagrees with the phase).
+         *     most question_budget_per_week (question_budget_per_week_anomaly when the waist disagrees with the phase).
          *     No questions, and `answered`, once the week has its call — or once the last call's week overlaps it (the check-in
          *     day moved). NOT_FOUND before the first call's day (FirstWeeks.firstCallOn, K-990): the first week, from the day
          *     onboarding finished, is watched before it is decided on (U8, ADR-077 Ek 2). Choice texts:
@@ -1473,7 +1433,7 @@ export interface paths {
          *     last state_still_after_paused_weeks weeks and is in force today; NO ends it yesterday (this week, declared, still
          *     waits). WEEK1_FEEL (TOO_MUCH/ABOUT_RIGHT/COULD_DO_MORE, ADR-077 #4): asked at the call that closes the first week,
          *     only when COULD_DO_MORE would change it (every planned session done, not a beginner, fewer training days than the
-         *     ideal), inside the week's budget. Any other kind is VALIDATION_FAILED (400): how it looks and the waist come from the
+         *     ideal), inside the week's budget. Any other kind is VALIDATION_FAILED (400): the waist comes from the
          *     data, the rest are read with their own questions later.
          */
         post: operations["answerCheckIn"];
@@ -2566,33 +2526,6 @@ export interface components {
             cm: number;
         };
         WaistMeasurement: components["schemas"]["NewWaistMeasurement"] & {
-            /** Format: uuid */
-            id: string;
-        };
-        /**
-         * @description The photo compared with the last one, judged on the phone.
-         * @enum {string}
-         */
-        Look: "BETTER" | "SAME" | "WORSE";
-        NewBodyLook: {
-            clientId: components["schemas"]["ClientId"];
-            /** Format: date */
-            takenOn: string;
-            /** @description The reference look picked, leanest first; what it means is the engine's (U4). */
-            level: number;
-        };
-        BodyLook: components["schemas"]["NewBodyLook"] & {
-            /** Format: uuid */
-            id: string;
-        };
-        /** @description Derived on the phone; no image, no measurement of the body leaves it (V1). */
-        NewPhotoCheck: {
-            clientId: components["schemas"]["ClientId"];
-            /** Format: date */
-            takenOn: string;
-            look: components["schemas"]["Look"];
-        };
-        PhotoCheck: components["schemas"]["NewPhotoCheck"] & {
             /** Format: uuid */
             id: string;
         };
@@ -3755,7 +3688,7 @@ export interface components {
          *     week's consistency, counted from the logs (ADR-020 L-6). WEEK1_FEEL: "How did week 1 feel?" (ADR-077 #4).
          * @enum {string}
          */
-        QuestionKind: "TRAINING" | "RECOVERY" | "SLEEP_QUALITY" | "ENERGY" | "LOOK" | "WAIST" | "APPETITE" | "CYCLE_STOPPED" | "STATE_STILL" | "WEEK1_FEEL";
+        QuestionKind: "TRAINING" | "RECOVERY" | "SLEEP_QUALITY" | "ENERGY" | "WAIST" | "APPETITE" | "CYCLE_STOPPED" | "STATE_STILL" | "WEEK1_FEEL";
         Question: {
             kind: components["schemas"]["QuestionKind"];
             /** @enum {string} */
@@ -4121,8 +4054,6 @@ export interface components {
             };
             /** @description The check-in answers given; one left open is absent. */
             answers: {
-                /** @enum {string} */
-                look?: "BETTER" | "SAME" | "WORSE";
                 /**
                  * @description NOT_TRAINED ("Haven't trained", K-1031, ADR-077 Ek 12): a fact, not a trend. The user did not train this week,
                  *     here or elsewhere; the engine has no performance to read and the call waits (NO_DECISION_YET) where it needed one.
@@ -4864,24 +4795,6 @@ export interface components {
             };
         };
         /** @description Stored (201), or already stored with this clientId (200) */
-        BodyLookCreated: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/json": components["schemas"]["BodyLook"];
-            };
-        };
-        /** @description Stored (201), or already stored with this clientId (200) */
-        PhotoCheckCreated: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/json": components["schemas"]["PhotoCheck"];
-            };
-        };
-        /** @description Stored (201), or already stored with this clientId (200) */
         CustomExerciseSaved: {
             headers: {
                 [name: string]: unknown;
@@ -5469,42 +5382,6 @@ export interface operations {
         responses: {
             200: components["responses"]["WaistMeasurementCreated"];
             201: components["responses"]["WaistMeasurementCreated"];
-            default: components["responses"]["Error"];
-        };
-    };
-    recordPhotoCheck: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NewPhotoCheck"];
-            };
-        };
-        responses: {
-            200: components["responses"]["PhotoCheckCreated"];
-            201: components["responses"]["PhotoCheckCreated"];
-            default: components["responses"]["Error"];
-        };
-    };
-    recordBodyLook: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NewBodyLook"];
-            };
-        };
-        responses: {
-            200: components["responses"]["BodyLookCreated"];
-            201: components["responses"]["BodyLookCreated"];
             default: components["responses"]["Error"];
         };
     };
