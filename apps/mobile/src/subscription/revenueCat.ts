@@ -10,7 +10,7 @@
  */
 import { isRunningInExpoGo } from 'expo';
 
-import type { Bought, Plan, SubscriptionStore } from './store';
+import type { Bought, HeldPlan, Plan, SubscriptionStore } from './store';
 import { storeUnavailable } from './store';
 
 type IntroPrice = { price: number; periodUnit: string; periodNumberOfUnits: number; cycles: number };
@@ -28,6 +28,10 @@ type Sdk = {
   purchasePackage(aPackage: Package): Promise<unknown>;
   restorePurchases(): Promise<unknown>;
   showManageSubscriptions(): Promise<void>;
+  // CustomerInfo.activeSubscriptions: the product ids active now (purchases-typescript-internal 19.5.0, customerInfo.d.ts); no price there.
+  getCustomerInfo(): Promise<{ activeSubscriptions: string[] }>;
+  // PurchasesStoreProduct: priceString and subscriptionPeriod (ISO 8601, "P1Y", "P1M"; offerings.d.ts).
+  getProducts(productIdentifiers: string[]): Promise<{ identifier: string; priceString: string; subscriptionPeriod: string | null }[]>;
 };
 
 // PURCHASES_ERROR_CODE (the installed purchases-typescript-internal 19.5.0, generated/error-codes.d.ts).
@@ -36,6 +40,8 @@ const PENDING = '20';
 // INTRO_ELIGIBILITY_STATUS_ELIGIBLE (offerings.d.ts): only then is a trial promised (ADR-057 D3). Unknown is not eligible.
 const ELIGIBLE = 2;
 const UNITS: Record<string, NonNullable<Plan['trial']>['unit']> = { DAY: 'day', WEEK: 'week', MONTH: 'month', YEAR: 'year' };
+// The two periods sold (ADR-057), as StoreKit writes them; another period is not one of ours to name.
+const PERIODS: Record<string, Plan['period']> = { P1Y: 'annual', P1M: 'monthly' };
 
 const named = (name: string, message: string) => Object.assign(new Error(message), { name });
 /** RevenueCat's error code (PURCHASES_ERROR_CODE: a number as a string, no user data in it); none when the failure carries none. */
@@ -160,6 +166,25 @@ export function revenueCatStore({
     manage: async () => {
       identified();
       await sdkCall(() => sdk.showManageSubscriptions());
+    },
+    held: async (): Promise<HeldPlan | null> => {
+      identified();
+      const active = (await sdkCall(() => sdk.getCustomerInfo())).activeSubscriptions;
+      if (active.length === 0) return null;
+      // The current offering first (the paywall's own packages); a product no longer in it is asked of the store by its id.
+      const current = (await sdkCall(() => sdk.getOfferings())).current;
+      for (const [period, pkg] of [
+        ['annual', current?.annual ?? null],
+        ['monthly', current?.monthly ?? null],
+      ] as const) {
+        if (pkg !== null && active.includes(pkg.product.identifier)) return { period, price: pkg.product.priceString };
+      }
+      const products = await sdkCall(() => sdk.getProducts(active));
+      for (const product of products) {
+        const period = product.subscriptionPeriod === null ? undefined : PERIODS[product.subscriptionPeriod];
+        if (period !== undefined) return { period, price: product.priceString };
+      }
+      return null;
     },
   };
 }

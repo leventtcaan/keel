@@ -5259,6 +5259,7 @@
         "EXPIRED": "Ended on {date}",
         "REFUNDED": "Refunded"
       },
+      "plan": { "annual": "Yearly plan, list price {price} a year", "monthly": "Monthly plan, list price {price} a month" },
       "manage": "Cancel or change plan",
       "manageNote": "Opens your App Store subscription, where you can cancel or switch plans.",
       "unavailable": "Manage it in your iPhone's Settings: tap your name, then Subscriptions.",

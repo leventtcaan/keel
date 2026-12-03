@@ -18,11 +18,13 @@ import { type ReadyCall, ReadyCallHero, WeightExample, callOpened, loadReadyCall
 import { YourPlanCard } from '@/subscription/YourPlanCard';
 import { configuredLegalLinks } from '@/subscription/links';
 import { type Opened, confirmActive, openPaywall, restorePurchases, subscribe, wait } from '@/subscription/paywall';
+import { subscriptionParams } from '@/subscription/params';
 import { PlanOption, TimelineCard, type ValueRow, Values } from '@/subscription/PaywallParts';
 import type { PlanPreview } from '@/subscription/planPreview';
 import { savingPercent } from '@/subscription/saving';
 import type { Plan } from '@/subscription/store';
 import { TrialReminderOffer } from '@/subscription/TrialReminderOffer';
+import { heldPlanWords, useHeldPlan } from '@/subscription/held';
 import { paywallTimeline, paywallWords, planWords, subscribedLine, trialLine, trialNext } from '@/subscription/words';
 import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
@@ -39,6 +41,11 @@ type Step =
   | { at: 'active'; subscription?: components['schemas']['Subscription']; plan?: Plan }
   /** Bought; the server has not seen it yet (ADR-057 D2). */
   | { at: 'waiting'; looking: boolean };
+
+/** Whether opening again found the subscription as it was: the same status and the same end. */
+function sameAs(step: Step, before: components['schemas']['Subscription']): boolean {
+  return step.at === 'active' && step.subscription?.status === before.status && step.subscription?.accessUntil === before.accessUntil;
+}
 
 /** The screen's step for what opening found. */
 function stepOf(opened: Opened): Step {
@@ -77,6 +84,9 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
   const { color } = useTheme();
   const insets = useContext(SafeAreaInsetsContext);
   const [step, setStep] = useState<Step>({ at: 'loading' });
+  // Apple's page for the subscription would not open (ADR-272 #5): said under the link, as Settings says it.
+  const [manageFailed, setManageFailed] = useState(false);
+  const held = useHeldPlan(purchases, step.at === 'active' ? (step.subscription ?? null) : null, report);
   const [account, setAccount] = useState(false);
   // How tall the sticky bottom is: the page ends with that much room, so the last plan and the terms are never behind it.
   const [dockHeight, setDockHeight] = useState(0);
@@ -276,19 +286,38 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
     // A free trial, with its end: said as one (ADR-101 Ek 2), not as a subscription.
     const trial = step.subscription?.status === 'TRIAL' && step.subscription.accessUntil !== undefined ? step.subscription.accessUntil : null;
     // Subscribed, the sheet still has a way to act (ADR-260 #5): cancel or change the plan on the App Store, as Settings › Subscription.
-    const held = step.subscription;
+    const kept = step.subscription;
+    // Back from Apple's page the subscription is read again (a cancellation or a change made there shows here, as in Settings);
+    // a page that would not open is said (ADR-272 #5).
+    const manage = async (subscription: components['schemas']['Subscription']) => {
+      setManageFailed(false);
+      try {
+        await purchases.identify(subscription.appUserId);
+        await purchases.manage();
+      } catch (error) {
+        report({ name: nameOf(error) });
+        setManageFailed(true);
+        return;
+      }
+      // The store's notice can reach the server a while after the change (ADR-057 D2): looked at a few times, the interval apart, until
+      // what the server keeps differs from what was on the sheet; then, or after the last look, the sheet shows what it keeps.
+      let now = await opening();
+      for (let look = 1; look < subscriptionParams.confirmAttempts && sameAs(now, subscription); look++) {
+        await wait(subscriptionParams.confirmIntervalMs);
+        now = await opening();
+      }
+      setStep(now);
+    };
     const manageLink =
-      held !== undefined && hasStoreSubscription(held) && purchases.available ? (
-        <QuietLink
-          label={t('settings.subscription.manage')}
-          onPress={() =>
-            void purchases
-              .identify(held.appUserId)
-              .then(() => purchases.manage())
-              .catch((error: unknown) => report({ name: nameOf(error) }))
-          }
-        />
+      kept !== undefined && hasStoreSubscription(kept) && purchases.available ? (
+        <QuietLink label={t('settings.subscription.manage')} onPress={() => void manage(kept)} />
       ) : null;
+    const manageNote = manageFailed ? text(t('settings.subscription.manageFailed')) : null;
+    // The plan by name and price, from the store (ADR-272): the one bought here, else the one the store says this Apple ID holds.
+    const plan = step.plan ?? held;
+    // The trial's next charge: only the plan bought on this screen says it (ADR-101 Ek 2); a held plan may not be what renews (ADR-272).
+    const trialPlan = step.plan ?? null;
+    const planLine = plan === null || trial !== null ? null : text(heldPlanWords(plan), 'textSecondary');
     body = (
       <View style={styles.part}>
         {text(trial === null ? subscribedLine(coachOffered) : trialLine(coachOffered, trial))}
@@ -296,10 +325,12 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
         {callIsOpen && <Button label={t('subscription.seeCall')} onPress={() => router.back()} />}
         {/* What the server already says of it: the status and the day it renews or ends (as Settings says it). */}
         {trial !== null
-          ? text(trialNext(trial, step.plan ?? null), 'textSecondary')
+          ? text(trialNext(trial, trialPlan), 'textSecondary')
           : step.subscription?.status !== undefined && text(stateWords(step.subscription), 'textSecondary')}
+        {planLine}
         <TrialReminderOffer />
         {manageLink}
+        {manageNote}
         {onward}
       </View>
     );

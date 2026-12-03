@@ -25,6 +25,11 @@ export const previewStore: SubscriptionStore = {
   buy: async () => 'cancelled',
   restore: nothing,
   manage: nothing,
+  // As if the sample annual plan were held, so the subscribed page can be designed too (ADR-272).
+  held: async () => {
+    const [first] = previewPlans();
+    return { period: first.period, price: first.price };
+  },
 };
 
 /** The flag's one value that turns the preview on. */
