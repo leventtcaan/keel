@@ -107,6 +107,60 @@ class ReadToolsTests {
     }
 
     @Test
+    void progressIsTheTrendWeightItsWeeksChangeAndTheStrongerLiftsWithoutDatesOrWeighIns() {
+        ProgressTool tool = new ProgressTool(account -> Optional.of(new app.keel.measurement.WeeklyWeight.Trend(new BigDecimal("82.1"), new BigDecimal("-0.4"))),
+                account -> new app.keel.training.TrainingReads.Strength(3, 5));
+
+        String told = tool.run(ME, "{}");
+
+        assertThat(read(told)).isEqualTo(Map.of("weight", Map.of("kgTrend", 82.1, "kgChangeOverWeek", -0.4),
+                "strength", Map.of("strongerLifts", 3, "trackedLifts", 5)));
+        assertThat(DATED.matcher(told).find()).isFalse();
+        // Its numbers are facts in kg: "82.1 kg" and "0.4 kg" may be said, "82.1 kcal" not.
+        CoachFacts facts = CoachFacts.of(ReplyValidatorTests.CUT).withResults(List.of(told));
+        assertThat(facts.facts()).contains(new ReplyNumbers.Fact(new BigDecimal("82.1"), ReplyNumbers.Unit.KG),
+                new ReplyNumbers.Fact(new BigDecimal("-0.4"), ReplyNumbers.Unit.KG));
+    }
+
+    @Test
+    void noTrendYetIsNoWeightAndNoWeekBeforeIsNoChange() {
+        assertThat(read(new ProgressTool(account -> Optional.empty(), account -> new app.keel.training.TrainingReads.Strength(0, 2)).run(ME, "{}")))
+                .containsEntry("weight", null);
+        assertThat(read(new ProgressTool(account -> Optional.of(new app.keel.measurement.WeeklyWeight.Trend(new BigDecimal("82.1"), null)),
+                account -> new app.keel.training.TrainingReads.Strength(0, 2)).run(ME, "{}"))).containsEntry("weight", Map.of("kgTrend", 82.1));
+    }
+
+    @Test
+    void todaysPlanIsEachMoveItsSetsRepsTargetAndSwapsAndNoProgramIsNone() {
+        TodayPlanTool tool = new TodayPlanTool(account -> Optional.of(List.of(new app.keel.training.TrainingReads.PlannedMove("back_squat", 3, 5, 8, 2,
+                new BigDecimal("100"), 6, List.of("leg_press")), new app.keel.training.TrainingReads.PlannedMove("plank", 2, 30, 60, 1, null, null, List.of()))));
+
+        String told = tool.run(ME, "{}");
+
+        assertThat(read(told)).isEqualTo(Map.of("moves", List.of(
+                Map.of("exerciseId", "back_squat", "sets", 3, "repsMin", 5, "repsMax", 8, "targetRir", 2, "kgNext", 100, "repsNext", 6,
+                        "swapOptions", List.of("leg_press")),
+                Map.of("exerciseId", "plank", "sets", 2, "repsMin", 30, "repsMax", 60, "targetRir", 1, "swapOptions", List.of()))));
+        assertThat(CoachFacts.of(ReplyValidatorTests.CUT).withResults(List.of(told)).facts())
+                .contains(new ReplyNumbers.Fact(new BigDecimal("100"), ReplyNumbers.Unit.KG));
+        assertThat(read(new TodayPlanTool(account -> Optional.empty()).run(ME, "{}"))).containsEntry("moves", null);
+        assertThat(read(new TodayPlanTool(account -> Optional.of(List.of())).run(ME, "{}"))).containsEntry("moves", List.of());
+    }
+
+    @Test
+    void theFoodDayIsTheTargetsWhatWasEatenAndWhatIsLeftInKcalAndGramsAndNoMeal() {
+        FoodDayTool tool = new FoodDayTool(account -> Optional.of(new app.keel.nutrition.FoodDay.Today(2200, 1000, 1200, 150, 70, 80)));
+
+        String told = tool.run(ME, "{}");
+
+        assertThat(read(told)).isEqualTo(Map.of("today", Map.of("kcalTarget", 2200, "kcalEaten", 1000, "kcalLeft", 1200, "proteinGTarget", 150,
+                "proteinGEaten", 70, "proteinGLeft", 80)));
+        assertThat(CoachFacts.of(ReplyValidatorTests.CUT).withResults(List.of(told)).facts()).contains(
+                new ReplyNumbers.Fact(new BigDecimal("1200"), ReplyNumbers.Unit.KCAL), new ReplyNumbers.Fact(new BigDecimal("80"), ReplyNumbers.Unit.GRAMS));
+        assertThat(read(new FoodDayTool(account -> Optional.empty()).run(ME, "{}"))).containsEntry("today", null);
+    }
+
+    @Test
     void anExerciseNotInTheCatalogIsNone() {
         ExerciseTool tool = new ExerciseTool(id -> Optional.empty(), (account, id) -> {
             throw new AssertionError("not read");
