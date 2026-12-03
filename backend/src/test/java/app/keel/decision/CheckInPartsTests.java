@@ -58,7 +58,7 @@ class CheckInPartsTests {
         // Whether a declared state is still so since K-516, how week 1 felt since K-962 (K1 note to the product owner: the list
         // grows by the question it adds).
         assertThat(java.util.Arrays.stream(Answers.Kind.values()).filter(CheckInQuestions::answerable))
-                .containsExactly(Answers.Kind.TRAINING, Answers.Kind.APPETITE, Answers.Kind.CYCLE_STOPPED,
+                .containsExactly(Answers.Kind.TRAINING, Answers.Kind.RECOVERY, Answers.Kind.APPETITE, Answers.Kind.CYCLE_STOPPED,
                         Answers.Kind.STATE_STILL, Answers.Kind.WEEK1_FEEL);
     }
 
@@ -96,6 +96,22 @@ class CheckInPartsTests {
         assertThat(((List<Map<String, Object>>) kept.get("reasons")).getFirst().get("source"))
                 .isEqualTo(Map.of("reference", "arastirma/ham/guray/G2-kilo-verme.md#K-14", "tag", "EXPERIENCE"));
         assertThat(DecisionJson.action(kept)).isInstanceOf(Action.HardStop.class);
+    }
+
+    @Test
+    void aRetiredRecoveryAnswerIsAcceptedAndChangesNothing() {
+        // ADR-024: a client on the old contract may still send it; the check-in is not refused and the engine does not read it.
+        Answers.Read read = Answers.read(List.of(
+                new Answers.Answer(Answers.Kind.TRAINING, null, "STABLE", null),
+                new Answers.Answer(Answers.Kind.RECOVERY, null, "POOR", null)), Sex.MALE);
+
+        assertThat(read.checkIn()).isEqualTo(Answers.read(List.of(new Answers.Answer(Answers.Kind.TRAINING, null, "STABLE", null)), Sex.MALE).checkIn());
+        assertThat(read.checkIn().recovery()).isEqualTo(CheckIn.Recovery.UNKNOWN);
+        assertThatIllegalArgumentException().isThrownBy(() -> Answers.read(List.of(new Answers.Answer(Answers.Kind.RECOVERY, null, "UNKNOWN", null)), Sex.MALE));
+        assertThat(CheckInQuestions.answerable(Answers.Kind.RECOVERY)).isTrue();
+        assertThat(CheckInQuestions.needed(checkIn -> new Decision(new Action.NoDecisionYet(), List.of(new Reason(new RuleId("check_in_needed_training"),
+                new Source("arastirma/03-guray-karar-omurgasi.md#2.4", SourceTag.EXPERIENCE))), Confidence.MEDIUM, LocalDate.of(2026, 10, 12),
+                new CopyKey("decision.no_decision_yet.check_in_needed_training")), CheckIn.NONE, 5)).doesNotContain(Answers.Kind.RECOVERY);
     }
 
     @Test

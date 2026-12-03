@@ -17,8 +17,8 @@ import java.util.Set;
  */
 final class Answers {
 
-    /** Contract QuestionKind. */
-    enum Kind { TRAINING, SLEEP_QUALITY, ENERGY, WAIST, APPETITE, CYCLE_STOPPED, STATE_STILL, WEEK1_FEEL }
+    /** Contract QuestionKind. RECOVERY is retired: never asked, its answer is accepted and ignored (ADR-024, K-1475). */
+    enum Kind { TRAINING, RECOVERY, SLEEP_QUALITY, ENERGY, WAIST, APPETITE, CYCLE_STOPPED, STATE_STILL, WEEK1_FEEL }
 
     /** Contract Answer: exactly the field its question's format names is set. */
     record Answer(Kind kind, Integer scale, String choice, BigDecimal cm) {
@@ -28,7 +28,7 @@ final class Answers {
     record Read(CheckIn checkIn, boolean menstrualLossReported, boolean cycleResolved, boolean stateOver, boolean stillSo) {
     }
 
-    private static final Set<Kind> CHOICES = EnumSet.of(Kind.TRAINING, Kind.APPETITE, Kind.CYCLE_STOPPED,
+    private static final Set<Kind> CHOICES = EnumSet.of(Kind.TRAINING, Kind.RECOVERY, Kind.APPETITE, Kind.CYCLE_STOPPED,
             Kind.STATE_STILL, Kind.WEEK1_FEEL);
 
     private Answers() {
@@ -56,6 +56,7 @@ final class Answers {
             require(answer.choice() != null && answer.scale() == null && answer.cm() == null, answer.kind() + " is a choice");
             switch (answer.kind()) {
                 case TRAINING -> training = choice(CheckIn.Training.class, answer.choice());
+                case RECOVERY -> choice(CheckIn.Recovery.class, answer.choice()); // retired question: a valid answer, read into nothing
                 case APPETITE -> appetite = choice(CheckIn.Appetite.class, answer.choice());
                 case WEEK1_FEEL -> week1Feel = choice(CheckIn.Week1Feel.class, answer.choice());
                 case CYCLE_STOPPED -> {

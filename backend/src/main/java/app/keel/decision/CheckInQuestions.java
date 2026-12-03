@@ -94,7 +94,7 @@ final class CheckInQuestions {
      * the first week felt (ADR-077 #4: read only by the call that closes it).
      */
     static boolean answerable(Answers.Kind kind) {
-        return kind == Answers.Kind.CYCLE_STOPPED || kind == Answers.Kind.APPETITE || kind == Answers.Kind.STATE_STILL || kind == Answers.Kind.WEEK1_FEEL
+        return kind == Answers.Kind.RECOVERY || kind == Answers.Kind.CYCLE_STOPPED || kind == Answers.Kind.APPETITE || kind == Answers.Kind.STATE_STILL || kind == Answers.Kind.WEEK1_FEEL
                 || Arrays.stream(WeeklySpine.Missing.values()).anyMatch(missing -> missing.name().equals(kind.name()));
     }
 

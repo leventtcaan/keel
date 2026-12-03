@@ -3686,9 +3686,10 @@ export interface components {
         /**
          * @description What the engine can be missing (its CheckIn) plus the scales the app asks with. Adherence is not asked: it is the
          *     week's consistency, counted from the logs (ADR-020 L-6). WEEK1_FEEL: "How did week 1 feel?" (ADR-077 #4).
+         *     RECOVERY is retired: never asked any more; an answer to it (GOOD or POOR) is accepted and ignored (ADR-024).
          * @enum {string}
          */
-        QuestionKind: "TRAINING" | "SLEEP_QUALITY" | "ENERGY" | "WAIST" | "APPETITE" | "CYCLE_STOPPED" | "STATE_STILL" | "WEEK1_FEEL";
+        QuestionKind: "TRAINING" | "RECOVERY" | "SLEEP_QUALITY" | "ENERGY" | "WAIST" | "APPETITE" | "CYCLE_STOPPED" | "STATE_STILL" | "WEEK1_FEEL";
         Question: {
             kind: components["schemas"]["QuestionKind"];
             /** @enum {string} */
