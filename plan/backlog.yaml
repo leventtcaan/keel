@@ -8614,3 +8614,19 @@ tasks:
       - "Mağazadaki uygulamanın 6 eveti alınır, 4 reddedilir (test, CI)"
     tests: ["jest", "gradle"]
     refs: ["plan/kararlar/ADR-275-saglik-metni-7.md"]
+  - id: K-1477
+    title: "Sağlık verisi metni 8: uyku ve aktif enerji kalkar; sunucu tutmaz, tutulanlar silinir"
+    milestone: M12
+    module: backend
+    type: feat
+    size: S
+    status: done
+    depends_on: []
+    why: "Levent kararı, 3 Ara: 'Metin + sil' (geri alınamaz, kendi hesabı dahil)"
+    acceptance:
+      - "Metin 8 uyku ve aktif enerjiyi saymaz (EN, TR); kapsanan 5, 6, 7 sunucuyla aynı (test)"
+      - "Aktivite günü ve kardiyo, eski uygulamanın gönderdiği uyku ve enerjiyi 200/201 ile alır ve tutmaz; adımsız gün satır bırakmaz (test, CI)"
+      - "V76 ve V77 tutulan uyku ve enerjiyi kalıcı siler; adımlar, kilo ve oturumlar kalır (test, CI)"
+      - "privacy.md ve veri envanteri silindiğini söyler"
+    tests: ["jest", "gradle"]
+    refs: ["plan/kararlar/ADR-276-saglik-metni-8.md"]

@@ -55,7 +55,8 @@ class CardioController {
 
     /**
      * Active energy only as an Apple Watch measured it, so only from Apple Health (ADR-074 #5: typed calories are no
-     * measurement); it is health data, so it needs the health data consent. The session itself is training data.
+     * measurement); it is health data, so it needs the health data consent. It is still taken from the app in the store
+     * that sends it (1.0.0) and never kept (ADR-276, health data text 8). The session itself is training data.
      */
     @PostMapping("/v1/cardio-sessions")
     ResponseEntity<CardioStore.Logged> log(AccountId account, @RequestBody NewCardioSession session) {
@@ -65,7 +66,7 @@ class CardioController {
         if (energy != null) {
             consent.require(account, ConsentKind.HEALTH_DATA);
         }
-        CardioStore.Stored stored = store.log(account, session.clientId(), session.day(), session.minutes(), session.source(), energy, session.kind(),
+        CardioStore.Stored stored = store.log(account, session.clientId(), session.day(), session.minutes(), session.source(), session.kind(),
                 session.effort());
         return ResponseEntity.status(stored.created() ? HttpStatus.CREATED : HttpStatus.OK).body(stored.session());
     }

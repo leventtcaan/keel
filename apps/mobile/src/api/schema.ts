@@ -378,7 +378,11 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** A day's steps, sleep and active energy from Apple Health (replaces that day's values) */
+        /**
+         * A day's steps from Apple Health (replaces that day's values)
+         * @description Only the steps are kept. Sleep minutes and active energy, which an earlier app version still sends, are checked and
+         *     not kept (ADR-276): the answer never has them, and a day without steps is no record.
+         */
         put: operations["putActivityDay"];
         post?: never;
         delete?: never;
@@ -2533,8 +2537,9 @@ export interface components {
             /** Format: date */
             day: string;
             steps?: number;
+            /** @description Sent by an earlier app version only; taken and not kept (ADR-276), so never in an answer. */
             sleepMinutes?: number;
-            /** @description Apple Health's own figure, passed through as given; any range around it is made on the server. */
+            /** @description Apple Health's own figure, sent by an earlier app version only; taken and not kept (ADR-276), so never in an answer. */
             activeEnergyKcal?: number;
         };
         Food: {
@@ -3016,8 +3021,9 @@ export interface components {
             minutes: number;
             source: components["schemas"]["CardioLogSource"];
             /**
-             * @description What an Apple Watch measured during the session (HealthKit active energy), passed through as given; only with
-             *     APPLE_HEALTH, absent without a watch. Never estimated, never added to the food budget (ADR-074 #5).
+             * @description What an Apple Watch measured during the session (HealthKit active energy), sent by an earlier app version only;
+             *     only with APPLE_HEALTH, and it needs the health data consent. Taken and not kept (ADR-276), so never in an answer.
+             *     Never estimated, never added to the food budget (ADR-074 #5).
              */
             activeEnergyKcal?: number;
             kind?: components["schemas"]["CardioKind"];

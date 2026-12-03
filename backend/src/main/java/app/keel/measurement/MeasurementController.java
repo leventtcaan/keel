@@ -133,14 +133,19 @@ class MeasurementController {
         return store.waists(account, from, to);
     }
 
+    /**
+     * A day's steps. Sleep and active energy are still taken from the app in the store that sends them (1.0.0), checked as
+     * before so it does not retry, and never kept (ADR-276, health data text 8): only the steps are stored.
+     */
     @PutMapping("/v1/activity-days")
     ActivityDay putActivityDay(AccountId account, @RequestBody ActivityDay day) {
         consent.require(account, ConsentKind.HEALTH_DATA);
         require(api.day(day.day()) && notNegative(day.steps()) && notNegative(day.sleepMinutes()) && notNegative(day.activeEnergyKcal()));
-        store.put(account, new MeasurementStore.ActivityDay(day.day(), day.steps(), day.sleepMinutes(), day.activeEnergyKcal()));
-        // What was stored, so the answer is what a later read returns.
-        MeasurementStore.ActivityDay stored = store.activityDay(account, day.day()).orElseThrow();
-        return new ActivityDay(stored.day(), stored.steps(), stored.sleepMinutes(), stored.activeEnergyKcal());
+        store.put(account, day.day(), day.steps());
+        // What was stored, so the answer is what a later read returns: the day alone when it holds no steps.
+        return store.activityDay(account, day.day())
+                .map(stored -> new ActivityDay(stored.day(), stored.steps(), stored.sleepMinutes(), stored.activeEnergyKcal()))
+                .orElseGet(() -> new ActivityDay(day.day(), null, null, null));
     }
 
     /** The engine's trend (WeightTrend, trend_display_days) on the daily weights, imported ones too, for each day that has one. */
