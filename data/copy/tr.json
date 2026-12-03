@@ -4789,6 +4789,15 @@
     "rangeSpoken": "{low} ile {high} arasında"
   },
   "coach": {
+    "draft": {
+      "meal": {
+        "title": "{slot}, kaydetmeye hazır",
+        "numbers": "{kcal} kcal ve {protein} g protein",
+        "saved": "{slot} kaydedildi."
+      },
+      "save": "Kaydet",
+      "edit": "Düzenle"
+    },
     "action": {
       "walk": {
         "title": "Akşam yürüyüşü",

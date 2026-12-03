@@ -11,7 +11,7 @@ import { announce } from '@/components/ProblemText';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { MEAL_CHIP, ask, chipAnswer, isChip, loadHistory, modelOn, readMeal, readyQuestions, remember, type Remembered, type Said } from '@/coach/conversation';
 import { t } from '@/copy';
-import { MealCard, WalkCard, type WalkToday } from '@/coach/ActionCards';
+import { MealCard, MealDraftCard, WalkCard, type WalkToday } from '@/coach/ActionCards';
 import { weeklyNote } from '@/coach/note';
 import { useCoachOffered } from '@/coach/useCoachOffered';
 import { amountLine } from '@/food/amountText';
@@ -389,6 +389,8 @@ function Bubble({
       </CoachWords>
       {said.call !== undefined && <CallSaid call={said.call} />}
       <WayOn open={said.open} />
+      {/* The meals the coach drafted, each saved with one tap or changed on the meal screen (ADR-277 #3, K-1480). */}
+      {said.drafts?.map((draft) => <MealDraftCard key={draft.id} draft={draft} />)}
     </View>
   );
 }
