@@ -8515,3 +8515,102 @@ tasks:
       - "Ev ekranı bütçesi süreyi sayar ve içinde kalır (copy-budget)"
     tests: ["jest"]
     refs: ["plan/kararlar/ADR-260-yatirimci-cilasi.md"]
+
+  - id: K-1470
+    title: "Yemek özeti tek yapı: kalan, çubuk, yenen; hedef bir kez, tek düzenleme kapısı"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: done
+    depends_on: []
+    why: "1.0.2 açıkları (ADR-260 açık listesi, 3 Ara)"
+    acceptance:
+      - "Yemek kartında '0 / 175 g' ve 'Target … ✎' yok; yenen satırı (test)"
+      - "Bir ekranda tek hedef kapısı: Targets satırı (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-270-yemek-ozeti-tek-yapi.md"]
+  - id: K-1471
+    title: "Adım sayılmıyorken bağlamında çağrı: Apple Health ya da Hareket ve Fitness, reddedilince iOS Ayarları"
+    milestone: M12
+    module: mobile
+    type: feat
+    size: S
+    status: done
+    depends_on: []
+    why: "1.0.2 açıkları (ADR-260 açık listesi, 3 Ara)"
+    acceptance:
+      - "'Not counted' iken karonun altında tek satır + Continue / Open iOS Settings (test)"
+      - "Arka plan okuması izin istemez (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-271-adim-sayilmiyorken-cagri.md"]
+  - id: K-1472
+    title: "Abone sayfasında planın adı ve liste fiyatı mağazadan; paywall yönetim bağlantısı"
+    milestone: M12
+    module: mobile
+    type: feat
+    size: S
+    status: done
+    depends_on: []
+    why: "1.0.2 açıkları (ADR-260 açık listesi, 3 Ara)"
+    acceptance:
+      - "held(): CustomerInfo + teklif, kurulu SDK 10.11.0 (test)"
+      - "Yönetim açılamazsa not, dönüşte yeniden bakış (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-272-abone-sayfasinda-plan-ve-fiyat.md"]
+  - id: K-1473
+    title: "Karar ekranında güvenin anlamı tek satır; grafikte tarih ekseni"
+    milestone: M12
+    module: mobile
+    type: feat
+    size: XS
+    status: done
+    depends_on: []
+    why: "1.0.2 açıkları (ADR-260 açık listesi, 3 Ara)"
+    acceptance:
+      - "Güven satırı EN/TR (test)"
+      - "Eksen iki ucu sunucunun günleri; haftasız temelde eksen yok (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-273-guvenin-anlami-ve-tarih-ekseni.md"]
+  - id: K-1474
+    title: "ADR-260 incelemesinin P2leri: ilk haftanın sesli satırı, süre yuvarlanması"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: XS
+    status: done
+    depends_on: []
+    why: "1.0.2 açıkları (ADR-260 açık listesi, 3 Ara)"
+    acceptance:
+      - "Onaydan önce öneri cümlesi, 'was … now' yok (test)"
+      - "Süre yukarı yuvarlanmaz, eşik parametre (test)"
+    tests: ["jest"]
+    refs: ["plan/kararlar/ADR-274-inceleme-p2-leri.md"]
+  - id: K-1475
+    title: "Look kalıntıları: ulaşılamayan toparlanma sorusu ve merdivenin geri çek adımı silindi"
+    milestone: M12
+    module: engine
+    type: chore
+    size: S
+    status: done
+    depends_on: []
+    why: "1.0.2 açıkları (ADR-260 açık listesi, 3 Ara)"
+    acceptance:
+      - "Toparlanma sorusu üretilmez; eski RECOVERY cevabı kabul edilip yok sayılır (test)"
+      - "Merdiven kesimi yukarı, bulk aşağı reddeder (test)"
+    tests: ["jest", "gradle"]
+    refs: ["plan/kararlar/ADR-254-kirpma.md"]
+  - id: K-1476
+    title: "Sağlık verisi metni 7: fotoğraf sonucu ve görünüş kalkar; kapsanan eski metne evet alınır"
+    milestone: M12
+    module: backend
+    type: feat
+    size: S
+    status: done
+    depends_on: []
+    why: "1.0.2 açıkları (ADR-260 açık listesi, 3 Ara)"
+    acceptance:
+      - "Metin 7, kapsanan 5 ve 6 (test)"
+      - "Mağazadaki uygulamanın 6 eveti alınır, 4 reddedilir (test, CI)"
+    tests: ["jest", "gradle"]
+    refs: ["plan/kararlar/ADR-275-saglik-metni-7.md"]
