@@ -9,6 +9,14 @@
       "note": "How far back Progress's weight chart reads the 7-day average (K-979): twelve weeks (progress_grid_weeks, windows.yaml: the weeks the record is read over). The chart is drawn only from the points the server has in this window."
     },
     {
+      "key": "change_span_days_below",
+      "value": 28,
+      "unit": "days",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-274-inceleme-p2-leri.md#Karar",
+      "note": "A weight change's period that is not whole weeks is said in days below this many days ('11 days'), from it in the whole weeks it lasted, rounded down ('86 days' is '12 weeks'): never rounded up (ADR-274 #3). Four weeks: a month of days still reads at a glance."
+    },
+    {
       "key": "calls_shown",
       "value": 12,
       "unit": "count",

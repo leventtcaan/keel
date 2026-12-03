@@ -10,12 +10,18 @@ Codex, ADR-260'ın altı PR'ını incelerken üç P2'yi açık bıraktı (o gece
 2. Paywall'ın abone hâlinde App Store yönetimi açılamazsa not yok; dönüşte abonelik yeniden okunmuyor (Ayarlar okuyor).
 3. Bu hafta'nın kilo süresi haftaya yuvarlanıyor: 11 gün "2 weeks" oluyor.
 
-## Karar
+## Karar · üç P2
 1. **Öneri öneri gibi okunur:** ilk haftanın değişen satırları (gün sayısı, taşınan seans) "{what}: {from} now, {to} if you go ahead"
-   (TR "{what}: şu an {from}, onaylarsan {to}"). Normal kararın satırları ("was … now …") aynen: onlar uygulanmış kararın satırı.
+   (TR "{what}: şu an {from}, onaylarsan {to}"). Gün henüz yoksa (sunucu önermedi): "{what}: {from} now. Pick its day under Change it",
+   çünkü "Sounds right" gün bekler. Normal kararın satırları ("was … now …") aynen: onlar uygulanmış kararın satırı.
 2. **Paywall'ın yönetim bağlantısı:** ADR-272 #5'te (#1172) kapandı: açılamazsa Ayarlar'ın satırı + rapor; dönüşte sınırlı yeniden bakış.
 3. **Süre yukarı yuvarlanmaz:** tam hafta ise hafta ("2 weeks", "12 weeks"); dört haftanın altında değilse gün ("11 days", "10 days"); dört
-   haftadan uzunsa sürdüğü tam haftalar, aşağı yuvarlanmış ("86 days" → "12 weeks"). Süre değişimin sürdüğünden uzun söylenmez.
+   haftadan uzunsa sürdüğü tam haftalar, aşağı yuvarlanmış ("86 days" → "12 weeks"). Süre değişimin sürdüğünden uzun söylenmez. Dört hafta
+   eşiği parametre: `progress.json › change_span_days_below` (K2).
+
+## Codex incelemesinden (#1174)
+Doğrulandı ve uygulandı: (P2) gün önerilmediğinde "Pick a day if you go ahead" onaydan sonra seçiliyormuş gibi okunuyordu → "Change it"i
+gösteren ayrı cümle; (P3) 28 gün eşiği koda gömülüydü → parametre.
 
 ## Neden bu, diğerleri değil
 | Seçenek | Neden değil |

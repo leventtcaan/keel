@@ -648,7 +648,8 @@
       "moveTarget": "{load} × {reps}",
       "spoken": "{what}: {from} idi, şimdi {to}",
       "spokenValue": "{what}: {to}",
-      "spokenProposed": "{what}: şu an {from}, onaylarsan {to}"
+      "spokenProposed": "{what}: şu an {from}, onaylarsan {to}",
+      "spokenPick": "{what}: şu an {from}. Gününü {change} altından seç"
     }
   },
   "today": {

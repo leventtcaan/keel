@@ -277,6 +277,8 @@ describe('edge cases', () => {
     await show();
     expect(screen.getByText(w('noDay'))).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: w('soundsRight') })).toBeDisabled();
+    // Heard: where to pick the day, not "Pick a day if you go ahead" (ADR-274 #1, review P2).
+    expect(screen.getByLabelText(t('callScreen.changes.spokenPick', { what: t('callScreen.week1.session', { day: 'Wed' }), from: 'Wed', change: w('changeIt') }))).toBeOnTheScreen();
   });
 
   test('the days were moved already (the missed day is no training day any more): nothing left to pick, only "Got it"', async () => {
