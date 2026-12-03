@@ -70,32 +70,32 @@ describe('the four numbers', () => {
   test('the weight change over the window is the two trend numbers apart, a plain sign, no judgement', async () => {
   // K1 (ADR-260 #8): the period is shown, not only spoken: "-5.7 kg" alone had no timeframe.
     await show();
-    expect(screen.getByText('-0.7 kg in 3 weeks')).toBeOnTheScreen();
+    expect(screen.getByText('-0.7 kg, 3 weeks')).toBeOnTheScreen();
   });
 
   test('the change names its unit and its period, as the Progress weight card does (the first day drawn to the latest)', async () => {
     await show({ weight: { ...READY_WEIGHT, trend: ready([{ day: '2026-10-02', kg: 85.2 }, { day: '2026-12-25', kg: 80.5 }]) } });
-    expect(screen.getByText('-4.7 kg in 12 weeks')).toBeOnTheScreen();
+    expect(screen.getByText('-4.7 kg, 12 weeks')).toBeOnTheScreen();
     expect(screen.queryByText(/ wk| d$/)).toBeNull();
     expect(screen.getByLabelText(/Down 4\.7 kg over 12 weeks/)).toBeOnTheScreen();
     await screen.unmount();
     await show({ weight: { ...READY_WEIGHT, trend: ready([{ day: '2026-12-20', kg: 80 }, { day: '2026-12-25', kg: 80.5 }]) } });
-    expect(screen.getByText('+0.5 kg in 5 days')).toBeOnTheScreen();
+    expect(screen.getByText('+0.5 kg, 5 days')).toBeOnTheScreen();
     expect(screen.getByLabelText(/Up 0\.5 kg over 5 days/)).toBeOnTheScreen();
   });
 
   test('up and steady read the same way', async () => {
     await show({ weight: { ...READY_WEIGHT, trend: ready([{ day: '2026-12-04', kg: 80 }, { day: '2026-12-25', kg: 80.5 }]) } });
-    expect(screen.getByText('+0.5 kg in 3 weeks')).toBeOnTheScreen();
+    expect(screen.getByText('+0.5 kg, 3 weeks')).toBeOnTheScreen();
     await screen.unmount();
     await show({ weight: { ...READY_WEIGHT, trend: ready([{ day: '2026-12-04', kg: 80.3 }, { day: '2026-12-25', kg: 80.3 }]) } });
-    expect(screen.getByText('0.0 kg in 3 weeks')).toBeOnTheScreen();
+    expect(screen.getByText('0.0 kg, 3 weeks')).toBeOnTheScreen();
   });
 
   test('pounds for a user on pounds, the change as the two shown numbers differ', async () => {
     await show({ units: 'IMPERIAL' });
     expect(screen.getByText(formatWeight(80.3, 'IMPERIAL'))).toBeOnTheScreen();
-    expect(screen.getByText('-1.6 lb in 3 weeks')).toBeOnTheScreen();
+    expect(screen.getByText('-1.6 lb, 3 weeks')).toBeOnTheScreen();
     expect(screen.queryByText(formatWeight(80.3, 'METRIC'))).toBeNull();
     expect(screen.getByLabelText(/Down 1\.6 lb over 3 weeks/)).toBeOnTheScreen();
   });

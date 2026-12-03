@@ -40,7 +40,7 @@ describe.each(['light', 'dark'] as const)('in the %s theme', (scheme) => {
   // petrol with its ring, as every other choice since ADR-094 (the days picker, the hero).
   test('the chosen segment takes the soft petrol with its ring and the call ink; the others sit on the track', async () => {
     await renderIn(scheme, <Held />);
-    expect(flat(segment('Light'))).toMatchObject({ backgroundColor: p.accentSoft, borderColor: p.accent });
+    expect(flat(segment('Light'))).toMatchObject({ backgroundColor: p.accentSoft, borderColor: p.accent, borderWidth: tokens.border.hairline });
     expect(flat(screen.getByText('Light'))).toMatchObject({ color: p.accentInk });
     expect(flat(segment('Dark'))).not.toHaveProperty('backgroundColor');
     expect(flat(screen.getByText('Dark'))).toMatchObject({ color: p.text });
