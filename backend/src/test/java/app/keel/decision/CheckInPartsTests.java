@@ -58,7 +58,7 @@ class CheckInPartsTests {
         // Whether a declared state is still so since K-516, how week 1 felt since K-962 (K1 note to the product owner: the list
         // grows by the question it adds).
         assertThat(java.util.Arrays.stream(Answers.Kind.values()).filter(CheckInQuestions::answerable))
-                .containsExactly(Answers.Kind.TRAINING, Answers.Kind.RECOVERY, Answers.Kind.APPETITE, Answers.Kind.CYCLE_STOPPED,
+                .containsExactly(Answers.Kind.TRAINING, Answers.Kind.APPETITE, Answers.Kind.CYCLE_STOPPED,
                         Answers.Kind.STATE_STILL, Answers.Kind.WEEK1_FEEL);
     }
 
@@ -110,10 +110,9 @@ class CheckInPartsTests {
     void answersBecomeTheEnginesCheckIn() {
         Answers.Read read = Answers.read(List.of(
                 new Answers.Answer(Answers.Kind.TRAINING, null, "STABLE", null),
-                new Answers.Answer(Answers.Kind.RECOVERY, null, "POOR", null),
                 new Answers.Answer(Answers.Kind.APPETITE, null, "GONE", null)), Sex.MALE);
 
-        assertThat(read.checkIn()).isEqualTo(new CheckIn(CheckIn.Training.STABLE, CheckIn.Recovery.POOR,
+        assertThat(read.checkIn()).isEqualTo(new CheckIn(CheckIn.Training.STABLE, CheckIn.Recovery.UNKNOWN,
                 CheckIn.Waist.UNKNOWN, java.util.Optional.empty(), CheckIn.Appetite.GONE));
         assertThat(read.menstrualLossReported()).isFalse();
         assertThat(Answers.read(List.of(), Sex.MALE).checkIn()).as("nothing answered: all unknown, the engine asks").isEqualTo(CheckIn.NONE);

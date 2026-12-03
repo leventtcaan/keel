@@ -184,7 +184,6 @@ final class CheckInQuestions {
     private static List<String> choices(Answers.Kind kind) {
         Enum<?>[] values = switch (kind) {
             case TRAINING -> CheckIn.Training.values();
-            case RECOVERY -> CheckIn.Recovery.values();
             case CYCLE_STOPPED -> Answers.Cycle.values();
             case APPETITE -> CheckIn.Appetite.values();
             case STATE_STILL -> Answers.StillSo.values();
@@ -197,7 +196,6 @@ final class CheckInQuestions {
     private static CheckIn answered(CheckIn checkIn, Answers.Kind kind, String choice) {
         return switch (kind) {
             case TRAINING -> checkIn.withTraining(CheckIn.Training.valueOf(choice));
-            case RECOVERY -> checkIn.withRecovery(CheckIn.Recovery.valueOf(choice));
             case APPETITE -> checkIn.withAppetite(CheckIn.Appetite.valueOf(choice));
             case WEEK1_FEEL -> checkIn.withWeek1Feel(CheckIn.Week1Feel.valueOf(choice));
             default -> throw new IllegalArgumentException(kind + " is not a question the engine waits for");

@@ -63,12 +63,12 @@ class CalorieLadderTests {
     }
 
     @Test
-    void theLadderStepsTheOtherWayToo() {
-        // ADR-020 L-5: cut → a full step up (K-97 counts both directions); bulk → a bulk step down (G3 K-10's size).
-        assertThat(CalorieLadder.step(up(NOT_TOWARD), plan(Phase.CUT, 2000), LOW_BMR, MALE).action())
-                .isEqualTo(new Action.AdjustCalories(CUT_STEP));
-        Decision bulk = CalorieLadder.step(down(NOT_TOWARD), plan(Phase.BULK, 3000), LOW_BMR, MALE);
-        assertThat(bulk.action()).isEqualTo(new Action.AdjustCalories(-BULK_STEP));
+    void theLadderStepsACutDownAndABulkUpOnly() {
+        // The spine asks for nothing else (a cut up and a bulk down were only the genetic-limit path's, K-1455).
+        assertThatThrownBy(() -> CalorieLadder.step(up(NOT_TOWARD), plan(Phase.CUT, 2000), LOW_BMR, MALE))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("cut down and a bulk up");
+        assertThatThrownBy(() -> CalorieLadder.step(down(NOT_TOWARD), plan(Phase.BULK, 3000), LOW_BMR, MALE))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("cut down and a bulk up");
     }
 
     @Test
@@ -185,17 +185,6 @@ class CalorieLadderTests {
         // 70 kg, 30 y: 140 g protein + 53 g fat (0.75 g/kg) + 50 g carbs = 1237. 1720 - 500 = 1220.
         assertThat(CalorieLadder.step(down(NOT_TOWARD), woman(1720, 30), LOW_BMR, parameters(Sex.FEMALE)).action())
                 .isEqualTo(new Action.ChangeMovement());
-    }
-
-    @Test
-    void aBulkSteppedDownStillRespectsTheEnergyFloor() {
-        // 60 kg fat-free, 300 kcal exercise: floor 1801. 2000 - 250 = 1750 is in the low band; 2051 - 250 = 1801 is not.
-        Snapshot bulk = new Snapshot(TODAY, Sex.MALE, Phase.BULK, TODAY.minusDays(21), series(EngineFixtures.daily(TODAY.minusDays(30), TODAY, "80.0")),
-                Optional.of(new BigDecimal("25"))).withEnergy(new EnergyBudget(2000, 300)).withProfile(new Profile(30, 180));
-
-        assertThat(CalorieLadder.step(down(NOT_TOWARD), bulk, LOW_BMR, MALE).action()).isEqualTo(new Action.Continue());
-        assertThat(CalorieLadder.step(down(NOT_TOWARD), bulk.withEnergy(new EnergyBudget(2051, 300)), LOW_BMR, MALE).action())
-                .isEqualTo(new Action.AdjustCalories(-BULK_STEP));
     }
 
     @Test

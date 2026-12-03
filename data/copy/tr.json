@@ -2389,7 +2389,6 @@
       "cardio_cut_dose": "Yağ yakarken antrenman günlerinin ardına kısa bir kardiyo gelir; hafta biraz daha fazla yakar, kaldırışından almaz.",
       "cardio_off_day_low_intensity": "Antrenman günü azsa ek kardiyo dinlenme gününe, rahat tempoda konur; gün yine toparlanmana izin verir.",
       "check_in_needed_adherence": "Yeni plandan önce, bunun ne kadarının yapıldığını bilmek gerekir.",
-      "check_in_needed_recovery": "Daha ileri gitmeden önce uykun ve toparlanman kontrol edilir.",
       "check_in_needed_training": "Beslenmeyi değiştirmeden önce kaldırışlarının sürdüğü kontrol edilir.",
       "closer_to_failure": "Çalışma setleri tükenmeye yakın bitince en çok sayılır; ondan uzak kalan setler biraz daha yakına itilir.",
       "cut_step": "Kalori tek net adımla değişir: tartıda görünecek kadar büyük, sürdürülecek kadar küçük.",
@@ -2470,7 +2469,6 @@
       "cardio_cut_dose": "Yağ yakarken antrenman günlerinin ardına kısa kardiyo gelir.",
       "cardio_off_day_low_intensity": "Ek kardiyo dinlenme gününe, rahat tempoda konur.",
       "check_in_needed_adherence": "Önce, planın ne kadarının yapıldığı.",
-      "check_in_needed_recovery": "Önce, nasıl uyuduğun ve toparlandığın.",
       "check_in_needed_training": "Önce, kaldırışlarının sürüp sürmediği.",
       "closer_to_failure": "Çalışma setleri tükenmeye yakınken en çok sayılır.",
       "cut_step": "Tek adım: günde {kcal} kcal daha az.",
@@ -4746,7 +4744,6 @@
     },
     "question": {
       "training": "Bu hafta antrenman nasıl geçti?",
-      "recovery": "Antrenmanlar arasında nasıl toparlanıyorsun?",
       "cycle_stopped": "Son aylarda adetin durdu mu?",
       "appetite": "İştahın son zamanlarda nasıl?",
       "state_still": "Bize söylediğin durum hâlâ sürüyor mu?",
@@ -4754,7 +4751,6 @@
     },
     "reason": {
       "training": "Neyin değişeceğini belirler: beslenme mi, antrenman mı.",
-      "recovery": "Sıradaki değişikliğin beslenme mi, dinlenme mi olacağını belirler.",
       "cycle_stopped": "Adetin kesilmesi planının fazla düşük olduğunun en net işaretidir. Cevabın kaydedilmez; planındaki değişiklik kaydedilir.",
       "appetite": "Uzun bir bulk'tan sonra yemeği zorla yemek, bulk'ın artık işe yaramadığının işaretidir.",
       "state_still": "Haftaların bir süredir durdurulmuş durumda. Bittiyse haftalık kararların yeniden başlar; bitmediyse durmaya devam eder. İkisi de olur.",
@@ -4766,10 +4762,6 @@
         "stable": "Aşağı yukarı aynı",
         "declining": "Zayıflıyorum",
         "not_trained": "Antrenman yapmadım"
-      },
-      "recovery": {
-        "good": "İyi toparlanıyorum",
-        "poor": "Hâlâ yorgunum, ağrılarım var ya da kötü uyuyorum"
       },
       "cycle_stopped": {
         "yes": "Evet",

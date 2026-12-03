@@ -45,25 +45,18 @@ import org.yaml.snakeyaml.Yaml;
  */
 class QuestionBudgetTests {
 
-    // The spine's order (03 §2.4): training first; if training is not declining, recovery.
-    private static final Function<CheckIn, Decision> SPINE = checkIn -> {
-        if (checkIn.training() == CheckIn.Training.UNKNOWN) {
-            return waiting("check_in_needed_training");
-        }
-        if (checkIn.training() != CheckIn.Training.DECLINING && checkIn.recovery() == CheckIn.Recovery.UNKNOWN) {
-            return waiting("check_in_needed_recovery");
-        }
-        return decided();
-    };
+    // The one question the spine waits for (03 §2.4): training.
+    private static final Function<CheckIn, Decision> SPINE = checkIn ->
+            checkIn.training() == CheckIn.Training.UNKNOWN ? waiting("check_in_needed_training") : decided();
 
-    @Test
-    void theQuestionsAreWhatTheEngineWouldWaitForInItsOrder() {
-        assertThat(CheckInQuestions.needed(SPINE, CheckIn.NONE, 2)).containsExactly(Answers.Kind.TRAINING, Answers.Kind.RECOVERY);
-    }
+    // A long bulk: as the spine, and a gone appetite makes a mini cut.
+    private static final Function<CheckIn, Decision> LONG_BULK = checkIn ->
+            checkIn.appetite() == CheckIn.Appetite.GONE ? miniCut() : SPINE.apply(checkIn);
 
     @Test
     void theBudgetStopsTheList() {
-        assertThat(CheckInQuestions.needed(SPINE, CheckIn.NONE, 1)).containsExactly(Answers.Kind.TRAINING);
+        assertThat(CheckInQuestions.needed(LONG_BULK, CheckIn.NONE, 2)).containsExactly(Answers.Kind.TRAINING, Answers.Kind.APPETITE);
+        assertThat(CheckInQuestions.needed(LONG_BULK, CheckIn.NONE, 1)).containsExactly(Answers.Kind.TRAINING);
     }
 
     @Test
@@ -71,7 +64,7 @@ class QuestionBudgetTests {
         CheckIn trainingKnown = new CheckIn(CheckIn.Training.STABLE, CheckIn.Recovery.UNKNOWN, CheckIn.Waist.UNKNOWN,
                 java.util.Optional.empty(), CheckIn.Appetite.UNKNOWN);
 
-        assertThat(CheckInQuestions.needed(SPINE, trainingKnown, 2)).containsExactly(Answers.Kind.RECOVERY);
+        assertThat(CheckInQuestions.needed(SPINE, trainingKnown, 2)).isEmpty();
         assertThat(CheckInQuestions.needed(checkIn -> decided(), CheckIn.NONE, 2)).as("a call without questions").isEmpty();
     }
 
@@ -97,7 +90,6 @@ class QuestionBudgetTests {
         // U9: every question comes with the reason it is asked.
         assertThat(CheckInQuestions.describe(Answers.Kind.TRAINING)).isEqualTo(new CheckInQuestions.Question(Answers.Kind.TRAINING, "CHOICE",
                 List.of("IMPROVING", "STABLE", "DECLINING", "NOT_TRAINED"), "checkIn.question.training", "checkIn.reason.training"));
-        assertThat(CheckInQuestions.describe(Answers.Kind.RECOVERY).choices()).containsExactly("GOOD", "POOR");
     }
 
     @Test
@@ -152,36 +144,21 @@ class QuestionBudgetTests {
 
         assertThat(CheckInQuestions.cycleAwaited(held, CheckIn.NONE, List.of(Answers.Kind.TRAINING))).isTrue();
         assertThat(CheckInQuestions.cycleAwaited(held, CheckIn.NONE, List.of())).as("training not asked: it cannot be answered").isFalse();
-        assertThat(CheckInQuestions.cycleAwaited(SPINE, CheckIn.NONE, List.of(Answers.Kind.TRAINING, Answers.Kind.RECOVERY))).isFalse();
+        assertThat(CheckInQuestions.cycleAwaited(SPINE, CheckIn.NONE, List.of(Answers.Kind.TRAINING))).isFalse();
         assertThat(CheckInQuestions.cycleAwaited(checkIn -> waiting("cycle_check_needed"), CheckIn.NONE, List.of()))
                 .as("the data alone").isTrue();
-    }
-
-    @Test
-    void theCycleIsAwaitedAfterTwoAnswersOrWithTheSecondLeftOpen() {
-        Function<CheckIn, Decision> late = checkIn -> checkIn.training() == CheckIn.Training.STABLE && checkIn.recovery() == CheckIn.Recovery.GOOD
-                ? waiting("cycle_check_needed") : decided();
-        Function<CheckIn, Decision> skipped = checkIn -> checkIn.training() == CheckIn.Training.STABLE && checkIn.recovery() == CheckIn.Recovery.UNKNOWN
-                ? waiting("cycle_check_needed") : decided();
-        List<Answers.Kind> both = List.of(Answers.Kind.TRAINING, Answers.Kind.RECOVERY);
-
-        assertThat(CheckInQuestions.cycleAwaited(late, CheckIn.NONE, both)).isTrue();
-        assertThat(CheckInQuestions.cycleAwaited(skipped, CheckIn.NONE, both)).as("a question may be left unanswered").isTrue();
-        assertThat(CheckInQuestions.cycleAwaited(late, CheckIn.NONE, List.of(Answers.Kind.TRAINING))).isFalse();
     }
 
     @Test
     void appetiteIsAskedWhenItsAnswerWouldChangeTheCallAndTheBudgetHasRoom() {
         // K-227, G7 K-102: a long bulk whose appetite has gone gets a mini cut — only the user can say so. Asked after the
         // engine's own questions, inside the budget (U9: few questions).
-        Function<CheckIn, Decision> longBulk = checkIn -> checkIn.appetite() == CheckIn.Appetite.GONE ? miniCut() : SPINE.apply(checkIn);
-        CheckIn trainingAndRecoveryKnown = CheckIn.NONE.withTraining(CheckIn.Training.STABLE).withRecovery(CheckIn.Recovery.GOOD);
+        CheckIn trainingKnown = CheckIn.NONE.withTraining(CheckIn.Training.STABLE);
 
-        assertThat(CheckInQuestions.needed(longBulk, trainingAndRecoveryKnown, 2)).containsExactly(Answers.Kind.APPETITE);
-        assertThat(CheckInQuestions.needed(longBulk, CheckIn.NONE, 3))
-                .containsExactly(Answers.Kind.TRAINING, Answers.Kind.RECOVERY, Answers.Kind.APPETITE);
-        assertThat(CheckInQuestions.needed(longBulk, CheckIn.NONE, 2)).as("the budget is full").containsExactly(Answers.Kind.TRAINING, Answers.Kind.RECOVERY);
-        assertThat(CheckInQuestions.needed(SPINE, trainingAndRecoveryKnown, 2)).as("an answer that changes nothing").isEmpty();
+        assertThat(CheckInQuestions.needed(LONG_BULK, trainingKnown, 2)).containsExactly(Answers.Kind.APPETITE);
+        assertThat(CheckInQuestions.needed(LONG_BULK, CheckIn.NONE, 3)).containsExactly(Answers.Kind.TRAINING, Answers.Kind.APPETITE);
+        assertThat(CheckInQuestions.needed(LONG_BULK, CheckIn.NONE, 1)).as("the budget is full").containsExactly(Answers.Kind.TRAINING);
+        assertThat(CheckInQuestions.needed(SPINE, trainingKnown, 2)).as("an answer that changes nothing").isEmpty();
     }
 
     @Test
@@ -189,7 +166,7 @@ class QuestionBudgetTests {
         // K-227 review: held after a hard stop (K-229), a gone appetite would make a mini cut — a deficit — so the call
         // would wait for the cycle question: it is asked in the same check-in.
         Function<CheckIn, Decision> held = checkIn -> checkIn.appetite() == CheckIn.Appetite.GONE ? waiting("cycle_check_needed") : SPINE.apply(checkIn);
-        CheckIn known = CheckIn.NONE.withTraining(CheckIn.Training.STABLE).withRecovery(CheckIn.Recovery.GOOD);
+        CheckIn known = CheckIn.NONE.withTraining(CheckIn.Training.STABLE);
 
         List<Answers.Kind> asked = CheckInQuestions.needed(held, known, 2);
 

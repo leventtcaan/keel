@@ -1757,17 +1757,6 @@
             "checkIn.choice.training.not_trained",
             "checkIn.screen.send"
           ]
-        },
-        {
-          "face": "recovery",
-          "keys": [
-            "checkIn.screen.title",
-            "checkIn.question.recovery",
-            "checkIn.reason.recovery",
-            "checkIn.choice.recovery.good",
-            "checkIn.choice.recovery.poor",
-            "checkIn.screen.send"
-          ]
         }
       ]
     },

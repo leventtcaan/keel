@@ -139,50 +139,50 @@ test('"Haven\'t trained" (K-1031): the fourth choice is the server\'s, a full to
 });
 
 test('a question the server reads only after some answers (onlyAfter): hidden, not required and not sent after the others', async () => {
-  const RECOVERY: Schemas['Question'] = {
-    kind: 'RECOVERY',
+  const APPETITE: Schemas['Question'] = {
+    kind: 'APPETITE',
     format: 'CHOICE',
-    choices: ['GOOD', 'POOR'],
-    copyKey: 'checkIn.question.recovery',
-    reasonCopyKey: 'checkIn.reason.recovery',
+    choices: ['NORMAL', 'GONE'],
+    copyKey: 'checkIn.question.appetite',
+    reasonCopyKey: 'checkIn.reason.appetite',
     onlyAfter: { kind: 'TRAINING', choices: ['IMPROVING', 'STABLE'] },
   };
-  mockCheckIn = async () => ok({ weekOf: '2026-10-05', answered: false, questions: [TRAINING, RECOVERY] });
+  mockCheckIn = async () => ok({ weekOf: '2026-10-05', answered: false, questions: [TRAINING, APPETITE] });
   await show();
   // Not answered yet: both show, and the call waits for both.
-  expect(screen.getByText(t('checkIn.question.recovery'))).toBeOnTheScreen();
+  expect(screen.getByText(t('checkIn.question.appetite'))).toBeOnTheScreen();
   await press(t('checkIn.choice.training.not_trained'));
-  expect(screen.queryByText(t('checkIn.question.recovery'))).toBeNull();
+  expect(screen.queryByText(t('checkIn.question.appetite'))).toBeNull();
   expect(sendButton()).toBeEnabled();
   await press(t('checkIn.screen.send'));
   expect(sent()[0].answers).toEqual([{ kind: 'TRAINING', choice: 'NOT_TRAINED' }]);
 });
 
 test('onlyAfter: another training answer brings the question back, and an answer given before is dropped when it goes', async () => {
-  const RECOVERY: Schemas['Question'] = {
-    kind: 'RECOVERY',
+  const APPETITE: Schemas['Question'] = {
+    kind: 'APPETITE',
     format: 'CHOICE',
-    choices: ['GOOD', 'POOR'],
-    copyKey: 'checkIn.question.recovery',
-    reasonCopyKey: 'checkIn.reason.recovery',
+    choices: ['NORMAL', 'GONE'],
+    copyKey: 'checkIn.question.appetite',
+    reasonCopyKey: 'checkIn.reason.appetite',
     onlyAfter: { kind: 'TRAINING', choices: ['IMPROVING', 'STABLE'] },
   };
-  mockCheckIn = async () => ok({ weekOf: '2026-10-05', answered: false, questions: [TRAINING, RECOVERY] });
+  mockCheckIn = async () => ok({ weekOf: '2026-10-05', answered: false, questions: [TRAINING, APPETITE] });
   await show();
   await press(t('checkIn.choice.training.stable'));
-  expect(screen.getByText(t('checkIn.question.recovery'))).toBeOnTheScreen();
+  expect(screen.getByText(t('checkIn.question.appetite'))).toBeOnTheScreen();
   expect(sendButton()).toBeDisabled();
-  await press(t('checkIn.choice.recovery.good'));
+  await press(t('checkIn.choice.appetite.normal'));
   await press(t('checkIn.choice.training.declining'));
-  expect(screen.queryByText(t('checkIn.question.recovery'))).toBeNull();
+  expect(screen.queryByText(t('checkIn.question.appetite'))).toBeNull();
   expect(sendButton()).toBeEnabled();
   // With a choice that leaves it needed, it is back, and what was picked is sent with it.
   await press(t('checkIn.choice.training.improving'));
-  expect(screen.getByText(t('checkIn.question.recovery'))).toBeOnTheScreen();
+  expect(screen.getByText(t('checkIn.question.appetite'))).toBeOnTheScreen();
   await press(t('checkIn.screen.send'));
   expect(sent()[0].answers).toEqual([
     { kind: 'TRAINING', choice: 'IMPROVING' },
-    { kind: 'RECOVERY', choice: 'GOOD' },
+    { kind: 'APPETITE', choice: 'NORMAL' },
   ]);
 });
 

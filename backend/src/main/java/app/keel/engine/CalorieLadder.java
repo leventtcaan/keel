@@ -11,9 +11,9 @@ import java.util.Optional;
  * The calorie ladder (K-107): how far a calorie decision of the weekly spine moves the daily target.
  *
  * <ul>
- *   <li><b>Step size.</b> A cut moves cut_step_min_kcal, down or up (G7 K-97: "at least 500 down or at least 500 up";
- *       300-400 is measurement noise. The literature's 5-10 % of intake, H3 B3, loses to coaching experience, U14). A bulk moves
- *       bulk_step_kcal (G3 K-10), also when the genetic limit pulls it back.</li>
+ *   <li><b>Step size.</b> A cut moves cut_step_min_kcal, down (G7 K-97: "at least 500"; 300-400 is measurement noise. The
+ *       literature's 5-10 % of intake, H3 B3, loses to coaching experience, U14). A bulk moves bulk_step_kcal, up (G3 K-10).
+ *       The spine asks for nothing else: a cut up or a bulk down is refused.</li>
  *   <li><b>Where it lands.</b> Only the calorie target moves; macros follow from it (K-108), which holds protein and
  *       fat and moves carbs — so a bulk step is all carbs (G3 K-10) and a cut takes fat down only once carbs reach their
  *       floor. That is the task card (fat to 1 g/kg first, then carbs as the lever), 03 §2.3 and G3 K-22. G7 K-117
@@ -51,6 +51,10 @@ public final class CalorieLadder {
      * step down the profile (the macro floors); {@code bmrKcal} is the resting energy a step down may not go under.
      */
     public static Decision step(SpineResult.CaloriesNeeded need, Snapshot snapshot, int bmrKcal, Parameters parameters) {
+        boolean cut = snapshot.phase() == Phase.CUT;
+        if (need.direction() != (cut ? CalorieDirection.DOWN : CalorieDirection.UP)) {
+            throw new IllegalArgumentException("The calorie ladder steps a cut down and a bulk up, not a " + (cut ? "cut" : "bulk") + " " + need.direction());
+        }
         int target = snapshot.energy().map(EnergyBudget::targetKcal)
                 .orElseThrow(() -> new IllegalArgumentException("A calorie step needs the plan's current target"));
         LocalDate earliest = snapshot.planStart().plusWeeks(parameters.wholeNumber(ParameterKey.CALORIE_CHANGE_MIN_WAIT_WEEKS));
@@ -63,7 +67,6 @@ public final class CalorieLadder {
             return decision(snapshot, new Action.NoDecisionYet(), List.of(new Reason(CALORIE_CHANGE_TOO_SOON, SPACING)), earliest);
         }
 
-        boolean cut = snapshot.phase() == Phase.CUT;
         int size = parameters.wholeNumber(cut ? ParameterKey.CUT_STEP_MIN_KCAL : ParameterKey.BULK_STEP_KCAL);
         List<Reason> reasons = new ArrayList<>(need.reasons());
         reasons.add(cut ? new Reason(CUT_STEP, MINIMUM_STEP) : new Reason(BULK_STEP, BULK_STEP_SOURCE));
