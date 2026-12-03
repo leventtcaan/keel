@@ -41,7 +41,8 @@ const row = (id: string, label: string, from: string | null, to: string): Change
   label,
   from,
   to,
-  spoken: from === null ? t('callScreen.changes.spokenValue', { what: label, to }) : t('callScreen.changes.spoken', { what: label, from, to }),
+  // Before "Sounds right" nothing has changed: a screen reader hears a proposal, never "was 3, now 4" (ADR-274 #1).
+  spoken: from === null ? t('callScreen.changes.spokenValue', { what: label, to }) : t('callScreen.changes.spokenProposed', { what: label, from, to }),
 });
 
 export type Week1 = {

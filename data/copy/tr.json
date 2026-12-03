@@ -640,7 +640,8 @@
       "held": "{move}, yük korundu",
       "moveTarget": "{load} × {reps}",
       "spoken": "{what}: {from} idi, şimdi {to}",
-      "spokenValue": "{what}: {to}"
+      "spokenValue": "{what}: {to}",
+      "spokenProposed": "{what}: şu an {from}, onaylarsan {to}"
     }
   },
   "today": {

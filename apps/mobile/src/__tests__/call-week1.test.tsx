@@ -108,7 +108,7 @@ describe('missed sessions: the suggestion comes filled', () => {
     await show();
     expect(screen.getByText(w('session').replace('{day}', 'Wed'))).toBeOnTheScreen();
     expect(screen.getByText('Thu')).toBeOnTheScreen();
-    expect(screen.getByLabelText(`${t('callScreen.week1.session', { day: 'Wed' })}: was Wed, now Thu`)).toBeOnTheScreen();
+    expect(screen.getByLabelText(`${t('callScreen.week1.session', { day: 'Wed' })}: Wed now, Thu if you go ahead`)).toBeOnTheScreen();
     expect(screen.getByText('1 of 3 sessions happened. A day that fits helps.')).toBeOnTheScreen();
     expect(screen.getByText(t('callScreen.observation', { days: 14 }))).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: w('soundsRight') })).toBeOnTheScreen();
@@ -320,7 +320,7 @@ describe('edge cases', () => {
     mockAnswers['/v1/program'] = ok(moved);
     await press(w('done'));
     expect(screen.getByText(w('stale'))).toBeOnTheScreen();
-    expect(screen.getByLabelText(`${w('session').replace('{day}', 'Fri')}: was Fri, now Sun`)).toBeOnTheScreen();
+    expect(screen.getByLabelText(`${w('session').replace('{day}', 'Fri')}: Fri now, Sun if you go ahead`)).toBeOnTheScreen();
     expect(screen.queryByText('Sat')).toBeNull();
   });
 
@@ -338,7 +338,7 @@ describe('edge cases', () => {
     mockAnswers['/v1/program'] = ok(moved);
     await press(w('done'));
     expect(screen.getByText(w('stale'))).toBeOnTheScreen();
-    expect(screen.getByLabelText(`${w('session').replace('{day}', 'Fri')}: was Fri, now Sat`)).toBeOnTheScreen();
+    expect(screen.getByLabelText(`${w('session').replace('{day}', 'Fri')}: Fri now, Sat if you go ahead`)).toBeOnTheScreen();
     expect(screen.queryByText('Tue')).toBeNull();
     expect(screen.getByRole('button', { name: w('soundsRight') })).toBeOnTheScreen();
   });
@@ -387,7 +387,9 @@ describe('one more day (K-1012): the suggestion comes filled, like the move', ()
     await show();
     expect(screen.getByText('3')).toBeOnTheScreen();
     expect(screen.getByText('4')).toBeOnTheScreen();
-    expect(screen.getByLabelText(t('callScreen.changes.spoken', { what: w('daysLabel'), from: '3', to: '4' }))).toBeOnTheScreen();
+    // K1 (ADR-274 #1): before "Sounds right" nothing has changed, so it is heard as a proposal, never "was 3, now 4".
+    expect(screen.getByLabelText(t('callScreen.changes.spokenProposed', { what: w('daysLabel'), from: '3', to: '4' }))).toBeOnTheScreen();
+    expect(screen.queryByLabelText(t('callScreen.changes.spoken', { what: w('daysLabel'), from: '3', to: '4' }))).toBeNull();
   });
 
   test('a program already at the new count (the day was added) shows the count alone', async () => {
