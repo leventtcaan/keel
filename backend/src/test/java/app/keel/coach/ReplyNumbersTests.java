@@ -40,6 +40,14 @@ class ReplyNumbersTests {
     }
 
     @Test
+    void gramsAreAUnit() {
+        // ADR-277 #6: protein from a tool is in grams.
+        assertThat(ReplyNumbers.in("95 g protein, 30g, 40 grams, 50 gram")).extracting(ReplyNumbers.Said::unit)
+                .containsOnly(ReplyNumbers.Unit.GRAMS);
+        assertThat(ReplyNumbers.matches(ReplyNumbers.in("95 g").getFirst(), new ReplyNumbers.Fact(new BigDecimal("95"), ReplyNumbers.Unit.KCAL))).isFalse();
+    }
+
+    @Test
     void aPercentSignIsRemembered() {
         assertThat(ReplyNumbers.in("50% and 3 %")).extracting(ReplyNumbers.Said::percent).containsExactly(true, true);
         assertThat(ReplyNumbers.in("50 kg")).extracting(ReplyNumbers.Said::percent).containsExactly(false);

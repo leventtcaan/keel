@@ -52,4 +52,9 @@ record Turn(Role role, String text, Picture picture, List<ToolCall> toolCalls, S
     static Turn toolResult(String callId, String result) {
         return new Turn(Role.TOOL, result, null, List.of(), Objects.requireNonNull(callId, "callId"));
     }
+
+    @Override
+    public String toString() {
+        return "Turn[" + role + "]"; // the person's words and what a tool read are health data: never in a log line (V3)
+    }
 }

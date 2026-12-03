@@ -1,3 +1,35 @@
 {
-  "tools": []
+  "tools": [
+    {
+      "name": "get_week_call",
+      "description": "This week's call from the engine: its action, the rules with the numbers they read, how sure it is, and this week's counts. Read it before explaining a change.",
+      "dataType": "coach question",
+      "kind": "read",
+      "parameters": {"type": "object", "additionalProperties": false, "properties": {}, "required": []}
+    },
+    {
+      "name": "search_food",
+      "description": "Find foods in the food database by name. Returns ids and names only, no nutrition.",
+      "dataType": "coach question",
+      "kind": "read",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"query": {"type": "string", "description": "A food's name in a few words, e.g. chicken breast."}},
+        "required": ["query"]
+      }
+    },
+    {
+      "name": "get_exercise",
+      "description": "One exercise: its alternatives and the working sets of the user's recent sessions with it, newest first.",
+      "dataType": "workout log",
+      "kind": "read",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"exerciseId": {"type": "string", "description": "The exercise's id in snake_case, e.g. bench_press."}},
+        "required": ["exerciseId"]
+      }
+    }
+  ]
 }

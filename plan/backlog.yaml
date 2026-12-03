@@ -8660,7 +8660,7 @@ tasks:
     module: coach
     type: feature
     size: M
-    status: todo
+    status: doing
     depends_on: [K-1478]
     why: "ADR-277 #4, #9, #10: koç kişinin verisine yalnız dar okuyuculardan ve en az veriyle bakar"
     acceptance:
