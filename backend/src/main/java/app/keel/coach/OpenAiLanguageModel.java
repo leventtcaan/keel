@@ -86,10 +86,23 @@ final class OpenAiLanguageModel implements LanguageModel {
         }
         body.put("response_format", request.schema() == null ? Map.of("type", "json_object")
                 : Map.of("type", "json_schema", "json_schema", Map.of("name", request.schema().name(), "strict", true, "schema", request.schema().definition())));
+        // ADR-277 #5: function tools, strict, one call at a time; the reply schema above stays for the answer (checked live, K-1478).
+        if (!request.tools().isEmpty()) {
+            body.put("tools", request.tools().stream().map(tool -> Map.of("type", "function", "function", Map.of("name", tool.name(),
+                    "description", tool.description(), "parameters", tool.parameters(), "strict", true))).toList());
+            body.put("parallel_tool_calls", false);
+        }
         return body;
     }
 
     private static Map<String, Object> message(Turn turn) {
+        if (turn.role() == Turn.Role.TOOL) {
+            return Map.of("role", "tool", "tool_call_id", turn.toolCallId(), "content", turn.text());
+        }
+        if (!turn.toolCalls().isEmpty()) {
+            return Map.of("role", "assistant", "tool_calls", turn.toolCalls().stream().map(call -> Map.of("id", call.id(), "type", "function",
+                    "function", Map.of("name", call.name(), "arguments", call.arguments()))).toList());
+        }
         String role = turn.role() == Turn.Role.USER ? "user" : "assistant";
         if (turn.picture() == null) {
             return Map.of("role", role, "content", turn.text());
@@ -102,10 +115,16 @@ final class OpenAiLanguageModel implements LanguageModel {
     private static ModelReply read(String raw) {
         try {
             JsonNode answer = JSON.readTree(raw);
-            JsonNode content = answer.path("choices").path(0).path("message").path("content");
+            JsonNode message = answer.path("choices").path(0).path("message");
+            JsonNode content = message.path("content");
             JsonNode usage = answer.path("usage");
+            // A call for a tool: its id, name and arguments as written; a name missing is no tool offered (the engine's words).
+            List<ToolCall> calls = new ArrayList<>();
+            message.path("tool_calls").forEach(call -> calls.add(new ToolCall(call.path("id").asString(""), call.path("function").path("name").asString(""),
+                    call.path("function").path("arguments").asString(""))));
             // A refusal or an empty answer has no content: empty text, which no schema reads (the engine's words are shown).
-            return new ModelReply(content.isString() ? content.asString() : "", usage.path("prompt_tokens").asInt(0), usage.path("completion_tokens").asInt(0));
+            return new ModelReply(content.isString() ? content.asString() : "", usage.path("prompt_tokens").asInt(0), usage.path("completion_tokens").asInt(0),
+                    calls);
         } catch (JacksonException notJson) {
             throw new ModelUnavailable("OpenAI's answer was not JSON");
         }

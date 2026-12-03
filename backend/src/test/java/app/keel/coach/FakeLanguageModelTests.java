@@ -1,6 +1,7 @@
 package app.keel.coach;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.List;
 import java.util.stream.IntStream;
@@ -26,6 +27,23 @@ class FakeLanguageModelTests {
         assertThat(fake.complete(asked("b")).text()).isEqualTo("{\"text\":\"two\"}");
         assertThat(fake.complete(asked("c")).text()).isEqualTo("{}");
         assertThat(fake.requests()).extracting(request -> request.turns().getFirst().text()).containsExactly("a", "b", "c");
+    }
+
+    @Test
+    void itPlaysAScriptOfToolCallsAnswersAndFailuresInOrder() {
+        // ADR-277 #5: a turn of several steps is scripted as the provider would play it — a tool call, then a failure or the answer.
+        FakeLanguageModel fake = new FakeLanguageModel();
+        fake.callTools(new ToolCall("c1", "get_week_call", "{}"));
+        fake.thenFail(new ModelUnavailable("OpenAI answered 503"));
+        fake.answer("{\"reply\":\"r\"}");
+
+        ModelReply first = fake.complete(asked("a"));
+        assertThat(first.toolCalls()).containsExactly(new ToolCall("c1", "get_week_call", "{}"));
+        assertThat(first.text()).isEmpty();
+        assertThatThrownBy(() -> fake.complete(asked("b"))).isInstanceOf(ModelUnavailable.class);
+        ModelReply last = fake.complete(asked("c"));
+        assertThat(last.text()).isEqualTo("{\"reply\":\"r\"}");
+        assertThat(last.toolCalls()).isEmpty();
     }
 
     @Test
