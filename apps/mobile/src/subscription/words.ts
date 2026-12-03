@@ -168,8 +168,8 @@ export function trialLine(coachOffered: boolean, until: string, retired: readonl
 }
 
 /**
- * What follows the trial: with the plan just bought here, its price as the store gave it; otherwise only the day, since neither the
- * server nor RevenueCat's customer info gives this phone a price for a subscription already running (ADR-101 Ek 2, K6).
+ * What follows the trial: with the plan's price as the store gives it (the one just bought here, or the one the store says this Apple
+ * ID holds: CustomerInfo names the product, the offering its price, ADR-272); otherwise only the day (ADR-101 Ek 2, K6).
  */
 export function trialNext(until: string, plan: Pick<Plan, 'period' | 'price'> | null): string {
   const date = dayWords(until);

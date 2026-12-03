@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import type { components } from '@/api/schema';
 import { Card } from '@/components/Card';
 import type { UnitSystem } from '@/units/units';
@@ -24,6 +26,8 @@ type Props = {
   units: UnitSystem;
   /** The hero says the weigh-ins (its counter, or the first week's count): no second "1 of 7" here (ADR-111 Ek 3 #2). */
   weighInsInHero?: boolean;
+  /** Right under the steps tile while it says "Not counted": the way to count them (ADR-271), the screen's. */
+  stepsCall?: ReactNode;
 };
 
 /**
@@ -31,7 +35,7 @@ type Props = {
  * weight trend. At most four numbers. Where the food line has no budget to show (no consent, none, not read), the other numbers
  * stand in a card of their own; none to show, none drawn.
  */
-export function TodayBlock({ budget, targets, starting, stepsToday, weight, walk = null, units, weighInsInHero = false }: Props) {
+export function TodayBlock({ budget, targets, starting, stepsToday, weight, walk = null, units, weighInsInHero = false, stepsCall = null }: Props) {
   const read = weightNumber(weight, units);
   const weightShown = weighInsInHero && read?.kind === 'waiting' ? null : read;
   // The targets in force and the way to set one's own (ADR-110 #2): under the numbers that count against them.
@@ -50,7 +54,7 @@ export function TodayBlock({ budget, targets, starting, stepsToday, weight, walk
   const line = <TargetsLine kcal={kcal} proteinG={protein} steps={steps} />;
   const numbers = (
     <>
-      <TodayNumbers protein={proteinNumber(budget)} steps={stepsNumber(targets, starting, stepsToday)} weight={weightShown} walk={walk} units={units} />
+      <TodayNumbers protein={proteinNumber(budget)} steps={stepsNumber(targets, starting, stepsToday)} weight={weightShown} walk={walk} units={units} stepsCall={stepsCall} />
       {line}
     </>
   );
