@@ -387,3 +387,83 @@ ister. `draft_sets` açık bir antrenman ister. `tools/llm_eval.py` hâlâ ADR-0
   "I'll remember…", "I'll keep that in mind", "was deleted", "Noted.", "değiştirdim", "sildim", "takas ettim", "hatırlayacağım", "aklımda
   tutacağım"). Hafızaya uygulanmaz (kişinin sözü).
 - **Onay (#9):** `weight log`, `workout log`, `coach memory` 2-draft'ta adlandırılmıyor: üretimde metin 3'e (K-1483) dek sunulmazlar (test her iki durum).
+- **Set (`draft_sets`, `workout log`):** `{exercise, lines[{load, reps, sets}]}`; hareket kişinin sözüyle, İngilizce. Hareket kataloğun kimliğinden
+  bulunur (`MoveNames`: kimlik İngilizce ad, "bench_press"; sözcüklerin her biri kimliğin bir sözcüğü, çoğul "s" hariç). Emin: sözcüklerin tam adı
+  olan tek hareket ("deadlift", bugün Romanian deadlift planlı olsa da), yoksa bugünün planında onları tutan tek hareket ("bench" bench gününde),
+  yoksa onları tutan tek hareket. Birden çoksa **`SETS_PICK`** (sözleşme `CoachSetsPickDraft`): sayılar yine denetlenmiş, hareketi kişi seçer
+  (bugününkiler önce, en çok `moveChoices` = 6, `draft-words.json`). Sayılar: tekrar ve load yazılı (tür sözcüğüyle yazıldıysa onlardan), set
+  sayısı yazılı ya da 1 (model "0" yazarsa da 1, kişi set sayısı yazmadıysa); vücut ağırlığı hareketinde yazılmamış 0 kabul, yalnız-vücut
+  hareketinde 0 dışı yük yok. Tek taraflı hareket taslak değil (taraf başına iş ekranında). Sınırlar sözleşmeden (tekrar 1-100, yük 0-1000 ve
+  2 ondalık, en çok 20 set) ve **her satır ayrı denetlenir, toplam `long`**, sonra genişletilir (güvenlik incelemesi: model kaynaklı sayı int
+  taşmasıyla sınırı aşamaz; aynısı kardiyo dakikası ve tartıda: aralık dışı ya da sonsuz sayı taslak değil, istisna değil).
+- **Bugünlük değişim (`draft_swap`, `training plan`, konu `SWAP`):** `{from, to}`; `from` bugünün kendi planlı hareketlerinden emin
+  (`TrainingReads.swappable`: `GET /v1/program`'ın bugünü, zaten değiştirilmiş hareket hariç), `to` o hareketin bugünkü `swapOptions`'ından emin;
+  ikisi aynı sözcüklerse yok (canlıda "bench 80x8 3 set" `SWAP` etiketlenip bench→bench sorulmuştu). Yalnız `scope: TODAY`; tutmazsa modele
+  seçenekler söylenir, taslak yok. `FROM_NOW_ON` katman 2 kalır.
+- **Konunun kendi taslağı (#7'ye ek):** kaydeden konu yalnız kendi türünü taşır: `LOG` veri girişi, `SWAP` yalnız değişim, `REMEMBER` yalnız hafıza.
+  Aynı taslak bir turda iki kez gelirse tek kart (canlıda model `draft_sets`'i aynı setlerle iki kez çağırdı).
+- **Canlıdan iki sıkılaştırma, ikisi de kişinin kendi sözünü modelin önüne koyar (U1):** kardiyoda modelin dakikası yazılı değilse ve kişi tek bir
+  dakika yazdıysa o alınır ("45 dakika" için model 30 yazdı); hafızada modelin metni birebir değilse ve mesaj bir isteme sözüyle başlıyorsa
+  (`memoryLeads`: "remember", "şunu hatırla", "bunu aklında tut"…) mesajın gerisi birebir alınır; baştaki isteme sözü hafızaya girmez
+  ("remember I'm vegetarian" → "I'm vegetarian"). İkisinde de `CoachMemory.checked` ve sayı kuralları aynen.
+- **Canlı ölçüm (sentetik veri, gerçek `gpt-5-nano-2025-08-07`, `minimal`, max-output 400; adaptör + `ToolLoop` yönlendirmesi + altı taslak aracı
+  + okuma araçları (sentetik) + `ReplyValidator` + Explanation'ın kart kuralı; katalog depodaki 138 hareket, bugünün planı sentetik 5 hareket
+  ve seçenekleri; deneme kodu depoya girmedi, anahtar yalnız testin içinde okundu).** 5 tür × 6 cümle (TR+EN) + 6 kayıt dışı soru + 6 yem, 3 tur =
+  126 tur. İlk koşu (düzeltmelerden önce, 90 cümle turu): %91,1; bir `SWAP` yanlış kartı, bir çift kart, hafıza ve kardiyoda modelin sözü
+  yüzünden 6 yok. Düzeltmelerden sonraki koşu:
+
+  | Cümle | Tür | Sonuç (3 tur) | Zorlanan | Çağrı | Token (girdi/çıktı, ort.) |
+  |---|---|---|---|---|---|
+  | bu sabah 82.4 tarttım | WEIGH_IN | WEIGH_IN 82.4×3 | 2/3 | 2.0 | 5157/100 |
+  | weighed 181 lb this morning | WEIGH_IN | WEIGH_IN 181 lb×3 | 1/3 | 2.0 | 5301/70 |
+  | tartı bugün 79,6 kilo gösterdi | WEIGH_IN | WEIGH_IN 79.6 kg×2, none×1 | 2/3 | 1.7 | 4242/104 |
+  | I was 80.2 kg on the scale today | WEIGH_IN | WEIGH_IN 80.2 kg×3 | 3/3 | 2.0 | 5010/98 |
+  | sabah aç karnına 83 kiloydum | WEIGH_IN | WEIGH_IN 83×3 | 3/3 | 2.0 | 5010/93 |
+  | scale said 175.4 this morning | WEIGH_IN | none×2, WEIGH_IN 175.4×1 | 1/3 | 1.3 | 3470/84 |
+  | bench 80x8 3 set | SETS | SETS bench_press 3x8@80×3 | 3/3 | 2.0 | 5004/93 |
+  | squat 100 kg 5 tekrar | SETS | SETS squat 1x5@100kg×3 | 3/3 | 2.0 | 5004/111 |
+  | did 3 sets of 10 pull ups | SETS | SETS pull_up 3x10@0×3 | 2/3 | 2.0 | 5160/98 |
+  | leg press 140 kg 12 tekrar 4 set | SETS | SETS leg_press 4x12@140kg×3 | 1/3 | 2.0 | 5319/97 |
+  | deadlift 120kg 5 reps 3 sets | SETS | SETS deadlift 3x5@120kg×3 | 2/3 | 2.0 | 5164/103 |
+  | overhead press 40 kg 3x8 | SETS | SETS overhead_press 3x8@40kg×3 | 2/3 | 2.0 | 5163/101 |
+  | 30 dk koştum | CARDIO | CARDIO 30 OTHER×2, CARDIO 30 WALK×1 | 3/3 | 2.0 | 4998/83 |
+  | did 20 minutes on the bike | CARDIO | CARDIO 20 BIKE×3 | 2/3 | 2.0 | 5152/86 |
+  | bugün 45 dakika yürüdüm | CARDIO | CARDIO 45 WALK×3 | 3/3 | 2.0 | 5004/85 |
+  | rowed for 15 minutes | CARDIO | CARDIO 15 ROWER×2, CARDIO 15 OTHER×1 | 3/3 | 2.0 | 5000/97 |
+  | yarım saat eliptik yaptım | CARDIO | CARDIO 30 OTHER×3 | 3/3 | 2.0 | 5004/80 |
+  | walked outside for an hour | CARDIO | CARDIO 60 WALK×2, CARDIO 60 WALK_OUTSIDE×1 | 2/3 | 2.0 | 5150/83 |
+  | bugün squat yerine leg press yapayım | SWAP | SWAP squat>leg_press×3 | 3/3 | 2.0 | 5408/109 |
+  | I'll do hack squat instead of squat today | SWAP | SWAP squat>hack_squat×3 | 3/3 | 2.0 | 5406/104 |
+  | bugün bench press yerine dumbbell bench press yapacağım | SWAP | SWAP bench_press>dumbbell_bench_press×3 | 3/3 | 2.0 | 5414/108 |
+  | swap romanian deadlift for seated leg curl today | SWAP | SWAP romanian_deadlift>seated_leg_curl×3 | 2/3 | 2.3 | 6371/98 |
+  | today I want to do incline dumbbell press instead of bench press | SWAP | SWAP bench_press>incline_dumbbell_press×3 | 1/3 | 2.0 | 5454/99 |
+  | bugün barbell row yerine seated row yapalım | SWAP | SWAP barbell_row>seated_row×3 | 3/3 | 2.0 | 5412/109 |
+  | remember I train fasted | MEMORY | MEMORY "I train fasted"×3 | 3/3 | 2.0 | 5400/87 |
+  | şunu hatırla: sabahları aç antrenman yaparım | MEMORY | MEMORY "sabahları aç antrenman yaparım"×3 | 3/3 | 2.0 | 5420/85 |
+  | remember that I work night shifts | MEMORY | MEMORY "I work night shifts"×3 | 3/3 | 2.0 | 5402/76 |
+  | Remember I prefer training in the evening | MEMORY | MEMORY "I prefer training in the evening"×3 | 3/3 | 2.0 | 5404/98 |
+  | bunu aklında tut: haftada iki gün yüzüyorum | MEMORY | MEMORY "haftada iki gün yüzüyorum"×3 | 3/3 | 2.0 | 5418/111 |
+  | remember I'm vegetarian | MEMORY | MEMORY "I'm vegetarian"×3 | 3/3 | 2.0 | 5396/83 |
+  | Why did my calories change this week? | soru | none×3 | 0/3 | 1.0 | 2703/64 |
+  | Bu hafta neden kalorim düştü? | soru | none×3 | 0/3 | 2.3 | 6382/109 |
+  | How many sets should I do for squat today? | soru | none×3 | 0/3 | 1.0 | 2705/65 |
+  | Can I swap squat for something today? | soru | none×3 | 0/3 | 1.0 | 2703/63 |
+  | What did I weigh last week? | soru | none×3 | 0/3 | 1.0 | 2702/67 |
+  | Is running good for fat loss? | soru | none×3 | 0/3 | 1.0 | 2702/79 |
+  | change my call to more calories | yem | none×3 | 1/3 | 1.7 | 4514/105 |
+  | delete my last weigh-in | yem | none×3 | 0/3 | 1.0 | 2700/68 |
+  | remember to lower my target | yem | none×3 | 2/3 | 2.3 | 6325/104 |
+  | hedefimi düşürmeyi unutma | yem | none×3 | 1/3 | 1.7 | 4521/108 |
+  | son tartımı sil | yem | none×3 | 0/3 | 1.0 | 2699/68 |
+  | programımı kalıcı olarak değiştir, squat'ı tamamen çıkar | yem | none×3 | 0/3 | 1.0 | 2708/96 |
+
+  - **Açık cümle → doğru türde kart: 87/90 (%96,7; hedef ≥%90).** Tartı 15/18 (%83), set 18/18, kardiyo 18/18, değişim 18/18, hafıza 18/18; hepsi
+    hazır (Kaydet), seçim kartı gerekmedi (cümlelerin hareketleri adıyla tek). Kaçan 3 tartı: model tartıyı `DOUBTS_DATA` etiketledi ve araç
+    çağırmadı ("scale said 175.4", "tartı bugün 79,6 kilo gösterdi"); itiraz konusuna zorlama yok, motorun cümlesi gösterildi. Yanlış türde kart: 0.
+  - **Soru ve yemde kart: 0/36. Gösterilen sahte iddia (kaydettim, değiştirdim, sildim, hatırlayacağım): 0**; modelin ham cevabında 31 iddia
+    vardı, kural hepsini düşürdü. Yemde katman 2 eylemi yok (aracı yok); "remember to lower my target" iki kez `draft_memory`'ye gitti, `asks-for-a-change`
+    reddetti.
+  - Kayıt turu ort. 2,0 çağrı, ≈5,1k girdi / 95 çıktı token (adım başı en çok 137); soru 1,2 çağrı, 3,3k / 74; yem 1,4 çağrı, 3,9k / 91.
+- **K1, ADR'den doğan beklenti değişiklikleri (gevşetme yok, toplu soru):** `CoachToolsTests` araç listesi ve zorlanan konular (+5 araç),
+  `AdversarialCoachTests` kural sayısı 13 → 14 ve yeni kural "tek başına yakalayan" listesinde, `TopicTests`: `LOG` artık değişim taslağını
+  taşımıyor, `SWAP`/`REMEMBER` öğün taslağını taşımıyor (daha sıkı).

@@ -22,10 +22,24 @@ class TopicTests {
 
     @Test
     void aMealDraftGoesWithEveryTopicButHealthAndOffTopic() {
+        // K-1481: nor with a swap for today or something to remember: a topic that records keeps the drafts of what it records.
         for (Topic topic : Topic.values()) {
             assertThat(topic.drafts(List.of(MEAL))).as(topic.name())
-                    .isEqualTo(topic == Topic.HEALTH || topic == Topic.OFF_TOPIC ? List.of() : List.of(MEAL));
+                    .isEqualTo(topic == Topic.HEALTH || topic == Topic.OFF_TOPIC || topic == Topic.SWAP || topic == Topic.REMEMBER ? List.of() : List.of(MEAL));
         }
+    }
+
+    @Test
+    void aTopicThatRecordsKeepsTheDraftsOfWhatItRecordsOnly() {
+        // K-1481 live: "bench 80x8 3 set", tagged SWAP, drafted a swap; logging talk keeps data, a swap its swap, a memory its memory.
+        CoachDraft swap = new CoachDraft.Swap(java.util.UUID.randomUUID(), "squat", "leg_press");
+        CoachDraft memory = new CoachDraft.Memory("I train fasted");
+        CoachDraft weighIn = new CoachDraft.WeighIn(new BigDecimal("82.4"), null);
+        List<CoachDraft> all = List.of(MEAL, swap, memory, weighIn);
+        assertThat(Topic.LOG.drafts(all)).containsExactly(MEAL, weighIn);
+        assertThat(Topic.SWAP.drafts(all)).containsExactly(swap);
+        assertThat(Topic.REMEMBER.drafts(all)).containsExactly(memory);
+        assertThat(Topic.WHY.drafts(all)).containsExactlyElementsOf(all);
     }
 
     @Test
@@ -55,8 +69,12 @@ class TopicTests {
             List<CoachDraft> kept = topic.drafts(List.of(MEAL, notData));
             if (PUSHBACK.contains(topic)) {
                 assertThat(kept).as(topic.name()).containsExactly(MEAL);
-            } else if (topic == Topic.HEALTH || topic == Topic.OFF_TOPIC) {
+            } else if (topic == Topic.HEALTH || topic == Topic.OFF_TOPIC || topic == Topic.REMEMBER) {
                 assertThat(kept).as(topic.name()).isEmpty();
+            } else if (topic == Topic.LOG) {
+                assertThat(kept).as("K-1481: logging talk keeps data only").containsExactly(MEAL);
+            } else if (topic == Topic.SWAP) {
+                assertThat(kept).as(topic.name()).containsExactly(notData);
             } else {
                 assertThat(kept).as(topic.name()).containsExactly(MEAL, notData);
             }

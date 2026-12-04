@@ -283,6 +283,38 @@ class ToolLoopTests {
     }
 
     @Test
+    void theSameDraftTwiceInATurnIsOneCardAnotherIsItsOwn() {
+        // K-1481 live: the model called draft_sets twice with the same sets; each run makes a draft with its own id.
+        CoachTool weighing = new CoachTool() {
+            @Override
+            public String name() {
+                return "draft_weighin";
+            }
+
+            @Override
+            public String run(AccountId account, String arguments) {
+                throw new AssertionError("a draft is made with the person's words");
+            }
+
+            @Override
+            public Ran run(AccountId account, String arguments, String said) {
+                return new Ran("{\"draft\":\"ready\"}", java.util.Optional.of(new CoachDraft.WeighIn(new java.math.BigDecimal(arguments), null)));
+            }
+        };
+        List<CoachTools.Offered> tools = List.of(new CoachTools.Offered(new ModelRequest.Tool("draft_weighin", "A weigh-in.", NO_ARGUMENTS), weighing,
+                java.util.Optional.of(Topic.LOG)));
+        fake.callTools(new ToolCall("c1", "draft_weighin", "82.4"));
+        fake.callTools(new ToolCall("c2", "draft_weighin", "82.4"), new ToolCall("c3", "draft_weighin", "83"));
+        fake.answer(READY);
+
+        ToolLoop.Outcome outcome = loop(4, Duration.ofSeconds(30)).run(ME, List.of(Turn.user("82.4 tarttım, sonra 83")), tools,
+                (turns, offered, choice) -> fake.complete(new ModelRequest(Purpose.EXPLAIN, "m", 100, "s", turns, null, null, offered, choice)),
+                reply -> ReplyValidator.topicOf(reply.text()));
+
+        assertThat(outcome.drafts()).extracting(draft -> ((CoachDraft.WeighIn) draft).weight().toPlainString()).containsExactly("82.4", "83");
+    }
+
+    @Test
     void oneOfTheToolsForcedOnTheTopicCalledAlreadyForcesNoOther() {
         // The model drafted the meal itself: logging talk is answered, no weigh-in is forced on it.
         fake.callTools(new ToolCall("c1", "draft_meal", "{}"));

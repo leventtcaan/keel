@@ -50,6 +50,18 @@ class TrainingReadsTests {
     }
 
     @Test
+    void todaysSwappableMovesAreTheProgramDaysOwnWithTheirOptionsNotOneSwappedInAlready() {
+        // K-1481 (draft_swap): what POST /v1/program/swap TODAY takes — the program day, its planned move, one of the move's options.
+        ProgramController.TodaySwap swap = new ProgramController.TodaySwap("leg_curl", move("nordic_curl", 3, null, List.of("leg_curl")));
+        ProgramController.Program program = program(List.of(session(PUSH, TODAY.minusDays(3), null, List.of("bench_press"), null),
+                session(LEGS, TODAY, null, List.of("back_squat", "nordic_curl", "calf_raise"), List.of(swap))));
+
+        assertThat(TrainingReads.swappable(program)).containsExactly(new TrainingReads.Swappable(LEGS, "back_squat", List.of("leg_press")),
+                new TrainingReads.Swappable(LEGS, "calf_raise", List.of()));
+        assertThat(TrainingReads.swappable(program(List.of(session(LEGS, TODAY, true, List.of("back_squat"), null))))).isEmpty();
+    }
+
+    @Test
     void aSkippedSessionOrADayWithoutOneHasNoMoves() {
         assertThat(TrainingReads.today(program(List.of(session(LEGS, TODAY, true, List.of("back_squat"), null))))).isEmpty();
         assertThat(TrainingReads.today(program(List.of(session(LEGS, TODAY.plusDays(1), null, List.of("back_squat"), null))))).isEmpty();

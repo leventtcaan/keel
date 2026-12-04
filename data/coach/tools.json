@@ -111,6 +111,51 @@
       }
     },
     {
+      "name": "draft_sets",
+      "description": "Call it when the user says sets they lifted: it prepares the sets of that one move as a card they save to today's workout with one tap. It saves nothing.",
+      "dataType": "workout log",
+      "kind": "draft",
+      "forcedOn": "LOG",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "exercise": {"type": "string", "description": "The move as the user named it, in English, e.g. bench press, squat, leg press, pull up."},
+          "lines": {
+            "type": "array",
+            "description": "Each kind of set the user wrote, e.g. bench 80x8 3 sets is one line: load 80, reps 8, sets 3.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "load": {"type": "number", "description": "The weight the user wrote for it; 0 if they wrote none."},
+                "reps": {"type": "integer", "description": "The reps the user wrote."},
+                "sets": {"type": "integer", "description": "How many sets the user wrote; 1 if they wrote none."}
+              },
+              "required": ["load", "reps", "sets"]
+            }
+          }
+        },
+        "required": ["exercise", "lines"]
+      }
+    },
+    {
+      "name": "draft_swap",
+      "description": "Call it when the user wants to do another move today in place of one planned: it prepares today's swap as a card they save with one tap. It changes nothing.",
+      "dataType": "training plan",
+      "kind": "draft",
+      "forcedOn": "SWAP",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "from": {"type": "string", "description": "The planned move they want to replace, in English, e.g. squat."},
+          "to": {"type": "string", "description": "The move they want to do instead, in English, e.g. leg press."}
+        },
+        "required": ["from", "to"]
+      }
+    },
+    {
       "name": "draft_memory",
       "description": "Call it when the user asks you to remember a fact about them: it prepares it as a card they save with one tap. Never for a request to change their plan. It saves nothing.",
       "dataType": "coach memory",

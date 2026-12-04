@@ -79,6 +79,74 @@ interface CoachDraft {
         }
     }
 
+    /**
+     * Sets of one move for today's workout, POST /v1/workouts/{id}/sets (K-1481, contract CoachSetsDraft): the move the person named, sure,
+     * and each set the load and reps they wrote, in the unit they wrote (none: the phone's own). The phone opens or continues today's workout.
+     */
+    record Sets(String kind, UUID id, String exerciseId, String setType, List<SetLine> sets) implements CoachDraft {
+
+        static final String KIND = "SETS";
+
+        public Sets {
+            sets = List.copyOf(sets);
+        }
+
+        Sets(String exerciseId, String setType, List<SetLine> sets) {
+            this(KIND, UUID.randomUUID(), exerciseId, setType, sets);
+        }
+
+        @Override
+        public boolean entersData() {
+            return true;
+        }
+    }
+
+    /**
+     * Sets whose move the person picks (K-1481, contract CoachSetsPickDraft): the numbers are theirs and checked, but their words hold more
+     * than one move ("bench"); the moves found, today's first. Picked, it is the sets draft of that move.
+     */
+    record SetsPick(String kind, UUID id, String exercise, List<String> candidates, String setType, List<SetLine> sets) implements CoachDraft {
+
+        static final String KIND = "SETS_PICK";
+
+        public SetsPick {
+            candidates = List.copyOf(candidates);
+            sets = List.copyOf(sets);
+        }
+
+        SetsPick(String exercise, List<String> candidates, String setType, List<SetLine> sets) {
+            this(KIND, UUID.randomUUID(), exercise, candidates, setType, sets);
+        }
+
+        @Override
+        public boolean entersData() {
+            return true;
+        }
+    }
+
+    /** A set as the person wrote it: the load, its unit when they wrote one, the reps. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record SetLine(BigDecimal load, String unit, int reps) {
+    }
+
+    /**
+     * Today's swap of a planned move, POST /v1/program/swap scope TODAY (K-1481, contract CoachSwapDraft): {@code to} one of the move's swap
+     * options today. Not data the engine reads: no draft on a pushback (ADR-277 #7).
+     */
+    record Swap(String kind, UUID id, UUID programDayId, String exerciseId, String to) implements CoachDraft {
+
+        static final String KIND = "SWAP";
+
+        Swap(UUID programDayId, String exerciseId, String to) {
+            this(KIND, UUID.randomUUID(), programDayId, exerciseId, to);
+        }
+
+        @Override
+        public boolean entersData() {
+            return false;
+        }
+    }
+
     /** A cardio session for POST /v1/cardio-sessions, MANUAL, no energy (K-1481, contract CoachCardioDraft): today, the person's minutes. */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record Cardio(String kind, UUID id, java.time.LocalDate day, int minutes, String cardioKind) implements CoachDraft {

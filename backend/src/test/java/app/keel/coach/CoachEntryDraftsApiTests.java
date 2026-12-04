@@ -75,7 +75,8 @@ class CoachEntryDraftsApiTests {
             assertThat(draft).containsEntry("kind", "WEIGH_IN").containsEntry("weight", 81.9).containsKey("id").doesNotContainKey("unit");
         });
         assertThat(fake.requests()).extracting(ModelRequest::toolChoice).containsExactly(ModelRequest.ToolChoice.AUTO, ModelRequest.ToolChoice.REQUIRED);
-        assertThat(fake.requests().get(1).tools()).extracting(ModelRequest.Tool::name).containsExactlyInAnyOrder("draft_meal", "draft_weighin", "draft_cardio");
+        assertThat(fake.requests().get(1).tools()).extracting(ModelRequest.Tool::name).containsExactlyInAnyOrder("draft_meal", "draft_weighin", "draft_cardio",
+                "draft_sets");
         assertThat(jdbc.sql("select count(*) from measurement.weigh_in where account_id = :a").param("a", account.value()).query(Integer.class).single())
                 .as("only the weigh-in of the set-up: the person's Save writes it, not the coach").isEqualTo(1);
     }
@@ -93,6 +94,28 @@ class CoachEntryDraftsApiTests {
                 .containsEntry("kind", "CARDIO").containsEntry("minutes", 20).containsEntry("cardioKind", "BIKE")
                 .containsEntry("day", java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()));
         assertThat(fake.requests()).hasSize(2);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void setsOfACatalogMoveAreASetsDraftAndAWordThatHoldsSeveralIsAPick() throws Exception {
+        // The catalog is the repository's (data/exercises): "bench press" is one move, "bench" several.
+        AccountId account = withACutStep();
+        fake.callTools(new ToolCall("c1", "draft_sets", "{\"exercise\":\"bench press\",\"lines\":[{\"load\":80,\"reps\":8,\"sets\":3}]}"));
+        fake.answer(said("Your sets are ready to save below.", "LOG"));
+
+        Map<String, Object> answer = ok(ask(account, "bench 80x8 3 set"));
+
+        assertThat((List<Map<String, Object>>) answer.get("drafts")).singleElement().satisfies(draft -> {
+            assertThat(draft).containsEntry("kind", "SETS").containsEntry("exerciseId", "bench_press").containsEntry("setType", "WORKING");
+            assertThat((List<Map<String, Object>>) draft.get("sets")).hasSize(3).allSatisfy(set -> assertThat(set).isEqualTo(Map.of("load", 80, "reps", 8)));
+        });
+
+        fake.forget();
+        fake.callTools(new ToolCall("c1", "draft_sets", "{\"exercise\":\"bench\",\"lines\":[{\"load\":80,\"reps\":8,\"sets\":3}]}"));
+        fake.answer(said("You can pick the move below.", "LOG"));
+        assertThat((List<Map<String, Object>>) ok(ask(account, "bench 80x8 3 set")).get("drafts")).singleElement().satisfies(draft -> assertThat(draft)
+                .containsEntry("kind", "SETS_PICK").containsEntry("exercise", "bench").containsKey("candidates"));
     }
 
     @Test

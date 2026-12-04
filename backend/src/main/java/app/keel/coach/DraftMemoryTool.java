@@ -41,9 +41,16 @@ class DraftMemoryTool implements CoachTool {
 
     /** {@code kept}: the sentence as CoachMemory keeps it, or ApiException when it would not; {@code full}: no room for one more. */
     DraftMemoryTool(UnaryOperator<String> kept, Predicate<AccountId> full) {
+        this(DraftWords.fromClasspath(), kept, full);
+    }
+
+    DraftMemoryTool(DraftWords words, UnaryOperator<String> kept, Predicate<AccountId> full) {
+        this.words = words;
         this.kept = kept;
         this.full = full;
     }
+
+    private final DraftWords words;
 
     @Override
     public String name() {
@@ -58,9 +65,15 @@ class DraftMemoryTool implements CoachTool {
 
     @Override
     public Ran run(AccountId account, String arguments, String said) {
-        Optional<String> text = CoachTool.exactly(arguments, Set.of("text")).map(json -> json.get("text")).filter(JsonNode::isString)
-                .map(node -> END.matcher(node.asString().strip()).replaceAll("")).filter(words -> !words.isEmpty())
-                .filter(words -> plain(said).contains(plain(words)));
+        Optional<String> asked = CoachTool.exactly(arguments, Set.of("text")).map(json -> json.get("text")).filter(JsonNode::isString)
+                .map(node -> END.matcher(node.asString().strip()).replaceAll(""));
+        Optional<String> text = asked.filter(words -> !words.isEmpty()).filter(given -> plain(said).contains(plain(given)))
+                // K-1481 live: "remember I'm vegetarian" came back whole; the words of asking are not the memory.
+                .map(given -> END.matcher(words.withoutLead(given)).replaceAll(""))
+                // K-1481 live: at minimal effort the model reworded ("I train in the evening" for "I prefer training in the evening"). A
+                // message that asks to be remembered in its first words is the memory itself, after them, word for word.
+                .or(() -> asked.map(given -> plain(said)).filter(message -> !words.withoutLead(message).equals(message))
+                        .map(message -> END.matcher(words.withoutLead(message)).replaceAll("")));
         if (text.isEmpty()) {
             return new Ran(NONE, Optional.empty());
         }

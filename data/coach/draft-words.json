@@ -1,5 +1,5 @@
 {
-  "_about": "The words a person writes after a number in a weigh-in, sets or a cardio session (K-1481, ADR-277 #6; K2: no word in the code), in Turkish and English: what the number counts. The coach's drafts read them (DraftWords): a draft's number must be one the person wrote, and when they wrote it with one of these words, one of those numbers (\"100 kg 5 tekrar\": the load 100, the reps 5). A unit is taken only from the person's words, never the model's: kg or lb when only one of them is written, none otherwise (the phone then reads the number in its own units). A word is matched whole, lower case, after a number written in digits or words (ReplyNumbers; \"a\", \"an\", \"one\" and \"bir\" count as one here). No quantity is in this file except the minutes of an hour, a unit's own size.",
+  "_about": "The words a person writes after a number in a weigh-in, sets or a cardio session (K-1481, ADR-277 #6; K2: no word in the code), in Turkish and English: what the number counts. The coach's drafts read them (DraftWords): a draft's number must be one the person wrote, and when they wrote it with one of these words, one of those numbers (\"100 kg 5 tekrar\": the load 100, the reps 5). A unit is taken only from the person's words, never the model's: kg or lb when only one of them is written, none otherwise (the phone then reads the number in its own units). A word is matched whole, lower case, after a number written in digits or words (ReplyNumbers; \"a\", \"an\", \"one\" and \"bir\" count as one here). No quantity is in this file except the minutes of an hour, a unit's own size, and moveChoices: how many moves a set card the person must choose the move on offers at most (K-1481: \"bench\" holds seven). memoryLeads: the words a person asks to be remembered with, left off the front of a memory the model copied with them (\"remember I'm vegetarian\": \"I'm vegetarian\"); the rest is still word for word theirs.",
   "kinds": {
     "kg": ["kg", "kgs", "kilo", "kilos", "kiloyum", "kilogram", "kilograms", "kilogramme"],
     "lb": ["lb", "lbs", "pound", "pounds", "libre"],
@@ -9,5 +9,7 @@
     "sets": ["set", "sets", "seri", "setlik"]
   },
   "ones": ["a", "an", "one", "bir"],
-  "minutesPerHour": 60
+  "minutesPerHour": 60,
+  "moveChoices": 6,
+  "memoryLeads": ["remember that", "remember", "please remember", "note that", "keep in mind that", "keep in mind", "şunu hatırla", "hatırla", "bunu aklında tut", "aklında tut", "unutma"]
 }

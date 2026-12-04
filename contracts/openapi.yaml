@@ -6613,6 +6613,7 @@ components:
         - $ref: "#/components/schemas/CoachMealPickDraft"
         - $ref: "#/components/schemas/CoachWeighInDraft"
         - $ref: "#/components/schemas/CoachSetsDraft"
+        - $ref: "#/components/schemas/CoachSetsPickDraft"
         - $ref: "#/components/schemas/CoachCardioDraft"
         - $ref: "#/components/schemas/CoachSwapDraft"
         - $ref: "#/components/schemas/CoachMemoryDraft"
@@ -6623,6 +6624,7 @@ components:
           MEAL_PICK: "#/components/schemas/CoachMealPickDraft"
           WEIGH_IN: "#/components/schemas/CoachWeighInDraft"
           SETS: "#/components/schemas/CoachSetsDraft"
+          SETS_PICK: "#/components/schemas/CoachSetsPickDraft"
           CARDIO: "#/components/schemas/CoachCardioDraft"
           SWAP: "#/components/schemas/CoachSwapDraft"
           MEMORY: "#/components/schemas/CoachMemoryDraft"
@@ -6719,7 +6721,9 @@ components:
           enum: [kg, lb]
     CoachSetsDraft:
       type: object
-      description: Sets of one move for today's workout (POST /v1/workouts/{id}/sets), in the unit the person wrote.
+      description: |
+        Sets of one move for today's workout (POST /v1/workouts/{id}/sets; the phone opens or continues today's workout), each load and
+        reps the person wrote, in the unit they wrote (K-1481).
       required: [kind, id, exerciseId, setType, sets]
       properties:
         kind:
@@ -6736,23 +6740,57 @@ components:
           minItems: 1
           maxItems: 20
           items:
-            type: object
-            required: [load, unit, reps]
-            properties:
-              load:
-                type: number
-                minimum: 0
-              unit:
-                type: string
-                enum: [kg, lb]
-              reps:
-                type: integer
-                minimum: 0
-                maximum: 100
-              rir:
-                type: integer
-                minimum: 0
-                maximum: 10
+            $ref: "#/components/schemas/CoachSetLine"
+    CoachSetsPickDraft:
+      type: object
+      description: |
+        Sets whose move the person picks (K-1481): the numbers are theirs and checked, but their words hold more than one move of the
+        catalog ("bench"). `candidates` are the moves found, today's planned ones first; picked, it is a CoachSetsDraft of that move.
+      required: [kind, id, exercise, candidates, setType, sets]
+      properties:
+        kind:
+          const: SETS_PICK
+        id:
+          type: string
+          format: uuid
+        exercise:
+          type: string
+          description: The move in the person's words.
+        candidates:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            type: string
+        setType:
+          $ref: "#/components/schemas/SetType"
+        sets:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/CoachSetLine"
+    CoachSetLine:
+      type: object
+      description: |
+        A set as the person wrote it: the load and the reps, and the unit when they wrote one (none: the phone reads the load in its own
+        units). A load of 0 is a bodyweight move's own (NewSet.loadKg).
+      required: [load, reps]
+      properties:
+        load:
+          type: number
+          minimum: 0
+        unit:
+          type: string
+          enum: [kg, lb]
+        reps:
+          type: integer
+          minimum: 0
+          maximum: 100
+        rir:
+          type: integer
+          minimum: 0
+          maximum: 10
     CoachCardioDraft:
       type: object
       description: A cardio session for POST /v1/cardio-sessions (MANUAL, no energy).

@@ -126,14 +126,17 @@ class ToolLoop {
             // After the forced call, the words: no tool more (K-1484).
             choice = forcedStep ? ModelRequest.ToolChoice.NONE : choice;
             sent.add(Turn.calling(reply.toolCalls()));
+            boolean draftedNow = false;
             for (ToolCall call : reply.toolCalls()) {
                 called.add(call.name());
                 CoachTool.Ran ran = read(runnable.get(call.name()), account, call.arguments(), said);
                 results.add(ran.result());
-                ran.draft().ifPresent(drafts::add);
+                draftedNow |= ran.draft().isPresent();
+                // The same draft twice in a turn is one card (K-1481 live: the model called draft_sets twice with the same sets).
+                ran.draft().filter(draft -> drafts.stream().noneMatch(kept -> same(kept, draft))).ifPresent(drafts::add);
                 sent.add(Turn.toolResult(call.id(), ran.result()));
             }
-            if (forcedStep && drafts.size() > drafted) {
+            if (forcedStep && (drafts.size() > drafted || draftedNow)) {
                 return new Outcome(End.ANSWERED, forcedFor, results, drafts);
             }
             if (!clock.instant().isBefore(deadline)) {
@@ -141,6 +144,17 @@ class ToolLoop {
             }
         }
     }
+
+    /** Two drafts that would save the same: every field the same but the id, which only tells the cards of one answer apart. */
+    private static boolean same(CoachDraft one, CoachDraft other) {
+        tools.jackson.databind.node.ObjectNode a = JSON.valueToTree(one);
+        tools.jackson.databind.node.ObjectNode b = JSON.valueToTree(other);
+        a.remove("id");
+        b.remove("id");
+        return a.equals(b);
+    }
+
+    private static final tools.jackson.databind.json.JsonMapper JSON = tools.jackson.databind.json.JsonMapper.builder().build();
 
     /** What the tool read; a tool that fails ends the turn as a failure of ours (ToolFailed), with nothing it was asked or read. */
     private static CoachTool.Ran read(CoachTool tool, AccountId account, String arguments, String said) {
