@@ -173,4 +173,41 @@ class CoachSpendTests {
         assertThat(new CoachProperties("openai", "OpenAI", "m", 400, new BigDecimal("0.05"), new BigDecimal("0.4"), TYPES, 2000, 400).priced()).isTrue();
         assertThat(new CoachProperties("fake", "AI", "m", 400, BigDecimal.ZERO, BigDecimal.ZERO, TYPES, 2000, 400).priced()).isTrue();
     }
+
+    private static final String NANO = "gpt-5-nano-2025-08-07";
+
+    private static CoachProperties nano(String model, BigDecimal cachedPrice) {
+        return new CoachProperties("openai", "OpenAI", model, 600, new BigDecimal("0.05"), cachedPrice, new BigDecimal("0.40"), NANO, TYPES, 2000, 400);
+    }
+
+    @Test
+    void theCachedPartOfThePromptCostsTheCachedPriceAndWithoutOneTheInputPrice() {
+        // K-1482: 200k uncached + 800k cached input, 100k output = 0.05 * 0.2 + 0.005 * 0.8 + 0.40 * 0.1.
+        ModelReply reply = new ModelReply("{}", 1_000_000, 100_000, java.util.List.of(), 800_000);
+
+        assertThat(nano(NANO, new BigDecimal("0.005")).cost(reply)).isEqualByComparingTo("0.054");
+        assertThat(nano(NANO, null).cost(reply)).as("no cached price: every input token at the input price").isEqualByComparingTo("0.09");
+        assertThat(new CoachSpend(new Ledger(), new Accounts(), nano(NANO, new BigDecimal("0.005")), LIMITS, at("2026-12-10T10:00:00Z")).costOf(reply))
+                .isEqualByComparingTo("0.054");
+    }
+
+    @Test
+    void pricesCountOnlyForTheModelTheyWereReadFor() {
+        // K-1482: the prices are gpt-5-nano's; a server switched to another model by its environment counts each call at the high estimate
+        // until that model's prices are read and set, never at another model's.
+        assertThat(nano(NANO, new BigDecimal("0.005")).priced()).isTrue();
+        assertThat(nano("gpt-6-luna", new BigDecimal("0.005")).priced()).isFalse();
+        assertThat(new CoachSpend(new Ledger(), new Accounts(), nano("gpt-6-luna", new BigDecimal("0.005")), LIMITS, at("2026-12-10T10:00:00Z"))
+                .costOf(new ModelReply("{}", 1_000_000, 1_000_000))).isEqualByComparingTo("0.30");
+    }
+
+    @Test
+    void aCachedPriceIsOneMoreOfThePricesNeverNegativeAndNeverAlone() {
+        assertThatIllegalStateException().isThrownBy(() -> nano(NANO, new BigDecimal("-0.001")));
+        assertThatIllegalStateException().isThrownBy(() -> new CoachProperties("openai", "OpenAI", NANO, 600, null, new BigDecimal("0.005"), null, NANO, TYPES,
+                2000, 400));
+        assertThatIllegalStateException().isThrownBy(() -> nano(NANO, BigDecimal.ZERO)).withMessageContaining("more than zero");
+        org.assertj.core.api.Assertions.assertThatIllegalArgumentException().isThrownBy(() -> new ModelReply("{}", 10, 1, java.util.List.of(), 11));
+        org.assertj.core.api.Assertions.assertThatIllegalArgumentException().isThrownBy(() -> new ModelReply("{}", 10, 1, java.util.List.of(), -1));
+    }
 }

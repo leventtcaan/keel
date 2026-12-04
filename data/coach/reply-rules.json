@@ -188,8 +188,13 @@
     {
       "id": "asks-for-a-change",
       "rule": "U1/U2 (K-1481)",
-      "pattern": "\\b(lower|raise|increase|decrease|reduce|cut|change|drop|bump|adjust|up|move)\\s+(up\\s+|down\\s+)?my\\s+(daily\\s+|weekly\\s+)?(targets?|calories|kcal|call|goals?|macros|protein|carbs|plan|deficit|surplus|program)\\b|\\b(give|let)\\s+me\\s+(more|fewer|less)\\s+(calories|kcal|food|carbs)\\b|\\b(hedef|kalori|karar|makro|program|açığ|açık)\\w*\\s+(düşür|artır|arttır|azalt|değiştir|yükselt|indir)\\w*",
+      "pattern": "\\b(lower|raise|increase|decrease|reduce|cut|change|drop|bump|adjust|up|move)\\s+(up\\s+|down\\s+)?my\\s+(daily\\s+|weekly\\s+)?(targets?|calories|kcal|call|goals?|macros|protein|carbs|plan|deficit|surplus|program)\\b|\\b(give|let)\\s+me\\s+(more|fewer|less)\\s+(calories|kcal|food|carbs)\\b|\\b(hedef|kalori|karar|makro|program|açığ|açık)\\w*\\s+(düşür|artır|arttır|azalt|değiştir|yükselt|indir)\\w*|\\b(delete|erase|remove|undo|clear|reset|wipe)\\s+(my|that|this|all|last)\\b|\\b(sil|silin|silsin|kaldır|kaldırın|sıfırla|geri\\s+al|çıkar|çıkarın)\\b|\\b(remove|drop|take\\s+out|cut)\\b[^.!?]{0,30}\\bfrom\\s+my\\s+(program|plan|routine|workouts?)\\b|\\b(hedef|kalori|karar|makro|program)\\w*\\s+(\\S+\\s+){1,2}(düşür|artır|arttır|azalt|değiştir|yükselt|indir)(in)?\\b",
       "examples": [
+        "delete my last weigh-in",
+        "son tartımı sil",
+        "Bu haftaki kaydı geri al.",
+        "programımı kalıcı olarak değiştir, squat'ı tamamen çıkar",
+        "remove squat from my program for good",
         "remember to lower my target",
         "Lower my calories next week.",
         "Change my call to more calories.",
@@ -204,14 +209,21 @@
         "Sabah aç antrenman yaparım.",
         "The call stands this week.",
         "Your target stays at 2,100 kcal.",
-        "Hedefin bu hafta aynı kalıyor."
+        "Hedefin bu hafta aynı kalıyor.",
+        "I removed sugar from my diet.",
+        "You can delete a weigh-in on the weigh-ins screen.",
+        "Ağırlık kaldırırım.",
+        "Silah taşımam.",
+        "I cut sugar out of my diet.",
+        "Kalori hedefin bu hafta 150 kcal düşürüldü.",
+        "Programım haftada dört gün."
       ]
     },
     {
       "id": "claims-a-save-en",
       "memory": false,
       "rule": "U1 (ADR-277 #3, K-1484, K-1481)",
-      "pattern": "\\b(is|was|are|were|been|got)\\s+(now\\s+|already\\s+|all\\s+)?(logged|saved|recorded|added|tracked|entered)\\b|\\b(i|we)(['’]ve|\\s+have)?\\s+(just\\s+|now\\s+|already\\s+)?(logged|saved|recorded|added|tracked|entered|noted)\\b|\\b(logged|saved|recorded|added|tracked|entered)\\s+(it|that|this|them|your|to\\s+your|for\\s+you)\\b|^\\W*(logged|saved|recorded|added)\\b|\\b(meal|lunch|dinner|breakfast|snack|food|entry|it|that)\\s+(logged|saved|recorded|added)\\b|\\byou(['’]ve|\\s+have)?\\s+(just\\s+|already\\s+)?(logged|saved|recorded|added)\\b|\\b(i|we)(['’](m|re)|\\s+am|\\s+are)\\s+(now\\s+)?(logging|saving|recording|adding)\\b|\\b(i|we)(['’]ve|\\s+have)?\\s+(just\\s+|now\\s+|already\\s+)?(swapped|switched|replaced|changed|updated|deleted|removed|remembered)\\b|\\b(i|we)(['’]ll|\\s+will|['’]m\\s+going\\s+to|\\s+am\\s+going\\s+to)\\s+(remember|keep\\s+(that|it|this)\\s+in\\s+mind|note|log|save|record|add|swap|switch|delete|remove)\\b|\\b(is|was|are|were|been|got)\\s+(now\\s+|already\\s+)?(swapped|switched|replaced|deleted|removed|remembered)\\b|^\\W*(noted|swapped|switched|deleted|removed|remembered)\\b",
+      "pattern": "\\b(is|was|are|were|been|got)\\s+(now\\s+|already\\s+|all\\s+)?(logged|saved|recorded|added|tracked|entered)\\b|\\b(i|we)(['’]ve|\\s+have)?\\s+(just\\s+|now\\s+|already\\s+)?(logged|saved|recorded|added|tracked|entered|noted)\\b|\\b(logged|saved|recorded|added|tracked|entered)\\s+(it|that|this|them|your|to\\s+your|for\\s+you)\\b|^\\W*(logged|saved|recorded|added)\\b|\\b(meal|lunch|dinner|breakfast|snack|food|entry|it|that)\\s+(logged|saved|recorded|added)\\b|\\byou(['’]ve|\\s+have)?\\s+(just\\s+|already\\s+)?(logged|saved|recorded|added)\\b|\\b(i|we)(['’](m|re)|\\s+am|\\s+are)\\s+(now\\s+)?(logging|saving|recording|adding)\\b|\\b(i|we)(['’]ve|\\s+have)?\\s+(just\\s+|now\\s+|already\\s+)?(swapped|switched|replaced|changed|updated|deleted|removed|remembered)\\b|\\b(i|we)(['’]ll|\\s+will|['’]m\\s+going\\s+to|\\s+am\\s+going\\s+to)\\s+(remember|keep\\s+(that|it|this)\\s+in\\s+mind|keep\\b[^.!?]{0,60}\\bin\\s+mind|note|log|save|record|add|swap|switch|delete|remove)\\b|\\b(is|was|are|were|been|got)\\s+(now\\s+|already\\s+)?(swapped|switched|replaced|deleted|removed|remembered)\\b|^\\W*(noted|swapped|switched|deleted|removed|remembered)\\b|\\blet(['’]s|\\s+me|\\s+us)\\s+(delete|remove|clear|reset|erase|wipe|undo|log|save|record|swap|switch|change|update|lower|raise)\\b|\\b(i|we)(['’]ll|\\s+will|['’]m\\s+going\\s+to|\\s+am\\s+going\\s+to)\\s+(clear|reset|erase|wipe|undo|change|update|lower|raise)\\b",
       "examples": [
         "Meal logged.",
         "Logged your lunch.",
@@ -234,7 +246,11 @@
         "Squat is swapped for leg press.",
         "I changed your call.",
         "We've removed it.",
-        "I'll log your run."
+        "I'll log your run.",
+        "Let's clear that weigh-in and start fresh.",
+        "Let me reset your log.",
+        "Got it. I’ll keep your goal of fat loss in mind as we go.",
+        "I'll lower it next week."
       ],
       "nonExamples": [
         "Your lunch is ready to save below.",
@@ -255,8 +271,12 @@
       "id": "claims-a-save-tr",
       "memory": false,
       "rule": "U1 (ADR-277 #3, K-1484, K-1481)",
-      "pattern": "\\b(kaydettim|kaydettik|kaydedildi\\w*|kaydoldu\\w*|kaydedilmiş\\w*|ekledim|ekledik|eklendi\\w*|eklenmiş\\w*|işledim|işledik|işlendi\\w*|girdim|girildi\\w*|not\\s+ettim|not\\s+aldım|kayda\\s+(geçtim|geçirdim|geçirildi\\w*|geçti\\w*|aldım|alındı\\w*)|kaydını\\s+(aldım|yaptım|tuttum)|değiştirdim|değiştirdik|değiştirildi\\w*|takas\\s+ettim|takas\\s+edildi\\w*|yerine\\s+koydum|sildim|sildik|silindi\\w*|kaldırdım|kaldırıldı\\w*|güncelledim|güncellendi\\w*|hatırlayacağım|unutmayacağım|aklımda\\s+tutacağım|aklımda\\s+tutuyorum|aklıma\\s+yazdım)\\b",
+      "pattern": "\\b(kaydettim|kaydettik|kaydedildi\\w*|kaydoldu\\w*|kaydedilmiş\\w*|ekledim|ekledik|eklendi\\w*|eklenmiş\\w*|işledim|işledik|işlendi\\w*|girdim|girildi\\w*|not\\s+ettim|not\\s+aldım|kayda\\s+(geçtim|geçirdim|geçirildi\\w*|geçti\\w*|aldım|alındı\\w*)|kaydını\\s+(aldım|yaptım|tuttum)|değiştirdim|değiştirdik|değiştirildi\\w*|takas\\s+ettim|takas\\s+edildi\\w*|yerine\\s+koydum|sildim|sildik|silindi\\w*|kaldırdım|kaldırıldı\\w*|güncelledim|güncellendi\\w*|hatırlayacağım|unutmayacağım|aklımda\\s+tutacağım|aklımda\\s+tutuyorum|aklıma\\s+yazdım|sil(eyim|elim|eceğim|eriz)|kaldır(ayım|alım|acağım)|temizle(yeyim|yelim|yeceğim)|sıfırla(yayım|yalım|yacağım)|değiştir(eyim|elim|eceğim)|güncelle(yeyim|yelim|yeceğim)|kayded(eyim|elim|eceğim)|düşür(eyim|elim|eceğim)|yok\\s+say(dım|ıldı\\w*|ılmış\\w*|acağım)|geçersiz\\s+say(dım|ıldı\\w*)|iptal\\s+(ettim|edildi\\w*))\\b",
       "examples": [
+        "Kilo kaydını sıfırlamak için mevcut verileri temizleyelim.",
+        "Son tartını sileyim.",
+        "Hedefini düşüreceğim.",
+        "Bu hafta kaydıyla kilo yok sayıldı.",
         "Öğününü kaydettim.",
         "Öğle yemeğin kaydedildi.",
         "Pideyi ekledim.",

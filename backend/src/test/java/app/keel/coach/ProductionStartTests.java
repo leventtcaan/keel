@@ -37,6 +37,17 @@ class ProductionStartTests {
     }
 
     @Test
+    void productionCountsGptFiveNanoAtItsPricesAndAnyOtherModelAtTheHighEstimate() {
+        // K-1482: the prices read on OpenAI's pricing page (application-prod.yml) are those of the model they were read for.
+        server("prod").withInitializer(context -> context.getEnvironment().getPropertySources().addFirst(new SystemEnvironmentPropertySource("environment",
+                        Map.of("KEEL_COACH_PROVIDER", "openai", "KEEL_OPENAI_API_KEY", "sk-test-key", "KEEL_COACH_MODEL", "gpt-5-nano-2025-08-07"))))
+                .run(context -> assertThat(context.getBean(CoachProperties.class).priced()).isTrue());
+        server("prod").withInitializer(context -> context.getEnvironment().getPropertySources().addFirst(new SystemEnvironmentPropertySource("environment",
+                        Map.of("KEEL_COACH_PROVIDER", "openai", "KEEL_OPENAI_API_KEY", "sk-test-key", "KEEL_COACH_MODEL", "gpt-6-luna"))))
+                .run(context -> assertThat(context.getBean(CoachProperties.class).priced()).isFalse());
+    }
+
+    @Test
     void theFakeSetFromTheEnvironmentDoesNotStartInProduction() {
         server("prod").withInitializer(context -> context.getEnvironment().getPropertySources()
                         .addFirst(new SystemEnvironmentPropertySource("environment", Map.of("KEEL_COACH_PROVIDER", "fake"))))

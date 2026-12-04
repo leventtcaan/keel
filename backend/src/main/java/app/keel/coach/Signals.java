@@ -35,6 +35,11 @@ final class Signals {
         return fromClasspath("data/coach/injection-signals.json");
     }
 
+    /** Words of a reply that name a card the person saves (K-1482): shown only with a draft (Explanation). */
+    static Signals cards() {
+        return fromClasspath("data/coach/card-words.json");
+    }
+
     /** The ids of the rules the text breaks. */
     List<String> found(String text) {
         return rules.found(text);

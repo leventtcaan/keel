@@ -67,6 +67,15 @@ final class MoveNames {
         return own.size() == said.size() && holds(id, said) && own.stream().allMatch(part -> said.stream().anyMatch(word -> same(word, part)));
     }
 
+    /**
+     * Whether the person's words name the move: every word of its id among theirs, a plural or a Turkish suffix aside ("leg pressle" names
+     * leg_press). K-1482: a swap is to a move the person named, never one the model picked.
+     */
+    static boolean namedIn(String id, String said) {
+        List<String> words = tokens(said);
+        return tokens(id).stream().allMatch(part -> words.stream().anyMatch(word -> same(word, part) || word.startsWith(part)));
+    }
+
     /** One word, a plural aside: "squats" is "squat", "presses" "press", "ups" "up". */
     private static boolean same(String word, String part) {
         return word.equals(part) || word.equals(part + "s") || word.equals(part + "es") || part.equals(word + "s");

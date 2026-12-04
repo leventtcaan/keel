@@ -1,0 +1,26 @@
+{
+  "_about": "Words of the coach's reply that name a card the person saves or picks from (K-1482, ADR-277 Ek 8): live, the model wrote 'The weigh-in card is ready to save below.' in a turn where no draft went with the answer. Explanation shows such words only when a draft goes with them; otherwise the engine's own sentence (U1: no claim of a card that is not there). Lists are data (K2), with examples and near-misses (CardWordsTests).",
+  "rules": [
+    {
+      "id": "names-a-card",
+      "pattern": "\\bcards?\\b|\\b(save|saving|log|logging|pick|choose|tap)\\b[^.!?]{0,40}\\bbelow\\b|\\bbelow\\b[^.!?]{0,20}\\b(save|log|pick|choose)\\b|\\bkart(ı\\w*|ın\\w*|lar\\w*|a|ta|tan)?\\b|aşağı\\w*[^.!?]{0,40}(kaydet|kayded|seç|dokun|hazır)\\w*|(kaydet|kayded|seç|dokun)\\w*[^.!?]{0,40}aşağı\\w*",
+      "examples": [
+        "The weigh-in card is ready to save below.",
+        "Your lunch is ready to save below.",
+        "You can pick the move below.",
+        "Tap below to save it.",
+        "Tartın aşağıda, kaydetmeye hazır.",
+        "Miktarı aşağıdan seçebilirsin.",
+        "Kart hazır."
+      ],
+      "nonExamples": [
+        "Your weight is below your goal pace, so the call stands.",
+        "You can log it on the meal screen.",
+        "The call stands this week.",
+        "Kilon hedefin altında, karar aynı.",
+        "Öğün ekranından ekleyebilirsin.",
+        "Kartal gibi uçuyorsun."
+      ]
+    }
+  ]
+}

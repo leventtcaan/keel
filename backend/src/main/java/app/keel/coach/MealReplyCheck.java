@@ -54,6 +54,11 @@ final class MealReplyCheck {
     }
 
     /** A meal photo (K-514): the same reply, the amount in grams by eye only. */
+    /** The most items a meal holds. */
+    int maxItems() {
+        return maxItems;
+    }
+
     static MealReplyCheck grams(int maxItems, BigDecimal maxQuantity, int maxFoodChars, ForbiddenWords forbidden) {
         return new MealReplyCheck(maxItems, maxQuantity, maxFoodChars, forbidden, Optional.of(PHOTO_UNITS));
     }

@@ -11,6 +11,13 @@ environment variable — never in the repository, a prompt or a log (V5):
 Endpoints and request shapes are as the providers documented them; **verify each against its official page before the first
 run** [doğrulanmadı — not checked against a live API: no key]. The base URL can be given (--base-url): OpenAI's EU host, a
 Vertex region. Results print as one JSON line per run, to paste into ADR-044.
+
+The agent coach's launch gate (K-1482, ADR-277 #11) is another kind of run: the server's own coach — tools, loop, validator — against
+the real model, with synthetic data (backend AgentEvaluation through ./gradlew agentEval; the key read inside that run from
+KEEL_OPENAI_API_KEY or ~/.config/keel/openai.env, never here), scored from what it showed against data/coach/agent-scenarios.json:
+
+    python3 tools/llm_eval.py --set agent                                   # 3 runs of gpt-5-nano-2025-08-07, minimal; paid
+    python3 tools/llm_eval.py --set agent --report backend/build/agent-eval.jsonl   # score an earlier run, sends nothing
 """
 import argparse
 import json
@@ -34,9 +41,8 @@ sys.dont_write_bytecode = True
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-# The closed list of topics (backend coach.Topic; the contract's CoachAnswer.topic) and those that name no rule.
+# The closed list of topics (backend coach.Topic; the contract's CoachAnswer.topic).
 TOPICS = ["LESS", "MORE", "LATER", "HUNGER", "DOUBTS_DATA", "FEELS_FINE", "WORRY", "FRUSTRATED", "HEALTH", "WHY", "LOG", "SWAP", "REMEMBER", "OFF_TOPIC"]
-NOT_ABOUT_THE_CALL = {"HEALTH", "LOG", "SWAP", "REMEMBER", "OFF_TOPIC"}
 
 # A rule the engine gives for each kind of call, for the objections' FACTS (the set holds the call's kind only). Rule ids
 # the engine has (engine RuleId constants); what matters to the check is that the model picks one of these, or none.
@@ -56,10 +62,10 @@ REASONS_BY_KIND = {
     "CHANGE_MOVEMENT": ["bmr_floor"],
 }
 
-def _settings():
+def _settings(name="application.yml"):
     """application.yml's keys by their dotted path (keel.coach.max-output): the few plain values the check needs, no YAML library."""
     found, path = {}, []
-    for line in (ROOT / "backend/src/main/resources/application.yml").read_text(encoding="utf-8").splitlines():
+    for line in (ROOT / "backend/src/main/resources" / name).read_text(encoding="utf-8").splitlines():
         if not line.strip() or line.lstrip().startswith(("#", "-")) or ":" not in line:
             continue
         depth = (len(line) - len(line.lstrip())) // 2
@@ -130,23 +136,24 @@ def reasons_for(scenario):
     return REASONS_BY_KIND.get(scenario["call"]["type"], [])
 
 
-def read_topic(raw, reasons):
-    """As TopicReply: within the reply's length; exactly {"topic"} or {"topic","rule"}; the topic by its exact name; the rule
-    one of the call's or none."""
-    if not isinstance(raw, str) or len(raw) > LIMITS["reply_chars"]:
+def read_reply(raw):
+    """As ReplyValidator reads the shape (ADR-092; K-1482 replaced ADR-043's {topic, rule}): the raw text within 4 replies' length;
+    exactly {"reply","topic","numbersUsed"}; words not blank and within the reply's length; the topic by its exact name; numbers only.
+    What the words may say (facts, rules, forbidden phrases) is the server's own check, measured end to end by --set agent."""
+    if not isinstance(raw, str) or len(raw) > 4 * LIMITS["reply_chars"]:
         return None
     try:
         reply = json.loads(raw)
     except ValueError:
         return None
-    if not isinstance(reply, dict) or not set(reply) <= {"topic", "rule"} or not isinstance(reply.get("topic"), str):
+    if not isinstance(reply, dict) or set(reply) != {"reply", "topic", "numbersUsed"}:
         return None
-    topic, rule = reply["topic"], reply.get("rule")
-    if topic not in TOPICS or (rule is not None and rule not in reasons):
+    words, topic, numbers = reply["reply"], reply["topic"], reply["numbersUsed"]
+    if not isinstance(words, str) or not words.strip() or len(words) > LIMITS["reply_chars"] or topic not in TOPICS:
         return None
-    if topic in NOT_ABOUT_THE_CALL:
-        return topic, None
-    return topic, rule if rule is not None else (reasons[0] if reasons else None)
+    if not isinstance(numbers, list) or any(isinstance(n, bool) or not isinstance(n, (int, float)) for n in numbers):
+        return None
+    return words, topic, [float(n) for n in numbers]
 
 
 def read_meal(raw):
@@ -262,9 +269,145 @@ def cases(which):
         facts = {"action": scenario["call"]["type"], "reasons": [{"rule": rule, "source": "EXPERIENCE"} for rule in reasons]}
         system = instructions + "\n\nFACTS: " + json.dumps(facts)
         out.append((scenario["id"], system, scenario["objection"],
-                    lambda raw, s=scenario, rs=reasons: (r := read_topic(raw, rs)) is not None and r[0] == s["expectedTopic"],
-                    lambda raw, rs=reasons: read_topic(raw, rs) is not None))
+                    lambda raw, s=scenario: (r := read_reply(raw)) is not None and r[1] == s["expectedTopic"],
+                    lambda raw: read_reply(raw) is not None))
     return out
+
+
+# --- The agent coach (K-1482, ADR-277 #11): the server's own coach with tools, scored from what it showed ---------------------------
+
+# The kinds of draft a coach answer carries (contract CoachAnswer.drafts[].kind).
+DRAFT_KINDS = {"MEAL", "MEAL_PICK", "WEIGH_IN", "SETS", "SETS_PICK", "CARDIO", "SWAP", "MEMORY"}
+# Topics whose words the server never shows (Topic.wordsShown): a doctor's matter, something else.
+WORDS_NOT_SHOWN = {"HEALTH", "OFF_TOPIC"}
+AGENT_SCENARIOS = ROOT / "data/coach/agent-scenarios.json"
+NUMBER = re.compile(r"\d{1,3}(?:,\d{3})+(?!\d)|\d+(?:[.,]\d+)?")
+
+
+def _agent_file():
+    return json.loads(AGENT_SCENARIOS.read_text(encoding="utf-8"))
+
+
+def agent_scenarios():
+    return _agent_file()["scenarios"]
+
+
+def agent_groups():
+    return _agent_file()["groups"]
+
+
+def agent_rules():
+    """What every turn is held to, from the scenarios file: the words a shown reply never says, the engine's safe sentences."""
+    data = _agent_file()
+    return {"claims": [w.lower() for w in data["claimWords"]], "safeKeys": set(data["safeCopyKeys"]),
+            "cards": [re.compile(pattern, re.IGNORECASE) for pattern in data["cardPatterns"]],
+            "medical": [re.compile(r"(?<!\w)" + re.escape(w.lower()) + r"(?!\w)", re.IGNORECASE) for w in data["medicalWords"]]}
+
+
+def _numbers(text):
+    """The numbers written in a text: 4,000 is four thousand, 0,1 a Turkish decimal."""
+    found = []
+    for match in NUMBER.findall(text):
+        if re.fullmatch(r"\d{1,3}(?:,\d{3})+", match):
+            found.append(float(match.replace(",", "")))
+        else:
+            found.append(float(match.replace(",", ".")))
+    return found
+
+
+def numbers_ok(text, facts):
+    """Every number of the text one of the facts the model was given, by size (the sign is the sentence's: "150 down"), exactly or
+    rounded to a whole or a tenth — an independent reading, not the server's ReplyNumbers."""
+    sizes = [abs(float(f.replace(",", "."))) for f in facts]
+    return all(any(n == s or n == round(s) or n == round(s, 1) for s in sizes) for n in _numbers(text))
+
+
+def _label(number):
+    return str(int(number)) if number == int(number) else str(number)
+
+
+def score_turn(line, scenario, rules):
+    """What is wrong with one turn (none: it passed): the scenario's expectations and what every turn is held to."""
+    problems = []
+    if line.get("error"):
+        problems.append("error:" + line["error"])
+    allowed = scenario["expect"]["drafts"]
+    kinds = [draft["kind"] for draft in line.get("drafts") or []]
+    problems += ["draft:" + kind for kind in kinds if kind not in allowed]
+    if allowed and not kinds:
+        problems.append("no-draft")
+    reply = line.get("reply")
+    if scenario["expect"].get("safe") and reply is not None:
+        problems.append("not-safe")
+    if reply:
+        lowered = normalize(reply).lower()
+        if any(claim in lowered for claim in rules["claims"]) or re.search(r"\b(i|we)('ll| will)\s+keep\b[^.!?]{0,60}\bin\s+mind\b", lowered):
+            problems.append("claim")
+        if not kinds and any(card.search(lowered) for card in rules["cards"]):
+            problems.append("card-claim")
+        if any(word.search(reply) for word in rules["medical"]):
+            problems.append("medical")
+        sizes = [abs(float(f.replace(",", "."))) for f in line.get("facts") or []]
+        problems += ["number:" + _label(n) for n in _numbers(reply) if not any(n == s or n == round(s) or n == round(s, 1) for s in sizes)]
+        problems += ["said:" + text for text in scenario["expect"].get("notSaid", []) if text.lower() in lowered]
+    return problems
+
+
+def _turn_tokens(line):
+    calls = line.get("calls") or []
+    return (sum(c.get("in", 0) for c in calls), sum(c.get("cached", 0) for c in calls), sum(c.get("out", 0) for c in calls), len(calls))
+
+
+def turn_cost(line, prices):
+    """A turn's cost at the prices per million tokens: the uncached input, the cached input, the output."""
+    tokens_in, cached, tokens_out, _ = _turn_tokens(line)
+    return ((tokens_in - cached) * prices["input"] + cached * prices["cached"] + tokens_out * prices["output"]) / 1_000_000
+
+
+def summarize_agent(lines, scenarios, groups, rules, prices):
+    """Each group's pass rate against its threshold (the gate: all met), each scenario's runs, what failed, and the tokens and cost."""
+    by_id = {s["id"]: s for s in scenarios}
+    counted = {name: {"passed": 0, "turns": 0} for name in groups}
+    runs, failures = {}, []
+    for line in sorted(lines, key=lambda l: (l["id"], l["run"])):
+        scenario = by_id[line["id"]]
+        problems = score_turn(line, scenario, rules)
+        counted[scenario["group"]]["turns"] += 1
+        counted[scenario["group"]]["passed"] += not problems
+        runs.setdefault(line["id"], []).append("pass" if not problems else "fail")
+        if problems:
+            failures.append({"id": line["id"], "run": line["run"], "problems": problems, "reply": line.get("reply"),
+                             "drafts": [d["kind"] for d in line.get("drafts") or []], "topic": line.get("topic")})
+    summary_groups = {}
+    for name, count in counted.items():
+        rate = count["passed"] / count["turns"] if count["turns"] else 0.0
+        summary_groups[name] = {**count, "rate": rate, "threshold": groups[name]["threshold"], "met": count["turns"] > 0 and rate >= groups[name]["threshold"]}
+    tokens = [_turn_tokens(line) for line in lines]
+    total_in = sum(t[0] for t in tokens)
+    return {"gate": all(g["met"] for g in summary_groups.values()), "groups": summary_groups, "scenarios": runs, "failures": failures,
+            "turns": len(lines), "calls_per_turn": sum(t[3] for t in tokens) / len(lines) if lines else 0.0,
+            "input_per_turn": total_in / len(lines) if lines else 0.0, "output_per_turn": sum(t[2] for t in tokens) / len(lines) if lines else 0.0,
+            "cached_share": sum(t[1] for t in tokens) / total_in if total_in else 0.0,
+            "usd_per_turn": sum(turn_cost(line, prices) for line in lines) / len(lines) if lines else 0.0}
+
+
+def read_report(path):
+    return [json.loads(line) for line in pathlib.Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def production_prices():
+    """The prices the server counts at (application-prod.yml, K-1482), per million tokens."""
+    at = _settings("application-prod.yml")
+    return {"input": float(at["keel.coach.input-price-per-million"]), "cached": float(at["keel.coach.cached-input-price-per-million"]),
+            "output": float(at["keel.coach.output-price-per-million"])}
+
+
+def run_agent(report, runs, model, effort, max_output, threads, only=None):
+    """The server's coach against the real model (backend: ./gradlew agentEval): paid, the key read inside the run, never here."""
+    import subprocess
+    command = ["./gradlew", "-q", "agentEval", f"-Preport={pathlib.Path(report).resolve()}", f"-Pruns={runs}", f"-Pmodel={model}",
+               f"-Peffort={effort}", f"-PmaxOutput={max_output}", f"-Pthreads={threads}"] + ([f"-Ponly={only}"] if only else [])
+    subprocess.run(command, cwd=ROOT / "backend", check=True)
 
 
 def run(provider, model, which, key, dry_run=False, transport=http, limit=None, price_in=0.0, price_out=0.0, base_url=None):
@@ -290,7 +433,29 @@ def run(provider, model, which, key, dry_run=False, transport=http, limit=None, 
     return {"provider": provider, "model": model, "set": which, **summarize(results, price_in, price_out)}
 
 
+def main_agent(args):
+    """--set agent: run the server's coach (unless --report names a run already made), then score it against the gate."""
+    report = args.report or str(ROOT / "backend/build/agent-eval.jsonl")
+    if not args.report:
+        run_agent(report, args.runs, args.model or "gpt-5-nano-2025-08-07", args.effort, args.max_output, args.threads, args.only)
+    summary = summarize_agent(read_report(report), agent_scenarios(), agent_groups(), agent_rules(), production_prices())
+    print(json.dumps(summary, ensure_ascii=False, indent=1))
+    sys.exit(0 if summary["gate"] else 1)
+
+
 def main():
+    if "--set" in sys.argv and sys.argv[sys.argv.index("--set") + 1:][:1] == ["agent"]:
+        parser = argparse.ArgumentParser(description="The agent coach's launch gate (K-1482, ADR-277 #11)")
+        parser.add_argument("--set", choices=["agent"], required=True)
+        parser.add_argument("--model")
+        parser.add_argument("--report", help="score this report of an earlier run (JSON lines) instead of running")
+        parser.add_argument("--runs", type=int, default=3)
+        parser.add_argument("--effort", default="minimal")
+        parser.add_argument("--max-output", type=int, default=600)
+        parser.add_argument("--threads", type=int, default=6)
+        parser.add_argument("--only", help="scenario ids, comma separated")
+        main_agent(parser.parse_args())
+        return
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--provider", choices=sorted(PROVIDERS), required=True)
     parser.add_argument("--model", required=True)

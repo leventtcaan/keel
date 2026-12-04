@@ -34,10 +34,10 @@ class GenericFoodDraftTests {
     private static final MealEstimates.Range PROTEIN = new MealEstimates.Range(11, 14);
 
     /** A food of the catalog: what the finder gives, and what the database holds of it (its stored name, servings, middle size). */
-    private record Food(FoodFinder.FoodMatch match, List<String> servings, Optional<String> sized) {
+    record Food(FoodFinder.FoodMatch match, List<String> servings, Optional<String> sized) {
     }
 
-    private static Food food(String id, String stored, List<String> names, List<String> servings, String sized) {
+    static Food food(String id, String stored, List<String> names, List<String> servings, String sized) {
         return new Food(new FoodFinder.FoodMatch(id, stored, null, names), servings, Optional.ofNullable(sized));
     }
 
@@ -45,7 +45,8 @@ class GenericFoodDraftTests {
     private static final List<String> BANANA_SIZES = List.of("1 cup, mashed", "1 extra small (less than 6\" long)", "1 small (6\" to 6-7/8\" long)",
             "1 medium (7\" to 7-7/8\" long)", "1 large (8\" to 8-7/8\" long)", "1 extra large (9\" or longer)");
 
-    private static final List<Food> CATALOG = List.of(
+    /** Also the catalog of the agent eval (AgentEvaluation, K-1482). */
+    static final List<Food> CATALOG = List.of(
             food("fdc:171287", "Egg, whole, raw, fresh", List.of("Egg", "Yumurta", "tavuk yumurtası"), EGG_SIZES, "1 large"),
             food("fdc:172185", "Egg, white, raw, fresh", List.of(), List.of("1 large", "1 cup"), "1 large"),
             food("fdc:171265", "Milk, whole, 3.25% milkfat, with added vitamin D", List.of("Whole milk", "Süt", "tam yağlı süt", "inek sütü"),
@@ -65,7 +66,7 @@ class GenericFoodDraftTests {
             food("tr:pirinc-pilavi", "Pirinç pilavı", List.of("rice pilaf", "sade pilav"), List.of("1 plate (160 g)"), null),
             food("tr:sehriyeli-pilav", "Şehriyeli pilav", List.of("rice pilaf with vermicelli"), List.of("1 plate (160 g)"), null));
 
-    private static String fold(String text) {
+    static String fold(String text) {
         return Normalizer.normalize(text, Normalizer.Form.NFC).replace('ı', 'i').replace('İ', 'i').replace('ş', 's').replace('ğ', 'g').replace('ç', 'c')
                 .replace('ö', 'o').replace('ü', 'u').toLowerCase(Locale.ROOT);
     }

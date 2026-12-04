@@ -87,6 +87,7 @@ class Explanation {
     private final ReplyValidator validator;
     private final Signals health = Signals.health();
     private final Signals injection = Signals.injection();
+    private final Signals cards = Signals.cards();
     private final String instructions;
 
     Explanation(CallReader calls, Quota quota, Entitlements entitlements, Clock clock, CoachModel model, CoachSpend spend, CoachConversation conversation,
@@ -209,7 +210,13 @@ class Explanation {
         if (!logged.isEmpty()) {
             return Optional.of(new Answer(Mode.MODEL, recorded.get(), null, null, null, told, logged));
         }
-        if (valid.isEmpty()) {
+        // What the tools drafted goes with the shown words only, as far as the topic lets it (ADR-277 #7, U2: on a pushback, data entry
+        // only; for a doctor or something else, none); an introductory question is offered no draft tool (#2) and so has none.
+        List<CoachDraft> drafts = valid.isEmpty() || onTrial ? List.of() : valid.get().topic().drafts(outcome.drafts());
+        // K-1482 live (ADR-277 Ek 8): words that name a card ("ready to save below") with no draft going with them name a card that is not
+        // there: not shown, as a reply the validator turned down.
+        boolean namesAMissingCard = drafts.isEmpty() && valid.map(ReplyValidator.Valid::reply).filter(words -> !cards.found(words).isEmpty()).isPresent();
+        if (valid.isEmpty() || namesAMissingCard) {
             // No answer within the steps or the time, a tool not offered (ADR-277 #5), or the validator turned the reply down (ADR-096 #3):
             // the person sees the engine's words, so an introductory question is not spent. The day's use is: the model was asked and
             // cost, and the day's limit is what keeps replies the person could make the validator refuse from being free without end
@@ -223,9 +230,6 @@ class Explanation {
             }
             return Optional.of(new Answer(Mode.DETERMINISTIC, null, null, null, CALL_WORDS, told));
         }
-        // What the tools drafted goes with the shown words only, as far as the topic lets it (ADR-277 #7, U2: on a pushback, data entry
-        // only; for a doctor or something else, none); an introductory question is offered no draft tool (#2) and so has none.
-        List<CoachDraft> drafts = onTrial ? List.of() : valid.get().topic().drafts(outcome.drafts());
         return Optional.of(new Answer(Mode.MODEL, valid.get().topic(), valid.get().rule(), valid.get().reply(), null, told, drafts));
     }
 

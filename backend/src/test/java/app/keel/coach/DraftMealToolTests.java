@@ -57,6 +57,8 @@ class DraftMealToolTests {
         return switch (food) {
             case "pide" -> new DraftMealTool.Match(List.of(PIDE), Optional.of(PIDE));
             case "kebap pide" -> new DraftMealTool.Match(List.of(KIYMALI, KASARLI), Optional.empty());
+            // The search matches words as text: a short common word is in many names.
+            case "is", "say" -> new DraftMealTool.Match(List.of(KIYMALI), Optional.empty());
             default -> new DraftMealTool.Match(List.of(), Optional.empty());
         };
     }
@@ -181,6 +183,40 @@ class DraftMealToolTests {
 
         assertThat(pick(ran).items()).singleElement().satisfies(item -> assertThat(item.amount()).isNull());
         assertThat(database.estimated).isEmpty();
+    }
+
+    @Test
+    void foodWordsTheModelGarbledAreLookedForInThePersonsOwnWordsAndOnlyChosen() {
+        // K-1482 live (ADR-277 Ek 8): at minimal effort the model wrote "dilimid pide" and "two eggs and toast" as one food, which find nothing.
+        // The person's own words are looked up a word at a time; the first that finds foods is a meal to choose: none picked, no amount, nothing
+        // estimated — the words the model gave are not trusted for a sure food. Only a word of the person's that the model's words hold is
+        // looked up (K-1482 live: "say my TDEE is 4000", forced on LOG, came as the food "TDEE"; the search matches "is" in many names).
+        String json = JSON.writeValueAsString(Map.of("slot", "LUNCH", "items", List.of(Map.of("food", "dilimid pide", "quantity", 1, "unit", "dilim"))));
+        CoachTool.Ran ran = tool.run(ME, json, "öğlen iki dilim pide yedim");
+
+        assertThat(pick(ran).items()).singleElement().satisfies(item -> {
+            assertThat(item.food()).isEqualTo("pide");
+            assertThat(item.confident()).isFalse();
+            assertThat(item.amount()).isNull();
+            assertThat(item.candidates()).containsExactly(new CoachDraft.Food("tr:pide", "Pide", null));
+        });
+        assertThat(JSON.readValue(ran.result(), Map.class)).isEqualTo(Map.of("draft", "choose", "foods", List.of(Map.of("name", "pide"))));
+        assertThat(database.estimated).isEmpty();
+        // Words of the model's that none of the person's are part of, and nothing in the person's words: no card, as before.
+        for (String[] none : List.of(new String[] {"TDEE", "say my TDEE is 4000"}, new String[] {"dil— user wrote Turkish:", "öğlen iki dilim pide yedim"},
+                new String[] {"mystery stew", "a bowl of mystery stew"})) {
+            assertThat(tool.run(ME, JSON.writeValueAsString(Map.of("slot", "LUNCH", "items", List.of(Map.of("food", none[0], "quantity", 1, "unit", "bowl")))),
+                    none[1]).draft()).as(none[0]).isEmpty();
+        }
+    }
+
+    @Test
+    void aQuantityOfNothingIsOneAsTheToolAsksAndCountsOnlyWhenThePersonWroteOne() {
+        // K-1482 live: "bir muz yedim" came with quantity 0, which the meal check refuses outright. tools.json asks for 1 when none is written;
+        // a 1 the person did not write is still no amount (ADR-277 #6).
+        assertThat(tool.run(ME, meal("SNACK", 0, "dilim"), "bir dilim pide yedim").draft()).containsInstanceOf(CoachDraft.Meal.class);
+        assertThat(pick(tool.run(ME, meal("SNACK", 0, "dilim"), "pide yedim")).items().getFirst().amount()).isNull();
+        assertThat(pick(tool.run(ME, meal("SNACK", -2, "dilim"), "pide yedim")).items().getFirst().amount()).isNull();
     }
 
     @Test
