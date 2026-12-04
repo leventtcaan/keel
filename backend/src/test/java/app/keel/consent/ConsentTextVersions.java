@@ -9,7 +9,7 @@ public final class ConsentTextVersions {
 
     public static final String HEALTH_DATA = "8";
     public static final String APPLE_HEALTH = "2";
-    public static final String THIRD_PARTY_AI = "2-draft";
+    public static final String THIRD_PARTY_AI = "3-draft";
 
     private ConsentTextVersions() {
     }
