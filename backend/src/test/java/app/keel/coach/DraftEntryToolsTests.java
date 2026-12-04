@@ -112,6 +112,16 @@ class DraftEntryToolsTests {
         assertThat(ran.result()).isEqualTo("{\"draft\":\"none\"}");
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"{\"minutes\":99999999999,\"cardioKind\":\"OTHER\"}", "{\"minutes\":-30,\"cardioKind\":\"OTHER\"}",
+        "{\"minutes\":2147483648,\"cardioKind\":\"OTHER\"}"})
+    void minutesOutOfRangeFromTheModelAreNoDraftAndNoFailure(String arguments) {
+        // Security review (K-1481): a number past an int's range is not wrapped into one that looks written.
+        assertThat(cardio.run(ME, arguments, "30 dk koştum, 2147483648 dk").draft()).isEmpty();
+        assertThat(weighIn.run(ME, "{\"weight\":1e400}", "1e400 kg").draft()).isEmpty();
+        assertThat(memory.run(ME, text("x".repeat(5000)), "remember " + "x".repeat(5000)).draft()).as("past CoachMemory's length").isEmpty();
+    }
+
     @Test
     void aPieceOfThePersonsOwnSentenceIsAMemoryAsCoachMemoryKeepsIt() {
         CoachTool.Ran ran = memory.run(ME, text("I train fasted."), "remember I train fasted");

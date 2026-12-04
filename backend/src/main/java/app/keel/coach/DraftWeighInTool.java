@@ -50,8 +50,7 @@ class DraftWeighInTool implements CoachTool {
 
     @Override
     public Ran run(AccountId account, String arguments, String said) {
-        Optional<BigDecimal> weight = CoachTool.exactly(arguments, Set.of("weight")).map(json -> json.get("weight")).filter(JsonNode::isNumber)
-                .map(JsonNode::decimalValue).filter(value -> value.signum() > 0 && value.stripTrailingZeros().scale() <= STORED_DECIMALS)
+        Optional<BigDecimal> weight = CoachTool.exactly(arguments, Set.of("weight")).flatMap(json -> CoachTool.decimal(json.get("weight"))).filter(value -> value.signum() > 0 && value.stripTrailingZeros().scale() <= STORED_DECIMALS)
                 .filter(value -> words.isWritten(value, said)).filter(value -> withItsUnit(value, said));
         if (weight.isEmpty()) {
             return new Ran(NONE, Optional.empty());

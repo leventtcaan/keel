@@ -58,10 +58,9 @@ class DraftCardioTool implements CoachTool {
     @Override
     public Ran run(AccountId account, String arguments, String said) {
         Optional<JsonNode> read = CoachTool.exactly(arguments, Set.of("minutes", "cardioKind"))
-                .filter(json -> json.get("minutes").isIntegralNumber() && json.get("cardioKind").isString())
+                .filter(json -> json.get("cardioKind").isString())
                 .filter(json -> KINDS.contains(json.get("cardioKind").asString()) || NO_KIND.equals(json.get("cardioKind").asString()));
-        Optional<Integer> minutes = read.map(json -> json.get("minutes").asInt()).filter(value -> value >= 1 && value <= MAX_MINUTES)
-                .filter(value -> words.minutes(said).stream().anyMatch(written -> written.compareTo(BigDecimal.valueOf(value)) == 0));
+        Optional<Integer> minutes = read.flatMap(json -> CoachTool.whole(json.get("minutes"), 1, MAX_MINUTES)).filter(value -> words.minutes(said).stream().anyMatch(written -> written.compareTo(BigDecimal.valueOf(value)) == 0));
         if (minutes.isEmpty()) {
             return new Ran(NONE, Optional.empty());
         }

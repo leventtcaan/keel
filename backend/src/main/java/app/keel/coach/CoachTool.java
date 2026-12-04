@@ -37,6 +37,21 @@ interface CoachTool {
         }
     }
 
+    /**
+     * A whole number the model gave, within {@code min} and {@code max}; none otherwise — never wrapped or cut into a number it did not give
+     * (K-1481 security review: a count past an int's range).
+     */
+    static java.util.Optional<Integer> whole(tools.jackson.databind.JsonNode node, int min, int max) {
+        return node != null && node.isIntegralNumber() && node.canConvertToInt() && node.asInt() >= min && node.asInt() <= max
+                ? java.util.Optional.of(node.asInt()) : java.util.Optional.empty();
+    }
+
+    /** A finite number the model gave, exactly as written; none for anything else (an overflowing 1e400 reads as infinity). */
+    static java.util.Optional<java.math.BigDecimal> decimal(tools.jackson.databind.JsonNode node) {
+        return node != null && node.isNumber() && (!node.isFloatingPointNumber() || node.isBigDecimal() || Double.isFinite(node.asDouble()))
+                ? java.util.Optional.of(node.decimalValue()) : java.util.Optional.empty();
+    }
+
     /** A text argument the model gave, stripped; none when the arguments are not JSON, lack it or it is blank. */
     static java.util.Optional<String> text(String arguments, String field) {
         try {
