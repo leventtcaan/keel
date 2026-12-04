@@ -8783,7 +8783,7 @@ tasks:
     module: nutrition
     type: fix
     size: S
-    status: in_progress
+    status: done
     depends_on: [K-1287, K-1326]
     why: "ADR-277 Ek 6 bulgusu: names.json'da 'Pirinç'/'White rice', 'Makarna', 'Mercimek' USDA'nın çiğ (kuru) satırlarının adı; 'pirinç' ya da '200 g pilav' yazan pişmişi kasteder, çiğe eşlemek ağırlıkça ~3 kat kalori. Çiğ pirinç ve kuru baklagilin su bardağı ölçüsü de yok (yalnız pişmişin var)"
     acceptance:

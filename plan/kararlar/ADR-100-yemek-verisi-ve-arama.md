@@ -257,3 +257,18 @@ Yeni tablo `nutrition.food_name` (K-1287, göç). Önce/sonra sonuçları bu ADR
   iki aday aynı derecede olduğundan yine seçimdir (Ek 5 kuralı). "bir kase pilav" üç pilavdan seçimdir (Ek 6); hepsi pişmiş yemek.
 - **Değerlendirme seti:** "pirinç", "bulgur", "makarna", "mercimek", "nohut", "fasulye", "rice", "brown rice", "pasta", "lentils", "chickpeas"
   vakalarında çiğ/kuru satır artık yanlış (sıkılaşma, gevşeme yok); üç yeni vaka çiği ister ("çiğ pirinç", "kuru makarna", "raw rice").
+- **Ölçüldü (#1190, dağıtım fae98c18; `food_import` NAMES 169 / atlanan 0; `./gradlew foodSearchEval`, üretim tablosu, salt okuma):**
+
+| set | isabet@1 | isabet@3 | ilk sonuç Türkçe adlı | ilk sonuç genel gıda |
+|---|---|---|---|---|
+| tr önce (eski set, 100) | 99 | 99 | 98 | 85 |
+| tr önce (yeni set, 102) | 99 | 99 | 98 | 85 |
+| tr sonra (102) | **101** | **101** | **100** | 87 |
+| en önce (eski set, 52) | 51 | 51 | — | 45 |
+| en önce (yeni set, 53) | 52 | 52 | — | 45 |
+| en sonra (53) | 52 | 52 | — | 46 |
+
+  İlk sonucu değişen yalnız amaçlanan 15 vaka: pirinç, bulgur, makarna, mercimek, nohut, fasulye, rice, brown rice, pasta, lentils, chickpeas, porridge
+  çiğ satırdan pişmişe (ör. "pirinç": `fdc:168877` → `fdc:168878` "Pirinç (pişmiş)"); "çiğ pirinç", "kuru makarna", "raw rice" çiğe. Kalan kaçaklar
+  öncekiyle aynı (şalgam, crisps; börek Türkçe adlı değil). Önce/sonra yeni sette ölçüldü: önce, çiğ satır henüz "(çiğ)" adını taşımadığı için tablo
+  hatayı saymıyordu; ilk kimlik dökümü gösteriyordu (11 vakanın hepsinde ilk sonuç çiğ satırdı).
