@@ -240,7 +240,8 @@ describe('days on no weekday ("any day"): each is started from its own row', () 
     mockData = floating();
     mockRecords = finished('x1');
     await show();
-    await screen.findByText('Push day');
+    // Its row, and the finished session in "Done this week" (K-1488): the name is on the screen twice.
+    await screen.findAllByText('Push day');
     expect(screen.queryByLabelText(t('train.startDay', { day: 'Push day' }))).toBeNull();
     expect(screen.getByLabelText(t('train.doneTag'))).toBeTruthy();
     expect(screen.getByLabelText(t('train.startDay', { day: 'Pull day' }))).toBeTruthy();
