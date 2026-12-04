@@ -89,6 +89,9 @@ let mockWorkout: () => unknown = () => ({ data: OPEN_ELSEWHERE, response: { stat
 let mockDelete: () => unknown = () => ({ response: { status: 204, ok: true } });
 const mockAdopt = jest.fn(async (_workout: Schemas['Workout']) => {});
 const mockWorkoutCalls = jest.fn();
+// The workouts of this week and the last (K-1488), as the server lists them; none by default.
+const mockRecent = jest.fn((_from: string, _to: string): unknown => ({ read: { state: 'ready', value: [] }, kept: false }));
+let mockCoachOn = false;
 const mockServices = {
   adoptWorkout: (workout: Schemas['Workout']) => mockAdopt(workout),
   api: {
@@ -102,6 +105,8 @@ const mockServices = {
         return mockWorkout();
       }
       if (path === '/v1/decisions/current' && mockDecision !== null) return { data: mockDecision, response: { status: 200 } };
+      // The coach's model on (K-1282): the AI offer answers.
+      if (path === '/v1/consents/ai-offer' && mockCoachOn) return { data: { provider: 'OpenAI' }, response: { status: 200 } };
       // The user's check-in day: the day "reads what happened" after a skip (user test 10 Oct).
       if (path === '/v1/profile' && mockCheckInDay !== null) return { data: { schedule: { checkInDay: mockCheckInDay } }, response: { status: 200 } };
       return { response: { status: 404 } };
@@ -115,7 +120,7 @@ const mockServices = {
       return mockApplyStatus === 200 ? { data: mockDecision, response: { status: 200 } } : { error: { code: 'X' }, response: { status: mockApplyStatus } };
     },
   },
-  training: { read: mockRead, own: async () => mockOwn },
+  training: { read: mockRead, own: async () => mockOwn, recent: async (_api: unknown, from: string, to: string) => mockRecent(from, to) },
   state: { current: async () => mockDeclared },
   workoutRecords: async () => mockRecords,
   queue: { record: (outbound: Outbound) => mockRecord(outbound) },
@@ -157,6 +162,8 @@ beforeEach(() => {
   mockApplyStatus = 200;
   mockWorkout = () => ({ data: OPEN_ELSEWHERE, response: { status: 200 } });
   mockDelete = () => ({ response: { status: 204, ok: true } });
+  mockRecent.mockImplementation(() => ({ read: { state: 'ready', value: [] }, kept: false }));
+  mockCoachOn = false;
 });
 
 const DECISION = {
@@ -1462,5 +1469,102 @@ describe('Add a day and the rest note (ADR-090 #3, Ek 1)', () => {
     await show();
     expect(await screen.findByText(t('train.restNote'))).toBeTruthy();
     expect(t('train.restNote')).toBe('A rest day helps you grow faster.');
+  });
+});
+
+// Levent, real use (K-1488): "After I tap End workout I can't see how long the session took or what I logged."
+describe('the sessions done this week and the last (K-1488): when, how long, what was logged; a tap opens it', () => {
+  const done = (clientId: string, startedAt: Date, minutes: number, extra: Partial<Schemas['Workout']> = {}): Schemas['Workout'] => ({
+    id: `srv-${clientId}`,
+    clientId,
+    startedAt: startedAt.toISOString(),
+    endedAt: new Date(startedAt.getTime() + minutes * 60_000).toISOString(),
+    pausedSeconds: 0,
+    programDayId: 'a',
+    sets: [
+      { id: `${clientId}-1`, clientId: `${clientId}-1`, exerciseId: 'bench_press', setType: 'WARM_UP', loadKg: 40, reps: 8, side: 'BOTH' },
+      { id: `${clientId}-2`, clientId: `${clientId}-2`, exerciseId: 'bench_press', setType: 'WORKING', loadKg: 60, reps: 8, rir: 2, side: 'BOTH' },
+      { id: `${clientId}-3`, clientId: `${clientId}-3`, exerciseId: 'dip', setType: 'WORKING', loadKg: 0, reps: 10, side: 'BOTH' },
+    ],
+    ...extra,
+  });
+  const record = (seq: number, clientId: string, kind: string, parentClientId: string | null, body: unknown): LocalRecord => ({
+    seq,
+    clientId,
+    kind,
+    parentClientId,
+    body,
+    state: 'PENDING',
+    serverId: null,
+    serverBody: null,
+    errorCode: null,
+  });
+
+  test('asked from last Monday week to today; this week newest first, then last week, each row its name, start, active time and work sets', async () => {
+    mockRecent.mockImplementation(() => ({
+      read: {
+        state: 'ready',
+        value: [
+          done('last', new Date(2026, 8, 24, 18, 0), 45, { programDayId: 'gone' }),
+          done('mon', new Date(2026, 8, 28, 7, 30), 50, { pausedSeconds: 300 }),
+          done('tue', new Date(2026, 8, 29, 7, 0), 52),
+        ],
+      },
+      kept: false,
+    }));
+    await show();
+    expect(await screen.findByRole('header', { name: t('doneSessions.thisWeek') })).toBeOnTheScreen();
+    expect(mockRecent).toHaveBeenCalledWith('2026-09-21', '2026-09-29');
+    expect(screen.getAllByTestId(/^done-/).map((row) => row.props.testID)).toEqual(['done-tue', 'done-mon', 'done-last']);
+    expect(screen.getByRole('header', { name: t('doneSessions.lastWeek') })).toBeOnTheScreen();
+    const monday = within(screen.getByTestId('done-mon'));
+    // 50 minutes long, 5 of them paused: 45 active.
+    expect(monday.getByText(/· 45 min · 2 sets$/)).toBeOnTheScreen();
+    expect(monday.getByText(t('programDays.upper_a.name'))).toBeOnTheScreen();
+    // A day the program no longer has: "Workout".
+    expect(within(screen.getByTestId('done-last')).getByText(t('doneSessions.workout'))).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId('done-mon'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/session-summary', params: { workout: 'mon' } });
+  });
+
+  test('a session just finished on the phone, not sent yet, is listed at once', async () => {
+    const started = new Date(2026, 8, 29, 7, 0);
+    mockRecords = [
+      record(1, 'w-new', 'workout', null, { clientId: 'w-new', startedAt: started.toISOString(), programDayId: 'a' }),
+      record(2, 's-new', 'set', 'w-new', { clientId: 's-new', exerciseId: 'bench_press', setType: 'WORKING', loadKg: 60, reps: 8 }),
+      record(3, 'f-new', 'finish', 'w-new', { endedAt: new Date(started.getTime() + 40 * 60_000).toISOString() }),
+    ];
+    await show();
+    expect(await screen.findByTestId('done-w-new')).toBeOnTheScreen();
+    expect(within(screen.getByTestId('done-w-new')).getByText(/· 40 min · 1 set$/)).toBeOnTheScreen();
+  });
+
+  test('nothing done: no section, no empty words (U7)', async () => {
+    await show();
+    await screen.findByLabelText(t('editProgram.editLabel'));
+    expect(screen.queryByText(t('doneSessions.thisWeek'))).toBeNull();
+    expect(screen.queryByText(t('doneSessions.lastWeek'))).toBeNull();
+  });
+
+  test('offline: the copy kept on the phone, saying so', async () => {
+    mockRecent.mockImplementation(() => ({ read: { state: 'ready', value: [done('tue', new Date(2026, 8, 29, 7, 0), 52)] }, kept: true }));
+    await show();
+    expect(await screen.findByTestId('done-tue')).toBeOnTheScreen();
+    expect(screen.getByText(t('doneSessions.kept'))).toBeOnTheScreen();
+  });
+});
+
+describe('the coach on Train (K-1488, ADR-277: it prepares sets, cardio and swaps)', () => {
+  test("the coach's model on: its row", async () => {
+    mockCoachOn = true;
+    await show();
+    expect(await screen.findByTestId('coach-row')).toBeOnTheScreen();
+  });
+
+  test('the model off (production until switched on): no row', async () => {
+    await show();
+    await screen.findByLabelText(t('editProgram.editLabel'));
+    await act(async () => {});
+    expect(screen.queryByTestId('coach-row')).toBeNull();
   });
 });

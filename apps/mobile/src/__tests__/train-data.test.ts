@@ -443,3 +443,33 @@ describe('the program handed on, for the reminders (ADR-037 › 51b)', () => {
     expect(heard).toEqual([]);
   });
 });
+
+describe('the sessions of this week and the last (K-1488): the server list, kept on the phone for offline', () => {
+  const WORKOUTS = [{ id: 'w1', clientId: 'c1', startedAt: '2026-09-29T07:00:00Z', endedAt: '2026-09-29T08:00:00Z', pausedSeconds: 0, sets: [] }];
+  const listing = api((path) => (path === '/v1/workouts' ? json(WORKOUTS) : json({ code: 'X' }, 500)));
+
+  test('asked for the range, the answer kept; offline the copy, saying so', async () => {
+    const asked: string[] = [];
+    const withQuery = createApiClient({
+      baseUrl: BASE,
+      accessToken: async () => 'tok',
+      fetch: async (request: Request) => {
+        asked.push(new URL(request.url).search);
+        return json(WORKOUTS);
+      },
+    });
+    const cache = createTrainingCache(memoryKv());
+    expect(await cache.recent(withQuery, '2026-09-21', '2026-10-01')).toEqual({ read: { state: 'ready', value: WORKOUTS }, kept: false });
+    expect(asked).toEqual(['?from=2026-09-21&to=2026-10-01']);
+    expect(await cache.recent(api(() => 'offline'), '2026-09-21', '2026-10-01')).toEqual({ read: { state: 'ready', value: WORKOUTS }, kept: true });
+  });
+
+  test('signing out forgets them', async () => {
+    const kv = memoryKv();
+    const cache = createTrainingCache(kv);
+    await cache.recent(listing, '2026-09-21', '2026-10-01');
+    await cache.forget();
+    expect(kv.map.size).toBe(0);
+    expect((await cache.recent(api(() => 'offline'), '2026-09-21', '2026-10-01')).read.state).toBe('failed');
+  });
+});
