@@ -13,8 +13,8 @@ import java.util.Optional;
  * A move the person named, found among the catalog's (K-1481: draft_sets, draft_swap). A move's id is its English name ("bench_press",
  * "leg_press"); the model gives the person's words in English ("bench", "leg press", "squats"). A move holds the words when every word is
  * one of its id's, a plural "s" aside; it is named by them when its id is those words and nothing more. The move is sure when it is the
- * only one holding the words among today's planned moves, else the only one so named among them, else among all the moves, else the only
- * one holding them; otherwise the person chooses (the moves found, today's first, the named ones next, the plainest next).
+ * one so named, else the only one holding the words among today's planned moves, else the only one holding them at all; otherwise the
+ * person chooses (the moves found, today's first, the named ones next, the plainest next).
  */
 final class MoveNames {
 
@@ -39,9 +39,8 @@ final class MoveNames {
         }
         List<String> holding = ids.stream().distinct().filter(id -> holds(id, said)).sorted(Comparator.<String, Boolean>comparing(id -> !today.contains(id))
                 .thenComparing(id -> !named(id, said)).thenComparing(id -> tokens(id).size()).thenComparing(Comparator.naturalOrder())).toList();
-        List<String> planned = holding.stream().filter(today::contains).toList();
-        return new Found(holding, only(planned).or(() -> planned.isEmpty() ? only(named(holding, said)).or(() -> only(holding))
-                : only(named(planned, said))));
+        // Named exactly first: "deadlift" is the deadlift even on a day with a Romanian deadlift planned; then today's ("bench" on a bench day).
+        return new Found(holding, only(named(holding, said)).or(() -> only(holding.stream().filter(today::contains).toList())).or(() -> only(holding)));
     }
 
     private static List<String> named(List<String> ids, List<String> said) {

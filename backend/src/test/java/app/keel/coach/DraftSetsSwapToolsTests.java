@@ -87,6 +87,11 @@ class DraftSetsSwapToolsTests {
         // "bench" holds seven moves; today's incline bench is the only planned one, so it is sure.
         assertThat(pick.draft()).hasValueSatisfying(draft -> assertThat(((CoachDraft.Sets) draft).exerciseId()).isEqualTo("incline_bench_press"));
 
+        // A move named exactly is that move, whatever is planned: "squat" is the squat on a front squat day.
+        today = List.of("front_squat");
+        assertThat(sets.run(ME, lifted("squat", 100, 5, 1), "squat 100 kg 5 tekrar").draft())
+                .hasValueSatisfying(draft -> assertThat(((CoachDraft.Sets) draft).exerciseId()).isEqualTo("squat"));
+
         today = List.of("leg_curl");
         CoachTool.Ran choose = sets.run(ME, lifted("bench", 80, 8, 3), "bench 80x8 3 set");
         assertThat(choose.draft()).hasValueSatisfying(draft -> assertThat(draft).isInstanceOfSatisfying(CoachDraft.SetsPick.class, picked -> {
@@ -123,6 +128,29 @@ class DraftSetsSwapToolsTests {
     void argumentsOutOfTheSchemaAreNoDraft(String arguments) {
         assertThat(sets.run(ME, arguments, "squat 100 kg 5 tekrar").draft()).isEmpty();
         assertThat(swap.run(ME, arguments, "bugün squat yerine leg press yapayım").draft()).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "{\"exercise\":\"bench press\",\"lines\":[{\"load\":80,\"reps\":8,\"sets\":2147483647}]}",
+        "{\"exercise\":\"bench press\",\"lines\":[{\"load\":80,\"reps\":8,\"sets\":2147483647},{\"load\":80,\"reps\":8,\"sets\":2147483647}]}",
+        "{\"exercise\":\"bench press\",\"lines\":[{\"load\":80,\"reps\":8,\"sets\":-3}]}",
+        "{\"exercise\":\"bench press\",\"lines\":[{\"load\":80,\"reps\":8,\"sets\":99999999999}]}",
+        "{\"exercise\":\"bench press\",\"lines\":[{\"load\":80,\"reps\":99999999999,\"sets\":3}]}",
+        "{\"exercise\":\"bench press\",\"lines\":[{\"load\":1e400,\"reps\":8,\"sets\":3}]}",
+    })
+    void aCountOutOfRangeFromTheModelIsNoDraftAndNoFailure(String arguments) {
+        // Security review (K-1481): the model's counts are checked one by one before any set is made, never summed past their range.
+        CoachTool.Ran ran = sets.run(ME, arguments, "bench 80x8 3 set 2147483647");
+        assertThat(ran.draft()).isEmpty();
+        assertThat(ran.result()).isEqualTo("{\"draft\":\"none\"}");
+    }
+
+    @Test
+    void moreLinesThanSetsAllowedIsNoDraft() {
+        List<Map<String, Object>> lines = java.util.Collections.nCopies(21, Map.of("load", 80, "reps", 8, "sets", 1));
+        String arguments = JSON.writeValueAsString(Map.of("exercise", "bench press", "lines", lines));
+        assertThat(sets.run(ME, arguments, "bench 80x8").draft()).isEmpty();
     }
 
     @Test

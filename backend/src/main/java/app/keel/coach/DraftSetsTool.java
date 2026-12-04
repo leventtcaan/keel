@@ -84,7 +84,8 @@ class DraftSetsTool implements CoachTool {
         Optional<JsonNode> read = CoachTool.exactly(arguments, FIELDS).filter(json -> json.get("exercise").isString() && json.get("lines").isArray()
                 && !json.get("lines").isEmpty());
         Optional<List<Line>> lines = read.flatMap(json -> lines(json.get("lines")));
-        if (lines.isEmpty() || lines.get().stream().mapToInt(Line::sets).sum() > MAX_SETS) {
+        // Each line's count is checked already (1 to MAX_SETS, at most MAX_SETS lines): the sum cannot pass a long, and is checked before any set is made.
+        if (lines.isEmpty() || lines.get().stream().mapToLong(Line::sets).sum() > MAX_SETS) {
             return new Ran(NONE, Optional.empty());
         }
         MoveNames.Found found = MoveNames.find(read.get().get("exercise").asString(), catalog.get(), today.apply(account));
@@ -115,21 +116,27 @@ class DraftSetsTool implements CoachTool {
         return new Ran(JSON.writeValueAsString(told), Optional.of(new CoachDraft.SetsPick(read.get().get("exercise").asString().strip(), choices, WORKING, sets)));
     }
 
-    /** The lines when each is exactly a load (0 to the most a set may carry, its decimals), reps and sets of one or more; none otherwise. */
+    /**
+     * The lines when there are at most as many as sets allowed and each is exactly a load (0 to the most a set may carry, its decimals), reps
+     * (1 to the most) and sets (1 to the most); none otherwise.
+     */
     private static Optional<List<Line>> lines(JsonNode lines) {
+        if (lines.size() > MAX_SETS) {
+            return Optional.empty();
+        }
         List<Line> read = new ArrayList<>();
         for (JsonNode line : lines) {
-            if (!line.isObject() || !Set.copyOf(line.propertyNames()).equals(LINE) || !line.get("load").isNumber() || !line.get("reps").isIntegralNumber()
-                    || !line.get("sets").isIntegralNumber()) {
+            if (!line.isObject() || !Set.copyOf(line.propertyNames()).equals(LINE)) {
                 return Optional.empty();
             }
-            BigDecimal load = line.get("load").decimalValue();
-            int reps = line.get("reps").asInt();
-            int sets = line.get("sets").asInt();
-            if (load.signum() < 0 || load.compareTo(MAX_LOAD) > 0 || load.stripTrailingZeros().scale() > LOAD_DECIMALS || reps < 1 || reps > MAX_REPS || sets < 1) {
+            Optional<BigDecimal> load = CoachTool.decimal(line.get("load"))
+                    .filter(value -> value.signum() >= 0 && value.compareTo(MAX_LOAD) <= 0 && value.stripTrailingZeros().scale() <= LOAD_DECIMALS);
+            Optional<Integer> reps = CoachTool.whole(line.get("reps"), 1, MAX_REPS);
+            Optional<Integer> sets = CoachTool.whole(line.get("sets"), 1, MAX_SETS);
+            if (load.isEmpty() || reps.isEmpty() || sets.isEmpty()) {
                 return Optional.empty();
             }
-            read.add(new Line(load, reps, sets));
+            read.add(new Line(load.get(), reps.get(), sets.get()));
         }
         return Optional.of(read);
     }
