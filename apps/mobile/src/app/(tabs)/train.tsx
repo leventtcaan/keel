@@ -8,6 +8,7 @@ import { Text } from '@/components/Text';
 import type { components } from '@/api/schema';
 
 import { Button } from '@/components/Button';
+import { useCoachOffered } from '@/coach/useCoachOffered';
 import { ProblemText, announce, useProblem } from '@/components/ProblemText';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
@@ -15,12 +16,15 @@ import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import type { LocalRecord } from '@/sync/store';
+import { CoachRow } from '@/today/CoachRow';
 import { load, readCall } from '@/today/today';
 import { useReadOnFocus } from '@/today/useReadOnFocus';
 import { AnyDayRows } from '@/train/AnyDayRows';
 import { BuildProgramPrompt } from '@/train/BuildProgramPrompt';
 import { CallRow } from '@/train/CallRow';
 import { changeToday } from '@/train/changes';
+import { DoneSessions } from '@/train/DoneSessionList';
+import { type DoneSession, readDone, weeksOf } from '@/train/doneSessions';
 import { programNotes, restNote } from '@/train/program';
 import { TodayCard } from '@/train/TodayCard';
 import { movesOf } from '@/train/trainData';
@@ -41,28 +45,33 @@ export default function TrainScreen() {
   const units = useUnits();
   const { color } = useTheme();
   const { data, reload } = useReadOnFocus(
-    useCallback(async () => {
+    useCallback(async (day: string) => {
       // A state declared, as the phone last knew it (K-518): a busy week brings its least dose (K-528).
       // The user's own moves too: an own program names them by the user's words, never by their id (K-968).
       // This week's call too (a row above the card; K-970).
       // A workout under way or done: the phone's records first (sets and a finish may still be in the queue), then the
       // server's word (WeekSession.workout, K-995) — sessionState.
-      const [read, own, records, declared, decision] = await Promise.all([
+      // The sessions done this week and the last (K-1488): what was logged and how long it took. Unread, the list is not shown.
+      const [read, own, records, declared, decision, done] = await Promise.all([
         training.read(api),
         training.own(api),
         workoutRecords(),
         state.current().catch(() => null),
         load(() => api.GET('/v1/decisions/current')).then(readCall),
+        readDone({ api, training, workoutRecords }, day).catch(() => null),
       ]);
       // The user's check-in day, for a skipped session's line ("Sunday reads what happened"); read only when a session of
       // the week is skipped.
       const skipped = read.program.state === 'ready' && read.program.value.week?.some((s) => s.skipped === true) === true;
       const profile = skipped ? await load(() => api.GET('/v1/profile')) : null;
       const checkInDay = profile?.state === 'ready' ? profile.value.schedule.checkInDay : null;
-      return { ...read, own, records, declared, decision, checkInDay };
+      return { ...read, own, records, declared, decision, checkInDay, done, day };
     }, [api, training, workoutRecords, state]),
     { afterSaves: true },
   );
+  // The coach beside what the user looks at (ADR-092 Ek 2 #1): it prepares sets, cardio and swaps (ADR-277). Free text, so only
+  // while the server's model is on (K-1282), read once the tab's first read is on screen, as This week does.
+  const coachOffered = useCoachOffered(data !== null);
 
   // The row of the week opened in place (ADR-110 #1): closed again when the week is read again, so a day the program no
   // longer has (or one put back later) never opens by itself.
@@ -197,6 +206,17 @@ export default function TrainScreen() {
         {t('train.thisWeek')}
       </Text>
     );
+  // The sessions done (K-1488): this week's, then last week's; a tap opens what was logged and how long it took.
+  const done = data?.done === null || data?.done === undefined ? null : weeksOf(data.done.sessions, data.day);
+  const openDone = (session: DoneSession) => {
+    if (opening.current) return;
+    opening.current = true;
+    router.push({ pathname: '/session-summary', params: { workout: session.clientId } });
+  };
+  const doneKept =
+    done !== null && data?.done?.kept === true && done.thisWeek.length + done.lastWeek.length > 0 ? (
+      <Text style={[styles.small, { color: color.muted }]}>{t('doneSessions.kept')}</Text>
+    ) : null;
   const anyBlock =
     anyDays.length === 0 ? null : (
       <>
@@ -245,6 +265,7 @@ export default function TrainScreen() {
           )
         }
       />
+      {coachOffered && <CoachRow />}
       <View style={styles.week}>
         {weekHeading}
         {/* One card, a row per session (K-1053): the date on a badge, the session, its state; as the app's grouped lists. */}
@@ -268,6 +289,9 @@ export default function TrainScreen() {
         {anyBlock}
         {addDay}
       </View>
+      <DoneSessions title={t('doneSessions.thisWeek')} sessions={done?.thisWeek ?? []} program={program} onOpen={openDone} />
+      <DoneSessions title={t('doneSessions.lastWeek')} sessions={done?.lastWeek ?? []} program={program} onOpen={openDone} />
+      {doneKept}
     </Screen>
   );
 }

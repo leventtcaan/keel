@@ -6471,5 +6471,28 @@
   },
   "navigation": {
     "back": "Geri"
+  },
+  "doneSessions": {
+    "thisWeek": "Bu hafta yapılanlar",
+    "lastWeek": "Geçen hafta",
+    "workout": "Antrenman",
+    "when": "{day} {time}",
+    "row": "{when} · {minutes} dk · {sets}",
+    "sets": {
+      "one": "1 set",
+      "other": "{count} set"
+    },
+    "rowLabel": "{name}, {when}, {minutes} dakika, {sets}",
+    "kept": "Bu telefonda kayıtlı olan. Başka bir cihazda girilen bir antrenman eksik olabilir."
+  },
+  "doneSession": {
+    "time": "{start}-{end}",
+    "active": "{minutes} dk aktif",
+    "activeLabel": "{minutes} dakika aktif",
+    "paused": "{minutes} dk duraklatıldı, süreye sayılmadı",
+    "pausedLabel": "{minutes} dakika duraklatıldı, süreye sayılmadı",
+    "edit": "Setleri düzenle",
+    "editLater": "Bu antrenman sunucuya ulaşınca düzenleyebilirsin. Bu telefonda kayıtlı.",
+    "missing": "Bu antrenman bu telefonda yok."
   }
 }

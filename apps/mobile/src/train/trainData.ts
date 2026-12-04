@@ -49,6 +49,7 @@ const GYM = 'train.gym';
 const HISTORY = 'train.history';
 const OWN = 'train.own';
 const SETUP = 'train.setup';
+const RECENT = 'train.recent';
 
 /** The gym marked current, as weights to round to: "none" when no gym is in use (its kept copy goes). */
 function gymInUse(read: Loaded<Schemas['Gym'][]>): Loaded<GymWeights> {
@@ -177,6 +178,15 @@ export function createTrainingCache(kv: KeyValue, onProgram?: (program: Schemas[
       const copy = read.state === 'failed' ? all[exerciseId] : undefined;
       return copy === undefined ? { read, kept: false } : { read: { state: 'ready', value: copy }, kept: true };
     },
+    /**
+     * The workouts from `from` to `to` (K-1488: the sessions of this week and the last on the Train tab), kept for offline like the
+     * program; offline it answers from the copy, saying so. The copy is of the last range asked: the screen keeps the days it shows.
+     */
+    async recent(api: ApiClient, from: string, to: string): Promise<{ read: Loaded<Schemas['Workout'][]>; kept: boolean }> {
+      const startedIn = generation;
+      const read = await load(() => api.GET('/v1/workouts', { params: { query: { from, to } } }));
+      return withCopy(RECENT, read, startedIn);
+    },
     /** The user's own moves (K-416), kept for offline like the catalog; none when unread and nothing kept. */
     async own(api: ApiClient): Promise<Move[]> {
       const startedIn = generation;
@@ -237,7 +247,7 @@ export function createTrainingCache(kv: KeyValue, onProgram?: (program: Schemas[
     /** The kept copies belong to the account: they go at sign-out. */
     async forget(): Promise<void> {
       generation += 1;
-      await Promise.all([PROGRAM, EXERCISES, GYM, HISTORY, OWN, SETUP].map((key) => kv.removeItemAsync(key)));
+      await Promise.all([PROGRAM, EXERCISES, GYM, HISTORY, OWN, SETUP, RECENT].map((key) => kv.removeItemAsync(key)));
     },
   };
 }

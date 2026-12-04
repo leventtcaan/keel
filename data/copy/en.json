@@ -6190,5 +6190,28 @@
   },
   "navigation": {
     "back": "Back"
+  },
+  "doneSessions": {
+    "thisWeek": "Done this week",
+    "lastWeek": "Last week",
+    "workout": "Workout",
+    "when": "{day} {time}",
+    "row": "{when} · {minutes} min · {sets}",
+    "sets": {
+      "one": "1 set",
+      "other": "{count} sets"
+    },
+    "rowLabel": "{name}, {when}, {minutes} minutes, {sets}",
+    "kept": "Saved on this phone. It may miss a session logged on another device."
+  },
+  "doneSession": {
+    "time": "{start}-{end}",
+    "active": "{minutes} min active",
+    "activeLabel": "{minutes} minutes active",
+    "paused": "Paused {minutes} min, not counted in the time",
+    "pausedLabel": "Paused {minutes} minutes, not counted in the time",
+    "edit": "Edit sets",
+    "editLater": "You can edit this session once it reaches the server. It's saved on this phone.",
+    "missing": "This session isn't on this phone."
   }
 }

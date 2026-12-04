@@ -17,6 +17,7 @@
     "ownMove.equipments.BARBELL",
     "ownMove.equipments.DUMBBELL",
     "workoutEnd.sets.one",
+    "doneSessions.sets.one",
     "food.totals.protein",
     "food.budget.proteinUnit",
     "meal.quickAdd.protein",
