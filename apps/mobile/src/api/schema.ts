@@ -4680,7 +4680,7 @@ export interface components {
             drafts?: components["schemas"]["CoachDraft"][];
         };
         /** @description One draft of the coach's (ADR-277 #8): `kind` names which, `id` tells the drafts of one answer apart (not kept). */
-        CoachDraft: components["schemas"]["CoachMealDraft"] | components["schemas"]["CoachMealPickDraft"] | components["schemas"]["CoachWeighInDraft"] | components["schemas"]["CoachSetsDraft"] | components["schemas"]["CoachCardioDraft"] | components["schemas"]["CoachSwapDraft"] | components["schemas"]["CoachMemoryDraft"];
+        CoachDraft: components["schemas"]["CoachMealDraft"] | components["schemas"]["CoachMealPickDraft"] | components["schemas"]["CoachWeighInDraft"] | components["schemas"]["CoachSetsDraft"] | components["schemas"]["CoachSetsPickDraft"] | components["schemas"]["CoachCardioDraft"] | components["schemas"]["CoachSwapDraft"] | components["schemas"]["CoachMemoryDraft"];
         /**
          * @description A meal for POST /v1/meals (NewMeal with items). Every food is the database's, matched for sure; the energy and the protein
          *     are the database's estimate (U5: the record screen shows the middle, the range in the detail), never the model's.
@@ -4746,7 +4746,10 @@ export interface components {
             /** @enum {string} */
             unit?: "kg" | "lb";
         };
-        /** @description Sets of one move for today's workout (POST /v1/workouts/{id}/sets), in the unit the person wrote. */
+        /**
+         * @description Sets of one move for today's workout (POST /v1/workouts/{id}/sets; the phone opens or continues today's workout), each load and
+         *     reps the person wrote, in the unit they wrote (K-1481).
+         */
         CoachSetsDraft: {
             /**
              * @description discriminator enum property added by openapi-typescript
@@ -4757,13 +4760,36 @@ export interface components {
             id: string;
             exerciseId: string;
             setType: components["schemas"]["SetType"];
-            sets: {
-                load: number;
-                /** @enum {string} */
-                unit: "kg" | "lb";
-                reps: number;
-                rir?: number;
-            }[];
+            sets: components["schemas"]["CoachSetLine"][];
+        };
+        /**
+         * @description Sets whose move the person picks (K-1481): the numbers are theirs and checked, but their words hold more than one move of the
+         *     catalog ("bench"). `candidates` are the moves found, today's planned ones first; picked, it is a CoachSetsDraft of that move.
+         */
+        CoachSetsPickDraft: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "SETS_PICK";
+            /** Format: uuid */
+            id: string;
+            /** @description The move in the person's words. */
+            exercise: string;
+            candidates: string[];
+            setType: components["schemas"]["SetType"];
+            sets: components["schemas"]["CoachSetLine"][];
+        };
+        /**
+         * @description A set as the person wrote it: the load and the reps, and the unit when they wrote one (none: the phone reads the load in its own
+         *     units). A load of 0 is a bodyweight move's own (NewSet.loadKg).
+         */
+        CoachSetLine: {
+            load: number;
+            /** @enum {string} */
+            unit?: "kg" | "lb";
+            reps: number;
+            rir?: number;
         };
         /** @description A cardio session for POST /v1/cardio-sessions (MANUAL, no energy). */
         CoachCardioDraft: {
