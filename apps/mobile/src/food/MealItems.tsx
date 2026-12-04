@@ -66,6 +66,31 @@ export function MealItems({ edit, day, item: itemParam }: Props) {
   const [fromPhoto] = useState(() => fromCoach && handedFrom() === 'photo');
   useEffect(() => clearMeal(), []);
   const [known, setKnown] = useState<KnownFoods>(() => new Map());
+  // Foods handed with no amount (the coach's meal to choose, K-1484): read for their portions, the food's own measure picked and the
+  // amount left empty for the person — nothing guessed.
+  const [toChoose] = useState(() => [...new Set(items.filter((one) => one.quantity === '').map((one) => one.foodId))]);
+  useEffect(() => {
+    if (toChoose.length === 0) return;
+    let live = true;
+    void Promise.all(toChoose.map((id) => load(() => api.GET('/v1/foods/{id}', { params: { path: { id } } })).catch(() => null))).then((reads) => {
+      if (!live) return;
+      const foods = reads.flatMap((read) => (read !== null && read.state === 'ready' ? [read.value] : []));
+      setKnown((before) => new Map([...before, ...foods.map((food): [string, Schemas['Food']] => [food.id, food])]));
+      setItems((before) =>
+        before.map((one) => {
+          const food = foods.find((candidate) => candidate.id === one.foodId);
+          const portions = food?.portions ?? [];
+          if (one.quantity !== '' || portions.length === 0) return one;
+          const unit = food?.defaultAmount?.unit ?? one.unit;
+          const units = portions.map((portion) => portion.unit);
+          return { ...one, portions, unit, units: units.includes(unit) ? units : [unit, ...units] };
+        }),
+      );
+    });
+    return () => {
+      live = false;
+    };
+  }, [api, toChoose]);
   const [recipes, setRecipes] = useState<Schemas['Recipe'][] | null>(null);
   const [estimate, setEstimate] = useState<{ key: string; value: Schemas['FoodEstimate'] | null } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);

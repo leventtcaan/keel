@@ -70,7 +70,7 @@ const mockBack = jest.fn();
 jest.mock('expo-crypto', () => ({ randomUUID: () => jest.requireActual<typeof import('node:crypto')>('node:crypto').randomUUID() }));
 jest.mock('expo-router', () => ({ router: { back: () => mockBack(), push: jest.fn(), dismissTo: jest.fn() }, useLocalSearchParams: () => ({}) }));
 const mockServices = {
-  api: { POST: mockPOST, PUT: mockPUT, GET: jest.fn(async (_path: string, _init?: unknown) => ({ error: { code: 'NOT_FOUND', message: 'x' }, response: new Response(null, { status: 404 }) })), DELETE: jest.fn(async (_path: string, _init?: unknown) => ({ response: new Response(null, { status: 204 }) })) },
+  api: { POST: mockPOST, PUT: mockPUT, GET: jest.fn(async (_path: string, _init?: unknown): Promise<Answer> => ({ error: { code: 'NOT_FOUND', message: 'x' }, response: new Response(null, { status: 404 }) })), DELETE: jest.fn(async (_path: string, _init?: unknown) => ({ response: new Response(null, { status: 204 }) })) },
   queue: { record: mockRecord, drain: jest.fn(async () => {}) },
   mealRecords: async () => mockLocal,
   recentFoods: async () => [],
@@ -178,6 +178,23 @@ describe('a meal the coach read (K-509)', () => {
     await act(async () => fireEvent.press(screen.getByRole('button', { name: t('meal.item.unitSpoken', { name: RICE.name, unit: t('meal.item.grams') }) })));
     await amount(RICE, '150');
     expect(screen.getByRole('button', { name: t('meal.save') })).toBeEnabled();
+  });
+
+  test("a food the coach left to choose (K-1484): read for its portions, its own measure picked, the amount the person's, nothing estimated", async () => {
+    const portion = (unit: string, kind: Schemas['Portion']['kind'], grams: number): Schemas['Portion'] => ({ unit, label: unit, kind, grams, kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 });
+    const read: Schemas['Food'] = { ...RICE, portions: [portion('1 bowl', 'MEASURE', 158), portion('g', 'WEIGHT', 1)], defaultAmount: { quantity: 1, unit: '1 bowl' } };
+    mockServices.api.GET.mockImplementation(async (path: string) => (path === '/v1/foods/{id}' ? ok(read) : refused(404, 'NOT_FOUND')));
+    handOffMeal([{ foodId: RICE.id, name: RICE.name, quantity: null, unit: 'g' }]);
+    await show();
+    await openItem(RICE.name);
+
+    expect(mockServices.api.GET).toHaveBeenCalledWith('/v1/foods/{id}', { params: { path: { id: RICE.id } } });
+    expect(screen.getByLabelText(t('meal.item.amount', { name: RICE.name })).props.value).toBe('');
+    expect(estimates()).toHaveLength(0);
+    await amount(RICE, '2');
+    expect(estimates().at(-1)?.[1]).toEqual({ body: { items: [{ foodId: RICE.id, amount: { quantity: 2, unit: '1 bowl', certainty: 'ESTIMATED' } }] } });
+    expect(mockRecord).not.toHaveBeenCalled();
+    mockServices.api.GET.mockImplementation(async () => refused(404, 'NOT_FOUND'));
   });
 
   test('from a photo, the gram question says why: a photo shows the plate, not the weight (K-408)', async () => {
