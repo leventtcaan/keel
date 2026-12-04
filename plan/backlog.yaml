@@ -8767,7 +8767,7 @@ tasks:
     module: nutrition
     type: fix
     size: S
-    status: doing
+    status: done
     depends_on: [K-1484]
     why: "ADR-277 Ek 5 bulgusu: yumurta, süt, muz, elma, ekmek, yoğurt gibi genel yiyecekler yalnız yerelleştirilmiş adla bulunuyor; emin eşleşme İngilizce kayıtlı adı okuduğu için Türkçe cümle hep miktar seç kartına düşüyor (69 öğün cümlesinden 42'si MEAL_PICK)"
     acceptance:
