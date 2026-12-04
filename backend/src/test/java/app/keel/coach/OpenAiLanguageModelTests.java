@@ -127,6 +127,33 @@ class OpenAiLanguageModelTests {
     }
 
     @Test
+    void aStepCanForceOneToolOrNoneAndLeftAloneTheModelChooses() {
+        // K-1484 (ADR-277 Ek 5): tool_choice as the Chat Completions reference has it (developers.openai.com, 4 Dec 2026) —
+        // {"type":"function","function":{"name":...}} forces that tool, "none" forbids any; absent, OpenAI's default with tools is "auto".
+        Channel channel = new Channel().then(new AiResponse(200, OK)).then(new AiResponse(200, OK)).then(new AiResponse(200, OK));
+        OpenAiLanguageModel model = model(null, "minimal");
+
+        model.complete(new ModelRequest(Purpose.EXPLAIN, "m", 600, "s", List.of(Turn.user("pide")), SCHEMA, channel, List.of(WEEK_CALL),
+                ModelRequest.ToolChoice.force("get_week_call")));
+        model.complete(new ModelRequest(Purpose.EXPLAIN, "m", 600, "s", List.of(Turn.user("pide")), SCHEMA, channel, List.of(WEEK_CALL),
+                ModelRequest.ToolChoice.NONE));
+        model.complete(new ModelRequest(Purpose.EXPLAIN, "m", 600, "s", List.of(Turn.user("pide")), SCHEMA, channel, List.of(WEEK_CALL)));
+
+        JsonNode forced = JSON.readTree(channel.bodies.get(0)).path("tool_choice");
+        assertThat(forced.path("type").asString()).isEqualTo("function");
+        assertThat(forced.path("function").path("name").asString()).isEqualTo("get_week_call");
+        assertThat(JSON.readTree(channel.bodies.get(1)).path("tool_choice").asString()).isEqualTo("none");
+        assertThat(JSON.readTree(channel.bodies.get(2)).has("tool_choice")).isFalse();
+        assertThat(JSON.readTree(channel.bodies.get(0)).path("reasoning_effort").asString()).as("the effort stays minimal").isEqualTo("minimal");
+    }
+
+    @Test
+    void aToolForcedThatIsNotOfferedIsAMistakeOfOurs() {
+        assertThatThrownBy(() -> new ModelRequest(Purpose.EXPLAIN, "m", 600, "s", List.of(Turn.user("pide")), SCHEMA, null, List.of(WEEK_CALL),
+                ModelRequest.ToolChoice.force("draft_meal"))).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     void withoutToolsNeitherToolsNorParallelCallsAreSent() {
         Channel channel = new Channel().then(new AiResponse(200, OK));
 

@@ -37,7 +37,7 @@ class DraftMealToolTests {
 
         @Override
         public Optional<String> unit(AccountId account, String foodId, String word) {
-            return MealEstimatesUnits.of(List.of("1 slice"), word);
+            return MealEstimates.unitOf("Pide", List.of("1 slice"), word);
         }
 
         @Override
@@ -48,16 +48,20 @@ class DraftMealToolTests {
         }
     }
 
-    /** The unit lookup the tests use, as nutrition's own (MealEstimatesTests). */
-    private static final class MealEstimatesUnits {
-        static Optional<String> of(List<String> servings, String word) {
-            String said = word.strip().toLowerCase(java.util.Locale.ROOT);
-            return "g".equals(said) ? Optional.of("g") : servings.stream().filter(serving -> serving.equals("1 " + said) || (serving + "s").equals("1 " + said)).findFirst();
-        }
+    private final Database database = new Database();
+    private static final FoodFinder.FoodMatch KIYMALI = new FoodFinder.FoodMatch("tr:kiymali-pide", "Kıymalı pide", null);
+    private static final FoodFinder.FoodMatch KASARLI = new FoodFinder.FoodMatch("tr:kasarli-pide", "Kaşarlı pide", null);
+
+    /** The matcher as the tests have it: pide sure; "kebap pide" two dishes (no guess); "mystery stew" nothing found. */
+    private static DraftMealTool.Match match(String food) {
+        return switch (food) {
+            case "pide" -> new DraftMealTool.Match(List.of(PIDE), Optional.of(PIDE));
+            case "kebap pide" -> new DraftMealTool.Match(List.of(KIYMALI, KASARLI), Optional.empty());
+            default -> new DraftMealTool.Match(List.of(), Optional.empty());
+        };
     }
 
-    private final Database database = new Database();
-    private final DraftMealTool tool = new DraftMealTool(food -> food.equals("pide") ? Optional.of(PIDE) : Optional.empty(), database,
+    private final DraftMealTool tool = new DraftMealTool(DraftMealToolTests::match, database,
             new MealReplyCheck(20, BigDecimal.valueOf(5000), 60, ForbiddenWords.fromClasspath()));
 
     private static String meal(String slot, Object quantity, String unit) {
@@ -89,36 +93,103 @@ class DraftMealToolTests {
         assertThat(tool.run(ME, meal("SNACK", 1, "slice"), "bir dilim pide").draft()).as("bir dilim is one").isPresent();
     }
 
+    /** The draft as a choose-the-amount card (K-1484): the food, no number of the model's, nothing to save. */
+    private static CoachDraft.MealPick pick(CoachTool.Ran ran) {
+        assertThat(ran.draft()).as("a card to choose on").containsInstanceOf(CoachDraft.MealPick.class);
+        return (CoachDraft.MealPick) ran.draft().orElseThrow();
+    }
+
     @Test
-    void anAmountThePersonDidNotWriteIsNoDraft() {
-        // ADR-277 #6: a portion the model made up drops the draft.
-        assertThat(tool.run(ME, meal("LUNCH", 2, "slice"), "öğlen pide yedim").draft()).isEmpty();
-        assertThat(tool.run(ME, meal("LUNCH", 3, "slice"), "had two slices of pide").draft()).isEmpty();
-        assertThat(tool.run(ME, meal("LUNCH", 1, "slice"), "pide for lunch").draft()).isEmpty();
+    void anAmountThePersonDidNotWriteIsNoMealToSaveOnlyTheFoodToChooseTheAmountOf() {
+        // ADR-277 #6: a portion the model made up is never a draft's amount. K-1484: the food it found still goes, with no amount — the
+        // person chooses it on the meal screen (no gram invented, nothing estimated).
+        for (CoachTool.Ran ran : List.of(tool.run(ME, meal("LUNCH", 2, "slice"), "öğlen pide yedim"), tool.run(ME, meal("LUNCH", 3, "slice"),
+                "had two slices of pide"), tool.run(ME, meal("LUNCH", 1, "slice"), "pide for lunch"))) {
+            CoachDraft.MealPick pick = pick(ran);
+            assertThat(pick.kind()).isEqualTo("MEAL_PICK");
+            assertThat(pick.slot()).isEqualTo("LUNCH");
+            assertThat(pick.items()).singleElement().satisfies(item -> {
+                assertThat(item.amount()).isNull();
+                assertThat(item.confident()).isTrue();
+                assertThat(item.candidates()).containsExactly(new CoachDraft.Food("tr:pide", "Pide", null));
+            });
+            assertThat(JSON.readValue(ran.result(), Map.class)).isEqualTo(Map.of("draft", "choose", "foods", List.of(Map.of("name", "Pide"))));
+        }
         assertThat(JSON.readValue(tool.run(ME, meal("LUNCH", 2, "slice")), Map.class)).as("without the person's words no number is theirs")
                 .isEqualTo(Map.of("draft", "none"));
         assertThat(database.estimated).isEmpty();
     }
 
     @Test
-    void aFoodTheMatcherIsNotSureOfIsNoDraftAndNothingIsEstimated() {
+    void aFoodTheMatcherIsNotSureOfIsNoMealToSaveAndNothingIsEstimated() {
         String json = JSON.writeValueAsString(Map.of("slot", "LUNCH", "items", List.of(Map.of("food", "pide", "quantity", 2, "unit", "slice"),
                 Map.of("food", "mystery stew", "quantity", 2, "unit", "slice"))));
 
         CoachTool.Ran ran = tool.run(ME, json, "two slices of pide and two slices of mystery stew");
 
-        assertThat(ran.draft()).isEmpty();
-        assertThat(JSON.readValue(ran.result(), Map.class)).isEqualTo(Map.of("draft", "none"));
+        CoachDraft.MealPick pick = pick(ran);
+        assertThat(pick.items()).extracting(CoachDraft.PickItem::food).containsExactly("pide", "mystery stew");
+        assertThat(pick.items().get(0).amount()).as("the sure food in its measure").isEqualTo(new CoachDraft.Amount(BigDecimal.TWO, "1 slice"));
+        assertThat(pick.items().get(1).candidates()).as("nothing found: the meal screen by name").isEmpty();
+        assertThat(pick.items().get(1).amount()).isNull();
         assertThat(database.estimated).isEmpty();
     }
 
     @Test
-    void aMeasureTheFoodDoesNotHaveOrAnEstimateTheDatabaseRefusesIsNoDraft() {
-        assertThat(tool.run(ME, meal("LUNCH", 2, "bowl"), "two bowls of pide").draft()).isEmpty();
+    void twoDishesTheWordsNameAlikeAreNotGuessedThePersonPicks() {
+        // K-1484 (ADR-277 Ek 4: "pide" is two dishes, the first was taken): both offered, none picked, no amount.
+        CoachTool.Ran ran = tool.run(ME, JSON.writeValueAsString(Map.of("slot", "LUNCH", "items", List.of(Map.of("food", "kebap pide", "quantity", 2,
+                "unit", "piece")))), "iki kebap pide yedim");
+
+        assertThat(pick(ran).items()).singleElement().satisfies(item -> {
+            assertThat(item.confident()).isFalse();
+            assertThat(item.candidates()).extracting(CoachDraft.Food::id).containsExactly("tr:kiymali-pide", "tr:kasarli-pide");
+            assertThat(item.amount()).isNull();
+        });
+        assertThat(database.estimated).isEmpty();
+    }
+
+    @Test
+    void aMeasureTheFoodDoesNotHaveOrAnEstimateTheDatabaseRefusesIsNoMealToSave() {
+        assertThat(pick(tool.run(ME, meal("LUNCH", 2, "bowl"), "two bowls of pide")).items().getFirst().amount()).isNull();
         assertThat(database.estimated).isEmpty();
 
         database.refuses = true;
-        assertThat(tool.run(ME, meal("LUNCH", 2, "slice"), "two slices of pide").draft()).isEmpty();
+        assertThat(pick(tool.run(ME, meal("LUNCH", 2, "slice"), "two slices of pide")).items().getFirst().amount())
+                .isEqualTo(new CoachDraft.Amount(BigDecimal.TWO, "1 slice"));
+    }
+
+    @Test
+    void aMeasureInThePersonsOwnWordIsReadThroughTheMeasureWords() {
+        // K-1484: the model may pass "dilim" as the person wrote it; the database side reads it (nutrition.MeasureWords, data).
+        assertThat(tool.run(ME, meal("LUNCH", 2, "dilim"), "öğlen iki dilim pide yedim").draft()).containsInstanceOf(CoachDraft.Meal.class);
+    }
+
+    @Test
+    void anAmountOrAMeasureLeftInTheFoodsWordsIsNotLookedUp() {
+        // K-1484 live: "dilim pide", "iki dilim pide", "a pide" came as the food.
+        for (String words : List.of("dilim pide", "iki dilim pide", "a pide", "two slices pide", "2 dilim pide", "2x pide")) {
+            String json = JSON.writeValueAsString(Map.of("slot", "LUNCH", "items", List.of(Map.of("food", words, "quantity", 2, "unit", "dilim"))));
+            assertThat(tool.run(ME, json, "öğlen iki dilim pide yedim").draft()).as(words).containsInstanceOf(CoachDraft.Meal.class);
+        }
+    }
+
+    @Test
+    void noMeasureWrittenIsAFoodToChooseTheAmountOf() {
+        // K-1484 live: "had an apple" came with the unit "" — the food still goes, its amount chosen on the meal screen.
+        CoachTool.Ran ran = tool.run(ME, meal("SNACK", 1, ""), "bir pide yedim");
+
+        assertThat(pick(ran).items()).singleElement().satisfies(item -> assertThat(item.amount()).isNull());
+        assertThat(database.estimated).isEmpty();
+    }
+
+    @Test
+    void noFoodAtAllIsNoCardAndTheModelIsToldSo() {
+        // A forced call on logging talk that is not a meal (a workout, a weigh-in): no food named, no card (K-1484).
+        CoachTool.Ran ran = tool.run(ME, "{\"slot\":\"SNACK\",\"items\":[]}", "bench 80x8, 3 sets");
+
+        assertThat(ran.draft()).isEmpty();
+        assertThat(JSON.readValue(ran.result(), Map.class)).isEqualTo(Map.of("draft", "no food"));
     }
 
     @ParameterizedTest

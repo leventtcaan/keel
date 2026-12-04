@@ -4,9 +4,12 @@ import app.keel.shared.AccountId;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Component;
@@ -52,6 +55,12 @@ class ToolLoop {
         ModelReply ask(List<Turn> turns, List<ModelRequest.Tool> tools);
     }
 
+    /** One step that may have to call a tool, or none (K-1484): the model asked with these turns, these tools and this choice. */
+    @FunctionalInterface
+    interface ChoosingStep {
+        ModelReply ask(List<Turn> turns, List<ModelRequest.Tool> tools, ModelRequest.ToolChoice choice);
+    }
+
     private final ToolLoopProperties properties;
     private final Clock clock;
 
@@ -60,7 +69,20 @@ class ToolLoop {
         this.clock = clock;
     }
 
+    /** The turn with the model choosing its tools at every step: nothing is forced. */
     Outcome run(AccountId account, List<Turn> turns, List<CoachTools.Offered> offered, Step step) {
+        return run(account, turns, offered, (sent, tools, choice) -> step.ask(sent, tools), reply -> Optional.empty());
+    }
+
+    /**
+     * The turn, routed by the answer's own topic (K-1484, ADR-277 Ek 5): an answer on a topic an offered tool is forced on
+     * ({@code forcedOn}), when that tool was not called in the turn, is not taken — the step is asked again without it, the tool forced.
+     * A forced call that drafted ends the turn with the answer it was forced for (its words are not shown with a draft: the app says its
+     * own, Explanation); one that drafted nothing is followed by one more step with no tool, for the words. Once a turn, and only while
+     * the forced call and the words still fit within max-tool-steps (the same limit, the same calls at most); otherwise the answer is
+     * taken as it is.
+     */
+    Outcome run(AccountId account, List<Turn> turns, List<CoachTools.Offered> offered, ChoosingStep step, Function<ModelReply, Optional<Topic>> topicOf) {
         Instant deadline = clock.instant().plus(properties.turnTimeout());
         Map<String, CoachTool> runnable = offered.stream().collect(Collectors.toMap(tool -> tool.definition().name(), CoachTools.Offered::tool));
         List<ModelRequest.Tool> definitions = offered.stream().map(CoachTools.Offered::definition).toList();
@@ -69,23 +91,45 @@ class ToolLoop {
         List<CoachDraft> drafts = new ArrayList<>();
         // What the person said in this turn (its last turn, theirs): what a draft's numbers are checked against (ADR-277 #6).
         String said = !turns.isEmpty() && turns.getLast().role() == Turn.Role.USER ? turns.getLast().text() : "";
+        Set<String> called = new HashSet<>();
+        ModelRequest.ToolChoice choice = ModelRequest.ToolChoice.AUTO;
+        boolean forced = false;
+        ModelReply forcedFor = null;
         for (int steps = 0; ; steps++) {
-            ModelReply reply = step.ask(List.copyOf(sent), definitions);
+            ModelReply reply = step.ask(List.copyOf(sent), definitions, choice);
             if (reply.toolCalls().isEmpty()) {
-                return new Outcome(End.ANSWERED, reply, results, drafts);
+                Optional<String> skipped = forced || steps + 1 >= properties.maxToolSteps() || !clock.instant().isBefore(deadline) ? Optional.empty()
+                        : topicOf.apply(reply).flatMap(topic -> offered.stream().filter(tool -> tool.forcedOn().equals(Optional.of(topic)))
+                                .map(tool -> tool.definition().name()).filter(name -> !called.contains(name)).findFirst());
+                if (skipped.isEmpty()) {
+                    return new Outcome(End.ANSWERED, reply, results, drafts);
+                }
+                // Not taken: asked again from where it stood, the skipped tool forced (the answer is not sent on).
+                forced = true;
+                forcedFor = reply;
+                choice = ModelRequest.ToolChoice.force(skipped.get());
+                continue;
             }
+            boolean forcedStep = choice.tool() != null;
+            int drafted = drafts.size();
             if (steps == properties.maxToolSteps()) {
                 return Outcome.none(End.STEP_LIMIT);
             }
             if (!reply.toolCalls().stream().allMatch(call -> runnable.containsKey(call.name()))) {
                 return Outcome.none(End.NOT_OFFERED);
             }
+            // After the forced call, the words: no tool more (K-1484).
+            choice = forcedStep ? ModelRequest.ToolChoice.NONE : choice;
             sent.add(Turn.calling(reply.toolCalls()));
             for (ToolCall call : reply.toolCalls()) {
+                called.add(call.name());
                 CoachTool.Ran ran = read(runnable.get(call.name()), account, call.arguments(), said);
                 results.add(ran.result());
                 ran.draft().ifPresent(drafts::add);
                 sent.add(Turn.toolResult(call.id(), ran.result()));
+            }
+            if (forcedStep && drafts.size() > drafted) {
+                return new Outcome(End.ANSWERED, forcedFor, results, drafts);
             }
             if (!clock.instant().isBefore(deadline)) {
                 return Outcome.none(End.TIMEOUT);

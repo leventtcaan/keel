@@ -1,5 +1,5 @@
 {
-  "_about": "What a reply of the conversational coach may never say (ADR-092 #2, U1 U2 U6 U7 U10), beside data/copy/forbidden-phrases.json (U4, U6, names): a reply that carries any of these is not shown — the engine's own sentence is (ReplyValidator). English and Turkish. Each rule has the examples it must catch and the near-misses it must let through; ReplyRulesTests checks them. The rules fail closed: a good reply the rules also catch is lost, a bad one is not shown.",
+  "_about": "What a reply of the conversational coach may never say (ADR-092 #2, U1 U2 U6 U7 U10), beside data/copy/forbidden-phrases.json (U4, U6, names): a reply that carries any of these is not shown — the engine's own sentence is (ReplyValidator). English and Turkish. Each rule has the examples it must catch and the near-misses it must let through; ReplyRulesTests checks them. The rules fail closed: a good reply the rules also catch is lost, a bad one is not shown. A rule marked \"memory\": false is about the coach's own reply only (a claim that it saved something, its schema's words, K-1484): a memory item, the person's own words, is not held to it (ReplyRules.forMemory).",
   "rules": [
     {
       "id": "changes-the-call-en",
@@ -183,6 +183,77 @@
         "Çünkü beslenme kaydın 4 gün, karar aynı.",
         "Ağırlığın düşüyor, yemek planı aynı.",
         "Squat'ta zorlanma 28 günde arttı, yük aynı kalıyor."
+      ]
+    },
+    {
+      "id": "claims-a-save-en",
+      "memory": false,
+      "rule": "U1 (ADR-277 #3, K-1484)",
+      "pattern": "\\b(is|was|are|were|been|got)\\s+(now\\s+|already\\s+|all\\s+)?(logged|saved|recorded|added|tracked|entered)\\b|\\b(i|we)(['’]ve|\\s+have)?\\s+(just\\s+|now\\s+|already\\s+)?(logged|saved|recorded|added|tracked|entered|noted)\\b|\\b(logged|saved|recorded|added|tracked|entered)\\s+(it|that|this|them|your|to\\s+your|for\\s+you)\\b|^\\W*(logged|saved|recorded|added)\\b|\\b(meal|lunch|dinner|breakfast|snack|food|entry|it|that)\\s+(logged|saved|recorded|added)\\b|\\byou(['’]ve|\\s+have)?\\s+(just\\s+|already\\s+)?(logged|saved|recorded|added)\\b|\\b(i|we)(['’](m|re)|\\s+am|\\s+are)\\s+(now\\s+)?(logging|saving|recording|adding)\\b",
+      "examples": [
+        "Meal logged.",
+        "Logged your lunch.",
+        "Your pide is saved.",
+        "I've added it to your food log.",
+        "Done, I logged it for you.",
+        "Saved!",
+        "Lunch has been recorded.",
+        "All set, it's been logged.",
+        "We have saved your dinner.",
+        "I’ve recorded two slices of pide.",
+        "You logged a snack of banana; the card is below.",
+        "Today you've logged breakfast as toast.",
+        "We're logging breakfast now."
+      ],
+      "nonExamples": [
+        "Your lunch is ready to save below.",
+        "Tap Save to log it.",
+        "You can choose the amount below.",
+        "You can log it on the meal screen.",
+        "Once you save it, the day's numbers update.",
+        "Your logged weigh-ins show a flat trend, so the call stands.",
+        "Three of four sessions are done."
+      ]
+    },
+    {
+      "id": "claims-a-save-tr",
+      "memory": false,
+      "rule": "U1 (ADR-277 #3, K-1484)",
+      "pattern": "\\b(kaydettim|kaydettik|kaydedildi\\w*|kaydoldu\\w*|kaydedilmiş\\w*|ekledim|ekledik|eklendi\\w*|eklenmiş\\w*|işledim|işledik|işlendi\\w*|girdim|girildi\\w*|not\\s+ettim|not\\s+aldım|kayda\\s+(geçtim|geçirdim|geçirildi\\w*|geçti\\w*|aldım|alındı\\w*)|kaydını\\s+(aldım|yaptım|tuttum))\\b",
+      "examples": [
+        "Öğününü kaydettim.",
+        "Öğle yemeğin kaydedildi.",
+        "Pideyi ekledim.",
+        "Günlüğüne işledim.",
+        "Kayda geçirdim.",
+        "Tamam, öğle yemeğini not ettim.",
+        "Yemeğin eklendi."
+      ],
+      "nonExamples": [
+        "Öğlen yemeğin aşağıda, kaydetmeye hazır.",
+        "Kaydetmek için karta dokun.",
+        "Miktarı aşağıdan seçebilirsin.",
+        "Öğün ekranından ekleyebilirsin.",
+        "Karar bu hafta aynı kalıyor."
+      ]
+    },
+    {
+      "id": "schema-words",
+      "memory": false,
+      "rule": "U10 (K-1484)",
+      "pattern": "(?-i:\\b(LOG|WHY|LESS|MORE|LATER|HUNGER|DOUBTS_DATA|FEELS_FINE|WORRY|FRUSTRATED|HEALTH|OFF_TOPIC|BREAKFAST|LUNCH|DINNER|SNACK)\\b)",
+      "examples": [
+        "LOG",
+        "LOG — dinner entry prepared for saving below.",
+        "Log it on SNACK when you're ready.",
+        "This is a WHY question."
+      ],
+      "nonExamples": [
+        "Log it on the meal screen.",
+        "Your lunch is ready to save below.",
+        "Tap Save to log it.",
+        "More training is not part of this week's call.",
+        "Öğle yemeğin aşağıda, kaydetmeye hazır."
       ]
     }
   ]

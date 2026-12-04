@@ -36,7 +36,7 @@ class CoachMemory {
     private final Clock clock;
     private final CoachLimits limits;
     private final ForbiddenWords forbidden = ForbiddenWords.fromClasspath();
-    private final ReplyRules rules = ReplyRules.fromClasspath();
+    private final ReplyRules rules = ReplyRules.forMemory();
     private final Signals health = Signals.health();
     private final Signals injection = Signals.injection();
 

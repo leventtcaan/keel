@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "source": "Written by the project (K-1484, ADR-277 Ek 5): the words a person writes for a measure, in Turkish or another English form, and the units each may be — a serving's measure word (\"slice\" is a food's \"1 slice\" serving) or a Turkish household measure of tr-measures.json (tr:<id>). Words only, no quantity: what a measure weighs is the food's serving or tr-measures.json, never this file. A word reads as the search folds it (FoodSearchTerms.fold), so 'kaşığı' and 'kasigi' are one. The units are tried in order; the first one the food has is taken. 'cup' is not a su bardağı (240 ml against 200 ml): neither is read as the other.",
+  "words": [
+    { "said": ["dilim", "dilimi"], "units": ["slice"] },
+    { "said": ["adet", "tane", "parça"], "units": ["piece"] },
+    { "said": ["kase", "kâse", "kasesi", "çanak"], "units": ["bowl"] },
+    { "said": ["tabak", "tabağı"], "units": ["plate"] },
+    { "said": ["porsiyon", "porsiyonu"], "units": ["portion", "serving"] },
+    { "said": ["serving"], "units": ["serving", "portion"] },
+    { "said": ["portion"], "units": ["portion", "serving"] },
+    { "said": ["bardak", "bardağı", "su bardağı", "su bardak"], "units": ["tr:su-bardagi", "glass"] },
+    { "said": ["çay bardağı", "çay bardak"], "units": ["tr:cay-bardagi"] },
+    { "said": ["yemek kaşığı", "yemek kaşık", "kaşık", "kaşığı"], "units": ["tr:yemek-kasigi", "tbsp", "tablespoon"] },
+    { "said": ["tablespoon", "tbsp", "tbs"], "units": ["tbsp", "tablespoon", "tr:yemek-kasigi"] },
+    { "said": ["tatlı kaşığı", "tatlı kaşık"], "units": ["tr:tatli-kasigi"] },
+    { "said": ["çay kaşığı", "çay kaşık"], "units": ["tr:cay-kasigi", "tsp", "teaspoon"] },
+    { "said": ["teaspoon", "tsp"], "units": ["tsp", "teaspoon", "tr:cay-kasigi"] },
+    { "said": ["kepçe", "kepçesi", "çorba kepçesi"], "units": ["tr:corba-kepcesi"] },
+    { "said": ["servis kepçesi"], "units": ["tr:servis-kepcesi"] },
+    { "said": ["avuç", "avucu"], "units": ["handful"] },
+    { "said": ["kutu", "kutusu"], "units": ["can", "container"] },
+    { "said": ["şişe", "şişesi"], "units": ["bottle"] },
+    { "said": ["paket", "paketi"], "units": ["package", "packet"] },
+    { "said": ["pc", "pcs"], "units": ["piece"] },
+    { "said": ["cup"], "units": ["cup"] },
+    { "said": ["gram", "grams", "gr", "gramme"], "units": ["g"] },
+    { "said": ["millilitre", "milliliter", "millilitres", "milliliters", "mililitre"], "units": ["ml"] },
+    { "said": ["ounce", "ounces"], "units": ["oz"] }
+  ]
+}

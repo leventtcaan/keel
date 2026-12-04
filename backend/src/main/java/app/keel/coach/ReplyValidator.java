@@ -117,6 +117,18 @@ final class ReplyValidator {
         return Optional.of(new Valid(((String) reply.get("reply")).strip(), topic, rule));
     }
 
+    /**
+     * The topic a reply names, checked or not (K-1484: the tool loop routes on it before the reply is read); none when it names none of
+     * the list or is not a JSON object.
+     */
+    static Optional<Topic> topicOf(String raw) {
+        try {
+            return JSON.readValue(raw, Object.class) instanceof Map<?, ?> reply && reply.get("topic") instanceof String name ? topic(name) : Optional.empty();
+        } catch (JacksonException notJson) {
+            return Optional.empty();
+        }
+    }
+
     private static Optional<Topic> topic(String name) {
         for (Topic topic : Topic.values()) {
             if (topic.name().equals(name)) {

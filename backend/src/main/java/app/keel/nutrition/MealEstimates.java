@@ -39,6 +39,9 @@ public class MealEstimates {
     // A serving of one: "1 slice", "1 piece (280 g)", "1 cup, cubed" — its measure is the words after the 1, before a comma or a bracket.
     private static final Pattern ONE = Pattern.compile("1 ([\\p{L} ]+?)\\s*(?:[,(].*)?");
 
+    private static final MeasureWords MEASURE_WORDS = MeasureWords.load();
+    private static final TurkishMeasures TURKISH_MEASURES = TurkishMeasures.load();
+
     private final FoodEstimator estimator;
 
     MealEstimates(FoodEstimator estimator) {
@@ -50,23 +53,54 @@ public class MealEstimates {
         return Arrays.stream(MealStore.Slot.values()).anyMatch(slot -> slot.name().equals(name));
     }
 
-    /** The unit of this food the word names (g, ml and oz as they are; else a serving of one of it); none for a food not there. */
+    /**
+     * The unit of this food the word names (g, ml and oz as they are; a Turkish household measure its kind has; else a serving of one of
+     * it); none for a food not there.
+     */
     public Optional<String> unit(AccountId account, String foodId, String word) {
-        return estimator.food(account, foodId).flatMap(food -> unitOf(food.servings().stream().map(FoodStore.Serving::name).toList(), word));
+        return estimator.food(account, foodId).flatMap(food -> unitOf(food.name(), food.servings().stream().map(FoodStore.Serving::name).toList(), word));
+    }
+
+    /** A food's words without the measures the model left in them ("dilim pide": pide; K-1484, data/food/measure-words.json). */
+    public static String withoutMeasures(String words) {
+        return MEASURE_WORDS.without(words);
     }
 
     static Optional<String> unitOf(List<String> servings, String word) {
+        return unitOf("", servings, word);
+    }
+
+    /**
+     * The unit the person's measure word names for a food of this name and these servings (K-1484): the word itself, then what the measure
+     * words say it may be ("dilim": slice; "bardak": a su bardağı), each tried in turn — as it is (g, ml, oz), a Turkish household measure
+     * the food's kind has (tr-measures.json), or the food's serving of one of it, singular or plural. No word turns into grams here.
+     */
+    public static Optional<String> unitOf(String foodName, List<String> servings, String word) {
         String said = word.strip().toLowerCase(Locale.ROOT);
         if (said.isEmpty()) {
             return Optional.empty();
         }
-        if (AS_THEY_ARE.contains(said)) {
-            return Optional.of(said);
+        List<String> tried = new java.util.ArrayList<>(List.of(said));
+        MEASURE_WORDS.units(said).stream().filter(unit -> !tried.contains(unit)).forEach(tried::add);
+        for (String unit : tried) {
+            if (AS_THEY_ARE.contains(unit)) {
+                return Optional.of(unit);
+            }
+            if (unit.startsWith(TurkishMeasures.PREFIX)) {
+                if (TURKISH_MEASURES.grams(foodName, unit).isPresent()) {
+                    return Optional.of(unit);
+                }
+                continue;
+            }
+            Optional<String> serving = servings.stream().filter(name -> {
+                Matcher one = ONE.matcher(name.strip().toLowerCase(Locale.ROOT));
+                return one.matches() && (one.group(1).equals(unit) || (one.group(1) + "s").equals(unit));
+            }).findFirst();
+            if (serving.isPresent()) {
+                return serving;
+            }
         }
-        return servings.stream().filter(serving -> {
-            Matcher one = ONE.matcher(serving.strip().toLowerCase(Locale.ROOT));
-            return one.matches() && (one.group(1).equals(said) || (one.group(1) + "s").equals(said));
-        }).findFirst();
+        return Optional.empty();
     }
 
     /** The database's estimate of the items (FoodEstimator, the stored names); none when it refuses one (VALIDATION_FAILED). */

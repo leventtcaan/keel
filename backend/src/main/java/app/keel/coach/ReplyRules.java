@@ -18,10 +18,23 @@ final class ReplyRules {
         this.rules = rules;
     }
 
-    @SuppressWarnings("unchecked")
     static ReplyRules fromClasspath() {
+        return read(false);
+    }
+
+    /**
+     * The rules a memory item is held to (CoachMemory): every rule but the ones about the coach's own reply only ({@code "memory": false}:
+     * a claim that it saved something, its schema's words — K-1484); "I've added running to my week" is the person's, not a claim.
+     */
+    static ReplyRules forMemory() {
+        return read(true);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static ReplyRules read(boolean memory) {
         Map<String, Object> file = PatternList.json("data/coach/reply-rules.json");
         List<PatternList.Entry> entries = new ArrayList<>(((List<Map<String, Object>>) file.get("rules")).stream()
+                .filter(rule -> !memory || !Boolean.FALSE.equals(rule.get("memory")))
                 .map(rule -> PatternList.entry(rule, (String) rule.get("id"), Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS)).toList());
         return new ReplyRules(new PatternList(entries));
     }

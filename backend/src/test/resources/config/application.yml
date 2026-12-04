@@ -45,7 +45,7 @@ keel:
       max-food-chars: 100
       candidates: 5
       # Words no food is looked up by: they are in half the database's names ("and" is in "Candies", "Sandwich").
-      stop-words: [and, with, the, of, some, my, a, an, in, on, or, plus]
+      stop-words: [and, with, the, of, some, my, a, an, in, on, or, plus, ve, ile]
     # A meal photo (K-514, V1): at most 1024 px a side (the app shrinks it, K-408), and so at most this many bytes — a
     # 1024 px PNG of a plate is under 2 MB; what the server sends on is its own JPEG at this quality, no metadata.
     photo:

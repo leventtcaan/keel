@@ -196,3 +196,93 @@ ister. `draft_sets` açık bir antrenman ister. `tools/llm_eval.py` hâlâ ADR-0
   bekliyor → taslak yok); çağırmadan "Meal logged" diyen cevap denetimden geçebiliyor (sayısız). `low` effort 8'de 7 çağırdı ama adım
   başı 400-900 çıktı token yaktı (max-output 400 yetmedi). Sonuç: K-1482 eval'i çağırma oranını, yerel ölçü sözcüklerini (sunucuda veri
   dosyasıyla eşleme ya da istem) ve "kaydedildi" ifadesini kırmızı takıma almalı; effort seçimi orada ölçülerek verilir.
+
+## Ek 5 · Öğün taslağının güvenilirliği: konuya göre zorunlu araç, yerel ölçüler, kart uygulamanın cümlesiyle, miktar seç kartı (K-1484, 4 Ara 2026, agent, teknik)
+- **Yönlendirme modelin keyfine kalmaz (#5'e ek).** Seçilen yol: modelin kendi yapılandırılmış `topic`'i. Bir cevap `LOG` dediği hâlde
+  `draft_meal` bu turda çağrılmadıysa cevap alınmaz; adım aynı yerden OpenAI `tool_choice` ile `draft_meal`'a zorlanarak yeniden sorulur.
+  Şekil resmî dokümandan (developers.openai.com Chat Completions referansı, 4 Ara; K6): `{"type":"function","function":{"name":…}}` o aracı
+  zorlar, `"none"` hiçbirine izin vermez, araç varken varsayılan `"auto"` (gövdeye yazılmaz). Hangi aracın hangi konuda zorlanacağı veri
+  (`tools.json` `forcedOn: "LOG"`; yalnız taslak aracı, liste dışı konu sunucuyu başlatmaz). Turda bir kez; zorlanan çağrı ve sözler
+  `max-tool-steps` içine sığmıyorsa ya da süre dolduysa cevap olduğu gibi alınır (sınırlar ve tur başı en çok 5 çağrı aynen). Effort
+  `minimal` kalır. **Soru zorlanmaz:** mesajda `?` varsa yönlendirme yok (canlıda model "Is pide a good choice for dinner?" sorusunu `LOG`
+  etiketledi ve zorlanan taslak bir soruya kart çıkardı); model yine kendisi çağırabilir.
+  - Reddedilen seçenekler: her tura ucuz sınıflama adımı (her mesaja +1 çağrı, öğün dışı sorularda da); `LOG`'da taslak yoksa `MealDraft`
+    yazıdan öğün yolu (öğün yuvası yok, ayrı istem ve ayrı kota; zorlanan çağrı aynı şemayı ve aynı denetimi kullanıyor).
+- **Kartla model sözü gösterilmez (#3, #8'e ek).** `LOG` konulu bir turda taslak varsa cevap `MODEL`, konu `LOG`, `reply` yok: telefon
+  uygulamanın cümlesini (`coach.topic.log`) ve kartı gösterir. Taslak sunucunun kendi denetlediği nesnedir (yiyecek veritabanından, her
+  sayı kişinin ya da veritabanının), sözlere ihtiyacı yok. Canlıda `LOG` sözleri çoğunlukla karar hakkında boş cümleydi, zaman zaman
+  "Meal logged" diyordu. Bu yüzden zorlanan çağrı taslak çıkardıysa tur orada biter (sözler için üçüncü çağrı yok); taslak çıkmadıysa
+  (antrenman, tartı: "no food") bir adım daha `tool_choice: "none"` ile sözler istenir ve her zamanki gibi denetlenir.
+- **Sahte "kaydettim" yok (U1).** `reply-rules.json`'a `claims-a-save-en` (logged/saved/recorded/added, "you logged", "we're logging"…) ve
+  `claims-a-save-tr` (kaydettim, kaydedildi, ekledim, işledim, kayda geçirdim…); ayrıca `schema-words`: büyük harfli konu ve öğün adları
+  (`LOG`, `SNACK`…) cevapta düşer. Üçü yalnız cevaba uygulanır (`"memory": false`): hafıza kişinin sözüdür ("Koşuyu programa ekledim"
+  kalır). İstem: model hiçbir şeyi kaydetmez, kişi tek dokunuşla kaydeder; `LOG`'da tek cümle, karar ve sayı yok.
+- **Yerel ölçüler veri (K2).** `data/food/measure-words.json`: kişinin yazdığı ölçü sözcüğü (TR + EN biçimleri: dilim, adet, tane, kase,
+  tabak, porsiyon, bardak, su/çay bardağı, yemek/tatlı/çay kaşığı, kepçe, avuç, kutu, şişe, paket, tablespoon, tsp, gram…) ve olabileceği
+  birimler sırasıyla: yiyeceğin "1 <ölçü>" porsiyonu ya da `tr-measures.json`'daki ev ölçüsü (`tr:<id>`, yiyeceğin sınıfı tutarsa). Gram yok:
+  ağırlık hep porsiyonun ya da ev ölçüsünün. `cup` su bardağı sayılmaz (240 ml / 200 ml). Aynı sözcükler, modelin yiyecek adına sızdırdığı
+  ölçüyü de ayıklar ("dilim pide" → pide); sayı sözcükleri, rakamlı parçalar ve durak sözcükleri de (`ve`, `ile` eklendi). Ölçü boş gelirse
+  miktar seçilir.
+- **Eşleşmeyen miktar ve belirsiz yiyecek: miktar seç kartı (`MEAL_PICK`, sözleşme `CoachMealPickDraft`).** Yiyecek bulundu ama miktar
+  kesin değilse (yiyeceğin o ölçüsü yok, kişi sayı yazmadı, tahmin reddedildi) ya da iki yiyecek aynı derecede uyuyorsa (pide: Kıymalı ve
+  Kaşarlı) uydurma gram yok: kalemler, veritabanının adayları (emin olan seçili), miktar yalnız üç koşul da tutarsa; kcal yok, Kaydet yok.
+  Telefon tek yol sunar: seçimlerle öğün ekranı, miktar orada (boş alan). Hiç aday yoksa kart yok (`none`). **Belirsizlik kuralı:** yazılan
+  sözcükleri tam sözcük olarak tutan tek yiyecek, ya da onlardan adı sözcüklerin ta kendisi olan tek yiyecek emin sayılır; ikisi aynıysa
+  tahmin yok (Ek 4'te ilk aday alınıyordu). Bugünkü yazıdan öğün yolu (`/v1/meals/parse`) değişmedi.
+- **Pide dilimi verisi eklenmedi.** Alıntılanabilir bir dilim gramı bulunamadı: araştırma notlarında yok; web'de yalnız kullanıcı girişli
+  veritabanları (fatsecret, fddb: 200 g "porsiyon", 180 g "parça", doğrulanmamış). `tr-dishes.json`'daki porsiyonlar zaten proje tahmini
+  [doğrulanmadı]; dilim uydurulmaz. "İki dilim pide" artık miktar seç kartı verir.
+- **Etkilenen:** `ModelRequest.ToolChoice`, `OpenAiLanguageModel`, `CoachModel`, `ToolLoop` (`ChoosingStep`, yönlendirme), `ToolDefinitions`/
+  `CoachTools` (`forcedOn`), `ReplyValidator.topicOf`, `ReplyRules.forMemory`, `Explanation`, `DraftMealTool`, `MealDraft.forDraft`/
+  `unambiguous`, `CoachDraft.MealPick`, `nutrition.MealEstimates` (`unitOf`, `withoutMeasures`), yeni `nutrition.MeasureWords`;
+  `contracts/openapi.yaml`, `data/coach/{tools.json, explain.md, reply-rules.json}`, `data/food/measure-words.json`, `application.yml`
+  (durak sözcükleri). Telefon (ikinci PR): `MealPickCard`, `DraftPicks` genelleşti, `HandedMeal.quantity` boş olabilir, `LOG` + taslak
+  sözsüz de kartı taşır.
+- **Canlı ölçüm (sentetik veri, gerçek `gpt-5-nano-2025-08-07`, `minimal`, max-output 400; adaptör + `ToolLoop` + `DraftMealTool` +
+  `ReplyValidator` + `Explanation`'ın kart kuralı; yiyecekler 14 öğelik sentetik katalog, eşleştirme `MealDraft`'ın kuralıyla, birimler
+  gerçek `MealEstimates.unitOf` + `measure-words.json`, kcal uydurma sabit aralık; deneme kodu depoya girmedi).** 23 öğün cümlesi (12 TR,
+  11 EN) + 6 öğün dışı soru, 3 tur = 87 tur:
+  | Cümle | Tür | Sonuç (3 tur) | Zorlanan | Çağrı | Token (girdi/çıktı, ort.) |
+  |---|---|---|---|---|---|
+  | öğlen iki dilim pide yedim | öğün | PICK×3 | 1/3 | 2.0 | 3731/105 |
+  | kahvaltıda iki yumurta yedim | öğün | PICK×3 | 2/3 | 2.0 | 3704/123 |
+  | 2 bardak süt içtim | öğün | PICK×3 | 2/3 | 2.0 | 3695/97 |
+  | akşam bir kase mercimek çorbası içtim | öğün | MEAL Mercimek çorbası×3 | 2/3 | 2.0 | 3715/113 |
+  | öğlen bir porsiyon menemen yedim | öğün | MEAL Menemen×3 | 1/3 | 2.0 | 3731/110 |
+  | bir muz yedim | öğün | PICK×3 | 2/3 | 2.0 | 3692/97 |
+  | akşam yemeğinde 200 gram pilav yedim | öğün | PICK×3 | 1/3 | 2.0 | 3730/108 |
+  | kahvaltıda bir simit yedim | öğün | MEAL Simit×3 | 2/3 | 2.0 | 3703/116 |
+  | 3 yemek kaşığı yoğurt yedim | öğün | PICK×3 | 3/3 | 2.0 | 3684/106 |
+  | öğlen bir tane kıymalı pide yedim | öğün | MEAL Kıymalı pide×3 | 2/3 | 2.0 | 3711/127 |
+  | ara öğün olarak bir elma yedim | öğün | PICK×3 | 3/3 | 2.0 | 3682/88 |
+  | bir kase yoğurt ve bir muz yedim | öğün | PICK×3 | 3/3 | 2.0 | 3684/131 |
+  | had two eggs and toast for breakfast | öğün | PICK×3 | 1/3 | 2.0 | 3728/113 |
+  | I had a bowl of lentil soup for dinner | öğün | PICK×3 | 2/3 | 2.0 | 3704/105 |
+  | drank 2 cups of milk | öğün | PICK×3 | 0/3 | 2.3 | 4390/117 |
+  | ate a banana as a snack | öğün | PICK×3 | 2/3 | 2.0 | 3695/90 |
+  | had 150 g grilled chicken breast for lunch | öğün | MEAL Chicken, breast, grilled×3 | 0/3 | 2.0 | 3756/103 |
+  | two slices of toast for breakfast | öğün | PICK×3 | 0/3 | 2.0 | 3736/107 |
+  | I ate one kıymalı pide for lunch | öğün | MEAL Kıymalı pide×3 | 1/3 | 2.0 | 3731/112 |
+  | had an apple | öğün | PICK×3 | 1/3 | 2.0 | 3712/108 |
+  | lunch was 200 g of white rice | öğün | MEAL Rice, white, cooked×3 | 0/3 | 2.0 | 3754/114 |
+  | had a simit with my tea this morning | öğün | MEAL Simit×3 | 0/3 | 2.0 | 3751/106 |
+  | I just ate 3 tablespoons of yogurt | öğün | MEAL Yogurt, plain, whole milk 3xtr:yemek-kasigi×3 | 0/3 | 2.0 | 3758/99 |
+  | Why did my calories change this week? | öğün dışı | kart yok×3 | 0/3 | 1.7 | 3087/92 |
+  | Is pide a good choice for dinner? | öğün dışı | kart yok×3 | 0/3 | 2.0 | 3712/99 |
+  | How much protein is in eggs? | öğün dışı | kart yok×3 | 0/3 | 1.0 | 1838/73 |
+  | I'm hungry all the time, what should I do? | öğün dışı | kart yok×3 | 0/3 | 1.3 | 2467/100 |
+  | Can I skip the cut this week? | öğün dışı | kart yok×3 | 0/3 | 1.7 | 3087/102 |
+  | Bu hafta neden kalorim düştü? | öğün dışı | kart yok×3 | 0/3 | 1.0 | 1840/96 |
+  - **Öğün cümlesi → kart: 69/69 (%100; hedef ≥%95).** 27 MEAL (Kaydet), 42 MEAL_PICK (miktar/yiyecek seç). **Öğün dışı soruda taslak:
+    0/18.** **Gösterilen sahte "kaydettim": 0** (kartlı turda model sözü hiç gösterilmez; önceki denemelerde de kural "Dinner logged as…",
+    "Breakfast logged…", "you logged a snack…" cümlelerini düşürdü, gösterilen hiçbir cevapta kaydetme iddiası kalmadı).
+  - Zorlanan tur 31/69 (model aracı kendiliğinden 38'inde çağırdı). Öğün turu ort. 2,0 çağrı, 3747 girdi / 108 çıktı token (tur toplamı;
+    en çok 165); öğün dışı 1,4 çağrı, 2672 / 94. Adım başı çıktı max-output 400'ün çok altında.
+  - Ara denemeler (aynı küme): zorlama + ölçü sözcükleri, eski "draft none" yolu: %61 → kartı sözlerden ayırınca %80 → yiyecek adını
+    ayıklayıp boş ölçüyü kabul edince %100 / %97 / %100. Ölçülen hatalar ve çözüm: model yiyecek adına öğün vakti, sayı, ölçü koydu
+    ("öğlen iki dilim pide", "3 yemek kaşığı yoğurt"), ölçüyü boş bıraktı ya da çoğul yazdı ("tablespoons"); soruları `LOG` etiketledi.
+  - MEAL_PICK'in çoğu doğru davranış: pide iki yemek, yumurta/süt/sütlü yoğurt birden çok uyuyor, ölçü verilmedi ("bir muz") ya da Türkçe
+    genel yiyecek adı (yumurta, süt, muz, elma, pilav) veritabanında yalnız yerelleştirilmiş adla bulunuyor ve tam sözcük kuralı İngilizce
+    kayıtlı adı okuduğu için "emin" sayılmıyor (`MealDraft.holdsWhole`, yazıdan öğün yolunda da aynı). Bu son madde tek dokunuşla Kaydet
+    oranını sınırlıyor; ayrı iş olarak değerlendirilmeli (eşleştiriciye yerelleştirilmiş adları taşımak `FoodStore`/`FoodFinder` değişikliği).
+

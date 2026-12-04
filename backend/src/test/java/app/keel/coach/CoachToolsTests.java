@@ -93,7 +93,7 @@ class CoachToolsTests {
         assertThat(List.of(new WeekCallTool(account -> java.util.Optional.empty()).name(), new FoodSearchTool((words, limit) -> List.of(), 5).name(),
                 new ExerciseTool(id -> java.util.Optional.empty(), (account, id) -> List.of()).name(), new ProgressTool(account -> java.util.Optional.empty(),
                         account -> new app.keel.training.TrainingReads.Strength(0, 0)).name(), new TodayPlanTool(account -> java.util.Optional.empty()).name(),
-                new FoodDayTool(account -> java.util.Optional.empty()).name(), new DraftMealTool(food -> java.util.Optional.empty(), null, null).name()))
+                new FoodDayTool(account -> java.util.Optional.empty()).name(), new DraftMealTool(food -> null, null, null).name()))
                 .containsExactlyInAnyOrderElementsOf(ToolDefinitions.fromClasspath().keySet());
     }
 
@@ -110,6 +110,28 @@ class CoachToolsTests {
         assertThat(offered(withoutMealLog, false)).containsExactly("search_food");
         assertThat(offered(withMealLog, false)).containsExactly("search_food", "draft_meal");
         assertThat(offered(withMealLog, true)).containsExactly("search_food");
+    }
+
+    @Test
+    void draftMealIsTheToolALoggingAnswerMustHaveCalledAndNoReadIsForced() {
+        // K-1484 (ADR-277 Ek 5): which tool the server forces on which topic is data (tools.json "forcedOn"), not the model's whim.
+        String repository = CoachInstructions.read("tools.json");
+        assertThat(ToolDefinitions.declared(repository)).allSatisfy((name, declared) -> assertThat(declared.forcedOn())
+                .as(name).isEqualTo(name.equals("draft_meal") ? java.util.Optional.of(Topic.LOG) : java.util.Optional.empty()));
+        CoachTools tools = new CoachTools(List.of(new Named("search_food"), new Named("draft_meal")), ToolDefinitions.read(repository),
+                ToolDefinitions.declared(repository), new Given(true, Set.of("coach question", "meal log")));
+        assertThat(tools.offered(ME, false)).extracting(CoachTools.Offered::forcedOn)
+                .containsExactly(java.util.Optional.empty(), java.util.Optional.of(Topic.LOG));
+    }
+
+    @Test
+    void aForcedTopicThatIsNoneOfTheTopicsOrOnAReadStopsTheStart() {
+        assertThatIllegalStateException().isThrownBy(() -> ToolDefinitions.declared(
+                "{\"tools\":[{\"name\":\"a\",\"description\":\"d\",\"dataType\":\"meal log\",\"kind\":\"draft\",\"forcedOn\":\"MEALS\",\"parameters\":{}}]}"))
+                .withMessageContaining("tools.json");
+        assertThatIllegalStateException().isThrownBy(() -> ToolDefinitions.declared(
+                "{\"tools\":[{\"name\":\"a\",\"description\":\"d\",\"dataType\":\"meal log\",\"kind\":\"read\",\"forcedOn\":\"LOG\",\"parameters\":{}}]}"))
+                .withMessageContaining("tools.json");
     }
 
     @ParameterizedTest

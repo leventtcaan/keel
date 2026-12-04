@@ -86,7 +86,8 @@ class CoachMealDraftApiTests {
 
         Map<String, Object> answer = ok(ask(account, "öğlen iki dilim zkpide yedim"));
 
-        assertThat(answer).containsEntry("mode", "MODEL").containsEntry("topic", "LOG").containsEntry("reply", READY).doesNotContainKey("rule");
+        // K-1484: with a card, the app's sentence (coach.topic.log), never the model's words.
+        assertThat(answer).containsEntry("mode", "MODEL").containsEntry("topic", "LOG").doesNotContainKeys("reply", "rule");
         Map<String, Object> draft = ((List<Map<String, Object>>) answer.get("drafts")).getFirst();
         assertThat(draft).containsEntry("kind", "MEAL").containsEntry("slot", "LUNCH").containsKey("id");
         List<Map<String, Object>> items = List.of(Map.of("foodId", "k1480:1", "amount", Map.of("quantity", 2, "unit", "1 slice")));
@@ -106,15 +107,69 @@ class CoachMealDraftApiTests {
     }
 
     @Test
-    void aMeasureTheFoodDoesNotHaveIsNoDraftAndTheWordsStillGo() throws Exception {
-        // ADR-277 #6: no slice, no draft — the person picks on the meal screen.
+    @SuppressWarnings("unchecked")
+    void aMeasureTheFoodDoesNotHaveIsNoMealToSaveOnlyTheFoodToChooseTheAmountOf() throws Exception {
+        // ADR-277 #6: no bowl, no amount and no energy — no gram is invented. K-1484: the food found goes as a meal to choose (MEAL_PICK):
+        // the person picks the amount on the meal screen.
         AccountId account = withACutStep();
         fake.callTools(new ToolCall("c1", "draft_meal", pide("bowl")));
         fake.answer(said("LOG"));
 
-        assertThat(ok(ask(account, "two bowls of zkpide for lunch"))).containsEntry("mode", "MODEL").containsEntry("reply", READY)
-                .doesNotContainKey("drafts");
-        assertThat(fake.requests().get(1).turns().getLast().text()).isEqualTo("{\"draft\":\"none\"}");
+        Map<String, Object> answer = ok(ask(account, "two bowls of zkpide for lunch"));
+
+        assertThat(answer).containsEntry("mode", "MODEL").containsEntry("topic", "LOG").doesNotContainKey("reply");
+        assertThat((List<Map<String, Object>>) answer.get("drafts")).singleElement().satisfies(draft -> {
+            assertThat(draft).containsEntry("kind", "MEAL_PICK").containsEntry("slot", "LUNCH").doesNotContainKeys("kcal", "proteinG");
+            assertThat((List<Map<String, Object>>) draft.get("items")).singleElement().isEqualTo(Map.of("food", "zkpide", "confident", true,
+                    "candidates", List.of(Map.of("id", "k1480:1", "name", "Zkpide, minced meat"))));
+        });
+        assertThat(fake.requests().get(1).turns().getLast().text()).isEqualTo("{\"draft\":\"choose\",\"foods\":[{\"name\":\"Zkpide, minced meat\"}]}");
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void loggingTalkThatSkippedTheDraftIsAskedAgainWithDraftMealForced() throws Exception {
+        // K-1484 (ADR-277 Ek 4: the model skipped the tool and said "Meal logged"): routed by its own topic, the server forces the call.
+        AccountId account = withACutStep();
+        fake.answer(JSON.writeValueAsString(Map.of("reply", "Meal logged.", "topic", "LOG", "numbersUsed", List.of())));
+        fake.callTools(new ToolCall("c1", "draft_meal", pide("slice")));
+
+        Map<String, Object> answer = ok(ask(account, "öğlen iki dilim zkpide yedim"));
+
+        assertThat(answer).containsEntry("mode", "MODEL").containsEntry("topic", "LOG").doesNotContainKey("reply");
+        assertThat((List<Map<String, Object>>) answer.get("drafts")).singleElement().satisfies(draft -> assertThat(draft).containsEntry("kind", "MEAL"));
+        assertThat(fake.requests()).as("the forced call drafted: the turn ends, no step for words").extracting(ModelRequest::toolChoice)
+                .containsExactly(ModelRequest.ToolChoice.AUTO, ModelRequest.ToolChoice.force("draft_meal"));
+    }
+
+    @Test
+    void aQuestionIsNeverForcedIntoADraft() throws Exception {
+        // K-1484 live: the model tagged "Is pide a good choice for dinner?" LOG; a question is not routed, so no draft is forced on it.
+        AccountId account = withACutStep();
+        fake.answer(said("LOG"));
+
+        assertThat(ok(ask(account, "Is zkpide a good choice for dinner?"))).doesNotContainKey("drafts");
+        assertThat(fake.requests()).singleElement().satisfies(request -> assertThat(request.toolChoice()).isEqualTo(ModelRequest.ToolChoice.AUTO));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void aReplyThatSaysTheMealWasSavedIsNotShownTheCardGoesWithTheAppsSentence() throws Exception {
+        // K-1484: the coach never saves; a reply that says it did is not shown. The draft is the server's own, checked without the
+        // model's words: on logging talk it goes with the app's sentence (coach.topic.log).
+        AccountId account = withACutStep();
+        fake.callTools(new ToolCall("c1", "draft_meal", pide("slice")));
+        fake.answer(JSON.writeValueAsString(Map.of("reply", "Öğle yemeğini kaydettim.", "topic", "LOG", "numbersUsed", List.of())));
+
+        Map<String, Object> answer = ok(ask(account, "öğlen iki dilim zkpide yedim"));
+
+        assertThat(answer).containsEntry("mode", "MODEL").containsEntry("topic", "LOG").doesNotContainKeys("reply", "rule");
+        assertThat((List<Map<String, Object>>) answer.get("drafts")).singleElement().satisfies(draft -> assertThat(draft).containsEntry("kind", "MEAL"));
+
+        // Off logging talk, a dropped reply is the engine's words and no draft (ADR-277 #7 as it was).
+        fake.callTools(new ToolCall("c1", "draft_meal", pide("slice")));
+        fake.answer(JSON.writeValueAsString(Map.of("reply", "I saved it.", "topic", "WHY", "numbersUsed", List.of())));
+        assertThat(ok(ask(account, "öğlen iki dilim zkpide yedim"))).containsEntry("mode", "DETERMINISTIC").doesNotContainKeys("reply", "drafts");
     }
 
     @Test

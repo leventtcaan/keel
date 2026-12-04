@@ -1,6 +1,7 @@
 package app.keel.coach;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
@@ -34,6 +35,46 @@ interface CoachDraft {
         public boolean entersData() {
             return true;
         }
+    }
+
+    /**
+     * A meal to choose on the meal screen (K-1484, contract CoachMealPickDraft): the foods were found but an amount or a food is not sure
+     * — a measure the food does not have, no number the person wrote, two foods alike — so nothing is saved from it and no energy is told;
+     * the person picks the food and the amount there. Never a gram of the model's.
+     */
+    record MealPick(String kind, UUID id, String slot, List<PickItem> items) implements CoachDraft {
+
+        static final String KIND = "MEAL_PICK";
+
+        public MealPick {
+            items = List.copyOf(items);
+        }
+
+        MealPick(String slot, List<PickItem> items) {
+            this(KIND, UUID.randomUUID(), slot, items);
+        }
+
+        @Override
+        public boolean entersData() {
+            return true;
+        }
+    }
+
+    /**
+     * A food of a meal to choose (contract CoachPickItem): the person's words, the database's foods for them (the first picked when
+     * {@code confident}), and the amount only when the food is sure, the number the person's and the measure one of the food's.
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record PickItem(String food, Amount amount, boolean confident, List<Food> candidates) {
+
+        public PickItem {
+            candidates = List.copyOf(candidates);
+        }
+    }
+
+    /** A food of the database (contract FoodMatch). */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record Food(String id, String name, String brand) {
     }
 
     /** A food of a meal draft as ItemRequest sends it, with its name to show (contract CoachDraftItem). */
