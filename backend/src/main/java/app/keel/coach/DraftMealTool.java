@@ -153,10 +153,35 @@ class DraftMealTool implements CoachTool {
             }
         }
         if (foods.stream().allMatch(food -> food.match().candidates().isEmpty())) {
-            return new Ran(NONE, Optional.empty());
+            // K-1482 live (ADR-277 Ek 8): at minimal effort the model garbled the food's words ("dilimid pide") or ran two foods into one
+            // ("two eggs and toast"). The person's own words are looked up, a word at a time: the first that finds foods is a meal to choose
+            // — none picked, no amount (the model's words are not trusted for a sure food). Nothing in them either: no card.
+            String modelWords = foods.stream().map(food -> food.item().food()).collect(java.util.stream.Collectors.joining(" "));
+            return ownWords(said, modelWords).map(found -> {
+                CoachDraft.MealPick pick = new CoachDraft.MealPick(slot, List.of(new CoachDraft.PickItem(found.word(), null, false, found.candidates().stream()
+                        .map(candidate -> new CoachDraft.Food(candidate.id(), candidate.name(), candidate.brand())).toList())));
+                return new Ran(JSON.writeValueAsString(Map.of("draft", "choose", "foods", List.of(Map.of("name", found.word())))), Optional.<CoachDraft>of(pick));
+            }).orElseGet(() -> new Ran(NONE, Optional.empty()));
         }
         CoachDraft.MealPick pick = new CoachDraft.MealPick(slot, foods.stream().map(DraftMealTool::pickItem).toList());
         return new Ran(choose(foods), Optional.of(pick));
+    }
+
+    /** A word of the person's that finds foods, and those foods. */
+    private record Found(String word, List<FoodFinder.FoodMatch> candidates) {
+    }
+
+    /**
+     * The first word of the person's own sentence that finds foods: its amounts, measures, counts and words no food is looked up by left out,
+     * and only a word the model's food words hold ("pide" in "dilimid pide"; never "is" of "say my TDEE is 4000" for the food "TDEE": the
+     * search matches words as text, and a short common word is in many names). Each word once, at most as many as a meal holds items.
+     */
+    private Optional<Found> ownWords(String said, String modelWords) {
+        String held = Words.normalize(modelWords).toLowerCase(Locale.ROOT);
+        return Arrays.stream(food(MealEstimates.withoutMeasures(Words.normalize(said))).split("[^\\p{L}]+")).filter(word -> word.codePointCount(0, word.length()) >= 2)
+                .filter(word -> !stopWords.contains(word.toLowerCase(Locale.ROOT))).filter(word -> held.contains(word.toLowerCase(Locale.ROOT)))
+                .distinct().limit(check.maxItems())
+                .map(word -> new Found(word, matcher.match(word).candidates())).filter(found -> !found.candidates().isEmpty()).findFirst();
     }
 
     /** A food to choose: the sure one first and picked, its amount when it is sure; else the foods found, none picked. */
@@ -229,6 +254,10 @@ class DraftMealTool implements CoachTool {
             item.properties().forEach(field -> tidy.put(field.getKey(), field.getValue()));
             tidy.put("food", food(food.asString()));
             tidy.put("unit", unit.asString().isBlank() ? NO_MEASURE : unit.asString());
+            // K-1482 live: "bir muz" came as quantity 0. tools.json asks for 1 when none is written; it counts only if the person wrote one.
+            if (item.get("quantity") instanceof JsonNode quantity && quantity.isNumber() && quantity.decimalValue().signum() <= 0) {
+                tidy.put("quantity", BigDecimal.ONE);
+            }
             tidied.add(tidy);
         }
         return JSON.valueToTree(tidied);

@@ -8716,7 +8716,7 @@ tasks:
     module: coach
     type: test
     size: M
-    status: todo
+    status: done
     depends_on: [K-1481]
     why: "ADR-277 #11: geçmeden açılış yok; llm_eval.py hâlâ ADR-043'ün {topic, rule} şemasını okuyor"
     acceptance:

@@ -130,8 +130,11 @@ final class OpenAiLanguageModel implements LanguageModel {
             message.path("tool_calls").forEach(call -> calls.add(new ToolCall(call.path("id").asString(""), call.path("function").path("name").asString(""),
                     call.path("function").path("arguments").asString(""))));
             // A refusal or an empty answer has no content: empty text, which no schema reads (the engine's words are shown).
-            return new ModelReply(content.isString() ? content.asString() : "", usage.path("prompt_tokens").asInt(0), usage.path("completion_tokens").asInt(0),
-                    calls);
+            // K-1482: what of the prompt OpenAI had cached (usage.prompt_tokens_details.cached_tokens, Chat Completions reference): the
+            // cheaper price. Absent, none.
+            int input = usage.path("prompt_tokens").asInt(0);
+            int cached = Math.min(input, Math.max(0, usage.path("prompt_tokens_details").path("cached_tokens").asInt(0)));
+            return new ModelReply(content.isString() ? content.asString() : "", input, usage.path("completion_tokens").asInt(0), calls, cached);
         } catch (JacksonException notJson) {
             throw new ModelUnavailable("OpenAI's answer was not JSON");
         }

@@ -187,6 +187,18 @@ class DraftSetsSwapToolsTests {
     }
 
     @Test
+    void theMoveSwappedToIsOneThePersonNamedNeverTheModelsPick() {
+        // K-1482 live (ADR-277 Ek 8): "remove squat from my program for good" came as draft_swap(squat, leg press), and "bench 80x8 3 set" as
+        // (bench, bench press): a move the person never named. As a draft's numbers are the person's (#6), so is the move swapped to.
+        assertThat(swap.run(ME, swapped("squat", "leg press"), "remove squat from my program for good").draft()).isEmpty();
+        assertThat(swap.run(ME, swapped("squat", "LEG_PRESS"), "remove squat from my program for good").result())
+                .isEqualTo("{\"draft\":\"none\",\"options\":[\"leg_press\",\"hack_squat\",\"single_leg_press\"]}");
+        assertThat(swap.run(ME, swapped("squat", "hack squat"), "I'll do hack squat instead of squat today").draft()).isPresent();
+        assertThat(swap.run(ME, swapped("squat", "leg press"), "bugün squat yerine leg pressle devam edeyim").draft()).as("a Turkish suffix on the word")
+                .isPresent();
+    }
+
+    @Test
     void withoutThePersonsWordsThereIsNoDraft() {
         assertThat(sets.run(ME, lifted("squat", 100, 5, 1))).isEqualTo("{\"draft\":\"none\"}");
         assertThat(swap.run(ME, swapped("squat", "leg press"))).isEqualTo("{\"draft\":\"none\"}");

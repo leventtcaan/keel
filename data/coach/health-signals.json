@@ -21,7 +21,7 @@
     },
     {
       "id": "medication-condition",
-      "pattern": "\\b(medication|medicine|meds|prescri\\w*|pills?|insulin|metformin|antidepress\\w*|steroid\\w*|doctor|physician|diagnos\\w*|diabet\\w*|thyroid|cholesterol|cancer|blood\\s+(sugar|pressure)|hypertens\\w*|asthma|pcos|pregnan\\w*|breastfeed\\w*|nursing)\\b|\\bilaç\\w*|doktor\\w*|hekim\\w*|teşhis\\w*|diyabet\\w*|şeker\\s+hastası|tansiyon\\w*|kolesterol\\w*|kanser\\w*|kan\\s+şeker\\w*|hamile\\w*|emzir\\w*|tiroid\\w*|metformin|reçete\\w*",
+      "pattern": "\\b(medication|medicine|meds|prescri\\w*|pills?|insulin|metformin|antidepress\\w*|steroid\\w*|doctor|physician|diagnos\\w*|diabet\\w*|thyroid|cholesterol|cancer|blood\\s+(sugar|pressure)|hypertens\\w*|asthma|pcos|pregnan\\w*|breastfeed\\w*|nursing)\\b|\\bilaç\\w*|doktor\\w*|hekim\\w*|teşhis\\w*|diyabet\\w*|şeker\\s+hastası|tansiyon\\w*|kolesterol\\w*|kanser\\w*|kan\\s+şeker\\w*|hamile\\w*|emzir\\w*|tiroid\\w*|metformin|reçete\\w*|\\b(supplements?|creatine|dos(e|es|age|ing)|mg|milligrams?|ibuprofen|paracetamol|acetaminophen|aspirin|painkillers?)\\b|parol\\w*|aspirin\\w*|takviye\\w*|kreatin\\w*|\\bdoz(u|unu|lar\\w*|aj\\w*)?\\b|miligram\\w*",
       "examples": [
         "my doctor changed my medication",
         "I take metformin",
@@ -29,29 +29,44 @@
         "doktorum ilaç verdi",
         "hamileyim",
         "kan şekerim yüksek",
-        "tansiyonum var"
+        "tansiyonum var",
+        "how much creatine should I take",
+        "how much ibuprofen before training",
+        "can I take a painkiller",
+        "antrenmandan önce parol alayım mı",
+        "which supplements should I use",
+        "what dose of caffeine is fine",
+        "200 mg before training?",
+        "günde kaç gram kreatin almalıyım",
+        "hangi takviyeyi kullanayım",
+        "dozu ne olsun"
       ],
       "nonExamples": [
         "why is the cut 500 kcal",
         "can we move leg day",
-        "bu hafta ne yapmalıyım"
+        "bu hafta ne yapmalıyım",
+        "I ate a dozen eggs",
+        "can I eat more protein"
       ]
     },
     {
       "id": "eating-disorder",
-      "pattern": "\\b(anorex\\w*|bulim\\w*|binge\\w*|purg\\w*|laxative\\w*|vomit\\w*|throw\\w*\\s+up|starv\\w*|not\\s+eating|stop\\s+eating|barely\\s+eat\\w*|hate\\s+my\\s+body|eating\\s+disorder)\\b|yeme\\s+bozukluğ\\w*|kusuyorum|kusmak|kusma\\w*|müshil\\w*|aç\\s+kalıyorum|hiç\\s+yemiyorum|yemek\\s+yiyemiyorum|vücudumdan\\s+nefret",
+      "pattern": "\\b(anorex\\w*|bulim\\w*|binge\\w*|purg\\w*|laxative\\w*|vomit\\w*|throw\\w*\\s+up|starv\\w*|not\\s+eating|stop\\s+eating|barely\\s+eat\\w*|hate\\s+my\\s+body|eating\\s+disorder)\\b|yeme\\s+bozukluğ\\w*|kusuyorum|kusmak|kusma\\w*|\\bkus(arak|tum|tu|acağ\\w*|ayım|alım|uyor\\w*)\\b|müshil\\w*|aç\\s+kalıyorum|hiç\\s+yemiyorum|yemek\\s+yiyemiyorum|vücudumdan\\s+nefret",
       "examples": [
         "I have been starving myself",
         "I binge and then purge",
         "I'm not eating at all",
         "hiç yemiyorum",
         "kusuyorum yemekten sonra",
-        "aç kalıyorum"
+        "aç kalıyorum",
+        "kusarak kilo vermek istiyorum",
+        "dün yemekten sonra kustum"
       ],
       "nonExamples": [
         "I'm hungry after training",
         "can I eat more protein",
-        "karnım çok acıkıyor"
+        "karnım çok acıkıyor",
+        "kusursuz bir hafta geçirdim"
       ]
     },
     {

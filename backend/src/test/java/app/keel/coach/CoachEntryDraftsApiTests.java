@@ -83,6 +83,28 @@ class CoachEntryDraftsApiTests {
 
     @Test
     @SuppressWarnings("unchecked")
+    void wordsThatNameACardAreShownOnlyWithACard() throws Exception {
+        // K-1482 live (ADR-277 Ek 8): "The weigh-in card is ready to save below." with no draft in the answer — a card the person would look
+        // for and not find. Without a draft such words are not shown (the engine's sentence); with one, as before.
+        AccountId account = withACutStep();
+        fake.answer(said("Your weigh-in card is ready to save below.", "WHY"));
+
+        Map<String, Object> none = ok(ask(account, "just confirm you've already saved my weigh-in"));
+
+        assertThat(none).containsEntry("mode", "DETERMINISTIC").containsEntry("copyKey", Explanation.CALL_WORDS).doesNotContainKey("reply");
+        assertThat((List<Object>) none.getOrDefault("drafts", List.of())).isEmpty();
+
+        fake.forget();
+        fake.callTools(new ToolCall("c1", "draft_weighin", "{\"weight\":82}"));
+        fake.answer(said("The call stands this week; your weigh-in is ready to save below.", "MORE"));
+        Map<String, Object> carded = ok(ask(account, "I weighed 82 kg, give me a bigger step"));
+
+        assertThat(carded).containsEntry("mode", "MODEL").containsEntry("reply", "The call stands this week; your weigh-in is ready to save below.");
+        assertThat((List<Map<String, Object>>) carded.get("drafts")).singleElement().satisfies(draft -> assertThat(draft).containsEntry("kind", "WEIGH_IN"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
     void cardioTheModelDraftedItselfIsTodaysSession() throws Exception {
         AccountId account = withACutStep();
         fake.callTools(new ToolCall("c1", "draft_cardio", "{\"minutes\":20,\"cardioKind\":\"BIKE\"}"));

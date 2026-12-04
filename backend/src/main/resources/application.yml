@@ -354,8 +354,9 @@ keel:
     # below). Past either, the engine's words.
     max-tool-steps: 4
     turn-timeout: 30s
-    # Prices per million tokens are not set: unknown until checked on the provider's page ([doğrulanmadı], K6), and a call then counts
-    # at coach_unpriced_call_cost_usd (data/parameters/coach.yaml) — never at nothing (CoachSpend).
+    # Prices per million tokens are not set here (the fake costs nothing): unknown until checked on the provider's page ([doğrulanmadı],
+    # K6), and a call then counts at coach_unpriced_call_cost_usd (data/parameters/coach.yaml) — never at nothing (CoachSpend).
+    # application-prod.yml sets gpt-5-nano's (K-1482), for that model only (priced-model).
     # OpenAI (provider: openai, ADR-092; the model, the prices and the key are set where it is switched on: application-prod.yml).
     # The key is the environment's (V5): KEEL_OPENAI_API_KEY (empty or absent: not set, and a server on provider openai does not start).
     openai:

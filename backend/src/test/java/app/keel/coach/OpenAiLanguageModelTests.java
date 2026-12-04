@@ -97,6 +97,21 @@ class OpenAiLanguageModelTests {
         assertThat(body.path("messages").path(1).path("content").asString()).isEqualTo("why?");
     }
 
+    @Test
+    void thePartOfThePromptOpenAiHadCachedIsRead() {
+        // K-1482: Chat Completions reports it as usage.prompt_tokens_details.cached_tokens (reference, read 4 Dec 2026); it is billed at the
+        // cached input price. An answer without it had none cached.
+        String cached = "{\"choices\":[{\"message\":{\"content\":\"{}\"},\"finish_reason\":\"stop\"}],"
+                + "\"usage\":{\"prompt_tokens\":3100,\"completion_tokens\":80,\"prompt_tokens_details\":{\"cached_tokens\":2816,\"audio_tokens\":0}}}";
+        Channel channel = new Channel().then(new AiResponse(200, cached)).then(new AiResponse(200, OK));
+
+        ModelReply reply = model(null, "minimal").complete(request(channel, SCHEMA));
+        assertThat(reply.inputTokens()).isEqualTo(3100);
+        assertThat(reply.cachedInputTokens()).isEqualTo(2816);
+        assertThat(reply.outputTokens()).isEqualTo(80);
+        assertThat(model(null, "minimal").complete(request(channel, SCHEMA)).cachedInputTokens()).isZero();
+    }
+
     private static final ModelRequest.Tool WEEK_CALL = new ModelRequest.Tool("get_week_call", "This week's call.",
             Map.of("type", "object", "additionalProperties", false, "properties", Map.of(), "required", List.of()));
 
