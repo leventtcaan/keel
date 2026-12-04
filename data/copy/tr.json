@@ -4799,6 +4799,36 @@
         "numbers": "{kcal} kcal ve {protein} g protein",
         "saved": "{slot} kaydedildi."
       },
+      "weighIn": {
+        "title": "Tartı, kaydetmeye hazır",
+        "saved": "Tartı kaydedildi.",
+        "invalid": "Bu tartı buradan kaydedilemiyor. Tartı ekranında düzenle."
+      },
+      "cardio": {
+        "title": "Kardiyo, kaydetmeye hazır",
+        "minutes": "{minutes} dk",
+        "kindMinutes": "{kind} · {minutes} dk",
+        "saved": "Kardiyo kaydedildi."
+      },
+      "sets": {
+        "title": "{move}, kaydetmeye hazır",
+        "line": "{count} × {reps}, {load}",
+        "lineBody": "{count} × {reps}",
+        "saved": "Bugünkü antrenmana kaydedildi.",
+        "open": "Bugünkü antrenmanı aç",
+        "start": "Henüz açık bir antrenman yok. Bugünkünü aç: bu setler orada dolu gelir.",
+        "pick": "Hangi hareketti?"
+      },
+      "swap": {
+        "title": "Bugün için değişim",
+        "line": "{from} yerine {to}",
+        "saved": "Bugün için değiştirildi. Programın olduğu gibi kalır."
+      },
+      "memory": {
+        "title": "Koç bunu aklında tutsun mu?",
+        "field": "Akılda tutulacak sözler"
+      },
+      "failed": "Kaydedilemedi. Yeniden dene.",
       "save": "Kaydet",
       "edit": "Düzenle"
     },

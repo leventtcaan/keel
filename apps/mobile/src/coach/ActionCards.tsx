@@ -166,7 +166,7 @@ export function MealPickCard({ draft }: { draft: MealPick }) {
 const pickLine = (item: PickItem) => (item.amount === undefined ? item.food : amountLine(item.food, item.amount));
 
 /** A card the engine's suggestion is on: the coral ground and the petrol button (ADR-094 §3), its title in the serif voice. */
-function Card({ id, title, children }: { id: 'walk' | 'meal' | 'draft' | 'pick'; title: string; children: ReactNode }) {
+export function Card({ id, title, children }: { id: 'walk' | 'meal' | 'draft' | 'pick' | 'weighIn' | 'cardio' | 'sets' | 'swap' | 'memory'; title: string; children: ReactNode }) {
   const { color } = useTheme();
   return (
     <View testID={`coach-action-${id}`} style={[styles.card, { backgroundColor: color.tintSuggest }]}>
@@ -178,7 +178,7 @@ function Card({ id, title, children }: { id: 'walk' | 'meal' | 'draft' | 'pick';
   );
 }
 
-function Words({ words, strong = false }: { words: string; strong?: boolean }) {
+export function Words({ words, strong = false }: { words: string; strong?: boolean }) {
   const { color } = useTheme();
   return <Text style={[styles.words, { color: strong ? color.text : color.textSecondary }]}>{words}</Text>;
 }

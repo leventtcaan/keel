@@ -10,6 +10,7 @@ import type { components } from '@/api/schema';
 import { has } from '@/copy';
 import { type CallRead, chips, load, type TodayData } from '@/today/today';
 
+import { type EntryDraft, entryDrafts } from './entryDrafts';
 import { type MealDraft, type MealPick, mealDrafts, mealPicks } from './mealDraft';
 
 type Schemas = components['schemas'];
@@ -30,20 +31,25 @@ export type Said = {
   drafts?: MealDraft[];
   /** Meals to choose on the meal screen (K-1484): found, but an amount or a food not sure. */
   picks?: MealPick[];
+  /** A weigh-in, sets, cardio, today's swap or something to remember (K-1481), each saved with one tap. */
+  entries?: EntryDraft[];
 };
 
 /** How a day is shown ("Mon, Oct 5"), handed in so this stays a pure reading of the answer. */
 type DayWords = (day: string) => string;
 
 /** Topics not about the call: their own sentence and nothing of the call standing (U6: a doctor first), whatever came. */
-const NOT_ABOUT_THE_CALL = new Set<Schemas['CoachAnswer']['topic']>(['HEALTH', 'LOG', 'OFF_TOPIC']);
+const NOT_ABOUT_THE_CALL = new Set<Schemas['CoachAnswer']['topic']>(['HEALTH', 'LOG', 'SWAP', 'REMEMBER', 'OFF_TOPIC']);
 
-/** Logging talk (K-1480): not about the call, but the server shows its checked words, and its drafts with them. */
-const LOGGING = 'LOG';
+/**
+ * Logging talk (K-1480), a swap for today and something to remember (K-1481): not about the call, but the server shows their checked
+ * words, and their drafts with them.
+ */
+const RECORDING = new Set<Schemas['CoachAnswer']['topic']>(['LOG', 'SWAP', 'REMEMBER']);
 
 /** Whether the model's checked words are shown: about the call, or logging talk; never for a doctor or something else (U6). */
 const wordsShown = (answer: Schemas['CoachAnswer']) =>
-  answer.mode === 'MODEL' && answer.reply !== undefined && (answer.topic === undefined || answer.topic === LOGGING || !NOT_ABOUT_THE_CALL.has(answer.topic));
+  answer.mode === 'MODEL' && answer.reply !== undefined && (answer.topic === undefined || RECORDING.has(answer.topic) || !NOT_ABOUT_THE_CALL.has(answer.topic));
 
 export function linesOf(answer: Schemas['CoachAnswer'], date: DayWords): Line[] {
   // The engine's own words; a key missing is the call as it stands, never an empty answer.
@@ -146,13 +152,14 @@ export async function ask(api: ApiClient, text: string, date: DayWords, decision
   const shown = wordsShown(value);
   // The meals the coach drafted go with its shown words (ADR-277 #7: the server sends none for a doctor or something else), or on logging
   // talk with the app's own sentence when the server dropped the words (K-1484: the draft is the server's, checked without them).
-  const carried = shown || (value.mode === 'MODEL' && value.topic === LOGGING);
+  const carried = shown || (value.mode === 'MODEL' && RECORDING.has(value.topic));
   const drafts = carried ? mealDrafts(value.drafts) : [];
   const picks = carried ? mealPicks(value.drafts) : [];
+  const entries = carried ? entryDrafts(value.drafts) : [];
   const said: Said = { lines: linesOf(value, date), text: shown ? value.reply : undefined, call: aboutTheCall ? value.call : undefined };
   return {
     state: 'ready',
-    said: { ...said, ...(drafts.length > 0 ? { drafts } : {}), ...(picks.length > 0 ? { picks } : {}) },
+    said: { ...said, ...(drafts.length > 0 ? { drafts } : {}), ...(picks.length > 0 ? { picks } : {}), ...(entries.length > 0 ? { entries } : {}) },
     standard: value.mode === 'DETERMINISTIC',
   };
 }

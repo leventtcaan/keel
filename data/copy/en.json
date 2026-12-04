@@ -4555,6 +4555,36 @@
         "numbers": "{kcal} kcal · {protein} g protein",
         "saved": "Saved to {slot}."
       },
+      "weighIn": {
+        "title": "Weigh-in, ready to save",
+        "saved": "Weigh-in saved.",
+        "invalid": "That weight can't be saved here. Edit it on the weigh-in screen."
+      },
+      "cardio": {
+        "title": "Cardio, ready to save",
+        "minutes": "{minutes} min",
+        "kindMinutes": "{kind} · {minutes} min",
+        "saved": "Cardio saved."
+      },
+      "sets": {
+        "title": "{move}, ready to save",
+        "line": "{count} × {reps} at {load}",
+        "lineBody": "{count} × {reps}",
+        "saved": "Saved to today's workout.",
+        "open": "Open today's workout",
+        "start": "No workout is open yet. Open today's: these sets are filled in there.",
+        "pick": "Which move was it?"
+      },
+      "swap": {
+        "title": "A swap for today",
+        "line": "{to} in place of {from}",
+        "saved": "Swapped for today. Your program stays as it is."
+      },
+      "memory": {
+        "title": "Keep this in mind?",
+        "field": "Words to keep in mind"
+      },
+      "failed": "That didn't save. Try again.",
       "save": "Save",
       "edit": "Edit"
     },
