@@ -221,7 +221,7 @@ export default function WorkoutEditScreen() {
     sets.length > 0 ? <Text style={[styles.small, { color: color.muted }]}>{t(editMovesTargets ? 'sessionEdit.targetsMove' : 'sessionEdit.targetsNote')}</Text> : null;
 
   return (
-    <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
+    <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['bottom']}>
       <FormScroll contentContainerStyle={styles.body}>
         <ScreenTitle>{t('sessionEdit.title')}</ScreenTitle>
         {when}

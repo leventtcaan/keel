@@ -176,7 +176,7 @@ export default function ExerciseHistoryScreen() {
         ));
 
   return (
-    <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
+    <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['bottom']}>
       <ScrollView testID="history-list" contentContainerStyle={styles.body} onScroll={nearEnd} scrollEventThrottle={16}>
         <ScreenTitle>{exerciseName(exercise, moves)}</ScreenTitle>
         {phoneOnly}
