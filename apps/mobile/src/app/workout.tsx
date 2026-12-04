@@ -394,7 +394,8 @@ function Session() {
   // The session's moves (K-416): the day's plan as the week has it today (the short version, today's swaps: the server's
   // list, K-964), then the moves done in this session outside it (a swap, an extra; read back from the sets), then the
   // ones added on this screen in the order they were added — a first set does not move one ahead of the others.
-  const [added, setAdded] = useState<string[]>([]);
+  // Sets the coach was told of (K-1481) for a move today's session does not have: that move added for today, as "Add a move" does.
+  const [added, setAdded] = useState<string[]>(() => (handed === null ? [] : [handed.exerciseId]));
   // The session's own day: its start's when begun on an earlier day (one begun at 23:30 stays that day's after midnight,
   // K-961); else today as the Train card reads it (the server's Program.today, the phone's day for a kept copy: todayFor),
   // so the short version and today's swaps the card shows are the session's too, travelling as well (K-995).

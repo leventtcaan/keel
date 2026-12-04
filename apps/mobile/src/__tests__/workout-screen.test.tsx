@@ -534,6 +534,22 @@ test('sets handed from the coach fill the move under way; the first one logged s
   expect(set).toMatchObject({ kind: 'set', body: { exerciseId: 'bench_press', loadKg: 80, reps: 8 } });
 });
 
+test('sets handed for a move the session does not have add that move for today, filled in, as "Add a move" would', async () => {
+  EXERCISES.push({ id: 'squat', load: 'EXTERNAL', unilateral: false } as Schemas['Exercise']);
+  try {
+    mockRecords = lastWeek();
+    mockParams = { day: 'day-a' };
+    handOffSets({ exerciseId: 'squat', sets: [{ loadKg: 100, reps: 5 }] });
+    await show();
+    expect(await screen.findByText('Log set 1')).toBeTruthy();
+    expect(screen.getAllByText(t('exercises.squat.name')).length).toBeGreaterThan(0);
+    expect(screen.getByLabelText('Weight (kg)').props.value).toBe('100');
+    expect(screen.getByLabelText('Reps').props.value).toBe('5');
+  } finally {
+    EXERCISES.pop();
+  }
+});
+
 test('finishing before any set closes the screen and sends nothing: an empty workout is no session', async () => {
   mockRecords = lastWeek();
   mockParams = { day: 'day-a' };

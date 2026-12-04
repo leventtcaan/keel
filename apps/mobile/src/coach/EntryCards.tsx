@@ -17,7 +17,7 @@ import { swapMove } from '@/train/changes';
 import { recordCardio } from '@/train/cardioLog';
 import { handOffSets } from '@/train/handedSets';
 import { activeWorkout, type ActiveWorkout } from '@/train/workout';
-import { formatLoad, formatWeight, parseLoadKg, weightInput } from '@/units/units';
+import { formatLoad, formatWeight, parseLoadKg, type UnitSystem, weightInput } from '@/units/units';
 import { handOffWeight } from '@/weighIn/handoff';
 
 import { Card, Words } from './ActionCards';
@@ -197,11 +197,7 @@ function SetsCard({ exerciseId, draft, session }: { exerciseId: string; draft: P
     }
     setState(said({ at: 'saved', said: t('coach.draft.sets.saved') }));
   };
-  const lines = setGroups(draft.sets).map((group) =>
-    group.load === 0
-      ? t('coach.draft.sets.lineBody', { count: group.count, reps: group.reps })
-      : t('coach.draft.sets.line', { count: group.count, reps: group.reps, load: formatLoad(parseLoadKg(String(group.load), systemOf(group.unit, units)) ?? 0, systemOf(group.unit, units)) }),
-  );
+  const lines = setLines(draft.sets, units);
   // Not read yet: no way at all; none open: the way to today's session; one open: Save to it, Edit there.
   const start = open === null ? <Words words={t('coach.draft.sets.start')} /> : null;
   const ways =
@@ -223,12 +219,25 @@ function SetsCard({ exerciseId, draft, session }: { exerciseId: string; draft: P
   );
 }
 
+/** The sets as read: "3 × 8 at 80 kg", the load in the unit the person wrote it in; a bodyweight set its reps. */
+function setLines(sets: SetsDraft['sets'], units: UnitSystem): string[] {
+  return setGroups(sets).map((group) =>
+    group.load === 0
+      ? t('coach.draft.sets.lineBody', { count: group.count, reps: group.reps })
+      : t('coach.draft.sets.line', { count: group.count, reps: group.reps, load: formatLoad(parseLoadKg(String(group.load), systemOf(group.unit, units)) ?? 0, systemOf(group.unit, units)) }),
+  );
+}
+
 /** Sets whose move the person picks (the words held several: "bench"); picked, it is the sets card of that move. */
 function SetsPickCard({ draft, session }: { draft: SetsPick; session?: string }) {
+  const units = useUnits();
   const [picked, setPicked] = useState<string | null>(null);
   if (picked !== null) return <SetsCard exerciseId={picked} draft={draft} session={session} />;
   return (
     <Card id="sets" title={t('coach.draft.sets.pick')}>
+      {setLines(draft.sets, units).map((line, at) => (
+        <Words key={`${at}-${line}`} words={line} strong />
+      ))}
       <View style={styles.ways}>
         {draft.candidates.map((id) => (
           <Button key={id} label={t(`exercises.${id}.name`)} variant="secondary" size="sm" onPress={() => setPicked(id)} />
