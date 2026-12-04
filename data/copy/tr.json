@@ -4790,6 +4790,10 @@
   },
   "coach": {
     "draft": {
+      "pick": {
+        "title": "{slot}: miktarı seç",
+        "open": "Miktarı seç"
+      },
       "meal": {
         "title": "{slot}, kaydetmeye hazır",
         "numbers": "{kcal} kcal ve {protein} g protein",

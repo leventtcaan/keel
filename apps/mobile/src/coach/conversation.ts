@@ -10,7 +10,7 @@ import type { components } from '@/api/schema';
 import { has } from '@/copy';
 import { type CallRead, chips, load, type TodayData } from '@/today/today';
 
-import { type MealDraft, mealDrafts } from './mealDraft';
+import { type MealDraft, type MealPick, mealDrafts, mealPicks } from './mealDraft';
 
 type Schemas = components['schemas'];
 
@@ -28,6 +28,8 @@ export type Said = {
   call?: Schemas['CoachCall'];
   open?: { key: string; day: string };
   drafts?: MealDraft[];
+  /** Meals to choose on the meal screen (K-1484): found, but an amount or a food not sure. */
+  picks?: MealPick[];
 };
 
 /** How a day is shown ("Mon, Oct 5"), handed in so this stays a pure reading of the answer. */
@@ -142,10 +144,17 @@ export async function ask(api: ApiClient, text: string, date: DayWords, decision
   // A topic not about the call shows no card either: nothing says the call stands after "your doctor comes first" (U6).
   const aboutTheCall = value.mode === 'DETERMINISTIC' || !NOT_ABOUT_THE_CALL.has(value.topic);
   const shown = wordsShown(value);
-  // The meals the coach drafted go with its shown words only (ADR-277 #7: the server sends none for a doctor or something else).
-  const drafts = shown ? mealDrafts(value.drafts) : [];
+  // The meals the coach drafted go with its shown words (ADR-277 #7: the server sends none for a doctor or something else), or on logging
+  // talk with the app's own sentence when the server dropped the words (K-1484: the draft is the server's, checked without them).
+  const carried = shown || (value.mode === 'MODEL' && value.topic === LOGGING);
+  const drafts = carried ? mealDrafts(value.drafts) : [];
+  const picks = carried ? mealPicks(value.drafts) : [];
   const said: Said = { lines: linesOf(value, date), text: shown ? value.reply : undefined, call: aboutTheCall ? value.call : undefined };
-  return { state: 'ready', said: drafts.length > 0 ? { ...said, drafts } : said, standard: value.mode === 'DETERMINISTIC' };
+  return {
+    state: 'ready',
+    said: { ...said, ...(drafts.length > 0 ? { drafts } : {}), ...(picks.length > 0 ? { picks } : {}) },
+    standard: value.mode === 'DETERMINISTIC',
+  };
 }
 
 export type Read = { state: 'ready'; draft: Schemas['MealDraft'] } | { state: 'consent' } | { state: 'subscription' } | { state: 'failed' };

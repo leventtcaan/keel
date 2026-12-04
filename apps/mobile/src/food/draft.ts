@@ -39,7 +39,7 @@ export type ItemProblem = 'missing' | 'invalid' | 'tooMuch' | 'recipeGone';
 /** The foods the phone was given, by id, from the search or a barcode answer: their servings' grams. */
 export type KnownFoods = Map<string, Schemas['Food']>;
 
-const GRAMS = 'g';
+export const GRAMS = 'g';
 
 const escaped = (word: string) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** The words of a volume measure as whole words, in any case, plural or not ("1 cup, sifted", "2 TBSPS", "1 fl. oz"). */
@@ -109,7 +109,8 @@ export function itemsHanded(handed: HandedMeal | null): DraftItem[] {
     name: item.name,
     // A recipe is eaten in portions only — never weighed (ADR-034); a food's measure first, grams always offered.
     units: item.unit === GRAMS || item.unit === PORTION ? [item.unit] : [item.unit, GRAMS],
-    quantity: String(item.quantity),
+    // An amount still to choose (K-1484) is an empty field: the person picks it here, nothing is guessed.
+    quantity: item.quantity === null ? '' : String(item.quantity),
     unit: item.unit,
     weighed: false,
   }));
