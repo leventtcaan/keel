@@ -226,21 +226,49 @@ describe('store texts (K-804, K-1002, K-1003, ADR-061, ADR-080)', () => {
     });
   });
 
-  describe('the listing says only what is in the launch build (ADR-080 #4: the AI layer is off)', () => {
-    // The coach explains from the rules and the meal photo read is not offered at launch: neither is advertised until
-    // the build has it (App Review 2.3.1, no hidden or dormant features; accurate metadata). Edited with the ADR that turns AI on.
-    const notYet = /\b(ai|a\.i\.|artificial intelligence|chat ?bots?|gpt|llm|language model)\b|photo (estimate|analysis|scan)|meal photos?|snap a (meal|photo)/i;
+  describe('the listing says only what is in the build (ADR-080 #4, ADR-277 Ek 11: the coach is named, nothing more)', () => {
+    // Since build 34 the coach on OpenAI is in the app, so the listing may name it and its AI (ADR-277 Ek 11). Still off,
+    // so never advertised (App Review 2.3.1, accurate metadata): the meal photo read, a chatbot, and any claim that the AI,
+    // the model or the coach decides. The calls come from the fixed rules only (U1).
+    const notOffered = /photo (estimate|analysis|scan)|meal photos?|snap a (meal|photo)|\bchat ?bots?\b/i;
+    const aiDecides =
+      /\b(ai|a\.i\.|artificial intelligence|chat ?bots?|gpt|llm|(language )?model|the coach)\s+(that |which |who )?(decides?|makes? (the|your|each|a) (weekly )?call|picks? your|sets? your|chooses? your)\b|\bai[- ](powered|driven|made|picked) (calls?|decisions?|plans?)\b/i;
 
     test.each(texts)('%s does not advertise what is switched off', (_, text) => {
-      expect(text.match(notYet)).toBeNull();
+      expect(text.match(notOffered)).toBeNull();
     });
 
-    test.each(['AI coach', 'Chatbot answers', 'Photo estimates of a meal', 'a language model decides'])('catches "%s"', (example) => {
-      expect(example).toMatch(notYet);
+    test.each(texts)('%s never says the AI makes the call', (_, text) => {
+      expect(text.match(aiDecides)).toBeNull();
     });
 
-    test.each(['Said the same way', 'Ask why', 'Hair, air and a chair'])('lets "%s" through', (text) => {
-      expect(text).not.toMatch(notYet);
+    test.each(['Chatbot answers', 'Photo estimates of a meal', 'Snap a meal'])('switched off: catches "%s"', (example) => {
+      expect(example).toMatch(notOffered);
+    });
+
+    test.each(['a language model decides', 'The AI makes the call', 'The coach decides your plan', 'AI-powered calls', 'a model that picks your calories'])(
+      'AI decides: catches "%s"',
+      (example) => {
+        expect(example).toMatch(aiDecides);
+      },
+    );
+
+    test.each(['Said the same way', 'Ask why', 'Hair, air and a chair', "It uses OpenAI's AI only after you agree", 'It explains; it never makes the call.'])(
+      'lets "%s" through',
+      (text) => {
+        expect(text).not.toMatch(notOffered);
+        expect(text).not.toMatch(aiDecides);
+      },
+    );
+
+    test('the coach is named with its provider, and says it never makes the call (ADR-277 Ek 11, V2)', () => {
+      const start = store.description.indexOf('THE COACH\n');
+      expect(start).toBeGreaterThan(-1);
+      const coach = store.description.slice(start, store.description.indexOf('\n\nQUESTIONS\n'));
+      expect(coach).toMatch(/\bOpenAI\b/);
+      expect(coach).toMatch(/only after you agree/);
+      expect(coach).toMatch(/it never makes the call/);
+      expect(store.description).toMatch(/Who makes the call\? Fixed rules do\..*The coach explains the call in words; it never makes or changes one\./);
     });
   });
 

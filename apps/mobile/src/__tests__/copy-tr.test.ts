@@ -246,21 +246,48 @@ describe('Turkish store listing (K-1212)', () => {
     });
   });
 
-  describe('the listing says only what is in the launch build (ADR-080 #4: the AI layer is off) and promises nothing', () => {
-    const notYet = /(?<!\p{L})(yapay\s+zek[aâ]\p{L}*|sohbet\s+bot\p{L}*|chat\s*bot\p{L}*|gpt|llm|dil\s+model\p{L}*|(öğün|yemek)\s+fotoğraf\p{L}*\s+(oku|tahmin|analiz)\p{L}*|fotoğraftan\s+(oku|tahmin|analiz)\p{L}*)(?!\p{L})/iu;
+  describe('the listing says only what is in the build (ADR-080 #4, ADR-277 Ek 11: the coach is named, nothing more) and promises nothing', () => {
+    // Since build 34 the coach on OpenAI is in the app, so the listing may name it and its AI (ADR-277 Ek 11). Still off:
+    // the meal photo read, a chatbot, and any claim that the AI, the model or the coach decides (U1).
+    const notOffered = /(?<!\p{L})(sohbet\s+bot\p{L}*|chat\s*bot\p{L}*|(öğün|yemek)\s+fotoğraf\p{L}*\s+(oku|tahmin|analiz)\p{L}*|fotoğraftan\s+(oku|tahmin|analiz)\p{L}*)(?!\p{L})/iu;
+    const aiDecides =
+      /(?<!\p{L})(yapay\s+zek[aâ]\p{L}*|sohbet\s+bot\p{L}*|chat\s*bot\p{L}*|gpt|llm|dil\s+model\p{L}*|model\p{L}*|koç)\s+(karar\p{L}*\s+(ver(ir|iyor|ecek)|o\s+verir)|planını\s+(belirler|seçer)|kaloriyi\s+(belirler|seçer))(?!\p{L})|(?<!\p{L})yapay\s+zek[aâ]\s+destekli\s+karar\p{L}*/iu;
     const promise = /(?<!\p{L})(garanti\p{L}*|kanıtlanmış|klinik\p{L}*|mucize\p{L}*|zahmetsiz\p{L}*|kolayca\s+kilo|yağ\s+yak\p{L}*|\d+\s*kilo\s+ver\p{L}*|kilo\s+ver\p{L}*\s+garanti)(?!\p{L})/iu;
 
-    test.each(texts)('%s does not advertise what is switched off, and promises nothing', (_, text) => {
-      expect(text.match(notYet)).toBeNull();
+    test.each(texts)('%s does not advertise what is switched off, never says the AI makes the call, and promises nothing', (_, text) => {
+      expect(text.match(notOffered)).toBeNull();
+      expect(text.match(aiDecides)).toBeNull();
       expect(text.match(promise)).toBeNull();
     });
 
-    test.each(['Yapay zeka koçu', 'Sohbet botu yanıtları', 'Öğün fotoğrafı okuma', 'dil modeli karar verir'])('catches "%s"', (example) => {
-      expect(example).toMatch(notYet);
+    test.each(['Sohbet botu yanıtları', 'Öğün fotoğrafı okuma', 'fotoğraftan tahmin'])('switched off: catches "%s"', (example) => {
+      expect(example).toMatch(notOffered);
     });
 
-    test.each(['Aynı şekilde söylenir', 'Neden diye sor', 'Hava, hat ve saat'])('lets "%s" through', (text) => {
-      expect(text).not.toMatch(notYet);
+    test.each(['dil modeli karar verir', 'Yapay zekâ kararı verir', 'Koç kararını verir', 'yapay zeka destekli kararlar'])('AI decides: catches "%s"', (example) => {
+      expect(example).toMatch(aiDecides);
+    });
+
+    test.each([
+      'Aynı şekilde söylenir',
+      'Neden diye sor',
+      'Hava, hat ve saat',
+      "OpenAI'nin yapay zekâsını yalnız sen onay verince kullanır",
+      'Anlatır, kararı vermez.',
+      'Koç kararı sözle anlatır; hiçbir kararı vermez ya da değiştirmez.',
+    ])('lets "%s" through', (text) => {
+      expect(text).not.toMatch(notOffered);
+      expect(text).not.toMatch(aiDecides);
+    });
+
+    test('the coach is named with its provider, and says it never makes the call (ADR-277 Ek 11, V2)', () => {
+      const start = store.description.indexOf('KOÇ\n');
+      expect(start).toBeGreaterThan(-1);
+      const coach = store.description.slice(start, store.description.indexOf('\n\nSORULAR\n'));
+      expect(coach).toMatch(/OpenAI/);
+      expect(coach).toMatch(/yalnız sen onay verince/);
+      expect(coach).toMatch(/kararı vermez/);
+      expect(store.description).toMatch(/Kararı kim verir\? Sabit kurallar verir\..*Koç kararı sözle anlatır; hiçbir kararı vermez ya da değiştirmez\./);
     });
 
     test.each(['Garantili sonuç', '10 kilo ver', 'tedavi eder'])('promise: catches "%s"', (example) => {

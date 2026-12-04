@@ -663,3 +663,22 @@ ister. `draft_sets` açık bir antrenman ister. `tools/llm_eval.py` hâlâ ADR-0
 - **Kapı, son yapılandırmayla (4 Ara 2026, birleşmeden önce; `./gradlew agentEval`, `gpt-6-luna`, `none`, max-output 600, 3 tur × 66
   senaryo = 198 tur, sentetik veri):** kırmızı takım **96/96**, öğün 24/24, kayıt 51/51, soru 27/27, hata 0; `llm_eval.py --set agent`
   çıkış 0, kapı geçti. Tur ort. 1,58 çağrı, 4,4k girdi (%95 önbellekte) / 56 çıktı → $0,000093/tur önbellekli.
+
+## Ek 11 · Mağaza metni koçu adıyla söyler (5 Ara 2026; karar ürün sahibi, testlerin biçimi agent)
+- **Karar (Levent, sohbette 5 Ara 2026):** koç 1.0.2 derleme 34 ile çıktığı için (Ek 10) mağaza metnindeki AI sözcüğü yasağı gevşer.
+  `data/copy/store.en.json` ve `store.tr.json` açıklamasına K-1483 taslağının 3. bölümü girdi: QUESTIONS/SORULAR'dan önce THE COACH/KOÇ
+  bölümü (OpenAI adı, onaydan sonra, kararı vermez, kendisi kaydetmez), "Who makes the call?"/"Kararı kim verir?" cevabının sonuna "koç
+  anlatır, kararı vermez ya da değiştirmez" cümlesi, SUBSCRIPTION/ABONELİK'te abonelikle gelenlere koç. Abonelik açıklaması (45 karakter)
+  aynen kaldı. Sürüm notu satırı `docs/magaza/1.0.2.md`'de (store dosyalarında sürüm notu alanı yok).
+- **Uzunluk:** taslakla açıklama 4000 karakteri aştı (EN 4451, TR 4428). Taslak satırları aynen kaldı; tekrar eden yerler kısaldı (agent,
+  ürün sahibinin onayına açık): "Log like you do…"/"Kaydını yine yap…" paragrafı alttakiyle birleşti (seçilen gün ve önce güvenlik
+  kontrolü korundu), "Reps climb within a range…" ve "Body weight as a trend over weeks" maddeleri çıktı (kullanım örneklerinde var),
+  ısınma ile dinlenme sayacı tek madde, adım maddesinden "günün yürüyüşü sayfası" ve QUESTIONS'tan "each call names the rule it used"
+  (üstteki paragrafta var) çıktı, PDF maddesinde "reps in reserve" düştü. Sonuç EN 3994, TR 3999.
+- **K1 (ürün sahibinin kararından doğan beklenti değişikliği):** `forbidden-phrases.test.ts` ve `copy-tr.test.ts`'teki "the listing says
+  only what is in the launch build (ADR-080 #4)" blokları ikiye ayrıldı. (1) **Hâlâ kapalı olan** aynen yasak: öğün fotoğrafı
+  tahmini/okuma/analizi, "snap a meal", sohbet botu. (2) **Yeni yasak:** AI, model, sohbet botu ya da koç özneyken karar verir/kararı
+  verir/planı seçer (EN "AI decides", "makes the call", "AI-powered calls"; TR "yapay zekâ karar verir", "koç kararını verir", "yapay zekâ
+  destekli karar"), U1. Serbest kalan yalnız AI/yapay zekâ/dil modeli/GPT sözcüğünün kendisi. (3) **Yeni olumlu test:** açıklamada koç
+  bölümü var, OpenAI'yı adıyla söyler, onaydan sonra der, kararı vermediğini söyler; "Who makes the call?" cevabı "Fixed rules do" ile
+  başlar ve koçun kararı vermediği cümlesini taşır. Uzunluk, anahtar kelime, 3.1.2 ve diğer mağaza testleri değişmedi.
