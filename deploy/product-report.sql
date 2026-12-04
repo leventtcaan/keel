@@ -1,6 +1,6 @@
--- The product report (K-1433, ADR-230 #12): the north star, the funnel by sign-up week, the money funnel, the onboarding's
--- steps, the paywall's sources, feature use, the food search's speed and failures, caught errors, the call's one question,
--- and the feedback people wrote. Read-only, aggregates only: no account id is selected, and a group smaller than
+-- The product report (K-1433, ADR-230 #12): the north star, the funnel by sign-up week, who came back on days 1, 7 and 30
+-- (K-1489), the money funnel, the onboarding's steps and where people stopped, the paywall's sources, feature use, the food
+-- search's speed and failures, caught errors, the call's one question, and the feedback people wrote. Read-only, aggregates only: no account id is selected, and a group smaller than
 -- keel.min_cell shows no figure (ADR-081's rule). Only the feedback section prints what people wrote, without who: it is for
 -- the controller's eyes, written by tools/olcum_raporu.py to a page outside the repository (the repository is public).
 -- Run by tools/olcum_raporu.py with psql --csv over SSH in a read-only session; ProductReportTests runs this same file on
@@ -15,6 +15,12 @@
 --   active         as weekly-report.sql: the person did something themselves that UTC day (a workout started, a manual cardio
 --                  session, a manual weigh-in, a waist, a photo check, a meal, a check-in).
 --   week 2 / 4     days 7..13 / 21..27 after the account's UTC day; only accounts old enough are counted.
+--   back on day N  (K-1489, ADR-230 Ek 1) retention: on the UTC day N after the account's day (day 0), the person was active OR the
+--                  app came to the front (APP_OPENED). The union, because each misses people: APP_OPENED exists only from the build
+--                  that counts (ADR-230) and only while "Share usage" is on, and a person can open the app and log nothing. Counted
+--                  only once day N is over; telemetry is kept 90 days, enough for day 30 of the oldest shown week.
+--   went on        an onboarding step's people who also reached a later step in the flow's order (the flow branches, so
+--                  "later", not "the next one"): its drop-off is people minus went on.
 --   small groups   no total row (a hidden week could be found by subtracting the others from it); a week of fewer than
 --                  keel.min_cell accounts shows only "under N".
 --   recent         the last keel.recent_days days (default 30) before keel.report_as_of.
@@ -124,6 +130,58 @@ select g.cohort::text as cohort,
 from grouped g cross join params p
 order by g.cohort desc;
 
+\echo '#section retention'
+with params as (
+    select coalesce(nullif(current_setting('keel.report_as_of', true), '')::timestamptz, now()) as as_of,
+           coalesce(nullif(current_setting('keel.cohort_weeks', true), '')::int, 8)              as cohort_weeks,
+           coalesce(nullif(current_setting('keel.min_cell', true), '')::int, 5)                  as min_cell
+),
+-- The funnel's "active" days and the days the app came to the front (see "back on day N" above).
+back (account_id, on_day) as (
+    select account_id, (started_at at time zone 'UTC')::date from training.workout where imported_from is null
+    union all select account_id, day from training.cardio_session where source = 'MANUAL'
+    union all select account_id, (measured_at at time zone 'UTC')::date from measurement.weigh_in where source = 'MANUAL'
+    union all select account_id, measured_on from measurement.waist
+    union all select account_id, taken_on from measurement.photo_check
+    union all select account_id, (eaten_at at time zone 'UTC')::date from nutrition.meal
+    union all select account_id, (decided_at at time zone 'UTC')::date from decision.weekly_call
+    union all select account_id, (occurred_at at time zone 'UTC')::date from telemetry.product_event where name = 'APP_OPENED'
+),
+started as (
+    select a.id, (a.created_at at time zone 'UTC')::date as created_on,
+           date_trunc('week', a.created_at at time zone 'UTC')::date as cohort, (p.as_of at time zone 'UTC')::date as today
+    from identity.account a cross join params p
+    where a.created_at <= p.as_of
+      and date_trunc('week', a.created_at at time zone 'UTC')::date >=
+          (date_trunc('week', p.as_of at time zone 'UTC') - p.cohort_weeks * interval '7 days')::date
+),
+per_account as (
+    select s.cohort,
+           s.created_on + 1 < s.today                                                                    as day_1_over,
+           exists (select 1 from back b where b.account_id = s.id and b.on_day = s.created_on + 1)         as day_1_back,
+           s.created_on + 7 < s.today                                                                    as day_7_over,
+           exists (select 1 from back b where b.account_id = s.id and b.on_day = s.created_on + 7)         as day_7_back,
+           s.created_on + 30 < s.today                                                                   as day_30_over,
+           exists (select 1 from back b where b.account_id = s.id and b.on_day = s.created_on + 30)        as day_30_back
+    from started s
+),
+grouped as (
+    select cohort, count(*) as started,
+           count(*) filter (where day_1_over) as day_1_eligible, count(*) filter (where day_1_over and day_1_back) as day_1_back,
+           count(*) filter (where day_7_over) as day_7_eligible, count(*) filter (where day_7_over and day_7_back) as day_7_back,
+           count(*) filter (where day_30_over) as day_30_eligible, count(*) filter (where day_30_over and day_30_back) as day_30_back
+    from per_account
+    group by cohort
+)
+-- A share only: no count of who came back (with the week's size it would be the same figure), no total row (ADR-081 Ek 1).
+select g.cohort::text as cohort,
+       case when g.started >= p.min_cell then g.started::text else 'under ' || p.min_cell end as started,
+       case when g.started >= p.min_cell and g.day_1_eligible >= p.min_cell then round(100.0 * g.day_1_back / g.day_1_eligible, 1) end    as day_1_pct,
+       case when g.started >= p.min_cell and g.day_7_eligible >= p.min_cell then round(100.0 * g.day_7_back / g.day_7_eligible, 1) end    as day_7_pct,
+       case when g.started >= p.min_cell and g.day_30_eligible >= p.min_cell then round(100.0 * g.day_30_back / g.day_30_eligible, 1) end as day_30_pct
+from grouped g cross join params p
+order by g.cohort desc;
+
 \echo '#section money'
 with params as (
     select coalesce(nullif(current_setting('keel.report_as_of', true), '')::timestamptz, now()) as as_of,
@@ -150,17 +208,29 @@ with params as (
            coalesce(nullif(current_setting('keel.min_cell', true), '')::int, 5)                  as min_cell,
            coalesce(nullif(current_setting('keel.recent_days', true), '')::int, 30)              as recent_days
 ),
-reached as (
-    select coalesce(e.step, e.name) as step, count(distinct e.account_id) as people
-    from telemetry.product_event e cross join params p
+flow (in_order) as (
+    select array['WELCOME', 'GOAL', 'EXPERIENCE', 'PROGRAM', 'OWN_PROGRAM', 'REVIEW', 'DAYS', 'CONSENT', 'ABOUT', 'ACTIVITY', 'WEIGHTS', 'PLAN',
+                 'ONBOARDING_FINISHED']
+),
+seen as (
+    select distinct e.account_id, coalesce(e.step, e.name) as step, array_position(f.in_order, coalesce(e.step, e.name)) as ord
+    from telemetry.product_event e cross join params p cross join flow f
     where e.name in ('ONBOARDING_STEP', 'ONBOARDING_FINISHED') and e.occurred_at <= p.as_of
       and e.occurred_at > p.as_of - p.recent_days * interval '1 day'
-    group by 1
+),
+reached as (
+    -- went on: of this step's people, those seen at a later step (the last step and a step outside the list have none).
+    select s.step, s.ord, count(*) as people,
+           case when s.ord is not null and s.ord < (select cardinality(in_order) from flow)
+                then count(*) filter (where exists (select 1 from seen l where l.account_id = s.account_id and l.ord > s.ord)) end as went_on
+    from seen s
+    group by s.step, s.ord
 )
-select r.step, case when r.people >= p.min_cell then r.people end as people
+select r.step, case when r.people >= p.min_cell then r.people end as people,
+       case when r.people >= p.min_cell then r.went_on end as went_on,
+       case when r.people >= p.min_cell then round(100.0 * r.went_on / r.people, 1) end as went_on_pct
 from reached r cross join params p
-order by array_position(array['WELCOME', 'GOAL', 'EXPERIENCE', 'PROGRAM', 'OWN_PROGRAM', 'REVIEW', 'DAYS', 'CONSENT', 'ABOUT', 'ACTIVITY',
-                              'WEIGHTS', 'PLAN', 'ONBOARDING_FINISHED'], r.step);
+order by r.ord;
 
 \echo '#section features'
 with params as (
