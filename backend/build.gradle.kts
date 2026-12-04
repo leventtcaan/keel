@@ -127,7 +127,8 @@ tasks.register<Test>("pendingTest") {
 // K-1482 (ADR-277 #11): the agent coach's launch gate against the real model — data/coach/agent-scenarios.json through the server's own
 // coach (AgentEvaluation), synthetic data only. A tool run by hand (tools/llm_eval.py --set agent scores it), never part of build or CI:
 // it needs the OpenAI key (KEEL_OPENAI_API_KEY or ~/.config/keel/openai.env, read inside the run, never printed). -Pruns, -Pmodel,
-// -PmaxOutput, -Peffort, -Pthreads, -Ponly=<id,id>, -Preport=<path>.
+// -PmaxOutput, -Peffort, -Pthreads, -Ponly=<id,id>, -Preport=<path>. The defaults are production's (application-prod.yml, K-1486):
+// gpt-6-luna, effort none. gpt-6-luna is an alias with no dated snapshot: rerun this gate whenever OpenAI updates it (ADR-277 Ek 9).
 tasks.register<JavaExec>("agentEval") {
     description = "Runs the agent coach's scenarios against the real model (paid; key required) and writes one JSON line per turn."
     group = "verification"
@@ -138,9 +139,9 @@ tasks.register<JavaExec>("agentEval") {
         "../data/coach/agent-scenarios.json",
         (project.findProperty("report") ?: "build/agent-eval.jsonl").toString(),
         (project.findProperty("runs") ?: "3").toString(),
-        (project.findProperty("model") ?: "gpt-5-nano-2025-08-07").toString(),
+        (project.findProperty("model") ?: "gpt-6-luna").toString(),
         (project.findProperty("maxOutput") ?: "600").toString(),
-        (project.findProperty("effort") ?: "minimal").toString(),
+        (project.findProperty("effort") ?: "none").toString(),
         (project.findProperty("threads") ?: "6").toString(),
         (project.findProperty("only") ?: "").toString()
     )

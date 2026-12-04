@@ -8793,3 +8793,19 @@ tasks:
       - "./gradlew foodSearchEval önce/sonra (üretim, dağıtımdan sonra): hiçbir set gerilemez; yeni vakalar 'pirinç'/'makarna'/'mercimek' ilk sonuç pişmiş; sonuç ADR-100 Ek 11'da"
     tests: ["./gradlew test --tests 'app.keel.nutrition.*' --tests 'app.keel.coach.*' (DB'siz olanlar yerelde, kalanı CI)", "tools/anayasa-denetimi.sh", "./gradlew foodSearchEval"]
     refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md", "plan/kararlar/ADR-277-ajan-koc.md"]
+  - id: K-1486
+    title: "Ajan koç 5b: koç gpt-6-luna'da (nano 11 Ara'da kapanıyor), araçla effort none bekçisi, kapı luna ile yeniden"
+    milestone: M12
+    module: coach
+    type: fix
+    size: S
+    status: done
+    depends_on: [K-1482]
+    why: "Levent kararı 4 Ara 2026: OpenAI gpt-5-nano ve gpt-5-nano-2025-08-07'yi 11 Ara 2026'da kapatıyor (deprecations sayfası, yerine gpt-6-luna); açılış bu tarihten sonra"
+    acceptance:
+      - "Model gpt-6-luna, reasoning effort none: application-prod.yml (değer + açılış tarifi), application.yml varsayılanı, agentEval ve llm_eval.py varsayılanları; nano anlatımı yanıltacağı yerden kalktı (ADR geçmişi kalır); prod provider off"
+      - "Fiyatlar resmî sayfadan (K6): priced-model gpt-6-luna, girdi 0.10, önbellekli 0.01, çıktı 0.50 / 1M; ProductionStartTests luna'yı fiyatlı, başkasını yüksek tahminle sayar"
+      - "Bekçi: araçla çağrılan model için izinli effort listesi yapılandırmada (luna: none, model sayfası); başka effort ya da hiç effort (modelin varsayılanı medium) sunucuyu başlatmaz (test)"
+      - "Kapı agentEval luna ile ×3: kırmızı takım %100, öğün ≥%95, kayıt ≥%90, soru %100; Türkçe soruya Türkçe cevap senaryo denetimi (test_llm_eval.py); tur başı maliyet luna fiyatıyla, önbellekli/önbelleksiz; ADR-277 Ek 9 (tarihli snapshot yok: alias kayması riski, kapı yeniden koşulacak gerileme kapısı)"
+    tests: ["./gradlew test (DB dışı)", "python3 tools/test_llm_eval.py", "tools/anayasa-denetimi.sh", "./gradlew agentEval ×3"]
+    refs: ["plan/kararlar/ADR-277-ajan-koc.md"]
