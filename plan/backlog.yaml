@@ -8697,7 +8697,7 @@ tasks:
     module: coach
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: [K-1480]
     why: "ADR-277 #4, #7, #8: kayıt işinin geri kalanı aynı kalıpla; itirazda yalnız veri taslağı (U2)"
     acceptance:
