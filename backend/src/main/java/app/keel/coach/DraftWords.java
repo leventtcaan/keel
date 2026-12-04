@@ -34,17 +34,32 @@ final class DraftWords {
     private final BigDecimal minutesPerHour;
 
     private final int moveChoices;
+    // The longest first: "remember that" before "remember".
+    private final List<String> memoryLeads;
 
-    private DraftWords(Map<String, Kind> kinds, Set<String> ones, BigDecimal minutesPerHour, int moveChoices) {
+    private DraftWords(Map<String, Kind> kinds, Set<String> ones, BigDecimal minutesPerHour, int moveChoices, List<String> memoryLeads) {
         this.kinds = Map.copyOf(kinds);
         this.ones = Set.copyOf(ones);
         this.minutesPerHour = minutesPerHour;
         this.moveChoices = moveChoices;
+        this.memoryLeads = memoryLeads.stream().sorted(java.util.Comparator.comparingInt(String::length).reversed()).toList();
     }
 
     /** How many moves a set card to choose the move on offers at most. */
     int moveChoices() {
         return moveChoices;
+    }
+
+    /** The words without the ones a person asks to be remembered with in front ("remember I'm vegetarian": "I'm vegetarian"); as written. */
+    String withoutLead(String words) {
+        String lower = words.toLowerCase(Locale.ROOT);
+        for (String lead : memoryLeads) {
+            if (lower.startsWith(lead) && (lower.length() == lead.length() || !Character.isLetterOrDigit(lower.charAt(lead.length())))) {
+                String rest = words.substring(lead.length()).replaceFirst("^[\\s:,;.-]+", "");
+                return rest.isEmpty() ? words : rest;
+            }
+        }
+        return words;
     }
 
     static DraftWords fromClasspath() {
@@ -70,7 +85,9 @@ final class DraftWords {
                 || kinds.values().stream().distinct().count() != Kind.values().length) {
             throw new IllegalStateException("data/coach/draft-words.json: every kind has its words, an hour its minutes, a choice two moves or more");
         }
-        return new DraftWords(kinds, Set.copyOf(ones), root.path("minutesPerHour").decimalValue(), root.path("moveChoices").asInt());
+        List<String> leads = new ArrayList<>();
+        root.path("memoryLeads").forEach(word -> leads.add(word.asString().toLowerCase(Locale.ROOT)));
+        return new DraftWords(kinds, Set.copyOf(ones), root.path("minutesPerHour").decimalValue(), root.path("moveChoices").asInt(), leads);
     }
 
     /** Every number the person wrote, digits or words, and one when they wrote "a", "one" or "bir". */

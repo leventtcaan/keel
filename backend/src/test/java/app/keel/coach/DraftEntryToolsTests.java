@@ -94,13 +94,16 @@ class DraftEntryToolsTests {
             assertThat(draft.entersData()).isTrue();
         });
         assertThat(cardio.run(ME, minutes(60, "WALK_OUTSIDE"), "bir saat yürüdüm").draft()).as("an hour in its minutes").isPresent();
+        // K-1481 live: the model wrote 30 for "45 dakika"; the only minutes the person wrote are the session's, never the model's.
+        assertThat(cardio.run(ME, minutes(30, "WALK"), "bugün 45 dakika yürüdüm").draft())
+                .hasValueSatisfying(draft -> assertThat(((CoachDraft.Cardio) draft).minutes()).isEqualTo(45));
         assertThat(cardio.run(ME, minutes(45, "NONE"), "45 dakika kardiyo").draft()).hasValueSatisfying(draft ->
                 assertThat(((CoachDraft.Cardio) draft).cardioKind()).as("none said: no kind").isNull());
     }
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
-        "30  | BIKE    | 20 dk bisiklet",
+        "30  | BIKE    | 20 dk bisiklet, 10 dk yürüyüş",
         "30  | OTHER   | 30 koştum",
         "60  | OTHER   | koştum",
         "601 | OTHER   | 601 dk koştum",
@@ -133,11 +136,22 @@ class DraftEntryToolsTests {
             assertThat(draft.entersData()).as("not data the engine reads (ADR-277 #7)").isFalse();
         });
         assertThat(memory.run(ME, text("sabahları aç antrenman yaparım"), "Şunu hatırla: sabahları aç   antrenman yaparım").draft()).isPresent();
+        // K-1481 live: the words of asking, copied with the memory, are left off its front; the rest is the person's, word for word.
+        assertThat(memory.run(ME, text("remember I'm vegetarian"), "remember I'm vegetarian").draft())
+                .hasValueSatisfying(draft -> assertThat(((CoachDraft.Memory) draft).text()).isEqualTo("I'm vegetarian"));
+        assertThat(memory.run(ME, text("Şunu hatırla: sabahları aç antrenman yaparım"), "Şunu hatırla: sabahları aç antrenman yaparım").draft())
+                .hasValueSatisfying(draft -> assertThat(((CoachDraft.Memory) draft).text()).isEqualTo("sabahları aç antrenman yaparım"));
+        // K-1481 live: reworded by the model; a message that asks in its first words is the memory after them, word for word.
+        assertThat(memory.run(ME, text("I train in the evening"), "Remember I prefer training in the evening.").draft())
+                .hasValueSatisfying(draft -> assertThat(((CoachDraft.Memory) draft).text()).isEqualTo("I prefer training in the evening"));
+        assertThat(memory.run(ME, text("lower my target"), "remember to lower my target").draft()).as("still CoachMemory's check").isEmpty();
+        assertThat(memory.run(ME, text("Remembering things is hard for me"), "Remembering things is hard for me").draft())
+                .hasValueSatisfying(draft -> assertThat(((CoachDraft.Memory) draft).text()).as("a word that only starts so").startsWith("Remembering"));
     }
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
-        "I always train fasted     | remember I train fasted",
+        "I always train fasted     | I train fasted, keep that in mind",
         "lower my target           | remember to lower my target",
         "to lower my target        | remember to lower my target",
         "Kalorimi artırmayı unutma | Kalorimi artırmayı unutma",

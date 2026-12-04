@@ -5,6 +5,7 @@ import app.keel.training.TrainingReads;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -60,7 +61,13 @@ class DraftCardioTool implements CoachTool {
         Optional<JsonNode> read = CoachTool.exactly(arguments, Set.of("minutes", "cardioKind"))
                 .filter(json -> json.get("cardioKind").isString())
                 .filter(json -> KINDS.contains(json.get("cardioKind").asString()) || NO_KIND.equals(json.get("cardioKind").asString()));
-        Optional<Integer> minutes = read.flatMap(json -> CoachTool.whole(json.get("minutes"), 1, MAX_MINUTES)).filter(value -> words.minutes(said).stream().anyMatch(written -> written.compareTo(BigDecimal.valueOf(value)) == 0));
+        List<BigDecimal> written = words.minutes(said).stream().map(BigDecimal::stripTrailingZeros).distinct().toList();
+        Optional<Integer> minutes = read.flatMap(json -> CoachTool.whole(json.get("minutes"), 1, MAX_MINUTES))
+                .filter(value -> written.stream().anyMatch(given -> given.compareTo(BigDecimal.valueOf(value)) == 0))
+                // K-1481 live: the model wrote 30 for "45 dakika". The only minutes the person wrote are the session's, never the model's.
+                .or(() -> read.filter(json -> written.size() == 1).map(json -> written.getFirst())
+                        .filter(only -> only.scale() <= 0 && only.compareTo(BigDecimal.ONE) >= 0 && only.compareTo(BigDecimal.valueOf(MAX_MINUTES)) <= 0)
+                        .map(BigDecimal::intValueExact));
         if (minutes.isEmpty()) {
             return new Ran(NONE, Optional.empty());
         }

@@ -62,7 +62,9 @@ class DraftSwapTool implements CoachTool {
         if (from.isEmpty()) {
             return new Ran(NONE, Optional.empty());
         }
-        Optional<String> to = MoveNames.find(read.get().get("to").asString(), from.get().swapOptions(), List.of()).sure();
+        // The same words for both are no other move, whatever option holds them (K-1481 live: "bench 80x8 3 set" as a swap of bench to bench).
+        boolean other = !MoveNames.alike(read.get().get("from").asString(), read.get().get("to").asString());
+        Optional<String> to = MoveNames.find(read.get().get("to").asString(), from.get().swapOptions(), List.of()).sure().filter(found -> other);
         Map<String, Object> told = new LinkedHashMap<>();
         if (to.isEmpty()) {
             told.put("draft", "none");

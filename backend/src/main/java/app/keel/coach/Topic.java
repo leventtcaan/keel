@@ -67,7 +67,13 @@ enum Topic {
         return switch (kind) {
             case ASIDE -> List.of();
             case PUSHBACK -> drafts.stream().filter(CoachDraft::entersData).toList();
-            case CALL, LOG -> List.copyOf(drafts);
+            case CALL -> List.copyOf(drafts);
+            // K-1481 live: "bench 80x8 3 set" tagged SWAP drafted a swap. A topic that records keeps the drafts of what it records only.
+            case LOG -> drafts.stream().filter(draft -> switch (this) {
+                case SWAP -> CoachDraft.Swap.KIND.equals(draft.kind());
+                case REMEMBER -> CoachDraft.Memory.KIND.equals(draft.kind());
+                default -> draft.entersData();
+            }).toList();
         };
     }
 }

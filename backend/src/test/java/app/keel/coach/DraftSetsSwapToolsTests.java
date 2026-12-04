@@ -80,6 +80,14 @@ class DraftSetsSwapToolsTests {
     }
 
     @Test
+    void noCountFromTheModelIsOneSetOnlyWhenThePersonWroteNone() {
+        // K-1481 live: for "squat 100 kg 5 tekrar" the model wrote sets 0 — no count, as the tool asks it to say 1.
+        assertThat(sets.run(ME, lifted("squat", 100, 5, 0), "squat 100 kg 5 tekrar").draft())
+                .hasValueSatisfying(draft -> assertThat(((CoachDraft.Sets) draft).sets()).hasSize(1));
+        assertThat(sets.run(ME, lifted("squat", 100, 5, 0), "squat 100 kg 5 tekrar 3 set").draft()).as("a count written: not one").isEmpty();
+    }
+
+    @Test
     void wordsThatHoldSeveralMovesAreSetsToPickTheMoveOfTodaysFirst() {
         today = List.of("incline_bench_press", "leg_curl");
         CoachTool.Ran pick = sets.run(ME, lifted("bench", 80, 8, 3), "bench 80x8 3 set");
@@ -171,6 +179,9 @@ class DraftSetsSwapToolsTests {
         assertThat(notAnOption.result()).isEqualTo("{\"draft\":\"none\",\"options\":[\"leg_press\",\"hack_squat\",\"single_leg_press\"]}");
 
         assertThat(swap.run(ME, swapped("bench press", "dips"), "bench yerine dips").result()).as("bench is not planned today").isEqualTo("{\"draft\":\"none\"}");
+        // K-1481 live: "bench 80x8 3 set" forced into draft_swap("bench", "bench"); the same words are no other move, though one option holds them.
+        assertThat(swap.run(ME, swapped("squat", "squat"), "squat 100 kg 5 tekrar").draft()).isEmpty();
+        assertThat(swap.run(ME, swapped("squat", "squats"), "squat 100 kg 5 tekrar").draft()).isEmpty();
         assertThat(new DraftSwapTool(account -> List.of()).run(ME, swapped("squat", "leg press"), "squat yerine leg press").draft()).as("no session today")
                 .isEmpty();
     }

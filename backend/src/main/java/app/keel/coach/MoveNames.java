@@ -43,6 +43,12 @@ final class MoveNames {
         return new Found(holding, only(named(holding, said)).or(() -> only(holding.stream().filter(today::contains).toList())).or(() -> only(holding)));
     }
 
+    /** Whether two names are the same words, a plural aside ("squat", "Squats"). */
+    static boolean alike(String one, String other) {
+        String joined = String.join("_", tokens(other));
+        return !joined.isEmpty() && named(joined, tokens(one));
+    }
+
     private static List<String> named(List<String> ids, List<String> said) {
         return ids.stream().filter(id -> named(id, said)).toList();
     }

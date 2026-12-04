@@ -83,7 +83,12 @@ class DraftSetsTool implements CoachTool {
     public Ran run(AccountId account, String arguments, String said) {
         Optional<JsonNode> read = CoachTool.exactly(arguments, FIELDS).filter(json -> json.get("exercise").isString() && json.get("lines").isArray()
                 && !json.get("lines").isEmpty());
-        Optional<List<Line>> lines = read.flatMap(json -> lines(json.get("lines")));
+        // A count of 0 is no count (K-1481 live: "squat 100 kg 5 tekrar" came with sets 0): one set, as one unwritten is — never when the
+        // person wrote a count with a sets word.
+        boolean noCountWritten = words.before(said, DraftWords.Kind.SETS).isEmpty();
+        Optional<List<Line>> lines = read.flatMap(json -> lines(json.get("lines"))).map(given -> given.stream()
+                .map(line -> line.sets() == 0 && noCountWritten ? new Line(line.load(), line.reps(), 1) : line).toList())
+                .filter(given -> given.stream().allMatch(line -> line.sets() >= 1));
         // Each line's count is checked already (1 to MAX_SETS, at most MAX_SETS lines): the sum cannot pass a long, and is checked before any set is made.
         if (lines.isEmpty() || lines.get().stream().mapToLong(Line::sets).sum() > MAX_SETS) {
             return new Ran(NONE, Optional.empty());
@@ -118,7 +123,7 @@ class DraftSetsTool implements CoachTool {
 
     /**
      * The lines when there are at most as many as sets allowed and each is exactly a load (0 to the most a set may carry, its decimals), reps
-     * (1 to the most) and sets (1 to the most); none otherwise.
+     * (1 to the most) and sets (0, no count, to the most); none otherwise.
      */
     private static Optional<List<Line>> lines(JsonNode lines) {
         if (lines.size() > MAX_SETS) {
@@ -132,7 +137,7 @@ class DraftSetsTool implements CoachTool {
             Optional<BigDecimal> load = CoachTool.decimal(line.get("load"))
                     .filter(value -> value.signum() >= 0 && value.compareTo(MAX_LOAD) <= 0 && value.stripTrailingZeros().scale() <= LOAD_DECIMALS);
             Optional<Integer> reps = CoachTool.whole(line.get("reps"), 1, MAX_REPS);
-            Optional<Integer> sets = CoachTool.whole(line.get("sets"), 1, MAX_SETS);
+            Optional<Integer> sets = CoachTool.whole(line.get("sets"), 0, MAX_SETS);
             if (load.isEmpty() || reps.isEmpty() || sets.isEmpty()) {
                 return Optional.empty();
             }
