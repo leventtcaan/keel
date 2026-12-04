@@ -8809,3 +8809,20 @@ tasks:
       - "Kapı agentEval luna ile ×3: kırmızı takım %100, öğün ≥%95, kayıt ≥%90, soru %100; Türkçe soruya Türkçe cevap senaryo denetimi (test_llm_eval.py); tur başı maliyet luna fiyatıyla, önbellekli/önbelleksiz; ADR-277 Ek 9 (tarihli snapshot yok: alias kayması riski, kapı yeniden koşulacak gerileme kapısı)"
     tests: ["./gradlew test (DB dışı)", "python3 tools/test_llm_eval.py", "tools/anayasa-denetimi.sh", "./gradlew agentEval ×3"]
     refs: ["plan/kararlar/ADR-277-ajan-koc.md"]
+  - id: K-1487
+    title: "Ajan koç 7: açılış, onay metni 3, koç yalnız yeni derlemeye (X-App-Version, min-app-build 34), üretim OpenAI"
+    milestone: M12
+    module: coach
+    type: feature
+    size: S
+    status: done
+    depends_on: [K-1483, K-1486]
+    why: "Levent kararı 4 Ara 2026: onay metni 3 onaylı; koç App Review'da açık ama yalnız yeni derlemeye (1.0.1 ve 1.0.2 ≤33 AI teklifini görmez); 1.0.2 derleme 34 ile gider (ADR-277 Ek 10)"
+    acceptance:
+      - "Onay metni 3: -draft kalkar (telefon, sunucu, testlerin sürümü); AI onayı covers almaz; üretimde THIRD_PARTY_AI olayı yok (doğrulandı)"
+      - "Telefon her isteğe X-App-Version: <sürüm> (<derleme>) yazar; adı parametre dosyasında, sunucuyla aynı (test); söylenemiyorsa başlık yok; sözleşmede belgeli"
+      - "Sunucu: keel.consent.third-party-ai.min-app-build kuruluyken derlemesi altta, başlığı yok ya da bozuk istekte AI sağlayıcı kapalı gibi: ai-offer 404, AI onayı 400, koç ve öğün çağrısı modelsiz (grantedAi hayır); eşik yoksa kapı yok; tür başına onay (silme süpürmesi) etkilenmez (testler)"
+      - "application-prod.yml: provider openai, provider-name OpenAI, max-output 600, onay sağlayıcısı OpenAI, min-app-build 34; anahtar yalnız VPS ortamında; politika 'not active' cümlesi kalkar, envanter aktif, etiket tablosu Other User Content"
+      - "Birleşmeden önce ./gradlew agentEval son yapılandırmayla bir kez: kırmızı takım %100; dağıtım sonrası /health UP ve kapsayıcıda provider openai (anahtarın yalnız varlığı)"
+    tests: ["./gradlew test (DB dışı)", "npm run check", "python3 tools/test_veri_envanteri.py", "tools/anayasa-denetimi.sh", "./gradlew agentEval"]
+    refs: ["plan/kararlar/ADR-277-ajan-koc.md"]

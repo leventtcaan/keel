@@ -26,6 +26,7 @@ Health'ten okunup gönderilmeyenler, yerel bildirimler girmez.
 | Diagnostics › Performance Data | Analytics | Evet | Hayır | Yemek aramasının telefondan görünen süresi (`telemetry.product_event.duration_ms`) |
 | Diagnostics › Other Diagnostic Data | App Functionality | Evet | Hayır | Hata ve geri bildirimle uygulama sürümü, iOS sürümü, cihaz modeli |
 | User Content › Customer Support | App Functionality | Evet | Hayır | Ayarlar › Send feedback metni (`telemetry.feedback`, ADR-230 #5) |
+| User Content › Other User Content | App Functionality | Evet | Hayır | AI koç (1.0.2 derleme 34'ten, K-1487): koça yazılanlar, koç hafızası, yazıyla anlatılan öğün; AI onayıyla OpenAI'ya da gider (envanter › outbound › OpenAI) |
 | Purchases › Purchase History | App Functionality, Analytics | Evet | Hayır | Abonelik durumu ve RevenueCat olayları (sunucu); RevenueCat SDK'sının satın alma kaydı — RevenueCat'in rehberi Purchase History'yi "Analytics" ve "App Functionality" için seçmeyi söylüyor |
 <!-- label:end -->
 
@@ -38,11 +39,11 @@ Gerekçeler:
 - **Toplanmayanlar:** Contact Info (Apple'dan ad/e-posta istenmiyor: `requestedScopes: []`), Location, Contacts, Browsing/Search History, Usage Data'nın geri kalanı (reklam yok; ürün analitiği yalnız birinci taraf, Product Interaction'da),
   Diagnostics'in üçüncü taraf hali (çökme raporlama SDK'sı yok; kendi sunucumuza giden hata raporu yukarıda, ADR-230), Financial Info (ödeme Apple'da; Apple: geliştirici ödeme bilgisine erişmiyorsa toplanmış sayılmaz),
   Sensitive Info, Photos or Videos (ilerleme fotoğrafı cihazda; öğün fotoğrafı yalnız AI açılınca — aşağıda).
-- **AI koç açılınca (K-1483) eklenir:** User Content › Other User Content (koça yazılanlar, hafıza, yazıyla öğün), App Functionality, kimliğe bağlı,
-  izleme yok. Health & Fitness › Health ve Fitness zaten var (OpenAI'ya giden trend kilo, öğün, antrenman ve plan bu türlerde; amaç aynı).
+- **AI koç (açıldı: K-1487, ADR-277 Ek 10; 1.0.2 derleme 34'ten):** User Content › Other User Content (koça yazılanlar, hafıza, yazıyla
+  öğün) tabloda, App Functionality, kimliğe bağlı, izleme yok; ASC formunda Levent ekler. Health & Fitness › Health ve Fitness zaten var (OpenAI'ya giden trend kilo, öğün, antrenman ve plan bu türlerde; amaç aynı).
   Photos or Videos **eklenmez**: öğün fotoğrafı emekli (#971), AI onayı fotoğrafı anmıyor. Apple'ın formunda "paylaşılan" diye ayrı bir alan
   yok: üçüncü taraf ortağın topladığı veri de aynı türlerde beyan edilir (app-privacy-details: "data you or your third-party partners collect").
-  Envanterde `app_privacy_when_active`; sağlayıcı açıldığı gün `app_privacy`'ye taşınır ve bu tablo güncellenir.
+  Envanterde OpenAI akışının `app_privacy`'sinde (açılış PR'ında `app_privacy_when_active`'ten taşındı).
 - **Kesinleşmeyen [doğrulanmadı]:** Sign in with Apple'ın verdiği kimliğin "User ID" sayılması bizim yorumumuz (Apple'ın "assigned user ID"
   örneğine uyuyor); M10'da ASC formundaki açıklamayla yeniden bakılır.
 

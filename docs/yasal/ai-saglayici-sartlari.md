@@ -18,8 +18,9 @@
   doğrulanmadı, politika GDPR çerçevesiyle yazılı (ADR-059 #1: hukuki inceleme yok, Levent kararı).
 
 ## Bugünkü durum (kod)
-- Üretim `keel.coach.provider: "off"`, `provider-name: none`; onay metni 3 (`3-draft`) ve veri türleri `application.yml` ›
-  `keel.consent.third-party-ai.data-types`'ta, ama sağlayıcı adı yok, yani AI rızası verilemiyor (K-1483). Hiçbir sağlayıcıya veri gitmiyor.
+- Üretim `keel.coach.provider: openai`, `provider-name: OpenAI` (model `gpt-6-luna`, ADR-277 Ek 9); onay metni 3 (Levent onayı 4 Ara 2026)
+  OpenAI'yi ve `application.yml` › `keel.consent.third-party-ai.data-types`'taki türleri sayar. Teklif ve rıza yalnız uygulama derlemesi 34 ve
+  sonrasına (`min-app-build`, K-1487, ADR-277 Ek 10); daha eski uygulamadan hiçbir veri gitmez. Veri yalnız AI rızası verilmişse gider.
   Aşağıdaki iki madde 4 Eki'nin durumudur; bugün giden veri envanterde (`veri-envanteri.json` › outbound › OpenAI).
 - Gidecek veri (ADR-043, ADR-046): koç sorusu (≤2000 karakter) + kararın türü ve kural kimlikleri (sayı/tarih yok); öğün notu (≤500 karakter);
   analiz için seçilen öğün fotoğrafı (≤1024 px, sunucuda yeniden kodlanmış JPEG, üst veri yok). Hesap kimliği, profil, geçmiş gitmez; her çağrı tek tur.

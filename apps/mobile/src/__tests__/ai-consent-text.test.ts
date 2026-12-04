@@ -74,8 +74,9 @@ test('both say the provider does not train on it and keeps it 30 days at most, t
 });
 
 test('a new text is a new version in both languages: a yes to 2-draft is asked again (GDPR Art. 7(1))', () => {
-  expect(consentVersion('THIRD_PARTY_AI')).toBe('3-draft');
-  expect(tr.consent.third_party_ai.version).toBe('3-draft');
+  // K1 (K-1487, ADR-277 Ek 10): '3-draft' until the product owner approved text 3 as written (4 Dec 2026).
+  expect(consentVersion('THIRD_PARTY_AI')).toBe('3');
+  expect(tr.consent.third_party_ai.version).toBe('3');
   // The Turkish title is the English one's, no longer the meal photo's (text 2 said "before analyzing a meal").
   expect(t('consent.third_party_ai.title')).toBe('Before the coach talks with you');
   expect(tr.consent.third_party_ai.title).toBe('Koç seninle konuşmadan önce');

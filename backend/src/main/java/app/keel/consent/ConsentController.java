@@ -46,21 +46,26 @@ class ConsentController {
     private final ConsentEvents events;
     private final ConsentProperties properties;
     private final ApplicationEventPublisher publisher;
+    private final AppBuild app;
 
-    ConsentController(ConsentEvents events, ConsentProperties properties, ApplicationEventPublisher publisher) {
+    ConsentController(ConsentEvents events, ConsentProperties properties, ApplicationEventPublisher publisher, AppBuild app) {
         this.events = events;
         this.properties = properties;
         this.publisher = publisher;
+        this.app = app;
     }
 
     /** Contract AiConsentOffer. */
     record AiOffer(String provider, List<String> dataTypes) {
     }
 
-    /** What a grant of the AI consent must name (V2): the provider and the data the server sends; none until it has a provider. */
+    /**
+     * What a grant of the AI consent must name (V2): the provider and the data the server sends; none until it has a provider, and
+     * none for an app older than the one the AI launches with (K-1487, ADR-277 Ek 10).
+     */
     @GetMapping("/ai-offer")
     AiOffer aiOffer() {
-        return properties.ai().map(ai -> new AiOffer(ai.provider(), ai.dataTypes())).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+        return properties.offered(app.current()).map(ai -> new AiOffer(ai.provider(), ai.dataTypes())).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
     }
 
     @GetMapping
@@ -75,7 +80,9 @@ class ConsentController {
         // To the current text, or to an earlier one it covers (ADR-275): an app in the store still shows that text, which asked
         // for more, so its yes is a yes to the current one and is kept as given to the text the person saw. The AI consent names
         // exactly the provider and data the server uses (Apple 5.1.2(i), V2) and is never covered; the other two name neither.
-        if (!properties.holds(consent, grant.textVersion(), grant.provider(), grant.dataTypes())) {
+        // An app the AI is not offered to cannot give its consent either, as on a server without a provider (K-1487).
+        boolean notOffered = consent == ConsentKind.THIRD_PARTY_AI && properties.offered(app.current()).isEmpty();
+        if (notOffered || !properties.holds(consent, grant.textVersion(), grant.provider(), grant.dataTypes())) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED);
         }
         return Consent.of(consent, Optional.of(events.append(account, consent, ConsentEvents.Action.GRANTED,

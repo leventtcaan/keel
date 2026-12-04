@@ -39,6 +39,12 @@ parameters:
     tag: urun
     source: "plan/kararlar/ADR-091-evre-8-kararlari.md#Ek 1"
     note: "Request header in which a client lists, comma separated, the features it can show (K-1201). Absent or without a token: the client is read as the one before the feature (1.0)."
+  - key: app_version_header
+    value: "X-App-Version"
+    unit: header_name
+    tag: urun
+    source: "plan/kararlar/ADR-277-ajan-koc.md#Ek 10"
+    note: "Request header in which the phone says its version and build, as '<version> (<build>)' (K-1487). The AI is offered only to a build at or above keel.consent.third-party-ai.min-app-build when that is set; absent or unreadable, the phone is read as one before the coach."
   - key: locked_calls_feature_token
     value: "locked-calls"
     unit: token

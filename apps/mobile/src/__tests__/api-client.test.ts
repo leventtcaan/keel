@@ -5,6 +5,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
+import { appVersionHeader, appVersionValue } from '@/api/appVersion';
 import { type AccessTokenSource, createApiClient } from '@/api/client';
 import { clientFeatures } from '@/api/features';
 import { parseBaseUrl } from '@/api/config';
@@ -130,6 +131,57 @@ describe('the features the phone shows (ADR-091 Ek 1, K-1202)', () => {
     expect(clientFeatures.header).toBe(valueOf('client_features_header'));
     expect(clientFeatures.lockedCalls).toBe(valueOf('locked_calls_feature_token'));
     expect(clientFeatures.moves102).toBe(valueOf('moves_102_feature_token'));
+  });
+});
+
+describe('the app says its version and build (K-1487, ADR-277 Ek 10: the AI is offered only to a new enough build)', () => {
+  test('every request carries it, signed in or not, and again after a refresh', async () => {
+    const fetch = jest
+      .fn<Promise<Response>, [Request]>()
+      .mockResolvedValueOnce(new Response('{"status":"UP"}', { status: 200, headers: { 'Content-Type': 'application/json' } }))
+      .mockResolvedValueOnce(new Response('{}', { status: 401 }))
+      .mockResolvedValueOnce(new Response('{"status":"UP"}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    const signedOut = createApiClient({ baseUrl: 'https://api.example.test', accessToken: noSession, fetch, appVersion: '1.0.2 (34)' });
+    const signedIn = createApiClient({
+      baseUrl: 'https://api.example.test',
+      accessToken: async () => 'old',
+      refresh: async () => 'new',
+      fetch,
+      appVersion: '1.0.2 (34)',
+    });
+    await signedOut.GET('/health');
+    await signedIn.GET('/health');
+    expect(fetch.mock.calls.map(([request]) => request.headers.get('X-App-Version'))).toEqual(['1.0.2 (34)', '1.0.2 (34)', '1.0.2 (34)']);
+  });
+
+  test('a phone that cannot tell its build sends no header: the server reads it as an app before the coach', async () => {
+    const fetch = fakeServer();
+    const api = createApiClient({ baseUrl: 'https://api.example.test', accessToken: noSession, fetch, appVersion: null });
+    await api.GET('/health');
+    expect(fetch.mock.calls[0][0].headers.has('X-App-Version')).toBe(false);
+  });
+
+  test('the value is "<version> (<build>)" from the app version and the binary build, or nothing', () => {
+    expect(appVersionValue('1.0.2', '34')).toBe('1.0.2 (34)');
+    expect(appVersionValue(' 1.1 ', ' 120 ')).toBe('1.1 (120)');
+    for (const [version, build] of [
+      ['1.0.2', null],
+      ['1.0.2', undefined],
+      ['1.0.2', ''],
+      ['1.0.2', '34a'],
+      ['1.0.2', '3.4'],
+      ['1.0.2', '1234567890'],
+      [null, '34'],
+      ['1', '34'],
+      ['1.0.2-beta', '34'],
+    ] as const) {
+      expect(appVersionValue(version, build)).toBeNull();
+    }
+  });
+
+  test('the header name is the one the server reads (data/parameters/quota.yaml): one source, no drift', () => {
+    const quota = fs.readFileSync(path.join(ROOT, 'data/parameters/quota.yaml'), 'utf8');
+    expect(appVersionHeader).toBe(new RegExp('- key: app_version_header\\n\\s+value: "([^"]+)"').exec(quota)?.[1]);
   });
 });
 

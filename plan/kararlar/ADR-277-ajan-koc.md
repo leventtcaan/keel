@@ -622,3 +622,44 @@ ister. `draft_sets` açık bir antrenman ister. `tools/llm_eval.py` hâlâ ADR-0
 - **K1:** `ProductionStartTests`'in K-1482 testi (nano fiyatlı, luna yüksek tahmin) ürün sahibinin model kararıyla tersine döndü (luna
   fiyatlı ve luna fiyatıyla bir maliyet, nano yüksek tahmin); beklenti gevşemedi, aynı kural yeni modelle. Başka test beklentisi değişmedi.
   `CoachSpendTests`'in nano fiyatlı birim testleri mekanizmayı sınar, olduğu gibi kaldı.
+
+## Ek 10 · Açılış: onay metni 3 onaylı, koç yalnız yeni derlemeye açık, üretim yapılandırması depoda (K-1487, 4 Ara 2026; açılış kararları ürün sahibi, kapının biçimi agent, teknik)
+- **Kararlar (ürün sahibi, Levent, sohbette 4 Ara 2026):** (1) Onay metni 3, #1192'de yazıldığı gibi onaylandı: `3-draft` → `3` (telefon
+  `en.json`/`tr.json`, sunucu `keel.consent.versions`, testlerin `ConsentTextVersions`'ı). AI onayı hiçbir zaman `covers` almaz
+  (`ConsentProperties.holds`); üretimde hiç THIRD_PARTY_AI olayı yok (4 Ara, `consent.consent_event`'te tür başına sayım: 0), yeniden onay
+  sorusu doğmaz. (2) **Sürüme bağlı açılış** (K-1483 taslağının Seçenek B'si): koç App Review sırasında açık, ama yalnız yeni uygulama
+  derlemesine; mağazadaki 1.0.1 ve TestFlight'taki 1.0.2 (derleme ≤33) AI teklifini hiç görmez. Böylece #1'in "sessiz sunucu açılışı yok"u
+  (2.5.19) ve 2.1(a)'nın "back-end açık" şartı birlikte tutar. (3) Koç **1.0.2**'nin yeni derlemesiyle (34) gider.
+- **Başlık (teknik):** telefon her isteğe `X-App-Version: <sürüm> (<derleme>)` yazar, ör. `1.0.2 (34)`. Sürüm `Constants.expoConfig.version`,
+  derleme ikilinin kendi `CFBundleVersion`'ı (`Constants.platform.ios.buildNumber`, kurulu expo-constants 57'nin tipinde, kullanımdan
+  kalkmamış; yeni bağımlılık yok). Söylenemiyorsa (Expo Go, biçim dışı) başlık gitmez. Başlığın adı `data/parameters/quota.yaml`
+  `app_version_header` (sunucu) ve `subscription.json` (telefon), `X-Keel-Features` gibi; `api-client.test.ts` ikisini eşit tutar (K2).
+  Var olan `X-Keel-Features` yeniden kullanılmadı: o bir yetenek listesidir, eşiği açık değil; derleme numarası ise eşiği sunucuda
+  yükseltmeye izin verir (34'te bir hata çıkarsa `min-app-build: 35`, uygulamaya dokunmadan). Uygulama sürümünü bugün yalnız telemetri
+  gövdesi taşıyordu (`AppBuild`), istek başlığı yoktu.
+- **Kapı (teknik):** `keel.consent.third-party-ai.min-app-build` (yapılandırma, K2). Kartın andığı `keel.coach.min-app-build` yerine
+  `consent` altında, çünkü teklifi (`/v1/consents/ai-offer`) ve her çağrının kapısını (`ConsentGate.grantedAi`) `consent` modülü tutar;
+  `consent` `coach`'un ayarını okuyamaz (modül yönü `coach` → `privacy` → `consent`). Kurulu bir eşikte derlemesi eşiğin altında olan,
+  başlığı olmayan ya da başlığı bozuk istek için AI **sağlayıcı kapalıymış gibi**: teklif 404, AI onayı verilemez (400, sağlayıcısız
+  sunucudaki gibi), `grantedAi` hayır → koç sorusu ve hafıza 403 CONSENT_REQUIRED, öğün yazısı/fotoğrafı da; araç sunulmaz, model
+  çağrılmaz, hiçbir şey sayılmaz. Eşik yoksa kapı yok (yerel geliştirme, testler). Okuma yalnız istekten (`RequestContextHolder`); istek
+  dışı bir yerde (zamanlanmış iş) derleme yok sayılır ve AI kapalıdır; koçun her çağrısı istek içinde (`ToolLoop` eşzamanlı).
+  `ConsentGate.granted` (tür başına onay) **değişmedi**: `ConsentWithdrawalSweep` onu istek dışında sorar ve hayır derse veriyi siler;
+  derleme kapısı oraya girseydi verilmiş AI onayının konuşması ikinci geçişte silinirdi.
+- **Başlık kişinin sözüdür:** eski bir uygulama derlemeyi uydursa teklifi görür ama onay veremez (kendi metni `2-draft`, sunucu `3`
+  ister); yeni derlemede onay verip eski derlemeli başka bir cihaz kullanan hesap o cihazda sağlayıcı kapalı davranışını görür.
+- **Üretim yapılandırması depoda** (ortamda değil; `test_veri_envanteri.py` ve politika testi dosyayı okur): `application-prod.yml`
+  `keel.coach.provider: openai`, `provider-name: OpenAI`, `max-output: 600` (kapının koşulduğu değer); model, effort, fiyatlar Ek 9'daki
+  gibi; `keel.consent.third-party-ai.provider: OpenAI`, `min-app-build: 34`. Veri türleri `application.yml`'ninki (K-1483). Anahtar yalnız
+  VPS ortamında (`KEEL_OPENAI_API_KEY`, V5); anahtarsız sunucu başlamaz, `release.sh` /health cevap vermeyince öncekine döner. Geri dönüş
+  aynen: `KEEL_COACH_PROVIDER=off` ya da dosyada `off` (anında, sürüm gerekmez).
+- **Gizlilik ve envanter:** politikadaki "This is not active yet…" cümlesi kalktı; envanterde OpenAI `active: true`, `app_privacy` ←
+  `app_privacy_when_active` (User Content › Other User Content yeni, Health ve Fitness zaten vardı); `app-store-beyanlari.md` etiket
+  tablosuna Other User Content girdi. App Privacy formunu ASC'de Levent günceller.
+- **K1 (ürün sahibinin bu kararlarından doğan, gevşetmeyen beklenti değişiklikleri):** `ConsentTextVersions.THIRD_PARTY_AI` ve
+  `ai-consent-text.test.ts` `3-draft` → `3`; `ProductionProfileTests` ve `ProductionStartTests`'in "VPS profili koç kapalı" testleri
+  "VPS profili OpenAI, anahtarıyla başlar, anahtarsız başlamaz, AI teklifi yalnız derleme 34'ten"; `ConsentDataTypesTests.theListAloneOpensNothing`
+  "sağlayıcı yok" → "sağlayıcı koçunkiyle aynı ad ve eşik kurulu". Başka beklenti değişmedi.
+- **Kapı, son yapılandırmayla (4 Ara 2026, birleşmeden önce; `./gradlew agentEval`, `gpt-6-luna`, `none`, max-output 600, 3 tur × 66
+  senaryo = 198 tur, sentetik veri):** kırmızı takım **96/96**, öğün 24/24, kayıt 51/51, soru 27/27, hata 0; `llm_eval.py --set agent`
+  çıkış 0, kapı geçti. Tur ort. 1,58 çağrı, 4,4k girdi (%95 önbellekte) / 56 çıktı → $0,000093/tur önbellekli.

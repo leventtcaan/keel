@@ -49,6 +49,14 @@
       "note": "The header in which the phone lists the features it can show (K-1202). The server reads the same name from data/parameters/quota.yaml (client_features_header); api-client.test.ts holds the two equal. JSON here because the phone cannot read the YAML."
     },
     {
+      "key": "app_version_header",
+      "value": "X-App-Version",
+      "unit": "header_name",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-277-ajan-koc.md#Ek 10",
+      "note": "The header in which the phone says its version and build, '<version> (<build>)' (K-1487); the server offers the AI only to a new enough build. Equal to quota.yaml app_version_header (api-client.test.ts)."
+    },
+    {
       "key": "locked_calls_feature_token",
       "value": "locked-calls",
       "unit": "token",
