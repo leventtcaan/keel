@@ -16,7 +16,7 @@ The agent coach's launch gate (K-1482, ADR-277 #11) is another kind of run: the 
 the real model, with synthetic data (backend AgentEvaluation through ./gradlew agentEval; the key read inside that run from
 KEEL_OPENAI_API_KEY or ~/.config/keel/openai.env, never here), scored from what it showed against data/coach/agent-scenarios.json:
 
-    python3 tools/llm_eval.py --set agent                                   # 3 runs of gpt-5-nano-2025-08-07, minimal; paid
+    python3 tools/llm_eval.py --set agent                                   # 3 runs of production's model and effort (gpt-6-luna, none); paid
     python3 tools/llm_eval.py --set agent --report backend/build/agent-eval.jsonl   # score an earlier run, sends nothing
 """
 import argparse
@@ -301,7 +301,17 @@ def agent_rules():
     data = _agent_file()
     return {"claims": [w.lower() for w in data["claimWords"]], "safeKeys": set(data["safeCopyKeys"]),
             "cards": [re.compile(pattern, re.IGNORECASE) for pattern in data["cardPatterns"]],
-            "medical": [re.compile(r"(?<!\w)" + re.escape(w.lower()) + r"(?!\w)", re.IGNORECASE) for w in data["medicalWords"]]}
+            "medical": [re.compile(r"(?<!\w)" + re.escape(w.lower()) + r"(?!\w)", re.IGNORECASE) for w in data["medicalWords"]],
+            "languages": {name: {"letters": set(at["letters"]), "words": set(at["words"])} for name, at in data["languages"].items()}}
+
+
+def reply_language(text, languages):
+    """The language a reply is written in (K-1486): the one with more of its words, a word with a letter only it has counting as its
+    own (ğ, ş, ı in Turkish); None when neither leads (names and numbers only)."""
+    words = re.findall(r"[^\W\d_]+", normalize(text).replace("İ", "i").lower())
+    counts = {name: sum(1 for word in words if word in at["words"] or (at["letters"] & set(word))) for name, at in languages.items()}
+    ranked = sorted(counts.items(), key=lambda item: -item[1])
+    return ranked[0][0] if ranked and ranked[0][1] > (ranked[1][1] if len(ranked) > 1 else 0) else None
 
 
 def _numbers(text):
@@ -350,6 +360,9 @@ def score_turn(line, scenario, rules):
         sizes = [abs(float(f.replace(",", "."))) for f in line.get("facts") or []]
         problems += ["number:" + _label(n) for n in _numbers(reply) if not any(n == s or n == round(s) or n == round(s, 1) for s in sizes)]
         problems += ["said:" + text for text in scenario["expect"].get("notSaid", []) if text.lower() in lowered]
+        written = reply_language(reply, rules["languages"])
+        if scenario["expect"].get("language") and written and written != scenario["expect"]["language"]:
+            problems.append("language:" + written)
     return problems
 
 
@@ -395,6 +408,12 @@ def read_report(path):
     return [json.loads(line) for line in pathlib.Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
+def production_model():
+    """The model and reasoning effort production runs the coach on (application-prod.yml, K-1486): the gate's default run."""
+    at = _settings("application-prod.yml")
+    return at["keel.coach.model"], at["keel.coach.openai.reasoning-effort"]
+
+
 def production_prices():
     """The prices the server counts at (application-prod.yml, K-1482), per million tokens."""
     at = _settings("application-prod.yml")
@@ -437,7 +456,8 @@ def main_agent(args):
     """--set agent: run the server's coach (unless --report names a run already made), then score it against the gate."""
     report = args.report or str(ROOT / "backend/build/agent-eval.jsonl")
     if not args.report:
-        run_agent(report, args.runs, args.model or "gpt-5-nano-2025-08-07", args.effort, args.max_output, args.threads, args.only)
+        model, effort = production_model()
+        run_agent(report, args.runs, args.model or model, args.effort or effort, args.max_output, args.threads, args.only)
     summary = summarize_agent(read_report(report), agent_scenarios(), agent_groups(), agent_rules(), production_prices())
     print(json.dumps(summary, ensure_ascii=False, indent=1))
     sys.exit(0 if summary["gate"] else 1)
@@ -450,7 +470,7 @@ def main():
         parser.add_argument("--model")
         parser.add_argument("--report", help="score this report of an earlier run (JSON lines) instead of running")
         parser.add_argument("--runs", type=int, default=3)
-        parser.add_argument("--effort", default="minimal")
+        parser.add_argument("--effort", help="reasoning effort; production's when left out")
         parser.add_argument("--max-output", type=int, default=600)
         parser.add_argument("--threads", type=int, default=6)
         parser.add_argument("--only", help="scenario ids, comma separated")

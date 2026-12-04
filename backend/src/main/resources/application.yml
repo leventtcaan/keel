@@ -356,13 +356,21 @@ keel:
     turn-timeout: 30s
     # Prices per million tokens are not set here (the fake costs nothing): unknown until checked on the provider's page ([doğrulanmadı],
     # K6), and a call then counts at coach_unpriced_call_cost_usd (data/parameters/coach.yaml) — never at nothing (CoachSpend).
-    # application-prod.yml sets gpt-5-nano's (K-1482), for that model only (priced-model).
+    # application-prod.yml sets gpt-6-luna's (K-1486), for that model only (priced-model).
     # OpenAI (provider: openai, ADR-092; the model, the prices and the key are set where it is switched on: application-prod.yml).
     # The key is the environment's (V5): KEEL_OPENAI_API_KEY (empty or absent: not set, and a server on provider openai does not start).
     openai:
       api-key: ${KEEL_OPENAI_API_KEY}
       base-uri: https://api.openai.com/v1/
       timeout: 20s
+      # The coach's model is gpt-6-luna (K-1486, ADR-277 Ek 9), which takes function calling on Chat Completions only without reasoning.
+      reasoning-effort: none
+      # Models whose Chat Completions take function calling only at these reasoning efforts, as each model's own page says (K6). The coach
+      # always offers tools (ADR-277 #5), so a server on one of these models (or a dated snapshot of it) at another effort, or at none set
+      # (the model's default), does not start: every turn would be refused. gpt-6-luna: "Chat Completions supports function calling only
+      # with reasoning_effort set to none" (developers.openai.com/api/docs/models/gpt-6-luna, read 4 Dec 2026; K-1486).
+      tool-efforts:
+        gpt-6-luna: [none]
     # The conversation older than coach_history_days (data/parameters/coach.yaml) goes each night (CoachCleanup, ADR-092 #3).
     history-cleanup: "0 15 3 * * *"
     history-cleanup-zone: UTC

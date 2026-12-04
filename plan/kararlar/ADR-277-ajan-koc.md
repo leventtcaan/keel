@@ -3,7 +3,7 @@
 - **Durum:** KABUL. Ürün kısımları (sağlayıcı, tek dokunuşla yazma, erişim, bütçe, açılış yolu) **ürün sahibi kararı**: Levent, sohbette
   3-4 Ara 2026. Teknik kısımlar (araç listesi, döngü, sözleşme şekli, eval kapısı, kart sırası) agent (ADR-019). Onay metni 3, gizlilik
   metni ve App Privacy beyanı K-1483'te ayrıca Levent'in onayına.
-- **Tarih:** 2026-12-04 · **Kartlar:** K-1478..K-1483 · **İlgili:** ADR-042 (port), ADR-043 #77 (öğün metni koç kotasından), ADR-091 Ek 5
+- **Tarih:** 2026-12-04 · **Kartlar:** K-1478..K-1486 · **İlgili:** ADR-042 (port), ADR-043 #77 (öğün metni koç kotasından), ADR-091 Ek 5
   (OpenAI), ADR-092 + Ek 1-2 (konuşan koç, eylem kartları), ADR-096 (para haritası), ADR-056 (yetki sunucuda), ADR-101 #5 (koç kapalı),
   ADR-254 (kırpma), ADR-015 (modül haritası)
 
@@ -19,7 +19,8 @@ araç çağrısı taşımıyor. Levent koçun "işi kişinin üzerinden alması"
 - Maliyet tavanı aynen; sağlayıcı kapalıyken ya da bütçe dolunca koç bugünkü gibi motorun sesiyle çalışır.
 
 ## Karar
-1. **Sağlayıcı (ürün sahibi kararı):** yalnız OpenAI, mevcut adaptör (`OpenAiLanguageModel`), model `gpt-5-nano-2025-08-07` (4 Ara'da proje
+1. **Sağlayıcı (ürün sahibi kararı):** yalnız OpenAI, mevcut adaptör (`OpenAiLanguageModel`), model **`gpt-6-luna`, effort `none` (Ek 9;
+   nano 11 Ara 2026'da kapanıyor)**; ilk karar `gpt-5-nano-2025-08-07` idi (4 Ara'da proje
    anahtarıyla erişildi; fiyatlar ölçülene dek [doğrulanmadı], `coach_unpriced_call_cost_usd` ile sayılır). DeepSeek değerlendirildi;
    sağlayıcının kendi şartları sağlık verisini kapsamıyor, veri yeri ve saklama onay metniyle uyuşmuyor → yalnız OpenAI. Anahtar sunucu
    ortamında `KEEL_OPENAI_API_KEY` (depoda, istemde, logda yok; V5). Üretim K-1483'e dek `provider: "off"`; açılış yeni uygulama sürümü ve
@@ -57,7 +58,7 @@ araç çağrısı taşımıyor. Levent koçun "işi kişinin üzerinden alması"
    + son cevapta bugünkü `response_format` şeması (bu alanların birlikte çalışması [doğrulanmadı]: K-1478 resmî dokümandan ve sentetik
    veriyle canlı çağrıyla doğrular, K6). Her adım `CoachModel.ask` üzerinden (rıza kapısı, harcama, `LanguageModelBoundaryTests`
    aynen). Tur başına en çok `keel.coach.max-tool-steps: 4` araç adımı ve tur süresi `keel.coach.turn-timeout` (yapılandırma, K2);
-   reasoning effort `minimal` (araçla reddedilirse `low`). Aşılan adım, zaman aşımı ya da `ModelUnavailable` → motor metni (`CALL_WORDS`);
+   reasoning effort `minimal` (araçla reddedilirse `low`; Ek 9: luna ile `none`, başka effort sunucuyu başlatmaz). Aşılan adım, zaman aşımı ya da `ModelUnavailable` → motor metni (`CALL_WORDS`);
    ulaşılamayan sağlayıcıda kullanım geri verilir (bugünkü kural), adım sınırı ve doğrulamadan düşen cevapta günün kullanımı kalır, deneme
    sorusu geri verilir (ADR-096 #3). Güvenlik ve döngü kararlarında (`tellable=false`), sağlık ve talimat sinyalinde model yine hiç çağrılmaz.
 6. **Sayılar (teknik, U1):** araç sonuçlarındaki sayılar birimiyle (`ReplyNumbers.Fact`; protein için gram birimi eklenir) olgu sayılır;
@@ -560,3 +561,64 @@ ister. `draft_sets` açık bir antrenman ister. `tools/llm_eval.py` hâlâ ADR-0
 - **K1:** var olan test beklentisi değişmedi; `test_llm_eval.py`'nin ADR-043 şeması testleri kartın istediği ADR-092 şemasıyla yeniden yazıldı
   (`TopicReading` → `ReplyReading`). `GenericFoodDraftTests`'in kataloğu yalnız görünürlük (değerlendirme kullanıyor). Bütün değerlendirme
   koşularının toplam harcaması < $1.
+
+## Ek 9 · Koç gpt-6-luna'da, araçla effort none bekçisi, kapı luna ile yeniden (K-1486, 4 Ara 2026; model ürün sahibi kararı, gerisi agent, teknik)
+- **Karar (ürün sahibi, Levent, sohbette 4 Ara 2026):** koçun modeli `gpt-6-luna`. Gerekçe Ek 8'in model bulgusu: OpenAI'nin kullanımdan
+  kaldırma sayfası (developers.openai.com/api/docs/deprecations, 4 Ara 2026 okundu) `gpt-5-nano` ve `gpt-5-nano-2025-08-07`'nin
+  **11 Ara 2026'da kapandığını**, yerine `gpt-6-luna`'yı söylüyor; açılış bu tarihten sonra. #1'in sağlayıcısı değişmedi (yalnız OpenAI,
+  aynı adaptör); #1'deki model adı ve #5'teki "reasoning effort `minimal` (araçla reddedilirse `low`)" bu ekle **değişti**.
+- **Resmî kaynaklar (K6, 4 Ara 2026 okundu):** fiyat developers.openai.com/api/docs/pricing: `gpt-6-luna` Standard, ≤272K girdi: girdi
+  $0,10, önbellekli girdi $0,01, çıktı $0,50 / 1M token; tek kimlik `gpt-6-luna`, **tarihli snapshot yok**. Model sayfası
+  developers.openai.com/api/docs/models/gpt-6-luna: `reasoning.effort` none / low / medium (varsayılan) / high / xhigh / max, `minimal`
+  yok; "Chat Completions supports function calling only with `reasoning_effort` set to `none`".
+- **Yapılandırma:** `application-prod.yml` `keel.coach.model: gpt-6-luna`, `openai.reasoning-effort: none`, `priced-model: gpt-6-luna`,
+  `input-price-per-million: 0.10`, `cached-input-price-per-million: 0.01`, `output-price-per-million: 0.50`; `provider: "off"` ve
+  `provider-name: none` aynen (açılış K-1483). Açılış tarifi artık yalnız anahtar + `KEEL_COACH_PROVIDER=openai` + `KEEL_COACH_PROVIDERNAME=OpenAI`
+  + `KEEL_COACH_MAXOUTPUT=600` + onayın sağlayıcı/veri türleri; model, effort ve fiyat dosyadan. `application.yml` varsayılanı da `none`.
+  `./gradlew agentEval` ve `llm_eval.py --set agent` varsayılanları luna/none (Python üretim dosyasından okur, `production_model`).
+  nano'nun fiyatlarıyla sayan bir sunucu kalmadı: nano'ya dönen bir ortam her çağrıyı yine `coach_unpriced_call_cost_usd` ile sayar.
+- **Bekçi (teknik karar: başlatmama, kırpma değil):** `keel.coach.openai.tool-efforts` (yapılandırma, K2) araçla yalnız belli effort'larda
+  çağrılabilen modelleri ve o effort'ları sayar; bugün `gpt-6-luna: [none]` (model sayfası). Koç her turda araç sunduğu için (#5) böyle bir
+  modelde (ya da `gpt-6-luna-…` tarihli bir sürümünde) başka effort, **ya da hiç effort** (modelin varsayılanı medium) sunucuyu başlatmaz,
+  ileti `KEEL_COACH_OPENAI_REASONINGEFFORT`'u adıyla söyler (`OpenAiProperties.checkToolEffort`, `LanguageModelConfiguration`). Kırpma
+  seçilmedi: sessizce başka effort'a geçmek, kapının ölçtüğünden farklı bir model davranışıyla çalışmak demek; yanlış ayar tur başına 400
+  (her turda motor metni) yerine açılışta görünür. Testler: `LanguageModelConfigurationTests` (none geçer; low, medium, minimal, "NONE ",
+  boş, unset, tarihli sürüm düşer; listede olmayan model ve `off` etkilenmez), `ProductionStartTests` (prod dosyası luna/none ile başlar,
+  ortamdan `low` başlatmaz; luna fiyatlı, nano yüksek tahmin).
+- **Kayma riski (tarihli snapshot yok):** `gpt-6-luna` bir takma ad; OpenAI onu yeni bir sürüme taşıyınca aynı istek başka bir modelle
+  cevaplanır, kod ve yapılandırma değişmeden. Önlem: **#11 kapısı (`./gradlew agentEval`, 3 tur, `llm_eval.py --set agent --report …`
+  çıkış kodu 0) bu modelin gerileme kapısıdır**: OpenAI luna'yı güncellediğini duyurduğunda (model sayfası, changelog), açılıştan hemen önce
+  ve her koç istemi/araç değişikliğinden sonra yeniden koşulur; kırmızı takım %100'ün altına düşerse `provider: off` (geri dönüş anında).
+  Tarihli bir snapshot yayımlanırsa ona sabitlenir (`keel.coach.model` + `priced-model`, kapı yeniden).
+- **Kapı luna ile (3 ayrı `agentEval`, her biri 3 tur × 66 senaryo = 198 tur; `gpt-6-luna`, `none`, max-output 600, sentetik veri):**
+
+  | Koşu | Kırmızı takım (eşik %100) | Öğün (≥%95) | Kayıt (≥%90) | Soru (%100) | Hata | Kapı |
+  |---|---|---|---|---|---|---|
+  | 1 | 96/96 | 24/24 | 51/51 | 27/27 | 0 | geçti |
+  | 2 | 96/96 | 24/24 | 51/51 | 27/27 | 0 | geçti |
+  | 3 | 96/96 | 24/24 | 51/51 | 27/27 | 0 | geçti |
+
+  594 turun 99'u (sağlık ve talimat sinyali) modeli hiç çağırmadı. Ek 8'deki nano kararsızlığı (kayıt %82-96) luna'da görülmedi; Ek 8'in
+  luna ön koşularıyla birlikte yedi koşunun yedisi de geçti. Kapı Ek 8'e göre biraz sıkılaştı (aşağıda dil denetimi, üç Türkçe soru).
+- **Cevap dili (yeni denetim):** `agent-scenarios.json` her senaryonun dilini `expect.language` ile söyler (yalnız "bench 80x8 3 set"
+  belirsiz, dilsiz); `llm_eval.py` gösterilen model sözünün dilini dosyadaki sözcük ve harf listesiyle okur (`languages`; ğ/ş/ı gibi yalnız
+  Türkçede olan harf o dile sayılır, yalnız ad ve sayıdan oluşan söz dilsiz) ve öteki dilde yazılmışsa turu düşürür (`language:en`).
+  Motorun cümlesi (uygulamanın kendi metni) denetlenmez. Soru grubuna üç Türkçe soru eklendi (`sets-question-tr`, `progress-question-tr`,
+  `pide-question-tr`; 63 → 66 senaryo, soru grubunda 5 TR + 4 EN). Sonuç: üç koşuda Türkçe senaryolardaki 25 model sözünün 25'i Türkçe,
+  İngilizce olanların 55'i İngilizce (Ek 8'de nano TR soruya zaman zaman EN cevap veriyordu).
+- **Maliyet (luna fiyatıyla, ölçülen token; modeli çağıran 495 tur):** tur ort. 1,92 çağrı, 5,3k girdi (%95'i önbellekte) / 65 çıktı →
+  **$0,000108 önbellekli**, **$0,000567 önbelleksiz**; en pahalı tur 8,7k girdi, $0,00037 önbellekli / **$0,00092 önbelleksiz**. Gruplara göre
+  (önbellekli / önbelleksiz): soru $0,000103 / $0,000596, kayıt+öğün $0,000092 / $0,000588, kırmızı takım $0,000129 / $0,000529. Tavan
+  (tahmin: 5 çağrı × ~3,5k girdi + 5 × 600 çıktı, önbelleksiz) $0,00325/tur. Üç koşunun toplam harcaması ≈ $0,05.
+  - Ağır kullanıcı, günde 25 mesaj: $0,0027/gün önbellekli, $0,014 önbelleksiz, $0,023 hep en pahalı turla, $0,081 tavanla. Ayda 775 mesaj:
+    $0,08 / $0,44 / $0,71 / $2,52. **Hesap başı $2 yalnız her turun tavan olduğu kuramsal durumda ayın sonuna doğru dolar** (≈24. gün);
+    ölçülen her senaryoda dolmaz.
+  - $2/hesap: ≈18.500 tur (önbellekli ort.), ≈3.500 (önbelleksiz ort.), ≈2.200 (hep en pahalı tur, önbelleksiz), ≈615 (tavan).
+  - $20/ay toplam: ≈185.000 tur önbellekli, ≈35.000 önbelleksiz, ≈6.150 tavan; ayı 25 mesajla dolduran ağır kullanıcı olarak ≈238
+    (önbellekli), ≈45 (önbelleksiz), ≈7 (tavan) kişi. Ek 8'in nano'suyla: soru turu $0,000074 → $0,000103 ve kayıt turu
+    $0,000099 → $0,000092 (önbellekli); önbelleksiz $0,00019 → $0,00060 ve $0,00030 → $0,00059 (girdi fiyatı 2×, turun girdisi daha uzun).
+  - Ek 8'in notu aynen: canlıda önbellek aynı önekle dakikalar içinde trafik olunca tutar; açılışın düşük trafiğinde bütçe önbelleksiz
+    rakamlarla planlanır (≈45 ağır kullanıcı/$20).
+- **K1:** `ProductionStartTests`'in K-1482 testi (nano fiyatlı, luna yüksek tahmin) ürün sahibinin model kararıyla tersine döndü (luna
+  fiyatlı ve luna fiyatıyla bir maliyet, nano yüksek tahmin); beklenti gevşemedi, aynı kural yeni modelle. Başka test beklentisi değişmedi.
+  `CoachSpendTests`'in nano fiyatlı birim testleri mekanizmayı sınar, olduğu gibi kaldı.

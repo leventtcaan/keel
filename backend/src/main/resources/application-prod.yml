@@ -9,20 +9,25 @@ keel:
   coach:
     provider: "off"
     provider-name: none
-    model: none
-    # gpt-5-nano's prices per million tokens, Standard tier (K-1482, ADR-277 Ek 8): read on developers.openai.com/api/docs/pricing and
-    # /api/docs/models/gpt-5-nano on 4 Dec 2026 — input $0.05, cached input $0.005, output $0.40. They count only while the model is the
-    # one they were read for (priced-model); any other model counts each call at coach_unpriced_call_cost_usd until its own are read.
-    # The same page, read the same day: gpt-5-nano-2025-08-07 is deprecated, shut down 11 Dec 2026 (developers.openai.com/api/docs/deprecations).
-    priced-model: gpt-5-nano-2025-08-07
-    input-price-per-million: 0.05
-    cached-input-price-per-million: 0.005
-    output-price-per-million: 0.40
-  # Switching the conversational coach on (ADR-092, ADR-091 Ek 5) is a deploy decision, not a code change: only after the consent text
-  # is approved (ADR-020; keel.consent.versions THIRD_PARTY_AI loses "-draft") and the OpenAI project's own budget cap is set. Then,
-  # in the environment (relaxed binding; V5 for the key): KEEL_OPENAI_API_KEY, KEEL_COACH_PROVIDER=openai,
-  # KEEL_COACH_PROVIDERNAME=OpenAI, KEEL_COACH_MODEL=gpt-5-nano-2025-08-07, KEEL_COACH_MAXOUTPUT=600,
-  # KEEL_COACH_OPENAI_REASONINGEFFORT=minimal (a model without reasoning: KEEL_COACH_OPENAI_TEMPERATURE=0.2 instead),
-  # the prices above (another model: KEEL_COACH_PRICEDMODEL and its KEEL_COACH_INPUTPRICEPERMILLION, _CACHEDINPUTPRICEPERMILLION and
+    # The model the coach runs on when switched on (product owner, 4 Dec 2026; K-1486, ADR-277 Ek 9): gpt-6-luna, the replacement
+    # OpenAI names for gpt-5-nano, which shuts down on 11 Dec 2026 (developers.openai.com/api/docs/deprecations). There is no dated
+    # snapshot, only this alias: when OpenAI updates it, rerun the launch gate (./gradlew agentEval, ADR-277 #11) before anything else.
+    model: gpt-6-luna
+    # gpt-6-luna's prices per million tokens, Standard tier, prompts up to 272K (developers.openai.com/api/docs/pricing, read 4 Dec 2026):
+    # input $0.10, cached input $0.01, output $0.50. They count only while the model is the one they were read for (priced-model); any
+    # other model counts each call at coach_unpriced_call_cost_usd until its own are read.
+    priced-model: gpt-6-luna
+    input-price-per-million: 0.10
+    cached-input-price-per-million: 0.01
+    output-price-per-million: 0.50
+    openai:
+      # gpt-6-luna's Chat Completions take function calling only with reasoning_effort none (developers.openai.com/api/docs/models/gpt-6-luna,
+      # read 4 Dec 2026), and the coach always offers tools (ADR-277 #5): none, or the server does not start (keel.coach.openai.tool-efforts).
+      reasoning-effort: none
+  # Switching the conversational coach on (ADR-092, ADR-091 Ek 5, ADR-277) is a deploy decision, not a code change: only after the consent
+  # text is approved (ADR-020; keel.consent.versions THIRD_PARTY_AI loses "-draft") and the OpenAI project's own budget cap is set. Then,
+  # in the environment (relaxed binding; V5 for the key): KEEL_OPENAI_API_KEY, KEEL_COACH_PROVIDER=openai, KEEL_COACH_PROVIDERNAME=OpenAI,
+  # KEEL_COACH_MAXOUTPUT=600; the model, its effort and its prices are the ones above (another model: KEEL_COACH_MODEL,
+  # KEEL_COACH_OPENAI_REASONINGEFFORT, and KEEL_COACH_PRICEDMODEL with its KEEL_COACH_INPUTPRICEPERMILLION, _CACHEDINPUTPRICEPERMILLION and
   # _OUTPUTPRICEPERMILLION, read on OpenAI's pricing page first; until then every call counts at coach_unpriced_call_cost_usd), and the
   # consent's provider and data (keel.consent.third-party-ai.provider / .data-types).

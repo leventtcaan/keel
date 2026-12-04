@@ -47,6 +47,49 @@ class LanguageModelConfigurationTests {
     }
 
     @Test
+    void aModelThatCallsToolsOnlyAtSomeEffortsDoesNotStartAtAnother() {
+        // K-1486: gpt-6-luna's Chat Completions take function calling only with reasoning_effort none (its model page); the coach always
+        // offers tools (ADR-277 #5), so another effort — or none set, the model's default (medium) — would fail every turn. Fail at start.
+        Map<String, java.util.List<String>> efforts = Map.of("gpt-6-luna", java.util.List.of("none"));
+        CoachProperties luna = new CoachProperties("openai", "OpenAI", "gpt-6-luna", 600, null, null, TYPES, 2000, 400);
+
+        assertThat(LanguageModelConfiguration.languageModel(luna, true, new OpenAiProperties("sk-test-key", null, null, null, "none", efforts)))
+                .isInstanceOf(OpenAiLanguageModel.class);
+        for (String effort : new String[] {"low", "medium", "minimal", "NONE "}) {
+            assertThatIllegalStateException().isThrownBy(() -> LanguageModelConfiguration.languageModel(luna, true,
+                    new OpenAiProperties("sk-test-key", null, null, null, effort, efforts))).withMessageContaining("gpt-6-luna")
+                    .withMessageContaining("none").withMessageContaining("KEEL_COACH_OPENAI_REASONINGEFFORT");
+        }
+        assertThatIllegalStateException().as("unset is the model's default, not none").isThrownBy(() -> LanguageModelConfiguration.languageModel(luna, true,
+                new OpenAiProperties("sk-test-key", null, null, null, null, efforts))).withMessageContaining("gpt-6-luna");
+        assertThatIllegalStateException().as("blank is unset").isThrownBy(() -> LanguageModelConfiguration.languageModel(luna, true,
+                new OpenAiProperties("sk-test-key", null, null, null, " ", efforts)));
+        // A dated snapshot of the same model is held to the same efforts until its own page says otherwise.
+        CoachProperties dated = new CoachProperties("openai", "OpenAI", "gpt-6-luna-2027-01-15", 600, null, null, TYPES, 2000, 400);
+        assertThatIllegalStateException().isThrownBy(() -> LanguageModelConfiguration.languageModel(dated, true,
+                new OpenAiProperties("sk-test-key", null, null, null, "low", efforts)));
+        // A model the list does not name is not held to it; nor is a coach without OpenAI.
+        CoachProperties other = new CoachProperties("openai", "OpenAI", "gpt-6-lunar", 600, null, null, TYPES, 2000, 400);
+        assertThat(LanguageModelConfiguration.languageModel(other, true, new OpenAiProperties("sk-test-key", null, null, null, "low", efforts)))
+                .isInstanceOf(OpenAiLanguageModel.class);
+        assertThat(LanguageModelConfiguration.languageModel(properties("off"), true, new OpenAiProperties(null, null, null, null, "low", efforts)))
+                .isInstanceOf(OffLanguageModel.class);
+    }
+
+    @Test
+    void theEffortsTheServerHoldsAModelToAreItsOwnFiles() {
+        // The list is configuration (K2), read from the model's page (K6); a model named with no effort is a mistake, not "any".
+        assertThatIllegalStateException().isThrownBy(() -> new OpenAiProperties(null, null, null, null, null, Map.of("gpt-6-luna", java.util.List.of())))
+                .withMessageContaining("tool-efforts");
+        new ApplicationContextRunner().withInitializer(new org.springframework.boot.test.context.ConfigDataApplicationContextInitializer())
+                .withPropertyValues("spring.config.location=classpath:/", "spring.profiles.active=local").withUserConfiguration(LanguageModelConfiguration.class)
+                .run(context -> assertThat(context.getBean(OpenAiProperties.class)).satisfies(bound -> {
+                    assertThat(bound.toolEfforts()).containsEntry("gpt-6-luna", java.util.List.of("none"));
+                    assertThat(bound.reasoningEffort()).isEqualTo("none");
+                }));
+    }
+
+    @Test
     void inProductionTheFakeDoesNotStart() {
         assertThatIllegalStateException().isThrownBy(() -> LanguageModelConfiguration.languageModel(properties("fake"), true))
                 .withMessageContaining("fake").withMessageContaining("production");
