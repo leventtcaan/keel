@@ -4,8 +4,8 @@ keel:
   # As without a profile (application.yml), stated here too: a missing Sign in with Apple key (AppleAccounts) or the fake
   # coach model (LanguageModelConfiguration) stops the start.
   production: true
-  # The AI is off in the beta (ADR-064 #5): the coach says what the engine wrote. keel.consent.third-party-ai stays unset,
-  # so no AI consent can be given and no call can go. TestFlight's SANDBOX purchases still count (application.yml; ADR-056 #4).
+  # The AI is off in the beta (ADR-064 #5): the coach says what the engine wrote. keel.consent.third-party-ai.provider stays unset
+  # (its data types are application.yml's, K-1483), so no AI consent can be given and no call can go. TestFlight's SANDBOX purchases still count (application.yml; ADR-056 #4).
   coach:
     provider: "off"
     provider-name: none
@@ -30,4 +30,5 @@ keel:
   # KEEL_COACH_MAXOUTPUT=600; the model, its effort and its prices are the ones above (another model: KEEL_COACH_MODEL,
   # KEEL_COACH_OPENAI_REASONINGEFFORT, and KEEL_COACH_PRICEDMODEL with its KEEL_COACH_INPUTPRICEPERMILLION, _CACHEDINPUTPRICEPERMILLION and
   # _OUTPUTPRICEPERMILLION, read on OpenAI's pricing page first; until then every call counts at coach_unpriced_call_cost_usd), and the
-  # consent's provider and data (keel.consent.third-party-ai.provider / .data-types).
+  # consent's provider, KEEL_CONSENT_THIRDPARTYAI_PROVIDER=OpenAI (the same name as the coach's; the data types it names are
+  # application.yml's keel.consent.third-party-ai.data-types, text 3, K-1483).

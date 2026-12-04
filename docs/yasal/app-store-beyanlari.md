@@ -38,8 +38,11 @@ Gerekçeler:
 - **Toplanmayanlar:** Contact Info (Apple'dan ad/e-posta istenmiyor: `requestedScopes: []`), Location, Contacts, Browsing/Search History, Usage Data'nın geri kalanı (reklam yok; ürün analitiği yalnız birinci taraf, Product Interaction'da),
   Diagnostics'in üçüncü taraf hali (çökme raporlama SDK'sı yok; kendi sunucumuza giden hata raporu yukarıda, ADR-230), Financial Info (ödeme Apple'da; Apple: geliştirici ödeme bilgisine erişmiyorsa toplanmış sayılmaz),
   Sensitive Info, Photos or Videos (ilerleme fotoğrafı cihazda; öğün fotoğrafı yalnız AI açılınca — aşağıda).
-- **AI koç açılınca (M10, K-533) eklenir:** User Content › Other User Content (koç sorusu, öğün notu), User Content › Photos or Videos (öğün fotoğrafı),
-  Health & Fitness › Health zaten var. Envanterde `app_privacy_when_active`; sağlayıcı açıldığı gün `app_privacy`'ye taşınır ve bu tablo güncellenir.
+- **AI koç açılınca (K-1483) eklenir:** User Content › Other User Content (koça yazılanlar, hafıza, yazıyla öğün), App Functionality, kimliğe bağlı,
+  izleme yok. Health & Fitness › Health ve Fitness zaten var (OpenAI'ya giden trend kilo, öğün, antrenman ve plan bu türlerde; amaç aynı).
+  Photos or Videos **eklenmez**: öğün fotoğrafı emekli (#971), AI onayı fotoğrafı anmıyor. Apple'ın formunda "paylaşılan" diye ayrı bir alan
+  yok: üçüncü taraf ortağın topladığı veri de aynı türlerde beyan edilir (app-privacy-details: "data you or your third-party partners collect").
+  Envanterde `app_privacy_when_active`; sağlayıcı açıldığı gün `app_privacy`'ye taşınır ve bu tablo güncellenir.
 - **Kesinleşmeyen [doğrulanmadı]:** Sign in with Apple'ın verdiği kimliğin "User ID" sayılması bizim yorumumuz (Apple'ın "assigned user ID"
   örneğine uyuyor); M10'da ASC formundaki açıklamayla yeniden bakılır.
 

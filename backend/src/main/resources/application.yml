@@ -404,7 +404,7 @@ keel:
     versions:
       HEALTH_DATA: 8
       APPLE_HEALTH: 2
-      THIRD_PARTY_AI: 2-draft
+      THIRD_PARTY_AI: 3-draft
     # Earlier texts a grant still stands for: they asked for more than the current one (the product owner, 29 Nov; Apple Health 2 reads
     # steps and weight only, 1-draft also sleep, active energy and workouts; health data 6 no longer keeps the foods to avoid, 5 did,
     # ADR-130; health data 7 no longer names the photo conclusion and the look, 6 did, ADR-275; health data 8 no longer names
@@ -413,6 +413,14 @@ keel:
     covers:
       HEALTH_DATA: [5, 6, 7]
       APPLE_HEALTH: [1-draft]
+    # What the AI consent (text 3, data/copy/en.json › consent.third_party_ai) is to (V2, Apple 5.1.2(i); K-1483, ADR-277 #9): the data
+    # the coach's purposes carry (keel.coach.data-types: a question, a meal in words; never the retired meal photo, #971) and every type
+    # a tool carries (data/coach/tools.json › dataType). A tool is offered only when the consent names its type, so this list is what
+    # turns the tools on. No provider here: until one is set (production: KEEL_CONSENT_THIRDPARTYAI_PROVIDER at the launch, the same
+    # name as keel.coach.provider-name), no AI consent can be given (ConsentProperties.ai). ConsentDataTypesTests and the phone's
+    # ai-consent-text test hold the list, the tools and the text together.
+    third-party-ai:
+      data-types: [coach question, meal note, progress, training plan, meal log, workout log, weight log, coach memory]
 # V3 (K-215): failures are logged by SafeLog, by type and code location only. The container's and Spring MVC's own
 # loggers would print an exception's message, which may hold what the request carried; and the fallback error body
 # never repeats the path.
