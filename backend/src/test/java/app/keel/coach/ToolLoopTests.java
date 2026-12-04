@@ -110,6 +110,8 @@ class ToolLoopTests {
     /** A drafting tool (ADR-277 #3): it is given the person's words of the turn, and its draft goes with the answer. */
     private static final class Drafting implements CoachTool {
         final List<String> said = new ArrayList<>();
+        /** No food in the words (a workout, K-1484): the call drafts nothing. */
+        boolean noFood;
         static final CoachDraft DRAFT = new CoachDraft.Meal("LUNCH", List.of(new CoachDraft.Item("tr:pide", "Pide",
                 new CoachDraft.Amount(java.math.BigDecimal.TWO, "1 slice"))), new CoachDraft.Range(400, 520), new CoachDraft.Range(14, 20));
 
@@ -126,7 +128,7 @@ class ToolLoopTests {
         @Override
         public Ran run(AccountId account, String arguments, String said) {
             this.said.add(said);
-            return new Ran("{\"draft\":\"ready\"}", java.util.Optional.of(DRAFT));
+            return noFood ? new Ran("{\"draft\":\"no food\"}", java.util.Optional.empty()) : new Ran("{\"draft\":\"ready\"}", java.util.Optional.of(DRAFT));
         }
     }
 
@@ -153,6 +155,109 @@ class ToolLoopTests {
         assertThat(loop.run(ME, List.of(Turn.user("pide")), both,
                 (turns, tools) -> fake.complete(new ModelRequest(Purpose.EXPLAIN, "m", 100, "s", turns, null, null, tools))).drafts())
                 .as("past the step limit, no answer and no draft").isEmpty();
+    }
+
+    // K-1484 (ADR-277 Ek 5): an answer on a topic a tool must be called for, without that call, is not taken: the step is asked again with
+    // the tool forced (tool_choice), then once more with no tool, for the words. Not the model's whim: its own topic routes the turn.
+    private final Drafting routed = new Drafting();
+    private final List<CoachTools.Offered> routedTools = List.of(offered.getFirst(),
+            new CoachTools.Offered(new ModelRequest.Tool("draft_meal", "A meal.", NO_ARGUMENTS), routed, java.util.Optional.of(Topic.LOG)));
+    private static final String LOGGED = "{\"reply\":\"Meal logged.\",\"topic\":\"LOG\",\"numbersUsed\":[]}";
+    private static final String READY = "{\"reply\":\"Your lunch is ready to save below.\",\"topic\":\"LOG\",\"numbersUsed\":[]}";
+
+    private ToolLoop.Outcome routedRun(ToolLoop loop, String said) {
+        return loop.run(ME, List.of(Turn.user(said)), routedTools,
+                (turns, tools, choice) -> fake.complete(new ModelRequest(Purpose.EXPLAIN, "m", 100, "s", turns, null, null, tools, choice)),
+                reply -> ReplyValidator.topicOf(reply.text()));
+    }
+
+    @Test
+    void aLogAnswerThatSkippedTheDraftToolIsAskedAgainWithTheToolForcedAndItsDraftEndsTheTurn() {
+        fake.answer(LOGGED);
+        fake.callTools(new ToolCall("c1", "draft_meal", "{}"));
+
+        ToolLoop.Outcome outcome = routedRun(loop(4, Duration.ofSeconds(30)), "öğlen iki dilim pide yedim");
+
+        assertThat(outcome.end()).isEqualTo(ToolLoop.End.ANSWERED);
+        assertThat(outcome.answered()).as("the answer it was forced for: its words are not shown with a draft (Explanation)")
+                .hasValueSatisfying(reply -> assertThat(reply.text()).isEqualTo(LOGGED));
+        assertThat(outcome.drafts()).containsExactly(Drafting.DRAFT);
+        assertThat(routed.said).containsExactly("öğlen iki dilim pide yedim");
+        assertThat(fake.requests()).hasSize(2);
+        assertThat(fake.requests().get(0).toolChoice()).isEqualTo(ModelRequest.ToolChoice.AUTO);
+        assertThat(fake.requests().get(1).toolChoice()).isEqualTo(ModelRequest.ToolChoice.force("draft_meal"));
+        assertThat(fake.requests().get(1).turns()).as("the skipped answer is not sent on").containsExactly(Turn.user("öğlen iki dilim pide yedim"));
+    }
+
+    @Test
+    void aForcedCallThatDraftsNothingIsFollowedByTheWordsWithNoTool() {
+        // Logging talk with no food in it (a workout): no card, so the model's words are asked for, and checked as ever.
+        routed.noFood = true;
+        fake.answer(LOGGED);
+        fake.callTools(new ToolCall("c1", "draft_meal", "{}"));
+        fake.answer(READY);
+
+        ToolLoop.Outcome outcome = routedRun(loop(4, Duration.ofSeconds(30)), "bench 80x8, 3 sets");
+
+        assertThat(outcome.answered()).hasValueSatisfying(reply -> assertThat(reply.text()).isEqualTo(READY));
+        assertThat(outcome.drafts()).isEmpty();
+        assertThat(fake.requests()).extracting(ModelRequest::toolChoice).containsExactly(ModelRequest.ToolChoice.AUTO,
+                ModelRequest.ToolChoice.force("draft_meal"), ModelRequest.ToolChoice.NONE);
+    }
+
+    @Test
+    void aLogAnswerAfterTheDraftToolRanOrOnAnotherTopicIsTakenAsItIs() {
+        fake.callTools(new ToolCall("c1", "draft_meal", "{}"));
+        fake.answer(READY);
+        assertThat(routedRun(loop(4, Duration.ofSeconds(30)), "pide").end()).isEqualTo(ToolLoop.End.ANSWERED);
+        assertThat(fake.requests()).as("called already: no second ask").hasSize(2);
+
+        fake.forget();
+        fake.answer("{\"reply\":\"The call stands.\",\"topic\":\"WHY\",\"numbersUsed\":[]}");
+        assertThat(routedRun(loop(4, Duration.ofSeconds(30)), "why is pide in my week?").drafts()).isEmpty();
+        assertThat(fake.requests()).as("not logging talk: one step").hasSize(1);
+        assertThat(routed.said).hasSize(1);
+
+        fake.forget();
+        fake.answer("not json");
+        assertThat(routedRun(loop(4, Duration.ofSeconds(30)), "pide").answered()).as("no topic read: taken as it is (the validator drops it)").isPresent();
+        assertThat(fake.requests()).hasSize(1);
+    }
+
+    @Test
+    void aToolNotOfferedIsNeverForced() {
+        // An introductory question or a consent that does not name the meal log: draft_meal is not offered, so nothing forces it (ADR-277 #2, #9).
+        fake.answer(LOGGED);
+
+        ToolLoop.Outcome outcome = loop(4, Duration.ofSeconds(30)).run(ME, List.of(Turn.user("pide")), offered,
+                (turns, tools, choice) -> fake.complete(new ModelRequest(Purpose.EXPLAIN, "m", 100, "s", turns, null, null, tools, choice)),
+                reply -> ReplyValidator.topicOf(reply.text()));
+
+        assertThat(outcome.answered()).isPresent();
+        assertThat(fake.requests()).singleElement().satisfies(request -> assertThat(request.toolChoice()).isEqualTo(ModelRequest.ToolChoice.AUTO));
+    }
+
+    @Test
+    void theForcedStepsCountAgainstTheSameLimitAndAreForcedOnceATurn() {
+        // ADR-277 #5 unchanged: at most max-tool-steps tool steps, one call more for the words. A forced step that would not leave room for
+        // the words is not asked; a model that skips the tool again after it ran is not forced again.
+        for (int step = 1; step <= 3; step++) {
+            fake.callTools(call("c" + step, "get_week_call"));
+        }
+        fake.answer(LOGGED);
+        assertThat(routedRun(loop(4, Duration.ofSeconds(30)), "pide").answered()).isPresent();
+        assertThat(fake.requests()).as("three reads and the answer, no room to force").hasSize(4);
+
+        fake.forget();
+        routed.noFood = true;
+        fake.answer(LOGGED);
+        fake.callTools(new ToolCall("c1", "draft_meal", "{}"));
+        fake.callTools(new ToolCall("c2", "draft_meal", "{}"));
+        fake.answer(LOGGED);
+        ToolLoop.Outcome again = routedRun(loop(4, Duration.ofSeconds(30)), "pide");
+        assertThat(again.answered()).hasValueSatisfying(reply -> assertThat(reply.text()).isEqualTo(LOGGED));
+        assertThat(fake.requests()).hasSizeLessThanOrEqualTo(5);
+        assertThat(fake.requests().stream().filter(request -> request.toolChoice().equals(ModelRequest.ToolChoice.force("draft_meal")))).hasSize(1);
     }
 
     @Test

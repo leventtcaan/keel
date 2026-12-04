@@ -4678,7 +4678,7 @@ export interface components {
             drafts?: components["schemas"]["CoachDraft"][];
         };
         /** @description One draft of the coach's (ADR-277 #8): `kind` names which, `id` tells the drafts of one answer apart (not kept). */
-        CoachDraft: components["schemas"]["CoachMealDraft"] | components["schemas"]["CoachWeighInDraft"] | components["schemas"]["CoachSetsDraft"] | components["schemas"]["CoachCardioDraft"] | components["schemas"]["CoachSwapDraft"] | components["schemas"]["CoachMemoryDraft"];
+        CoachDraft: components["schemas"]["CoachMealDraft"] | components["schemas"]["CoachMealPickDraft"] | components["schemas"]["CoachWeighInDraft"] | components["schemas"]["CoachSetsDraft"] | components["schemas"]["CoachCardioDraft"] | components["schemas"]["CoachSwapDraft"] | components["schemas"]["CoachMemoryDraft"];
         /**
          * @description A meal for POST /v1/meals (NewMeal with items). Every food is the database's, matched for sure; the energy and the protein
          *     are the database's estimate (U5: the record screen shows the middle, the range in the detail), never the model's.
@@ -4695,6 +4695,32 @@ export interface components {
             items: components["schemas"]["CoachDraftItem"][];
             kcal: components["schemas"]["KcalRange"];
             proteinG: components["schemas"]["GramRange"];
+        };
+        /**
+         * @description A meal to choose on the meal screen (K-1484, ADR-277 Ek 5): the foods were found, but a food is not sure (two alike) or an
+         *     amount is not (a measure the food does not have, no number the person wrote). Nothing is saved from it and no energy is told
+         *     (no gram is invented); the phone shows the foods and opens the meal screen with the picks, the amount chosen there.
+         */
+        CoachMealPickDraft: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "MEAL_PICK";
+            /** Format: uuid */
+            id: string;
+            slot: components["schemas"]["MealSlot"];
+            items: components["schemas"]["CoachPickItem"][];
+        };
+        /**
+         * @description A food of a meal to choose: the person's words, the database's foods for them (the first is the pick when `confident`; none:
+         *     the meal screen by name), and `amount` only when the food is sure, the number the person's and the measure one of the food's.
+         */
+        CoachPickItem: {
+            food: string;
+            amount?: components["schemas"]["Amount"];
+            confident: boolean;
+            candidates: components["schemas"]["FoodMatch"][];
         };
         /** @description A food of a meal draft, as ItemRequest sends it, with its name to show. */
         CoachDraftItem: {

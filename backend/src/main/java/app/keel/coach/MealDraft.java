@@ -139,12 +139,27 @@ class MealDraft {
     }
 
     /**
-     * The food these words name for sure (ADR-277 #3, K-1480: the coach's draft_meal matches as the meal parse does): the one the app
-     * starts a sure item on, its first candidate; none when the matcher is not sure — the person picks.
+     * The foods these words name, as the meal parse finds them, and the one the coach's draft_meal takes without asking (ADR-277 #3;
+     * K-1484): {@link #unambiguous} among those found — none when two are alike ("pide": two dishes), and the person picks.
      */
-    Optional<FoodFinder.FoodMatch> sure(String food) {
+    DraftMealTool.Match forDraft(String food) {
         Item item = matched(new MealReplyCheck.Item(food, BigDecimal.ONE, "g"), null);
-        return item.confident() ? item.candidates().stream().findFirst() : Optional.empty();
+        // The foods that hold the words whole come first among the candidates, so two alike are both there.
+        return new DraftMealTool.Match(item.candidates(), item.confident() ? unambiguous(words(food), item.candidates()) : Optional.empty());
+    }
+
+    /**
+     * The one food the words name for sure (K-1484, ADR-277 Ek 5): the only one whose name holds every word whole, or among several the
+     * only one whose name is the words. Two alike are not guessed.
+     */
+    static Optional<FoodFinder.FoodMatch> unambiguous(List<String> words, List<FoodFinder.FoodMatch> found) {
+        List<FoodFinder.FoodMatch> whole = found.stream().filter(food -> holdsWhole(food, words)).toList();
+        if (whole.size() == 1) {
+            return Optional.of(whole.getFirst());
+        }
+        String said = String.join(" ", words).toLowerCase(Locale.ROOT);
+        List<FoodFinder.FoodMatch> named = whole.stream().filter(food -> food.name().strip().toLowerCase(Locale.ROOT).equals(said)).toList();
+        return named.size() == 1 ? Optional.of(named.getFirst()) : Optional.empty();
     }
 
     private Item matched(MealReplyCheck.Item item, Certainty certainty) {

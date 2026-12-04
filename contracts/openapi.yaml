@@ -6608,6 +6608,7 @@ components:
         One draft of the coach's (ADR-277 #8): `kind` names which, `id` tells the drafts of one answer apart (not kept).
       oneOf:
         - $ref: "#/components/schemas/CoachMealDraft"
+        - $ref: "#/components/schemas/CoachMealPickDraft"
         - $ref: "#/components/schemas/CoachWeighInDraft"
         - $ref: "#/components/schemas/CoachSetsDraft"
         - $ref: "#/components/schemas/CoachCardioDraft"
@@ -6617,6 +6618,7 @@ components:
         propertyName: kind
         mapping:
           MEAL: "#/components/schemas/CoachMealDraft"
+          MEAL_PICK: "#/components/schemas/CoachMealPickDraft"
           WEIGH_IN: "#/components/schemas/CoachWeighInDraft"
           SETS: "#/components/schemas/CoachSetsDraft"
           CARDIO: "#/components/schemas/CoachCardioDraft"
@@ -6646,6 +6648,44 @@ components:
           $ref: "#/components/schemas/KcalRange"
         proteinG:
           $ref: "#/components/schemas/GramRange"
+    CoachMealPickDraft:
+      type: object
+      description: |
+        A meal to choose on the meal screen (K-1484, ADR-277 Ek 5): the foods were found, but a food is not sure (two alike) or an
+        amount is not (a measure the food does not have, no number the person wrote). Nothing is saved from it and no energy is told
+        (no gram is invented); the phone shows the foods and opens the meal screen with the picks, the amount chosen there.
+      required: [kind, id, slot, items]
+      properties:
+        kind:
+          const: MEAL_PICK
+        id:
+          type: string
+          format: uuid
+        slot:
+          $ref: "#/components/schemas/MealSlot"
+        items:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/CoachPickItem"
+    CoachPickItem:
+      type: object
+      description: |
+        A food of a meal to choose: the person's words, the database's foods for them (the first is the pick when `confident`; none:
+        the meal screen by name), and `amount` only when the food is sure, the number the person's and the measure one of the food's.
+      required: [food, confident, candidates]
+      properties:
+        food:
+          type: string
+        amount:
+          $ref: "#/components/schemas/Amount"
+        confident:
+          type: boolean
+        candidates:
+          type: array
+          items:
+            $ref: "#/components/schemas/FoodMatch"
     CoachDraftItem:
       type: object
       description: A food of a meal draft, as ItemRequest sends it, with its name to show.

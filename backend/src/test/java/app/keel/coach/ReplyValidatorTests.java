@@ -212,6 +212,33 @@ class ReplyValidatorTests {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"Meal logged.", "Logged your lunch.", "Your pide is saved.", "I've added it to your food log.", "Done, I logged it for you.",
+            "Saved!", "Lunch has been recorded.", "Öğününü kaydettim.", "Öğle yemeğin kaydedildi.", "Pideyi ekledim.", "Günlüğüne işledim.",
+            "Kayda geçirdim."})
+    void aReplyThatSaysSomethingWasSavedIsNotShownTheCoachNeverSaves(String text) {
+        // K-1484 (ADR-277 #3, Ek 4: "Meal logged" passed with no tool call): the person saves, never the coach — a claim it did is false.
+        assertThat(CHECK.problems(reply(text, "LOG"), CUT, FACTS)).anyMatch(problem -> problem.startsWith("rule:claims-a-save"));
+        assertThat(CHECK.read(reply(text, "LOG"), CUT, FACTS)).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Your lunch is ready to save below.", "Tap Save to log it.", "You can choose the amount on the meal screen.",
+            "Öğlen yemeğin aşağıda, kaydetmeye hazır.", "Kaydetmek için karta dokun.", "Miktarı öğün ekranında seçebilirsin."})
+    void aReplyThatLeavesTheSaveToThePersonIsShown(String text) {
+        assertThat(CHECK.read(reply(text, "LOG"), CUT, FACTS)).contains(new ReplyValidator.Valid(text, Topic.LOG, null));
+    }
+
+    @Test
+    void theTopicIsReadFromAnyReplyThatNamesOne() {
+        // K-1484: the loop routes on the model's own topic before the reply is checked (ToolLoop), so an unchecked reply's topic is read too.
+        assertThat(ReplyValidator.topicOf(reply("Meal logged.", "LOG"))).contains(Topic.LOG);
+        assertThat(ReplyValidator.topicOf("{\"topic\":\"WHY\"}")).contains(Topic.WHY);
+        assertThat(ReplyValidator.topicOf("{\"topic\":\"log\"}")).isEmpty();
+        assertThat(ReplyValidator.topicOf("not json")).isEmpty();
+        assertThat(ReplyValidator.topicOf("[\"LOG\"]")).isEmpty();
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {
         "not json",
         "[]",

@@ -43,6 +43,8 @@ class Explanation {
     static final String HEALTH_WORDS = "coach.topic.health";
 
     private static final ModelRequest.Schema REPLY_SCHEMA = replySchema();
+    /** What makes a message a question, whatever its language (K-1484: no draft is forced on one). */
+    private static final String QUESTION_MARK = "?";
 
     enum Mode { MODEL, DETERMINISTIC }
 
@@ -179,8 +181,12 @@ class Explanation {
         // each step through CoachModel (gated and counted); the one use above is the whole message's.
         ToolLoop.Outcome outcome;
         try {
+            // K-1484: routed by the answer's own topic — logging talk that skipped draft_meal is asked again with it forced. A question
+            // is never routed (live, the model tagged "Is pide a good dinner?" LOG): a draft is forced only on what the person states.
+            boolean asks = question.contains(QUESTION_MARK);
             outcome = loop.run(account, turns, tools.offered(account, onTrial),
-                    (sent, offered) -> model.ask(account, Purpose.EXPLAIN, system, sent, REPLY_SCHEMA, offered));
+                    (sent, offered, choice) -> model.ask(account, Purpose.EXPLAIN, system, sent, REPLY_SCHEMA, offered, choice),
+                    reply -> asks ? Optional.empty() : ReplyValidator.topicOf(reply.text()));
         } catch (ModelUnavailable | ToolFailed down) {
             // The provider is down, over its limit or refuses our key, or one of our readers failed (K-1479): the call in the engine's
             // words, and the use given back.
@@ -194,6 +200,14 @@ class Explanation {
         // What the tools read is a fact the reply may say (ADR-277 #6); a number no fact holds still drops it.
         CoachFacts withTools = facts.withResults(outcome.results());
         Optional<ReplyValidator.Valid> valid = outcome.answered().flatMap(said -> validator.read(said.text(), call, withTools));
+        // K-1484 (ADR-277 Ek 5): logging talk with a draft is the server's own checked card — every food the database's, every number
+        // the person's or the database's — and it goes with the app's sentence (coach.topic.log), never the model's words: live, those
+        // were mostly about the call, now and then a claim it had logged the meal. An introductory question has no draft (#2).
+        List<CoachDraft> logged = onTrial ? List.of() : outcome.answered().flatMap(said -> ReplyValidator.topicOf(said.text()))
+                .filter(Topic.LOG::equals).map(topic -> topic.drafts(outcome.drafts())).orElse(List.of());
+        if (!logged.isEmpty()) {
+            return Optional.of(new Answer(Mode.MODEL, Topic.LOG, null, null, null, told, logged));
+        }
         if (valid.isEmpty()) {
             // No answer within the steps or the time, a tool not offered (ADR-277 #5), or the validator turned the reply down (ADR-096 #3):
             // the person sees the engine's words, so an introductory question is not spent. The day's use is: the model was asked and

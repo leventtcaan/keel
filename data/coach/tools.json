@@ -57,6 +57,7 @@
       "description": "Call it whenever the user says they ate or drank something, in any language: it prepares that meal as a card they save with one tap. It saves nothing.",
       "dataType": "meal log",
       "kind": "draft",
+      "forcedOn": "LOG",
       "parameters": {
         "type": "object",
         "additionalProperties": false,
@@ -64,14 +65,14 @@
           "slot": {"type": "string", "enum": ["BREAKFAST", "LUNCH", "DINNER", "SNACK"], "description": "Which meal, from the user's words (noon is LUNCH); SNACK when they name none."},
           "items": {
             "type": "array",
-            "description": "Each food or drink the user named.",
+            "description": "Each food or drink the user named; none if they named no food or drink (a workout, a weigh-in).",
             "items": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
-                "food": {"type": "string", "description": "The food in a few plain words a food database would use, singular, without numbers, e.g. pide, chicken breast grilled."},
-                "quantity": {"type": "number", "description": "How much, exactly the number the user wrote (a or one is 1)."},
-                "unit": {"type": "string", "description": "g or ml if the user said grams or millilitres; otherwise their measure word in English, singular, e.g. slice (dilim), piece, cup."}
+                "food": {"type": "string", "description": "Only the food's name as the user wrote it: no number, measure or meal time, e.g. pide, yumurta, mercimek çorbası, egg, chicken breast."},
+                "quantity": {"type": "number", "description": "How much, exactly the number the user wrote (a, one, bir is 1); 1 if they wrote none."},
+                "unit": {"type": "string", "description": "g or ml if the user said grams or millilitres; otherwise their measure word as they wrote it, singular, e.g. dilim, slice, kase, bowl, bardak, cup; piece if they wrote none."}
               },
               "required": ["food", "quantity", "unit"]
             }

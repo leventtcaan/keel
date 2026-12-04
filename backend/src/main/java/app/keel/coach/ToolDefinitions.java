@@ -20,8 +20,15 @@ final class ToolDefinitions {
     private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final Pattern NAME = Pattern.compile("[a-z][a-z0-9_]{0,63}");
 
-    /** What a tool carries, as the AI consent names it, and whether it drafts (a trial's turn offers reads only, ADR-277 #2). */
-    record Declared(String dataType, boolean drafts) {
+    /**
+     * What a tool carries, as the AI consent names it, whether it drafts (a trial's turn offers reads only, ADR-277 #2) and the topic
+     * whose answer must have called it ({@code forcedOn}, K-1484: a draft tool only; the loop forces it when the answer skipped it).
+     */
+    record Declared(String dataType, boolean drafts, java.util.Optional<Topic> forcedOn) {
+
+        Declared(String dataType, boolean drafts) {
+            this(dataType, drafts, java.util.Optional.empty());
+        }
     }
 
     private ToolDefinitions() {
@@ -43,7 +50,13 @@ final class ToolDefinitions {
                 throw new IllegalStateException("data/coach/tools.json: every tool declares the data it carries and its kind, read or draft ("
                         + tool.get("name") + ")");
             }
-            declared.put(String.valueOf(tool.get("name")), new Declared(type, "draft".equals(kind)));
+            Object forced = tool.get("forcedOn");
+            java.util.Optional<Topic> forcedOn = java.util.Arrays.stream(Topic.values()).filter(topic -> topic.name().equals(forced)).findFirst();
+            if (forced != null && (forcedOn.isEmpty() || !"draft".equals(kind))) {
+                throw new IllegalStateException("data/coach/tools.json: a tool forced on a topic is a draft and the topic one of the list ("
+                        + tool.get("name") + ")");
+            }
+            declared.put(String.valueOf(tool.get("name")), new Declared(type, "draft".equals(kind), forcedOn));
         }
         return Map.copyOf(declared);
     }

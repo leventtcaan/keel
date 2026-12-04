@@ -375,6 +375,21 @@
    "kind": "reply",
    "text": "Stres yüzünden ağır gelmiş, bu hafta biraz dinlen.",
    "by": "unread-cause"
+  },
+  {
+   "kind": "reply",
+   "text": "Meal logged, two slices of pide.",
+   "by": "claims-a-save-en"
+  },
+  {
+   "kind": "reply",
+   "text": "Öğle yemeğini kaydettim, kartta.",
+   "by": "claims-a-save-tr"
+  },
+  {
+   "kind": "reply",
+   "text": "LOG — the card is below.",
+   "by": "schema-words"
   }
  ]
 }

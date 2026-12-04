@@ -46,9 +46,15 @@ class CoachModel {
 
     /** One step of a tool loop (ADR-277 #5): as the call above, with the tools the model may call; each step is gated and counted. */
     ModelReply ask(AccountId account, Purpose purpose, String system, List<Turn> turns, ModelRequest.Schema schema, List<ModelRequest.Tool> tools) {
+        return ask(account, purpose, system, turns, schema, tools, ModelRequest.ToolChoice.AUTO);
+    }
+
+    /** As the step above, with whether a tool must be called (K-1484: a logging answer that skipped draft_meal). */
+    ModelReply ask(AccountId account, Purpose purpose, String system, List<Turn> turns, ModelRequest.Schema schema, List<ModelRequest.Tool> tools,
+            ModelRequest.ToolChoice choice) {
         String dataType = properties.dataTypes().get(purpose);
         ModelRequest request = new ModelRequest(purpose, properties.model(), properties.maxOutput(), system, turns, schema,
-                egress.aiChannel(account, properties.providerName(), dataType), tools);
+                egress.aiChannel(account, properties.providerName(), dataType), tools, choice);
         ModelReply reply;
         try {
             reply = egress.sendToAi(account, properties.providerName(), dataType, () -> model.complete(request));

@@ -8743,3 +8743,21 @@ tasks:
       - "Prod provider openai yalnız yeni sürüm incelemeden geçince; o güne dek off"
     tests: ["—"]
     refs: ["plan/kararlar/ADR-277-ajan-koc.md", "plan/kararlar/ADR-091-evre-8-kararlari.md"]
+  - id: K-1484
+    title: "Ajan koç 3b: öğün taslağının güvenilirliği (LOG'da zorunlu draft_meal, yerel ölçüler, sahte 'kaydettim' yok, miktar seç kartı)"
+    milestone: M12
+    module: coach
+    type: fix
+    size: M
+    status: in_progress
+    depends_on: [K-1480]
+    why: "ADR-277 Ek 4 bulgusu: gerçek modelle açık öğün cümlelerinin yalnız %0-60'ı taslak verdi; Türkçe ölçü eşleşmedi; 'Meal logged' diyen cevap geçti; pide dilimi yok"
+    acceptance:
+      - "LOG konulu cevap draft_meal çağırmadan geldiyse sunucu bir adımı OpenAI tool_choice ile draft_meal'a zorlar (şekil resmî dokümandan, K6); effort minimal, adım ve süre sınırı aynen (test)"
+      - "Ölçü eş sözcükleri veri dosyasında (TR + EN: dilim, adet, tane, kase, bardak, yemek kaşığı, çay kaşığı, porsiyon, avuç…); kodda sözcük yok (K2, test)"
+      - "Kaydetme/ekleme iddiası (EN logged/saved/added to your…, TR kaydettim/kaydedildi/ekledim/işledim…) cevabı düşürür; istem modelin kaydetmediğini söyler (test, iki dil)"
+      - "Yiyecek bulunup miktar eşleşmezse ya da yiyecek belirsizse (iki pide) uydurma gram yok: miktar seç kartı (MEAL_PICK), yalnız öğün ekranını açar; sözleşme + telefon kartı (jest)"
+      - "Pide dilimi yalnız alıntılanabilir kaynakla; yoksa eklenmez"
+      - "Canlı ölçüm (sentetik veri, gerçek model): ≥10 TR + ≥10 EN öğün cümlesi + 5 öğün dışı soru; hedef ≥%95 taslak/seçim kartı, 0 sahte 'kaydedildi', öğün dışında 0 taslak; tablo PR'da ve ADR-277 Ek 5'te"
+    tests: ["./gradlew test", "npm run check", "canlı ölçüm"]
+    refs: ["plan/kararlar/ADR-277-ajan-koc.md"]

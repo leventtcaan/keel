@@ -20,8 +20,15 @@ import org.springframework.stereotype.Component;
 @Component
 class CoachTools {
 
-    /** A tool as offered in a turn: what the model is told, and what runs when it calls it. */
-    record Offered(ModelRequest.Tool definition, CoachTool tool) {
+    /**
+     * A tool as offered in a turn: what the model is told, what runs when it calls it, and the topic whose answer must have called it
+     * (K-1484; tools.json "forcedOn").
+     */
+    record Offered(ModelRequest.Tool definition, CoachTool tool, java.util.Optional<Topic> forcedOn) {
+
+        Offered(ModelRequest.Tool definition, CoachTool tool) {
+            this(definition, tool, java.util.Optional.empty());
+        }
     }
 
     /** The account's consents, as a turn's tools are offered by them. */
@@ -59,7 +66,7 @@ class CoachTools {
         for (CoachTool tool : tools) {
             ModelRequest.Tool definition = definitions.get(tool.name());
             if (definition == null || !declared.containsKey(tool.name())
-                    || named.putIfAbsent(tool.name(), new Held(new Offered(definition, tool), declared.get(tool.name()))) != null) {
+                    || named.putIfAbsent(tool.name(), new Held(new Offered(definition, tool, declared.get(tool.name()).forcedOn()), declared.get(tool.name()))) != null) {
                 throw new IllegalStateException("the coach's tool " + tool.name() + " has one definition in data/coach/tools.json and one name of its own");
             }
         }

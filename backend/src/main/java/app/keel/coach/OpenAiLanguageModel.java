@@ -91,6 +91,12 @@ final class OpenAiLanguageModel implements LanguageModel {
             body.put("tools", request.tools().stream().map(tool -> Map.of("type", "function", "function", Map.of("name", tool.name(),
                     "description", tool.description(), "parameters", tool.parameters(), "strict", true))).toList());
             body.put("parallel_tool_calls", false);
+            // K-1484: a step that must call one tool, or none; left out, OpenAI's default with tools is "auto" (Chat Completions reference).
+            if (request.toolChoice().tool() != null) {
+                body.put("tool_choice", Map.of("type", "function", "function", Map.of("name", request.toolChoice().tool())));
+            } else if (request.toolChoice().equals(ModelRequest.ToolChoice.NONE)) {
+                body.put("tool_choice", "none");
+            }
         }
         return body;
     }

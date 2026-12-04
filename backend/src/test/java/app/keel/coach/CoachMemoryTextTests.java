@@ -25,6 +25,13 @@ class CoachMemoryTextTests {
         assertThat(MEMORY.checked("Sabah antrenman yapmayı severim")).isEqualTo("Sabah antrenman yapmayı severim");
     }
 
+    @Test
+    void whatThePersonDidIsTheirsNotAClaimOfTheCoachs() {
+        // K-1484: the reply's "I logged it" rules are the coach's own (reply-rules.json "memory": false); a memory item is the person's.
+        assertThat(MEMORY.checked("I've added running to my week")).isEqualTo("I've added running to my week");
+        assertThat(MEMORY.checked("Koşuyu programa ekledim")).isEqualTo("Koşuyu programa ekledim");
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {
         "",

@@ -6,6 +6,7 @@ import app.keel.shared.AccountId;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -18,21 +19,29 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * draft_meal (ADR-277 #3, #4, #6; K-1480): a meal the person said, as a draft they save with one tap. The model gives the slot and,
- * for each food, a few words, how much and the person's measure, read as the meal parse reads them (MealReplyCheck). The server then
- * makes the draft or none: every food one the parse's matcher is sure of, every amount a number the person wrote in this turn ("a" and
- * "one" are one), every measure one of the food's own, and the energy and protein the database's estimate (U1, U5) — never the model's.
- * Anything short of that is no draft: the person picks on the meal screen, as today. Nothing is written (the person's Save does that,
- * through the app's own form's route), and the model is told only whether a draft is ready, of which foods and in the person's own
- * amounts: no number of what a food holds.
+ * draft_meal (ADR-277 #3, #4, #6; K-1480, K-1484): a meal the person said, as a draft they save with one tap. The model gives the slot
+ * and, for each food, a few words, how much and the person's measure, read as the meal parse reads them (MealReplyCheck). The server
+ * then makes the draft: every food the one the matcher is sure of (one food, not two alike), every amount a number the person wrote in
+ * this turn ("a" and "one" are one), every measure one of the food's own (a Turkish or other word read through the measure words), and
+ * the energy and protein the database's estimate (U1, U5) — never the model's. Short of that, when a food was found, a meal to choose
+ * (MEAL_PICK): the foods, an amount only where all three hold, no energy — the person picks on the meal screen; no food found, none.
+ * Nothing is written (the person's Save does that, through the app's own form's route), and the model is told only whether a draft is
+ * ready or to choose, of which foods and in the person's own amounts: no number of what a food holds.
  */
 @Component
 class DraftMealTool implements CoachTool {
 
-    /** The food the meal parse's matcher is sure the words name (MealDraft.sure). */
+    /** The database's foods for the words, best first, and the one it is sure of (MealDraft.forDraft): none when two are alike. */
+    record Match(List<FoodFinder.FoodMatch> candidates, Optional<FoodFinder.FoodMatch> sure) {
+
+        Match {
+            candidates = List.copyOf(candidates);
+        }
+    }
+
     @FunctionalInterface
     interface Matcher {
-        Optional<FoodFinder.FoodMatch> sure(String food);
+        Match match(String food);
     }
 
     /** The database's side (nutrition.MealEstimates): a food's unit for a measure word, and the estimate of the items. */
@@ -48,14 +57,21 @@ class DraftMealTool implements CoachTool {
     // Words that are a count of one by themselves: "a slice", "bir dilim" (ReplyNumbers leaves them out, they are articles too often).
     private static final Set<String> ONE = Set.of("a", "an", "one", "bir");
     private static final String NONE = JSON.writeValueAsString(Map.of("draft", "none"));
+    // Logging talk with no food in it (a workout, a weigh-in, forced on LOG: K-1484): no card at all.
+    private static final String NO_FOOD = JSON.writeValueAsString(Map.of("draft", "no food"));
+    // No measure written: a word no food has a serving of, so the amount is chosen on the meal screen (K-1484).
+    private static final String NO_MEASURE = "none";
+    private static final java.util.regex.Pattern DIGIT = java.util.regex.Pattern.compile("\\p{Nd}");
 
     private final Matcher matcher;
     private final Estimates estimates;
     private final MealReplyCheck check;
+    // The meal parse's own words no food is looked up by (keel.coach.meal.stop-words): left out of a food's words here too.
+    private final Set<String> stopWords;
 
     @Autowired
     DraftMealTool(MealDraft meals, MealEstimates estimates, FoodFinder foods, MealProperties properties) {
-        this(meals::sure, new Estimates() {
+        this(meals::forDraft, new Estimates() {
             @Override
             public Optional<String> unit(AccountId account, String foodId, String word) {
                 return estimates.unit(account, foodId, word);
@@ -65,13 +81,19 @@ class DraftMealTool implements CoachTool {
             public Optional<MealEstimates.Estimate> estimate(AccountId account, List<MealEstimates.Item> items) {
                 return estimates.estimate(account, items);
             }
-        }, new MealReplyCheck(Math.min(properties.maxItems(), foods.maxItems()), foods.maxGrams(), properties.maxFoodChars(), ForbiddenWords.fromClasspath()));
+        }, new MealReplyCheck(Math.min(properties.maxItems(), foods.maxItems()), foods.maxGrams(), properties.maxFoodChars(), ForbiddenWords.fromClasspath()),
+                properties.stopWords().stream().map(word -> word.toLowerCase(Locale.ROOT)).collect(java.util.stream.Collectors.toUnmodifiableSet()));
     }
 
     DraftMealTool(Matcher matcher, Estimates estimates, MealReplyCheck check) {
+        this(matcher, estimates, check, Set.of());
+    }
+
+    DraftMealTool(Matcher matcher, Estimates estimates, MealReplyCheck check, Set<String> stopWords) {
         this.matcher = matcher;
         this.estimates = estimates;
         this.check = check;
+        this.stopWords = stopWords;
     }
 
     @Override
@@ -82,37 +104,90 @@ class DraftMealTool implements CoachTool {
     /** Without the person's words no amount is theirs: no draft. */
     @Override
     public String run(AccountId account, String arguments) {
-        return run(account, arguments, "").result();
+        return NONE;
+    }
+
+    /** A food as the person said it: its words, how much, their measure, what the database found and the amount when it is sure. */
+    private record Said(MealReplyCheck.Item item, Match match, Optional<CoachDraft.Amount> amount) {
     }
 
     @Override
     public Ran run(AccountId account, String arguments, String said) {
-        List<String> measures = new ArrayList<>();
-        return draft(account, arguments, said, measures).map(meal -> new Ran(ready(meal, measures), Optional.<CoachDraft>of(meal)))
-                .orElseGet(() -> new Ran(NONE, Optional.empty()));
+        Optional<JsonNode> read = read(arguments);
+        Optional<List<MealReplyCheck.Item>> items = read.flatMap(json -> check.read(JSON.writeValueAsString(Map.of("items", tidy(json.get("items"))))));
+        if (items.isEmpty()) {
+            return new Ran(NONE, Optional.empty());
+        }
+        if (items.get().isEmpty()) {
+            return new Ran(NO_FOOD, Optional.empty());
+        }
+        String slot = read.get().get("slot").asString();
+        List<BigDecimal> numbers = numbers(said);
+        List<Said> foods = new ArrayList<>();
+        for (MealReplyCheck.Item item : items.get()) {
+            Match match = matcher.match(item.food());
+            boolean written = numbers.stream().anyMatch(number -> number.compareTo(item.quantity()) == 0);
+            Optional<CoachDraft.Amount> amount = match.sure().filter(sure -> written).flatMap(sure -> estimates.unit(account, sure.id(), item.unit()))
+                    .map(unit -> new CoachDraft.Amount(item.quantity(), unit));
+            foods.add(new Said(item, match, amount));
+        }
+        if (foods.stream().allMatch(food -> food.amount().isPresent())) {
+            Optional<MealEstimates.Estimate> estimate = estimates.estimate(account, foods.stream()
+                    .map(food -> new MealEstimates.Item(food.match().sure().orElseThrow().id(), food.amount().orElseThrow().quantity(), food.amount().orElseThrow().unit()))
+                    .toList());
+            if (estimate.isPresent()) {
+                CoachDraft.Meal meal = new CoachDraft.Meal(slot, estimate.get().items().stream()
+                        .map(food -> new CoachDraft.Item(food.foodId(), food.name(), new CoachDraft.Amount(food.quantity(), food.unit()))).toList(),
+                        new CoachDraft.Range(estimate.get().kcal().low(), estimate.get().kcal().high()),
+                        new CoachDraft.Range(estimate.get().proteinG().low(), estimate.get().proteinG().high()));
+                return new Ran(ready(meal, foods), Optional.of(meal));
+            }
+        }
+        if (foods.stream().allMatch(food -> food.match().candidates().isEmpty())) {
+            return new Ran(NONE, Optional.empty());
+        }
+        CoachDraft.MealPick pick = new CoachDraft.MealPick(slot, foods.stream().map(DraftMealTool::pickItem).toList());
+        return new Ran(choose(foods), Optional.of(pick));
+    }
+
+    /** A food to choose: the sure one first and picked, its amount when it is sure; else the foods found, none picked. */
+    private static CoachDraft.PickItem pickItem(Said food) {
+        List<FoodFinder.FoodMatch> candidates = new ArrayList<>();
+        food.match().sure().ifPresent(candidates::add);
+        food.match().candidates().stream().filter(candidate -> !candidates.contains(candidate)).forEach(candidates::add);
+        return new CoachDraft.PickItem(food.item().food(), food.amount().orElse(null), food.match().sure().isPresent(),
+                candidates.stream().map(candidate -> new CoachDraft.Food(candidate.id(), candidate.name(), candidate.brand())).toList());
     }
 
     /**
      * What the model is told of a draft: that it is ready, and each food with the amount the person wrote and their measure — numbers of
      * theirs the draft checked, which the reply may say back ("two slices of pide"); never what a food holds (U1).
      */
-    private static String ready(CoachDraft.Meal meal, List<String> measures) {
-        Map<String, Object> told = new java.util.LinkedHashMap<>();
-        told.put("draft", "ready");
-        List<Map<String, Object>> foods = new ArrayList<>();
+    private static String ready(CoachDraft.Meal meal, List<Said> foods) {
+        List<Map<String, Object>> told = new ArrayList<>();
         for (int at = 0; at < meal.items().size(); at++) {
-            Map<String, Object> food = new java.util.LinkedHashMap<>();
+            Map<String, Object> food = new LinkedHashMap<>();
             food.put("name", meal.items().get(at).name());
             food.put("quantity", meal.items().get(at).amount().quantity());
-            food.put("measure", measures.get(at));
-            foods.add(food);
+            food.put("measure", foods.get(at).item().unit());
+            told.add(food);
         }
-        told.put("foods", foods);
-        return JSON.writeValueAsString(told);
+        Map<String, Object> draft = new LinkedHashMap<>();
+        draft.put("draft", "ready");
+        draft.put("foods", told);
+        return JSON.writeValueAsString(draft);
     }
 
-    /** The draft, or none; {@code measures} gets each item's measure as the person said it, in the items' order. */
-    private Optional<CoachDraft.Meal> draft(AccountId account, String arguments, String said, List<String> measures) {
+    /** What the model is told of a meal to choose: the foods by name (the sure one's, else the person's words), no number. */
+    private static String choose(List<Said> foods) {
+        Map<String, Object> draft = new LinkedHashMap<>();
+        draft.put("draft", "choose");
+        draft.put("foods", foods.stream().map(food -> Map.of("name", food.match().sure().map(FoodFinder.FoodMatch::name).orElse(food.item().food()))).toList());
+        return JSON.writeValueAsString(draft);
+    }
+
+    /** The arguments when they are JSON of exactly a slot of the list and items; none otherwise. */
+    private static Optional<JsonNode> read(String arguments) {
         JsonNode read;
         try {
             read = JSON.readTree(arguments);
@@ -123,28 +198,43 @@ class DraftMealTool implements CoachTool {
                 || !MealEstimates.isSlot(read.get("slot").asString())) {
             return Optional.empty();
         }
-        Optional<List<MealReplyCheck.Item>> items = check.read(JSON.writeValueAsString(Map.of("items", read.get("items"))));
-        if (items.isEmpty() || items.get().isEmpty()) {
-            return Optional.empty();
+        return Optional.of(read);
+    }
+
+    /**
+     * The items as the meal parse's check reads them, each food in its own words and a measure left out as none (K-1484, live: at
+     * minimal effort the model wrote "öğlen iki dilim pide", "3 yemek kaşığı yoğurt" or no measure at all). Anything else as it came.
+     */
+    private JsonNode tidy(JsonNode items) {
+        if (items == null || !items.isArray()) {
+            return items;
         }
-        List<BigDecimal> numbers = numbers(said);
-        List<MealEstimates.Item> sure = new ArrayList<>();
-        for (MealReplyCheck.Item item : items.get()) {
-            if (numbers.stream().noneMatch(number -> number.compareTo(item.quantity()) == 0)) {
-                return Optional.empty();
+        List<Object> tidied = new ArrayList<>();
+        for (JsonNode item : items) {
+            if (!item.isObject() || !(item.get("food") instanceof JsonNode food) || !food.isString() || !(item.get("unit") instanceof JsonNode unit)
+                    || !unit.isString()) {
+                tidied.add(item);
+                continue;
             }
-            Optional<String> foodId = matcher.sure(item.food()).map(FoodFinder.FoodMatch::id);
-            Optional<String> unit = foodId.flatMap(id -> estimates.unit(account, id, item.unit()));
-            if (unit.isEmpty()) {
-                return Optional.empty();
-            }
-            sure.add(new MealEstimates.Item(foodId.get(), item.quantity(), unit.get()));
-            measures.add(item.unit());
+            Map<String, Object> tidy = new LinkedHashMap<>();
+            item.properties().forEach(field -> tidy.put(field.getKey(), field.getValue()));
+            tidy.put("food", food(food.asString()));
+            tidy.put("unit", unit.asString().isBlank() ? NO_MEASURE : unit.asString());
+            tidied.add(tidy);
         }
-        return estimates.estimate(account, sure).map(estimate -> new CoachDraft.Meal(read.get("slot").asString(),
-                estimate.items().stream().map(food -> new CoachDraft.Item(food.foodId(), food.name(), new CoachDraft.Amount(food.quantity(), food.unit())))
-                        .toList(), new CoachDraft.Range(estimate.kcal().low(), estimate.kcal().high()),
-                new CoachDraft.Range(estimate.proteinG().low(), estimate.proteinG().high())));
+        return JSON.valueToTree(tidied);
+    }
+
+    /**
+     * The food's own words: the amount, the measure and words no food is looked up by are not a food's ("dilim pide", "two eggs",
+     * "bir muz"), so they are not looked up nor shown. Nothing left: the words as they came.
+     */
+    private String food(String words) {
+        String kept = Arrays.stream(MealEstimates.withoutMeasures(words).split("\\s+")).filter(word -> {
+            String lower = word.toLowerCase(Locale.ROOT);
+            return !ONE.contains(lower) && !stopWords.contains(lower) && !DIGIT.matcher(word).find() && ReplyNumbers.in(word).isEmpty();
+        }).collect(java.util.stream.Collectors.joining(" "));
+        return kept.isBlank() ? words : kept;
     }
 
     /** The numbers the person wrote, digits or words (ReplyNumbers), and one when a word of theirs is a count of one. */
