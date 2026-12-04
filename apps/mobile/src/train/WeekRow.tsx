@@ -23,10 +23,12 @@ type Props = {
   cardio: boolean;
   onToggle: () => void;
   onEdit: () => void;
+  /** A done row with its session found: a tap opens that session's summary instead of the plan in place (K-1488). */
+  onOpen?: () => void;
   onStart?: () => void;
 };
 
-export function WeekRow({ row, moves, divided, expanded, past, done, cardio, onToggle, onEdit, onStart }: Props) {
+export function WeekRow({ row, moves, divided, expanded, past, done, cardio, onToggle, onEdit, onOpen, onStart }: Props) {
   const { color } = useTheme();
   const day = dayName(row.day);
   const date = Number(row.session.date.slice(8, 10));
@@ -71,8 +73,8 @@ export function WeekRow({ row, moves, divided, expanded, past, done, cardio, onT
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={spoken}
-          accessibilityState={{ expanded }}
-          onPress={onToggle}
+          accessibilityState={onOpen === undefined ? { expanded } : undefined}
+          onPress={onOpen ?? onToggle}
           style={({ pressed }) => [styles.toggle, pressed && styles.dim]}>
           <View style={[styles.badge, { backgroundColor: badgeFill }]} accessible={false}>
             <Text style={[styles.badgeDay, { color: badgeInk }]}>{t(`programEditor.weekdayShort.${row.weekday}`)}</Text>

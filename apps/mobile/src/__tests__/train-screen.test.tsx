@@ -697,6 +697,30 @@ describe("this week's list marks the sessions that are done (user test 10 Oct)",
     expect(screen.getByLabelText(t('train.startDay', { day: 'Lower A' }))).toBeTruthy(); // Thursday's was not done
   });
 
+  const mondayRow = () => screen.getByRole('button', { name: new RegExp(`^${t('train.dayRowLabel', { weekday: 'Monday', date: 28, day: 'Full body A' })}, `) });
+
+  test('a tap on a done row opens what was done that day (K-1488): its session summary, not the plan', async () => {
+    mockRecords = [
+      record(1, 'workout', 'wo', null, { clientId: 'wo', startedAt: new Date(2026, 8, 28, 18, 0).toISOString(), programDayId: 'c' }),
+      record(2, 'finish', 'f1', 'wo', { endedAt: new Date(2026, 8, 28, 19, 0).toISOString(), uncleanExerciseIds: [] }),
+    ];
+    mockData = withProgram({ days, week: [MONDAY, THURSDAY] });
+    await show();
+    await screen.findAllByLabelText(t('train.doneTag'));
+    await fireEvent.press(mondayRow());
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/session-summary', params: { workout: 'wo' } });
+    expect(screen.queryByLabelText(t('train.editThisDayLabel', { day: 'Full body A' }))).toBeNull();
+  });
+
+  test('a done row whose session is not in the list read (the server said DONE, the list unread) still opens its plan in place', async () => {
+    mockData = withProgram({ days, week: [{ ...MONDAY, workout: { id: 'w1', state: 'DONE' } }, THURSDAY] });
+    await show();
+    await screen.findAllByLabelText(t('train.doneTag'));
+    await fireEvent.press(mondayRow());
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(mondayRow()).toHaveProp('accessibilityState', expect.objectContaining({ expanded: true }));
+  });
+
   test("a workout of the same program day from an earlier week is not this week's: the row stays open", async () => {
     mockRecords = [
       record(1, 'workout', 'wo', null, { clientId: 'wo', startedAt: new Date(2026, 8, 21, 18, 0).toISOString(), programDayId: 'c' }),

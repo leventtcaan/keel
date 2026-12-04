@@ -119,6 +119,15 @@ export function weeksOf(sessions: DoneSession[], today: string): { thisWeek: Don
   };
 }
 
+/**
+ * The session done for a row of this week's plan (K-1488), so a tap on a done row opens what was done: the server's workout of
+ * that session first, else this week's latest of the same program day (the row's tick matches by program day, not by date).
+ * None when the list does not have it (unread, or the tick is the server's word alone): the row then opens its plan in place.
+ */
+export function doneOfDay(thisWeek: DoneSession[], programDayId: string, workoutId: string | undefined): DoneSession | undefined {
+  return (workoutId === undefined ? undefined : thisWeek.find((s) => s.serverId === workoutId)) ?? thisWeek.find((s) => s.programDayId === programDayId);
+}
+
 export type DoneRead = {
   sessions: DoneSession[];
   /** Not the server's list just now: its copy kept on the phone, or the phone's own sessions alone. */
