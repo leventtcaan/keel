@@ -4643,7 +4643,9 @@ export interface components {
              *     rule; a topic not about the call (HEALTH, OFF_TOPIC) carries no `reply` and the app says its own sentence
              *     (coach.topic.<topic>, ADR-043 #76) and nothing of the call standing (U6: a doctor comes first). LOG (the person
              *     tells what they ate, lifted, weighed or did, K-1480) is not about the call either but carries its checked `reply`,
-             *     with no rule. An app that does not know `reply` shows coach.topic.<topic>, then decision.rule.<rule>, then
+             *     with no rule; so do SWAP (another move in place of one planned today) and REMEMBER (something to remember about the
+             *     person), K-1481. With a draft, LOG, SWAP and REMEMBER carry no `reply`: the app says coach.topic.<topic> above the card
+             *     (ADR-277 Ek 5). An app that does not know `reply` shows coach.topic.<topic>, then decision.rule.<rule>, then
              *     coach.answer.stands as before.
              *     DETERMINISTIC — the engine's own words (copyKey).
              * @enum {string}
@@ -4658,7 +4660,7 @@ export interface components {
              * @description What the message is about, in MODEL mode only.
              * @enum {string}
              */
-            topic?: "LESS" | "MORE" | "LATER" | "HUNGER" | "DOUBTS_DATA" | "FEELS_FINE" | "WORRY" | "FRUSTRATED" | "HEALTH" | "WHY" | "LOG" | "OFF_TOPIC";
+            topic?: "LESS" | "MORE" | "LATER" | "HUNGER" | "DOUBTS_DATA" | "FEELS_FINE" | "WORRY" | "FRUSTRATED" | "HEALTH" | "WHY" | "LOG" | "SWAP" | "REMEMBER" | "OFF_TOPIC";
             /**
              * @description Which of the call's own rules answers the message (one of its reasons), in MODEL mode when the topic is about the
              *     call; absent for HEALTH, LOG and OFF_TOPIC.
@@ -4728,7 +4730,10 @@ export interface components {
             name: string;
             amount: components["schemas"]["Amount"];
         };
-        /** @description A weigh-in for POST /v1/weigh-ins (MANUAL), in the unit the person wrote; the phone turns it into kg with its units. */
+        /**
+         * @description A weigh-in for POST /v1/weigh-ins (MANUAL): the weight the person wrote, in the unit they wrote (K-1481: a unit is only ever
+         *     theirs); without one the phone reads it in its own units. The phone turns it into kg with its units.
+         */
         CoachWeighInDraft: {
             /**
              * @description discriminator enum property added by openapi-typescript
@@ -4739,7 +4744,7 @@ export interface components {
             id: string;
             weight: number;
             /** @enum {string} */
-            unit: "kg" | "lb";
+            unit?: "kg" | "lb";
         };
         /** @description Sets of one move for today's workout (POST /v1/workouts/{id}/sets), in the unit the person wrote. */
         CoachSetsDraft: {
@@ -4809,7 +4814,7 @@ export interface components {
             /** @description The engine's own sentence or the topic's, in the app's copy (coach.answer.*, coach.topic.*), when there is no `text`. */
             copyKey?: string;
             /** @enum {string} */
-            topic?: "LESS" | "MORE" | "LATER" | "HUNGER" | "DOUBTS_DATA" | "FEELS_FINE" | "WORRY" | "FRUSTRATED" | "HEALTH" | "WHY" | "LOG" | "OFF_TOPIC";
+            topic?: "LESS" | "MORE" | "LATER" | "HUNGER" | "DOUBTS_DATA" | "FEELS_FINE" | "WORRY" | "FRUSTRATED" | "HEALTH" | "WHY" | "LOG" | "SWAP" | "REMEMBER" | "OFF_TOPIC";
             /**
              * Format: uuid
              * @description The call the exchange was about.
