@@ -121,11 +121,14 @@ export default function SessionSummaryScreen() {
   );
 }
 
-/** The screen's frame: the session's day as its title once it is found. */
+/**
+ * The screen's frame: the session's day as its title once it is found. Pushed, under the system header with its back button, so
+ * only the bottom edge is kept clear (as Your weigh-ins): a top edge too would leave the header's height empty above the title.
+ */
 function Frame({ title, children }: { title?: string; children?: ReactNode }) {
   const { color } = useTheme();
   return (
-    <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
+    <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.body}>
         {title !== undefined && <ScreenTitle>{title}</ScreenTitle>}
         {children}

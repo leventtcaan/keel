@@ -24,7 +24,7 @@ import { BuildProgramPrompt } from '@/train/BuildProgramPrompt';
 import { CallRow } from '@/train/CallRow';
 import { changeToday } from '@/train/changes';
 import { DoneSessions } from '@/train/DoneSessionList';
-import { type DoneSession, readDone, weeksOf } from '@/train/doneSessions';
+import { type DoneSession, doneOfDay, readDone, weeksOf } from '@/train/doneSessions';
 import { programNotes, restNote } from '@/train/program';
 import { TodayCard } from '@/train/TodayCard';
 import { movesOf } from '@/train/trainData';
@@ -270,21 +270,27 @@ export default function TrainScreen() {
         {weekHeading}
         {/* One card, a row per session (K-1053): the date on a badge, the session, its state; as the app's grouped lists. */}
         <View style={[styles.weekCard, { backgroundColor: color.surface }, rows.length === 0 && styles.hidden]}>
-          {rows.map((row, index) => (
-            <WeekRow
-              key={row.day.id}
-              row={row}
-              moves={moves}
-              divided={index > 0}
-              expanded={openWeekDay === row.day.id}
-              past={program.today !== undefined && row.session.date < program.today}
-              done={sessionDone(program, row, data?.records ?? [])}
-              cardio={program.cardio?.sessions.some((s) => s.weekday === row.weekday) === true}
-              onToggle={() => setOpened(openWeekDay === row.day.id ? null : { day: row.day.id, over: data })}
-              onEdit={() => editDay(row.day.id)}
-              onStart={pick && startable(program, row, data?.records ?? []) ? () => start(row.day.id) : undefined}
-            />
-          ))}
+          {rows.map((row, index) => {
+            const rowDone = sessionDone(program, row, data?.records ?? []);
+            // A done row opens what was done that day (K-1488), once the list read has its session; else its plan in place.
+            const doneSession = rowDone ? doneOfDay(done?.thisWeek ?? [], row.day.id, row.session.workout?.id) : undefined;
+            return (
+              <WeekRow
+                key={row.day.id}
+                row={row}
+                moves={moves}
+                divided={index > 0}
+                expanded={doneSession === undefined && openWeekDay === row.day.id}
+                past={program.today !== undefined && row.session.date < program.today}
+                done={rowDone}
+                cardio={program.cardio?.sessions.some((s) => s.weekday === row.weekday) === true}
+                onToggle={() => setOpened(openWeekDay === row.day.id ? null : { day: row.day.id, over: data })}
+                onEdit={() => editDay(row.day.id)}
+                onOpen={doneSession === undefined ? undefined : () => openDone(doneSession)}
+                onStart={pick && startable(program, row, data?.records ?? []) ? () => start(row.day.id) : undefined}
+              />
+            );
+          })}
         </View>
         {anyBlock}
         {addDay}

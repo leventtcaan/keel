@@ -112,6 +112,13 @@ test('its day, its start and end, its active time with the pause left out and sa
   expect(mockRecent).toHaveBeenCalledWith(mockServices.api, '2026-09-21', '2026-09-30');
 });
 
+test('pushed under the system header: no top inset of its own, so the title sits right under the back button', async () => {
+  await show();
+  const edges = screen.getByTestId('screen').props.edges;
+  expect(edges).toMatchObject({ bottom: 'additive' });
+  expect(edges.top).not.toBe('additive');
+});
+
 test('never paused: no pause line', async () => {
   mockWorkouts = [{ ...WORKOUT, pausedSeconds: 0 }];
   await show();
