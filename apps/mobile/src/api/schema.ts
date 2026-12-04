@@ -230,7 +230,8 @@ export interface paths {
         /**
          * The provider and the data an AI consent would name now
          * @description What a grant of THIRD_PARTY_AI must name (V2, Apple 5.1.2(i)): exactly the provider and the data the server sends. 404 while
-         *     the server has no AI provider (the AI consent cannot be given then).
+         *     the server has no AI provider (the AI consent cannot be given then), and for an app build below the server's minimum
+         *     (X-App-Version, ADR-277 Ek 10), as if it had none.
          */
         get: operations["aiConsentOffer"];
         put?: never;
@@ -5022,6 +5023,15 @@ export interface components {
     };
     parameters: {
         /**
+         * @description The app's version and build, as `<version> (<build>)`, e.g. `1.0.2 (34)` (ADR-277 Ek 10, K-1487; the name is in
+         *     data/parameters/quota.yaml). The phone sends it on every request when it can tell its build. The AI is offered only to a
+         *     build at or above the server's minimum (keel.consent.third-party-ai.min-app-build), when one is set: for a lower build,
+         *     or without the header or with one that does not read, the server answers as if it had no AI provider (the offer 404,
+         *     the AI consent 400, the coach and the meal in words or photo 403 CONSENT_REQUIRED, nothing sent). It is the client's own
+         *     word: it opens nothing the AI consent does not.
+         */
+        AppVersion: string;
+        /**
          * @description The features the phone can show, comma separated, case-insensitive (ADR-091 Ek 1, K-1201; name and token are in
          *     data/parameters/quota.yaml). `locked-calls`: the phone shows a LockedDecision. The server remembers the account that
          *     sent it once: from then on, and for every account after `legacy_clients_unlocked_until`, the lock does not depend on
@@ -5329,7 +5339,17 @@ export interface operations {
     aiConsentOffer: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /**
+                 * @description The app's version and build, as `<version> (<build>)`, e.g. `1.0.2 (34)` (ADR-277 Ek 10, K-1487; the name is in
+                 *     data/parameters/quota.yaml). The phone sends it on every request when it can tell its build. The AI is offered only to a
+                 *     build at or above the server's minimum (keel.consent.third-party-ai.min-app-build), when one is set: for a lower build,
+                 *     or without the header or with one that does not read, the server answers as if it had no AI provider (the offer 404,
+                 *     the AI consent 400, the coach and the meal in words or photo 403 CONSENT_REQUIRED, nothing sent). It is the client's own
+                 *     word: it opens nothing the AI consent does not.
+                 */
+                "X-App-Version"?: components["parameters"]["AppVersion"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -5350,7 +5370,17 @@ export interface operations {
     grantConsent: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /**
+                 * @description The app's version and build, as `<version> (<build>)`, e.g. `1.0.2 (34)` (ADR-277 Ek 10, K-1487; the name is in
+                 *     data/parameters/quota.yaml). The phone sends it on every request when it can tell its build. The AI is offered only to a
+                 *     build at or above the server's minimum (keel.consent.third-party-ai.min-app-build), when one is set: for a lower build,
+                 *     or without the header or with one that does not read, the server answers as if it had no AI provider (the offer 404,
+                 *     the AI consent 400, the coach and the meal in words or photo 403 CONSENT_REQUIRED, nothing sent). It is the client's own
+                 *     word: it opens nothing the AI consent does not.
+                 */
+                "X-App-Version"?: components["parameters"]["AppVersion"];
+            };
             path: {
                 kind: components["parameters"]["ConsentKind"];
             };
@@ -7513,7 +7543,17 @@ export interface operations {
     askCoach: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /**
+                 * @description The app's version and build, as `<version> (<build>)`, e.g. `1.0.2 (34)` (ADR-277 Ek 10, K-1487; the name is in
+                 *     data/parameters/quota.yaml). The phone sends it on every request when it can tell its build. The AI is offered only to a
+                 *     build at or above the server's minimum (keel.consent.third-party-ai.min-app-build), when one is set: for a lower build,
+                 *     or without the header or with one that does not read, the server answers as if it had no AI provider (the offer 404,
+                 *     the AI consent 400, the coach and the meal in words or photo 403 CONSENT_REQUIRED, nothing sent). It is the client's own
+                 *     word: it opens nothing the AI consent does not.
+                 */
+                "X-App-Version"?: components["parameters"]["AppVersion"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -7600,7 +7640,17 @@ export interface operations {
     rememberForCoach: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /**
+                 * @description The app's version and build, as `<version> (<build>)`, e.g. `1.0.2 (34)` (ADR-277 Ek 10, K-1487; the name is in
+                 *     data/parameters/quota.yaml). The phone sends it on every request when it can tell its build. The AI is offered only to a
+                 *     build at or above the server's minimum (keel.consent.third-party-ai.min-app-build), when one is set: for a lower build,
+                 *     or without the header or with one that does not read, the server answers as if it had no AI provider (the offer 404,
+                 *     the AI consent 400, the coach and the meal in words or photo 403 CONSENT_REQUIRED, nothing sent). It is the client's own
+                 *     word: it opens nothing the AI consent does not.
+                 */
+                "X-App-Version"?: components["parameters"]["AppVersion"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -7674,7 +7724,17 @@ export interface operations {
     parseMeal: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /**
+                 * @description The app's version and build, as `<version> (<build>)`, e.g. `1.0.2 (34)` (ADR-277 Ek 10, K-1487; the name is in
+                 *     data/parameters/quota.yaml). The phone sends it on every request when it can tell its build. The AI is offered only to a
+                 *     build at or above the server's minimum (keel.consent.third-party-ai.min-app-build), when one is set: for a lower build,
+                 *     or without the header or with one that does not read, the server answers as if it had no AI provider (the offer 404,
+                 *     the AI consent 400, the coach and the meal in words or photo 403 CONSENT_REQUIRED, nothing sent). It is the client's own
+                 *     word: it opens nothing the AI consent does not.
+                 */
+                "X-App-Version"?: components["parameters"]["AppVersion"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -7700,7 +7760,17 @@ export interface operations {
     readMealPhoto: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /**
+                 * @description The app's version and build, as `<version> (<build>)`, e.g. `1.0.2 (34)` (ADR-277 Ek 10, K-1487; the name is in
+                 *     data/parameters/quota.yaml). The phone sends it on every request when it can tell its build. The AI is offered only to a
+                 *     build at or above the server's minimum (keel.consent.third-party-ai.min-app-build), when one is set: for a lower build,
+                 *     or without the header or with one that does not read, the server answers as if it had no AI provider (the offer 404,
+                 *     the AI consent 400, the coach and the meal in words or photo 403 CONSENT_REQUIRED, nothing sent). It is the client's own
+                 *     word: it opens nothing the AI consent does not.
+                 */
+                "X-App-Version"?: components["parameters"]["AppVersion"];
+            };
             path?: never;
             cookie?: never;
         };

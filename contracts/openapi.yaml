@@ -270,10 +270,13 @@ paths:
     get:
       tags: [consent]
       operationId: aiConsentOffer
+      parameters:
+        - $ref: "#/components/parameters/AppVersion"
       summary: The provider and the data an AI consent would name now
       description: |
         What a grant of THIRD_PARTY_AI must name (V2, Apple 5.1.2(i)): exactly the provider and the data the server sends. 404 while
-        the server has no AI provider (the AI consent cannot be given then).
+        the server has no AI provider (the AI consent cannot be given then), and for an app build below the server's minimum
+        (X-App-Version, ADR-277 Ek 10), as if it had none.
       responses:
         "200":
           description: The offer
@@ -289,6 +292,8 @@ paths:
     put:
       tags: [consent]
       operationId: grantConsent
+      parameters:
+        - $ref: "#/components/parameters/AppVersion"
       summary: Grant a consent to the version of its text the user saw
       requestBody:
         required: true
@@ -2330,6 +2335,8 @@ paths:
     post:
       tags: [coach]
       operationId: askCoach
+      parameters:
+        - $ref: "#/components/parameters/AppVersion"
       summary: Ask about a call or the plan; the coach explains, it does not decide (U1)
       description: |
         About the call `decisionId` names, or the latest. The question and the call's facts go to a third-party language
@@ -2410,6 +2417,8 @@ paths:
     post:
       tags: [coach]
       operationId: rememberForCoach
+      parameters:
+        - $ref: "#/components/parameters/AppVersion"
       summary: The user's own "remember this" — the only way the coach remembers anything
       description: |
         One short sentence in the user's words (coach_memory_max_chars), kept until they delete it. Words the coach itself could
@@ -2474,6 +2483,8 @@ paths:
     post:
       tags: [coach]
       operationId: parseMeal
+      parameters:
+        - $ref: "#/components/parameters/AppVersion"
       summary: A meal said in words, as a draft of the database's foods to confirm (K-504)
       description: |
         The words go to a third-party language model, which reads which foods and how much (grams) — never what a food
@@ -2505,6 +2516,8 @@ paths:
     post:
       tags: [coach]
       operationId: readMealPhoto
+      parameters:
+        - $ref: "#/components/parameters/AppVersion"
       summary: A meal photo, as a draft of the database's foods with grams by eye (K-514)
       description: |
         A JPEG or PNG of at most 1024 px a side (the app shrinks it and drops its metadata, V1); a larger one is 400, a
@@ -2618,6 +2631,20 @@ components:
       description: The access token of a Session (K-203).
 
   parameters:
+    AppVersion:
+      name: X-App-Version
+      in: header
+      required: false
+      description: |
+        The app's version and build, as `<version> (<build>)`, e.g. `1.0.2 (34)` (ADR-277 Ek 10, K-1487; the name is in
+        data/parameters/quota.yaml). The phone sends it on every request when it can tell its build. The AI is offered only to a
+        build at or above the server's minimum (keel.consent.third-party-ai.min-app-build), when one is set: for a lower build,
+        or without the header or with one that does not read, the server answers as if it had no AI provider (the offer 404,
+        the AI consent 400, the coach and the meal in words or photo 403 CONSENT_REQUIRED, nothing sent). It is the client's own
+        word: it opens nothing the AI consent does not.
+      schema:
+        type: string
+        example: 1.0.2 (34)
     ClientFeatures:
       name: X-Keel-Features
       in: header
