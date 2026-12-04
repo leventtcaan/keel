@@ -50,6 +50,11 @@ class NeverInsideTheRepository(unittest.TestCase):
             report.main(["--out", str(ROOT / "leak.md"), "--from-csv", "/nonexistent"])
         self.assertFalse((ROOT / "leak.md").exists())
 
+    def test_main_refuses_a_json_path_inside_it_too(self):
+        with tempfile.TemporaryDirectory() as d, self.assertRaises(SystemExit):
+            report.main(["--out", str(pathlib.Path(d) / "x.md"), "--json", str(ROOT / "leak.json"), "--from-csv", "/nonexistent"])
+        self.assertFalse((ROOT / "leak.json").exists())
+
 
 class ReadOnly(unittest.TestCase):
     def test_the_session_refuses_every_write(self):
@@ -134,6 +139,51 @@ class ThePage(unittest.TestCase):
         self.assertIn("\\\\ back", cell, "a backslash is itself escaped, so it cannot undo the next escape")
         self.assertEqual(report._cell("41.7"), "41.7")
         self.assertEqual(report._cell(""), "—")
+
+    def test_the_json_has_every_section_with_its_words_columns_and_rows(self):
+        data = report.to_json(report.sections(SAMPLE), "2026-12-07")
+        self.assertEqual(set(data), {"asOf", "minCell", "sections"})
+        self.assertEqual(data["asOf"], "2026-12-07T00:00:00+00:00")
+        self.assertEqual(data["minCell"], report.MIN_CELL)
+        self.assertEqual(list(data["sections"]), list(report.SECTIONS))
+        for name, section in data["sections"].items():
+            with self.subTest(section=name):
+                self.assertEqual(set(section), {"title", "explanation", "columns", "rows"})
+                self.assertEqual((section["title"], section["explanation"]), report.SECTIONS[name])
+        funnel = data["sections"]["funnel"]
+        self.assertEqual(funnel["columns"][:3], ["cohort", "started", "onboarded"])
+        self.assertEqual(funnel["rows"], [["2026-11-23", 12, 10, 8, 6, 5, 5, 41.7, None]])
+        self.assertEqual(data["sections"]["money"], {"title": report.SECTIONS["money"][0], "explanation": report.SECTIONS["money"][1],
+                                                     "columns": [], "rows": []}, "a section with no output is empty, not missing")
+
+    def test_a_suppressed_cell_stays_the_words_the_page_shows_never_a_count(self):
+        data = report.to_json(report.sections(SAMPLE), None)
+        self.assertEqual(data["sections"]["leading_indicators"]["rows"], [["2026-11-23", "under 5", None]])
+        error = data["sections"]["errors"]["rows"][0]
+        self.assertEqual(error[0], "1.0.2", "a version is text")
+        self.assertIs(error[3], True)
+        self.assertEqual(error[5], "under 5")
+
+    def test_text_is_never_read_as_a_number(self):
+        saved = SAMPLE.replace('"The timer | beeps, too loud"', "12")
+        row = report.to_json(report.sections(saved), None)["sections"]["feedback"]["rows"][0]
+        self.assertEqual(row, ["2026-11-30", "1.0.2", "iPhone 16 Pro", "12"])
+
+    def test_the_moment_is_now_when_none_is_given(self):
+        moment = datetime.datetime.fromisoformat(report.to_json({}, None)["asOf"])
+        self.assertLess(abs((datetime.datetime.now(datetime.timezone.utc) - moment).total_seconds()), 60)
+
+    def test_the_run_uses_the_smallest_cell_the_json_says(self):
+        self.assertIn(f"set keel.min_cell = '{report.MIN_CELL}';", report.statements(None))
+
+    def test_main_writes_the_json_beside_the_page(self):
+        with tempfile.TemporaryDirectory() as d:
+            saved = pathlib.Path(d) / "saved.txt"
+            saved.write_text(SAMPLE)
+            out, data = pathlib.Path(d) / "olcum.md", pathlib.Path(d) / "j" / "olcum.json"
+            self.assertEqual(report.main(["--out", str(out), "--json", str(data), "--from-csv", str(saved)]), 0)
+            self.assertTrue(out.read_text().startswith("# keel ölçüm raporu"))
+            self.assertIn("north_star", json.loads(data.read_text())["sections"])
 
     def test_main_writes_the_page_where_it_is_told(self):
         with tempfile.TemporaryDirectory() as d:

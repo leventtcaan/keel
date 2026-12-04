@@ -107,3 +107,25 @@ cümlesi düzeltildi: "analitik ya da çökme **hizmeti** yok; kendi sunucumuzda
 - Rapor: `ProductReportTests` (sentetik satırlarda huni, küçük grup, salt okunur), `tools/test_olcum_raporu.py` (depo içine yazmaz, kimlik basmaz).
 - Mobil: kuyruk (sınır, yaş, anahtar kapalı, 400 ve 5xx), hata temizleyici, geri bildirim formu, kararın sorusu (bir kez, U7 sözcükleri yok).
 - Envanter: `tools/test_veri_envanteri.py` üç tabloyu, politika bölümünü ve etiket taslağını bağlar.
+
+## Ek 1 (5 Ara 2026, K-1489): haftalık rapor sayfası için veri; yeni olay yok
+Levent: telefonda açtığı haftalık bir rapor sayfası, insanların nerede bıraktığını ve işlerin doğru gidip gitmediğini göstersin. Sayfa claude.ai
+Artifact'ı (özel, depo dışı); bu ek yalnız veri tarafıdır. Ekranlar sahibin incelemesinden sonra değişebilir, bu yüzden **telefona yeni olay eklenmedi**.
+
+1. **JSON:** `tools/olcum_raporu.py --json <yol>` aynı koşudan Markdown sayfanın yanına tek nesne yazar:
+   `{asOf, minCell, sections: {ad: {title, explanation, columns, rows}}}`. Gizlenen hücre sayfadaki sözüyle kalır ("under 5") ya da `null`'dur,
+   hiçbir zaman ham sayı değildir. Yol depo içindeyse reddedilir (#12 ile aynı bekçi). `minCell` koşuya `set keel.min_cell` ile verilir, yani JSON'daki
+   değer kullanılanın kendisidir. Geri bildirim metni JSON'da yazıldığı gibidir: gösteren sayfa onu metin olarak basmalıdır.
+2. **Geri gelen (`retention`):** kayıt haftası başına (son `cohort_weeks`), hesabın UTC gününden sonraki 1., 7. ve 30. günde geri gelenin payı.
+   "Geri geldi" = o gün aktif (huni tanımı) **ya da** `APP_OPENED`. Birleşim, çünkü ikisi de ayrı ayrı eksik sayar: `APP_OPENED` yalnız sayan
+   derlemeden beri ve yalnız "Share usage" açıkken gelir; uygulamayı açıp hiçbir şey kaydetmeyen kişi de vardır. Gün bitmeden sayılmaz; 5'ten küçük
+   hafta "under 5", payı yok; toplam satırı yok (ADR-081 Ek 1). Yalnız pay basılır, geri gelen sayısı basılmaz.
+3. **Onboarding adım kaybı:** `onboarding_steps` her adım için ulaşan kişiye ek olarak `went_on` (bu adımın kişilerinden akış sırasında **daha
+   ileri** bir adımda görülen; akış dallandığı için "bir sonraki" değil) ve payını verir, son 30 gün. Adımın kendi grubu 5'ten küçükse üçü de boş.
+4. **Hâlâ telefon olayı isteyenler** (sahibin ekran incelemesinden sonra, ayrı kart):
+   - `PAYWALL_DISMISSED`: paywall görülüp kapatıldı mı; bugün yalnız "gördü → başlattı" farkından çıkarılıyor.
+   - Koç kartı: gösterildi, kaydedildi, düzenlendi (ADR-277'nin taslak kartları); bugün yalnız `COACH_MESSAGE_SENT` var.
+   - Yürüyüş haritası: `WALK_MAP_OPENED` sözleşmede var ama hiçbir ekran çağırmıyor (harita yüzeyden kalktı, ADR-254); ya bağlanır ya listeden çıkar.
+   - Oturum açmadan önceki kayıp görünmez (#2): yalnız App Store indirmesi eksi `identity.account` olarak okunur.
+- **Testler:** `ProductReportTests` (1/7/30. gün payı, olay ile etkinlik birleşimi, bitmemiş gün boş, küçük hafta, adımın `went_on`'u),
+  `tools/test_olcum_raporu.py` (JSON biçimi, gizli hücre söz olarak, metin sayıya dönmez, depo içine JSON yazılmaz).

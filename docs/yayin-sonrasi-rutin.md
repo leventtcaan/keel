@@ -12,6 +12,8 @@ kotası orada "çeyrekte 150.000" yazıyor, Apple sayfası **1 milyon** diyor; h
 
 ## 2. Her hafta (30 dk, pazartesi)
 - [ ] `ssh keel-vps /opt/keel/deploy/weekly-report.sh` (öncü göstergeler, ADR-081; bölüm 7).
+- [ ] `python3 tools/olcum_raporu.py --json ~/Documents/LeventOS/keel-olcum/<gün>.json`: ürün raporu (huni, 1/7/30. gün geri gelen, onboarding
+  adım kaybı, para, hata, geri bildirim) depo dışına; JSON rapor sayfasını besler (ADR-230 Ek 1).
 - [ ] RevenueCat: deneme → ücretli dönüşüm, aktif abonelik, iptal ve iade (bölüm 7).
 - [ ] ASC › **Analytics**: gösterim, ürün sayfası görüntüleme, indirme; geçen haftayla kıyas.
 - [ ] ASC › **Sales and Trends**: net indirme, yenileme.

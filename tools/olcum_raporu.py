@@ -9,6 +9,11 @@ repository is refused.
     python3 tools/olcum_raporu.py                      # ~/Documents/LeventOS/keel-olcum/<today>.md, host keel-vps
     python3 tools/olcum_raporu.py --as-of 2026-12-07 --out ~/Desktop/olcum.md --ssh keel-vps
     python3 tools/olcum_raporu.py --from-csv saved.txt # render a saved psql output again, without SSH
+    python3 tools/olcum_raporu.py --json ~/Documents/LeventOS/keel-olcum/<today>.json  # the same sections as data, beside the page
+
+The JSON (K-1489, ADR-230 Ek 1) is one object, {asOf, minCell, sections: {name: {title, explanation, columns, rows}}}, for the
+owner's report page; a cell the SQL hid stays what the page shows ("under 5") or null, never a count. Feedback text is in it as
+written: whatever shows it must show it as text.
 
 Aggregates only; a group smaller than five shows no figure (the SQL's keel.min_cell). Feedback is printed without who wrote it.
 """
@@ -18,6 +23,7 @@ import argparse
 import csv
 import datetime
 import io
+import json
 import pathlib
 import re
 import subprocess
@@ -32,6 +38,9 @@ DEFAULT_OUT_DIR = pathlib.Path.home() / "Documents/LeventOS/keel-olcum"
 CONTAINER = "keel-postgres-1"
 READ_ONLY = "-c default_transaction_read_only=on"
 MARK = "#section "
+MIN_CELL = 5  # the smallest group that shows a figure (ADR-081); set for the run, so the JSON's minCell is the one used
+# Columns whose cells are words even when they look like a number (a version, what someone wrote, an error's text).
+TEXT_COLUMNS = {"app_version", "text", "message", "error_name", "device_model", "screen", "step", "event", "detail", "answer", "call"}
 
 # What each section is, for the owner (Turkish: the page is his, the product's words stay English).
 SECTIONS = {
@@ -43,11 +52,14 @@ SECTIONS = {
                    "anında planı değiştirmiş olarak duran ve geri alınan/reddedilen karar sayısı; varsayılan uygulama dokunuş sayılmaz."),
     "funnel": ("Huni (kayıt haftasına göre)",
                "Hesap → onboarding bitti → ilk antrenman → ilk tartı → ilk öğün → ilk gerçek karar; 2. ve 4. hafta aktif olanların payı."),
+    "retention": ("Geri gelen (kayıt haftasına göre)",
+                  "Hesabın 1., 7. ve 30. gününde (UTC) uygulamayı açan ya da bir şey kaydeden kişinin payı (%). O gün henüz bitmediyse boş."),
     "money": ("Para hunisi (son günler)",
               "Planları gören → satın almayı başlatan → bitiren (uygulamanın sayımı); denemede ve ödeyen (sunucunun abonelik durumu, şu an). "
               "Kesin dönüşüm ve gelir RevenueCat panelinde."),
     "onboarding_steps": ("Onboarding adım adım",
-                         "Her soruya ulaşan kişi. Bir adımdan sonrakine büyük düşüş, o ekranın sorunudur."),
+                         "Her soruya ulaşan kişi (son günler), sonra bunlardan akışta daha ileri bir adıma geçen kişi ve payı. Payı düşük "
+                         "adım, o ekranın sorunudur. Oturum açmadan önce bırakan burada görünmez: o kayıp App Store indirmesi eksi hesap sayısıdır."),
     "features": ("Özellik kullanımı", "Olay türüne ve kaynağına göre kişi ve kez."),
     "food_search": ("Yemek araması", "Telefondan görünen süre (p50, p95) ve boş/başarısız oranı."),
     "errors": ("Yakalanan hatalar", "Sürüm, tür ve temizlenmiş mesaja göre; ölümcül olanlar önce."),
@@ -68,7 +80,7 @@ def statements(as_of: str | None) -> str:
     """What psql reads on its standard input: the settings, then both reports, each section marked."""
     if as_of is not None and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", as_of):
         raise SystemExit("--as-of: YYYY-MM-DD")
-    head = f"set keel.report_as_of = '{as_of} 00:00+00';\n" if as_of else ""
+    head = f"set keel.min_cell = '{MIN_CELL}';\n" + (f"set keel.report_as_of = '{as_of} 00:00+00';\n" if as_of else "")
     return (head + f"\\echo '{MARK}leading_indicators'\n" + WEEKLY_SQL.read_text() + "\n" + PRODUCT_SQL.read_text())
 
 
@@ -138,19 +150,55 @@ def render(tables: dict[str, list[list[str]]], made: datetime.date, as_of: str |
     return "\n".join(lines)
 
 
+NUMBER = re.compile(r"-?\d+(\.\d+)?")
+
+
+def _value(column: str, cell: str):
+    """A cell as data: empty is null (hidden or none), a figure a number, psql's t/f a boolean, words stay words."""
+    if cell == "":
+        return None
+    if column in TEXT_COLUMNS:
+        return cell
+    if NUMBER.fullmatch(cell):
+        return float(cell) if "." in cell else int(cell)
+    return {"t": True, "f": False}.get(cell, cell)
+
+
+def to_json(tables: dict[str, list[list[str]]], as_of: str | None) -> dict:
+    """The page's sections as one object for the owner's report page; every section is there, an empty one with no rows."""
+    moment = (datetime.datetime.fromisoformat(f"{as_of}T00:00:00+00:00") if as_of
+              else datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0))
+    out = {}
+    for name, (title, about) in SECTIONS.items():
+        rows = tables.get(name) or []
+        if name == "north_star" and rows and "people_with_a_real_call" in rows[0]:
+            title, about = OLD_NORTH_STAR
+        columns = rows[0] if rows else []
+        out[name] = {"title": title, "explanation": about, "columns": columns,
+                     "rows": [[_value(c, cell) for c, cell in zip(columns, row)] for row in rows[1:]]}
+    return {"asOf": moment.isoformat(), "minCell": MIN_CELL, "sections": out}
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--ssh", default="keel-vps")
     parser.add_argument("--as-of", dest="as_of")
     parser.add_argument("--out")
     parser.add_argument("--from-csv", dest="from_csv", help="a saved psql output to render, instead of SSH")
+    parser.add_argument("--json", help="also write the sections as JSON here (outside the repository)")
     args = parser.parse_args(argv)
     today = datetime.date.today()
     out = refuse_inside_repo(pathlib.Path(args.out) if args.out else DEFAULT_OUT_DIR / f"{today.isoformat()}.md")
+    data = refuse_inside_repo(pathlib.Path(args.json)) if args.json else None
     output = pathlib.Path(args.from_csv).read_text() if args.from_csv else run(args.ssh, args.as_of)
+    tables = sections(output)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(render(sections(output), today, args.as_of))
+    out.write_text(render(tables, today, args.as_of))
     print(out)
+    if data is not None:
+        data.parent.mkdir(parents=True, exist_ok=True)
+        data.write_text(json.dumps(to_json(tables, args.as_of), ensure_ascii=False, indent=1) + "\n")
+        print(data)
     return 0
 
 

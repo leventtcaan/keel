@@ -41,6 +41,7 @@ class ProductReportTests {
     private static final String ACCOUNTS = "00000000-0000-0000-0000-000000000c0%";
     private static final List<String> PEOPLE = List.of("1", "2", "3", "4", "5").stream().map(n -> ACCOUNTS.replace("%", n)).toList();
     private static final List<String> SMALL_WEEK = List.of("6", "7").stream().map(n -> ACCOUNTS.replace("%", n)).toList();
+    private static final List<String> YOUNG_WEEK = List.of("8", "9", "a", "b", "c").stream().map(n -> ACCOUNTS.replace("%", n)).toList();
 
     @Autowired
     DataSource dataSource;
@@ -166,6 +167,56 @@ class ProductReportTests {
                 assertThat(value).as(column).isNull();
             }
         });
+        List<Map<String, Object>> retention = section("retention");
+        assertThat(retention).extracting(row -> row.get("cohort")).doesNotContain("total (window)").contains("2025-02-03", "2025-02-10");
+        Map<String, Object> smallRetention = retention.stream().filter(row -> "2025-02-10".equals(row.get("cohort"))).findFirst().orElseThrow();
+        assertThat(smallRetention).containsEntry("started", "under 5").containsEntry("day_1_pct", null).containsEntry("day_7_pct", null)
+                .containsEntry("day_30_pct", null);
+    }
+
+    @Test
+    void retentionIsTheShareBackOnDaysOneSevenAndThirtyByAnythingTheyDidOrByOpeningTheApp() throws Exception {
+        // K-1489, ADR-230 Ek 1: day 1 (Feb 4) two workouts; day 7 (Feb 10) one person only opened the app; day 30 (Mar 5) two opened it.
+        // A food search on day 27 is not an open and not on a measured day.
+        event(PEOPLE.get(2), "APP_OPENED", "2025-02-10 08:00+00", "outcome", null);
+        event(PEOPLE.get(3), "APP_OPENED", "2025-03-05 08:00+00", "outcome", null);
+        event(PEOPLE.get(4), "APP_OPENED", "2025-03-05 20:00+00", "outcome", null);
+        event(PEOPLE.get(4), "APP_OPENED", "2025-03-05 21:00+00", "outcome", null);
+
+        Map<String, Object> week = section("retention").stream().filter(row -> "2025-02-03".equals(row.get("cohort"))).findFirst().orElseThrow();
+
+        assertThat(week.keySet()).containsExactly("cohort", "started", "day_1_pct", "day_7_pct", "day_30_pct");
+        assertThat(week).containsEntry("started", "5");
+        assertThat((BigDecimal) week.get("day_1_pct")).isEqualByComparingTo("40.0");
+        assertThat((BigDecimal) week.get("day_7_pct")).isEqualByComparingTo("20.0");
+        assertThat((BigDecimal) week.get("day_30_pct")).isEqualByComparingTo("40.0");
+    }
+
+    @Test
+    void aDayNotYetOverForTheWeekShowsNoShare() throws Exception {
+        // Five accounts made Feb 24: their day 1 and day 7 are over by Mar 10, their day 30 (Mar 26) is not.
+        for (String id : YOUNG_WEEK) {
+            jdbc.sql("insert into identity.account (id, apple_subject, created_at) values (:id::uuid, :subject, '2025-02-24 10:00+00')")
+                    .param("id", id).param("subject", "synthetic-" + id).update();
+        }
+
+        Map<String, Object> week = section("retention").stream().filter(row -> "2025-02-24".equals(row.get("cohort"))).findFirst().orElseThrow();
+
+        assertThat(week).containsEntry("started", "5");
+        assertThat((BigDecimal) week.get("day_1_pct")).isEqualByComparingTo("0.0");
+        assertThat((BigDecimal) week.get("day_7_pct")).isEqualByComparingTo("0.0");
+        assertThat(week).containsEntry("day_30_pct", null);
+    }
+
+    @Test
+    void eachOnboardingStepSaysHowManyWentOnToALaterStep() throws Exception {
+        // Five reached GOAL, three of them went on to DAYS (a later step in the flow's order); DAYS itself is under five.
+        Map<Object, Map<String, Object>> steps = new LinkedHashMap<>();
+        section("onboarding_steps").forEach(row -> steps.put(row.get("step"), row));
+
+        assertThat(steps.get("GOAL")).containsEntry("people", 5L).containsEntry("went_on", 3L);
+        assertThat((BigDecimal) steps.get("GOAL").get("went_on_pct")).isEqualByComparingTo("60.0");
+        assertThat(steps.get("DAYS")).containsEntry("people", null).containsEntry("went_on", null).containsEntry("went_on_pct", null);
     }
 
     @Test
@@ -203,7 +254,7 @@ class ProductReportTests {
 
     @Test
     void noSectionHasAColumnThatIsAPerson() throws Exception {
-        for (String name : List.of("north_star", "funnel", "money", "onboarding_steps", "features", "food_search", "errors", "call_feedback", "feedback")) {
+        for (String name : List.of("north_star", "funnel", "retention", "money", "onboarding_steps", "features", "food_search", "errors", "call_feedback", "feedback")) {
             for (Map<String, Object> row : section(name)) {
                 assertThat(row.keySet()).as(name).doesNotContain("account_id", "id", "apple_subject");
             }

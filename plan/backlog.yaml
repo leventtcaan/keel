@@ -8826,3 +8826,20 @@ tasks:
       - "Birleşmeden önce ./gradlew agentEval son yapılandırmayla bir kez: kırmızı takım %100; dağıtım sonrası /health UP ve kapsayıcıda provider openai (anahtarın yalnız varlığı)"
     tests: ["./gradlew test (DB dışı)", "npm run check", "python3 tools/test_veri_envanteri.py", "tools/anayasa-denetimi.sh", "./gradlew agentEval"]
     refs: ["plan/kararlar/ADR-277-ajan-koc.md"]
+  - id: K-1489
+    title: "Haftalık rapor sayfası için veri: rapor JSON, 1/7/30. gün geri gelen, onboarding adım kaybı (yeni olay yok)"
+    milestone: M12
+    module: infra
+    type: feature
+    size: S
+    status: done
+    depends_on: [K-1433]
+    why: "Levent, 5 Ara 2026: telefonda açtığı haftalık rapor sayfası insanların nerede bıraktığını ve işlerin doğru gidip gitmediğini göstersin; sayfa depo dışı Artifact, bu kart veri tarafı (ADR-230 Ek 1)"
+    acceptance:
+      - "tools/olcum_raporu.py --json <yol>: {asOf, minCell, sections:{ad:{title, explanation, columns, rows}}}; gizli hücre 'under 5' ya da null, ham sayı yok; depo içi yol reddedilir; Markdown aynı (test)"
+      - "product-report.sql retention: kayıt haftası başına 1., 7., 30. günde etkinlik ya da APP_OPENED payı; gün bitmeden boş; 5'ten küçük hafta 'under 5'; toplam yok (ProductReportTests)"
+      - "onboarding_steps: adım başına went_on ve went_on_pct (daha ileri adıma geçen), küçük grup boş (ProductReportTests)"
+      - "ADR-230 Ek 1 hâlâ olay isteyenleri yazar (PAYWALL_DISMISSED, koç kartı, WALK_MAP_OPENED çağrısız, oturum öncesi kayıp); kararlar.md dizininde ADR-230"
+      - "Üretimde salt okunur bir koşu JSON'u depo dışına yazar"
+    tests: ["python3 -m unittest tools/test_olcum_raporu.py", "ProductReportTests (CI)", "tools/anayasa-denetimi.sh"]
+    refs: ["plan/kararlar/ADR-230-birinci-taraf-olcum-ve-geri-bildirim.md", "plan/kararlar/ADR-081-oncu-gostergeler.md"]
