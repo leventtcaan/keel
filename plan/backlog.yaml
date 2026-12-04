@@ -8761,3 +8761,19 @@ tasks:
       - "Canlı ölçüm (sentetik veri, gerçek model): ≥10 TR + ≥10 EN öğün cümlesi + 5 öğün dışı soru; hedef ≥%95 taslak/seçim kartı, 0 sahte 'kaydedildi', öğün dışında 0 taslak; tablo PR'da ve ADR-277 Ek 5'te"
     tests: ["./gradlew test", "npm run check", "canlı ölçüm"]
     refs: ["plan/kararlar/ADR-277-ajan-koc.md"]
+  - id: K-1485
+    title: "Ajan koç 3c: Türkçe genel yiyecek adıyla tek dokunuşla Kaydet (eşleştirici yerelleştirilmiş adları okur)"
+    milestone: M12
+    module: nutrition
+    type: fix
+    size: S
+    status: doing
+    depends_on: [K-1484]
+    why: "ADR-277 Ek 5 bulgusu: yumurta, süt, muz, elma, ekmek, yoğurt gibi genel yiyecekler yalnız yerelleştirilmiş adla bulunuyor; emin eşleşme İngilizce kayıtlı adı okuduğu için Türkçe cümle hep miktar seç kartına düşüyor (69 öğün cümlesinden 42'si MEAL_PICK)"
+    acceptance:
+      - "Emin eşleşme (koçun draft_meal'ı ve /v1/meals/parse, MealDraft) yiyeceğin kendi adı yanında names.json'daki her dildeki adını ve eş adlarını okur; Türkçe iyelik eki (K-1326) ve Türkçe harf katlaması aramadakiyle aynı; sıralama kuralları (K-1325) değişmez (test)"
+      - "Belirsizlik yine MEAL_PICK (üç pilav, iki yoğurt adı aynı derecede tutarsa); ölçü yine measure-words.json'dan; yiyeceğin porsiyonu olmayan miktar MEAL_PICK (test)"
+      - "Testler: '2 yumurta', 'bir bardak süt', '1 muz', 'iki dilim ekmek' hazır MEAL taslağı (veritabanı kcal'ı); İngilizce bozulmaz; belirsiz seçim kalır"
+      - "Canlı ölçüm (sentetik veri, depodaki gerçek yiyecek adları, gerçek gpt-5-nano minimal): #1183 kümesi ×3; hazır/seçim/yok, öğün dışı kart 0, sahte kaydetme 0, token; kalan her seçim açıklanır; tablo PR'da ve ADR-277 Ek 6'da"
+    tests: ["./gradlew compileTestJava", "nutrition/coach birim testleri", "tools/anayasa-denetimi.sh", "canlı ölçüm"]
+    refs: ["plan/kararlar/ADR-277-ajan-koc.md"]

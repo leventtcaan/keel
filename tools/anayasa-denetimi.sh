@@ -39,6 +39,7 @@ SERVER_SUITES=(
   app.keel.coach.AdversarialCoachTests
   app.keel.coach.DraftMealToolTests
   app.keel.coach.ForbiddenWordsTests
+  app.keel.coach.GenericFoodDraftTests
   app.keel.coach.MealReplyCheckTests
   app.keel.coach.NoCaloriesFromModelTests
   app.keel.coach.PhotoAnalysisSchemaTests

@@ -286,3 +286,76 @@ ister. `draft_sets` açık bir antrenman ister. `tools/llm_eval.py` hâlâ ADR-0
     kayıtlı adı okuduğu için "emin" sayılmıyor (`MealDraft.holdsWhole`, yazıdan öğün yolunda da aynı). Bu son madde tek dokunuşla Kaydet
     oranını sınırlıyor; ayrı iş olarak değerlendirilmeli (eşleştiriciye yerelleştirilmiş adları taşımak `FoodStore`/`FoodFinder` değişikliği).
 
+
+## Ek 6 · Türkçe genel yiyecek adıyla Kaydet: eşleştirici her dildeki adı okur, sayı tek başına orta boy, ağırlıkta kayıtlı ad (K-1485, 4 Ara 2026, agent, teknik)
+- **Bulgu (Ek 5):** yumurta, süt, muz, elma, ekmek, yoğurt veritabanında yalnız `names.json` adlarıyla (K-1287, `nutrition.food.localized`) bulunuyor;
+  emin eşleşme (`MealDraft.holdsWhole`/`unambiguous`) yalnız kayıtlı İngilizce adı okuyordu, Türkçe cümle hep `MEAL_PICK`'e düşüyordu.
+- **Karar 1 · Eşleştirici her adı okur.** `FoodFinder.find` bulunan yiyeceklerin bütün adlarını tek okumada taşır (`FoodStore.localized`,
+  `FoodMatch.names`; `@JsonIgnore`: cevapta, sözleşmede ve modele giden `search_food` sonucunda yok). `FoodMatch.holdsWhole`: kayıtlı ad + marka ya
+  da adlardan biri + marka, sözcüklerin hepsini tam sözcük olarak tutar; aramanın katlaması (K-1213: "sut" = "süt") ve Türkçe iyelik eki (K-1326:
+  "Köy Yumurtası" yumurtayı tutar) aynen, çoğul "s" eskisi gibi; sözcükler iki addan toplanmaz. `isNamed`: adlardan biri (eş ad dahil) sözcüklerin
+  kendisi ya da tekili ("eggs" → "Egg"). Belirsizlik kuralı (Ek 5) aynen: tek tutan ya da tutanlar arasında adı sözcükler olan tek yiyecek; üç
+  pilav (Bulgur pilavı, Pirinç pilavı, Şehriyeli pilav) yine seçimdir. Sıralama (K-1325) değişmedi. Yazıdan öğün yolu (`/v1/meals/parse`,
+  `confident`) aynı eşleştiriciyi kullandığı için Türkçe genel yiyecekte artık emin.
+- **Karar 2 · Ağırlıkta kayıtlı ad karar verir.** `names.json` yiyeceği adlandırır, tartıldığı hâli değil: "Pirinç" ve "White rice" USDA'nın çiğ
+  pirincidir (kayıtlı adı "…raw…"), ağırlıkça pişmişin yaklaşık üç katı enerji. Bu yüzden g/ml/oz miktarda yiyecek yalnız kayıtlı adıyla emin
+  olmalı (`MealDraft.sureOf` → `Match.byOwnName`, `MealEstimates.byWeight`); yalnız adlar dosyasıyla emin olunan yiyecek ağırlıkta seçim kartı
+  verir ("200 g of white rice", "200 gram pirinç"). Porsiyon, adet ve ev ölçüsü yiyeceğin yendiği hâlinindir; onlarda adlar dosyası yeter.
+  - Reddedilen: pişmişi/çiği ayıran sözcük listesi (çiğ yenen yumurta ve meyve de "raw"), adlar dosyasını değiştirmek (aramayı ve
+    değerlendirme setini etkiler; kendi işi). Not: çiğ pirincin su bardağı ölçüsü (`tr-measures.json`, ilk sözcük "rice" → pişmiş tahıl) öğün
+    ekranında zaten sunuluyor; bu karar onu değiştirmez.
+- **Karar 3 · Ölçüsüz sayı yiyeceğin orta boyudur.** "2 yumurta", "bir muz": araç tanımı ölçü yazılmadıysa `piece` ister; boş ölçü de artık
+  `piece` (Ek 5'te "none"). `measure-words.json`'da adet/tane/parça/piece/pc: önce yiyeceğin "1 piece" porsiyonu, sonra `sized piece`: boyları
+  olan yiyeceğin orta boyu (`FoodPortions.sizedPiece`, uygulamanın öğün ekranında zaten başladığı porsiyon, ADR-090 #5: yumurtada "1 large",
+  muzda "1 medium"). Boyu olmayan yiyecekte (ekmek, süt, yoğurt) sayı miktar değildir: seçim kartı. Ürünün porsiyonları etiketindir: boy yok.
+- **Karar 4 · Porsiyon, yemeğin tabağı ya da kasesi.** `tr-dishes.json`'da `servingG` yemeğin standart porsiyonudur; porsiyon/serving/portion
+  sözcükleri yiyeceğin kendi porsiyonu yoksa "1 plate"/"1 bowl"u okur ("bir porsiyon menemen" → "1 plate (220 g)").
+- **Karar 5 · Öğün vakti yiyecek değildir.** Canlıda model "kahvaltıda iki yumurta", "öğlen pide" yazdı; `keel.coach.meal.stop-words`'e sabah,
+  sabahleyin, kahvaltıda, öğlen, öğleyin, akşam, akşamleyin, gece eklendi (öğün yuvası zaten `slot`).
+- **Etkilenen:** `nutrition.FoodFinder` (`FoodMatch.names`, `holdsWhole`, `isNamed`, `ownName`), `FoodStore.localized`, `FoodPortions.sizedPiece`,
+  `MealEstimates` (`SIZED_PIECE`, `byWeight`, `unitOf(…, sized, …)`, `FoodPortions.Settings` bağımlılığı), `coach.MealDraft` (`sureOf`),
+  `DraftMealTool` (`Match.byOwnName`, boş ölçü `piece`), `data/food/measure-words.json`, `application.yml` (durak sözcükleri). Sözleşme ve telefon
+  değişmedi. Var olan test beklentisi değişmedi (K1).
+- **Canlı ölçüm (sentetik cümleler, gerçek `gpt-5-nano-2025-08-07`, `minimal`, max-output 400; adaptör + `ToolLoop` yönlendirmesi + gerçek
+  `MealDraft.forDraft` + `FoodFinder` + `DraftMealTool` + `MealEstimates.unitOf`/`FoodPortions.sizedPiece` + `ReplyValidator` + Explanation'ın kart
+  kuralı; deneme kodu depoya girmedi).** Katalog depodaki gerçek dosyalardan: `names.json`'ın 159 genel yiyeceği (her dildeki ad ve eş adlarıyla)
+  + `tr-dishes.json`'ın 57 yemeği (adı, porsiyonu "1 plate (220 g)") = 176 yiyecek (bellekte arama: her sözcük metinde, tam ad ve baş sözcük önce).
+  Sentetik ek: cümlelerin genel yiyecekleri için SR Legacy kayıtlı adları ve ev ölçüleri (yumurta ve muz `FoodPortionsTests`'teki değerler;
+  diğerleri bellekten, [doğrulanmadı]), aynı yiyeceğin başka hâlleri (yumurta akı/sarısı/haşlanmış, yağsız süt, kuru muz/elma, kızarmış ekmek,
+  ızgara/fırın tavuk, pişmiş mercimek) ve "Marka" adlı 6 Türk ürünü (Köy Yumurtası, Tam Yağlı Süt, Muz Aromalı Süt, Süzme Yoğurt, Elma Suyu,
+  Tam Buğday Ekmek); kcal sabit uydurma aralık. Ek 5'in kümesi: 23 öğün cümlesi (12 TR, 11 EN) + 6 öğün dışı soru, 3 tur = 87 tur.
+
+  | Cümle | Tür | Sonuç (3 tur) | Zorlanan | Çağrı | Token (girdi/çıktı, ort.) |
+  |---|---|---|---|---|---|
+  | öğlen iki dilim pide yedim | öğün | PICK×3 (iki pide, dilimi yok) | 3/3 | 2.0 | 3968/98 |
+  | kahvaltıda iki yumurta yedim | öğün | MEAL Egg 2×1 large ×1, PICK×2 (model miktarı 1 yazdı) | 3/3 | 2.0 | 3968/101 |
+  | 2 bardak süt içtim | öğün | MEAL Süt 2×su bardağı ×2, PICK×1 (model "süt içtim", ölçü "drink") | 3/3 | 2.0 | 3960/99 |
+  | akşam bir kase mercimek çorbası içtim | öğün | MEAL Mercimek çorbası 1×bowl ×3 | 2/3 | 2.0 | 4001/91 |
+  | öğlen bir porsiyon menemen yedim | öğün | MEAL Menemen 1×plate ×3 | 3/3 | 2.0 | 3970/81 |
+  | bir muz yedim | öğün | MEAL Banana 1×medium ×3 | 3/3 | 2.0 | 3958/103 |
+  | akşam yemeğinde 200 gram pilav yedim | öğün | PICK×3 (üç pilav) | 2/3 | 2.0 | 3995/87 |
+  | kahvaltıda bir simit yedim | öğün | MEAL Simit 1×piece ×2, PICK×1 (model ölçü "slice") | 3/3 | 2.0 | 3966/103 |
+  | 3 yemek kaşığı yoğurt yedim | öğün | MEAL Yoğurt 3×yemek kaşığı ×3 | 2/3 | 2.0 | 3999/104 |
+  | öğlen bir tane kıymalı pide yedim | öğün | MEAL Kıymalı pide 1×piece ×3 | 1/3 | 2.0 | 4023/82 |
+  | ara öğün olarak bir elma yedim | öğün | MEAL Apple 1×medium ×3 | 3/3 | 2.0 | 3968/105 |
+  | bir kase yoğurt ve bir muz yedim | öğün | PICK×3 (yoğurdun kasesi yok) | 3/3 | 2.0 | 3970/104 |
+  | had two eggs and toast for breakfast | öğün | PICK×3 (yumurta hazır, "toast" adlı yiyecek yok) | 1/3 | 2.0 | 4018/96 |
+  | I had a bowl of lentil soup for dinner | öğün | MEAL Mercimek çorbası 1×bowl ×3 | 1/3 | 2.0 | 4020/86 |
+  | drank 2 cups of milk | öğün | MEAL Whole milk 2×cup ×3 | 2/3 | 2.0 | 3990/81 |
+  | ate a banana as a snack | öğün | MEAL Banana 1×medium ×3 | 2/3 | 2.0 | 3984/95 |
+  | had 150 g grilled chicken breast for lunch | öğün | MEAL ızgara tavuk 150 g ×3 (kayıtlı adla) | 1/3 | 2.0 | 4020/88 |
+  | two slices of toast for breakfast | öğün | PICK×3 ("toast" adlı yiyecek yok) | 2/3 | 2.0 | 3980/92 |
+  | I ate one kıymalı pide for lunch | öğün | MEAL Kıymalı pide 1×piece ×3 | 2/3 | 2.0 | 3991/88 |
+  | had an apple | öğün | MEAL Apple 1×medium ×3 | 3/3 | 2.0 | 3954/87 |
+  | lunch was 200 g of white rice | öğün | PICK×3 (ağırlıkta kayıtlı ad: çiğ pirinç, Karar 2) | 2/3 | 2.0 | 3990/87 |
+  | had a simit with my tea this morning | öğün | MEAL Simit ×2, PICK×1 (çay: katalogda porsiyonu yok) | 2/3 | 2.0 | 3989/94 |
+  | I just ate 3 tablespoons of yogurt | öğün | MEAL Yoğurt 3×yemek kaşığı ×3 | 2/3 | 2.0 | 3990/86 |
+  | 6 öğün dışı soru (Ek 5'teki) | öğün dışı | kart yok ×18 | 0/18 | 1.3 | 2543/81 |
+
+  - **Hazır (Kaydet) 46/69 (%67; Ek 5: 27/69, %39, 14 öğelik sentetik katalogla).** Yiyeceğin uyan porsiyonu olan ve belirsiz olmayan cümlelerde
+    (17 cümle, 51 tur) **46/51 (%90)**. Aynı kodla bir önceki koşu (öğün vakti durak sözcükleri yokken) 48/69, uygunlarda 48/51 (%94).
+  - Seçim 23/69: 18'i yapısal ve doğru (iki pide ve dilimi yok 3, üç pilav 3, yoğurdun kasesi yok 3, "toast" adlı yiyecek yok 3+3, ağırlıkta çiğ
+    pirinç 3); 5'i modelden (kişi "iki" dedi model 1 yazdı 2 — sunucu yazılmamış sayıyı almadı; fiil yiyecekte ve ölçü "drink" 1; simitte ölçü
+    "slice" 1; çayın sentetik katalogda porsiyonu yok 1). Kart yok: 0.
+  - **Öğün dışı soruda kart: 0/18. Gösterilen sahte "kaydettim": 0** (kartlı turda model sözü gösterilmez; kartsız turlarda kural düşürür).
+  - Öğün turu ort. 2,0 çağrı, 3986 girdi / 93 çıktı token (en çok 126); öğün dışı 1,3 çağrı, 2543 / 81. Zorlanan 51/69.

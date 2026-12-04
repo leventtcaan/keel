@@ -42,10 +42,23 @@ public class MealEstimates {
     private static final MeasureWords MEASURE_WORDS = MeasureWords.load();
     private static final TurkishMeasures TURKISH_MEASURES = TurkishMeasures.load();
 
-    private final FoodEstimator estimator;
+    /**
+     * The unit a piece word may be after the food's own piece (data/food/measure-words.json, K-1485): the food's middle size when it comes in
+     * sizes ({@link FoodPortions#sizedPiece}). Two words, so no word a person writes is read as it.
+     */
+    public static final String SIZED_PIECE = "sized piece";
 
-    MealEstimates(FoodEstimator estimator) {
+    private final FoodEstimator estimator;
+    private final FoodPortions.Settings portions;
+
+    MealEstimates(FoodEstimator estimator, FoodPortions.Settings portions) {
         this.estimator = estimator;
+        this.portions = portions;
+    }
+
+    /** Whether the unit is a weight or a volume as it is (g, ml, oz), not a serving or a household measure of the food. */
+    public static boolean byWeight(String unit) {
+        return AS_THEY_ARE.contains(unit);
     }
 
     /** Whether the name is one of the meal's slots (contract MealSlot). */
@@ -58,7 +71,8 @@ public class MealEstimates {
      * it); none for a food not there.
      */
     public Optional<String> unit(AccountId account, String foodId, String word) {
-        return estimator.food(account, foodId).flatMap(food -> unitOf(food.name(), food.servings().stream().map(FoodStore.Serving::name).toList(), word));
+        return estimator.food(account, foodId).flatMap(food -> unitOf(food.name(), food.servings().stream().map(FoodStore.Serving::name).toList(),
+                FoodPortions.sizedPiece(food, portions), word));
     }
 
     /** A food's words without the measures the model left in them ("dilim pide": pide; K-1484, data/food/measure-words.json). */
@@ -76,6 +90,14 @@ public class MealEstimates {
      * the food's kind has (tr-measures.json), or the food's serving of one of it, singular or plural. No word turns into grams here.
      */
     public static Optional<String> unitOf(String foodName, List<String> servings, String word) {
+        return unitOf(foodName, servings, Optional.empty(), word);
+    }
+
+    /**
+     * As above, with the food's middle size ({@code sized}, FoodPortions#sizedPiece): a piece word ("piece", "adet", "tane"; data) the food has
+     * no "1 piece" of is that size (K-1485, ADR-277 Ek 6: "2 yumurta" is two large eggs, the piece the app itself starts at).
+     */
+    public static Optional<String> unitOf(String foodName, List<String> servings, Optional<String> sized, String word) {
         String said = word.strip().toLowerCase(Locale.ROOT);
         if (said.isEmpty()) {
             return Optional.empty();
@@ -85,6 +107,12 @@ public class MealEstimates {
         for (String unit : tried) {
             if (AS_THEY_ARE.contains(unit)) {
                 return Optional.of(unit);
+            }
+            if (unit.equals(SIZED_PIECE)) {
+                if (sized.isPresent()) {
+                    return sized;
+                }
+                continue;
             }
             if (unit.startsWith(TurkishMeasures.PREFIX)) {
                 if (TURKISH_MEASURES.grams(foodName, unit).isPresent()) {

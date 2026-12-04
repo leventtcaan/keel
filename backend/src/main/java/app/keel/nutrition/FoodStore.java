@@ -68,11 +68,17 @@ class FoodStore {
         /** The names the row is scored by: its own, then every language's names and aliases (K-1287). */
         List<String> names() {
             List<String> names = new java.util.ArrayList<>(List.of(food.name()));
-            if (localized != null && !localized.isBlank()) {
-                java.util.Arrays.stream(localized.split(" \\| ")).map(String::strip).filter(name -> !name.isEmpty()).forEach(names::add);
-            }
+            names.addAll(split(localized));
             return names;
         }
+    }
+
+    /** The names in a localized text (FoodNames.Entry.localized: one " | " between them); none for none. */
+    private static List<String> split(String localized) {
+        if (localized == null || localized.isBlank()) {
+            return List.of();
+        }
+        return java.util.Arrays.stream(localized.split(" \\| ")).map(String::strip).filter(name -> !name.isEmpty()).toList();
     }
 
     /** The search without a user: the order by the text alone. */
@@ -153,6 +159,21 @@ class FoodStore {
         jdbc.sql("select food_id, name from nutrition.food_name where lang = :lang and food_id = any (cast(:ids as text[]))")
                 .param("lang", language.get()).param("ids", ids.toArray(String[]::new))
                 .query((row, n) -> names.put(row.getString("food_id"), row.getString("name"))).list();
+        return Map.copyOf(names);
+    }
+
+    /**
+     * Every name these foods go by in the names file (K-1287: every language's names and aliases, nutrition.food.localized), by id, in the
+     * file's order; a food without any is not in the map (K-1485: the coach's sure match reads them).
+     */
+    Map<String, List<String>> localized(java.util.Collection<String> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        Map<String, List<String>> names = new java.util.HashMap<>();
+        jdbc.sql("select id, localized from nutrition.food where localized is not null and id = any (cast(:ids as text[]))")
+                .param("ids", ids.toArray(String[]::new))
+                .query((row, n) -> names.put(row.getString("id"), split(row.getString("localized")))).list();
         return Map.copyOf(names);
     }
 

@@ -31,11 +31,18 @@ import tools.jackson.databind.json.JsonMapper;
 @Component
 class DraftMealTool implements CoachTool {
 
-    /** The database's foods for the words, best first, and the one it is sure of (MealDraft.forDraft): none when two are alike. */
-    record Match(List<FoodFinder.FoodMatch> candidates, Optional<FoodFinder.FoodMatch> sure) {
+    /**
+     * The database's foods for the words, best first, and the one it is sure of (MealDraft.forDraft): none when two are alike.
+     * {@code byOwnName}: sure by its stored name, not only by the names file's (K-1485) — what a weight needs.
+     */
+    record Match(List<FoodFinder.FoodMatch> candidates, Optional<FoodFinder.FoodMatch> sure, boolean byOwnName) {
 
         Match {
             candidates = List.copyOf(candidates);
+        }
+
+        Match(List<FoodFinder.FoodMatch> candidates, Optional<FoodFinder.FoodMatch> sure) {
+            this(candidates, sure, true);
         }
     }
 
@@ -59,8 +66,9 @@ class DraftMealTool implements CoachTool {
     private static final String NONE = JSON.writeValueAsString(Map.of("draft", "none"));
     // Logging talk with no food in it (a workout, a weigh-in, forced on LOG: K-1484): no card at all.
     private static final String NO_FOOD = JSON.writeValueAsString(Map.of("draft", "no food"));
-    // No measure written: a word no food has a serving of, so the amount is chosen on the meal screen (K-1484).
-    private static final String NO_MEASURE = "none";
+    // No measure written: a count, as tools.json asks the model to say it ("piece if they wrote none"): the food's own piece or its middle
+    // size (K-1485, ADR-277 Ek 6: "2 yumurta"); a food with neither has its amount chosen on the meal screen (K-1484).
+    private static final String NO_MEASURE = "piece";
     private static final java.util.regex.Pattern DIGIT = java.util.regex.Pattern.compile("\\p{Nd}");
 
     private final Matcher matcher;
@@ -127,8 +135,9 @@ class DraftMealTool implements CoachTool {
         for (MealReplyCheck.Item item : items.get()) {
             Match match = matcher.match(item.food());
             boolean written = numbers.stream().anyMatch(number -> number.compareTo(item.quantity()) == 0);
+            // K-1485: by weight, the food sure by its stored name only (the names file's "Pirinç" is raw rice); else the person picks.
             Optional<CoachDraft.Amount> amount = match.sure().filter(sure -> written).flatMap(sure -> estimates.unit(account, sure.id(), item.unit()))
-                    .map(unit -> new CoachDraft.Amount(item.quantity(), unit));
+                    .filter(unit -> match.byOwnName() || !MealEstimates.byWeight(unit)).map(unit -> new CoachDraft.Amount(item.quantity(), unit));
             foods.add(new Said(item, match, amount));
         }
         if (foods.stream().allMatch(food -> food.amount().isPresent())) {
@@ -202,7 +211,7 @@ class DraftMealTool implements CoachTool {
     }
 
     /**
-     * The items as the meal parse's check reads them, each food in its own words and a measure left out as none (K-1484, live: at
+     * The items as the meal parse's check reads them, each food in its own words and a measure left out as a piece (K-1484, live: at
      * minimal effort the model wrote "öğlen iki dilim pide", "3 yemek kaşığı yoğurt" or no measure at all). Anything else as it came.
      */
     private JsonNode tidy(JsonNode items) {

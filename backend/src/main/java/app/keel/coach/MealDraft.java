@@ -31,7 +31,8 @@ import org.springframework.stereotype.Service;
  * are the database's; what they hold is never the model's (U1), nor is a measure turned into grams by it (ADR-004): the
  * app sends the amount as it is to /v1/food-estimates with the food the user picks.
  *
- * <p>Sure ({@code confident}) when a food's name holds every word of the item as a whole word ("egg" is not "Eggnog");
+ * <p>Sure ({@code confident}) when a food's name holds every word of the item as a whole word ("egg" is not "Eggnog"), one of its names
+ * in any language (K-1485: "yumurta" is the egg's Turkish name; FoodFinder.FoodMatch#holdsWhole);
  * those come first. Otherwise the foods of each word, one tap away (U5), taken in turn across the words in the model's
  * order, at most {@code candidates}; none when no food holds any. A reply off its schema, or a day past its limit
  * (K-508; a photo counts against the day's photo analyses), leaves an empty DETERMINISTIC draft — the user searches.
@@ -145,7 +146,18 @@ class MealDraft {
     DraftMealTool.Match forDraft(String food) {
         Item item = matched(new MealReplyCheck.Item(food, BigDecimal.ONE, "g"), null);
         // The foods that hold the words whole come first among the candidates, so two alike are both there.
-        return new DraftMealTool.Match(item.candidates(), item.confident() ? unambiguous(words(food), item.candidates()) : Optional.empty());
+        return sureOf(words(food), item.candidates());
+    }
+
+    /**
+     * The candidates and the one sure of them ({@link #unambiguous}), and whether it is sure by its stored name alone (K-1485, ADR-277 Ek 6):
+     * the names file names a food, not the state it is weighed in ("Pirinç" is USDA's raw rice), so by weight only the stored name decides.
+     */
+    static DraftMealTool.Match sureOf(List<String> words, List<FoodFinder.FoodMatch> candidates) {
+        Optional<FoodFinder.FoodMatch> sure = unambiguous(words, candidates);
+        boolean byOwnName = sure.isPresent()
+                && unambiguous(words, candidates.stream().map(FoodFinder.FoodMatch::ownName).toList()).map(FoodFinder.FoodMatch::id).equals(sure.map(FoodFinder.FoodMatch::id));
+        return new DraftMealTool.Match(candidates, sure, byOwnName);
     }
 
     /**
@@ -153,12 +165,12 @@ class MealDraft {
      * only one whose name is the words. Two alike are not guessed.
      */
     static Optional<FoodFinder.FoodMatch> unambiguous(List<String> words, List<FoodFinder.FoodMatch> found) {
-        List<FoodFinder.FoodMatch> whole = found.stream().filter(food -> holdsWhole(food, words)).toList();
+        // K-1485 (ADR-277 Ek 6): every name the food goes by, in any language — "yumurta" is USDA's egg by its Turkish name.
+        List<FoodFinder.FoodMatch> whole = found.stream().filter(food -> food.holdsWhole(words)).toList();
         if (whole.size() == 1) {
             return Optional.of(whole.getFirst());
         }
-        String said = String.join(" ", words).toLowerCase(Locale.ROOT);
-        List<FoodFinder.FoodMatch> named = whole.stream().filter(food -> food.name().strip().toLowerCase(Locale.ROOT).equals(said)).toList();
+        List<FoodFinder.FoodMatch> named = whole.stream().filter(food -> food.isNamed(words)).toList();
         return named.size() == 1 ? Optional.of(named.getFirst()) : Optional.empty();
     }
 
@@ -169,7 +181,7 @@ class MealDraft {
             return new Item(item.food(), amount, false, List.of());
         }
         List<FoodFinder.FoodMatch> every = foods.find(String.join(" ", words), properties.candidates() * 2);
-        List<FoodFinder.FoodMatch> whole = every.stream().filter(food -> holdsWhole(food, words)).toList();
+        List<FoodFinder.FoodMatch> whole = every.stream().filter(food -> food.holdsWhole(words)).toList();
         if (!whole.isEmpty()) {
             List<FoodFinder.FoodMatch> ranked = new ArrayList<>(whole);
             every.stream().filter(food -> !whole.contains(food)).forEach(ranked::add);
@@ -199,12 +211,5 @@ class MealDraft {
     private List<String> words(String food) {
         return Arrays.stream(food.toLowerCase(Locale.ROOT).split("[^\\p{L}]+")).filter(word -> word.length() >= 2 && !stopWords.contains(word))
                 .distinct().toList();
-    }
-
-    /** Whether the food's name and brand hold every word as a whole word (a plural "s" either way). */
-    private static boolean holdsWhole(FoodFinder.FoodMatch food, List<String> words) {
-        Set<String> named = Arrays.stream((food.name() + " " + (food.brand() == null ? "" : food.brand())).toLowerCase(Locale.ROOT).split("[^\\p{L}]+"))
-                .filter(word -> !word.isEmpty()).collect(Collectors.toSet());
-        return words.stream().allMatch(word -> named.contains(word) || named.contains(word + "s") || word.endsWith("s") && named.contains(word.substring(0, word.length() - 1)));
     }
 }
