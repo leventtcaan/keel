@@ -26,6 +26,13 @@ public class TrainingReads {
     public record Strength(int strongerLifts, int trackedLifts) {
     }
 
+    /**
+     * A planned move of today's session that may be swapped for today (K-1481: the coach's draft_swap, POST /v1/program/swap TODAY): its
+     * program day, the move and its swap options, as GET /v1/program shows them. A move swapped in already is not one.
+     */
+    public record Swappable(UUID programDayId, String exerciseId, List<String> swapOptions) {
+    }
+
     private final ProgramController programs;
     private final ProgressController progress;
 
@@ -44,6 +51,26 @@ public class TrainingReads {
             }
             throw noProgram;
         }
+    }
+
+    /** Today's planned moves that may be swapped for today, none on a day without a session; no program: none at all. */
+    public List<Swappable> swappable(AccountId account) {
+        try {
+            return swappable(programs.current(account));
+        } catch (ApiException noProgram) {
+            if (noProgram.code() == ErrorCode.NOT_FOUND) {
+                return List.of();
+            }
+            throw noProgram;
+        }
+    }
+
+    static List<Swappable> swappable(ProgramController.Program program) {
+        return program.week().stream().filter(session -> program.today().equals(session.date()) && session.skipped() == null).flatMap(session -> {
+            List<String> swappedIn = Optional.ofNullable(session.swaps()).stream().flatMap(List::stream).map(swap -> swap.exercise().exerciseId()).toList();
+            return session.exerciseIds().stream().filter(id -> !swappedIn.contains(id))
+                    .flatMap(id -> planned(program, session, id).stream().map(move -> new Swappable(session.programDayId(), id, move.swapOptions())));
+        }).toList();
     }
 
     /** Today on the person's calendar, as the program reads it (K-1481: the day of a cardio session the coach drafts). */

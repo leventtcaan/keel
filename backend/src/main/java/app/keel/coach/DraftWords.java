@@ -33,10 +33,18 @@ final class DraftWords {
     private final Set<String> ones;
     private final BigDecimal minutesPerHour;
 
-    private DraftWords(Map<String, Kind> kinds, Set<String> ones, BigDecimal minutesPerHour) {
+    private final int moveChoices;
+
+    private DraftWords(Map<String, Kind> kinds, Set<String> ones, BigDecimal minutesPerHour, int moveChoices) {
         this.kinds = Map.copyOf(kinds);
         this.ones = Set.copyOf(ones);
         this.minutesPerHour = minutesPerHour;
+        this.moveChoices = moveChoices;
+    }
+
+    /** How many moves a set card to choose the move on offers at most. */
+    int moveChoices() {
+        return moveChoices;
     }
 
     static DraftWords fromClasspath() {
@@ -58,10 +66,11 @@ final class DraftWords {
         });
         List<String> ones = new ArrayList<>();
         root.path("ones").forEach(word -> ones.add(word.asString().toLowerCase(Locale.ROOT)));
-        if (!root.path("minutesPerHour").isNumber() || kinds.values().stream().distinct().count() != Kind.values().length) {
-            throw new IllegalStateException("data/coach/draft-words.json: every kind has its words, and an hour its minutes");
+        if (!root.path("minutesPerHour").isNumber() || !root.path("moveChoices").isIntegralNumber() || root.path("moveChoices").asInt() < 2
+                || kinds.values().stream().distinct().count() != Kind.values().length) {
+            throw new IllegalStateException("data/coach/draft-words.json: every kind has its words, an hour its minutes, a choice two moves or more");
         }
-        return new DraftWords(kinds, Set.copyOf(ones), root.path("minutesPerHour").decimalValue());
+        return new DraftWords(kinds, Set.copyOf(ones), root.path("minutesPerHour").decimalValue(), root.path("moveChoices").asInt());
     }
 
     /** Every number the person wrote, digits or words, and one when they wrote "a", "one" or "bir". */
