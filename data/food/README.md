@@ -4,7 +4,7 @@
 
 ## tr-measures.json — ev ölçüleri
 Su bardağı (200 ml), çay bardağı (100 ml), yemek/tatlı/çay kaşığı, çorba ve servis kepçesi. Bir ölçünün kaç gram olduğu içindeki
-besine bağlıdır: sınıf (yoğurt, yağ, un, şeker, pişmiş tahıl, pişmiş baklagil, sıvı) besin adının ilk kelimesinden bulunur
+besine bağlıdır: sınıf (yoğurt, yağ, un, şeker, pişmiş tahıl, pişmiş baklagil, çiğ tahıl, çiğ kuru baklagil, sıvı) besin adının ilk kelimesinden bulunur
 (`TurkishMeasures`). Sınıfı olmayan besinin Türk ölçüsü yoktur; tahmin edilmez. Sunucu ölçüleri `tr:<id>` birimi olarak portion
 listesine koyar, telefon yalnız Türkçe gösterilirken sunar (`meal.item.measure.*` anahtarları en.json + tr.json).
 Kaynak: TÜBER 2022 ve Rakıcıoğlu kataloğu, `arastirma/ham/tur3-openai-turkomp-yayin-2026-11-25.md` §2.3 üzerinden. **[doğrulanmadı]**:
@@ -36,4 +36,5 @@ Genel gıdanın bir dildeki görünen adı ve kullanıcının yazabileceği eş 
 (`keel.fdc.import-dir` açıkken) `FoodNameImporter` ile `nutrition.food_name`'e yazar; her gıdanın bütün adları `nutrition.food.localized`'a girer,
 arama metni (`search_folded`) onları da tutar. Arama bir gıdayı adlarının en iyisiyle puanlar; yanıt adı isteğin dilinde (Accept-Language), o
 dilde ad yoksa gıdanın kendi adı. Veritabanında olmayan kimlik atlanır ve `food_import` (`NAMES`, `skipped`) kaydında sayılır.
+Pişmiş yenen temel gıdada (pirinç, makarna, mercimek…) gündelik söz pişmiş satırın eş adıdır, çiğ satır "(çiğ)"/"(raw)" adlıdır (K-1495, ADR-100 Ek 11).
 Yeni ad: dosyaya ekle, `FoodNamesTests` biçimi doğrular; değerlendirme setiyle (`./gradlew foodSearchEval`) önce/sonra ölç.

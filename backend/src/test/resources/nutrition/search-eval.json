@@ -1,5 +1,5 @@
 {
-  "about": "Food search evaluation set (K-1285). Each case: the query as a user types it, the region the app sends, and what a right answer is. A result is right when its NAME (folded: lower case, Turkish letters plain; the brand is not read) matches 'right' and does not match 'wrong' (Java regex, find, as written). 'tr' (Turkish cases only): the right answer's name is Turkish, read on the name in lower case WITH its Turkish letters (so 'Yogurt, plain' is not Turkish, 'Sade yoğurt' is). Judged by hand on 30 Nov 2026: the food the query names, plain, not a product made with it (honey, not honey mustard; tomato, not tomato puree). Run: ./gradlew foodSearchEval (reads the production database read only, see SearchEvaluation). K-1414 (1 Dec 2026): 50 more Turkish cases (dishes, meats, fish, fruit, drinks, two-letter words), judged the same way.",
+  "about": "Food search evaluation set (K-1285). Each case: the query as a user types it, the region the app sends, and what a right answer is. A result is right when its NAME (folded: lower case, Turkish letters plain; the brand is not read) matches 'right' and does not match 'wrong' (Java regex, find, as written). 'tr' (Turkish cases only): the right answer's name is Turkish, read on the name in lower case WITH its Turkish letters (so 'Yogurt, plain' is not Turkish, 'Sade yoğurt' is). Judged by hand on 30 Nov 2026: the food the query names, plain, not a product made with it (honey, not honey mustard; tomato, not tomato puree). Run: ./gradlew foodSearchEval (reads the production database read only, see SearchEvaluation). K-1414 (1 Dec 2026): 50 more Turkish cases (dishes, meats, fish, fruit, drinks, two-letter words), judged the same way. K-1495 (4 Dec 2026): a staple eaten cooked (rice, bulgur, pasta, lentils, chickpeas, beans) is right only cooked for the everyday word: its raw or dry row ('(raw)', '(çiğ)', '(kuru)', 'dry') is wrong; three cases ask for the raw one.",
   "cases": [
     {
       "q": "bal",
@@ -68,42 +68,42 @@
       "q": "pirinç",
       "region": "TR",
       "right": "^(baldo |osmancik |basmati |jasmine )?(pirinc|rice)\\b",
-      "wrong": "patlak|cake|krispie|cracker|sirke|vinegar|milk|sut|unu|flour|pilav",
+      "wrong": "patlak|cake|krispie|cracker|sirke|vinegar|milk|sut|unu|flour|pilav|\\((cig|raw|dry|kuru)\\)|\\braw\\b|\\bdry\\b|\\bcig\\b|uncooked",
       "tr": "\\bpirinç\\b"
     },
     {
       "q": "bulgur",
       "region": "TR",
       "right": "\\bbulgur\\b",
-      "wrong": "pilav|kofte",
+      "wrong": "pilav|kofte|\\((cig|raw|dry|kuru)\\)|\\braw\\b|\\bdry\\b|\\bcig\\b|uncooked",
       "tr": "\\bbulgur\\b"
     },
     {
       "q": "makarna",
       "region": "TR",
       "right": "\\b(makarna|makarnasi|pasta|spaghetti|spagetti)\\b",
-      "wrong": "sos|sauce|salata",
+      "wrong": "sos|sauce|salata|\\((cig|raw|dry|kuru)\\)|\\braw\\b|\\bdry\\b|\\bcig\\b|uncooked",
       "tr": "\\b(makarna|makarnası|spagetti)\\b"
     },
     {
       "q": "mercimek",
       "region": "TR",
       "right": "\\b(mercimek|lentil)",
-      "wrong": "cips|chips|corba|soup|kofte",
+      "wrong": "cips|chips|corba|soup|kofte|\\((cig|raw|dry|kuru)\\)|\\braw\\b|\\bdry\\b|\\bcig\\b|uncooked",
       "tr": "\\bmercimek"
     },
     {
       "q": "nohut",
       "region": "TR",
       "right": "\\b(nohut|chickpeas?|garbanzo)\\b",
-      "wrong": "pilav|yemegi|cips",
+      "wrong": "pilav|yemegi|cips|\\((cig|raw|dry|kuru)\\)|\\braw\\b|\\bdry\\b|\\bcig\\b|uncooked",
       "tr": "\\bnohut\\b"
     },
     {
       "q": "fasulye",
       "region": "TR",
       "right": "\\b(fasulye|fasulyesi|beans?)\\b",
-      "wrong": "pilaki",
+      "wrong": "pilaki|\\((cig|raw)\\)|\\bcig\\b",
       "tr": "\\b(fasulye|fasulyesi)\\b"
     },
     {
@@ -112,6 +112,20 @@
       "right": "kuru fasulye|white bean|navy bean|haricot",
       "wrong": "",
       "tr": "kuru fasulye"
+    },
+    {
+      "q": "çiğ pirinç",
+      "region": "TR",
+      "right": "\\bpirinc\\b.*\\bcig\\b|\\bcig\\b.*\\bpirinc\\b",
+      "wrong": "pilav|unu|flour|sut|milk",
+      "tr": "\\bpirinç\\b"
+    },
+    {
+      "q": "kuru makarna",
+      "region": "TR",
+      "right": "\\bmakarna\\b.*\\bkuru\\b|\\bkuru\\b.*\\bmakarna\\b",
+      "wrong": "sos|sauce|salata",
+      "tr": "\\bmakarna\\b"
     },
     {
       "q": "zeytin",
@@ -765,19 +779,25 @@
       "q": "rice",
       "region": "US",
       "right": "^rice\\b|\\brice$|\\b(white|brown|jasmine|basmati|long.grain) rice",
-      "wrong": "cake|cracker|krispie|milk|vinegar|noodle|pudding|flour|bran|cereal|wine"
+      "wrong": "cake|cracker|krispie|milk|vinegar|noodle|pudding|flour|bran|cereal|wine|\\braw\\b|\\bdry\\b|uncooked"
     },
     {
       "q": "brown rice",
       "region": "US",
       "right": "brown rice|rice, brown",
-      "wrong": "cake|cracker|milk|syrup|pasta|crisp"
+      "wrong": "cake|cracker|milk|syrup|pasta|crisp|\\braw\\b|\\bdry\\b|uncooked"
+    },
+    {
+      "q": "raw rice",
+      "region": "US",
+      "right": "rice.*\\braw\\b|\\braw\\b.*rice",
+      "wrong": "cake|cracker|krispie|milk|vinegar|noodle|pudding|flour|bran|cereal|wine"
     },
     {
       "q": "pasta",
       "region": "US",
       "right": "^pasta\\b|\\bpasta$|\\b(spaghetti|penne|macaroni|fusilli|rotini)\\b",
-      "wrong": "sauce|salad|soup|cheese"
+      "wrong": "sauce|salad|soup|cheese|\\braw\\b|\\bdry\\b|uncooked"
     },
     {
       "q": "oats",
@@ -927,13 +947,13 @@
       "q": "lentils",
       "region": "US",
       "right": "\\blentils?\\b",
-      "wrong": "soup|chips|pasta|curry|salad"
+      "wrong": "soup|chips|pasta|curry|salad|\\braw\\b|\\bdry\\b|uncooked"
     },
     {
       "q": "chickpeas",
       "region": "US",
       "right": "\\bchickpeas?\\b|garbanzo",
-      "wrong": "pasta|snack|chips|puffs|flour|curry|salad|roasted"
+      "wrong": "pasta|snack|chips|puffs|flour|curry|salad|roasted|\\braw\\b|\\bdry\\b|uncooked"
     },
     {
       "q": "hummus",
