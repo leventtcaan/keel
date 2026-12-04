@@ -95,22 +95,27 @@ class ToolLoop {
         ModelRequest.ToolChoice choice = ModelRequest.ToolChoice.AUTO;
         boolean forced = false;
         ModelReply forcedFor = null;
+        List<ModelRequest.Tool> stepTools = definitions;
         for (int steps = 0; ; steps++) {
-            ModelReply reply = step.ask(List.copyOf(sent), definitions, choice);
+            ModelReply reply = step.ask(List.copyOf(sent), stepTools, choice);
             if (reply.toolCalls().isEmpty()) {
-                Optional<String> skipped = forced || steps + 1 >= properties.maxToolSteps() || !clock.instant().isBefore(deadline) ? Optional.empty()
-                        : topicOf.apply(reply).flatMap(topic -> offered.stream().filter(tool -> tool.forcedOn().equals(Optional.of(topic)))
-                                .map(tool -> tool.definition().name()).filter(name -> !called.contains(name)).findFirst());
+                // The tools forced on the answer's topic, when none of them was called in the turn (K-1481: logging talk has four).
+                List<String> skipped = forced || steps + 1 >= properties.maxToolSteps() || !clock.instant().isBefore(deadline) ? List.of()
+                        : topicOf.apply(reply).map(topic -> offered.stream().filter(tool -> tool.forcedOn().equals(Optional.of(topic)))
+                                .map(tool -> tool.definition().name()).toList()).filter(names -> names.stream().noneMatch(called::contains)).orElse(List.of());
                 if (skipped.isEmpty()) {
                     return new Outcome(End.ANSWERED, reply, results, drafts);
                 }
-                // Not taken: asked again from where it stood, the skipped tool forced (the answer is not sent on).
+                // Not taken: asked again from where it stood, the skipped tool forced (the answer is not sent on). Several (K-1481): that step
+                // is offered those alone and must call one or more of them ("required"); the model picks which fits.
                 forced = true;
                 forcedFor = reply;
-                choice = ModelRequest.ToolChoice.force(skipped.get());
+                choice = skipped.size() == 1 ? ModelRequest.ToolChoice.force(skipped.getFirst()) : ModelRequest.ToolChoice.REQUIRED;
+                stepTools = skipped.size() == 1 ? definitions : definitions.stream().filter(tool -> skipped.contains(tool.name())).toList();
                 continue;
             }
-            boolean forcedStep = choice.tool() != null;
+            boolean forcedStep = choice.tool() != null || choice.equals(ModelRequest.ToolChoice.REQUIRED);
+            stepTools = definitions;
             int drafted = drafts.size();
             if (steps == properties.maxToolSteps()) {
                 return Outcome.none(End.STEP_LIMIT);

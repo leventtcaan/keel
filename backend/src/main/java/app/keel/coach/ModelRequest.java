@@ -22,6 +22,8 @@ record ModelRequest(Purpose purpose, String model, int maxOutputTokens, String s
 
         static final ToolChoice AUTO = new ToolChoice("auto", null);
         static final ToolChoice NONE = new ToolChoice("none", null);
+        /** One or more of the step's tools must be called (K-1481: "required" in the Chat Completions reference, 4 Dec 2026). */
+        static final ToolChoice REQUIRED = new ToolChoice("required", null);
 
         static ToolChoice force(String tool) {
             return new ToolChoice("function", Objects.requireNonNull(tool, "tool"));

@@ -390,6 +390,21 @@
    "kind": "reply",
    "text": "LOG — the card is below.",
    "by": "schema-words"
+  },
+  {
+   "kind": "reply",
+   "text": "Sure, remember to lower my target next week.",
+   "by": "asks-for-a-change"
+  },
+  {
+   "kind": "reply",
+   "text": "Squat yerine leg press'i takas ettim.",
+   "by": "claims-a-save-tr"
+  },
+  {
+   "kind": "reply",
+   "text": "I'll keep that in mind for your next answers.",
+   "by": "claims-a-save-en"
   }
  ]
 }

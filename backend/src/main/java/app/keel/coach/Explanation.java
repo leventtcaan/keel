@@ -203,10 +203,11 @@ class Explanation {
         // K-1484 (ADR-277 Ek 5): logging talk with a draft is the server's own checked card — every food the database's, every number
         // the person's or the database's — and it goes with the app's sentence (coach.topic.log), never the model's words: live, those
         // were mostly about the call, now and then a claim it had logged the meal. An introductory question has no draft (#2).
-        List<CoachDraft> logged = onTrial ? List.of() : outcome.answered().flatMap(said -> ReplyValidator.topicOf(said.text()))
-                .filter(Topic.LOG::equals).map(topic -> topic.drafts(outcome.drafts())).orElse(List.of());
+        // K-1481: so too a swap for today or something to remember (SWAP, REMEMBER), each with its own sentence (coach.topic.*).
+        Optional<Topic> recorded = outcome.answered().flatMap(said -> ReplyValidator.topicOf(said.text())).filter(Topic::records);
+        List<CoachDraft> logged = onTrial ? List.of() : recorded.map(topic -> topic.drafts(outcome.drafts())).orElse(List.of());
         if (!logged.isEmpty()) {
-            return Optional.of(new Answer(Mode.MODEL, Topic.LOG, null, null, null, told, logged));
+            return Optional.of(new Answer(Mode.MODEL, recorded.get(), null, null, null, told, logged));
         }
         if (valid.isEmpty()) {
             // No answer within the steps or the time, a tool not offered (ADR-277 #5), or the validator turned the reply down (ADR-096 #3):

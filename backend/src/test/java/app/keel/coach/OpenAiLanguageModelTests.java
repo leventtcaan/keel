@@ -148,6 +148,17 @@ class OpenAiLanguageModelTests {
     }
 
     @Test
+    void aStepCanRequireOneOrMoreOfItsTools() {
+        // K-1481: "required" — the model must call one or more of the step's tools (Chat Completions reference, 4 Dec 2026).
+        Channel channel = new Channel().then(new AiResponse(200, OK));
+
+        model(null, "minimal").complete(new ModelRequest(Purpose.EXPLAIN, "m", 600, "s", List.of(Turn.user("82 kg")), SCHEMA, channel, List.of(WEEK_CALL),
+                ModelRequest.ToolChoice.REQUIRED));
+
+        assertThat(JSON.readTree(channel.bodies.get(0)).path("tool_choice").asString()).isEqualTo("required");
+    }
+
+    @Test
     void aToolForcedThatIsNotOfferedIsAMistakeOfOurs() {
         assertThatThrownBy(() -> new ModelRequest(Purpose.EXPLAIN, "m", 600, "s", List.of(Turn.user("pide")), SCHEMA, null, List.of(WEEK_CALL),
                 ModelRequest.ToolChoice.force("draft_meal"))).isInstanceOf(IllegalArgumentException.class);

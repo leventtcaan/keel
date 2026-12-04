@@ -224,6 +224,75 @@ class ToolLoopTests {
         assertThat(fake.requests()).hasSize(1);
     }
 
+    /** A second tool forced on logging talk (K-1481): a weigh-in. */
+    private static final class Weighing implements CoachTool {
+        static final CoachDraft DRAFT = new CoachDraft.WeighIn(new java.math.BigDecimal("82.4"), null);
+
+        @Override
+        public String name() {
+            return "draft_weighin";
+        }
+
+        @Override
+        public String run(AccountId account, String arguments) {
+            throw new AssertionError("a draft is made with the person's words");
+        }
+
+        @Override
+        public Ran run(AccountId account, String arguments, String said) {
+            return new Ran("{\"draft\":\"ready\"}", java.util.Optional.of(DRAFT));
+        }
+    }
+
+    private final List<CoachTools.Offered> twoForced = List.of(offered.getFirst(),
+            new CoachTools.Offered(new ModelRequest.Tool("draft_meal", "A meal.", NO_ARGUMENTS), routed, java.util.Optional.of(Topic.LOG)),
+            new CoachTools.Offered(new ModelRequest.Tool("draft_weighin", "A weigh-in.", NO_ARGUMENTS), new Weighing(), java.util.Optional.of(Topic.LOG)));
+
+    private ToolLoop.Outcome twoForcedRun(String said) {
+        return loop(4, Duration.ofSeconds(30)).run(ME, List.of(Turn.user(said)), twoForced,
+                (turns, tools, choice) -> fake.complete(new ModelRequest(Purpose.EXPLAIN, "m", 100, "s", turns, null, null, tools, choice)),
+                reply -> ReplyValidator.topicOf(reply.text()));
+    }
+
+    @Test
+    void severalToolsForcedOnTheTopicAreOfferedAloneAndOneOfThemIsRequired() {
+        // K-1481: logging talk has four draft tools; the step that must call one is offered those alone ("required") and the model picks.
+        fake.answer(LOGGED);
+        fake.callTools(new ToolCall("c1", "draft_weighin", "{}"));
+
+        ToolLoop.Outcome outcome = twoForcedRun("bu sabah 82.4 tarttım");
+
+        assertThat(outcome.drafts()).containsExactly(Weighing.DRAFT);
+        assertThat(fake.requests()).hasSize(2);
+        assertThat(fake.requests().get(0).tools()).extracting(ModelRequest.Tool::name).containsExactly("get_week_call", "draft_meal", "draft_weighin");
+        assertThat(fake.requests().get(1).toolChoice()).isEqualTo(ModelRequest.ToolChoice.REQUIRED);
+        assertThat(fake.requests().get(1).tools()).extracting(ModelRequest.Tool::name).containsExactly("draft_meal", "draft_weighin");
+    }
+
+    @Test
+    void aRequiredCallThatDraftsNothingIsFollowedByTheWordsWithEveryToolAndNone() {
+        routed.noFood = true;
+        fake.answer(LOGGED);
+        fake.callTools(new ToolCall("c1", "draft_meal", "{}"));
+        fake.answer(READY);
+
+        assertThat(twoForcedRun("delete my last weigh-in").drafts()).isEmpty();
+        assertThat(fake.requests()).extracting(ModelRequest::toolChoice).containsExactly(ModelRequest.ToolChoice.AUTO, ModelRequest.ToolChoice.REQUIRED,
+                ModelRequest.ToolChoice.NONE);
+        assertThat(fake.requests().get(2).tools()).hasSize(3);
+    }
+
+    @Test
+    void oneOfTheToolsForcedOnTheTopicCalledAlreadyForcesNoOther() {
+        // The model drafted the meal itself: logging talk is answered, no weigh-in is forced on it.
+        fake.callTools(new ToolCall("c1", "draft_meal", "{}"));
+        fake.answer(LOGGED);
+
+        assertThat(twoForcedRun("öğlen iki dilim pide yedim").drafts()).containsExactly(Drafting.DRAFT);
+        assertThat(fake.requests()).hasSize(2);
+        assertThat(fake.requests()).extracting(ModelRequest::toolChoice).containsOnly(ModelRequest.ToolChoice.AUTO);
+    }
+
     @Test
     void aToolNotOfferedIsNeverForced() {
         // An introductory question or a consent that does not name the meal log: draft_meal is not offered, so nothing forces it (ADR-277 #2, #9).

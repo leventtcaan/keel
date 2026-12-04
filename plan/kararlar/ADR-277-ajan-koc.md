@@ -359,3 +359,31 @@ ister. `draft_sets` açık bir antrenman ister. `tools/llm_eval.py` hâlâ ADR-0
     "slice" 1; çayın sentetik katalogda porsiyonu yok 1). Kart yok: 0.
   - **Öğün dışı soruda kart: 0/18. Gösterilen sahte "kaydettim": 0** (kartlı turda model sözü gösterilmez; kartsız turlarda kural düşürür).
   - Öğün turu ort. 2,0 çağrı, 3986 girdi / 93 çıktı token (en çok 126); öğün dışı 1,3 çağrı, 2543 / 81. Zorlanan 51/69.
+
+## Ek 7 · Kalan taslaklar: tartı, kardiyo, hafıza, set, bugünlük değişim (K-1481, 4 Ara 2026, agent, teknik)
+- **Konu (Ek 5'e ek):** `LOG` dört veri taslağını kapsar (öğün, tartı, set, kardiyo); bugünlük değişim ve hafıza kayıt değil, kendi konuları
+  `SWAP` ("bugün X yerine Y") ve `REMEMBER` ("şunu hatırla"). Üçü aynı türden (`Topic.records`): taslak varsa model sözü gösterilmez,
+  uygulamanın cümlesi (`coach.topic.log|swap|remember`) ve kart; taslak yoksa denetlenmiş söz. Sözleşmenin `topic` listelerine iki ad eklendi.
+  - Reddedilen: `LOG`'u değişim ve hafızaya genişletmek ("Logging it keeps your week's data complete." bir değişim kartının üstünde yanlış;
+    yönlendirme altı aracı birden zorlardı, bir öğün cümlesine hafıza kartı çıkabilirdi).
+- **Yönlendirme (Ek 5'e ek):** bir konuya zorlanan araç birden çoksa (`LOG`: meal, weighin, sets, cardio) atlanan adım yalnız o araçlarla ve
+  `tool_choice: "required"` ile yeniden sorulur (Chat Completions referansı, 4 Ara: "required means the model must call one or more
+  tools"; K6); model hangisinin uyduğunu seçer. Tek araç kaldıysa (yalnız öğün onaylıysa) eskisi gibi adıyla zorlanır. Konunun
+  araçlarından biri turda çağrıldıysa hiçbiri zorlanmaz. Soru (`?`) zorlanmaz, turda bir kez, sınırlar aynen.
+- **Sayılar (#6):** taslağın her sayısı kişinin bu turdaki mesajında yazılı (`ReplyNumbers`: rakam ya da TR/EN sözcük; "a/an/one/bir" bir);
+  kişi bir sayıyı türünün sözcüğüyle yazdıysa ("100 kg", "5 tekrar", "3 set", "30 dk") taslağın o türdeki sayısı onlardan biri. Sözcükler veri:
+  `data/coach/draft-words.json` (kg, lb, dakika, saat, tekrar, set; saatin 60 dakikası tek nicelik). **Birim yalnız kişinin sözcüğünden**, modelden
+  değil: yalnız kg ya da yalnız lb yazdıysa o, yoksa birim yok ve telefon kendi birimiyle okur → sözleşmede `WEIGH_IN.unit` (ve `SETS` setinin
+  birimi) zorunlu değil. Saatle yazılan kardiyo dakikaya çevrilir ("yarım saat" 30).
+- **Tartı:** `{weight}`; sıfırdan büyük, en çok 2 ondalık (deponun tuttuğu; fazlası uçta reddedilir), yazılmış. Veri türü `weight log`.
+- **Kardiyo:** `{minutes, cardioKind}`; dakika 1-600 (sözleşme), dakika ya da saat sözcüğüyle yazılmış; tür uygulamanın listesinden ya da
+  `NONE` (serbest sözü kapalı listeye koymak modelin işi, U1 dışı; koşu ve yüzme `OTHER`). Gün kişinin takviminde bugün
+  (`TrainingReads.day`, programın okuduğu gün). Veri türü `workout log`.
+- **Hafıza:** `{text}`; kişinin bu turdaki mesajından birebir parça (boşluklar ve cümle sonu noktalaması hariç) ve `CoachMemory.checked` aynen
+  (yasak söz, kural, sağlık ve talimat sinyali); liste doluysa taslak yok, modele "full". İtirazda gitmez (#7). Veri türü `coach memory`.
+  Yeni cevap kuralı `asks-for-a-change` (hem cevap hem hafıza): "lower my target", "change my call", "give me more calories", "hedefimi
+  düşür"… Hafıza kişi hakkında bir bilgidir, plana talimat değil ("remember to lower my target" kart vermez).
+- **Sahte iddia (#3, Ek 5'e ek):** `claims-a-save-en|tr` takas, değiştirme, silme, hatırlama iddialarını da düşürür ("I've swapped…",
+  "I'll remember…", "I'll keep that in mind", "was deleted", "Noted.", "değiştirdim", "sildim", "takas ettim", "hatırlayacağım", "aklımda
+  tutacağım"). Hafızaya uygulanmaz (kişinin sözü).
+- **Onay (#9):** `weight log`, `workout log`, `coach memory` 2-draft'ta adlandırılmıyor: üretimde metin 3'e (K-1483) dek sunulmazlar (test her iki durum).

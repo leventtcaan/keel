@@ -26,6 +26,17 @@ interface CoachTool {
         return new Ran(run(account, arguments), java.util.Optional.empty());
     }
 
+    /** The arguments when they are a JSON object of exactly these fields (a draft's, strict: K-1481); none otherwise. */
+    static java.util.Optional<tools.jackson.databind.JsonNode> exactly(String arguments, java.util.Set<String> fields) {
+        try {
+            tools.jackson.databind.JsonNode read = tools.jackson.databind.json.JsonMapper.builder().build().readTree(arguments);
+            return read != null && read.isObject() && java.util.Set.copyOf(read.propertyNames()).equals(fields) ? java.util.Optional.of(read)
+                    : java.util.Optional.empty();
+        } catch (tools.jackson.core.JacksonException notJson) {
+            return java.util.Optional.empty();
+        }
+    }
+
     /** A text argument the model gave, stripped; none when the arguments are not JSON, lack it or it is blank. */
     static java.util.Optional<String> text(String arguments, String field) {
         try {

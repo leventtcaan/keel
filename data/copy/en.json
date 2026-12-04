@@ -4596,6 +4596,8 @@
       "health": "What your doctor tells you comes first. The coach talks about training and food, not medical care, so share your plan with them.",
       "why": "Here's the reason.",
       "log": "Logging it keeps your week's data complete.",
+      "swap": "A swap for today only: your program stays as it is.",
+      "remember": "Save it below and the coach keeps it in mind when it answers you.",
       "off_topic": "I can only talk about your call and your plan."
     },
     "call": {

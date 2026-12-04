@@ -29,6 +29,16 @@ class TopicTests {
     }
 
     @Test
+    void loggingTalkASwapForTodayAndSomethingToRememberAreTheTopicsThatRecord() {
+        // K-1481: their drafts go with the app's own sentence (Explanation); not about the call, and their checked words are shown without one.
+        assertThat(java.util.Arrays.stream(Topic.values()).filter(Topic::records)).containsExactly(Topic.LOG, Topic.SWAP, Topic.REMEMBER);
+        for (Topic topic : List.of(Topic.SWAP, Topic.REMEMBER)) {
+            assertThat(topic.aboutTheCall()).as(topic.name()).isFalse();
+            assertThat(topic.wordsShown()).as(topic.name()).isTrue();
+        }
+    }
+
+    @Test
     void onAPushbackOnlyADraftThatEntersDataGoes() {
         CoachDraft notData = new CoachDraft() {
             @Override

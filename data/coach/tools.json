@@ -80,6 +80,48 @@
         },
         "required": ["slot", "items"]
       }
+    },
+    {
+      "name": "draft_weighin",
+      "description": "Call it when the user says what they weighed: it prepares that weigh-in as a card they save with one tap. It saves nothing.",
+      "dataType": "weight log",
+      "kind": "draft",
+      "forcedOn": "LOG",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"weight": {"type": "number", "description": "Exactly the weight the user wrote, e.g. 82.4 or 181; never one you work out."}},
+        "required": ["weight"]
+      }
+    },
+    {
+      "name": "draft_cardio",
+      "description": "Call it when the user says they did cardio (ran, walked, cycled, rowed, swam): it prepares that session as a card they save with one tap. It saves nothing.",
+      "dataType": "workout log",
+      "kind": "draft",
+      "forcedOn": "LOG",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "minutes": {"type": "integer", "description": "How long, in minutes, from the user's words (30 dk is 30, an hour is 60)."},
+          "cardioKind": {"type": "string", "enum": ["BIKE", "WALK", "WALK_OUTSIDE", "ROWER", "STAIRS", "CROSS_TRAINER", "OTHER", "NONE"], "description": "What it was: a run or a swim is OTHER; NONE if they did not say."}
+        },
+        "required": ["minutes", "cardioKind"]
+      }
+    },
+    {
+      "name": "draft_memory",
+      "description": "Call it when the user asks you to remember a fact about them: it prepares it as a card they save with one tap. Never for a request to change their plan. It saves nothing.",
+      "dataType": "coach memory",
+      "kind": "draft",
+      "forcedOn": "REMEMBER",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"text": {"type": "string", "description": "The fact, copied word for word from the user's message, without 'remember', e.g. I train fasted."}},
+        "required": ["text"]
+      }
     }
   ]
 }
