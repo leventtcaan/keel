@@ -62,4 +62,29 @@ class MealEstimatesTests {
         assertThat(MealEstimates.unitOf("Yogurt, plain, whole milk", List.of(), "yemek kaşığı")).contains("tr:yemek-kasigi");
         assertThat(MealEstimates.unitOf("Kıymalı pide", PIDE, "bardak")).isEmpty();
     }
+
+    @Test
+    void aCountWithoutAMeasureIsTheFoodsMiddleSizeWhenItHasSizes() {
+        // K-1485 (ADR-277 Ek 6): "2 yumurta", "a banana" — the piece the app itself starts at (FoodPortions, ADR-090 #5: the size people mean),
+        // only when the food comes in sizes. Its own "1 piece" serving comes first; no sizes, no count: the person picks.
+        List<String> egg = List.of("1 extra large", "1 large", "1 medium", "1 small", "1 jumbo", "1 cup");
+        Optional<String> large = Optional.of("1 large");
+        assertThat(MealEstimates.unitOf("Egg, whole, raw, fresh", egg, large, "piece")).contains("1 large");
+        assertThat(MealEstimates.unitOf("Egg, whole, raw, fresh", egg, large, "adet")).contains("1 large");
+        assertThat(MealEstimates.unitOf("Egg, whole, raw, fresh", egg, large, "tane")).contains("1 large");
+        assertThat(MealEstimates.unitOf("Egg, whole, raw, fresh", egg, large, "pieces")).contains("1 large");
+        assertThat(MealEstimates.unitOf("Kıymalı pide", PIDE, Optional.of("1 small"), "adet")).as("its own piece first").contains("1 piece (280 g)");
+        assertThat(MealEstimates.unitOf("Bread, white", BREAD, Optional.empty(), "piece")).as("no sizes: no count").isEmpty();
+        assertThat(MealEstimates.unitOf("Egg, whole, raw, fresh", egg, large, "bowl")).as("a measure it lacks is not a count").isEmpty();
+        assertThat(MealEstimates.unitOf("Egg, whole, raw, fresh", egg, large, "slice")).isEmpty();
+    }
+
+    @Test
+    void aPortionOfADishIsItsOnePlateOrBowl() {
+        // K-1485: tr-dishes.json's serving is the dish's standard portion ("bir porsiyon menemen" is its "1 plate (220 g)").
+        assertThat(MealEstimates.unitOf("Menemen", List.of("1 plate (220 g)"), "porsiyon")).contains("1 plate (220 g)");
+        assertThat(MealEstimates.unitOf("Mercimek çorbası", List.of("1 bowl (250 g)"), "serving")).contains("1 bowl (250 g)");
+        assertThat(MealEstimates.unitOf("Pilav", List.of("1 serving (150 g)", "1 plate (160 g)"), "porsiyon")).as("its own serving first").contains("1 serving (150 g)");
+        assertThat(MealEstimates.unitOf("Kıymalı pide", PIDE, "porsiyon")).as("a piece is no portion").isEmpty();
+    }
 }

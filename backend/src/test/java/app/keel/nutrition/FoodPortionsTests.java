@@ -149,4 +149,17 @@ class FoodPortionsTests {
         assertThat(units(FoodPortions.of(none, SETTINGS))).containsExactly("g", "oz");
         assertThat(FoodPortions.of(odd, SETTINGS).portions().getFirst().unit()).isEqualTo("1 large");
     }
+
+    @Test
+    void theMiddleSizeIsTheCountOfAFoodThatComesInSizesOnly() {
+        // K-1485 (ADR-277 Ek 6): "2 yumurta" is two of the piece the app starts at; a food without sizes has no such piece.
+        FoodStore.Food egg = food("Egg, whole, raw", FoodRanges.Source.ANALYSED, "143", "1.03", serving("1 extra large", "56"), serving("1 large", "50"),
+                serving("1 medium", "44"), serving("1 small", "38"), serving("1 jumbo", "63"), serving("1 cup", "243"));
+        FoodStore.Food bread = food("Bread, white", FoodRanges.Source.ANALYSED, "266", null, serving("1 slice", "25"), serving("1 cup, cubes", "30"));
+        FoodStore.Food product = food("Eggs", FoodRanges.Source.BRANDED, "143", null, serving("1 large", "50"), serving("1 small", "38"));
+
+        assertThat(FoodPortions.sizedPiece(egg, SETTINGS)).contains("1 large");
+        assertThat(FoodPortions.sizedPiece(bread, SETTINGS)).as("a slice is no size").isEmpty();
+        assertThat(FoodPortions.sizedPiece(product, SETTINGS)).as("a product's servings are its label's").isEmpty();
+    }
 }

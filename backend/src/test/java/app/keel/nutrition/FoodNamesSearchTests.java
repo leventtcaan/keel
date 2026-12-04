@@ -67,6 +67,22 @@ class FoodNamesSearchTests {
         jdbc.sql("delete from nutrition.food where id like 'k1287:%'").update();
     }
 
+    @Autowired
+    FoodFinder finder;
+
+    @Test
+    void theCoachsFinderCarriesEveryNameSoTheTurkishWordIsHeldWhole() {
+        // K-1485 (ADR-277 Ek 6): the meal draft's sure match reads these, not only the stored "Honey".
+        FoodFinder.FoodMatch honey = finder.find("bal", 50).stream().filter(food -> food.id().equals(MINE + "honey")).findFirst().orElseThrow();
+
+        assertThat(honey.names()).containsExactlyInAnyOrder("Honey", "Bal", "süzme bal");
+        assertThat(honey.holdsWhole(List.of("bal"))).isTrue();
+        assertThat(finder.find("mercimek", 50).stream().filter(food -> food.id().equals(MINE + "soup")).findFirst().orElseThrow().names())
+                .containsExactly("Lentil soup");
+        assertThat(finder.find("balsamic", 50).stream().filter(food -> food.id().equals(MINE + "balsamic")).findFirst().orElseThrow().names())
+                .as("no names: none").isEmpty();
+    }
+
     @Test
     void balInTurkishIsTheHoneyShownAsBalAheadOfEveryNameThatOnlyStartsWithIt() throws Exception {
         List<Map<String, Object>> found = mine(found("bal", "tr-TR"));

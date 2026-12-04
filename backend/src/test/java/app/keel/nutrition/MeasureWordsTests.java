@@ -58,6 +58,17 @@ class MeasureWordsTests {
     }
 
     @Test
+    void aPieceIsTheFoodsOwnPieceThenItsMiddleSize() {
+        // K-1485 (ADR-277 Ek 6): "2 yumurta" comes with the measure "piece" (data/coach/tools.json: piece when none was written).
+        MeasureWords words = MeasureWords.load();
+        for (String said : java.util.List.of("piece", "pieces", "adet", "tane", "parça", "pc")) {
+            assertThat(words.units(said)).as(said).containsExactly("piece", MealEstimates.SIZED_PIECE);
+        }
+        assertThat(words.units("dilim")).doesNotContain(MealEstimates.SIZED_PIECE);
+        assertThat(words.isMeasure("sized")).as("the unit is no word a person writes").isFalse();
+    }
+
+    @Test
     void aFoodsWordsLoseTheMeasuresLeftInThem() {
         // K-1484 live: the model wrote "dilim pide" and "two slices of toast" as the food.
         MeasureWords words = MeasureWords.load();

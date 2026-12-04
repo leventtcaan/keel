@@ -91,11 +91,9 @@ final class FoodPortions {
             return measures.stream().findFirst();
         }
         List<Portion> pieces = measures.stream().filter(portion -> portion.kind() == Kind.PIECE).toList();
-        List<Portion> sized = pieces.stream().filter(piece -> singular(piece) && sizeWord(piece, settings).isPresent())
-                .sorted(Comparator.comparing(Portion::grams)).toList();
-        if (!sized.isEmpty()) {
-            // The middle one; of an even number the larger of the two middle ones.
-            return Optional.of(sized.get(sized.size() / 2));
+        Optional<Portion> middle = middleSize(pieces, settings);
+        if (middle.isPresent()) {
+            return middle;
         }
         return pieces.stream().filter(FoodPortions::singular).findFirst()
                 .or(() -> pieces.stream().findFirst())
@@ -103,6 +101,26 @@ final class FoodPortions {
                 .or(() -> measures.stream().filter(portion -> Measures.isVolume(portion.unit()) && singular(portion)).findFirst())
                 .or(() -> measures.stream().filter(portion -> Measures.isVolume(portion.unit())).findFirst())
                 .or(() -> measures.stream().filter(portion -> Measures.isWeight(portion.unit())).findFirst());
+    }
+
+    /**
+     * The piece of a food that comes in sizes, the one the app starts at ("1 large" for an egg, "1 medium" for a banana): what a count with no
+     * measure is ("2 yumurta", K-1485, ADR-277 Ek 6). None for a product (its servings are its label's) or a food without sizes.
+     */
+    static Optional<String> sizedPiece(FoodStore.Food food, Settings settings) {
+        if (food.source() == FoodRanges.Source.BRANDED) {
+            return Optional.empty();
+        }
+        List<Portion> pieces = food.servings().stream().filter(serving -> serving.grams().signum() > 0 && kind(food, serving.name()) == Kind.PIECE)
+                .map(serving -> portion(food, serving.name(), serving.name(), Kind.PIECE, serving.grams())).toList();
+        return middleSize(pieces, settings).map(Portion::unit);
+    }
+
+    /** Of the pieces of one that name a size, the middle one by weight; of an even number the larger of the two middle ones. */
+    private static Optional<Portion> middleSize(List<Portion> pieces, Settings settings) {
+        List<Portion> sized = pieces.stream().filter(piece -> singular(piece) && sizeWord(piece, settings).isPresent())
+                .sorted(Comparator.comparing(Portion::grams)).toList();
+        return sized.isEmpty() ? Optional.empty() : Optional.of(sized.get(sized.size() / 2));
     }
 
     /** Whether the portion counts one ("1 large"), not several ("2 slices"). */
