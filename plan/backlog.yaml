@@ -8749,7 +8749,7 @@ tasks:
     module: coach
     type: fix
     size: M
-    status: in_progress
+    status: done
     depends_on: [K-1480]
     why: "ADR-277 Ek 4 bulgusu: gerçek modelle açık öğün cümlelerinin yalnız %0-60'ı taslak verdi; Türkçe ölçü eşleşmedi; 'Meal logged' diyen cevap geçti; pide dilimi yok"
     acceptance:
