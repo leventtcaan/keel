@@ -194,11 +194,10 @@ Motion & Fitness.
   conclude from them (better, same or worse) is sent. They are left out of your phone's iCloud and computer backups too, so a new phone starts without them.
   Signing out or deleting your account deletes them from the phone, so save the ones you want first. To know whose they
   are, the phone keeps a one-way fingerprint (SHA-256) of your Apple user id for this app.
-- The camera is used for barcodes, meal photos and progress photos; the photo library to pick a meal or progress photo.
-  The microphone is never used.
-- A meal photo is sent only when you choose to analyze it, and only once the AI coach is active (see below). The app keeps
-  no copy of it: the files it writes to read the photo are deleted once it is read, and any left over when you sign out
-  or delete your account.
+- The camera is used for barcodes, progress photos and a photo behind a share sticker; the photo library to pick a progress
+  photo, a screenshot of your training program or a photo or video behind a share sticker. The microphone is never used.
+- No photo is ever sent to the AI provider: the app no longer analyzes meal photos, and the AI consent doesn't cover photos.
+  Files an earlier version wrote to read a meal photo are deleted when you sign out or delete your account.
 - **Sharing your progress.** A share sticker is drawn on your phone and leaves it only when you share it: through the
   iPhone share sheet to the app you pick, or with Instagram Story, which hands the sticker and the photo or video you
   chose to the Instagram app on this phone. That handover goes through the iPhone pasteboard and expires after 5 minutes;
@@ -230,29 +229,58 @@ said projections aren't available, that result stays on the phone, so signing ou
   Transfers from the EU rely on the EU Standard Contractual Clauses in RevenueCat's data processing terms.
 - **Contabo** (Contabo GmbH, Germany) — our hosting provider: the server and database run on its hardware. Server
   location: {{ site.server_region }}.
-- **The AI provider**, only with your separate consent — see the next section.
+- **OpenAI** (OpenAI Ireland Limited for the European Economic Area and Switzerland; OpenAI, United States) — the AI coach's
+  language model, only with your separate AI consent, once the AI coach is switched on — see The AI coach below.
 
 Nobody else receives your data. We don't use analytics, advertising or crash-reporting services: the app's own counts and
 error reports go only to our server (see Technical records).
 
 ## The AI coach {#ai}
 
-Weekly calls are made by fixed rules, not by AI. An AI model is used to answer the questions you write to the coach in
-words, and to read meals you describe or photograph. **This is not active yet:** no AI provider receives any data today, and
-the AI consent can't be given.
+Weekly calls are made by fixed rules, not by AI. The AI coach uses a language model from **OpenAI** to answer, in words, what
+you write to it, and to prepare entries you can save. **This is not active yet:** no AI provider receives any data today, and
+the AI consent can't be given. The app asks for that consent once the AI coach is switched on, and this sentence goes then.
 
-When it is turned on, it will need a separate consent that names the provider, OpenAI, and the data it receives: what you
-write to the coach and the last few messages of the conversation; this week's call with the rules and numbers behind it,
-how this week's plan went (done of planned), your goal, experience and how many days a week you train; anything you asked
-the coach to remember; meal notes you type; and meal photos you choose to analyze (resized, with location and other metadata
-removed). Never your progress photos, weight log, Apple Health data, name or email. Every number the coach says is checked on
-our server against the numbers the rules gave; words that fail the check are not shown, and the app's own sentence is shown
-instead. The AI explains; it never makes or changes a call.
+**What it is for.** To answer your questions about your calls, your plan, your training and your food, and to turn what you
+tell it (a meal, a weigh-in, sets, cardio, today's swap of a move, something to remember) into a card. The coach explains; it
+never makes or changes a call: every number it says is checked on our server against the numbers the rules and your logs
+gave, and words that fail the check are not shown (the app's own sentence is shown instead). It never saves anything itself:
+an entry is saved only when you tap Save on its card, the same way as when you log it by hand.
 
-OpenAI's standard API terms apply: it doesn't train its models on what it receives through its API, and it may keep requests
-for a limited time (up to 30 days) to check for abuse. We have not asked for zero data retention. This policy will name the
-provider's country and how your data is protected when it leaves the EU before the AI coach is turned on. You can withdraw
-the AI consent at any time in Settings; withdrawing deletes your conversation and what you asked the coach to remember.
+**What OpenAI receives**, only what a message needs, and only the kinds of data the AI consent names:
+
+- what you write to the coach, and the last few messages of the conversation;
+- this week's call with the rules and the numbers they read, how this week's plan went (done of planned), your goal, training
+  experience and training days;
+- what you asked the coach to remember;
+- when a question needs them: your progress (the weekly trend weight and its change over the last week, and how many tracked
+  lifts got stronger), today's training plan (moves, sets, reps, reps in reserve and swap options), today's food from your meal
+  log (calorie and protein targets, what was eaten and what is left), and the recent sets of one move from your workout log;
+- the names of foods it looks up in our food database (never their nutrition values);
+- a meal you describe in words, and what you tell it you ate, weighed, lifted or ran, so it can prepare an entry for your meal
+  log, weight log or workout log.
+
+Never your photos (progress or meal), your name or email, your account or Apple user id, or anything straight from Apple
+Health. Requests carry no account number, and we ask OpenAI not to store them for later use (the API's "store" setting is off).
+Calories and macros on a meal card come from our food database, never from the model.
+
+*Why:* to answer you and prepare what you log (your **explicit consent**, GDPR Art. 9(2)(a) and Art. 6(1)(a); it is the
+separate AI consent, on top of the health data consent, and it names the provider and each kind of data above). Without it, or
+after you withdraw it, nothing is sent and the coach answers in the app's own words from the rules.
+
+**Who processes it, and where.** OpenAI processes this data for us as our processor, under its Data Processing Addendum,
+which is part of its terms for the API. Data of people in the European Economic Area or Switzerland is processed by OpenAI
+Ireland Limited; where OpenAI transfers it outside those countries (for example to OpenAI in the United States), it does so
+under the EU Standard Contractual Clauses or an adequacy decision of the European Commission. Data of people in the United
+Kingdom is processed by OpenAI OpCo, LLC (United States) under the same clauses with the UK Addendum.
+
+**How long.** OpenAI's API terms: it doesn't train its models on what it receives through its API, and it keeps abuse
+monitoring logs for up to 30 days, unless the law requires longer or longer is needed to protect its services or others from
+harm. We have not asked for zero data retention. On our server, the conversation is kept 30 days and what you asked the coach to
+remember until you delete it (see Your conversation with the coach).
+
+**Withdrawing.** You can withdraw the AI consent at any time in Settings. Nothing more is sent to OpenAI, and your conversation
+and what you asked the coach to remember are deleted. A change of provider, or a new kind of data, needs your consent again.
 
 ## How the weekly call is made {#automated-calls}
 

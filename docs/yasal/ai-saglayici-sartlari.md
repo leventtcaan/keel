@@ -1,12 +1,26 @@
-# AI sağlayıcısının veri saklama ve eğitim şartları (K-806)
+# AI sağlayıcısının veri saklama ve eğitim şartları (K-806, K-1483)
 
-> İç belge (Türkçe). Gizlilik politikasındaki "The AI coach" bölümünün (`docs/yasal/site/privacy.md#ai`) dayanağı. Sağlayıcı henüz seçilmedi:
-> seçim yayına çıkarken ölçümle (K-533, M10; ADR-044). Bu belge üç adayın **bugünkü** resmî şartlarını kaynağıyla tutar; seçim günü
-> yeniden okunur (şartlar değişir — Mistral'inki 25 Eylül 2026'da, OpenAI'ın veri sayfası tarihsiz).
+> İç belge (Türkçe). Gizlilik politikasındaki "The AI coach" bölümünün (`docs/yasal/site/privacy.md#ai`) dayanağı. **Sağlayıcı seçildi:
+> OpenAI** (ADR-091 Ek 5, ADR-277 #1; model `gpt-6-luna`, ADR-277 Ek 9). ZDR şartı bu sağlayıcı için gevşetildi (ADR-091 Ek 5). Aşağıdaki
+> "Adaylar" tablosu 4 Eki 2026 seçim öncesi okumadır, tarih olarak kalır.
+
+## OpenAI, açılış öncesi yeniden okuma (4 Ara 2026, K-1483)
+- **Eğitim** (developers.openai.com/api/docs/guides/your-data): "As of March 1, 2023, data sent to the OpenAI API is not used to train or
+  improve OpenAI models" (cümle opt-in istisnasıyla sürer; biz opt-in yapmadık).
+- **Saklama** (aynı sayfa): "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days" (cümle
+  yasanın ya da zarardan korumanın gerektirdiği daha uzun saklama istisnasıyla sürer). Uç tablosunda `/v1/chat/completions`: eğitim No,
+  kötüye kullanım saklaması 30 gün, uygulama durumu "None, see below for exceptions" (istisna ses çıktısı, kullanmıyoruz). Kod `store: false`.
+- **İşleyici ve aktarım** (openai.com/policies/data-processing-addendum, "Effective: January 1, 2026"): DPA OpenAI Services Agreement'ın
+  parçası, kabul "using the Services" ile; OpenAI "Data Processor". AEA ve İsviçre verisi OpenAI Ireland Limited'e; AEA dışına aktarım
+  "agreements containing SCCs" ya da Komisyon yeterlilik kararıyla; SCC Module Two (Controller to Processor). Birleşik Krallık verisi
+  OpenAI OpCo, LLC'ye, SCC + UK Addendum ile. Sayfada "Data Privacy Framework" geçmiyor.
+- **Açık [doğrulanmadı]:** veri sorumlusu Türkiye'de; KVKK'nın yurt dışı aktarım kuralı (standart sözleşme ve Kurul'a bildirim) bu belgede
+  doğrulanmadı, politika GDPR çerçevesiyle yazılı (ADR-059 #1: hukuki inceleme yok, Levent kararı).
 
 ## Bugünkü durum (kod)
-- Tek adaptör sahte (`keel.coach.provider: fake`, `provider-name: none`); AI rızası verilemiyor (`keel.consent.third-party-ai` yapılandırmada yok).
-  Hiçbir sağlayıcıya veri gitmiyor.
+- Üretim `keel.coach.provider: "off"`, `provider-name: none`; onay metni 3 (`3-draft`) ve veri türleri `application.yml` ›
+  `keel.consent.third-party-ai.data-types`'ta, ama sağlayıcı adı yok, yani AI rızası verilemiyor (K-1483). Hiçbir sağlayıcıya veri gitmiyor.
+  Aşağıdaki iki madde 4 Eki'nin durumudur; bugün giden veri envanterde (`veri-envanteri.json` › outbound › OpenAI).
 - Gidecek veri (ADR-043, ADR-046): koç sorusu (≤2000 karakter) + kararın türü ve kural kimlikleri (sayı/tarih yok); öğün notu (≤500 karakter);
   analiz için seçilen öğün fotoğrafı (≤1024 px, sunucuda yeniden kodlanmış JPEG, üst veri yok). Hesap kimliği, profil, geçmiş gitmez; her çağrı tek tur.
 - Şart (ADR-041 #71): **sıfır veri saklama (ZDR) + API verisiyle eğitim yok** resmî metinde yazılı değilse sağlayıcı kullanılmaz.

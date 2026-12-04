@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-10-05",
+ "updated": "2026-12-04",
  "about": "Every piece of data the product keeps or sends, derived from the code (K-801, ADR-060). tools/test_veri_envanteri.py binds it to the migrations, the app's permissions, plugins, Apple Health types and dependencies, the server's AI provider setting, the server's backup and log retention (deploy/), and the privacy policy.",
  "apple_data_types": {
   "source": "https://developer.apple.com/app-store/app-privacy-details/ (2026-10-04)",
@@ -1599,12 +1599,12 @@
    },
    {
     "copy_key": "camera",
-    "what": "Camera: barcodes, meal photos, progress photos",
+    "what": "Camera: barcodes, progress photos, a photo behind a share sticker",
     "policy": "data-photos"
    },
    {
     "copy_key": "photos",
-    "what": "Photo library: pick a meal or progress photo",
+    "what": "Photo library: pick a progress photo, a program screenshot or a photo or video behind a share sticker",
     "policy": "data-photos"
    }
   ],
@@ -1819,19 +1819,19 @@
   },
   {
    "recipient": "OpenAI",
-   "data": "What you write to the coach and the last few messages of the conversation; this week's call with its rules and the numbers they read, how this week's plan went (done of planned), your goal, experience and training days; what you asked the coach to remember; meal notes you type; meal photos you choose to analyze.",
-   "when": "only with the separate AI consent naming the provider",
+   "data": "Only what a coach message needs, and only the kinds the AI consent (text 3) names (keel.consent.third-party-ai.data-types; each tool's in data/coach/tools.json): coach question (what you write, the last few messages, this week's call with its rules and the numbers they read, how this week's plan went, your goal, experience and training days; food names looked up in the database, no nutrition); coach memory (what you asked it to remember); progress (weekly trend weight and its change, how many tracked lifts got stronger; no dates); training plan (today's moves, sets, rep range, reps in reserve, swap options; a swap you ask for); meal log (today's calorie and protein targets, eaten and left; a meal you tell it); workout log (one move's recent working sets, 30 days; sets or cardio you tell it); weight log (a weigh-in you tell it); meal note (a meal you describe in words). Never a photo (the meal photo is retired, #971, and not in the consent), name, email, account id or Apple user id, or raw Apple Health data. Requests carry no account id; store: false (OpenAiLanguageModel). Kcal and macros on a draft come from the food database, never from the model (ADR-277 #6).",
+   "when": "only with the separate AI consent (text 3) naming the provider and each data type, and the health data consent",
    "basis": "explicit consent",
    "active": false,
    "policy": "ai",
    "app_privacy": [],
    "app_privacy_when_active": [
     "User Content › Other User Content",
-    "User Content › Photos or Videos",
-    "Health & Fitness › Health"
+    "Health & Fitness › Health",
+    "Health & Fitness › Fitness"
    ],
-   "note": "Not active: provider chosen at launch (K-533); consent cannot be given today (no third-party-ai config).",
-   "terms": "docs/yasal/ai-saglayici-sartlari.md (K-806): candidates' training and retention terms, read 2026-10-04; condition ADR-041 #71 (no training, zero data retention)"
+   "note": "Not active: the provider is chosen (OpenAI, ADR-091 Ek 5, ADR-277 #1; model gpt-6-luna, Ek 9) but production runs provider off and sets no consent provider, so the consent cannot be given (K-1483: switched on with the new app version). Processor under OpenAI's Data Processing Addendum (effective 2026-01-01): EEA and Swiss data by OpenAI Ireland Limited, transfers out on the EU SCCs (Module Two) or an adequacy decision; UK data by OpenAI OpCo, LLC on the SCCs with the UK Addendum.",
+   "terms": "developers.openai.com/api/docs/guides/your-data (read 2026-12-04): API data not used to train unless opted in; abuse monitoring logs up to 30 days; /v1/chat/completions application state none. openai.com/policies/data-processing-addendum (read 2026-12-04). Zero data retention not requested (ADR-091 Ek 5 relaxed ADR-041 #71 for this provider). Earlier candidates: docs/yasal/ai-saglayici-sartlari.md (K-806)."
   }
  ],
  "apple_age_questions": {
