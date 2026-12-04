@@ -13,9 +13,20 @@ type Schemas = components['schemas'];
 
 export type MealDraft = Schemas['CoachMealDraft'];
 
+/**
+ * A meal to choose (K-1484): the foods the server found, an amount only where it was sure, no energy; nothing is saved from it — the
+ * meal screen opens with the picks and the amount is chosen there.
+ */
+export type MealPick = Schemas['CoachMealPickDraft'];
+
 /** The answer's meal drafts, in order; a kind this app does not know shows nothing (contract CoachAnswer.drafts). */
 export function mealDrafts(drafts: Schemas['CoachDraft'][] | undefined): MealDraft[] {
   return (drafts ?? []).filter((draft): draft is MealDraft => draft.kind === 'MEAL');
+}
+
+/** The answer's meals to choose, in order. */
+export function mealPicks(drafts: Schemas['CoachDraft'][] | undefined): MealPick[] {
+  return (drafts ?? []).filter((draft): draft is MealPick => draft.kind === 'MEAL_PICK');
 }
 
 /** The meal the form logs for these foods (MealItems' save): a new clientId, eaten now on today's date, the draft's slot and items. */

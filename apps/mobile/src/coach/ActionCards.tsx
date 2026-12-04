@@ -8,7 +8,8 @@ import { Button } from '@/components/Button';
 import { announce } from '@/components/ProblemText';
 import { t } from '@/copy';
 import { amountLine } from '@/food/amountText';
-import { handOffMeal } from '@/food/handoff';
+import { DraftPicks, type PickItem } from '@/food/DraftPicks';
+import { type HandedMeal, handOffMeal } from '@/food/handoff';
 import { savedMeal } from '@/food/savedMeal';
 import { mid } from '@/food/single';
 import { useSaved } from '@/saved/saved';
@@ -18,7 +19,7 @@ import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
-import { type MealDraft, handedOf, newMealOf } from './mealDraft';
+import { type MealDraft, type MealPick, handedOf, newMealOf } from './mealDraft';
 
 type Schemas = components['schemas'];
 
@@ -144,8 +145,28 @@ export function MealDraftCard({ draft }: { draft: MealDraft }) {
   );
 }
 
+/**
+ * A meal the coach found but could not make sure of (K-1484): a measure the food does not have, no number the person wrote, or two foods
+ * alike ("pide"). Its foods, the database's matches to pick from (a sure one picked), and one way: the meal screen with the picks, where
+ * the amount is chosen. No energy is shown and nothing is written from it: no gram is guessed.
+ */
+export function MealPickCard({ draft }: { draft: MealPick }) {
+  const open = (items: HandedMeal) => {
+    handOffMeal(items);
+    router.push('/meal');
+  };
+  return (
+    <Card id="pick" title={t('coach.draft.pick.title', { slot: t(`food.slot.${draft.slot}`) })}>
+      <DraftPicks draft={draft} describe={pickLine} onLog={open} label={t('coach.draft.pick.open')} />
+    </Card>
+  );
+}
+
+/** A food to choose: the person's words, and the amount when the server was sure of it. */
+const pickLine = (item: PickItem) => (item.amount === undefined ? item.food : amountLine(item.food, item.amount));
+
 /** A card the engine's suggestion is on: the coral ground and the petrol button (ADR-094 §3), its title in the serif voice. */
-function Card({ id, title, children }: { id: 'walk' | 'meal' | 'draft'; title: string; children: ReactNode }) {
+function Card({ id, title, children }: { id: 'walk' | 'meal' | 'draft' | 'pick'; title: string; children: ReactNode }) {
   const { color } = useTheme();
   return (
     <View testID={`coach-action-${id}`} style={[styles.card, { backgroundColor: color.tintSuggest }]}>

@@ -4546,6 +4546,10 @@
   },
   "coach": {
     "draft": {
+      "pick": {
+        "title": "{slot}: choose the amount",
+        "open": "Choose the amount"
+      },
       "meal": {
         "title": "{slot}, ready to save",
         "numbers": "{kcal} kcal · {protein} g protein",
