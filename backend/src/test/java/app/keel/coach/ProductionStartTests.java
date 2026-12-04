@@ -21,19 +21,21 @@ class ProductionStartTests {
     }
 
     @Test
-    void theVpsProfileStartsWithTheCoachOff() {
-        server("prod").run(context -> assertThat(context).hasNotFailed().getBean(LanguageModel.class).isInstanceOf(OffLanguageModel.class));
+    void theVpsProfileStartsOnOpenAiWithItsKeyAndNotWithout() {
+        // K1 (K-1487, ADR-277 Ek 10): was "starts with the coach off" until the launch. The file switches OpenAI on; the key never sits
+        // in a file (V5), and without it the server does not start (the release then keeps the running one, deploy/release.sh).
+        server("prod").withInitializer(context -> context.getEnvironment().getPropertySources().addFirst(new SystemEnvironmentPropertySource("environment",
+                        Map.of("KEEL_OPENAI_API_KEY", "sk-test-key"))))
+                .run(context -> assertThat(context).hasNotFailed().getBean(LanguageModel.class).isInstanceOf(OpenAiLanguageModel.class));
+        server("prod").run(context -> assertThat(context).hasFailed().getFailure().rootCause().hasMessageContaining("KEEL_OPENAI_API_KEY"));
     }
 
     @Test
-    void openAiSwitchedOnFromTheEnvironmentStartsWithItsKeyAndNotWithout() {
-        // ADR-092: the VPS turns the conversational coach on by environment alone; the key never sits in a file (V5).
-        server("prod").withInitializer(context -> context.getEnvironment().getPropertySources().addFirst(new SystemEnvironmentPropertySource("environment",
-                        Map.of("KEEL_COACH_PROVIDER", "openai", "KEEL_OPENAI_API_KEY", "sk-test-key"))))
-                .run(context -> assertThat(context).hasNotFailed().getBean(LanguageModel.class).isInstanceOf(OpenAiLanguageModel.class));
+    void theCoachIsSwitchedOffByTheEnvironmentAlone() {
+        // The way back (ADR-277, Geri dönmenin maliyeti): KEEL_COACH_PROVIDER=off, no release and no key needed.
         server("prod").withInitializer(context -> context.getEnvironment().getPropertySources()
-                        .addFirst(new SystemEnvironmentPropertySource("environment", Map.of("KEEL_COACH_PROVIDER", "openai"))))
-                .run(context -> assertThat(context).hasFailed().getFailure().rootCause().hasMessageContaining("KEEL_OPENAI_API_KEY"));
+                        .addFirst(new SystemEnvironmentPropertySource("environment", Map.of("KEEL_COACH_PROVIDER", "off"))))
+                .run(context -> assertThat(context).hasNotFailed().getBean(LanguageModel.class).isInstanceOf(OffLanguageModel.class));
     }
 
     @Test

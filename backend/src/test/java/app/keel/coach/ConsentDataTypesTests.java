@@ -65,11 +65,14 @@ class ConsentDataTypesTests {
     }
 
     @Test
-    void theListAloneOpensNothing() {
-        // Without a provider no AI consent can be given (ConsentProperties.ai): production gets one only at the launch (K-1483).
+    void theConsentIsToTheCoachsProviderForTheNewAppOnly() {
+        // K1 (K-1487, ADR-277 Ek 10): was "the list alone opens nothing" (no provider) until the launch. The consent names the provider
+        // the coach sends to (V2: a grant to another name would let no call go), and only an app at the minimum build is offered it
+        // (ConsentProperties.offered).
         environment("prod", env -> {
             assertThat(consented(env)).isNotEmpty();
-            assertThat(env.getProperty("keel.consent.third-party-ai.provider")).isNull();
+            assertThat(env.getProperty("keel.consent.third-party-ai.provider")).isNotBlank().isEqualTo(env.getProperty("keel.coach.provider-name"));
+            assertThat(env.getProperty("keel.consent.third-party-ai.min-app-build", Integer.class)).isPositive();
             assertThat(env.getProperty("keel.consent.versions.THIRD_PARTY_AI")).isEqualTo(ConsentTextVersions.THIRD_PARTY_AI);
         });
     }

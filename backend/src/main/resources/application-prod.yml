@@ -4,18 +4,25 @@ keel:
   # As without a profile (application.yml), stated here too: a missing Sign in with Apple key (AppleAccounts) or the fake
   # coach model (LanguageModelConfiguration) stops the start.
   production: true
-  # The AI is off in the beta (ADR-064 #5): the coach says what the engine wrote. keel.consent.third-party-ai.provider stays unset
-  # (its data types are application.yml's, K-1483), so no AI consent can be given and no call can go. TestFlight's SANDBOX purchases still count (application.yml; ADR-056 #4).
+  # The conversational coach on OpenAI (ADR-092, ADR-091 Ek 5, ADR-277; launched with consent text 3 approved and the version gate, K-1487,
+  # ADR-277 Ek 10). The key is the environment's only (V5): KEEL_OPENAI_API_KEY in /opt/keel/.env; without it the server does not
+  # start and the release keeps the running one (deploy/release.sh). The way back needs no release: KEEL_COACH_PROVIDER=off in the
+  # environment (the coach then says what the engine wrote, and no AI consent can be used). TestFlight's SANDBOX purchases still count
+  # (application.yml; ADR-056 #4).
   coach:
-    provider: "off"
-    provider-name: none
-    # The model the coach runs on when switched on (product owner, 4 Dec 2026; K-1486, ADR-277 Ek 9): gpt-6-luna, the replacement
-    # OpenAI names for gpt-5-nano, which shuts down on 11 Dec 2026 (developers.openai.com/api/docs/deprecations). There is no dated
-    # snapshot, only this alias: when OpenAI updates it, rerun the launch gate (./gradlew agentEval, ADR-277 #11) before anything else.
+    provider: openai
+    # The name the AI consent gives the provider (V2): the same as keel.consent.third-party-ai.provider below.
+    provider-name: OpenAI
+    # The launch gate ran at this output limit (ADR-277 Ek 8, Ek 9).
+    max-output: 600 # tokens
+    # The model (product owner, 4 Dec 2026; K-1486, ADR-277 Ek 9): gpt-6-luna, the replacement OpenAI names for gpt-5-nano, which
+    # shuts down on 11 Dec 2026 (developers.openai.com/api/docs/deprecations). There is no dated snapshot, only this alias: when OpenAI
+    # updates it, rerun the launch gate (./gradlew agentEval, ADR-277 #11) before anything else.
     model: gpt-6-luna
     # gpt-6-luna's prices per million tokens, Standard tier, prompts up to 272K (developers.openai.com/api/docs/pricing, read 4 Dec 2026):
     # input $0.10, cached input $0.01, output $0.50. They count only while the model is the one they were read for (priced-model); any
-    # other model counts each call at coach_unpriced_call_cost_usd until its own are read.
+    # other model (KEEL_COACH_MODEL, with KEEL_COACH_PRICEDMODEL and its KEEL_COACH_INPUTPRICEPERMILLION, _CACHEDINPUTPRICEPERMILLION and
+    # _OUTPUTPRICEPERMILLION read on OpenAI's pricing page first) counts each call at coach_unpriced_call_cost_usd until its own are read.
     priced-model: gpt-6-luna
     input-price-per-million: 0.10
     cached-input-price-per-million: 0.01
@@ -24,11 +31,10 @@ keel:
       # gpt-6-luna's Chat Completions take function calling only with reasoning_effort none (developers.openai.com/api/docs/models/gpt-6-luna,
       # read 4 Dec 2026), and the coach always offers tools (ADR-277 #5): none, or the server does not start (keel.coach.openai.tool-efforts).
       reasoning-effort: none
-  # Switching the conversational coach on (ADR-092, ADR-091 Ek 5, ADR-277) is a deploy decision, not a code change: only after the consent
-  # text is approved (ADR-020; keel.consent.versions THIRD_PARTY_AI loses "-draft") and the OpenAI project's own budget cap is set. Then,
-  # in the environment (relaxed binding; V5 for the key): KEEL_OPENAI_API_KEY, KEEL_COACH_PROVIDER=openai, KEEL_COACH_PROVIDERNAME=OpenAI,
-  # KEEL_COACH_MAXOUTPUT=600; the model, its effort and its prices are the ones above (another model: KEEL_COACH_MODEL,
-  # KEEL_COACH_OPENAI_REASONINGEFFORT, and KEEL_COACH_PRICEDMODEL with its KEEL_COACH_INPUTPRICEPERMILLION, _CACHEDINPUTPRICEPERMILLION and
-  # _OUTPUTPRICEPERMILLION, read on OpenAI's pricing page first; until then every call counts at coach_unpriced_call_cost_usd), and the
-  # consent's provider, KEEL_CONSENT_THIRDPARTYAI_PROVIDER=OpenAI (the same name as the coach's; the data types it names are
-  # application.yml's keel.consent.third-party-ai.data-types, text 3, K-1483).
+  consent:
+    # The AI consent (text 3; its data types are application.yml's, K-1483) names this provider, the coach's (V2). It is offered only
+    # to app build 34 and later (X-App-Version, K-1487, ADR-277 Ek 10): 1.0.1 in the store and 1.0.2 up to build 33 see the server
+    # as if it had no provider (the offer 404, no consent, no call).
+    third-party-ai:
+      provider: OpenAI
+      min-app-build: 34

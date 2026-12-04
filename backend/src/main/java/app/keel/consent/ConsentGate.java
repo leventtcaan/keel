@@ -14,15 +14,18 @@ public class ConsentGate {
 
     private final ConsentEvents events;
     private final ConsentProperties properties;
+    private final AppBuild app;
 
-    ConsentGate(ConsentEvents events, ConsentProperties properties) {
+    ConsentGate(ConsentEvents events, ConsentProperties properties, AppBuild app) {
         this.events = events;
         this.properties = properties;
+        this.app = app;
     }
 
     /**
      * Given, and to what is true now: the current text (or an earlier one it covers, ConsentProperties.covers), and for the
-     * AI the current provider and data. A revised text or a new provider closes the gate until the user agrees again.
+     * AI the current provider and data. A revised text or a new provider closes the gate until the user agrees again. Not
+     * the app's build: the withdrawal sweep asks this outside any request before it deletes (ConsentWithdrawalSweep).
      */
     public boolean granted(AccountId account, ConsentKind kind) {
         return events.latest(account, kind).filter(event -> event.action() == ConsentEvents.Action.GRANTED
@@ -40,10 +43,13 @@ public class ConsentGate {
         }
     }
 
-    /** Whether {@link #requireAi} would let the call go: asked before anything is counted for it (K-508). */
+    /**
+     * Whether {@link #requireAi} would let the call go: asked before anything is counted for it (K-508). Only for an app the AI
+     * is offered to (K-1487, ADR-277 Ek 10): from an older build, as on a server without a provider, no call goes.
+     */
     public boolean grantedAi(AccountId account, String provider, String dataType) {
         return granted(account, ConsentKind.THIRD_PARTY_AI)
-                && properties.ai().map(ai -> ai.provider().equals(provider) && ai.dataTypes().contains(dataType)).orElse(false);
+                && properties.offered(app.current()).map(ai -> ai.provider().equals(provider) && ai.dataTypes().contains(dataType)).orElse(false);
     }
 
     /** CONSENT_REQUIRED unless the consent is given now. */

@@ -8815,7 +8815,7 @@ tasks:
     module: coach
     type: feature
     size: S
-    status: doing
+    status: done
     depends_on: [K-1483, K-1486]
     why: "Levent kararı 4 Ara 2026: onay metni 3 onaylı; koç App Review'da açık ama yalnız yeni derlemeye (1.0.1 ve 1.0.2 ≤33 AI teklifini görmez); 1.0.2 derleme 34 ile gider (ADR-277 Ek 10)"
     acceptance:

@@ -3,6 +3,7 @@ package app.keel.consent;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -18,13 +19,22 @@ record ConsentProperties(Map<ConsentKind, String> versions, Map<ConsentKind, Lis
 
     /**
      * The AI provider the server sends to, and what it sends (V2, Apple 5.1.2(i)): a consent is to exactly these. Absent
-     * until the provider is chosen (K-511) — until then the AI consent cannot be given.
+     * until the provider is chosen (K-511) — until then the AI consent cannot be given. {@code minAppBuild}, when set, is the
+     * first app build the AI is offered to (K-1487, ADR-277 Ek 10): the builds before it see the server as if it had no provider.
      */
-    record ThirdPartyAi(String provider, List<String> dataTypes) {
+    record ThirdPartyAi(String provider, List<String> dataTypes, Integer minAppBuild) {
     }
 
     Optional<ThirdPartyAi> ai() {
         return Optional.ofNullable(thirdPartyAi).filter(ai -> ai.provider() != null && ai.dataTypes() != null && !ai.dataTypes().isEmpty());
+    }
+
+    /**
+     * The AI as offered to the app that asks ({@code build}, AppBuild): the server's provider and data for a build at or above the
+     * minimum, or for any request when no minimum is set; nothing for an older app, or one that does not say its build.
+     */
+    Optional<ThirdPartyAi> offered(OptionalInt build) {
+        return ai().filter(ai -> ai.minAppBuild() == null || (build.isPresent() && build.getAsInt() >= ai.minAppBuild()));
     }
 
     /** Whether a consent record is to what the app states now: the current text, and for the AI, the current provider and data. */

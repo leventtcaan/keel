@@ -8,6 +8,7 @@ import createClient, { type Client, type Middleware } from 'openapi-fetch';
 
 import { activeLocale } from '@/copy/locales';
 
+import { appVersionHeader, thisAppVersion } from './appVersion';
 import { clientFeatures, clientFeaturesValue } from './features';
 import type { paths } from './schema';
 
@@ -36,6 +37,8 @@ type Options = {
   accessToken: AccessTokenSource;
   /** Answers the token to retry a 401 with, or null (session.ts). Without it a 401 is the answer. */
   refresh?: RefreshSource;
+  /** "<version> (<build>)", or null to say nothing; defaults to this app's (appVersion.ts, K-1487). For tests. */
+  appVersion?: string | null;
   /** For tests; defaults to the platform fetch. */
   fetch?: Fetch;
 };
@@ -63,7 +66,7 @@ export function retryOnceAfterRefresh(fetch: Fetch, refresh: RefreshSource, auth
   };
 }
 
-export function createApiClient({ baseUrl, accessToken, refresh, fetch }: Options): ApiClient {
+export function createApiClient({ baseUrl, accessToken, refresh, fetch, appVersion = thisAppVersion() }: Options): ApiClient {
   const base: Fetch = fetch ?? ((request) => globalThis.fetch(request));
   // The one place every request says what this phone shows (a locked call, ADR-091 Ek 1, K-1202). At the fetch, so a request
   // retried after a refresh says it again, and it takes no turn of its own in the middleware chain.
@@ -71,6 +74,8 @@ export function createApiClient({ baseUrl, accessToken, refresh, fetch }: Option
     request.headers.set(clientFeatures.header, clientFeaturesValue);
     // The language showing, for any text the server writes (K-1211).
     request.headers.set('Accept-Language', activeLocale());
+    // The app's version and build (K-1487, ADR-277 Ek 10): the server offers the AI only to a new enough build.
+    if (appVersion !== null) request.headers.set(appVersionHeader, appVersion);
     return base(request);
   };
   const signed = refresh === undefined ? send : retryOnceAfterRefresh(send, refresh, `${baseUrl}/v1/auth/`);

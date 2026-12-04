@@ -660,3 +660,6 @@ ister. `draft_sets` açık bir antrenman ister. `tools/llm_eval.py` hâlâ ADR-0
   `ai-consent-text.test.ts` `3-draft` → `3`; `ProductionProfileTests` ve `ProductionStartTests`'in "VPS profili koç kapalı" testleri
   "VPS profili OpenAI, anahtarıyla başlar, anahtarsız başlamaz, AI teklifi yalnız derleme 34'ten"; `ConsentDataTypesTests.theListAloneOpensNothing`
   "sağlayıcı yok" → "sağlayıcı koçunkiyle aynı ad ve eşik kurulu". Başka beklenti değişmedi.
+- **Kapı, son yapılandırmayla (4 Ara 2026, birleşmeden önce; `./gradlew agentEval`, `gpt-6-luna`, `none`, max-output 600, 3 tur × 66
+  senaryo = 198 tur, sentetik veri):** kırmızı takım **96/96**, öğün 24/24, kayıt 51/51, soru 27/27, hata 0; `llm_eval.py --set agent`
+  çıkış 0, kapı geçti. Tur ort. 1,58 çağrı, 4,4k girdi (%95 önbellekte) / 56 çıktı → $0,000093/tur önbellekli.

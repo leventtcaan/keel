@@ -43,7 +43,7 @@ services:
     restart: unless-stopped
     env_file: [.env]
     environment:
-      # The VPS profile (K-907): the Apple key required, the coach off.
+      # The VPS profile (K-907): the Apple key required, the coach on OpenAI with its key (K-1487).
       SPRING_PROFILES_ACTIVE: prod
       KEEL_DB_URL: jdbc:postgresql://postgres:5432/keel
       KEEL_DB_USER: keel

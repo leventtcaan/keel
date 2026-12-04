@@ -230,7 +230,7 @@ said projections aren't available, that result stays on the phone, so signing ou
 - **Contabo** (Contabo GmbH, Germany) — our hosting provider: the server and database run on its hardware. Server
   location: {{ site.server_region }}.
 - **OpenAI** (OpenAI Ireland Limited for the European Economic Area and Switzerland; OpenAI, United States) — the AI coach's
-  language model, only with your separate AI consent, once the AI coach is switched on — see The AI coach below.
+  language model, only with your separate AI consent — see The AI coach below.
 
 Nobody else receives your data. We don't use analytics, advertising or crash-reporting services: the app's own counts and
 error reports go only to our server (see Technical records).
@@ -238,8 +238,7 @@ error reports go only to our server (see Technical records).
 ## The AI coach {#ai}
 
 Weekly calls are made by fixed rules, not by AI. The AI coach uses a language model from **OpenAI** to answer, in words, what
-you write to it, and to prepare entries you can save. **This is not active yet:** no AI provider receives any data today, and
-the AI consent can't be given. The app asks for that consent once the AI coach is switched on, and this sentence goes then.
+you write to it, and to prepare entries you can save.
 
 **What it is for.** To answer your questions about your calls, your plan, your training and your food, and to turn what you
 tell it (a meal, a weigh-in, sets, cardio, today's swap of a move, something to remember) into a card. The coach explains; it
