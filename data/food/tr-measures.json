@@ -1,5 +1,5 @@
 {
-  "source": "TÜBER 2022 (T.C. Sağlık Bakanlığı, Türkiye Beslenme Rehberi, Yayın No 1031) ve Rakıcıoğlu ve ark., Yemek ve Besin Fotoğraf Kataloğu: Ölçü ve Miktarlar (Hacettepe Üniv.), arastirma/ham/tur3-openai-turkomp-yayin-2026-11-25.md §2.3 Tablo 1-2 üzerinden aktarıldı. Her değer ayrıca kendi satırında [doğrulanmadı] etiketli: değerler araştırma notundan alındı (Antigravity çıktısı), birincil PDF henüz açılıp karşılaştırılmadı. Aralık veren hücrelerde (ör. yemek kaşığı yağ 10-12 g) orta değer yazıldı; tepeleme/silme ayrımı yok, yoğurtta tepeleme (25 g).",
+  "source": "TÜBER 2022 (T.C. Sağlık Bakanlığı, Türkiye Beslenme Rehberi, Yayın No 1031) ve Rakıcıoğlu ve ark., Yemek ve Besin Fotoğraf Kataloğu: Ölçü ve Miktarlar (Hacettepe Üniv.), arastirma/ham/tur3-openai-turkomp-yayin-2026-11-25.md §2.3 Tablo 1-2 üzerinden aktarıldı. Her değer ayrıca kendi satırında [doğrulanmadı] etiketli: değerler araştırma notundan alındı (Antigravity çıktısı), birincil PDF henüz açılıp karşılaştırılmadı. Aralık veren hücrelerde (ör. yemek kaşığı yağ 10-12 g) orta değer yazıldı; tepeleme/silme ayrımı yok, yoğurtta tepeleme (25 g). Çiğ pirinç/bulgur (Tablo 2 \"Pirinç / Bulgur (Çiğ)\": yemek kaşığında silme 15 g yazıldı, un ve şekerdeki gibi) ve kuru baklagil çiğ (\"Kuru Baklagiller (Çiğ)\") K-1495'te eklendi; Türkçe \"kuru\" kuru fasulye yemeğinin adında da geçtiği için çiğ sözcüğü sayılmaz.",
   "units": [
     {
       "id": "su-bardagi",
@@ -183,7 +183,8 @@
         "cooked",
         "pisirilmis",
         "haslanmis",
-        "pilav"
+        "pilav",
+        "pilavi"
       ],
       "grams": {
         "su-bardagi": {
@@ -252,6 +253,124 @@
         },
         "cay-kasigi": {
           "grams": 7,
+          "table": "Tablo 2",
+          "status": "[doğrulanmadı]"
+        }
+      }
+    },
+    {
+      "id": "raw-grain",
+      "first": [
+        "rice",
+        "bulgur",
+        "pirinc"
+      ],
+      "also": [
+        "raw",
+        "dry",
+        "uncooked",
+        "cig"
+      ],
+      "except": [
+        "noodles",
+        "noodle",
+        "flour",
+        "bran",
+        "cake",
+        "cakes",
+        "crackers",
+        "cracker",
+        "cereal",
+        "cereals",
+        "milk",
+        "wine",
+        "vinegar",
+        "syrup",
+        "pudding",
+        "beverage",
+        "krispies",
+        "puffed"
+      ],
+      "grams": {
+        "su-bardagi": {
+          "grams": 165,
+          "table": "Tablo 2",
+          "status": "[doğrulanmadı]"
+        },
+        "cay-bardagi": {
+          "grams": 82,
+          "table": "Tablo 2",
+          "status": "[doğrulanmadı]"
+        },
+        "yemek-kasigi": {
+          "grams": 15,
+          "table": "Tablo 2",
+          "status": "[doğrulanmadı]"
+        },
+        "tatli-kasigi": {
+          "grams": 8,
+          "table": "Tablo 2",
+          "status": "[doğrulanmadı]"
+        },
+        "cay-kasigi": {
+          "grams": 4,
+          "table": "Tablo 2",
+          "status": "[doğrulanmadı]"
+        }
+      }
+    },
+    {
+      "id": "dry-legume",
+      "first": [
+        "beans",
+        "chickpeas",
+        "lentils",
+        "peas",
+        "fasulye",
+        "nohut",
+        "mercimek"
+      ],
+      "also": [
+        "raw",
+        "dry",
+        "dried",
+        "uncooked",
+        "cig"
+      ],
+      "except": [
+        "green",
+        "snap",
+        "sprouted",
+        "flour",
+        "immature",
+        "pod",
+        "edible",
+        "frozen",
+        "canned"
+      ],
+      "grams": {
+        "su-bardagi": {
+          "grams": 170,
+          "table": "Tablo 2",
+          "status": "[doğrulanmadı]"
+        },
+        "cay-bardagi": {
+          "grams": 85,
+          "table": "Tablo 2",
+          "status": "[doğrulanmadı]"
+        },
+        "yemek-kasigi": {
+          "grams": 20,
+          "table": "Tablo 2",
+          "status": "[doğrulanmadı]"
+        },
+        "tatli-kasigi": {
+          "grams": 10,
+          "table": "Tablo 2",
+          "status": "[doğrulanmadı]"
+        },
+        "cay-kasigi": {
+          "grams": 5,
           "table": "Tablo 2",
           "status": "[doğrulanmadı]"
         }

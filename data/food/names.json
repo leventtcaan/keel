@@ -1,6 +1,6 @@
   {
  "version": "1",
- "source": "Written by the project (ADR-100 #4, K-1287): a generic food's name and the words a user types for it, per language. 'check' is a Wikidata item whose Turkish and English labels both matched (labels are CC0), or 'manual': checked by hand. Names only; no nutrient value comes from here. The USDA ids are FoodData Central SR Legacy foods; the 'tr:' ids are the home dishes of tr-dishes.json.",
+ "source": "Written by the project (ADR-100 #4, K-1287): a generic food's name and the words a user types for it, per language. 'check' is a Wikidata item whose Turkish and English labels both matched (labels are CC0), or 'manual': checked by hand. A staple eaten cooked (rice, pasta, lentils…) has its everyday word on the cooked row and the raw row is named raw/dry (K-1495, ADR-100 Ek 11). Names only; no nutrient value comes from here. The USDA ids are FoodData Central SR Legacy foods; the 'tr:' ids are the home dishes of tr-dishes.json.",
  "foods": [
   {
    "food": "fdc:169640",
@@ -211,19 +211,22 @@
   },
   {
    "food": "fdc:168877",
-   "check": "Q5090",
+   "check": "manual",
    "names": {
     "en": {
-     "name": "White rice",
+     "name": "White rice (raw)",
      "aliases": [
-      "rice",
-      "long grain rice"
+      "raw rice",
+      "raw white rice",
+      "uncooked rice",
+      "dry rice"
      ]
     },
     "tr": {
-     "name": "Pirinç",
+     "name": "Pirinç (çiğ)",
      "aliases": [
-      "beyaz pirinç"
+      "çiğ pirinç",
+      "çiğ beyaz pirinç"
      ]
     }
    }
@@ -233,31 +236,79 @@
    "check": "manual",
    "names": {
     "en": {
-     "name": "Brown rice",
-     "aliases": []
+     "name": "Brown rice (raw)",
+     "aliases": [
+      "raw brown rice",
+      "uncooked brown rice"
+     ]
     },
     "tr": {
-     "name": "Esmer pirinç",
+     "name": "Esmer pirinç (çiğ)",
      "aliases": [
-      "kepekli pirinç"
+      "çiğ esmer pirinç"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:169704",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Brown rice (cooked)",
+     "aliases": [
+      "brown rice",
+      "cooked brown rice"
+     ]
+    },
+    "tr": {
+     "name": "Esmer pirinç (pişmiş)",
+     "aliases": [
+      "esmer pirinç",
+      "kepekli pirinç",
+      "pişmiş esmer pirinç"
      ]
     }
    }
   },
   {
    "food": "fdc:170688",
-   "check": "Q250432",
+   "check": "manual",
    "names": {
     "en": {
-     "name": "Bulgur",
+     "name": "Bulgur (dry)",
      "aliases": [
-      "bulgur wheat"
+      "dry bulgur",
+      "raw bulgur"
      ]
     },
     "tr": {
-     "name": "Bulgur",
+     "name": "Bulgur (çiğ)",
      "aliases": [
+      "çiğ bulgur",
       "pilavlık bulgur"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:170287",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Bulgur (cooked)",
+     "aliases": [
+      "bulgur",
+      "bulgur wheat",
+      "cooked bulgur"
+     ]
+    },
+    "tr": {
+     "name": "Bulgur (pişmiş)",
+     "aliases": [
+      "bulgur",
+      "pişmiş bulgur",
+      "haşlanmış bulgur"
      ]
     }
    }
@@ -267,16 +318,39 @@
    "check": "manual",
    "names": {
     "en": {
-     "name": "Lentils",
+     "name": "Lentils (raw)",
      "aliases": [
-      "lentil"
+      "raw lentils",
+      "dry lentils"
      ]
     },
     "tr": {
-     "name": "Mercimek",
+     "name": "Mercimek (çiğ)",
      "aliases": [
+      "çiğ mercimek"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:172421",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Lentils (cooked)",
+     "aliases": [
+      "lentils",
+      "lentil",
+      "cooked lentils"
+     ]
+    },
+    "tr": {
+     "name": "Mercimek (haşlanmış)",
+     "aliases": [
+      "mercimek",
       "kırmızı mercimek",
-      "yeşil mercimek"
+      "yeşil mercimek",
+      "haşlanmış mercimek"
      ]
     }
    }
@@ -286,15 +360,39 @@
    "check": "manual",
    "names": {
     "en": {
-     "name": "Chickpeas",
+     "name": "Chickpeas (raw)",
      "aliases": [
-      "garbanzo beans",
-      "chickpea"
+      "raw chickpeas",
+      "dry chickpeas"
      ]
     },
     "tr": {
-     "name": "Nohut",
-     "aliases": []
+     "name": "Nohut (çiğ)",
+     "aliases": [
+      "çiğ nohut"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:173757",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Chickpeas (cooked)",
+     "aliases": [
+      "chickpeas",
+      "chickpea",
+      "garbanzo beans",
+      "cooked chickpeas"
+     ]
+    },
+    "tr": {
+     "name": "Nohut (haşlanmış)",
+     "aliases": [
+      "nohut",
+      "haşlanmış nohut"
+     ]
     }
    }
   },
@@ -303,16 +401,38 @@
    "check": "manual",
    "names": {
     "en": {
-     "name": "White beans",
+     "name": "White beans (raw)",
      "aliases": [
-      "haricot beans",
-      "navy beans"
+      "raw white beans",
+      "dry white beans"
      ]
     },
     "tr": {
-     "name": "Kuru fasulye",
+     "name": "Kuru fasulye (çiğ)",
      "aliases": [
-      "fasulye"
+      "çiğ kuru fasulye"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:175203",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "White beans (cooked)",
+     "aliases": [
+      "white beans",
+      "haricot beans",
+      "navy beans",
+      "cooked white beans"
+     ]
+    },
+    "tr": {
+     "name": "Kuru fasulye (haşlanmış)",
+     "aliases": [
+      "fasulye",
+      "haşlanmış kuru fasulye"
      ]
     }
    }
@@ -578,8 +698,7 @@
      "aliases": [
       "rolled oats",
       "porridge oats",
-      "oatmeal",
-      "porridge"
+      "oatmeal"
      ]
     },
     "tr": {
@@ -591,21 +710,66 @@
    }
   },
   {
-   "food": "fdc:169736",
-   "check": "Q178",
+   "food": "fdc:173905",
+   "check": "manual",
    "names": {
     "en": {
-     "name": "Pasta",
+     "name": "Porridge (cooked oats)",
      "aliases": [
-      "spaghetti",
-      "penne",
-      "macaroni"
+      "porridge",
+      "oat porridge",
+      "cooked oats"
      ]
     },
     "tr": {
-     "name": "Makarna",
+     "name": "Yulaf lapası (pişmiş)",
      "aliases": [
-      "spagetti"
+      "yulaf lapası",
+      "pişmiş yulaf"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:169736",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Pasta (dry)",
+     "aliases": [
+      "dry pasta",
+      "uncooked pasta"
+     ]
+    },
+    "tr": {
+     "name": "Makarna (kuru)",
+     "aliases": [
+      "kuru makarna",
+      "çiğ makarna"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:169737",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Pasta (cooked)",
+     "aliases": [
+      "pasta",
+      "spaghetti",
+      "penne",
+      "macaroni",
+      "cooked pasta"
+     ]
+    },
+    "tr": {
+     "name": "Makarna (haşlanmış)",
+     "aliases": [
+      "makarna",
+      "spagetti",
+      "haşlanmış makarna"
      ]
     }
    }
@@ -1246,12 +1410,37 @@
    "check": "manual",
    "names": {
     "en": {
-     "name": "Kidney beans",
-     "aliases": []
+     "name": "Kidney beans (raw)",
+     "aliases": [
+      "raw kidney beans",
+      "dry kidney beans"
+     ]
     },
     "tr": {
-     "name": "Kırmızı fasulye",
-     "aliases": []
+     "name": "Kırmızı fasulye (çiğ)",
+     "aliases": [
+      "çiğ kırmızı fasulye"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:173740",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Kidney beans (cooked)",
+     "aliases": [
+      "kidney beans",
+      "cooked kidney beans"
+     ]
+    },
+    "tr": {
+     "name": "Kırmızı fasulye (haşlanmış)",
+     "aliases": [
+      "kırmızı fasulye",
+      "haşlanmış kırmızı fasulye"
+     ]
     }
    }
   },
@@ -1438,26 +1627,75 @@
    "check": "manual",
    "names": {
     "en": {
-     "name": "Couscous",
-     "aliases": []
+     "name": "Couscous (dry)",
+     "aliases": [
+      "dry couscous"
+     ]
     },
     "tr": {
-     "name": "Kuskus",
-     "aliases": []
+     "name": "Kuskus (çiğ)",
+     "aliases": [
+      "çiğ kuskus"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:169700",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Couscous (cooked)",
+     "aliases": [
+      "couscous",
+      "cooked couscous"
+     ]
+    },
+    "tr": {
+     "name": "Kuskus (pişmiş)",
+     "aliases": [
+      "kuskus",
+      "pişmiş kuskus"
+     ]
     }
    }
   },
   {
    "food": "fdc:168874",
-   "check": "Q139925",
+   "check": "manual",
    "names": {
     "en": {
-     "name": "Quinoa",
-     "aliases": []
+     "name": "Quinoa (raw)",
+     "aliases": [
+      "raw quinoa",
+      "uncooked quinoa"
+     ]
     },
     "tr": {
-     "name": "Kinoa",
-     "aliases": []
+     "name": "Kinoa (çiğ)",
+     "aliases": [
+      "çiğ kinoa"
+     ]
+    }
+   }
+  },
+  {
+   "food": "fdc:168917",
+   "check": "manual",
+   "names": {
+    "en": {
+     "name": "Quinoa (cooked)",
+     "aliases": [
+      "quinoa",
+      "cooked quinoa"
+     ]
+    },
+    "tr": {
+     "name": "Kinoa (pişmiş)",
+     "aliases": [
+      "kinoa",
+      "pişmiş kinoa"
+     ]
     }
    }
   },
@@ -1537,14 +1775,22 @@
    "check": "manual",
    "names": {
     "en": {
-     "name": "Cooked white rice",
+     "name": "White rice (cooked)",
      "aliases": [
-      "boiled rice"
+      "rice",
+      "white rice",
+      "cooked rice",
+      "cooked white rice",
+      "boiled rice",
+      "long grain rice"
      ]
     },
     "tr": {
      "name": "Pirinç (pişmiş)",
      "aliases": [
+      "pirinç",
+      "beyaz pirinç",
+      "pişmiş pirinç",
       "haşlanmış pirinç"
      ]
     }

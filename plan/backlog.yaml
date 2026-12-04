@@ -8777,3 +8777,19 @@ tasks:
       - "Canlı ölçüm (sentetik veri, depodaki gerçek yiyecek adları, gerçek gpt-5-nano minimal): #1183 kümesi ×3; hazır/seçim/yok, öğün dışı kart 0, sahte kaydetme 0, token; kalan her seçim açıklanır; tablo PR'da ve ADR-277 Ek 6'da"
     tests: ["./gradlew compileTestJava", "nutrition/coach birim testleri", "tools/anayasa-denetimi.sh", "canlı ölçüm"]
     refs: ["plan/kararlar/ADR-277-ajan-koc.md"]
+  - id: K-1495
+    title: "Yemek verisi: gündelik söz pişmiş temel gıdanın (pirinç, makarna, mercimek…), çiğ hâli 'çiğ'/'raw' ile; çiğ tahıl ve baklagilin ev ölçüsü"
+    milestone: M12
+    module: nutrition
+    type: fix
+    size: S
+    status: in_progress
+    depends_on: [K-1287, K-1326]
+    why: "ADR-277 Ek 6 bulgusu: names.json'da 'Pirinç'/'White rice', 'Makarna', 'Mercimek' USDA'nın çiğ (kuru) satırlarının adı; 'pirinç' ya da '200 g pilav' yazan pişmişi kasteder, çiğe eşlemek ağırlıkça ~3 kat kalori. Çiğ pirinç ve kuru baklagilin su bardağı ölçüsü de yok (yalnız pişmişin var)"
+    acceptance:
+      - "Pişmiş satırı olan temel tahıl ve baklagilde (beyaz/esmer pirinç, bulgur, makarna, kuskus, kinoa, mercimek, nohut, kuru/kırmızı fasulye) gündelik ad ve eş adlar pişmiş USDA SR Legacy satırının; çiğ satır 'Çiğ …'/'Raw …' (makarnada 'Kuru makarna'/'Dry pasta') adıyla erişilir; kimlikler üretim tablosunda saklı adıyla doğrulandı (test: depodaki names.json)"
+      - "Koçun emin eşleşmesi (MealDraft.unambiguous) 'pirinç', 'makarna', 'mercimek', 'rice', 'pasta', 'lentils' için pişmişi seçer; 'çiğ pirinç' çiği (test)"
+      - "tr-measures.json: çiğ pirinç/bulgur ve kuru baklagil sınıfı (TÜBER 2022 + Rakıcıoğlu, Tablo 2 satırı, [doğrulanmadı] aynen); taze bezelye, taze fasulye, filiz, un bu sınıfa girmez; 'pilavı' (iyelik) pişmiş tahıl (test)"
+      - "./gradlew foodSearchEval önce/sonra (üretim, dağıtımdan sonra): hiçbir set gerilemez; yeni vakalar 'pirinç'/'makarna'/'mercimek' ilk sonuç pişmiş; sonuç ADR-100 Ek 11'da"
+    tests: ["./gradlew test --tests 'app.keel.nutrition.*' --tests 'app.keel.coach.*' (DB'siz olanlar yerelde, kalanı CI)", "tools/anayasa-denetimi.sh", "./gradlew foodSearchEval"]
+    refs: ["plan/kararlar/ADR-100-yemek-verisi-ve-arama.md", "plan/kararlar/ADR-277-ajan-koc.md"]

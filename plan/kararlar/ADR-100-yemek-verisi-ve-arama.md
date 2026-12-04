@@ -233,3 +233,27 @@ Yeni tablo `nutrition.food_name` (K-1287, göç). Önce/sonra sonuçları bu ADR
 - **Kurulum:** `release.sh` birim dosyalarını ana makineye kopyalar ve zamanlayıcıyı etkinleştirir (yedek zamanlayıcısıyla aynı yol); ilk
   sürümle kendiliğinden kurulur. Test: `tools/test_deploy.py` (zamanlayıcı, servis, sunucu kodunda OFF API çağrısı olmadığı).
 
+
+## Ek 11 · Gündelik söz pişmiş temel gıdanın; çiğ hâli "çiğ"/"raw" ile (agent, 4 Ara 2026; K-1495, teknik)
+- **Bulgu (ADR-277 Ek 6):** `names.json` "Pirinç"/"White rice", "Makarna"/"Pasta", "Mercimek"/"Lentils", "Bulgur", "Nohut", "Kuru fasulye" adlarını
+  USDA'nın çiğ (kuru) satırlarına vermişti. "pirinç" ya da "200 g pirinç" yazan pişmişi kasteder; çiğ pirinç 100 g'da ~365 kcal, pişmiş ~130 kcal
+  (ağırlıkça ~3 kat). Arama ilk sonuç olarak çiği getiriyordu ("pirinç" → Pirinç = `Rice, white, long-grain, regular, raw, enriched`).
+- **Karar 1 · Gündelik söz pişmiş satırda.** Pişmiş SR Legacy satırı olan on temel gıdada (beyaz/esmer pirinç, bulgur, makarna, kuskus, kinoa,
+  mercimek, nohut, kuru fasulye, kırmızı fasulye) görünen ad hâli söyler ("Pirinç (pişmiş)", "Makarna (haşlanmış)", "White rice (cooked)"), gündelik söz
+  ("pirinç", "makarna", "rice", "pasta", "lentils") pişmişin eş adıdır ve başka hiçbir gıdanın adı değildir. Çiğ satır "Pirinç (çiğ)", "Makarna (kuru)",
+  "Pasta (dry)" adlıdır; "çiğ pirinç", "kuru makarna", "raw rice" eş adlarıyla bulunur. "porridge" yulafın kuru satırından pişmiş yulaf lapasına geçti;
+  "yulaf", "oats", "oatmeal" kuru yulafta kalır (yulaf çoğunlukla kuru tartılır, "oatmeal" ABD'de iki anlamlı). Kimlikler üretim tablosunda saklı
+  adıyla okundu (salt okuma, 4 Ara): 168877→168878, 169703→169704, 170688→170287, 169736→169737, 169699→169700, 168874→168917, 172420→172421,
+  173756→173757, 175202→175203, 175193→173740; yulaf lapası 173905. Besin değeri USDA'nındır; dosya yalnız ad taşır.
+  - Reddedilen: çiğ satırı adlar dosyasından çıkarmak (kuru tartan ya da tarif yazan kişi bulamaz); görünen adı yalın "Pirinç" bırakmak (çiğle yan yana
+    hangisinin tabakta olduğu okunmaz).
+- **Karar 2 · Ev ölçüsü tartılan hâlin.** `tr-measures.json`'a Tablo 2'nin iki satırı eklendi: çiğ pirinç/bulgur (su bardağı 165 g, çay bardağı 82,
+  yemek kaşığı silme 15, tatlı 8, çay 4) ve çiğ kuru baklagil (170, 85, 20, 10, 5); değerler aralığın ortası, [doğrulanmadı] aynen. Sınıf saklı addan
+  okunur: çiğ sözcüğü raw/dry/dried/uncooked/çiğ; Türkçe "kuru" sayılmaz ("Kuru fasulye" yemeğin adı). Taze bezelye/fasulye, filiz, un, şehriye
+  bu sınıflara girmez. "Pirinç pilavı", "Bulgur pilavı" (iyelik eki) artık pişmiş tahıl ölçüsünü alır. Not: Ek 6 (ADR-277) "çiğ pirince su bardağı
+  sunuluyor" diyordu; saklı adla bu doğru değildi (çiğ pirincin Türk ölçüsü yoktu). Eksik olan çiğin kendi ölçüsüydü.
+- **Koç:** `MealDraft` değişmedi. "pirinç", "makarna", "mercimek" emin eşleşmede pişmişi seçer (eş ad = sözcük); ağırlıkta kayıtlı ad kuralı
+  (ADR-277 Ek 6 Karar 2) aynen, yani "200 g pirinç" yine seçim kartıdır, kartta pişmiş başta. Aynı sözcükle adlı bir ürün varsa ("Pirinç" (Ovadan))
+  iki aday aynı derecede olduğundan yine seçimdir (Ek 5 kuralı). "bir kase pilav" üç pilavdan seçimdir (Ek 6); hepsi pişmiş yemek.
+- **Değerlendirme seti:** "pirinç", "bulgur", "makarna", "mercimek", "nohut", "fasulye", "rice", "brown rice", "pasta", "lentils", "chickpeas"
+  vakalarında çiğ/kuru satır artık yanlış (sıkılaşma, gevşeme yok); üç yeni vaka çiği ister ("çiğ pirinç", "kuru makarna", "raw rice").
