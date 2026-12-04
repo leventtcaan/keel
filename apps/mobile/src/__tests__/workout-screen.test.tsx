@@ -20,6 +20,7 @@ import { createSetEdits } from '@/train/setEdits';
 import { type Move, type TrainData, ownMove } from '@/train/trainData';
 import { formatLoad } from '@/units/units';
 
+import { handOffSets } from '@/train/handedSets';
 import { haptics } from '@/train/haptics';
 import { countElements } from './support/elementCount';
 import { nodeSqlite } from './support/nodeSqlite';
@@ -514,6 +515,23 @@ test('a workout opened from a day is kept on the phone only once its first set i
   expect(workout).toEqual({ kind: 'workout', body: { clientId: expect.any(String), startedAt: expect.any(String), programDayId: 'day-a' } });
   expect(set).toMatchObject({ kind: 'set', workoutClientId: workout.kind === 'workout' ? workout.body.clientId : '' });
   expect(await toSet('Log set 2')).toBeTruthy();
+});
+
+// K-1481 (ADR-277 #3, #8): sets the person told the coach, with no workout open, open the session on that move with its rows filled in;
+// nothing is kept until the person logs a set, and the workout then starts the way it always does.
+test('sets handed from the coach fill the move under way; the first one logged starts the workout, then the set', async () => {
+  mockRecords = lastWeek();
+  mockParams = { day: 'day-a' };
+  handOffSets({ exerciseId: 'bench_press', sets: [{ loadKg: 80, reps: 8 }] });
+  await show();
+  expect(await screen.findByText('Log set 1')).toBeTruthy();
+  expect(screen.getByLabelText('Weight (kg)').props.value).toBe('80');
+  expect(screen.getByLabelText('Reps').props.value).toBe('8');
+  expect(mockRecord).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByText('Log set 1'));
+  const [workout, set] = mockRecord.mock.calls.map(([o]) => o);
+  expect(workout).toEqual({ kind: 'workout', body: { clientId: expect.any(String), startedAt: expect.any(String), programDayId: 'day-a' } });
+  expect(set).toMatchObject({ kind: 'set', body: { exerciseId: 'bench_press', loadKg: 80, reps: 8 } });
 });
 
 test('finishing before any set closes the screen and sends nothing: an empty workout is no session', async () => {

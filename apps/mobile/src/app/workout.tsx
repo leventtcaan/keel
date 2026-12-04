@@ -26,6 +26,7 @@ import { useReduceMotion } from '@/theme/useReduceMotion';
 import { EditSet } from '@/train/EditSet';
 import { EndSheet } from '@/train/EndSheet';
 import { FinishForm } from '@/train/FinishForm';
+import { handedRow, takeHandedSets } from '@/train/handedSets';
 import { FormCheck } from '@/train/FormCheck';
 import { haptics } from '@/train/haptics';
 import { GoalLine } from '@/train/GoalLine';
@@ -142,7 +143,9 @@ function Session() {
   const [data, setData] = useState<TrainData | null>(null);
   const [own, setOwn] = useState<Move[]>([]);
   const [records, setRecords] = useState<LocalRecord[] | null>(null);
-  const [picked, setPicked] = useState<string | null>(null);
+  // Sets the person told the coach they lifted (K-1481): the session opens on that move, its rows filled in from them.
+  const [handed] = useState(takeHandedSets);
+  const [picked, setPicked] = useState<string | null>(handed?.exerciseId ?? null);
   const [rest, setRest] = useState<number | null>(null);
   // The move the set that started the rest was of (K-1207): the rest screen names the next move only where it is another one.
   const [restMove, setRestMove] = useState<string | null>(null);
@@ -514,14 +517,17 @@ function Session() {
   // new row starts from its own suggestion, and a problem said about one row is gone at the next.
   const rowKey = `${moveId ?? ''}-${plan?.current ?? 'done'}`;
   const [typed, setTyped] = useState<({ row: string } & Entry) | null>(null);
+  // A row of the move the coach was told of starts from what the person said (K-1481); any other from its suggestion.
+  const told = handed !== null && row !== null && plan !== null && moveId === handed.exerciseId ? handedRow(handed, plan.current ?? 0) : undefined;
+  const fromRow = told === undefined ? row?.suggested : { loadKg: told.loadKg, reps: told.reps };
   const entry =
     typed !== null && typed.row === rowKey
       ? typed
       : {
           row: rowKey,
-          load: row === null || row.suggested.loadKg === null ? '' : loadText(row.suggested.loadKg, units),
-          loadKg: row?.suggested.loadKg ?? null,
-          reps: row === null || row.suggested.reps === null ? '' : String(row.suggested.reps),
+          load: fromRow === undefined || fromRow.loadKg === null ? '' : loadText(fromRow.loadKg, units),
+          loadKg: fromRow?.loadKg ?? null,
+          reps: fromRow === undefined || fromRow.reps === null ? '' : String(fromRow.reps),
           // None picked for the person (9b; ADR-094 Ek 2 #1): reps left is theirs to say, set by set; left alone, none is sent.
           rir: null,
           note: null,

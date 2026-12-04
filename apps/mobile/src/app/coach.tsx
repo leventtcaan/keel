@@ -12,6 +12,7 @@ import { ScreenTitle } from '@/components/ScreenTitle';
 import { MEAL_CHIP, ask, chipAnswer, isChip, loadHistory, modelOn, readMeal, readyQuestions, remember, type Remembered, type Said } from '@/coach/conversation';
 import { t } from '@/copy';
 import { MealCard, MealDraftCard, MealPickCard, WalkCard, type WalkToday } from '@/coach/ActionCards';
+import { EntryCard } from '@/coach/EntryCards';
 import { weeklyNote } from '@/coach/note';
 import { useCoachOffered } from '@/coach/useCoachOffered';
 import { amountLine } from '@/food/amountText';
@@ -150,16 +151,18 @@ export default function CoachScreen() {
     startMeal();
   }, [today, typing, chip, startMeal]);
 
+  // Today's session, by its program day, once the day is read: the way to it from a chip and from sets the coach drafted.
+  const planned = today !== null && today.program.state === 'ready' ? programToday(today.program.value, day) : null;
+  const session = planned?.kind === 'session' ? planned.day.id : undefined;
+
   const answerChip = useCallback(
     (key: string) => {
       if (today === null) return;
-      const planned = today.program.state === 'ready' ? programToday(today.program.value, day) : null;
-      const session = planned?.kind === 'session' ? planned.day.id : undefined;
       const answer: Message = { from: 'coach', said: chipAnswer(key, today.decision, weekdayDate, session), standard: false };
       setMessages((said) => [...said, { from: 'user', text: t(key) }, answer]);
       announce(spokenOf(answer));
     },
-    [today, day, setMessages],
+    [today, session, setMessages],
   );
 
   // A chip a link opened the coach with is answered once the day is read — only one of the day's own (the meal in words: below).
@@ -258,6 +261,7 @@ export default function CoachScreen() {
                 kept={remembered[message.id]}
                 onRemember={() => void keep(message.id, 'text' in message && message.from === 'user' ? message.text : '')}
                 onRetry={(words, to) => void send(words, to, true)}
+                session={session}
               />
             ))}
             {waiting && <Text style={[styles.small, { color: color.muted }]}>{t('coach.thinking')}</Text>}
@@ -334,11 +338,14 @@ function Bubble({
   kept,
   onRemember,
   onRetry,
+  session,
 }: {
   message: Message;
   kept: Remembered | undefined;
   onRemember: () => void;
   onRetry: (text: string, to: Mode) => void;
+  /** Today's session, by its program day: where sets the coach drafted are logged when no workout is open (K-1481). */
+  session?: string;
 }) {
   const { color } = useTheme();
   if (message.from === 'user') {
@@ -393,6 +400,8 @@ function Bubble({
       {said.drafts?.map((draft) => <MealDraftCard key={draft.id} draft={draft} />)}
       {/* The meals it found but could not make sure of: picked and their amount chosen on the meal screen (K-1484). */}
       {said.picks?.map((pick) => <MealPickCard key={pick.id} draft={pick} />)}
+      {/* A weigh-in, sets, cardio, today's swap or something to remember: saved on the app's own form's way, or opened there (K-1481). */}
+      {said.entries?.map((entry) => <EntryCard key={entry.id} draft={entry} session={session} />)}
     </View>
   );
 }

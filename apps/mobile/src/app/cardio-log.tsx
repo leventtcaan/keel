@@ -16,7 +16,7 @@ import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { useReadOnFocus } from '@/today/useReadOnFocus';
 import { CardioChoices, type CardioPick } from '@/train/CardioChoices';
-import { cardioOff, startingKind } from '@/train/cardioKinds';
+import { CARDIO_KINDS, type CardioKind, cardioOff, startingKind } from '@/train/cardioKinds';
 import { recordCardio } from '@/train/cardioLog';
 import { putCardio } from '@/train/changes';
 import { workoutParams as P } from '@/train/params';
@@ -30,13 +30,13 @@ const SAID = { conflict: 'cardio.offFailed', offline: 'cardio.offOffline', faile
  * chosen), how long (the plan's minutes, or cardio_minutes_start on a day with none) and the talk test; one Save keeps it
  * through the one place a cardio record is made (`recordCardio`), and the tabs read again as it closes. "Turn off cardio"
  * sends the user's own plan with no session (ADR-074 #4), asked once first; Settings › Cardio turns it back on.
- * Route: `/cardio-log?day=<date>&minutes=<n>&place=<AFTER_LIFT|OFF_DAY_LOW_INTENSITY|>`.
+ * Route: `/cardio-log?day=<date>&minutes=<n>&place=<AFTER_LIFT|OFF_DAY_LOW_INTENSITY|>&kind=<CardioKind>` (kind: the coach's card, K-1481).
  */
 export default function CardioLogScreen() {
   const { api, queue, training, report, workoutRecords } = useAppServices();
   useChangesOnClose();
   const { color } = useTheme();
-  const params = useLocalSearchParams<{ day?: string; minutes?: string; place?: string }>();
+  const params = useLocalSearchParams<{ day?: string; minutes?: string; place?: string; kind?: string }>();
   const day = params.day ?? '';
   const startMinutes = Number(params.minutes) > 0 ? Number(params.minutes) : P.cardioMinutesStart;
   const { data } = useReadOnFocus(
@@ -48,7 +48,10 @@ export default function CardioLogScreen() {
   const program = data?.program ?? null;
   const records = data?.records;
   // The kind apart from the rest: a minutes or talk test changed before the program is read must not fix the kind as none.
-  const [kindPicked, setKindPicked] = useState<{ kind: CardioPick['kind'] } | null>(null);
+  // The kind the person told the coach (K-1481, Edit on its card) is the one picked.
+  const [kindPicked, setKindPicked] = useState<{ kind: CardioPick['kind'] } | null>(() =>
+    CARDIO_KINDS.some((kind) => kind === params.kind) ? { kind: params.kind as CardioKind } : null,
+  );
   const [edited, setEdited] = useState<Omit<CardioPick, 'kind'> | null>(null);
   const pick: CardioPick = {
     kind: kindPicked === null ? startingKind(program, records ?? []) : kindPicked.kind,
