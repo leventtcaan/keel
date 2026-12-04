@@ -4853,6 +4853,8 @@
       "health": "Doktorunun söylediği önce gelir. Koç antrenman ve beslenmeden konuşur, tıbbi bakımdan değil; o yüzden planını doktorunla paylaş.",
       "why": "İşte sebebi.",
       "log": "Kaydetmek haftanın verisini eksiksiz tutar.",
+      "swap": "Yalnız bugün için bir değişim: programın olduğu gibi kalır.",
+      "remember": "Aşağıdan kaydedersen koç sana cevap verirken bunu göz önünde tutar.",
       "off_topic": "Yalnızca kararın ve planın hakkında konuşabilirim."
     },
     "call": {

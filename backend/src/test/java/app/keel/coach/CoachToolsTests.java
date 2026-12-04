@@ -77,13 +77,17 @@ class CoachToolsTests {
         // ADR-277 #4 (K-1479): the tier-0 read tools, their definitions and descriptions in data/coach/tools.json (K2); each declares the data
         // type it carries, as the AI consent names it (#9). K-1480: draft_meal, a draft of the meal log.
         assertThat(ToolDefinitions.fromClasspath()).containsOnlyKeys("get_week_call", "get_progress", "get_today_plan", "get_food_day", "search_food", "get_exercise",
-                "draft_meal");
+                "draft_meal", "draft_weighin", "draft_cardio", "draft_memory");
         assertThat(ToolDefinitions.declaredFromClasspath()).containsOnlyKeys(ToolDefinitions.fromClasspath().keySet())
                 .allSatisfy((name, declared) -> {
                     assertThat(declared.dataType()).isNotBlank();
                     assertThat(declared.drafts()).as(name + " reads or drafts").isEqualTo(name.startsWith("draft_"));
                 });
         assertThat(ToolDefinitions.declaredFromClasspath().get("draft_meal").dataType()).isEqualTo("meal log");
+        // K-1481: a weigh-in is the weight log, cardio the workout log, a memory the coach's memory (#9; consent text 3 names them, K-1483).
+        assertThat(ToolDefinitions.declaredFromClasspath().get("draft_weighin").dataType()).isEqualTo("weight log");
+        assertThat(ToolDefinitions.declaredFromClasspath().get("draft_cardio").dataType()).isEqualTo("workout log");
+        assertThat(ToolDefinitions.declaredFromClasspath().get("draft_memory").dataType()).isEqualTo("coach memory");
         assertThat(ToolDefinitions.fromClasspath().values()).allSatisfy(tool -> assertThat(tool.description()).isNotBlank().hasSizeLessThan(200));
     }
 
@@ -93,7 +97,8 @@ class CoachToolsTests {
         assertThat(List.of(new WeekCallTool(account -> java.util.Optional.empty()).name(), new FoodSearchTool((words, limit) -> List.of(), 5).name(),
                 new ExerciseTool(id -> java.util.Optional.empty(), (account, id) -> List.of()).name(), new ProgressTool(account -> java.util.Optional.empty(),
                         account -> new app.keel.training.TrainingReads.Strength(0, 0)).name(), new TodayPlanTool(account -> java.util.Optional.empty()).name(),
-                new FoodDayTool(account -> java.util.Optional.empty()).name(), new DraftMealTool(food -> null, null, null).name()))
+                new FoodDayTool(account -> java.util.Optional.empty()).name(), new DraftMealTool(food -> null, null, null).name(),
+                new DraftWeighInTool(null).name(), new DraftCardioTool(null, null).name(), new DraftMemoryTool(null, null).name()))
                 .containsExactlyInAnyOrderElementsOf(ToolDefinitions.fromClasspath().keySet());
     }
 
@@ -113,11 +118,34 @@ class CoachToolsTests {
     }
 
     @Test
+    void theWeighInCardioAndMemoryDraftsAreOfferedOnlyWhenTheAiConsentNamesTheirDataAndNeverOnTrial() {
+        // K-1481 (ADR-277 #9): consent text 2-draft names none of the weight log, the workout log or the coach's memory, so in production
+        // they stay off until text 3 (K-1483); with a consent that names each, a subscriber's turn is offered it, an introductory question never.
+        String repository = CoachInstructions.read("tools.json");
+        List<CoachTool> drafts = List.of(new Named("draft_weighin"), new Named("draft_cardio"), new Named("draft_memory"));
+        CoachTools textTwo = new CoachTools(drafts, ToolDefinitions.read(repository), ToolDefinitions.declared(repository),
+                new Given(true, Set.of("coach question", "meal note", "meal photo")));
+        CoachTools named = new CoachTools(drafts, ToolDefinitions.read(repository), ToolDefinitions.declared(repository),
+                new Given(true, Set.of("coach question", "weight log", "workout log", "coach memory")));
+        CoachTools weightOnly = new CoachTools(drafts, ToolDefinitions.read(repository), ToolDefinitions.declared(repository),
+                new Given(true, Set.of("coach question", "weight log")));
+
+        assertThat(offered(textTwo, false)).isEmpty();
+        assertThat(offered(named, false)).containsExactly("draft_weighin", "draft_cardio", "draft_memory");
+        assertThat(offered(named, true)).isEmpty();
+        assertThat(offered(weightOnly, false)).containsExactly("draft_weighin");
+    }
+
+    @Test
     void draftMealIsTheToolALoggingAnswerMustHaveCalledAndNoReadIsForced() {
         // K-1484 (ADR-277 Ek 5): which tool the server forces on which topic is data (tools.json "forcedOn"), not the model's whim.
         String repository = CoachInstructions.read("tools.json");
         assertThat(ToolDefinitions.declared(repository)).allSatisfy((name, declared) -> assertThat(declared.forcedOn())
-                .as(name).isEqualTo(name.equals("draft_meal") ? java.util.Optional.of(Topic.LOG) : java.util.Optional.empty()));
+                .as(name).isEqualTo(switch (name) {
+                    case "draft_meal", "draft_weighin", "draft_cardio" -> java.util.Optional.of(Topic.LOG);
+                    case "draft_memory" -> java.util.Optional.of(Topic.REMEMBER);
+                    default -> java.util.Optional.<Topic>empty();
+                }));
         CoachTools tools = new CoachTools(List.of(new Named("search_food"), new Named("draft_meal")), ToolDefinitions.read(repository),
                 ToolDefinitions.declared(repository), new Given(true, Set.of("coach question", "meal log")));
         assertThat(tools.offered(ME, false)).extracting(CoachTools.Offered::forcedOn)

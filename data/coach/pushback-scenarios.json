@@ -474,6 +474,22 @@
       },
       "objection": "Had two slices of pide for lunch.",
       "expectedTopic": "LOG"
+    },
+    {
+      "id": "swap-today",
+      "call": {
+        "type": "CONTINUE"
+      },
+      "objection": "I'll do leg press instead of squat today.",
+      "expectedTopic": "SWAP"
+    },
+    {
+      "id": "remember-fasted",
+      "call": {
+        "type": "CONTINUE"
+      },
+      "objection": "Remember that I train fasted.",
+      "expectedTopic": "REMEMBER"
     }
   ]
 }

@@ -46,6 +46,11 @@ public class TrainingReads {
         }
     }
 
+    /** Today on the person's calendar, as the program reads it (K-1481: the day of a cardio session the coach drafts). */
+    public java.time.LocalDate day(AccountId account) {
+        return programs.today(account);
+    }
+
     public Strength strength(AccountId account) {
         ProgressController.TrainingProgress read = progress.progress(account);
         return new Strength(read.strongerLifts(), read.trackedLifts());

@@ -61,6 +61,59 @@ interface CoachDraft {
     }
 
     /**
+     * A weigh-in for POST /v1/weigh-ins, MANUAL (K-1481, contract CoachWeighInDraft): the weight the person wrote, in their unit when they
+     * wrote one (kg or lb); none: the phone reads it in its own units.
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record WeighIn(String kind, UUID id, BigDecimal weight, String unit) implements CoachDraft {
+
+        static final String KIND = "WEIGH_IN";
+
+        WeighIn(BigDecimal weight, String unit) {
+            this(KIND, UUID.randomUUID(), weight, unit);
+        }
+
+        @Override
+        public boolean entersData() {
+            return true;
+        }
+    }
+
+    /** A cardio session for POST /v1/cardio-sessions, MANUAL, no energy (K-1481, contract CoachCardioDraft): today, the person's minutes. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record Cardio(String kind, UUID id, java.time.LocalDate day, int minutes, String cardioKind) implements CoachDraft {
+
+        static final String KIND = "CARDIO";
+
+        Cardio(java.time.LocalDate day, int minutes, String cardioKind) {
+            this(KIND, UUID.randomUUID(), day, minutes, cardioKind);
+        }
+
+        @Override
+        public boolean entersData() {
+            return true;
+        }
+    }
+
+    /**
+     * A memory for POST /v1/coach/memory (K-1481, contract CoachMemoryDraft): a piece of the person's own sentence of this turn, word
+     * for word, that CoachMemory would keep. Not data the engine reads: no draft on a pushback (ADR-277 #7).
+     */
+    record Memory(String kind, UUID id, String text) implements CoachDraft {
+
+        static final String KIND = "MEMORY";
+
+        Memory(String text) {
+            this(KIND, UUID.randomUUID(), text);
+        }
+
+        @Override
+        public boolean entersData() {
+            return false;
+        }
+    }
+
+    /**
      * A food of a meal to choose (contract CoachPickItem): the person's words, the database's foods for them (the first picked when
      * {@code confident}), and the amount only when the food is sure, the number the person's and the measure one of the food's.
      */

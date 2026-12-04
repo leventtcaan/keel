@@ -472,7 +472,7 @@ class ProgramController {
     }
 
     /** Today on the user's calendar. */
-    private LocalDate today(AccountId account) {
+    LocalDate today(AccountId account) {
         return LocalDate.now(clock.withZone(zone(account)));
     }
 

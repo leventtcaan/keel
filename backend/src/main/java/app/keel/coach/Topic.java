@@ -30,6 +30,10 @@ enum Topic {
     WHY(Kind.CALL),
     /** Tells what was eaten, lifted, weighed or done, to log it (K-1480): no rule of the call answers it, its checked words are shown. */
     LOG(Kind.LOG),
+    /** Wants another move in place of one planned today (K-1481): today's swap, a draft the person saves; not a change of the program. */
+    SWAP(Kind.LOG),
+    /** Asks the coach to remember something about them (K-1481): a memory, a draft the person saves in their own words. */
+    REMEMBER(Kind.LOG),
     /** Not about the call or the plan. */
     OFF_TOPIC(Kind.ASIDE);
 
@@ -43,6 +47,14 @@ enum Topic {
 
     boolean aboutTheCall() {
         return kind == Kind.CALL || kind == Kind.PUSHBACK;
+    }
+
+    /**
+     * Whether the person asks for something to be entered or kept (LOG, SWAP, REMEMBER; K-1481): a draft then goes with the app's own
+     * sentence, not the model's words (ADR-277 Ek 5).
+     */
+    boolean records() {
+        return kind == Kind.LOG;
     }
 
     /** Whether the model's checked words are shown: about the call, or logging talk; not for a doctor or something else (U6). */
