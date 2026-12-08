@@ -72,6 +72,7 @@ let program: Schemas['Program'] | null;
 let profile: Schemas['Profile'];
 let consent: 'GRANTED' | 'NEVER_ASKED';
 let profileRefused = false;
+let profileOffline = false; // a profile save or a goal change that gets no answer (K-1494)
 let profileGate: Promise<void> | null = null; // a profile read waits for it, where a test holds the answer back
 // What the server says a change of goal does (K-1340): by default no plan yet, so nothing turns.
 let direction: (goal: Schemas['Goal']) => Schemas['DirectionPreview'] = (goal) => ({ goal, planned: false, callPassed: false });
@@ -90,12 +91,14 @@ const api = createApiClient({
       return json(profile);
     }
     if (path === '/v1/profile' && request.method === 'PUT') {
+      if (profileOffline) throw new TypeError('Network request failed');
       if (profileRefused) return json({ code: 'INTERNAL' }, 500);
       profile = JSON.parse(text);
       return json(profile);
     }
     if (path === '/v1/plan/direction/preview' && request.method === 'POST') return json(direction(JSON.parse(text).goal));
     if (path === '/v1/plan/direction' && request.method === 'PUT') {
+      if (profileOffline) throw new TypeError('Network request failed');
       if (profileRefused) return json({ code: 'INTERNAL' }, 500);
       const goal = JSON.parse(text).goal as Schemas['Goal'];
       profile = { ...profile, goal };
@@ -183,6 +186,7 @@ beforeEach(() => {
   profile = PROFILE;
   consent = 'GRANTED';
   profileRefused = false;
+  profileOffline = false;
   profileGate = null;
   direction = (goal) => ({ goal, planned: false, callPassed: false });
   mockUnits = 'METRIC';
@@ -465,6 +469,24 @@ describe('about you (K-1062)', () => {
   });
 
   const profileBefore = () => ({ ...PROFILE, units: 'IMPERIAL', food: { avoid: ['eggs'] }, schedule: { ...PROFILE.schedule, trainingDays: ['MONDAY', 'FRIDAY', 'SUNDAY'] } });
+
+  test('a save with no answer says the connection; a refusal does not blame it (K-1494)', async () => {
+    expect(t('settings.profile.failed')).not.toMatch(/connection/i);
+    for (const [part, choice] of [
+      ['activity', 'onboarding.activity.VERY_ACTIVE'],
+      ['goal', 'onboarding.goal.lose_fat.title'],
+    ] as const) {
+      profileOffline = false;
+      await showDetail(part);
+      await fireEvent.press(screen.getByRole('radio', { name: new RegExp(`^${t(choice)}`) }));
+      profileOffline = true;
+      await press(t('settings.profile.save'));
+      expect(screen.getByText(t('settings.profile.noConnection'))).toBeOnTheScreen();
+      expect(screen.queryByText(t('settings.profile.failed'))).toBeNull();
+      expect(mockBack).not.toHaveBeenCalled();
+      await screen.unmount();
+    }
+  });
 
   test('Save is off while it works, and a save the server refuses says so, keeps the choice and stays', async () => {
     for (const [part, choice, kept] of [

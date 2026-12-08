@@ -27,6 +27,9 @@ import { useAction } from './useAction';
 
 type Schemas = components['schemas'];
 
+/** A save with no answer is the connection's; any other failure is not, and is not worded as one (K-1494). */
+const SAVE_WORDS = { NoConnection: 'settings.profile.noConnection' };
+
 /**
  * The pages behind Settings › About you (K-1062): the goal, the check-in day, the height, the day's activity, the year of
  * birth and the sex (ADR-150 #3: onboarding asks it for the energy math, so it can be put right here). Each is buttons: the choice (or a wheel) is made, then one Save writes it (profileEdit.ts: the profile read now, this
@@ -63,7 +66,7 @@ function useProfilePage() {
         await edit(change);
         router.back();
       },
-      {},
+      SAVE_WORDS,
       'settings.profile.failed',
     );
   return { profile, unread, busy, problem, save, readAgain };
@@ -136,10 +139,10 @@ export function GoalEditor() {
         if (turns(preview)) setReview(preview);
         else await write(picked);
       },
-      {},
+      SAVE_WORDS,
       'settings.profile.failed',
     );
-  const confirm = () => picked !== undefined && void run(() => write(picked), {}, 'settings.profile.failed');
+  const confirm = () => picked !== undefined && void run(() => write(picked), SAVE_WORDS, 'settings.profile.failed');
 
   if (review?.phase !== undefined) {
     const { before, after } = review.phase;
