@@ -8843,3 +8843,109 @@ tasks:
       - "Üretimde salt okunur bir koşu JSON'u depo dışına yazar"
     tests: ["python3 -m unittest tools/test_olcum_raporu.py", "ProductReportTests (CI)", "tools/anayasa-denetimi.sh"]
     refs: ["plan/kararlar/ADR-230-birinci-taraf-olcum-ve-geri-bildirim.md", "plan/kararlar/ADR-081-oncu-gostergeler.md"]
+  - id: K-1490
+    title: "Tartı: uygulamanın en düşük vücut ağırlığının altı kaydedilmez (8.7 kg yazım hatası)"
+    milestone: M12
+    module: weighIn
+    type: fix
+    size: S
+    status: todo
+    depends_on: []
+    why: "Tur 5 Ara O68: 86.8 kg'dan sonra 8.7 kg kabul edildi; onboarding çarkı 30 kg'dan başlıyor (weight_wheel.min_kg), tartı ekranı > 0 kabul ediyor. Ani değişim onayı ayrı ürün kararı (B)"
+    acceptance:
+      - "Tartı ekranı, tartı düzeltmesi, koçun tartı taslağı ve Apple Health aktarımı weight_wheel.min_kg altını kaydetmez; ekran weighIn.invalid der (jest)"
+      - "Eşik kodda değil, parametre dosyasından; not bu kullanımı yazar (K2)"
+    tests: ["npm run check", "simülatör"]
+    refs: ["data/parameters/onboarding.json"]
+  - id: K-1491
+    title: "Koçun ya da fotoğrafın öğünü: hangi öğüne yazılacağı gösterilir ve seçilir (hep kahvaltıya yazılıyordu)"
+    milestone: M12
+    module: food
+    type: fix
+    size: S
+    status: todo
+    depends_on: []
+    why: "Tur 5 Ara O41: onay ekranında öğün yok; MealItems yeni öğünü sabit BREAKFAST ile kaydediyor"
+    acceptance:
+      - "Yeni öğünün onay ekranının başlığı MealPicker: saate göre öğün (defaultSlot), seçilebilir; kayıt seçilen öğüne (jest)"
+      - "Düzeltme (?edit) yolu değişmez (jest)"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md"]
+  - id: K-1492
+    title: "Öğün ekranı: kalbe basılan yiyecek bu ziyarette yerinde kalır (liste parmağın altında kaymaz)"
+    milestone: M12
+    module: food
+    type: fix
+    size: S
+    status: todo
+    depends_on: []
+    why: "Tur 5 Ara O65: favoriye alınan satır hemen Favorites'e taşındı, liste kaydı ve sonraki + başka yiyeceği kaydetti"
+    acceptance:
+      - "Bu ziyarette kalbi açılan ya da kapanan yiyecek bulunduğu bölümde ve sırada kalır; kalp durumu hemen değişir; ekran yeniden açılınca bölümler yeni favorilere göre (jest)"
+    tests: ["npm run check", "simülatör"]
+    refs: []
+  - id: K-1493
+    title: "Silinen antrenmanın saati durur (sıfırdan yeniden saymıyor)"
+    milestone: M12
+    module: train
+    type: fix
+    size: S
+    status: todo
+    depends_on: []
+    why: "Tur 5 Ara O59: silindikten sonra başlık saati ekranın açıldığı andan yeniden saymaya başladı"
+    acceptance:
+      - "Silinmiş antrenman ekranında (Undo beklerken) başlıkta saat yok; Undo ile geri gelince saat antrenmanın başından (jest)"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-075-antrenman-oturumu.md"]
+  - id: K-1494
+    title: "Ayarlar: sunucu hatası bağlantı sorunu diye söylenmez (profil, hedef, birimler)"
+    milestone: M12
+    module: settings
+    type: fix
+    size: S
+    status: todo
+    depends_on: []
+    why: "Tur 5 Ara O83: hedef değişiminde sunucu hatası 'Check your connection' dedi; useAction bağlantıyı yalnız NoConnection için söyler, çağıranlar her hatayı bağlantı cümlesine bağlamış"
+    acceptance:
+      - "Profil sayfaları ve hedef değişimi: NoConnection bağlantı cümlesi, diğer hata settings.serverError (jest)"
+    tests: ["npm run check", "simülatör"]
+    refs: []
+  - id: K-1496
+    title: "Kilitli kararın altındaki satır tartı sayacıyla çelişmez"
+    milestone: M12
+    module: today
+    type: fix
+    size: S
+    status: todo
+    depends_on: []
+    why: "Tur 5 Ara O14: aynı hafta önce '3 more before Thursday's call', kilitli kahramanda 'Everything Thursday's call reads is in.'; readinessLine 'is in'i yalnız sayaç dolunca söyler, kilitli dal sayacı geçirmiyor"
+    acceptance:
+      - "Kilitli kahraman haftanın tartı bloğunu taşır; hazır ama blok eksikse 'needs more weigh-ins' satırı, doluysa 'is in' (jest)"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-252-hafta-ortasi-okuma.md", "plan/kararlar/ADR-089-ilk-haftalar-tarti-sayaci.md"]
+  - id: K-1497
+    title: "Türkçe: Bu hafta'nın yemek düğmesi 'Kaydet' değil 'Ekle'"
+    milestone: M12
+    module: copy
+    type: fix
+    size: S
+    status: todo
+    depends_on: []
+    why: "Tur 5 Ara O89: düğme öğün ekranını açıyor, kaydedecek bir şey yok; aynı eylem Beslenme'de 'Öğün ekle'"
+    acceptance:
+      - "thisWeek.food.log TR 'Ekle'; copy-tr ve kelime bütçesi testleri yeşil"
+    tests: ["npm run check", "simülatör"]
+    refs: []
+  - id: K-1498
+    title: "Hareket geçmişi: sunucu hatası çevrimdışı diye söylenmez"
+    milestone: M12
+    module: train
+    type: fix
+    size: S
+    status: todo
+    depends_on: []
+    why: "Tur 5 Ara O56: sunucu okuması başarısız olunca ekran 'The rest shows when you're online' diyor; load NoConnection ile ServerError'ı ayırıyor"
+    acceptance:
+      - "Bağlantı yokken eski cümle; sunucu hatasında ayrı cümle (EN + TR) (jest)"
+    tests: ["npm run check", "simülatör"]
+    refs: []
