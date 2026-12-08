@@ -24,6 +24,10 @@ public enum ParameterKey {
     PHOTO_INTERVAL_WEEKS(ParameterDomain.MEASUREMENT, Unit.WEEKS),
 
     PROTEIN_G_PER_KG(ParameterDomain.NUTRITION, Unit.G_PER_KG_BODYWEIGHT),
+    // The recap's food anchor (ADR-278 #3): shown, never read by a call.
+    RECAP_ANCHOR_LOOKBACK_DAYS(ParameterDomain.NUTRITION, Unit.DAYS),
+    RECAP_ANCHOR_MIN_MEALS(ParameterDomain.NUTRITION, Unit.MEALS),
+    RECAP_ANCHOR_MIN_DAYS(ParameterDomain.NUTRITION, Unit.DAYS),
     AMOUNT_ERROR_ESTIMATED_RATIO(ParameterDomain.NUTRITION, Unit.RATIO),
     AMOUNT_ERROR_MEASURED_RATIO(ParameterDomain.NUTRITION, Unit.RATIO),
     AMOUNT_ERROR_WEIGHED_RATIO(ParameterDomain.NUTRITION, Unit.RATIO),
