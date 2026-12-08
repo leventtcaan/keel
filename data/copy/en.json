@@ -177,6 +177,81 @@
     }
   },
   "return": {
+    "recap": {
+      "title": "How did the days go?",
+      "away": {
+        "one": "{days} day without a log. Add a little context, or start from today?",
+        "other": "{days} days without a log. Add a little context, or start from today?"
+      },
+      "why": "About a minute. Every question can be skipped, and nothing counts against you.",
+      "add": "Add context",
+      "today": "Start from today",
+      "next": "Next",
+      "done": "Done",
+      "notSure": "Not sure",
+      "block": {
+        "WEEKDAYS": "Weekdays",
+        "WEEKEND": "Weekend",
+        "LAST_WEEK": "The last week",
+        "BEFORE": "The week before"
+      },
+      "food": {
+        "title": "Eating",
+        "anchor": "Compared with a day you logged, {date}:",
+        "plain": "Compared with how you usually eat.",
+        "meal": "{slot}: {items}",
+        "join": ", ",
+        "why": "Helps read your next weigh-ins. It is not logged as food.",
+        "choice": {
+          "SAME": "About the same",
+          "LESS": "Ate less",
+          "MORE": "Ate more",
+          "VARIED": "Varied",
+          "NOT_SURE": "Not sure"
+        }
+      },
+      "steps": {
+        "title": "Walking",
+        "why": "Steps for these days are not in the app.",
+        "choice": {
+          "USUAL": "Usual",
+          "LESS": "Less",
+          "MORE": "More",
+          "NOT_SURE": "Not sure"
+        }
+      },
+      "training": {
+        "title": "Training",
+        "plan": {
+          "one": "Your plan: {count} session a week. How many did you do?",
+          "other": "Your plan: {count} sessions a week. How many did you do?"
+        },
+        "why": "So the next check-in does not ask again."
+      },
+      "usual": {
+        "title": "Did those days look like your usual plan?",
+        "hint": "For example travel, feeling unwell or a busy stretch.",
+        "why": "If not, those days are set aside and nothing counts against you.",
+        "choice": {
+          "YES": "Yes",
+          "PARTLY": "Partly",
+          "NO": "No"
+        }
+      },
+      "weighIn": {
+        "title": "Weigh in today?",
+        "why": "One weigh-in gives the next call a fresh start.",
+        "yes": "Weigh in after this",
+        "no": "Skip"
+      },
+      "card": {
+        "title": "Welcome back",
+        "away": {
+          "one": "{days} day without a log. Add a little context, or start from today?",
+          "other": "{days} days without a log. Add a little context, or start from today?"
+        }
+      }
+    },
     "title": "Welcome back",
     "away": {
       "one": "{days} day away. Plan, logs and goals kept.",

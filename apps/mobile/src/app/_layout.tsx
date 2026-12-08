@@ -89,6 +89,8 @@ function AppStack() {
         <Stack.Screen name="state" options={pushed} />
         {/* Coming back after a gap (K-981): over the tabs, answered rather than swiped away. */}
         <Stack.Screen name="return" options={{ gestureEnabled: false }} />
+        {/* The recap from This week's short-gap card (K-1502, ADR-278 #1): a swipe leaves it, as "Start from today" does. */}
+        <Stack.Screen name="recap" />
         {/* Full screen (K-1055): the camera and its controls are the whole screen; Close is a button, not a swipe down. */}
         <Stack.Screen name="photo-capture" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
         <Stack.Screen name="compare" />
