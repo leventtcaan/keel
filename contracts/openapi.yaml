@@ -1944,6 +1944,58 @@ paths:
         default:
           $ref: "#/components/responses/Error"
 
+  /v1/return/recap:
+    get:
+      tags: [check-in]
+      operationId: getRecap
+      summary: The short recap offered on coming back after unlogged days (K-1499, ADR-278)
+      description: |
+        The gap is `GET /v1/return`'s (from the last log to today). The days asked about are the whole days after the last
+        log up to yesterday (`unloggedDays`); today is not over. The server cuts them into blocks (ADR-278 #2): each day its
+        own block up to `recap_day_by_day_max_days`; weekdays and the weekend up to `recap_two_blocks_max_days`; beyond that
+        the last `recap_recent_days` days and the as many before them, older days left blank. Never one answer for every day.
+        `offer` is RETURN when the return question is asked for this gap (the recap comes before the training choice), CARD
+        for a shorter gap (a dismissible card on This week). The phone counts no days and works out no block.
+        Health data: CONSENT_REQUIRED without the HEALTH_DATA consent. NOT_FOUND when there is nothing to recap: no log, or
+        fewer than `recap_min_unlogged_days` unlogged days. CONFLICT without a profile.
+      responses:
+        "200":
+          description: The recap to offer for this gap
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecapPlan"
+        default:
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [check-in]
+      operationId: answerRecap
+      summary: Keep the recap for this gap (ADR-278 #4)
+      description: |
+        Kept as dated, low-confidence context with the gap's last log day; sent again for the same gap, the newer replaces
+        the older. Every answer is optional (a block left out, a question left out: nothing said). The answers never make a
+        protein day, a step day, a session or a meal, and never change adherence or a target (U1, ADR-250). The one effect on
+        the engine: a block answered PARTLY or NO pauses its days (OFF_ROUTINE, only the gap's unlogged days and none another
+        state already holds), so a check-in week with such a day waits (NoDecisionYet) and the week is neither on track nor
+        missed (ADR-038 #3-#4); the adherence window still reads the log as it is. Never sent to the AI coach or telemetry.
+        VALIDATION_FAILED for a block the plan does not have (by `kind` and `from`), a block twice, or `sessions` over the
+        block's days. CONSENT_REQUIRED, NOT_FOUND and CONFLICT as for GET. Answers the plan after it (`answered` true).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecapAnswer"
+      responses:
+        "200":
+          description: The plan after the answer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecapPlan"
+        default:
+          $ref: "#/components/responses/Error"
+
   # ── decision (K-212, K-216, K-217, ADR-003) ────────────────────────────────────────────────────────────────
   /v1/decisions:
     get:
@@ -6148,6 +6200,137 @@ components:
           description: |
             The day of the next call on the user's calendar, as the Hero names it (Decision.nextCallOn of the latest call;
             today while this week's call is open). Absent without the HEALTH_DATA consent: there is no call.
+    RecapOffer:
+      type: string
+      description: RETURN when the return question is asked for this gap (the recap comes first); CARD for a shorter gap (This week's card).
+      enum: [RETURN, CARD]
+    RecapBlockKind:
+      type: string
+      description: One day (DAY), weekdays or the weekend of a gap of a few days, or the last week and the one before it of a long gap (ADR-278 #2).
+      enum: [DAY, WEEKDAYS, WEEKEND, LAST_WEEK, BEFORE]
+    RecapFood:
+      type: string
+      description: How eating compared with the user's own logged day. A direction, never an amount (ADR-278 #3).
+      enum: [SAME, LESS, MORE, VARIED, NOT_SURE]
+    RecapSteps:
+      type: string
+      enum: [USUAL, LESS, MORE, NOT_SURE]
+    RecapUsualPlan:
+      type: string
+      description: Whether those days looked like the usual plan. PARTLY and NO pause the block's days (ADR-278 #4).
+      enum: [YES, PARTLY, NO]
+    RecapBlock:
+      type: object
+      required: [kind, from, to, days, asksSteps]
+      properties:
+        kind:
+          $ref: "#/components/schemas/RecapBlockKind"
+        from:
+          type: string
+          format: date
+          description: Its first day on the user's calendar; with `kind`, what an answer names it by.
+        to:
+          type: string
+          format: date
+          description: Its last day. WEEKDAYS and WEEKEND hold only their own days between the two.
+        days:
+          type: integer
+          minimum: 1
+          description: How many of the gap's days it holds; the most sessions an answer may give it.
+        asksSteps:
+          type: boolean
+          description: |
+            Whether steps are asked for it: never with the APPLE_HEALTH consent (Health fills its days), and only when one of
+            its days has no step count.
+    RecapAnchorItem:
+      type: object
+      required: [name, amount]
+      properties:
+        name:
+          type: string
+        amount:
+          $ref: "#/components/schemas/Amount"
+    RecapAnchorMeal:
+      type: object
+      required: [slot, items]
+      properties:
+        slot:
+          $ref: "#/components/schemas/MealSlot"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecapAnchorItem"
+    RecapAnchor:
+      type: object
+      description: |
+        A day the user logged in full, the one nearest their usual (ADR-278 #3): its meals by name and amount as logged.
+        No calories, grams or protein: calories only chose the day (ADR-250).
+      required: [day, meals]
+      properties:
+        day:
+          type: string
+          format: date
+        meals:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecapAnchorMeal"
+    RecapPlan:
+      type: object
+      required: [lastLogOn, unloggedDays, offer, answered, blocks, weighInToday]
+      properties:
+        lastLogOn:
+          type: string
+          format: date
+          description: "The gap's last log day, the one the recap is kept for."
+        unloggedDays:
+          type: integer
+          minimum: 1
+          description: Whole days without a log, from the day after the last log to yesterday.
+        offer:
+          $ref: "#/components/schemas/RecapOffer"
+        answered:
+          type: boolean
+          description: A recap is kept for this gap.
+        blocks:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecapBlock"
+        anchor:
+          $ref: "#/components/schemas/RecapAnchor"
+        sessionsPerWeek:
+          type: integer
+          minimum: 1
+          description: The sessions a week the plan asks, shown beside the training question. Absent when none is asked (no training question).
+        weighInToday:
+          type: boolean
+          description: "No weigh-in today (imported ones not counted): one is offered, last, after the return answer."
+    RecapBlockAnswer:
+      type: object
+      required: [kind, from]
+      properties:
+        kind:
+          $ref: "#/components/schemas/RecapBlockKind"
+        from:
+          type: string
+          format: date
+        food:
+          $ref: "#/components/schemas/RecapFood"
+        steps:
+          $ref: "#/components/schemas/RecapSteps"
+        sessions:
+          type: integer
+          minimum: 0
+          description: Sessions done in the block, at most its days; absent is "not sure".
+        usualPlan:
+          $ref: "#/components/schemas/RecapUsualPlan"
+    RecapAnswer:
+      type: object
+      required: [blocks]
+      properties:
+        blocks:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecapBlockAnswer"
     Reason:
       type: object
       required: [rule, source]

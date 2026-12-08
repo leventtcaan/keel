@@ -1603,6 +1603,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/return/recap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The short recap offered on coming back after unlogged days (K-1499, ADR-278)
+         * @description The gap is `GET /v1/return`'s (from the last log to today). The days asked about are the whole days after the last
+         *     log up to yesterday (`unloggedDays`); today is not over. The server cuts them into blocks (ADR-278 #2): each day its
+         *     own block up to `recap_day_by_day_max_days`; weekdays and the weekend up to `recap_two_blocks_max_days`; beyond that
+         *     the last `recap_recent_days` days and the as many before them, older days left blank. Never one answer for every day.
+         *     `offer` is RETURN when the return question is asked for this gap (the recap comes before the training choice), CARD
+         *     for a shorter gap (a dismissible card on This week). The phone counts no days and works out no block.
+         *     Health data: CONSENT_REQUIRED without the HEALTH_DATA consent. NOT_FOUND when there is nothing to recap: no log, or
+         *     fewer than `recap_min_unlogged_days` unlogged days. CONFLICT without a profile.
+         */
+        get: operations["getRecap"];
+        put?: never;
+        /**
+         * Keep the recap for this gap (ADR-278
+         * @description Kept as dated, low-confidence context with the gap's last log day; sent again for the same gap, the newer replaces
+         *     the older. Every answer is optional (a block left out, a question left out: nothing said). The answers never make a
+         *     protein day, a step day, a session or a meal, and never change adherence or a target (U1, ADR-250). The one effect on
+         *     the engine: a block answered PARTLY or NO pauses its days (OFF_ROUTINE, only the gap's unlogged days and none another
+         *     state already holds), so a check-in week with such a day waits (NoDecisionYet) and the week is neither on track nor
+         *     missed (ADR-038 #3-#4); the adherence window still reads the log as it is. Never sent to the AI coach or telemetry.
+         *     VALIDATION_FAILED for a block the plan does not have (by `kind` and `from`), a block twice, or `sessions` over the
+         *     block's days. CONSENT_REQUIRED, NOT_FOUND and CONFLICT as for GET. Answers the plan after it (`answered` true).
+         */
+        post: operations["answerRecap"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/decisions": {
         parameters: {
             query?: never;
@@ -4348,6 +4386,96 @@ export interface components {
              */
             nextCallOn?: string;
         };
+        /**
+         * @description RETURN when the return question is asked for this gap (the recap comes first); CARD for a shorter gap (This week's card).
+         * @enum {string}
+         */
+        RecapOffer: "RETURN" | "CARD";
+        /**
+         * @description One day (DAY), weekdays or the weekend of a gap of a few days, or the last week and the one before it of a long gap (ADR-278
+         * @enum {string}
+         */
+        RecapBlockKind: "DAY" | "WEEKDAYS" | "WEEKEND" | "LAST_WEEK" | "BEFORE";
+        /**
+         * @description How eating compared with the user's own logged day. A direction, never an amount (ADR-278
+         * @enum {string}
+         */
+        RecapFood: "SAME" | "LESS" | "MORE" | "VARIED" | "NOT_SURE";
+        /** @enum {string} */
+        RecapSteps: "USUAL" | "LESS" | "MORE" | "NOT_SURE";
+        /**
+         * @description Whether those days looked like the usual plan. PARTLY and NO pause the block's days (ADR-278
+         * @enum {string}
+         */
+        RecapUsualPlan: "YES" | "PARTLY" | "NO";
+        RecapBlock: {
+            kind: components["schemas"]["RecapBlockKind"];
+            /**
+             * Format: date
+             * @description Its first day on the user's calendar; with `kind`, what an answer names it by.
+             */
+            from: string;
+            /**
+             * Format: date
+             * @description Its last day. WEEKDAYS and WEEKEND hold only their own days between the two.
+             */
+            to: string;
+            /** @description How many of the gap's days it holds; the most sessions an answer may give it. */
+            days: number;
+            /**
+             * @description Whether steps are asked for it: never with the APPLE_HEALTH consent (Health fills its days), and only when one of
+             *     its days has no step count.
+             */
+            asksSteps: boolean;
+        };
+        RecapAnchorItem: {
+            name: string;
+            amount: components["schemas"]["Amount"];
+        };
+        RecapAnchorMeal: {
+            slot: components["schemas"]["MealSlot"];
+            items: components["schemas"]["RecapAnchorItem"][];
+        };
+        /**
+         * @description A day the user logged in full, the one nearest their usual (ADR-278 #3): its meals by name and amount as logged.
+         *     No calories, grams or protein: calories only chose the day (ADR-250).
+         */
+        RecapAnchor: {
+            /** Format: date */
+            day: string;
+            meals: components["schemas"]["RecapAnchorMeal"][];
+        };
+        RecapPlan: {
+            /**
+             * Format: date
+             * @description The gap's last log day, the one the recap is kept for.
+             */
+            lastLogOn: string;
+            /** @description Whole days without a log, from the day after the last log to yesterday. */
+            unloggedDays: number;
+            offer: components["schemas"]["RecapOffer"];
+            /** @description A recap is kept for this gap. */
+            answered: boolean;
+            blocks: components["schemas"]["RecapBlock"][];
+            anchor?: components["schemas"]["RecapAnchor"];
+            /** @description The sessions a week the plan asks, shown beside the training question. Absent when none is asked (no training question). */
+            sessionsPerWeek?: number;
+            /** @description No weigh-in today (imported ones not counted): one is offered, last, after the return answer. */
+            weighInToday: boolean;
+        };
+        RecapBlockAnswer: {
+            kind: components["schemas"]["RecapBlockKind"];
+            /** Format: date */
+            from: string;
+            food?: components["schemas"]["RecapFood"];
+            steps?: components["schemas"]["RecapSteps"];
+            /** @description Sessions done in the block, at most its days; absent is "not sure". */
+            sessions?: number;
+            usualPlan?: components["schemas"]["RecapUsualPlan"];
+        };
+        RecapAnswer: {
+            blocks: components["schemas"]["RecapBlockAnswer"][];
+        };
         Reason: {
             rule: string;
             source: components["schemas"]["Source"];
@@ -7060,6 +7188,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReturnSummary"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getRecap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The recap to offer for this gap */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecapPlan"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    answerRecap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecapAnswer"];
+            };
+        };
+        responses: {
+            /** @description The plan after the answer */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecapPlan"];
                 };
             };
             default: components["responses"]["Error"];
