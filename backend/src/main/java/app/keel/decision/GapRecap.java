@@ -119,6 +119,14 @@ final class GapRecap {
         return List.copyOf(answers);
     }
 
+    /**
+     * Whether a PARTLY or NO pauses anything (ADR-278 Ek 1, the owner's decision): only a gap of recap_pause_min_gap_days unlogged days or
+     * more; a shorter one keeps the answer as context and holds no call.
+     */
+    static boolean pauses(LocalDate lastLog, LocalDate today, Parameters parameters) {
+        return unloggedDays(lastLog, today) >= parameters.wholeNumber(ParameterKey.RECAP_PAUSE_MIN_GAP_DAYS);
+    }
+
     /** The days a PARTLY or NO pauses, those another state holds left out, in runs of days in a row. */
     static List<Run> paused(List<Block> blocks, List<BlockAnswer> answers, Set<LocalDate> declared) {
         TreeSet<LocalDate> days = new TreeSet<>();

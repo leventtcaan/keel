@@ -9013,3 +9013,17 @@ tasks:
       - "Metinler en.json + tr.json, yeme bozukluğuna duyarlı yazım notuna uygun; jest; simülatörde 2 günlük kart ve 9 günlük akış"
     tests: ["npm run check", "simülatör"]
     refs: ["plan/kararlar/ADR-278-arada-nasil-gecti.md"]
+  - id: K-1503
+    title: "Dönüş özeti: Partly/No yalnız 3 gün ve üstü boşlukta duraklatır"
+    milestone: M12
+    module: decision
+    type: feature
+    size: S
+    status: done
+    depends_on: [K-1501]
+    why: "Levent 8 Ara (ADR-278 Ek 1): 2 günlük boşluğa verilen tek No o haftanın kararını bekletiyordu; 'Yalnız 3 gün ve üstü'"
+    acceptance:
+      - "recap_pause_min_gap_days (3) windows.yaml'da kaynaklı; altındaki boşlukta cevap saklanır, OFF_ROUTINE yazılmaz, check-in haftasında durum yok (test)"
+      - "3 günlük No duraklatır (test); özellik testleri yeşil; olağan plan sorusunun neden satırı iki durumda da doğru (EN + TR)"
+    tests: ["./gradlew test (CI)", "npm run check"]
+    refs: ["plan/kararlar/ADR-278-arada-nasil-gecti.md"]

@@ -231,7 +231,7 @@
       "usual": {
         "title": "Did those days look like your usual plan?",
         "hint": "For example travel, feeling unwell or a busy stretch.",
-        "why": "If not, those days are set aside and nothing counts against you.",
+        "why": "Days off your usual plan are read with that in mind. Nothing counts against you.",
         "choice": {
           "YES": "Yes",
           "PARTLY": "Partly",

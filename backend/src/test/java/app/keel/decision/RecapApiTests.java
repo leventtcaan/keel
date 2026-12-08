@@ -155,6 +155,22 @@ class RecapApiTests {
     }
 
     @Test
+    void aTwoDayGapsNoIsKeptAsContextAndPausesNothing() throws Exception {
+        // ADR-278 Ek 1 (the owner's decision): only a gap of recap_pause_min_gap_days (3) or more pauses; this week's call is not held.
+        AccountId account = account(true);
+        cardio(account, 3);
+        LocalDate first = today().minusDays(2);
+
+        assertThat(read(send(account, "POST", RECAP, Map.of("blocks", List.of(block(first, Map.of("usualPlan", "NO")))))))
+                .containsEntry("answered", true);
+
+        assertThat(offRoutine(account)).isEmpty();
+        assertThat(states.latest(account, today().minusDays(6), today())).isEmpty();
+        assertThat(jdbc.sql("select count(*) from decision.gap_recap where account_id = :a").param("a", account.value()).query(Integer.class).single())
+                .isEqualTo(1);
+    }
+
+    @Test
     void anAnswerMustNameABlockOfThePlanOnceWithNoMoreSessionsThanDays() {
         AccountId account = account(true);
         cardio(account, 4);

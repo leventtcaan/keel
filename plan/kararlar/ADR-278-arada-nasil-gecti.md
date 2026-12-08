@@ -155,3 +155,17 @@ decision (`GapRecap`, `RecapService`, `RecapStore`, `RecapController`, `StateSto
 "When you come back after a few days without logging, you can add a short recap (how eating, steps and training compared with usual, and
 whether those days followed your usual plan). It is kept as health data under your consent, never sent to the AI coach or used for
 analytics, and deleted when you withdraw consent or delete your account."
+
+## Ek 1 · Duraklatma yalnız 3 gün ve üstü boşlukta (K-1503, 2026-12-08; ürün kararı: **Levent, 8 Ara: "Yalnız 3 gün ve üstü"**)
+- **Neden:** #4'teki duraklatma mevcut "haftanın herhangi bir günü" kuralını (ADR-038 #4) kullanır; 2 günlük boşluğa verilen tek bir
+  Partly/No o check-in haftasının kararını bütünüyle bekletiyordu (ilk sürümün Levent'e soru 5'i).
+- **Karar:** Partly/No yalnız boşluk `recap_pause_min_gap_days` (3, `windows.yaml`, urun) kayıtsız gün ya da daha uzunsa günleri
+  `OFF_ROUTINE` olarak duraklatır. Daha kısa boşlukta cevap bağlam olarak saklanır (`gap_recap`), hiçbir gün duraklamaz, o haftanın kararı
+  bekletilmez. Kural sunucuda, duraklatmanın yazıldığı tek yerde (`GapRecap.pauses`, `RecapService.answer`).
+- **Telefon metni:** olağan plan sorusunun neden satırı artık iki durumda da doğru: "Days off your usual plan are read with that in mind.
+  Nothing counts against you." (TR: "Olağan planın dışındaki günler buna göre okunur. Hiçbiri aleyhine sayılmaz."). Kart metni kararın
+  bekletildiğini söylemiyordu, değişmedi.
+- **Doğrulama:** `GapRecapTests.onlyAGapOfThreeDaysOrMorePausesItsDays`, `RecapApiTests.aTwoDayGapsNoIsKeptAsContextAndPausesNothing`
+  (2 gün: duraklatma yok, check-in haftasında durum yok); 3 günlük No'nun duraklattığını mevcut
+  `anAnswerIsKeptOncePerGapAndAPartlyOrNoPausesItsDaysOnly` gösterir. Özellik testleri değişmeden yeşil.
+- Neden #2'deki sapma (duraklatma uyum penceresine girmez) Levent'in incelemesinde açık kalır.

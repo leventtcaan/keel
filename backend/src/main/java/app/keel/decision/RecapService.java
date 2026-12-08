@@ -106,7 +106,10 @@ class RecapService {
         UUID id = recaps.save(account, now.lastLog(), taken.stream().map(answer -> RecapStore.Kept.of(GapRecap.blockOf(now.blocks(), answer), answer))
                 .toList(), at);
         LocalDate today = now.gap().today();
-        states.pause(account, id, GapRecap.paused(now.blocks(), taken, states.days(account, now.lastLog().plusDays(1), today.minusDays(1))), at);
+        // A short gap pauses nothing (ADR-278 Ek 1): the answer stays as context, the week's call is not held.
+        if (GapRecap.pauses(now.lastLog(), today, now.gap().parameters())) {
+            states.pause(account, id, GapRecap.paused(now.blocks(), taken, states.days(account, now.lastLog().plusDays(1), today.minusDays(1))), at);
+        }
         return view(account, now);
     }
 

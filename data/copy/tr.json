@@ -257,7 +257,7 @@
       "usual": {
         "title": "O günler olağan planına benziyor muydu?",
         "hint": "Örneğin seyahat, kendini iyi hissetmemek ya da yoğun bir dönem.",
-        "why": "Benzemiyorsa o günler kenara konur, hiçbiri aleyhine sayılmaz.",
+        "why": "Olağan planın dışındaki günler buna göre okunur. Hiçbiri aleyhine sayılmaz.",
         "choice": {
           "YES": "Evet",
           "PARTLY": "Kısmen",
