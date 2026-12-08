@@ -121,6 +121,12 @@ final class AccountFixture {
         send(account, "PUT", "/v1/foods/fdc:171477/favorite", Map.of());
         // A state declared (K-516): sickness is health data (traveling, a busy week and a new gym are not, K-1021).
         send(account, "PUT", "/v1/state", Map.of("kind", "SICK"));
+        // A recap given on coming back (K-1501, ADR-278): stored as POST /v1/return/recap stores it, for a gap the clock does not pick.
+        jdbc.sql("""
+                insert into decision.gap_recap (id, account_id, last_log_on, answered_at, blocks)
+                values (gen_random_uuid(), :account, date '2026-09-20', now(),
+                        '[{"kind": "DAY", "from": "2026-09-22", "days": ["2026-09-22"], "food": "LESS", "usualPlan": "YES"}]'::jsonb)""")
+                .param("account", account.value()).update();
         // A conversation with the coach and a thing it was asked to remember (ADR-092 #3): about the calls, so health data.
         jdbc.sql("insert into coach.message (id, account_id, role, spoken, created_at) values (gen_random_uuid(), :account, 'USER', 'Why less food?', now())")
                 .param("account", account.value()).update();
