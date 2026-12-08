@@ -186,6 +186,13 @@ test("the server's read failed, not the connection: the phone's own sessions, wi
   expect(t('history.phoneOnlyFailed')).not.toMatch(/online|connection/i);
 });
 
+test('the server answered with no history (404): also not worded as being offline (K-1498)', async () => {
+  mockHistory = { state: 'none' };
+  await show();
+  expect(await screen.findByText(t('history.phoneOnlyFailed'))).toBeTruthy();
+  expect(screen.queryByText(t('history.phoneOnly'))).toBeNull();
+});
+
 test('nothing logged for the move yet', async () => {
   mockHistory = { state: 'ready', value: page([]) };
   await show();
