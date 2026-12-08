@@ -19,6 +19,7 @@ import { openRecordStore } from '@/sync/store';
 import { createTakeBack } from '@/sync/takeBack';
 import { ThemeProvider } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
+import { onboardingParams } from '@/onboarding/params';
 import { localDay } from '@/today/today';
 import { handOffWeight, takeWeight } from '@/weighIn/handoff';
 
@@ -199,6 +200,22 @@ test.each(['', 'abc', '0', '900'])('"%s" is not a weight: it says so and keeps n
   await press(t('weighIn.save'));
   expect(screen.getByText(t('weighIn.invalid'))).toBeOnTheScreen();
   expect(mockServices.queue.record).not.toHaveBeenCalled();
+});
+
+// The app's own lowest body weight (onboarding's weight wheel starts there): a slip of the decimal point is not a weigh-in (K-1490).
+test('a weight under the lowest one the app takes (8.7 after 86.8) says so and keeps nothing', async () => {
+  await show();
+  await type('8.7');
+  await press(t('weighIn.save'));
+  expect(screen.getByText(t('weighIn.invalid'))).toBeOnTheScreen();
+  expect(mockServices.queue.record).not.toHaveBeenCalled();
+});
+
+test('the lowest weight the app takes is kept', async () => {
+  await show();
+  await type(String(onboardingParams.weightWheel.min_kg));
+  await press(t('weighIn.save'));
+  expect(mockServices.queue.record).toHaveBeenCalledWith(expect.objectContaining({ body: expect.objectContaining({ kg: onboardingParams.weightWheel.min_kg }) }));
 });
 
 describe('the last weight filled in, and a tenth at a time (K-980, ADR-018 Ek 1: four taps at most)', () => {

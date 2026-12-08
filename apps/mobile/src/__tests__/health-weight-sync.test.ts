@@ -84,6 +84,15 @@ test('the heaviest weight a body may have is kept; over it is not', async () => 
   expect(await syncHealthWeights({ health: health(weights).access, queue: q, consented: async () => true, now: NOW })).toBe(1);
 });
 
+test('a sample under the lowest weight the app takes is not kept (K-1490)', async () => {
+  const q = queue();
+  const weights = [
+    { ...SAMPLE, id: 'A0000000-0000-4000-8000-000000000005', kg: 8.7 },
+    { ...SAMPLE, id: 'A0000000-0000-4000-8000-000000000006', kg: onboardingParams.weightWheel.min_kg },
+  ];
+  expect(await syncHealthWeights({ health: health(weights).access, queue: q, consented: async () => true, now: NOW })).toBe(1);
+});
+
 test("the scale's last weeks come with the regular read, kept as IMPORT and sent before the read ends (K-1450, ADR-053 Ek 1)", async () => {
   const older: HealthWeight = { id: 'C0000000-0000-4000-8000-000000000010', at: '2026-09-10T05:30:00.000Z', kg: 82.1 };
   const tooOld: HealthWeight = { id: 'C0000000-0000-4000-8000-000000000011', at: '2026-08-20T05:30:00.000Z', kg: 83.0 };

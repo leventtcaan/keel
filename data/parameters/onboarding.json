@@ -75,7 +75,7 @@
       "unit": "kg, lb",
       "tag": "urun",
       "source": "plan/yeni-yuz-kurallar.md#R6",
-      "note": "The weight wheel's first row and its steps (prototype: half kilograms); its last row is weigh_in_max_kg, what the server keeps."
+      "note": "The weight wheel's first row and its steps (prototype: half kilograms); its last row is weigh_in_max_kg, what the server keeps. min_kg is also the lowest weight any weigh-in keeps (the weigh-in screen, a correction, the coach's draft, Apple Health; K-1490): a decimal point slipped (8.7 for 87) is not a body weight."
     },
     {
       "key": "adult_min_year_gap",

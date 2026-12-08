@@ -7,6 +7,7 @@
 import type { components } from '@/api/schema';
 import { newClientId } from '@/sync/send';
 import { parseLoadKg, parseWeightKg, type UnitSystem } from '@/units/units';
+import { WEIGH_IN_MIN_KG, keptWeighInKg } from '@/weighIn/kept';
 
 type Schemas = components['schemas'];
 
@@ -30,10 +31,10 @@ export function systemOf(unit: 'kg' | 'lb' | undefined, units: UnitSystem): Unit
   return unit === undefined ? units : unit === 'kg' ? 'METRIC' : 'IMPERIAL';
 }
 
-/** The weigh-in in kg as the weigh-in screen reads a typed weight (its unit, the stored decimals); null when it cannot be one. */
-export function weighInKg(draft: WeighInDraft, units: UnitSystem, maxKg: number): number | null {
+/** The weigh-in in kg as the weigh-in screen reads a typed weight (its unit, the stored decimals); null when it cannot be one (K-1490). */
+export function weighInKg(draft: WeighInDraft, units: UnitSystem, maxKg: number, minKg = WEIGH_IN_MIN_KG): number | null {
   const kg = parseWeightKg(String(draft.weight), systemOf(draft.unit, units));
-  return kg === null || !(kg > 0 && kg <= maxKg) ? null : kg;
+  return keptWeighInKg(kg, maxKg, minKg) ? kg : null;
 }
 
 /** The weigh-in the screen saves for this weight: a new clientId, measured now, typed in the app. */

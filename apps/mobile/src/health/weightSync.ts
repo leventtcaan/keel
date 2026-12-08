@@ -6,7 +6,7 @@
  */
 import type { Outbound } from '@/sync/queue';
 import { roundTo, storedKgDecimals } from '@/units/units';
-import { onboardingParams } from '@/onboarding/params';
+import { keptWeighInKg } from '@/weighIn/kept';
 
 import type { HealthAccess } from './health';
 import { healthParams } from './params';
@@ -65,7 +65,7 @@ async function readAndRecord(
     const at = Date.parse(weight.at);
     if (!(at >= from.getTime() && (at < to.getTime() || (source === 'APPLE_HEALTH' && at <= to.getTime())))) continue;
     const kg = roundTo(weight.kg, storedKgDecimals);
-    if (!(kg > 0 && kg <= onboardingParams.weighInMaxKg)) continue;
+    if (!keptWeighInKg(kg)) continue;
     const isNew = await queue.record({
       kind: 'weighIn',
       body: { clientId: weight.id.toLowerCase(), measuredAt: weight.at, kg, source },
