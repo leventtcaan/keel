@@ -20,6 +20,8 @@ type Props = {
   pause: Pause;
   /** Pause, or Resume while paused: on the right, opposite End. Null where there is nothing to pause (a workout just discarded). */
   onPause: (() => void) | null;
+  /** The moment the time stands at, not paused: a workout just discarded (K-1493). Null while it runs. */
+  stoppedAt?: number | null;
 };
 
 /**
@@ -27,7 +29,7 @@ type Props = {
  * every second from its real start, so it begins at 0:00, belongs to this session only and runs on after a restart;
  * Pause on the right (K-972), which stops it until Resume. Nothing under the time (K-1207: the day's name and "x of y exercises" are gone).
  */
-export function SessionHeader({ since, onEnd, pause, onPause }: Props) {
+export function SessionHeader({ since, onEnd, pause, onPause, stoppedAt = null }: Props) {
   const { color } = useTheme();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -47,7 +49,7 @@ export function SessionHeader({ since, onEnd, pause, onPause }: Props) {
     return () => clearTimeout(at);
   }, [pause.pausedAt]);
   // Paused, the time is where the pause began; the pauses before it are not the session's.
-  const at = pause.pausedAt ?? now;
+  const at = pause.pausedAt ?? stoppedAt ?? now;
   const time = since === null ? null : clockText(Math.max(0, Math.floor((at - since - pausedFor(pause, at)) / 1000)));
   const paused = pause.pausedAt !== null;
   const clock =
