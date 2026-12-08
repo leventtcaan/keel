@@ -260,6 +260,32 @@ describe('a meal the coach read (K-509)', () => {
   });
 });
 
+describe('the meal a handed meal goes into (K-1491)', () => {
+  test("the coach's meal comes in on the meal it named: that meal is the title, and Log it logs into it", async () => {
+    handOffMeal([{ foodId: RICE.id, name: RICE.name, quantity: 1, unit: '1 bowl' }], 'coach', 'DINNER');
+    await show();
+    expect(titleSlot('DINNER')).toBeOnTheScreen();
+    expect(screen.queryByText(t('meal.title'))).toBeNull();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: t('meal.save') })));
+    expect(mockRecord).toHaveBeenCalledWith({ kind: 'meal', body: expect.objectContaining({ slot: 'DINNER' }) });
+  });
+
+  test('the meal can be changed from the title before it is logged', async () => {
+    handOffMeal([{ foodId: RICE.id, name: RICE.name, quantity: 1, unit: '1 bowl' }], 'coach', 'DINNER');
+    await show();
+    await chooseSlot('LUNCH');
+    expect(titleSlot('LUNCH')).toBeOnTheScreen();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: t('meal.save') })));
+    expect(mockRecord).toHaveBeenCalledWith({ kind: 'meal', body: expect.objectContaining({ slot: 'LUNCH' }) });
+  });
+
+  test('handed with no meal named, the title still says which meal it goes into', async () => {
+    handOffMeal([{ foodId: RICE.id, name: RICE.name, quantity: 1, unit: '1 bowl' }]);
+    await show();
+    expect(titleSlot('BREAKFAST')).toBeOnTheScreen();
+  });
+});
+
 describe('without the health data consent', () => {
   test('the consent comes first, and nothing can be typed (ADR-030 #25)', async () => {
     mockGranted = false;

@@ -1510,6 +1510,7 @@
     "picker": {
       "spoken": "{slot}, {kcal} so far",
       "spokenEmpty": "{slot}, nothing yet",
+      "spokenDay": "{slot}, {day}",
       "day": "{day} · {kcal}",
       "dayEmpty": "{day} · nothing yet",
       "option": "{slot} · {kcal}",

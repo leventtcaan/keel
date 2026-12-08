@@ -15,8 +15,11 @@ type Slot = components['schemas']['MealSlot'];
 type Props = {
   value: Slot;
   onChange: (slot: Slot) => void;
-  /** What each meal came to on the day being logged, as one number; a meal with nothing in it is absent. */
-  kcal: Partial<Record<Slot, number>>;
+  /**
+   * What each meal came to on the day being logged, as one number; a meal with nothing in it is absent. Absent altogether where the
+   * screen has not read the day (a meal handed in to confirm, K-1491): the title then says the day alone, never "nothing yet".
+   */
+  kcal?: Partial<Record<Slot, number>>;
   /** The day being logged, already worded ("Today", "Fri, Sep 25"). */
   day: string;
 };
@@ -30,12 +33,18 @@ type Props = {
 export function MealPicker({ value, onChange, kcal, day }: Props) {
   const { color } = useTheme();
   const name = t(`food.slot.${value}`);
-  const amount = kcal[value];
-  const state = amount === undefined ? t('meal.picker.dayEmpty', { day }) : t('meal.picker.day', { day, kcal: kcalText(amount) });
+  const amount = kcal?.[value];
+  const state = kcal === undefined ? day : amount === undefined ? t('meal.picker.dayEmpty', { day }) : t('meal.picker.day', { day, kcal: kcalText(amount) });
+  const spoken =
+    kcal === undefined
+      ? t('meal.picker.spokenDay', { slot: name, day })
+      : amount === undefined
+        ? t('meal.picker.spokenEmpty', { slot: name })
+        : t('meal.picker.spoken', { slot: name, kcal: kcalText(amount) });
 
   const choose = () => {
     const options = ALL_SLOTS.map((slot) => {
-      const held = kcal[slot];
+      const held = kcal?.[slot];
       return held === undefined ? t(`food.slot.${slot}`) : t('meal.picker.option', { slot: t(`food.slot.${slot}`), kcal: kcalText(held) });
     });
     ActionSheetIOS.showActionSheetWithOptions(
@@ -50,7 +59,7 @@ export function MealPicker({ value, onChange, kcal, day }: Props) {
     <Pressable
       testID="meal-picker"
       accessibilityRole="button"
-      accessibilityLabel={amount === undefined ? t('meal.picker.spokenEmpty', { slot: name }) : t('meal.picker.spoken', { slot: name, kcal: kcalText(amount) })}
+      accessibilityLabel={spoken}
       accessibilityHint={t('meal.picker.change')}
       onPress={choose}
       style={({ pressed }) => [styles.head, pressed && styles.dim]}>

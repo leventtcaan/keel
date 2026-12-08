@@ -120,7 +120,7 @@ export function MealDraftCard({ draft }: { draft: MealDraft }) {
     saved(savedMeal({ clientId: meal.clientId, slot: draft.slot, items: draft.items.length }, { api, takeBack, report }));
   };
   const edit = () => {
-    handOffMeal(handedOf(draft));
+    handOffMeal(handedOf(draft), 'coach', draft.slot);
     router.push('/meal');
   };
   const problem = state === 'failed' ? <Words words={t('meal.saveFailed')} /> : null;
@@ -152,7 +152,8 @@ export function MealDraftCard({ draft }: { draft: MealDraft }) {
  */
 export function MealPickCard({ draft }: { draft: MealPick }) {
   const open = (items: HandedMeal) => {
-    handOffMeal(items);
+    // Into the meal the card names (K-1491), changeable there.
+    handOffMeal(items, 'coach', draft.slot);
     router.push('/meal');
   };
   return (

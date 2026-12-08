@@ -14,7 +14,7 @@ import { ask } from '@/coach/conversation';
 import { mealDrafts, mealPicks } from '@/coach/mealDraft';
 import { t } from '@/copy';
 import { itemsHanded } from '@/food/draft';
-import { takeMeal } from '@/food/handoff';
+import { handedSlot, takeMeal } from '@/food/handoff';
 import { ThemeProvider } from '@/theme/theme';
 
 type Schemas = components['schemas'];
@@ -102,6 +102,7 @@ describe('the card', () => {
     await act(async () => fireEvent.press(screen.getByText('Kaşarlı pide')));
     await act(async () => fireEvent.press(screen.getByRole('button', { name: t('coach.draft.pick.open') })));
 
+    expect(handedSlot()).toBe('LUNCH'); // the meal the card named (K-1491)
     const handed = takeMeal();
     expect(handed).toEqual([
       { foodId: 'tr:kasarli-pide', name: 'Kaşarlı pide', quantity: null, unit: 'g' },

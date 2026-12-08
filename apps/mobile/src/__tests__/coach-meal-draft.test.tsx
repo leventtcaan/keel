@@ -12,7 +12,7 @@ import { ask } from '@/coach/conversation';
 import { handedOf, mealDrafts, newMealOf } from '@/coach/mealDraft';
 import type { ApiClient } from '@/api/client';
 import { t } from '@/copy';
-import { takeMeal } from '@/food/handoff';
+import { handedSlot, takeMeal } from '@/food/handoff';
 import { ThemeProvider } from '@/theme/theme';
 
 type Schemas = components['schemas'];
@@ -127,6 +127,8 @@ describe('the card', () => {
     await card();
     await act(async () => fireEvent.press(screen.getByRole('button', { name: t('coach.draft.edit') })));
 
+    // The meal it named goes with it (K-1491): the meal screen logs into it, not into breakfast.
+    expect(handedSlot()).toBe('LUNCH');
     expect(takeMeal()).toEqual([{ foodId: 'tr:pide', name: 'Pide', quantity: 2, unit: '1 slice' }]);
     expect(mockPush).toHaveBeenCalledWith('/meal');
     expect(mockRecord).not.toHaveBeenCalled();

@@ -1713,6 +1713,7 @@
     "picker": {
       "spoken": "{slot}, şimdilik {kcal}",
       "spokenEmpty": "{slot}, henüz boş",
+      "spokenDay": "{slot}, {day}",
       "day": "{day} · {kcal}",
       "dayEmpty": "{day} · henüz boş",
       "option": "{slot} · {kcal}",
