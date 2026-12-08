@@ -108,13 +108,15 @@ class DecisionService {
     private final FreeCallUse freeCallUse;
     private final PhaseCardio phaseCardio;
     private final OwnTargets ownTargets;
+    private final RecapStore recaps;
 
     private static final int DAYS_PER_WEEK = 7;
 
     DecisionService(CallStore calls, Profiles profiles, Measurements measurements, ConsentGate consent, ParameterSet parameters,
             QuestionBudget budget, Clock clock, WeekLogs logs, TrainingCalls training, TrainingStatusReader statuses, StateStore states,
             AccountDates accounts, PlannedSessions planned, TrainingMoveTargets moves, Entitlements entitlements, FreeCalls freeCalls, FreeCallUse freeCallUse,
-            PhaseCardio phaseCardio, OwnTargets ownTargets) {
+            PhaseCardio phaseCardio, OwnTargets ownTargets, RecapStore recaps) {
+        this.recaps = recaps;
         this.phaseCardio = phaseCardio;
         this.ownTargets = ownTargets;
         this.freeCallUse = freeCallUse;
@@ -178,7 +180,8 @@ class DecisionService {
         CallStore.Plan plan = calls.plan(account).map(existing -> withEstimate(existing, week))
                 .orElseGet(() -> firstPlan(week, ownTargets.startingKcal(account)));
         // What the set log reads of training and recovery is what the data says (K-1218): where it reads, the question is not asked.
-        CheckIn dataSays = TrainingTrend.withLog(dataSays(week, counted(account, week, plan).count()), trainingLog(account, week));
+        CheckIn dataSays = recapTraining(account, week,
+                TrainingTrend.withLog(dataSays(week, counted(account, week, plan).count()), trainingLog(account, week)));
         Optional<TrainingStatus> training = training(account, week);
         // The cycle question first, outside the budget: a safety question (V4, ADR-020 L-1), asked in the low energy band —
         // and after a hard stop, when this week's call, on the data or on the answers asked for, would open a deficit
@@ -198,7 +201,7 @@ class DecisionService {
         asked.addAll(spine);
         // The third paused week running (K-516, ADR-038 #5): once, inside the budget.
         if (spine.size() < weekBudget && CheckInQuestions.asksWhetherStillSo(states.current(account, week.today()).isPresent(),
-                states.days(account, week.today().minusWeeks(budget.stillAfterPausedWeeks()), week.today()), week.today(),
+                states.declaredDays(account, week.today().minusWeeks(budget.stillAfterPausedWeeks()), week.today()), week.today(),
                 budget.stillAfterPausedWeeks(), states.lastStillSo(account))) {
             asked.add(Answers.Kind.STATE_STILL);
         }
@@ -270,8 +273,9 @@ class DecisionService {
         Optional<Consistency.WindowCount> counted = window.count();
         CheckIn dataSays = dataSays(week, counted);
         // Appetite and how the first week felt are the user's answers (K-227, ADR-077 #4): no data says them.
-        CheckIn answeredIn = new CheckIn(answers.checkIn().training(), answers.checkIn().recovery(), dataSays.waist(),
-                dataSays.adherence(), answers.checkIn().appetite(), week1Feel(answers.checkIn().week1Feel(), week.firstWeek().isPresent()));
+        // A recap's "no sessions" is the week's "haven't trained" where no answer said otherwise (ADR-278 #4).
+        CheckIn answeredIn = recapTraining(account, week, new CheckIn(answers.checkIn().training(), answers.checkIn().recovery(), dataSays.waist(),
+                dataSays.adherence(), answers.checkIn().appetite(), week1Feel(answers.checkIn().week1Feel(), week.firstWeek().isPresent())));
         // The set log wins where it reads (K-1218, ADR-091 Ek 7): the call is made on it, kept with it, and says it beside the answer.
         TrainingTrend.Reading log = trainingLog(account, week);
         CheckIn checkIn = TrainingTrend.withLog(answeredIn, log);
@@ -467,6 +471,21 @@ class DecisionService {
         return counted.map(count -> week.dataSays().withAdherence(count.ratio())).orElse(week.dataSays());
     }
 
+    /**
+     * A recap said no sessions on every day of the check-in week before today and the log has none in it (ADR-278 #4): the week's
+     * "haven't trained" (ADR-077 Ek 12, a fact), so the question is not asked again. Only where nothing said the training yet: an
+     * answer or the set log wins. It never moves a call toward a change (RecapNeverMovesTowardAChangeProperties).
+     */
+    private CheckIn recapTraining(AccountId account, Week week, CheckIn checkIn) {
+        if (checkIn.training() != CheckIn.Training.UNKNOWN) {
+            return checkIn;
+        }
+        LocalDate today = week.today();
+        boolean session = !logs.sessionDays(account, week.profile().timeZone(), today.minusDays(DAYS_PER_WEEK - 1L), today.plusDays(1)).isEmpty();
+        boolean notTrained = GapRecap.notTrained(recaps.noSessionDays(account, today.minusDays(DAYS_PER_WEEK - 1L), today), today, session);
+        return notTrained ? checkIn.withTraining(CheckIn.Training.NOT_TRAINED) : checkIn;
+    }
+
     /** The window's count from the logs (K-220): its ratio is the adherence the engine reads; its numbers are kept (K-526). */
     private WeekLogs.Counted counted(AccountId account, Week week, CallStore.Plan plan) {
         return logs.counted(account, week.profile(), week.today(), countedFrom(account, week, plan), bodyweight(account, week), week.body().ageYears(),
@@ -499,12 +518,12 @@ class DecisionService {
     private Optional<TrainingStatus> training(AccountId account, Week week) {
         // A week with a declared day is neither kept nor missed (K-516, ADR-038).
         return statuses.status(account, week.today(), week.profile().timeZone(), week.profile().checkInDay(),
-                states.daysUpTo(account, week.today()));
+                states.declaredDaysUpTo(account, week.today()));
     }
 
     /** What the set log says about training and recovery (K-1218): nothing where it is thin, in a declared or lighter week, or without a program. */
     private TrainingTrend.Reading trainingLog(AccountId account, Week week) {
-        return statuses.trend(account, week.today(), week.profile().timeZone(), bodyweight(account, week), states.daysUpTo(account, week.today()),
+        return statuses.trend(account, week.today(), week.profile().timeZone(), bodyweight(account, week), states.declaredDaysUpTo(account, week.today()),
                 week.parameters());
     }
 
@@ -1018,7 +1037,7 @@ class DecisionService {
         consent.require(account, ConsentKind.HEALTH_DATA);
         Week week = week(account);
         return new Efforts(statuses.efforts(account, week.today(), week.profile().timeZone(), bodyweight(account, week),
-                states.daysUpTo(account, week.today()), week.parameters()), week.parameters().wholeNumber(ParameterKey.TREND_WINDOW_DAYS));
+                states.declaredDaysUpTo(account, week.today()), week.parameters()), week.parameters().wholeNumber(ParameterKey.TREND_WINDOW_DAYS));
     }
 
     /**
@@ -1066,7 +1085,8 @@ class DecisionService {
         if (inForce.planStart().isAfter(on)) {
             return Optional.empty(); // a plan that starts later on the user's calendar now (a time zone moved west): nothing to say yet
         }
-        CheckIn dataSays = TrainingTrend.withLog(dataSays(then, counted(account, then, inForce).count()), trainingLog(account, then));
+        CheckIn dataSays = recapTraining(account, then,
+                TrainingTrend.withLog(dataSays(then, counted(account, then, inForce).count()), trainingLog(account, then)));
         Decision call = DecisionPipeline.decide(snapshot(then, inForce, dataSays, false, false, training(account, then)), then.parameters());
         return Optional.of(Readiness.of(call, on));
     }

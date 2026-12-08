@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-04",
+ "updated": "2026-12-08",
  "about": "Every piece of data the product keeps or sends, derived from the code (K-801, ADR-060). tools/test_veri_envanteri.py binds it to the migrations, the app's permissions, plugins, Apple Health types and dependencies, the server's AI provider setting, the server's backup and log retention (deploy/), and the privacy policy.",
  "apple_data_types": {
   "source": "https://developer.apple.com/app-store/app-privacy-details/ (2026-10-04)",
@@ -1259,7 +1259,7 @@
    "table": "decision.declared_state",
    "module": "decision",
    "class": "health",
-   "purpose": "What you told the app about your life (travel, sick, pain, busy, new gym), with dates.",
+   "purpose": "What you told the app about your life (travel, sick, pain, busy, new gym), with dates; and the days a recap said were not your usual plan.",
    "columns": [
     "id",
     "account_id",
@@ -1267,7 +1267,8 @@
     "starts_on",
     "ends_on",
     "created_at",
-    "still_so_on"
+    "still_so_on",
+    "recap_id"
    ],
    "basis": "explicit consent (GDPR Art. 9(2)(a)) — HEALTH_DATA",
    "gated_by": "HEALTH_DATA",
@@ -1281,7 +1282,33 @@
    "app_privacy": [
     "Health & Fitness › Health"
    ],
-   "note": "Only sick and pain rows are health data (K-1021, ADR-077 Ek 6): they need the HEALTH_DATA consent and go with its withdrawal. Traveling, busy and new gym rows are saved without the consent and stay when it is withdrawn; they go with the account."
+   "note": "Only sick and pain rows are health data (K-1021, ADR-077 Ek 6): they need the HEALTH_DATA consent and go with its withdrawal. Traveling, busy and new gym rows are saved without the consent and stay when it is withdrawn; they go with the account. OFF_ROUTINE rows are the days a recap said were not the usual plan (ADR-278): never declared, tied to their recap (recap_id) and deleted with it, so they go with the HEALTH_DATA withdrawal too."
+  },
+  {
+   "table": "decision.gap_recap",
+   "module": "decision",
+   "class": "health",
+   "purpose": "The short recap you gave on coming back after days without logging: how eating, steps and training compared with usual, and whether those days were your usual plan.",
+   "columns": [
+    "id",
+    "account_id",
+    "last_log_on",
+    "answered_at",
+    "blocks"
+   ],
+   "basis": "explicit consent (GDPR Art. 9(2)(a)) — HEALTH_DATA",
+   "gated_by": "HEALTH_DATA",
+   "erased_by": [
+    "account_deletion",
+    "withdraw:HEALTH_DATA"
+   ],
+   "exported": true,
+   "export_key": "gapRecaps",
+   "policy": "data-health",
+   "app_privacy": [
+    "Health & Fitness › Health"
+   ],
+   "note": "Directions and counts only (less, more, the same; sessions; usual plan yes, partly, no), never amounts (ADR-278). Makes no log and changes no target; never sent to the AI coach, telemetry or logs."
   },
   {
    "table": "decision.prompt_answer",

@@ -5386,8 +5386,10 @@ components:
           description: The words the answer gets back, when it gets any.
     StateKind:
       type: string
-      description: What life brought (L3 §4.2). Words in en.json › state.kind.<kind lowercased>.
-      enum: [TRAVELING, SICK, PAIN, BUSY, NEW_GYM]
+      description: |
+        What life brought (L3 §4.2). Words in en.json › state.kind.<kind lowercased>. OFF_ROUTINE is never declared here
+        (PUT /v1/state refuses it): it is the days a recap said were not the usual plan, always over before today (ADR-278 #4).
+      enum: [TRAVELING, SICK, PAIN, BUSY, NEW_GYM, OFF_ROUTINE]
     DeclaredState:
       type: object
       required: [kind, since]
@@ -6218,7 +6220,7 @@ components:
     RecapUsualPlan:
       type: string
       description: Whether those days looked like the usual plan. PARTLY and NO pause the block's days (ADR-278 #4).
-      enum: [YES, PARTLY, NO]
+      enum: ["YES", "PARTLY", "NO"]
     RecapBlock:
       type: object
       required: [kind, from, to, days, asksSteps]

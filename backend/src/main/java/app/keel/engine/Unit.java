@@ -47,6 +47,8 @@ public enum Unit {
     YEARS("years", Kind.WHOLE, Bound.POSITIVE),
     SETS("sets", Kind.WHOLE, Bound.POSITIVE),
     MEALS("meals", Kind.WHOLE, Bound.POSITIVE),
+    // A day of the week by its ISO number, 1 Monday to 7 Sunday (ADR-278: where the weekend begins).
+    ISO_WEEKDAY("iso_weekday", Kind.WHOLE, Bound.POSITIVE),
     SESSIONS("sessions", Kind.WHOLE, Bound.POSITIVE),
     // How many days with a weigh-in the weight trend needs before it is shown (K-1018, ADR-078 Ek 2).
     WEIGHINS("weighins", Kind.WHOLE, Bound.POSITIVE),

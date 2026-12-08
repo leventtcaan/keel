@@ -17,7 +17,9 @@ class DeclaredContextTests {
             DeclaredContext.SICK, true,
             DeclaredContext.PAIN, true,
             DeclaredContext.BUSY, false,
-            DeclaredContext.NEW_GYM, false);
+            DeclaredContext.NEW_GYM, false,
+            // ADR-278 #4: a recap's days not the usual plan are no health fact; they go with their recap, which is health data.
+            DeclaredContext.OFF_ROUTINE, false);
 
     @Test
     void onlySicknessAndPainAreHealthData() {
@@ -28,5 +30,11 @@ class DeclaredContextTests {
     void theTableNamesEveryState() {
         // A state added later is a decision about its consent too: it is not in the table until someone decides.
         assertThat(HEALTH.keySet()).containsExactlyInAnyOrderElementsOf(Arrays.asList(DeclaredContext.values()));
+    }
+
+    @Test
+    void everyStateButARecapsDaysIsDeclared() {
+        // ADR-278 #4: OFF_ROUTINE comes and goes with a recap; /v1/state never takes it.
+        assertThat(Arrays.stream(DeclaredContext.values()).filter(kind -> !kind.declarable())).containsExactly(DeclaredContext.OFF_ROUTINE);
     }
 }

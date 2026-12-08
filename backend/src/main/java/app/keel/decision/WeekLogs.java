@@ -85,7 +85,7 @@ class WeekLogs {
         // Weeks under a declared state and the ladder's weeks off are left out, as in consistency (K-516, K-1023, ADR-040 Ek 1); a window
         // left with nothing asked has no adherence.
         List<WeekTally> tallies = restWeeks(account, paused(account,
-                WeekTallies.of(weeks, logs, asked(account, profile, plan, bodyweight, ageYears, parameters)), today));
+                WeekTallies.of(weeks, logs, asked(account, profile, plan, bodyweight, ageYears, parameters)), today, false));
         Optional<Consistency.WindowCount> count = WeekTallies.adherence(logs, tallies);
         return new Counted(count, count.isPresent() ? WeekTallies.kinds(tallies) : Optional.empty());
     }
@@ -105,9 +105,9 @@ class WeekLogs {
         LocalDate monday = today.with(TemporalAdjusters.previousOrSame(Consistency.WEEK_STARTS_ON));
         WeekTallies.Logs logs = logs(account, profile, over.isEmpty() ? monday : over.getFirst(), today, bodyweight);
         WeekTallies.Plan asked = asked(account, profile, plan, bodyweight, ageYears, parameters);
-        List<WeekTally> weeksOver = restWeeks(account, paused(account, WeekTallies.of(over, logs, asked), today));
+        List<WeekTally> weeksOver = restWeeks(account, paused(account, WeekTallies.of(over, logs, asked), today, true));
         Consistency.Walked walked = Consistency.walked(weeksOver, parameters);
-        WeekTally thisWeek = restWeeks(account, paused(account, List.of(WeekTallies.thisWeek(today, logs, asked)), today)).getFirst();
+        WeekTally thisWeek = restWeeks(account, paused(account, List.of(WeekTallies.thisWeek(today, logs, asked)), today, true)).getFirst();
         return new Now(thisWeek, walked.record(), walked.weeks(), weeksOver);
     }
 
@@ -133,12 +133,17 @@ class WeekLogs {
         return meals.proteinByDay(account, from, from.plusDays(DAYS_PER_WEEK - 1L)).size();
     }
 
-    /** The weeks with a day the user declared a state on, paused (K-516, ADR-038): neither on track nor missed. */
-    private List<WeekTally> paused(AccountId account, List<WeekTally> weeks, LocalDate today) {
+    /**
+     * The weeks with a day the user declared a state on, paused (K-516, ADR-038): neither on track nor missed. A recap's days not the
+     * usual plan pause the consistency's weeks too ({@code withRecaps}), never the adherence window's (ADR-278 #4): taking those weeks
+     * out could lift an adherence the log holds low, and a recap would then open a change (U2).
+     */
+    private List<WeekTally> paused(AccountId account, List<WeekTally> weeks, LocalDate today, boolean withRecaps) {
         if (weeks.isEmpty()) {
             return weeks;
         }
-        return WeekTallies.pausedOn(weeks, states.days(account, weeks.getFirst().weekStart(), today));
+        LocalDate from = weeks.getFirst().weekStart();
+        return WeekTallies.pausedOn(weeks, withRecaps ? states.days(account, from, today) : states.declaredDays(account, from, today));
     }
 
     /**
