@@ -525,7 +525,7 @@
       "left": "Kalan yiyecek",
       "over": "Fazla",
       "around": "Hedef civarı",
-      "log": "Kaydet",
+      "log": "Ekle",
       "lineLabel": "Bugünün beslenmesi. {lead} {amount}",
       "lineLabelAround": "Bugünün beslenmesi. {lead}",
       "showRange": "Aralığı göster",
