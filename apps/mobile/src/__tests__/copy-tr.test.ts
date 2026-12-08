@@ -323,3 +323,10 @@ describe('Turkish store listing (K-1212)', () => {
     });
   });
 });
+
+// This week's food button opens the meal screen (K-1497): it says the Food tab's verb for it ("Öğün ekle"), not the Save of a form that
+// keeps what was typed ("Kaydet"), which reads as if something on the card were being saved.
+test("This week's food button adds, as the Food tab says it; it does not save", () => {
+  expect(turkish.get('thisWeek.food.log')).not.toBe(turkish.get('weighIn.save'));
+  expect(turkish.get('food.log')?.toLocaleLowerCase('tr')).toContain(turkish.get('thisWeek.food.log')?.toLocaleLowerCase('tr') ?? '-');
+});
