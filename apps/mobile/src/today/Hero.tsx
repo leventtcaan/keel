@@ -204,10 +204,12 @@ export function Hero({ hero, today, weighIns = null, onChanged }: Props) {
     }
     case 'locked': {
       // The next call's standing (K-1458, ADR-252). No counter on this block: weigh-ins short is said here, without naming which week.
+      // Ready while this week's block is still short (the window flexes, K-1204) is short too: "everything is in" would contradict the
+      // counter the open call showed (K-1496).
+      const enough = hero.weighInWeek === undefined || counterOf(hero.weighInWeek, today).state === 'enough';
+      const short = hero.readiness?.waitingOn === 'data_insufficient' || (hero.readiness?.ready === true && !enough);
       const standing =
-        hero.readiness?.waitingOn === 'data_insufficient'
-          ? t('thisWeek.readiness.weighIns', { day: callDayName(hero.readiness.callOn) })
-          : readinessLine(hero.readiness);
+        short && hero.readiness !== undefined ? t('thisWeek.readiness.weighIns', { day: callDayName(hero.readiness.callOn) }) : readinessLine(hero.readiness);
       const under =
         standing === null ? null : (
           <Text testID="readiness" style={[styles.meta, { color: color.decisionMuted }]}>
