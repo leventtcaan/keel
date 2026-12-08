@@ -693,6 +693,25 @@ describe('a call not unlocked (ADR-091 Ek 1, K-1202): ready, and nothing of what
     expect(within(screen.getByTestId('hero')).getByTestId('readiness')).toHaveTextContent(t('thisWeek.readiness.weighIns', { day: 'Monday' }));
   });
 
+  // The next call can read a thinner week (the window flexes, K-1204) while this week's block still asks for mornings: "is in" would
+  // contradict what the open call said a moment before ("2 more before Monday's call"), K-1496.
+  const block = (weighedDays: string[]): Schemas['WeighInWeek'] => ({ from: '2026-12-22', to: '2026-12-28', weighedDays, needed: 4 });
+  const ready = { callOn: '2026-12-28', ready: true };
+
+  test('ready but the week\'s weigh-ins short: it says more weigh-ins are needed, not that everything is in (K-1496)', async () => {
+    mockAnswers['/v1/consistency'] = ok({ ...CONSISTENCY, readiness: ready, weighInWeek: block(['2026-12-22', '2026-12-24']) });
+    await show();
+    const line = within(screen.getByTestId('hero')).getByTestId('readiness');
+    expect(line).toHaveTextContent(t('thisWeek.readiness.weighIns', { day: 'Monday' }));
+    expect(screen.queryByText(t('thisWeek.readiness.ready', { day: 'Monday' }))).toBeNull();
+  });
+
+  test('ready and the week\'s weigh-ins in: everything is in', async () => {
+    mockAnswers['/v1/consistency'] = ok({ ...CONSISTENCY, readiness: ready, weighInWeek: block(['2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25']) });
+    await show();
+    expect(within(screen.getByTestId('hero')).getByTestId('readiness')).toHaveTextContent(t('thisWeek.readiness.ready', { day: 'Monday' }));
+  });
+
   test('no action, no number, no reason, no way to use it, no next call day', async () => {
     await show();
     const block = within(screen.getByTestId('hero'));
