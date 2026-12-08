@@ -5873,6 +5873,7 @@
     "warmUp": "{set} · ısınma",
     "empty": "Bu egzersiz için henüz kayıt yok.",
     "phoneOnly": "Bu telefondakiler gösteriliyor. Gerisi çevrimiçi olunca görünür.",
+    "phoneOnlyFailed": "Bu telefondakiler gösteriliyor. Gerisi şu an okunamadı. Birazdan tekrar dene.",
     "done": "Bitti",
     "open": "Geçmiş",
     "openLabel": "{exercise}: geçmiş",

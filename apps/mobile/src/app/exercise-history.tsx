@@ -116,7 +116,10 @@ export default function ExerciseHistoryScreen() {
     else failed.current = false;
   };
 
-  const phoneOnly = read !== null && server === null ? <Text style={[styles.small, { color: color.muted }]}>{t('history.phoneOnly')}</Text> : null;
+  // Said by what went wrong (K-1498): no answer is being offline; an answer that was an error is the server's, and being online won't fix it.
+  const serverFailed = read?.first.state === 'failed' && read.first.problem !== 'NoConnection';
+  const phoneOnly =
+    read !== null && server === null ? <Text style={[styles.small, { color: color.muted }]}>{t(serverFailed ? 'history.phoneOnlyFailed' : 'history.phoneOnly')}</Text> : null;
   const unread =
     read !== null && move === undefined ? <Text style={[styles.text, { color: color.textSecondary }]}>{t('history.loadFailed')}</Text> : null;
   const empty =

@@ -178,6 +178,14 @@ test("offline with nothing kept: the phone's own sessions, and the screen says s
   expect(await screen.findByText("Showing what's on this phone. The rest shows when you're online.")).toBeTruthy();
 });
 
+test("the server's read failed, not the connection: the phone's own sessions, without blaming being offline (K-1498)", async () => {
+  mockHistory = { state: 'failed', problem: 'ServerError' };
+  await show();
+  expect(await screen.findByText(t('history.phoneOnlyFailed'))).toBeTruthy();
+  expect(screen.queryByText(t('history.phoneOnly'))).toBeNull();
+  expect(t('history.phoneOnlyFailed')).not.toMatch(/online|connection/i);
+});
+
 test('nothing logged for the move yet', async () => {
   mockHistory = { state: 'ready', value: page([]) };
   await show();

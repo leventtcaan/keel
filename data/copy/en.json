@@ -5616,6 +5616,7 @@
     "warmUp": "{set} · warm-up",
     "empty": "Nothing logged for this exercise yet.",
     "phoneOnly": "Showing what's on this phone. The rest shows when you're online.",
+    "phoneOnlyFailed": "Showing what's on this phone. The rest couldn't be read just now. Try again in a moment.",
     "done": "Done",
     "open": "History",
     "openLabel": "{exercise}: history",
