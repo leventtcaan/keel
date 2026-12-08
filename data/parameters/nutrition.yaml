@@ -232,3 +232,21 @@ parameters:
     tag: urun
     source: "arastirma/ham/H7-besin-araligi.md#6"
     note: "K-1213: bir yemek, USDA malzemelerinden standart porsiyon tarifiyle hesaplanır (evde her tarif değişir: yağ, su, pişme kaybı). Analiz değerinin (0,10) üstünde, tarif değişkenliği için sayısal kaynak okunmadı; ürün seçimi, onay listesinde."
+  - key: recap_anchor_lookback_days
+    value: 28
+    unit: days
+    tag: urun
+    source: "arastirma/04-faz3-urun.md#3"
+    note: "SEÇİM, ürün kararı (ADR-278 #3, K-1500; Levent 8 Ara devri); sayının araştırmada doğrudan karşılığı yok. Dönüş özetinin yemek çapası (kişinin kendi tam kayıtlı günü) boşluktan önceki bu kadar günden seçilir: yakın olsun diye dört hafta, Apple Health adımlarının okunduğu pencereyle aynı uzunluk. Yalnız gösterilecek günü seçer; hiçbir karar kuralına girmez (ADR-250)."
+  - key: recap_anchor_min_meals
+    value: 3
+    unit: meals
+    tag: urun
+    source: "arastirma/04-faz3-urun.md#3"
+    note: "SEÇİM, ürün kararı (ADR-278 #3, K-1500); sayının araştırmada doğrudan karşılığı yok. Bir gün en az bu kadar öğünle kaydedildiyse tam sayılır (kahvaltı, öğle, akşam ya da iki öğün ve ara öğün); daha azı kısmen kaydedilmiş gündür ve çapa olmaz (MacroFactor'ın eksik kayıt uyarısıyla aynı kaygı: eksik gün tipik gün değildir). Hiçbir karar kuralına girmez."
+  - key: recap_anchor_min_days
+    value: 4
+    unit: days
+    tag: urun
+    source: "arastirma/04-faz3-urun.md#3"
+    note: "SEÇİM, ürün kararı (ADR-278 #3, K-1500); sayının araştırmada doğrudan karşılığı yok. Pencerede bu kadar tam kayıtlı gün yoksa çapa gösterilmez (seyrek geçmişten 'olağan gün' çıkarılmaz); soru yine çapasız sorulur. Dört gün: bir medyanın tek bir sıra dışı güne dayanmadığı en küçük sayı (iki ortanın ortalaması). Hiçbir karar kuralına girmez."
