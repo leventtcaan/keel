@@ -116,8 +116,10 @@ export default function ExerciseHistoryScreen() {
     else failed.current = false;
   };
 
-  // Said by what went wrong (K-1498): no answer is being offline; an answer that was an error is the server's, and being online won't fix it.
-  const serverFailed = read?.first.state === 'failed' && read.first.problem !== 'NoConnection';
+  // Said by what went wrong (K-1498): no answer is being offline; any other answer that is not the page (an error, a 404) is the server's,
+  // and being online won't fix it.
+  const first = read?.first;
+  const serverFailed = first !== undefined && first.state !== 'ready' && !(first.state === 'failed' && first.problem === 'NoConnection');
   const phoneOnly =
     read !== null && server === null ? <Text style={[styles.small, { color: color.muted }]}>{t(serverFailed ? 'history.phoneOnlyFailed' : 'history.phoneOnly')}</Text> : null;
   const unread =
