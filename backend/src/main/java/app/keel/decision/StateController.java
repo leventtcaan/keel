@@ -97,7 +97,8 @@ class StateController {
 
     @PutMapping("/v1/state")
     DeclaredState declare(AccountId account, @RequestBody NewState declared) {
-        DeclaredContext kind = Arrays.stream(DeclaredContext.values()).filter(known -> known.name().equals(declared.kind())).findFirst()
+        // A recap's days (OFF_ROUTINE) are not declared: they come and go with the recap (ADR-278 #4).
+        DeclaredContext kind = Arrays.stream(DeclaredContext.values()).filter(DeclaredContext::declarable).filter(known -> known.name().equals(declared.kind())).findFirst()
                 .orElseThrow(() -> new ApiException(ErrorCode.VALIDATION_FAILED));
         if (kind.isHealthData()) {
             consent.require(account, ConsentKind.HEALTH_DATA);

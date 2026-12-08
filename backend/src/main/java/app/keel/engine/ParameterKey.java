@@ -143,6 +143,13 @@ public enum ParameterKey {
     TREND_DISPLAY_DAYS(ParameterDomain.WINDOWS, Unit.DAYS),
     TREND_MIN_WEIGHINS(ParameterDomain.WINDOWS, Unit.WEIGHINS),
     RETURN_PROMPT_DAYS(ParameterDomain.WINDOWS, Unit.DAYS),
+    // The recap after unlogged days (ADR-278 #2): how the gap is cut into blocks; no call reads them.
+    RECAP_MIN_UNLOGGED_DAYS(ParameterDomain.WINDOWS, Unit.DAYS),
+    RECAP_DAY_BY_DAY_MAX_DAYS(ParameterDomain.WINDOWS, Unit.DAYS),
+    RECAP_TWO_BLOCKS_MAX_DAYS(ParameterDomain.WINDOWS, Unit.DAYS),
+    RECAP_RECENT_DAYS(ParameterDomain.WINDOWS, Unit.DAYS),
+    RECAP_WEEKEND_FIRST_DAY(ParameterDomain.WINDOWS, Unit.ISO_WEEKDAY),
+    RECAP_WEEKEND_DAYS(ParameterDomain.WINDOWS, Unit.DAYS),
     DECISION_WINDOW_DAYS(ParameterDomain.WINDOWS, Unit.DAYS),
     NO_INTERPRETATION_DAYS(ParameterDomain.WINDOWS, Unit.DAYS),
     EVALUATION_WINDOW_DAYS(ParameterDomain.WINDOWS, Unit.DAYS),

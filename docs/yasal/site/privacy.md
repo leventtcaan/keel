@@ -65,6 +65,11 @@ Health data is a special category under the GDPR (Art. 9). The app keeps it only
   each call kept it;
 - when you told the app you were sick or in pain, with dates;
 - your answers to the coach's questions (for example about hunger or missed sessions).
+<!-- DRAFT for the owner's review (ADR-278, K-1501), not yet part of the policy:
+- the short recap you can add when you come back after a few days without logging (how eating, steps and training compared
+  with usual, and whether those days followed your usual plan). It is never sent to the AI coach or used for analytics, and
+  it is deleted when you withdraw this consent or delete your account;
+-->
 
 When energy intake looks too low, the app may ask whether your period has stopped. The answer is used for that week's
 call only and is **never kept**.

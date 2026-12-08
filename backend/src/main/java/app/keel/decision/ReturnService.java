@@ -80,6 +80,16 @@ class ReturnService {
         return view(account, now);
     }
 
+    /** The gap as the return question reads it, and whether it is asked (ADR-278: the recap is offered for the same gap). */
+    record Gap(ProfileFacts profile, Parameters parameters, LocalDate today, Optional<LocalDate> lastLog, boolean asked) {
+    }
+
+    Gap gap(AccountId account) {
+        Reading now = read(account);
+        return new Gap(now.profile(), now.parameters(), now.today(), now.lastLog(),
+                ReturnGap.shouldPrompt(now.lastLog(), now.today(), answers.of(account), now.profile().timeZone(), now.parameters()));
+    }
+
     private View view(AccountId account, Reading now) {
         return new View(ReturnGap.awayDays(now.lastLog(), now.today()),
                 ReturnGap.shouldPrompt(now.lastLog(), now.today(), answers.of(account), now.profile().timeZone(), now.parameters()),

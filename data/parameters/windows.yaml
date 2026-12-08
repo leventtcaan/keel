@@ -148,3 +148,39 @@ parameters:
     tag: urun
     source: "arastirma/ham/H9-donus-minimum-doz.md#§1.3"
     note: "SEÇİM, ürün kararı (ADR-077 #5, Ek 6 ve Ek 8, K-1020); sayının araştırmada doğrudan karşılığı yok. Son kayıttan (tartı, öğün, seans, kardiyo) bugüne bu kadar gün geçtiyse dönüş ekranı sorulur. Dayanak: H9 §1.3 kısa araya (2-6 gün) kayıp yok, hatta hafif artış diyor; bir hafta bu kısa aranın bittiği yerdir, ekran ancak ondan sonra bir şey sorar. 6 gün sormaz, 7 sorar. return_step_back_after_weeks (3 hafta, training.yaml) ile karıştırılmaz: o yükün ne zaman hafifletildiğini (seans bazlı, G7 K-72), bu yalnız ekranın ne zaman sorulduğunu belirler; hiçbir karar kuralına girmez. Öneri (EASE_BACK/PICK_UP) bu eşiğe değil ReturnLoad'a bağlıdır."
+  - key: recap_min_unlogged_days
+    value: 2
+    unit: days
+    tag: urun
+    source: "arastirma/ham/H9-donus-minimum-doz.md#§1.3"
+    note: "SEÇİM, ürün kararı (ADR-278 #1, K-1501; Levent 8 Ara devri); sayının araştırmada doğrudan karşılığı yok. Son kayıttan sonra dünden geriye bu kadar tam gün kayıtsızsa dönüş özeti sunulur: return_prompt_days'ten kısa boşlukta Bu hafta'da kapatılabilir kart, uzunda dönüş akışının ilk adımı. Bir gün kayıtsızlık olağan (sorulmaz); H9 §1.3'ün kısa arası (2-6 gün) buradan başlar. Hiçbir karar kuralına girmez."
+  - key: recap_day_by_day_max_days
+    value: 3
+    unit: days
+    tag: urun
+    source: "arastirma/04-faz3-urun.md#8.5"
+    note: "SEÇİM, ürün kararı (ADR-278 #2, K-1501); sayının araştırmada doğrudan karşılığı yok. Bu kadar kayıtsız güne kadar her gün kendi çipiyle sorulur (yakın günler gün olarak hatırlanır); daha uzunu bloklara bölünür. Üç gün: soru başına en çok üç satır, U9 bütçesinin taşmadığı sınır. Hiçbir karar kuralına girmez."
+  - key: recap_two_blocks_max_days
+    value: 14
+    unit: days
+    tag: urun
+    source: "arastirma/04-faz3-urun.md#8.5"
+    note: "SEÇİM, ürün kararı (ADR-278 #2, K-1501); sayının araştırmada doğrudan karşılığı yok. Bu kadar kayıtsız güne kadar boşluk iki blokta sorulur: hafta içi ve hafta sonu (rutinin en çok ayrıldığı yer); daha uzunu son hafta + önceki hafta, eskisi boş kalır. İki hafta: hatırlamanın gün değil genel tabloya döndüğü aralık (ADR-278 Kaynaklar). Hiçbir karar kuralına girmez."
+  - key: recap_recent_days
+    value: 7
+    unit: days
+    tag: urun
+    source: "arastirma/04-faz3-urun.md#8.5"
+    note: "SEÇİM, ürün kararı (ADR-278 #2, K-1501); sayının araştırmada doğrudan karşılığı yok. Uzun boşlukta 'son hafta' bloğu dünden geriye bu kadar gündür, 'ondan önce' bloğu önceki bu kadar gün; daha eskiler sorulmaz (eski günler en az hatırlanan günlerdir). Hiçbir karar kuralına girmez."
+  - key: recap_weekend_first_day
+    value: 6
+    unit: iso_weekday
+    tag: urun
+    source: "arastirma/04-faz3-urun.md#8.5"
+    note: "SEÇİM, ürün kararı (ADR-278 #2, K-1501). Hafta sonunun ilk günü, ISO numarasıyla (6 = cumartesi). Ülkeye göre değişir (cuma-cumartesi hafta sonu olan ülkeler): kodda değil burada (U11); bugün tek değer herkese uygulanır, sınır ADR-278 Sonuçlar'da. Yalnız blokları böler; hiçbir karar kuralına girmez."
+  - key: recap_weekend_days
+    value: 2
+    unit: days
+    tag: urun
+    source: "arastirma/04-faz3-urun.md#8.5"
+    note: "SEÇİM, ürün kararı (ADR-278 #2, K-1501). Hafta sonunun gün sayısı, recap_weekend_first_day'den başlayarak. Yalnız blokları böler; hiçbir karar kuralına girmez."

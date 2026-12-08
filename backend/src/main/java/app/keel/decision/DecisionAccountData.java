@@ -9,6 +9,7 @@ import app.keel.shared.AccountId;
 import app.keel.training.TrainingCalls;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -17,8 +18,8 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Decision's part of the user's data (K-214, K-212): the plan, every call with the Snapshot it was made from, and the states
- * the user declared (K-516).
+ * Decision's part of the user's data (K-214, K-212): the plan, every call with the Snapshot it was made from, the states
+ * the user declared (K-516) and the recaps given on coming back (K-1501).
  */
 @Component
 class DecisionAccountData implements AccountDataExport {
@@ -30,9 +31,11 @@ class DecisionAccountData implements AccountDataExport {
     private final StateStore states;
     private final PromptStore prompts;
     private final OwnTargets ownTargets;
+    private final RecapStore recaps;
 
     DecisionAccountData(JdbcClient jdbc, CallStore calls, JsonMapper json, TrainingCalls training, StateStore states, PromptStore prompts,
-            OwnTargets ownTargets) {
+            OwnTargets ownTargets, RecapStore recaps) {
+        this.recaps = recaps;
         this.ownTargets = ownTargets;
         this.prompts = prompts;
         this.jdbc = jdbc;
@@ -74,6 +77,8 @@ class DecisionAccountData implements AccountDataExport {
         jdbc.sql("delete from decision.declared_state where account_id = :account and kind in (:health)").param("account", account.value())
                 .param("health", Arrays.stream(DeclaredContext.values()).filter(DeclaredContext::isHealthData).map(Enum::name).toList()).update();
         jdbc.sql("delete from decision.prompt_answer where account_id = :account").param("account", account.value()).update();
+        // The recaps (ADR-278 #4) and, by the cascade, the days they paused.
+        jdbc.sql("delete from decision.gap_recap where account_id = :account").param("account", account.value()).update();
     }
 
     /** What a withdrawal leaves (the states that are no health data) goes with the account all the same. */
@@ -112,6 +117,9 @@ class DecisionAccountData implements AccountDataExport {
             return entry;
         }).toList());
         decision.put("promptAnswers", prompts.all(account));
+        // The recaps given on coming back (ADR-278): each gap's last log day, when, and what was said of each block's days.
+        decision.put("gapRecaps", recaps.all(account).stream().map(recap -> Map.of("lastLogOn", recap.lastLogOn().toString(),
+                "answeredAt", recap.answeredAt().toString(), "blocks", json.convertValue(recap.blocks(), List.class))).toList());
         decision.put("targetChanges", ownTargets.changes(account, null));
         decision.put("ownTargets", ownTargets.values(account));
         // The calories set before the first plan (ADR-110 Ek 2), while the plan does not hold them yet.
