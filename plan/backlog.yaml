@@ -8949,3 +8949,67 @@ tasks:
       - "Bağlantı yokken eski cümle; sunucu hatasında ayrı cümle (EN + TR) (jest)"
     tests: ["npm run check", "simülatör"]
     refs: []
+  - id: K-1499
+    title: "Arada nasıl geçti: ADR-278 ve sözleşme (/v1/return/recap)"
+    milestone: M12
+    module: decision
+    type: feature
+    size: S
+    status: doing
+    depends_on: []
+    why: "Levent 8 Ara: birkaç gün kayıtsız dönüşte her günü yeniden yazdırma; kendi tipik gününe dayanıp ucuzca sor, uzun boşluğu tek blok sayma, motor sağlıklı kalsın (yetki devri, ADR-278)"
+    acceptance:
+      - "ADR-278 KABUL, Levent incelemesine işaretli; dış kaynaklar doğrulandı ya da [doğrulanmadı]"
+      - "Sözleşme: GET/POST /v1/return/recap (RecapPlan, RecapAnswer, bloklar, çapa, sorular); mobil tipler üretildi (npm run check)"
+    tests: ["cd contracts && npm run check", "./gradlew test --tests '*ContractTests*'"]
+    refs: ["plan/kararlar/ADR-278-arada-nasil-gecti.md", "plan/kararlar/ADR-077-bu-hafta-ve-pazartesi-karari.md", "plan/kararlar/ADR-038-durum-modu.md"]
+  - id: K-1500
+    title: "Yemek: dönüş özetinin çapası, kişinin medyana en yakın tam kayıtlı günü (kalorisiz)"
+    milestone: M12
+    module: nutrition
+    type: feature
+    size: S
+    status: todo
+    depends_on: [K-1499]
+    why: "ADR-278 #3: yemek sorusu kişinin kendi gününü ev ölçüsüyle gösterir; kalori yalnız günü seçer, gösterilmez, karara girmez (ADR-250)"
+    acceptance:
+      - "MealTotals.typicalDay: son recap_anchor_lookback_days içinde en az recap_anchor_min_meals öğünlü günlerden kalori orta noktası medyana en yakın (eşitlikte en yeni); recap_anchor_min_days'ten az gün varsa boş (birim test)"
+      - "Dönen gün öğün ve kalem adı + miktar (ev ölçüsü) taşır, kalori/gram/protein taşımaz"
+      - "Parametreler nutrition.yaml'da kaynaklı (ParameterProvenanceTests)"
+    tests: ["./gradlew test --tests '*TypicalDay*'"]
+    refs: ["plan/kararlar/ADR-278-arada-nasil-gecti.md", "plan/kararlar/ADR-250-yemek-kalorisi-karara-girmez.md"]
+  - id: K-1501
+    title: "Sunucu: dönüş özeti ucu, bloklar, geriye dönük duraklatma (OFF_ROUTINE), 0 seans = NOT_TRAINED"
+    milestone: M12
+    module: decision
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1499, K-1500]
+    why: "ADR-278 #2-#4: cevaplar düşük güvenli bağlam; tek motor etkisi Partly/No bloklarının kayıtsız günlerini duraklatmak; özet kararı değişikliğe doğru itemez (U2)"
+    acceptance:
+      - "GET /v1/return/recap: bantlar (gün gün / hafta içi-hafta sonu / son hafta + önceki), çapa, adım yalnız Health rızası yokken ve adımı eksik blokta, seans/hafta, bugünkü tartı teklifi; rızasız 403, boşluksuz 404"
+      - "POST: blok doğrulaması, aynı boşluğa ikinci gönderim yerine geçer; Partly/No → declared_state OFF_ROUTINE satırları, yalnız kayıtsız boşluk günleri, başka durumun günleri hariç"
+      - "Sözleşmede StateKind OFF_ROUTINE (motorun DeclaredContext ile aynı, ContractTests); PUT /v1/state reddeder"
+      - "Duraklatma check-in haftasında NoDecisionYet (güvenlik ağı önce), tutarlılıkta paused; uyum penceresi ve antrenman durumları okumaz"
+      - "0 seans bloğu check-in haftasının geçmiş günlerini kapsıyor ve kayıtta seans yoksa antrenman NOT_TRAINED, soru sorulmaz"
+      - "Özellik testi: özetli karar = özetsiz karar ya da NoDecisionYet"
+      - "Rıza geri çekme ve hesap silme özet ve duraklatmalarını siler; dışa aktarmada gapRecaps; veri envanteri ve politika taslak satırı"
+    tests: ["./gradlew test (CI, veritabanı)", "python3 tools/test_veri_envanteri.py"]
+    refs: ["plan/kararlar/ADR-278-arada-nasil-gecti.md"]
+  - id: K-1502
+    title: "Telefon: dönüş akışında özet adımları ve Bu hafta'da kısa boşluk kartı (EN + TR)"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1501]
+    why: "ADR-278 #1, #3, #5: isteğe bağlı, atlanabilir, suçlamasız özet; 'Start from today' hiçbir şey göndermez"
+    acceptance:
+      - "Dönüş akışında antrenman seçiminden önce özet (açılış, yemek + çapa, adım, antrenman, olağan plan, tartı teklifi); her sayfa atlanabilir, çip önceden seçili değil, nedeni altında"
+      - "Bu hafta'da kısa boşluk kartı; kapatılınca aynı boşlukta yeniden çıkmaz (cihazda), hiçbir istek gitmez"
+      - "Rızasız (403) ya da hata: özet atlanır, dönüş akışı eskisi gibi"
+      - "Metinler en.json + tr.json, yeme bozukluğuna duyarlı yazım notuna uygun; jest; simülatörde 2 günlük kart ve 9 günlük akış"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-278-arada-nasil-gecti.md"]
