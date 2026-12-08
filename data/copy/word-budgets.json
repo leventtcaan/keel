@@ -1617,6 +1617,7 @@
         "meal.picker.option",
         "meal.picker.spoken",
         "meal.picker.spokenEmpty",
+        "meal.picker.spokenDay",
         "meal.quick.undoFailed",
         "meal.saved.toToday",
         "meal.quick.undoOffline",

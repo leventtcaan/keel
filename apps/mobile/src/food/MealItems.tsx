@@ -20,10 +20,11 @@ import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { load, localDay } from '@/today/today';
 
-import { eatenAtFor } from './dayLabel';
+import { dayLabel, eatenAtFor } from './dayLabel';
 import { type DraftItem, type KnownFoods, type KnownRecipes, PORTION, draftOf, itemsHanded, recipeItemId, requestsOf, withChange } from './draft';
 import { EstimateCard } from './EstimateCard';
-import { clearMeal, handedFrom, peekMeal } from './handoff';
+import { clearMeal, handedFrom, handedSlot, peekMeal } from './handoff';
+import { MealPicker } from './MealPicker';
 import { foldedAmount, numbersOf } from './ItemRows';
 import { changeMeal, deleteMeal, deletedMeal, removedItem } from './mealActions';
 import { foodParams } from './params';
@@ -58,7 +59,8 @@ export function MealItems({ edit, day, item: itemParam }: Props) {
   const today = localDay(new Date());
   const targetDay = day ?? today;
   const [original, setOriginal] = useState<Original | null>(() => (edit === undefined ? null : day === undefined ? { state: 'gone' } : { state: 'loading' }));
-  const [slot, setSlot] = useState<Schemas['MealSlot']>('BREAKFAST');
+  // A handed meal opens on the meal its draft named (K-1491); a correction reads its own below.
+  const [slot, setSlot] = useState<Schemas['MealSlot']>(() => (edit === undefined ? (handedSlot() ?? 'BREAKFAST') : 'BREAKFAST'));
   // A meal the coach read comes in with its foods and amounts (K-509); a correction reads its own meal instead.
   const [items, setItems] = useState<DraftItem[]>(() => (edit === undefined ? itemsHanded(peekMeal()) : []));
   const [fromCoach] = useState(() => edit === undefined && peekMeal() !== null);
@@ -329,10 +331,14 @@ export function MealItems({ edit, day, item: itemParam }: Props) {
         onRemove={removeOpen}
       />
     );
+  // A new meal says which meal it goes into, as the screen's title, and it can be changed there (K-1491; ADR-094 Ek 4 #1). What the
+  // day's meals hold is not read here, so the title gives the day alone.
+  const picker = isNew ? <MealPicker value={slot} onChange={setSlot} day={dayLabel(targetDay, today)} /> : null;
 
   return (
     <KeyboardFrame>
       <FormScroll contentContainerStyle={styles.body}>
+        {picker}
         {note}
         {list}
         {total}

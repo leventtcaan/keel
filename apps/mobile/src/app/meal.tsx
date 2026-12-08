@@ -69,6 +69,8 @@ export default function MealScreen() {
       />
     ) : null;
   const logging = step === 'entry' && edit === undefined && !handed;
+  // The bar's title, where the meal is not the title itself: a correction, or the consent step before a meal is begun.
+  const titled = !logging && !(step === 'entry' && edit === undefined && handed);
   const entry =
     step !== 'entry' ? null : !logging ? (
       <MealItems {...(edit === undefined ? {} : { edit })} {...(day === undefined ? {} : { day })} {...(item === undefined ? {} : { item })} />
@@ -78,8 +80,8 @@ export default function MealScreen() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
-      {/* A new meal's title is the meal itself (MealPicker, ADR-094 Ek 4 #1): the bar holds only Close then. */}
-      <ModalClose {...(logging ? {} : { title: t(edit === undefined ? 'meal.title' : 'meal.editTitle') })} accessibilityLabel={t('meal.closeLabel')} />
+      {/* A new meal's title is the meal itself (MealPicker, ADR-094 Ek 4 #1), a handed one's too (K-1491): the bar holds only Close then. */}
+      <ModalClose {...(titled ? { title: t(edit === undefined ? 'meal.title' : 'meal.editTitle') } : {})} accessibilityLabel={t('meal.closeLabel')} />
       {consent}
       {entry}
     </SafeAreaView>
