@@ -30,6 +30,7 @@ import { type DayPlan, planLine, readDayPlan } from '@/today/dayPlan';
 import { type Loaded, load, localDay } from '@/today/today';
 import { formatWeight, parseWeightKg, weightDecimals, weightInput, weightStep } from '@/units/units';
 import { takeWeight } from '@/weighIn/handoff';
+import { keptWeighInKg } from '@/weighIn/kept';
 import { lastWeighInDate, prefillKg } from '@/weighIn/last';
 import { TrendCount } from '@/weighIn/TrendCount';
 import { WeightChart } from '@/weighIn/WeightChart';
@@ -140,7 +141,7 @@ export default function WeighInScreen() {
   const save = async () => {
     if (saving.current) return;
     const kg = value === null ? null : parseWeightKg(String(value), units);
-    if (kg === null || !(kg > 0 && kg <= onboardingParams.weighInMaxKg)) {
+    if (!keptWeighInKg(kg)) {
       setProblem(t('weighIn.invalid'));
       return;
     }

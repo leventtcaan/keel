@@ -10,6 +10,7 @@ import type { ApiClient } from '@/api/client';
 import type { components } from '@/api/schema';
 import { EntryCard } from '@/coach/EntryCards';
 import { ask } from '@/coach/conversation';
+import { WEIGH_IN_MIN_KG } from '@/weighIn/kept';
 import { type EntryDraft, entryDrafts, newSetsOf, newWeighInOf, setGroups, swapOf, weighInKg } from '@/coach/entryDrafts';
 import { t } from '@/copy';
 import type { LocalRecord } from '@/sync/store';
@@ -111,6 +112,11 @@ describe('the drafts as the forms would save them', () => {
     expect(weighInKg({ ...WEIGH_IN, weight: 181 }, 'IMPERIAL', 500)).toBeCloseTo(82.1, 1);
     expect(weighInKg({ ...WEIGH_IN, weight: 900 }, 'METRIC', 500)).toBeNull();
     expect(newWeighInOf(82.4, NOW)).toEqual({ clientId: expect.any(String), measuredAt: NOW.toISOString(), kg: 82.4, source: 'MANUAL' });
+  });
+
+  test('a weight under the lowest the app takes is no weigh-in, as on the weigh-in screen (K-1490)', () => {
+    expect(weighInKg({ ...WEIGH_IN, weight: 8.7 }, 'METRIC', 500)).toBeNull();
+    expect(weighInKg({ ...WEIGH_IN, weight: WEIGH_IN_MIN_KG }, 'METRIC', 500)).toBe(WEIGH_IN_MIN_KG);
   });
 
   test('sets as the workout logs them, one clientId each; grouped to be read; the swap the sheet sends for today', () => {

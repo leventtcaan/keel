@@ -11,7 +11,6 @@ import { ProblemText, useProblem } from '@/components/ProblemText';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { Stepper } from '@/components/Stepper';
 import { t } from '@/copy';
-import { onboardingParams } from '@/onboarding/params';
 import { askFirst } from '@/settings/askFirst';
 import { openDetail } from '@/settings/detail';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
@@ -21,6 +20,7 @@ import { tokens } from '@/theme/tokens';
 import { load, localDay, weekdayDate } from '@/today/today';
 import { formatWeight, parseWeightKg, weightDecimals, weightInput, weightStep } from '@/units/units';
 import { historyWindow, sortedNewestFirst } from '@/weighIn/history';
+import { keptWeighInKg } from '@/weighIn/kept';
 
 type WeighIn = components['schemas']['WeighIn'];
 type Read = { state: 'reading' } | { state: 'consent' } | { state: 'failed' } | { state: 'ready'; weighIns: WeighIn[]; windows: number };
@@ -150,7 +150,7 @@ export default function WeighInsScreen() {
   const correct = (weighIn: WeighIn, value: number | null) =>
     void run(async () => {
       const kg = value === null ? null : parseWeightKg(String(value), units);
-      if (kg === null || !(kg > 0 && kg <= onboardingParams.weighInMaxKg)) {
+      if (!keptWeighInKg(kg)) {
         setProblem(t('weighIn.invalid'));
         return false;
       }
