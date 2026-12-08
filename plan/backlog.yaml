@@ -8955,7 +8955,7 @@ tasks:
     module: decision
     type: feature
     size: S
-    status: doing
+    status: done
     depends_on: []
     why: "Levent 8 Ara: birkaç gün kayıtsız dönüşte her günü yeniden yazdırma; kendi tipik gününe dayanıp ucuzca sor, uzun boşluğu tek blok sayma, motor sağlıklı kalsın (yetki devri, ADR-278)"
     acceptance:
@@ -8969,7 +8969,7 @@ tasks:
     module: nutrition
     type: feature
     size: S
-    status: todo
+    status: done
     depends_on: [K-1499]
     why: "ADR-278 #3: yemek sorusu kişinin kendi gününü ev ölçüsüyle gösterir; kalori yalnız günü seçer, gösterilmez, karara girmez (ADR-250)"
     acceptance:
@@ -8984,7 +8984,7 @@ tasks:
     module: decision
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: [K-1499, K-1500]
     why: "ADR-278 #2-#4: cevaplar düşük güvenli bağlam; tek motor etkisi Partly/No bloklarının kayıtsız günlerini duraklatmak; özet kararı değişikliğe doğru itemez (U2)"
     acceptance:
@@ -9003,7 +9003,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: [K-1501]
     why: "ADR-278 #1, #3, #5: isteğe bağlı, atlanabilir, suçlamasız özet; 'Start from today' hiçbir şey göndermez"
     acceptance:

@@ -267,6 +267,7 @@ export async function createAppServices({
   const sessionPause = createSessionPause(kv);
   const cardioClock = createCardioClock({ kv, access: alerts, report });
   const sessionSkips = createSessionSkips(kv);
+  const recapCards = createRecapCards(kv);
   const sessionSwaps = createSessionSwaps(kv);
   const healthWriting = await createHealthWriting({ kv, access: healthWrite, report });
   const healthAsk = createHealthAsk({ kv });
@@ -380,6 +381,7 @@ export async function createAppServices({
     sessionPause.forget().catch(reportError); // and the open session's pause (K-972)
     sessionSkips.forget().catch(reportError); // and what was skipped in it
     sessionSwaps.forget().catch(reportError); // and what was swapped in it
+    recapCards.forget().catch(reportError); // and the recap card set aside (ADR-278 #1): the next person's gaps are their own
     healthAsk.forget().catch(reportError); // and whether Apple Health was asked about: the next person is asked afresh (K-980)
     reviewPrompt.forget().catch(reportError); // and the rating prompt's counts and days (K-1254)
     telemetry.forget().catch(reportError); // and what waited to be counted: the account's, not the next person's (ADR-230 #10)
@@ -450,7 +452,7 @@ export async function createAppServices({
     cardioClock,
     sessionSkips,
     sessionSwaps,
-    recapCards: createRecapCards(kv),
+    recapCards,
     healthWriting,
     healthAsk,
     takeBack: createTakeBack({ store, queue }),

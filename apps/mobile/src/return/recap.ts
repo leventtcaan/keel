@@ -101,5 +101,7 @@ export function createRecapCards(kv: KeyValue) {
   return {
     dismissed: async (plan: Pick<RecapPlan, 'lastLogOn'>): Promise<boolean> => (await kv.getItemAsync(DISMISSED)) === plan.lastLogOn,
     dismiss: (plan: Pick<RecapPlan, 'lastLogOn'>): Promise<void> => kv.setItemAsync(DISMISSED, plan.lastLogOn),
+    /** Signing out: the next person's gaps are their own. */
+    forget: (): Promise<unknown> => kv.removeItemAsync(DISMISSED),
   };
 }
