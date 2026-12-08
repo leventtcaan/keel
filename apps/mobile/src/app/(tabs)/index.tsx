@@ -19,6 +19,7 @@ import { useCoachOffered } from '@/coach/useCoachOffered';
 import { CoachRow } from '@/today/CoachRow';
 import { Hero } from '@/today/Hero';
 import { PromptCard } from '@/today/PromptCard';
+import { RecapCard } from '@/today/RecapCard';
 import { StateCard } from '@/today/StateCard';
 import type { TodayData } from '@/today/today';
 import { ActionTile } from '@/today/ActionTile';
@@ -185,6 +186,8 @@ export default function TodayScreen() {
         {/* A paused week is the state's own card ("I'm back"); back, its welcome stays until another state is read. With the
             check-in open the Monday block is the one hero: the check-in asks whether the state still holds (word budget). */}
         {stateOnTop ? stateCard : null}
+        {/* A short gap without a log (ADR-278 #1): a light way to add context, set aside with one tap. */}
+        <RecapCard readAt={data.readAt?.getTime() ?? 0} />
         {call}
         {coach}
         {numbers}

@@ -203,6 +203,81 @@
     }
   },
   "return": {
+    "recap": {
+      "title": "Arada nasıl geçti?",
+      "away": {
+        "one": "{days} gün kayıt yok. Biraz bağlam ekle ya da bugünden başla.",
+        "other": "{days} gün kayıt yok. Biraz bağlam ekle ya da bugünden başla."
+      },
+      "why": "Bir dakika sürer. Her soru atlanabilir, hiçbiri aleyhine sayılmaz.",
+      "add": "Bağlam ekle",
+      "today": "Bugünden başla",
+      "next": "İleri",
+      "done": "Bitti",
+      "notSure": "Emin değilim",
+      "block": {
+        "WEEKDAYS": "Hafta içi",
+        "WEEKEND": "Hafta sonu",
+        "LAST_WEEK": "Son hafta",
+        "BEFORE": "Ondan önceki hafta"
+      },
+      "food": {
+        "title": "Yemek",
+        "anchor": "Kaydettiğin bir güne göre, {date}:",
+        "plain": "Genelde nasıl yediğine göre.",
+        "meal": "{slot}: {items}",
+        "join": ", ",
+        "why": "Sonraki tartılarını okumaya yardım eder. Yemek kaydı sayılmaz.",
+        "choice": {
+          "SAME": "Aşağı yukarı aynı",
+          "LESS": "Daha az yedim",
+          "MORE": "Daha çok yedim",
+          "VARIED": "Değişkendi",
+          "NOT_SURE": "Emin değilim"
+        }
+      },
+      "steps": {
+        "title": "Yürüyüş",
+        "why": "Bu günlerin adımları uygulamada yok.",
+        "choice": {
+          "USUAL": "Her zamanki gibi",
+          "LESS": "Daha az",
+          "MORE": "Daha çok",
+          "NOT_SURE": "Emin değilim"
+        }
+      },
+      "training": {
+        "title": "Antrenman",
+        "plan": {
+          "one": "Planın: haftada {count} seans. Kaç tane yaptın?",
+          "other": "Planın: haftada {count} seans. Kaç tane yaptın?"
+        },
+        "why": "Sonraki kararda yeniden sorulmasın diye."
+      },
+      "usual": {
+        "title": "O günler olağan planına benziyor muydu?",
+        "hint": "Örneğin seyahat, kendini iyi hissetmemek ya da yoğun bir dönem.",
+        "why": "Benzemiyorsa o günler kenara konur, hiçbiri aleyhine sayılmaz.",
+        "choice": {
+          "YES": "Evet",
+          "PARTLY": "Kısmen",
+          "NO": "Hayır"
+        }
+      },
+      "weighIn": {
+        "title": "Bugün tartılmak ister misin?",
+        "why": "Tek bir tartı sonraki karara taze bir başlangıç verir.",
+        "yes": "Bundan sonra tartıl",
+        "no": "Atla"
+      },
+      "card": {
+        "title": "Tekrar hoş geldin",
+        "away": {
+          "one": "{days} gün kayıt yok. Biraz bağlam ekle ya da bugünden başla.",
+          "other": "{days} gün kayıt yok. Biraz bağlam ekle ya da bugünden başla."
+        }
+      }
+    },
     "title": "Tekrar hoş geldin",
     "away": {
       "one": "{days} gün ara. Plan, kayıtlar ve hedefler duruyor.",

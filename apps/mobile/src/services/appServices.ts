@@ -55,6 +55,7 @@ import { type AppearancePreference, createAppearance } from '@/theme/appearance'
 import { type RestPreference, createRestPreference } from '@/train/restBand';
 import { type KeyValue, type UnitsPreference, createUnitsPreference } from '@/units/preference';
 import { type Walks, createWalks } from '@/walks/store';
+import { type RecapCards, createRecapCards } from '@/return/recap';
 
 
 // The cardio done with a workout (K-973) is read with it: the session finds it again, and does not offer the step twice.
@@ -188,6 +189,8 @@ export type AppServices = {
   sessionSkips: SessionSkips;
   /** The open session's swapped moves, kept with its workout (K-972). */
   sessionSwaps: SessionSwaps;
+  /** Which gap's recap card was set aside on This week, on this phone (K-1502, ADR-278 #1). */
+  recapCards: RecapCards;
   /** The two switches that write to Apple Health: finished sessions, weigh-ins typed in (K-412). */
   healthWriting: HealthWriting;
   /** What the user declared (K-518): kept on the phone for the reminders. */
@@ -447,6 +450,7 @@ export async function createAppServices({
     cardioClock,
     sessionSkips,
     sessionSwaps,
+    recapCards: createRecapCards(kv),
     healthWriting,
     healthAsk,
     takeBack: createTakeBack({ store, queue }),

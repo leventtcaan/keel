@@ -10,6 +10,8 @@ import { ProblemText } from '@/components/ProblemText';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
 import { easeExamples } from '@/return/examples';
+import { RecapFlow } from '@/return/RecapFlow';
+import { type RecapPlan, readRecap } from '@/return/recap';
 import { type ReturnChoice, type ReturnSummary, answerReturn, readReturn } from '@/return/returnApi';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
@@ -17,8 +19,14 @@ import { tokens } from '@/theme/tokens';
 import { movesOf } from '@/train/trainData';
 import { weekdayDate } from '@/today/today';
 
-/** What the screen has: the summary and the weights "Ease back in" names (null: it names none). */
-type Read = { state: 'loading' } | { state: 'failed'; words: string } | { state: 'ready'; summary: ReturnSummary; examples: string | null };
+/**
+ * What the screen has: the summary, the weights "Ease back in" names (null: it names none), and the recap to offer first (null: none,
+ * answered, no consent, or not read: the training choice as before).
+ */
+type Read =
+  | { state: 'loading' }
+  | { state: 'failed'; words: string }
+  | { state: 'ready'; summary: ReturnSummary; examples: string | null; recap: RecapPlan | null };
 
 const nameOf = (error: unknown) => (error instanceof Error ? error.name : 'Unknown');
 
@@ -40,18 +48,22 @@ export default function ReturnScreen() {
   const [choice, setChoice] = useState<ReturnChoice | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // The recap comes before the training choice (ADR-278 #1); once done or left it is not shown again on this screen.
+  const [recapOver, setRecapOver] = useState(false);
+  const weighInNext = useRef(false);
   // A ref, not state: two taps in the same moment both see state from before either ran, a ref they share.
   const sending = useRef(false);
 
   /** The summary and the program behind "Ease back in"; the server no longer asking leaves the screen. */
   const readAll = useCallback(async (): Promise<Read | null> => {
-    const [summary, train] = await Promise.all([readReturn(api), training.read(api).catch(() => null)]);
+    const [summary, train, recap] = await Promise.all([readReturn(api), training.read(api).catch(() => null), readRecap(api)]);
     if (summary.state !== 'ready') {
       return { state: 'failed', words: summary.state === 'failed' && summary.problem === 'NoConnection' ? 'return.noConnection' : 'return.refused' };
     }
     if (!summary.value.shouldPrompt) return null; // answered since (another phone), or no gap: nothing to ask
     const program = train?.program.state === 'ready' ? train.program.value : null;
-    return { state: 'ready', summary: summary.value, examples: program === null ? null : easeExamples(program, movesOf(train, []), units) };
+    const offered = recap.state === 'ready' && recap.value.offer === 'RETURN' && !recap.value.answered ? recap.value : null;
+    return { state: 'ready', summary: summary.value, examples: program === null ? null : easeExamples(program, movesOf(train, []), units), recap: offered };
   }, [api, training, units]);
 
   const show = useCallback((next: Read | null) => {
@@ -84,6 +96,8 @@ export default function ReturnScreen() {
       // The result is the screen it leaves for: This week (today's targets, a step lighter after a long break), or the
       // program's rebuild page, which asks before it replaces the program.
       if (choice === 'REBUILD') router.replace({ pathname: '/edit-program', params: { part: 'rebuild' } });
+      // The weigh-in asked for in the recap comes last: today's weigh-in ends the gap the answer is kept for (ADR-278 #3).
+      else if (weighInNext.current) router.replace('/weigh-in');
       else router.back();
     } catch (error) {
       report({ name: nameOf(error) });
@@ -120,6 +134,20 @@ export default function ReturnScreen() {
   }
 
   const { summary, examples } = read;
+  if (read.recap !== null && !recapOver) {
+    return (
+      <SafeAreaView style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
+        <RecapFlow
+          plan={read.recap}
+          onDone={(weighIn) => {
+            weighInNext.current = weighIn;
+            setRecapOver(true);
+          }}
+          onLeave={() => setRecapOver(true)}
+        />
+      </SafeAreaView>
+    );
+  }
   const options: { choice: ReturnChoice; title: string; body: string }[] = [
     {
       choice: 'EASE_BACK',
