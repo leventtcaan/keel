@@ -21,6 +21,7 @@ import { type Move, type TrainData, ownMove } from '@/train/trainData';
 import { formatLoad } from '@/units/units';
 
 import { handOffSets } from '@/train/handedSets';
+import { SessionHeader } from '@/train/SessionHeader';
 import { haptics } from '@/train/haptics';
 import { countElements } from './support/elementCount';
 import { nodeSqlite } from './support/nodeSqlite';
@@ -3064,6 +3065,38 @@ describe('End: finish and save, fill in the rest later, or discard (K-972, ADR-0
     const back = mockRecord.mock.calls.map(([o]) => o);
     expect(back.map((o) => o.kind)).toEqual(['workout', 'set']);
     expect(back[1]).toMatchObject({ body: { exerciseId: 'bench_press', loadKg: 60, reps: 8, rir: 1 } });
+  });
+
+  test('discarded, the clock stops at the workout\'s time: it does not start again from the screen opening (K-1493); Undo runs it on', async () => {
+    started(20);
+    mockRecords = mockRecords.map((r) => (r.clientId === 'w2' || r.clientId === 'b1' ? { ...r, state: 'PENDING' } : r));
+    await show();
+    const minutesOf = () => Number((screen.getByTestId('session-clock').props.children as string).split(':')[0]);
+    await end();
+    await choose('workout.ending.discard');
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.ending.confirm') }));
+    expect(await screen.findByText(t('workout.ending.discarded'))).toBeOnTheScreen();
+    // The workout's own time, not 0:00 from the screen's opening, and not said as paused.
+    expect(minutesOf()).toBeGreaterThanOrEqual(20);
+    expect(screen.getByTestId('session-clock').props.accessibilityLabel).not.toMatch(/paused/);
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.undoLabel') }));
+    expect(await toSet(t('workout.log', { number: 2 }))).toBeOnTheScreen();
+    expect(minutesOf()).toBeGreaterThanOrEqual(20);
+  });
+
+  test('the header of a discarded workout stands still (K-1493)', async () => {
+    jest.useFakeTimers({ now: new Date('2026-10-01T06:00:00Z') });
+    const pause = { pausedAt: null, pausedMs: 0 };
+    const since = Date.now() - 20 * 60_000;
+    await render(
+      <ThemeProvider scheme="dark">
+        <SessionHeader since={since} stoppedAt={Date.now()} onEnd={() => {}} pause={pause} onPause={null} />
+      </ThemeProvider>,
+    );
+    expect(screen.getByTestId('session-clock').props.children).toBe('20:00');
+    await act(async () => jest.advanceTimersByTime(65_000));
+    expect(screen.getByTestId('session-clock').props.children).toBe('20:00');
+    jest.useRealTimers();
   });
 
   test('discarded once the server has it: deleted there too; Close leaves', async () => {

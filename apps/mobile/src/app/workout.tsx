@@ -304,6 +304,9 @@ function Session() {
     cardio: boolean;
     /** The ids it comes back under, made once: an Undo that failed half way and is tried again adds nothing twice. */
     back: { workout: string; sets: string[] };
+    /** When it was discarded, and its time paused by then: the header's clock stands at the workout's time (K-1493). */
+    at: number;
+    pausedMs: number;
   } | null>(null);
   const [unclean, setUnclean] = useState<Set<string>>(() => new Set());
   const markForm = (id: string, clean: boolean) =>
@@ -918,6 +921,7 @@ function Session() {
     if (saving.current || active === null) return;
     saving.current = true;
     setBusy(true);
+    const at = new Date().getTime();
     const gone = {
       startedAt: active.startedAt,
       programDayId: active.programDayId,
@@ -930,6 +934,8 @@ function Session() {
       taken,
       cardio: cardioLogged,
       back: { workout: newClientId(), sets: active.sets.map(() => newClientId()) },
+      at,
+      pausedMs: pausedFor(pauseRef.current, at),
     };
     try {
       // On the server first once it may be there, with no send meanwhile (setEdits.discard).
@@ -2151,7 +2157,8 @@ function Session() {
       {/* The page and the dock rise above the keyboard (a number pad has no return key): Log set stays in reach. */}
       <KeyboardAvoidingView testID="keyboard-avoiding" style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.top}>
-          <SessionHeader since={stale ? null : (startedAt ?? openedAt)} onEnd={onEnd} pause={discarded === null ? pause : NOT_PAUSED} onPause={discarded === null ? togglePause : null} />
+          {/* A workout discarded stands at its time (K-1493): no workout is under way, and the screen's opening is not its start. */}
+          <SessionHeader since={stale ? null : discarded !== null ? Date.parse(discarded.startedAt) : (startedAt ?? openedAt)} stoppedAt={discarded?.at ?? null} onEnd={onEnd} pause={discarded === null ? pause : { pausedAt: null, pausedMs: discarded.pausedMs }} onPause={discarded === null ? togglePause : null} />
           {/* Only when there is no dock to carry it (nothing to log): the rest is in the dock otherwise, so the page does not shift. */}
           {dock === null ? restSlot : null}
         </View>
