@@ -8849,7 +8849,7 @@ tasks:
     module: weighIn
     type: fix
     size: S
-    status: todo
+    status: done
     depends_on: []
     why: "Tur 5 Ara O68: 86.8 kg'dan sonra 8.7 kg kabul edildi; onboarding çarkı 30 kg'dan başlıyor (weight_wheel.min_kg), tartı ekranı > 0 kabul ediyor. Ani değişim onayı ayrı ürün kararı (B)"
     acceptance:
@@ -8863,7 +8863,7 @@ tasks:
     module: food
     type: fix
     size: S
-    status: todo
+    status: done
     depends_on: []
     why: "Tur 5 Ara O41: onay ekranında öğün yok; MealItems yeni öğünü sabit BREAKFAST ile kaydediyor"
     acceptance:
@@ -8879,7 +8879,7 @@ tasks:
     size: S
     status: todo
     depends_on: []
-    why: "Tur 5 Ara O65: favoriye alınan satır hemen Favorites'e taşındı, liste kaydı ve sonraki + başka yiyeceği kaydetti"
+    why: "Tur 5 Ara O65: favoriye alınan satır hemen Favorites'e taşındı, liste kaydı ve sonraki + başka yiyeceği kaydetti. BEKLİYOR (K1): meal-quick.test.tsx satırın Favorites'e geçmesini ve kalbi kapananın kaybolmasını belirtiyor; beklentiyi değiştirmek Levent onayı ister"
     acceptance:
       - "Bu ziyarette kalbi açılan ya da kapanan yiyecek bulunduğu bölümde ve sırada kalır; kalp durumu hemen değişir; ekran yeniden açılınca bölümler yeni favorilere göre (jest)"
     tests: ["npm run check", "simülatör"]
@@ -8890,7 +8890,7 @@ tasks:
     module: train
     type: fix
     size: S
-    status: todo
+    status: done
     depends_on: []
     why: "Tur 5 Ara O59: silindikten sonra başlık saati ekranın açıldığı andan yeniden saymaya başladı"
     acceptance:
@@ -8903,7 +8903,7 @@ tasks:
     module: settings
     type: fix
     size: S
-    status: todo
+    status: done
     depends_on: []
     why: "Tur 5 Ara O83: hedef değişiminde sunucu hatası 'Check your connection' dedi; useAction bağlantıyı yalnız NoConnection için söyler, çağıranlar her hatayı bağlantı cümlesine bağlamış"
     acceptance:
@@ -8916,7 +8916,7 @@ tasks:
     module: today
     type: fix
     size: S
-    status: todo
+    status: done
     depends_on: []
     why: "Tur 5 Ara O14: aynı hafta önce '3 more before Thursday's call', kilitli kahramanda 'Everything Thursday's call reads is in.'; readinessLine 'is in'i yalnız sayaç dolunca söyler, kilitli dal sayacı geçirmiyor"
     acceptance:
@@ -8929,7 +8929,7 @@ tasks:
     module: copy
     type: fix
     size: S
-    status: todo
+    status: done
     depends_on: []
     why: "Tur 5 Ara O89: düğme öğün ekranını açıyor, kaydedecek bir şey yok; aynı eylem Beslenme'de 'Öğün ekle'"
     acceptance:
@@ -8942,7 +8942,7 @@ tasks:
     module: train
     type: fix
     size: S
-    status: todo
+    status: done
     depends_on: []
     why: "Tur 5 Ara O56: sunucu okuması başarısız olunca ekran 'The rest shows when you're online' diyor; load NoConnection ile ServerError'ı ayırıyor"
     acceptance:
