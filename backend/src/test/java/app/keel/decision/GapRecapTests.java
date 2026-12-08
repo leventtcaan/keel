@@ -123,6 +123,15 @@ class GapRecapTests {
     }
 
     @Test
+    void onlyAGapOfThreeDaysOrMorePausesItsDays() {
+        // ADR-278 Ek 1 (the owner's decision): two unlogged days keep the answer as context and pause nothing; the week's call is not held.
+        assertThat(P.wholeNumber(ParameterKey.RECAP_PAUSE_MIN_GAP_DAYS)).isEqualTo(3);
+        assertThat(GapRecap.pauses(ago(3), TODAY, P)).as("two unlogged days").isFalse();
+        assertThat(GapRecap.pauses(ago(4), TODAY, P)).as("three unlogged days").isTrue();
+        assertThat(GapRecap.pauses(ago(20), TODAY, P)).isTrue();
+    }
+
+    @Test
     void noSessionsOnEveryPastDayOfTheWeekIsHavingNotTrained() {
         Set<LocalDate> sixDays = new HashSet<>(ago(6).datesUntil(TODAY).toList());
 
