@@ -3802,10 +3802,11 @@ export interface components {
             replyCopyKey?: string;
         };
         /**
-         * @description What life brought (L3 §4.2). Words in en.json › state.kind.<kind lowercased>.
+         * @description What life brought (L3 §4.2). Words in en.json › state.kind.<kind lowercased>. OFF_ROUTINE is never declared here
+         *     (PUT /v1/state refuses it): it is the days a recap said were not the usual plan, always over before today (ADR-278 #4).
          * @enum {string}
          */
-        StateKind: "TRAVELING" | "SICK" | "PAIN" | "BUSY" | "NEW_GYM";
+        StateKind: "TRAVELING" | "SICK" | "PAIN" | "BUSY" | "NEW_GYM" | "OFF_ROUTINE";
         DeclaredState: {
             kind: components["schemas"]["StateKind"];
             /**
