@@ -9027,3 +9027,254 @@ tasks:
       - "3 günlük No duraklatır (test); özellik testleri yeşil; olağan plan sorusunun neden satırı iki durumda da doğru (EN + TR)"
     tests: ["./gradlew test (CI)", "npm run check"]
     refs: ["plan/kararlar/ADR-278-arada-nasil-gecti.md"]
+  - id: K-1510
+    title: "Canlı antrenman uygulamanın açık/koyu ayarını izler"
+    milestone: M12
+    module: train
+    type: feature
+    size: M
+    status: todo
+    depends_on: []
+    why: "Levent 11 Ara: antrenman ekranı doğrudan koyuya geçiyor, 'biraz saçma'. ADR-094 §4 (oturum hep koyu) değişir; kilit ekranı/Live Activity aynen. Tur O54 (koyu antrenmandan açık How to) bununla kapanır"
+    acceptance:
+      - "Antrenman ve kutlama ekranı seçili temayı (Light/Dark/System) izler; açık temada kâğıt zemin, koyuda koyu (jest)"
+      - "Live Activity / kilit ekranı renkleri değişmez; ADR-094 Ek: §4'ün yerini alan madde"
+      - "Simülatör: önce/sonra, açık + koyu + TR + en büyük yazı"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md", "plan/kararlar/ADR-190-seans-live-activity.md"]
+  - id: K-1511
+    title: "Karar ekranı şimdiki görsel dile: kahraman kart, gruplar, kaynak etiketi; adım kararında yalnız Walk; 'short of your goal'"
+    milestone: M12
+    module: today
+    type: feature
+    size: M
+    status: todo
+    depends_on: []
+    why: "Levent 11 Ara: karar ekranı (hazır, uygulanmış, diğer türler, kilitli, geçmiş) eski görünüyor, 'çok zayıf yazı'. Tur O20, O21, O26"
+    acceptance:
+      - "Karar başlığı sekmelerdeki kahraman gibi kendi zemininde; What changes, Why ve grafik kum/adaçayı gruplarda; gri paragraf azalır (ADR-094 rol tablosu, colour-roles testi)"
+      - "Neden satırı kaynağını yazıyla söyler (From coaching experience / From research)"
+      - "CHANGE_MOVEMENT yalnız Walk'a gider (jest)"
+      - "ruleShort.not_toward_goal 'short of your goal' (EN + TR, 10 kelime sınırı)"
+      - "Simülatör: hazır, uygulanmış, güvenlik, bekleyen, kilitli, geçmiş; açık, koyu, TR, en büyük yazı"
+    tests: ["npm run check", "./gradlew test (CI)", "simülatör"]
+    refs: ["plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md", "plan/kararlar/ADR-260-yatirimci-cilasi.md"]
+  - id: K-1512
+    title: "Karar defteri sadeleşir: üstte özet, satır başına tek cümle, ayrıntı katlanır"
+    milestone: M12
+    module: progress
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1511]
+    why: "Levent 11 Ara: karar defteri 'inanılmaz karışık'. Tek hikâye, önemli sayılar önde, ayrıntı katlı; her işlev erişilebilir (ADR-251)"
+    acceptance:
+      - "Satır: tarih + kararın adı + tek satır; ölçüm satırı ve hedef değişimi dokununca açılır ya da kararın kendisinde; renkli hüküm yok (U7)"
+      - "Kilitli karar, bekleyen, uygulanmayan ayırt edilir; satır kararı salt okunur açar (jest)"
+      - "Simülatör önce/sonra; açık, koyu, TR, en büyük yazı"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-251-karar-defteri.md"]
+  - id: K-1513
+    title: "Seans özeti sadeleşir: üstte süre/set/hacim, hareket başına tek satır, setler katlı"
+    milestone: M12
+    module: train
+    type: feature
+    size: M
+    status: todo
+    depends_on: []
+    why: "Levent 11 Ara: seans özeti 'inanılmaz karışık'"
+    acceptance:
+      - "Üstte anahtar sayılar; her hareket tek satır (set sayısı + en iyi set), setler dokununca açılır; Edit erişilebilir (jest)"
+      - "Simülatör önce/sonra; açık, koyu, TR, en büyük yazı"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md"]
+  - id: K-1514
+    title: "Seansı düzenle sadeleşir: hareket katlı, silme ve set ekleme hareketin içinde; RIR önceden seçili gelmez"
+    milestone: M12
+    module: train
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1513]
+    why: "Levent 11 Ara: düzenleme ekranı 'inanılmaz karışık' (her satırda Delete, uzun form). Tur O47: canlı kayıt RIR'ı boş başlatır, form 0 seçiyordu"
+    acceptance:
+      - "Bir anda daha az kontrol: hareket açılınca setleri ve silmesi; 'Add a set' formu istenince açılır; her işlev erişilebilir (jest)"
+      - "Formda RIR seçili gelmez (canlıyla aynı) (jest)"
+      - "Simülatör önce/sonra; açık, koyu, TR, en büyük yazı"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md"]
+  - id: K-1515
+    title: "How to ve hareket geçmişi şimdiki görsel dile"
+    milestone: M12
+    module: train
+    type: feature
+    size: S
+    status: todo
+    depends_on: []
+    why: "Levent 11 Ara: eski görünen ekranlar"
+    acceptance:
+      - "Adımlar, hatalar, kaslar, kurulum ve geçmiş kum gruplarda, serif başlıklarla (jest)"
+      - "Simülatör önce/sonra; açık, koyu, TR, en büyük yazı"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md"]
+  - id: K-1516
+    title: "Abonelik: abone/deneme durumu ve çevrimdışı şimdiki dile; Restore sürerken durum satırı"
+    milestone: M12
+    module: subscription
+    type: feature
+    size: S
+    status: todo
+    depends_on: []
+    why: "Levent 11 Ara: abone/deneme ve çevrimdışı abonelik ekranları eski. Tur O45: Restore bir dakikaya kadar sessiz"
+    acceptance:
+      - "Abone sayfası: başlık, durum kartı (deneme bitişi, yenileme), eylemler; çevrimdışı: başlık + kart + Try again (jest)"
+      - "Restore sürerken 'Restoring your purchases…' (EN + TR, jest)"
+      - "Koçun paywall girişine dokunulmaz; simülatör önce/sonra; açık, koyu, TR, en büyük yazı"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md"]
+  - id: K-1517
+    title: "Program ve geçmiş aktarım ekranları şimdiki dile"
+    milestone: M12
+    module: import
+    type: feature
+    size: S
+    status: todo
+    depends_on: []
+    why: "Levent 11 Ara: aktarım ekranları eski, gri paragraf yığını"
+    acceptance:
+      - "Üç başlangıç ekranı: başlık, adımlar kartı, gizlilik tek satır, birincil düğme (jest)"
+      - "Simülatör önce/sonra (seçici açılmaz); açık, koyu, TR, en büyük yazı"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md"]
+  - id: K-1518
+    title: "Bel ve bugünün yürüyüşü şimdiki dile; bel ekranı son ölçümü gösterir"
+    milestone: M12
+    module: body
+    type: feature
+    size: S
+    status: todo
+    depends_on: []
+    why: "Levent 11 Ara: eski görünen ekranlar. Tur O74: kaydedilen beli görme yolu yok"
+    acceptance:
+      - "Bel: son ölçüm ve günü (GET /v1/waist-measurements), yoksa söylemez; yeni ölçüm onu düzeltir (jest)"
+      - "Yürüyüş: hedef ve kalan kartı, yürüyüşler listesi (jest)"
+      - "Simülatör önce/sonra; açık, koyu, TR, en büyük yazı"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md"]
+  - id: K-1519
+    title: "İlerleme fotoğrafları girişi ve karşılaştırma şimdiki dile"
+    milestone: M12
+    module: photos
+    type: feature
+    size: S
+    status: todo
+    depends_on: []
+    why: "Levent 11 Ara: fotoğraf ve karşılaştırma ekranları eski"
+    acceptance:
+      - "Giriş: çizim kartı, ipuçları kartta, seçim; karşılaştırma boşken net boş durum (jest)"
+      - "Kamera ve fotoğraf kitaplığı açılmaz; simülatör önce/sonra; açık, koyu, TR, en büyük yazı"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md"]
+  - id: K-1520
+    title: "Hesap, rıza geri çekme, sağlık rızası metni ve geri bildirim şimdiki dile; derleme numarası"
+    milestone: M12
+    module: settings
+    type: feature
+    size: S
+    status: todo
+    depends_on: []
+    why: "Levent 11 Ara: çıkış, hesap silme, rıza geri çekme, geri bildirim eski. Tur O86: sürümde derleme numarası yok"
+    acceptance:
+      - "Rıza sayfası: durum kartı, metin bölümleri kartlarda; geri çekme kartı; geri bildirim: alan + gönderilen bilgiler kartı (jest)"
+      - "Geri bildirimde 'App version 1.0.2 (34)' (jest)"
+      - "Koç ayarlarına ve AI rızasına dokunulmaz; simülatör önce/sonra; açık, koyu, TR, en büyük yazı"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md"]
+  - id: K-1521
+    title: "Bu hafta ve dönüş: tartı sayaçları penceresini söyler, sıradaki seans gelecek haftadan, 'Next call: today', bant düğmeleri örtmez"
+    milestone: M12
+    module: today
+    type: fix
+    size: S
+    status: todo
+    depends_on: []
+    why: "Tur O08, O09, O11, O96, O23 (KARARLAR-B)"
+    acceptance:
+      - "İlk hafta: tartı satırı trendin sayısı olduğunu söyler; sayaç başlığı kararın gününü söyler (EN + TR, kelime bütçesi)"
+      - "Dinlenme gününde haftada seans kalmadıysa gelecek haftanın ilk seansı (jest)"
+      - "Dönüşte sonraki karar bugün/yarınsa öyle söylenir (jest)"
+      - "Sekme çubuğu olmayan ekranda kayıt bandı alttaki düğmelerin üstünde (jest)"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-089-ilk-haftalar-tarti-sayaci.md"]
+  - id: K-1522
+    title: "Check-in: son cevaptan sonra düğme yerinde kalır"
+    milestone: M12
+    module: checkIn
+    type: fix
+    size: S
+    status: todo
+    depends_on: []
+    why: "Tur O17: ipucu satırı kaybolunca Send ~25 pt kayıyor, dokunuş boşa gidiyor"
+    acceptance:
+      - "İpucu satırının yeri cevaplar bitince de korunur (jest)"
+    tests: ["npm run check", "simülatör"]
+    refs: []
+  - id: K-1523
+    title: "Canlı antrenman: kabul edilen yük sıradaki satırlara, 'Suggested' bandı sabit, kardiyo 'Suggested/Yours'"
+    milestone: M12
+    module: train
+    type: fix
+    size: S
+    status: todo
+    depends_on: [K-1510]
+    why: "Tur O49, O52, O60 (KARARLAR-B)"
+    acceptance:
+      - "'Use 105 kg' sonrası kalan planlı satırlar 105 (jest)"
+      - "+15 süreyi uzatır, 'Suggested' bandı motorun bandında kalır (jest)"
+      - "Kardiyo hap 'Suggested' (EN + TR)"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-032-salon-profili-ve-yuvarlama.md"]
+  - id: K-1524
+    title: "Yemek: geçmiş gün 'left' demez, çevrimdışı 0 yazmaz, soru bir kez, favori satırı yerinde kalır"
+    milestone: M12
+    module: food
+    type: fix
+    size: M
+    status: todo
+    depends_on: []
+    why: "Tur O62, O65, O66, O67 (KARARLAR-B). O65 K1: meal-quick testinin beklentisi ADR ekiyle değişir"
+    acceptance:
+      - "Geçmiş gün: hedefin altında/üstünde, 'today's' yok (jest)"
+      - "Okunamayan gün: 0 yazılmaz (jest)"
+      - "Porsiyon sheet'i açıkken arkadaki soru satırı gizli (jest)"
+      - "Kalp: satır ziyaret boyunca yerinde, Favorilere sonraki açılışta (jest; K1 PR'da)"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-087-kirik-gorunum-duzeltmeleri.md"]
+  - id: K-1525
+    title: "Tartı: grafikte iki uçta tarih ve kilo; rıza düğmesi 'Allow'"
+    milestone: M12
+    module: weighIn
+    type: fix
+    size: S
+    status: todo
+    depends_on: []
+    why: "Tur O70, O72 (KARARLAR-B)"
+    acceptance:
+      - "Grafiğin altında ilk ve son tarih, son trend kilosu (karar ekranının grafiğiyle aynı) (jest)"
+      - "Tartı rıza adımının düğmesi 'Allow' (EN + TR)"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-030-m3-sonu-cevaplari.md"]
+  - id: K-1526
+    title: "Gelişim: kahraman kilosu 'since' der, açılan güç/kas ayrıntısı düğmenin altında"
+    milestone: M12
+    module: progress
+    type: fix
+    size: S
+    status: todo
+    depends_on: []
+    why: "Tur O75, O76 (KARARLAR-B)"
+    acceptance:
+      - "Kahraman kilosu başlangıç gününü söyler (sunucunun since günü) (jest)"
+      - "Ayrıntı açılınca güç ve kas kartları sinyal kartının hemen altında (jest)"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-253-gelisim-sade.md"]
