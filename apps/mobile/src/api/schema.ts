@@ -2058,9 +2058,13 @@ export interface paths {
          *     about a call carries the call as it stands: the coach explains, it never changes it (U1, U2). Unknown decisionId:
          *     404. Daily limit: coach_messages_per_day (data/parameters/quota.yaml, the user's day; K-508) — past it the answer
          *     is the engine's words (DETERMINISTIC, copyKey coach.answer.daily_limit), never an error and nothing to buy.
-         *     Subscription (K-703, ADR-056): a question the model would be asked needs an active subscription — without one,
-         *     403 ENTITLEMENT_REQUIRED before the consents are looked at, and nothing is counted or sent. The engine's own words
-         *     (no call yet, a call only the engine tells) need none; nor do the call, the log and every other route.
+         *     Subscription (K-703, ADR-056, ADR-279): the model is asked only with an active subscription. Without one, nothing is
+         *     ever sent to the model and nothing is kept of the conversation (ADR-279 #1): a phone that lists `free-coach` in
+         *     X-Keel-Features gets the rule-based coach's answer (`free`: what the question is about, the app's sentences with the
+         *     numbers the engine holds, and at times an offer), the AI consent not needed, counted against
+         *     coach_free_answers_per_day (data/parameters/quota.yaml) — past it, `free` says so, never an error. A phone that does not
+         *     list it gets 403 ENTITLEMENT_REQUIRED, past the engine's own words (no call yet, a call only the engine tells). The
+         *     health data consent is needed either way (403 CONSENT_REQUIRED).
          */
         post: operations["askCoach"];
         delete?: never;
@@ -2402,7 +2406,7 @@ export interface components {
          * @description Where it was opened from (a paywall) or how it was made (a meal). Never what it held.
          * @enum {string}
          */
-        EventSource: "SETTINGS" | "LOCKED_CALL" | "FEATURE" | "SEARCH" | "BARCODE" | "PHOTO" | "WORDS" | "RECENT" | "FAVORITE" | "OWN_FOOD" | "RECIPE" | "OTHER";
+        EventSource: "SETTINGS" | "LOCKED_CALL" | "FEATURE" | "COACH" | "SEARCH" | "BARCODE" | "PHOTO" | "WORDS" | "RECENT" | "FAVORITE" | "OWN_FOOD" | "RECIPE" | "OTHER";
         /** @enum {string} */
         EventOutcome: "SUCCESS" | "EMPTY" | "FAILED" | "CANCELLED" | "OFFLINE";
         /** @enum {string} */
@@ -4766,6 +4770,11 @@ export interface components {
              * @description The call the question is about, if any.
              */
             decisionId?: string;
+            /**
+             * @description A ready question's topic (the rule-based coach's chips, ADR-279 #2): without a subscription the server answers that
+             *     topic and does not read the words for one. Ignored with a subscription (the words go to the model).
+             */
+            topic?: components["schemas"]["CoachFreeTopic"];
         };
         CoachAnswer: {
             /**
@@ -4808,6 +4817,51 @@ export interface components {
              *     that does not know a kind shows nothing for it.
              */
             drafts?: components["schemas"]["CoachDraft"][];
+            free?: components["schemas"]["CoachFreeAnswer"];
+        };
+        /**
+         * @description The rule-based coach's answer, without a subscription (ADR-279): no model was asked and nothing was sent. `mode` is
+         *     DETERMINISTIC and `copyKey` the first line's key; `call` only when the answer is why the call. The app says `lines` in
+         *     its own words, in order; every number in them is one the engine or a reader holds (U1).
+         */
+        CoachFreeAnswer: {
+            topic: components["schemas"]["CoachFreeTopic"];
+            lines: components["schemas"]["CoachLine"][];
+            offer?: components["schemas"]["CoachOffer"];
+        };
+        /**
+         * @description What a message to the rule-based coach is about (ADR-279 #2). The chips: WHY_CALL, THIS_WEEK, WHAT_IF, PROTEIN, STEPS,
+         *     TRAINING, WEIGHT, FOOD_LOGGING. Read from the words only: PUSHBACK (asks the call to change: it stands, U2), HEALTH (a
+         *     doctor comes first, U6), LOG (says what was eaten, weighed or lifted, to save it: the subscriber's coach does that),
+         *     UNKNOWN (none of these).
+         * @enum {string}
+         */
+        CoachFreeTopic: "WHY_CALL" | "THIS_WEEK" | "WHAT_IF" | "PROTEIN" | "STEPS" | "TRAINING" | "WEIGHT" | "FOOD_LOGGING" | "PUSHBACK" | "HEALTH" | "LOG" | "UNKNOWN";
+        /**
+         * @description One sentence of the app's own (data/copy/en.json): its key and what fills it. `numbers` go in as numbers (the app's
+         *     decimal mark); `weights` are kilograms the app says in the person's unit; `date` fills {date} as the app says a day.
+         *     A key the app does not have is left out.
+         */
+        CoachLine: {
+            key: string;
+            numbers?: {
+                [key: string]: number;
+            };
+            weights?: {
+                [key: string]: number;
+            };
+            /** Format: date */
+            date?: string;
+        };
+        /**
+         * @description A card that says what the subscription adds here, with a way to the plans, opened only on a tap (ADR-279 #5, ADR-057 D5).
+         *     UNKNOWN: a question the rule-based coach does not answer. LOG: an entry said in words. WHAT_IF: a "what if" about the
+         *     person's own week. THIRD_ANSWER: the day's coach_free_offer_after_answers-th answer, once. DAILY_LIMIT: the day's answers
+         *     are used. HELD_CALL: the call asked about is ready and comes with a subscription. Never on a health answer.
+         */
+        CoachOffer: {
+            /** @enum {string} */
+            reason: "UNKNOWN" | "LOG" | "WHAT_IF" | "THIRD_ANSWER" | "DAILY_LIMIT" | "HELD_CALL";
         };
         /** @description One draft of the coach's (ADR-277 #8): `kind` names which, `id` tells the drafts of one answer apart (not kept). */
         CoachDraft: components["schemas"]["CoachMealDraft"] | components["schemas"]["CoachMealPickDraft"] | components["schemas"]["CoachWeighInDraft"] | components["schemas"]["CoachSetsDraft"] | components["schemas"]["CoachSetsPickDraft"] | components["schemas"]["CoachCardioDraft"] | components["schemas"]["CoachSwapDraft"] | components["schemas"]["CoachMemoryDraft"];
@@ -5168,6 +5222,8 @@ export interface components {
          *     1.0) gets 403 ENTITLEMENT_REQUIRED on it (current, by id, basis, what-if, apply, undo, decline, and the check-in answer
          *     that made it), and the ledger leaves it out. Before that date, an account that never sent the token is served as
          *     before the locked call existed: its call is never held back.
+         *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
+         *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
          */
         ClientFeatures: string;
         Id: string;
@@ -6990,6 +7046,8 @@ export interface operations {
                  *     1.0) gets 403 ENTITLEMENT_REQUIRED on it (current, by id, basis, what-if, apply, undo, decline, and the check-in answer
                  *     that made it), and the ledger leaves it out. Before that date, an account that never sent the token is served as
                  *     before the locked call existed: its call is never held back.
+                 *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
+                 *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
                  */
                 "X-Keel-Features"?: components["parameters"]["ClientFeatures"];
             };
@@ -7256,6 +7314,8 @@ export interface operations {
                  *     1.0) gets 403 ENTITLEMENT_REQUIRED on it (current, by id, basis, what-if, apply, undo, decline, and the check-in answer
                  *     that made it), and the ledger leaves it out. Before that date, an account that never sent the token is served as
                  *     before the locked call existed: its call is never held back.
+                 *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
+                 *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
                  */
                 "X-Keel-Features"?: components["parameters"]["ClientFeatures"];
             };
@@ -7288,6 +7348,8 @@ export interface operations {
                  *     1.0) gets 403 ENTITLEMENT_REQUIRED on it (current, by id, basis, what-if, apply, undo, decline, and the check-in answer
                  *     that made it), and the ledger leaves it out. Before that date, an account that never sent the token is served as
                  *     before the locked call existed: its call is never held back.
+                 *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
+                 *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
                  */
                 "X-Keel-Features"?: components["parameters"]["ClientFeatures"];
             };
@@ -7320,6 +7382,8 @@ export interface operations {
                  *     1.0) gets 403 ENTITLEMENT_REQUIRED on it (current, by id, basis, what-if, apply, undo, decline, and the check-in answer
                  *     that made it), and the ledger leaves it out. Before that date, an account that never sent the token is served as
                  *     before the locked call existed: its call is never held back.
+                 *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
+                 *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
                  */
                 "X-Keel-Features"?: components["parameters"]["ClientFeatures"];
             };
@@ -7354,6 +7418,8 @@ export interface operations {
                  *     1.0) gets 403 ENTITLEMENT_REQUIRED on it (current, by id, basis, what-if, apply, undo, decline, and the check-in answer
                  *     that made it), and the ledger leaves it out. Before that date, an account that never sent the token is served as
                  *     before the locked call existed: its call is never held back.
+                 *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
+                 *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
                  */
                 "X-Keel-Features"?: components["parameters"]["ClientFeatures"];
             };
@@ -7388,6 +7454,8 @@ export interface operations {
                  *     1.0) gets 403 ENTITLEMENT_REQUIRED on it (current, by id, basis, what-if, apply, undo, decline, and the check-in answer
                  *     that made it), and the ledger leaves it out. Before that date, an account that never sent the token is served as
                  *     before the locked call existed: its call is never held back.
+                 *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
+                 *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
                  */
                 "X-Keel-Features"?: components["parameters"]["ClientFeatures"];
             };
@@ -7443,6 +7511,8 @@ export interface operations {
                  *     1.0) gets 403 ENTITLEMENT_REQUIRED on it (current, by id, basis, what-if, apply, undo, decline, and the check-in answer
                  *     that made it), and the ledger leaves it out. Before that date, an account that never sent the token is served as
                  *     before the locked call existed: its call is never held back.
+                 *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
+                 *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
                  */
                 "X-Keel-Features"?: components["parameters"]["ClientFeatures"];
             };
@@ -7477,6 +7547,8 @@ export interface operations {
                  *     1.0) gets 403 ENTITLEMENT_REQUIRED on it (current, by id, basis, what-if, apply, undo, decline, and the check-in answer
                  *     that made it), and the ledger leaves it out. Before that date, an account that never sent the token is served as
                  *     before the locked call existed: its call is never held back.
+                 *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
+                 *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
                  */
                 "X-Keel-Features"?: components["parameters"]["ClientFeatures"];
             };
@@ -7511,6 +7583,8 @@ export interface operations {
                  *     1.0) gets 403 ENTITLEMENT_REQUIRED on it (current, by id, basis, what-if, apply, undo, decline, and the check-in answer
                  *     that made it), and the ledger leaves it out. Before that date, an account that never sent the token is served as
                  *     before the locked call existed: its call is never held back.
+                 *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
+                 *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
                  */
                 "X-Keel-Features"?: components["parameters"]["ClientFeatures"];
             };
@@ -7728,6 +7802,18 @@ export interface operations {
                  *     word: it opens nothing the AI consent does not.
                  */
                 "X-App-Version"?: components["parameters"]["AppVersion"];
+                /**
+                 * @description The features the phone can show, comma separated, case-insensitive (ADR-091 Ek 1, K-1201; name and token are in
+                 *     data/parameters/quota.yaml). `locked-calls`: the phone shows a LockedDecision. The server remembers the account that
+                 *     sent it once: from then on, and for every account after `legacy_clients_unlocked_until`, the lock does not depend on
+                 *     the header. A held-back call is read as a LockedDecision by a phone that sends the token; a phone that does not (the
+                 *     1.0) gets 403 ENTITLEMENT_REQUIRED on it (current, by id, basis, what-if, apply, undo, decline, and the check-in answer
+                 *     that made it), and the ledger leaves it out. Before that date, an account that never sent the token is served as
+                 *     before the locked call existed: its call is never held back.
+                 *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
+                 *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
+                 */
+                "X-Keel-Features"?: components["parameters"]["ClientFeatures"];
             };
             path?: never;
             cookie?: never;

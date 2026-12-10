@@ -2389,6 +2389,7 @@ paths:
       operationId: askCoach
       parameters:
         - $ref: "#/components/parameters/AppVersion"
+        - $ref: "#/components/parameters/ClientFeatures"
       summary: Ask about a call or the plan; the coach explains, it does not decide (U1)
       description: |
         About the call `decisionId` names, or the latest. The question and the call's facts go to a third-party language
@@ -2402,9 +2403,13 @@ paths:
         about a call carries the call as it stands: the coach explains, it never changes it (U1, U2). Unknown decisionId:
         404. Daily limit: coach_messages_per_day (data/parameters/quota.yaml, the user's day; K-508) — past it the answer
         is the engine's words (DETERMINISTIC, copyKey coach.answer.daily_limit), never an error and nothing to buy.
-        Subscription (K-703, ADR-056): a question the model would be asked needs an active subscription — without one,
-        403 ENTITLEMENT_REQUIRED before the consents are looked at, and nothing is counted or sent. The engine's own words
-        (no call yet, a call only the engine tells) need none; nor do the call, the log and every other route.
+        Subscription (K-703, ADR-056, ADR-279): the model is asked only with an active subscription. Without one, nothing is
+        ever sent to the model and nothing is kept of the conversation (ADR-279 #1): a phone that lists `free-coach` in
+        X-Keel-Features gets the rule-based coach's answer (`free`: what the question is about, the app's sentences with the
+        numbers the engine holds, and at times an offer), the AI consent not needed, counted against
+        coach_free_answers_per_day (data/parameters/quota.yaml) — past it, `free` says so, never an error. A phone that does not
+        list it gets 403 ENTITLEMENT_REQUIRED, past the engine's own words (no call yet, a call only the engine tells). The
+        health data consent is needed either way (403 CONSENT_REQUIRED).
       requestBody:
         required: true
         content:
@@ -2709,6 +2714,8 @@ components:
         1.0) gets 403 ENTITLEMENT_REQUIRED on it (current, by id, basis, what-if, apply, undo, decline, and the check-in answer
         that made it), and the ledger leaves it out. Before that date, an account that never sent the token is served as
         before the locked call existed: its call is never held back.
+        `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
+        from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
       schema:
         type: string
         example: locked-calls
@@ -3050,7 +3057,7 @@ components:
     EventSource:
       type: string
       description: Where it was opened from (a paywall) or how it was made (a meal). Never what it held.
-      enum: [SETTINGS, LOCKED_CALL, FEATURE, SEARCH, BARCODE, PHOTO, WORDS, RECENT, FAVORITE, OWN_FOOD, RECIPE, OTHER]
+      enum: [SETTINGS, LOCKED_CALL, FEATURE, COACH, SEARCH, BARCODE, PHOTO, WORDS, RECENT, FAVORITE, OWN_FOOD, RECIPE, OTHER]
 
     EventOutcome:
       type: string
@@ -6768,6 +6775,11 @@ components:
           type: string
           format: uuid
           description: The call the question is about, if any.
+        topic:
+          $ref: "#/components/schemas/CoachFreeTopic"
+          description: |
+            A ready question's topic (the rule-based coach's chips, ADR-279 #2): without a subscription the server answers that
+            topic and does not read the words for one. Ignored with a subscription (the words go to the model).
     CoachAnswer:
       type: object
       required: [mode]
@@ -6817,6 +6829,67 @@ components:
             that does not know a kind shows nothing for it.
           items:
             $ref: "#/components/schemas/CoachDraft"
+        free:
+          $ref: "#/components/schemas/CoachFreeAnswer"
+    CoachFreeAnswer:
+      type: object
+      required: [topic, lines]
+      description: |
+        The rule-based coach's answer, without a subscription (ADR-279): no model was asked and nothing was sent. `mode` is
+        DETERMINISTIC and `copyKey` the first line's key; `call` only when the answer is why the call. The app says `lines` in
+        its own words, in order; every number in them is one the engine or a reader holds (U1).
+      properties:
+        topic:
+          $ref: "#/components/schemas/CoachFreeTopic"
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 8
+          items:
+            $ref: "#/components/schemas/CoachLine"
+        offer:
+          $ref: "#/components/schemas/CoachOffer"
+    CoachFreeTopic:
+      type: string
+      description: |
+        What a message to the rule-based coach is about (ADR-279 #2). The chips: WHY_CALL, THIS_WEEK, WHAT_IF, PROTEIN, STEPS,
+        TRAINING, WEIGHT, FOOD_LOGGING. Read from the words only: PUSHBACK (asks the call to change: it stands, U2), HEALTH (a
+        doctor comes first, U6), LOG (says what was eaten, weighed or lifted, to save it: the subscriber's coach does that),
+        UNKNOWN (none of these).
+      enum: [WHY_CALL, THIS_WEEK, WHAT_IF, PROTEIN, STEPS, TRAINING, WEIGHT, FOOD_LOGGING, PUSHBACK, HEALTH, LOG, UNKNOWN]
+    CoachLine:
+      type: object
+      required: [key]
+      description: |
+        One sentence of the app's own (data/copy/en.json): its key and what fills it. `numbers` go in as numbers (the app's
+        decimal mark); `weights` are kilograms the app says in the person's unit; `date` fills {date} as the app says a day.
+        A key the app does not have is left out.
+      properties:
+        key:
+          type: string
+        numbers:
+          type: object
+          additionalProperties:
+            type: number
+        weights:
+          type: object
+          additionalProperties:
+            type: number
+        date:
+          type: string
+          format: date
+    CoachOffer:
+      type: object
+      required: [reason]
+      description: |
+        A card that says what the subscription adds here, with a way to the plans, opened only on a tap (ADR-279 #5, ADR-057 D5).
+        UNKNOWN: a question the rule-based coach does not answer. LOG: an entry said in words. WHAT_IF: a "what if" about the
+        person's own week. THIRD_ANSWER: the day's coach_free_offer_after_answers-th answer, once. DAILY_LIMIT: the day's answers
+        are used. HELD_CALL: the call asked about is ready and comes with a subscription. Never on a health answer.
+      properties:
+        reason:
+          type: string
+          enum: [UNKNOWN, LOG, WHAT_IF, THIRD_ANSWER, DAILY_LIMIT, HELD_CALL]
     CoachDraft:
       description: |
         One draft of the coach's (ADR-277 #8): `kind` names which, `id` tells the drafts of one answer apart (not kept).
