@@ -98,9 +98,11 @@ const CHANGED = decision({ changes: [{ what: 'STEPS', before: { stepsPerDay: 700
 describe('the call in the warm notebook (9c-4a)', () => {
   test('the date and the confidence share one line at the top', async () => {
     await show();
-    const line = within(screen.getByTestId('call-date-line'));
-    expect(line.getByText(t('callScreen.confidence', { level: t('callScreen.level.MEDIUM') }))).toBeOnTheScreen();
-    expect(line.getByText('Mon, Dec 28')).toBeOnTheScreen();
+    // K1 (K-1511): was "the date and the confidence share one line at the top" (testID call-date-line). The date is now the hero's eyebrow
+    // and the confidence a line inside the same hero, so both are asserted inside the call's block (call-block).
+    const block = within(screen.getByTestId('call-block'));
+    expect(block.getByText(t('callScreen.confidence', { level: t('callScreen.level.MEDIUM') }))).toBeOnTheScreen();
+    expect(block.getByText('Mon, Dec 28')).toBeOnTheScreen();
   });
 
   test('no ruled line under the call', async () => {
@@ -143,7 +145,8 @@ describe('the call in the warm notebook (9c-4a)', () => {
     await show();
     expect(screen.queryByTestId('call-weeks')).toBeNull();
     expect(screen.queryByTestId('call-weeks-axis')).toBeNull();
-    expect(screen.getByTestId('call-date-line')).toBeOnTheScreen();
+    // K1 (K-1511): was call-date-line on the screen; the date is the hero's eyebrow now, so it is read inside call-block.
+    expect(within(screen.getByTestId('call-block')).getByText('Mon, Dec 28')).toBeOnTheScreen();
   });
 
   test('the confidence says what it means, in one line (ADR-273)', async () => {
@@ -177,7 +180,10 @@ describe('the call in the warm notebook (9c-4a)', () => {
       decision({ action: { type: 'NO_DECISION_YET' } as Schemas['Decision']['action'], copyKey: 'decision.no_decision_yet.observing', reasons: [{ rule: 'observing', source: { tag: 'LITERATURE' } }] }),
     );
     await show();
-    expect(within(screen.getByTestId('call-date-line')).queryByText(/Confidence/)).toBeNull();
+    // K1 (K-1511): was a call-date-line without "Confidence"; the date and any confidence now live in the hero (call-block).
+    const block = within(screen.getByTestId('call-block'));
+    expect(block.getByText('Mon, Dec 28')).toBeOnTheScreen();
+    expect(block.queryByText(/Confidence/)).toBeNull();
   });
 
   test('no basis (not allowed, not there, one week): no chart, the rest of the call stands', async () => {
