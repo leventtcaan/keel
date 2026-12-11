@@ -289,7 +289,10 @@ export function MealItems({ edit, day, item: itemParam }: Props) {
       })}
     </View>
   );
-  const total = shown === null ? null : items.length > 1 ? <EstimateCard estimate={shown} question={question} /> : question === null ? null : <Text style={[styles.text, { color: color.textSecondary }]}>{question}</Text>;
+  // The sheet over the list shows the question for its own food; the line behind it is not rendered then (K-1524, O66).
+  const sheetQuestion = open !== undefined && openIndex !== null && shown?.question?.foodId === open.foodId ? question : null;
+  const behind = sheetQuestion === null ? question : null;
+  const total = shown === null ? null : items.length > 1 ? <EstimateCard estimate={shown} question={behind} /> : behind === null ? null : <Text style={[styles.text, { color: color.textSecondary }]}>{behind}</Text>;
   const photoWhy = fromPhoto && question !== null ? <Text style={[styles.text, { color: color.textSecondary }]}>{t('meal.photo.why')}</Text> : null;
   const dock =
     ready && items.length > 0 && !focused ? (
@@ -322,7 +325,7 @@ export function MealItems({ edit, day, item: itemParam }: Props) {
         waiting={waiting}
         slot={slot}
         mode={focused ? 'save' : 'done'}
-        question={openIndex !== null && shown?.question?.foodId === open.foodId ? question : null}
+        question={sheetQuestion}
         busy={busy}
         blocked={requests === null || !checked}
         onChange={(part) => change(openIndex, part)}

@@ -383,21 +383,47 @@ describe('Favorites and the heart', () => {
     mockFavorites = [];
     await press(t('meal.favorite.remove', { name: 'Egg, whole' }));
     expect(mockDELETE).toHaveBeenCalledWith('/v1/foods/{id}/favorite', { params: { path: { id: 'fdc-egg' } } });
+    // K1 (K-1524, ADR-087 Ek): was "the heart takes it out" (the row disappeared at once). A row that moves under the finger logged the wrong
+    // food (tour O65): it stays for this visit with its heart emptied, and is gone from Favorites the next time the list is read.
+    expect(screen.getByTestId('fav-fdc-egg')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: t('meal.favorite.add', { name: 'Egg, whole' }) })).toBeOnTheScreen();
+    await screen.unmount();
+    await show();
     expect(screen.queryByTestId('fav-fdc-egg')).toBeNull();
   });
 
-  test('a heart on a recent food stars it at once (before the server answers) and puts it under Favorites', async () => {
+  // K1 (K-1524, ADR-087 Ek): was "a heart on a recent food stars it at once (before the server answers) and puts it under Favorites" (the row
+  // jumped into Favorites at once, the list shifted under the finger and the next plus logged the wrong food, tour O65). Now the row stays where
+  // it is, its heart fills in place (still before the server answers), the favorite is saved, and the next read puts it under Favorites.
+  test('a heart on a recent food stars it at once (before the server answers) and keeps the row in place; Favorites has it on the next open', async () => {
     mockHistory = [eatenAtLunch(YOGURT)];
     let release: () => void = () => {};
     mockPUT.mockImplementationOnce(() => new Promise((resolve) => (release = () => resolve({ response: new Response(null, { status: 204 }) }))));
     await show();
+    expect(within(screen.getByTestId('recent-fdc-yogurt')).getByText('170 g')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: t('meal.favorite.add', { name: 'Greek yogurt' }) }));
     await act(async () => {});
     expect(screen.getByRole('button', { name: t('meal.favorite.remove', { name: 'Greek yogurt' }) })).toBeOnTheScreen();
     mockFavorites = [{ ...FAVORITE, id: 'fdc-yogurt', name: 'Greek yogurt' }];
     await act(async () => release());
     expect(mockPUT).toHaveBeenCalledWith('/v1/foods/{id}/favorite', { params: { path: { id: 'fdc-yogurt' } } });
+    // In place: still a recent row with the same words and amount, not moved to Favorites; its heart is filled.
+    expect(within(screen.getByTestId('recent-fdc-yogurt')).getByText('170 g')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: t('meal.favorite.remove', { name: 'Greek yogurt' }) })).toBeOnTheScreen();
+    expect(screen.queryByTestId('fav-fdc-yogurt')).toBeNull();
+    await screen.unmount();
+    await show();
     expect(screen.getByTestId('fav-fdc-yogurt')).toBeOnTheScreen();
+  });
+
+  test('a plus after a heart logs the food it is on, not what moved under the finger (O65)', async () => {
+    mockHistory = [eatenAtLunch(YOGURT, BANANA)];
+    await show();
+    mockFavorites = [{ ...FAVORITE, id: 'fdc-yogurt', name: 'Greek yogurt' }];
+    await press(t('meal.favorite.add', { name: 'Greek yogurt' }));
+    await press(logName('Banana'));
+    expect(mockRecord).toHaveBeenCalledTimes(1);
+    expect(mockRecord).toHaveBeenCalledWith(expect.objectContaining({ body: expect.objectContaining({ items: [expect.objectContaining({ foodId: 'fdc-banana' })] }) }));
   });
 
   test('a heart the server did not take goes back', async () => {

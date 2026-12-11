@@ -188,6 +188,32 @@ describe('the day is the title', () => {
     expect(screen.getByTestId('day-label')).toHaveTextContent(t('food.day.yesterday'));
   });
 
+  test('a past day reads as a closed day: under target, never "left" (K-1524, O62)', async () => {
+    await show();
+    expect(screen.getByText(t('food.totals.left', { value: '1,650', unit: t('food.budget.kcalUnit') }))).toBeOnTheScreen();
+    await press(screen.getByTestId('day-2026-09-28'));
+    expect(screen.getByText(t('food.totals.past.under', { value: '1,650', unit: t('food.budget.kcalUnit') }))).toBeOnTheScreen();
+    expect(screen.queryByText(t('food.totals.left', { value: '1,650', unit: t('food.budget.kcalUnit') }))).toBeNull();
+    expect(screen.getByText(t('food.totals.past.proteinUnder', { value: '105', unit: t('food.totals.gramsShort') }))).toBeOnTheScreen();
+  });
+
+  test('a day whose budget could not be read shows no totals, only that it could not be read (K-1524, O67)', async () => {
+    const normal = mockGET.getMockImplementation();
+    const failing = (async (path: string, init?: unknown) => {
+      if (path === '/v1/days/{day}/budget' || path === '/v1/days') throw new TypeError('Network request failed');
+      return normal?.(path, init as never);
+    }) as typeof normal;
+    mockGET.mockImplementation(failing);
+    try {
+      await show();
+      expect(screen.getByText(t('food.totals.unread'))).toBeOnTheScreen();
+      expect(screen.queryByText(t('food.totals.eaten', { value: '0', unit: t('food.budget.kcalUnit') }))).toBeNull();
+      expect(screen.getByText(t('today.failed'))).toBeOnTheScreen();
+    } finally {
+      mockGET.mockImplementation(normal);
+    }
+  });
+
   test('the day chosen is filled in petrol, its letters on petrol', async () => {
     await show();
     const chosen = screen.getByTestId('day-2026-09-29');

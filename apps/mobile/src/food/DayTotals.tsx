@@ -30,6 +30,8 @@ type Props = {
   hint?: string | null;
   /** Today's protein target when there is no budget yet (K-1459): protein leads without calories too. */
   proteinTargetG?: number | null;
+  /** The shown day is before today (K-1524): a closed day, said as under or over target, never as "left". */
+  past?: boolean;
 };
 
 /**
@@ -40,7 +42,7 @@ type Props = {
  * target exists. A day with no target shows what was eaten. "Details" opens the ranges the numbers are the
  * middle of (U5). Past days read the same way; the target is the one in force.
  */
-export function DayTotals({ budget, targets, summary, hint, proteinTargetG = null }: Props) {
+export function DayTotals({ budget, targets, summary, hint, proteinTargetG = null, past = false }: Props) {
   const { color } = useTheme();
   const [detail, setDetail] = useState(false);
   const stacked = useStacked();
@@ -50,16 +52,21 @@ export function DayTotals({ budget, targets, summary, hint, proteinTargetG = nul
   const grams = t('food.totals.gramsShort');
   const split = targets.state === 'ready' ? targets.value : null;
 
+  // A day whose budget could not be read, with nothing of its own to show, is not 0 (K-1524): no numbers, one line.
+  const unread = budget.state === 'failed' && summary === undefined;
   let headline: string;
   let caption: string | null = null;
   if (targetKnown) {
     // The same three states as before (budget.ts): a range that reaches zero or crosses it is neither "left" nor "past" (U7).
     const { kcal } = budgetLine(budget.value.left);
-    if (kcal.kind === 'left') headline = t('food.totals.left', { value: formatNumber(mid(kcal)), unit });
+    if (kcal.kind === 'left') headline = t(past ? 'food.totals.past.under' : 'food.totals.left', { value: formatNumber(mid(kcal)), unit });
     else if (kcal.kind === 'over') {
-      caption = t('food.budget.over');
-      headline = t('food.budget.single', { value: formatNumber(mid(kcal)), unit });
-    } else headline = t('food.budget.around');
+      if (past) headline = t('food.totals.past.over', { value: formatNumber(mid(kcal)), unit });
+      else {
+        caption = t('food.budget.over');
+        headline = t('food.budget.single', { value: formatNumber(mid(kcal)), unit });
+      }
+    } else headline = t(past ? 'food.budget.pastAround' : 'food.budget.around');
   } else {
     headline = t('food.totals.eaten', { value: formatNumber(eaten === undefined ? 0 : mid(eaten.kcal)), unit });
   }
@@ -100,7 +107,7 @@ export function DayTotals({ budget, targets, summary, hint, proteinTargetG = nul
     proteinTarget === null ? null : (
       <View testID="protein-lead" style={styles.lead}>
         <Text accessibilityRole="header" style={[styles.big, { color: color.text }]}>
-          {proteinReached ? t('food.totals.proteinDone') : t('food.totals.proteinLeft', { value: formatNumber(proteinLeft), unit: grams })}
+          {proteinReached ? t('food.totals.proteinDone') : t(past ? 'food.totals.past.proteinUnder' : 'food.totals.proteinLeft', { value: formatNumber(proteinLeft), unit: grams })}
         </Text>
         <View
           accessible
@@ -140,6 +147,15 @@ export function DayTotals({ budget, targets, summary, hint, proteinTargetG = nul
           ...(targetKnown ? [t('food.totals.rangeLeft', { kcal: rangeText(budget.value.left.kcal, unit) })] : []),
           ...(proteinTarget !== null && targetKnown ? [t('food.totals.rangeProteinLeft', { protein: rangeText(budget.value.left.proteinG, grams) })] : []),
         ].join('\n');
+  if (unread) {
+    return (
+      <Card testID="totals">
+        <Text testID="totals-unread" style={[styles.small, { color: color.textSecondary }]}>
+          {t('food.totals.unread')}
+        </Text>
+      </Card>
+    );
+  }
   return (
     <Card testID="totals" key={stacked ? 'stacked' : 'row'}>
       {proteinLead}

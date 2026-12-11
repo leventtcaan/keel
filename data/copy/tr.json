@@ -1671,7 +1671,13 @@
       "proteinDone": "Protein hedefi tamam",
       "proteinBar": "{eaten} / {target} {unit} protein yendi",
       "reads": "Haftalık kararın tartını ve protein günlerini okur. Buradaki kalori senin için.",
-      "rangeProteinLeft": "Kalan protein: {protein}"
+      "rangeProteinLeft": "Kalan protein: {protein}",
+      "unread": "Bu günün toplamları okunamadı.",
+      "past": {
+        "under": "Hedefin {value} {unit} altında",
+        "over": "Hedefin {value} {unit} üstünde",
+        "proteinUnder": "Protein hedefinin {value} {unit} altında"
+      }
     },
     "copy": {
       "open": "Önceki bir günü kopyala",
@@ -1714,6 +1720,7 @@
       "single": "{value} {unit}",
       "over": "Bugünkü hedefin üstünde:",
       "around": "Bugünkü hedefe yakın",
+      "pastAround": "Günün hedefine yakın",
       "proteinDone": "Protein hedefine ulaşıldı",
       "none": "Beslenme bütçen, ilk kalori hedefinle birlikte gelir."
     },

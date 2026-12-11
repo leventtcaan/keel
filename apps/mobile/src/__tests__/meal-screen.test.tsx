@@ -205,6 +205,16 @@ describe('a meal the coach read (K-509)', () => {
     expect(screen.getByText(t('meal.photo.why'))).toBeOnTheScreen();
   });
 
+  test('the question stands once: while the portion sheet shows it, the line behind the sheet is not rendered (K-1524, O66)', async () => {
+    handOffMeal([{ foodId: CHICKEN.id, name: CHICKEN.name, quantity: 180, unit: 'g' }], 'photo');
+    await show();
+    const line = t('meal.estimate.question', { name: CHICKEN.name, question: t('foodEstimate.question.grams') });
+    expect(screen.getAllByText(line)).toHaveLength(1);
+    await openItem(CHICKEN.name);
+    expect(screen.getAllByText(line)).toHaveLength(1);
+    expect(within(screen.getByTestId('portion-sheet')).getByText(line)).toBeOnTheScreen();
+  });
+
   test('the reason is the photo’s: a meal in words, or no question, does not give it', async () => {
     handOffMeal([{ foodId: CHICKEN.id, name: CHICKEN.name, quantity: 180, unit: 'g' }]);
     await show();
