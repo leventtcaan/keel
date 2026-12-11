@@ -6,109 +6,33 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/Text';
 import type { components } from '@/api/schema';
 import { Card } from '@/components/Card';
+import { ListGroup } from '@/components/ListGroup';
 import { Section } from '@/components/Section';
 import { t } from '@/copy';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { changeRows } from '@/today/callChanges';
+import { groupByMonth } from '@/progress/ledgerSummary';
 import { outcomeLine } from '@/progress/outcome';
 import { isLocked, labelKey } from '@/today/today';
 import { shortDate } from '@/train/program';
 import type { UnitSystem } from '@/units/units';
 
+type Call = components['schemas']['CallView'];
+
 /**
  * Calls (ADR-078 #2, Ek 3, prototype `#progress`): the latest calls the server listed, newest first. A row opens that call on
  * the call screen, read only (`?id=`, back to where it came from); one that was not applied says so, in plain words (U7: no blame).
- * Under each, what was measured after it (K-1452, ADR-251): the call ledger's line. On Progress the card lists the latest calls_shown,
- * the first `folded` of them at first and "and N more" for the rest, opened in the same card (ADR-094 Ek 3 #7), and a way to the
- * ledger; the ledger screen shows them all (`from="ledger"`).
+ * Each row is one story (K-1512): its date and name, what it moved, and what was measured after it (K-1452, ADR-251). On Progress the
+ * card lists the latest calls_shown, the first `folded` of them at first and "and N more" for the rest, opened in the same card
+ * (ADR-094 Ek 3 #7), and a way to the ledger; the ledger screen shows them all, by month (`from="ledger"`).
  */
-export function CallsCard({
-  items,
-  units,
-  folded,
-  from = 'progress',
-}: {
-  items: components['schemas']['CallView'][];
-  units: UnitSystem;
-  folded: number;
-  from?: 'progress' | 'ledger';
-}) {
+export function CallsCard({ items, units, folded, from = 'progress' }: { items: Call[]; units: UnitSystem; folded: number; from?: 'progress' | 'ledger' }) {
   const { color } = useTheme();
   const [open, setOpen] = useState(false);
+  const ledger = from === 'ledger';
   const hidden = open ? 0 : Math.max(0, items.length - folded);
-  const rows = items.slice(0, items.length - hidden).map((call, index) => {
-    // A call not unlocked (ADR-091 Ek 1) is its day and that it is ready; it opens the call screen's locked view.
-    if (isLocked(call)) {
-      const date = shortDate(call.madeOn);
-      return (
-        <Pressable
-          key={call.id}
-          testID={`call-${call.id}`}
-          accessibilityRole="button"
-          accessibilityLabel={t('progress.calls.rowLabelLocked', { date })}
-          onPress={() => router.push({ pathname: '/call', params: { id: call.id, from } })}
-          style={({ pressed }) => [styles.row, pressed && styles.dim]}>
-          <View style={styles.grow}>
-            <Text style={[styles.title, { color: color.text }]}>{date}</Text>
-            <Text style={[styles.fine, { color: color.textSecondary }]}>{t('lockedCall.ledger')}</Text>
-          </View>
-          <SymbolView name="chevron.right" size={tokens.type.bodySmall} tintColor={color.muted} />
-        </Pressable>
-      );
-    }
-    const title = t(`${call.copyKey}.title`);
-    const date = shortDate(call.madeOn);
-    const declined = call.application.state === 'DECLINED';
-    // How the call stands in the plan (ADR-251 #2): not applied, not used yet, put back; an applied one needs no word (U7: no blame).
-    const standing =
-      call.application.state === 'PENDING' ? t('progress.calls.pending') : call.application.state === 'UNDONE' ? t('progress.calls.undone') : null;
-    // The date tells the rows apart (three calls can all be "Keep going exactly as you are."): then what the call moved, old to new;
-    // the words of the call only when they differ from the row above, else "No change".
-    const moved = changeRows(call, units).slice(0, MOVED_SHOWN).map((row) =>
-      row.from === null ? t('progress.calls.moved', { label: row.label, to: row.to }) : t('progress.calls.change', { label: row.label, from: row.from, to: row.to }),
-    );
-    const before = index > 0 ? items[index - 1] : undefined;
-    const repeats = before !== undefined && !isLocked(before) && t(`${before.copyKey}.title`) === title;
-    const words = repeats ? (moved.length === 0 ? t('progress.calls.noChange') : null) : title;
-    const after = outcomeLine('outcome' in call ? call.outcome : undefined, units);
-    const outcomeId = `outcome-${call.id}`;
-    const afterLine =
-      after === null ? null : (
-        <Text testID={outcomeId} style={[styles.fine, { color: color.text }]}>
-          {after}
-        </Text>
-      );
-    return (
-      <Pressable
-        key={call.id}
-        testID={`call-${call.id}`}
-        accessibilityRole="button"
-        accessibilityLabel={[t(declined ? 'progress.calls.rowLabelNotApplied' : 'progress.calls.rowLabel', { title, date }), standing, after]
-          .filter((part) => part !== null)
-          .join('. ')}
-        onPress={() => router.push({ pathname: '/call', params: { id: call.id, from } })}
-        style={({ pressed }) => [styles.row, pressed && styles.dim]}>
-        <View style={styles.grow}>
-          {/* The call's name beside its date (ADR-260 #3): "Keep going", "Move more", "New calorie target" read apart at a glance. */}
-          <View style={styles.head}>
-            <Text style={[styles.title, { color: color.text }]}>{date}</Text>
-            <Text style={[styles.name, { color: color.accentInk }]}>{t(labelKey(call.copyKey))}</Text>
-          </View>
-          {words === null ? null : <Text style={[styles.fine, { color: color.textSecondary }]}>{words}</Text>}
-          {moved.map((line) => (
-            <Text key={line} style={[styles.fine, { color: color.accent }]}>
-              {line}
-            </Text>
-          ))}
-          {declined ? <Text style={[styles.fine, { color: color.textSecondary }]}>{t('progress.calls.notApplied')}</Text> : null}
-          {standing === null ? null : <Text style={[styles.fine, { color: color.textSecondary }]}>{standing}</Text>}
-          {afterLine}
-        </View>
-        <SymbolView name="chevron.right" size={tokens.type.bodySmall} tintColor={color.muted} />
-      </Pressable>
-    );
-  });
+  const rows = items.slice(0, items.length - hidden).map((call) => <CallRow key={call.id} call={call} units={units} from={from} inset={false} divided={false} />);
   // Built outside the JSX below (the raw-text guard reads JSX children).
   const more =
     hidden === 0 ? null : (
@@ -123,18 +47,31 @@ export function CallsCard({
         <SymbolView name="chevron.down" size={tokens.type.bodySmall} tintColor={color.accent} />
       </Pressable>
     );
-  const toLedger =
-    from === 'ledger' ? null : (
-      <Pressable
-        testID="calls-ledger"
-        accessibilityRole="button"
-        onPress={() => router.push('/ledger')}
-        style={({ pressed }) => [styles.more, pressed && styles.dim]}>
-        <Text style={[styles.moreText, { color: color.accent }]}>{t('progress.calls.ledgerOpen')}</Text>
-        <SymbolView name="chevron.right" size={tokens.type.bodySmall} tintColor={color.accent} />
-      </Pressable>
+  const toLedger = ledger ? null : (
+    <Pressable
+      testID="calls-ledger"
+      accessibilityRole="button"
+      onPress={() => router.push('/ledger')}
+      style={({ pressed }) => [styles.more, pressed && styles.dim]}>
+      <Text style={[styles.moreText, { color: color.accent }]}>{t('progress.calls.ledgerOpen')}</Text>
+      <SymbolView name="chevron.right" size={tokens.type.bodySmall} tintColor={color.accent} />
+    </Pressable>
+  );
+  // The ledger: the calls by month, each month a group of rows split by hairlines (K-1512).
+  if (ledger) {
+    const months = groupByMonth(items).map((month) => (
+      <ListGroup key={month.key} testID={`calls-month-${month.key}`} title={month.title}>
+        {month.items.map((call, index) => (
+          <CallRow key={call.id} call={call} units={units} from={from} inset divided={index > 0} />
+        ))}
+      </ListGroup>
+    ));
+    return (
+      <View testID="calls-list" style={styles.months}>
+        {months}
+      </View>
     );
-  if (from === 'ledger') return <Card testID="calls-list">{rows}</Card>;
+  }
   return (
     <Section card testID="section-calls" title={t('progress.calls.title')}>
       <Card testID="calls-list">{rows}</Card>
@@ -144,15 +81,100 @@ export function CallsCard({
   );
 }
 
-/** The most targets a row of the list says it moved. */
-const MOVED_SHOWN = 2;
+/**
+ * One call as a row (K-1512): its date, its name and, quietly, how it stands in the plan on one line; under it what it moved (the
+ * first change) and what was measured after it, two lines at most. The call's sentence is on the call screen, not here.
+ */
+function CallRow({ call, units, from, inset, divided }: { call: Call; units: UnitSystem; from: 'progress' | 'ledger'; inset: boolean; divided: boolean }) {
+  const { color } = useTheme();
+  const date = shortDate(call.madeOn);
+  const open = () => router.push({ pathname: '/call', params: { id: call.id, from } });
+  // Inside a group's card the row has padding of its own, and a hairline above it unless it is the first.
+  const frame = [styles.row, inset && styles.inset];
+  const line = divided ? <View style={[styles.line, { backgroundColor: color.line }]} /> : null;
+  const chevron = <SymbolView name="chevron.right" size={tokens.type.bodySmall} tintColor={color.muted} />;
+  // A call not unlocked (ADR-091 Ek 1) is its day and that it is ready; it opens the call screen's locked view.
+  if (isLocked(call)) {
+    return (
+      <Pressable
+        testID={`call-${call.id}`}
+        accessibilityRole="button"
+        accessibilityLabel={t('progress.calls.rowLabelLocked', { date })}
+        onPress={open}
+        style={({ pressed }) => [frame, pressed && styles.dim]}>
+        {line}
+        <View style={styles.grow}>
+          <Text style={[styles.title, { color: color.text }]}>{date}</Text>
+          <Text style={[styles.fine, { color: color.textSecondary }]}>{t('lockedCall.ledger')}</Text>
+        </View>
+        {chevron}
+      </Pressable>
+    );
+  }
+  const title = t(`${call.copyKey}.title`);
+  const declined = call.application.state === 'DECLINED';
+  // How the call stands in the plan (ADR-251 #2): not applied, not used yet, put back; an applied one needs no word (U7: no blame).
+  const standing = declined
+    ? t('progress.calls.notApplied')
+    : call.application.state === 'PENDING'
+      ? t('progress.calls.pending')
+      : call.application.state === 'UNDONE'
+        ? t('progress.calls.undone')
+        : null;
+  // What the call moved, old to new: the first change only; a call that changed nothing says nothing here (its name says it).
+  const first = changeRows(call, units)[0];
+  const moved =
+    first === undefined
+      ? null
+      : first.from === null
+        ? t('progress.calls.moved', { label: first.label, to: first.to })
+        : t('progress.calls.change', { label: first.label, from: first.from, to: first.to });
+  const after = outcomeLine('outcome' in call ? call.outcome : undefined, units);
+  const outcomeId = `outcome-${call.id}`;
+  const dot = '·';
+  const standingWord =
+    standing === null ? null : (
+      <>
+        <Text style={[styles.name, { color: color.muted }]}>{dot}</Text>
+        <Text style={[styles.standing, { color: color.textSecondary }]}>{standing}</Text>
+      </>
+    );
+  // Every fact, for VoiceOver: title, date, standing, what it moved and the outcome ("not applied" is in the row label already).
+  const spoken = [t(declined ? 'progress.calls.rowLabelNotApplied' : 'progress.calls.rowLabel', { title, date }), declined ? null : standing, moved, after]
+    .filter((part) => part !== null)
+    .join('. ');
+  return (
+    <Pressable testID={`call-${call.id}`} accessibilityRole="button" accessibilityLabel={spoken} onPress={open} style={({ pressed }) => [frame, pressed && styles.dim]}>
+      {line}
+      <View style={styles.grow}>
+        {/* The call's name beside its date (ADR-260 #3): "Keep going", "Move more", "New calorie target" read apart at a glance. */}
+        <View style={styles.head}>
+          <Text style={[styles.title, { color: color.text }]}>{date}</Text>
+          <Text style={[styles.name, { color: color.accentInk }]}>{t(labelKey(call.copyKey))}</Text>
+          {standingWord}
+        </View>
+        {moved === null ? null : <Text style={[styles.fine, { color: color.accent }]}>{moved}</Text>}
+        {after === null ? null : (
+          <Text testID={outcomeId} style={[styles.fine, { color: color.text }]}>
+            {after}
+          </Text>
+        )}
+      </View>
+      {chevron}
+    </Pressable>
+  );
+}
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, minHeight: tokens.size.touch },
+  inset: { paddingHorizontal: tokens.space.md, paddingVertical: tokens.space.sm },
+  line: { position: 'absolute', top: 0, left: tokens.space.md, right: 0, height: tokens.border.hairline },
+  months: { gap: tokens.space.md },
   grow: { flex: 1 },
   head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: tokens.space.sm },
   name: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
   title: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
+  standing: { fontSize: tokens.type.bodySmall },
   fine: { fontSize: tokens.type.bodySmall },
   dim: { opacity: tokens.opacity.dim },
   more: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.xs, minHeight: tokens.size.touch },

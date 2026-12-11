@@ -846,7 +846,9 @@ describe('calls (ADR-078 #2, Ek 3)', () => {
   test('the latest calls, each a button with its date and what the call was', async () => {
     await show();
     expect(screen.getByText(t('progress.calls.title'))).toBeOnTheScreen();
-    expect(within(screen.getByTestId('call-c2')).getByText(t('decision.continue.toward_goal.title'))).toBeOnTheScreen();
+    // K1 (K-1512): was "getByText(decision.continue.toward_goal.title)" in the row. The row carries the call's name (its label), not its sentence; the sentence is on the call screen and in the row's spoken label.
+    expect(within(screen.getByTestId('call-c2')).getByText(t('decision.continue.label'))).toBeOnTheScreen();
+    expect(screen.getByTestId('call-c2').props.accessibilityLabel).toContain(t('decision.continue.toward_goal.title'));
     expect(within(screen.getByTestId('call-c2')).getByText('Oct 12')).toBeOnTheScreen();
     expect(screen.getByTestId('call-c2').props.accessibilityRole).toBe('button');
   });
@@ -882,11 +884,13 @@ describe('calls (ADR-078 #2, Ek 3)', () => {
     expect(within(screen.getByTestId('call-c3')).queryByText(t('decision.continue.label'))).toBeNull();
   });
 
-  test('rows with the same words under their dates say the words once, then "No change"', async () => {
+  // K1 (K-1512): was "rows with the same words under their dates say the words once, then 'No change'". The call's sentence and "No change" are off the row altogether; the name beside the date says it.
+  test('a row never carries the call\'s sentence nor "No change"; a call that moved nothing is its date and name', async () => {
     answers['/v1/decisions'] = ok(decisionPage([decision('c3', '2026-10-19'), decision('c2', '2026-10-12'), decision('c1', '2026-10-05')]));
     await show();
-    expect(screen.getAllByText(t('decision.continue.toward_goal.title'))).toHaveLength(1);
-    expect(screen.getAllByText(t('progress.calls.noChange'))).toHaveLength(2);
+    expect(screen.queryByText(t('decision.continue.toward_goal.title'))).toBeNull();
+    expect(screen.queryByText(t('progress.calls.noChange'))).toBeNull();
+    expect(screen.getAllByText(t('decision.continue.label'))).toHaveLength(3);
   });
 
   test('the latest 3, then "and N more" opens the rest in the same card (ADR-094 Ek 3 #7)', async () => {

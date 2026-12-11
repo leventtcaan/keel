@@ -39,7 +39,8 @@ test('Progress › Calls: a locked row is its date and "ready", and opens that c
     </ThemeProvider>,
   );
   expect(screen.getByText(t('lockedCall.ledger'))).toBeOnTheScreen();
-  expect(screen.getByText(t('decision.continue.toward_goal.title'))).toBeOnTheScreen();
+  // K1 (K-1512): was "getByText(decision.continue.toward_goal.title)". The row no longer carries the call's sentence; the call's name (its label) stands beside its date.
+  expect(screen.getByText(t('decision.continue.label'))).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId('call-l1'));
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/call', params: { id: 'l1', from: 'progress' } });
 });
