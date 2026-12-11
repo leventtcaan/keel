@@ -9250,17 +9250,16 @@ tasks:
     tests: ["npm run check", "simülatör"]
     refs: ["plan/kararlar/ADR-087-kirik-gorunum-duzeltmeleri.md"]
   - id: K-1525
-    title: "Tartı: grafikte iki uçta tarih ve kilo; rıza düğmesi 'Allow'"
+    title: "Tartı: grafikte iki uçta tarih ve kilo"
     milestone: M12
     module: weighIn
     type: fix
     size: S
     status: todo
     depends_on: []
-    why: "Tur O70, O72 (KARARLAR-B)"
+    why: "Tur O70 (KARARLAR-B; O72 yapılmadı: ADR-083 ve App Review 5.1.1(iv) izin öncesi düğmede Continue ister)"
     acceptance:
       - "Grafiğin altında ilk ve son tarih, son trend kilosu (karar ekranının grafiğiyle aynı) (jest)"
-      - "Tartı rıza adımının düğmesi 'Allow' (EN + TR)"
     tests: ["npm run check", "simülatör"]
     refs: ["plan/kararlar/ADR-030-m3-sonu-cevaplari.md"]
   - id: K-1526
