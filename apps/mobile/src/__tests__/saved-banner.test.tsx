@@ -9,7 +9,7 @@ import { AccessibilityInfo, Alert, StyleSheet } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { t } from '@/copy';
-import { SavedProvider, type Save, type Undone, useSaved } from '@/saved/saved';
+import { SavedProvider, type Save, type Undone, useBannerLift, useSaved } from '@/saved/saved';
 import { type Removal, undoThrough } from '@/saved/undo';
 import { ThemeProvider } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -74,6 +74,30 @@ test('it sits above the tab bar and above the "+": the home indicator, the bar, 
   const barTop = 34 + tokens.size.tabBar; // the safe area, then the tab bar; no "+" to clear (K-1274)
   expect(bottom).toBe(barTop + tokens.space.sm);
   expect(bottom).toBeGreaterThan(barTop); // over the bar, never on it
+});
+
+// K-1521 (O23): a screen with its own dock and no tab bar (the call screen) reports the dock's height, and the banner stands above it.
+test('a screen with its own bottom dock lifts the banner above the dock, not the tab bar; it goes back when the screen leaves', async () => {
+  const Docked = ({ height }: { height: number | null }) => {
+    useBannerLift(height);
+    return null;
+  };
+  const view = (ui: ReactElement | null) => (
+    <ThemeProvider scheme="light">
+      <SafeAreaInsetsContext.Provider value={{ top: 0, left: 0, right: 0, bottom: 34 }}>
+        <WithSaved>
+          <Saver />
+          {ui}
+        </WithSaved>
+      </SafeAreaInsetsContext.Provider>
+    </ThemeProvider>
+  );
+  const bottomOf = () => StyleSheet.flatten(screen.getByTestId('undo-banner').props.style).bottom as number;
+  const { rerender } = await render(view(<Docked height={120} />));
+  await save('80.2 kg');
+  expect(bottomOf()).toBe(34 + 120 + tokens.space.sm);
+  await rerender(view(null));
+  expect(bottomOf()).toBe(34 + tokens.size.tabBar + tokens.space.sm);
 });
 
 test('Undo takes the save back through its own undo, once, and the banner goes', async () => {

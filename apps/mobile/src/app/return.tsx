@@ -17,7 +17,8 @@ import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { movesOf } from '@/train/trainData';
-import { weekdayDate } from '@/today/today';
+import { localDay, weekdayDate } from '@/today/today';
+import { daysBetween } from '@/today/week';
 
 /**
  * What the screen has: the summary, the weights "Ease back in" names (null: it names none), and the recap to offer first (null: none,
@@ -158,6 +159,16 @@ export default function ReturnScreen() {
     { choice: 'REBUILD', title: t('return.rebuild.title'), body: t('return.rebuild.body') },
   ];
   const away = t(summary.awayDays === 1 ? 'return.away.one' : 'return.away.other', { days: summary.awayDays });
+  // The call's day as This week says it: today and tomorrow by their word, any other day by its date (K-1521, O96).
+  const untilCall = summary.nextCallOn === undefined ? null : daysBetween(localDay(new Date()), summary.nextCallOn);
+  const nextCall =
+    summary.nextCallOn === undefined || untilCall === null
+      ? null
+      : untilCall <= 0
+        ? t('return.nextCallToday')
+        : untilCall === 1
+          ? t('return.nextCallTomorrow')
+          : t('return.nextCall', { date: weekdayDate(summary.nextCallOn) });
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.body}>
@@ -177,9 +188,7 @@ export default function ReturnScreen() {
             />
           );
         })}
-        {summary.nextCallOn !== undefined && (
-          <Text style={[styles.next, { color: color.text }]}>{t('return.nextCall', { date: weekdayDate(summary.nextCallOn) })}</Text>
-        )}
+        {nextCall !== null && <Text style={[styles.next, { color: color.text }]}>{nextCall}</Text>}
         {problem !== null && <ProblemText style={[styles.text, { color: color.text }]}>{t(problem)}</ProblemText>}
       </ScrollView>
       <View style={styles.footer}>

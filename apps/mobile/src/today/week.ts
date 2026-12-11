@@ -93,12 +93,19 @@ export function weekRecordText(record: { onTrack: number; counted: number }): st
 
 /**
  * The first session still to come after today in the server's week (not skipped), for a day with none: its program day
- * and its date. None when the week has no more. The week is the server's; nothing is chosen here.
+ * and its date. With none left this week, the program's first training day of next week (by its weekday, Monday first),
+ * so a rest day at the week's end still names what comes (K-1521, O09). None when the days carry no weekday.
+ * The week is the server's; nothing is chosen here.
  */
 export function nextSession(week: Schemas['WeekSession'][] | undefined, days: Schemas['ProgramDay'][], today: string): { day: Schemas['ProgramDay']; date: string } | null {
   const next = (week ?? []).filter((s) => s.date > today && s.skipped !== true).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
   const day = next === undefined ? undefined : days.find((d) => d.id === next.programDayId);
-  return next === undefined || day === undefined ? null : { day, date: next.date };
+  if (next !== undefined && day !== undefined) return { day, date: next.date };
+  const nextMonday = addDays(mondayOf(today), WEEK.length);
+  const first = days
+    .filter((d) => d.weekday !== undefined)
+    .sort((a, b) => WEEK.indexOf(a.weekday as Weekday) - WEEK.indexOf(b.weekday as Weekday))[0];
+  return first === undefined ? null : { day: first, date: addDays(nextMonday, WEEK.indexOf(first.weekday as Weekday)) };
 }
 
 export type Hero =

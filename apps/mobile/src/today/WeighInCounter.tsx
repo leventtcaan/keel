@@ -8,7 +8,7 @@ import { t } from '@/copy';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
-import { type WeighInWeek, counterOf } from './weighInWeek';
+import { type WeighInWeek, callDayName, counterOf } from './weighInWeek';
 
 type Props = { week: WeighInWeek; today: string };
 
@@ -21,6 +21,8 @@ export function WeighInCounter({ week, today }: Props) {
   const { color } = useTheme();
   const counter = counterOf(week, today);
   const spoken = t(counter.reached ? 'thisWeek.counter.labelReached' : 'thisWeek.counter.label', { count: counter.count, needed: counter.needed });
+  // The title names its window: the 7 days up to the call, not Monday to Sunday (K-1521, O11).
+  const title = t('thisWeek.counter.title', { day: callDayName(week.to) });
   // Built outside the JSX children (the raw-text guard reads them).
   const check = (
     <View testID="counter-reached">
@@ -33,7 +35,7 @@ export function WeighInCounter({ week, today }: Props) {
       <View accessible accessibilityLabel={spoken} style={styles.block}>
         {/* At a large text size the count goes under its title rather than past the card's edge (ADR-111 Ek 2). */}
         <View style={[styles.row, styles.wraps]}>
-          <Text style={[styles.title, { color: color.decisionText }]}>{t('thisWeek.counter.title')}</Text>
+          <Text style={[styles.title, { color: color.decisionText }]}>{title}</Text>
           <View style={styles.row}>
             <Text style={[styles.number, { color: counter.reached ? color.accentInk : color.decisionText }]}>
               {t('thisWeek.counter.of', { count: counter.count, needed: counter.needed })}

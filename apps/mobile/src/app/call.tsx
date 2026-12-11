@@ -14,7 +14,7 @@ import { shortDate } from '@/train/program';
 import { TrendLine } from '@/components/TrendLine';
 import { ProblemText, announce } from '@/components/ProblemText';
 import { t, tp } from '@/copy';
-import { useSaved } from '@/saved/saved';
+import { useBannerLift, useSaved } from '@/saved/saved';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -78,6 +78,9 @@ export default function CallScreen() {
   const reduce = useReduceMotion();
   const [call, setCall] = useState<CallRead | null>(null);
   const [busy, setBusy] = useState(false);
+  // The dock's height: the "Call applied" banner stands above it (K-1521, O23).
+  const [dockHeight, setDockHeight] = useState<number | null>(null);
+  useBannerLift(dockHeight);
   // Not changed, said for one read of the call: the one it happened on (no connection: nothing new to read), or, for the
   // server's "not now" (409), the read that follows (`next`), so the note speaks of the call as it now is.
   const [failed, setFailed] = useState<{ read: Decision | 'next'; from: CallRead | null; key: string } | null>(null);
@@ -444,7 +447,7 @@ export default function CallScreen() {
       <ScrollView contentContainerStyle={styles.body}>
         {body}
       </ScrollView>
-      {dock}
+      <View onLayout={(e) => setDockHeight(e.nativeEvent.layout.height)}>{dock}</View>
     </SafeAreaView>
   );
 }
