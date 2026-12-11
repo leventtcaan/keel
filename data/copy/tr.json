@@ -6293,8 +6293,8 @@
     "result": {
       "stronger": "{tracked} hareketin {stronger} tanesinde daha güçlüsün.",
       "strongerOne": "Hareketinde daha güçlüsün.",
-      "down": "{amount} düştü.",
-      "up": "{amount} çıktı.",
+      "down": "-{amount}, {since} tarihinden beri.",
+      "up": "+{amount}, {since} tarihinden beri.",
       "steady": "Kilo sabit."
     },
     "targets": {

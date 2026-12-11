@@ -6033,8 +6033,8 @@
     "result": {
       "stronger": "Stronger on {stronger} of {tracked} lifts.",
       "strongerOne": "Stronger on your lift.",
-      "down": "Down {amount}.",
-      "up": "Up {amount}.",
+      "down": "-{amount} since {since}.",
+      "up": "+{amount} since {since}.",
       "steady": "Weight steady."
     },
     "targets": {
