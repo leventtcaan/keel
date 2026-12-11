@@ -5919,7 +5919,8 @@
     "checking": "Checking your subscription…"
   },
   "sessionEdit": {
-    "title": "Edit session",
+    "close": "Close",
+        "title": "Edit session",
     "deleteSpoken": "Delete {set}",
     "delete": "Delete",
     "confirmDelete": "Yes, delete it",

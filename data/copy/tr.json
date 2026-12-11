@@ -6176,7 +6176,8 @@
     "checking": "Aboneliğin kontrol ediliyor…"
   },
   "sessionEdit": {
-    "title": "Antrenmanı düzenle",
+    "close": "Kapat",
+        "title": "Antrenmanı düzenle",
     "deleteSpoken": "{set} sil",
     "delete": "Sil",
     "confirmDelete": "Evet, sil",

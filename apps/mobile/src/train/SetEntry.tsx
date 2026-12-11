@@ -15,8 +15,11 @@ import { workoutParams } from './params';
 import { rirChoice } from './session';
 
 type Schemas = components['schemas'];
-/** `note` null: the note field is closed (one tap stays one tap); a string, open with what is typed. */
-export type Entry = { load: string; reps: string; rir: number; note: string | null };
+/**
+ * `note` null: the note field is closed (one tap stays one tap); a string, open with what is typed. `rir` null: no reps left picked, as
+ * the live workout starts (K-1514, tour O47): the set is logged without one.
+ */
+export type Entry = { load: string; reps: string; rir: number | null; note: string | null };
 
 type Props = {
   move: Schemas['Exercise'];
@@ -91,7 +94,7 @@ export function SetEntry({ move, index, side, entry, onChange, onLog, problem, p
       <Text style={[styles.small, { color: color.muted }]}>{t('workout.rir.label', { number })}</Text>
       <View style={styles.rir}>
         {workoutParams.rirChoices.map((rir, i) => (
-          <Chip key={rir} label={i === last ? t('workout.rir.more') : String(rir)} selected={rirChoice(entry.rir) === rir} onPress={() => onChange({ rir })} />
+          <Chip key={rir} label={i === last ? t('workout.rir.more') : String(rir)} selected={entry.rir !== null && rirChoice(entry.rir) === rir} onPress={() => onChange({ rir })} />
         ))}
       </View>
       {noteField}
