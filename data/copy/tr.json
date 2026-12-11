@@ -6382,7 +6382,21 @@
       "pending": "Henüz kullanılmadı",
       "undone": "Geri alındı",
       "ledgerOpen": "Karar defterini aç",
-      "ledgerLead": "Her karar ve ardından ölçülenler.",
+      "summary": {
+        "title": "Bir bakışta",
+        "listed": {
+          "one": "karar",
+          "other": "karar"
+        },
+        "changed": {
+          "one": "planı değiştirdi",
+          "other": "planı değiştirdi"
+        },
+        "notApplied": {
+          "one": "uygulanmadı",
+          "other": "uygulanmadı"
+        }
+      },
       "ledgerEmpty": "İlk kararın ve ardından olanlar burada görünür.",
       "ledgerFailed": "Defter yüklenemedi. Yeniden dene.",
       "outcome": {

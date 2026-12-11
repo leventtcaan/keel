@@ -5,10 +5,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
+import { Panel } from '@/components/Panel';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { Text } from '@/components/Text';
-import { t } from '@/copy';
+import { t, tp } from '@/copy';
+import { formatNumber } from '@/copy/format';
 import { CallsCard } from '@/progress/CallsCard';
+import { summarize } from '@/progress/ledgerSummary';
 import { progressParams } from '@/progress/params';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
@@ -46,27 +49,58 @@ export default function LedgerScreen() {
   );
 
   // Built outside the JSX children (the raw-text guard reads them).
+  const retry = <Button label={t('today.retry')} variant="secondary" size="sm" onPress={() => setReads((n) => n + 1)} />;
   const body =
     calls === null ? null : calls.state === 'ready' ? (
       calls.value.items.length === 0 ? (
-        <Text style={[styles.text, { color: color.textSecondary }]}>{t('progress.calls.ledgerEmpty')}</Text>
+        <Panel testID="ledger-empty">
+          <Text style={[styles.text, { color: color.text }]}>{t('progress.calls.ledgerEmpty')}</Text>
+        </Panel>
       ) : (
-        <CallsCard items={calls.value.items} units={units} folded={calls.value.items.length} from="ledger" />
+        <>
+          {summaryOf(calls.value.items, units, color)}
+          <CallsCard items={calls.value.items} units={units} folded={calls.value.items.length} from="ledger" />
+        </>
       )
     ) : (
-      <View style={styles.failed}>
-        <Text style={[styles.text, { color: color.textSecondary }]}>{t('progress.calls.ledgerFailed')}</Text>
-        <Button label={t('today.retry')} variant="ghost" size="sm" onPress={() => setReads((n) => n + 1)} />
-      </View>
+      <Panel testID="ledger-failed">
+        <Text style={[styles.text, { color: color.text }]}>{t('progress.calls.ledgerFailed')}</Text>
+        {retry}
+      </Panel>
     );
   return (
     <SafeAreaView testID="ledger" style={[styles.safe, { backgroundColor: color.background }]} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.body}>
         <ScreenTitle>{t('progress.calls.ledger')}</ScreenTitle>
-        <Text style={[styles.text, { color: color.textSecondary }]}>{t('progress.calls.ledgerLead')}</Text>
         {body}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+/**
+ * The front page (K-1512): the key numbers as tiles, counted from the rows the server sent and nothing more (U1). "Not applied" shows
+ * only when there is one; no tile is coloured good or bad (U2, U7). Read as one sentence by VoiceOver.
+ */
+function summaryOf(items: Calls['items'], units: ReturnType<typeof useUnits>, color: ReturnType<typeof useTheme>['color']) {
+  const { listed, changed, notApplied } = summarize(items, units);
+  const tiles = [
+    { id: 'listed', count: listed, label: tp('progress.calls.summary.listed', listed) },
+    { id: 'changed', count: changed, label: tp('progress.calls.summary.changed', changed) },
+    ...(notApplied > 0 ? [{ id: 'notApplied', count: notApplied, label: tp('progress.calls.summary.notApplied', notApplied) }] : []),
+  ];
+  const spoken = tiles.map((tile) => `${formatNumber(tile.count)} ${tile.label}`).join(', ');
+  return (
+    <Panel tint="time" title={t('progress.calls.summary.title')} testID="ledger-summary">
+      <View accessible accessibilityLabel={spoken} style={styles.tiles}>
+        {tiles.map((tile) => (
+          <View key={tile.id} testID={`ledger-tile-${tile.id}`} style={styles.tile}>
+            <Text style={[styles.number, { color: color.text }]}>{formatNumber(tile.count)}</Text>
+            <Text style={[styles.tileLabel, { color: color.textSecondary }]}>{tile.label}</Text>
+          </View>
+        ))}
+      </View>
+    </Panel>
   );
 }
 
@@ -74,5 +108,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   body: { paddingHorizontal: tokens.space.lg, paddingBottom: tokens.space.xl, gap: tokens.space.md },
   text: { fontSize: tokens.type.body },
-  failed: { gap: tokens.space.sm },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', columnGap: tokens.space.lg, rowGap: tokens.space.sm },
+  tile: { minWidth: tokens.size.touch * 2 },
+  number: { ...tokens.face.displaySemiBold, fontSize: tokens.type.number, fontVariant: ['tabular-nums'] },
+  tileLabel: { fontSize: tokens.type.bodySmall },
 });
