@@ -12,7 +12,8 @@ import { AccessibilityInfo, Alert, StyleSheet } from 'react-native';
 import type { components } from '@/api/schema';
 import WeighInScreen from '@/app/weigh-in';
 import { t } from '@/copy';
-import { parseWeightKg } from '@/units/units';
+import { shortDate } from '@/train/program';
+import { formatWeight, parseWeightKg, weightNumber } from '@/units/units';
 import { createHealthAsk } from '@/health/justInTime';
 import { NoAnswer, type SendResult, createSyncQueue } from '@/sync/queue';
 import { openRecordStore } from '@/sync/store';
@@ -371,6 +372,24 @@ describe('the trend, only when the server says it is ready (K-1018, ADR-078 Ek 2
     expect(screen.getByText(t('weighIn.earlyNote'))).toBeOnTheScreen();
     expect(screen.queryByText(/weigh-ins for your trend/)).toBeNull();
     expect(screen.queryByTestId('trend-segment-filled')).toBeNull();
+  });
+
+  test('the chart carries its time and its values: the window\'s first and last day, the first trend weight and the latest (K-1525)', async () => {
+    mockAnswers = {
+      '/v1/weigh-ins/summary': summary(ready),
+      '/v1/weigh-ins': ok([{ id: 'a', clientId: 'a', measuredAt: '2026-09-25T05:00:00Z', kg: 82.6, source: 'MANUAL' }]),
+      '/v1/weight-trend': ok([
+        { day: '2026-09-25', kg: 82.6 },
+        { day: '2026-09-30', kg: 82.3 },
+      ]),
+    };
+    await show();
+    const axis = screen.getByTestId('weigh-in-chart-axis');
+    expect(within(axis).getByText(shortDate(localDay(new Date('2026-09-04T05:30:00Z'))))).toBeOnTheScreen();
+    expect(within(axis).getByText(shortDate(localDay(new Date('2026-10-01T05:30:00Z'))))).toBeOnTheScreen();
+    const ends = screen.getByTestId('weigh-in-chart-ends');
+    expect(within(ends).getByText(weightNumber(82.6, 'METRIC'))).toBeOnTheScreen();
+    expect(within(ends).getByText(formatWeight(82.3, 'METRIC'))).toBeOnTheScreen();
   });
 
   test('the count is the server\'s: another count and another minimum are drawn as they come', async () => {

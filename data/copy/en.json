@@ -2095,7 +2095,8 @@
       "yearTitle": "Last year",
       "weeks": "4 weeks",
       "year": "Year",
-      "spoken": "Weigh-ins faint, the 7-day trend in bold"
+      "spoken": "Weigh-ins faint, the 7-day trend in bold",
+      "spokenEnds": "Trend from {first} to {latest}, {from} to {to}"
     },
     "earlyNote": "The line is settling."
   },
