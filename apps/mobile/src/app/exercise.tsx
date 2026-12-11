@@ -123,8 +123,9 @@ export default function ExerciseScreen() {
         ))}
       </View>
     );
-  const pill = (text: string) => (
-    <View key={text} style={[styles.pill, { backgroundColor: color.surface }]}>
+  // On the paper a pill is sand; inside a sand card (Works) it takes the raised ground, or it would vanish into the card (K-1515).
+  const pill = (text: string, onCard = false) => (
+    <View key={text} style={[styles.pill, { backgroundColor: onCard ? color.raise : color.surface }]}>
       <Text style={[styles.pillText, { color: color.text }]}>{text}</Text>
     </View>
   );
@@ -138,7 +139,7 @@ export default function ExerciseScreen() {
     move === undefined || move.muscles.length === 0 ? null : (
       <Panel title={t('demo.muscles')}>
         {/* The first muscle the catalog names is the one the move is for (K-1372): said as the target, the others beside it. */}
-        <View style={styles.pills}>{move.muscles.map((m, at) => (at === 0 ? targetPill(t(`demo.muscle.${m}`)) : pill(t(`demo.muscle.${m}`))))}</View>
+        <View style={styles.pills}>{move.muscles.map((m, at) => (at === 0 ? targetPill(t(`demo.muscle.${m}`)) : pill(t(`demo.muscle.${m}`), true)))}</View>
         {muscleMap}
       </Panel>
     );
