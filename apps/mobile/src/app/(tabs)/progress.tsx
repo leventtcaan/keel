@@ -125,7 +125,6 @@ export default function ProgressScreen() {
     // The weight trend is the headline of someone cutting: it comes first, the strength and the map after it (Evre 7).
     const parts = signals !== undefined ? (
       <>
-        {detailParts}
         {weightCard}
         {callsCard}
       </>
@@ -150,6 +149,8 @@ export default function ProgressScreen() {
         {top}
         {lock}
         {signalsCard}
+        {/* Opened, the details sit right under the toggle that opened them, not below the photos (K-1526). */}
+        {detailParts}
         <PhotoCard today={day} />
         {parts}
         {hasShareable(progress, units) ? <ShareEntry /> : null}

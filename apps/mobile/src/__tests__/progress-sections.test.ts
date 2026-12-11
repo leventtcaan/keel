@@ -70,15 +70,18 @@ describe('the hero', () => {
   });
 
   test('the first call made: one sentence of results and the record', () => {
-    expect(heroOf(WEEK_12, 'METRIC')).toEqual({ title: 'Stronger on 4 of 5 lifts. Down 3.8 kg.', sub: '11/12 weeks on track' });
+    // K1 (K-1526): was "the first call made: one sentence of results and the record: ...Down 3.8 kg.". The hero now says where its weight change starts (the server's `since`, Jul 20); same strictness, one more clause.
+    expect(heroOf(WEEK_12, 'METRIC')).toEqual({ title: 'Stronger on 4 of 5 lifts. -3.8 kg since Jul 20.', sub: '11/12 weeks on track' });
   });
 
   test('the change in the user\'s unit', () => {
-    expect(heroOf(WEEK_12, 'IMPERIAL')?.title).toBe('Stronger on 4 of 5 lifts. Down 8.4 lb.');
+    // K1 (K-1526): was "the change in the user's unit: ...Down 8.4 lb.". The hero now says where its weight change starts (the server's `since`, Jul 20); same strictness, one more clause.
+    expect(heroOf(WEEK_12, 'IMPERIAL')?.title).toBe('Stronger on 4 of 5 lifts. -8.4 lb since Jul 20.');
   });
 
   test.each([
-    ['UP', 0.6, 'Up 0.6 kg.'],
+    // K1 (K-1526): was 'Up 0.6 kg.'. The hero is signed like the Weight card and names its start, Jul 20 (the server's `since`).
+    ['UP', 0.6, '+0.6 kg since Jul 20.'],
     ['STEADY', 0.1, 'Weight steady.'],
   ] as const)('a %s change is said plainly, no alarm', (direction, kg, line) => {
     const consistency = ready(CONSISTENCY({ weightChange: { kg, direction, since: '2026-07-20' } }));
@@ -91,12 +94,14 @@ describe('the hero', () => {
   });
 
   test('stronger on none yet: that is not said (no 0 of 5); a single lift is "your lift"', () => {
-    expect(heroOf(with_(WEEK_12, { training: ready(TRAINING(0, 5)) }), 'METRIC')?.title).toBe('Down 3.8 kg.');
-    expect(heroOf(with_(WEEK_12, { training: ready(TRAINING(1, 1)) }), 'METRIC')?.title).toBe('Stronger on your lift. Down 3.8 kg.');
+    // K1 (K-1526): was "stronger on none yet ...: Down 3.8 kg. (both lines)". The hero now says where its weight change starts (the server's `since`, Jul 20); same strictness, one more clause.
+    expect(heroOf(with_(WEEK_12, { training: ready(TRAINING(0, 5)) }), 'METRIC')?.title).toBe('-3.8 kg since Jul 20.');
+    expect(heroOf(with_(WEEK_12, { training: ready(TRAINING(1, 1)) }), 'METRIC')?.title).toBe('Stronger on your lift. -3.8 kg since Jul 20.');
   });
 
   test('the training not read: the weight alone, the lifts are not guessed', () => {
-    expect(heroOf(with_(WEEK_12, { training: failed }), 'METRIC')?.title).toBe('Down 3.8 kg.');
+    // K1 (K-1526): was "the training not read: Down 3.8 kg.". The hero now says where its weight change starts (the server's `since`, Jul 20); same strictness, one more clause.
+    expect(heroOf(with_(WEEK_12, { training: failed }), 'METRIC')?.title).toBe('-3.8 kg since Jul 20.');
   });
 
   test('nothing to say yet after the first call: a plain line, and the record only once a week is over', () => {

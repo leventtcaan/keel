@@ -7,6 +7,7 @@
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
 import { weekRecordText } from '@/today/week';
+import { shortDate } from '@/train/program';
 import { type UnitSystem, formatWeight } from '@/units/units';
 
 import type { ProgressRead } from './read';
@@ -45,7 +46,11 @@ function resultSentence(read: ProgressRead, units: UnitSystem): string {
   const change = read.consistency.state === 'ready' ? read.consistency.value.weightChange : undefined;
   if (change !== undefined) {
     const amount = formatWeight(Math.abs(change.kg), units);
-    parts.push(change.direction === 'STEADY' ? t('progress.result.steady') : t(change.direction === 'DOWN' ? 'progress.result.down' : 'progress.result.up', { amount }));
+    // The hero names its start, the server's `since` (the first call's day): the Weight card's own start is the window's (K-1526).
+    const since = shortDate(change.since);
+    parts.push(
+      change.direction === 'STEADY' ? t('progress.result.steady') : t(change.direction === 'DOWN' ? 'progress.result.down' : 'progress.result.up', { amount, since }),
+    );
   }
   return parts.length === 0 ? t('progress.hero.early') : parts.join(' ');
 }

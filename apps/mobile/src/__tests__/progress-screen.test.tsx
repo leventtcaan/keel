@@ -302,7 +302,8 @@ describe('the 12th week (ADR-078 #2)', () => {
 
   test('one sentence of results and the record', async () => {
     await show();
-    expect(screen.getByText('Stronger on 4 of 5 lifts. Down 3.8 kg.')).toBeOnTheScreen();
+    // K1 (K-1526): was "Stronger on 4 of 5 lifts. Down 3.8 kg.". The hero now says where its weight change starts (the server's `since`, Jul 20).
+    expect(screen.getByText('Stronger on 4 of 5 lifts. -3.8 kg since Jul 20.')).toBeOnTheScreen();
     expect(screen.getByText('11/12 weeks on track')).toBeOnTheScreen();
     expect(screen.queryAllByTestId(/^target-/)).toHaveLength(0);
     expect(screen.queryByText(t('progress.hero.early'))).toBeNull();
@@ -316,7 +317,8 @@ describe('the 12th week (ADR-078 #2)', () => {
   test("the weight change in the user's unit", async () => {
     mockUnits = 'IMPERIAL';
     await show();
-    expect(screen.getByText('Stronger on 4 of 5 lifts. Down 8.4 lb.')).toBeOnTheScreen();
+    // K1 (K-1526): was "Stronger on 4 of 5 lifts. Down 8.4 lb.". The hero now says where its weight change starts (the server's `since`, Jul 20).
+    expect(screen.getByText('Stronger on 4 of 5 lifts. -8.4 lb since Jul 20.')).toBeOnTheScreen();
   });
 
   test('the trend not ready yet: the weigh-ins toward it stay after the first call too', async () => {
@@ -432,7 +434,8 @@ describe('a part that did not load', () => {
     expect(screen.getByText(t('progress.hero.early'))).toBeOnTheScreen();
     answers = weekTwelve();
     await act(async () => mockFocus());
-    expect(screen.getByText('Stronger on 4 of 5 lifts. Down 3.8 kg.')).toBeOnTheScreen();
+// K1 (K-1526): was "Stronger on 4 of 5 lifts. Down 3.8 kg.". The hero now says where its weight change starts (the server's `since`, Jul 20).
+    expect(screen.getByText('Stronger on 4 of 5 lifts. -3.8 kg since Jul 20.')).toBeOnTheScreen();
   });
 });
 
@@ -1123,6 +1126,26 @@ describe('the four signals (K-1454, ADR-253)', () => {
     expect(screen.queryAllByTestId(/^strength-row-/)).toHaveLength(0);
     await fireEvent.press(screen.getByTestId('signals-details'));
     expect(screen.getAllByTestId(/^strength-row-/).length).toBeGreaterThan(0);
+  });
+
+  // K-1526: opened under the toggle that opened them, before the photos card (they used to land below it).
+  test('the opened details sit right under the signals card, before the photos card', async () => {
+    answers['/v1/consistency'] = ok(consistency({ signals: signals(['ON_TRACK', 'ON_TRACK', 'ON_TRACK', 'NOT_YET']) }));
+    await show();
+    await fireEvent.press(screen.getByTestId('signals-details'));
+    const ids: string[] = [];
+    const walk = (node: unknown): void => {
+      if (node === null || typeof node !== 'object') return;
+      if (Array.isArray(node)) return node.forEach(walk);
+      const { props, children } = node as { props?: { testID?: string }; children?: unknown };
+      if (props?.testID !== undefined) ids.push(props.testID);
+      walk(children);
+    };
+    walk(screen.toJSON());
+    const at = (pattern: RegExp) => ids.findIndex((id) => pattern.test(id));
+    expect(at(/^signals-details$/)).toBeGreaterThanOrEqual(0);
+    expect(at(/^strength-row-/)).toBeGreaterThan(at(/^signals-details$/));
+    expect(at(/^photo-card$/)).toBeGreaterThan(at(/^strength-row-/));
   });
 
   test('a signal with nothing to read is not counted, and no score out of ten anywhere', async () => {
