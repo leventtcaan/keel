@@ -1,7 +1,7 @@
 import { type Ref } from 'react';
 import { PixelRatio, StyleSheet, View } from 'react-native';
 
-import { focusPalette, tokens } from '@/theme/tokens';
+import { palettes, tokens } from '@/theme/tokens';
 
 import { shareParams } from './params';
 import { type Backdrop, StickerImage } from './Sticker';
@@ -21,7 +21,7 @@ export function Preview({ sticker, backdrop, width, imageRef }: Props) {
   const scale = width / drawn;
   const frame = (width * shareParams.storyHeight) / shareParams.storyWidth;
   return (
-    <View style={[styles.frame, { width, height: frame, backgroundColor: focusPalette.background }]}>
+    <View style={[styles.frame, { width, height: frame, backgroundColor: palettes.dark.background }]}>
       <View style={{ position: 'absolute', top: 0, left: 0, width: drawn, transformOrigin: 'top left', transform: [{ scale }] }}>
         <StickerImage ref={imageRef} sticker={sticker} width={drawn} backdrop={backdrop} />
       </View>

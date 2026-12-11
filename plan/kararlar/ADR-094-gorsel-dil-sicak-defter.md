@@ -444,3 +444,18 @@ Sonuç simülatörde (`ayarlar-sonra.jpg`). K-1257 K1 (9 madde: bölümlere taş
 K-1258 (`ayarlar-sonra-2.jpg`): `OnPaper` bağlamı Ayarlar sayfalarında ListGroup'u kartsız ve ikonsuz çizer (başka ekranlar değişmez), grup başlığı
 serif; seçim `WordChoice` (birim kısa yazı, ekran okuyucu tam adı); kapalı hatırlatıcıda öğün ve yürüyüş satırı yok, tek cümle; "Hesabı sil" kendi
 grubunda `warn` yazı: evre 7 §A'nın "kırmızı yalnız uyarıda" düz satırı §3 ile kalkar. K1 (7 madde) Levent onaylı (28 Kas).
+
+## Ek 10 · Antrenman uygulamanın temasını izler (K-1510, 2026-12-11, Levent)
+Levent'in 11 Ara incelemesi: "canlı antrenman ekranı doğrudan koyu temaya geçiyor, biraz saçma; her ekran gibi uygulamanın açık/koyu ayarını
+izlesin; kilit ekranı / Live Activity olduğu gibi kalsın". **§4'ün "antrenman oturumu ve kutlama her zaman koyu kalır" cümlesinin yerini alır**
+(ADR-070 #4'ün odak modu rengi de böylece kalkar; odak modunun *düzeni*, yani tek iş, sabit dok, More sayfası, ADR-075 aynen sürer).
+1. Oturum (`workout`) ve kutlama (`workout-end`) kişinin seçtiği temayı (Light/Dark/System) izler; `FocusMode` ve `focusPalette` kalkar,
+   iki palet kalır. Kendi durum çubuğu ayarı yok: her ekran gibi uygulamanınki.
+2. Rol tablosu aynen: açık temada petrol eylem ve sayaç, mercan dinlenme yayı ve ilerleme, kum gruplar. Kontrast iki temada zaten sınanıyor
+   (`contrast.test.ts`); odak paleti koyu paletin kopyasıydı, ayrı satırı kalktı.
+3. Değişmeyen: Live Activity ve kilit ekranı afişi (ADR-190: kâğıt zemin, koyu temada koyu; Dynamic Island siyah), paylaşım çıkartması ve önizleme
+   çerçevesi (koyu zemin çıkartmanın kendi stili, ADR-076).
+4. Tur O54 ("koyu antrenmandan açık How to") bununla kapanır: How to ve geçmiş zaten temayı izliyordu.
+K1 (ADR'den, PR gövdesinde): "dark whatever the appearance picked", "the light status bar is only while the session is in front", "focus mode is
+dark whatever the choice", "in the focus mode the primary button is turquoise even on a light page", "focus mode is the dark palette", kutlamanın
+durum çubuğu testi tersine döndü; odak modunda çizilen testler (kas haritası, dinlenme saati) koyu temada aynı değerlerle çiziliyor.

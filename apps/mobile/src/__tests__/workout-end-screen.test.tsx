@@ -13,7 +13,7 @@ import type { components } from '@/api/schema';
 import { t } from '@/copy';
 import { reviewParams } from '@/review/reviewPrompt';
 import { ThemeProvider } from '@/theme/theme';
-import { focusPalette, tokens } from '@/theme/tokens';
+import { palettes, tokens } from '@/theme/tokens';
 import type { Move } from '@/train/trainData';
 import type { WorkoutEnd } from '@/train/workoutEnd';
 
@@ -253,12 +253,13 @@ test("the record's move not on the program's day (or the program not read): the 
   expect(screen.queryByText(/^Next:/)).toBeNull();
 });
 
-test('the status bar is light while this screen is in front, and back to dark once it leaves (the share card is light)', async () => {
+// K1 (K-1510, ADR-094 Ek 10): was "the status bar is light while this screen is in front, and back once it leaves". The celebration
+// takes the person's theme like the session before it; it sets no status bar of its own.
+test('no status bar of its own: the app theme holds it', async () => {
   const { unmount } = await show();
   expect(await screen.findByText(t('workoutEnd.title'))).toBeTruthy();
-  expect(mockBar).toHaveBeenLastCalledWith('light');
   await unmount();
-  expect(mockBar).toHaveBeenLastCalledWith('auto');
+  expect(mockBar).not.toHaveBeenCalled();
 });
 
 test('the summary not read: said, and Try again reads once however often it is tapped', async () => {
@@ -389,16 +390,16 @@ describe('no Apple Health ask at the end of a workout', () => {
 // K-1047 (ADR-070 Ek 2 #1): the screen has one primary, Done; Share is the alternative beside it.
 describe('one primary (ADR-070 Ek 2 #1)', () => {
   const fill = (name: string) => StyleSheet.flatten(screen.getByRole('button', { name }).props.style)?.backgroundColor;
-  const primaries = () => screen.getAllByRole('button').filter((b) => StyleSheet.flatten(b.props.style)?.backgroundColor === focusPalette.cta);
+  const primaries = () => screen.getAllByRole('button').filter((b) => StyleSheet.flatten(b.props.style)?.backgroundColor === palettes.light.cta);
 
   // K1 (K-1243; ADR-094 Ek 2 › Uygulama #9, the founder chose "the calm flow"): Share is words under Done, not a filled secondary.
-  test('Done is the only primary, in the turquoise of the focus mode; Share your workout is words, no fill', async () => {
+  test('Done is the only primary, in the petrol of the theme in force; Share your workout is words, no fill', async () => {
     await show();
     await screen.findByText(t('workoutEnd.title'));
     expect(primaries().map((b) => b.props.accessibilityLabel)).toEqual([t('workoutEnd.done')]);
     expect(fill(t('workoutEnd.share'))).toBeUndefined();
-    expect(fill(t('workoutEnd.done'))).toBe(focusPalette.cta);
-    expect(focusPalette.cta).toBe(focusPalette.accent);
+    expect(fill(t('workoutEnd.done'))).toBe(palettes.light.cta);
+    expect(palettes.light.cta).toBe(palettes.light.accent);
   });
 
   // K1 (K-1243): was "Done comes last, under Share". Done and Share stand at the foot of the screen, out of the scroll, Done first.
@@ -416,18 +417,18 @@ describe('one primary (ADR-070 Ek 2 #1)', () => {
   test('the serif title, the coral mark and week, the record on sand with a coral kicker', async () => {
     await show();
     expect(await screen.findByText(t('workoutEnd.title'))).toHaveStyle({ fontFamily: tokens.face.display.fontFamily });
-    expect(screen.getByTestId('hero-mark')).toHaveStyle({ backgroundColor: focusPalette.progress });
-    for (const seg of screen.getAllByTestId('segment-done')) expect(seg).toHaveStyle({ backgroundColor: focusPalette.progress });
+    expect(screen.getByTestId('hero-mark')).toHaveStyle({ backgroundColor: palettes.light.progress });
+    for (const seg of screen.getAllByTestId('segment-done')) expect(seg).toHaveStyle({ backgroundColor: palettes.light.progress });
     const record = screen.getAllByTestId('record')[0];
-    expect(screen.getByText(t('workoutEnd.recordKicker'))).toHaveStyle({ color: focusPalette.progressText });
-    expect(StyleSheet.flatten(record.parent?.props.style)?.backgroundColor).not.toBe(focusPalette.accentSoft);
+    expect(screen.getByText(t('workoutEnd.recordKicker'))).toHaveStyle({ color: palettes.light.progressText });
+    expect(StyleSheet.flatten(record.parent?.props.style)?.backgroundColor).not.toBe(palettes.light.accentSoft);
   });
 
   test('not on the server yet: Try again is a secondary, and Done is still the one primary', async () => {
     mockEnd = { kind: 'pending' } as WorkoutEnd;
     await show();
     expect(await screen.findByText(t('workoutEnd.retry'))).toBeOnTheScreen();
-    expect(fill(t('workoutEnd.retry'))).toBe(focusPalette.surface);
+    expect(fill(t('workoutEnd.retry'))).toBe(palettes.light.surface);
     expect(primaries().map((b) => b.props.accessibilityLabel)).toEqual([t('workoutEnd.done')]);
   });
 });

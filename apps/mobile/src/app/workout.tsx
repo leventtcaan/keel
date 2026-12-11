@@ -1,6 +1,5 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StatusBar } from 'expo-status-bar';
 import { Keyboard, KeyboardAvoidingView, type LayoutChangeEvent, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -20,7 +19,7 @@ import { useSaved } from '@/saved/saved';
 import { newClientId } from '@/sync/send';
 import type { LocalRecord } from '@/sync/store';
 import { track } from '@/telemetry/track';
-import { FocusMode, useTheme } from '@/theme/theme';
+import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { useReduceMotion } from '@/theme/useReduceMotion';
 import { EditSet } from '@/train/EditSet';
@@ -97,7 +96,7 @@ import { type ExercisePlan, NONE_SKIPPED, activeWorkout, extraPlan, finishRecord
  * (the server counts each workout as a session done, K-220). Before a move's first work set, its warm-ups (K-417): three
  * before the day's first move, one before the others, each one tap; with the gym in use known, the plates a side.
  *
- * Laid out as a focus mode (K-971, ADR-075 #1, ADR-070 #4, K-1207): always dark; the bar (End, the session's real time, Pause) at the top,
+ * Laid out as a focus mode (K-971, ADR-075 #1, K-1207) in the person's own theme, light or dark like every screen (K-1510, ADR-094 Ek 10); the bar (End, the session's real time, Pause) at the top,
  * the moves as dots, the move's name with ONE "More", the target as one line, the sets done as one line, the one set under way with
  * its steppers and an optional reps-left row; the button that logs it in a dock that never moves. Everything else (How to, History, Swap,
  * Taken, Too heavy?, a note, Skip set, Skip move, Superset, Add a move, Finish) is a row of the More sheet. The rest timer is in the dock
@@ -109,22 +108,7 @@ import { type ExercisePlan, NONE_SKIPPED, activeWorkout, extraPlan, finishRecord
 const REST_AWAKE = 'keel-rest';
 
 export default function WorkoutScreen() {
-  // Light status bar text only while the session is in front: a screen opened from it (how to, history) is the
-  // person's own theme and sets its own.
-  const [focused, setFocused] = useState(false);
-  useFocusEffect(
-    useCallback(() => {
-      setFocused(true);
-      return () => setFocused(false);
-    }, []),
-  );
-  const statusBar = focused ? <StatusBar style="light" /> : null;
-  return (
-    <FocusMode>
-      {statusBar}
-      <Session />
-    </FocusMode>
-  );
+  return <Session />;
 }
 
 function Session() {

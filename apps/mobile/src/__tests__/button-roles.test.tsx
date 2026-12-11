@@ -9,8 +9,8 @@ import { StyleSheet } from 'react-native';
 
 import { Button, type ButtonVariant } from '@/components/Button';
 import { DecisionBlock } from '@/components/DecisionBlock';
-import { FocusMode, ThemeProvider } from '@/theme/theme';
-import { type ColorScheme, focusPalette, palettes, tokens } from '@/theme/tokens';
+import { ThemeProvider } from '@/theme/theme';
+import { type ColorScheme, palettes, tokens } from '@/theme/tokens';
 
 const schemes: ColorScheme[] = ['light', 'dark'];
 
@@ -101,16 +101,13 @@ describe('sizes keep their meaning', () => {
 });
 
 describe('where the colours come from', () => {
-  test('in the focus mode (the workout) the primary button is turquoise even on a light page', async () => {
-    await renderIn(
-      'light',
-      <FocusMode>
-        <Button label="Log set" onPress={() => {}} />
-      </FocusMode>,
-    );
-    expect(drawn('Log set').backgroundColor).toBe(focusPalette.cta);
-    expect(drawn('Log set').backgroundColor).toBe(palettes.dark.accent);
-    expect(inkOf('Log set').color).toBe(focusPalette.onCta);
+  // K1 (K-1510, ADR-094 Ek 10): was "in the focus mode (the workout) the primary button is turquoise even on a light page". The workout
+  // takes the person's theme: on a light page its primary is the light petrol.
+  test('in the workout the primary button is the petrol of the theme in force', async () => {
+    await renderIn('light', <Button label="Log set" onPress={() => {}} />);
+    expect(drawn('Log set').backgroundColor).toBe(palettes.light.cta);
+    expect(drawn('Log set').backgroundColor).toBe(palettes.light.accent);
+    expect(inkOf('Log set').color).toBe(palettes.light.onCta);
   });
 
   test.each(schemes)('inside the decision block (%s) a primary takes the block accent and a secondary the block line', async (scheme) => {

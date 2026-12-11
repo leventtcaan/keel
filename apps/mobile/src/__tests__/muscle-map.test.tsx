@@ -9,8 +9,8 @@ import { render, screen } from '@testing-library/react-native';
 import type { components } from '@/api/schema';
 import { MuscleMap } from '@/components/MuscleMap';
 import { t } from '@/copy';
-import { FocusMode, ThemeProvider } from '@/theme/theme';
-import { focusPalette, palettes } from '@/theme/tokens';
+import { ThemeProvider } from '@/theme/theme';
+import { palettes } from '@/theme/tokens';
 
 type Schemas = components['schemas'];
 type BodyData = readonly { slug?: string; color?: string }[];
@@ -73,15 +73,14 @@ test('several muscles on one area: the most done fills it', async () => {
   expect(colourOf('deltoids')).toBe(palettes.light.accent);
 });
 
-test('in focus mode, the focus palette', async () => {
+// K-1510: was "in focus mode, the focus palette" (the workout was always dark); the dark theme's own palette now.
+test('in the dark theme, the dark palette', async () => {
   await render(
-    <ThemeProvider>
-      <FocusMode>
-        <MuscleMap muscles={[sets('chest', 3)]} figure="male" />
-      </FocusMode>
+    <ThemeProvider scheme="dark">
+      <MuscleMap muscles={[sets('chest', 3)]} figure="male" />
     </ThemeProvider>,
   );
-  expect(colourOf('chest')).toBe(focusPalette.accentMid);
+  expect(colourOf('chest')).toBe(palettes.dark.accentMid);
 });
 
 test("said to VoiceOver as each muscle's sets this week", async () => {
