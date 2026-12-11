@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '@/components/Text';
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
+import { Panel } from '@/components/Panel';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
@@ -121,7 +121,11 @@ export default function ExerciseHistoryScreen() {
   const first = read?.first;
   const serverFailed = first !== undefined && first.state !== 'ready' && !(first.state === 'failed' && first.problem === 'NoConnection');
   const phoneOnly =
-    read !== null && server === null ? <Text style={[styles.small, { color: color.muted }]}>{t(serverFailed ? 'history.phoneOnlyFailed' : 'history.phoneOnly')}</Text> : null;
+    read !== null && server === null ? (
+      <Panel>
+        <Text style={[styles.small, { color: color.text }]}>{t(serverFailed ? 'history.phoneOnlyFailed' : 'history.phoneOnly')}</Text>
+      </Panel>
+    ) : null;
   const unread =
     read !== null && move === undefined ? <Text style={[styles.text, { color: color.textSecondary }]}>{t('history.loadFailed')}</Text> : null;
   const empty =
@@ -130,15 +134,14 @@ export default function ExerciseHistoryScreen() {
     ) : null;
   const recordCard =
     move === undefined || records.length === 0 ? null : (
-      <Card>
-        <Text style={[styles.heading, { color: color.text }]}>{t('history.records')}</Text>
+      <Panel title={t('history.records')}>
         {records.map((record) => (
           <View key={`${record.kind}-${'loadKg' in record ? record.loadKg : ''}`} style={styles.row}>
             <Text style={[styles.text, styles.grow, { color: color.text }]}>{recordText(record, move, units)}</Text>
             <Text style={[styles.small, { color: color.muted }]}>{dayOf(record.on)}</Text>
           </View>
         ))}
-      </Card>
+      </Panel>
     );
   // Only a past session the server has can be edited: one not sent yet is not there; one under way is changed in the
   // session itself (an edit here would split the phone's session from the server's — review).
@@ -152,17 +155,23 @@ export default function ExerciseHistoryScreen() {
         onPress={() => router.push({ pathname: '/workout-edit', params: { workout: session.serverId } })}
       />
     );
-  const sessionCards =
+  // The best set of the day leads its row: a work set (not a warm-up) with the most weight, then the most reps.
+  const bestFirst = (sets: Session['sets']) => {
+    const work = sets.filter((s) => s.setType !== 'WARM_UP');
+    const best = work.reduce<Session['sets'][number] | undefined>((top, s) => (top === undefined || s.loadKg > top.loadKg || (s.loadKg === top.loadKg && s.reps > top.reps) ? s : top), undefined);
+    return best === undefined ? sets : [best, ...sets.filter((s) => s !== best)];
+  };
+  const sessionRows =
     move === undefined
       ? null
-      : sessions.map((session) => (
-          <Card key={session.clientId}>
+      : sessions.map((session, index) => (
+          <View key={session.clientId} style={[styles.session, index > 0 && { borderTopColor: color.line, borderTopWidth: tokens.border.hairline }]}>
             <View style={styles.row}>
               <Text style={[styles.label, styles.grow, { color: color.text }]}>{dayOf(session.startedAt)}</Text>
               {editLink(session)}
             </View>
             {session.note !== undefined && <Text style={[styles.small, styles.note, { color: color.textSecondary }]}>{session.note}</Text>}
-            {session.sets.map((s) => {
+            {bestFirst(session.sets).map((s, at) => {
               const done = setText(s, move, units);
               const line =
                 s.setType === 'WARM_UP'
@@ -172,13 +181,14 @@ export default function ExerciseHistoryScreen() {
                     : setLeftText(done, s.rir);
               return (
                 <View key={s.clientId}>
-                  <Text style={[styles.small, { color: s.setType === 'WARM_UP' ? color.muted : color.textSecondary }]}>{line}</Text>
+                  <Text style={[styles.small, at === 0 && s.setType !== 'WARM_UP' && styles.best, { color: s.setType === 'WARM_UP' ? color.muted : at === 0 ? color.text : color.textSecondary }]}>{line}</Text>
                   {s.note !== undefined && <Text style={[styles.small, styles.note, { color: color.muted }]}>{s.note}</Text>}
                 </View>
               );
             })}
-          </Card>
+          </View>
         ));
+  const sessionList = sessions.length === 0 || sessionRows === null ? null : <Panel title={t('history.sessions')} tint="time">{sessionRows}</Panel>;
 
   return (
     <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['bottom']}>
@@ -186,8 +196,7 @@ export default function ExerciseHistoryScreen() {
         <ScreenTitle>{exerciseName(exercise, moves)}</ScreenTitle>
         {phoneOnly}
         {recordCard}
-        {sessions.length > 0 && <Text style={[styles.heading, { color: color.text }]}>{t('history.sessions')}</Text>}
-        {sessionCards}
+        {sessionList}
         {empty}
         {unread}
       </ScrollView>
@@ -200,9 +209,10 @@ const styles = StyleSheet.create({
   body: { padding: tokens.space.lg, gap: tokens.space.md },
   row: { flexDirection: 'row', alignItems: 'baseline', gap: tokens.space.sm },
   grow: { flex: 1 },
-  heading: { fontSize: tokens.type.heading, fontWeight: tokens.weight.bold },
   label: { fontSize: tokens.type.body, fontWeight: tokens.weight.bold },
   text: { fontSize: tokens.type.body },
   small: { fontSize: tokens.type.bodySmall },
   note: { fontStyle: 'italic' },
+  session: { gap: tokens.space.xs, paddingVertical: tokens.space.sm },
+  best: { fontWeight: tokens.weight.semibold },
 });
