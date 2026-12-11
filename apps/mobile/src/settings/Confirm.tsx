@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
+import { Panel } from '@/components/Panel';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
@@ -21,29 +22,27 @@ type Props = {
 };
 
 /**
- * The confirming step of a destructive action: the one place the warn colour is used (ADR-016). Keeping is as easy as
+ * The confirming step of a destructive action as a card (K-1520): its warning sentence in ink, the one place the warn colour is used is the confirm's words (ADR-016). Keeping is as easy as
  * going on, and is the second button, so a tap in a hurry lands on neither by accident.
  */
 export function Confirm({ title, body, confirmLabel, keepLabel, onConfirm, onKeep, busy, aside }: Props) {
   const { color } = useTheme();
-  const heading = title === undefined ? null : <Text style={[styles.title, { color: color.text }]}>{title}</Text>;
+  // Built outside the JSX children (the raw-text guard reads them).
+  const paragraphs = (typeof body === 'string' ? [body] : body).map((paragraph) => (
+    <Text key={paragraph} style={[styles.body, { color: color.text }]}>
+      {paragraph}
+    </Text>
+  ));
   return (
-    <View style={[styles.box, { borderColor: color.line }]}>
-      {heading}
-      {(typeof body === 'string' ? [body] : body).map((paragraph) => (
-        <Text key={paragraph} style={[styles.body, { color: color.textSecondary }]}>
-          {paragraph}
-        </Text>
-      ))}
+    <Panel title={title}>
+      {paragraphs}
       {aside}
       <Button label={confirmLabel} variant="destructive" onPress={onConfirm} disabled={busy} />
       <Button label={keepLabel} variant="secondary" onPress={onKeep} disabled={busy} />
-    </View>
+    </Panel>
   );
 }
 
 const styles = StyleSheet.create({
-  box: { borderTopWidth: tokens.border.hairline, paddingTop: tokens.space.md, gap: tokens.space.sm },
-  title: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
   body: { fontSize: tokens.type.body },
 });
