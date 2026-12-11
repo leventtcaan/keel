@@ -2337,7 +2337,8 @@
       "yearTitle": "Son yıl",
       "weeks": "4 hafta",
       "year": "Yıl",
-      "spoken": "Tartılar soluk, 7 günlük trend kalın"
+      "spoken": "Tartılar soluk, 7 günlük trend kalın",
+      "spokenEnds": "Trend {first} değerinden {latest} değerine, {from} ile {to} arası"
     },
     "earlyNote": "Çizgi oturuyor."
   },
