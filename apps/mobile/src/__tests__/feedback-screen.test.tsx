@@ -13,6 +13,8 @@ import { WithSaved, banner } from './support/saved';
 const mockBack = jest.fn();
 jest.mock('expo-router', () => ({ router: { back: () => mockBack() } }));
 jest.mock('@/telemetry/deviceBuild', () => ({ deviceModel: () => 'iPhone 16 Pro' }));
+let mockBuildNumber: string | undefined = '34';
+jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: { version: '1.0.2' }, platform: { get ios() { return { buildNumber: mockBuildNumber }; } } } }));
 const mockTrack = jest.fn();
 jest.mock('@/telemetry/track', () => ({ track: (name: string, fields?: unknown) => mockTrack(name, fields) }));
 let mockPost: () => Promise<unknown>;
@@ -24,6 +26,7 @@ jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServ
 beforeEach(() => {
   jest.clearAllMocks();
   mockPost = async () => ({ response: new Response(null, { status: 204 }) });
+  mockBuildNumber = '34';
 });
 
 async function show() {
@@ -65,7 +68,8 @@ test('Send is off while the box is empty or only spaces', async () => {
 test('everything that goes with the words is listed before they are sent, and the person may leave out what is private', async () => {
   await show();
   const list = screen.getByTestId('feedback-sent-with');
-  expect(within(list).getByText(t('feedback.app', { version: '1.0.2' }))).toBeOnTheScreen();
+  // O86: the build number too, "1.0.2 (34)"; what is sent stays the version alone (the contract's AppBuild).
+  expect(within(list).getByText(t('feedback.app', { version: '1.0.2 (34)' }))).toBeOnTheScreen();
   expect(within(list).getByText(t('feedback.os', { version: '26.1' }))).toBeOnTheScreen();
   expect(within(list).getByText(t('feedback.device', { model: 'iPhone 16 Pro' }))).toBeOnTheScreen();
   expect(screen.getByText(t('feedback.private'))).toBeOnTheScreen();
@@ -117,4 +121,10 @@ test('the box takes 2000 characters and counts only near the limit', async () =>
   expect(screen.queryByText(t('feedback.limit', { count: 100, max: 2000 }))).toBeNull();
   await type('a'.repeat(1900));
   expect(screen.getByText(t('feedback.limit', { count: 1900, max: 2000 }))).toBeOnTheScreen();
+});
+
+test('O86: a build that cannot be told (Expo Go) shows the version alone', async () => {
+  mockBuildNumber = undefined;
+  await show();
+  expect(within(screen.getByTestId('feedback-sent-with')).getByText(t('feedback.app', { version: '1.0.2' }))).toBeOnTheScreen();
 });

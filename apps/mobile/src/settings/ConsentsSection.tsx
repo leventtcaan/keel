@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/Text';
 import { ProblemText } from '@/components/ProblemText';
 import { Button } from '@/components/Button';
+import { Panel } from '@/components/Panel';
 import {
   type ConsentStatus,
   connectAppleHealth,
@@ -146,8 +147,8 @@ export function ConsentsSection({ onChanged, only, bare = false, why = false }: 
           disabled={busy}
         />
       ) : undefined;
-    const text = open === kind ? <ConsentText kind={kind} /> : null;
-    const reason = why && has(`settings.consents.why.${kind}`) ? <Text style={[styles.text, { color: color.textSecondary }]}>{t(`settings.consents.why.${kind}`)}</Text> : null;
+    const text = open === kind ? <ConsentText kind={kind} panels /> : null;
+    const reason = why && has(`settings.consents.why.${kind}`) ? <Text style={[styles.text, { color: color.text }]}>{t(`settings.consents.why.${kind}`)}</Text> : null;
     const confirm =
       asking === kind ? (
         <Confirm
@@ -162,11 +163,12 @@ export function ConsentsSection({ onChanged, only, bare = false, why = false }: 
         />
       ) : null;
     return (
-      <View key={kind} style={[styles.row, { borderTopColor: color.line }]}>
+      <View key={kind} style={styles.stack}>
+        <Panel testID={`consent-${kind}`}>
         <View style={styles.head}>
           <View style={styles.name}>
             <Text style={[styles.text, { color: color.text }]}>{name}</Text>
-            <Text style={[styles.small, { color: color.muted }]}>{t(status)}</Text>
+            <Text style={[styles.small, { color: color.textSecondary }]}>{t(status)}</Text>
           </View>
           <Button
             label={open === kind ? t('settings.consents.hide') : t('settings.consents.view')}
@@ -178,7 +180,8 @@ export function ConsentsSection({ onChanged, only, bare = false, why = false }: 
           {toggle}
         </View>
         {reason}
-        {blocked !== null && <Text style={[styles.small, { color: color.muted }]}>{blocked}</Text>}
+        {blocked !== null && <Text style={[styles.small, { color: color.textSecondary }]}>{blocked}</Text>}
+        </Panel>
         {text}
         {confirm}
       </View>
@@ -201,6 +204,7 @@ export function ConsentsSection({ onChanged, only, bare = false, why = false }: 
 }
 
 const styles = StyleSheet.create({
+  stack: { gap: tokens.space.md },
   row: { borderTopWidth: tokens.border.hairline, paddingTop: tokens.space.sm, gap: tokens.space.sm },
   head: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
   name: { flex: 1 },

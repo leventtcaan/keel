@@ -8,6 +8,7 @@
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { Text } from '@/components/Text';
+import { Panel } from '@/components/Panel';
 import { has, t } from '@/copy';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -20,9 +21,11 @@ type Props = {
   small?: boolean;
   /** The box around it, when the screen puts the text on a surface. */
   style?: StyleProp<ViewStyle>;
+  /** Each point as a card with its heading in the serif voice, no bullet (Settings' consent page, K-1520); the words are the same. */
+  panels?: boolean;
 };
 
-export function ConsentText({ kind, small = false, style }: Props) {
+export function ConsentText({ kind, small = false, style, panels = false }: Props) {
   const { color } = useTheme();
   const base = CONSENT_COPY[kind];
   const size = small ? tokens.type.bodySmall : tokens.type.body;
@@ -38,6 +41,15 @@ export function ConsentText({ kind, small = false, style }: Props) {
       {HEALTH_POINTS.map((point) => {
         const words = t(`${base}.points.${point}`);
         const heading = has(`${base}.headings.${point}`) ? t(`${base}.headings.${point}`) : null;
+        if (panels) {
+          return (
+            <View key={point} testID="consent-point" accessible accessibilityLabel={heading === null ? words : `${heading}. ${words}`}>
+              <Panel title={heading ?? undefined}>
+                <Text style={{ color: color.text, fontSize: size }}>{words}</Text>
+              </Panel>
+            </View>
+          );
+        }
         const title =
           heading === null ? null : <Text style={[styles.heading, { color: color.text, fontSize: size }]}>{heading}</Text>;
         return (

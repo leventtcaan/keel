@@ -1,9 +1,12 @@
+import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
+import { appVersionValue } from '@/api/appVersion';
+import { Panel } from '@/components/Panel';
 import { Button } from '@/components/Button';
 import { FormScroll } from '@/components/FormScroll';
 import { KeyboardFrame } from '@/components/KeyboardFrame';
@@ -61,9 +64,15 @@ export default function FeedbackScreen() {
   };
 
   const sentWith = [
-    ...(build === null ? [] : [t('feedback.app', { version: build.appVersion }), t('feedback.os', { version: build.osVersion })]),
+    ...(build === null ? [] : [t('feedback.app', { version: appVersionValue(build.appVersion, Constants.platform?.ios?.buildNumber) ?? build.appVersion }), t('feedback.os', { version: build.osVersion })]),
     t('feedback.device', { model }),
   ];
+  // Built outside the JSX children (the raw-text guard reads them).
+  const rows = sentWith.map((line) => (
+    <Text key={line} style={[styles.small, { color: color.text }]}>
+      {line}
+    </Text>
+  ));
   const nearLimit = text.length >= telemetryParams.feedbackCountFromChars;
 
   return (
@@ -87,17 +96,10 @@ export default function FeedbackScreen() {
               {problem}
             </ProblemText>
           )}
-          <View testID="feedback-sent-with" style={styles.sentWith}>
-            <Text accessibilityRole="header" style={[styles.heading, { color: color.text }]}>
-              {t('feedback.sentTitle')}
-            </Text>
-            {sentWith.map((line) => (
-              <Text key={line} style={[styles.small, { color: color.textSecondary }]}>
-                {line}
-              </Text>
-            ))}
-          </View>
-          <Text style={[styles.small, { color: color.textSecondary }]}>{t('feedback.private')}</Text>
+          <Panel testID="feedback-sent-with" title={t('feedback.sentTitle')}>
+            {rows}
+          </Panel>
+          <Text style={[styles.small, { color: color.text }]}>{t('feedback.private')}</Text>
         </FormScroll>
         <View style={styles.dock}>
           <Button label={t('feedback.send')} onPress={() => void send()} disabled={busy || words === ''} />
@@ -111,8 +113,6 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   body: { padding: tokens.space.lg, gap: tokens.space.md },
   dock: { paddingHorizontal: tokens.space.lg, paddingBottom: tokens.space.sm },
-  sentWith: { gap: tokens.space.xs },
-  heading: { ...tokens.face.display, fontSize: tokens.type.heading, paddingBottom: tokens.space.xs },
   text: { fontSize: tokens.type.body },
   small: { fontSize: tokens.type.bodySmall },
 });
