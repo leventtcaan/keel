@@ -1468,7 +1468,13 @@
       "proteinDone": "Protein target reached",
       "proteinBar": "{eaten} of {target} {unit} protein eaten",
       "reads": "Your weekly call reads your scale and your protein days. Calories here are for you.",
-      "rangeProteinLeft": "Protein left: {protein}"
+      "rangeProteinLeft": "Protein left: {protein}",
+      "unread": "Couldn't read this day's totals.",
+      "past": {
+        "under": "{value} {unit} under target",
+        "over": "{value} {unit} over target",
+        "proteinUnder": "{value} {unit} protein under target"
+      }
     },
     "copy": {
       "open": "Copy an earlier day",
@@ -1511,6 +1517,7 @@
       "single": "{value} {unit}",
       "over": "Past today's target by",
       "around": "About at today's target",
+      "pastAround": "About at the day's target",
       "proteinDone": "Protein target reached",
       "none": "Your food budget comes with your first calorie target."
     },

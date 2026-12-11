@@ -19,3 +19,8 @@ taşar; dinlenme kartı açılınca ilk satırın üstüne biner.
 ## Sonuç
 - Kanıt: gerçek sunucuya karşı simülatörde Sign out onayı görünür (iptal ile), paywall kaydırma, 10 hareketli antrenman; ekran görüntüleri envanterde.
   Delete'in yıkıcı ucu kanıtta yalnız uyarının görünmesine kadar yürünür (hesap silinmez).
+
+## Ek · Kalp satırı yerinde tutar (K-1524, 2026-12-11)
+- Neden: hızlı listede son yenen bir yiyeceğe kalp atınca satır anında Favoriler grubuna taşınıyor, liste parmağın altında kayıyordu; sıradaki "+" yanlış yiyeceği kaydetti (tur bulgusu O65).
+- Kural: kalbe basılan satır bu ziyaret boyunca yerinde kalır, yalnız kalbi dolar ya da boşalır; varsayılan miktarı değişmez. Favori sunucuya hemen kaydedilir, Favoriler grubu ekran bir sonraki açılışta okununca yeniden kurulur.
+- K1 listesi (`src/__tests__/meal-quick.test.tsx`): "a favorite is a row with a filled heart ... the heart takes it out" (satır artık kalır, yeniden açılışta yok) ve "a heart on a recent food ... puts it under Favorites" (satır yerinde kalır, yeniden açılışta Favorilerde). İkisi de aynı sıkılıkta, yeni davranışa çevrildi.

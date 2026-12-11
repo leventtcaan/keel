@@ -221,6 +221,7 @@ export default function FoodScreen() {
         {...(data.summary === undefined ? {} : { summary: data.summary })}
         hint={hint}
         proteinTargetG={data.proteinTarget}
+        past={!isToday}
       />
     );
   const noBudget = noTarget ? <Text style={[styles.text, { color: color.textSecondary }]}>{t('food.budget.none')}</Text> : null;

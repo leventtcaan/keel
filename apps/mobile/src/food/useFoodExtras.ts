@@ -10,7 +10,10 @@ import { foodParams } from './params';
 type Schemas = components['schemas'];
 
 export type FoodExtras = {
-  /** The starred foods, newest star first, each with its portions. */
+  /**
+   * The starred foods, newest star first, each with its portions, as the list stood when the screen opened. A heart tapped meanwhile never
+   * moves a row (K-1524, O65: the list shifted under the finger and the next plus logged the wrong food); the group is rebuilt on the next read.
+   */
   favorites: Schemas['Food'][];
   /** Who is starred right now: a heart just tapped counts at once (the server confirms behind it). */
   favoriteIds: ReadonlySet<string>;
@@ -44,15 +47,22 @@ export function kindsOfMeal(meals: Schemas['Meal'][]): Schemas['Meal'][] {
  */
 export function useFoodExtras(enabled: boolean, today: string): FoodExtras {
   const { api } = useAppServices();
+  // The list the group is built from: set by the opening read only. `current` follows every read, and only tells who is starred.
   const [favorites, setFavorites] = useState<Schemas['Food'][]>([]);
+  const [current, setCurrent] = useState<Schemas['Food'][]>([]);
   const [history, setHistory] = useState<Schemas['Meal'][]>([]);
   // Hearts tapped and not yet confirmed by a read of the list: true is starred, false is not.
   const [pending, setPending] = useState<ReadonlyMap<string, boolean>>(() => new Map());
 
-  const readFavorites = useCallback(async () => {
-    const answer = await load(() => api.GET('/v1/foods/favorites')).catch(() => null);
-    if (answer !== null && answer.state === 'ready') setFavorites(answer.value);
-  }, [api]);
+  const readFavorites = useCallback(
+    async (opening: boolean) => {
+      const answer = await load(() => api.GET('/v1/foods/favorites')).catch(() => null);
+      if (answer === null || answer.state !== 'ready') return;
+      setCurrent(answer.value);
+      if (opening) setFavorites(answer.value);
+    },
+    [api],
+  );
 
   useEffect(() => {
     if (!enabled) return;
@@ -62,7 +72,7 @@ export function useFoodExtras(enabled: boolean, today: string): FoodExtras {
       const past = await load(() => api.GET('/v1/meals', { params: { query: { from: addDays(today, -(days - 1)), to: today } } })).catch(() => null);
       if (!live) return;
       if (past !== null && past.state === 'ready') setHistory([...past.value].sort((a, b) => Date.parse(b.eatenAt) - Date.parse(a.eatenAt)));
-      await readFavorites();
+      await readFavorites(true);
     })();
     return () => {
       live = false;
@@ -87,7 +97,7 @@ export function useFoodExtras(enabled: boolean, today: string): FoodExtras {
           settle();
           return false;
         }
-        await readFavorites();
+        await readFavorites(false);
         settle();
         return true;
       } catch {
@@ -99,15 +109,14 @@ export function useFoodExtras(enabled: boolean, today: string): FoodExtras {
   );
 
   const favoriteIds = useMemo(() => {
-    const ids = new Set(favorites.map((food) => food.id));
+    const ids = new Set(current.map((food) => food.id));
     for (const [id, on] of pending) {
       if (on) ids.add(id);
       else ids.delete(id);
     }
     return ids;
-  }, [favorites, pending]);
-  const shownFavorites = useMemo(() => favorites.filter((food) => favoriteIds.has(food.id)), [favorites, favoriteIds]);
-  return { favorites: shownFavorites, favoriteIds, history, setFavorite };
+  }, [current, pending]);
+  return { favorites, favoriteIds, history, setFavorite };
 }
 
 /**
