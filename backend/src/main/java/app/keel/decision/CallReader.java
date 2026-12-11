@@ -85,6 +85,29 @@ public class CallReader {
         return Map.of("windowDays", windowDays, "moves", moves);
     }
 
+    /**
+     * The week of the latest call when it is held back for want of the subscription (ADR-091 Ek 1): ready, and what it says not told —
+     * the rule-based coach says so (ADR-279 #3). Health data, as the calls.
+     */
+    public Optional<LocalDate> heldWeek(AccountId account) {
+        HeldRelease.run(() -> decisions.releaseHeld(account));
+        return decisions.current(account).filter(call -> decisions.locked(account, call)).map(CallStore.Call::weekOf);
+    }
+
+    /** The daily step goal in force, the starting one before the first call (the targets page's): none before either can be read. */
+    public Optional<Integer> stepsPerDay(AccountId account) {
+        try {
+            return decisions.targetsOrStarting(account).map(PlanTargets::stepsPerDay);
+        } catch (ApiException notYet) {
+            return Optional.empty();
+        }
+    }
+
+    /** This week's counts and the profile's summary, with or without a call to tell (the rule-based coach's week, ADR-279 #3). */
+    public Map<String, Object> week(AccountId account) {
+        return context(account);
+    }
+
     /** What surrounds the call (CallFacts): counts of this week and the profile's summary; a part that is not there yet is left out. */
     private Map<String, Object> context(AccountId account) {
         Map<String, Object> context = new LinkedHashMap<>();

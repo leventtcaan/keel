@@ -19,7 +19,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class Quota {
 
-    public enum Use { COACH_MESSAGE, PHOTO_ANALYSIS }
+    /** COACH_FREE_ANSWER: an answer of the rule-based coach, without a subscription (ADR-279 #6): no model, a count all the same. */
+    public enum Use { COACH_MESSAGE, PHOTO_ANALYSIS, COACH_FREE_ANSWER }
 
     private final JdbcClient jdbc;
     private final Profiles profiles;
@@ -38,13 +39,22 @@ public class Quota {
      */
     public Optional<LocalDate> take(AccountId account, Use use) {
         LocalDate today = today(account);
+        return taken(account, use, today).map(used -> today);
+    }
+
+    /** As {@link #take}: which use of the user's day this one is (1 for the first), or none and nothing counted. */
+    public Optional<Integer> takeNth(AccountId account, Use use) {
+        return taken(account, use, today(account));
+    }
+
+    private Optional<Integer> taken(AccountId account, Use use, LocalDate today) {
         return jdbc.sql("""
                         insert into subscription.daily_use (account_id, day, use, used) values (:account, :day, :use, 1)
                         on conflict (account_id, day, use) do update set used = subscription.daily_use.used + 1
                         where subscription.daily_use.used < :limit
                         returning used""")
                 .param("account", account.value()).param("day", today).param("use", use.name()).param("limit", limits.perDay(use))
-                .query(Integer.class).optional().map(used -> today);
+                .query(Integer.class).optional();
     }
 
     /**

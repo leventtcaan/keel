@@ -5,6 +5,12 @@ parameters:
     tag: urun
     source: "arastirma/ham/K5-fiyat-kota-maliyet.md#D21"
     note: "Ağır kullanıcının 3-5 katı; her gün dolduran bile %72 brüt marj."
+  - key: coach_free_answers_per_day
+    value: 20
+    unit: count_per_day
+    tag: urun
+    source: "plan/kararlar/ADR-279-ucretsiz-koc-kural-tabanli.md#Karar"
+    note: "Abonesiz kural tabanlı koçun günlük cevap tavanı (ADR-279 #6), kişinin gününde. Model çağrısı yok, maliyeti yok; tavan kötüye kullanımı ve veritabanı yükünü sınırlar. Tavanda cevap 'yarın' der ve teklif kartı taşır, hata değil. Öneri 20 (ağır kullanıcının günlük koç kullanımının üstünde); Levent değiştirebilir."
   - key: photo_analyses_per_day
     value: 10
     unit: count_per_day
@@ -51,6 +57,12 @@ parameters:
     tag: urun
     source: "plan/kararlar/ADR-091-evre-8-kararlari.md#Ek 1"
     note: "The token of client_features_header that says the phone shows a locked call (LockedDecision). Only for such a client may the server hold a call back or answer 403 ENTITLEMENT_REQUIRED on a call's detail (ADR-091 Ek 1)."
+  - key: free_coach_feature_token
+    value: "free-coach"
+    unit: token
+    tag: urun
+    source: "plan/kararlar/ADR-279-ucretsiz-koc-kural-tabanli.md#Karar"
+    note: "The token of client_features_header that says the phone shows the rule-based coach's answer (CoachAnswer.free, ADR-279 #7). Without it, a question from an account with no subscription is 403 ENTITLEMENT_REQUIRED, as before the rule-based coach."
   - key: moves_102_feature_token
     value: "moves-1-0-2"
     unit: token

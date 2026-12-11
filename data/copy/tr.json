@@ -5018,6 +5018,86 @@
       "log": "Bunları kaydet",
       "unread": "Bunu öğün olarak okuyamadım. Onun yerine adıyla kaydedebilirsin.",
       "byName": "Adıyla kaydet"
+    },
+    "free": {
+      "limit": "Koçun bugünlük cevapları bu kadar. Yarın yine burada; kaydın ve bu haftanın kararı her zamanki gibi çalışır.",
+      "whatIf": "Bir karar yalnız verinle değişir: tartı eğilimin, yemeğin ve antrenmanın haftada bir birlikte okunur. Olabilecekler üzerine bir tahminle değişmez.",
+      "log": "Bir cümleyi kayda çevirmek AI koçun işi. Şimdilik kendi ekranından kaydet: birkaç dokunuş sürer.",
+      "unknown": "Bu, hazır cevapların dışında kalıyor. Kendi verinden kararını, bu haftayı, proteini, adımları, antrenmanı, kiloyu ve yemek kaydını cevaplayabilirim.",
+      "week": {
+        "training": "Bu haftaki seanslar: {done} / {planned} tamam.",
+        "weighIns": "Bu haftaki tartılar: {done} / {planned}.",
+        "protein": "Protein hedefi, yemek kaydettiğin {planned} günün {done} gününde tuttu.",
+        "steps": "Adım hedefi, adım sayısı olan {planned} günün {done} gününde tuttu.",
+        "next": "Sonraki karar bunların hepsini okuyacak: {date}.",
+        "none": "Bu haftanın sayımları planınla başlar: seanslarını, öğünlerini ve tartılarını kaydet, burada görünsün."
+      },
+      "protein": {
+        "target": "Protein hedefin günde {grams} g.",
+        "today": "Bugün şimdiye dek {eaten} g; {left} g kaldı.",
+        "reached": "Bugünün protein hedefi tuttu: şimdiye dek {eaten} g.",
+        "none": "Protein hedefin planınla, ilk tartından sonra gelir."
+      },
+      "steps": {
+        "goal": "Adım hedefin günde {steps} adım.",
+        "noCounts": "Bu hafta henüz adım sayısı yok. Apple Health'ten ya da iPhone'unun adım sayarından gelir.",
+        "none": "Adım hedefin planınla gelir."
+      },
+      "training": {
+        "today": "Bugünkü seanstaki hareketler: {moves}.",
+        "rest": "Bugün seans yok: dinlenme günü de planın parçası.",
+        "none": "Antrenman planın, bir programın olunca başlar.",
+        "stronger": "Güçlenen kaldırışlar: takip ettiğin {tracked} kaldırıştan {stronger} tanesi."
+      },
+      "weight": {
+        "trend": "Trend kilon {kg}.",
+        "down": "Bir hafta öncesinden {change} daha düşük.",
+        "up": "Bir hafta öncesinden {change} daha yüksek.",
+        "same": "Bir hafta öncesiyle aynı.",
+        "none": "Trendin birkaç sabah tartıldıktan sonra görünür."
+      },
+      "food": {
+        "how": "Yemeği Yemek sekmesinden kaydet: adıyla ara, barkod tara ya da son öğünlerinden birine dokunup yeniden kaydet.",
+        "eaten": "Bugün şimdiye dek {eaten} kcal; hedef {target} kcal.",
+        "preview": "Abonelikle buraya “2 yumurta yedim” yazıp tek dokunuşla kaydedebilirsin."
+      },
+      "chip": {
+        "why_call": "Bu karar neden?",
+        "this_week": "Bu hafta ne yapmalıyım?",
+        "what_if": "Ya şunu yaparsam…",
+        "protein": "Proteinim nasıl?",
+        "steps": "Adımlarım nasıl?",
+        "training": "Antrenman yüküm nasıl artar?",
+        "weight": "Kilom ne yapıyor?",
+        "food_logging": "Yemeği nasıl kaydederim?"
+      },
+      "offer": {
+        "see": "Planları gör",
+        "unknown": {
+          "title": "Kendi sözlerinle sor",
+          "body": "Abonelikle koç haftanla ilgili her soruyu okur ve verinden cevaplar; örneğin “Bacak gününü cumartesiye alabilir miyim?”"
+        },
+        "log": {
+          "title": "Söyle, kaydolsun",
+          "body": "Abonelikle “2 yumurta yedim” ya da “bench 80 × 8, 3 set” yaz, koç kaydı hazırlasın. Tek dokunuşla kaydedersin."
+        },
+        "what_if": {
+          "title": "Kendi “ya şunu yaparsam”ını sor",
+          "body": "Abonelikle koç “cuma antrenmanını atlarsam?” sorusunu bu haftanın sayılarıyla cevaplar."
+        },
+        "third_answer": {
+          "title": "Hazır cevaplardan fazlası",
+          "body": "Abonelikle koç senin sözlerinle cevaplar, kayıtlarını hazırlar ve hatırlamasını istediklerini aklında tutar."
+        },
+        "daily_limit": {
+          "title": "Koçla konuşmaya devam et",
+          "body": "Abonelikle koç kendi sorularını cevaplar ve bir cümleden kayıt hazırlar."
+        },
+        "held_call": {
+          "title": "Kararın hazır",
+          "body": "İlkinden sonraki her haftalık karar, nedeniyle birlikte abonelikle gelir."
+        }
+      }
     }
   },
   "walks": {

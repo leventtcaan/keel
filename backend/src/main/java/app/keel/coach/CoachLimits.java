@@ -23,7 +23,7 @@ final class CoachLimits {
     private final int historyPage;
     private final int memoryMaxItems;
     private final int memoryMaxChars;
-    private final int freeTrialQuestions;
+    private final int freeOfferAfterAnswers;
     private final BigDecimal monthlyCapPerAccountUsd;
 
     CoachLimits(BigDecimal monthlyBudgetUsd, BigDecimal unpricedCallCostUsd) {
@@ -36,7 +36,7 @@ final class CoachLimits {
     }
 
     CoachLimits(BigDecimal monthlyBudgetUsd, BigDecimal unpricedCallCostUsd, int historyDays, int historyTurnsInPrompt, int historyPage, int memoryMaxItems,
-            int memoryMaxChars, int freeTrialQuestions, BigDecimal monthlyCapPerAccountUsd) {
+            int memoryMaxChars, int freeOfferAfterAnswers, BigDecimal monthlyCapPerAccountUsd) {
         if (monthlyCapPerAccountUsd.signum() <= 0) {
             throw new IllegalStateException("coach.yaml: the cap per account is more than zero");
         }
@@ -44,7 +44,7 @@ final class CoachLimits {
         if (monthlyBudgetUsd.signum() <= 0 || unpricedCallCostUsd.signum() <= 0) {
             throw new IllegalStateException("coach.yaml: the budget and the unpriced call's cost are more than zero");
         }
-        if (historyDays < 1 || historyTurnsInPrompt < 1 || historyPage < 1 || memoryMaxItems < 1 || memoryMaxChars < 1 || freeTrialQuestions < 0) {
+        if (historyDays < 1 || historyTurnsInPrompt < 1 || historyPage < 1 || memoryMaxItems < 1 || memoryMaxChars < 1 || freeOfferAfterAnswers < 1) {
             throw new IllegalStateException("coach.yaml: the history and memory limits are whole numbers of at least 1");
         }
         this.monthlyBudgetUsd = monthlyBudgetUsd;
@@ -54,7 +54,7 @@ final class CoachLimits {
         this.historyPage = historyPage;
         this.memoryMaxItems = memoryMaxItems;
         this.memoryMaxChars = memoryMaxChars;
-        this.freeTrialQuestions = freeTrialQuestions;
+        this.freeOfferAfterAnswers = freeOfferAfterAnswers;
     }
 
     static CoachLimits fromClasspath() {
@@ -72,7 +72,7 @@ final class CoachLimits {
         List<Map<String, Object>> parameters = (List<Map<String, Object>>) ((Map<String, Object>) new Yaml(strict).load(in)).get("parameters");
         return new CoachLimits(number(parameters, "coach_monthly_budget_usd"), number(parameters, "coach_unpriced_call_cost_usd"),
                 whole(parameters, "coach_history_days"), whole(parameters, "coach_history_turns_in_prompt"), whole(parameters, "coach_history_page"),
-                whole(parameters, "coach_memory_max_items"), whole(parameters, "coach_memory_max_chars"), whole(parameters, "coach_free_trial_questions"), number(parameters, "coach_monthly_cap_per_account_usd"));
+                whole(parameters, "coach_memory_max_items"), whole(parameters, "coach_memory_max_chars"), whole(parameters, "coach_free_offer_after_answers"), number(parameters, "coach_monthly_cap_per_account_usd"));
     }
 
     private static int whole(List<Map<String, Object>> parameters, String key) {
@@ -122,9 +122,9 @@ final class CoachLimits {
         return monthlyCapPerAccountUsd;
     }
 
-    /** The questions an account may ask the coach without a subscription, once in its life (0: none). */
-    int freeTrialQuestions() {
-        return freeTrialQuestions;
+    /** The rule-based coach's answer of the day that carries the subscription's card, once (ADR-279 #5). */
+    int freeOfferAfterAnswers() {
+        return freeOfferAfterAnswers;
     }
 
     /** What a call counts as while the provider's prices are not known. */
