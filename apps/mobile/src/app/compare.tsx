@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
+import { Panel } from '@/components/Panel';
 import { SandLock } from '@/components/SandLock';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
@@ -129,7 +130,9 @@ export default function CompareScreen() {
   // Built outside the JSX below (the raw-text guard reads JSX children).
   const body =
     checks === null ? null : pair === null || past === null ? (
-      <Text style={[styles.text, { color: color.textSecondary }]}>{t('compare.empty')}</Text>
+      <Panel testID="compare-empty">
+        <Text style={[styles.text, { color: color.text }]}>{t('compare.empty')}</Text>
+      </Panel>
     ) : (
       <>
         <Text style={[styles.small, { color: color.muted }]}>{t('compare.with')}</Text>

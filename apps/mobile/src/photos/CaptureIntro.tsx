@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { Panel } from '@/components/Panel';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { Segmented } from '@/components/Segmented';
 import { t } from '@/copy';
@@ -31,25 +32,30 @@ type Props = { setup: Setup; onSetup: (setup: Setup) => void; onStart: () => voi
  */
 export function CaptureIntro({ setup, onSetup, onStart, onClose }: Props) {
   const { color } = useTheme();
+  // Built outside the JSX children (the raw-text guard reads them).
+  const tips = TIPS.map(({ icon, key }) => (
+    <View key={key} style={styles.tip}>
+      <Icon name={icon} tone="accent" />
+      <Text style={[styles.text, styles.tipText, { color: color.text }]}>{t(`capture.intro.${key}`)}</Text>
+    </View>
+  ));
   return (
     <SafeAreaView style={[styles.fill, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.body}>
         <ScreenTitle>{t('capture.intro.title')}</ScreenTitle>
         {/* What is coming, at a glance: the two outlines the camera will show (decorative; the tips say it). */}
-        <View style={[styles.art, { backgroundColor: color.surface }]} accessible={false}>
-          <View style={styles.figure}>
-            <Silhouette pose="front" straight mirrored={false} testID="capture-intro-front" />
+        {/* What is coming, at a glance: the two outlines the camera will show (decorative; the tips say it). */}
+        <Panel>
+          <View style={styles.art} accessible={false}>
+            <View style={styles.figure}>
+              <Silhouette pose="front" straight mirrored={false} testID="capture-intro-front" />
+            </View>
+            <View style={styles.figure}>
+              <Silhouette pose="side" straight mirrored testID="capture-intro-side" />
+            </View>
           </View>
-          <View style={styles.figure}>
-            <Silhouette pose="side" straight mirrored testID="capture-intro-side" />
-          </View>
-        </View>
-        {TIPS.map(({ icon, key }) => (
-          <View key={key} style={styles.tip}>
-            <Icon name={icon} tone="accent" />
-            <Text style={[styles.text, styles.tipText, { color: color.text }]}>{t(`capture.intro.${key}`)}</Text>
-          </View>
-        ))}
+        </Panel>
+        <Panel testID="capture-tips">{tips}</Panel>
         <Segmented
           testID="capture-setup"
           options={[
@@ -59,7 +65,7 @@ export function CaptureIntro({ setup, onSetup, onStart, onClose }: Props) {
           value={setup}
           onChange={onSetup}
         />
-        <Text style={[styles.small, { color: color.muted }]}>{t('capture.intro.note')}</Text>
+        <Text style={[styles.small, { color: color.textSecondary }]}>{t('capture.intro.note')}</Text>
       </ScrollView>
       <View style={styles.buttons}>
         <Button label={t('capture.intro.start')} onPress={onStart} />
@@ -71,8 +77,8 @@ export function CaptureIntro({ setup, onSetup, onStart, onClose }: Props) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  body: { paddingHorizontal: tokens.space.lg, paddingTop: tokens.space.xl, gap: tokens.space.lg },
-  art: { flexDirection: 'row', justifyContent: 'center', gap: tokens.space.xl, borderRadius: tokens.radius.card, paddingVertical: tokens.space.lg, height: tokens.size.introArt },
+  body: { paddingHorizontal: tokens.space.lg, paddingTop: tokens.space.xl, gap: tokens.space.md },
+  art: { flexDirection: 'row', justifyContent: 'center', gap: tokens.space.xl, height: tokens.size.introArt },
   figure: { width: tokens.size.introArt / 2, height: '100%' },
   tip: { flexDirection: 'row', alignItems: 'flex-start', gap: tokens.space.md },
   tipText: { flex: 1 },
