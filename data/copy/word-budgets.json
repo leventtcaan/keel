@@ -534,6 +534,9 @@
         "subscription.waiting",
         "subscription.confirming",
         "subscription.buying",
+        "subscription.restoring",
+        "subscription.activeTitle",
+        "subscription.trialTitle",
         "subscription.timeline.label"
       ]
     },
