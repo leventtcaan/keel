@@ -8,6 +8,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import WaistScreen from '@/app/waist';
 import { t } from '@/copy';
 import { ThemeProvider } from '@/theme/theme';
+import { formatWaist } from '@/units/units';
 
 import { WithSaved, banner } from './support/saved';
 
@@ -16,12 +17,18 @@ const mockBack = jest.fn();
 jest.mock('expo-router', () => ({ router: { back: () => mockBack() } }));
 jest.mock('expo-crypto', () => ({ randomUUID: () => jest.requireActual<typeof import('node:crypto')>('node:crypto').randomUUID() }));
 const mockQueue = { record: jest.fn(async (_record: unknown) => true) };
-const mockServices = { queue: mockQueue, report: jest.fn() };
+let mockReadings: { id: string; clientId: string; measuredOn: string; cm: number }[] | 'fails' = [];
+const mockGet = jest.fn(async (_path: string, _options?: unknown) => {
+  if (mockReadings === 'fails') throw new Error('offline');
+  return { data: mockReadings, response: { status: 200 } };
+});
+const mockServices = { queue: mockQueue, report: jest.fn(), api: { GET: (path: string, options?: unknown) => mockGet(path, options) } };
 jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices, useUnits: () => mockUnits }));
 
 beforeEach(() => {
   jest.clearAllMocks();
   mockUnits = 'METRIC';
+  mockReadings = [];
 });
 
 async function show() {
@@ -88,4 +95,32 @@ test('a save that fails says so and keeps what was typed', async () => {
   expect(screen.getByText(t('waist.saveFailed'))).toBeOnTheScreen();
   expect(mockBack).not.toHaveBeenCalled();
   expect(field().props.value).toBe('74');
+});
+
+describe('the last reading (O74)', () => {
+  const reading = (measuredOn: string, cm: number) => ({ id: 'i', clientId: 'c', measuredOn, cm });
+
+  test('the newest saved waist is shown with its day, in a panel, and saying so under the field that a new one corrects it', async () => {
+    mockReadings = [reading('2026-10-02', 86), reading('2026-11-30', 84)];
+    await show();
+    expect(screen.getByText(t('waist.last', { value: formatWaist(84, 'METRIC'), day: 'Nov 30' }))).toBeOnTheScreen();
+    expect(screen.getByText(t('waist.correct'))).toBeOnTheScreen();
+    expect(mockGet).toHaveBeenCalledWith('/v1/waist-measurements', { params: { query: { from: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), to: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) } } });
+  });
+
+  test('imperial users read it in inches', async () => {
+    mockUnits = 'IMPERIAL';
+    mockReadings = [reading('2026-11-30', 76.2)];
+    await show();
+    expect(screen.getByText(t('waist.last', { value: formatWaist(76.2, 'IMPERIAL'), day: 'Nov 30' }))).toBeOnTheScreen();
+  });
+
+  test('none saved, or the read failing: no panel and no correction line', async () => {
+    await show();
+    expect(screen.queryByText(/^Last:/)).toBeNull();
+    expect(screen.queryByText(t('waist.correct'))).toBeNull();
+    mockReadings = 'fails';
+    await show();
+    expect(screen.queryByText(t('waist.correct'))).toBeNull();
+  });
 });

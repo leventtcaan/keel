@@ -1,10 +1,11 @@
 import { useCallback, useSyncExternalStore } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
 import { ListGroup, ListRow } from '@/components/ListGroup';
+import { Panel } from '@/components/Panel';
 import { ProgressBar } from '@/components/ProgressBar';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
@@ -16,7 +17,7 @@ import { tokens } from '@/theme/tokens';
 import { useReadOnFocus } from '@/today/useReadOnFocus';
 
 import { walkParams as W } from './params';
-import { stepsPerKm, type WalkOption, walkOptions } from './suggest';
+import { stepsPerKm, walkOptions } from './suggest';
 import { readTodaySteps, stepsLeft } from './todaySteps';
 const num = (n: number) => formatNumber(Math.round(n));
 
@@ -41,7 +42,12 @@ export function WalkTodayScreen() {
 
   let band = null;
   if (data !== null && steps === null) band = <Text style={[styles.note, { color: color.text }]}>{t('walks.today.unread')}</Text>;
-  else if (steps !== null && steps.steps === null) band = <Text style={[styles.note, { color: color.textSecondary }]}>{t('walks.today.noCount', { target: num(steps.target) })}</Text>;
+  else if (steps !== null && steps.steps === null) band = (
+      <>
+        <Text style={[styles.left, { color: color.text }]}>{t('walks.today.target', { target: num(steps.target) })}</Text>
+        <Text style={[styles.note, { color: color.text }]}>{t('walks.today.noCount')}</Text>
+      </>
+    );
   else if (steps !== null && steps.steps !== null) {
     const values = { steps: num(steps.steps), target: num(steps.target) };
     const share = steps.target > 0 ? steps.steps / steps.target : 1;
@@ -50,7 +56,7 @@ export function WalkTodayScreen() {
       <>
         <Text style={[styles.left, { color: color.text }]}>{done ? t('walks.today.done') : t('walks.today.left', { steps: num(remaining) })}</Text>
         <ProgressBar value={share} label={t('walks.today.progress', values)} />
-        <Text style={[styles.note, { color: color.textSecondary }]}>
+        <Text style={[styles.note, { color: color.text }]}>
           {done ? t('walks.today.doneOf', values) : t('walks.today.of', { steps: values.steps, target: values.target, minutes: Math.max(1, Math.round(remaining / W.cadence)) })}
         </Text>
       </>
@@ -72,16 +78,17 @@ export function WalkTodayScreen() {
     );
   });
 
+  const targetPanel = band === null ? null : <Panel testID="walk-target">{band}</Panel>;
+
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: color.background }]} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.body}>
         <ScreenTitle>{t('walks.today.title')}</ScreenTitle>
-        {band !== null && <View style={[styles.band, { backgroundColor: color.tintDay }]}>{band}</View>}
-        <View style={styles.stack}>
-          <Text accessibilityRole="header" style={[styles.heading, { color: color.text }]}>{t('walks.today.covers')}</Text>
-          {rows.length === 0 ? <Text style={[styles.note, { color: color.textSecondary }]}>{t('walks.today.none')}</Text> : <ListGroup>{rows}</ListGroup>}
+        {targetPanel}
+        <Panel title={t('walks.today.covers')}>
+          {rows.length === 0 ? <Text style={[styles.note, { color: color.text }]}>{t('walks.today.none')}</Text> : <ListGroup>{rows}</ListGroup>}
           <Button label={t('walks.today.edit')} variant="text" size="sm" onPress={() => openDetail('walks')} />
-        </View>
+        </Panel>
       </ScrollView>
     </SafeAreaView>
   );
@@ -89,10 +96,7 @@ export function WalkTodayScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  body: { padding: tokens.space.lg, gap: tokens.space.lg },
-  stack: { gap: tokens.space.sm, alignItems: 'stretch' },
-  band: { borderRadius: tokens.radius.card, padding: tokens.space.lg, gap: tokens.space.sm },
+  body: { padding: tokens.space.lg, gap: tokens.space.md },
   left: { ...tokens.face.displayBold, fontSize: tokens.type.number, fontVariant: ['tabular-nums'] },
   note: { fontSize: tokens.type.bodySmall, fontVariant: ['tabular-nums'] },
-  heading: { ...tokens.face.display, fontSize: tokens.type.heading },
 });
