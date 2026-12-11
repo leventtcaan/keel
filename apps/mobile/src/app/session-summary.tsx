@@ -5,7 +5,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { Text } from '@/components/Text';
 import { t } from '@/copy';
@@ -16,8 +15,9 @@ import { tokens } from '@/theme/tokens';
 import { localDay, weekdayDate } from '@/today/today';
 import { doneName } from '@/train/DoneSessionList';
 import { type DoneRead, readDone } from '@/train/doneSessions';
-import { exerciseName } from '@/train/program';
 import { setLeftText, setText } from '@/train/session';
+import { MoveFold, MoveFoldGroup } from '@/train/MoveFold';
+import { sessionDigest } from '@/train/sessionDigest';
 import { type Move, movesOf } from '@/train/trainData';
 
 type Schemas = components['schemas'];
@@ -68,6 +68,13 @@ export default function SessionSummaryScreen() {
   }
 
   const time = t('doneSession.time', { start: formatTime(new Date(session.startedAt)), end: formatTime(new Date(session.endedAt)) });
+  const digest = sessionDigest(session, read.moves, units);
+  const plural = (key: string, n: number) => t(`${key}.${n === 1 ? 'one' : 'other'}`);
+  const tiles = [
+    { key: 'minutes', value: digest.minutes, label: plural('doneSession.tile.minutes', digest.minutes), spoken: t('doneSession.activeLabel', { minutes: digest.minutes }) },
+    { key: 'sets', value: digest.workSets, label: plural('doneSession.tile.sets', digest.workSets), spoken: undefined },
+    { key: 'moves', value: digest.moves.length, label: plural('doneSession.tile.moves', digest.moves.length), spoken: undefined },
+  ];
   const paused =
     session.pausedSeconds > 0 ? (
       <Text accessibilityLabel={t('doneSession.pausedLabel', { minutes: session.pausedMinutes })} style={[styles.small, { color: color.muted }]}>
@@ -75,13 +82,12 @@ export default function SessionSummaryScreen() {
       </Text>
     ) : null;
   const note = session.note === undefined ? null : <Text style={[styles.small, styles.note, { color: color.textSecondary }]}>{session.note}</Text>;
-  const groups = session.moves.map((id) => {
-    const move = read.moves.get(id) ?? PLAIN;
+  const groups = digest.moves.map((m, index) => {
+    const move = read.moves.get(m.id) ?? PLAIN;
     return (
-      <Card key={id} testID={`move-${id}`}>
-        <Text style={[styles.heading, { color: color.text }]}>{exerciseName(id, read.moves)}</Text>
+      <MoveFold key={m.id} move={m} first={index === 0}>
         {session.sets
-          .filter((s) => s.exerciseId === id)
+          .filter((s) => s.exerciseId === m.id)
           .map((s) => {
             // As the history writes it (K-415): a warm-up marked, a work set with its RIR.
             const done = setText(s, move, units);
@@ -93,7 +99,7 @@ export default function SessionSummaryScreen() {
               </View>
             );
           })}
-      </Card>
+      </MoveFold>
     );
   });
   const serverId = session.serverId;
@@ -106,16 +112,26 @@ export default function SessionSummaryScreen() {
 
   return (
     <Frame title={weekdayDate(session.day)}>
-      <Text style={[styles.text, { color: color.textSecondary }]}>{doneName(session, read.program)}</Text>
-      <Card testID="session-time">
-        <Text style={[styles.text, styles.bold, { color: color.text }]}>{time}</Text>
-        <Text accessibilityLabel={t('doneSession.activeLabel', { minutes: session.minutes })} style={[styles.number, { color: color.text }]}>
-          {t('doneSession.active', { minutes: session.minutes })}
-        </Text>
+      <Text style={[styles.day, { color: color.text }]}>{doneName(session, read.program)}</Text>
+      <View testID="session-tiles" style={styles.tiles}>
+        {tiles.map((tile) => (
+          <View
+            key={tile.key}
+            testID={`tile-${tile.key}`}
+            accessible
+            accessibilityLabel={tile.spoken ?? `${tile.value} ${tile.label}`}
+            style={[styles.tile, { backgroundColor: color.surface }]}>
+            <Text style={[styles.number, { color: color.text }]}>{tile.value}</Text>
+            <Text style={[styles.small, { color: color.textSecondary }]}>{tile.label}</Text>
+          </View>
+        ))}
+      </View>
+      <View testID="session-time" style={styles.quiet}>
+        <Text style={[styles.small, { color: color.textSecondary }]}>{time}</Text>
         {paused}
-      </Card>
+      </View>
       {note}
-      {groups}
+      <MoveFoldGroup testID="session-moves">{groups}</MoveFoldGroup>
       {edit}
     </Frame>
   );
@@ -140,10 +156,12 @@ function Frame({ title, children }: { title?: string; children?: ReactNode }) {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   body: { padding: tokens.space.lg, gap: tokens.space.md },
-  heading: { fontSize: tokens.type.heading, fontWeight: tokens.weight.bold },
-  number: { ...tokens.face.display, fontSize: tokens.type.heading },
+  day: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
+  tile: { flexGrow: 1, flexBasis: 0, minWidth: tokens.size.primaryButton, borderRadius: tokens.radius.card, padding: tokens.space.sm, gap: tokens.space.xs },
+  number: { ...tokens.face.displayBold, fontSize: tokens.type.number, fontVariant: ['tabular-nums'] },
+  quiet: { gap: tokens.space.xs },
   text: { fontSize: tokens.type.body },
-  bold: { fontWeight: tokens.weight.semibold },
   small: { fontSize: tokens.type.bodySmall },
   note: { fontStyle: 'italic' },
 });

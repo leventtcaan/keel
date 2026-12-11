@@ -105,8 +105,12 @@ test('its day, its start and end, its active time with the pause left out and sa
   expect(screen.getByText(t('programDays.upper_a.name'))).toBeOnTheScreen();
   const time = within(screen.getByTestId('session-time'));
   expect(time.getByText(t('doneSession.time', { start: formatTime(STARTED), end: formatTime(ENDED) }))).toBeOnTheScreen();
-  // An hour long, ten minutes paused: fifty active.
-  expect(time.getByText(t('doneSession.active', { minutes: 50 }))).toBeOnTheScreen();
+  // K1 (K-1513): was "its active time as '50 min active' inside the time card". The key numbers are three tiles up front now.
+  // An hour long, ten minutes paused: fifty active; two work sets (the warm-up is not counted) over two moves.
+  expect(screen.getByLabelText(t('doneSession.activeLabel', { minutes: 50 }))).toBeOnTheScreen();
+  expect(within(screen.getByTestId('tile-minutes')).getByText('50')).toBeOnTheScreen();
+  expect(within(screen.getByTestId('tile-sets')).getByText('2')).toBeOnTheScreen();
+  expect(within(screen.getByTestId('tile-moves')).getByText('2')).toBeOnTheScreen();
   expect(time.getByText(t('doneSession.paused', { minutes: 10 }))).toBeOnTheScreen();
   expect(screen.getByText('Felt strong')).toBeOnTheScreen();
   expect(mockRecent).toHaveBeenCalledWith(mockServices.api, '2026-09-21', '2026-09-30');
@@ -122,18 +126,36 @@ test('pushed under the system header: no top inset of its own, so the title sits
 test('never paused: no pause line', async () => {
   mockWorkouts = [{ ...WORKOUT, pausedSeconds: 0 }];
   await show();
-  expect(within(screen.getByTestId('session-time')).getByText(t('doneSession.active', { minutes: 60 }))).toBeOnTheScreen();
+  // K1 (K-1513): was "the active time inside the time card"; it is a tile now.
+  expect(within(screen.getByTestId('tile-minutes')).getByText('60')).toBeOnTheScreen();
   expect(screen.queryByText(t('doneSession.paused', { minutes: 0 }))).toBeNull();
 });
 
+// K1 (K-1513): was "every move with its sets as done" with all sets always shown. Moves are folded rows now: the same expectations,
+// once the move is unfolded.
 test('every move with its sets as done: a warm-up marked, a work set with its reps in reserve, the body alone', async () => {
   await show();
+  expect(screen.queryByText(setLeftText(t('workout.set', { load: '80 kg', reps: 6 }), 2))).toBeNull();
+  await fireEvent.press(screen.getByTestId('move-bench_press-toggle'));
+  await fireEvent.press(screen.getByTestId('move-push_up-toggle'));
   const bench = within(screen.getByTestId('move-bench_press'));
   expect(bench.getByText(t('exercises.bench_press.name'))).toBeOnTheScreen();
   expect(bench.getByText(t('history.warmUp', { set: t('workout.set', { load: '40 kg', reps: 8 }) }))).toBeOnTheScreen();
   expect(bench.getByText(setLeftText(t('workout.set', { load: '80 kg', reps: 6 }), 2))).toBeOnTheScreen();
   const pushUp = within(screen.getByTestId('move-push_up'));
-  expect(pushUp.getByText(t('workout.bodyweight', { reps: 15 }))).toBeOnTheScreen();
+  expect(pushUp.getAllByText(t('workout.bodyweight', { reps: 15 })).length).toBeGreaterThan(0);
+});
+
+test('a move is a folded row with its sets and best set; a tap unfolds it, another folds it', async () => {
+  await show();
+  const row = screen.getByTestId('move-bench_press-toggle');
+  expect(row.props.accessibilityState).toMatchObject({ expanded: false });
+  expect(screen.getByText(t('doneSession.moveLine', { sets: t('doneSession.moveSets.one', { count: 1 }), best: t('workout.set', { load: '80 kg', reps: 6 }) }))).toBeOnTheScreen();
+  await fireEvent.press(row);
+  expect(screen.getByTestId('move-bench_press-toggle').props.accessibilityState).toMatchObject({ expanded: true });
+  expect(screen.getByText(t('history.warmUp', { set: t('workout.set', { load: '40 kg', reps: 8 }) }))).toBeOnTheScreen();
+  await fireEvent.press(screen.getByTestId('move-bench_press-toggle'));
+  expect(screen.queryByText(t('history.warmUp', { set: t('workout.set', { load: '40 kg', reps: 8 }) }))).toBeNull();
 });
 
 test('Edit opens the existing correction of the server session', async () => {
@@ -163,7 +185,8 @@ test('a session finished on the phone and not sent yet: shown from the phone, ed
   ];
   await show();
   expect(screen.getByText(t('doneSessions.workout'))).toBeOnTheScreen();
-  expect(screen.getByText(t('doneSession.active', { minutes: 35 }))).toBeOnTheScreen();
+  // K1 (K-1513): was "'35 min active' text"; it is the minutes tile now.
+  expect(within(screen.getByTestId('tile-minutes')).getByText('35')).toBeOnTheScreen();
   expect(screen.getByText(t('doneSession.editLater'))).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: t('doneSession.edit') })).toBeNull();
 });
