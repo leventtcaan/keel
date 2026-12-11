@@ -22,6 +22,7 @@ import type { Move } from '@/train/trainData';
 
 import { DocumentDay } from './DocumentDay';
 import { DocumentDayTabs } from './DocumentDayTabs';
+import { ImportStart } from './ImportStart';
 import type { DocumentSource } from './documentFile';
 import { type Blocker, type DocumentProgram, blockers, buildProgram, toSave } from './documentProgram';
 import { readDocument } from './documentRead';
@@ -134,13 +135,21 @@ export function DocumentImport({ mode, save, children }: Props) {
     const typeInstead = canType ? (
       <Button label={t('onboarding.own.type.title')} variant="secondary" disabled={reading} onPress={() => router.replace('/onboarding/program-type')} />
     ) : null;
-    return children(
+    const steps = ['step1', 'step2', 'step3'].map((key) => t(`programDocument.${key}`));
+    // Before anything is chosen: how it works, the privacy line and, from Edit program, what it replaces (K-1517).
+    const body = start ? (
+      <ImportStart steps={steps} privacy={t('programDocument.privacy')} replaces={mode === 'replace' ? t('programDocument.replaces') : null}>
+        {catalogNote}
+      </ImportStart>
+    ) : (
       <>
-        {note(t(`programDocument.${start ? 'intro' : problem}`))}
-        {start && note(t('programDocument.privacy'))}
+        {note(t(`programDocument.${problem}`))}
         {replaces}
         {catalogNote}
-      </>,
+      </>
+    );
+    return children(
+      body,
       <View style={styles.group}>
         {readStatus}
         {choose}

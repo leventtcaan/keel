@@ -380,7 +380,8 @@ describe('what the phone could not do', () => {
   test('nothing picked: nothing changes', async () => {
     mockPicked = null;
     await toProgram();
-    expect(screen.getByText(t('programDocument.intro'))).toBeOnTheScreen();
+    // K1 (K-1517): was "expect programDocument.intro on the screen". The intro is now its numbered steps in the How it works card; the first one is the strict check.
+    expect(screen.getByText(t('programDocument.step1'))).toBeOnTheScreen();
   });
 });
 

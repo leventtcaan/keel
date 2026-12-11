@@ -2206,8 +2206,10 @@
     }
   },
   "import": {
+    "howItWorks": "Nasıl işliyor",
     "title": "Antrenmanları içe aktar",
-    "intro": "Strong ya da Hevy'den dışa aktar, sonra dosyayı seç.",
+    "step1": "Strong veya Hevy'den dışa aktar.",
+    "step2": "Dosyayı seç.",
     "privacy": "Bu telefonda kalır. Yalnızca eşleştirdiğin setler gönderilir ve kararı hiç değiştirmez.",
     "needsConsent": "Antrenmanları içe aktarmak için sağlık verisi onayın gerekir.",
     "choose": "Dosya seç",
@@ -5222,7 +5224,9 @@
     },
     "programImport": {
       "title": "Dosyadan programın",
-      "intro": "Antrenmanlarını Strong veya Hevy'den dışa aktar, sonra dosyayı seç. Devam ettiğin her rutin bir gün olur.",
+      "step1": "Antrenmanlarını Strong veya Hevy'den dışa aktar.",
+      "step2": "Dosyayı seç.",
+      "step3": "Devam ettiğin her rutin bir gün olur.",
       "privacy": "Dosya bu telefonda kalır. Yalnız onayladığın program gönderilir.",
       "choose": "Dosya seç",
       "chooseAnother": "Başka dosya seç",
@@ -6522,7 +6526,9 @@
     "addLabel": "{move} hareketini {day} gününe ekle",
     "lookAt": "Gevşek okundu: bak",
     "title": "Programın PDF'ten ya da fotoğraftan",
-    "intro": "Programını PDF, ekran görüntüsü ya da sayfanın fotoğrafı olarak seç. Her gün başlığı bir gün, set ve tekrarı olan her satır bir hareket olur.",
+    "step1": "Programını PDF, ekran görüntüsü ya da sayfanın fotoğrafı olarak seç.",
+    "step2": "Her gün başlığı bir gün olur.",
+    "step3": "Set ve tekrarı olan her satır bir hareket olur.",
     "privacy": "Bu telefonda okunur. Dosya hiçbir yere gitmez; yalnız onayladığın program gönderilir.",
     "chooseFile": "PDF ya da görsel seç",
     "choosePhoto": "Ekran görüntüsü ya da fotoğraf seç",

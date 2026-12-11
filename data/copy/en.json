@@ -1973,8 +1973,10 @@
     }
   },
   "import": {
+    "howItWorks": "How it works",
     "title": "Import workouts",
-    "intro": "Export from Strong or Hevy, then choose the file.",
+    "step1": "Export from Strong or Hevy.",
+    "step2": "Choose the file.",
     "privacy": "Stays on this phone. Only sets you match are sent, and they never change a call.",
     "needsConsent": "Importing workouts needs your OK for health data.",
     "choose": "Choose a file",
@@ -4971,7 +4973,9 @@
     },
     "programImport": {
       "title": "Your program from a file",
-      "intro": "Export your workouts from Strong or Hevy, then choose the file. Each routine you keep doing becomes a day.",
+      "step1": "Export your workouts from Strong or Hevy.",
+      "step2": "Choose the file.",
+      "step3": "Each routine you keep doing becomes a day.",
       "privacy": "The file stays on this phone. Only the program you confirm is sent.",
       "choose": "Choose a file",
       "chooseAnother": "Choose another file",
@@ -6255,7 +6259,9 @@
     "addLabel": "Add {move} to {day}",
     "lookAt": "Read loosely: look at it",
     "title": "Your program from a PDF or a photo",
-    "intro": "Choose your program as a PDF, a screenshot or a photo of the page. Each day heading becomes a day, each line with sets and reps a move.",
+    "step1": "Choose your program as a PDF, a screenshot or a photo of the page.",
+    "step2": "Each day heading becomes a day.",
+    "step3": "Each line with sets and reps becomes a move.",
     "privacy": "It's read on this phone. The file goes nowhere; only the program you confirm is sent.",
     "chooseFile": "Choose a PDF or image",
     "choosePhoto": "Choose a screenshot or photo",
