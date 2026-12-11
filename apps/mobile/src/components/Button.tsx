@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, StyleSheet } from 'react-native';
 
 import { FitText } from '@/components/FitText';
@@ -40,6 +40,9 @@ type Props = {
   /** Sits inside a Card (a surface): the secondary fill is the raised colour, or it would be the card's own and vanish. */
   onSurface?: boolean;
 };
+
+/** Inside a card that says so (Panel, K-1511): every secondary button in it takes the raised fill, as `onSurface` asks one by one. */
+export const OnSurface = createContext(false);
 
 const ROLE_OF: Record<ButtonVariant, Role> = {
   primary: 'primary',
@@ -84,7 +87,8 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', disab
   const { color } = useTheme();
   const role = ROLE_OF[variant];
   const words = role === 'text' || role === 'destructive';
-  const { fill, ink } = colours(role, color, onSurface);
+  const inCard = useContext(OnSurface);
+  const { fill, ink } = colours(role, color, onSurface || inCard);
   // The drawn size is known only after layout (text and padding decide it), so the reach is worked out from it.
   const [reach, setReach] = useState<Reach | null>(null);
   const measured = ({ nativeEvent: { layout } }: LayoutChangeEvent) => {

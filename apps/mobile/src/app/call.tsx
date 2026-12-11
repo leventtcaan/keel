@@ -8,6 +8,7 @@ import { Text } from '@/components/Text';
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
 import { DecisionBlock } from '@/components/DecisionBlock';
+import { Panel } from '@/components/Panel';
 import { RangeText } from '@/components/RangeText';
 import { shortDate } from '@/train/program';
 import { TrendLine } from '@/components/TrendLine';
@@ -219,10 +220,10 @@ export default function CallScreen() {
     // Built outside the JSX children (the raw-text guard reads them).
     const button = action === undefined ? null : <Button label={action.label} variant="secondary" size="sm" onPress={action.onPress} />;
     return (
-      <View style={styles.note}>
-        <Text style={[styles.text, { color: color.textSecondary }]}>{t(key)}</Text>
+      <Panel>
+        <Text style={[styles.text, { color: color.text }]}>{t(key)}</Text>
         {button}
-      </View>
+      </Panel>
     );
   };
   let body = null;
@@ -235,7 +236,7 @@ export default function CallScreen() {
     const toLedger = from === 'ledger' ? null : <Button label={t('progress.calls.ledgerOpen')} variant="text" size="sm" onPress={() => router.push('/ledger')} />;
     body = (
       <>
-        <LockedCallView call={call.value} />
+        <LockedCallView call={call.value} hero />
         {toLedger}
       </>
     );
@@ -276,7 +277,7 @@ export default function CallScreen() {
     const reasons = callReasons(decision, units)
       .slice(0, waitsDays === undefined ? REASONS_SHOWN : REASONS_SHOWN - 1)
       .map((line, i) => (
-        <View key={i} style={[styles.reason, { borderTopColor: color.line }]}>
+        <View key={i} style={[styles.reason, i > 0 && { borderTopWidth: tokens.border.hairline, borderTopColor: color.line }]}>
           <SourceMark tag={line.tag} spoken={line.text !== null} />
           {/* A reason with no sentence (the safety net) says its kind of source in words: there is nothing else to read. */}
           <Text style={[styles.text, styles.sentence, { color: color.text }]}>{line.text ?? t(`today.call.source.${line.tag}`)}</Text>
@@ -284,7 +285,7 @@ export default function CallScreen() {
       ));
     const observation =
       waitsDays === undefined ? null : (
-        <View style={[styles.waits, { borderTopColor: color.line }]}>
+        <View style={[styles.waits, reasons.length > 0 && { borderTopWidth: tokens.border.hairline, borderTopColor: color.line }]}>
           <SymbolView name="clock" size={tokens.type.body} tintColor={color.muted} />
           <Text style={[styles.text, { color: color.text }]}>{t('callScreen.observation', { days: waitsDays })}</Text>
         </View>
@@ -346,59 +347,59 @@ export default function CallScreen() {
         </View>
       );
     const changes = week1?.rows ?? changeRows(decision, units);
-    const heading = (key: string) => (
-      <Text accessibilityRole="header" style={[styles.heading, { color: color.text }]}>
-        {t(key)}
-      </Text>
-    );
-    const waistButton = <Button label={t('callScreen.addWaist')} variant="secondary" size="sm" onPress={() => router.push('/waist')} />;
+    const waistButton = <Button label={t('callScreen.addWaist')} variant="text" size="sm" onPress={() => router.push('/waist')} />;
     // Every call and what came after it (K-1452, ADR-251); not from the ledger itself, which is one step back.
     const toLedger = from === 'ledger' ? null : <Button label={t('progress.calls.ledgerOpen')} variant="text" size="sm" onPress={() => router.push('/ledger')} />;
     const askButton = <Button label={t('coach.askAbout')} variant="secondary" size="sm" onPress={() => router.push({ pathname: '/coach', params: { decisionId: decision.id } })} />;
-    // What the confidence means, in one line (ADR-273): the engine's density rule (K-112) in words, no number. Built outside the JSX
-    // children (the raw-text guard reads them).
-    const confidenceMeans = waits ? null : (
-      <Text testID="call-confidence-means" style={[styles.small, styles.means, { color: color.muted }]}>
-        {t(`callScreen.confidenceMeans.${decision.confidence}`)}
-      </Text>
+    // The confidence inside the hero, one line and what it means under it (ADR-273): the engine's density rule (K-112) in words, no
+    // number. A call that waits has none. Built outside the JSX children (the raw-text guard reads them).
+    const confidence = waits ? null : (
+      <View style={styles.confidence}>
+        <Text testID="call-confidence" style={[styles.small, styles.strong, { color: color.decisionText }]}>
+          {t('callScreen.confidence', { level: t(`callScreen.level.${decision.confidence}`) })}
+        </Text>
+        <Text testID="call-confidence-means" style={[styles.small, { color: color.decisionTextSecondary }]}>
+          {t(`callScreen.confidenceMeans.${decision.confidence}`)}
+        </Text>
+      </View>
     );
+    const nextCall = t('callScreen.nextCall', { date: weekdayDate(decision.nextCallOn) });
     body = (
       <>
-        {/* The date and the confidence on one line (prototype y5-e2), a dot between them; waiting, no confidence to say. */}
-        <View testID="call-date-line" style={styles.dateLine}>
-          <Text style={[styles.small, { color: color.muted }]}>{weekdayDate(decision.madeOn)}</Text>
-          {waits ? null : <View style={[styles.dot, { backgroundColor: color.muted }]} />}
-          {waits ? null : (
-            <Text style={[styles.small, { color: color.muted }]}>{t('callScreen.confidence', { level: t(`callScreen.level.${decision.confidence}`) })}</Text>
-          )}
-        </View>
-        {confidenceMeans}
         <Animated.View
           style={{ opacity: rise, transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [tokens.motion.revealRise, 0] }) }] }}>
-          <DecisionBlock testID="call-block" flush title={t(labelKey(decision.copyKey))}>
+          {/* The date it was made is the hero's eyebrow, the confidence sits inside it (the call's own words, not grey lines above it). */}
+          <DecisionBlock testID="call-block" hero eyebrow={weekdayDate(decision.madeOn)} title={t(labelKey(decision.copyKey))}>
             <Text style={[styles.line, { color: color.decisionTextSecondary }]}>{t(`${decision.copyKey}.title`)}</Text>
             {foot}
+            {confidence}
           </DecisionBlock>
         </Animated.View>
         {evidence}
         {chart}
-        {changes.length === 0 ? null : heading('callScreen.section.change')}
-        <ChangeRows rows={changes} />
-        {/* Where the call lands in the day (K-1217): this week's call only, never a past one opened read only. */}
-        {readOnly ? null : <PracticeRow decision={decision} />}
-        <View>
-          {reasons.length === 0 && observation === null ? null : heading('callScreen.section.why')}
-          {reasons}
-          {observation}
-        </View>
+        {changes.length === 0 ? null : (
+          <Panel title={t('callScreen.section.change')}>
+            <ChangeRows rows={changes} flush />
+            {/* Where the call lands in the day (K-1217): this week's call only, never a past one opened read only. */}
+            {readOnly ? null : <PracticeRow decision={decision} />}
+          </Panel>
+        )}
+        {changes.length === 0 && !readOnly ? <PracticeRow decision={decision} /> : null}
+        {reasons.length === 0 && observation === null ? null : (
+          <Panel title={t('callScreen.section.why')}>
+            {reasons}
+            {observation}
+          </Panel>
+        )}
         {weighInsLeft}
         {ahead}
+        {/* One quiet row: the next call's date, then the ways on (K-1511). */}
         <View style={styles.meta}>
-          <Text style={[styles.small, { color: color.textSecondary }]}>{t('callScreen.nextCall', { date: weekdayDate(decision.nextCallOn) })}</Text>
+          <Text style={[styles.small, styles.strong, { color: color.text }]}>{nextCall}</Text>
+          {toLedger}
+          {waitsForWaist ? waistButton : null}
         </View>
-        {toLedger}
         {waits ? null : askButton}
-        {waitsForWaist ? waistButton : null}
         {failed?.read === decision ? <ProblemText style={[styles.small, { color: color.text }]}>{t(failed.key)}</ProblemText> : null}
         {week1?.note}
         {askHelp ? <CallHelp key={decision.id} callId={decision.id} changed={movesPlan} /> : null}
@@ -451,7 +452,6 @@ export default function CallScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   body: { padding: tokens.space.lg, gap: tokens.space.md },
-  note: { gap: tokens.space.sm },
   left: { gap: tokens.space.sm },
   strong: { fontWeight: tokens.weight.semibold },
   text: { fontSize: tokens.type.body },
@@ -459,19 +459,16 @@ const styles = StyleSheet.create({
   line: { fontSize: tokens.type.body },
   sentence: { flex: 1 },
   foot: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, paddingTop: tokens.space.xs },
-  dateLine: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: tokens.space.sm },
-  dot: { width: tokens.space.xs, height: tokens.space.xs, borderRadius: tokens.space.xs / 2 },
-  heading: { ...tokens.face.display, fontSize: tokens.type.heading, paddingBottom: tokens.space.xs },
   chart: { borderRadius: tokens.radius.card, padding: tokens.space.md, gap: tokens.space.sm },
   chartBox: { height: tokens.size.callChartHeight },
   ahead: { borderRadius: tokens.radius.card, padding: tokens.space.md, gap: tokens.space.xs },
   chartEnds: { flexDirection: 'row', justifyContent: 'space-between' },
   axis: { borderTopWidth: tokens.border.hairline, paddingTop: tokens.space.xs },
   tiny: { fontSize: tokens.type.label, fontVariant: ['tabular-nums'] },
-  means: { marginTop: -tokens.space.sm },
-  reason: { flexDirection: 'row', alignItems: 'flex-start', gap: tokens.space.sm, borderTopWidth: tokens.border.hairline, paddingVertical: tokens.space.sm },
-  waits: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, borderTopWidth: tokens.border.hairline, paddingVertical: tokens.space.sm },
-  meta: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: tokens.space.sm },
+  reason: { flexDirection: 'row', alignItems: 'flex-start', gap: tokens.space.sm, paddingVertical: tokens.space.sm },
+  waits: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, paddingVertical: tokens.space.sm },
+  confidence: { gap: tokens.space.xs, paddingTop: tokens.space.xs },
+  meta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: tokens.space.md, rowGap: tokens.space.xs },
   // A hairline over the buttons (son cila, ADR-260 #2): the scroll's last line meets an edge, not a half-cut chip under a button.
   dock: { paddingHorizontal: tokens.space.lg, paddingTop: tokens.space.md, paddingBottom: tokens.space.lg, gap: tokens.space.sm, borderTopWidth: tokens.border.hairline },
 });

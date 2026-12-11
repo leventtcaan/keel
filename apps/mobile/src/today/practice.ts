@@ -11,8 +11,9 @@ type Decision = components['schemas']['Decision'];
 export type Practice = 'food' | 'train' | 'walk';
 
 const FOOD_ACTIONS: ReadonlySet<string> = new Set(['ADJUST_CALORIES', 'INCREASE_CALORIES', 'MINI_CUT', 'CHANGE_PHASE']);
-const TRAIN_ACTIONS: ReadonlySet<string> = new Set(['DELOAD', 'FULL_REST_WEEK', 'STOP_LOAD_INCREASE', 'CHANGE_MOVEMENT', 'ADD_TRAINING_DAY', 'MOVE_MISSED_SESSIONS']);
+const TRAIN_ACTIONS: ReadonlySet<string> = new Set(['DELOAD', 'FULL_REST_WEEK', 'STOP_LOAD_INCREASE', 'ADD_TRAINING_DAY', 'MOVE_MISSED_SESSIONS']);
 
+// CHANGE_MOVEMENT is the daily step goal (the walk, from its STEPS change), not training.
 export function practiceOf(decision: Decision): Practice[] {
   const { state } = decision.application;
   if (decision.safety === true || (state !== 'APPLIED' && state !== 'NOT_NEEDED')) return [];

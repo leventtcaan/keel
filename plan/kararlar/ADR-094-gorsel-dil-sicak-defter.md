@@ -459,3 +459,14 @@ izlesin; kilit ekranı / Live Activity olduğu gibi kalsın". **§4'ün "antrenm
 K1 (ADR'den, PR gövdesinde): "dark whatever the appearance picked", "the light status bar is only while the session is in front", "focus mode is
 dark whatever the choice", "in the focus mode the primary button is turquoise even on a light page", "focus mode is the dark palette", kutlamanın
 durum çubuğu testi tersine döndü; odak modunda çizilen testler (kas haritası, dinlenme saati) koyu temada aynı değerlerle çiziliyor.
+
+## Ek 11 · Sekmelerden önceki ekranlar sekmelerin diliyle (K-1511…K-1520, 2026-12-11, Levent)
+Levent'in 11 Ara incelemesi: karar, kilitli/geçmiş karar, abonelik durumu, How to, aktarım, bel, fotoğraf, yürüyüş, hesap ve rıza sayfaları
+"eski görünüyor, çok zayıf yazı, şablonumuz yansımıyor". Şablon en yeni sekmeler (Bu hafta, Antrenman, Yemek, Gelişim):
+1. **`Panel`** (`components/Panel.tsx`): kum kart, köşe 20, içinde serif başlık (`heading`); zaman grubu için adaçayı. Başlıklı her grup bu.
+   Gevşek başlık + ince çizgi + gri satır dizisi yok.
+2. Kararın kendisi her yerde Bu hafta'nın kahramanı: `DecisionBlock hero` (yumuşak petrol + halka, büyük serif). Tarih kahramanın üst
+   satırı, güven ve anlamı kahramanın içinde; üstte iki gri satır yok.
+3. Okunması gereken her şey mürekkep; `muted` yalnız kısa etiket ve tarih, paragraf değil. Uzun açıklama bir dokunuşla açılır.
+4. Karmaşık ekranlar (karar defteri, seans özeti, düzenleme): üstte anahtar sayılar, satır başına tek hikâye, ayrıntı katlı; her işlev
+   erişilebilir kalır.

@@ -12,12 +12,13 @@ import type { ChangeRow } from './callChanges';
  * one in the accent. A target with none before it is a new target, with no old value; a call kept off the plan shows the
  * target in force, said so. Each row is one sentence to VoiceOver ("was … now …"), since a strike-through is not heard.
  */
-export function ChangeRows({ rows }: { rows: ChangeRow[] }) {
+/** {@code flush}: inside a card of its own (the call's "What changes"), the first row has no line above it. */
+export function ChangeRows({ rows, flush = false }: { rows: ChangeRow[]; flush?: boolean }) {
   const { color } = useTheme();
   if (rows.length === 0) return null;
   return (
     <View>
-      {rows.map((row) => {
+      {rows.map((row, index) => {
         // Built outside the JSX children (the raw-text guard reads them).
         const before =
           row.from === null ? null : (
@@ -27,7 +28,7 @@ export function ChangeRows({ rows }: { rows: ChangeRow[] }) {
             </>
           );
         return (
-          <View key={row.id} accessible accessibilityLabel={row.spoken} style={[styles.row, { borderTopColor: color.line }]}>
+          <View key={row.id} accessible accessibilityLabel={row.spoken} style={[styles.row, flush && index === 0 ? styles.first : null, { borderTopColor: color.line }]}>
             <Text style={[styles.name, { color: color.textSecondary }]}>{row.label}</Text>
             <View style={styles.values}>
               {before}
@@ -50,6 +51,7 @@ const styles = StyleSheet.create({
     borderTopWidth: tokens.border.hairline,
     paddingVertical: tokens.space.sm,
   },
+  first: { borderTopWidth: 0 },
   name: { fontSize: tokens.type.body },
   values: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
   value: { fontSize: tokens.type.body, fontWeight: tokens.weight.bold },

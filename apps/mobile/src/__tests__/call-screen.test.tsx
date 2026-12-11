@@ -122,7 +122,9 @@ describe("this week's call", () => {
   test('the call lines up with its sections, and a hairline sits over the buttons (ADR-260 #2)', async () => {
     mockAnswers['/v1/decisions/current'] = ok(decision());
     await show();
-    expect(screen.getByTestId('call-block')).toHaveStyle({ paddingHorizontal: 0 });
+    // K1 (K-1511): was call-block with paddingHorizontal 0 (flush). The call is This week's hero now: a card with its own ground and
+    // padding, as every section under it is a card (Panel).
+    expect(screen.getByTestId('call-block')).toHaveStyle({ padding: tokens.space.lg, backgroundColor: palettes.light.accentSoft });
     expect(screen.getByTestId('call-dock')).toHaveStyle({ borderTopWidth: tokens.border.hairline });
   });
 
@@ -428,7 +430,8 @@ describe('what the call changes, and why in a line (K-978 part 2)', () => {
   test("the two reasons in a line each, with the server's numbers, and their kind of source", async () => {
     mockAnswers['/v1/decisions/current'] = ok(calories());
     await show();
-    expect(screen.getByText('-0.1 kg a week over 3 weeks, not toward your goal.')).toBeOnTheScreen();
+    // K1 (K-1511): was "... not toward your goal.". O26 copy: the rule also covers a flat trend, so "not enough toward".
+    expect(screen.getByText('-0.1 kg a week over 3 weeks, not enough toward your goal.')).toBeOnTheScreen();
     expect(screen.getByText('250 kcal a day less.')).toBeOnTheScreen();
     expect(screen.queryByText(t('decision.ruleShort.energy_floor'))).toBeNull(); // two, no more
     expect(screen.getByLabelText(t('today.call.source.EXPERIENCE'))).toBeOnTheScreen();
@@ -440,7 +443,8 @@ describe('what the call changes, and why in a line (K-978 part 2)', () => {
     mockUnits = 'IMPERIAL';
     mockAnswers['/v1/decisions/current'] = ok(calories());
     await show();
-    expect(screen.getByText('-0.2 lb a week over 3 weeks, not toward your goal.')).toBeOnTheScreen();
+    // K1 (K-1511): was "... not toward your goal.". O26 copy: the rule also covers a flat trend, so "not enough toward".
+    expect(screen.getByText('-0.2 lb a week over 3 weeks, not enough toward your goal.')).toBeOnTheScreen();
     expect(JSON.stringify(screen.toJSON())).not.toMatch(/ kg a week/);
   });
 
@@ -716,6 +720,14 @@ describe('this week in practice (K-1217)', () => {
     await show();
     await fireEvent.press(link(t('callScreen.practice.walkLabel')));
     expect(mockPush).toHaveBeenCalledWith('/walk');
+  });
+
+  // K-1511 (O21): the movement change is the daily step goal, not training: a steps-only call shows the walk only.
+  test('a movement change (the step goal): the walk only, not Train', async () => {
+    mockAnswers['/v1/decisions/current'] = ok(decision({ action: { type: 'CHANGE_MOVEMENT' } as Schemas['Decision']['action'], copyKey: 'decision.change_movement.bmr_floor', changes: [steps] }));
+    await show();
+    expect(link(t('callScreen.practice.walkLabel'))).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: t('callScreen.practice.trainLabel') })).toBeNull();
   });
 
   test('calories and steps together: two links, food first, in a fixed order', async () => {

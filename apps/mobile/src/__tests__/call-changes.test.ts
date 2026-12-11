@@ -158,7 +158,8 @@ describe('a hold of the load on a move (K-1009, ADR-077 Ek 6)', () => {
 describe('the reasons, one line each', () => {
   test("the short template with the server's numbers: a tenth of a kilogram, the sign as read", () => {
     const [line] = callReasons(call({ reasons: [{ rule: 'not_toward_goal', source: { tag: 'EXPERIENCE' }, facts: { kgPerWeek: -0.3, weeks: 3 } }] }), 'METRIC');
-    expect(line).toEqual({ text: '-0.3 kg a week over 3 weeks, not toward your goal.', tag: 'EXPERIENCE' });
+    // K1 (K-1511): was "... not toward your goal.". O26 copy: the rule also covers a flat trend, so "not enough toward".
+    expect(line).toEqual({ text: '-0.3 kg a week over 3 weeks, not enough toward your goal.', tag: 'EXPERIENCE' });
   });
 
   test("a calorie step's size is written with its thousands; done of planned as they came", () => {
@@ -197,11 +198,13 @@ describe('the reasons, one line each', () => {
     const pace = (rule: string, units: 'METRIC' | 'IMPERIAL', kgPerWeek: number) =>
       callReasons(call({ reasons: [{ rule, source: { tag: 'EXPERIENCE' }, facts: { kgPerWeek, weeks: 3 } }] }), units)[0].text;
     // 0.3 kg is 0.66 lb: rounded once, to a tenth, as the Why screen does
-    expect(pace('not_toward_goal', 'IMPERIAL', -0.3)).toBe('-0.7 lb a week over 3 weeks, not toward your goal.');
+    // K1 (K-1511): was "... not toward your goal.". O26 copy: the rule also covers a flat trend, so "not enough toward".
+    expect(pace('not_toward_goal', 'IMPERIAL', -0.3)).toBe('-0.7 lb a week over 3 weeks, not enough toward your goal.');
     expect(pace('toward_goal', 'IMPERIAL', 0.5)).toBe('1.1 lb a week, 3 weeks, toward your goal.');
     expect(pace('stall_window', 'IMPERIAL', 0.1)).toBe('0.2 lb a week over 3 weeks: too slow for a cut.');
     expect(pace('bulk_stall', 'IMPERIAL', 0.1)).toBe('0.2 lb a week over 3 weeks: food goes up.');
-    expect(pace('not_toward_goal', 'METRIC', -0.3)).toBe('-0.3 kg a week over 3 weeks, not toward your goal.');
+    // K1 (K-1511): was "... not toward your goal.". O26 copy: the rule also covers a flat trend, so "not enough toward".
+    expect(pace('not_toward_goal', 'METRIC', -0.3)).toBe('-0.3 kg a week over 3 weeks, not enough toward your goal.');
     expect(pace('toward_goal', 'METRIC', 0.5)).toBe('0.5 kg a week, 3 weeks, toward your goal.');
     expect(pace('stall_window', 'IMPERIAL', 0)).toBe('0.0 lb a week over 3 weeks: too slow for a cut.'); // a flat pace has no sign
     expect(JSON.stringify(pace('not_toward_goal', 'IMPERIAL', -0.3))).not.toMatch(/kg/);

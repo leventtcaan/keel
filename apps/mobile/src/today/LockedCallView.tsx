@@ -48,8 +48,8 @@ function useTrialOnOffer(): Plan['trial'] {
  * trial, the card says it, the store's length on the button (ADR-091 Ek 7: the trial is offered here, where the first paid
  * call is); the purchase and its terms stay the paywall's (Apple 3.1.2).
  */
-/** {@code under}: what follows the line inside the block, the next call's standing on This week (K-1458, ADR-252); nothing of the call. */
-export function LockedCallView({ call, testID = 'locked-call', under = null }: { call: LockedCall; testID?: string; under?: ReactNode }) {
+/** {@code hero}: drawn as This week's hero (the call screen's locked call, K-1511). {@code under}: what follows the line inside the block, the next call's standing on This week (K-1458, ADR-252); nothing of the call. */
+export function LockedCallView({ call, testID = 'locked-call', under = null, hero = false }: { call: LockedCall; testID?: string; under?: ReactNode; hero?: boolean }) {
   const { color } = useTheme();
   const trial = useTrialOnOffer();
   const date = weekdayDate(call.weekOf);
@@ -59,7 +59,7 @@ export function LockedCallView({ call, testID = 'locked-call', under = null }: {
   // The plans open on this call's week: the paywall shows the person their own call (ADR-094 Ek 8 #2).
   const plans = <Button label={label} onPress={() => router.push({ pathname: '/paywall', params: { week: call.weekOf } })} />;
   return (
-    <DecisionBlock testID={testID} title={t('lockedCall.title')} footer={plans}>
+    <DecisionBlock testID={testID} hero={hero} title={t('lockedCall.title')} footer={plans}>
       {line}
       {under}
     </DecisionBlock>
