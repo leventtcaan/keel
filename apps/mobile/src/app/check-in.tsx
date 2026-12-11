@@ -271,7 +271,9 @@ function Footer({ checkIn, ready, left, busy, onSend }: FooterProps) {
   const { color } = useTheme();
   if (checkIn?.state !== 'ready' || checkIn.value.answered) return null;
   const current = checkIn.value;
-  const hint = !ready && left > 0 ? <Text style={[styles.hint, { color: color.textSecondary }]}>{tp('checkIn.screen.left', left)}</Text> : null;
+  // The line keeps its place once nothing is left, so the button under the finger does not move.
+  const hintText = !ready && left > 0 ? tp('checkIn.screen.left', left) : t('checkIn.screen.ready');
+  const hint = <Text style={[styles.hint, { color: color.textSecondary }]}>{hintText}</Text>;
   return (
     <View style={styles.footer}>
       <Button label={t('checkIn.screen.send')} onPress={() => void onSend(current)} disabled={!ready || busy} />

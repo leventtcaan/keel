@@ -1731,6 +1731,7 @@
       ],
       "notFirstView": [
         "settings.backMark",
+        "checkIn.screen.ready",
         "checkIn.screen.loading",
         "checkIn.screen.notYet",
         "checkIn.screen.none",

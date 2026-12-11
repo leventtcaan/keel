@@ -4565,6 +4565,7 @@
       "answered": "This week's call is in. It's on Today.",
       "send": "Get this week's call",
       "left": { "one": "1 question left", "other": "{count} questions left" },
+      "ready": "All answered.",
       "sendFailed": "Couldn't send your answers. Check your connection and try again.",
       "serverError": "Something went wrong on our side. Try again in a moment.",
       "moved": "Your check-in week has changed. Here it is again.",
