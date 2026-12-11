@@ -4811,6 +4811,7 @@
       "answered": "Bu haftanın kararı hazır. Bugün sayfasında.",
       "send": "Bu haftanın kararını al",
       "left": { "one": "1 soru kaldı", "other": "{count} soru kaldı" },
+      "ready": "Hepsi cevaplandı.",
       "sendFailed": "Cevapların gönderilemedi. Bağlantını kontrol edip tekrar dene.",
       "serverError": "Bizim tarafta bir sorun oldu. Biraz sonra tekrar dene.",
       "moved": "Kontrol haftan değişti. İşte yeniden.",

@@ -481,6 +481,15 @@ describe('what the screen found, said as it is (K-1351)', () => {
     expect(sendButton()).toBeEnabled();
   });
 
+  test('the line under the button keeps its place once every question is answered: a ready line, so the button does not move', async () => {
+    await show();
+    expect(screen.queryByText(t('checkIn.screen.ready'))).toBeNull();
+    await press(t('checkIn.choice.training.stable'));
+    await press(t('checkIn.choice.cycle_stopped.no'));
+    expect(screen.getByText(t('checkIn.screen.ready'))).toBeOnTheScreen();
+    expect(screen.queryByText(tp('checkIn.screen.left', 1))).toBeNull();
+  });
+
   test('a waist the phone could not keep: said, nothing sent, the answers stay to go again', async () => {
     mockQueue.record.mockRejectedValueOnce(new Error('Disk full'));
     mockCheckIn = async () => ok({ weekOf: '2026-10-05', answered: false, questions: [] });
