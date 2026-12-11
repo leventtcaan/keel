@@ -9043,19 +9043,18 @@ tasks:
     tests: ["npm run check", "simülatör"]
     refs: ["plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md", "plan/kararlar/ADR-190-seans-live-activity.md"]
   - id: K-1511
-    title: "Karar ekranı şimdiki görsel dile: kahraman kart, gruplar, kaynak etiketi; adım kararında yalnız Walk; 'short of your goal'"
+    title: "Karar ekranı şimdiki görsel dile: kahraman kart, gruplar; adım kararında yalnız Walk; 'not enough toward your goal'"
     milestone: M12
     module: today
     type: feature
     size: M
     status: todo
     depends_on: []
-    why: "Levent 11 Ara: karar ekranı (hazır, uygulanmış, diğer türler, kilitli, geçmiş) eski görünüyor, 'çok zayıf yazı'. Tur O20, O21, O26"
+    why: "Levent 11 Ara: karar ekranı (hazır, uygulanmış, diğer türler, kilitli, geçmiş) eski görünüyor, 'çok zayıf yazı'. Tur O21, O26 (O20 yapılmadı: kelime bütçesi, KARARLAR-B)"
     acceptance:
       - "Karar başlığı sekmelerdeki kahraman gibi kendi zemininde; What changes, Why ve grafik kum/adaçayı gruplarda; gri paragraf azalır (ADR-094 rol tablosu, colour-roles testi)"
-      - "Neden satırı kaynağını yazıyla söyler (From coaching experience / From research)"
       - "CHANGE_MOVEMENT yalnız Walk'a gider (jest)"
-      - "ruleShort.not_toward_goal 'short of your goal' (EN + TR, 10 kelime sınırı)"
+      - "ruleShort.not_toward_goal 'not enough toward your goal' (EN + TR, kelime sınırı)"
       - "Simülatör: hazır, uygulanmış, güvenlik, bekleyen, kilitli, geçmiş; açık, koyu, TR, en büyük yazı"
     tests: ["npm run check", "./gradlew test (CI)", "simülatör"]
     refs: ["plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md", "plan/kararlar/ADR-260-yatirimci-cilasi.md"]
