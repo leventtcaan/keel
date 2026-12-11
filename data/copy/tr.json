@@ -6669,6 +6669,13 @@
     "kept": "Bu telefonda kayıtlı olan. Başka bir cihazda girilen bir antrenman eksik olabilir."
   },
   "doneSession": {
+    "tile": {
+      "minutes": { "one": "dakika aktif", "other": "dakika aktif" },
+      "sets": { "one": "çalışma seti", "other": "çalışma seti" },
+      "moves": { "one": "hareket", "other": "hareket" }
+    },
+    "moveSets": { "one": "bir set", "other": "{count} set" },
+    "moveLine": "{sets} · en iyi {best}",
     "time": "{start}-{end}",
     "active": "{minutes} dk aktif",
     "activeLabel": "{minutes} dakika aktif",

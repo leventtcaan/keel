@@ -6388,6 +6388,13 @@
     "kept": "Saved on this phone. It may miss a session logged on another device."
   },
   "doneSession": {
+    "tile": {
+      "minutes": { "one": "minute active", "other": "minutes active" },
+      "sets": { "one": "work set", "other": "work sets" },
+      "moves": { "one": "move", "other": "moves" }
+    },
+    "moveSets": { "one": "1 set", "other": "{count} sets" },
+    "moveLine": "{sets} · best {best}",
     "time": "{start}-{end}",
     "active": "{minutes} min active",
     "activeLabel": "{minutes} minutes active",
