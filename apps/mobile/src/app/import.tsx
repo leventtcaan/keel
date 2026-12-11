@@ -15,6 +15,7 @@ import { t } from '@/copy';
 import { type Built, buildImport, sessionIds } from '@/import/build';
 import { type ExportRead, readExport } from '@/import/formats';
 import { type Matched, matchNames } from '@/import/match';
+import { ImportStart } from '@/import/ImportStart';
 import { MoveRow } from '@/import/MoveRow';
 import { sendImport } from '@/import/send';
 import { useAppServices } from '@/services/ServicesProvider';
@@ -131,6 +132,7 @@ export default function ImportScreen() {
   // Built before the JSX: a literal inside a JSX child is read as text by the copy guard (copy-literals.test.ts).
   const moveState = moves === null ? 'loading' : moves === 'failed' ? 'failed' : 'ready';
   let body: ReactNode = null;
+  let dock: ReactNode = null;
   // Without the consent: one line, and the consent itself right under it (a button, not a dead end, K-1062).
   if (stage.kind === 'consent') {
     body = (
@@ -142,6 +144,8 @@ export default function ImportScreen() {
   }
   else if (stage.kind === 'start' || stage.kind === 'unknown' || stage.kind === 'empty') {
     body = <Start stage={stage.kind} moves={moveState} onChoose={() => void choose()} />;
+    // Before a file is picked the button is the page's dock (K-1517); after a file that could not be read it stays under its words.
+    if (stage.kind === 'start') dock = <Button label={t('import.choose')} disabled={moveState !== 'ready'} onPress={() => void choose()} />;
   } else if (stage.kind === 'map') {
     const unitQuestion = stage.read.unit === null ? <Question kind="unit" value={unit ?? ''} onChange={(v) => setUnit(v as 'kg' | 'lb')} /> : null;
     const dumbbellQuestion = anyDumbbell ? <Question kind="dumbbells" value={dumbbells} onChange={(v) => setDumbbells(v as 'one' | 'both')} /> : null;
@@ -177,6 +181,7 @@ export default function ImportScreen() {
         <ScreenTitle>{t('import.title')}</ScreenTitle>
         {body}
       </FormScroll>
+      {dock !== null && <View style={styles.dock}>{dock}</View>}
     </SafeAreaView>
   );
 }
@@ -194,11 +199,21 @@ function ProblemNote({ text }: { text: string }) {
   return <ProblemText style={[styles.text, { color: color.textSecondary }]}>{text}</ProblemText>;
 }
 
-const INTRO = { start: 'import.intro', unknown: 'import.unknown', empty: 'import.empty' } as const;
+const INTRO = { unknown: 'import.unknown', empty: 'import.empty' } as const;
 
 function Start({ stage, moves, onChoose }: { stage: 'start' | 'unknown' | 'empty'; moves: 'loading' | 'failed' | 'ready'; onChoose: () => void }) {
   const status = moves === 'loading' ? <Note text={t('import.loadingMoves')} /> : moves === 'failed' ? <Note text={t('import.noMoves')} /> : null;
   const label = t(stage === 'start' ? 'import.choose' : 'import.chooseAnother');
+  if (stage === 'start') {
+    const steps = ['step1', 'step2'].map((key) => t(`import.${key}`));
+    return (
+      <View style={styles.part}>
+        <ImportStart steps={steps} privacy={t('import.privacy')}>
+          {status}
+        </ImportStart>
+      </View>
+    );
+  }
   return (
     <View style={styles.part}>
       <Note text={t(INTRO[stage])} />
@@ -269,6 +284,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   body: { padding: tokens.space.lg, gap: tokens.space.lg },
   part: { gap: tokens.space.sm },
+  dock: { paddingHorizontal: tokens.space.lg, paddingBottom: tokens.space.lg },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
   heading: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
   label: { fontSize: tokens.type.label, fontWeight: tokens.weight.bold },

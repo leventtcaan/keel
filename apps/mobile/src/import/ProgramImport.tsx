@@ -10,6 +10,7 @@ import { t } from '@/copy';
 import { type DraftDay, type DraftMove, draftProgram, namesFor, ownProgram, sameName } from '@/import/draft';
 import { type ExportRead, readExport } from '@/import/formats';
 import { type Matched, matchNames } from '@/import/match';
+import { ImportStart } from '@/import/ImportStart';
 import { MoveRow } from '@/import/MoveRow';
 import type { useSaveOwnProgram } from '@/onboarding/useSendOwnProgram';
 import { useAppServices } from '@/services/ServicesProvider';
@@ -122,7 +123,7 @@ export function ProgramImport({ mode, save, children }: Props) {
   const note = (key: string) => <Text style={[styles.text, { color: color.textSecondary }]}>{t(key)}</Text>;
   const catalogNote = moves === null ? note('import.loadingMoves') : moves === 'failed' ? note('import.noMoves') : null;
   const outcome: Record<Stage['kind'], ReactNode> = {
-    start: note('onboarding.programImport.intro'),
+    start: null,
     unknown: note('import.unknown'),
     empty: note('import.empty'),
     read: draft?.kind === 'noRoutine' ? note(allLeftOut ? 'onboarding.programImport.allLeftOut' : 'onboarding.programImport.noRoutine') : null,
@@ -173,18 +174,32 @@ export function ProgramImport({ mode, save, children }: Props) {
       </View>
     );
 
+  const chooseButton = (
+    <Button
+      label={t(stage.kind === 'start' ? 'onboarding.programImport.choose' : 'onboarding.programImport.chooseAnother')}
+      variant={draft?.kind === 'draft' ? 'secondary' : 'primary'}
+      disabled={moves === null || moves === 'failed' || saving}
+      onPress={() => void pickFile()}
+    />
+  );
+  // Before a file is picked: how it works, the privacy line and, from Edit program, what it replaces; the button is the page's dock (K-1517).
+  if (stage.kind === 'start') {
+    const steps = ['step1', 'step2', 'step3'].map((key) => t(`onboarding.programImport.${key}`));
+    return children(
+      <ImportStart steps={steps} privacy={t('onboarding.programImport.privacy')} replaces={mode === 'replace' ? t('programDocument.replaces') : null}>
+        {catalogNote}
+      </ImportStart>,
+      chooseButton,
+    );
+  }
+
   return children(
     <>
       {outcome[stage.kind]}
       {replaces}
       {note('onboarding.programImport.privacy')}
       {catalogNote}
-      <Button
-        label={t(stage.kind === 'start' ? 'onboarding.programImport.choose' : 'onboarding.programImport.chooseAnother')}
-        variant={draft?.kind === 'draft' ? 'secondary' : 'primary'}
-        disabled={moves === null || moves === 'failed' || saving}
-        onPress={() => void pickFile()}
-      />
+      {chooseButton}
       {typeInstead}
       {days}
     </>,
