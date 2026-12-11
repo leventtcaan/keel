@@ -135,7 +135,10 @@ describe("today's walk", () => {
     stepsToday = null;
     await keepWalks();
     await open();
-    expect(screen.getByText('Your target is 10,000 steps. With Apple Health on, this shows what is left.')).toBeTruthy();
+    // K1 (K-1518): was "Your target is 10,000 steps. With Apple Health on, this shows what is left." as one sentence. The target is now
+    // the number up front and the rest one line; the same facts, nothing dropped.
+    expect(screen.getByText('10,000 steps a day')).toBeTruthy();
+    expect(screen.getByText('With Apple Health on, this shows what is left.')).toBeTruthy();
     expect(screen.queryByText(/steps left/)).toBeNull();
     expect(screen.queryByText('Covers it')).toBeNull();
   });

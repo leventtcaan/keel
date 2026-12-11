@@ -2066,7 +2066,9 @@
     "inches": "Waist (in)",
     "save": "Save",
     "invalid": "Enter your waist as a length, like 74.",
-    "saveFailed": "Couldn't save your waist. Try again."
+    "saveFailed": "Couldn't save your waist. Try again.",
+    "last": "Last: {value} · {day}",
+    "correct": "Saving a new reading is how you correct this one."
   },
   "weighIn": {
     "title": "Weigh-in",
@@ -4877,7 +4879,8 @@
       "progress": "{steps} of {target} steps",
       "done": "Today's steps are in",
       "doneOf": "{steps} of {target}",
-      "noCount": "Your target is {target} steps. With Apple Health on, this shows what is left.",
+      "target": "{target} steps a day",
+      "noCount": "With Apple Health on, this shows what is left.",
       "unread": "Couldn't load your step target. Try again later.",
       "covers": "Which walk covers it",
       "row": "{steps} steps there and back · {minutes} min",
