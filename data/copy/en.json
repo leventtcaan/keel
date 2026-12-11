@@ -5377,6 +5377,9 @@
     },
     "failed": "The App Store couldn't show the plans. Try again in a moment.",
     "tryAgain": "Try again",
+    "restoring": "Restoring your purchases…",
+    "activeTitle": "You're subscribed",
+    "trialTitle": "Your free trial",
     "buying": "Waiting for the App Store…",
     "confirming": "Confirming your subscription…",
     "subscribed": {

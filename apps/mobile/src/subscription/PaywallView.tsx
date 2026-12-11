@@ -6,6 +6,8 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { Text } from '@/components/Text';
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
+import { Panel } from '@/components/Panel';
+import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
 import { coachSold, readCoachOffered } from '@/food/aiLogging';
 import { useAppServices } from '@/services/ServicesProvider';
@@ -264,16 +266,17 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
     const retryable = step.why === 'offline' || step.why === 'failed';
     const tryAgain = <Button label={t('subscription.tryAgain')} variant="secondary" onPress={() => void open()} />;
     body = (
-      <View style={styles.part}>
+      <Panel>
         {text(t(`subscription.${step.why}`))}
         {retryable && tryAgain}
-      </View>
+      </Panel>
     );
     // A store in the build can still restore; the terms and the privacy policy are always a tap away.
     const restoreLink = purchases.available ? <QuietLink label={t('subscription.restore')} disabled={closedRestore.busy} onPress={() => void restoreClosed()} /> : null;
     dock = (
       <View testID="paywall-dock" onLayout={(event) => setDockHeight(event.nativeEvent.layout.height)} style={dockStyle}>
         {closedRestore.note !== null && text(t(`subscription.${closedRestore.note}`))}
+        {closedRestore.busy && text(t('subscription.restoring'), 'muted')}
         <View style={styles.links}>
           {restoreLink}
           {legal}
@@ -320,14 +323,17 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
     const planLine = plan === null || trial !== null ? null : text(heldPlanWords(plan), 'textSecondary');
     body = (
       <View style={styles.part}>
-        {text(trial === null ? subscribedLine(coachOffered) : trialLine(coachOffered, trial))}
-        {callIsOpen && text(t('subscription.callOpen', { date: weekdayDate(readyCall.weekOf) }))}
+        <ScreenTitle>{t(trial === null ? 'subscription.activeTitle' : 'subscription.trialTitle')}</ScreenTitle>
+        {/* The state's facts in one card: what is open, the plan, the day it renews or ends (what the server says, as Settings says it). */}
+        <Panel>
+          {text(trial === null ? subscribedLine(coachOffered) : trialLine(coachOffered, trial))}
+          {callIsOpen && text(t('subscription.callOpen', { date: weekdayDate(readyCall.weekOf) }))}
+          {trial !== null
+            ? text(trialNext(trial, trialPlan), 'textSecondary')
+            : step.subscription?.status !== undefined && text(stateWords(step.subscription), 'textSecondary')}
+          {planLine}
+        </Panel>
         {callIsOpen && <Button label={t('subscription.seeCall')} onPress={() => router.back()} />}
-        {/* What the server already says of it: the status and the day it renews or ends (as Settings says it). */}
-        {trial !== null
-          ? text(trialNext(trial, trialPlan), 'textSecondary')
-          : step.subscription?.status !== undefined && text(stateWords(step.subscription), 'textSecondary')}
-        {planLine}
         <TrialReminderOffer />
         {manageLink}
         {manageNote}
@@ -348,6 +354,8 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
     const words = paywallWords(chosen, today);
     const saving = savingPercent(step.plans);
     const buying = step.busy === 'buying';
+    // What the store is doing while the button waits: a purchase, or a restore (O45).
+    const progress = buying ? text(t('subscription.buying'), 'muted') : step.busy === 'restoring' ? text(t('subscription.restoring'), 'muted') : null;
     // The person's locked call, once the server confirms it, comes before the plan just shown (ADR-091 Ek 7 #1).
     const plan = readyCall === null ? preview : null;
     const timeline = paywallTimeline(chosen, { today, firstCall: plan?.firstCall ?? null, callOpens: readyCall !== null });
@@ -394,7 +402,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
     dock = (
       <View testID="paywall-dock" onLayout={(event) => setDockHeight(event.nativeEvent.layout.height)} style={dockStyle}>
         {step.note !== null && text(t(`subscription.${step.note}`))}
-        {buying ? text(t('subscription.buying'), 'muted') : <Button label={words.action} disabled={step.busy !== null} onPress={() => void buy(chosen.id)} />}
+        {progress ?? <Button label={words.action} disabled={step.busy !== null} onPress={() => void buy(chosen.id)} />}
         {/* The billed amount is as prominent as the trial claim (Apple 3.1.2): bold, in the text colour, not the muted one. */}
         <Text accessibilityLabel={words.dock.label} style={[styles.line, { color: color.muted }]}>
           {words.dock.strong !== null && <Text style={[styles.bold, { color: color.text }]}>{words.dock.strong}</Text>}

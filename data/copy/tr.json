@@ -5634,6 +5634,9 @@
     },
     "failed": "App Store planları gösteremedi. Birazdan tekrar dene.",
     "tryAgain": "Tekrar dene",
+    "restoring": "Satın alımların geri yükleniyor…",
+    "activeTitle": "Aboneliğin açık",
+    "trialTitle": "Ücretsiz denemen",
     "buying": "App Store bekleniyor…",
     "confirming": "Aboneliğin onaylanıyor…",
     "subscribed": {

@@ -313,6 +313,16 @@ test('two taps before the screen redraws open one purchase sheet', async () => {
   expect(mockStore.buy).toHaveBeenCalledTimes(1);
 });
 
+test('O45: while Restore runs the screen says it is restoring, not that it waits for a purchase', async () => {
+  let finish: () => void = () => {};
+  mockStore = store({ restore: jest.fn(() => new Promise<void>((resolve) => (finish = resolve))) });
+  await show();
+  await press(t('subscription.restore'));
+  expect(screen.getByText(t('subscription.restoring'))).toBeOnTheScreen();
+  expect(screen.queryByText(t('subscription.buying'))).toBeNull();
+  await act(async () => finish());
+});
+
 test('two taps on restore restore once', async () => {
   await show();
   const button = screen.getByRole('button', { name: t('subscription.restore') });
