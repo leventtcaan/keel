@@ -23,7 +23,7 @@ final class EventFields {
 
     /** Contract EventSource. */
     enum EventSource {
-        SETTINGS, LOCKED_CALL, FEATURE, SEARCH, BARCODE, PHOTO, WORDS, RECENT, FAVORITE, OWN_FOOD, RECIPE, OTHER
+        SETTINGS, LOCKED_CALL, FEATURE, COACH, SEARCH, BARCODE, PHOTO, WORDS, RECENT, FAVORITE, OWN_FOOD, RECIPE, OTHER
     }
 
     /** Contract EventOutcome. */

@@ -9278,3 +9278,51 @@ tasks:
       - "Ayrıntı açılınca güç ve kas kartları sinyal kartının hemen altında (jest)"
     tests: ["npm run check", "simülatör"]
     refs: ["plan/kararlar/ADR-253-gelisim-sade.md"]
+  - id: K-1504
+    title: "Ücretsiz koç kural tabanlı: karar (ADR-279) ve sözleşme"
+    milestone: M12
+    module: contracts
+    type: feature
+    size: S
+    status: in_progress
+    depends_on: []
+    why: "Levent 11 Ara: pazarlamaya giriyoruz, sıfır para riski; ücretsiz kullanıcı hiç LLM'e ulaşmaz, koç motorun verisinden cevaplar, yeri gelince aboneliğe götürür (ADR-279)"
+    acceptance:
+      - "ADR-279 KABUL (ürün sahibi kararı)"
+      - "Sözleşme: CoachQuestion.topic, CoachAnswer.free (CoachFreeAnswer, CoachLine, CoachOffer, CoachFreeTopic), EventSource COACH; mobil tipler üretildi (npm run check)"
+    tests: ["cd contracts && npm run check", "./gradlew test --tests '*ContractTests*'"]
+    refs: ["plan/kararlar/ADR-279-ucretsiz-koc-kural-tabanli.md", "plan/kararlar/ADR-096-para-haritasi.md", "plan/kararlar/ADR-277-ajan-koc.md"]
+  - id: K-1505
+    title: "Sunucu: abonesiz koç mesajı modelsiz, konu eşleştirici ve olgulardan cevap, günlük tavan, deneme soruları kalkar"
+    milestone: M12
+    module: coach
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1504]
+    why: "ADR-279 #1-#3, #5-#7: abonesizde model, araç, rıza kapısı, harcama ve konuşma hiç çalışmaz; cevap motorun olgularından"
+    acceptance:
+      - "Abonesiz hesapta bütün konular ve yazılı sorularda LanguageModel çağrılmaz, model_spend 0, konuşma yazılmaz (test)"
+      - "data/coach/free-topics.json EN+TR, örnek/yakın kaçak öz-denetimi; hap konusu eşleştiriciyi atlar"
+      - "Her satırın sayısı aynı okumanın olgusu; olgusuz satır düşer (test)"
+      - "Teklif: UNKNOWN, LOG, WHAT_IF, günün 3. cevabı, tavan, kilitli karar; sağlıkta yok (test)"
+      - "coach_free_answers_per_day quota.yaml'da; V79 daily_use kullanımı; free-coach özelliği demeyen telefona 403"
+      - "TrialQuestions ve coach_free_trial_questions kalkar; K1 değişiklikleri PR'da Levent'e listelenir"
+    tests: ["./gradlew test (CI, veritabanı)", "tools/anayasa-denetimi.sh"]
+    refs: ["plan/kararlar/ADR-279-ucretsiz-koc-kural-tabanli.md"]
+  - id: K-1506
+    title: "Telefon: abonesiz koç (haplar, kutu, teklif kartı), Ayarlar › Koç yalnız aboneye onay, koç ve onay ekranı Sıcak defter"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1505]
+    why: "ADR-279 #4, #5, #8: konuları gösteren ücretsiz koç; teklif yalnız anlamlı anda; '3 ücretsiz soru' yok; tur gözlemleri"
+    acceptance:
+      - "Abonesiz koç: konu hapları, yazı kutusu, cevaplar koç balonunda, 'Bunu hatırla' yok; teklif kartı paywall'u COACH kaynağıyla açar (jest)"
+      - "Ayarlar › Koç: abonede onay (paragraflı, durum satırı), hafıza, konuşma; abonesizde koçun abonelikle yaptıkları + planlar (jest)"
+      - "Koç ekranında Kapat; tur gözlemlerinden seçilenler PR gövdesinde kararıyla"
+      - "Metinler en.json + tr.json; simülatörde abonesiz ve abone kareleri"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-279-ucretsiz-koc-kural-tabanli.md", "plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md"]
