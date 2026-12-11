@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
 import { FormScroll } from '@/components/FormScroll';
+import { Panel } from '@/components/Panel';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { TextField } from '@/components/TextField';
 import { t } from '@/copy';
@@ -84,12 +85,9 @@ export default function ExerciseScreen() {
 
   const setupCard =
     move === undefined || move.setupFields.length === 0 ? null : (
-      // Not on a card: a field on the card's colour does not show (simulator).
-      <View style={styles.section}>
-        <Text accessibilityRole="header" style={[styles.heading, { color: color.text }]}>
-          {t('demo.setup')}
-        </Text>
-        <Text style={[styles.small, { color: color.muted }]}>{t('demo.setupNote')}</Text>
+      // The fields keep their own box and edge line on the sand card, so they show.
+      <Panel title={t('demo.setup')}>
+        <Text style={[styles.small, { color: color.text }]}>{t('demo.setupNote')}</Text>
         {move.setupFields.map((field) => (
           <TextField
             key={field}
@@ -104,7 +102,7 @@ export default function ExerciseScreen() {
         ))}
         <Button label={t('demo.save')} variant="secondary" size="sm" onPress={() => void save()} />
         {saved && <Text style={[styles.small, { color: color.muted }]}>{t('demo.saved')}</Text>}
-      </View>
+      </Panel>
     );
   // The muscle map (ADR-017; react-native-body-highlighter, MIT): front and back, the move's areas in the accent colour
   // and every other area in the theme's track colour (the drawing's own grey does not follow the theme).
@@ -138,14 +136,11 @@ export default function ExerciseScreen() {
   );
   const worked =
     move === undefined || move.muscles.length === 0 ? null : (
-      <View style={styles.section}>
-        <Text accessibilityRole="header" style={[styles.heading, { color: color.text }]}>
-          {t('demo.muscles')}
-        </Text>
+      <Panel title={t('demo.muscles')}>
         {/* The first muscle the catalog names is the one the move is for (K-1372): said as the target, the others beside it. */}
         <View style={styles.pills}>{move.muscles.map((m, at) => (at === 0 ? targetPill(t(`demo.muscle.${m}`)) : pill(t(`demo.muscle.${m}`))))}</View>
         {muscleMap}
-      </View>
+      </Panel>
     );
   // The drawn form image (ADR-091 #4), above the cues: only when the server gives it (its review passed) and this build has the file.
   // Its loop (Ek 6) plays in its place when the server gives one too, unless Reduce Motion is on: one picture, never two.
@@ -178,33 +173,24 @@ export default function ExerciseScreen() {
   );
   const howTo =
     move === undefined ? null : steps.length > 0 ? (
-      <View testID="how-to" style={styles.section}>
-        <Text accessibilityRole="header" style={[styles.heading, { color: color.text }]}>
-          {t('demo.howTo')}
-        </Text>
+      <Panel testID="how-to" title={t('demo.howTo')}>
         {steps.map((key, at) => (
           <View key={key} style={styles.cue} accessible accessibilityLabel={t('demo.stepLabel', { number: at + 1, text: t(key) })}>
             <Text style={[styles.number, { color: color.accent }]}>{t('demo.stepNumber', { number: at + 1 })}</Text>
             <Text style={[styles.text, styles.grow, { color: color.text }]}>{t(key)}</Text>
           </View>
         ))}
-      </View>
+      </Panel>
     ) : (
-      <View style={styles.section}>
-        <Text accessibilityRole="header" style={[styles.heading, { color: color.text }]}>
-          {t('demo.tips')}
-        </Text>
+      <Panel title={t('demo.tips')}>
         {tipsFor(move).map((key) => bullet(key, color.accent))}
-      </View>
+      </Panel>
     );
   const mistakesCard =
     mistakes.length === 0 ? null : (
-      <View testID="mistakes" style={styles.section}>
-        <Text accessibilityRole="header" style={[styles.heading, { color: color.text }]}>
-          {t('demo.mistakes')}
-        </Text>
+      <Panel testID="mistakes" title={t('demo.mistakes')}>
         {mistakes.map((key) => bullet(key, color.muted))}
-      </View>
+      </Panel>
     );
   const about =
     move === undefined ? null : (
@@ -257,10 +243,8 @@ export default function ExerciseScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   body: { padding: tokens.space.lg, gap: tokens.space.md },
-  section: { gap: tokens.space.sm },
   form: { width: '100%', aspectRatio: FORM_IMAGE_RATIO, borderRadius: tokens.radius.chip },
   map: { flexDirection: 'row', justifyContent: 'center', gap: tokens.space.md },
-  heading: { fontSize: tokens.type.body, fontWeight: tokens.weight.bold },
   text: { fontSize: tokens.type.body },
   small: { fontSize: tokens.type.bodySmall },
   grow: { flex: 1 },
