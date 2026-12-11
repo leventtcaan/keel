@@ -204,7 +204,9 @@ describe('the day navigator', () => {
     expect(screen.getByText('Rice')).toBeOnTheScreen();
     expect(screen.getByText('150 g')).toBeOnTheScreen();
     expect(screen.getAllByText(kcal(220)).length).toBeGreaterThan(0);
-    expect(screen.getByText(t('food.totals.left', { value: '1,650', unit: t('food.budget.kcalUnit') }))).toBeOnTheScreen();
+    // K1 (K-1524, tour O62): was "1,650 kcal left". A past day is closed: the same 1,650, said as under its target, never "left".
+    expect(screen.getByText(t('food.totals.past.under', { value: '1,650', unit: t('food.budget.kcalUnit') }))).toBeOnTheScreen();
+    expect(screen.queryByText(t('food.totals.left', { value: '1,650', unit: t('food.budget.kcalUnit') }))).toBeNull();
     // Protein: what is left, and what was eaten under its bar; the target once, in the Targets line (ADR-270).
     expect(screen.getByTestId('protein-eaten')).toHaveTextContent(t('food.eatenLine.text', { value: '45', unit: 'g' }));
     expect(screen.queryByText('45 / 150 g')).toBeNull();
