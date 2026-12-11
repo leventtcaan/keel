@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react-native';
 import { StyleSheet, Text as RNText } from 'react-native';
 
+import { Button } from '@/components/Button';
 import { Panel } from '@/components/Panel';
 import { ThemeProvider } from '@/theme/theme';
 import { palettes } from '@/theme/tokens';
@@ -43,5 +44,19 @@ describe('Panel (K-1511)', () => {
     );
     expect(screen.queryByRole('header')).toBeNull();
     expect(screen.queryByText('alone')).toBeNull();
+  });
+
+  test('a secondary button inside takes the raised fill, so it does not vanish into the sand (the Go to chips on the call)', async () => {
+    await show(
+      <>
+        <Panel>
+          <Button label="Inside" variant="secondary" size="sm" onPress={() => {}} />
+        </Panel>
+        <Button label="Outside" variant="secondary" size="sm" onPress={() => {}} />
+      </>,
+    );
+    const fill = (name: string) => StyleSheet.flatten(screen.getByRole('button', { name }).props.style).backgroundColor;
+    expect(fill('Inside')).toBe(palettes.light.raise);
+    expect(fill('Outside')).toBe(palettes.light.surface);
   });
 });

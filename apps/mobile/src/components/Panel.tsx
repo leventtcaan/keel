@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { OnSurface } from '@/components/Button';
 import { Text } from '@/components/Text';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -33,7 +34,8 @@ export function Panel({ title, aside, tint = 'day', testID, children }: Props) {
   return (
     <View testID={testID} style={[styles.card, { backgroundColor: tint === 'time' ? color.tintTime : color.surface }]}>
       {head}
-      {children}
+      {/* A secondary button on the sand would be the card's own colour and vanish: inside, it takes the raised fill. */}
+      <OnSurface.Provider value>{children}</OnSurface.Provider>
     </View>
   );
 }
