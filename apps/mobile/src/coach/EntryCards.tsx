@@ -62,9 +62,15 @@ export function EntryCard({ draft, session }: { draft: EntryDraft; session?: str
   }
 }
 
-/** Save and Edit while it is a draft; what Save said once it is saved; a failure said above them. */
+/**
+ * A card's title: "… ready to save" while it is a draft, what Save said once it is saved (tour O38: a saved card kept saying it was
+ * ready to save).
+ */
+const titleOf = (state: State, draft: string) => (state.at === 'saved' ? state.said : draft);
+
+/** Save and Edit while it is a draft; nothing once it is saved (its title says so); a failure said above them. */
 function Ways({ state, onSave, onEdit, saveLabel = t('coach.draft.save') }: { state: State; onSave: () => void; onEdit?: () => void; saveLabel?: string }) {
-  if (state.at === 'saved') return <Words words={state.said} />;
+  if (state.at === 'saved') return null;
   const busy = state.at === 'saving';
   const problem = state.at === 'failed' ? <Words words={state.said} /> : null;
   const edit = onEdit === undefined ? null : <Button label={t('coach.draft.edit')} variant="secondary" onPress={onEdit} disabled={busy} />;
@@ -122,7 +128,7 @@ function WeighInCard({ draft }: { draft: WeighInDraft }) {
     router.push('/weigh-in');
   };
   return (
-    <Card id="weighIn" title={t('coach.draft.weighIn.title')}>
+    <Card id="weighIn" title={titleOf(state, t('coach.draft.weighIn.title'))}>
       <Words words={shown} strong />
       <Ways state={state} onSave={() => void save()} onEdit={edit} />
     </Card>
@@ -151,7 +157,7 @@ function CardioCard({ draft }: { draft: CardioDraft }) {
   const edit = () =>
     router.push({ pathname: '/cardio-log', params: { day: draft.day, minutes: String(draft.minutes), ...(draft.cardioKind === undefined ? {} : { kind: draft.cardioKind }) } });
   return (
-    <Card id="cardio" title={t('coach.draft.cardio.title')}>
+    <Card id="cardio" title={titleOf(state, t('coach.draft.cardio.title'))}>
       <Words words={line} strong />
       <Ways state={state} onSave={() => void save()} onEdit={edit} />
     </Card>
@@ -209,7 +215,7 @@ function SetsCard({ exerciseId, draft, session }: { exerciseId: string; draft: P
       <Ways state={state} onSave={() => void save()} onEdit={toWorkout} />
     );
   return (
-    <Card id="sets" title={t('coach.draft.sets.title', { move: t(`exercises.${exerciseId}.name`) })}>
+    <Card id="sets" title={titleOf(state, t('coach.draft.sets.title', { move: t(`exercises.${exerciseId}.name`) }))}>
       {lines.map((line, at) => (
         <Words key={`${at}-${line}`} words={line} strong />
       ))}
@@ -265,7 +271,7 @@ function SwapCard({ draft }: { draft: SwapDraft }) {
   };
   const edit = () => router.push({ pathname: '/swap', params: { day: draft.programDayId, move: draft.exerciseId } });
   return (
-    <Card id="swap" title={t('coach.draft.swap.title')}>
+    <Card id="swap" title={titleOf(state, t('coach.draft.swap.title'))}>
       <Words words={t('coach.draft.swap.line', { from: t(`exercises.${draft.exerciseId}.name`), to: t(`exercises.${draft.to}.name`) })} strong />
       <Ways state={state} onSave={() => void save()} onEdit={edit} />
     </Card>
@@ -295,7 +301,7 @@ function MemoryCard({ draft }: { draft: MemoryDraft }) {
   };
   const words = editing ? <TextField label={t('coach.draft.memory.field')} value={text} onChangeText={setText} multiline /> : <Words words={text} strong />;
   return (
-    <Card id="memory" title={t('coach.draft.memory.title')}>
+    <Card id="memory" title={titleOf(state, t('coach.draft.memory.title'))}>
       {words}
       <Ways state={state} onSave={() => void save()} onEdit={editing ? undefined : () => setEditing(true)} />
     </Card>

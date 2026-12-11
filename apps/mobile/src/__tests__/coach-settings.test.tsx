@@ -74,6 +74,31 @@ const press = async (name: string) => {
   await act(async () => fireEvent.press(screen.getByRole('button', { name })));
 };
 
+// ADR-279 #8: without a subscription there is no AI coach to consent to; the page says what the coach does now and what it adds.
+test('without a subscription: what the coach answers now, what the subscription adds, the plans; no consent, memory or conversation', async () => {
+  mockGet['/v1/subscription'] = ok({ appUserId: '6f1c2a4e-0d9b-4a7e-9c3f-2b8e5d1a7c40', active: false });
+  await show();
+  expect(screen.getByText(t('settings.coach.free.body'))).toBeOnTheScreen();
+  for (const line of ['ask', 'log', 'memory']) expect(screen.getByText(t(`settings.coach.free.${line}`))).toBeOnTheScreen();
+  for (const gone of ['settings.coach.allow', 'settings.coach.clear']) expect(screen.queryByRole('button', { name: t(gone) })).toBeNull();
+  expect(screen.queryByText(t('settings.coach.memory'))).toBeNull();
+  await press(t('coach.free.offer.see'));
+  expect(mockPush).toHaveBeenCalledWith({ pathname: '/paywall', params: { from: 'coach' } });
+});
+
+test('given, the page says so in words, not only by the button (tour O81)', async () => {
+  mockGet['/v1/consents'] = ok(consentList('GRANTED'));
+  await show();
+  expect(screen.getByText(t('settings.coach.allowed'))).toBeOnTheScreen();
+});
+
+test('with a subscription the consent page stays as it is', async () => {
+  mockGet['/v1/subscription'] = ok({ appUserId: '6f1c2a4e-0d9b-4a7e-9c3f-2b8e5d1a7c40', active: true, status: 'ACTIVE' });
+  await show();
+  expect(screen.getByRole('button', { name: t('settings.coach.allow') })).toBeOnTheScreen();
+  expect(screen.queryByText(t('settings.coach.free.body'))).toBeNull();
+});
+
 test('Settings has a chapter for the coach, which opens its page (K-1257)', async () => {
   openSection('coach');
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/settings-section', params: { section: 'coach' } });
@@ -81,7 +106,10 @@ test('Settings has a chapter for the coach, which opens its page (K-1257)', asyn
 
 test('the consent text names the provider the server offers; allowing grants exactly that provider and data, to the text shown', async () => {
   await show();
-  expect(screen.getByText(t('consent.third_party_ai.body', { provider: 'OpenAI' }))).toBeOnTheScreen();
+  // K1 (tour O80): the text is set in paragraphs; together they are the consent text word for word.
+  const body = t('consent.third_party_ai.body', { provider: 'OpenAI' });
+  const shown = screen.getAllByTestId('consent-paragraph').map((node) => node.props.children as string);
+  expect(shown.join(' ')).toBe(body);
   await press(t('settings.coach.allow'));
   expect(mockPUT).toHaveBeenCalledWith('/v1/consents/{kind}', {
     params: { path: { kind: 'THIRD_PARTY_AI' } },

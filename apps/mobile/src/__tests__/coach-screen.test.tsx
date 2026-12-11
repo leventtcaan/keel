@@ -3,7 +3,7 @@
  * server, answered in the app's copy — a topic, the call's rule, that the call stands — with the call's card; the
  * engine's own words marked as such; the plan never changed from here (applying a call is Today's).
  */
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
 
 import CoachScreen from '@/app/coach';
@@ -68,7 +68,7 @@ jest.mock('expo-router', () => ({
   router: { push: (...args: unknown[]) => mockPush(...args), back: () => {} },
   useLocalSearchParams: () => mockParams,
 }));
-const mockServices = { api: { GET: mockGET, POST: mockPOST }, report: () => {} };
+const mockServices = { api: { GET: mockGET, POST: mockPOST }, report: () => {}, units: { current: () => 'METRIC' } };
 jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices }));
 
 beforeAll(() => {
@@ -110,6 +110,9 @@ async function show() {
 /** How many times words are on screen: the week's note says the call first (K-517), so an answer adds one more. */
 const count = (words: string) => screen.queryAllByText(words).length;
 
+/** The buttons' names, the sheet's Close aside (K1, tour O31: the coach sheet has its Close now). */
+const readyNames = () => screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string).filter((name) => name !== t('modal.close'));
+
 async function press(name: string) {
   await act(async () => fireEvent.press(screen.getByRole('button', { name })));
 }
@@ -129,7 +132,7 @@ test('on opening no ready questions; in the box, the questions the day gives (no
   await show();
   expect(screen.queryByRole('button', { name: t('today.chips.why') })).toBeNull();
   await inBox();
-  const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string);
+  const names = readyNames();
   expect(names.slice(0, 3)).toEqual([t('today.chips.why'), t('coach.starter.week'), t('coach.starter.whatif')]);
   for (const gone of ['today.chips.swap', 'coach.meal.chip', 'coach.starter.why']) expect(screen.queryByRole('button', { name: t(gone) })).toBeNull();
   expect(mockGET).toHaveBeenCalledWith('/v1/weigh-ins', { params: { query: { from: '2026-09-29', to: '2026-09-29' } } });
@@ -146,7 +149,7 @@ describe('no model on the server (K-1282): no box to write in', () => {
     expect(screen.queryByLabelText(t('coach.input'))).toBeNull();
     expect(screen.queryByLabelText(t('coach.meal.input'))).toBeNull();
     expect(screen.queryByRole('button', { name: t('coach.send') })).toBeNull();
-    const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string);
+    const names = readyNames();
     expect(names.slice(0, 3)).toEqual([t('today.chips.why'), t('today.chips.weighIn'), t('today.chips.start')]);
     for (const gone of ['today.chips.swap', 'coach.meal.chip', 'coach.starter.why', 'coach.starter.week']) expect(screen.queryByRole('button', { name: t(gone) })).toBeNull();
     expect(mockGET).toHaveBeenCalledWith('/v1/weigh-ins', { params: { query: { from: '2026-09-29', to: '2026-09-29' } } });
@@ -307,7 +310,7 @@ test('without the AI consent: one line and the way to Settings', async () => {
   await send('Why?');
   expect(screen.getByText(t('coach.consent'))).toBeOnTheScreen();
   await press(t('today.consent.open'));
-  expect(mockPush).toHaveBeenCalledWith('/settings');
+  expect(mockPush).toHaveBeenCalledWith({ pathname: '/settings-detail', params: { part: 'coach' } }); // K1 (tour O34): the coach's own Settings page
 });
 
 test('without a subscription (K-703): one line and the way to the plans — never opened by itself', async () => {
@@ -317,7 +320,7 @@ test('without a subscription (K-703): one line and the way to the plans — neve
   expect(screen.getByText(t('coach.subscription'))).toBeOnTheScreen();
   expect(mockPush).not.toHaveBeenCalled();
   await press(t('subscription.seePlans'));
-  expect(mockPush).toHaveBeenCalledWith('/paywall');
+  expect(mockPush).toHaveBeenCalledWith({ pathname: '/paywall', params: { from: 'coach' } }); // K1 (ADR-279 #9): the plans know it was the coach
 });
 
 test('no answer: says so, and the same message is sent again on retry', async () => {
@@ -469,7 +472,7 @@ describe('a meal in words (K-504 draft)', () => {
     expect(screen.getByText(t('coach.mealSubscription'))).toBeOnTheScreen();
     expect(screen.queryByText(t('coach.subscription'))).toBeNull();
     await press(t('subscription.seePlans'));
-    expect(mockPush).toHaveBeenCalledWith('/paywall');
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/paywall', params: { from: 'coach' } }); // K1 (ADR-279 #9): the plans know it was the coach
   });
 
   // K1 (27 Nov): one meal per opening (the link), so the two cases are two tests.
@@ -614,7 +617,7 @@ test('a chip\'s words are the app\'s, not the user\'s: nothing to remember', asy
 test('with the model on and paid for: why this call, this week, what if', async () => {
   await show();
   await inBox();
-  const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string);
+  const names = readyNames();
   expect(names.slice(0, 3)).toEqual([t('today.chips.why'), t('coach.starter.week'), t('coach.starter.whatif')]);
   expect(screen.queryByRole('button', { name: t('coach.starter.why') })).toBeNull();
 });
@@ -624,8 +627,7 @@ describe("the model's questions only with the model on and paid for", () => {
   const NO_PROVIDER = refused(404, 'NOT_FOUND');
   test.each([
     ['the server has no provider (its AI offer is 404)', { '/v1/consents/ai-offer': NO_PROVIDER }],
-    ['the subscription is not active', { '/v1/subscription': ok({ ...PAID, active: false, status: 'EXPIRED' }) }],
-    ['the account never subscribed', { '/v1/subscription': ok({ appUserId: PAID.appUserId, active: false }) }],
+    // K1 (ADR-279): without a subscription the coach is the rule-based one, tested below ("without a subscription …").
     ['the subscription could not be read', { '/v1/subscription': 'offline' as const }],
     ['the AI offer could not be read', { '/v1/consents/ai-offer': 'offline' as const }],
   ])('not offered when %s; "Why this call?" stays', async (_, answers) => {
@@ -647,7 +649,7 @@ describe("the model's questions only with the model on and paid for", () => {
       await inBox();
       expect(screen.queryByRole('button', { name: t('today.chips.why') })).toBeNull();
       await act(async () => answer(ok(PAID)));
-      const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string);
+      const names = readyNames();
       expect(names.slice(0, 3)).toEqual([t('today.chips.why'), t('coach.starter.week'), t('coach.starter.whatif')]);
     } finally {
       mockGET.mockImplementation(real);
@@ -688,7 +690,7 @@ test('without a subscription the free questions end at the paywall: a note and t
   await send('Why?');
   expect(screen.getByText(t('coach.subscription'))).toBeOnTheScreen();
   await press(t('subscription.seePlans'));
-  expect(mockPush).toHaveBeenCalledWith('/paywall');
+  expect(mockPush).toHaveBeenCalledWith({ pathname: '/paywall', params: { from: 'coach' } }); // K1 (ADR-279 #9): the plans know it was the coach
 });
 
 // ADR-092 Ek 2 #1: This week's line looks like the coach's box, so the coach it opens is ready to be written in; opened any other way
@@ -722,4 +724,94 @@ test('dictation is the keyboard\'s own microphone: the box tells VoiceOver so, t
   expect(box.props.accessibilityHint).toBe(t('coach.dictate'));
   expect(box.props.multiline).toBe(true);
   expect(box.props.secureTextEntry).toBeFalsy();
+});
+
+// ADR-279 (Levent, 11 Dec): without a subscription the coach is rule-based. It answers from the data, on the server, never the model.
+describe('without a subscription: the rule-based coach', () => {
+  const FREE: Schemas['Subscription'] = { appUserId: PAID.appUserId, active: false };
+  const chipNames = ['WHY_CALL', 'THIS_WEEK', 'PROTEIN', 'STEPS', 'TRAINING', 'WEIGHT', 'FOOD_LOGGING', 'WHAT_IF'].map((topic) =>
+    t(`coach.free.chip.${topic.toLowerCase()}`),
+  );
+
+  test.each([
+    ['the server has a model', ok(OFFER)],
+    ['the server has none', refused(404, 'NOT_FOUND')],
+  ])('%s: the box, and the topics in sight from the start, aside while words are written', async (_, offer) => {
+    mockAnswers = { ...mockAnswers, '/v1/subscription': ok(FREE), '/v1/consents/ai-offer': offer };
+    await show();
+    expect(screen.getByLabelText(t('coach.input'))).toBeOnTheScreen();
+    expect(readyNames().slice(0, chipNames.length)).toEqual(chipNames);
+    await act(async () => fireEvent.changeText(screen.getByLabelText(t('coach.input')), 'Why'));
+    expect(screen.queryByRole('button', { name: chipNames[2] })).toBeNull();
+  });
+
+  test("a topic is sent with its own name, and its answer is the app's sentences with the server's numbers, a weight in the person's unit", async () => {
+    mockAnswers = { ...mockAnswers, '/v1/subscription': ok(FREE) };
+    mockSent = ok({
+      mode: 'DETERMINISTIC',
+      copyKey: 'coach.free.weight.trend',
+      free: {
+        topic: 'WEIGHT',
+        lines: [
+          { key: 'coach.free.weight.trend', weights: { kg: 82.4 } },
+          { key: 'coach.free.week.weighIns', numbers: { done: 4, planned: 7 } },
+          { key: 'coach.free.not.a.key' },
+        ],
+      },
+    });
+    await show();
+    await press(t('coach.free.chip.weight'));
+    expect(mockPOST).toHaveBeenCalledWith('/v1/coach/messages', { body: { text: t('coach.free.chip.weight'), topic: 'WEIGHT' } });
+    expect(screen.getByText(t('coach.free.weight.trend', { kg: t('units.kg', { value: '82.4' }) }))).toBeOnTheScreen();
+    expect(screen.getByText(t('coach.free.week.weighIns', { done: 4, planned: 7 }))).toBeOnTheScreen();
+    expect(screen.queryByText(/not\.a\.key/)).toBeNull();
+    // Nothing to remember without the model, and the engine's mark is not put on every ready answer.
+    expect(screen.queryByRole('button', { name: t('coach.remember') })).toBeNull();
+    expect(screen.queryByText(t('coach.standard'))).toBeNull();
+  });
+
+  test("where the rule-based coach stops, the server's card says what the subscription adds; its plans open only on a tap, as the coach's", async () => {
+    mockAnswers = { ...mockAnswers, '/v1/subscription': ok(FREE) };
+    mockSent = ok({ mode: 'DETERMINISTIC', copyKey: 'coach.free.log', free: { topic: 'LOG', lines: [{ key: 'coach.free.log' }], offer: { reason: 'LOG' } } });
+    await show();
+    await send('had 2 eggs');
+    expect(screen.getByText(t('coach.free.log'))).toBeOnTheScreen();
+    expect(screen.getByText(t('coach.free.offer.log.title'))).toBeOnTheScreen();
+    expect(screen.getByText(t('coach.free.offer.log.body'))).toBeOnTheScreen();
+    expect(mockPush).not.toHaveBeenCalled();
+    await press(t('coach.free.offer.see'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/paywall', params: { from: 'coach' } });
+    expect(screen.queryByRole('button', { name: t('coach.remember') })).toBeNull();
+  });
+
+  test('an answer without a card shows none', async () => {
+    mockAnswers = { ...mockAnswers, '/v1/subscription': ok(FREE) };
+    mockSent = ok({ mode: 'DETERMINISTIC', copyKey: 'coach.free.protein.target', free: { topic: 'PROTEIN', lines: [{ key: 'coach.free.protein.target', numbers: { grams: 150 } }] } });
+    await show();
+    await press(t('coach.free.chip.protein'));
+    expect(screen.getByText(t('coach.free.protein.target', { grams: 150 }))).toBeOnTheScreen();
+    expect(screen.queryByTestId('coach-offer')).toBeNull();
+  });
+});
+
+test("a doctor's matter leads on to saying life got in the way, and the question is nothing to remember (tour O36, O37)", async () => {
+  mockSent = ok({ mode: 'MODEL', topic: 'HEALTH', call: CALL });
+  await show();
+  await send('My knee hurts');
+  expect(screen.getByText(t('coach.topic.health'))).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: t('coach.remember') })).toBeNull();
+  await press(t('today.state.declare'));
+  expect(mockPush).toHaveBeenCalledWith('/state');
+});
+
+test('words said before are not offered to remember again (tour O43)', async () => {
+  mockAnswers = { ...mockAnswers, '/v1/coach/history': ok({ messages: [{ id: 'h1', role: 'USER', text: 'I train early', createdAt: '2026-09-28T08:00:00Z' }] }) };
+  await show();
+  expect(screen.getByText('I train early')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: t('coach.remember') })).toBeNull();
+});
+
+test('the sheet has its Close (tour O31)', async () => {
+  await show();
+  expect(within(screen.getByTestId('coach-head')).getByRole('button', { name: t('modal.close') })).toBeOnTheScreen();
 });
