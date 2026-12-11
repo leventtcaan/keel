@@ -93,11 +93,20 @@ async function show() {
   );
   await act(async () => {});
 }
+// K1 (K-1514): the moves are folded rows and the add form is closed until "Add a set" is pressed. The old tests saw every set and
+// the whole form at once; these two helpers do what the person now does first, and the expectations after them are the old ones.
+async function unfoldAll() {
+  for (const toggle of screen.getAllByTestId(/^move-.*-toggle$/)) await act(async () => fireEvent.press(toggle));
+}
+async function openAdd() {
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: t('sessionEdit.add') })));
+}
 const benchName = t('exercises.bench_press.name');
 const squatName = t('exercises.bulgarian_split_squat.name');
 
 test("the session's sets by move, each with a way to delete it", async () => {
   await show();
+  await unfoldAll();
   expect(mockGET).toHaveBeenCalledWith('/v1/workouts/{id}', { params: { path: { id: 'w1' } } });
   // Each move's name heads its sets (and names its chip in the add form).
   expect(screen.getAllByText(benchName).length).toBeGreaterThan(0);
@@ -107,6 +116,7 @@ test("the session's sets by move, each with a way to delete it", async () => {
 
 test('deleting asks once more, then deletes on the server, forgets the phone copy, and reads the session again', async () => {
   await show();
+  await unfoldAll();
   const deletes = screen.getAllByRole('button', { name: /^Delete / });
   await act(async () => fireEvent.press(deletes[1]));
   expect(mockDELETE).not.toHaveBeenCalled();
@@ -122,6 +132,7 @@ test('a delete not done says a connection is needed, and nothing is forgotten', 
     throw new TypeError('Network request failed');
   };
   await show();
+  await unfoldAll();
   await act(async () => fireEvent.press(screen.getAllByRole('button', { name: /^Delete / })[1]));
   await act(async () => fireEvent.press(screen.getByRole('button', { name: t('sessionEdit.confirmDelete') })));
   expect(screen.getByText(t('sessionEdit.needsConnection'))).toBeOnTheScreen();
@@ -131,6 +142,7 @@ test('a delete not done says a connection is needed, and nothing is forgotten', 
 test('a delete the server refuses (500) is not done either; one already gone (404) counts as done', async () => {
   mockDelete = async () => refused(500, 'INTERNAL');
   await show();
+  await unfoldAll();
   await act(async () => fireEvent.press(screen.getAllByRole('button', { name: /^Delete / })[1]));
   await act(async () => fireEvent.press(screen.getByRole('button', { name: t('sessionEdit.confirmDelete') })));
   expect(screen.getByText(t('sessionEdit.needsConnection'))).toBeOnTheScreen();
@@ -143,6 +155,7 @@ test('a delete the server refuses (500) is not done either; one already gone (40
 
 test('a forgotten set is added to one of the moves, on the server, and the session read again', async () => {
   await show();
+  await openAdd();
   await act(async () => fireEvent.changeText(screen.getByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') })), '82.5'));
   await act(async () => fireEvent.changeText(screen.getByLabelText(t('workout.repsLabel')), '6'));
   await act(async () => fireEvent.press(screen.getByRole('button', { name: '2+' })));
@@ -157,18 +170,45 @@ test('a forgotten set is added to one of the moves, on the server, and the sessi
 
 test("the add form starts from the move's last work set of the session (simulator: empty fields did not show)", async () => {
   await show();
+  await openAdd();
   expect(screen.getByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') })).props.value).toBe(loadText(80, 'METRIC'));
   expect(screen.getByLabelText(t('workout.repsLabel')).props.value).toBe('8');
-  expect(screen.getByRole('button', { name: '1' })).toBeSelected();
+  // K1 (K-1514): was "the reps-left choice starts on the last set's 1" (tour O47: the form preselected one). It starts with nothing
+  // selected, as live logging does.
+  for (const name of ['0', '1', '2+']) expect(screen.getByRole('button', { name })).not.toBeSelected();
+});
+
+test('a set added with no reps-left choice is sent without one, as the live workout logs it', async () => {
+  await show();
+  await openAdd();
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: t('workout.log', { number: 2 }) })));
+  const body = (mockPOST.mock.calls[0]?.[1] as { body: Record<string, unknown> }).body;
+  expect(body).not.toHaveProperty('rir');
+  expect(body).toMatchObject({ exerciseId: 'bench_press', loadKg: 80, reps: 8 });
+});
+
+test('moves are folded rows; the add form is closed until Add a set, and opens on the move unfolded last', async () => {
+  await show();
+  expect(screen.getByTestId('move-bench_press-toggle').props.accessibilityState).toMatchObject({ expanded: false });
+  expect(screen.queryAllByRole('button', { name: /^Delete / })).toHaveLength(0);
+  expect(screen.queryByLabelText(t('workout.repsLabel'))).toBeNull();
+  await act(async () => fireEvent.press(screen.getByTestId('move-bulgarian_split_squat-toggle')));
+  expect(screen.getAllByRole('button', { name: /^Delete / })).toHaveLength(1);
+  await openAdd();
+  expect(screen.getByRole('button', { name: squatName, selected: true })).toBeOnTheScreen();
+  // One-sided, so it logs a side at a time.
+  expect(screen.getByRole('button', { name: t('workout.logSide', { number: 1, side: t('workout.sideName.LEFT') }) })).toBeOnTheScreen();
 });
 
 test('a work set reads as in the history, with its RIR', async () => {
   await show();
+  await unfoldAll();
   expect(screen.getByText(t('summary.setLeft.one', { set: '80 kg × 8', count: 1 }))).toBeOnTheScreen();
 });
 
 test('a one-sided move is added a side at a time', async () => {
   await show();
+  await openAdd();
   await act(async () => fireEvent.press(screen.getByRole('button', { name: squatName })));
   await act(async () => fireEvent.press(screen.getByRole('button', { name: t('workout.sideName.RIGHT') })));
   await act(async () => fireEvent.changeText(screen.getByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') })), '20'));
@@ -184,6 +224,7 @@ test('a one-sided move is added a side at a time', async () => {
 
 test('a set the server would not take is not sent', async () => {
   await show();
+  await openAdd();
   await act(async () => fireEvent.changeText(screen.getByLabelText(t('workout.repsLabel')), '0'));
   await act(async () => fireEvent.press(screen.getByRole('button', { name: t('workout.log', { number: 2 }) })));
   expect(mockPOST).not.toHaveBeenCalled();
@@ -195,6 +236,7 @@ test('an add not done says a connection is needed', async () => {
     throw new TypeError('Network request failed');
   };
   await show();
+  await openAdd();
   await act(async () => fireEvent.changeText(screen.getByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') })), '80'));
   await act(async () => fireEvent.changeText(screen.getByLabelText(t('workout.repsLabel')), '8'));
   await act(async () => fireEvent.press(screen.getByRole('button', { name: t('workout.log', { number: 2 }) })));
@@ -230,6 +272,7 @@ describe('review', () => {
       throw new TypeError('Network request failed');
     };
     await show();
+  await openAdd();
     await act(async () => fireEvent.press(screen.getByRole('button', { name: t('workout.log', { number: 2 }) })));
     mockPost = async () => ok({}, 201);
     await act(async () => fireEvent.press(screen.getByRole('button', { name: t('workout.log', { number: 2 }) })));
@@ -239,6 +282,7 @@ describe('review', () => {
 
   test('asked to delete, the spot the delete was in keeps it: a second tap there does not delete', async () => {
     await show();
+  await unfoldAll();
     await act(async () => fireEvent.press(screen.getAllByRole('button', { name: /^Delete / })[1]));
     await act(async () => fireEvent.press(screen.getByRole('button', { name: t('sessionEdit.keep') })));
     expect(mockDELETE).not.toHaveBeenCalled();
@@ -249,6 +293,7 @@ describe('review', () => {
     mockUnits = 'IMPERIAL';
     mockWorkout = async () => ok({ ...WORKOUT, sets: [set('s1', 'bench_press', 'WORKING', 62.5, 8)] });
     await show();
+  await openAdd();
     await act(async () => fireEvent.press(screen.getByRole('button', { name: t('workout.log', { number: 2 }) })));
     expect(mockPOST).toHaveBeenCalledWith('/v1/workouts/{id}/sets', expect.objectContaining({ body: expect.objectContaining({ loadKg: 62.5 }) }));
   });
@@ -277,6 +322,7 @@ test("the user's own move is in the session by the name they gave, its sets ther
   mockOwn = [{ id: 'custom:1', nameKey: '', name: 'Landmine press', kind: 'COMPOUND', muscles: [], alternatives: [], load: 'EXTERNAL', equipment: 'BARBELL', unilateral: false, setupFields: [] }];
   mockWorkout = async () => ok({ ...WORKOUT, sets: [...WORKOUT.sets, set('s3', 'custom:1', 'WORKING', 30, 10)] });
   await show();
+  await unfoldAll();
   expect(screen.getAllByText('Landmine press').length).toBeGreaterThan(0);
   expect(screen.queryByText('custom:1')).toBeNull();
   expect(screen.getAllByRole('button', { name: /^Delete / })).toHaveLength(4);
@@ -286,6 +332,7 @@ test('a forgotten set is added to the user\'s own move under its id', async () =
   mockOwn = [{ id: 'custom:1', nameKey: '', name: 'Landmine press', kind: 'COMPOUND', muscles: [], alternatives: [], load: 'EXTERNAL', equipment: 'BARBELL', unilateral: false, setupFields: [] }];
   mockWorkout = async () => ok({ ...WORKOUT, sets: [...WORKOUT.sets, set('s3', 'custom:1', 'WORKING', 30, 10)] });
   await show();
+  await openAdd();
   await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Landmine press' })));
   await act(async () => fireEvent.press(screen.getByRole('button', { name: t('workout.log', { number: 2 }) })));
   expect(mockPOST).toHaveBeenCalledWith('/v1/workouts/{id}/sets', {
@@ -298,6 +345,7 @@ test('a superset in the session: each move says its partner', async () => {
   mockWorkout = async () =>
     ok({ ...WORKOUT, sets: WORKOUT.sets.map((s) => (s.setType === 'WORKING' ? { ...s, supersetId: 'g1' } : s)) });
   await show();
+  await unfoldAll();
   expect(screen.getByText(t('superset.with', { names: squatName }))).toBeOnTheScreen();
   expect(screen.getByText(t('superset.with', { names: benchName }))).toBeOnTheScreen();
 });
@@ -308,6 +356,7 @@ describe('a past session, in pounds and in the app\'s own controls (final pass 3
     mockUnits = 'IMPERIAL';
     mockWorkout = async () => ok({ ...WORKOUT, sets: [set('s1', 'bench_press', 'WORKING', 90, 8)] });
     await show();
+  await openAdd();
     const field = screen.getByLabelText(t('workout.loadLabel', { unit: t('units.lbUnit') }));
     expect(field.props.value).toBe('200');
     expect(field.props.value).toBe(loadText(90, 'IMPERIAL'));
@@ -317,6 +366,7 @@ describe('a past session, in pounds and in the app\'s own controls (final pass 3
     mockUnits = 'IMPERIAL';
     mockWorkout = async () => ok({ ...WORKOUT, sets: [set('s1', 'bench_press', 'WORKING', 90, 8)] });
     await show();
+  await openAdd();
     await act(async () => fireEvent.press(screen.getByRole('button', { name: t('workout.log', { number: 2 }) })));
     expect(mockPOST).toHaveBeenCalledWith('/v1/workouts/{id}/sets', expect.objectContaining({ body: expect.objectContaining({ loadKg: 90 }) }));
   });
@@ -325,6 +375,7 @@ describe('a past session, in pounds and in the app\'s own controls (final pass 3
 
   test('Delete is a destructive text button; asked, "Yes, delete it" and "Keep it" are text buttons of one height, side by side', async () => {
     await show();
+  await unfoldAll();
     const first = screen.getAllByRole('button', { name: /^Delete / })[0];
     expect(words(first).color).toBe(palettes.light.warn);
     await act(async () => fireEvent.press(first));

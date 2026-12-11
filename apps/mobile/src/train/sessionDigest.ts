@@ -21,21 +21,14 @@ export type MoveDigest = {
 
 export type SessionDigest = { minutes: number; workSets: number; moves: MoveDigest[] };
 
-/**
- * A finished session in three numbers and one line per move (K-1513, K-1514): the active minutes the record has, the work
- * sets (warm-ups not counted) and the moves; each move with its work-set count and its best set (the heaviest, ties to the
- * most reps). Counting only; no new math beyond it.
- */
-export function sessionDigest(
-  session: { minutes: number; moves: readonly string[]; sets: readonly Schemas['NewSet'][] },
-  known: ReadonlyMap<string, Move>,
-  units: UnitSystem,
-): SessionDigest {
-  const work = session.sets.filter((s) => s.setType !== 'WARM_UP');
-  const moves = session.moves.map((id): MoveDigest => {
+type Sets = readonly Pick<Schemas['NewSet'], 'exerciseId' | 'setType' | 'loadKg' | 'reps'>[];
+
+/** One digest per move, in the order given: its work-set count and its best set (the heaviest, ties to the most reps). */
+export function moveDigests(session: { moves: readonly string[]; sets: Sets }, known: ReadonlyMap<string, Move>, units: UnitSystem): MoveDigest[] {
+  return session.moves.map((id): MoveDigest => {
     const all = session.sets.filter((s) => s.exerciseId === id);
-    const mine = work.filter((s) => s.exerciseId === id);
-    const best = mine.reduce<Schemas['NewSet'] | null>((top, s) => (top === null || s.loadKg > top.loadKg || (s.loadKg === top.loadKg && s.reps > top.reps) ? s : top), null);
+    const mine = all.filter((s) => s.setType !== 'WARM_UP');
+    const best = mine.reduce<Sets[number] | null>((top, s) => (top === null || s.loadKg > top.loadKg || (s.loadKg === top.loadKg && s.reps > top.reps) ? s : top), null);
     return {
       id,
       name: exerciseName(id, known),
@@ -43,5 +36,16 @@ export function sessionDigest(
       best: best === null ? null : setText(best, known.get(id) ?? PLAIN, units),
     };
   });
-  return { minutes: session.minutes, workSets: work.length, moves };
+}
+
+/**
+ * A finished session in three numbers and one line per move (K-1513, K-1514): the active minutes the record has, the work
+ * sets (warm-ups not counted) and the moves. Counting only; no new math beyond it.
+ */
+export function sessionDigest(session: { minutes: number; moves: readonly string[]; sets: Sets }, known: ReadonlyMap<string, Move>, units: UnitSystem): SessionDigest {
+  return {
+    minutes: session.minutes,
+    workSets: session.sets.filter((s) => s.setType !== 'WARM_UP').length,
+    moves: moveDigests(session, known, units),
+  };
 }
