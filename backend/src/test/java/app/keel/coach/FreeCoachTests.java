@@ -55,7 +55,8 @@ class FreeCoachTests {
     private final TrainingReads training = mock(TrainingReads.class);
     private final Quota quota = mock(Quota.class);
     private final ConsentGate consent = mock(ConsentGate.class);
-    private final FreeCoach coach = new FreeCoach(calls, food, weight, training, quota, consent, new CoachLimits(new BigDecimal("20"), new BigDecimal("0.01")));
+    private final FreeCoach coach = new FreeCoach(calls, food, weight, training, quota, consent, new CoachLimits(new BigDecimal("20"), new BigDecimal("0.01")),
+            java.time.Clock.fixed(java.time.Instant.parse("2026-12-10T09:00:00Z"), java.time.ZoneOffset.UTC));
 
     @BeforeEach
     void anOrdinaryDay() {
@@ -64,6 +65,8 @@ class FreeCoachTests {
         when(calls.heldWeek(any())).thenReturn(Optional.empty());
         when(calls.week(any())).thenReturn(WEEK);
         when(training.strength(any())).thenReturn(new TrainingReads.Strength(0, 0));
+        when(calls.proteinPerDay(any())).thenReturn(Optional.of(150));
+        when(weight.ready(any())).thenReturn(true);
     }
 
     private FreeAnswer chip(FreeTopic topic) {
@@ -90,7 +93,7 @@ class FreeCoachTests {
         when(calls.call(any(), any())).thenReturn(Optional.of(safety));
 
         assertThat(keys(chip(FreeTopic.WHY_CALL))).containsExactly(Explanation.CALL_WORDS);
-        assertThat(keys(chip(FreeTopic.PUSHBACK))).containsExactly(Explanation.CALL_WORDS);
+        assertThat(keys(coach.answer(ME, "Lower my calories", Optional.empty(), Optional.empty()))).containsExactly(Explanation.CALL_WORDS);
     }
 
     @Test
@@ -130,8 +133,42 @@ class FreeCoachTests {
 
         when(food.today(any())).thenReturn(Optional.of(new FoodDay.Today(2200, 900, 1300, 150, 160, -10)));
         assertThat(keys(chip(FreeTopic.PROTEIN))).contains("coach.free.protein.reached");
-        when(food.today(any())).thenReturn(Optional.empty());
+        when(calls.proteinPerDay(any())).thenReturn(Optional.empty());
         assertThat(keys(chip(FreeTopic.PROTEIN))).startsWith("coach.free.protein.none");
+    }
+
+    @Test
+    void theProteinTargetIsTheDailyTargetsPagesEvenWithoutAFoodBudget() {
+        // A plan begun without a calorie target has no food budget, but its protein target is there (ADR-110): said, today's part not.
+        when(food.today(any())).thenReturn(Optional.empty());
+
+        assertThat(keys(chip(FreeTopic.PROTEIN))).containsExactly("coach.free.protein.target", "coach.free.week.protein");
+    }
+
+    @Test
+    void aCallAskedAboutThatIsNotThereIsNotFoundAndOnlyAChipsTopicSkipsTheReading() {
+        when(calls.call(any(), any())).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> coach.answer(ME, "Why?", Optional.of(FreeTopic.WHY_CALL), Optional.of(UUID.randomUUID())))
+                .isInstanceOf(ApiException.class).satisfies(e -> assertThat(((ApiException) e).code()).isEqualTo(ErrorCode.NOT_FOUND));
+        assertThat(coach.answer(ME, "My knee hurts, should I take painkillers?", Optional.of(FreeTopic.LOG), Optional.empty()).topic())
+                .isEqualTo(FreeTopic.HEALTH);
+    }
+
+    @Test
+    void aNextCallDayAlreadyPastIsNotSaid() {
+        CallFacts open = new CallFacts(CUT.id(), CUT.madeOn(), CUT.action(), CUT.reasons(), "MEDIUM", CUT.nextReview(), LocalDate.of(2026, 12, 7),
+                CUT.copyKey(), true, Map.of());
+        when(calls.call(any(), any())).thenReturn(Optional.of(open));
+
+        assertThat(keys(chip(FreeTopic.THIS_WEEK))).doesNotContain("coach.free.week.next");
+    }
+
+    @Test
+    void beforeTheTrendIsReadyThereIsNoTrendWeight() {
+        when(weight.ready(any())).thenReturn(false);
+        when(weight.now(any())).thenReturn(Optional.of(new WeeklyWeight.Trend(new BigDecimal("82.4"), null)));
+
+        assertThat(keys(chip(FreeTopic.WEIGHT))).startsWith("coach.free.weight.none");
     }
 
     @Test
@@ -167,7 +204,7 @@ class FreeCoachTests {
         when(food.today(any())).thenThrow(new ApiException(ErrorCode.CONFLICT));
 
         assertThat(keys(chip(FreeTopic.TRAINING))).containsExactly("coach.free.training.none", "coach.free.week.training", FreeCoach.DOUBLE_PROGRESSION);
-        assertThat(keys(chip(FreeTopic.PROTEIN))).startsWith("coach.free.protein.none");
+        assertThat(keys(chip(FreeTopic.PROTEIN))).containsExactly("coach.free.protein.target", "coach.free.week.protein");
     }
 
     @Test

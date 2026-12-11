@@ -111,7 +111,9 @@ class Explanation {
      */
     Optional<Answer> answer(AccountId account, String question, Optional<UUID> decisionId) {
         Optional<Answer> answered = compute(account, question, decisionId);
-        answered.filter(answer -> answer.call() != null).filter(answer -> model.mayAsk(account, Purpose.EXPLAIN)).ifPresent(answer -> remember(account, question, answer));
+        // ADR-279 #1: nothing of an account without a subscription is kept, its engine's words included (a phone before the rule-based coach).
+        answered.filter(answer -> answer.call() != null).filter(answer -> entitlements.active(account, clock.instant()))
+                .filter(answer -> model.mayAsk(account, Purpose.EXPLAIN)).ifPresent(answer -> remember(account, question, answer));
         return answered;
     }
 

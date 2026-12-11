@@ -244,6 +244,19 @@ class EntitlementGuardTests {
         assertThat(jdbc.sql("select count(*) from coach.message where account_id = :a").param("a", account.value()).query(Integer.class).single()).isZero();
     }
 
+    @Test
+    void aPhoneBeforeTheRuleBasedCoachStillGetsTheEnginesWordsButNothingIsKeptWithoutASubscription() throws Exception {
+        // ADR-279 #1 (review of K-1505): a health word gets the engine's safe sentence before the subscription is looked at; with the AI
+        // consent given it was kept in the conversation, and nothing of an account without a subscription is.
+        AccountId account = withACall();
+
+        MvcTestResult answer = send(account, "/v1/coach/messages", Map.of("text", "My knee hurts, should I take painkillers?"));
+
+        assertThat(answer).hasStatusOk();
+        assertThat(jdbc.sql("select count(*) from coach.message where account_id = :a").param("a", account.value()).query(Integer.class).single()).isZero();
+        assertThat(fake.requests()).isEmpty();
+    }
+
     /** From a phone that shows the rule-based coach (ADR-279 #7). */
     private MvcTestResult askFree(AccountId account, String text) {
         return mvc.post().uri("/v1/coach/messages").header("Authorization", TestSessions.bearer(context, account))

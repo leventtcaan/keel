@@ -4796,7 +4796,7 @@
       },
       "steps": {
         "goal": "Your step goal is {steps} steps a day.",
-        "noCounts": "No step counts this week yet. They come from Apple Health or your iPhone's step counter.",
+        "noCounts": "No day this week has been counted against your step goal yet: a day counts once it has a step count and is over.",
         "none": "Your step goal comes with your plan."
       },
       "training": {

@@ -5040,7 +5040,7 @@
       },
       "steps": {
         "goal": "Adım hedefin günde {steps} adım.",
-        "noCounts": "Bu hafta henüz adım sayısı yok. Apple Health'ten ya da iPhone'unun adım sayarından gelir.",
+        "noCounts": "Bu hafta adım hedefine göre sayılan gün henüz yok: bir gün, adım sayısı gelip bittiğinde sayılır.",
         "none": "Adım hedefin planınla gelir."
       },
       "training": {

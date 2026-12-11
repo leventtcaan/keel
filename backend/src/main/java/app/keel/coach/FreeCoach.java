@@ -12,6 +12,7 @@ import app.keel.shared.ErrorCode;
 import app.keel.subscription.Quota;
 import app.keel.training.TrainingReads;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -47,9 +48,12 @@ class FreeCoach {
     private final Quota quota;
     private final ConsentGate consent;
     private final CoachLimits limits;
+    private final Clock clock;
     private final FreeTopics topics = FreeTopics.fromClasspath();
 
-    FreeCoach(CallReader calls, FoodDay food, WeeklyWeight weight, TrainingReads training, Quota quota, ConsentGate consent, CoachLimits limits) {
+    FreeCoach(CallReader calls, FoodDay food, WeeklyWeight weight, TrainingReads training, Quota quota, ConsentGate consent, CoachLimits limits,
+            Clock clock) {
+        this.clock = clock;
         this.calls = calls;
         this.food = food;
         this.weight = weight;
@@ -63,7 +67,8 @@ class FreeCoach {
     FreeAnswer answer(AccountId account, String text, Optional<FreeTopic> chosen, Optional<UUID> decisionId) {
         // Every reading here is health data (the calls, the food, the weight), as on their own screens.
         consent.require(account, ConsentKind.HEALTH_DATA);
-        FreeTopic topic = chosen.orElseGet(() -> topics.of(text));
+        // Only a ready question's topic skips the reading: an entry, a push, a doctor's matter are read from the words (a health word wins).
+        FreeTopic topic = chosen.filter(FreeTopic::chip).orElseGet(() -> topics.of(text));
         // A doctor's matter first, and always (U6): not counted, no card.
         if (topic == FreeTopic.HEALTH) {
             return new FreeAnswer(topic, List.of(FreeAnswer.Line.of(HEALTH_WORDS)), null, null);
@@ -102,7 +107,7 @@ class FreeCoach {
     }
 
     private FreeAnswer why(AccountId account, Optional<UUID> decisionId, Facts facts) {
-        Optional<CallFacts> found = calls.call(account, decisionId);
+        Optional<CallFacts> found = found(account, decisionId);
         if (found.isEmpty()) {
             return withoutACall(account, FreeTopic.WHY_CALL);
         }
@@ -120,7 +125,7 @@ class FreeCoach {
 
     private FreeAnswer pushback(AccountId account, Optional<UUID> decisionId) {
         // U2: the call stands, and what changes it is data. Said once, without the call's card again (tour O35).
-        Optional<CallFacts> found = calls.call(account, decisionId);
+        Optional<CallFacts> found = found(account, decisionId);
         if (found.isEmpty()) {
             return withoutACall(account, FreeTopic.PUSHBACK);
         }
@@ -129,6 +134,15 @@ class FreeCoach {
             lines.add(stands(found.get()));
         }
         return new FreeAnswer(FreeTopic.PUSHBACK, lines, null, null);
+    }
+
+    /** The call asked about, or the latest; a call named that is not there (another's, a made-up id) is not found, as for the model (404). */
+    private Optional<CallFacts> found(AccountId account, Optional<UUID> decisionId) {
+        Optional<CallFacts> found = calls.call(account, decisionId);
+        if (found.isEmpty() && decisionId.isPresent()) {
+            throw new ApiException(ErrorCode.NOT_FOUND);
+        }
+        return found;
     }
 
     /** No call to tell: one held back for the subscription is ready (ADR-091 Ek 1), else there is none yet. */
@@ -149,7 +163,9 @@ class FreeCoach {
         }
         // Then the day the next call reads it; or, when this week's call is held for the subscription, that it is ready (ADR-091 Ek 1).
         Optional<CallFacts> call = calls.call(account, Optional.empty()).filter(CallFacts::tellable);
-        call.map(CallFacts::nextCallOn).ifPresent(day -> lines.add(FreeAnswer.Line.on("coach.free.week.next", day)));
+        // A day already past (the check-in is open, no new call yet) is not "the next call": not said.
+        call.map(CallFacts::nextCallOn).filter(day -> !day.isBefore(LocalDate.now(clock)))
+                .ifPresent(day -> lines.add(FreeAnswer.Line.on("coach.free.week.next", day)));
         Optional<LocalDate> held = call.isEmpty() ? calls.heldWeek(account) : Optional.empty();
         held.ifPresent(heldWeek -> lines.add(FreeAnswer.Line.on("lockedCall.line", heldWeek)));
         return new FreeAnswer(FreeTopic.THIS_WEEK, lines, held.isPresent() ? FreeAnswer.Offer.HELD_CALL : null, null);
@@ -157,12 +173,17 @@ class FreeCoach {
 
     private FreeAnswer protein(AccountId account, Facts facts) {
         List<FreeAnswer.Line> lines = new ArrayList<>();
-        read(() -> food.today(account)).ifPresentOrElse(day -> {
-            facts.add(day.targetProteinG(), day.eatenProteinG(), day.leftProteinG());
-            lines.add(FreeAnswer.Line.counted("coach.free.protein.target", "grams", day.targetProteinG()));
+        // The target as the daily targets page has it (with or without a calorie target, ADR-110); today's from the food page's budget.
+        Optional<Integer> target = calls.proteinPerDay(account);
+        target.ifPresentOrElse(grams -> {
+            facts.add(grams);
+            lines.add(FreeAnswer.Line.counted("coach.free.protein.target", "grams", grams));
+        }, () -> lines.add(FreeAnswer.Line.of("coach.free.protein.none")));
+        read(() -> food.today(account)).filter(day -> target.isPresent()).ifPresent(day -> {
+            facts.add(day.eatenProteinG(), day.leftProteinG());
             lines.add(day.leftProteinG() > 0 ? FreeAnswer.Line.counted("coach.free.protein.today", "eaten", day.eatenProteinG(), "left", day.leftProteinG())
                     : FreeAnswer.Line.counted("coach.free.protein.reached", "eaten", day.eatenProteinG()));
-        }, () -> lines.add(FreeAnswer.Line.of("coach.free.protein.none")));
+        });
         tally(calls.week(account), "protein", facts).ifPresent(lines::add);
         return new FreeAnswer(FreeTopic.PROTEIN, lines, null, null);
     }
@@ -200,7 +221,8 @@ class FreeCoach {
 
     private FreeAnswer weight(AccountId account, Facts facts) {
         List<FreeAnswer.Line> lines = new ArrayList<>();
-        read(() -> weight.now(account)).ifPresentOrElse(trend -> {
+        // Before trend_min_weighins a morning is no trend (the progress screen's own gate).
+        read(() -> weight.ready(account) ? weight.now(account) : Optional.empty()).ifPresentOrElse(trend -> {
             facts.add(trend.kg());
             lines.add(FreeAnswer.Line.weighed("coach.free.weight.trend", "kg", trend.kg()));
             if (trend.changeKg() != null) {

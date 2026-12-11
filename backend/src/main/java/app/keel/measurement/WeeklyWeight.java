@@ -46,6 +46,14 @@ public class WeeklyWeight {
         }
     }
 
+    /**
+     * Whether the trend may be shown yet (GET /v1/weigh-ins/summary's trendReady: trend_min_weighins reached), as the progress screen asks
+     * before it draws one (ADR-078 Ek 2): before that a single morning is no trend.
+     */
+    public boolean ready(AccountId account) {
+        return measurements.weighInSummary(account).trendReady();
+    }
+
     static Optional<Trend> of(List<MeasurementController.TrendPoint> points) {
         if (points.isEmpty()) {
             return Optional.empty();

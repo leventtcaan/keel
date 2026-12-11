@@ -24,8 +24,10 @@ public class CallReader {
 
     private final DecisionService decisions;
     private final Profiles profiles;
+    private final OwnTargetService targets;
 
-    CallReader(DecisionService decisions, Profiles profiles) {
+    CallReader(DecisionService decisions, Profiles profiles, OwnTargetService targets) {
+        this.targets = targets;
         this.decisions = decisions;
         this.profiles = profiles;
     }
@@ -94,11 +96,26 @@ public class CallReader {
         return decisions.current(account).filter(call -> decisions.locked(account, call)).map(CallStore.Call::weekOf);
     }
 
-    /** The daily step goal in force, the starting one before the first call (the targets page's): none before either can be read. */
+    /**
+     * The daily step goal in force, as the daily targets page shows it (GET /v1/targets/daily: the person's own or the plan's, with or
+     * without a calorie target): none before it can be read (no profile, no weigh-in).
+     */
     public Optional<Integer> stepsPerDay(AccountId account) {
+        return daily(account).map(daily -> daily.steps().value());
+    }
+
+    /** The daily protein target in force, as the daily targets page shows it; none before it can be read. */
+    public Optional<Integer> proteinPerDay(AccountId account) {
+        return daily(account).map(daily -> daily.protein().value());
+    }
+
+    private Optional<OwnTargetService.DailyTargets> daily(AccountId account) {
         try {
-            return decisions.targetsOrStarting(account).map(PlanTargets::stepsPerDay);
+            return Optional.of(targets.daily(account));
         } catch (ApiException notYet) {
+            if (notYet.code() == app.keel.shared.ErrorCode.CONSENT_REQUIRED) {
+                throw notYet;
+            }
             return Optional.empty();
         }
     }
