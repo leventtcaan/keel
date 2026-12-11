@@ -103,7 +103,8 @@ export function lastTime(records: LocalRecord[], exerciseId: string, except: str
 
 /**
  * A planned move as rows: this week's sets (the server's count — fewer in a deload week, K-217), per side for a
- * one-sided move (left, then right). A row suggests the load just lifted in this session, else the server's next load,
+ * one-sided move (left, then right). A row suggests the load just lifted in this session, else the load the person accepted
+ * from an offer for this move in this session (`acceptedKg`, K-1523), else the server's next load,
  * else last time's (the phone's own sets of the move, else the server's best set of it, `lastBestSet`); the server's next
  * reps, else last time's, else the bottom of the range. A bodyweight move's load is always 0; an added load
  * (BODYWEIGHT_PLUS_EXTERNAL) starts at 0, the body alone, where nothing else says. Working sets beyond the plan show as
@@ -121,6 +122,7 @@ export function planExercise(
   last: NewSet[],
   done: NewSet[],
   skipped: Skipped = NONE_SKIPPED,
+  acceptedKg: number | null = null,
 ): ExercisePlan {
   const sides: Schemas['Side'][] = move.unilateral ? ['LEFT', 'RIGHT'] : ['BOTH'];
   const working = done.filter((s) => s.exerciseId === planned.exerciseId && s.setType === 'WORKING');
@@ -150,7 +152,7 @@ export function planExercise(
       rows.push({
         side,
         suggested: {
-          loadKg: move.load === 'BODYWEIGHT' ? 0 : (lifted ?? planned.nextLoadKg ?? lastLoad ?? (move.load === 'BODYWEIGHT_PLUS_EXTERNAL' ? 0 : null)),
+          loadKg: move.load === 'BODYWEIGHT' ? 0 : (lifted ?? acceptedKg ?? planned.nextLoadKg ?? lastLoad ?? (move.load === 'BODYWEIGHT_PLUS_EXTERNAL' ? 0 : null)),
           reps: planned.nextReps ?? lastRows[i]?.reps ?? planned.reps.min,
         },
         last: lastRows[i] ?? null,

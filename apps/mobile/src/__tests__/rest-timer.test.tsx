@@ -138,11 +138,14 @@ test("the user's own value counts down from it and shows no band, so there is no
   expect(screen.queryByText(/^Past/)).toBeNull();
 });
 
-test('the 15 s change moves the band with the clock', async () => {
+// K1 (K-1523): was "the 15 s change moves the band with the clock" (Suggested 2:15-3:15 after +15). "Suggested" is the engine's
+// band, so it stays whatever the person adds; the change moves only the rest's own length.
+test('the 15 s change moves the clock, not the engine band it says is suggested', async () => {
   await show(Date.now(), undefined);
+  expect(screen.getByTestId('rest-band')).toHaveTextContent(t('workout.rest.suggested', { band: '2-3 min' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Rest 15 seconds longer' }));
   expect(screen.getByText('2:15')).toBeTruthy();
-  expect(screen.getByTestId('rest-band')).toHaveTextContent(t('workout.rest.suggested', { band: '2:15-3:15' }));
+  expect(screen.getByTestId('rest-band')).toHaveTextContent(t('workout.rest.suggested', { band: '2-3 min' }));
 });
 
 // K-1371: with the rest's sound on, the second of the first tone is felt too, once; with it off (no `warn`), it is not.

@@ -130,7 +130,7 @@ export function RestTimer({ since, band, onAdjust, shift, between, compact = fal
   const length = band.low + change;
   const left = length - elapsed;
   const over = left <= 0;
-  // Past the band's upper end (a fixed value has none): said once, plainly. The band moves with the user's 15 s changes.
+  // Past the band's upper end (a fixed value has none): said once, plainly. The 15 s changes move the rest's own length and where "past" starts; "Suggested" is the engine's band and never moves (K-1523).
   const past = band.high !== null && elapsed >= band.high + change;
   const step = workoutParams.restAdjustSeconds;
   // The last seconds, once each: the clock is read once a second, and a second already felt is not felt again.
@@ -200,7 +200,7 @@ export function RestTimer({ since, band, onAdjust, shift, between, compact = fal
       : over
         ? t('workout.rest.over')
         : band.high !== null
-          ? t('workout.rest.suggested', { band: bandText(band.low + change, band.high + change) })
+          ? t('workout.rest.suggested', { band: bandText(band.low, band.high) })
           : null;
   const line =
     past && band.high !== null ? (
@@ -209,7 +209,7 @@ export function RestTimer({ since, band, onAdjust, shift, between, compact = fal
       <Text style={[styles.label, { color: color.muted }]}>{t('workout.rest.over')}</Text>
     ) : band.high !== null ? (
       <Text testID="rest-band" style={[styles.label, { color: color.muted }]}>
-        {t('workout.rest.suggested', { band: bandText(band.low + change, band.high + change) })}
+        {t('workout.rest.suggested', { band: bandText(band.low, band.high) })}
       </Text>
     ) : null;
   const dial = (
