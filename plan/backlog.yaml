@@ -9033,7 +9033,7 @@ tasks:
     module: train
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: []
     why: "Levent 11 Ara: antrenman ekranı doğrudan koyuya geçiyor, 'biraz saçma'. ADR-094 §4 (oturum hep koyu) değişir; kilit ekranı/Live Activity aynen. Tur O54 (koyu antrenmandan açık How to) bununla kapanır"
     acceptance:
@@ -9048,7 +9048,7 @@ tasks:
     module: today
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: []
     why: "Levent 11 Ara: karar ekranı (hazır, uygulanmış, diğer türler, kilitli, geçmiş) eski görünüyor, 'çok zayıf yazı'. Tur O21, O26 (O20 yapılmadı: kelime bütçesi, KARARLAR-B)"
     acceptance:
@@ -9064,7 +9064,7 @@ tasks:
     module: progress
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: [K-1511]
     why: "Levent 11 Ara: karar defteri 'inanılmaz karışık'. Tek hikâye, önemli sayılar önde, ayrıntı katlı; her işlev erişilebilir (ADR-251)"
     acceptance:
@@ -9079,7 +9079,7 @@ tasks:
     module: train
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: []
     why: "Levent 11 Ara: seans özeti 'inanılmaz karışık'"
     acceptance:
@@ -9093,7 +9093,7 @@ tasks:
     module: train
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: [K-1513]
     why: "Levent 11 Ara: düzenleme ekranı 'inanılmaz karışık' (her satırda Delete, uzun form). Tur O47: canlı kayıt RIR'ı boş başlatır, form 0 seçiyordu"
     acceptance:
@@ -9108,7 +9108,7 @@ tasks:
     module: train
     type: feature
     size: S
-    status: todo
+    status: done
     depends_on: []
     why: "Levent 11 Ara: eski görünen ekranlar"
     acceptance:
@@ -9122,7 +9122,7 @@ tasks:
     module: subscription
     type: feature
     size: S
-    status: todo
+    status: done
     depends_on: []
     why: "Levent 11 Ara: abone/deneme ve çevrimdışı abonelik ekranları eski. Tur O45: Restore bir dakikaya kadar sessiz"
     acceptance:
@@ -9137,7 +9137,7 @@ tasks:
     module: import
     type: feature
     size: S
-    status: todo
+    status: done
     depends_on: []
     why: "Levent 11 Ara: aktarım ekranları eski, gri paragraf yığını"
     acceptance:
@@ -9151,7 +9151,7 @@ tasks:
     module: body
     type: feature
     size: S
-    status: todo
+    status: done
     depends_on: []
     why: "Levent 11 Ara: eski görünen ekranlar. Tur O74: kaydedilen beli görme yolu yok"
     acceptance:
@@ -9166,7 +9166,7 @@ tasks:
     module: photos
     type: feature
     size: S
-    status: todo
+    status: done
     depends_on: []
     why: "Levent 11 Ara: fotoğraf ve karşılaştırma ekranları eski"
     acceptance:
@@ -9180,7 +9180,7 @@ tasks:
     module: settings
     type: feature
     size: S
-    status: todo
+    status: done
     depends_on: []
     why: "Levent 11 Ara: çıkış, hesap silme, rıza geri çekme, geri bildirim eski. Tur O86: sürümde derleme numarası yok"
     acceptance:
@@ -9195,7 +9195,7 @@ tasks:
     module: today
     type: fix
     size: S
-    status: todo
+    status: done
     depends_on: []
     why: "Tur O08, O09, O11, O96, O23 (KARARLAR-B)"
     acceptance:
@@ -9211,7 +9211,7 @@ tasks:
     module: checkIn
     type: fix
     size: S
-    status: todo
+    status: done
     depends_on: []
     why: "Tur O17: ipucu satırı kaybolunca Send ~25 pt kayıyor, dokunuş boşa gidiyor"
     acceptance:
@@ -9224,7 +9224,7 @@ tasks:
     module: train
     type: fix
     size: S
-    status: todo
+    status: done
     depends_on: [K-1510]
     why: "Tur O49, O52, O60 (KARARLAR-B)"
     acceptance:
@@ -9239,7 +9239,7 @@ tasks:
     module: food
     type: fix
     size: M
-    status: todo
+    status: done
     depends_on: []
     why: "Tur O62, O65, O66, O67 (KARARLAR-B). O65 K1: meal-quick testinin beklentisi ADR ekiyle değişir"
     acceptance:
@@ -9255,7 +9255,7 @@ tasks:
     module: weighIn
     type: fix
     size: S
-    status: todo
+    status: done
     depends_on: []
     why: "Tur O70 (KARARLAR-B; O72 yapılmadı: ADR-083 ve App Review 5.1.1(iv) izin öncesi düğmede Continue ister)"
     acceptance:
@@ -9268,7 +9268,7 @@ tasks:
     module: progress
     type: fix
     size: S
-    status: todo
+    status: done
     depends_on: []
     why: "Tur O75, O76 (KARARLAR-B)"
     acceptance:
