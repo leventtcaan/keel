@@ -209,6 +209,7 @@ test('the wait is the parameter file\'s, read as written', () => {
     clientFeaturesHeader: value('client_features_header'),
     lockedCallsToken: value('locked_calls_feature_token'),
     moves102Token: value('moves_102_feature_token'),
+    freeCoachToken: value('free_coach_feature_token'), // K1 (ADR-279 #7): the rule-based coach's token
     appVersionHeader: value('app_version_header'), // K-1487: the app's version and build header
     photoSuggestionAfterManualMeals: value('photo_suggestion_after_manual_meals'),
   });

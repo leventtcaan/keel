@@ -8,23 +8,43 @@ import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { announce } from '@/components/ProblemText';
-import { ScreenTitle } from '@/components/ScreenTitle';
-import { MEAL_CHIP, ask, chipAnswer, isChip, loadHistory, modelOn, readMeal, readyQuestions, remember, type Remembered, type Said } from '@/coach/conversation';
+import { ModalClose } from '@/components/ModalClose';
+import {
+  FREE_CHIPS,
+  MEAL_CHIP,
+  ask,
+  chipAnswer,
+  coachMode,
+  freeChipKey,
+  isChip,
+  loadHistory,
+  readMeal,
+  readyQuestions,
+  remember,
+  type CoachMode,
+  type FreeTopic,
+  type Remembered,
+  type Said,
+} from '@/coach/conversation';
 import { t } from '@/copy';
 import { MealCard, MealDraftCard, MealPickCard, WalkCard, type WalkToday } from '@/coach/ActionCards';
 import { EntryCard } from '@/coach/EntryCards';
+import { OfferCard } from '@/coach/OfferCard';
+import { openPlansFromCoach } from '@/coach/offer';
 import { weeklyNote } from '@/coach/note';
 import { useCoachOffered } from '@/coach/useCoachOffered';
 import { amountLine } from '@/food/amountText';
 import { DraftPicks, anyMatched } from '@/food/DraftPicks';
 import { handOffMeal, type HandedMeal } from '@/food/handoff';
 import { notificationParams } from '@/notifications/params';
+import { openDetail } from '@/settings/detail';
 import { useAppServices } from '@/services/ServicesProvider';
 import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
 import { useReduceMotion } from '@/theme/useReduceMotion';
 import { tokens } from '@/theme/tokens';
 import { CoachChips } from '@/today/CoachChips';
+import { formatWeight } from '@/units/units';
 import { labelKey, load, localDay, programToday, readCall, weekdayDate, type TodayData } from '@/today/today';
 
 type Schemas = components['schemas'];
@@ -57,7 +77,7 @@ type Kept = Message & { id: number };
 export default function CoachScreen() {
   // `write`: opened from This week's line, which looks like the box (ADR-092 Ek 2 #1): the box takes the keyboard at once.
   const { chip, decisionId, write } = useLocalSearchParams<{ chip?: string; decisionId?: string; write?: string }>();
-  const { api, reminders } = useAppServices();
+  const { api, reminders, units } = useAppServices();
   const { color } = useTheme();
   const [day] = useState(() => localDay(new Date()));
   const [today, setToday] = useState<TodayData | null>(null);
@@ -76,17 +96,22 @@ export default function CoachScreen() {
   // answered (null) the starters wait, so none is put in front of the others under a finger.
   // The free-text box and the meal in words (K-1282) are there only while the server's model is on; without it the engine's ready questions
   // stand in the box's place.
-  const typing = useCoachOffered();
-  const [explains, setExplains] = useState<boolean | null>(null);
+  // Without a subscription the coach is rule-based (ADR-279): its box and its topics are there whether or not the server has a model,
+  // and nothing goes to one.
+  const offered = useCoachOffered();
+  const [coach, setCoach] = useState<CoachMode | null>(null);
   useEffect(() => {
     let live = true;
-    void modelOn(api).then((on) => {
-      if (live) setExplains(on);
+    void coachMode(api).then((read) => {
+      if (live) setCoach(read);
     });
     return () => {
       live = false;
     };
   }, [api]);
+  const explains = coach === null ? null : coach === 'model';
+  const free = coach === 'free';
+  const typing = offered || free;
 
   const [mode, setMode] = useState<Mode>('ask');
   const [focused, setFocused] = useState(false);
@@ -121,7 +146,8 @@ export default function CoachScreen() {
         start.push({ from: 'coach', said: { heading: 'coach.note.title', lines: weeklyNote(decision.value) }, standard: false });
       }
       if (live) {
-        start.push(...past.map((message): Message => (message.from === 'user' ? { from: 'user', text: message.text, typed: true } : { from: 'coach', said: message.said, standard: message.standard })));
+        // Words said before are not offered to remember again (tour O43): "Remember this" is for what is typed now.
+        start.push(...past.map((message): Message => (message.from === 'user' ? { from: 'user', text: message.text } : { from: 'coach', said: message.said, standard: message.standard })));
         // Then what the engine suggests today, after where the conversation was left, so it is in sight on opening: a walk only for
         // enough steps left to be worth a ring (the nudge's own floor), one food that fits.
         if (walk !== null && walk.remaining >= notificationParams.walkNudgeMinRemaining) start.push({ from: 'coach', action: 'walk', walk });
@@ -177,7 +203,7 @@ export default function CoachScreen() {
   // Shown at once; one message at a time (a ref: two presses in one frame see the same state). A retry sends the same words
   // again, to where they went first, in place of its problem, without saying them twice.
   const busy = useRef(false);
-  const send = async (words: string, to: Mode, again = false) => {
+  const send = async (words: string, to: Mode, again = false, topic?: FreeTopic) => {
     if (words.trim() === '' || busy.current) return;
     busy.current = true;
     setWaiting(true);
@@ -185,17 +211,28 @@ export default function CoachScreen() {
     setMode('ask');
     // Counted, never read: one message went (ADR-230 #3).
     track('COACH_MESSAGE_SENT');
-    setMessages((said) => (again ? said.filter((message) => !('problem' in message && message.text === words)) : [...said, { from: 'user', text: words, typed: true }]));
+    // Only the model's coach keeps what the person typed, when they say so (ADR-092 #3); a chip's words are the app's (ADR-279: no memory free).
+    setMessages((said) =>
+      again ? said.filter((message) => !('problem' in message && message.text === words)) : [...said, { from: 'user', text: words, typed: coach === 'model' && topic === undefined }],
+    );
     const answer: Message =
       to === 'meal'
         ? await readMeal(api, words).then((read): Message => (read.state === 'ready' ? { from: 'coach', meal: read.draft } : { from: 'coach', problem: read.state, text: words, mode: to }))
-        : await ask(api, words, weekdayDate, decisionId).then((asked): Message =>
+        : await ask(api, words, weekdayDate, decisionId, { topic, weight: (kg) => formatWeight(kg, units.current()) }).then((asked): Message =>
             asked.state === 'ready' ? { from: 'coach', said: asked.said, standard: asked.standard } : { from: 'coach', problem: asked.state, text: words, mode: to },
           );
     busy.current = false;
     setWaiting(false);
-    setMessages((said) => [...said, answer]);
+    // A doctor's matter is nothing to remember (tour O37): the question it answered loses its "Remember this".
+    const health = 'said' in answer && answer.said.health === true;
+    setMessages((said) => [...(health ? said.map((message) => (message.from === 'user' && message.text === words ? { ...message, typed: false } : message)) : said), answer]);
     announce(spokenOf(answer));
+  };
+
+  // A topic of the rule-based coach (ADR-279 #4): its words are the chip's, sent with its topic.
+  const onFreeChip = (key: string) => {
+    const topic = FREE_CHIPS.find((chipTopic) => freeChipKey(chipTopic) === key);
+    if (topic !== undefined) void send(t(key), 'ask', false, topic);
   };
 
   // The model's starter questions (ADR-092 #7): "This week" is sent as it is, about the call the coach was opened on; "What if…" puts
@@ -241,8 +278,9 @@ export default function CoachScreen() {
       <View testID="coach-frame" style={styles.safe} onLayout={(event) => setInset(event.nativeEvent.layout.y)}>
         <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={top}>
           {/* Once the conversation is scrolled under it, a quiet line sets the title apart (no hard cut of a bubble under it). */}
+          {/* Its title and Close, as every sheet has them (tour O31: a swipe down was the only way out). */}
           <View testID="coach-head" style={[styles.head, { borderBottomColor: scrolled ? color.line : 'transparent' }]}>
-            <ScreenTitle>{t('screens.coach.title')}</ScreenTitle>
+            <ModalClose title={t('screens.coach.title')} />
           </View>
           <ScrollView
             testID="coach-list"
@@ -270,10 +308,15 @@ export default function CoachScreen() {
             // While words are being written the ready questions step aside: the messages keep the room above the keyboard.
             // The ready questions only while the box is in use, and not once words are being written (ADR-092 Ek 2 #4: the coach opens
             // calm, the engine's cards first): one row, the day's own questions, a starter only with the model on and paid for.
+            // Without a subscription the topics are the coach's menu (ADR-279 #4): in sight from the start, aside only while words are written.
             ready={
-              (typing && (!focused || text !== '')) || today === null || explains === null
-                ? []
-                : [{ keys: readyQuestions(today, day, explains), onChip: (key: string) => (key.startsWith('coach.starter.') ? onStarter(key) : onChip(key)) }]
+              free
+                ? text === ''
+                  ? [{ keys: FREE_CHIPS.map(freeChipKey), onChip: onFreeChip }]
+                  : []
+                : (typing && (!focused || text !== '')) || today === null || explains === null
+                  ? []
+                  : [{ keys: readyQuestions(today, day, explains), onChip: (key: string) => (key.startsWith('coach.starter.') ? onStarter(key) : onChip(key)) }]
             }
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
@@ -300,8 +343,11 @@ const PROBLEMS = {
 /** A meal in words without a subscription says its own line: logging the meal by name still works (ADR-057 D5). */
 const wordsOf = (kind: keyof typeof PROBLEMS, mode: Mode, words: string) => (kind === 'subscription' && mode === 'meal' ? 'coach.mealSubscription' : words);
 
-/** Where a problem's button goes: Settings for the consent, the plans for the subscription (K-702, opened only on a tap). */
-const WAYS = { consent: '/settings', subscription: '/paywall' } as const;
+/**
+ * Where a problem's button goes, opened only on a tap (K-702): the coach's own Settings page for the consent (tour O34: not Settings'
+ * first page), the plans for the subscription, named as the coach's (ADR-279 #9).
+ */
+const WAYS = { consent: () => openDetail('coach'), subscription: openPlansFromCoach } as const;
 
 /** A food the meal reader found, in the user's words and measure. */
 const mealItem = (item: Schemas['MealDraft']['items'][number]) =>
@@ -322,7 +368,8 @@ function spokenOf(message: Message): string {
   }
   const { said, standard } = message;
   const words = [...(said.heading === undefined ? [] : [t(said.heading)]), ...(said.text === undefined ? [] : [said.text]), ...said.lines.map((line) => t(line.key, line.values))];
-  return [...words, ...(standard ? [t('coach.standard')] : [])].join(' ');
+  const offer = said.offer === undefined ? [] : [t(`coach.free.offer.${said.offer.toLowerCase()}.title`)];
+  return [...words, ...(standard ? [t('coach.standard')] : []), ...offer].join(' ');
 }
 
 /** What "Remember this" said back (coach.remember*). */
@@ -366,11 +413,11 @@ function Bubble({
     // Without the consent, the way to Settings; without a subscription, the way to the plans; with no answer, the same words again.
     const problem = PROBLEMS[message.problem];
     const kind = message.problem;
-    const go = kind === 'failed' ? () => onRetry(message.text, message.mode) : () => router.push(WAYS[kind]);
+    const go = kind === 'failed' ? () => onRetry(message.text, message.mode) : WAYS[kind];
     return (
       <View style={styles.coachSide}>
         <CoachWords>
-          <Text style={[styles.text, { color: color.textSecondary }]}>{t(wordsOf(message.problem, message.mode, problem.words))}</Text>
+          <Text style={[styles.text, { color: color.text }]}>{t(wordsOf(message.problem, message.mode, problem.words))}</Text>
         </CoachWords>
         <Button label={t(problem.way)} variant="secondary" size="sm" onPress={go} />
       </View>
@@ -396,6 +443,10 @@ function Bubble({
       </CoachWords>
       {said.call !== undefined && <CallSaid call={said.call} />}
       <WayOn open={said.open} />
+      {/* A doctor's matter: the way to say life got in the way, in pain or sick (tour O36). */}
+      <LifeWayOn shown={said.health === true} />
+      {/* What the subscription adds here, the server's moment (ADR-279 #5). */}
+      {said.offer !== undefined && <OfferCard reason={said.offer} />}
       {/* The meals the coach drafted, each saved with one tap or changed on the meal screen (ADR-277 #3, K-1480). */}
       {said.drafts?.map((draft) => <MealDraftCard key={draft.id} draft={draft} />)}
       {/* The meals it found but could not make sure of: picked and their amount chosen on the meal screen (K-1484). */}
@@ -449,6 +500,12 @@ function Heading({ words }: { words: string | undefined }) {
   const { color } = useTheme();
   if (words === undefined) return null;
   return <Text style={[styles.small, { color: color.muted }]}>{t(words)}</Text>;
+}
+
+/** After a doctor's matter, the way to say life got in the way (in pain, sick): the week pauses and nothing counts against anyone (tour O36). */
+function LifeWayOn({ shown }: { shown: boolean }) {
+  if (!shown) return null;
+  return <Button label={t('today.state.declare')} variant="secondary" size="sm" onPress={() => router.push('/state')} />;
 }
 
 /** A way on from an answer: today's session, on its program day (as Train opens it). */
@@ -538,13 +595,8 @@ function Bar({ ready, typing, label, focus, onFocus, onBlur, text, onChangeText,
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  head: {
-    paddingHorizontal: tokens.space.lg,
-    paddingTop: tokens.space.lg,
-    paddingBottom: tokens.space.xs,
-    borderBottomWidth: tokens.border.hairline,
-    gap: tokens.space.sm,
-  },
+  // ModalClose lays out the title and Close in its own row, with the sheet's margins.
+  head: { paddingTop: tokens.space.sm, borderBottomWidth: tokens.border.hairline },
   body: { padding: tokens.space.lg, gap: tokens.space.md },
   bar: { paddingBottom: tokens.space.sm, gap: tokens.space.sm },
   line: { flexDirection: 'row', alignItems: 'flex-end', gap: tokens.space.sm, paddingHorizontal: tokens.space.lg },

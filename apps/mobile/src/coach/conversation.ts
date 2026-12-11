@@ -11,12 +11,13 @@ import { has } from '@/copy';
 import { type CallRead, chips, load, type TodayData } from '@/today/today';
 
 import { type EntryDraft, entryDrafts } from './entryDrafts';
+import type { Offer } from './OfferCard';
 import { type MealDraft, type MealPick, mealDrafts, mealPicks } from './mealDraft';
 
 type Schemas = components['schemas'];
 
 /** A line the coach says: a copy key and its values. */
-export type Line = { key: string; values?: Record<string, string> };
+export type Line = { key: string; values?: Record<string, string | number> };
 
 /**
  * What the coach says back: the model's checked words (`text`, ADR-092) before its lines, the call it is about, a way on (today's
@@ -33,6 +34,10 @@ export type Said = {
   picks?: MealPick[];
   /** A weigh-in, sets, cardio, today's swap or something to remember (K-1481), each saved with one tap. */
   entries?: EntryDraft[];
+  /** What the subscription adds here, where the rule-based coach stops (ADR-279 #5): the server's, never the phone's. */
+  offer?: Offer;
+  /** A doctor's matter (U6): its answer leads on to saying life got in the way, and its question is nothing to remember (tour O36, O37). */
+  health?: boolean;
 };
 
 /** How a day is shown ("Mon, Oct 5"), handed in so this stays a pure reading of the answer. */
@@ -133,6 +138,31 @@ function stands(nextCallOn: string | undefined, date: DayWords): Line {
   return nextCallOn === undefined ? { key: 'coach.answer.standsNoDate' } : { key: 'coach.answer.stands', values: { date: date(nextCallOn) } };
 }
 
+/** A topic of the rule-based coach (ADR-279 #2). */
+export type FreeTopic = Schemas['CoachFreeTopic'];
+
+/** The rule-based coach's chips, without a subscription (ADR-279 #4): every topic it answers from the data, in this order. */
+export const FREE_CHIPS: FreeTopic[] = ['WHY_CALL', 'THIS_WEEK', 'PROTEIN', 'STEPS', 'TRAINING', 'WEIGHT', 'FOOD_LOGGING', 'WHAT_IF'];
+
+/** A chip's words (coach.free.chip.*). */
+export const freeChipKey = (topic: FreeTopic) => `coach.free.chip.${topic.toLowerCase()}`;
+
+/** How a weight in kg is said in the person's unit, handed in as the day is. */
+type WeightWords = (kg: number) => string;
+
+/**
+ * The rule-based coach's lines (ADR-279 #3): the app's sentences as the server named them, its numbers as numbers, its weights in the
+ * person's unit and its day as the app says one. A key this build does not have is left out (the contract's word).
+ */
+export function freeLines(free: Schemas['CoachFreeAnswer'], date: DayWords, weight: WeightWords): Line[] {
+  return free.lines.filter((line) => has(line.key)).map((line) => {
+    const values: Record<string, string | number> = { ...(line.numbers ?? {}) };
+    Object.entries(line.weights ?? {}).forEach(([name, kg]) => (values[name] = weight(kg)));
+    if (line.date !== undefined) values.date = date(line.date);
+    return Object.keys(values).length === 0 ? { key: line.key } : { key: line.key, values };
+  });
+}
+
 export type Asked =
   | { state: 'ready'; said: Said; standard: boolean }
   | { state: 'consent' }
@@ -140,13 +170,24 @@ export type Asked =
   | { state: 'subscription' }
   | { state: 'failed' };
 
-/** A message to the coach: its answer said from the copy, the engine's own words marked as such; or why there is none. */
-export async function ask(api: ApiClient, text: string, date: DayWords, decisionId?: string): Promise<Asked> {
-  const answer = await load(() => api.POST('/v1/coach/messages', { body: decisionId === undefined ? { text } : { text, decisionId } }));
+/**
+ * A message to the coach: its answer said from the copy, the engine's own words marked as such; or why there is none. `free`: a chip's
+ * topic for the rule-based coach and how it says a weight (ADR-279); its answer is said from its own lines, with its card.
+ */
+export async function ask(api: ApiClient, text: string, date: DayWords, decisionId?: string, free?: { topic?: FreeTopic; weight: WeightWords }): Promise<Asked> {
+  const body = { text, ...(decisionId === undefined ? {} : { decisionId }), ...(free?.topic === undefined ? {} : { topic: free.topic }) };
+  const answer = await load(() => api.POST('/v1/coach/messages', { body }));
   if (answer.state === 'consent') return { state: 'consent' };
   if (answer.state === 'subscription') return { state: 'subscription' };
   if (answer.state !== 'ready') return { state: 'failed' };
   const { value } = answer;
+  if (value.free !== undefined) {
+    const lines = freeLines(value.free, date, free?.weight ?? String);
+    const said: Said = { lines: lines.length > 0 ? lines : [{ key: 'coach.answer.call' }], ...(value.call === undefined ? {} : { call: value.call }) };
+    if (value.free.offer !== undefined) said.offer = value.free.offer.reason;
+    if (value.free.topic === 'HEALTH') said.health = true;
+    return { state: 'ready', said, standard: false };
+  }
   // A topic not about the call shows no card either: nothing says the call stands after "your doctor comes first" (U6).
   const aboutTheCall = value.mode === 'DETERMINISTIC' || !NOT_ABOUT_THE_CALL.has(value.topic);
   const shown = wordsShown(value);
@@ -157,6 +198,8 @@ export async function ask(api: ApiClient, text: string, date: DayWords, decision
   const picks = carried ? mealPicks(value.drafts) : [];
   const entries = carried ? entryDrafts(value.drafts) : [];
   const said: Said = { lines: linesOf(value, date), text: shown ? value.reply : undefined, call: aboutTheCall ? value.call : undefined };
+  // A doctor's matter, from the model's topic or the engine's safe sentence (U6).
+  if (value.topic === 'HEALTH' || value.copyKey === 'coach.topic.health') said.health = true;
   return {
     state: 'ready',
     said: { ...said, ...(drafts.length > 0 ? { drafts } : {}), ...(picks.length > 0 ? { picks } : {}), ...(entries.length > 0 ? { entries } : {}) },
@@ -176,12 +219,23 @@ export async function readMeal(api: ApiClient, text: string): Promise<Read> {
 
 
 /**
- * Whether the coach's model is on for this account, in the server's words, not guessed (K6): the server has a provider (its AI
- * offer; 404 while it has none, ADR-064 #5) and the subscription is active (ADR-091 b). Either one unread is not on.
+ * Which coach this account has, in the server's words, not guessed (K6): `model` — the server has a provider (its AI offer; 404 while it
+ * has none, ADR-064 #5) and the subscription is active (ADR-091 b); `free` — the server says there is no subscription: the rule-based
+ * coach, never the model (ADR-279); `engine` — anything else (a subscription with no provider, or either one unread): the engine's
+ * own questions, answered on the phone.
  */
-export async function modelOn(api: ApiClient): Promise<boolean> {
+export type CoachMode = 'model' | 'free' | 'engine';
+
+export async function coachMode(api: ApiClient): Promise<CoachMode> {
   const [offer, subscription] = await Promise.all([load(() => api.GET('/v1/consents/ai-offer')), load(() => api.GET('/v1/subscription'))]);
-  return offer.state === 'ready' && subscription.state === 'ready' && subscription.value.active;
+  if (subscription.state !== 'ready') return 'engine';
+  if (!subscription.value.active) return 'free';
+  return offer.state === 'ready' ? 'model' : 'engine';
+}
+
+/** Whether the coach's model is on for this account (coachMode's `model`). */
+export async function modelOn(api: ApiClient): Promise<boolean> {
+  return (await coachMode(api)) === 'model';
 }
 
 /** One message of the conversation, as the phone shows it: the user's own words (which they may ask the coach to remember), or the coach's. */

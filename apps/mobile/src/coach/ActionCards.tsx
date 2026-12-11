@@ -125,16 +125,15 @@ export function MealDraftCard({ draft }: { draft: MealDraft }) {
   };
   const problem = state === 'failed' ? <Words words={t('meal.saveFailed')} /> : null;
   const ways =
-    state === 'saved' ? (
-      <Words words={t('coach.draft.meal.saved', { slot })} />
-    ) : (
+    state === 'saved' ? null : (
       <View style={styles.ways}>
         <Button label={t('coach.draft.save')} onPress={() => void save()} busy={state === 'saving'} disabled={state === 'saving'} />
         <Button label={t('coach.draft.edit')} variant="secondary" onPress={edit} disabled={state === 'saving'} />
       </View>
     );
   return (
-    <Card id="draft" title={t('coach.draft.meal.title', { slot })}>
+    // Saved, its title says so (tour O38).
+    <Card id="draft" title={state === 'saved' ? t('coach.draft.meal.saved', { slot }) : t('coach.draft.meal.title', { slot })}>
       {draft.items.map((item) => (
         <Words key={item.foodId} words={amountLine(item.name, item.amount)} strong />
       ))}

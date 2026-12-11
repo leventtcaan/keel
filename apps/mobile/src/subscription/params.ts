@@ -20,6 +20,8 @@ export const subscriptionParams = {
   clientFeaturesHeader: param<string>('client_features_header'),
   lockedCallsToken: param<string>('locked_calls_feature_token'),
   moves102Token: param<string>('moves_102_feature_token'),
+  /** The rule-based coach's answer is shown by this build (ADR-279 #7). */
+  freeCoachToken: param<string>('free_coach_feature_token'),
   /** The header the phone says its version and build in (K-1487); the server reads the same from quota.yaml. */
   appVersionHeader: param<string>('app_version_header'),
   /** From this many meals typed by hand in a day, a photo or text is suggested, while the AI is on (ADR-091 #1). */

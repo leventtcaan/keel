@@ -162,7 +162,7 @@ describe('the hero right after onboarding: the user\'s own plan, tagged Yours (K
   test('two concrete benefits, in this order: the call every week after the first, the coach to ask about the week (ADR-092; ADR-094 Ek 8 #5)', async () => {
     mockPreview = PREVIEW;
     await show();
-    expect(t('subscription.values.coach')).toBe('The coach, to ask about your week');
+    expect(t('subscription.values.coach')).toBe('The AI coach, in your own words'); // K1 (ADR-279): without a subscription the coach answers too; the paid one is the AI's
     const texts = screen.getAllByText(/.*/).map((node) => String(node.props.children));
     const at = [t('subscription.values.call', { day: 'Monday' }), t('subscription.values.coach')].map((line) => texts.indexOf(line));
     expect(at.every((i) => i >= 0)).toBe(true);

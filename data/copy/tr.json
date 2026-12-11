@@ -4937,7 +4937,7 @@
     "rememberRefused": "Bu böyle saklanamaz. Kısa ve sade bir tercih olarak söyle.",
     "rememberFailed": "Kaydedilmedi. Tekrar dene.",
     "dictate": "Yazmak yerine konuşmak için klavyedeki mikrofona dokun.",
-    "subscription": "Koça soru sormak abonelikle gelir. Kaydın ve ilk tam kararın abonelik olmadan çalışır.",
+    "subscription": "AI koç abonelikle gelir. Kaydın, ilk tam kararın ve koçun hazır cevapları abonelik olmadan çalışır.",
     "mealSubscription": "Öğünü yazdığın kelimelerden okumak abonelikle gelir. Yine de adıyla kaydedebilirsin.",
     "entry": "Koça sor",
     "answer": {
@@ -5556,7 +5556,7 @@
       "call": "İlk kararından sonra her {day} bir karar, gerekçesiyle",
       "weeklyCall": "İlk kararından sonra her hafta bir karar, gerekçesiyle",
       "after": "İlk kararından sonraki her karar",
-      "coach": "Haftanı sormak için koç",
+      "coach": "Kendi sözlerinle AI koç",
       "adjust": "Haftana göre ayarlanan kardiyo ve beslenme",
       "cardio": "Ağırlık antrenmanına göre planlanan kardiyo",
       "swap": "Her hareketi istediğin zaman değiştir"
@@ -5690,7 +5690,16 @@
       "conversationLine": "En fazla 30 gün tutulur, sonra silinir.",
       "clear": "Konuşmayı temizle",
       "cleared": "Konuşma silindi.",
-      "failed": "Olmadı. Bağlantını kontrol edip tekrar dene."
+      "failed": "Olmadı. Bağlantını kontrol edip tekrar dene.",
+      "allowed": "İzin verildi. Burada istediğin zaman geri çekebilirsin.",
+      "free": {
+        "title": "Aboneliksiz koç",
+        "body": "Abonelik olmadan koç, hazır soruları kendi verinden cevaplar: kararın, bu hafta, protein, adımlar, antrenman, kilo ve yemek kaydı. Hiçbir şey bir AI sağlayıcısına gitmez ve hiçbir şey saklanmaz.",
+        "paid": "Abonelikle",
+        "ask": "Haftanla ilgili her şeyi kendi sözlerinle sor.",
+        "log": "Ne yediğini, kaç kilo geldiğini ya da ne kaldırdığını söyle, tek dokunuşla kaydet.",
+        "memory": "Koç, hatırlamasını istediklerini aklında tutar."
+      }
     },
     "guide": {
       "row": "Nasıl çalışır"
@@ -5732,7 +5741,7 @@
         "ledger": "Karar defteri: ilk kararından sonraki her kararın ardından olanlar",
         "charts": "Bir yılı aşan kilo ve 3 ayı aşan güç geçmişi, iki dönem yan yana",
         "photos": "İstediğin iki fotoğraf günü yan yana ve zaman şeridi",
-        "coach": "Koça kendi haftanla ilgili sorular",
+        "coach": "AI koç: kendi soruların, bir cümleden kayıt",
         "footer": "Kararlar için sağlık verini kullanma onayın da gerekir."
       }
     },

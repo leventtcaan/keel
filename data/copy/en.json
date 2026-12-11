@@ -4680,7 +4680,7 @@
         "log": "Log"
       }
     },
-    "subscription": "Questions to the coach come with a subscription. Your log and your first full call work without one.",
+    "subscription": "The AI coach comes with a subscription. Your log, your first full call and the coach's ready answers work without one.",
     "mealSubscription": "Reading a meal from your words comes with a subscription. You can still log it by name.",
     "entry": "Ask the coach",
     "answer": {
@@ -5299,7 +5299,7 @@
       "call": "A call every {day} after your first one, with the reason",
       "weeklyCall": "A call every week after your first one, with the reason",
       "after": "Every call after your first one",
-      "coach": "The coach, to ask about your week",
+      "coach": "The AI coach, in your own words",
       "adjust": "Cardio and food that adjust to your week",
       "cardio": "Cardio planned around your lifting",
       "swap": "Swap any move, any time"
@@ -5433,7 +5433,16 @@
       "conversationLine": "Kept for 30 days at most, then deleted.",
       "clear": "Clear the conversation",
       "cleared": "The conversation is deleted.",
-      "failed": "That didn't go through. Check your connection and try again."
+      "failed": "That didn't go through. Check your connection and try again.",
+      "allowed": "Allowed. You can withdraw it here any time.",
+      "free": {
+        "title": "The coach without a subscription",
+        "body": "Without a subscription, the coach answers ready questions from your own data: your call, this week, protein, steps, training, weight and logging food. Nothing goes to an AI provider, and nothing is kept.",
+        "paid": "With a subscription",
+        "ask": "Ask anything about your week, in your own words.",
+        "log": "Say what you ate, weighed or lifted, and save it with one tap.",
+        "memory": "The coach keeps in mind what you ask it to."
+      }
     },
     "guide": {
       "row": "How it works"
@@ -5475,7 +5484,7 @@
         "ledger": "The call ledger: what came after each call past your first",
         "charts": "Weight past a year, strength past 3 months, two periods side by side",
         "photos": "Any two photo days side by side, and the timeline",
-        "coach": "Questions to the coach, about your own week",
+        "coach": "The AI coach: your own questions, entries from a sentence",
         "footer": "Calls also need your consent to use your health data."
       }
     },

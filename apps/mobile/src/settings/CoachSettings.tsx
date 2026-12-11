@@ -4,6 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/Text';
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
+import { openPlansFromCoach } from '@/coach/offer';
 import { ProblemText } from '@/components/ProblemText';
 import { consentVersion, loadConsents, withdrawConsent, type PhoneConsentStatus } from '@/consent/consents';
 import { t } from '@/copy';
@@ -40,12 +42,15 @@ export function CoachSettings() {
 
   // Read whenever the page comes into view, and again after a change.
   const read = useCallback(async () => {
-    const [states, offered, remembered] = await Promise.all([
+    const [states, offered, remembered, subscription] = await Promise.all([
       loadConsents(api).catch(() => null),
       load(() => api.GET('/v1/consents/ai-offer')),
       load(() => api.GET('/v1/coach/memory')),
+      load(() => api.GET('/v1/subscription')),
     ]);
     return {
+      // Only the server's own "no subscription" is free; unread is not (the page stays as it is).
+      free: subscription.state === 'ready' && !subscription.value.active,
       status: (states === null ? 'unread' : (states.THIRD_PARTY_AI ?? 'NEVER_ASKED')) as PhoneConsentStatus | 'unread',
       offer: offered.state === 'ready' ? offered.value : null,
       items: remembered.state === 'ready' ? remembered.value.items : null,
@@ -105,6 +110,9 @@ export function CoachSettings() {
     if (done) setOutcome(t('settings.coach.cleared'));
   };
 
+  // Without a subscription there is no AI coach to consent to (ADR-279 #8): what it would do, and the plans.
+  if (data?.free === true) return <FreeCoach />;
+
   const granted = status === 'GRANTED';
   const unavailable = offer === null && !granted && status !== 'unread';
   // Built outside the JSX children (the raw-text guard reads them).
@@ -112,8 +120,22 @@ export function CoachSettings() {
     offer === null ? (
       <Text style={[styles.text, { color: color.textSecondary }]}>{t(unavailable ? 'settings.coach.unavailable' : 'settings.consents.loadFailed')}</Text>
     ) : (
-      <Text style={[styles.text, { color: color.textSecondary }]}>{t('consent.third_party_ai.body', { provider: offer.provider })}</Text>
+      // The text as consented to, word for word (versioned), set in paragraphs and the body's ink (tour O80: one long grey block).
+      <View style={styles.paragraphs}>
+        {paragraphs(t('consent.third_party_ai.body', { provider: offer.provider })).map((paragraph) => (
+          <Text key={paragraph} testID="consent-paragraph" style={[styles.text, { color: color.text }]}>
+            {paragraph}
+          </Text>
+        ))}
+      </View>
     );
+  // Given: said in so many words, not only by the button turning to Withdraw (tour O81).
+  const allowed = granted ? (
+    <View testID="coach-allowed" style={[styles.allowed, { backgroundColor: color.accentSoft }]}>
+      <Icon name="checkmark.circle.fill" tone="accent" size="small" />
+      <Text style={[styles.text, styles.itemText, { color: color.text }]}>{t('settings.coach.allowed')}</Text>
+    </View>
+  ) : null;
   const consentWay = granted ? (
     <Button label={t('settings.coach.withdraw')} variant="secondary" size="sm" onPress={() => void withdraw()} disabled={busy} />
   ) : offer === null ? null : (
@@ -121,7 +143,7 @@ export function CoachSettings() {
   );
   const list =
     items === null ? null : items.length === 0 ? (
-      <Text style={[styles.text, { color: color.textSecondary }]}>{t('settings.coach.memoryNone')}</Text>
+      <Text style={[styles.text, { color: color.text }]}>{t('settings.coach.memoryNone')}</Text>
     ) : (
       items.map((item) => (
         <View key={item.id} style={styles.item}>
@@ -140,12 +162,13 @@ export function CoachSettings() {
   return (
     <View style={styles.page}>
       <Section title={t('settings.coach.consent')}>
+        {allowed}
         {consentBody}
         {consentWay}
       </Section>
       <Section title={t('settings.coach.memory')}>{list}</Section>
       <Section title={t('settings.coach.conversation')}>
-        <Text style={[styles.text, { color: color.textSecondary }]}>{t('settings.coach.conversationLine')}</Text>
+        <Text style={[styles.text, { color: color.text }]}>{t('settings.coach.conversationLine')}</Text>
         <Button label={t('settings.coach.clear')} variant="secondary" size="sm" onPress={() => void clear()} disabled={busy} />
       </Section>
       {outcome === null ? null : <Text style={[styles.text, { color: color.muted }]}>{outcome}</Text>}
@@ -154,8 +177,44 @@ export function CoachSettings() {
   );
 }
 
+/** Sentences in pairs: the same words, read a few lines at a time. */
+const SENTENCES_A_PARAGRAPH = 2;
+
+function paragraphs(text: string): string[] {
+  const sentences = text.split(/(?<=[.!?])\s+(?=\S)/);
+  const out: string[] = [];
+  for (let at = 0; at < sentences.length; at += SENTENCES_A_PARAGRAPH) out.push(sentences.slice(at, at + SENTENCES_A_PARAGRAPH).join(' '));
+  return out;
+}
+
+/** What the AI coach adds, for an account without a subscription (ADR-279 #8): no consent to give, the plans a tap away. */
+function FreeCoach() {
+  const { color } = useTheme();
+  return (
+    <View style={styles.page}>
+      <Section title={t('settings.coach.free.title')}>
+        <Text style={[styles.text, { color: color.text }]}>{t('settings.coach.free.body')}</Text>
+      </Section>
+      <Section title={t('settings.coach.free.paid')}>
+        <View testID="coach-paid" style={[styles.paid, { backgroundColor: color.accentSoft }]}>
+          {(['ask', 'log', 'memory'] as const).map((line) => (
+            <View key={line} style={styles.item}>
+              <Icon name="checkmark" tone="accent" size="small" />
+              <Text style={[styles.text, styles.itemText, { color: color.text }]}>{t(`settings.coach.free.${line}`)}</Text>
+            </View>
+          ))}
+          <Button label={t('coach.free.offer.see')} variant="secondary" size="sm" onPress={openPlansFromCoach} />
+        </View>
+      </Section>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   page: { gap: tokens.space.xl },
+  paragraphs: { gap: tokens.space.sm },
+  allowed: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, padding: tokens.space.sm, borderRadius: tokens.radius.card },
+  paid: { borderRadius: tokens.radius.card, padding: tokens.space.md, gap: tokens.space.sm, alignItems: 'flex-start' },
   text: { fontSize: tokens.type.body },
   item: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.space.md },
   itemText: { flex: 1 },
