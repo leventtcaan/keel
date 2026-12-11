@@ -4,7 +4,8 @@
  * tinted grounds instead of white or black cards, a serif voice for headings and rounded numbers, no capitals.
  */
 import { fontAssets } from '@/theme/fonts';
-import { focusPalette, palettes, tokens } from '@/theme/tokens';
+import * as tokenModule from '@/theme/tokens';
+import { palettes, tokens } from '@/theme/tokens';
 
 test('turquoise and the black block of ADR-070 are gone from both palettes', () => {
   const values = [...Object.values(palettes.light), ...Object.values(palettes.dark)].map((v) => v.toUpperCase());
@@ -60,8 +61,11 @@ test('warnings keep their own colours, apart from the accent and from progress (
   expect(palettes.dark.warn).toBe('#FF8A80');
 });
 
-test('focus mode is the dark palette with the same roles (ADR-094 §4)', () => {
-  expect(focusPalette).toEqual(palettes.dark);
+// K1 (K-1510, ADR-094 Ek 10): was "focus mode is the dark palette with the same roles (ADR-094 §4)". No palette of its own for the
+// workout any more: it takes the person's theme.
+test('no forced palette for the workout: two themes, nothing else (ADR-094 Ek 10)', () => {
+  expect(Object.keys(palettes)).toEqual(['light', 'dark']);
+  expect(Object.keys(tokenModule)).not.toContain('focusPalette');
 });
 
 test('headings speak in the system serif, numbers in the rounded system design; nothing to load (ADR-094 §2)', () => {

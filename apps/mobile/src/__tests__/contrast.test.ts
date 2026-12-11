@@ -4,7 +4,7 @@
  * and on the three soft grounds. Marks (progress, edges) reach 3:1 (WCAG 1.4.11).
  */
 import { inverse } from '@/theme/theme';
-import { focusPalette, type Palette, palettes } from '@/theme/tokens';
+import { type Palette, palettes } from '@/theme/tokens';
 
 function channel(c: number): number {
   const s = c / 255;
@@ -37,7 +37,6 @@ describe('the contrast formula', () => {
 const surfaces: [string, Palette][] = [
   ['light', palettes.light],
   ['dark', palettes.dark],
-  ['focus mode (the workout, always dark)', focusPalette],
   ['inverse light (inside the decision block)', inverse(palettes.light)],
   ['inverse dark (inside the decision block)', inverse(palettes.dark)],
 ];
@@ -140,7 +139,7 @@ describe.each(surfaces)('%s palette: non-text parts of controls', (_, p) => {
   });
 });
 
-describe.each(Object.entries({ light: palettes.light, dark: palettes.dark, focus: focusPalette }))('%s palette: edge on a raised control', (_, p) => {
+describe.each(Object.entries({ light: palettes.light, dark: palettes.dark }))('%s palette: edge on a raised control', (_, p) => {
   test('the edge reaches 3:1 on the raised ground too', () => {
     expect(contrast(p.edge, p.raise)).toBeGreaterThanOrEqual(3);
   });
@@ -148,7 +147,7 @@ describe.each(Object.entries({ light: palettes.light, dark: palettes.dark, focus
 
 // ADR-160 #5: the muscle map on a card read as an empty card before a set was done (the body and the planned muscle at 1.0:1 on the
 // sand). Each step of the map tells from the card and from the next: the body, planned, partly done, done. The legend's words say which.
-describe.each(Object.entries({ light: palettes.light, dark: palettes.dark, focus: focusPalette }))('%s palette: the muscle map on a card', (_, p) => {
+describe.each(Object.entries({ light: palettes.light, dark: palettes.dark }))('%s palette: the muscle map on a card', (_, p) => {
   test('the body and a planned muscle each show on the card, and planned tells from the body and from partly done', () => {
     expect(contrast(p.mapBody, p.surface)).toBeGreaterThanOrEqual(1.25);
     expect(contrast(p.mapPlanned, p.surface)).toBeGreaterThanOrEqual(1.3);
@@ -180,7 +179,7 @@ describe.each(Object.entries(palettes))('%s palette: the macro colours', (_, p) 
 
 // ADR-094 §1: the three soft grounds group things (time, the day, a suggestion); text and the accent read on each of them.
 const tints = ['tintTime', 'tintDay', 'tintSuggest'] as const;
-describe.each(Object.entries({ light: palettes.light, dark: palettes.dark, focus: focusPalette }))('%s palette: the soft grounds', (_, p) => {
+describe.each(Object.entries({ light: palettes.light, dark: palettes.dark }))('%s palette: the soft grounds', (_, p) => {
   test.each(tints)('text, muted text, the accent and the progress label reach 4.5:1 on %s', (tint) => {
     for (const ink of ['text', 'textSecondary', 'muted', 'accent', 'progressText'] as const) {
       expect(contrast(p[ink], p[tint])).toBeGreaterThanOrEqual(4.5);
@@ -193,7 +192,7 @@ describe.each(Object.entries({ light: palettes.light, dark: palettes.dark, focus
 });
 
 // ADR-094 §1: coral marks where you are and how far you came (today, the walked part of the week, a progress bar's fill).
-describe.each(Object.entries({ light: palettes.light, dark: palettes.dark, focus: focusPalette }))('%s palette: progress', (_, p) => {
+describe.each(Object.entries({ light: palettes.light, dark: palettes.dark }))('%s palette: progress', (_, p) => {
   test('the progress mark reaches 3:1 on the page, a surface, each soft ground and the empty track', () => {
     for (const ground of ['background', 'surface', 'track', ...tints] as const) {
       expect(contrast(p.progress, p[ground])).toBeGreaterThanOrEqual(3);

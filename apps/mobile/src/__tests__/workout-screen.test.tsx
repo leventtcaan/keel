@@ -14,7 +14,7 @@ import type { RestChoice } from '@/train/restBand';
 import { NoAnswer, type Outbound, createSyncQueue, recordClientId } from '@/sync/queue';
 import { type LocalRecord, openRecordStore } from '@/sync/store';
 import { ThemeProvider } from '@/theme/theme';
-import { focusPalette, tokens } from '@/theme/tokens';
+import { palettes, tokens } from '@/theme/tokens';
 import { workoutParams } from '@/train/params';
 import { createSetEdits } from '@/train/setEdits';
 import { type Move, type TrainData, ownMove } from '@/train/trainData';
@@ -50,7 +50,7 @@ jest.mock('expo-router', () => ({
   },
 }));
 let mockBlur: (() => void) | null = null;
-// The status bar over the focus mode (ADR-070 #4): what the screen asks of it, and whether it is there.
+// The status bar: the session sets none of its own (K-1510); the app's theme holds it as on every screen.
 const mockStatusBar = jest.fn();
 const mockStatusBars = { mounted: 0 };
 jest.mock('expo-status-bar', () => ({
@@ -2013,15 +2013,18 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
     await fireEvent.press(await screen.findByText(button));
   };
 
-  test('dark whatever the appearance picked, with light status bar text', async () => {
+  // K1 (K-1510, ADR-094 Ek 10; Levent 11 Dec: "switches straight to a dark theme, a bit silly"): was "dark whatever the appearance
+  // picked, with light status bar text". The session takes the person's theme like every screen.
+  test.each(['light', 'dark'] as const)('in the %s theme picked, the page is that theme\'s, with no status bar of its own', async (scheme) => {
     await render(
-      <ThemeProvider scheme="light">
+      <ThemeProvider scheme={scheme}>
         <WorkoutScreen />
       </ThemeProvider>,
     );
     await screen.findByText(t('workout.log', { number: 1 }));
-    expect(screen.getByTestId('screen')).toHaveStyle({ backgroundColor: focusPalette.background });
-    expect(mockStatusBar).toHaveBeenLastCalledWith(expect.objectContaining({ style: 'light' }));
+    expect(screen.getByTestId('screen')).toHaveStyle({ backgroundColor: palettes[scheme].background });
+    expect(screen.getByText(t('workout.log', { number: 1 }))).toHaveStyle({ color: palettes[scheme].onCta });
+    expect(mockStatusBar).not.toHaveBeenCalled();
   });
 
   test('a session opened from a day starts at 0:00: the last workout, finished, is not carried over', async () => {
@@ -2072,10 +2075,12 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
     expect(avoiding.getByTestId('session-scroll')).toBeOnTheScreen();
   });
 
-  test('the light status bar is only while the session is in front: a screen opened from it gets its own', async () => {
+  // K1 (K-1510, ADR-094 Ek 10): was "the light status bar is only while the session is in front". No forced status bar at all now,
+  // in front or behind a screen opened from it: the app's theme holds it.
+  test('no status bar of its own, in front or behind a screen opened from it', async () => {
     await show();
     await screen.findByText(t('workout.log', { number: 1 }));
-    expect(mockStatusBars.mounted).toBe(1);
+    expect(mockStatusBars.mounted).toBe(0);
     await act(async () => mockBlur?.());
     expect(mockStatusBars.mounted).toBe(0);
   });
@@ -2986,11 +2991,11 @@ describe('End: finish and save, fill in the rest later, or discard (K-972, ADR-0
     await end();
     const discard = screen.getByRole('button', { name: new RegExp(`^${t('workout.ending.discard')}`) });
     expect(StyleSheet.flatten(discard.props.style).backgroundColor).toBeUndefined();
-    expect(within(discard).getByText(t('workout.ending.discard'))).toHaveStyle({ color: focusPalette.warn });
+    expect(within(discard).getByText(t('workout.ending.discard'))).toHaveStyle({ color: palettes.light.warn });
     // The way out is not drawn as the destructive one, and nothing in the menu is a filled primary.
-    expect(within(screen.getByRole('button', { name: t('workout.ending.back') })).getByText(t('workout.ending.back'))).not.toHaveStyle({ color: focusPalette.warn });
+    expect(within(screen.getByRole('button', { name: t('workout.ending.back') })).getByText(t('workout.ending.back'))).not.toHaveStyle({ color: palettes.light.warn });
     await fireEvent.press(discard);
-    expect(within(screen.getByRole('button', { name: t('workout.ending.confirm') })).getByText(t('workout.ending.confirm'))).toHaveStyle({ color: focusPalette.warn });
+    expect(within(screen.getByRole('button', { name: t('workout.ending.confirm') })).getByText(t('workout.ending.confirm'))).toHaveStyle({ color: palettes.light.warn });
   });
 
   // 9c-7 (ADR-094 Ek 2 › Uygulama #8, the founder chose "the rare ones as small words"): one primary, the sets not done said in the sheet, so
@@ -3002,7 +3007,7 @@ describe('End: finish and save, fill in the rest later, or discard (K-972, ADR-0
     const sheet = within(screen.getByTestId('end-sheet'));
     expect(sheet.getByText(t('workout.ending.title'))).toHaveStyle({ fontFamily: tokens.face.display.fontFamily });
     expect(sheet.getByText(tp('workout.ending.setsLeft', 4))).toBeOnTheScreen(); // the bench's 2 of 3 and the row's 2 (a set is both its sides)
-    const filled = sheet.getAllByRole('button').filter((b) => StyleSheet.flatten(b.props.style)?.backgroundColor === focusPalette.cta);
+    const filled = sheet.getAllByRole('button').filter((b) => StyleSheet.flatten(b.props.style)?.backgroundColor === palettes.light.cta);
     expect(filled.map((b) => b.props.accessibilityLabel)).toEqual([`${t('workout.ending.finish')}. ${t('workout.ending.finishNote')}`]);
     for (const key of ['workout.ending.later', 'workout.ending.discard']) {
       const small = sheet.getByRole('button', { name: new RegExp(`^${t(key)}`) });
@@ -3500,7 +3505,7 @@ describe('a move swapped inside the session (K-972, ADR-073 #6, ADR-075 #5): thi
     for (const button of buttons) {
       expect(button).toHaveStyle({ minHeight: tokens.size.touch });
       // Neutral: the accent is for the one thing to do and the timer (K-1207), a link is the text colour.
-      expect(within(button).getByText(/./)).toHaveStyle({ color: focusPalette.text });
+      expect(within(button).getByText(/./)).toHaveStyle({ color: palettes.light.text });
     }
     for (const text of [t('demo.open'), t('history.open'), t('workout.swap'), t('taken.open')]) expect(sheet.getByText(text)).toBeOnTheScreen();
   });
@@ -5082,7 +5087,7 @@ describe('the last step: cardio (K-973, ADR-074 #3, ADR-075 #6)', () => {
   });
 
   // Final walk of phase 7 (#684): a choice can be taken back, and one primary button shows at a time.
-  const filled = () => screen.getAllByRole('button').filter((b) => StyleSheet.flatten(b.props.style)?.backgroundColor === focusPalette.cta).map((b) => b.props.accessibilityLabel);
+  const filled = () => screen.getAllByRole('button').filter((b) => StyleSheet.flatten(b.props.style)?.backgroundColor === palettes.light.cta).map((b) => b.props.accessibilityLabel);
 
   test('Later today and Skip today offer Undo (the Undo bar), and undone, the step is as it was', async () => {
     await show();
@@ -5664,7 +5669,7 @@ describe('the workout screen on the system (K-1047)', () => {
       await show();
       await screen.findByText(t('workout.log', { number: 1 }));
       for (const choice of ['0', '1', '2+']) expect(screen.getByRole('button', { name: choice })).toBeOnTheScreen();
-      const filled = screen.getAllByRole('button').filter((b) => StyleSheet.flatten(b.props.style)?.backgroundColor === focusPalette.cta);
+      const filled = screen.getAllByRole('button').filter((b) => StyleSheet.flatten(b.props.style)?.backgroundColor === palettes.light.cta);
       expect(filled.map((b) => b.props.accessibilityLabel)).toEqual([t('workout.log', { number: 1 })]);
     });
   });
@@ -6207,7 +6212,7 @@ describe('the set screen shows one thing (K-1207)', () => {
     const card = StyleSheet.flatten(screen.getByTestId('active-set').props.style) ?? {};
     expect(card.borderWidth ?? 0).toBe(0);
     expect(card.borderColor).toBeUndefined();
-    const filled = screen.getAllByRole('button').filter((b) => StyleSheet.flatten(b.props.style)?.backgroundColor === focusPalette.cta);
+    const filled = screen.getAllByRole('button').filter((b) => StyleSheet.flatten(b.props.style)?.backgroundColor === palettes.light.cta);
     expect(filled.map((b) => b.props.accessibilityLabel)).toEqual([t('workout.log', { number: 2 })]);
   });
 
@@ -6310,7 +6315,7 @@ describe('the rest is its own state (K-1207)', () => {
       await logFirst();
       await act(async () => jest.advanceTimersByTime((workoutParams.restSecondsMin + 30) * 1000));
       const rest = within(screen.getByTestId('rest'));
-      expect(rest.getByText('0:00')).toHaveStyle({ color: focusPalette.accent });
+      expect(rest.getByText('0:00')).toHaveStyle({ color: palettes.light.accent });
       expect(rest.getByText(t('workout.rest.over'))).toBeOnTheScreen();
       expect(screen.queryByTestId('active-set')).toBeNull();
       await fireEvent.press(screen.getByRole('button', { name: READY }));

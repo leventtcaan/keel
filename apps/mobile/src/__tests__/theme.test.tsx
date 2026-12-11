@@ -6,7 +6,7 @@ import { renderHook } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 
-import { FocusMode, InverseSurface, inverse, ThemeProvider, useTheme } from '@/theme/theme';
+import { InverseSurface, inverse, ThemeProvider, useTheme } from '@/theme/theme';
 import { palettes } from '@/theme/tokens';
 
 jest.mock('react-native/Libraries/Utilities/useColorScheme', () => ({
@@ -60,17 +60,15 @@ test('System with an unspecified phone setting falls back to light', async () =>
   expect(result.current.scheme).toBe('light');
 });
 
-test.each(['light', 'dark', 'system'] as const)('focus mode is dark whatever the choice (%s)', async (choice) => {
-  mockScheme.mockReturnValue('light');
+// K1 (K-1510, ADR-094 Ek 10): was "focus mode is dark whatever the choice". There is no forced mode any more: the choice holds
+// everywhere, read through the same provider (the workout's own test checks its page in both themes).
+test.each(['light', 'dark'] as const)('the choice holds for every screen under the provider (%s)', async (choice) => {
+  mockScheme.mockReturnValue(choice === 'light' ? 'dark' : 'light');
   const { result } = await renderHook(() => useTheme(), {
-    wrapper: ({ children }: { children: ReactNode }) => (
-      <ThemeProvider appearance={choice}>
-        <FocusMode>{children}</FocusMode>
-      </ThemeProvider>
-    ),
+    wrapper: ({ children }: { children: ReactNode }) => <ThemeProvider appearance={choice}>{children}</ThemeProvider>,
   });
-  expect(result.current.scheme).toBe('dark');
-  expect(result.current.color).toEqual(palettes.dark);
+  expect(result.current.scheme).toBe(choice);
+  expect(result.current.color).toEqual(palettes[choice]);
 });
 
 test('an explicit scheme overrides the phone setting', async () => {

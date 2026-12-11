@@ -1,7 +1,6 @@
 import { Text } from '@/components/Text';
 import { formatNumber } from '@/copy/format';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { setStatusBarStyle } from 'expo-status-bar';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, ScrollView, StyleSheet, View } from 'react-native';
@@ -14,7 +13,7 @@ import { announce } from '@/components/ProblemText';
 import { t } from '@/copy';
 import { reviewParams } from '@/review/reviewPrompt';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
-import { FocusMode, useTheme } from '@/theme/theme';
+import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { useReduceMotion } from '@/theme/useReduceMotion';
 import { LockScreenOffer } from '@/train/LockScreenOffer';
@@ -31,7 +30,7 @@ type Schemas = components['schemas'];
 const NUMBER = (n: number) => formatNumber(n, { maximumFractionDigits: 0 });
 
 /**
- * The workout's end (K-974, ADR-075 #7; prototype `#summary`), always dark (focus mode, ADR-070 #4). "Workout complete"
+ * The workout's end (K-974, ADR-075 #7; prototype `#summary`), in the person's own theme (K-1510, ADR-094 Ek 10). "Workout complete"
  * with its mark (still under Reduce Motion), the session's day; the server's numbers (the minutes of active time, kg
  * lifted over the working sets with the change against the same day last time, the working sets) in three boxes in one
  * row (no energy: it is not read from Apple Health, K-1271); the record (the heaviest of the session's, the real
@@ -99,25 +98,18 @@ export default function WorkoutEndScreen() {
   useEffect(() => {
     void services.bodyFigure().then(setFigure);
   }, [services]);
-  // Light status bar text only while this screen is in front: the share card opened from it is light. Back in front after another
-  // screen (the meal log, K-1217), the day is read again: the protein line shows the meal just logged.
+  // Back in front after another screen (the meal log, K-1217), the day is read again: the protein line shows the meal just logged.
   const away = useRef(false);
   useFocusEffect(
     useCallback(() => {
-      setStatusBarStyle('light');
       if (away.current) load(true);
       return () => {
         away.current = true;
-        setStatusBarStyle('auto');
       };
     }, [load]),
   );
 
-  return (
-    <FocusMode>
-      <Body end={end} units={units} figure={figure} workout={workout} onRetry={read} />
-    </FocusMode>
-  );
+  return <Body end={end} units={units} figure={figure} workout={workout} onRetry={read} />;
 }
 
 function Body({ end, units, figure, workout, onRetry }: { end: WorkoutEnd | null; units: UnitSystem; figure: Figure; workout: string; onRetry: () => void }) {

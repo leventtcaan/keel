@@ -1,14 +1,14 @@
 /**
  * Theme: the palette for the person's appearance choice (ADR-070 #3, kept by ADR-094: Light, Dark or System, Light until
- * they pick), the decision block's palette, and the focus mode that the workout and its celebration always take (ADR-070 #4,
- * in ADR-094's dark palette). Components read colours only through useTheme(). Under ADR-094 the call sits on the page, so
+ * they pick) and the decision block's palette. Every screen takes the choice, the workout and its celebration too (K-1510,
+ * ADR-094 Ek 10: the forced dark focus mode is gone). Components read colours only through useTheme(). Under ADR-094 the call sits on the page, so
  * the block's palette equals the page's; `inverse` stays the one place that would change it.
  */
 import { createContext, type ReactNode, useContext } from 'react';
 import { useColorScheme } from 'react-native';
 
 import type { Appearance } from './appearance';
-import { type ColorScheme, focusPalette, type Palette, palettes } from './tokens';
+import { type ColorScheme, type Palette, palettes } from './tokens';
 
 export type Theme = { scheme: ColorScheme; color: Palette };
 
@@ -57,11 +57,6 @@ export function ThemeProvider({ appearance = 'light', scheme, children }: Provid
   const followed: ColorScheme = appearance === 'system' ? (system === 'dark' ? 'dark' : 'light') : appearance;
   const resolved: ColorScheme = scheme ?? followed;
   return <ThemeContext.Provider value={{ scheme: resolved, color: palettes[resolved] }}>{children}</ThemeContext.Provider>;
-}
-
-/** The workout and its celebration: dark whatever the person chose (ADR-070 #4: less glare in a gym, a distinct mode). */
-export function FocusMode({ children }: { children: ReactNode }) {
-  return <ThemeContext.Provider value={{ scheme: 'dark', color: focusPalette }}>{children}</ThemeContext.Provider>;
 }
 
 export function InverseSurface({ children }: { children: ReactNode }) {

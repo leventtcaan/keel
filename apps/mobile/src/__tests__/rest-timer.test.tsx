@@ -5,8 +5,8 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import { t } from '@/copy';
-import { FocusMode, ThemeProvider } from '@/theme/theme';
-import { focusPalette } from '@/theme/tokens';
+import { ThemeProvider } from '@/theme/theme';
+import { palettes } from '@/theme/tokens';
 import { haptics } from '@/train/haptics';
 import { workoutParams } from '@/train/params';
 import { type RestBand, recommendedBand } from '@/train/restBand';
@@ -17,10 +17,8 @@ afterAll(() => jest.useRealTimers());
 
 const show = (since: number, onAdjust?: (seconds: number) => void, band: RestBand = recommendedBand(), warn: number | null = null) =>
   render(
-    <ThemeProvider>
-      <FocusMode>
-        <RestTimer since={since} band={band} onAdjust={onAdjust} warn={warn} />
-      </FocusMode>
+    <ThemeProvider scheme="dark">
+      <RestTimer since={since} band={band} onAdjust={onAdjust} warn={warn} />
     </ThemeProvider>,
   );
 
@@ -72,7 +70,7 @@ test('a screen reader swipes the clock up or down by the same 15 seconds', async
 test('past its end it stops at 0:00 and says so calmly, in the accent, never a negative time', async () => {
   await show(Date.now() - 150_000);
   expect(screen.getByText('0:00')).toBeTruthy();
-  expect(screen.getByText('0:00')).toHaveStyle({ color: focusPalette.accent });
+  expect(screen.getByText('0:00')).toHaveStyle({ color: palettes.dark.accent });
   expect(screen.getByText('Go when you are ready')).toBeTruthy();
 });
 

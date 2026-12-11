@@ -114,8 +114,6 @@ export const palettes = { light, dark } as const;
 export type ColorScheme = keyof typeof palettes;
 export type Palette = Record<keyof typeof light, string>;
 
-/** The workout and its celebration: always dark, whatever the person chose (ADR-070 #4), in the same roles (ADR-094 §4). */
-export const focusPalette: Palette = dark;
 
 export const tokens = {
   /** ADR-094 §3: soft groups 20, buttons a pill (half the primary button's height). */
