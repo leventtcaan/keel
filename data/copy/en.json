@@ -264,6 +264,8 @@
     "move": "{name} {load}",
     "moveJoin": ", ",
     "nextCall": "Next call: {date}",
+    "nextCallToday": "Next call: today",
+    "nextCallTomorrow": "Next call: tomorrow",
     "continue": "Continue",
     "retry": "Try again",
     "later": "Not now",
@@ -371,7 +373,7 @@
       "start": "Your start",
       "firstWeek": "First week",
       "weighIn": "Weigh in most mornings.",
-      "weighIns": "Weigh-ins so far",
+      "weighIns": "Toward your weight trend",
       "firstCall": "First call {day}",
       "nextCall": "Next call {day}",
       "inDays": "{count} days",
@@ -407,7 +409,7 @@
       "waiting": "{day}'s call will wait: {what}"
     },
     "counter": {
-      "title": "Weigh-ins this week",
+      "title": "Weigh-ins until {day}",
       "of": "{count} of {needed}",
       "label": "{count} of {needed} weigh-ins this week",
       "labelReached": "{count} of {needed} weigh-ins this week, enough",

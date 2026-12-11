@@ -9,6 +9,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { components } from '@/api/schema';
 import ReturnScreen from '@/app/return';
 import { t } from '@/copy';
+import { localDay } from '@/today/today';
 import { ThemeProvider } from '@/theme/theme';
 
 type Schemas = components['schemas'];
@@ -147,6 +148,25 @@ describe('what it shows', () => {
   test('Next call is the server\'s day, written as a date', async () => {
     await show();
     expect(screen.getByText(t('return.nextCall', { date: 'Mon, Jan 25' }))).toBeOnTheScreen();
+  });
+
+  // K-1521 (O96): the call's day by its word when it is today or tomorrow, as This week says it.
+  const inDays = (offset: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return localDay(d);
+  };
+  test('Next call says today in words when the call is today', async () => {
+    mockSummary = { ...WEEK, nextCallOn: inDays(0) };
+    await show();
+    expect(screen.getByText(t('return.nextCallToday'))).toBeOnTheScreen();
+    expect(screen.queryByText(/Next call: \w{3}, /)).toBeNull();
+  });
+
+  test('Next call says tomorrow in words when the call is tomorrow', async () => {
+    mockSummary = { ...WEEK, nextCallOn: inDays(1) };
+    await show();
+    expect(screen.getByText(t('return.nextCallTomorrow'))).toBeOnTheScreen();
   });
 
   test('no next call from the server (no health data consent): no such line', async () => {

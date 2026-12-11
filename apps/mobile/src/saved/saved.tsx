@@ -41,6 +41,11 @@ type Channel = {
 const Saved = createContext<Channel>({ shown: null, publish: () => {}, dismiss: () => {}, changed: () => {} });
 /** How many times the user's records changed through a save or its Undo (K-1051): a number the reading screens watch. */
 const Changes = createContext(0);
+/**
+ * The height of a screen's own bottom dock, when it has one and no tab bar under it (K-1521, O23): the banner stands above it
+ * instead of the tab bar's height. null: no such screen, the tab bar's place.
+ */
+const Lift = createContext<{ lift: number | null; setLift: (height: number | null) => void }>({ lift: null, setLift: () => {} });
 
 /**
  * The app's one "something was saved, here is how to take it back" (ADR-070 Ek 2 #6): a screen that keeps a weigh-in, a
@@ -58,9 +63,13 @@ export function SavedProvider({ children }: { children: ReactNode }) {
   }, []);
   const dismiss = useCallback((id: number) => setShown((now) => (now !== null && now.id === id ? null : now)), []);
   const channel = useMemo(() => ({ shown, publish, dismiss, changed }), [shown, publish, dismiss, changed]);
+  const [lift, setLift] = useState<number | null>(null);
+  const lifted = useMemo(() => ({ lift, setLift }), [lift]);
   return (
     <Saved.Provider value={channel}>
-      <Changes.Provider value={changes}>{children}</Changes.Provider>
+      <Lift.Provider value={lifted}>
+        <Changes.Provider value={changes}>{children}</Changes.Provider>
+      </Lift.Provider>
     </Saved.Provider>
   );
 }
@@ -92,25 +101,34 @@ export function useChangesOnClose(): void {
   useEffect(() => changed, [changed]);
 }
 
+/**
+ * For a screen with its own bottom dock and no tab bar (the call screen): says the dock's height (its onLayout), and the banner
+ * stands above it, not on its buttons. Null (not measured yet) leaves the banner where it is; leaving the screen puts it back.
+ */
+export function useBannerLift(height: number | null): void {
+  const { setLift } = useContext(Lift);
+  useEffect(() => {
+    if (height === null) return undefined;
+    setLift(height);
+    return () => setLift(null);
+  }, [height, setLift]);
+}
+
 /** The screen's way to say "this was saved, and this takes it back". */
 export function useSaved(): (save: Save) => void {
   return useContext(Saved).publish;
 }
 
 /**
- * How high above the safe area's bottom edge the banner stands: just over the tab bar (K-1048). The "+" it once cleared is
- * gone (ADR-098 #2, K-1274).
- */
-const BAR_TOP = tokens.size.tabBar + tokens.space.sm;
-
-/**
- * The banner of the last save, over the tab bar. Mounted once, at the root of the app, so it is the same on
+ * The banner of the last save, over the tab bar (K-1048: the tab bar's height and a small gap above the safe area; the "+" it
+ * once cleared is gone, ADR-098 #2, K-1274), or over a screen's own dock (useBannerLift). Mounted once, at the root of the app, so it is the same on
  * every tab and after any sheet closes. Its time is the parameter `undo_banner_ms`; while it is up, Undo is there, and once
  * it is gone the save cannot be taken back from here.
  */
 export function SavedBanner() {
   const { shown, publish, dismiss, changed } = useContext(Saved);
   const insets = useContext(SafeAreaInsetsContext);
+  const { lift } = useContext(Lift);
   if (shown === null) return null;
 
   const undoCall = shown.undo;
@@ -140,7 +158,7 @@ export function SavedBanner() {
       detail={shown.detail}
       onUndo={undoCall === undefined ? undefined : () => void undo()}
       onDismiss={() => dismiss(shown.id)}
-      bottomOffset={(insets?.bottom ?? 0) + BAR_TOP}
+      bottomOffset={(insets?.bottom ?? 0) + (lift === null ? tokens.size.tabBar : lift) + tokens.space.sm}
     />
   );
 }

@@ -5,7 +5,7 @@
  */
 import type { components } from '@/api/schema';
 import type { Loaded, TodayData } from '@/today/today';
-import { addDays, daysBetween, guideCallStep, heroOf, loadWeekLogs, loggedDays, stripDays, trainedDays, weekdayOf, weekHead, weekMonday } from '@/today/week';
+import { addDays, daysBetween, guideCallStep, heroOf, loadWeekLogs, loggedDays, nextSession, stripDays, trainedDays, weekdayOf, weekHead, weekMonday } from '@/today/week';
 
 type Schemas = components['schemas'];
 
@@ -244,5 +244,30 @@ describe("the week's logs, read from the server's week", () => {
     const weighIns = ready([{ id: 'w', clientId: 'c', measuredAt: '2026-12-22T12:00:00Z', kg: 80, source: 'MANUAL' }] as Schemas['WeighIn'][]);
     expect(loggedDays(weighIns)).toEqual(['2026-12-22']);
     expect(loggedDays(consent)).toEqual([]);
+  });
+});
+
+describe('nextSession (K-1521, O09)', () => {
+  const day = (id: string, weekday?: Schemas['Weekday']): Schemas['ProgramDay'] => ({ id, weekday, exercises: [] });
+  const days = [day('a', 'WEDNESDAY'), day('b', 'MONDAY'), day('c', 'FRIDAY')];
+
+  test('a session still to come this week is the next one', () => {
+    const week = [{ date: '2026-12-16', programDayId: 'a' }] as Schemas['WeekSession'][];
+    expect(nextSession(week, days, '2026-12-15')).toEqual({ day: days[0], date: '2026-12-16' });
+  });
+
+  test('none left this week: the first training day of next week, by weekday order', () => {
+    // 2026-12-18 is a Friday; next Monday is 2026-12-21.
+    expect(nextSession([], days, '2026-12-18')).toEqual({ day: days[1], date: '2026-12-21' });
+    expect(nextSession(undefined, days, '2026-12-18')).toEqual({ day: days[1], date: '2026-12-21' });
+  });
+
+  test('a skipped session left this week does not count; next week stands in', () => {
+    const week = [{ date: '2026-12-19', programDayId: 'c', skipped: true }] as Schemas['WeekSession'][];
+    expect(nextSession(week, days, '2026-12-18')).toEqual({ day: days[1], date: '2026-12-21' });
+  });
+
+  test('program days with no weekday: nothing to say', () => {
+    expect(nextSession([], [day('a'), day('b')], '2026-12-18')).toBeNull();
   });
 });

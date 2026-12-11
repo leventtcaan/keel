@@ -1682,11 +1682,13 @@ describe('on the system (K-1045, ADR-070 Ek 2 #7, #8; prototype yeniden-yapim 5)
       expect(card.queryByTestId('cardio-icon')).toBeNull();
     });
 
-    test('nothing left in the week: no next-session line, and none is made up', async () => {
+    // K1 (K-1521, O09): was "nothing left in the week: no next-session line, and none is made up". A rest day at the week's end
+    // now names the program's first training day of next week (Monday here); still nothing made up: it is the program's own day.
+    test('nothing left in the week: the next session is the program\'s first day of next week', async () => {
       onPhone(new Date(2026, 11, 26, 9, 0)); // Saturday: Friday has passed
       mockAnswers['/v1/program'] = ok({ ...PROGRAM, today: '2026-12-26' });
       await show();
-      expect(screen.queryByText(/^Next session/)).toBeNull();
+      expect(screen.getByText(t('thisWeek.today.next', { session: t('programDays.full_body_a.name'), weekday: 'Monday' }))).toBeOnTheScreen();
     });
   });
 
@@ -1742,7 +1744,8 @@ describe("this week's weigh-ins before the first calls (ADR-089, K-1058, prototy
   test('the counter title and count wrap rather than run past the card', async () => {
     firstWeeksWith(weighInWeek(['2026-10-27']));
     await show();
-    const title = counter().getByText(t('thisWeek.counter.title'));
+    // K1 (K-1521, O11): the title names the call's day now, so the test asks for it by that wording.
+    const title = counter().getByText(t('thisWeek.counter.title', { day: 'Monday' }));
     expect(StyleSheet.flatten(title.parent?.props.style)).toMatchObject({ flexWrap: 'wrap' });
     expect(title).toHaveStyle({ flexShrink: 1 });
   });
@@ -1759,7 +1762,8 @@ describe("this week's weigh-ins before the first calls (ADR-089, K-1058, prototy
     firstWeeksWith(weighInWeek(['2026-10-27', '2026-10-29']));
     await show();
     expect(screen.getByText(t('thisWeek.hero.start'))).toBeOnTheScreen();
-    expect(counter().getByText(t('thisWeek.counter.title'))).toBeOnTheScreen();
+    // K1 (K-1521, O11): the title names the call's day (Monday here).
+    expect(counter().getByText(t('thisWeek.counter.title', { day: 'Monday' }))).toBeOnTheScreen();
     expect(counter().getByText(t('thisWeek.counter.of', { count: 2, needed: 4 }))).toBeOnTheScreen();
     expect(counter().getByText(t('thisWeek.counter.behind', { count: 2, day: 'Monday' }))).toBeOnTheScreen();
     // K1 (ADR-111 Ek 1 #1): the count as its weigh-ins, not as days: the block's week (Tuesday first) is not the strip's (Monday first),
