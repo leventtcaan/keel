@@ -17,7 +17,7 @@ import org.yaml.snakeyaml.Yaml;
 final class QuotaLimits {
 
     private static final Map<Quota.Use, String> KEYS = Map.of(Quota.Use.COACH_MESSAGE, "coach_messages_per_day",
-            Quota.Use.PHOTO_ANALYSIS, "photo_analyses_per_day");
+            Quota.Use.PHOTO_ANALYSIS, "photo_analyses_per_day", Quota.Use.COACH_FREE_ANSWER, "coach_free_answers_per_day");
 
     private final Map<Quota.Use, Integer> limits;
 

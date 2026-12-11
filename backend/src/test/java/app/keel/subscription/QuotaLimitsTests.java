@@ -11,7 +11,8 @@ import org.junit.jupiter.api.Test;
 class QuotaLimitsTests {
 
     private static QuotaLimits read(String messages, String photos) {
-        String yaml = "parameters:\n  - key: coach_messages_per_day\n    value: " + messages + "\n  - key: photo_analyses_per_day\n    value: " + photos + "\n";
+        String yaml = "parameters:\n  - key: coach_messages_per_day\n    value: " + messages + "\n  - key: photo_analyses_per_day\n    value: " + photos
+                + "\n  - key: coach_free_answers_per_day\n    value: 20\n";
         return QuotaLimits.fromYaml(new ByteArrayInputStream(yaml.getBytes(StandardCharsets.UTF_8)));
     }
 
@@ -21,6 +22,8 @@ class QuotaLimitsTests {
 
         assertThat(limits.perDay(Quota.Use.COACH_MESSAGE)).isEqualTo(25);
         assertThat(limits.perDay(Quota.Use.PHOTO_ANALYSIS)).isEqualTo(10);
+        assertThat(limits.perDay(Quota.Use.COACH_FREE_ANSWER)).isEqualTo(20);
+        assertThat(QuotaLimits.fromClasspath().perDay(Quota.Use.COACH_FREE_ANSWER)).isPositive();
         assertThat(QuotaLimits.fromClasspath().perDay(Quota.Use.COACH_MESSAGE)).isPositive();
     }
 
@@ -30,6 +33,6 @@ class QuotaLimitsTests {
             assertThatIllegalStateException().as(bad).isThrownBy(() -> read(bad, "10")).withMessageContaining("coach_messages_per_day");
         }
         assertThatIllegalStateException().isThrownBy(() -> QuotaLimits.fromYaml(new ByteArrayInputStream(
-                "parameters:\n  - key: coach_messages_per_day\n    value: 25\n".getBytes(StandardCharsets.UTF_8)))).withMessageContaining("photo_analyses_per_day");
+                "parameters:\n  - key: coach_messages_per_day\n    value: 25\n  - key: coach_free_answers_per_day\n    value: 20\n".getBytes(StandardCharsets.UTF_8)))).withMessageContaining("photo_analyses_per_day");
     }
 }

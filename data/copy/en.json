@@ -4774,6 +4774,86 @@
       "log": "Log these",
       "unread": "I couldn't read that as a meal. You can log it by name instead.",
       "byName": "Log by name"
+    },
+    "free": {
+      "limit": "That's today's answers from the coach. They're back tomorrow; your log and this week's call work as always.",
+      "whatIf": "A call moves only with your data: your weigh-in trend, food and training, read together once a week. It never changes on a guess about what might happen.",
+      "log": "Turning a sentence into a log entry is the AI coach's job. For now, log it on its own screen: it takes a few taps.",
+      "unknown": "That one is beyond the ready answers. From your own data, I can answer about your call, this week, protein, steps, training, weight and logging food.",
+      "week": {
+        "training": "Sessions this week: {done} of {planned} done.",
+        "weighIns": "Weigh-ins this week: {done} of {planned}.",
+        "protein": "Protein target reached on {done} of the {planned} days you logged food.",
+        "steps": "Step goal reached on {done} of the {planned} days with a step count.",
+        "next": "The next call reads all of this on {date}.",
+        "none": "This week's counts start with your plan: log your sessions, meals and weigh-ins, and they show here."
+      },
+      "protein": {
+        "target": "Your protein target is {grams} g a day.",
+        "today": "Today so far: {eaten} g, with {left} g to go.",
+        "reached": "Today's protein target is reached: {eaten} g so far.",
+        "none": "Your protein target comes with your plan, after your first weigh-in."
+      },
+      "steps": {
+        "goal": "Your step goal is {steps} steps a day.",
+        "noCounts": "No step counts this week yet. They come from Apple Health or your iPhone's step counter.",
+        "none": "Your step goal comes with your plan."
+      },
+      "training": {
+        "today": "Moves in today's session: {moves}.",
+        "rest": "No session today: a rest day is part of the plan.",
+        "none": "Your training plan starts once you have a program.",
+        "stronger": "Lifts getting stronger: {stronger} of the {tracked} you track."
+      },
+      "weight": {
+        "trend": "Your trend weight is {kg}.",
+        "down": "That's {change} lower than a week ago.",
+        "up": "That's {change} higher than a week ago.",
+        "same": "That's the same as a week ago.",
+        "none": "Your trend shows after a few mornings on the scale."
+      },
+      "food": {
+        "how": "Log food on the Food tab: search by name, scan a barcode, or tap a recent meal to log it again.",
+        "eaten": "Today so far: {eaten} of {target} kcal.",
+        "preview": "With a subscription, you could type “had 2 eggs” here and save it with one tap."
+      },
+      "chip": {
+        "why_call": "Why this call?",
+        "this_week": "What should I do this week?",
+        "what_if": "What if…",
+        "protein": "How's my protein?",
+        "steps": "How are my steps?",
+        "training": "How does my training load move?",
+        "weight": "What's my weight doing?",
+        "food_logging": "How do I log food?"
+      },
+      "offer": {
+        "see": "See plans",
+        "unknown": {
+          "title": "Ask it in your own words",
+          "body": "With a subscription, the coach reads any question about your week and answers from your data, like “Can I move leg day to Saturday?”"
+        },
+        "log": {
+          "title": "Log by just saying it",
+          "body": "With a subscription, type “had 2 eggs” or “bench 80 × 8, 3 sets” and the coach prepares the entry. You save it with one tap."
+        },
+        "what_if": {
+          "title": "Try your own what-if",
+          "body": "With a subscription, the coach answers “what if I skip Friday?” against this week's numbers."
+        },
+        "third_answer": {
+          "title": "More than ready answers",
+          "body": "With a subscription, the coach answers in your own words, prepares your log entries and keeps in mind what you ask it to."
+        },
+        "daily_limit": {
+          "title": "Keep talking to the coach",
+          "body": "With a subscription, the coach answers your own questions and prepares log entries from a sentence."
+        },
+        "held_call": {
+          "title": "Your call is ready",
+          "body": "Every weekly call after your first comes with a subscription, with the reason behind it."
+        }
+      }
     }
   },
   "walks": {

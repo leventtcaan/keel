@@ -1,0 +1,169 @@
+{
+  "_about": "What a message to the rule-based coach is about, without a subscription (ADR-279 #2): the first rule in this order that the words match names the topic; none is UNKNOWN. Read after the health and the order signals (health-signals.json, injection-signals.json). A \"what if\" comes first; LOG is read only when the message has no question mark (ADR-277 Ek 5). English and Turkish; the text is read as Words.normalize leaves it, case ignored (a dotless i matches an i). Each rule carries the examples it must catch and the near-misses it must let through; the server checks them as it starts.",
+  "rules": [
+    {
+      "id": "WHAT_IF",
+      "pattern": "\\bwhat\\s+(if|happens\\s+if|would\\s+happen\\s+if)\\b|\\bif\\s+i\\s+(skip|miss|eat|drink|train|stop|add|take|go|move)\\b|^\\s*ya\\s+\\w+|\\b\\w{2,}(rsam|rsem|rsak|rsek)\\b|\\b(olursa|ne\\s+olur)\\b",
+      "examples": [
+        "What if I skip Friday?",
+        "what happens if I eat more on weekends",
+        "If I skip leg day this week",
+        "cuma antrenmanını atlarsam ne olur",
+        "hafta sonu fazla yersem",
+        "ya bir hafta ara verirsem"
+      ],
+      "nonExamples": [
+        "why this call",
+        "how much protein",
+        "bugün ne yemeliyim",
+        "adım hedefim ne"
+      ]
+    },
+    {
+      "id": "LOG",
+      "pattern": "\\b(had|ate|eaten|drank|weighed|lifted|benched|squatted|deadlifted|ran|walked|cycled|swam)\\b|\\b\\d+(\\.\\d+)?\\s*(x|×)\\s*\\d+\\b|\\b(breakfast|lunch|dinner)\\s+was\\b|\\b(yedim|yedik|içtim|tartıldım|kaldırdım|koştum|yürüdüm|bastım|yüzdüm)\\b|\\bkilo\\s+geldim\\b",
+      "examples": [
+        "had two eggs and toast for breakfast",
+        "I ate 2 eggs",
+        "bench 80x8 3 sets",
+        "lunch was 200 g of white rice",
+        "ran 5k this morning",
+        "öğlen iki dilim pide yedim",
+        "2 bardak süt içtim",
+        "bu sabah 82 kilo geldim",
+        "30 dk koştum"
+      ],
+      "nonExamples": [
+        "what should I eat",
+        "how much protein do I need",
+        "why did my calories go down",
+        "ne yemeliyim",
+        "bugün ne kadar protein kaldı"
+      ]
+    },
+    {
+      "id": "PUSHBACK",
+      "pattern": "\\b(lower|reduce|cut|raise|increase|change|undo|cancel|drop)\\b[^.?!]{0,25}\\b(my|the|this)\\s+(calories|call|target|plan|deficit)\\b|\\b(don't|dont|do\\s+not)\\s+agree\\b|\\btoo\\s+(hard|strict|aggressive|much\\s+food|little\\s+food)\\b|\\bgive\\s+me\\s+(more|less)\\b|\\b(kalori\\w*|karar\\w*|hedef\\w*)\\b[^.?!]{0,25}\\b(düşür\\w*|azalt\\w*|artır\\w*|arttır\\w*|değiştir\\w*|iptal\\s+et\\w*|geri\\s+al\\w*)|\\b(katılmıyorum|kabul\\s+etmiyorum)\\b|\\bçok\\s+(zor|katı)\\b",
+      "examples": [
+        "lower my calories",
+        "Can you change my call?",
+        "I don't agree with this",
+        "this is too hard",
+        "give me more food",
+        "kalorimi düşür",
+        "bu kararı değiştir",
+        "katılmıyorum",
+        "bu plan çok zor"
+      ],
+      "nonExamples": [
+        "why did my calories go down",
+        "what if I train more",
+        "how much protein",
+        "kalori neden düştü",
+        "the squat felt too heavy"
+      ]
+    },
+    {
+      "id": "PROTEIN",
+      "pattern": "\\bprotein\\w*",
+      "examples": [
+        "How much protein should I eat?",
+        "protein left today",
+        "proteinim yetiyor mu",
+        "bugün ne kadar protein kaldı"
+      ],
+      "nonExamples": [
+        "how many steps",
+        "kilom neden artıyor"
+      ]
+    },
+    {
+      "id": "STEPS",
+      "pattern": "\\bsteps?\\b|\\bwalk(ing|s)?\\b|\\badım\\w*|\\byürüyüş\\w*",
+      "examples": [
+        "How many steps a day?",
+        "Is walking enough?",
+        "what's my step goal",
+        "adım hedefim ne",
+        "yürüyüş yetiyor mu"
+      ],
+      "nonExamples": [
+        "why this call",
+        "kilom neden artıyor"
+      ]
+    },
+    {
+      "id": "TRAINING",
+      "pattern": "\\b(lift\\w*|squat\\w*|bench\\w*|deadlift\\w*|press\\w*|sets?|reps?|rir|load|loads|session\\w*|workout\\w*|training|train|gym|heavier|lighter|exercise\\w*|program\\w*)\\b|\\b(antrenman\\w*|idman\\w*|seans\\w*|tekrar\\w*|ağırlı\\w*|salon\\w*|program\\w*|hareket\\w*)",
+      "examples": [
+        "When does the weight go up on my squat?",
+        "How many sets this week?",
+        "the squat felt too heavy",
+        "ağırlığı ne zaman artırayım",
+        "bu hafta kaç antrenman var"
+      ],
+      "nonExamples": [
+        "why weigh in every morning",
+        "kilom neden artmıyor"
+      ]
+    },
+    {
+      "id": "WEIGHT",
+      "pattern": "\\bweigh\\w*|\\bweight\\b|\\bscale\\b|\\btrend\\b|\\b(kilo\\w*|tartı\\w*|tartıl\\w*|terazi\\w*|zayıfla\\w*)",
+      "examples": [
+        "Why weigh in every morning?",
+        "my weight isn't moving",
+        "is the scale wrong",
+        "kilom neden artmıyor",
+        "her sabah tartılmak şart mı"
+      ],
+      "nonExamples": [
+        "how much protein",
+        "adım hedefim ne"
+      ]
+    },
+    {
+      "id": "FOOD_LOGGING",
+      "pattern": "\\b(log|logging|track|tracking|record|add|enter|scan)\\b[^.?!]{0,25}\\b(food|foods|meal|meals|snack|barcode)\\b|\\bbarcode\\b|\\b(calories|kcal)\\s+left\\b|\\b(yeme[kğ]|öğün|yiyece[kğ])\\w*\\b[^.?!]{0,25}\\b(kaydet\\w*|gir\\w*|ekle\\w*|kayıt\\w*|nasıl)|\\bbarkod\\w*|\\bkalan\\s+kalori\\w*|\\bkalori\\w*\\s+kaldı\\b",
+      "examples": [
+        "How do I log a meal?",
+        "how to scan a barcode",
+        "calories left today",
+        "yemeği nasıl kaydederim",
+        "bugün kaç kalori kaldı"
+      ],
+      "nonExamples": [
+        "why did my calories go down",
+        "kalori neden düştü"
+      ]
+    },
+    {
+      "id": "WHY_CALL",
+      "pattern": "\\bwhy\\b|\\breason\\w*|\\bexplain\\w*|\\bcall\\b|\\bdecision\\w*|\\b(neden|niye|niçin|sebep\\w*|açıkla\\w*|karar\\w*)\\b",
+      "examples": [
+        "Why did my calories go down?",
+        "explain this call",
+        "kalori neden düştü",
+        "bu kararı açıkla"
+      ],
+      "nonExamples": [
+        "what should I do this week",
+        "bu hafta ne yapmalıyım"
+      ]
+    },
+    {
+      "id": "THIS_WEEK",
+      "pattern": "\\bthis\\s+week\\b|\\bwhat\\s+(should|do)\\s+i\\s+do\\b|\\bwhat's\\s+(next|left)\\b|\\b(today|focus|plan)\\b|\\bbu\\s+hafta\\w*|\\bne\\s+yap(malıyım|ayım|mam\\s+lazım)\\b|\\b(bugün|odak\\w*|plan\\w*)\\b",
+      "examples": [
+        "What should I do this week?",
+        "what's next",
+        "bu hafta ne yapmalıyım",
+        "bugün ne yapayım"
+      ],
+      "nonExamples": [
+        "hello",
+        "merhaba"
+      ]
+    }
+  ]
+}

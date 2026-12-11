@@ -198,9 +198,6 @@ final class AgentEvaluation {
         when(quota.take(any(), any())).thenReturn(Optional.of(TODAY));
         Entitlements entitlements = mock(Entitlements.class);
         when(entitlements.active(any(), any())).thenAnswer(call -> SCENARIO.get().subscribed());
-        TrialQuestions trial = mock(TrialQuestions.class);
-        when(trial.left(any())).thenReturn(3);
-        when(trial.take(any())).thenReturn(true);
         CoachConversation conversation = mock(CoachConversation.class);
         when(conversation.turns(any())).thenReturn(List.of());
         CoachMemory memory = mock(CoachMemory.class);
@@ -219,7 +216,7 @@ final class AgentEvaluation {
             }
         });
         ToolLoop loop = new ToolLoop(new ToolLoopProperties(4, Duration.ofSeconds(30)), clock);
-        return new Explanation(calls, quota, entitlements, clock, coachModel, spend, conversation, memory, trial, tools, loop, properties);
+        return new Explanation(calls, quota, entitlements, clock, coachModel, spend, conversation, memory, tools, loop, properties);
     }
 
     /** Every tool of the coach, in tools.json's order, each over the synthetic data. */

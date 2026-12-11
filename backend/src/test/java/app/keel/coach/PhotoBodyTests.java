@@ -39,7 +39,7 @@ class PhotoBodyTests {
 
     @Test
     void aStreamedBodyIsReadNoFurtherThanTheLimit() {
-        CoachController controller = new CoachController(null, null, null, null, new PhotoProperties(1024, 3, 0.85f));
+        CoachController controller = new CoachController(null, null, null, null, null, null, null, new PhotoProperties(1024, 3, 0.85f));
 
         assertThatThrownBy(() -> controller.photo(ACCOUNT, streamed("x".repeat(261)))).isInstanceOf(ApiException.class)
                 .satisfies(e -> assertThat(((ApiException) e).code()).isEqualTo(ErrorCode.PAYLOAD_TOO_LARGE));
