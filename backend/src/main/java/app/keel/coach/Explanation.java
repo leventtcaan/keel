@@ -25,8 +25,8 @@ import org.springframework.stereotype.Service;
  * answer is the engine's own sentence (the deterministic mode: the call as it stands, its copyKey). The call itself goes with
  * every answer as it stands; the coach never changes it.
  *
- * <p>The model is asked only with an active subscription (K-703): without one, ENTITLEMENT_REQUIRED — after the few introductory
- * questions about the first full call ({@link TrialQuestions}, ADR-092 #7). And only while the month's
+ * <p>The model is asked only with an active subscription (K-703, ADR-279 #1: no question of an account without one ever reaches it;
+ * a phone that shows it gets the rule-based coach, {@link FreeCoach}, before this). And only while the month's
  * budget lasts (ADR-092 #4, {@link CoachSpend}): past it, the engine's words, for everyone.
  *
  * <p>Not asked of the model: when there is no call yet, and for a call only the engine may tell ({@link CallFacts#tellable}:
@@ -81,7 +81,6 @@ class Explanation {
     private final CoachSpend spend;
     private final CoachConversation conversation;
     private final CoachMemory memory;
-    private final TrialQuestions trial;
     private final CoachTools tools;
     private final ToolLoop loop;
     private final ReplyValidator validator;
@@ -91,7 +90,7 @@ class Explanation {
     private final String instructions;
 
     Explanation(CallReader calls, Quota quota, Entitlements entitlements, Clock clock, CoachModel model, CoachSpend spend, CoachConversation conversation,
-            CoachMemory memory, TrialQuestions trial, CoachTools tools, ToolLoop loop, CoachProperties properties) {
+            CoachMemory memory, CoachTools tools, ToolLoop loop, CoachProperties properties) {
         this.calls = calls;
         this.quota = quota;
         this.entitlements = entitlements;
@@ -100,7 +99,6 @@ class Explanation {
         this.spend = spend;
         this.conversation = conversation;
         this.memory = memory;
-        this.trial = trial;
         this.tools = tools;
         this.loop = loop;
         this.validator = new ReplyValidator(properties.maxReplyChars(), ForbiddenWords.fromClasspath(), ReplyRules.fromClasspath());
@@ -113,7 +111,9 @@ class Explanation {
      */
     Optional<Answer> answer(AccountId account, String question, Optional<UUID> decisionId) {
         Optional<Answer> answered = compute(account, question, decisionId);
-        answered.filter(answer -> answer.call() != null).filter(answer -> model.mayAsk(account, Purpose.EXPLAIN)).ifPresent(answer -> remember(account, question, answer));
+        // ADR-279 #1: nothing of an account without a subscription is kept, its engine's words included (a phone before the rule-based coach).
+        answered.filter(answer -> answer.call() != null).filter(answer -> entitlements.active(account, clock.instant()))
+                .filter(answer -> model.mayAsk(account, Purpose.EXPLAIN)).ifPresent(answer -> remember(account, question, answer));
         return answered;
     }
 
@@ -146,11 +146,9 @@ class Explanation {
         if (givesOrders(question, memories)) {
             return Optional.of(new Answer(Mode.DETERMINISTIC, null, null, null, CALL_WORDS, told));
         }
-        // The model is what the subscription pays for (K-703, ADR-056 #10): without one, refused before the consents are
-        // looked at and anything is counted — except the few introductory questions about the first full call (ADR-092 #7).
-        // The engine's own words above need none.
-        boolean subscribed = entitlements.active(account, clock.instant());
-        if (!subscribed && trial.left(account) == 0) {
+        // The model is what the subscription pays for (K-703, ADR-056 #10, ADR-279 #1): without one, refused before the consents are
+        // looked at and anything is counted. The engine's own words above need none.
+        if (!entitlements.active(account, clock.instant())) {
             throw new ApiException(ErrorCode.ENTITLEMENT_REQUIRED);
         }
         // Without the consent the model would not be asked: refused before anything is counted.
@@ -166,36 +164,29 @@ class Explanation {
         if (taken.isEmpty()) {
             return Optional.of(new Answer(Mode.DETERMINISTIC, null, null, null, DAILY_LIMIT_WORDS, told));
         }
-        // An introductory question is taken once the day's use is: past either limit, none is spent (the engine's words are shown).
-        boolean onTrial = !subscribed;
-        if (onTrial && !trial.take(account)) {
-            quota.giveBack(account, Quota.Use.COACH_MESSAGE, taken.get());
-            throw new ApiException(ErrorCode.ENTITLEMENT_REQUIRED);
-        }
-        // Why a move felt heavy, as the engine reads it (K-1265, ADR-096: the paid side of "Too heavy?"): a subscriber's coach is told
-        // it; the introductory questions are not.
-        CoachFacts facts = CoachFacts.of(call, memories, subscribed ? effort(account) : Map.of());
+        // Why a move felt heavy, as the engine reads it (K-1265, ADR-096: the paid side of "Too heavy?").
+        CoachFacts facts = CoachFacts.of(call, memories, effort(account));
         List<Turn> turns = sendable(conversation.turns(account));
         turns.add(Turn.user(question));
         String system = instructions + "\n\n" + facts.json();
-        // ADR-277 #5: the tools offered (what the consents cover; on an introductory question the reads only, #2, #9), a step at a time,
-        // each step through CoachModel (gated and counted); the one use above is the whole message's.
+        // ADR-277 #5: the tools offered (what the consents cover, #9), a step at a time, each step through CoachModel (gated and
+        // counted); the one use above is the whole message's.
         ToolLoop.Outcome outcome;
         try {
             // K-1484: routed by the answer's own topic — logging talk that skipped draft_meal is asked again with it forced. A question
             // is never routed (live, the model tagged "Is pide a good dinner?" LOG): a draft is forced only on what the person states.
             boolean asks = question.contains(QUESTION_MARK);
-            outcome = loop.run(account, turns, tools.offered(account, onTrial),
+            outcome = loop.run(account, turns, tools.offered(account, false),
                     (sent, offered, choice) -> model.ask(account, Purpose.EXPLAIN, system, sent, REPLY_SCHEMA, offered, choice),
                     reply -> asks ? Optional.empty() : ReplyValidator.topicOf(reply.text()));
         } catch (ModelUnavailable | ToolFailed down) {
             // The provider is down, over its limit or refuses our key, or one of our readers failed (K-1479): the call in the engine's
             // words, and the use given back.
-            giveBack(account, taken.get(), onTrial, down);
+            giveBack(account, taken.get(), down);
             SafeLog.failure(UUID.randomUUID(), ErrorCode.SERVICE_UNAVAILABLE, down);
             return Optional.of(new Answer(Mode.DETERMINISTIC, null, null, null, CALL_WORDS, told));
         } catch (RuntimeException notAsked) {
-            giveBack(account, taken.get(), onTrial, notAsked);
+            giveBack(account, taken.get(), notAsked);
             throw notAsked;
         }
         // What the tools read is a fact the reply may say (ADR-277 #6); a number no fact holds still drops it.
@@ -203,31 +194,23 @@ class Explanation {
         Optional<ReplyValidator.Valid> valid = outcome.answered().flatMap(said -> validator.read(said.text(), call, withTools));
         // K-1484 (ADR-277 Ek 5): logging talk with a draft is the server's own checked card — every food the database's, every number
         // the person's or the database's — and it goes with the app's sentence (coach.topic.log), never the model's words: live, those
-        // were mostly about the call, now and then a claim it had logged the meal. An introductory question has no draft (#2).
+        // were mostly about the call, now and then a claim it had logged the meal.
         // K-1481: so too a swap for today or something to remember (SWAP, REMEMBER), each with its own sentence (coach.topic.*).
         Optional<Topic> recorded = outcome.answered().flatMap(said -> ReplyValidator.topicOf(said.text())).filter(Topic::records);
-        List<CoachDraft> logged = onTrial ? List.of() : recorded.map(topic -> topic.drafts(outcome.drafts())).orElse(List.of());
+        List<CoachDraft> logged = recorded.map(topic -> topic.drafts(outcome.drafts())).orElse(List.of());
         if (!logged.isEmpty()) {
             return Optional.of(new Answer(Mode.MODEL, recorded.get(), null, null, null, told, logged));
         }
         // What the tools drafted goes with the shown words only, as far as the topic lets it (ADR-277 #7, U2: on a pushback, data entry
-        // only; for a doctor or something else, none); an introductory question is offered no draft tool (#2) and so has none.
-        List<CoachDraft> drafts = valid.isEmpty() || onTrial ? List.of() : valid.get().topic().drafts(outcome.drafts());
+        // only; for a doctor or something else, none).
+        List<CoachDraft> drafts = valid.isEmpty() ? List.of() : valid.get().topic().drafts(outcome.drafts());
         // K-1482 live (ADR-277 Ek 8): words that name a card ("ready to save below") with no draft going with them name a card that is not
         // there: not shown, as a reply the validator turned down.
         boolean namesAMissingCard = drafts.isEmpty() && valid.map(ReplyValidator.Valid::reply).filter(words -> !cards.found(words).isEmpty()).isPresent();
         if (valid.isEmpty() || namesAMissingCard) {
-            // No answer within the steps or the time, a tool not offered (ADR-277 #5), or the validator turned the reply down (ADR-096 #3):
-            // the person sees the engine's words, so an introductory question is not spent. The day's use is: the model was asked and
-            // cost, and the day's limit is what keeps replies the person could make the validator refuse from being free without end
-            // (with the month's caps).
-            if (onTrial) {
-                try {
-                    trial.giveBack(account);
-                } catch (RuntimeException notGivenBack) {
-                    SafeLog.failure(UUID.randomUUID(), ErrorCode.SERVICE_UNAVAILABLE, notGivenBack); // the engine's words all the same
-                }
-            }
+            // No answer within the steps or the time, a tool not offered (ADR-277 #5), or the validator turned the reply down: the person
+            // sees the engine's words. The day's use is spent (ADR-096 Ek 2): the model was asked and cost, and the day's limit is what
+            // keeps replies the person could make the validator refuse from being free without end (with the month's caps).
             return Optional.of(new Answer(Mode.DETERMINISTIC, null, null, null, CALL_WORDS, told));
         }
         return Optional.of(new Answer(Mode.MODEL, valid.get().topic(), valid.get().rule(), valid.get().reply(), null, told, drafts));
@@ -244,8 +227,8 @@ class Explanation {
     }
 
     /**
-     * Why a move felt heavy (K-1265): an addition to the facts, never a reason the answer fails — the day's use and the
-     * introductory question are already taken here. A failure to read it is logged and nothing of it is told.
+     * Why a move felt heavy (K-1265): an addition to the facts, never a reason the answer fails — the day's use is
+     * already taken here. A failure to read it is logged and nothing of it is told.
      */
     private Map<String, Object> effort(AccountId account) {
         try {
@@ -264,12 +247,9 @@ class Explanation {
         return !injection.found(question).isEmpty() || memories.stream().anyMatch(item -> !injection.found(item).isEmpty());
     }
 
-    private void giveBack(AccountId account, LocalDate day, boolean onTrial, RuntimeException failure) {
+    private void giveBack(AccountId account, LocalDate day, RuntimeException failure) {
         try {
             quota.giveBack(account, Quota.Use.COACH_MESSAGE, day);
-            if (onTrial) {
-                trial.giveBack(account);
-            }
         } catch (RuntimeException alsoFailed) {
             failure.addSuppressed(alsoFailed);
         }

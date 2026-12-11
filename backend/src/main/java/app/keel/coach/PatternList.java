@@ -74,4 +74,9 @@ final class PatternList {
     int size() {
         return entries.size();
     }
+
+    /** The entries' ids, in their order. */
+    List<String> ids() {
+        return entries.stream().map(Entry::id).toList();
+    }
 }

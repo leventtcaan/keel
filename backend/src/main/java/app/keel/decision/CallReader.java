@@ -24,8 +24,10 @@ public class CallReader {
 
     private final DecisionService decisions;
     private final Profiles profiles;
+    private final OwnTargetService targets;
 
-    CallReader(DecisionService decisions, Profiles profiles) {
+    CallReader(DecisionService decisions, Profiles profiles, OwnTargetService targets) {
+        this.targets = targets;
         this.decisions = decisions;
         this.profiles = profiles;
     }
@@ -83,6 +85,44 @@ public class CallReader {
             return told;
         }).toList();
         return Map.of("windowDays", windowDays, "moves", moves);
+    }
+
+    /**
+     * The week of the latest call when it is held back for want of the subscription (ADR-091 Ek 1): ready, and what it says not told —
+     * the rule-based coach says so (ADR-279 #3). Health data, as the calls.
+     */
+    public Optional<LocalDate> heldWeek(AccountId account) {
+        HeldRelease.run(() -> decisions.releaseHeld(account));
+        return decisions.current(account).filter(call -> decisions.locked(account, call)).map(CallStore.Call::weekOf);
+    }
+
+    /**
+     * The daily step goal in force, as the daily targets page shows it (GET /v1/targets/daily: the person's own or the plan's, with or
+     * without a calorie target): none before it can be read (no profile, no weigh-in).
+     */
+    public Optional<Integer> stepsPerDay(AccountId account) {
+        return daily(account).map(daily -> daily.steps().value());
+    }
+
+    /** The daily protein target in force, as the daily targets page shows it; none before it can be read. */
+    public Optional<Integer> proteinPerDay(AccountId account) {
+        return daily(account).map(daily -> daily.protein().value());
+    }
+
+    private Optional<OwnTargetService.DailyTargets> daily(AccountId account) {
+        try {
+            return Optional.of(targets.daily(account));
+        } catch (ApiException notYet) {
+            if (notYet.code() == app.keel.shared.ErrorCode.CONSENT_REQUIRED) {
+                throw notYet;
+            }
+            return Optional.empty();
+        }
+    }
+
+    /** This week's counts and the profile's summary, with or without a call to tell (the rule-based coach's week, ADR-279 #3). */
+    public Map<String, Object> week(AccountId account) {
+        return context(account);
     }
 
     /** What surrounds the call (CallFacts): counts of this week and the profile's summary; a part that is not there yet is left out. */

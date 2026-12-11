@@ -863,7 +863,7 @@
    "table": "subscription.coach_trial_use",
    "module": "subscription",
    "class": "subscription",
-   "purpose": "How many of the free introductory coach questions you have asked: a count, no content. Kept outside your conversation on purpose, so clearing it or withdrawing a consent does not give a question back.",
+   "purpose": "How many of the free introductory coach questions you asked while there were any (until ADR-279): a count, no content. No longer added to; kept for your export and deleted with your account.",
    "columns": [
     "account_id",
     "used"
@@ -1393,7 +1393,7 @@
    "table": "subscription.daily_use",
    "module": "subscription",
    "class": "subscription",
-   "purpose": "How many coach messages and meal photo analyses you used each day — a count, no content.",
+   "purpose": "How many coach messages, rule-based coach answers and meal photo analyses you used each day — a count, no content.",
    "columns": [
     "account_id",
     "day",

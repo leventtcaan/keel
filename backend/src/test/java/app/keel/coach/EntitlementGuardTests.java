@@ -65,7 +65,6 @@ class EntitlementGuardTests {
     @Test
     void withoutASubscriptionTheModelsRoutesSayWhyAndNothingIsCountedOrSent() throws Exception {
         AccountId account = withACall();
-        spentTheFreeQuestions(account); // the introductory questions (ADR-092 #7) are tested below; this is the account past them
         fake.answer(RICE);
 
         for (MvcTestResult refused : List.of(ask(account), parse(account), photo(account))) {
@@ -87,7 +86,6 @@ class EntitlementGuardTests {
         assertThat(List.of(parse(account), photo(account))).allSatisfy(refused -> assertThat(code(refused)).isEqualTo("ENTITLEMENT_REQUIRED"));
         // The coach too: a call to tell, the health consent, but neither the AI consent nor a subscription.
         AccountId withCall = withACall();
-        spentTheFreeQuestions(withCall);
         jdbc.sql("""
                 insert into consent.consent_event (id, account_id, kind, action, text_version, occurred_at)
                 values (gen_random_uuid(), :a, 'THIRD_PARTY_AI', 'WITHDRAWN', :version, now())""").param("a", withCall.value())
@@ -114,8 +112,6 @@ class EntitlementGuardTests {
         AccountId expired = withACall();
         AccountId refunded = withACall();
         AccountId endingSoon = withACall();
-        spentTheFreeQuestions(expired);
-        spentTheFreeQuestions(refunded);
         Instant now = context.getBean(Clock.class).instant();
         // Ended an hour ago; bought a minute ago and refunded a second ago (the refund after the purchase, both past);
         // and one that ends in an hour, which still pays — the time asked about is now, not a day off either way.
@@ -144,8 +140,6 @@ class EntitlementGuardTests {
         // an empty draft) — and no use is taken and given back, so not even a row is written.
         AccountId account = withACall();
         AccountId fresh = withACall();
-        spentTheFreeQuestions(account);
-        spentTheFreeQuestions(fresh);
         for (String use : List.of("COACH_MESSAGE", "PHOTO_ANALYSIS")) {
             jdbc.sql("insert into subscription.daily_use (account_id, day, use, used) values (:a, :day, :use, 1000)").param("a", account.value())
                     .param("day", java.time.LocalDate.now(java.time.ZoneOffset.UTC)).param("use", use).update();
@@ -200,73 +194,74 @@ class EntitlementGuardTests {
     }
 
     @Test
-    void withoutASubscriptionTheFirstFewQuestionsAboutTheFirstFullCallAreFreeThenItIsThePaywall() throws Exception {
-        // ADR-092 #7, ADR-091 yükseltme anı b: coach_free_trial_questions, once in a life, with the AI consent; then 403 ENTITLEMENT_REQUIRED.
+    void withoutASubscriptionNoQuestionReachesTheModelAndAPhoneWithoutTheRuleBasedCoachIsShownThePaywall() throws Exception {
+        // ADR-279 #1, #7 (the introductory questions of ADR-092 #7 are gone): every question of an account without a subscription is
+        // refused before the model, not only after a few; with one, the model is asked as for anyone who pays.
         AccountId account = withACall();
-        int free = context.getBean(CoachLimits.class).freeTrialQuestions();
-        for (int question = 0; question < free; question++) {
-            fake.answer("{\"reply\":\"The call stands this week.\",\"topic\":\"WHY\",\"numbersUsed\":[]}");
-            assertThat(ask(account)).hasStatusOk();
+        fake.answer("{\"reply\":\"The call stands this week.\",\"topic\":\"WHY\",\"numbersUsed\":[]}");
+        for (int question = 0; question < 4; question++) {
+            assertThat(code(ask(account))).isEqualTo("ENTITLEMENT_REQUIRED");
         }
 
-        assertThat(fake.requests()).hasSize(free);
-        assertThat(code(ask(account))).isEqualTo("ENTITLEMENT_REQUIRED");
-        assertThat(fake.requests()).hasSize(free);
-        assertThat(jdbc.sql("select used from subscription.coach_trial_use where account_id = :a").param("a", account.value()).query(Integer.class).single()).isEqualTo(free);
-        // A subscription ends the counting: the model is asked as for anyone who pays.
+        assertThat(fake.requests()).isEmpty();
         TestWebhooks.subscribe(mvc, context, account);
-        fake.answer("{\"reply\":\"The call stands this week.\",\"topic\":\"WHY\",\"numbersUsed\":[]}");
         assertThat(ask(account)).hasStatusOk();
+        assertThat(fake.requests()).hasSize(1);
     }
 
     @Test
-    void anIntroductoryQuestionNeedsTheConsentAndIsNotSpentWhereTheModelWasNotAsked() throws Exception {
+    void theRuleBasedCoachNeedsNoAiConsentAndSendsNothingEvenWhenTheProviderIsDown() throws Exception {
         AccountId noConsent = withACall();
         jdbc.sql("""
                 insert into consent.consent_event (id, account_id, kind, action, text_version, occurred_at)
                 values (gen_random_uuid(), :a, 'THIRD_PARTY_AI', 'WITHDRAWN', :version, now())""").param("a", noConsent.value())
                 .param("version", ConsentTextVersions.THIRD_PARTY_AI).update();
-        AccountId failing = withACall();
         fake.fail(new ModelUnavailable("down"));
 
-        assertThat(code(ask(noConsent))).isEqualTo("CONSENT_REQUIRED");
-        assertThat(ask(failing)).hasStatusOk(); // the engine's words: the provider was down
-        // Neither question was spent: the first was never asked, the second never answered.
-        assertThat(jdbc.sql("select count(*) from subscription.coach_trial_use where account_id in (:a, :b) and used > 0").param("a", noConsent.value())
-                .param("b", failing.value()).query(Integer.class).single()).isZero();
+        MvcTestResult answer = askFree(noConsent, "Why less food?");
+
+        assertThat(answer).hasStatusOk();
+        assertThat(JSON.readValue(answer.getResponse().getContentAsString(), Map.class)).containsEntry("mode", "DETERMINISTIC").containsKey("free");
+        assertThat(fake.requests()).isEmpty();
     }
 
     @Test
-    void anIntroductoryQuestionIsSpentOnlyOnAValidModelReplyTheDaysUseIsSpentOnAnyReply() throws Exception {
-        // ADR-096 #3: the validator turned the model's reply down, the person sees the engine's words, so the introductory question is
-        // given back. The day's use is not: the model was asked, and the day's limit bounds replies made to be refused.
+    void aRuleBasedAnswerIsCountedAsItsOwnUseNeverAsAMessageToTheModel() throws Exception {
         AccountId account = withACall();
-        fake.answer("not the shape the coach must answer in");
 
-        MvcTestResult rejected = ask(account);
+        assertThat(askFree(account, "Why less food?")).hasStatusOk();
 
-        assertThat(rejected).hasStatusOk();
-        assertThat(JSON.readValue(rejected.getResponse().getContentAsString(), Map.class).get("mode")).isEqualTo("DETERMINISTIC");
-        assertThat(fake.requests()).hasSize(1);
-        assertThat(jdbc.sql("select coalesce(sum(used), 0) from subscription.coach_trial_use where account_id = :a").param("a", account.value())
-                .query(Integer.class).single()).isZero();
-        assertThat(used(account)).isEqualTo(1);
+        assertThat(jdbc.sql("select use || '=' || used from subscription.daily_use where account_id = :a").param("a", account.value())
+                .query(String.class).list()).containsExactly("COACH_FREE_ANSWER=1");
     }
 
     @Test
-    void theIntroductoryQuestionsAreAnAccountsForLifeAndGoOnlyWithIt() throws Exception {
+    void nothingOfTheRuleBasedConversationIsKept() throws Exception {
         AccountId account = withACall();
-        fake.answer("{\"reply\":\"The call stands this week.\",\"topic\":\"WHY\",\"numbersUsed\":[]}");
-        assertThat(ask(account)).hasStatusOk();
 
-        // Clearing the conversation or withdrawing the AI consent does not give a question back.
-        assertThat(send(account, "/v1/coach/history", "DELETE", null)).hasStatus(204);
-        assertThat(jdbc.sql("select used from subscription.coach_trial_use where account_id = :a").param("a", account.value()).query(Integer.class).single()).isEqualTo(1);
+        assertThat(askFree(account, "Why less food?")).hasStatusOk();
+
+        assertThat(jdbc.sql("select count(*) from coach.message where account_id = :a").param("a", account.value()).query(Integer.class).single()).isZero();
     }
 
-    private void spentTheFreeQuestions(AccountId account) {
-        jdbc.sql("insert into subscription.coach_trial_use (account_id, used) values (:a, :n) on conflict (account_id) do update set used = :n").param("a", account.value())
-                .param("n", context.getBean(CoachLimits.class).freeTrialQuestions()).update();
+    @Test
+    void aPhoneBeforeTheRuleBasedCoachStillGetsTheEnginesWordsButNothingIsKeptWithoutASubscription() throws Exception {
+        // ADR-279 #1 (review of K-1505): a health word gets the engine's safe sentence before the subscription is looked at; with the AI
+        // consent given it was kept in the conversation, and nothing of an account without a subscription is.
+        AccountId account = withACall();
+
+        MvcTestResult answer = send(account, "/v1/coach/messages", Map.of("text", "My knee hurts, should I take painkillers?"));
+
+        assertThat(answer).hasStatusOk();
+        assertThat(jdbc.sql("select count(*) from coach.message where account_id = :a").param("a", account.value()).query(Integer.class).single()).isZero();
+        assertThat(fake.requests()).isEmpty();
+    }
+
+    /** From a phone that shows the rule-based coach (ADR-279 #7). */
+    private MvcTestResult askFree(AccountId account, String text) {
+        return mvc.post().uri("/v1/coach/messages").header("Authorization", TestSessions.bearer(context, account))
+                .header("X-Keel-Features", "locked-calls, free-coach").contentType(MediaType.APPLICATION_JSON)
+                .content(JSON.writeValueAsString(Map.of("text", text))).exchange();
     }
 
     private static String code(MvcTestResult result) throws Exception {

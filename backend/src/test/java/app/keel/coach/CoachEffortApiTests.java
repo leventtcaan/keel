@@ -71,14 +71,14 @@ class CoachEffortApiTests {
     }
 
     @Test
-    void withoutASubscriptionTheCoachIsToldNoneOfIt() throws Exception {
+    void withoutASubscriptionTheModelIsToldNothingAtAll() throws Exception {
+        // ADR-279 #1: no question of an account without a subscription reaches the model (no introductory questions any more).
         AccountId account = wentLighterOnSquat(false);
         fake.answer("{\"reply\":\"The call stands this week.\",\"topic\":\"WHY\",\"numbersUsed\":[]}");
 
-        assertThat(ask(account)).hasStatusOk();
+        assertThat(ask(account)).hasStatus(403);
 
-        assertThat(fake.requests()).singleElement().satisfies(request -> assertThat(request.system())
-                .contains("FACTS:").doesNotContain("\"effort\":{", "wentLighterWorkouts"));
+        assertThat(fake.requests()).isEmpty();
     }
 
     @Test
