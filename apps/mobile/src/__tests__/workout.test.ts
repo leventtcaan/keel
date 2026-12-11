@@ -144,6 +144,30 @@ describe('last time', () => {
   });
 });
 
+describe('the weight the person accepted (K-1523)', () => {
+  const squatLike = { ...bench, nextLoadKg: 100 };
+  const lifted = (loadKg: number) =>
+    ({ clientId: `l${loadKg}`, exerciseId: 'bench_press', setType: 'WORKING', loadKg, reps: 8, rir: 1, side: 'BOTH' }) as Schemas['NewSet'];
+
+  test('an accepted load is what the rows still to do suggest, in place of the server target', () => {
+    const plan = planExercise(squatLike, benchMove, [], [], undefined, 105);
+    expect(plan.rows.map((r) => r.suggested.loadKg)).toEqual([105, 105, 105]);
+  });
+
+  test('a set logged since wins over it, as it wins over the server target', () => {
+    const plan = planExercise(squatLike, benchMove, [], [lifted(102.5)], undefined, 105);
+    expect(plan.rows.map((r) => r.suggested.loadKg)).toEqual([105, 102.5, 102.5]);
+  });
+
+  test('with nothing accepted the server target stays', () => {
+    expect(planExercise(squatLike, benchMove, [], []).rows.map((r) => r.suggested.loadKg)).toEqual([100, 100, 100]);
+  });
+
+  test('a bodyweight move stays at 0', () => {
+    expect(planExercise({ ...bench, exerciseId: 'push_up' }, pushUp, [], [], undefined, 105).rows[0]?.suggested.loadKg).toBe(0);
+  });
+});
+
 describe('skipped sets and a skipped move (K-972, ADR-075 #5): kept on the phone, never sent, no catch-up', () => {
   const done = (loadKg: number, reps: number, side: Schemas['Side'] = 'BOTH') =>
     ({ clientId: `s${loadKg}${reps}${side}`, exerciseId: 'bench_press', setType: 'WORKING', loadKg, reps, rir: 1, side }) as Schemas['NewSet'];

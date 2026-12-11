@@ -426,6 +426,8 @@ function Session() {
           (list, exerciseId) => placed(list, { exerciseId }, { after: addedAfter[exerciseId] ?? null }),
           [...planned_],
         );
+  // The load taken from an offer ("Use 105 kg"), by move: its rows still to do suggest it, not the server's target (K-1523).
+  const [acceptedKg, setAcceptedKg] = useState<Record<string, number>>({});
   const plans: (ExercisePlan | null)[] =
     records === null
       ? []
@@ -437,7 +439,7 @@ function Session() {
             : planned === undefined
               ? // A move swapped away from keeps its sets but has none left to do; added again (addMove) it is not one left.
                 extraPlan(move, last, done, left.includes(exerciseId), moreSets[exerciseId] ?? 0, addedReps[exerciseId] ?? null)
-              : planExercise(planned, move, last, done, skips[exerciseId] ?? NONE_SKIPPED);
+              : planExercise(planned, move, last, done, skips[exerciseId] ?? NONE_SKIPPED, acceptedKg[exerciseId] ?? null);
         });
   const firstOpen = plans.findIndex((plan) => plan !== null && plan.current !== null);
   // The move picked, by its id: the list can grow or change order under it.
@@ -1408,6 +1410,7 @@ function Session() {
   };
   const takeOffer = (toKg: number, calibrating: boolean) => {
     setEntry({ load: loadText(toKg, units), loadKg: toKg });
+    if (moveId !== undefined) setAcceptedKg((before) => ({ ...before, [moveId]: toKg }));
     setAsked(null);
     setPutAway(rowKey);
     if (!calibrating) setWentLighter(rowKey);
