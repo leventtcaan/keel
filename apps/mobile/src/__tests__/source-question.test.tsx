@@ -1,7 +1,7 @@
 /**
  * "How did you hear about Next Call?" (ADR-280 #1): optional, fixed choices, one tap each, never with sharing off, nothing typed.
  */
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { t } from '@/copy';
 import { SourceQuestion } from '@/onboarding/SourceQuestion';
@@ -10,6 +10,7 @@ import { setTelemetry } from '@/telemetry/track';
 import { ThemeProvider } from '@/theme/theme';
 
 const answer = jest.fn(async (_channel: string) => undefined);
+let mockKept: string | null = null;
 const report = jest.fn();
 
 function serve(due: boolean) {
@@ -19,7 +20,7 @@ function serve(due: boolean) {
     step: jest.fn(),
     callQuestion: { due: async () => false, shown: async () => undefined },
     sharing: { current: () => due, subscribe: () => () => undefined, set: async () => undefined },
-    source: { due: () => due, current: async () => null, answer },
+    source: { due: () => due, current: async () => mockKept as never, answer },
   });
 }
 
@@ -33,6 +34,17 @@ const show = () =>
 afterEach(() => {
   setTelemetry(null);
   answer.mockClear();
+  mockKept = null;
+});
+
+test('an answer given before (the app was closed and opened again) shows chosen, and is not counted again', async () => {
+  mockKept = 'TIKTOK';
+  serve(true);
+  await show();
+  await act(async () => {});
+  expect(screen.getByRole('button', { name: 'TikTok' }).props.accessibilityState).toMatchObject({ selected: true });
+  expect(screen.queryByText(t('onboarding.source.thanks'))).toBeNull();
+  expect(answer).not.toHaveBeenCalled();
 });
 
 test('every choice is there, in the contract order, and none is chosen', async () => {

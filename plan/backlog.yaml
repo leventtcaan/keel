@@ -9472,3 +9472,16 @@ tasks:
       - "Metinler en.json + tr.json"
     tests: ["npm run check"]
     refs: ["plan/kararlar/ADR-281-giris-oncesi-ornek-karar.md"]
+  - id: K-1534
+    title: "Telefon: 'Nereden duydun?' cevabı uygulama yeniden açılınca seçili döner"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: XS
+    status: done
+    depends_on: [K-1529]
+    why: "16 Ara simülatör turu: plan ekranında kapatıp açınca soru boş görünüyordu, cevap telefonda saklıydı (ADR-280 #1)"
+    acceptance:
+      - "Saklı cevap seçili görünür, teşekkür satırı yalnız bu ekranda dokununca, saklı cevap yeniden sayılmaz (jest)"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-280-pazarlama-olcumu.md"]
