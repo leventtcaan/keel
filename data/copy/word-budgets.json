@@ -2051,6 +2051,14 @@
           "dynamic": [{ "what": "the move (Romanian deadlift)", "words": 2 }]
         },
         {
+          "face": "the Call sticker (ADR-076 Ek 2, ÖNERİ)",
+          "keys": ["share.sticker.call.kicker", "app.name", "share.sticker.find"],
+          "dynamic": [
+            { "what": "the call's sentence, the longest share.json lists (Same number of days, better days.)", "words": 8 },
+            { "what": "the reason's short line, the longest of those that count only the plan (After weeks away, the first session starts a step lighter.)", "words": 10 }
+          ]
+        },
+        {
           "face": "the Streak sticker",
           "keys": ["share.sticker.streak.kicker", "share.sticker.streak.title", ["share.sticker.streak.spare.one", "share.sticker.streak.spare.other"], "app.name", "share.sticker.find"],
           "dynamic": []

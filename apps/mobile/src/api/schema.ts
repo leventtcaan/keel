@@ -2448,7 +2448,7 @@ export interface components {
          * @description Which share card was handed to the share sheet (ADR-280
          * @enum {string}
          */
-        ShareKind: "WORKOUT" | "PR" | "STREAK" | "PROGRESS";
+        ShareKind: "WORKOUT" | "PR" | "STREAK" | "PROGRESS" | "CALL";
         /**
          * @description The steps before sign-in (ADR-280 #3). WELCOME_VIEWED: the welcome screen, once per install. SIGN_IN_STARTED: the
          *     Apple button's first tap, once per install. SIGN_IN_FINISHED (`outcome`): each attempt's end. DEMO_CALL_VIEWED: an
