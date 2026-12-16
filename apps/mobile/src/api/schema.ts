@@ -2223,6 +2223,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/telemetry/anonymous": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The steps before sign-in, counted with no account (ADR-280
+         * @description Before sign-in there is no account, so the three steps there are counted as daily totals and nothing else:
+         *     WELCOME_VIEWED and SIGN_IN_STARTED once per install, SIGN_IN_FINISHED each attempt with its outcome. The server
+         *     adds each to a counter of (its own UTC day, the app version, the name, the outcome); no account, no device
+         *     identifier, no address and no time of the phone's is kept, so a count can never be tied to a person. Open (no
+         *     session), limited per address. More than 3 events is VALIDATION_FAILED. The app sends only while Share usage and
+         *     error reports is on (the default).
+         */
+        post: operations["sendAnonymousCounts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/telemetry/errors": {
         parameters: {
             query?: never;
@@ -2396,10 +2421,12 @@ export interface components {
          *     WORKOUT_FINISHED. WEIGH_IN_LOGGED. MEAL_LOGGED (`source`). FOOD_SEARCHED (`outcome`, `durationMs`: how long the
          *     answer took on the phone). BARCODE_SCANNED (`outcome`). PROGRAM_DOCUMENT_READ (`outcome`). PROGRAM_IMPORTED
          *     (`outcome`: Strong/Hevy). WALK_MAP_OPENED. COACH_MESSAGE_SENT. CALL_VIEWED (`changed`: the call moves the plan).
-         *     CALL_FEEDBACK (`answer`, `changed`). FEEDBACK_SENT.
+         *     CALL_FEEDBACK (`answer`, `changed`). FEEDBACK_SENT. SOURCE_ANSWERED (`channel`): the answer to "How did you hear
+         *     about us?" (ADR-280 #1). STICKER_SHARED (`kind`): a share card handed to the system's share sheet. RECAP_ANSWERED:
+         *     the recap after days away was sent, never its answers (ADR-278).
          * @enum {string}
          */
-        ProductEventName: "APP_OPENED" | "ONBOARDING_STEP" | "ONBOARDING_FINISHED" | "PAYWALL_VIEWED" | "PURCHASE_STARTED" | "PURCHASE_FINISHED" | "PURCHASE_RESTORED" | "WORKOUT_STARTED" | "WORKOUT_FINISHED" | "WEIGH_IN_LOGGED" | "MEAL_LOGGED" | "FOOD_SEARCHED" | "BARCODE_SCANNED" | "PROGRAM_DOCUMENT_READ" | "PROGRAM_IMPORTED" | "WALK_MAP_OPENED" | "COACH_MESSAGE_SENT" | "CALL_VIEWED" | "CALL_FEEDBACK" | "FEEDBACK_SENT";
+        ProductEventName: "APP_OPENED" | "ONBOARDING_STEP" | "ONBOARDING_FINISHED" | "PAYWALL_VIEWED" | "PURCHASE_STARTED" | "PURCHASE_FINISHED" | "PURCHASE_RESTORED" | "WORKOUT_STARTED" | "WORKOUT_FINISHED" | "WEIGH_IN_LOGGED" | "MEAL_LOGGED" | "FOOD_SEARCHED" | "BARCODE_SCANNED" | "PROGRAM_DOCUMENT_READ" | "PROGRAM_IMPORTED" | "WALK_MAP_OPENED" | "COACH_MESSAGE_SENT" | "CALL_VIEWED" | "CALL_FEEDBACK" | "FEEDBACK_SENT" | "SOURCE_ANSWERED" | "STICKER_SHARED" | "RECAP_ANSWERED";
         /** @enum {string} */
         OnboardingStep: "WELCOME" | "GOAL" | "EXPERIENCE" | "PROGRAM" | "OWN_PROGRAM" | "REVIEW" | "DAYS" | "CONSENT" | "ABOUT" | "ACTIVITY" | "WEIGHTS" | "PLAN";
         /**
@@ -2407,8 +2434,36 @@ export interface components {
          * @enum {string}
          */
         EventSource: "SETTINGS" | "LOCKED_CALL" | "FEATURE" | "COACH" | "SEARCH" | "BARCODE" | "PHOTO" | "WORDS" | "RECENT" | "FAVORITE" | "OWN_FOOD" | "RECIPE" | "OTHER";
-        /** @enum {string} */
-        EventOutcome: "SUCCESS" | "EMPTY" | "FAILED" | "CANCELLED" | "OFFLINE";
+        /**
+         * @description RATE_LIMITED only for a sign-in the server answered with 429 (ADR-280
+         * @enum {string}
+         */
+        EventOutcome: "SUCCESS" | "EMPTY" | "FAILED" | "CANCELLED" | "OFFLINE" | "RATE_LIMITED";
+        /**
+         * @description Where the person says they heard of the app (ADR-280
+         * @enum {string}
+         */
+        AcquisitionChannel: "TIKTOK" | "INSTAGRAM" | "YOUTUBE" | "REDDIT" | "X" | "APP_STORE_SEARCH" | "FRIEND" | "OTHER";
+        /**
+         * @description Which share card was handed to the share sheet (ADR-280
+         * @enum {string}
+         */
+        ShareKind: "WORKOUT" | "PR" | "STREAK" | "PROGRESS";
+        /**
+         * @description The steps before sign-in (ADR-280 #3). WELCOME_VIEWED: the welcome screen, once per install. SIGN_IN_STARTED: the
+         *     Apple button's first tap, once per install. SIGN_IN_FINISHED (`outcome`): each attempt's end.
+         * @enum {string}
+         */
+        AnonymousEventName: "WELCOME_VIEWED" | "SIGN_IN_STARTED" | "SIGN_IN_FINISHED";
+        /** @description A name and, for SIGN_IN_FINISHED, its outcome. No time, no account, no identifier. */
+        AnonymousEvent: {
+            name: components["schemas"]["AnonymousEventName"];
+            outcome?: components["schemas"]["EventOutcome"];
+        };
+        AnonymousEventBatch: {
+            appVersion: string;
+            events: components["schemas"]["AnonymousEvent"][];
+        };
         /** @enum {string} */
         CallFeedbackAnswer: "HELPED" | "NOT_SURE" | "DID_NOT_HELP";
         /** @enum {string} */
@@ -2425,6 +2480,8 @@ export interface components {
             answer?: components["schemas"]["CallFeedbackAnswer"];
             changed?: boolean;
             plan?: components["schemas"]["PlanPeriod"];
+            channel?: components["schemas"]["AcquisitionChannel"];
+            kind?: components["schemas"]["ShareKind"];
         };
         ClientErrorBatch: components["schemas"]["AppBuild"] & {
             errors: components["schemas"]["ClientError"][];
@@ -8068,6 +8125,30 @@ export interface operations {
         };
         responses: {
             /** @description Kept (or dropped as too old or too far ahead) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            429: components["responses"]["RateLimited"];
+            default: components["responses"]["Error"];
+        };
+    };
+    sendAnonymousCounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnonymousEventBatch"];
+            };
+        };
+        responses: {
+            /** @description Counted */
             204: {
                 headers: {
                     [name: string]: unknown;
