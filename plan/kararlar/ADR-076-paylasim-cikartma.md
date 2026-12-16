@@ -73,3 +73,16 @@ kullanılmaz; kaldırılır), ADR-054 (YERİNİ ALDI), ADR-055 #104.
 Çıkartma testleri: dört şablonun metni yasaklı ifade taramasından geçer, sayılar gerçek değer, kilo/kalori/yağ yok, logo her şablonda · paylaşım
 servisi testi: dosya her durumda silinir · Story: App ID yoksa düğme sistem sayfasına düşer (çökmez) · cihazda Story'ye foto ve video arka
 planla bir paylaşım (Levent).
+
+## Ek 1 · Geri dönüş yolu: çıkartmada "App Store" satırı, paylaşımda mesaj (K-1544, 2026-12-16, agent, teknik)
+- **Bağlam:** pazarlama araştırması: çıkartma Story'de görülüyor ama görenin uygulamayı bulacağı yol yok; `deviceShare.ts` paylaşım sayfasına
+  yalnız dosyayı (`url`) veriyordu.
+- **Karar:**
+  1. Her çıkartmanın altında, kelime işaretinin hemen altında küçük ve soluk **"App Store"** / **"App Store'da"** (`share.sticker.find`).
+     "On the App Store" denendi: paylaşım ekranının ilk görünüşü 25 kelime bütçesini 26'ya çıkarıyordu; bütçe gevşetilmedi, satır kısaldı.
+  2. Paylaşım sayfasına dosyayla birlikte `message`: **"{app} on the App Store: {url}"** / **"App Store'da {app}: {url}"** (`share.message`).
+     Adres derlemenin kendi App Store sayfası (`app.config.ts › ios.appStoreUrl`, expo-store-review `storeUrl()`); yoksa mesaj yok, uydurma
+     bağlantı yok. Mesajda kişiye dair hiçbir şey yok (U4, V3). Story yolu (Instagram) mesaj almaz; çıkartmadaki satır orada da görünür.
+- **Sonra:** ADR-280 #7 kampanya bağlantıları (`pt`/`ct`) gelince mesajdaki adres kanal başına olabilir (K-1531 belgesi); bugün düz sayfa.
+- **Testler:** çıkartma görünümü (satır her çıkartmada, kelime işaretinin altında, soluk), cihaz paylaşımı (dosya + mesaj; sayfa yoksa
+  yalnız dosya; istek yok), `shareMessage`, `appPage`.

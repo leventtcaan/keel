@@ -9306,6 +9306,21 @@ tasks:
       - "Metin en.json + tr.json"
     tests: ["npm run check"]
     refs: ["plan/kararlar/ADR-057-paywall-telefonda.md"]
+  - id: K-1544
+    title: "Paylaşım: çıkartmada 'App Store' satırı, paylaşım sayfasında uygulamanın App Store adresi"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: done
+    depends_on: []
+    why: "Pazarlama ikinci dalga: Story'de görülen çıkartmadan uygulamaya dönüş yolu yoktu (ADR-076 Ek 1)"
+    acceptance:
+      - "Her çıkartmada kelime işaretinin altında share.sticker.find (jest)"
+      - "deviceShareImage dosyayla birlikte share.message verir; App Store sayfası yoksa yalnız dosya (jest)"
+      - "Paylaşım ekranı kelime bütçesi gevşetilmeden (copy-budget)"
+    tests: ["npm run check"]
+    refs: ["plan/kararlar/ADR-076-paylasim-cikartma.md", "plan/kararlar/ADR-280-pazarlama-olcumu.md"]
   - id: K-1504
     title: "Ücretsiz koç kural tabanlı: karar (ADR-279) ve sözleşme"
     milestone: M12

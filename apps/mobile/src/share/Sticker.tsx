@@ -30,7 +30,7 @@ type Props = {
 
 /**
  * One sticker (K-975), as the paper card: the kicker, the serif title, the numbers in one row in the rounded face, the
- * record on a highlighter mark, the weeks as cells, the word mark. Drawn as views in the app's own faces (New York, SF
+ * record on a highlighter mark, the weeks as cells, the word mark and where the app is (K-1544). Drawn as views in the app's own faces (New York, SF
  * Pro Rounded), which an SVG cannot draw, and turned into the PNG on the phone by react-native-view-shot through the ref.
  * Every measure is in image units (layout.ts, 1080 wide) times `width` over that, so the view is `width` points wide and
  * its capture that times the screen's scale, which the screen picks to come out at share.json's width. With a backdrop
@@ -41,7 +41,7 @@ type Props = {
 export const StickerImage = forwardRef<View, Props>(function StickerImage({ sticker, width, backdrop, testID }, ref) {
   const u = scaled(width);
   const sizes = layout(sticker);
-  const pieces = [sticker.kicker, sticker.title, ...sticker.stats.map((s) => `${s.value} ${s.label}`), ...(sticker.mark ? [sticker.mark.text] : []), ...sticker.lines];
+  const pieces = [sticker.kicker, sticker.title, ...sticker.stats.map((s) => `${s.value} ${s.label}`), ...(sticker.mark ? [sticker.mark.text] : []), ...sticker.lines, t('share.sticker.find')];
   // Built before the JSX: a literal inside a JSX child is read as text by the copy guard (copy-literals.test.ts).
   const frame =
     backdrop === undefined
@@ -113,10 +113,16 @@ export const StickerImage = forwardRef<View, Props>(function StickerImage({ stic
             ))}
           </View>
         )}
-        <View style={[styles.sign, { gap: u(CARD.cellGap) }]}>
-          <Image testID="app-mark" source={MARK} accessible={false} style={{ width: u(CARD.mark), height: u(CARD.mark), borderRadius: u(CARD.markRadius) }} />
-          <Text allowFontScaling={false} style={[tokens.face.display, styles.muted, { fontSize: u(tokens.type.shareSign) }]}>
-            {t('app.name')}
+        {/* The word mark and, under it, where the app is (K-1544): someone who sees the image in a Story can find it. */}
+        <View testID="card-foot" style={[styles.foot, { gap: u(CARD.cellGap) / 2 }]}>
+          <View style={[styles.sign, { gap: u(CARD.cellGap) }]}>
+            <Image testID="app-mark" source={MARK} accessible={false} style={{ width: u(CARD.mark), height: u(CARD.mark), borderRadius: u(CARD.markRadius) }} />
+            <Text allowFontScaling={false} style={[tokens.face.display, styles.muted, { fontSize: u(tokens.type.shareSign) }]}>
+              {t('app.name')}
+            </Text>
+          </View>
+          <Text allowFontScaling={false} style={[body(u, tokens.type.shareLabel), styles.muted]}>
+            {t('share.sticker.find')}
           </Text>
         </View>
       </View>
@@ -154,4 +160,5 @@ const styles = StyleSheet.create({
   marked: { alignSelf: 'flex-start' },
   highlight: { backgroundColor: ink.tintSuggest },
   sign: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end' },
+  foot: { alignSelf: 'flex-end', alignItems: 'flex-end' },
 });
