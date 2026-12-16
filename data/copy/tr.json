@@ -5755,6 +5755,9 @@
       "failed": "Aboneliğin okunamadı. Birazdan tekrar dene.",
       "loading": "Aboneliğin okunuyor",
       "manageFailed": "App Store aboneliğin açılamadı. Birazdan tekrar dene.",
+      "redeem": "Kod kullan",
+      "redeemNote": "Teklif kodu girmek için App Store'un sayfasını açar.",
+      "redeemFailed": "App Store'un kod sayfası açılamadı. Birazdan tekrar dene.",
       "opens": {
         "titleActive": "Aboneliğin bunları açık tutuyor",
         "titleNone": "Abonelik bunları açar",

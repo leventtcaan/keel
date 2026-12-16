@@ -97,3 +97,14 @@ ENTITLEMENT_REQUIRED testleri. Cihazda (K-308 sonrası): sandbox satın alma, ge
 - **106 · Duraklatma:** iOS'ta yok. Öneri: düğme yok, iptal açık; Android gelince Play duraklatması.
 - **107 · Paywall ne zaman:** araştırma sert paywall diyor (05 §7.3), K-703 aboneliksiz deterministik mod diyor. Onboarding sonunda
   paywall kapatılabilir mi?
+
+## Ek 1 · Ayarlar › Abonelik › "Redeem code": Apple'ın teklif kodu sayfası (K-1543, 2026-12-16, agent, teknik)
+- **Bağlam:** pazarlama denetimi (madde 17): yaratıcılara verilecek teklif kodları için uygulamada giriş yok; kişi `apps.apple.com/redeem`
+  bağlantısına yönlendirilmek zorunda.
+- **Karar:** `SubscriptionStore.redeem?()` (isteğe bağlı, `held?` gibi): RevenueCat `Purchases.presentCodeRedemptionSheet()` (K6: kurulu
+  `react-native-purchases` 10.11.0, `dist/purchases.d.ts:692`, yerel `ios/RNPurchases.m:307`; yalnız iOS, `configure` öncesi reddeder; bu
+  yüzden önce `identify`). Yeni paket yok, yerel modül değişmedi (mevcut SDK'nın yöntemi): OTA ile değil, sıradaki ikiliyle gelir; eski ikilide
+  SDK aynı olduğundan da çalışır. Satır abone olsun olmasın, mağaza derlemede varsa görünür; Apple'ın sayfası uygulamadan çıkar, ok yok
+  ("Cancel or change plan" gibi). Dönüşte abonelik yeniden okunur; sonuç her satın alma gibi sunucunun aboneliğinden gelir (ADR-012).
+  Başarısızlık adıyla bildirilir, SDK mesajı gösterilmez (V3).
+- **Levent'te kalan:** ASC'de teklif kodlarını oluşturmak (fiyat/süre = para kararı).

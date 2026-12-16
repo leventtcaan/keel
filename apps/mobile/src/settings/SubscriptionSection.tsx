@@ -61,7 +61,8 @@ export function stateWords(subscription: Subscription): string {
  * visible). It leaves the app, so it is a row with no chevron. No pause button: the App Store has no pause (ADR-057). Without
  * a subscription, the way to the plans. Restore always, where the store is in the build, as a text button under the list;
  * nothing is pressed under an account the server did not name. The free trial's reminder is in Settings › Reminders (K-1062).
- * Under it, what the subscription opens, named (ADR-101 #6); nothing is listed while the subscription cannot be read.
+ * Under it, what the subscription opens, named (ADR-101 #6); nothing is listed while the subscription cannot be read. "Redeem code"
+ * opens Apple's offer code sheet (K-1543), subscribed or not, where the store is in the build; it leaves the app, so no chevron.
  */
 export function SubscriptionSection() {
   const { api, purchases, report } = useAppServices();
@@ -125,6 +126,18 @@ export function SubscriptionSection() {
       {},
       'settings.subscription.manageFailed',
     );
+  // An offer code (K-1543): Apple's own sheet at once, as the account the server names; read again after, so a code redeemed
+  // there shows here (as from Apple's subscription page).
+  const redeem = () =>
+    void run(
+      async () => {
+        await purchases.identify(subscription.appUserId);
+        await purchases.redeem?.();
+        await refresh();
+      },
+      {},
+      'settings.subscription.redeemFailed',
+    );
   const restore = () =>
     void run(
       async () => {
@@ -141,6 +154,10 @@ export function SubscriptionSection() {
   const manageRow =
     manageable && purchases.available ? (
       <ListRow icon="creditcard" label={t('settings.subscription.manage')} accessibilityHint={t('settings.subscription.manageNote')} disabled={busy} onPress={manage} />
+    ) : null;
+  const redeemRow =
+    purchases.available && purchases.redeem !== undefined ? (
+      <ListRow icon="ticket" label={t('settings.subscription.redeem')} accessibilityHint={t('settings.subscription.redeemNote')} disabled={busy} onPress={redeem} />
     ) : null;
   const plansRow = manageable ? null : <ListRow icon="sparkles" label={t('subscription.seePlans')} navigates onPress={() => router.push({ pathname: '/paywall', params: { from: 'settings' } })} />;
   // A trial: the day it renews unless cancelled, under its end (ADR-101 Ek 2). No price there: the plan it renews into can differ from the
@@ -160,6 +177,7 @@ export function SubscriptionSection() {
           {planRow}
           {manageRow}
           {plansRow}
+          {redeemRow}
         </ListGroup>
         {restoreButton}
         {restoreWaiting && note(t('subscription.restoreWaiting'), 'text')}

@@ -67,6 +67,7 @@ function store(): SubscriptionStore & { calls: string[] } {
     buy: jest.fn(async () => 'bought' as const),
     restore: jest.fn(async () => void calls.push('restore')),
     manage: jest.fn(async () => void calls.push('manage')),
+    redeem: jest.fn(async () => void calls.push('redeem')),
   };
 }
 
@@ -140,6 +141,43 @@ test('restore from here: restored and seen, the section reads the subscription a
   await press(t('subscription.restore'));
   expect((mockStore as ReturnType<typeof store>).calls).toEqual([`identify ${ID}`, 'restore']);
   expect(screen.getByText('Renews on Oct 11, 2026')).toBeOnTheScreen();
+});
+
+describe("an offer code (K-1543, ADR-057 Ek): a row that opens Apple's own sheet", () => {
+  test.each([
+    ['subscribed', sub('ACTIVE', true)],
+    ['not subscribed', { active: false, appUserId: ID } as Subscription],
+  ])('%s: Redeem code opens the sheet at once, as the account the server names', async (_, subscription) => {
+    await show(subscription, subscription);
+    await press(t('settings.subscription.redeem'));
+    expect((mockStore as ReturnType<typeof store>).calls).toEqual([`identify ${ID}`, 'redeem']);
+    expect(mockPush).not.toHaveBeenCalled(); // no screen of ours in between
+  });
+
+  test('back from the sheet: the subscription is read again, a code redeemed there shows here', async () => {
+    await show({ active: false, appUserId: ID }, sub('ACTIVE', true));
+    await press(t('settings.subscription.redeem'));
+    expect(screen.getByText('Renews on Oct 11, 2026')).toBeOnTheScreen();
+  });
+
+  test('not in this build, or a store with no sheet: no row', async () => {
+    mockStore = storeUnavailable;
+    await show(sub('ACTIVE', true));
+    expect(screen.queryByRole('button', { name: t('settings.subscription.redeem') })).toBeNull();
+    await screen.unmount();
+    const { redeem: _none, ...withoutSheet } = store();
+    mockStore = withoutSheet;
+    await show(sub('ACTIVE', true));
+    expect(screen.queryByRole('button', { name: t('settings.subscription.redeem') })).toBeNull();
+  });
+
+  test('a sheet that cannot be opened says so and is reported by name', async () => {
+    mockStore = { ...store(), redeem: jest.fn(async () => Promise.reject(Object.assign(new Error('x'), { name: 'StoreError_23' }))) };
+    await show(sub('ACTIVE', true));
+    await press(t('settings.subscription.redeem'));
+    expect(screen.getByText(t('settings.subscription.redeemFailed'))).toBeOnTheScreen();
+    expect(mockReport).toHaveBeenCalledWith('StoreError_23');
+  });
 });
 
 test('restore with nothing to restore says so', async () => {

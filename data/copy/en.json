@@ -5498,6 +5498,9 @@
       "failed": "Couldn't read your subscription. Try again in a moment.",
       "loading": "Reading your subscription",
       "manageFailed": "Couldn't open your App Store subscription. Try again in a moment.",
+      "redeem": "Redeem code",
+      "redeemNote": "Opens the App Store's page to enter an offer code.",
+      "redeemFailed": "Couldn't open the App Store's code page. Try again in a moment.",
       "opens": {
         "titleActive": "Your subscription keeps these open",
         "titleNone": "A subscription opens",
