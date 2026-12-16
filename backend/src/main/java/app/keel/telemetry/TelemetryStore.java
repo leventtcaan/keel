@@ -44,12 +44,24 @@ class TelemetryStore {
         }
     }
 
-    /** One more of a step before sign-in on this day (ADR-280 #3): a counter, never a row of a person. */
-    void count(LocalDate day, String appVersion, AnonymousEventName name, EventOutcome outcome) {
+    /** The app version a day's counters keep apart in place of any further one (ADR-280 #3). */
+    static final String OTHER_VERSION = "other";
+
+    /**
+     * One more of a step before sign-in on this day (ADR-280 #3): a counter, never a row of a person. A version the day has not
+     * seen, once it already holds {@code versionsPerDay} of them, is counted as "other": the route is open, so its rows are bounded.
+     */
+    void count(LocalDate day, String appVersion, AnonymousEventName name, EventOutcome outcome, int versionsPerDay) {
+        boolean known = jdbc.sql("""
+                select exists (select 1 from telemetry.anonymous_count where day = :day and app_version = :appVersion)
+                    or (select count(distinct app_version) from telemetry.anonymous_count where day = :day and app_version <> :other) < :limit""")
+                .param("day", day).param("appVersion", appVersion).param("other", OTHER_VERSION).param("limit", versionsPerDay)
+                .query(Boolean.class).single();
+        String version = known ? appVersion : OTHER_VERSION;
         jdbc.sql("""
                 insert into telemetry.anonymous_count (day, app_version, name, outcome, count) values (:day, :appVersion, :name, :outcome, 1)
                 on conflict on constraint anonymous_count_key do update set count = telemetry.anonymous_count.count + 1""")
-                .param("day", day).param("appVersion", appVersion).param("name", name.name()).param("outcome", name(outcome)).update();
+                .param("day", day).param("appVersion", version).param("name", name.name()).param("outcome", name(outcome)).update();
     }
 
     void errors(AccountId account, Instant received, String appVersion, String osVersion, List<ClientError> errors) {

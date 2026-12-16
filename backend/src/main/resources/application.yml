@@ -300,6 +300,9 @@ keel:
     latest-event: 1d
     max-events: 100
     max-errors: 20
+    # The counters before sign-in are open to anyone (ADR-280 #3): a day keeps this many app versions apart (a release or two,
+    # TestFlight builds), and any further version is counted as "other". A day then holds at most ~3 names x 7 outcomes x this.
+    anonymous-versions-per-day: 20
     cleanup: "0 20 3 * * *"
     cleanup-zone: UTC
   subscription:

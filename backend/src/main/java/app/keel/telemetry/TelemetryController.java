@@ -124,7 +124,8 @@ class TelemetryController {
         }
         LocalDate day = LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC);
         for (AnonymousEvent event : events) {
-            store.count(day, batch.appVersion(), event.name(), event.name() == AnonymousEventName.SIGN_IN_FINISHED ? event.outcome() : null);
+            store.count(day, batch.appVersion(), event.name(), event.name() == AnonymousEventName.SIGN_IN_FINISHED ? event.outcome() : null,
+                    properties.anonymousVersionsPerDay());
         }
     }
 

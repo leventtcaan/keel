@@ -44,7 +44,7 @@ oturum açılmazsa telefonda kalır, `telemetry/telemetry.ts:5,117`); paylaşım
      girmeden önce sayılırsa, anahtar o sırada zaten varsayılana dönmüştür (`forget`). Hukuki dayanak meşru menfaat; kişisel veri yoktur
      (sayaç) `[doğrulanmadı: ePrivacy 5(3) ve telefondaki bayrak — ADR-230 #7'nin CNIL kitle ölçümü ölçütü; hukukçu görüşü değildir]`.
    - **Kötüye kullanım:** bir betik sayıları şişirebilir; adres başına hız sınırı (`ANONYMOUS_TELEMETRY`, `ADDRESS`) ve toplu gönderim en çok 3
-     olay. Sayılar karar verdirmez, eğilim okutur; şişirme raporu bozar ama kimseye zarar vermez.
+     olay; bir gün en çok `anonymous-versions-per-day` (20) sürümü ayrı tutar, ötesi "other" sayılır (açık uç tabloyu sınırsız büyütemez). Sayılar karar verdirmez, eğilim okutur; şişirme raporu bozar ama kimseye zarar vermez.
    - Hesaba bağlı `ONBOARDING_STEP WELCOME` aynen kalır (oturum açanın ilk adımı); iki tablo ayrı okunur, toplanmaz.
 4. **Giriş hız sınırı:** `sign-in` 20 + 30 sn'de 1'den **60 + 2 sn'de 1**'e (dakikada 30 sürekli, saatte ~1.800) adres başına. Gerekçe:
    (a) CGNAT'ta bir operatör adresinin arkasında yüzlerce abone olabilir; viral bir saatte TR'de binlerce kurulum birkaç düzine adresten

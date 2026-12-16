@@ -14,8 +14,10 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param latestEvent  an event (or error) further ahead than this is dropped on arrival
  * @param maxEvents    the most events in one batch
  * @param maxErrors    the most errors in one batch
+ * @param anonymousVersionsPerDay how many app versions a day's counters before sign-in keep apart (ADR-280 #3); a version past
+ *                     them is counted as "other", so an open route cannot grow the table without bound
  */
 @ConfigurationProperties("keel.telemetry")
 record TelemetryProperties(Duration eventsKeep, Duration errorsKeep, Duration feedbackKeep, Duration oldestEvent, Duration latestEvent,
-        int maxEvents, int maxErrors) {
+        int maxEvents, int maxErrors, int anonymousVersionsPerDay) {
 }

@@ -217,6 +217,27 @@ class TelemetryApiTests {
                 Map.of("name", "WELCOME_VIEWED"), Map.of("name", "WELCOME_VIEWED"))))).hasStatus(400);
     }
 
+    @Autowired
+    TelemetryStore store;
+
+    @Test
+    void beforeSignInADayKeepsOnlySoManyVersionsApartAndCountsAnyFurtherOneAsOther() {
+        // The route is open (ADR-280 #3): versions made up by a script cannot grow the table without bound. A day of its own.
+        java.time.LocalDate day = java.time.LocalDate.parse("2031-01-01");
+        for (int v = 0; v < 3; v++) {
+            store.count(day, "1.0." + v, EventFields.AnonymousEventName.WELCOME_VIEWED, null, 3);
+        }
+        store.count(day, "1.0.9", EventFields.AnonymousEventName.WELCOME_VIEWED, null, 3);
+        store.count(day, "1.0.8", EventFields.AnonymousEventName.WELCOME_VIEWED, null, 3);
+        store.count(day, "1.0.1", EventFields.AnonymousEventName.WELCOME_VIEWED, null, 3);
+
+        List<Map<String, Object>> rows = jdbc.sql("select app_version, count from telemetry.anonymous_count where day = :day order by app_version")
+                .param("day", day).query().listOfRows();
+        assertThat(rows).extracting(row -> row.get("app_version")).containsExactly("1.0.0", "1.0.1", "1.0.2", "other");
+        assertThat(rows.get(1)).containsEntry("count", 2);
+        assertThat(rows.get(3)).containsEntry("count", 2);
+    }
+
     @Test
     void beforeSignInAnOutcomeBelongsOnlyToTheSignInsEnd() {
         int before = anonymous("SIGN_IN_STARTED", null, "9.9.2");
