@@ -47,9 +47,9 @@ final class EventFields {
         TIKTOK, INSTAGRAM, YOUTUBE, REDDIT, X, APP_STORE_SEARCH, FRIEND, OTHER
     }
 
-    /** Contract ShareKind (ADR-280 #2). */
+    /** Contract ShareKind (ADR-280 #2); CALL, this week's call (ADR-076 Ek 2). */
     enum ShareKind {
-        WORKOUT, PR, STREAK, PROGRESS
+        WORKOUT, PR, STREAK, PROGRESS, CALL
     }
 
     /** Contract AnonymousEventName (ADR-280 #3): the steps before sign-in, counted with no account. */

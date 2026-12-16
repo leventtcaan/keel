@@ -41,13 +41,18 @@ function figures(facts: Schemas['ReasonFacts'] | undefined, units: UnitSystem): 
   return found;
 }
 
-function sentence(reason: Schemas['Reason'], units: UnitSystem): string | null {
+/** The rule's short line filled with the call's own numbers; none without a template, or when a number it needs was not kept. */
+export function shortLine(reason: Schemas['Reason'], units: UnitSystem): string | null {
   const short = `decision.ruleShort.${reason.rule}`;
-  if (has(short)) {
-    const text = t(short, figures(reason.facts, units));
-    // A placeholder left over is a number the call did not keep: the longer sentence says it without one.
-    if (!/\{\w+\}/.test(text)) return text;
-  }
+  if (!has(short)) return null;
+  const text = t(short, figures(reason.facts, units));
+  return /\{\w+\}/.test(text) ? null : text;
+}
+
+function sentence(reason: Schemas['Reason'], units: UnitSystem): string | null {
+  // A placeholder left over is a number the call did not keep: the longer sentence says it without one.
+  const text = shortLine(reason, units);
+  if (text !== null) return text;
   const long = `decision.rule.${reason.rule}`;
   return has(long) ? t(long) : null;
 }

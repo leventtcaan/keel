@@ -86,3 +86,20 @@ planla bir paylaşım (Levent).
 - **Sonra:** ADR-280 #7 kampanya bağlantıları (`pt`/`ct`) gelince mesajdaki adres kanal başına olabilir (K-1531 belgesi); bugün düz sayfa.
 - **Testler:** çıkartma görünümü (satır her çıkartmada, kelime işaretinin altında, soluk), cihaz paylaşımı (dosya + mesaj; sayfa yoksa
   yalnız dosya; istek yok), `shareMessage`, `appPage`.
+## Ek 2 · "Bu haftanın kararı" paylaşım kartı (K-1545, 2026-12-16, öneren: agent) — **ÖNERİ, Levent onayı bekler**
+- **Bağlam:** pazarlama araştırması (ikinci dalga): rakiplerin hiçbiri kuralı göstermiyor; bugün paylaşılan antrenman, rekor, haftalar ve
+  gelişim. Ürünün tezi ("This one makes the call") paylaşılamıyor. #1 Levent'in kararı ("the call paylaşılmaz"); gerekçesi sağlık sinyali
+  taşıyan kararların (güvenlik ağı) dışarı çıkma riskiydi (ADR-055 #104). Bu ek o riski kapalı tutan dar bir kart önerir.
+- **Öneri:**
+  1. **Yalnız listedeki kararlar**, kopya anahtarıyla, `data/parameters/share.json › call_card_keys`: antrenman ve uyum kararları
+     (ağırlığı tut, hafif hafta, bir hafta ara, aynı plan, plan önce, bir gün ekle, uyan günler, toparlanma). **Asla:** güvenlik ağı
+     (`safety`), bekleyen karar (`NO_DECISION_YET`), kalori, yön, kısa kesim, hareket artışı (`bmr_floor`), kilitli karar (abonelik yok).
+  2. **Kart:** "This week's call" / "Bu haftanın kararı", kararın cümlesi (çağrı ekranındaki başlık, ör. "Keep the same weight this
+     week."), tek gerekçe satırı (kuralın kısa cümlesi, `decision.ruleShort`), kelime işareti. Gerekçe yalnız planın ve seansların
+     sayısını taşıyabilir (`call_card_reason_numbers`: done, planned, sessions, weeks); kilo hızı (`kgPerWeek`) ya da kalori adımı
+     (`kcal`) okuyan gerekçe asla. Söylenebilir gerekçe yoksa kart yok.
+  3. Vücut ağırlığı, kalori, yağ sayısı yok (U4, U5); metinler yasaklı ifade ve paylaşım listesinden geçer (test).
+  4. Sıra: antrenman, PR, **karar**, haftalar, gelişim. `STICKER_SHARED.kind` sözleşmede `CALL` (ADR-280 #2), sunucu enum'u aynı PR'da.
+- **Alternatif:** kart yok (bugün). Ürünün tezi paylaşılamaz.
+- **Durum:** kod ve testler PR'da hazır, **otomatik birleştirme kapalı** (ürün kararı #1'in değişikliği). Levent "evet" derse birleşir;
+  sunucu (CALL enum'u) telefon sürümünden önce dağıtılır.
