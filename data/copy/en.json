@@ -5172,6 +5172,20 @@
       "programMissing": "Your program isn't on our server any more. Bring it in again to go on.",
       "bringAgain": "Bring it in again"
     },
+    "source": {
+      "question": "How did you hear about Next Call?",
+      "channel": {
+        "TIKTOK": "TikTok",
+        "INSTAGRAM": "Instagram",
+        "YOUTUBE": "YouTube",
+        "REDDIT": "Reddit",
+        "X": "X",
+        "APP_STORE_SEARCH": "App Store search",
+        "FRIEND": "A friend",
+        "OTHER": "Other"
+      },
+      "thanks": "Thanks, noted."
+    },
     "plan": {
       "title": "Your plan",
       "reflectLabel": "Built from your answers",

@@ -10,6 +10,9 @@
  */
 import { isRunningInExpoGo } from 'expo';
 
+import { telemetryParams } from '@/telemetry/params';
+import { sourceQuestion } from '@/telemetry/track';
+
 import type { Bought, HeldPlan, Plan, SubscriptionStore } from './store';
 import { storeUnavailable } from './store';
 
@@ -34,6 +37,10 @@ type Sdk = {
   getCustomerInfo(): Promise<{ activeSubscriptions: string[] }>;
   // PurchasesStoreProduct: priceString and subscriptionPeriod (ISO 8601, "P1Y", "P1M"; offerings.d.ts).
   getProducts(productIdentifiers: string[]): Promise<{ identifier: string; priceString: string; subscriptionPeriod: string | null }[]>;
+  // Subscriber attributes and Apple Search Ads attribution (ADR-280 #6; purchases.d.ts 10.11.0: setAttributes,
+  // enableAdServicesAttributionTokenCollection, each rejected before configure).
+  setAttributes(attributes: { [key: string]: string | null }): Promise<void>;
+  enableAdServicesAttributionTokenCollection(): Promise<void>;
 };
 
 // PURCHASES_ERROR_CODE (the installed purchases-typescript-internal 19.5.0, generated/error-codes.d.ts).
@@ -68,7 +75,15 @@ async function sdkCall<T>(call: () => Promise<T>): Promise<T> {
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const loadSdk = () => (require('react-native-purchases') as { default: Sdk }).default;
 
-type Deps = { load?: () => unknown; inExpoGo?: () => boolean; apiKey?: string; report?: (problem: { name: string }) => void };
+/**
+ * Where the person said they heard of the app, for RevenueCat (ADR-280 #6): off until the owner turns it on in
+ * data/parameters/telemetry.json (it is account data sent to a third party). Even on, it goes only when the SDK is set up
+ * for the paywall: a user who never opens it still sends RevenueCat nothing (ADR-056 #3).
+ */
+type Attribution = { on: boolean; channel: () => Promise<string | null> };
+const ATTRIBUTION: Attribution = { on: telemetryParams.storeAttribution, channel: async () => (await sourceQuestion()?.current()) ?? null };
+
+type Deps = { load?: () => unknown; inExpoGo?: () => boolean; apiKey?: string; report?: (problem: { name: string }) => void; attribution?: Attribution };
 
 export function revenueCatStore({
   load = loadSdk,
@@ -76,6 +91,7 @@ export function revenueCatStore({
   // The static read is what Expo inlines at build time (as EXPO_PUBLIC_API_URL in api/config.ts).
   apiKey = process.env.EXPO_PUBLIC_REVENUECAT_APPLE_KEY,
   report = () => {},
+  attribution = ATTRIBUTION,
 }: Deps = {}): SubscriptionStore {
   if (inExpoGo() || apiKey === undefined || apiKey.trim() === '') return storeUnavailable;
   let sdk: Sdk;
@@ -93,6 +109,17 @@ export function revenueCatStore({
   /** The packages last shown, by id: only a plan the user saw can be bought. */
   let shown = new Map<string, Package>();
 
+  /** The answer as the account's attribute; a failure is said by name and never stops the paywall. */
+  const attribute = async () => {
+    if (!attribution.on) return;
+    try {
+      const channel = await attribution.channel();
+      if (channel !== null) await sdk.setAttributes({ acquisition_channel: channel });
+    } catch {
+      report({ name: 'StoreAttributeFailed' });
+    }
+  };
+
   const identified = () => {
     if (account === null) throw named('NotIdentified', 'no account is identified to the store');
   };
@@ -108,13 +135,16 @@ export function revenueCatStore({
   return {
     available: true,
     identify: async (appUserId) => {
+      const changed = !configured || account !== appUserId;
       if (!configured) {
         sdk.configure({ apiKey: key, appUserID: appUserId });
         configured = true;
+        if (attribution.on) await sdk.enableAdServicesAttributionTokenCollection().catch(() => report({ name: 'StoreAttributeFailed' }));
       } else if (account !== appUserId) {
         await sdkCall(() => sdk.logIn(appUserId));
       }
       account = appUserId;
+      if (changed) await attribute();
     },
     forget: async () => {
       shown = new Map();

@@ -11,6 +11,7 @@ import { ProgressBar } from '@/components/ProgressBar';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
 import { profileReady } from '@/onboarding/draft';
+import { SourceQuestion } from '@/onboarding/SourceQuestion';
 import { useDraft } from '@/onboarding/OnboardingContext';
 import { onboardingParams as P } from '@/onboarding/params';
 import { formatDate } from '@/copy/format';
@@ -40,7 +41,7 @@ export default function PreparingScreen() {
 
 function Preparing() {
   const { color } = useTheme();
-  const { signOut } = useAppServices();
+  const { signOut, report } = useAppServices();
   const { draft, progress } = useDraft();
   const prep = usePreparation();
   const done = linesDone(progress);
@@ -71,7 +72,17 @@ function Preparing() {
   ];
 
   const tick = <SymbolView name="checkmark" size={TICK_MARK} tintColor={color.onAccent} weight="bold" />;
-  let bottom =<Button label={t('onboarding.preparing.see')} disabled={done < lines.length} onPress={() => router.replace('/onboarding/plan')} />;
+  const see = <Button label={t('onboarding.preparing.see')} disabled={done < lines.length} onPress={() => router.replace('/onboarding/plan')} />;
+  // Once the plan is ready, one optional question above See my plan (ADR-280 #1): going on without an answer is the skip.
+  let bottom =
+    done < lines.length ? (
+      see
+    ) : (
+      <View style={styles.ready}>
+        <SourceQuestion report={report} />
+        {see}
+      </View>
+    );
   if (prep.problem !== null && !prep.busy) {
     bottom = (
       <View style={styles.bottom}>
@@ -130,4 +141,5 @@ const styles = StyleSheet.create({
   },
   text: { fontSize: tokens.type.body },
   bottom: { paddingHorizontal: tokens.space.lg, paddingBottom: tokens.space.lg, gap: tokens.space.sm },
+  ready: { gap: tokens.space.lg },
 });

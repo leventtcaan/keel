@@ -7,6 +7,7 @@
 import type { ApiClient } from '@/api/client';
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
+import { track } from '@/telemetry/track';
 import { type Loaded, load, weekdayDate } from '@/today/today';
 import type { KeyValue } from '@/units/preference';
 
@@ -88,6 +89,8 @@ export async function answerRecap(api: ApiClient, body: Schemas['RecapAnswer']):
     throw Object.assign(new Error('recap: no answer'), { name: 'NoConnection' });
   }
   if (answer.data === undefined) throw Object.assign(new Error(`recap not kept: HTTP ${answer.response.status}`), { name: 'RecapRefused' });
+  // Counted that it was sent, never what it said (ADR-280 #2, V3: the answers are health data).
+  track('RECAP_ANSWERED');
   return answer.data;
 }
 

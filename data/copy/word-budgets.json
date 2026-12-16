@@ -304,7 +304,10 @@
         ["onboarding.schedule.dayName.MONDAY", "onboarding.plan.today"],
         "onboarding.preparing.see"
       ],
-      "notFirstView": ["onboarding.preparing.done", "onboarding.tryAgain", "onboarding.saveFailed", "onboarding.serverError", "onboarding.signOut", "onboarding.preparing.bringAgain"]
+      "notFirstView": ["onboarding.preparing.done", "onboarding.tryAgain", "onboarding.saveFailed", "onboarding.serverError", "onboarding.signOut", "onboarding.preparing.bringAgain",
+        "onboarding.source.question", "onboarding.source.channel.TIKTOK", "onboarding.source.channel.INSTAGRAM", "onboarding.source.channel.YOUTUBE",
+        "onboarding.source.channel.REDDIT", "onboarding.source.channel.X", "onboarding.source.channel.APP_STORE_SEARCH", "onboarding.source.channel.FRIEND",
+        "onboarding.source.channel.OTHER", "onboarding.source.thanks"]
     },
     {
       "screen": "ob-plan",

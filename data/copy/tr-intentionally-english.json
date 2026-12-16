@@ -3,6 +3,11 @@
   "exercisePattern": "^exercises\\.[a-z0-9_]+\\.(name|aliases)$",
   "keys": [
     "app.name",
+    "onboarding.source.channel.TIKTOK",
+    "onboarding.source.channel.INSTAGRAM",
+    "onboarding.source.channel.YOUTUBE",
+    "onboarding.source.channel.REDDIT",
+    "onboarding.source.channel.X",
     "welcome.legal.terms",
     "welcome.legal.privacy",
     "today.consistency.protein",

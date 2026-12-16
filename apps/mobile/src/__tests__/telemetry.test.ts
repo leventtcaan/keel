@@ -413,3 +413,99 @@ describe('the build the contract takes', () => {
     expect(deviceModel('x'.repeat(80))).toHaveLength(60);
   });
 });
+
+describe('the steps before sign-in (ADR-280 #3)', () => {
+  test('go at once to the open route, with the app version only, signed in or not', async () => {
+    const { telemetry, server, settle } = await setup({ signedIn: false });
+    telemetry.step('WELCOME_VIEWED');
+    telemetry.step('SIGN_IN_FINISHED', 'RATE_LIMITED');
+    await settle();
+    expect(server.posts.map((post) => post.path)).toEqual(['/v1/auth/steps', '/v1/auth/steps']);
+    // Each goes on its own, in whichever order it is sent.
+    expect(server.posts.map((post) => post.body)).toEqual(
+      expect.arrayContaining([
+        { appVersion: '1.0.2', events: [{ name: 'WELCOME_VIEWED' }] },
+        { appVersion: '1.0.2', events: [{ name: 'SIGN_IN_FINISHED', outcome: 'RATE_LIMITED' }] },
+      ]),
+    );
+  });
+
+  test('the welcome and the first tap once per install; each sign-in end every time', async () => {
+    const { telemetry, server, settle } = await setup({ signedIn: false });
+    for (let i = 0; i < 3; i++) {
+      telemetry.step('WELCOME_VIEWED');
+      telemetry.step('SIGN_IN_STARTED');
+      telemetry.step('SIGN_IN_FINISHED', 'CANCELLED');
+      await settle();
+    }
+    const names = server.posts.map((post) => post.body.events?.[0].name);
+    expect(names.filter((name) => name === 'WELCOME_VIEWED')).toHaveLength(1);
+    expect(names.filter((name) => name === 'SIGN_IN_STARTED')).toHaveLength(1);
+    expect(names.filter((name) => name === 'SIGN_IN_FINISHED')).toHaveLength(3);
+  });
+
+  test('nothing with the switch off, a failed send is dropped, and nothing is queued', async () => {
+    const off = await setup({ signedIn: false });
+    await off.telemetry.sharing.set(false);
+    off.telemetry.step('WELCOME_VIEWED');
+    await off.settle();
+    expect(off.server.posts).toHaveLength(0);
+
+    const offline = await setup({ signedIn: false });
+    offline.server.goOffline();
+    offline.telemetry.step('SIGN_IN_FINISHED', 'OFFLINE');
+    await offline.settle();
+    expect(await offline.telemetry.queued()).toBe(0);
+    expect(offline.report).not.toHaveBeenCalled();
+  });
+
+  test('sign-out forgets which were counted', async () => {
+    const { telemetry, server, settle } = await setup({ signedIn: false });
+    telemetry.step('WELCOME_VIEWED');
+    await settle();
+    await telemetry.forget();
+    telemetry.step('WELCOME_VIEWED');
+    await settle();
+    expect(server.posts).toHaveLength(2);
+  });
+});
+
+describe('how they heard of the app (ADR-280 #1)', () => {
+  test('an answer is counted with its channel and kept for the store; a new answer replaces it', async () => {
+    const { telemetry, server, settle } = await setup();
+    expect(await telemetry.source.current()).toBeNull();
+    await telemetry.source.answer('TIKTOK');
+    await telemetry.source.answer('REDDIT');
+    await settle();
+    await telemetry.flush();
+    expect(server.posts[0].body.events).toEqual([
+      { name: 'SOURCE_ANSWERED', at: '2026-12-01T10:00:00.000Z', channel: 'TIKTOK' },
+      { name: 'SOURCE_ANSWERED', at: '2026-12-01T10:00:00.000Z', channel: 'REDDIT' },
+    ]);
+    expect(await telemetry.source.current()).toBe('REDDIT');
+  });
+
+  test('not asked with the switch off, and gone at sign-out', async () => {
+    const { telemetry } = await setup();
+    expect(telemetry.source.due()).toBe(true);
+    await telemetry.source.answer('FRIEND');
+    await telemetry.forget();
+    expect(await telemetry.source.current()).toBeNull();
+    await telemetry.sharing.set(false);
+    expect(telemetry.source.due()).toBe(false);
+    await telemetry.source.answer('X');
+    expect(await telemetry.source.current()).toBeNull();
+  });
+
+  test('a share card and the recap carry their closed fields', async () => {
+    const { telemetry, server, settle } = await setup();
+    telemetry.track('STICKER_SHARED', { kind: 'PR' });
+    telemetry.track('RECAP_ANSWERED');
+    await settle();
+    await telemetry.flush();
+    expect(server.posts[0].body.events).toEqual([
+      { name: 'STICKER_SHARED', at: '2026-12-01T10:00:00.000Z', kind: 'PR' },
+      { name: 'RECAP_ANSWERED', at: '2026-12-01T10:00:00.000Z' },
+    ]);
+  });
+});

@@ -5426,6 +5426,20 @@
       "programMissing": "Programın artık sunucumuzda yok. Devam etmek için tekrar getir.",
       "bringAgain": "Tekrar getir"
     },
+    "source": {
+      "question": "Next Call'u nereden duydun?",
+      "channel": {
+        "TIKTOK": "TikTok",
+        "INSTAGRAM": "Instagram",
+        "YOUTUBE": "YouTube",
+        "REDDIT": "Reddit",
+        "X": "X",
+        "APP_STORE_SEARCH": "App Store araması",
+        "FRIEND": "Bir arkadaş",
+        "OTHER": "Diğer"
+      },
+      "thanks": "Teşekkürler, not aldık."
+    },
     "plan": {
       "title": "Planın",
       "reflectLabel": "Cevaplarından oluşturuldu",

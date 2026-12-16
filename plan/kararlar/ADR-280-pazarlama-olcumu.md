@@ -17,8 +17,9 @@ oturum açılmazsa telefonda kalır, `telemetry/telemetry.ts:5,117`); paylaşım
 20 + 30 saniyede 1, mobil operatörün ortak adresinde (CGNAT, TR'de yaygın) viral bir anda ilk adımda 429 verir.
 
 ## Karar maddeleri
-1. **"How did you hear about Next Call?" — isteğe bağlı, tek dokunuş, hesaba bağlı ürün olayı.** Plan hazırlanırken (`onboarding/preparing`,
-   sunucunun cevabı beklenirken zaten duran ekran) altta tek satır soru ve sabit seçenekler: TikTok, Instagram, YouTube, Reddit, X, App Store search,
+1. **"How did you hear about Next Call?" — isteğe bağlı, tek dokunuş, hesaba bağlı ürün olayı.** Plan hazırlama ekranında (`onboarding/preparing`),
+   plan hazır olunca "See my plan"ın üstünde tek satır soru ve sabit seçenekler (ilk görünümde değil: ekranın 20 kelimelik bütçesi,
+   `word-budgets.json`, aynen kalır): TikTok, Instagram, YouTube, Reddit, X, App Store search,
    A friend, Other. Cevaplamamak serbest (atla düğmesi yok, "See my plan" her zaman açık; akışa yeni adım eklenmez, onboarding huni uzamaz).
    Değiştirilebilir; rapor hesabın son cevabını alır. Cevap `SOURCE_ANSWERED` olayıdır, alanı `channel` (`AcquisitionChannel`, kapalı enum).
    - **Neden profil alanı değil:** olay zaten silme, dışa aktarma, 90 gün saklama ve anahtarla durdurmaya bağlı (ADR-230 #7, #8); profil alanı
