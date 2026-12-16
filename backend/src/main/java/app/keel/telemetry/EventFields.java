@@ -54,6 +54,6 @@ final class EventFields {
 
     /** Contract AnonymousEventName (ADR-280 #3): the steps before sign-in, counted with no account. */
     enum AnonymousEventName {
-        WELCOME_VIEWED, SIGN_IN_STARTED, SIGN_IN_FINISHED
+        WELCOME_VIEWED, SIGN_IN_STARTED, SIGN_IN_FINISHED, DEMO_CALL_VIEWED
     }
 }

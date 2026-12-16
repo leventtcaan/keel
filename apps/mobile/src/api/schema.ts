@@ -2234,9 +2234,9 @@ export interface paths {
         put?: never;
         /**
          * The steps before sign-in, counted with no account (ADR-280
-         * @description Before sign-in there is no account, so the three steps there are counted as daily totals and nothing else:
-         *     WELCOME_VIEWED and SIGN_IN_STARTED once per install, SIGN_IN_FINISHED each attempt with its outcome. The server
-         *     adds each to a counter of (its own UTC day, the app version, the name, the outcome); no account, no device
+         * @description Before sign-in there is no account, so the steps there are counted as daily totals and nothing else:
+         *     WELCOME_VIEWED, DEMO_CALL_VIEWED and SIGN_IN_STARTED once per install, SIGN_IN_FINISHED each attempt with its
+         *     outcome. The server adds each to a counter of (its own UTC day, the app version, the name, the outcome); no account, no device
          *     identifier, no address and no time of the phone's is kept, so a count can never be tied to a person. Open (no
          *     session), limited per address. More than 3 events is VALIDATION_FAILED. The app sends only while Share usage and
          *     error reports is on (the default). Under /v1/auth/ because, like sign-in, it is called before there is a session.
@@ -2451,10 +2451,11 @@ export interface components {
         ShareKind: "WORKOUT" | "PR" | "STREAK" | "PROGRESS";
         /**
          * @description The steps before sign-in (ADR-280 #3). WELCOME_VIEWED: the welcome screen, once per install. SIGN_IN_STARTED: the
-         *     Apple button's first tap, once per install. SIGN_IN_FINISHED (`outcome`): each attempt's end.
+         *     Apple button's first tap, once per install. SIGN_IN_FINISHED (`outcome`): each attempt's end. DEMO_CALL_VIEWED: an
+         *     example call opened from the welcome screen, once per install (ADR-281).
          * @enum {string}
          */
-        AnonymousEventName: "WELCOME_VIEWED" | "SIGN_IN_STARTED" | "SIGN_IN_FINISHED";
+        AnonymousEventName: "WELCOME_VIEWED" | "SIGN_IN_STARTED" | "SIGN_IN_FINISHED" | "DEMO_CALL_VIEWED";
         /** @description A name and, for SIGN_IN_FINISHED, its outcome. No time, no account, no identifier. */
         AnonymousEvent: {
             name: components["schemas"]["AnonymousEventName"];
