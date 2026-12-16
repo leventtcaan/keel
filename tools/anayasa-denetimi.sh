@@ -31,6 +31,7 @@ MOBILE_SUITES=(
   no-fixed-locale.test.ts
   walks-words-and-privacy.test.ts
   water-or-stall.test.ts
+  landing.test.ts
 )
 (cd apps/mobile && npx --no-install jest --ci "${MOBILE_SUITES[@]/#/src/__tests__/}")
 

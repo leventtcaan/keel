@@ -91,9 +91,10 @@ describe('legal texts (K-801, ADR-060)', () => {
     expect(pages.map(([name]) => name).sort()).toEqual([
       '_config.yml',
       'health.md',
-      'index.md',
+      'index.html',
       'privacy.md',
       'terms.md',
+      'tr/index.html',
       'tr/su-mu-durgunluk-mu/index.html',
       'water-or-stall/index.html',
     ]);
