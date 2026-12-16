@@ -53,23 +53,22 @@ Health data is a special category under the GDPR (Art. 9). The app keeps it only
 "health data" consent in onboarding and Settings):
 
 - weigh-ins (typed by you, from Apple Health, or imported from another app), waist measurements;
-- what you concluded from comparing your progress photos (better, same or worse) — never the photo itself;
-- the reference look you picked as closest to yours (a level, never a percentage);
 - a day's steps, from Apple Health if you connect it, or else from the phone's own motion sensor if you allow Motion & Fitness
   (the app no longer reads sleep or active energy, and we no longer keep them: any sleep minutes or active energy an
   earlier version of the app sent, with a day's steps or a cardio session, were deleted for good on 3 December 2026);
 - your meals and saved recipes, with the calorie and macro ranges estimated when you logged them;
 - your plan (phase, daily calorie and step targets), and every weekly call with the data it was made from, so you can see
-  why it was made and undo it. Each call also keeps an internal estimate the rules computed from your waist and the look you
-  picked — an input of the rules, not a measurement. The app never shows it as a number; your data export includes it, as
-  each call kept it;
+  why it was made and undo it. Each call also keeps an internal estimate the rules computed from your waist — an input of
+  the rules, not a measurement. The app never shows it as a number; your data export includes it, as each call kept it;
 - when you told the app you were sick or in pain, with dates;
-- your answers to the coach's questions (for example about hunger or missed sessions).
-<!-- DRAFT for the owner's review (ADR-278, K-1501), not yet part of the policy:
-- the short recap you can add when you come back after a few days without logging (how eating, steps and training compared
-  with usual, and whether those days followed your usual plan). It is never sent to the AI coach or used for analytics, and
-  it is deleted when you withdraw this consent or delete your account;
--->
+- your answers to the coach's questions (for example about hunger or missed sessions);
+- from app version 1.0.2, the short recap you can add when you come back after a few days without logging: how eating, steps
+  and training compared with usual (less, the same or more, and how many sessions), and whether those days followed your
+  usual plan, never amounts. It is never sent to the AI coach or used for the app's counts.
+
+Earlier versions of the app could also send what you concluded from comparing your progress photos (better, same or worse)
+and a reference look you picked as closest to yours (a level, never a percentage). The app no longer asks for either. Any you
+sent before are kept only so they are in your data export, and are deleted with the rest of your health data.
 
 When energy intake looks too low, the app may ask whether your period has stopped. The answer is used for that week's
 call only and is **never kept**.
@@ -109,10 +108,12 @@ the import can carry body weight; imported sessions then stay in the training lo
 - **Subscription state:** status (trial, active, cancelled…), until when you have access, when it last changed, and which
   RevenueCat events were applied (id, type, time), so none is applied twice; an event's record is deleted 30 days after
   the event, by the nightly cleanup (at most about 31 days). No price, country or payment data.
-- **Free coach questions:** how many of the few free introductory questions to the coach you have asked (a count, no content),
-  so the allowance can't be spent twice; kept until you delete your account.
+- **Free coach questions:** earlier versions let an account without a subscription ask the AI coach a few free questions, and
+  we kept how many you asked (a count, no content). Nothing is added to it any more: without a subscription the coach answers
+  from the rules and nothing goes to the AI provider. The count stays in your data export until you delete your account.
 - **AI coach cost:** what the AI coach's model has cost for your account this month and last (money only, no text), so one account cannot use the whole month's budget; older months are removed as a new one starts, and all of it with your account.
-- **Daily use:** how many coach messages and meal photo analyses you used each day — a count, no content. A day's count
+- **Daily use:** how many coach messages you sent each day, and without a subscription how many answers the coach gave from
+  the rules — a count, no content. A day's count
   is kept through the following day, then deleted by a nightly cleanup (at most about three days).
 
 *Why:* to give you what you paid for and keep the daily limits fair (contract). *How long:* the state until you delete your account; event records and daily counts as above.
@@ -195,8 +196,8 @@ Motion & Fitness.
 
 ### Photos and the camera {#data-photos}
 
-- **Progress photos stay on your phone.** They are stored in the app's own folder, never uploaded, and only what you
-  conclude from them (better, same or worse) is sent. They are left out of your phone's iCloud and computer backups too, so a new phone starts without them.
+- **Progress photos stay on your phone.** They are stored in the app's own folder and never uploaded, and nothing
+  about them is sent (earlier versions sent what you concluded from comparing them: see Your health data). They are left out of your phone's iCloud and computer backups too, so a new phone starts without them.
   Signing out or deleting your account deletes them from the phone, so save the ones you want first. To know whose they
   are, the phone keeps a one-way fingerprint (SHA-256) of your Apple user id for this app.
 - The camera is used for barcodes, progress photos and a photo behind a share sticker; the photo library to pick a progress
@@ -229,13 +230,13 @@ said projections aren't available, that result stays on the phone, so signing ou
   phone is.
 - **RevenueCat** (RevenueCat, Inc., United States) — handles subscriptions for us. It receives your account's random id (no
   name, no email, no health data) and, from its software in the app, your App Store purchase record, store country and
-  currency, device and iOS version, and IP address. It is set up when the plans are shown (every new account sees them after onboarding) and when you restore or
-  manage a subscription.
+  currency, device and iOS version, and IP address. It is set up only when you open the plans (the app never opens them by itself), restore or manage a subscription,
+  or open Settings › Subscription while you have one.
   Transfers from the EU rely on the EU Standard Contractual Clauses in RevenueCat's data processing terms.
 - **Contabo** (Contabo GmbH, Germany) — our hosting provider: the server and database run on its hardware. Server
   location: {{ site.server_region }}.
 - **OpenAI** (OpenAI Ireland Limited for the European Economic Area and Switzerland; OpenAI, United States) — the AI coach's
-  language model, only with your separate AI consent — see The AI coach below.
+  language model, only for subscribers and only with your separate AI consent — see The AI coach below.
 
 Nobody else receives your data. We don't use analytics, advertising or crash-reporting services: the app's own counts and
 error reports go only to our server (see Technical records).
@@ -270,7 +271,8 @@ Calories and macros on a meal card come from our food database, never from the m
 
 *Why:* to answer you and prepare what you log (your **explicit consent**, GDPR Art. 9(2)(a) and Art. 6(1)(a); it is the
 separate AI consent, on top of the health data consent, and it names the provider and each kind of data above). Without it, or
-after you withdraw it, nothing is sent and the coach answers in the app's own words from the rules.
+after you withdraw it, nothing is sent and the coach answers in the app's own words from the rules. Without a subscription
+nothing is sent either: the coach answers from the rules, and the AI consent is offered only to subscribers.
 
 **Who processes it, and where.** OpenAI processes this data for us as our processor, under its Data Processing Addendum,
 which is part of its terms for the API. Data of people in the European Economic Area or Switzerland is processed by OpenAI

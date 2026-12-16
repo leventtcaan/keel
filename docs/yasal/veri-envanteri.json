@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-08",
+ "updated": "2026-12-16",
  "about": "Every piece of data the product keeps or sends, derived from the code (K-801, ADR-060). tools/test_veri_envanteri.py binds it to the migrations, the app's permissions, plugins, Apple Health types and dependencies, the server's AI provider setting, the server's backup and log retention (deploy/), and the privacy policy.",
  "apple_data_types": {
   "source": "https://developer.apple.com/app-store/app-privacy-details/ (2026-10-04)",
@@ -1393,7 +1393,7 @@
    "table": "subscription.daily_use",
    "module": "subscription",
    "class": "subscription",
-   "purpose": "How many coach messages, rule-based coach answers and meal photo analyses you used each day — a count, no content.",
+   "purpose": "How many coach messages and rule-based coach answers you used each day — a count, no content. The meal photo analysis is retired (#971): no app offers it and the AI consent never names a photo, so it is no longer counted.",
    "columns": [
     "account_id",
     "day",
