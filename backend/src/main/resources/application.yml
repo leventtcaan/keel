@@ -78,7 +78,7 @@ keel:
     latest-year: 2200
   # How often a client may call the routes that cost something (K-817, ADR-082): a burst, then one request every refill-every,
   # counted per account (per address at sign-in, where there is no account yet). Past it: 429 RATE_LIMITED with Retry-After.
-  # The numbers are for a person, not a script: sign-in happens once per install (a shared address may see a few dozen at
+  # The numbers are for a person, not a script: sign-in happens once per install (a shared address may see hundreds at
   # once), revocation once per deletion (a closed Apple sheet may retry twice), the coach and the meal photo sit under their
   # daily quotas (coach_messages_per_day 25, photo_analyses_per_day 10, data/parameters/quota.yaml) and this only stops a loop.
   # It keeps a key and a time per client in memory (V3: nothing a request carried); a client whose bucket is full again is
@@ -89,9 +89,12 @@ keel:
     max-account-keys: 50000
     max-address-keys: 10000
     groups:
+      # Sign-in (K-1527, ADR-280 #4): a carrier's shared address (CGNAT, common on mobile networks in TR) can carry hundreds of
+      # phones, and a viral hour brings their first sign-ins together: 60 at once, then 30 a minute. It guards no cost (each
+      # call needs a valid Apple identity token, checked against cached keys) and only stops a loop; SignInRateLimitTests.
       sign-in:
-        burst: 20
-        refill-every: 30s
+        burst: 60
+        refill-every: 2s
       apple-revocation:
         burst: 3
         refill-every: 1m
