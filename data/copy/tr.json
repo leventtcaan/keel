@@ -2181,12 +2181,14 @@
     "failed": "Çıkartma yapılamadı. Tekrar dene.",
     "partial": "Bir kısmı okunamadı (bağlantı mı yok?). Çıkartmalar okunabilenleri gösterir.",
     "spoken": "Paylaşım çıkartman",
+    "message": "App Store'da {app}: {url}",
     "sticker": {
       "workout": {
         "plain": "Antrenman",
         "kicker": "Antrenman tamam · {date}"
       },
       "mark": "{move} · {set}",
+      "find": "App Store'da",
       "pr": {
         "kicker": "Yeni rekor",
         "best": "şimdiye kadarki en iyi set",

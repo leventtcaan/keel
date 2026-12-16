@@ -31,12 +31,13 @@ import type { GateState } from '@/subscription/gate';
 import { useGateState } from '@/subscription/useGate';
 import { configuredLegalLinks } from '@/subscription/links';
 import { purchasesFor } from '@/subscription/preview';
-import { deviceStoreReview } from '@/review/deviceStoreReview';
+import { appStorePage, deviceStoreReview } from '@/review/deviceStoreReview';
 import { revenueCatStore } from '@/subscription/revenueCat';
 import { keychainStorage } from '@/session/keychain';
 import { type DocumentSource, type PickedDocument, pickDocument } from '@/import/documentFile';
 import { exportAccount } from '@/settings/exportData';
 import { deviceShareImage } from '@/share/deviceShare';
+import { shareMessage } from '@/share/shareMessage';
 import { deviceShareStory } from '@/share/deviceStory';
 import { facebookAppId } from '@/share/storyConfig';
 import type { StoryInput, StoryResult } from '@/share/story';
@@ -188,7 +189,7 @@ async function build(): Promise<PhoneServices> {
         consented: () => bothHealthConsents(services.consents),
         now: new Date(),
       }),
-    shareImage: deviceShareImage(services.report),
+    shareImage: deviceShareImage(services.report, () => shareMessage(appStorePage())),
     shareStory: deviceShareStory(services.report, facebookAppId()),
     importFile: {
       pick: async () => {

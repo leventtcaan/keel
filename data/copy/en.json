@@ -1954,12 +1954,14 @@
     "failed": "Couldn't make the sticker. Try again.",
     "partial": "Some of it couldn't be read (no connection?). The stickers show what could.",
     "spoken": "Your share sticker",
+    "message": "{app} on the App Store: {url}",
     "sticker": {
       "workout": {
         "plain": "Workout",
         "kicker": "Workout complete · {date}"
       },
       "mark": "{move} · {set}",
+      "find": "App Store",
       "pr": {
         "kicker": "New best",
         "best": "best set ever",

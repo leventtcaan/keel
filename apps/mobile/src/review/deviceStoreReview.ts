@@ -42,6 +42,8 @@ export function storeReviewFor(load: () => StoreReviewModule = defaultLoad) {
       await module.requestReview();
     },
     /** The App Store's write-review page: the app's page (app.config.ts › ios.appStoreUrl) and Apple's query; none without either. */
+    /** The app's App Store page itself (app.config.ts › ios.appStoreUrl), the way back a share's message carries (K-1544); none without it. */
+    appPage: (): string | null => moduleOf(load)?.storeUrl() ?? null,
     writeReviewUrl: (query: string): string | null => {
       const page = moduleOf(load)?.storeUrl() ?? null;
       return page === null ? null : `${page}${page.includes('?') ? '&' : '?'}${query}`;
@@ -52,3 +54,4 @@ export function storeReviewFor(load: () => StoreReviewModule = defaultLoad) {
 const device = storeReviewFor();
 export const deviceStoreReview = device.ask;
 export const writeReviewUrl = device.writeReviewUrl;
+export const appStorePage = device.appPage;

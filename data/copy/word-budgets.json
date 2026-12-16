@@ -2025,7 +2025,7 @@
         "share.sticker.workout.kicker",
         "workoutEnd.recordKicker",
         "share.sticker.mark",
-        "app.name",
+        "app.name", "share.sticker.find",
         "share.photo.add"
       ],
       "dynamic": [
@@ -2038,7 +2038,7 @@
       "faces": [
         {
           "face": "the PR sticker",
-          "keys": ["share.sticker.pr.kicker", "share.sticker.pr.best", "share.sticker.pr.change", "share.sticker.pr.since", "app.name"],
+          "keys": ["share.sticker.pr.kicker", "share.sticker.pr.best", "share.sticker.pr.change", "share.sticker.pr.since", "app.name", "share.sticker.find"],
           "dynamic": [
             { "what": "the move (Romanian deadlift)", "words": 2 },
             { "what": "the set's and the gain's unit (100 kg × 8, +20 kg)", "words": 2 },
@@ -2047,21 +2047,22 @@
         },
         {
           "face": "the PR sticker of a first session",
-          "keys": ["workoutEnd.baseline", "workoutEnd.baselineBody", "app.name"],
+          "keys": ["workoutEnd.baseline", "workoutEnd.baselineBody", "app.name", "share.sticker.find"],
           "dynamic": [{ "what": "the move (Romanian deadlift)", "words": 2 }]
         },
         {
           "face": "the Streak sticker",
-          "keys": ["share.sticker.streak.kicker", "share.sticker.streak.title", ["share.sticker.streak.spare.one", "share.sticker.streak.spare.other"], "app.name"],
+          "keys": ["share.sticker.streak.kicker", "share.sticker.streak.title", ["share.sticker.streak.spare.one", "share.sticker.streak.spare.other"], "app.name", "share.sticker.find"],
           "dynamic": []
         },
         {
           "face": "the Progress sticker",
-          "keys": ["share.sticker.progress.kicker", ["share.sticker.progress.inWeeks.one", "share.sticker.progress.inWeeks.other", "share.sticker.progress.soFar"], "share.sticker.progress.lift", "app.name"],
+          "keys": ["share.sticker.progress.kicker", ["share.sticker.progress.inWeeks.one", "share.sticker.progress.inWeeks.other", "share.sticker.progress.soFar"], "share.sticker.progress.lift", "app.name", "share.sticker.find"],
           "dynamic": [{ "what": "the three lifts, each its move and its unit (Squat +20 kg)", "words": 9 }]
         }
       ],
       "notFirstView": [
+        "share.message",
         "share.title",
         "share.share",
         "share.preparing",

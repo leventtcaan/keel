@@ -49,6 +49,21 @@ test('written as base64, its url to the sheet, removed after; no request', async
   expect(fetchSpy).not.toHaveBeenCalled();
 });
 
+test('with a way back (K-1544): the file and the message together, the message as given; still no request', async () => {
+  const fetchSpy = jest.fn();
+  global.fetch = fetchSpy;
+
+  await deviceShareImage(jest.fn(), () => 'Next Call on the App Store: https://apps.apple.com/app/id1')('iVBORw0KGgo=');
+
+  expect(mockShare).toHaveBeenCalledWith({ url: 'file:///cache/next-call-sticker.png', message: 'Next Call on the App Store: https://apps.apple.com/app/id1' });
+  expect(fetchSpy).not.toHaveBeenCalled();
+});
+
+test('no way back known (no App Store page in the build): the file alone, as before', async () => {
+  await deviceShareImage(jest.fn(), () => null)('iVBORw0KGgo=');
+  expect(mockShare).toHaveBeenCalledWith({ url: 'file:///cache/next-call-sticker.png' });
+});
+
 test('a sheet closed without sharing: the file is removed all the same', async () => {
   mockShare.mockResolvedValueOnce({ action: 'dismissedAction' });
 

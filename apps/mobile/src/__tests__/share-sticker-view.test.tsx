@@ -66,7 +66,7 @@ const holder = (words: string) => tree.find((n) => n.type === 'View' && (n.child
 test.each(KINDS.map((s) => [s.kind, s] as const))('%s: every piece of its words is drawn, in order, with the word mark last', async (_, sticker) => {
   await show(sticker);
 
-  const expected = [sticker.kicker, sticker.title, ...sticker.stats.flatMap((s) => [s.value, s.label]), ...(sticker.mark ? [sticker.mark.label, sticker.mark.text] : []), ...sticker.lines, t('app.name')];
+  const expected = [sticker.kicker, sticker.title, ...sticker.stats.flatMap((s) => [s.value, s.label]), ...(sticker.mark ? [sticker.mark.label, sticker.mark.text] : []), ...sticker.lines, t('app.name'), t('share.sticker.find')];
   expect(texts()).toEqual(expected);
 });
 
@@ -116,6 +116,17 @@ test("the app's mark, small, beside the word mark at the card's foot: a picture 
   expect(CARD.mark).toBeLessThanOrEqual(tokens.type.shareSign * 1.5);
   // The mark and the word mark are the card's last row, at its right edge.
   expect(style(holder(t('app.name')))).toMatchObject({ flexDirection: 'row', alignSelf: 'flex-end' });
+});
+
+// K-1544: a way back to the app on every sticker, quiet under the word mark: someone who sees it in a Story can find it.
+test('every sticker says where the app is, under the word mark, small and muted, at the right', async () => {
+  for (const sticker of KINDS) {
+    await show(sticker, shareParams.storyWidth);
+    const find = screen.getByText(t('share.sticker.find'));
+    expect(style(find)).toMatchObject({ color: paper.muted, fontSize: tokens.type.shareLabel });
+    const foot = tree.find((n) => n.type === 'View' && n.props.testID === 'card-foot')!;
+    expect(style(foot)).toMatchObject({ alignSelf: 'flex-end', alignItems: 'flex-end' });
+  }
 });
 
 describe('behind the card', () => {
