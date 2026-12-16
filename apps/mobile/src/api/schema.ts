@@ -2223,7 +2223,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/telemetry/anonymous": {
+    "/v1/auth/steps": {
         parameters: {
             query?: never;
             header?: never;
@@ -2239,7 +2239,7 @@ export interface paths {
          *     adds each to a counter of (its own UTC day, the app version, the name, the outcome); no account, no device
          *     identifier, no address and no time of the phone's is kept, so a count can never be tied to a person. Open (no
          *     session), limited per address. More than 3 events is VALIDATION_FAILED. The app sends only while Share usage and
-         *     error reports is on (the default).
+         *     error reports is on (the default). Under /v1/auth/ because, like sign-in, it is called before there is a session.
          */
         post: operations["sendAnonymousCounts"];
         delete?: never;
