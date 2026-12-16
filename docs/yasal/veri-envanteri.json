@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-08",
+ "updated": "2026-12-16",
  "about": "Every piece of data the product keeps or sends, derived from the code (K-801, ADR-060). tools/test_veri_envanteri.py binds it to the migrations, the app's permissions, plugins, Apple Health types and dependencies, the server's AI provider setting, the server's backup and log retention (deploy/), and the privacy policy.",
  "apple_data_types": {
   "source": "https://developer.apple.com/app-store/app-privacy-details/ (2026-10-04)",
@@ -1509,7 +1509,7 @@
    "table": "telemetry.product_event",
    "module": "telemetry",
    "class": "technical",
-   "purpose": "What you did in the app, as a closed list of event names (a screen of the setup opened, the plans were shown and from where, a search answered and how long it took, a barcode found or not, your answer to 'Did this call help?'), with the app and iOS version. Only names, choices from fixed lists, yes/no and a duration: never a weight, a calorie, a food, an exercise or what you typed.",
+   "purpose": "What you did in the app, as a closed list of event names (a screen of the setup opened, the plans were shown and from where, a search answered and how long it took, a barcode found or not, your answer to 'Did this call help?', your answer to 'How did you hear about Next Call?', which share card you handed to the share sheet, that you sent the recap after days away), with the app and iOS version. Only names, choices from fixed lists, yes/no and a duration: never a weight, a calorie, a food, an exercise, a recap's answers or what you typed.",
    "columns": [
     "id",
     "account_id",
@@ -1524,7 +1524,9 @@
     "duration_ms",
     "answer",
     "changed",
-    "plan"
+    "plan",
+    "channel",
+    "kind"
    ],
    "basis": "legitimate interest (Art. 6(1)(f)): learning which parts of the app work and which don't; you can turn it off (Settings › About › Share usage and error reports, Art. 21)",
    "gated_by": null,
@@ -1540,7 +1542,32 @@
     "Diagnostics › Performance Data"
    ],
    "kept_for": "90 days, then the nightly cleanup (TelemetryCleanup, 03:20 UTC)",
-   "note": "ADR-230. The contract allows only enums, booleans and a bounded duration (TelemetryContractTests); the table has no column that could hold a health value."
+   "note": "ADR-230. The contract allows only enums, booleans and a bounded duration (TelemetryContractTests); the table has no column that could hold a health value. ADR-280: channel (AcquisitionChannel) and kind (ShareKind) are closed lists too; 'Other' opens no text box."
+  },
+  {
+   "table": "telemetry.anonymous_count",
+   "module": "telemetry",
+   "class": "technical",
+   "purpose": "Before you sign in there is no account: the welcome screen seen and the first tap on Sign in with Apple (each once per install), and each sign-in's result, are only added to a daily total for all users (the server's day, the app version, the step, the result). Not personal data: no account, no device identifier, no IP address and no time of yours is kept, so a total can never be tied to anyone.",
+   "columns": [
+    "day",
+    "app_version",
+    "name",
+    "outcome",
+    "count"
+   ],
+   "basis": "legitimate interest (Art. 6(1)(f)): learning where people stop before they sign in; holds no personal data. The app sends nothing while Settings › About › Share usage and error reports is off.",
+   "gated_by": null,
+   "erased_by": [
+    "time"
+   ],
+   "exported": false,
+   "policy": "data-technical",
+   "app_privacy": [
+    "Usage Data › Product Interaction"
+   ],
+   "kept_for": "90 days (keel.telemetry.events-keep), then the nightly cleanup (TelemetryCleanup, 03:20 UTC)",
+   "note": "ADR-280 #3. A counter, not a row: nothing in it belongs to an account, so account deletion and export have nothing to remove or give. The 'once per install' is a flag on the phone that never leaves it."
   },
   {
    "table": "telemetry.client_error",

@@ -13,7 +13,8 @@ final class EventFields {
     enum ProductEventName {
         APP_OPENED, ONBOARDING_STEP, ONBOARDING_FINISHED, PAYWALL_VIEWED, PURCHASE_STARTED, PURCHASE_FINISHED, PURCHASE_RESTORED,
         WORKOUT_STARTED, WORKOUT_FINISHED, WEIGH_IN_LOGGED, MEAL_LOGGED, FOOD_SEARCHED, BARCODE_SCANNED, PROGRAM_DOCUMENT_READ,
-        PROGRAM_IMPORTED, WALK_MAP_OPENED, COACH_MESSAGE_SENT, CALL_VIEWED, CALL_FEEDBACK, FEEDBACK_SENT
+        PROGRAM_IMPORTED, WALK_MAP_OPENED, COACH_MESSAGE_SENT, CALL_VIEWED, CALL_FEEDBACK, FEEDBACK_SENT, SOURCE_ANSWERED, STICKER_SHARED,
+        RECAP_ANSWERED
     }
 
     /** Contract OnboardingStep. */
@@ -28,7 +29,7 @@ final class EventFields {
 
     /** Contract EventOutcome. */
     enum EventOutcome {
-        SUCCESS, EMPTY, FAILED, CANCELLED, OFFLINE
+        SUCCESS, EMPTY, FAILED, CANCELLED, OFFLINE, RATE_LIMITED
     }
 
     /** Contract CallFeedbackAnswer. */
@@ -39,5 +40,20 @@ final class EventFields {
     /** Contract PlanPeriod. */
     enum PlanPeriod {
         MONTHLY, YEARLY
+    }
+
+    /** Contract AcquisitionChannel (ADR-280 #1). */
+    enum AcquisitionChannel {
+        TIKTOK, INSTAGRAM, YOUTUBE, REDDIT, X, APP_STORE_SEARCH, FRIEND, OTHER
+    }
+
+    /** Contract ShareKind (ADR-280 #2). */
+    enum ShareKind {
+        WORKOUT, PR, STREAK, PROGRESS
+    }
+
+    /** Contract AnonymousEventName (ADR-280 #3): the steps before sign-in, counted with no account. */
+    enum AnonymousEventName {
+        WELCOME_VIEWED, SIGN_IN_STARTED, SIGN_IN_FINISHED
     }
 }

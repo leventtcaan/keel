@@ -1,10 +1,13 @@
 package app.keel.telemetry;
 
 import app.keel.shared.AccountId;
+import app.keel.telemetry.EventFields.AnonymousEventName;
+import app.keel.telemetry.EventFields.EventOutcome;
 import app.keel.telemetry.TelemetryController.ClientError;
 import app.keel.telemetry.TelemetryController.Event;
 import java.sql.Array;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -30,14 +33,23 @@ class TelemetryStore {
         for (Event event : events) {
             jdbc.sql("""
                     insert into telemetry.product_event (account_id, name, occurred_at, received_at, app_version, os_version, step, source,
-                        outcome, duration_ms, answer, changed, plan)
-                    values (:account, :name, :at, :received, :appVersion, :osVersion, :step, :source, :outcome, :durationMs, :answer, :changed, :plan)""")
+                        outcome, duration_ms, answer, changed, plan, channel, kind)
+                    values (:account, :name, :at, :received, :appVersion, :osVersion, :step, :source, :outcome, :durationMs, :answer, :changed, :plan,
+                        :channel, :kind)""")
                     .param("account", account.value()).param("name", event.name().name()).param("at", utc(event.at()))
                     .param("received", utc(received)).param("appVersion", appVersion).param("osVersion", osVersion)
                     .param("step", name(event.step())).param("source", name(event.source())).param("outcome", name(event.outcome()))
                     .param("durationMs", event.durationMs()).param("answer", name(event.answer())).param("changed", event.changed())
-                    .param("plan", name(event.plan())).update();
+                    .param("plan", name(event.plan())).param("channel", name(event.channel())).param("kind", name(event.kind())).update();
         }
+    }
+
+    /** One more of a step before sign-in on this day (ADR-280 #3): a counter, never a row of a person. */
+    void count(LocalDate day, String appVersion, AnonymousEventName name, EventOutcome outcome) {
+        jdbc.sql("""
+                insert into telemetry.anonymous_count (day, app_version, name, outcome, count) values (:day, :appVersion, :name, :outcome, 1)
+                on conflict on constraint anonymous_count_key do update set count = telemetry.anonymous_count.count + 1""")
+                .param("day", day).param("appVersion", appVersion).param("name", name.name()).param("outcome", name(outcome)).update();
     }
 
     void errors(AccountId account, Instant received, String appVersion, String osVersion, List<ClientError> errors) {
@@ -78,7 +90,7 @@ class TelemetryStore {
     Map<String, Object> export(AccountId account) {
         Map<String, Object> section = new LinkedHashMap<>();
         section.put("events", jdbc.sql("""
-                select name, occurred_at, app_version, os_version, step, source, outcome, duration_ms, answer, changed, plan
+                select name, occurred_at, app_version, os_version, step, source, outcome, duration_ms, answer, changed, plan, channel, kind
                 from telemetry.product_event where account_id = :account order by occurred_at, id""")
                 .param("account", account.value()).query((row, n) -> {
                     Map<String, Object> event = new LinkedHashMap<>();
@@ -93,6 +105,8 @@ class TelemetryStore {
                     putIfPresent(event, "answer", row.getString("answer"));
                     putIfPresent(event, "changed", row.getObject("changed"));
                     putIfPresent(event, "plan", row.getString("plan"));
+                    putIfPresent(event, "channel", row.getString("channel"));
+                    putIfPresent(event, "kind", row.getString("kind"));
                     return event;
                 }).list());
         section.put("errors", jdbc.sql("""
@@ -130,9 +144,10 @@ class TelemetryStore {
         }
     }
 
-    /** Deletes every row older than its keep (ADR-230 #8). */
+    /** Deletes every row older than its keep (ADR-230 #8); the counters before sign-in go with the events' keep (ADR-280 #3). */
     void deleteOlderThan(Instant events, Instant errors, Instant feedback) {
         jdbc.sql("delete from telemetry.product_event where occurred_at < :cutoff").param("cutoff", utc(events)).update();
+        jdbc.sql("delete from telemetry.anonymous_count where day < :cutoff").param("cutoff", LocalDate.ofInstant(events, ZoneOffset.UTC)).update();
         jdbc.sql("delete from telemetry.client_error where received_at < :cutoff").param("cutoff", utc(errors)).update();
         jdbc.sql("delete from telemetry.feedback where sent_at < :cutoff").param("cutoff", utc(feedback)).update();
     }

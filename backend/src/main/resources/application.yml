@@ -109,6 +109,10 @@ keel:
       feedback:
         burst: 5
         refill-every: 2m
+      # The steps before sign-in (ADR-280 #3): at most three a phone, so the sign-in's numbers fit a carrier's shared address.
+      anonymous-telemetry:
+        burst: 60
+        refill-every: 2s
   # Who can hold an account (K-225, ADR-027 #13): adults only, one age everywhere so a launch has no country table.
   profile:
     adult-age: 18

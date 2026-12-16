@@ -5,14 +5,19 @@ import app.keel.shared.ApiException;
 import app.keel.shared.ErrorCode;
 import app.keel.shared.RateLimitGroup;
 import app.keel.shared.RateLimited;
+import app.keel.telemetry.EventFields.AcquisitionChannel;
+import app.keel.telemetry.EventFields.AnonymousEventName;
 import app.keel.telemetry.EventFields.CallFeedbackAnswer;
 import app.keel.telemetry.EventFields.EventOutcome;
 import app.keel.telemetry.EventFields.EventSource;
 import app.keel.telemetry.EventFields.OnboardingStep;
 import app.keel.telemetry.EventFields.PlanPeriod;
 import app.keel.telemetry.EventFields.ProductEventName;
+import app.keel.telemetry.EventFields.ShareKind;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -23,7 +28,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** The contract's /v1/telemetry/events, /v1/telemetry/errors and /v1/feedback (K-1430, ADR-230). */
+/** The contract's /v1/telemetry/events, /errors, /anonymous and /v1/feedback (K-1430, ADR-230, ADR-280). */
 @RestController
 @EnableConfigurationProperties(TelemetryProperties.class)
 class TelemetryController {
@@ -41,10 +46,20 @@ class TelemetryController {
     private static final int MAX_SCREEN = 80;
     private static final int MAX_FEEDBACK = 2000;
     private static final int MAX_DEVICE_MODEL = 60;
+    /** Contract AnonymousEventBatch.events.maxItems: a phone has at most three steps before sign-in to tell. */
+    private static final int MAX_ANONYMOUS = 3;
 
     /** Contract ProductEvent: only closed fields. */
     record Event(ProductEventName name, Instant at, OnboardingStep step, EventSource source, EventOutcome outcome, Integer durationMs,
-            CallFeedbackAnswer answer, Boolean changed, PlanPeriod plan) {
+            CallFeedbackAnswer answer, Boolean changed, PlanPeriod plan, AcquisitionChannel channel, ShareKind kind) {
+    }
+
+    /** Contract AnonymousEvent: a name and, for the sign-in's end, its outcome; nothing else is read. */
+    record AnonymousEvent(AnonymousEventName name, EventOutcome outcome) {
+    }
+
+    /** Contract AnonymousEventBatch: the app's version and no other build or device detail. */
+    record AnonymousBatch(String appVersion, List<AnonymousEvent> events) {
     }
 
     /** Contract ProductEventBatch. */
@@ -91,6 +106,26 @@ class TelemetryController {
         }
         Instant now = clock.instant();
         store.events(account, now, batch.appVersion(), batch.osVersion(), events.stream().filter(event -> inWindow(event.at(), now)).toList());
+    }
+
+    /**
+     * Before sign-in (ADR-280 #3): open, limited per address, and each event only adds one to a counter of the server's UTC
+     * day, the app version, the name and (for the sign-in's end) the outcome. No account, address or phone time is read.
+     */
+    @PostMapping("/v1/auth/steps")
+    @RateLimited(RateLimitGroup.ANONYMOUS_TELEMETRY)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    void anonymous(@RequestBody AnonymousBatch batch) {
+        List<AnonymousEvent> events = batch.events();
+        if (batch.appVersion() == null || !APP_VERSION.matcher(batch.appVersion()).matches() || events == null || events.isEmpty()
+                || events.size() > MAX_ANONYMOUS || events.stream().anyMatch(event -> event == null || event.name() == null)) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED);
+        }
+        LocalDate day = LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC);
+        for (AnonymousEvent event : events) {
+            store.count(day, batch.appVersion(), event.name(), event.name() == AnonymousEventName.SIGN_IN_FINISHED ? event.outcome() : null);
+        }
     }
 
     @PostMapping("/v1/telemetry/errors")

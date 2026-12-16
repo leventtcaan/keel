@@ -30,7 +30,7 @@ oturum açılmazsa telefonda kalır, `telemetry/telemetry.ts:5,117`); paylaşım
      nereye gittiği ve gerçekten gönderilip gönderilmediği bilinmez, sorulmaz.
    - `RECAP_ANSWERED`: "arada nasıl geçti" özeti gönderildi (ADR-278). Cevaplar taşınmaz (yön ve sayılar sağlık verisidir, V3).
    - `SOURCE_ANSWERED` (`channel`): #1.
-3. **Oturum öncesi huni: anonim günlük sayım, kimliksiz.** Yeni açık uç `POST /v1/telemetry/anonymous` (oturum istemez). Telefon yalnız üç
+3. **Oturum öncesi huni: anonim günlük sayım, kimliksiz.** Yeni açık uç `POST /v1/auth/steps` (oturum istemez; `/v1/auth/` altında, çünkü açık uç kuralı ve güvenlik zinciri yalnız orayı açık sayar, ikisi de değişmez). Telefon yalnız üç
    kilometre taşı gönderir (`AnonymousEventName`): `WELCOME_VIEWED` (karşılama ekranı, kurulum başına bir kez), `SIGN_IN_STARTED` (Apple
    düğmesine ilk dokunuş, kurulum başına bir kez), `SIGN_IN_FINISHED` (`outcome`: SUCCESS, CANCELLED, FAILED, OFFLINE, RATE_LIMITED; her
    deneme). Sunucu satır tutmaz, **sayaç** tutar: `telemetry.anonymous_count (day, app_version, name, outcome, count)`; gün sunucunun UTC
