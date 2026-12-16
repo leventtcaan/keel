@@ -47,6 +47,12 @@ export type SubscriptionStore = {
   manage(): Promise<void>;
   /** The plan this Apple ID is subscribed to, after `identify`; null when the store has none active or cannot say. Absent in the preview. */
   held?(): Promise<HeldPlan | null>;
+  /**
+   * Apple's own sheet for an offer code (K-1543), after `identify`: the code, its terms and the purchase are Apple's, the result
+   * comes back as any purchase does (the server's subscription). Resolves once the sheet is asked for, not when it closes. Absent
+   * where there is no such sheet (the preview, a store not in the build).
+   */
+  redeem?(): Promise<void>;
 };
 
 const unavailable = async (): Promise<never> => {

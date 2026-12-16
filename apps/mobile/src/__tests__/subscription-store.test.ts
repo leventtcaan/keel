@@ -68,6 +68,7 @@ function sdk(
     }),
     restorePurchases: jest.fn(async () => void calls.push('restore')),
     showManageSubscriptions: jest.fn(async () => void calls.push('manage')),
+    presentCodeRedemptionSheet: jest.fn(async () => void calls.push('redeem')),
     getCustomerInfo: jest.fn(async () => ({ activeSubscriptions: options.active ?? [] })),
     getProducts: jest.fn(async (ids: string[]) => (options.products ?? []).filter((product) => ids.includes(product.identifier))),
   };
@@ -280,6 +281,29 @@ test("restoring and managing are the SDK's, after the account is identified", as
   await store.restore();
   await store.manage();
   expect(fake.calls).toEqual([`configure ${ID}`, 'restore', 'manage']);
+});
+
+describe("an offer code (K-1543): Apple's own redemption sheet, through the SDK", () => {
+  test('after the account is identified, the sheet is the SDK\'s presentCodeRedemptionSheet', async () => {
+    const fake = sdk();
+    const store = make(fake);
+    await store.identify(ID);
+    await store.redeem?.();
+    expect(fake.calls).toEqual([`configure ${ID}`, 'redeem']);
+  });
+
+  test('before the account is identified, nothing is asked of the SDK (the code would belong to no one)', async () => {
+    const fake = sdk();
+    await expect(make(fake).redeem?.()).rejects.toMatchObject({ name: 'NotIdentified' });
+    expect(fake.presentCodeRedemptionSheet).not.toHaveBeenCalled();
+  });
+
+  test('a sheet that cannot be shown fails by the SDK\'s code only', async () => {
+    const fake = { ...sdk(), presentCodeRedemptionSheet: jest.fn(async () => Promise.reject(Object.assign(new Error('secret'), { code: '23' }))) };
+    const store = make(fake);
+    await store.identify(ID);
+    await expect(store.redeem?.()).rejects.toMatchObject({ name: 'StoreError_23', message: 'the App Store could not be asked' });
+  });
 });
 
 describe('the plan held (ADR-272): its name and price from the store, never made up', () => {

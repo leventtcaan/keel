@@ -28,6 +28,8 @@ type Sdk = {
   purchasePackage(aPackage: Package): Promise<unknown>;
   restorePurchases(): Promise<unknown>;
   showManageSubscriptions(): Promise<void>;
+  // iOS only: StoreKit's offer code redemption sheet; rejects before configure (purchases.d.ts, RNPurchases.m presentCodeRedemptionSheet).
+  presentCodeRedemptionSheet(): Promise<void>;
   // CustomerInfo.activeSubscriptions: the product ids active now (purchases-typescript-internal 19.5.0, customerInfo.d.ts); no price there.
   getCustomerInfo(): Promise<{ activeSubscriptions: string[] }>;
   // PurchasesStoreProduct: priceString and subscriptionPeriod (ISO 8601, "P1Y", "P1M"; offerings.d.ts).
@@ -166,6 +168,10 @@ export function revenueCatStore({
     manage: async () => {
       identified();
       await sdkCall(() => sdk.showManageSubscriptions());
+    },
+    redeem: async () => {
+      identified();
+      await sdkCall(() => sdk.presentCodeRedemptionSheet());
     },
     held: async (): Promise<HeldPlan | null> => {
       identified();

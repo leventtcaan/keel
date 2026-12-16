@@ -9291,6 +9291,21 @@ tasks:
       - "Motor davranışı değişmez; Consistency javadoc'u seri dondurmaya dayanmaz"
     tests: ["npm run check"]
     refs: ["plan/kararlar/ADR-078-ilerleme.md", "docs/anayasa.md"]
+  - id: K-1543
+    title: "Ayarlar › Abonelik: 'Redeem code' satırı Apple'ın teklif kodu sayfasını açar"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: done
+    depends_on: []
+    why: "Pazarlama denetimi madde 17: yaratıcı kodları uygulamada kullanılamıyordu (ADR-057 Ek 1)"
+    acceptance:
+      - "SubscriptionStore.redeem: identify sonrası RevenueCat presentCodeRedemptionSheet; öncesinde NotIdentified, hata SDK koduyla (jest)"
+      - "Satır abone olan ve olmayana görünür, mağaza yoksa ya da sayfa yoksa görünmez; dönüşte abonelik yeniden okunur; hata metni + rapor (jest)"
+      - "Metin en.json + tr.json"
+    tests: ["npm run check"]
+    refs: ["plan/kararlar/ADR-057-paywall-telefonda.md"]
   - id: K-1504
     title: "Ücretsiz koç kural tabanlı: karar (ADR-279) ve sözleşme"
     milestone: M12
