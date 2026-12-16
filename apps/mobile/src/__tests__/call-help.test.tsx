@@ -11,6 +11,7 @@ import { createApiClient } from '@/api/client';
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
 import { DEFAULT_LOCALE, setActiveLocale } from '@/copy/locales';
+import { reviewParams } from '@/review/reviewPrompt';
 import { CallHelp } from '@/today/CallHelp';
 import { createTelemetry } from '@/telemetry/telemetry';
 import { setTelemetry } from '@/telemetry/track';
@@ -50,7 +51,8 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
   useFocusEffect: () => {},
 }));
-const mockServices = { api: { GET: mockGET, POST: jest.fn() }, report: jest.fn(), projectionSwitch: { on: () => false } };
+const mockMaybeAsk = jest.fn(async (_moment: unknown) => true);
+const mockServices = { api: { GET: mockGET, POST: jest.fn() }, report: jest.fn(), projectionSwitch: { on: () => false }, reviewPrompt: { maybeAsk: mockMaybeAsk } };
 jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices, useUnits: () => 'METRIC' }));
 
 const mockTrack = jest.fn();
@@ -163,6 +165,46 @@ describe('the question', () => {
     expect(kv.items.has('telemetry.askedCalls')).toBe(false);
   });
 
+  describe('the rating prompt (ADR-095 Ek 1)', () => {
+    // The timers are faked only once the screen stands: the phone's store and the render keep their own.
+    const later = async () => {
+      await act(async () => {
+        jest.advanceTimersByTime(reviewParams.promptDelayMs);
+      });
+    };
+    afterEach(() => jest.useRealTimers());
+
+    test('"Helped": a moment after "Thanks, noted." is seen, Apple\'s prompt may be asked for, once', async () => {
+      await phone();
+      await showHelp('d1');
+      jest.useFakeTimers({ doNotFake: ['queueMicrotask', 'nextTick', 'setImmediate'] });
+      await answer('callScreen.help.helped');
+      expect(mockMaybeAsk).not.toHaveBeenCalled(); // never from the tap itself (StoreKit)
+      await later();
+      expect(mockMaybeAsk).toHaveBeenCalledTimes(1);
+      expect(mockMaybeAsk).toHaveBeenCalledWith({ helpedCall: true });
+    });
+
+    test.each(['callScreen.help.notSure', 'callScreen.help.didNotHelp'])('%s: never asked', async (key) => {
+      await phone();
+      await showHelp('d1');
+      jest.useFakeTimers({ doNotFake: ['queueMicrotask', 'nextTick', 'setImmediate'] });
+      await answer(key);
+      await later();
+      expect(mockMaybeAsk).not.toHaveBeenCalled();
+    });
+
+    test('the screen left before the moment: nothing is asked', async () => {
+      await phone();
+      await showHelp('d1');
+      jest.useFakeTimers({ doNotFake: ['queueMicrotask', 'nextTick', 'setImmediate'] });
+      await answer('callScreen.help.helped');
+      await screen.unmount();
+      await later();
+      expect(mockMaybeAsk).not.toHaveBeenCalled();
+    });
+  });
+
   test('the words are plain: no apology, no streak, no reminder, in either language (U7)', () => {
     const words = (copy: typeof en) => Object.values(copy.callScreen.help).join(' ');
     expect(words(en)).not.toMatch(/sorry|unfortunate|streak|missed|remind|again|try harder|must|should/i);
@@ -212,11 +254,13 @@ describe('on the call screen', () => {
     expect(question()).toBeOnTheScreen();
   });
 
-  test('a call that waits for data is never asked about', async () => {
+  test('a call that waits for data is never asked about, so never a rating either (ADR-095 Ek 1: never on a "not yet")', async () => {
     await phone();
     mockAnswers = { '/v1/decisions/current': ok(decision({ action: { type: 'NO_DECISION_YET' } as Schemas['Decision']['action'], application: { state: 'NOT_NEEDED' }, copyKey: 'decision.no_decision_yet.data_insufficient' })) };
     await showCall();
     expect(question()).toBeNull();
+    expect(screen.queryByRole('button', { name: t('callScreen.help.helped') })).toBeNull();
+    expect(mockMaybeAsk).not.toHaveBeenCalled();
   });
 
   test('a past call opened read only is not asked about, nor counted as viewed', async () => {

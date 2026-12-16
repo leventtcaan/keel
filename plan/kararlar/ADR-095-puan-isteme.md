@@ -37,3 +37,16 @@ süzgeçli geri bildirim manipülasyon sayılır (Business giriş paragrafı). P
 1. **An: A · rekorlu bitiş.** B ve C seçilmedi.
 2. **Eşikler uygun:** en az 3 bitmiş antrenman, ilk kullanımdan en az 7 gün, iki istek arası en az 14 gün; aynı gün paywall ya da satın alma olduysa sorulmaz.
 3. **Ayarlar'da "Uygulamayı puanla" satırı olsun.**
+
+## Ek 1 · İkinci an: "Helped" denen haftalık karar (K-1542, 2026-12-16, öneren: agent) — **ÖNERİ, Levent onayı bekler**
+- **Bağlam:** pazarlama denetimi (madde 15): puan isteği yalnız rekorlu antrenman bitişinde; yalnız yemek ya da tartı kaydeden kişiye hiç
+  sorulmuyor, ürünün kalbi olan haftalık karar hiç tetiklemiyor. Puanlar yalnız ağırlık kaldıranlardan geliyor.
+- **28 Kas kararıyla ilişkisi:** Levent B'yi (her karardan sonra) "karar her zaman iyi haber değil, kötü haberden sonra puan istemek ters
+  teper" diye seçmedi. Bu ek o gerekçeyi karşılayan dar bir an önerir: kişi kararın sonundaki tek soruya (ADR-230 #6) kendisi **"Helped"**
+  dediğinde. Kötü haber ya da "emin değilim" sonrası yok.
+- **Öneri:** `CallHelp` "Helped" cevabında "Thanks, noted." görüldükten `review_prompt_delay_ms` sonra aynı korumalı `maybeAsk`
+  (`{ helpedCall: true }`): ilk kullanımdan en az 7 gün, iki istek arası en az 14 gün (iki an aynı aralığı paylaşır), paywall günü yok,
+  Apple'ın yıllık 3 sınırı. Antrenman sayısı şartı yalnız bitiş anında (yardım eden karar zaten bir haftanın yaşandığını söyler). "Not sure",
+  "Didn't help" ve bekleyen karar ("not yet", `NO_DECISION_YET`: soru hiç sorulmaz) asla. Yeni eşik yok; eşikler `review.json`'da aynen.
+- **StoreKit:** istek dokunuşun kendisinden gelmez; teşekkür satırı görüldükten sonra gelir (bitiş ekranındaki gecikmenin aynısı).
+- **Durum:** kod ve testler PR'da hazır, **otomatik birleştirme kapalı**: ürün kararı (28 Kas ADR'si Levent'in). Levent "evet" derse birleşir.
