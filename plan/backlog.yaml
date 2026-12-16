@@ -9324,3 +9324,77 @@ tasks:
       - "Metinler en.json + tr.json; simülatörde abonesiz ve abone kareleri"
     tests: ["npm run check", "simülatör"]
     refs: ["plan/kararlar/ADR-279-ucretsiz-koc-kural-tabanli.md", "plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md"]
+  - id: K-1527
+    title: "Giriş hız sınırı mobil operatör ortak adresine göre: 60 + 2 sn'de 1"
+    milestone: M12
+    module: backend
+    type: fix
+    size: S
+    status: in_progress
+    depends_on: []
+    why: "ADR-280 #4: CGNAT'ta viral anda ilk adımda 429 (gece denetimi, pazarlama)"
+    acceptance:
+      - "application.yml sign-in: burst 60, refill-every 2s, gerekçe yorumda"
+      - "Üretim yapılandırması bir adrese bir dakikada en az 90 girişe izin verir, sınırsız değildir (SignInRateLimitTests)"
+    tests: ["./gradlew test"]
+    refs: ["plan/kararlar/ADR-280-pazarlama-olcumu.md"]
+  - id: K-1528
+    title: "Sözleşme + sunucu: SOURCE_ANSWERED, STICKER_SHARED, RECAP_ANSWERED, oturum öncesi anonim sayaç"
+    milestone: M12
+    module: backend
+    type: feature
+    size: M
+    status: todo
+    depends_on: []
+    why: "ADR-280 #1-#3: hangi kanal, oturum öncesi kayıp, paylaşım ve özet görünmüyor"
+    acceptance:
+      - "Sözleşme: AcquisitionChannel, ShareKind, EventOutcome RATE_LIMITED, ProductEvent.channel/kind, POST /v1/telemetry/anonymous (oturumsuz); mobil tipler üretildi"
+      - "V80: product_event.channel, kind; telemetry.anonymous_count sayaç (gün, sürüm, ad, sonuç), kimlik yok"
+      - "Anonim uç adres başına sınırlı, sayaç artırır, bilinmeyen ad 400; dışa aktarım yeni alanları verir (TelemetryApiTests, CI)"
+      - "veri-envanteri.json ve gizlilik politikası aynı PR'da (Levent incelemesine işaretli)"
+    tests: ["./gradlew test (CI, veritabanı)", "python3 tools/test_veri_envanteri.py"]
+    refs: ["plan/kararlar/ADR-280-pazarlama-olcumu.md"]
+  - id: K-1529
+    title: "Telefon: 'How did you hear about Next Call?', paylaşım/özet olayları, oturum öncesi anonim sayım, RevenueCat öznitelikleri (kapalı)"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1528]
+    why: "ADR-280 #1-#3, #6"
+    acceptance:
+      - "Plan hazırlanırken isteğe bağlı soru, sabit seçenekler, anahtar kapalıyken görünmez; dokunuş SOURCE_ANSWERED (jest)"
+      - "Kart paylaşımı STICKER_SHARED(kind), özet gönderimi RECAP_ANSWERED (jest)"
+      - "WELCOME_VIEWED ve SIGN_IN_STARTED kurulum başına bir kez, SIGN_IN_FINISHED her denemede sonucuyla; anahtar kapalıyken hiçbiri (jest)"
+      - "storeAttribution false iken RevenueCat setAttributes ve AdServices çağrılmaz; açıkken paywall kurulumunda bir kez (jest)"
+      - "Metinler en.json + tr.json"
+    tests: ["npm run check"]
+    refs: ["plan/kararlar/ADR-280-pazarlama-olcumu.md"]
+  - id: K-1530
+    title: "Ürün raporu: kanal kırılımı ve oturum öncesi sayaç bölümleri"
+    milestone: M12
+    module: infra
+    type: feature
+    size: S
+    status: todo
+    depends_on: [K-1528]
+    why: "ADR-280 #5"
+    acceptance:
+      - "sources bölümü: kanal başına cevap veren, onboarding bitiren, ilk gerçek karar, paywall gören, deneme/ücretli; 5'ten küçük kanal gizli (ProductReportTests, CI)"
+      - "before_sign_in bölümü: son günlerin sayaç toplamı, küçük hücre boş"
+    tests: ["./gradlew test (CI, veritabanı)", "python3 tools/test_olcum_raporu.py"]
+    refs: ["plan/kararlar/ADR-280-pazarlama-olcumu.md"]
+  - id: K-1531
+    title: "Belge: App Store kampanya bağlantıları (pt/ct) ve kitle başına Custom Product Page"
+    milestone: M12
+    module: docs
+    type: docs
+    size: S
+    status: todo
+    depends_on: []
+    why: "ADR-280 #7: kodsuz kanal ölçümü"
+    acceptance:
+      - "docs/magaza/kampanya-baglantilari.md: kanal başına bağlantı biçimi, CPP eşlemesi, ASC'de okuma; sır yok"
+    tests: []
+    refs: ["plan/kararlar/ADR-280-pazarlama-olcumu.md"]
