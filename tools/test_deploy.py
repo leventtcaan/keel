@@ -740,8 +740,8 @@ class WeeklyReport(unittest.TestCase):
         self.assertIn("c.decision -> 'action' ->> 'type' <> 'NO_DECISION_YET'", text)
 
     # ADR-230 replaced ADR-081 #4's "no event table": the app's own counts are the telemetry module's three tables, and nothing
-    # else that counts people may appear anywhere.
-    TELEMETRY_TABLES = {"telemetry.product_event", "telemetry.client_error", "telemetry.feedback"}
+    # else that counts people may appear anywhere. ADR-280 #3 adds the daily counters before sign-in (no account in them).
+    TELEMETRY_TABLES = {"telemetry.product_event", "telemetry.client_error", "telemetry.feedback", "telemetry.anonymous_count"}
 
     def test_the_only_tables_that_count_are_the_telemetry_modules_own(self):
         found = set()
