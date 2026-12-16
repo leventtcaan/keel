@@ -21,6 +21,9 @@ import { formatWeight } from '@/units/units';
  * journey's (demo/demoCalls.ts), never worked out here. "Close" goes back to the welcome screen, where Sign in with Apple is.
  * Opening it is counted once per install with no account (ADR-280 #3).
  */
+/** A step as it is read: "+250", "−500" (the minus sign, not a hyphen), in the language's digits. */
+const signed = (value: number): string => `${value < 0 ? '\u2212' : '+'}${formatNumber(Math.abs(value))}`;
+
 export default function DemoCallScreen() {
   const { color } = useTheme();
   const units = useUnits();
@@ -57,10 +60,10 @@ export default function DemoCallScreen() {
             })}
           </View>
         </View>
-        <DecisionBlock eyebrow={t(`${call}.label`)} title={t(`${call}.${picked.reason}.title`)}>
+        <DecisionBlock flush eyebrow={t(`${call}.label`)} title={t(`${call}.${picked.reason}.title`)}>
           <Text style={[styles.text, { color: color.text }]}>{t(`${call}.${picked.reason}.body`)}</Text>
           {picked.kcalStep !== undefined && (
-            <Text style={[styles.step, { color: color.text }]}>{t('demoCall.kcalStep', { kcal: formatNumber(picked.kcalStep, { signDisplay: 'always' }) })}</Text>
+            <Text style={[styles.step, { color: color.text }]}>{t('demoCall.kcalStep', { kcal: signed(picked.kcalStep) })}</Text>
           )}
         </DecisionBlock>
         <View style={styles.rule}>
@@ -79,8 +82,9 @@ const styles = StyleSheet.create({
   cases: { gap: tokens.space.sm },
   label: { fontSize: tokens.type.label, fontWeight: tokens.weight.semibold },
   weeks: { gap: tokens.space.sm },
-  weekRow: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.md },
-  week: { gap: tokens.space.xs },
+  // Three to a row: five or six weeks make two even rows, never one week alone on a second line.
+  weekRow: { flexDirection: 'row', flexWrap: 'wrap', rowGap: tokens.space.md },
+  week: { width: '33.33%', gap: tokens.space.xs },
   weekName: { fontSize: tokens.type.label },
   weekValue: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
   text: { fontSize: tokens.type.body },

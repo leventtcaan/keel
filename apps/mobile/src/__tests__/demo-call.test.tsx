@@ -46,7 +46,7 @@ test('another week picked: its own call; a calorie step is one signed number a d
   expect(screen.getByText(t('decision.adjust_calories.label'))).toBeOnTheScreen();
   expect(screen.getByText(t('decision.adjust_calories.not_toward_goal.title'))).toBeOnTheScreen();
   expect(screen.getByText(t('decision.rule.not_toward_goal'))).toBeOnTheScreen();
-  expect(screen.getByText('-500 kcal a day')).toBeOnTheScreen();
+  expect(screen.getByText('\u2212500 kcal a day')).toBeOnTheScreen();
   expect(screen.getAllByText(/^Week \d$/)).toHaveLength(6);
 
   await fireEvent.press(screen.getByRole('radio', { name: t('demoCall.case.planHalf') }));
