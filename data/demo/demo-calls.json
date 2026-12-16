@@ -1,0 +1,39 @@
+{
+  "_about": "The example calls shown before sign-in (ADR-281). Each is a week of a golden journey (backend/src/test/resources/golden/scenarios.yaml): the weekly weights up to that week, the person's sex, phase and plan adherence, and the call the engine makes there. DemoCallsTests holds every field to the journey, and GoldenScenarioTests runs the journey through the engine, so nothing here is made up (U1). The words are the real call's copy keys: decision.<call>.label, decision.<call>.<reason>.title and .body, decision.rule.<reason>.",
+  "calls": [
+    {
+      "id": "flatWeek",
+      "golden": "GS-24",
+      "week": 5,
+      "sex": "male",
+      "phase": "cut",
+      "adherence": 0.9,
+      "weeksKg": [80.0, 79.5, 79.0, 78.5, 78.5],
+      "call": "no_decision_yet",
+      "reason": "wait_one_more_week"
+    },
+    {
+      "id": "planHalf",
+      "golden": "GS-03",
+      "week": 2,
+      "sex": "male",
+      "phase": "cut",
+      "adherence": 0.45,
+      "weeksKg": [80.0, 80.0],
+      "call": "fix_adherence",
+      "reason": "adherence_low"
+    },
+    {
+      "id": "twoFlat",
+      "golden": "GS-02",
+      "week": 6,
+      "sex": "male",
+      "phase": "cut",
+      "adherence": 0.9,
+      "weeksKg": [80.0, 79.4, 78.8, 78.2, 78.2, 78.2],
+      "call": "adjust_calories",
+      "reason": "not_toward_goal",
+      "kcalStep": -500
+    }
+  ]
+}
