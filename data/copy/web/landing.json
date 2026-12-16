@@ -1,0 +1,127 @@
+{
+  "_about": "Words of the site's front page (docs/yasal/site/index.html and tr/index.html) that no other file already says. The rest is taken at build time, as it is: the opening, the features, the questions and the subscription text from the App Store description (data/copy/store.en.json, store.tr.json, by their section headings in storeSections), and the three calls from the app's own decision texts (data/copy/en.json, tr.json, by calls). Built by tools/landing/build.py; checked by apps/mobile/src/__tests__/landing.test.ts.",
+  "calls": [
+    {"action": "continue", "rule": "toward_goal", "tint": "day"},
+    {"action": "no_decision_yet", "rule": "wait_one_more_week", "tint": "day"},
+    {"action": "adjust_calories", "rule": "not_toward_goal", "tint": "suggest"}
+  ],
+  "prices": {
+    "_source": "plan/kararlar/ADR-101-abonelik-fiyat-ve-gorunurluk.md (KABUL, from 1 December 2026); the app itself shows the store's price, never these (ADR-012). landing.test.ts checks each figure stands in the ADR.",
+    "us": {"month": "$9.99", "year": "$39.99"},
+    "uk": {"month": "£8.99", "year": "£34.99"},
+    "tr": {"month": "₺129,99", "year": "₺699,99"},
+    "trialWeeks": 2
+  },
+  "screenshots": {
+    "_source": "The App Store screenshots made for the store listing (Next-Call-Store-V2, simulator captures of the app with their frames and art made for that set), 01, 02 and 06, scaled to 660 px wide JPEG for the web. The English set is the U.S. one (lb), the Turkish set uses kg.",
+    "files": ["06.jpg", "01.jpg", "02.jpg"]
+  },
+  "en": {
+    "lang": "en",
+    "path": "",
+    "storeSections": {"features": ["TRAINING", "FOOD", "PROGRESS", "THE COACH"], "questions": "QUESTIONS", "subscription": "SUBSCRIPTION"},
+    "meta": {
+      "title": "Next Call: one clear training and calorie call each week",
+      "description": "Next Call is an iPhone coach for people who lift and track what they eat. Each week it makes one call from your own logs, shows the rule behind it, and says not yet when the data is thin."
+    },
+    "switchLanguage": "Türkçe",
+    "brand": "Next Call",
+    "cta": "Download on the App Store",
+    "toolLink": "Try the weigh-in reader",
+    "week": {
+      "heading": "How a week works",
+      "steps": [
+        {"title": "Log as you do.", "body": "Sets, meals and morning weigh-ins, in seconds."},
+        {"title": "Safety first.", "body": "Each week, on your day, a safety check runs before anything else."},
+        {"title": "One call.", "body": "Keep the plan, or change calories, steps or training loads. One change at a time."},
+        {"title": "Not yet, when the data is thin.", "body": "Without enough mornings, the call says so and says when it looks again."}
+      ]
+    },
+    "calls": {
+      "heading": "Three real calls",
+      "intro": "Word for word, as the app shows them.",
+      "why": "Why"
+    },
+    "screens": {
+      "heading": "Inside the app",
+      "alt": {
+        "06.jpg": "The weekly call screen: a new calorie target, what changes, and why.",
+        "01.jpg": "This week: the week's path, the next call's day and the weigh-ins it still needs.",
+        "02.jpg": "A set in the gym: the weight and reps to aim for."
+      }
+    },
+    "features": {"heading": "What it does", "names": {"TRAINING": "Training", "FOOD": "Food", "PROGRESS": "Progress", "THE COACH": "The coach"}},
+    "tool": {
+      "heading": "Is it water or a stall?",
+      "body": "Put in your recent weigh-ins and see what the app's rules make of them. Free, in your browser, nothing sent."
+    },
+    "price": {
+      "heading": "Price",
+      "line": "In the US {usMonth} a month or {usYear} a year; in the UK {ukMonth} or {ukYear}; in Türkiye {trMonth} or {trYear}. New subscribers get a {trialWeeks}-week free trial."
+    },
+    "questions": {"heading": "Questions"},
+    "privacy": {
+      "heading": "Your data",
+      "lines": [
+        "This site has no analytics, no cookies and no trackers."
+      ],
+      "policy": "Read the Privacy Policy"
+    },
+    "support": {"heading": "Support", "line": "Questions or problems: write to {email}."},
+    "footer": {"privacy": "Privacy Policy", "terms": "Terms of Use", "health": "Health Notice", "notice": "A general wellness coach for adults, not medical advice."}
+  },
+  "tr": {
+    "lang": "tr",
+    "path": "tr/",
+    "storeSections": {"features": ["ANTRENMAN", "BESLENME", "GELİŞİM", "KOÇ"], "questions": "SORULAR", "subscription": "ABONELİK"},
+    "meta": {
+      "title": "Next Call: her hafta tek net antrenman ve kalori kararı",
+      "description": "Next Call, ağırlık çalışan ve ne yediğini takip edenler için bir iPhone koçu. Her hafta kendi kayıtlarından tek karar verir, dayandığı kuralı gösterir, veri azsa henüz değil der."
+    },
+    "switchLanguage": "English",
+    "brand": "Next Call",
+    "cta": "App Store'dan indir",
+    "toolLink": "Tartı okuyucuyu dene",
+    "week": {
+      "heading": "Bir hafta nasıl geçer",
+      "steps": [
+        {"title": "Kaydını yine yap.", "body": "Setler, öğünler ve sabah tartıları, saniyeler içinde."},
+        {"title": "Önce güvenlik.", "body": "Her hafta, senin gününde, her şeyden önce bir güvenlik kontrolü yapılır."},
+        {"title": "Tek karar.", "body": "Planı koru ya da kaloriyi, adımı veya antrenman yükünü değiştir. Bir seferde tek değişiklik."},
+        {"title": "Veri azsa henüz değil.", "body": "Yeterli sabah yoksa karar bunu söyler ve ne zaman yeniden bakacağını söyler."}
+      ]
+    },
+    "calls": {
+      "heading": "Üç gerçek karar",
+      "intro": "Uygulamanın gösterdiği gibi, kelimesi kelimesine.",
+      "why": "Neden"
+    },
+    "screens": {
+      "heading": "Uygulamanın içinden",
+      "alt": {
+        "06.jpg": "Haftalık karar ekranı: yeni kalori hedefi, ne değişiyor ve neden.",
+        "01.jpg": "Bu hafta: haftanın yolu, sonraki kararın günü ve hâlâ gereken tartılar.",
+        "02.jpg": "Salonda bir set: hedeflenecek ağırlık ve tekrar."
+      }
+    },
+    "features": {"heading": "Ne yapar", "names": {"ANTRENMAN": "Antrenman", "BESLENME": "Beslenme", "GELİŞİM": "Gelişim", "KOÇ": "Koç"}},
+    "tool": {
+      "heading": "Su mu, durgunluk mu?",
+      "body": "Son tartılarını gir, uygulamanın kurallarının onlardan ne çıkardığını gör. Ücretsiz, tarayıcında, hiçbir şey gönderilmez."
+    },
+    "price": {
+      "heading": "Fiyat",
+      "line": "Türkiye'de ayda {trMonth} ya da yılda {trYear}; ABD'de {usMonth} ya da {usYear}; İngiltere'de {ukMonth} ya da {ukYear}. Yeni aboneler {trialWeeks} hafta ücretsiz dener."
+    },
+    "questions": {"heading": "Sorular"},
+    "privacy": {
+      "heading": "Verilerin",
+      "lines": [
+        "Bu sitede analitik, çerez ya da izleyici yok."
+      ],
+      "policy": "Gizlilik Politikasını oku"
+    },
+    "support": {"heading": "Destek", "line": "Soru ya da sorun için {email} adresine yaz."},
+    "footer": {"privacy": "Gizlilik Politikası", "terms": "Kullanım Koşulları", "health": "Sağlık Bildirimi", "notice": "Yetişkinler için genel bir sağlıklı yaşam koçudur, tıbbi tavsiye değildir."}
+  }
+}
