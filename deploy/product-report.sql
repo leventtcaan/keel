@@ -1,5 +1,6 @@
 -- The product report (K-1433, ADR-230 #12): the north star, the funnel by sign-up week, who came back on days 1, 7 and 30
--- (K-1489), the money funnel, the onboarding's steps and where people stopped, the paywall's sources, feature use, the food
+-- (K-1489), the money funnel, the onboarding's steps and where people stopped, where people heard of the app and the steps before
+-- sign-in (ADR-280), the paywall's sources, feature use, the food
 -- search's speed and failures, caught errors, the call's one question, and the feedback people wrote. Read-only, aggregates only: no account id is selected, and a group smaller than
 -- keel.min_cell shows no figure (ADR-081's rule). Only the feedback section prints what people wrote, without who: it is for
 -- the controller's eyes, written by tools/olcum_raporu.py to a page outside the repository (the repository is public).
@@ -231,6 +232,70 @@ select r.step, case when r.people >= p.min_cell then r.people end as people,
        case when r.people >= p.min_cell then round(100.0 * r.went_on / r.people, 1) end as went_on_pct
 from reached r cross join params p
 order by r.ord;
+
+\echo '#section sources'
+-- ADR-280 #5: the answer to "How did you hear about Next Call?" (each account's latest, in the recent days), then how far each
+-- channel's people got. A channel of fewer than keel.min_cell people shows only "under N"; no total row (ADR-081 Ek 1).
+with params as (
+    select coalesce(nullif(current_setting('keel.report_as_of', true), '')::timestamptz, now()) as as_of,
+           coalesce(nullif(current_setting('keel.min_cell', true), '')::int, 5)                  as min_cell,
+           coalesce(nullif(current_setting('keel.recent_days', true), '')::int, 30)              as recent_days
+),
+answered as (
+    select distinct on (e.account_id) e.account_id, e.channel, p.as_of
+    from telemetry.product_event e cross join params p
+    where e.name = 'SOURCE_ANSWERED' and e.channel is not null and e.occurred_at <= p.as_of
+      and e.occurred_at > p.as_of - p.recent_days * interval '1 day'
+    order by e.account_id, e.occurred_at desc, e.id desc
+),
+per_account as (
+    select a.channel,
+           exists (select 1 from profile.profile f where f.account_id = a.account_id and f.onboarded_at is not null and f.onboarded_at <= a.as_of) as onboarded,
+           exists (select 1 from decision.weekly_call c where c.account_id = a.account_id and c.decided_at <= a.as_of
+                                                          and c.decision -> 'action' ->> 'type' <> 'NO_DECISION_YET')                 as had_a_call,
+           exists (select 1 from telemetry.product_event v where v.account_id = a.account_id and v.name = 'PAYWALL_VIEWED'
+                                                             and v.occurred_at <= a.as_of)                                            as saw_the_plans,
+           exists (select 1 from subscription.subscription s where s.account_id = a.account_id and s.status = 'TRIAL'
+                                                               and s.access_until > a.as_of)                                          as in_a_trial,
+           exists (select 1 from subscription.subscription s where s.account_id = a.account_id
+                                                               and s.status in ('ACTIVE', 'CANCELLED', 'BILLING_ISSUE') and s.access_until > a.as_of) as paying
+    from answered a
+),
+grouped as (
+    select channel, count(*) as people,
+           count(*) filter (where onboarded) as onboarded, count(*) filter (where had_a_call) as had_a_call,
+           count(*) filter (where saw_the_plans) as saw_the_plans, count(*) filter (where in_a_trial) as in_a_trial,
+           count(*) filter (where paying) as paying
+    from per_account
+    group by channel
+)
+select g.channel,
+       case when g.people >= p.min_cell then g.people::text else 'under ' || p.min_cell end as people,
+       case when g.people >= p.min_cell then g.onboarded end     as onboarded,
+       case when g.people >= p.min_cell then g.had_a_call end    as first_real_call,
+       case when g.people >= p.min_cell then g.saw_the_plans end as saw_the_plans,
+       case when g.people >= p.min_cell then g.in_a_trial end    as in_a_trial_now,
+       case when g.people >= p.min_cell then g.paying end        as paying_now
+from grouped g cross join params p
+order by g.people desc, g.channel;
+
+\echo '#section before_sign_in'
+-- ADR-280 #3: the daily counters before sign-in, summed over the recent days (UTC days up to the report's). They are totals,
+-- never people: no account is in them. A total under keel.min_cell shows no figure.
+with params as (
+    select coalesce(nullif(current_setting('keel.report_as_of', true), '')::timestamptz, now()) as as_of,
+           coalesce(nullif(current_setting('keel.min_cell', true), '')::int, 5)                  as min_cell,
+           coalesce(nullif(current_setting('keel.recent_days', true), '')::int, 30)              as recent_days
+),
+totals as (
+    select c.name, c.outcome, sum(c.count) as total
+    from telemetry.anonymous_count c cross join params p
+    where c.day <= (p.as_of at time zone 'UTC')::date and c.day > (p.as_of at time zone 'UTC')::date - p.recent_days
+    group by c.name, c.outcome
+)
+select t.name as step, t.outcome, case when t.total >= p.min_cell then t.total end as total
+from totals t cross join params p
+order by array_position(array['WELCOME_VIEWED', 'DEMO_CALL_VIEWED', 'SIGN_IN_STARTED', 'SIGN_IN_FINISHED'], t.name), t.outcome nulls first;
 
 \echo '#section features'
 with params as (
