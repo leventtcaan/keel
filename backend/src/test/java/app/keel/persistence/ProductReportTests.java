@@ -99,6 +99,48 @@ class ProductReportTests {
             jdbc.sql("delete from " + table + " where account_id::text like :accounts").param("accounts", ACCOUNTS).update();
         }
         jdbc.sql("delete from identity.account where id::text like :accounts").param("accounts", ACCOUNTS).update();
+        jdbc.sql("delete from telemetry.anonymous_count where app_version = '0.0.1'").update();
+    }
+
+    @Test
+    void eachChannelIsItsPeoplesLatestAnswerAndHowFarTheyGotAndASmallOneShowsNoFigure() throws Exception {
+        // ADR-280 #5: five said TikTok (one had said Instagram first: the latest answer counts), two said Reddit.
+        event(PEOPLE.getFirst(), "SOURCE_ANSWERED", "2025-03-01 09:00+00", "channel", "INSTAGRAM");
+        for (String id : PEOPLE) {
+            event(id, "SOURCE_ANSWERED", "2025-03-01 10:00+00", "channel", "TIKTOK");
+        }
+        for (String id : SMALL_WEEK) {
+            event(id, "SOURCE_ANSWERED", "2025-03-01 10:00+00", "channel", "REDDIT");
+            event(id, "PAYWALL_VIEWED", "2025-03-01 11:00+00", "source", "SETTINGS");
+        }
+        event(PEOPLE.getFirst(), "PAYWALL_VIEWED", "2025-03-01 11:00+00", "source", "SETTINGS");
+
+        Map<Object, Map<String, Object>> channels = new LinkedHashMap<>();
+        section("sources").forEach(row -> channels.put(row.get("channel"), row));
+
+        assertThat(channels.keySet()).containsExactly("TIKTOK", "REDDIT");
+        assertThat(channels.get("TIKTOK")).containsEntry("people", "5").containsEntry("saw_the_plans", 1L).containsEntry("onboarded", 0L)
+                .containsEntry("first_real_call", 0L).containsEntry("in_a_trial_now", 0L).containsEntry("paying_now", 0L);
+        assertThat(channels.get("REDDIT")).containsEntry("people", "under 5").containsEntry("saw_the_plans", null).containsEntry("paying_now", null);
+    }
+
+    @Test
+    void beforeSignInIsTheRecentDaysTotalsAndASmallTotalShowsNoFigure() throws Exception {
+        // ADR-280 #3: counters, not people; a day before the recent days is left out.
+        for (Object[] row : new Object[][] {{"2025-03-09", "WELCOME_VIEWED", null, 9}, {"2025-03-08", "WELCOME_VIEWED", null, 3},
+                {"2025-03-09", "SIGN_IN_FINISHED", "SUCCESS", 7}, {"2025-03-09", "SIGN_IN_FINISHED", "RATE_LIMITED", 2},
+                {"2025-01-01", "WELCOME_VIEWED", null, 50}}) {
+            jdbc.sql("insert into telemetry.anonymous_count (day, app_version, name, outcome, count) values (:day::date, '0.0.1', :name, :outcome, :count)")
+                    .param("day", row[0]).param("name", row[1]).param("outcome", row[2]).param("count", row[3]).update();
+        }
+
+        List<Map<String, Object>> rows = section("before_sign_in");
+
+        assertThat(rows).extracting(row -> row.get("step") + " " + row.get("outcome"))
+                .containsExactly("WELCOME_VIEWED null", "SIGN_IN_FINISHED RATE_LIMITED", "SIGN_IN_FINISHED SUCCESS");
+        assertThat((BigDecimal) rows.get(0).get("total")).isEqualByComparingTo("12");
+        assertThat(rows.get(1).get("total")).isNull();
+        assertThat((BigDecimal) rows.get(2).get("total")).isEqualByComparingTo("7");
     }
 
     @Test

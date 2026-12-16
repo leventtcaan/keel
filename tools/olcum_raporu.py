@@ -59,7 +59,13 @@ SECTIONS = {
               "Kesin dönüşüm ve gelir RevenueCat panelinde."),
     "onboarding_steps": ("Onboarding adım adım",
                          "Her soruya ulaşan kişi (son günler), sonra bunlardan akışta daha ileri bir adıma geçen kişi ve payı. Payı düşük "
-                         "adım, o ekranın sorunudur. Oturum açmadan önce bırakan burada görünmez: o kayıp App Store indirmesi eksi hesap sayısıdır."),
+                         "adım, o ekranın sorunudur. Oturum açmadan önce bırakan burada görünmez: o kayıp 'Oturum açmadan önce' bölümündedir."),
+    "sources": ("Nereden duydu (ADR-280)",
+                "'How did you hear about Next Call?' cevabına göre (her hesabın son cevabı, son günler): cevap veren, onboarding bitiren, ilk "
+                "gerçek kararı alan, planları gören, şu an denemede ve ödeyen. Öz beyandır; App Store kampanya bağlantısı (ct) ASC'de ayrı okunur."),
+    "before_sign_in": ("Oturum açmadan önce (ADR-280)",
+                       "Kimliksiz günlük toplamlar, son günler: karşılama ekranı ve Apple düğmesine ilk dokunuş (kurulum başına bir kez), her "
+                       "giriş denemesinin sonucu. Kişi değil sayıdır; karşılama ile başarılı giriş arasındaki fark oturum öncesi kayıptır."),
     "features": ("Özellik kullanımı", "Olay türüne ve kaynağına göre kişi ve kez."),
     "food_search": ("Yemek araması", "Telefondan görünen süre (p50, p95) ve boş/başarısız oranı."),
     "errors": ("Yakalanan hatalar", "Sürüm, tür ve temizlenmiş mesaja göre; ölümcül olanlar önce."),
