@@ -53,6 +53,8 @@ const mockServices = {
   report: jest.fn(),
 };
 jest.mock('@/share/background', () => ({ pickBackground: jest.fn(), discardBackground: jest.fn() }));
+const mockTrack = jest.fn();
+jest.mock('@/telemetry/track', () => ({ ...jest.requireActual('@/telemetry/track'), track: (...args: unknown[]) => mockTrack(...args) }));
 const mockPick = pickBackground as jest.Mock;
 const mockDiscard = discardBackground as jest.Mock;
 jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices, useUnits: () => mockUnits }));
@@ -260,6 +262,21 @@ test('a failed read leaves the screen without a back of its own too: the header 
   mockServices.training.read.mockRejectedValueOnce(new Error('x'));
   await show();
   expect(screen.queryByRole('button', { name: /^(‹ )?(Back|This week)$/ })).toBeNull();
+});
+
+test('a card handed to the sheet is counted by its kind, never what it showed; a failed one is not (ADR-280 #2)', async () => {
+  mockTrack.mockClear();
+  mockServices.shareImage.mockRejectedValueOnce(Object.assign(new Error('x'), { name: 'ShareFailed' }));
+  await show();
+  await next();
+
+  await fireEvent.press(screen.getByRole('button', { name: t('share.share') }));
+  await act(async () => {});
+  expect(mockTrack).not.toHaveBeenCalledWith('STICKER_SHARED', expect.anything());
+
+  await fireEvent.press(screen.getByRole('button', { name: t('share.share') }));
+  await act(async () => {});
+  expect(mockTrack.mock.calls.filter(([name]) => name === 'STICKER_SHARED')).toEqual([['STICKER_SHARED', { kind: 'PR' }]]);
 });
 
 test('a share that fails says so by name only, and trying again clears it', async () => {

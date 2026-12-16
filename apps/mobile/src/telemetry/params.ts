@@ -22,6 +22,8 @@ export type TelemetryParams = {
   callFeedbackRemembered: number;
   feedbackMaxChars: number;
   feedbackCountFromChars: number;
+  /** ADR-280 #6: the source answer and the AdServices token to RevenueCat; off until the owner decides. */
+  storeAttribution: boolean;
 };
 
 export const telemetryParams: TelemetryParams = {
@@ -38,4 +40,5 @@ export const telemetryParams: TelemetryParams = {
   callFeedbackRemembered: param<number>('telemetry_call_feedback_remembered'),
   feedbackMaxChars: param<number>('telemetry_feedback_max_chars'),
   feedbackCountFromChars: param<number>('telemetry_feedback_count_from_chars'),
+  storeAttribution: param<boolean>('telemetry_store_attribution'),
 };

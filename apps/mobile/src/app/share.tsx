@@ -12,8 +12,10 @@ import { t } from '@/copy';
 import { type Source, discardBackground, pickBackground } from '@/share/background';
 import { Preview } from '@/share/Preview';
 import type { Backdrop } from '@/share/Sticker';
-import { type StickerFacts, stickersFor } from '@/share/stickers';
+import { type StickerFacts, type StickerKind, stickersFor } from '@/share/stickers';
+import type { components } from '@/api/schema';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
+import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { load } from '@/today/today';
@@ -36,6 +38,9 @@ type Facts = StickerFacts & { partial: boolean; waiting: boolean };
  * separate Story or "In Instagram" way. The photo is the user's own and stays on the phone; the progress photos are not
  * offered. The screen only reads; the app sends the image nowhere. The weekly call is not a card (ADR-076 #1).
  */
+/** A card's kind as the count names it (contract ShareKind). */
+const SHARE_KIND: Record<StickerKind, components['schemas']['ShareKind']> = { workout: 'WORKOUT', pr: 'PR', streak: 'STREAK', progress: 'PROGRESS' };
+
 export default function ShareScreen() {
   const services = useAppServices();
   const { api, training, shareImage, report } = services;
@@ -142,6 +147,8 @@ export default function ShareScreen() {
       const base64 = image.current === null ? '' : await captureRef(image, { format: 'png', result: 'base64' });
       if (base64 === '') throw Object.assign(new Error('empty'), { name: 'EmptyImage' });
       await shareImage(base64);
+      // Handed to the sheet: which card, never what it showed or where it went (ADR-280 #2).
+      if (sticker !== undefined) track('STICKER_SHARED', { kind: SHARE_KIND[sticker.kind] });
     } catch (error) {
       report({ name: error instanceof Error ? error.name : 'Unknown' });
       setProblem('share');

@@ -12,11 +12,20 @@ import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
 import { ExampleCalls } from '@/onboarding/ExampleCalls';
 import type { SignInResult } from '@/session/appleSignIn';
+import type { StepOutcome } from '@/telemetry/telemetry';
 import { useAppServices } from '@/services/ServicesProvider';
 import { configuredLegalLinks } from '@/subscription/links';
-import { track } from '@/telemetry/track';
+import { countStep, track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
+
+/** How an attempt ended, as the count before sign-in names it (ADR-280 #3): a closed word, never Apple's or the server's text. */
+function outcomeOf(result: SignInResult): StepOutcome {
+  if (result.kind === 'signedIn') return 'SUCCESS';
+  if (result.kind === 'canceled') return 'CANCELLED';
+  if (result.reason === 'NO_ANSWER') return 'OFFLINE';
+  return result.reason === 'LIMITED' ? 'RATE_LIMITED' : 'FAILED';
+}
 
 function message(result: SignInResult | null): string | null {
   if (result === null || result.kind !== 'failed') return null; // closing the Apple sheet is not an error
@@ -39,9 +48,11 @@ export default function SignInScreen() {
   // A ref, not state: two taps in the same moment both see state from before either ran, a ref they share.
   const busy = useRef(false);
 
-  // The welcome screen was seen: counted now, sent once the person is signed in (ADR-230 #2).
+  // The welcome screen was seen: counted now, sent once the person is signed in (ADR-230 #2); and, with no account, as one
+  // more welcome in the day's total, once per install (ADR-280 #3), so the people who never sign in are seen too.
   useEffect(() => {
     track('ONBOARDING_STEP', { step: 'WELCOME' });
+    countStep('WELCOME_VIEWED');
   }, []);
 
   useEffect(() => {
@@ -58,8 +69,11 @@ export default function SignInScreen() {
     if (busy.current) return;
     busy.current = true;
     setResult(null);
+    countStep('SIGN_IN_STARTED');
     try {
-      setResult(await signInWithApple());
+      const done = await signInWithApple();
+      countStep('SIGN_IN_FINISHED', outcomeOf(done));
+      setResult(done);
     } finally {
       busy.current = false;
     }

@@ -71,6 +71,8 @@ function sdk(
     presentCodeRedemptionSheet: jest.fn(async () => void calls.push('redeem')),
     getCustomerInfo: jest.fn(async () => ({ activeSubscriptions: options.active ?? [] })),
     getProducts: jest.fn(async (ids: string[]) => (options.products ?? []).filter((product) => ids.includes(product.identifier))),
+    setAttributes: jest.fn(async (attributes: Record<string, string | null>) => void calls.push(`attributes ${JSON.stringify(attributes)}`)),
+    enableAdServicesAttributionTokenCollection: jest.fn(async () => void calls.push('adServices')),
   };
   return fake;
 }
@@ -113,6 +115,49 @@ test('loading is not setting up: nothing reaches RevenueCat until an account is 
   const store = make(fake);
   expect(store.available).toBe(true);
   expect(fake.configure).not.toHaveBeenCalled();
+});
+
+describe('where they heard of the app, for RevenueCat (ADR-280 #6: off until the owner turns it on)', () => {
+  const attributed = (fake: ReturnType<typeof sdk>, channel: string | null, on = true) =>
+    revenueCatStore({ load: () => fake, inExpoGo: () => false, apiKey: KEY, report, attribution: { on, channel: async () => channel } });
+
+  test('off (the parameter file says so today): neither the answer nor the AdServices token goes to RevenueCat', async () => {
+    const { telemetryParams } = jest.requireActual<typeof import('@/telemetry/params')>('@/telemetry/params');
+    expect(telemetryParams.storeAttribution).toBe(false);
+    const fake = sdk();
+    await make(fake).identify(ID);
+    await attributed(fake, 'TIKTOK', false).identify(ID);
+    expect(fake.setAttributes).not.toHaveBeenCalled();
+    expect(fake.enableAdServicesAttributionTokenCollection).not.toHaveBeenCalled();
+  });
+
+  test('on: only once the SDK is set up for the paywall, the answer as an attribute and the AdServices token once', async () => {
+    const fake = sdk();
+    const store = attributed(fake, 'TIKTOK');
+    expect(fake.calls).toEqual([]);
+    await store.identify(ID);
+    await store.forget();
+    await store.identify('another');
+    expect(fake.calls).toEqual([
+      `configure ${ID}`,
+      'adServices',
+      'attributes {"acquisition_channel":"TIKTOK"}',
+      'logOut',
+      'logIn another',
+      'attributes {"acquisition_channel":"TIKTOK"}',
+    ]);
+  });
+
+  test('on, with no answer: no attribute; a failure is reported by name and the paywall goes on', async () => {
+    const quiet = sdk();
+    await attributed(quiet, null).identify(ID);
+    expect(quiet.setAttributes).not.toHaveBeenCalled();
+
+    const failing = sdk();
+    failing.setAttributes.mockRejectedValueOnce(Object.assign(new Error('x'), { code: '10' }));
+    await expect(attributed(failing, 'REDDIT').identify(ID)).resolves.toBeUndefined();
+    expect(reported).toEqual(['StoreAttributeFailed']);
+  });
 });
 
 test('the SDK is set up once, as the account itself: never an anonymous id; the same account again changes nothing', async () => {

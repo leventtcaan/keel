@@ -29,6 +29,8 @@ jest.mock('@/subscription/links', () => ({ ...jest.requireActual('@/subscription
 let mockApplePress: () => void = () => {};
 
 jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices }));
+const mockCountStep = jest.fn();
+jest.mock('@/telemetry/track', () => ({ ...jest.requireActual('@/telemetry/track'), countStep: (...args: unknown[]) => mockCountStep(...args) }));
 jest.mock('expo-apple-authentication', () => {
   const { Pressable } = jest.requireActual<typeof import('react-native')>('react-native');
   return {
@@ -56,6 +58,41 @@ beforeEach(() => {
   mockServices.report.mockClear();
   mockServices.signInWithApple.mockReset();
   mockServices.appleAvailable.mockResolvedValue(true);
+  mockCountStep.mockClear();
+});
+
+describe('the steps before sign-in are counted with no account (ADR-280 #3)', () => {
+  test('the welcome when it opens, the tap when the button is pressed', async () => {
+    mockServices.signInWithApple.mockResolvedValue({ kind: 'canceled' });
+    await show();
+    // By name, not by position: an earlier test's attempt may still end after the mock was cleared.
+    expect(mockCountStep).toHaveBeenCalledWith('WELCOME_VIEWED');
+    expect(mockCountStep).not.toHaveBeenCalledWith('SIGN_IN_STARTED');
+    await fireEvent.press(screen.getByTestId('apple-button'));
+    expect(mockCountStep).toHaveBeenCalledWith('SIGN_IN_STARTED');
+  });
+
+  test.each([
+    [{ kind: 'signedIn', newAccount: true, owner: 'o' }, 'SUCCESS'],
+    [{ kind: 'canceled' }, 'CANCELLED'],
+    [{ kind: 'failed', reason: 'NO_ANSWER' }, 'OFFLINE'],
+    [{ kind: 'failed', reason: 'LIMITED' }, 'RATE_LIMITED'],
+    [{ kind: 'failed', reason: 'REFUSED' }, 'FAILED'],
+    [{ kind: 'failed', reason: 'APPLE' }, 'FAILED'],
+    [{ kind: 'failed', reason: 'PHONE' }, 'FAILED'],
+  ])('each attempt ends with its outcome: %o is %s', async (result, outcome) => {
+    mockServices.signInWithApple.mockResolvedValue(result);
+    await show();
+    await fireEvent.press(screen.getByTestId('apple-button'));
+    expect(mockCountStep).toHaveBeenLastCalledWith('SIGN_IN_FINISHED', outcome);
+  });
+
+  test('too many at once says the sign-in did not go through', async () => {
+    mockServices.signInWithApple.mockResolvedValue({ kind: 'failed', reason: 'LIMITED' });
+    await show();
+    await fireEvent.press(screen.getByTestId('apple-button'));
+    expect(screen.getByText(t('signIn.failed'))).toBeOnTheScreen();
+  });
 });
 
 test('says the promise, with the product name and the Apple button (ADR-072 #1)', async () => {

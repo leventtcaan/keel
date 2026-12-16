@@ -103,6 +103,14 @@
       "tag": "urun",
       "source": "plan/kararlar/ADR-230-birinci-taraf-olcum-ve-geri-bildirim.md#Karar",
       "note": "How many calls the phone remembers as answered or dismissed, so the one question is never asked twice for a call (ADR-230 #6)."
+    },
+    {
+      "key": "telemetry_store_attribution",
+      "value": false,
+      "unit": "flag",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-280-pazarlama-olcumu.md#Karar",
+      "note": "ADR-280 #6: when true, the answer to 'How did you hear about Next Call?' goes to RevenueCat as the subscriber attribute acquisition_channel, and Apple's AdServices attribution token is collected, both only once the paywall sets the SDK up. Off: account data to a third party is the product owner's decision; before turning it on, the privacy policy's recipients and the data inventory's RevenueCat row must say it."
     }
   ]
 }

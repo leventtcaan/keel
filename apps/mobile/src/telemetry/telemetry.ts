@@ -3,7 +3,8 @@
  * contract's closed list with fields that are enums, a boolean or a bounded number, never a value, a name or a text of the
  * person's. Written to the phone's queue first (queue.ts) and sent when the app comes to the front, right after sign-in, and
  * when enough has gathered; before sign-in it waits, at sign-out it is dropped (it is the account's). A switch in Settings
- * (default on) stops it all and empties the queue.
+ * (default on) stops it all and empties the queue. The three steps before sign-in (ADR-280 #3) are apart from the queue: sent
+ * at once to an open route that only adds them to a daily total, with the app version and nothing else.
  */
 import type { ApiClient } from '@/api/client';
 import type { components } from '@/api/schema';
@@ -16,6 +17,9 @@ import { type TelemetryParams, telemetryParams } from './params';
 import { type QueueRow, openTelemetryQueue } from './queue';
 
 type ProductEvent = components['schemas']['ProductEvent'];
+export type StepName = components['schemas']['AnonymousEventName'];
+export type StepOutcome = components['schemas']['EventOutcome'];
+export type Channel = components['schemas']['AcquisitionChannel'];
 type Build = components['schemas']['AppBuild'];
 
 export type EventName = ProductEvent['name'];
@@ -31,8 +35,16 @@ export const noFatalFile: FatalFile = { write: () => undefined, read: () => null
 
 const SHARE_KEY = 'telemetry.share';
 const ASKED_KEY = 'telemetry.askedCalls';
+/** The steps before sign-in already counted on this install (ADR-280 #3): a flag that never leaves the phone. */
+const STEPS_KEY = 'telemetry.countedSteps';
+/** The answer to "How did you hear about Next Call?" (ADR-280 #1), for the store's attribute when that is on. */
+const CHANNEL_KEY = 'telemetry.channel';
+/** Counted once per install; the sign-in's end is counted at each attempt. */
+const ONCE_PER_INSTALL: readonly StepName[] = ['WELCOME_VIEWED', 'SIGN_IN_STARTED'];
+/** The choices of the question, in the order shown (contract AcquisitionChannel). */
+export const CHANNELS: readonly Channel[] = ['TIKTOK', 'INSTAGRAM', 'YOUTUBE', 'REDDIT', 'X', 'APP_STORE_SEARCH', 'FRIEND', 'OTHER'];
 
-const ENUM_FIELDS = ['step', 'source', 'outcome', 'answer', 'plan'] as const;
+const ENUM_FIELDS = ['step', 'source', 'outcome', 'answer', 'plan', 'channel', 'kind'] as const;
 const ENUM_SHAPE = /^[A-Z][A-Z_]{0,31}$/;
 const MAX_DURATION_MS = 600_000;
 
@@ -143,6 +155,45 @@ export async function createTelemetry({ db, kv, api, signedIn, build = () => nul
 
   const emit = () => listeners.forEach((listener) => listener());
 
+  /** A list of names kept in the small store; anything else there reads as empty. */
+  async function names(key: string): Promise<string[]> {
+    try {
+      const parsed: unknown = JSON.parse((await kv.getItemAsync(key)) ?? '[]');
+      return Array.isArray(parsed) ? parsed.filter((name): name is string => typeof name === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+
+  /** One read-and-write of the counted steps at a time: two steps in the same moment would each write over the other. */
+  let marking: Promise<boolean> = Promise.resolve(true);
+  function markOnce(name: StepName): Promise<boolean> {
+    const next = marking.then(async () => {
+      const counted = await names(STEPS_KEY);
+      if (counted.includes(name)) return false;
+      await kv.setItemAsync(STEPS_KEY, JSON.stringify([...counted, name]));
+      return true;
+    });
+    marking = next.catch(() => false);
+    return next;
+  }
+
+  /**
+   * One step before sign-in, sent now with the app version only. A once-per-install step is marked before it is sent, so a
+   * retry never counts it twice; a send that fails is dropped (a total is approximate, ADR-280 #3), and never queued.
+   */
+  async function sendStep(name: StepName, outcome?: StepOutcome): Promise<void> {
+    if (!sharing) return;
+    const info = build();
+    if (info === null) return;
+    if (ONCE_PER_INSTALL.includes(name) && !(await markOnce(name))) return;
+    try {
+      await api.POST('/v1/auth/steps', { body: { appVersion: info.appVersion, events: [{ name, ...(outcome === undefined ? {} : { outcome }) }] } });
+    } catch {
+      // no connection: this one is not counted
+    }
+  }
+
   return {
     /** Counts one thing that happened. A no-op while sharing is off; never throws, never waits for the queue. */
     track(name: EventName, fields: EventFields = {}): void {
@@ -197,6 +248,26 @@ export async function createTelemetry({ db, kv, api, signedIn, build = () => nul
       }
     },
 
+    /** A step before sign-in (ADR-280 #3). A no-op while sharing is off; never throws, never waits. */
+    step(name: StepName, outcome?: StepOutcome): void {
+      void sendStep(name, outcome).catch(reportName);
+    },
+
+    /** "How did you hear about Next Call?" (ADR-280 #1): asked only while sharing is on; the answer is counted and kept. */
+    source: {
+      due: (): boolean => sharing,
+      async current(): Promise<Channel | null> {
+        const kept = await kv.getItemAsync(CHANNEL_KEY);
+        return CHANNELS.find((channel) => channel === kept) ?? null;
+      },
+      async answer(channel: Channel): Promise<void> {
+        if (!sharing) return;
+        await kv.setItemAsync(CHANNEL_KEY, channel);
+        const event: ProductEvent = { name: 'SOURCE_ANSWERED', at: now().toISOString(), channel };
+        await enqueue('event', event);
+      },
+    },
+
     flush,
     queued: () => queue.count(),
     build,
@@ -249,6 +320,8 @@ export async function createTelemetry({ db, kv, api, signedIn, build = () => nul
       fatalFile.clear();
       await kv.removeItemAsync(ASKED_KEY);
       await kv.removeItemAsync(SHARE_KEY);
+      await kv.removeItemAsync(STEPS_KEY);
+      await kv.removeItemAsync(CHANNEL_KEY);
       if (!sharing) {
         sharing = true;
         emit();

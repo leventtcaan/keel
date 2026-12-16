@@ -102,6 +102,12 @@ test('the server refusing the token is a failure, and no session is stored', asy
   expect(await session.accessToken()).toBeNull();
 });
 
+test('the server saying too many at once is its own failure, counted apart (ADR-280 #3)', async () => {
+  const { run, session } = setup(server(429, { code: 'RATE_LIMITED', message: 'x' }));
+  expect(await run()).toEqual({ kind: 'failed', reason: 'LIMITED' });
+  expect(await session.accessToken()).toBeNull();
+});
+
 test('no answer from the server is its own failure', async () => {
   const fetch = jest.fn(async (_request: Request): Promise<Response> => {
     throw new TypeError('Network request failed');

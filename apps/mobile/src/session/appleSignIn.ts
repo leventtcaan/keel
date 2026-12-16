@@ -22,13 +22,14 @@ export type AppleAuth = {
 export type Nonce = { raw(): string; hash(raw: string): Promise<string> };
 
 /**
- * `failed.reason`: APPLE — Apple's side; REFUSED — our server said no; NO_ANSWER — no connection; PHONE — this phone could
+ * `failed.reason`: APPLE — Apple's side; REFUSED — our server said no; LIMITED — our server said too many from this address
+ * at once (429, ADR-280 #3); NO_ANSWER — no connection; PHONE — this phone could
  * not make its progress photos this account's (ADR-055 › 101), so no session was kept.
  */
 export type SignInResult =
   | { kind: 'signedIn'; newAccount: boolean; owner: string }
   | { kind: 'canceled' }
-  | { kind: 'failed'; reason: 'APPLE' | 'REFUSED' | 'NO_ANSWER' | 'PHONE' };
+  | { kind: 'failed'; reason: 'APPLE' | 'REFUSED' | 'LIMITED' | 'NO_ANSWER' | 'PHONE' };
 
 const NONCE_BYTES = 32;
 const CANCELED = 'ERR_REQUEST_CANCELED';
@@ -74,7 +75,7 @@ export async function signInWithApple({ apple, nonce, api, session, claimPhotos 
   } catch {
     return { kind: 'failed', reason: 'NO_ANSWER' };
   }
-  if (answer.data === undefined) return { kind: 'failed', reason: 'REFUSED' };
+  if (answer.data === undefined) return { kind: 'failed', reason: answer.response.status === 429 ? 'LIMITED' : 'REFUSED' };
   const { accessToken, accessTokenExpiresAt, refreshToken, newAccount } = answer.data;
   // Whose this phone's progress photos are (ADR-055 › 101): Apple's user id for this app, kept only as its SHA-256.
   const owner = await nonce.hash(credential.user);
