@@ -1,0 +1,46 @@
+{
+  "_about": "What each answer of the water-or-stall page (docs/yasal/site/water-or-stall) stands on: the engine's own reasons, rule by rule, with the source each reason cites in backend/src/main/java/app/keel/engine (DataSufficiency, WeeklySpine). WaterOrStallParityTests checks every fixture's backend reasons against this list; tools/water_or_stall/build.py publishes only the document code, the anchor and the tag (no research path: K-523). params: the parameters the answer reads, shown on the page with their own sources. maintain has no engine call (Phase has no maintenance, K-105): it is the spine's 'weight steady' reading (WeeklySpine.steady, K-603) over the same window.",
+  "rules": {
+    "data_insufficient": {
+      "reasons": {"any": [{"rule": "data_insufficient", "source": "arastirma/ham/H1-olcum.md#3.4", "tag": "literatur"}]},
+      "params": ["no_interpretation_days", "min_weighins_floor_per_week", "min_weighins_per_week", "detectable_rate_kg_per_week", "decision_window_max_weeks"]
+    },
+    "window_not_full": {
+      "reasons": {"any": [{"rule": "window_not_full", "source": "arastirma/ham/J1-cinsiyet.md#D1", "tag": "literatur"}]},
+      "params": ["decision_window_days"]
+    },
+    "toward_goal": {
+      "reasons": {"any": [{"rule": "toward_goal", "source": "arastirma/03-guray-karar-omurgasi.md#2.4", "tag": "tecrube"}]},
+      "params": ["flat_margin_kg", "decision_window_days"]
+    },
+    "wait_one_more_week": {
+      "reasons": {
+        "cut": [{"rule": "wait_one_more_week", "source": "arastirma/ham/guray/G2-kilo-verme.md#K-64", "tag": "tecrube"}],
+        "bulk": [{"rule": "wait_one_more_week", "source": "arastirma/ham/guray/G3-kilo-alma-beslenme.md#K-10", "tag": "tecrube"}]
+      },
+      "params": ["flat_margin_kg", "flat_wait_weeks", "bulk_stall_weeks"]
+    },
+    "stall_window": {
+      "reasons": {"cut": [
+        {"rule": "not_toward_goal", "source": "arastirma/03-guray-karar-omurgasi.md#2.4", "tag": "tecrube"},
+        {"rule": "stall_window", "source": "arastirma/ham/H3-bosluk-literatur.md#B3", "tag": "literatur"}
+      ]},
+      "params": ["flat_margin_kg", "decision_window_days", "flat_wait_weeks"]
+    },
+    "bulk_stall": {
+      "reasons": {"bulk": [
+        {"rule": "not_toward_goal", "source": "arastirma/03-guray-karar-omurgasi.md#2.4", "tag": "tecrube"},
+        {"rule": "bulk_stall", "source": "arastirma/ham/guray/G3-kilo-alma-beslenme.md#K-10", "tag": "tecrube"}
+      ]},
+      "params": ["flat_margin_kg", "decision_window_days", "bulk_stall_weeks"]
+    },
+    "weight_steady": {
+      "reasons": {"maintain": [{"rule": "weight_steady", "source": "arastirma/ham/H1-olcum.md#3.4", "tag": "literatur"}]},
+      "params": ["flat_margin_kg", "decision_window_days"]
+    },
+    "weight_moved": {
+      "reasons": {"maintain": [{"rule": "weight_moved", "source": "arastirma/ham/H1-olcum.md#3.4", "tag": "literatur"}]},
+      "params": ["flat_margin_kg", "decision_window_days"]
+    }
+  }
+}

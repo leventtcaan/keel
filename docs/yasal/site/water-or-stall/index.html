@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<!-- Built by tools/water_or_stall/build.py from data/copy and data/parameters; do not edit by hand. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Is it water or a stall? A free weigh-in reader</title>
+  <meta name="description" content="Enter your morning weigh-ins and see whether a flat or rising scale is water or a real stall, read with the same rules the Next Call app uses each week. Nothing leaves your browser.">
+  <link rel="canonical" href="https://leventtcaan.github.io/keel/water-or-stall/">
+  <link rel="alternate" hreflang="en" href="https://leventtcaan.github.io/keel/water-or-stall/">
+  <link rel="alternate" hreflang="tr" href="https://leventtcaan.github.io/keel/tr/su-mu-durgunluk-mu/">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17191B" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="../assets/water-or-stall/style.css">
+</head>
+<body>
+<main class="wos">
+  <nav class="wos-top"><a href="../tr/su-mu-durgunluk-mu/" hreflang="tr" lang="tr">Türkçe</a></nav>
+  <h1>Is it water or a stall?</h1>
+  <p class="wos-lede">Put in your recent morning weigh-ins. This page reads them with the same rules Next Call uses for its weekly call, and tells you whether the scale is still noise or something real.</p>
+  <p class="wos-quiet">Everything stays in this browser. Nothing is sent, saved or counted.</p>
+
+  <form id="wos-form" class="wos-form" novalidate>
+    <fieldset>
+      <legend>What are you working on?</legend>
+      <div class="wos-choices">
+          <label class="wos-choice"><input type="radio" name="phase" value="cut" checked><span>Losing weight</span></label>
+          <label class="wos-choice"><input type="radio" name="phase" value="maintain"><span>Holding my weight</span></label>
+          <label class="wos-choice"><input type="radio" name="phase" value="bulk"><span>Gaining weight</span></label>
+      </div>
+    </fieldset>
+    <fieldset aria-describedby="wos-sex-hint">
+      <legend>Sex</legend>
+      <p class="wos-hint" id="wos-sex-hint">It sets how long a window the rules read: 21 days, or 28 days for women, so the cycle&#x27;s water swing cancels out.</p>
+      <div class="wos-choices">
+          <label class="wos-choice"><input type="radio" name="sex" value="male" checked><span>Male</span></label>
+          <label class="wos-choice"><input type="radio" name="sex" value="female"><span>Female</span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Unit</legend>
+      <div class="wos-choices">
+          <label class="wos-choice"><input type="radio" name="unit" value="kg" checked><span>kg</span></label>
+          <label class="wos-choice"><input type="radio" name="unit" value="lb"><span>lb</span></label>
+      </div>
+    </fieldset>
+    <div class="wos-field">
+      <label class="wos-label" for="wos-first-day">First morning</label>
+      <p class="wos-hint" id="wos-first-day-hint">The date of the first weight in the list.</p>
+      <input type="date" id="wos-first-day" name="firstDay" aria-describedby="wos-first-day-hint">
+    </div>
+    <div class="wos-field">
+      <label class="wos-label" for="wos-weights">Morning weigh-ins, one line a day</label>
+      <p class="wos-hint" id="wos-weights-hint">Start with the first morning. Leave a line empty for a morning you skipped. A line can also start with its own date, like 2026-12-01 82.4.</p>
+      <textarea id="wos-weights" name="weights" rows="10" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="wos-weights-hint"></textarea>
+    </div>
+    <div class="wos-field">
+      <label class="wos-label" for="wos-plan-start">My current plan started on (optional)</label>
+      <p class="wos-hint" id="wos-plan-start-hint">The day your current calorie target began. Left empty, it is your first morning.</p>
+      <input type="date" id="wos-plan-start" name="planStart" aria-describedby="wos-plan-start-hint">
+    </div>
+    <div class="wos-actions">
+      <button type="submit" class="wos-primary">Read my weigh-ins</button>
+      <button type="button" class="wos-secondary" id="wos-example">Fill in an example</button>
+      <button type="button" class="wos-text" id="wos-clear">Clear</button>
+    </div>
+  </form>
+
+  <div id="wos-errors" class="wos-errors" role="alert" tabindex="-1" hidden></div>
+  <section id="wos-result" class="wos-result" aria-live="polite" hidden></section>
+
+  <p class="wos-scope">This page reads the scale only. In the app a safety check comes first, including how fast you are losing, and the weekly call also weighs how much of the plan happened and how training is going.</p>
+  <p class="wos-app">Next Call makes this call for you each week, from your own logs, and says what would change it. Your first weekly call is free. <a href="https://apps.apple.com/app/id6819852276">Next Call on the App Store</a></p>
+
+  <section class="wos-explanation" aria-labelledby="wos-how">
+    <h2 id="wos-how">How the rule works</h2>
+    <p>The page follows the rules of the Next Call app&#x27;s weekly call, step by step, with the same numbers.</p>
+    <ol class="wos-steps">
+        <li><h3>Weekly averages, not single mornings.</h3><p>Body weight moves from one morning to the next with water, salt and food in the gut. In one study, the day to day change had a standard deviation of 0.53% of body weight, about 0.4 kg at 80 kg. A real loss of half a kilo a week is about 0.07 kg a day, far smaller than that. So the rule compares the average of the first week with the average of the last.</p></li>
+        <li><h3>Nothing is read too early.</h3><p>No judgment is made in the first 14 days of weigh-ins, and a plan is judged only after its full window.</p></li>
+        <li><h3>The window is 21 days, or 28 for women.</h3><p>A 28 day window cancels the menstrual cycle&#x27;s water swing without asking about the cycle at all: an average over a whole cycle holds every phase of it once.</p></li>
+        <li><h3>Every week needs mornings.</h3><p>Each week of the window needs at least 1 weigh-in. With 4 or more in the first and last week, the noise margin is 0.58 kg. With fewer, the margin grows and the window gets longer, up to 6 weeks, until a change of 0.34 kg a week could show.</p></li>
+        <li><h3>The noise margin.</h3><p>0.58 kg is 1.96 × 0.42 kg × √(2/4): the 95% error of the difference between two weekly averages of four weigh-ins each. A change smaller than that, toward the goal, counts as flat.</p></li>
+        <li><h3>One flat week is usually water.</h3><p>When losing, a weight that has held for just 1 week, or that was still dropping the week before, gets one more week: the next week often shows two weeks of loss at once. When gaining, the rule waits for 2 weeks without a gain.</p></li>
+        <li><h3>Otherwise it is real.</h3><p>A window that has not moved toward the goal past the margin is a real stall. A move the wrong way past the margin is never a pause. When losing, a change to the plan also needs 4 weigh-ins in each of the last two weeks; with fewer, the answer is to keep weighing in.</p></li>
+        <li><h3>Holding your weight.</h3><p>The app&#x27;s weekly call is for losing or gaining. For holding, the page shows the reading the app uses for a steady weight: the first and last weekly averages within 0.58 kg of each other, either way.</p></li>
+    </ol>
+    <h2>Questions</h2>
+    <dl class="wos-questions">
+        <dt>My weight has not moved for a week. Is that a plateau?</dt><dd>Usually not. One flat week is mostly water, and the change often shows up all at once the week after. The rule calls a stall only when the whole window has not moved past the noise margin.</dd>
+        <dt>How many weigh-ins a week do I need?</dt><dd>At least 1 in every week of the window, and 4 or more for the full read. Fewer weigh-ins make the window longer.</dd>
+        <dt>Why does the page ask for my sex?</dt><dd>Only to set the window: 21 days, or 28 days for women. Nothing you enter leaves this browser.</dd>
+        <dt>Who makes the call?</dt><dd>Fixed rules, drawn from coaching practice and published research, the same ones the app runs. No language model makes or changes the answer.</dd>
+    </dl>
+    <h2>Sources</h2>
+    <ul>
+        <li>coaching practice: the weekly coaching decision tree (03 2.4)</li>
+        <li>coaching practice: coaching rules for losing weight (G2 K-64)</li>
+        <li>coaching practice: coaching rules for gaining weight (G3 K-10)</li>
+        <li>published research: measuring body weight (H1 3.4)</li>
+        <li>published research: gaps in the research (H3 B3)</li>
+        <li>published research: differences between men and women (J1 D1)</li>
+      <li>Day to day body weight: Schneditz and colleagues, &quot;Day-to-day variability in euvolemic body mass&quot;, 2023, doi:10.1080/0886022X.2023.2273421.</li>
+    </ul>
+    <p>The numbers above, as data: <a href="../assets/water-or-stall/rules.json">rules.json</a></p>
+  </section>
+
+  <footer class="wos-footer">
+    <ul>
+      <li><a href="../privacy/">Privacy Policy</a></li>
+      <li><a href="../terms/">Terms of Use</a></li>
+      <li><a href="../health/">Health Notice</a></li>
+    </ul>
+    <p>A general wellness tool for adults, not medical advice.</p>
+  </footer>
+</main>
+<script id="wos-data" type="application/json">{"example": {"kg": ["82.3", "81.8", "82.1", "81.6", "81.9", "82.0", "81.6", "81.7", "81.3", "81.6", "81.4", "81.2", "81.7", "81.6", "81.5", "81.2", "81.7", "81.4", "81.3", "81.6", "81.45"], "phase": "cut", "sex": "male"}, "lang": "en", "rules": {"_about": "Built by tools/water_or_stall/build.py from data/parameters; do not edit. The numbers the water-or-stall page reads, each with the kind of source it rests on (tag) and the research document's code and anchor (doc, anchor).", "page": {"free_full_calls": 1, "store_url": "https://apps.apple.com/app/id6819852276", "stored_kg_decimals": 2}, "parameters": {"bulk_stall_weeks": {"anchor": "K-10", "doc": "G3", "tag": "tecrube", "unit": "weeks", "value": 2}, "decision_window_days": {"anchor": "D1", "doc": "J1", "female": 28, "male": 21, "tag": "literatur", "unit": "days"}, "decision_window_max_weeks": {"anchor": "3.4", "doc": "H1", "tag": "urun", "unit": "weeks", "value": 6}, "detectable_rate_kg_per_week": {"anchor": "3.4", "doc": "H1", "tag": "urun", "unit": "kg_per_week", "value": 0.34}, "flat_margin_kg": {"anchor": "3.4", "doc": "H1", "tag": "literatur", "unit": "kg", "value": 0.58}, "flat_wait_weeks": {"anchor": "K-64", "doc": "G2", "tag": "tecrube", "unit": "weeks", "value": 1}, "min_weighins_floor_per_week": {"anchor": "3.4", "doc": "H1", "tag": "urun", "unit": "weighins_per_week", "value": 1}, "min_weighins_per_week": {"anchor": "3.4", "doc": "H1", "tag": "literatur", "unit": "weighins_per_week", "value": 4}, "no_interpretation_days": {"anchor": "3.4", "doc": "H1", "tag": "literatur", "unit": "days", "value": 14}}, "rules": {"bulk_stall": {"params": ["flat_margin_kg", "decision_window_days", "bulk_stall_weeks"], "sources": {"bulk": [{"anchor": "2.4", "doc": "03", "tag": "tecrube"}, {"anchor": "K-10", "doc": "G3", "tag": "tecrube"}]}}, "data_insufficient": {"params": ["no_interpretation_days", "min_weighins_floor_per_week", "min_weighins_per_week", "detectable_rate_kg_per_week", "decision_window_max_weeks"], "sources": {"any": [{"anchor": "3.4", "doc": "H1", "tag": "literatur"}]}}, "stall_window": {"params": ["flat_margin_kg", "decision_window_days", "flat_wait_weeks"], "sources": {"cut": [{"anchor": "2.4", "doc": "03", "tag": "tecrube"}, {"anchor": "B3", "doc": "H3", "tag": "literatur"}]}}, "toward_goal": {"params": ["flat_margin_kg", "decision_window_days"], "sources": {"any": [{"anchor": "2.4", "doc": "03", "tag": "tecrube"}]}}, "wait_one_more_week": {"params": ["flat_margin_kg", "flat_wait_weeks", "bulk_stall_weeks"], "sources": {"bulk": [{"anchor": "K-10", "doc": "G3", "tag": "tecrube"}], "cut": [{"anchor": "K-64", "doc": "G2", "tag": "tecrube"}]}}, "weight_moved": {"params": ["flat_margin_kg", "decision_window_days"], "sources": {"maintain": [{"anchor": "3.4", "doc": "H1", "tag": "literatur"}]}}, "weight_steady": {"params": ["flat_margin_kg", "decision_window_days"], "sources": {"maintain": [{"anchor": "3.4", "doc": "H1", "tag": "literatur"}]}}, "window_not_full": {"params": ["decision_window_days"], "sources": {"any": [{"anchor": "D1", "doc": "J1", "tag": "literatur"}]}}}}, "strings": {"app": {"moving.toward_goal": {"body": "Your weight is moving the right way and nothing says it needs help. Changing a plan that works only adds noise.", "title": "Keep going exactly as you are."}, "not_yet.data_insufficient": {"body": "One morning is mostly water. A few regular mornings show the trend, and the trend is what the call is made on.", "title": "Not yet. More weigh-ins first."}, "not_yet.window_not_full": {"body": "Keep going as planned. Judging it early would read water and daily swings as progress or as a stall.", "title": "Not yet. Your plan needs its full window."}, "one_flat_week.wait_one_more_week": {"body": "Your weight has only just paused. One flat week is usually water, and the change tends to show up all at once. Nothing changes yet.", "title": "Hold steady one more week."}, "rule.bulk_stall": "In a bulk, weight that hasn't moved toward your goal over the whole window means food goes up.", "rule.data_insufficient": "A few regular weigh-ins show the trend; a single morning is mostly water.", "rule.stall_window": "In a cut, weight that hasn't moved toward your goal over the whole window means the plan changes.", "rule.toward_goal": "Your weight is moving toward your goal, so nothing changes.", "rule.wait_one_more_week": "One flat week is usually water; real change tends to show the week after.", "rule.window_not_full": "Your plan is judged over its full window, not before."}, "docs": {"03": "the weekly coaching decision tree", "G2": "coaching rules for losing weight", "G3": "coaching rules for gaining weight", "H1": "measuring body weight", "H3": "gaps in the research", "J1": "differences between men and women"}, "errors": {"firstDay": "Pick the date of your first morning.", "future": "Line {line} is on {date}, after today.", "heading": "Something to fix first", "line": "Line {line} needs a weight, or a date and a weight.", "none": "Add at least one morning's weight.", "order": "Line {line} is on {date}, before the line above it.", "planStart": "The plan's start has to be a date, today or earlier.", "weight": "Line {line}: a weight has to be above 0."}, "form": {"clear": "Clear", "example": "Fill in an example", "firstDay": "First morning", "firstDayHint": "The date of the first weight in the list.", "phase": "What are you working on?", "phases": {"bulk": "Gaining weight", "cut": "Losing weight", "maintain": "Holding my weight"}, "planStart": "My current plan started on (optional)", "planStartHint": "The day your current calorie target began. Left empty, it is your first morning.", "sex": "Sex", "sexHint": "It sets how long a window the rules read: {male} days, or {female} days for women, so the cycle's water swing cancels out.", "sexes": {"female": "Female", "male": "Male"}, "submit": "Read my weigh-ins", "unit": "Unit", "units": {"kg": "kg", "lb": "lb"}, "weights": "Morning weigh-ins, one line a day", "weightsHint": "Start with the first morning. Leave a line empty for a morning you skipped. A line can also start with its own date, like 2026-12-01 82.4."}, "result": {"average": "Average", "change": "First week to last: {change}.", "chartLabel": "Weekly averages, oldest first, with the noise band around the first week.", "heading": "The read", "holding": {"body": "The weekly averages stay inside the noise margin. What you see from one morning to the next is water.", "title": "Your weight is holding steady."}, "lookAgain": "Look again on {date}, if you weigh in each morning until then.", "margin": "Noise margin for these weeks: {margin}.", "moved": {"down": {"body": "The weekly averages fell by more than the noise margin. That is a real change, not water.", "title": "Your weight has really gone down."}, "up": {"body": "The weekly averages rose by more than the noise margin. That is a real change, not water.", "title": "Your weight has really gone up."}}, "real_change": {"away": {"body": "Your weight has moved away from your goal by more than the day to day noise. In the app, this is the week the plan changes, once it has checked how much of the plan happened and how training is going.", "title": "This looks like a real change, not water."}, "flat": {"body": "Over the whole window your weight has not moved toward your goal by more than the day to day noise. In the app, this is the week the plan changes, once it has checked how much of the plan happened and how training is going.", "title": "This looks like a real stall, not water."}}, "rule": "The rule", "ruleMoved": "Weekly averages that differ by more than the noise margin are a real change.", "ruleSteady": "Weekly averages that differ by no more than the noise margin are the same weight.", "sources": "Where it comes from", "weekEnding": "Week ending", "weeks": "Your weeks", "weighIns": "Mornings", "window": "Window read: {days} days."}, "tags": {"literatur": "published research", "tecrube": "coaching practice", "urun": "product choice"}}}</script>
+<script src="../assets/water-or-stall/engine.js"></script>
+<script src="../assets/water-or-stall/page.js"></script>
+</body>
+</html>
