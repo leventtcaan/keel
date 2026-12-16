@@ -1,0 +1,262 @@
+/*
+ * The water-or-stall page in the app's visual language, Sıcak defter (ADR-094): off-white paper, content without cards,
+ * soft tints only to group, petrol for the call and the action, coral for "where you are", serif headings, rounded tabular
+ * numbers, sentence case everywhere. Colours are the ADR's role table, light and dark; no other colour is used.
+ */
+:root {
+  --paper: #F7F5F0;
+  --ink: #24221F;
+  --ink-secondary: #736E66;
+  --hairline: #E4DED2;
+  --decision: #1F6B73;
+  --on-decision: #FFFFFF;
+  --progress: #CF6647;
+  --tint-time: #E8F0EA;
+  --tint-day: #F1ECE3;
+  --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --rounded: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #17191B;
+    --ink: #ECE8E1;
+    --ink-secondary: #A39E95;
+    --hairline: #2E3135;
+    --decision: #5FB3BB;
+    --on-decision: #17191B;
+    --progress: #F08C70;
+    --tint-time: #1E2A25;
+    --tint-day: #24231F;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.0625rem/1.55 var(--sans);
+}
+
+.wos {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 4rem;
+}
+
+.wos-top {
+  display: flex;
+  justify-content: flex-end;
+  font-size: 0.9375rem;
+}
+
+a { color: var(--decision); text-underline-offset: 0.2em; }
+
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex="-1"]:focus-visible {
+  outline: 3px solid var(--decision);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+h1, h2, h3, .wos-verdict {
+  font-family: var(--serif);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+h1 { font-size: 2.125rem; margin: 1.5rem 0 0.75rem; }
+h2 { font-size: 1.5rem; margin: 2.5rem 0 0.75rem; }
+h3 { font-size: 1.125rem; margin: 1.25rem 0 0.25rem; }
+
+.wos-lede { font-size: 1.1875rem; margin: 0 0 0.75rem; }
+.wos-quiet { color: var(--ink-secondary); font-size: 0.9375rem; }
+
+/* The form: one sand group (tintDay, the neutral group). */
+.wos-form {
+  background: var(--tint-day);
+  border-radius: 20px;
+  padding: 1.25rem;
+  margin: 1.5rem 0;
+}
+
+fieldset { border: 0; margin: 0 0 1.25rem; padding: 0; }
+
+legend, label.wos-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.375rem;
+}
+
+.wos-hint { color: var(--ink-secondary); font-size: 0.9375rem; margin: 0 0 0.5rem; }
+
+.wos-choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.wos-choice { position: relative; }
+
+.wos-choice input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.wos-choice span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--paper);
+}
+
+.wos-choice input:checked + span {
+  background: var(--decision);
+  border-color: var(--decision);
+  color: var(--on-decision);
+}
+
+.wos-choice input:focus-visible + span { outline: 3px solid var(--decision); outline-offset: 3px; }
+
+.wos-field { margin-bottom: 1.25rem; }
+
+input[type="date"], textarea {
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  padding: 0.625rem 0.75rem;
+  min-height: 44px;
+}
+
+textarea {
+  font-family: var(--rounded);
+  font-variant-numeric: tabular-nums;
+  min-height: 12rem;
+  resize: vertical;
+}
+
+.wos-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+
+button {
+  font: inherit;
+  font-weight: 600;
+  min-height: 52px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0 1.5rem;
+  cursor: pointer;
+}
+
+.wos-primary { background: var(--decision); color: var(--on-decision); flex: 1 1 100%; }
+.wos-secondary { background: var(--paper); color: var(--ink); }
+.wos-text { background: none; color: var(--decision); padding: 0 0.5rem; }
+
+/* The answer: on the paper, the call in serif with a petrol rule beside it. */
+.wos-result, .wos-errors { margin: 2rem 0; }
+
+.wos-result-label { font-family: var(--sans); font-size: 0.9375rem; font-weight: 600; color: var(--ink-secondary); margin: 0 0 0.5rem; }
+
+.wos-verdict {
+  font-size: 1.75rem;
+  margin: 0 0 0.5rem;
+  padding-left: 1rem;
+  border-left: 4px solid var(--decision);
+}
+
+.wos-verdict-body { margin: 0 0 1rem; }
+
+.wos-look-again { font-weight: 600; }
+
+.wos-errors { border-left: 4px solid var(--ink); padding-left: 1rem; }
+.wos-errors-title { font-size: 1.25rem; margin: 0 0 0.25rem; }
+
+/* The weeks: a sage group (tintTime, the time group). */
+.wos-figure {
+  background: var(--tint-time);
+  border-radius: 20px;
+  padding: 1rem;
+  margin: 1.25rem 0;
+}
+
+.wos-chart { width: 100%; height: auto; display: block; }
+.wos-band { fill: var(--decision); fill-opacity: 0.12; }
+.wos-line { fill: none; stroke: var(--decision); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.wos-dot { fill: var(--decision); }
+.wos-here { fill: var(--progress); }
+
+.wos-weeks { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+.wos-weeks caption { text-align: left; font-weight: 600; padding-bottom: 0.25rem; }
+.wos-weeks th { text-align: left; font-weight: 600; color: var(--ink-secondary); font-size: 0.9375rem; }
+.wos-weeks th, .wos-weeks td { padding: 0.375rem 0; border-bottom: 1px solid var(--hairline); }
+.wos-weeks tr:last-child td { border-bottom: 0; }
+
+.wos-num, .wos-facts { font-family: var(--rounded); font-variant-numeric: tabular-nums; }
+
+.wos-facts { padding-left: 1.25rem; }
+
+.wos-why h3 { font-family: var(--sans); font-size: 0.9375rem; color: var(--ink-secondary); }
+.wos-why p { margin: 0; }
+.wos-sources { margin: 0; padding-left: 1.25rem; }
+
+.wos-scope { color: var(--ink-secondary); font-size: 0.9375rem; border-top: 1px solid var(--hairline); padding-top: 1rem; }
+
+.wos-app { margin: 1.5rem 0 0; }
+
+/* How the rule works: the steps as a path down the page. */
+.wos-steps { list-style: none; counter-reset: step; padding: 0; margin: 0; }
+
+.wos-steps li {
+  counter-increment: step;
+  position: relative;
+  padding: 0 0 1.25rem 2.75rem;
+  border-left: 2px solid var(--hairline);
+  margin-left: 0.875rem;
+}
+
+.wos-steps li:last-child { border-left-color: transparent; }
+
+.wos-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: -0.9375rem;
+  top: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2px solid var(--decision);
+  color: var(--decision);
+  font: 600 0.9375rem/1.5rem var(--rounded);
+  text-align: center;
+}
+
+.wos-steps h3 { margin-top: 0; }
+.wos-steps p { margin: 0.25rem 0 0; }
+
+.wos-questions dt { font-weight: 600; margin-top: 1rem; }
+.wos-questions dd { margin: 0.25rem 0 0; }
+
+footer.wos-footer { margin-top: 3rem; border-top: 1px solid var(--hairline); padding-top: 1rem; color: var(--ink-secondary); font-size: 0.9375rem; }
+footer.wos-footer ul { list-style: none; padding: 0; margin: 0 0 0.5rem; display: flex; flex-wrap: wrap; gap: 1rem; }
+
+[hidden] { display: none !important; }
+
+@media (min-width: 40rem) {
+  .wos-primary { flex: 0 1 auto; }
+  h1 { font-size: 2.5rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wos-result:not([hidden]) { animation: wos-in 180ms ease-out; }
+  @keyframes wos-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+}

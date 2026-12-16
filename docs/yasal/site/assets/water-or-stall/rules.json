@@ -1,0 +1,218 @@
+{
+  "_about": "Built by tools/water_or_stall/build.py from data/parameters; do not edit. The numbers the water-or-stall page reads, each with the kind of source it rests on (tag) and the research document's code and anchor (doc, anchor).",
+  "parameters": {
+    "decision_window_days": {
+      "male": 21,
+      "female": 28,
+      "unit": "days",
+      "tag": "literatur",
+      "doc": "J1",
+      "anchor": "D1"
+    },
+    "no_interpretation_days": {
+      "value": 14,
+      "unit": "days",
+      "tag": "literatur",
+      "doc": "H1",
+      "anchor": "3.4"
+    },
+    "min_weighins_per_week": {
+      "value": 4,
+      "unit": "weighins_per_week",
+      "tag": "literatur",
+      "doc": "H1",
+      "anchor": "3.4"
+    },
+    "min_weighins_floor_per_week": {
+      "value": 1,
+      "unit": "weighins_per_week",
+      "tag": "urun",
+      "doc": "H1",
+      "anchor": "3.4"
+    },
+    "flat_margin_kg": {
+      "value": 0.58,
+      "unit": "kg",
+      "tag": "literatur",
+      "doc": "H1",
+      "anchor": "3.4"
+    },
+    "detectable_rate_kg_per_week": {
+      "value": 0.34,
+      "unit": "kg_per_week",
+      "tag": "urun",
+      "doc": "H1",
+      "anchor": "3.4"
+    },
+    "decision_window_max_weeks": {
+      "value": 6,
+      "unit": "weeks",
+      "tag": "urun",
+      "doc": "H1",
+      "anchor": "3.4"
+    },
+    "flat_wait_weeks": {
+      "value": 1,
+      "unit": "weeks",
+      "tag": "tecrube",
+      "doc": "G2",
+      "anchor": "K-64"
+    },
+    "bulk_stall_weeks": {
+      "value": 2,
+      "unit": "weeks",
+      "tag": "tecrube",
+      "doc": "G3",
+      "anchor": "K-10"
+    }
+  },
+  "page": {
+    "stored_kg_decimals": 2,
+    "free_full_calls": 1,
+    "store_url": "https://apps.apple.com/app/id6819852276"
+  },
+  "rules": {
+    "data_insufficient": {
+      "sources": {
+        "any": [
+          {
+            "doc": "H1",
+            "anchor": "3.4",
+            "tag": "literatur"
+          }
+        ]
+      },
+      "params": [
+        "no_interpretation_days",
+        "min_weighins_floor_per_week",
+        "min_weighins_per_week",
+        "detectable_rate_kg_per_week",
+        "decision_window_max_weeks"
+      ]
+    },
+    "window_not_full": {
+      "sources": {
+        "any": [
+          {
+            "doc": "J1",
+            "anchor": "D1",
+            "tag": "literatur"
+          }
+        ]
+      },
+      "params": [
+        "decision_window_days"
+      ]
+    },
+    "toward_goal": {
+      "sources": {
+        "any": [
+          {
+            "doc": "03",
+            "anchor": "2.4",
+            "tag": "tecrube"
+          }
+        ]
+      },
+      "params": [
+        "flat_margin_kg",
+        "decision_window_days"
+      ]
+    },
+    "wait_one_more_week": {
+      "sources": {
+        "cut": [
+          {
+            "doc": "G2",
+            "anchor": "K-64",
+            "tag": "tecrube"
+          }
+        ],
+        "bulk": [
+          {
+            "doc": "G3",
+            "anchor": "K-10",
+            "tag": "tecrube"
+          }
+        ]
+      },
+      "params": [
+        "flat_margin_kg",
+        "flat_wait_weeks",
+        "bulk_stall_weeks"
+      ]
+    },
+    "stall_window": {
+      "sources": {
+        "cut": [
+          {
+            "doc": "03",
+            "anchor": "2.4",
+            "tag": "tecrube"
+          },
+          {
+            "doc": "H3",
+            "anchor": "B3",
+            "tag": "literatur"
+          }
+        ]
+      },
+      "params": [
+        "flat_margin_kg",
+        "decision_window_days",
+        "flat_wait_weeks"
+      ]
+    },
+    "bulk_stall": {
+      "sources": {
+        "bulk": [
+          {
+            "doc": "03",
+            "anchor": "2.4",
+            "tag": "tecrube"
+          },
+          {
+            "doc": "G3",
+            "anchor": "K-10",
+            "tag": "tecrube"
+          }
+        ]
+      },
+      "params": [
+        "flat_margin_kg",
+        "decision_window_days",
+        "bulk_stall_weeks"
+      ]
+    },
+    "weight_steady": {
+      "sources": {
+        "maintain": [
+          {
+            "doc": "H1",
+            "anchor": "3.4",
+            "tag": "literatur"
+          }
+        ]
+      },
+      "params": [
+        "flat_margin_kg",
+        "decision_window_days"
+      ]
+    },
+    "weight_moved": {
+      "sources": {
+        "maintain": [
+          {
+            "doc": "H1",
+            "anchor": "3.4",
+            "tag": "literatur"
+          }
+        ]
+      },
+      "params": [
+        "flat_margin_kg",
+        "decision_window_days"
+      ]
+    }
+  }
+}

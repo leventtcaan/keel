@@ -89,7 +89,15 @@ describe('legal texts (K-801, ADR-060)', () => {
   const negations = (forbidden as { legalNegations?: string[] }).legalNegations ?? [];
 
   test('reads every page and the config', () => {
-    expect(pages.map(([name]) => name).sort()).toEqual(['_config.yml', 'health.md', 'index.md', 'privacy.md', 'terms.md']);
+    expect(pages.map(([name]) => name).sort()).toEqual([
+      '_config.yml',
+      'health.md',
+      'index.md',
+      'privacy.md',
+      'terms.md',
+      'tr/su-mu-durgunluk-mu/index.html',
+      'water-or-stall/index.html',
+    ]);
   });
 
   test.each(negations)('"%s" negates what the rules catch, and stands in a page', (sentence) => {

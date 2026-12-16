@@ -1,0 +1,341 @@
+{
+ "_about": "Shared fixtures for the water-or-stall page (docs/yasal/site/water-or-stall). Each lists one morning a day from start to today (null: no weigh-in that morning); planStart defaults to the first weigh-in. The backend engine (WaterOrStallParityTests) and the page's port (water-or-stall.test.ts) must both give expect. Built once by hand; edit here, then run both tests.",
+ "fixtures": [
+  {
+   "name": "too_early_male_cut",
+   "today": "2026-12-16",
+   "sex": "male",
+   "phase": "cut",
+   "start": "2026-12-07",
+   "kg": ["80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0"],
+   "note": "10 mornings: under no_interpretation_days, and the 21-day window from the first weigh-in ends on day 21.",
+   "expect": {
+    "verdict": "not_yet",
+    "rule": "data_insufficient",
+    "nextReview": "2026-12-27"
+   }
+  },
+  {
+   "name": "window_not_full_plan_started_10_days_ago",
+   "today": "2026-12-16",
+   "sex": "male",
+   "phase": "cut",
+   "start": "2026-11-16",
+   "kg": ["80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0", "80.0"],
+   "planStart": "2026-12-06",
+   "expect": {
+    "verdict": "not_yet",
+    "rule": "window_not_full",
+    "nextReview": "2026-12-26"
+   }
+  },
+  {
+   "name": "female_window_not_full_at_21_days",
+   "today": "2026-12-16",
+   "sex": "female",
+   "phase": "cut",
+   "start": "2026-11-26",
+   "kg": ["65.0", "65.0", "65.0", "65.0", "65.0", "65.0", "65.0", "65.0", "65.0", "65.0", "65.0", "65.0", "65.0", "65.0", "65.0", "65.0", "65.0", "65.0", "65.0", "65.0", "65.0"],
+   "expect": {
+    "verdict": "not_yet",
+    "rule": "window_not_full",
+    "nextReview": "2026-12-23"
+   }
+  },
+  {
+   "name": "cut_moving",
+   "today": "2026-12-16",
+   "sex": "male",
+   "phase": "cut",
+   "start": "2026-11-26",
+   "kg": ["82.0", "82.0", "82.0", "82.0", "82.0", "82.0", "82.0", "81.5", "81.5", "81.5", "81.5", "81.5", "81.5", "81.5", "81.0", "81.0", "81.0", "81.0", "81.0", "81.0", "81.0"],
+   "expect": {
+    "verdict": "moving",
+    "rule": "toward_goal"
+   }
+  },
+  {
+   "name": "cut_moving_this_week_only",
+   "today": "2026-12-16",
+   "sex": "male",
+   "phase": "cut",
+   "start": "2026-11-26",
+   "kg": ["81.0", "81.0", "81.0", "81.0", "81.0", "81.0", "81.0", "80.8", "80.8", "80.8", "80.8", "80.8", "80.8", "80.8", "80.5", "80.5", "80.5", "80.5", "80.5", "80.5", "80.5"],
+   "note": "0.5 kg over the window is inside the margin, but this week's step of 0.3 reaches the per-week share (ADR-027 #0).",
+   "expect": {
+    "verdict": "moving",
+    "rule": "toward_goal"
+   }
+  },
+  {
+   "name": "cut_one_flat_week",
+   "today": "2026-12-16",
+   "sex": "male",
+   "phase": "cut",
+   "start": "2026-11-26",
+   "kg": ["81.9", "81.9", "81.9", "81.9", "81.9", "81.9", "81.9", "81.5", "81.5", "81.5", "81.5", "81.5", "81.5", "81.5", "81.45", "81.45", "81.45", "81.45", "81.45", "81.45", "81.45"],
+   "expect": {
+    "verdict": "one_flat_week",
+    "rule": "wait_one_more_week"
+   }
+  },
+  {
+   "name": "female_cut_held_one_week_after_a_dip",
+   "today": "2026-12-16",
+   "sex": "female",
+   "phase": "cut",
+   "start": "2026-11-19",
+   "kg": ["65.2", "65.2", "65.2", "65.2", "65.2", "65.2", "65.2", "64.5", "64.5", "64.5", "64.5", "64.5", "64.5", "64.5", "65.1", "65.1", "65.1", "65.1", "65.1", "65.1", "65.1", "65.2", "65.2", "65.2", "65.2", "65.2", "65.2", "65.2"],
+   "note": "Held for flat_wait_weeks week only (the week before differs by more than the margin) and did not move the week before: the K-64 wait on its own.",
+   "expect": {
+    "verdict": "one_flat_week",
+    "rule": "wait_one_more_week"
+   }
+  },
+  {
+   "name": "cut_real_stall",
+   "today": "2026-12-16",
+   "sex": "male",
+   "phase": "cut",
+   "start": "2026-11-26",
+   "kg": ["81.5", "81.5", "81.5", "81.5", "81.5", "81.5", "81.5", "81.5", "81.5", "81.5", "81.5", "81.5", "81.5", "81.5", "81.4", "81.4", "81.4", "81.4", "81.4", "81.4", "81.4"],
+   "expect": {
+    "verdict": "real_change",
+    "rule": "stall_window",
+    "direction": "flat"
+   }
+  },
+  {
+   "name": "cut_wrong_way",
+   "today": "2026-12-16",
+   "sex": "male",
+   "phase": "cut",
+   "start": "2026-11-26",
+   "kg": ["81.0", "81.0", "81.0", "81.0", "81.0", "81.0", "81.0", "81.2", "81.2", "81.2", "81.2", "81.2", "81.2", "81.2", "81.8", "81.8", "81.8", "81.8", "81.8", "81.8", "81.8"],
+   "expect": {
+    "verdict": "real_change",
+    "rule": "stall_window",
+    "direction": "away"
+   }
+  },
+  {
+   "name": "cut_stall_on_three_a_week_needs_dense_weeks",
+   "today": "2026-12-16",
+   "sex": "male",
+   "phase": "cut",
+   "start": "2026-11-26",
+   "kg": [null, null, null, null, "81.5", "81.5", "81.5", null, null, null, null, "81.5", "81.5", "81.5", null, null, null, null, "81.4", "81.4", "81.4"],
+   "note": "3+3+3 carries the window (K-1204) but a cut's step down needs min_weighins_per_week in the last two weeks.",
+   "planStart": "2026-11-26",
+   "expect": {
+    "verdict": "not_yet",
+    "rule": "data_insufficient",
+    "nextReview": "2026-12-23"
+   }
+  },
+  {
+   "name": "two_a_week_extends_to_four_weeks",
+   "today": "2026-12-16",
+   "sex": "male",
+   "phase": "cut",
+   "start": "2026-11-19",
+   "kg": [null, null, null, null, null, "82.4", "82.4", null, null, null, null, null, "82.0", "82.0", null, null, null, null, null, "81.6", "81.6", null, null, null, null, null, "81.2", "81.2"],
+   "planStart": "2026-11-19",
+   "expect": {
+    "verdict": "moving",
+    "rule": "toward_goal",
+    "windowDays": 28
+   }
+  },
+  {
+   "name": "one_a_week_for_four_weeks_is_not_enough",
+   "today": "2026-12-16",
+   "sex": "male",
+   "phase": "cut",
+   "start": "2026-11-19",
+   "kg": [null, null, null, null, null, null, "82.4", null, null, null, null, null, null, "82.0", null, null, null, null, null, null, "81.6", null, null, null, null, null, null, "81.2"],
+   "planStart": "2026-11-19",
+   "expect": {
+    "verdict": "not_yet",
+    "rule": "data_insufficient"
+   }
+  },
+  {
+   "name": "an_empty_week_in_the_window",
+   "today": "2026-12-16",
+   "sex": "male",
+   "phase": "cut",
+   "start": "2026-11-26",
+   "kg": ["82.0", "82.0", "82.0", "82.0", "82.0", "82.0", "82.0", null, null, null, null, null, null, null, "81.0", "81.0", "81.0", "81.0", "81.0", "81.0", "81.0"],
+   "planStart": "2026-11-26",
+   "expect": {
+    "verdict": "not_yet",
+    "rule": "data_insufficient"
+   }
+  },
+  {
+   "name": "bulk_moving",
+   "today": "2026-12-16",
+   "sex": "male",
+   "phase": "bulk",
+   "start": "2026-11-26",
+   "kg": ["70.0", "70.0", "70.0", "70.0", "70.0", "70.0", "70.0", "70.4", "70.4", "70.4", "70.4", "70.4", "70.4", "70.4", "70.9", "70.9", "70.9", "70.9", "70.9", "70.9", "70.9"],
+   "expect": {
+    "verdict": "moving",
+    "rule": "toward_goal"
+   }
+  },
+  {
+   "name": "bulk_stall",
+   "today": "2026-12-16",
+   "sex": "male",
+   "phase": "bulk",
+   "start": "2026-11-26",
+   "kg": ["70.0", "70.0", "70.0", "70.0", "70.0", "70.0", "70.0", "70.1", "70.1", "70.1", "70.1", "70.1", "70.1", "70.1", "70.2", "70.2", "70.2", "70.2", "70.2", "70.2", "70.2"],
+   "expect": {
+    "verdict": "real_change",
+    "rule": "bulk_stall",
+    "direction": "flat"
+   }
+  },
+  {
+   "name": "bulk_exactly_the_margin_is_flat",
+   "today": "2026-12-16",
+   "sex": "male",
+   "phase": "bulk",
+   "start": "2026-11-26",
+   "kg": ["70.0", "70.0", "70.0", "70.0", "70.0", "70.0", "70.0", "70.29", "70.29", "70.29", "70.29", "70.29", "70.29", "70.29", "70.58", "70.58", "70.58", "70.58", "70.58", "70.58", "70.58"],
+   "expect": {
+    "verdict": "real_change",
+    "rule": "bulk_stall",
+    "direction": "flat"
+   }
+  },
+  {
+   "name": "bulk_just_past_the_margin_moves",
+   "today": "2026-12-16",
+   "sex": "male",
+   "phase": "bulk",
+   "start": "2026-11-26",
+   "kg": ["70.0", "70.0", "70.0", "70.0", "70.0", "70.0", "70.0", "70.3", "70.3", "70.3", "70.3", "70.3", "70.3", "70.3", "70.59", "70.59", "70.59", "70.59", "70.59", "70.59", "70.59"],
+   "expect": {
+    "verdict": "moving",
+    "rule": "toward_goal"
+   }
+  },
+  {
+   "name": "female_bulk_one_flat_week",
+   "today": "2026-12-16",
+   "sex": "female",
+   "phase": "bulk",
+   "start": "2026-11-19",
+   "kg": ["60.3", "60.3", "60.3", "60.3", "60.3", "60.3", "60.3", "59.6", "59.6", "59.6", "59.6", "59.6", "59.6", "59.6", "60.2", "60.2", "60.2", "60.2", "60.2", "60.2", "60.2", "60.3", "60.3", "60.3", "60.3", "60.3", "60.3", "60.3"],
+   "expect": {
+    "verdict": "one_flat_week",
+    "rule": "wait_one_more_week"
+   }
+  },
+  {
+   "name": "female_cut_moving",
+   "today": "2026-12-16",
+   "sex": "female",
+   "phase": "cut",
+   "start": "2026-11-19",
+   "kg": ["65.0", "65.0", "65.0", "65.0", "65.0", "65.0", "65.0", "64.6", "64.6", "64.6", "64.6", "64.6", "64.6", "64.6", "64.2", "64.2", "64.2", "64.2", "64.2", "64.2", "64.2", "63.8", "63.8", "63.8", "63.8", "63.8", "63.8", "63.8"],
+   "expect": {
+    "verdict": "moving",
+    "rule": "toward_goal"
+   }
+  },
+  {
+   "name": "maintain_holding",
+   "today": "2026-12-16",
+   "sex": "male",
+   "phase": "maintain",
+   "start": "2026-11-26",
+   "kg": ["75.0", "75.0", "75.0", "75.0", "75.0", "75.0", "75.0", "75.2", "75.2", "75.2", "75.2", "75.2", "75.2", "75.2", "74.9", "74.9", "74.9", "74.9", "74.9", "74.9", "74.9"],
+   "expect": {
+    "verdict": "holding",
+    "rule": "weight_steady"
+   }
+  },
+  {
+   "name": "maintain_moved_up",
+   "today": "2026-12-16",
+   "sex": "male",
+   "phase": "maintain",
+   "start": "2026-11-26",
+   "kg": ["75.0", "75.0", "75.0", "75.0", "75.0", "75.0", "75.0", "75.4", "75.4", "75.4", "75.4", "75.4", "75.4", "75.4", "75.8", "75.8", "75.8", "75.8", "75.8", "75.8", "75.8"],
+   "expect": {
+    "verdict": "moved",
+    "rule": "weight_moved",
+    "direction": "up"
+   }
+  },
+  {
+   "name": "maintain_moved_down",
+   "today": "2026-12-16",
+   "sex": "female",
+   "phase": "maintain",
+   "start": "2026-11-19",
+   "kg": ["62.0", "62.0", "62.0", "62.0", "62.0", "62.0", "62.0", "61.8", "61.8", "61.8", "61.8", "61.8", "61.8", "61.8", "61.5", "61.5", "61.5", "61.5", "61.5", "61.5", "61.5", "61.3", "61.3", "61.3", "61.3", "61.3", "61.3", "61.3"],
+   "expect": {
+    "verdict": "moved",
+    "rule": "weight_moved",
+    "direction": "down"
+   }
+  },
+  {
+   "name": "maintain_too_early",
+   "today": "2026-12-16",
+   "sex": "male",
+   "phase": "maintain",
+   "start": "2026-12-12",
+   "kg": ["75.0", "75.0", "75.0", "75.0", "75.0"],
+   "expect": {
+    "verdict": "not_yet",
+    "rule": "data_insufficient"
+   }
+  },
+  {
+   "name": "the_page_example",
+   "today": "2026-12-16",
+   "sex": "male",
+   "phase": "cut",
+   "start": "2026-11-26",
+   "kg": ["82.3", "81.8", "82.1", "81.6", "81.9", "82.0", "81.6", "81.7", "81.3", "81.6", "81.4", "81.2", "81.7", "81.6", "81.5", "81.2", "81.7", "81.4", "81.3", "81.6", "81.45"],
+   "note": "The example the page fills in (data/copy/web/water-or-stall.json example.kg): it must show what the page says it shows.",
+   "expect": {
+    "verdict": "one_flat_week",
+    "rule": "wait_one_more_week"
+   }
+  }
+ ],
+ "noiseMargins": {
+  "0,0": 1.16,
+  "0,1": 1.16,
+  "0,2": 1.0,
+  "0,3": 0.95,
+  "0,4": 0.92,
+  "1,0": 1.16,
+  "1,1": 1.16,
+  "1,2": 1.0,
+  "1,3": 0.95,
+  "1,4": 0.92,
+  "2,0": 1.0,
+  "2,1": 1.0,
+  "2,2": 0.82,
+  "2,3": 0.75,
+  "2,4": 0.71,
+  "3,0": 0.95,
+  "3,1": 0.95,
+  "3,2": 0.75,
+  "3,3": 0.67,
+  "3,4": 0.63,
+  "4,0": 0.92,
+  "4,1": 0.92,
+  "4,2": 0.71,
+  "4,3": 0.63,
+  "4,4": 0.58
+ }
+}

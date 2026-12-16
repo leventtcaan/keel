@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<!-- Built by tools/water_or_stall/build.py from data/copy and data/parameters; do not edit by hand. -->
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Su mu, durgunluk mu? Ücretsiz tartı okuyucu</title>
+  <meta name="description" content="Sabah tartılarını gir, sabit ya da yükselen tartının su mu yoksa gerçek bir durgunluk mu olduğunu Next Call uygulamasının her hafta kullandığı kurallarla gör. Hiçbir şey tarayıcından çıkmaz.">
+  <link rel="canonical" href="https://leventtcaan.github.io/keel/tr/su-mu-durgunluk-mu/">
+  <link rel="alternate" hreflang="tr" href="https://leventtcaan.github.io/keel/tr/su-mu-durgunluk-mu/">
+  <link rel="alternate" hreflang="en" href="https://leventtcaan.github.io/keel/water-or-stall/">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17191B" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="../../assets/water-or-stall/style.css">
+</head>
+<body>
+<main class="wos">
+  <nav class="wos-top"><a href="../../water-or-stall/" hreflang="en" lang="en">English</a></nav>
+  <h1>Su mu, durgunluk mu?</h1>
+  <p class="wos-lede">Son sabah tartılarını gir. Bu sayfa onları Next Call&#x27;un haftalık kararında kullandığı kurallarla okur ve tartının hâlâ gürültü mü yoksa gerçek bir şey mi olduğunu söyler.</p>
+  <p class="wos-quiet">Her şey bu tarayıcıda kalır. Hiçbir şey gönderilmez, kaydedilmez, sayılmaz.</p>
+
+  <form id="wos-form" class="wos-form" novalidate>
+    <fieldset>
+      <legend>Neye çalışıyorsun?</legend>
+      <div class="wos-choices">
+          <label class="wos-choice"><input type="radio" name="phase" value="cut" checked><span>Kilo vermeye</span></label>
+          <label class="wos-choice"><input type="radio" name="phase" value="maintain"><span>Kilomu korumaya</span></label>
+          <label class="wos-choice"><input type="radio" name="phase" value="bulk"><span>Kilo almaya</span></label>
+      </div>
+    </fieldset>
+    <fieldset aria-describedby="wos-sex-hint">
+      <legend>Cinsiyet</legend>
+      <p class="wos-hint" id="wos-sex-hint">Kuralların okuduğu pencerenin uzunluğunu belirler: 21 gün, kadınlarda 28 gün; böylece döngünün su oynaması birbirini götürür.</p>
+      <div class="wos-choices">
+          <label class="wos-choice"><input type="radio" name="sex" value="male" checked><span>Erkek</span></label>
+          <label class="wos-choice"><input type="radio" name="sex" value="female"><span>Kadın</span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Birim</legend>
+      <div class="wos-choices">
+          <label class="wos-choice"><input type="radio" name="unit" value="kg" checked><span>kg</span></label>
+          <label class="wos-choice"><input type="radio" name="unit" value="lb"><span>lb</span></label>
+      </div>
+    </fieldset>
+    <div class="wos-field">
+      <label class="wos-label" for="wos-first-day">İlk sabah</label>
+      <p class="wos-hint" id="wos-first-day-hint">Listedeki ilk kilonun tarihi.</p>
+      <input type="date" id="wos-first-day" name="firstDay" aria-describedby="wos-first-day-hint">
+    </div>
+    <div class="wos-field">
+      <label class="wos-label" for="wos-weights">Sabah tartıları, her güne bir satır</label>
+      <p class="wos-hint" id="wos-weights-hint">İlk sabahla başla. Tartılmadığın sabah için satırı boş bırak. Bir satır kendi tarihiyle de başlayabilir, örneğin 01.12.2026 82,4.</p>
+      <textarea id="wos-weights" name="weights" rows="10" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="wos-weights-hint"></textarea>
+    </div>
+    <div class="wos-field">
+      <label class="wos-label" for="wos-plan-start">Şimdiki planım şu gün başladı (isteğe bağlı)</label>
+      <p class="wos-hint" id="wos-plan-start-hint">Şimdiki kalori hedefinin başladığı gün. Boş bırakılırsa ilk sabahındır.</p>
+      <input type="date" id="wos-plan-start" name="planStart" aria-describedby="wos-plan-start-hint">
+    </div>
+    <div class="wos-actions">
+      <button type="submit" class="wos-primary">Tartılarımı oku</button>
+      <button type="button" class="wos-secondary" id="wos-example">Örnek doldur</button>
+      <button type="button" class="wos-text" id="wos-clear">Temizle</button>
+    </div>
+  </form>
+
+  <div id="wos-errors" class="wos-errors" role="alert" tabindex="-1" hidden></div>
+  <section id="wos-result" class="wos-result" aria-live="polite" hidden></section>
+
+  <p class="wos-scope">Bu sayfa yalnız tartıyı okur. Uygulamada önce bir güvenlik kontrolü yapılır, ne kadar hızlı kilo verdiğin de buna dahil; haftalık karar planın ne kadarının yapıldığını ve antrenmanın nasıl gittiğini de tartar.</p>
+  <p class="wos-app">Next Call bu kararı her hafta senin kayıtlarından senin için verir ve onu neyin değiştireceğini söyler. İlk haftalık kararın ücretsiz. <a href="https://apps.apple.com/app/id6819852276">App Store&#x27;da Next Call</a></p>
+
+  <section class="wos-explanation" aria-labelledby="wos-how">
+    <h2 id="wos-how">Kural nasıl çalışır</h2>
+    <p>Sayfa, Next Call uygulamasının haftalık kararındaki kuralları adım adım, aynı sayılarla izler.</p>
+    <ol class="wos-steps">
+        <li><h3>Tek sabahlar değil, haftalık ortalamalar.</h3><p>Vücut ağırlığı bir sabahtan diğerine su, tuz ve bağırsaktaki yiyecekle oynar. Bir çalışmada günden güne değişimin standart sapması vücut ağırlığının %0,53&#x27;üydü, 80 kg&#x27;da yaklaşık 0,4 kg. Haftada yarım kiloluk gerçek bir kayıp günde yaklaşık 0,07 kg&#x27;dır, bundan çok daha küçük. Bu yüzden kural ilk haftanın ortalamasını son haftanınkiyle karşılaştırır.</p></li>
+        <li><h3>Erken bir şey okunmaz.</h3><p>Tartıların ilk 14 gününde yargıya varılmaz; bir plan ancak tam penceresinden sonra değerlendirilir.</p></li>
+        <li><h3>Pencere 21 gün, kadınlarda 28.</h3><p>28 günlük pencere, döngü hiç sorulmadan adet döngüsünün su oynamasını sıfırlar: bütün bir döngünün ortalaması döngünün her evresini bir kez içerir.</p></li>
+        <li><h3>Her haftada sabah gerekir.</h3><p>Pencerenin her haftasında en az 1 tartı gerekir. İlk ve son haftada 4 ya da daha fazla tartıyla gürültü payı 0,58 kg&#x27;dır. Daha azında pay büyür ve pencere, haftada 0,34 kg&#x27;lık bir değişim görünebilene kadar, en çok 6 haftaya uzar.</p></li>
+        <li><h3>Gürültü payı.</h3><p>0,58 kg = 1,96 × 0,42 kg × √(2/4): dörder tartılı iki haftalık ortalama arasındaki farkın %95 hata payı. Hedefe doğru bundan küçük bir değişim sabit sayılır.</p></li>
+        <li><h3>Tek durağan hafta çoğunlukla sudur.</h3><p>Kilo verirken, yalnız 1 haftadır aynı kalan ya da bir önceki hafta hâlâ düşen kiloya bir hafta daha verilir: sonraki hafta çoğu zaman iki haftalık kaybı birden gösterir. Kilo alırken kural 2 hafta artış olmamasını bekler.</p></li>
+        <li><h3>Değilse gerçektir.</h3><p>Hedefe doğru payı aşacak kadar hareket etmeyen bir pencere gerçek bir durgunluktur. Payı aşan ters yönde bir hareket asla duraklama sayılmaz. Kilo verirken planın değişmesi için son iki haftanın her birinde 4 tartı da gerekir; daha azında cevap tartılmaya devam etmektir.</p></li>
+        <li><h3>Kiloyu korumak.</h3><p>Uygulamanın haftalık kararı kilo vermek ya da almak içindir. Korumak için sayfa, uygulamanın sabit kilo için kullandığı okumayı gösterir: ilk ve son haftalık ortalamalar iki yönde de birbirinden en çok 0,58 kg uzakta.</p></li>
+    </ol>
+    <h2>Sorular</h2>
+    <dl class="wos-questions">
+        <dt>Kilom bir haftadır kıpırdamadı. Bu plato mu?</dt><dd>Çoğunlukla hayır. Tek durağan hafta büyük ölçüde sudur ve değişim çoğu zaman sonraki hafta bir anda görünür. Kural, ancak bütün pencere gürültü payını aşacak kadar hareket etmediğinde durgunluk der.</dd>
+        <dt>Haftada kaç tartı gerekir?</dt><dd>Pencerenin her haftasında en az 1, tam okuma için 4 ya da daha fazla. Daha az tartı pencereyi uzatır.</dd>
+        <dt>Sayfa neden cinsiyetimi soruyor?</dt><dd>Yalnız pencereyi belirlemek için: 21 gün, kadınlarda 28 gün. Girdiğin hiçbir şey bu tarayıcıdan çıkmaz.</dd>
+        <dt>Kararı kim veriyor?</dt><dd>Koçluk deneyiminden ve yayımlanmış araştırmadan alınmış sabit kurallar, uygulamanın çalıştırdığı kuralların aynısı. Cevabı hiçbir dil modeli vermez ya da değiştirmez.</dd>
+    </dl>
+    <h2>Kaynaklar</h2>
+    <ul>
+        <li>koçluk deneyimi: haftalık koçluk karar ağacı (03 2.4)</li>
+        <li>koçluk deneyimi: kilo vermede koçluk kuralları (G2 K-64)</li>
+        <li>koçluk deneyimi: kilo almada koçluk kuralları (G3 K-10)</li>
+        <li>yayımlanmış araştırma: vücut ağırlığını ölçmek (H1 3.4)</li>
+        <li>yayımlanmış araştırma: araştırmadaki boşluklar (H3 B3)</li>
+        <li>yayımlanmış araştırma: kadın ve erkek arasındaki farklar (J1 D1)</li>
+      <li>Günden güne vücut ağırlığı: Schneditz ve arkadaşları, &quot;Day-to-day variability in euvolemic body mass&quot;, 2023, doi:10.1080/0886022X.2023.2273421.</li>
+    </ul>
+    <p>Yukarıdaki sayılar, veri olarak: <a href="../../assets/water-or-stall/rules.json">rules.json</a></p>
+  </section>
+
+  <footer class="wos-footer">
+    <ul>
+      <li><a href="../../privacy/">Gizlilik Politikası</a></li>
+      <li><a href="../../terms/">Kullanım Koşulları</a></li>
+      <li><a href="../../health/">Sağlık Bildirimi</a></li>
+    </ul>
+    <p>Yetişkinler için genel bir sağlıklı yaşam aracıdır, tıbbi tavsiye değildir.</p>
+  </footer>
+</main>
+<script id="wos-data" type="application/json">{"example": {"kg": ["82.3", "81.8", "82.1", "81.6", "81.9", "82.0", "81.6", "81.7", "81.3", "81.6", "81.4", "81.2", "81.7", "81.6", "81.5", "81.2", "81.7", "81.4", "81.3", "81.6", "81.45"], "phase": "cut", "sex": "male"}, "lang": "tr", "rules": {"_about": "Built by tools/water_or_stall/build.py from data/parameters; do not edit. The numbers the water-or-stall page reads, each with the kind of source it rests on (tag) and the research document's code and anchor (doc, anchor).", "page": {"free_full_calls": 1, "store_url": "https://apps.apple.com/app/id6819852276", "stored_kg_decimals": 2}, "parameters": {"bulk_stall_weeks": {"anchor": "K-10", "doc": "G3", "tag": "tecrube", "unit": "weeks", "value": 2}, "decision_window_days": {"anchor": "D1", "doc": "J1", "female": 28, "male": 21, "tag": "literatur", "unit": "days"}, "decision_window_max_weeks": {"anchor": "3.4", "doc": "H1", "tag": "urun", "unit": "weeks", "value": 6}, "detectable_rate_kg_per_week": {"anchor": "3.4", "doc": "H1", "tag": "urun", "unit": "kg_per_week", "value": 0.34}, "flat_margin_kg": {"anchor": "3.4", "doc": "H1", "tag": "literatur", "unit": "kg", "value": 0.58}, "flat_wait_weeks": {"anchor": "K-64", "doc": "G2", "tag": "tecrube", "unit": "weeks", "value": 1}, "min_weighins_floor_per_week": {"anchor": "3.4", "doc": "H1", "tag": "urun", "unit": "weighins_per_week", "value": 1}, "min_weighins_per_week": {"anchor": "3.4", "doc": "H1", "tag": "literatur", "unit": "weighins_per_week", "value": 4}, "no_interpretation_days": {"anchor": "3.4", "doc": "H1", "tag": "literatur", "unit": "days", "value": 14}}, "rules": {"bulk_stall": {"params": ["flat_margin_kg", "decision_window_days", "bulk_stall_weeks"], "sources": {"bulk": [{"anchor": "2.4", "doc": "03", "tag": "tecrube"}, {"anchor": "K-10", "doc": "G3", "tag": "tecrube"}]}}, "data_insufficient": {"params": ["no_interpretation_days", "min_weighins_floor_per_week", "min_weighins_per_week", "detectable_rate_kg_per_week", "decision_window_max_weeks"], "sources": {"any": [{"anchor": "3.4", "doc": "H1", "tag": "literatur"}]}}, "stall_window": {"params": ["flat_margin_kg", "decision_window_days", "flat_wait_weeks"], "sources": {"cut": [{"anchor": "2.4", "doc": "03", "tag": "tecrube"}, {"anchor": "B3", "doc": "H3", "tag": "literatur"}]}}, "toward_goal": {"params": ["flat_margin_kg", "decision_window_days"], "sources": {"any": [{"anchor": "2.4", "doc": "03", "tag": "tecrube"}]}}, "wait_one_more_week": {"params": ["flat_margin_kg", "flat_wait_weeks", "bulk_stall_weeks"], "sources": {"bulk": [{"anchor": "K-10", "doc": "G3", "tag": "tecrube"}], "cut": [{"anchor": "K-64", "doc": "G2", "tag": "tecrube"}]}}, "weight_moved": {"params": ["flat_margin_kg", "decision_window_days"], "sources": {"maintain": [{"anchor": "3.4", "doc": "H1", "tag": "literatur"}]}}, "weight_steady": {"params": ["flat_margin_kg", "decision_window_days"], "sources": {"maintain": [{"anchor": "3.4", "doc": "H1", "tag": "literatur"}]}}, "window_not_full": {"params": ["decision_window_days"], "sources": {"any": [{"anchor": "D1", "doc": "J1", "tag": "literatur"}]}}}}, "strings": {"app": {"moving.toward_goal": {"body": "Kilon doğru yönde gidiyor ve bir şeyin yardıma ihtiyacı olduğunu gösteren bir işaret yok. İşleyen bir planı değiştirmek yalnızca gürültü ekler.", "title": "Tam olarak böyle devam et."}, "not_yet.data_insufficient": {"body": "Tek bir sabah çoğunlukla sudur. Birkaç düzenli sabah trendi gösterir, karar da trende göre verilir.", "title": "Henüz değil. Önce daha çok tartı."}, "not_yet.window_not_full": {"body": "Planladığın gibi devam et. Erken değerlendirmek, su ve günlük oynamaları ilerleme ya da durgunluk diye okumak olurdu.", "title": "Henüz değil. Planın tam penceresi gerekiyor."}, "one_flat_week.wait_one_more_week": {"body": "Kilon yeni duraklamaya başladı. Tek bir durağan hafta çoğunlukla sudur, değişim de çoğu zaman bir anda görünür. Şimdilik hiçbir şey değişmiyor.", "title": "Bir hafta daha sabit kal."}, "rule.bulk_stall": "Bulk'ta kilo tüm pencere boyunca hedefine doğru ilerlemediyse yemek artar.", "rule.data_insufficient": "Birkaç düzenli tartı trendi gösterir; tek bir sabah çoğunlukla sudur.", "rule.stall_window": "Definasyonda kilo tüm pencere boyunca hedefine doğru ilerlemediyse plan değişir.", "rule.toward_goal": "Kilon hedefine doğru gidiyor, bu yüzden hiçbir şey değişmez.", "rule.wait_one_more_week": "Tek bir durağan hafta çoğunlukla sudur; gerçek değişim genelde sonraki hafta görünür.", "rule.window_not_full": "Planın tam penceresi boyunca değerlendirilir, öncesinde değil."}, "docs": {"03": "haftalık koçluk karar ağacı", "G2": "kilo vermede koçluk kuralları", "G3": "kilo almada koçluk kuralları", "H1": "vücut ağırlığını ölçmek", "H3": "araştırmadaki boşluklar", "J1": "kadın ve erkek arasındaki farklar"}, "errors": {"firstDay": "İlk sabahının tarihini seç.", "future": "{line}. satır {date} tarihinde, bugünden sonra.", "heading": "Önce düzeltilecek bir şey var", "line": "{line}. satırda bir kilo ya da bir tarih ve kilo olmalı.", "none": "En az bir sabahın kilosunu ekle.", "order": "{line}. satır {date} tarihinde, üstündeki satırdan önce.", "planStart": "Planın başlangıcı bugün ya da daha önce bir tarih olmalı.", "weight": "{line}. satır: kilo 0'ın üstünde olmalı."}, "form": {"clear": "Temizle", "example": "Örnek doldur", "firstDay": "İlk sabah", "firstDayHint": "Listedeki ilk kilonun tarihi.", "phase": "Neye çalışıyorsun?", "phases": {"bulk": "Kilo almaya", "cut": "Kilo vermeye", "maintain": "Kilomu korumaya"}, "planStart": "Şimdiki planım şu gün başladı (isteğe bağlı)", "planStartHint": "Şimdiki kalori hedefinin başladığı gün. Boş bırakılırsa ilk sabahındır.", "sex": "Cinsiyet", "sexHint": "Kuralların okuduğu pencerenin uzunluğunu belirler: {male} gün, kadınlarda {female} gün; böylece döngünün su oynaması birbirini götürür.", "sexes": {"female": "Kadın", "male": "Erkek"}, "submit": "Tartılarımı oku", "unit": "Birim", "units": {"kg": "kg", "lb": "lb"}, "weights": "Sabah tartıları, her güne bir satır", "weightsHint": "İlk sabahla başla. Tartılmadığın sabah için satırı boş bırak. Bir satır kendi tarihiyle de başlayabilir, örneğin 01.12.2026 82,4."}, "result": {"average": "Ortalama", "change": "İlk haftadan son haftaya: {change}.", "chartLabel": "Haftalık ortalamalar, en eskiden başlayarak, ilk haftanın çevresinde gürültü bandıyla.", "heading": "Okuma", "holding": {"body": "Haftalık ortalamalar gürültü payının içinde kalıyor. Bir sabahtan diğerine gördüğün şey sudur.", "title": "Kilon sabit duruyor."}, "lookAgain": "O güne kadar her sabah tartılırsan {date} günü yeniden bak.", "margin": "Bu haftaların gürültü payı: {margin}.", "moved": {"down": {"body": "Haftalık ortalamalar gürültü payından fazla düştü. Bu su değil, gerçek bir değişim.", "title": "Kilon gerçekten azaldı."}, "up": {"body": "Haftalık ortalamalar gürültü payından fazla yükseldi. Bu su değil, gerçek bir değişim.", "title": "Kilon gerçekten arttı."}}, "real_change": {"away": {"body": "Kilon hedefinden günlük gürültüden fazla uzaklaştı. Uygulamada planın değiştiği hafta budur; önce planın ne kadarının yapıldığına ve antrenmanın nasıl gittiğine bakılır.", "title": "Bu su değil, gerçek bir değişim gibi görünüyor."}, "flat": {"body": "Bütün pencere boyunca kilon hedefine doğru günlük gürültüden fazla hareket etmedi. Uygulamada planın değiştiği hafta budur; önce planın ne kadarının yapıldığına ve antrenmanın nasıl gittiğine bakılır.", "title": "Bu su değil, gerçek bir durgunluk gibi görünüyor."}}, "rule": "Kural", "ruleMoved": "Gürültü payından fazla farklı haftalık ortalamalar gerçek bir değişimdir.", "ruleSteady": "Gürültü payından fazla farklı olmayan haftalık ortalamalar aynı kilodur.", "sources": "Nereden geliyor", "weekEnding": "Haftanın son günü", "weeks": "Haftaların", "weighIns": "Sabah", "window": "Okunan pencere: {days} gün."}, "tags": {"literatur": "yayımlanmış araştırma", "tecrube": "koçluk deneyimi", "urun": "ürün seçimi"}}}</script>
+<script src="../../assets/water-or-stall/engine.js"></script>
+<script src="../../assets/water-or-stall/page.js"></script>
+</body>
+</html>
