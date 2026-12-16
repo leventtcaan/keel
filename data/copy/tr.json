@@ -6,9 +6,9 @@
     "title": "Karar nasıl verilir",
     "pick": "Bir hafta seç",
     "case": {
-      "flatWeek": "Dört hafta kayıp, sonra bir düz hafta",
-      "planHalf": "Kilo düz, planın yarısından azı yapıldı",
-      "twoFlat": "Plana uyuldu, iki düz hafta"
+      "flatWeek": "Dört hafta kayıp, sonra bir durağan hafta",
+      "planHalf": "Kilo durağan, planın yarısından azı yapıldı",
+      "twoFlat": "Plana uyuldu, iki durağan hafta"
     },
     "weeks": "Haftalık ortalama",
     "week": "{n}. hafta",
