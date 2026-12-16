@@ -41,7 +41,8 @@ class RateLimitConfigTests {
             Binder binder = Binder.get(context.getEnvironment());
             Map<String, Object> groups = binder.bind("keel.rate-limit.groups", Bindable.mapOf(String.class, Object.class)).get();
 
-            assertThat(groups.keySet()).containsExactlyInAnyOrder("sign-in", "apple-revocation", "coach", "meal-photo", "telemetry", "feedback");
+            assertThat(groups.keySet()).containsExactlyInAnyOrder("sign-in", "apple-revocation", "coach", "meal-photo", "telemetry", "feedback",
+                    "anonymous-telemetry");
             int accounts = binder.bind("keel.rate-limit.max-account-keys", Integer.class).get();
             int addresses = binder.bind("keel.rate-limit.max-address-keys", Integer.class).get();
             // Addresses are what anyone can fill: their table is the small one, apart from the accounts' (ADR-082).

@@ -18,7 +18,9 @@ public enum RateLimitGroup {
     /** POST /v1/telemetry/events and /errors (ADR-230): a phone's queued batches; a loop, not a person, runs past it. */
     TELEMETRY(Scope.ACCOUNT),
     /** POST /v1/feedback (ADR-230): a person writes a few, a script many. */
-    FEEDBACK(Scope.ACCOUNT);
+    FEEDBACK(Scope.ACCOUNT),
+    /** POST /v1/auth/steps (ADR-280 #3): the steps before sign-in, so the address, like sign-in. */
+    ANONYMOUS_TELEMETRY(Scope.ADDRESS);
 
     /** Who a count belongs to. */
     public enum Scope {

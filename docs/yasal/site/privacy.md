@@ -141,6 +141,14 @@ the import can carry body weight; imported sessions then stay in the training lo
   answer if you tap one under "Did this call help?". Each count carries only its name, a choice from a fixed list, a yes or
   no, a duration, and the app and iOS version. It never carries a weight, a calorie, a food, an exercise, what you searched
   for or anything you typed. Counts are kept with your account for 90 days and deleted with it.
+- **How you heard about us, and the steps before sign-in** (from app version 1.0.3). While your plan is being prepared the
+  app may ask how you heard about it, with fixed choices (TikTok, Instagram, YouTube, Reddit, X, App Store search,
+  a friend, other); answering is up to you, and the choice is counted as above, with your account, for 90 days. The app also
+  counts when you hand a share card to the share sheet (which card, not where it went) and when you send the recap after
+  days away (never your answers). Before you sign in there is no account: the welcome screen seen, the first tap on Sign in
+  with Apple and each sign-in's result are only added to a daily total for all users, with the app version. No account, no
+  device identifier, no IP address and no time of yours is kept with them, so a total can't be tied to anyone; totals are
+  deleted after 90 days.
 - **Errors the app catches** (from app version 1.0.2). When something in the app goes wrong, the app sends the error's type, its message and a few
   lines of where in the app's code it happened, the screen it was on, whether the app had to stop, and the app and iOS
   version. Before it is sent, and again on our server, numbers, anything in quotes and any e-mail or web address are

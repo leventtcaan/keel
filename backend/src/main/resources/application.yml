@@ -112,6 +112,10 @@ keel:
       feedback:
         burst: 5
         refill-every: 2m
+      # The steps before sign-in (ADR-280 #3): at most three a phone, so the sign-in's numbers fit a carrier's shared address.
+      anonymous-telemetry:
+        burst: 60
+        refill-every: 2s
   # Who can hold an account (K-225, ADR-027 #13): adults only, one age everywhere so a launch has no country table.
   profile:
     adult-age: 18
@@ -299,6 +303,9 @@ keel:
     latest-event: 1d
     max-events: 100
     max-errors: 20
+    # The counters before sign-in are open to anyone (ADR-280 #3): a day keeps this many app versions apart (a release or two,
+    # TestFlight builds), and any further version is counted as "other". A day then holds at most ~3 names x 7 outcomes x this.
+    anonymous-versions-per-day: 20
     cleanup: "0 20 3 * * *"
     cleanup-zone: UTC
   subscription:

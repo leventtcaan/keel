@@ -26,7 +26,8 @@ class TelemetryContractTests {
         Map<String, Object> event = (Map<String, Object>) schemas.get("ProductEvent");
         Map<String, Map<String, Object>> fields = (Map<String, Map<String, Object>>) event.get("properties");
 
-        assertThat(fields.keySet()).containsExactlyInAnyOrder("name", "at", "step", "source", "outcome", "durationMs", "answer", "changed", "plan");
+        assertThat(fields.keySet()).containsExactlyInAnyOrder("name", "at", "step", "source", "outcome", "durationMs", "answer", "changed", "plan",
+                "channel", "kind");
         fields.forEach((field, schema) -> {
             if (schema.containsKey("$ref")) {
                 String target = ((String) schema.get("$ref")).substring("#/components/schemas/".length());
@@ -39,6 +40,19 @@ class TelemetryContractTests {
                 assertThat(schema.get("type")).as(field).isEqualTo("boolean");
             }
         });
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void aCountBeforeSignInCarriesANameAnOutcomeAndTheAppVersionAndNothingThatCouldBeAPerson() throws IOException {
+        // ADR-280 #3: no time, no account, no device, no iOS version; the server keeps a counter, not a row.
+        Map<String, Object> schemas = schemas();
+        Map<String, Object> event = (Map<String, Object>) ((Map<String, Object>) schemas.get("AnonymousEvent")).get("properties");
+        Map<String, Object> batch = (Map<String, Object>) ((Map<String, Object>) schemas.get("AnonymousEventBatch")).get("properties");
+
+        assertThat(event.keySet()).containsExactlyInAnyOrder("name", "outcome");
+        assertThat(batch.keySet()).containsExactlyInAnyOrder("appVersion", "events");
+        assertThat((Map<String, Object>) batch.get("events")).containsEntry("maxItems", 3);
     }
 
     @Test

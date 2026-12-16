@@ -30,7 +30,7 @@ oturum açılmazsa telefonda kalır, `telemetry/telemetry.ts:5,117`); paylaşım
      nereye gittiği ve gerçekten gönderilip gönderilmediği bilinmez, sorulmaz.
    - `RECAP_ANSWERED`: "arada nasıl geçti" özeti gönderildi (ADR-278). Cevaplar taşınmaz (yön ve sayılar sağlık verisidir, V3).
    - `SOURCE_ANSWERED` (`channel`): #1.
-3. **Oturum öncesi huni: anonim günlük sayım, kimliksiz.** Yeni açık uç `POST /v1/telemetry/anonymous` (oturum istemez). Telefon yalnız üç
+3. **Oturum öncesi huni: anonim günlük sayım, kimliksiz.** Yeni açık uç `POST /v1/auth/steps` (oturum istemez; `/v1/auth/` altında, çünkü açık uç kuralı ve güvenlik zinciri yalnız orayı açık sayar, ikisi de değişmez). Telefon yalnız üç
    kilometre taşı gönderir (`AnonymousEventName`): `WELCOME_VIEWED` (karşılama ekranı, kurulum başına bir kez), `SIGN_IN_STARTED` (Apple
    düğmesine ilk dokunuş, kurulum başına bir kez), `SIGN_IN_FINISHED` (`outcome`: SUCCESS, CANCELLED, FAILED, OFFLINE, RATE_LIMITED; her
    deneme). Sunucu satır tutmaz, **sayaç** tutar: `telemetry.anonymous_count (day, app_version, name, outcome, count)`; gün sunucunun UTC
@@ -44,7 +44,7 @@ oturum açılmazsa telefonda kalır, `telemetry/telemetry.ts:5,117`); paylaşım
      girmeden önce sayılırsa, anahtar o sırada zaten varsayılana dönmüştür (`forget`). Hukuki dayanak meşru menfaat; kişisel veri yoktur
      (sayaç) `[doğrulanmadı: ePrivacy 5(3) ve telefondaki bayrak — ADR-230 #7'nin CNIL kitle ölçümü ölçütü; hukukçu görüşü değildir]`.
    - **Kötüye kullanım:** bir betik sayıları şişirebilir; adres başına hız sınırı (`ANONYMOUS_TELEMETRY`, `ADDRESS`) ve toplu gönderim en çok 3
-     olay. Sayılar karar verdirmez, eğilim okutur; şişirme raporu bozar ama kimseye zarar vermez.
+     olay; bir gün en çok `anonymous-versions-per-day` (20) sürümü ayrı tutar, ötesi "other" sayılır (açık uç tabloyu sınırsız büyütemez). Sayılar karar verdirmez, eğilim okutur; şişirme raporu bozar ama kimseye zarar vermez.
    - Hesaba bağlı `ONBOARDING_STEP WELCOME` aynen kalır (oturum açanın ilk adımı); iki tablo ayrı okunur, toplanmaz.
 4. **Giriş hız sınırı:** `sign-in` 20 + 30 sn'de 1'den **60 + 2 sn'de 1**'e (dakikada 30 sürekli, saatte ~1.800) adres başına. Gerekçe:
    (a) CGNAT'ta bir operatör adresinin arkasında yüzlerce abone olabilir; viral bir saatte TR'de binlerce kurulum birkaç düzine adresten

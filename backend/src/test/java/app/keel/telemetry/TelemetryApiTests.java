@@ -166,6 +166,90 @@ class TelemetryApiTests {
     }
 
     @Test
+    void theSourceAnswerTheShareCardAndTheRecapAreKeptByTheirClosedFields() throws Exception {
+        // ADR-280 #1, #2: a channel and a card's kind from fixed lists; the recap's answers have no field at all.
+        AccountId account = TestSessions.newAccount();
+        String now = Instant.now().truncatedTo(ChronoUnit.SECONDS).toString();
+
+        MvcTestResult result = post(account, "/v1/telemetry/events", batch(List.of(
+                Map.of("name", "SOURCE_ANSWERED", "at", now, "channel", "TIKTOK"),
+                Map.of("name", "STICKER_SHARED", "at", now, "kind", "PR"),
+                Map.of("name", "RECAP_ANSWERED", "at", now, "eating", "LESS", "steps", 4000))));
+
+        assertThat(result).hasStatus(204);
+        List<Map<String, Object>> rows = jdbc.sql("select name, channel, kind from telemetry.product_event where account_id = :account order by id")
+                .param("account", account.value()).query().listOfRows();
+        assertThat(rows).extracting(row -> row.get("name")).containsExactly("SOURCE_ANSWERED", "STICKER_SHARED", "RECAP_ANSWERED");
+        assertThat(rows.get(0)).containsEntry("channel", "TIKTOK").containsEntry("kind", null);
+        assertThat(rows.get(1)).containsEntry("kind", "PR").containsEntry("channel", null);
+        assertThat(rows.get(2)).containsEntry("kind", null).containsEntry("channel", null);
+        assertThat(post(account, "/v1/telemetry/events", batch(List.of(Map.of("name", "SOURCE_ANSWERED", "at", now, "channel", "my cousin")))))
+                .hasStatus(400);
+    }
+
+    @Test
+    void beforeSignInAStepIsADailyCountWithNoAccountAndNoTime() {
+        // ADR-280 #3: open, and the server adds to a counter of (its own day, app version, name, outcome); nothing else is kept.
+        String day = jdbc.sql("select (now() at time zone 'UTC')::date::text").query(String.class).single();
+        int before = anonymous("SIGN_IN_FINISHED", "RATE_LIMITED", "9.9.1");
+
+        assertThat(anonymousPost(Map.of("appVersion", "9.9.1", "events", List.of(
+                Map.of("name", "WELCOME_VIEWED"),
+                Map.of("name", "SIGN_IN_FINISHED", "outcome", "RATE_LIMITED", "account", "x", "at", "2020-01-01T00:00:00Z"))))).hasStatus(204);
+        assertThat(anonymousPost(Map.of("appVersion", "9.9.1", "events", List.of(Map.of("name", "SIGN_IN_FINISHED", "outcome", "RATE_LIMITED")))))
+                .hasStatus(204);
+
+        assertThat(anonymous("SIGN_IN_FINISHED", "RATE_LIMITED", "9.9.1")).isEqualTo(before + 2);
+        assertThat(jdbc.sql("select day::text from telemetry.anonymous_count where name = 'WELCOME_VIEWED' and app_version = '9.9.1'")
+                .query(String.class).single()).isEqualTo(day);
+        // A count is never a row of a person: its table has no column that could hold one.
+        assertThat(jdbc.sql("""
+                select column_name from information_schema.columns where table_schema = 'telemetry' and table_name = 'anonymous_count'
+                order by ordinal_position""").query(String.class).list()).containsExactly("day", "app_version", "name", "outcome", "count");
+    }
+
+    @Test
+    void beforeSignInAnUnknownNameAWrongVersionOrMoreThanThreeIsRefused() {
+        assertThat(anonymousPost(Map.of("appVersion", "1.0.3", "events", List.of(Map.of("name", "APP_OPENED"))))).hasStatus(400);
+        assertThat(anonymousPost(Map.of("appVersion", "iPhone15,2", "events", List.of(Map.of("name", "WELCOME_VIEWED"))))).hasStatus(400);
+        assertThat(anonymousPost(Map.of("appVersion", "1.0.3", "events", List.of()))).hasStatus(400);
+        assertThat(anonymousPost(Map.of("appVersion", "1.0.3", "events", List.of(Map.of("name", "WELCOME_VIEWED"), Map.of("name", "WELCOME_VIEWED"),
+                Map.of("name", "WELCOME_VIEWED"), Map.of("name", "WELCOME_VIEWED"))))).hasStatus(400);
+    }
+
+    @Autowired
+    TelemetryStore store;
+
+    @Test
+    void beforeSignInADayKeepsOnlySoManyVersionsApartAndCountsAnyFurtherOneAsOther() {
+        // The route is open (ADR-280 #3): versions made up by a script cannot grow the table without bound. A day of its own.
+        java.time.LocalDate day = java.time.LocalDate.parse("2031-01-01");
+        for (int v = 0; v < 3; v++) {
+            store.count(day, "1.0." + v, EventFields.AnonymousEventName.WELCOME_VIEWED, null, 3);
+        }
+        store.count(day, "1.0.9", EventFields.AnonymousEventName.WELCOME_VIEWED, null, 3);
+        store.count(day, "1.0.8", EventFields.AnonymousEventName.WELCOME_VIEWED, null, 3);
+        store.count(day, "1.0.1", EventFields.AnonymousEventName.WELCOME_VIEWED, null, 3);
+
+        List<Map<String, Object>> rows = jdbc.sql("select app_version, count from telemetry.anonymous_count where day = :day order by app_version")
+                .param("day", day).query().listOfRows();
+        assertThat(rows).extracting(row -> row.get("app_version")).containsExactly("1.0.0", "1.0.1", "1.0.2", "other");
+        assertThat(rows.get(1)).containsEntry("count", 2);
+        assertThat(rows.get(3)).containsEntry("count", 2);
+    }
+
+    @Test
+    void beforeSignInAnOutcomeBelongsOnlyToTheSignInsEnd() {
+        int before = anonymous("SIGN_IN_STARTED", null, "9.9.2");
+
+        assertThat(anonymousPost(Map.of("appVersion", "9.9.2", "events", List.of(Map.of("name", "SIGN_IN_STARTED", "outcome", "FAILED")))))
+                .hasStatus(204);
+
+        assertThat(anonymous("SIGN_IN_STARTED", null, "9.9.2")).isEqualTo(before + 1);
+        assertThat(anonymous("SIGN_IN_STARTED", "FAILED", "9.9.2")).isZero();
+    }
+
+    @Test
     void withoutASessionNothingIsTaken() {
         MvcTestResult result = mvc.post().uri("/v1/telemetry/events").contentType(MediaType.APPLICATION_JSON)
                 .content(JSON.writeValueAsString(batch(List.of(Map.of("name", "APP_OPENED", "at", Instant.now().toString()))))).exchange();
@@ -182,13 +266,17 @@ class TelemetryApiTests {
                 Map.of("at", now.toString(), "fatal", false, "name", "Error", "message", "x", "frames", List.of()))));
         post(account, "/v1/feedback", Map.of("appVersion", "1.0.2", "osVersion", "26.1", "deviceModel", "iPhone 16 Pro", "text", "Hello"));
 
+        anonymousPost(Map.of("appVersion", "9.9.3", "events", List.of(Map.of("name", "WELCOME_VIEWED"))));
+
         cleanup.cleanUp(now.plus(89, ChronoUnit.DAYS));
+        assertThat(anonymous("WELCOME_VIEWED", null, "9.9.3")).isEqualTo(1);
         assertThat(count("telemetry.product_event", account)).isEqualTo(1);
         assertThat(count("telemetry.client_error", account)).isEqualTo(1);
 
         cleanup.cleanUp(now.plus(91, ChronoUnit.DAYS));
         assertThat(count("telemetry.product_event", account)).isZero();
         assertThat(count("telemetry.client_error", account)).isZero();
+        assertThat(anonymous("WELCOME_VIEWED", null, "9.9.3")).isZero();
         assertThat(count("telemetry.feedback", account)).isEqualTo(1);
 
         cleanup.cleanUp(now.plus(366, ChronoUnit.DAYS));
@@ -201,6 +289,18 @@ class TelemetryApiTests {
 
     private int count(String table, AccountId account) {
         return jdbc.sql("select count(*) from " + table + " where account_id = :account").param("account", account.value()).query(Integer.class).single();
+    }
+
+    /** The counters of this name, outcome and version (zero when there is none). */
+    private int anonymous(String name, String outcome, String appVersion) {
+        return jdbc.sql("""
+                select coalesce(sum(count), 0)::int from telemetry.anonymous_count
+                where name = :name and outcome is not distinct from cast(:outcome as text) and app_version = :appVersion""")
+                .param("name", name).param("outcome", outcome).param("appVersion", appVersion).query(Integer.class).single();
+    }
+
+    private MvcTestResult anonymousPost(Map<String, ?> body) {
+        return mvc.post().uri("/v1/auth/steps").contentType(MediaType.APPLICATION_JSON).content(JSON.writeValueAsString(body)).exchange();
     }
 
     private MvcTestResult post(AccountId account, String uri, Map<String, ?> body) {

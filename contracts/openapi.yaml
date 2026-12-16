@@ -2632,6 +2632,33 @@ paths:
         default:
           $ref: "#/components/responses/Error"
 
+  /v1/auth/steps:
+    post:
+      tags: [telemetry]
+      operationId: sendAnonymousCounts
+      summary: The steps before sign-in, counted with no account (ADR-280 #3)
+      description: |
+        Before sign-in there is no account, so the three steps there are counted as daily totals and nothing else:
+        WELCOME_VIEWED and SIGN_IN_STARTED once per install, SIGN_IN_FINISHED each attempt with its outcome. The server
+        adds each to a counter of (its own UTC day, the app version, the name, the outcome); no account, no device
+        identifier, no address and no time of the phone's is kept, so a count can never be tied to a person. Open (no
+        session), limited per address. More than 3 events is VALIDATION_FAILED. The app sends only while Share usage and
+        error reports is on (the default). Under /v1/auth/ because, like sign-in, it is called before there is a session.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnonymousEventBatch"
+      responses:
+        "204":
+          description: Counted
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        default:
+          $ref: "#/components/responses/Error"
+
   /v1/telemetry/errors:
     post:
       tags: [telemetry]
@@ -3044,11 +3071,13 @@ components:
         WORKOUT_FINISHED. WEIGH_IN_LOGGED. MEAL_LOGGED (`source`). FOOD_SEARCHED (`outcome`, `durationMs`: how long the
         answer took on the phone). BARCODE_SCANNED (`outcome`). PROGRAM_DOCUMENT_READ (`outcome`). PROGRAM_IMPORTED
         (`outcome`: Strong/Hevy). WALK_MAP_OPENED. COACH_MESSAGE_SENT. CALL_VIEWED (`changed`: the call moves the plan).
-        CALL_FEEDBACK (`answer`, `changed`). FEEDBACK_SENT.
+        CALL_FEEDBACK (`answer`, `changed`). FEEDBACK_SENT. SOURCE_ANSWERED (`channel`): the answer to "How did you hear
+        about us?" (ADR-280 #1). STICKER_SHARED (`kind`): a share card handed to the system's share sheet. RECAP_ANSWERED:
+        the recap after days away was sent, never its answers (ADR-278).
       enum: [APP_OPENED, ONBOARDING_STEP, ONBOARDING_FINISHED, PAYWALL_VIEWED, PURCHASE_STARTED, PURCHASE_FINISHED,
         PURCHASE_RESTORED, WORKOUT_STARTED, WORKOUT_FINISHED, WEIGH_IN_LOGGED, MEAL_LOGGED, FOOD_SEARCHED, BARCODE_SCANNED,
         PROGRAM_DOCUMENT_READ, PROGRAM_IMPORTED, WALK_MAP_OPENED, COACH_MESSAGE_SENT, CALL_VIEWED, CALL_FEEDBACK,
-        FEEDBACK_SENT]
+        FEEDBACK_SENT, SOURCE_ANSWERED, STICKER_SHARED, RECAP_ANSWERED]
 
     OnboardingStep:
       type: string
@@ -3061,7 +3090,51 @@ components:
 
     EventOutcome:
       type: string
-      enum: [SUCCESS, EMPTY, FAILED, CANCELLED, OFFLINE]
+      description: RATE_LIMITED only for a sign-in the server answered with 429 (ADR-280 #3).
+      enum: [SUCCESS, EMPTY, FAILED, CANCELLED, OFFLINE, RATE_LIMITED]
+
+    AcquisitionChannel:
+      type: string
+      description: Where the person says they heard of the app (ADR-280 #1); a fixed list, no text.
+      enum: [TIKTOK, INSTAGRAM, YOUTUBE, REDDIT, X, APP_STORE_SEARCH, FRIEND, OTHER]
+
+    ShareKind:
+      type: string
+      description: Which share card was handed to the share sheet (ADR-280 #2).
+      enum: [WORKOUT, PR, STREAK, PROGRESS]
+
+    AnonymousEventName:
+      type: string
+      description: |
+        The steps before sign-in (ADR-280 #3). WELCOME_VIEWED: the welcome screen, once per install. SIGN_IN_STARTED: the
+        Apple button's first tap, once per install. SIGN_IN_FINISHED (`outcome`): each attempt's end.
+      enum: [WELCOME_VIEWED, SIGN_IN_STARTED, SIGN_IN_FINISHED]
+
+    AnonymousEvent:
+      type: object
+      description: A name and, for SIGN_IN_FINISHED, its outcome. No time, no account, no identifier.
+      required: [name]
+      properties:
+        name:
+          $ref: "#/components/schemas/AnonymousEventName"
+        outcome:
+          $ref: "#/components/schemas/EventOutcome"
+
+    AnonymousEventBatch:
+      type: object
+      required: [appVersion, events]
+      properties:
+        appVersion:
+          type: string
+          pattern: "^[0-9]{1,3}(\\.[0-9]{1,3}){1,2}$"
+          maxLength: 11
+        events:
+          type: array
+          minItems: 1
+          maxItems: 3
+          items:
+            $ref: "#/components/schemas/AnonymousEvent"
+
 
     CallFeedbackAnswer:
       type: string
@@ -3098,6 +3171,10 @@ components:
           type: boolean
         plan:
           $ref: "#/components/schemas/PlanPeriod"
+        channel:
+          $ref: "#/components/schemas/AcquisitionChannel"
+        kind:
+          $ref: "#/components/schemas/ShareKind"
 
     ClientErrorBatch:
       allOf:

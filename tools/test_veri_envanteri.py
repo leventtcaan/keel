@@ -446,7 +446,8 @@ class OperationsMatchTheServer(unittest.TestCase):
         # ADR-230: the app's own counts are the telemetry module's tables, each in the inventory and said in the policy; no other
         # table that counts people exists.
         counting = [t for t in migration_tables() if re.search(r"analytic|telemetry|metric|tracking|usage_event", t)]
-        self.assertEqual(sorted(counting), ["telemetry.client_error", "telemetry.feedback", "telemetry.product_event"])
+        # ADR-280 #3 adds the counters before sign-in: a daily total, listed and said like the others.
+        self.assertEqual(sorted(counting), ["telemetry.anonymous_count", "telemetry.client_error", "telemetry.feedback", "telemetry.product_event"])
         self.assertIn("what the app counts goes only to our own server", section)
 
 

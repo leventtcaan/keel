@@ -9378,7 +9378,7 @@ tasks:
     depends_on: []
     why: "ADR-280 #1-#3: hangi kanal, oturum öncesi kayıp, paylaşım ve özet görünmüyor"
     acceptance:
-      - "Sözleşme: AcquisitionChannel, ShareKind, EventOutcome RATE_LIMITED, ProductEvent.channel/kind, POST /v1/telemetry/anonymous (oturumsuz); mobil tipler üretildi"
+      - "Sözleşme: AcquisitionChannel, ShareKind, EventOutcome RATE_LIMITED, ProductEvent.channel/kind, POST /v1/auth/steps (oturumsuz); mobil tipler üretildi"
       - "V80: product_event.channel, kind; telemetry.anonymous_count sayaç (gün, sürüm, ad, sonuç), kimlik yok"
       - "Anonim uç adres başına sınırlı, sayaç artırır, bilinmeyen ad 400; dışa aktarım yeni alanları verir (TelemetryApiTests, CI)"
       - "veri-envanteri.json ve gizlilik politikası aynı PR'da (Levent incelemesine işaretli)"
