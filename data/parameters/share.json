@@ -31,6 +31,40 @@
       "tag": "urun",
       "source": "plan/kararlar/ADR-076-paylasim-cikartma.md#D1",
       "note": "How many lifts the Progress sticker names: the ones that gained the most kilos since their baseline."
+    },
+    {
+      "key": "call_card_keys",
+      "value": [
+        "decision.stop_load_increase.plateau",
+        "decision.deload.load_held_still_stalled",
+        "decision.deload.long_stagnation",
+        "decision.full_rest_week.plan_missed",
+        "decision.continue.first_week_on_track",
+        "decision.continue.first_week_too_much",
+        "decision.continue.toward_goal",
+        "decision.fix_adherence.adherence_low",
+        "decision.fix_adherence.adherence_partial",
+        "decision.add_training_day.first_week_add_day",
+        "decision.move_missed_sessions.first_week_move_missed",
+        "decision.fix_recovery.loads_regressed"
+      ],
+      "unit": "copy_keys",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-076-paylasim-cikartma.md#Ek 2",
+      "note": "ÖNERİ (ADR-076 Ek 2, the owner's yes pending): the weekly calls that may become a share card, by their copy key. Only training and adherence calls; never a safety call, a call that waits, a calorie, direction or body call (U4, U5, ADR-055 #104)."
+    },
+    {
+      "key": "call_card_reason_numbers",
+      "value": [
+        "done",
+        "planned",
+        "sessions",
+        "weeks"
+      ],
+      "unit": "fact_names",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-076-paylasim-cikartma.md#Ek 2",
+      "note": "The only numbers a call card's reason may carry (Reason.facts): counts of the plan and the sessions. A reason that reads a weight pace (kgPerWeek) or a calorie step (kcal) is never on a card."
     }
   ]
 }

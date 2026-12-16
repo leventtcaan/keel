@@ -2158,6 +2158,7 @@
     "kind": {
       "workout": "Antrenman",
       "pr": "PR",
+      "call": "Bu haftanın kararı",
       "streak": "Hedefte geçen haftalar",
       "progress": "Gelişim"
     },
@@ -2189,6 +2190,7 @@
       },
       "mark": "{move} · {set}",
       "find": "App Store'da",
+      "call": { "kicker": "Bu haftanın kararı" },
       "pr": {
         "kicker": "Yeni rekor",
         "best": "şimdiye kadarki en iyi set",

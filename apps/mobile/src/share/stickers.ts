@@ -1,12 +1,15 @@
 /**
  * The share stickers' words (K-975, ADR-076 #2): four stickers, each from the server's numbers as they are (the workout's
  * summary, the consistency record, the training progress). Nothing is computed beyond a difference of two kilos the
- * server states; no body weight, calorie, body fat or estimated max is ever read here (U4, V3, B10), no blame (U7), and
- * the weekly call is not a sticker (ADR-076 #1). Drawing them is Sticker.tsx; handing them on is shareImage.ts.
+ * server states; no body weight, calorie, body fat or estimated max is ever read here (U4, V3, B10), no blame (U7). The weekly
+ * call is a card only as ADR-076 Ek 2 proposes (ÖNERİ, the owner's yes pending): a training or adherence call share.json lists,
+ * its sentence and one reason that counts only the plan and the sessions; never a safety call. Drawing them is Sticker.tsx;
+ * handing them on is shareImage.ts.
  */
 import { formatDate, formatNumber } from '@/copy/format';
 import type { components } from '@/api/schema';
-import { t } from '@/copy';
+import { has, t } from '@/copy';
+import { shortLine } from '@/today/callReasons';
 import { dayName, exerciseName, shortDate } from '@/train/program';
 import type { Move } from '@/train/trainData';
 import { type UnitSystem, formatLoad, loadValue } from '@/units/units';
@@ -15,7 +18,7 @@ import { shareParams } from './params';
 
 type Schemas = components['schemas'];
 
-export type StickerKind = 'workout' | 'pr' | 'streak' | 'progress';
+export type StickerKind = 'workout' | 'pr' | 'call' | 'streak' | 'progress';
 export type WeekCell = Schemas['ConsistencyWeek']['state'];
 /** A number and what it counts. */
 export type Stat = { value: string; label: string };
@@ -30,6 +33,8 @@ export type StickerFacts = {
   progress: Schemas['TrainingProgress'] | null;
   /** The catalog's moves and the user's own, by id. */
   moves: ReadonlyMap<string, Move>;
+  /** This week's call, as the server made it (ADR-076 Ek 2); none when there is none or it could not be read. */
+  call?: Schemas['Decision'] | null;
 };
 
 const NUMBER = (n: number) => formatNumber(n, { maximumFractionDigits: 0 });
@@ -37,7 +42,7 @@ const plural = (key: string, n: number) => t(`${key}.${n === 1 ? 'one' : 'other'
 
 /** The stickers there is something true to say for, in the order the screen offers them. */
 export function stickersFor(facts: StickerFacts, units: UnitSystem): Sticker[] {
-  return [workout(facts, units), personalRecord(facts, units), streak(facts), progress(facts, units)].filter((s): s is Sticker => s !== null);
+  return [workout(facts, units), personalRecord(facts, units), weeklyCall(facts, units), streak(facts), progress(facts, units)].filter((s): s is Sticker => s !== null);
 }
 
 const setText = (loadKg: number, reps: number, units: UnitSystem) => t('workoutEnd.set', { load: formatLoad(loadKg, units), reps });
@@ -82,6 +87,25 @@ function personalRecord({ workout: end, progress: trained, moves }: StickerFacts
     stats.push({ value: t('share.sticker.pr.change', { load: formatLoad(gain(lift), units) }), label: t('share.sticker.pr.since', { date: shortDate(lift.baseline.day) }) });
   }
   return { kind: 'pr', kicker: t('share.sticker.pr.kicker'), title: exerciseName(record.exerciseId, moves), stats, lines: [], weeks: [] };
+}
+
+/**
+ * This week's call (ADR-076 Ek 2, ÖNERİ): its sentence as the call screen says it, and the first reason whose short line counts
+ * only what share.json allows (the plan's and the sessions' counts; never a weight pace or a calorie step). Only a call share.json
+ * lists by its copy key; never one resting on the safety net. No reason that can be said: no card.
+ */
+function weeklyCall({ call }: StickerFacts, units: UnitSystem): Sticker | null {
+  if (call == null || call.safety === true || !shareParams.callCardKeys.includes(call.copyKey)) return null;
+  const title = `${call.copyKey}.title`;
+  if (!has(title)) return null;
+  const allowed = new Set(shareParams.callCardReasonNumbers);
+  const reason = call.reasons
+    .filter((r) => has(`decision.ruleShort.${r.rule}`))
+    .filter((r) => [...t(`decision.ruleShort.${r.rule}`).matchAll(/\{(\w+)\}/g)].every(([, name]) => allowed.has(name)))
+    .map((r) => shortLine(r, units))
+    .find((line): line is string => line !== null);
+  if (reason === undefined) return null;
+  return { kind: 'call', kicker: t('share.sticker.call.kicker'), title: t(title), stats: [], lines: [reason], weeks: [] };
 }
 
 /** The kilos a lift's best set is above its baseline: two numbers the server gives, one subtraction. */
