@@ -295,7 +295,7 @@ totals as (
 )
 select t.name as step, t.outcome, case when t.total >= p.min_cell then t.total end as total
 from totals t cross join params p
-order by array_position(array['WELCOME_VIEWED', 'SIGN_IN_STARTED', 'SIGN_IN_FINISHED'], t.name), t.outcome nulls first;
+order by array_position(array['WELCOME_VIEWED', 'DEMO_CALL_VIEWED', 'SIGN_IN_STARTED', 'SIGN_IN_FINISHED'], t.name), t.outcome nulls first;
 
 \echo '#section features'
 with params as (

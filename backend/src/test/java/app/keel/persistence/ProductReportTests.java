@@ -138,9 +138,9 @@ class ProductReportTests {
 
         assertThat(rows).extracting(row -> row.get("step") + " " + row.get("outcome"))
                 .containsExactly("WELCOME_VIEWED null", "SIGN_IN_FINISHED RATE_LIMITED", "SIGN_IN_FINISHED SUCCESS");
-        assertThat((BigDecimal) rows.get(0).get("total")).isEqualByComparingTo("12");
-        assertThat(rows.get(1).get("total")).isNull();
-        assertThat((BigDecimal) rows.get(2).get("total")).isEqualByComparingTo("7");
+        assertThat(rows.get(0)).containsEntry("total", 12L);
+        assertThat(rows.get(1)).containsEntry("total", null);
+        assertThat(rows.get(2)).containsEntry("total", 7L);
     }
 
     @Test
