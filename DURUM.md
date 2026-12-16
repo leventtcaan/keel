@@ -12,7 +12,10 @@ guncelleme: 2026-12-16
 ASC'de teklif kodlarını oluşturmak Levent'te (para).
 **Levent'i bekler:** #1238 K-1542 puan isteği "Helped" denen haftalık kararda da (ADR-095 Ek 1 ÖNERİ; 28 Kas'ta B seçilmemişti, gerekçesini
 karşılayan dar an). Auto-merge kapalı; "evet" → `gh pr merge 1238 --auto --squash` (backlog çakışırsa iki kartı da tut).
-**K1 (gevşetmeyen, toplu onaya):** #1237'de today-screen/çıkartma metin beklentileri yeni metne, EN kural listesi testi U4+U6 → U4+U6+U7.
+**Paylaşım (ikinci dalga):** #1245 K-1544 birleşti: her çıkartmada "App Store" satırı, paylaşım sayfasında uygulamanın App Store adresi
+(ADR-076 Ek 1). **Levent'i bekler:** #1246 K-1545 "Bu haftanın kararı" kartı (ADR-076 Ek 2 ÖNERİ; #1 "karar paylaşılmaz" senin kararın):
+yalnız antrenman/uyum kararları, güvenlik/kalori/yön asla, gerekçe yalnız plan/seans sayısı; ShareKind CALL sunucuyla, auto-merge kapalı.
+**K1 (gevşetmeyen, toplu onaya):** #1246'da share-screen "yalnız gereken okunur" beklentisine /v1/decisions/current. #1237'de today-screen/çıkartma metin beklentileri yeni metne, EN kural listesi testi U4+U6 → U4+U6+U7.
 **Madde 18 kapanmadı, gerek yok:** SCOFF ekranı ve vücut projeksiyonu silinmiş (K-1277, ADR-098; `navigation/tabs.ts` RETIRED), "6 kg (one stone)"
 hiçbir kullanıcıya görünmüyor; `projection.scoff`/`projection.support` ölü metin. Projeksiyon geri gelirse: q3 birim tercihine göre (lb), TR yeme
 bozukluğu destek kaynağı ancak birincil kaynaktan doğrulanmış resmî bir hatla (bu gece eklenmedi: ekran yok, sağlık metni Levent'te).
