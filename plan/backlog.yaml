@@ -9276,6 +9276,21 @@ tasks:
       - "Ayrıntı açılınca güç ve kas kartları sinyal kartının hemen altında (jest)"
     tests: ["npm run check", "simülatör"]
     refs: ["plan/kararlar/ADR-253-gelisim-sade.md"]
+  - id: K-1541
+    title: "Tutarlılık: seri ya da seri dondurma gibi okunan metin yok (run, spare, forgiven), U7 kapısı"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: done
+    depends_on: []
+    why: "Pazarlama denetimi madde 7: mağaza 'There is no streak to lose' derken uygulama 'doesn't end your run', '1 forgiven week used', '1 spare week' diyordu (ADR-078 Ek 4)"
+    acceptance:
+      - "en.json + tr.json: forgiven, spare ve forgiven_week_used metinlerinde run/spare/forgiven/yedek/sayılmayan yok; sayaç '{onTrack} of {counted}' aynen (jest)"
+      - "forbidden-phrases EN U7 streak-mechanics kuralı ve TR U7 eki bütün metni tarar (jest)"
+      - "Motor davranışı değişmez; Consistency javadoc'u seri dondurmaya dayanmaz"
+    tests: ["npm run check"]
+    refs: ["plan/kararlar/ADR-078-ilerleme.md", "docs/anayasa.md"]
   - id: K-1504
     title: "Ücretsiz koç kural tabanlı: karar (ADR-279) ve sözleşme"
     milestone: M12

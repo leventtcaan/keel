@@ -150,8 +150,8 @@
       "id": "blame-and-compensation",
       "rule": "U7",
       "source": "docs/anayasa.md#U7",
-      "why": "No blame, shaming or compensation mechanics, and no streak that resets (Turkish). The list holds words, not negations: a text that must say \"no guilt\" says it another way (\"sorun değil\").",
-      "pattern": "(?<![\\p{L}\\d])(?:telafi\\p{L}*|ceza\\p{L}*|tembel\\p{L}*|başarısız\\p{L}*|hile(?![\\p{L}])|hile\\s+gün\\p{L}*|bahane\\p{L}*|suçlu\\p{L}*|günah\\p{L}*|hak\\s+et\\p{L}*|seri(?:n|si|yi)?\\s+(?:bozul|kaybet|sıfırlan|bitti)\\p{L}*|günlük\\s+seri\\p{L}*|streak)",
+      "why": "No blame, shaming or compensation mechanics, and no streak that resets, nor a streak freeze: no \"yedek hafta\" or \"sayılmayan hafta\" (Turkish; ADR-078 Ek 4). The list holds words, not negations: a text that must say \"no guilt\" says it another way (\"sorun değil\").",
+      "pattern": "(?<![\\p{L}\\d])(?:telafi\\p{L}*|ceza\\p{L}*|tembel\\p{L}*|başarısız\\p{L}*|hile(?![\\p{L}])|hile\\s+gün\\p{L}*|bahane\\p{L}*|suçlu\\p{L}*|günah\\p{L}*|hak\\s+et\\p{L}*|seri(?:n|si|yi)?\\s+(?:bozul|kaybet|sıfırlan|bitti)\\p{L}*|günlük\\s+seri\\p{L}*|yedek\\s+hafta\\p{L}*|sayılmayan\\s+hafta\\p{L}*|streak)",
       "examples": [
         "Kaçırdığını telafi et",
         "telafi antrenmanı",
@@ -167,7 +167,9 @@
         "günlük seri",
         "serin bozuldu",
         "seriyi kaybettin",
-        "streak"
+        "streak",
+        "1 yedek hafta",
+        "1 sayılmayan hafta kullanıldı"
       ],
       "nonExamples": [
         "Kaçırılan gün sorun değil",
@@ -175,7 +177,9 @@
         "Planın %80'i yapıldı",
         "Bağlantı kurulamadı",
         "Antrenmanı sonra yaparsın",
-        "Bir hafta atlamak planı bozmaz"
+        "Bir hafta atlamak planı bozmaz",
+        "1 aksak hafta sorun olmadı",
+        "yedek tekrar"
       ]
     }
   ],

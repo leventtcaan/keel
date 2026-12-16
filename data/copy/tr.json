@@ -759,8 +759,8 @@
       "partSpoken": "{part}: {planned} üzerinden {done}",
       "record": "{counted} haftadan {onTrack} hafta hedefte",
       "forgiven": {
-        "one": "1 sayılmayan hafta kullanıldı",
-        "other": "{count} sayılmayan hafta kullanıldı"
+        "one": "1 aksak hafta sorun olmadı",
+        "other": "{count} aksak hafta sorun olmadı"
       },
       "recordWithForgiven": "{record} · {forgiven}",
       "firstWeek": "Sayın ilk haftalık kontrolünle başlar.",
@@ -2197,8 +2197,8 @@
         "kicker": "Hedefte geçen haftalar",
         "title": "{onTrack} / {counted}",
         "spare": {
-          "one": "1 yedek hafta",
-          "other": "{count} yedek hafta"
+          "one": "1 aksak hafta sorun olmadı",
+          "other": "{count} aksak hafta sorun olmadı"
         }
       },
       "progress": {
@@ -2494,7 +2494,7 @@
       "fat_first": "Verilecek yağ varsa önce onu vermek, sonraki kas kazanımlarını görünür kılar.",
       "fat_trimmed_for_carbs": "Yağ, antrenmanının dayandığı karbonhidrata yer açmak için alt sınırına doğru kısıldı.",
       "female_fat_offset": "Kadın bedeni doğal olarak daha fazla yağ taşır, bu yüzden yön değiştirme eşikleri daha yüksektir.",
-      "forgiven_week_used": "Tek bir aksak hafta gidişatını bozmaz; bu hafta o haftaydı.",
+      "forgiven_week_used": "Tek bir aksak hafta hiçbir şey götürmez: hedefteki haftaların yerinde kalır.",
       "full_rest_week": "Üst üste kaçan antrenmanlardan sonra bir hafta tam ara, tazelenip dönmeni sağlar.",
       "hunger_first_days": "Az yemenin ilk günlerinde açlık yaygındır ve genelde yatışır.",
       "isolation_not_tracked": "Küçük tek eklemli hareketler ilerlemeni belirlemez; büyük hareketler belirler.",
@@ -2573,7 +2573,7 @@
       "fat_first": "Verilecek yağ varsa önce vermek, sonraki kazanımları gösterir.",
       "fat_trimmed_for_carbs": "Karbonhidrata yer açmak için yağ kısıldı.",
       "female_fat_offset": "Kadın bedeni daha fazla yağ taşır, eşikler daha yüksektir.",
-      "forgiven_week_used": "Tek bir aksak hafta gidişatı bozmaz.",
+      "forgiven_week_used": "Tek bir aksak hafta hiçbir şey götürmez.",
       "full_rest_week": "Kaçan antrenmanlardan sonra bir hafta tam ara dönüşe yardım eder.",
       "hunger_first_days": "İlk günlerdeki açlık yaygındır ve yatışır.",
       "isolation_not_tracked": "Küçük tek eklemli hareketler ilerlemeyi belirlemez; büyükler belirler.",

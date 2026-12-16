@@ -85,3 +85,18 @@ efor şablonu girdi tablosuyla · U5 testi: yenen kalori aralık.
   okunur açar (`/call?id=`), `DECLINED` "Not applied". Defter ekranı yüzeyden inmiş olduğu için (ADR-069 #3) ona giden yol yok; 12'den eskisi
   görünmez (açık soru: gerekirse "Show older" sayfalaması ayrı iş).
 - **Grafikler SVG** (`react-native-svg`, mevcut bağımlılık); her grafiğin sesli metin özeti var.
+
+## Ek 4 · Aksak haftanın adı: seri ya da seri dondurma dili yok (K-1541, 2026-12-16, agent, teknik / metin)
+- **Bağlam:** mağaza "There is no streak to lose" / "Kaybedilecek bir seri yok" diyor. Uygulama ise aynı sayacın yanında "A single off week
+  doesn't end your run", "1 forgiven week used" ve çıkartmada "1 spare week" (TR "sayılmayan hafta kullanıldı", "yedek hafta") diyordu. Sayaç
+  kümülatif ve U7'ye uygun; çevresindeki dil seri dondurma (streak freeze) gibi okunuyordu (pazarlama denetimi, madde 7).
+- **Karar:** motor davranışı aynen (tek aksak hafta SPARE, iç `currentRun` hiç gösterilmez). Kullanıcıya giden ad değişir:
+  sayacın eki ve çıkartma satırı **"1 off week taken in stride"** / **"1 aksak hafta sorun olmadı"**; karar gerekçesi **"A single off week takes
+  nothing away: your weeks on track stay counted."** / **"Tek bir aksak hafta hiçbir şey götürmez: hedefteki haftaların yerinde kalır."**
+  (kısa: "One off week takes nothing away." / "Tek bir aksak hafta hiçbir şey götürmez."). Görev metnindeki "still counts in your weeks on
+  track" önerisi alınmadı: SPARE hafta paydada sayılır ama hedefte sayılmaz, cümle yanlış olurdu.
+- **Mekanik kapı:** `forbidden-phrases.json` U7 `streak-mechanics` kuralı ("your run", "spare/forgiven week", "streak freeze", "keep your
+  streak"…; "no streak to lose" gibi olumsuzluk geçer), TR U7 kuralına "yedek hafta", "sayılmayan hafta". `Consistency.java` javadoc'u artık
+  seri dondurmaya dayanmıyor; kaynak 04-faz3 §7.3 aynen. Sözleşmedeki SPARE açıklaması yeni adı söyler (yalnız açıklama, tip aynı).
+- **K1 (gevşetmeyen, Levent'e toplu):** today-screen ve çıkartma testlerindeki metin beklentileri yeni metne; EN kural listesi testi U4+U6 →
+  U4+U6+U7.

@@ -33,7 +33,7 @@ const WORKOUT: Sticker = {
   lines: [],
   weeks: [],
 };
-const STREAK: Sticker = { kind: 'streak', kicker: 'Weeks on track', title: '11 of 12', stats: [], lines: ['1 spare week'], weeks: ['ON_TRACK', 'SPARE', 'MISSED', 'PAUSED'] };
+const STREAK: Sticker = { kind: 'streak', kicker: 'Weeks on track', title: '11 of 12', stats: [], lines: ['1 off week taken in stride'], weeks: ['ON_TRACK', 'SPARE', 'MISSED', 'PAUSED'] };
 const KINDS: Sticker[] = [
   WORKOUT,
   { kind: 'pr', kicker: 'New best', title: 'Squat', stats: [{ value: '100 kg × 8', label: 'best set ever' }], lines: [], weeks: [] },

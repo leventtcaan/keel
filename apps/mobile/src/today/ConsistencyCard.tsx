@@ -67,7 +67,7 @@ export function ConsistencyCard({ consistency }: { consistency: Consistency | nu
   );
 }
 
-/** "11 of 12 weeks on track · 1 forgiven week used" (K-608): never reset, the forgiven weeks said only once one was used (U7). */
+/** "11 of 12 weeks on track · 1 off week taken in stride" (K-608, ADR-078 Ek 4): never reset, the lone off weeks said only once there is one, never as a run or a spare (U7). */
 function recordLine(record: Consistency['record']): string {
   const onTrack = t('today.consistency.record', { onTrack: record.onTrackWeeks, counted: record.countedWeeks });
   if (record.forgivenWeeks === 0) return onTrack;

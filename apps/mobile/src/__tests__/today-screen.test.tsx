@@ -923,13 +923,13 @@ describe('the first eight weeks (K-521)', () => {
   });
 });
 
-test("the record says the forgiven weeks used, never reset (K-608: 11 of 12 weeks · 1 forgiven week used)", async () => {
+test("the record says the lone off weeks, never reset, never a run (K-608, ADR-078 Ek 4: 11 of 12 weeks · 1 off week taken in stride)", async () => {
   mockAnswers['/v1/consistency'] = ok({ ...CONSISTENCY, record: { onTrackWeeks: 11, countedWeeks: 12, currentRun: 4, forgivenWeeks: 1 } });
   await showPart(consistencyPart);
 
-  expect(await screen.findByText('11 of 12 weeks on track · 1 forgiven week used')).toBeOnTheScreen();
+  expect(await screen.findByText('11 of 12 weeks on track · 1 off week taken in stride')).toBeOnTheScreen();
 });
 
 test('several forgiven weeks are counted in words', () => {
-  expect(t('today.consistency.forgiven.other', { count: 3 })).toBe('3 forgiven weeks used');
+  expect(t('today.consistency.forgiven.other', { count: 3 })).toBe('3 off weeks taken in stride');
 });

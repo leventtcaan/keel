@@ -1,6 +1,7 @@
 // constitution-audit (tools/anayasa-denetimi.sh)
 /**
- * No user-facing text breaks U4 (no body-fat number) or U6 (no medical language). The phrase list is data
+ * No user-facing text breaks U4 (no body-fat number), U6 (no medical language) or U7 (no streak, no streak freeze;
+ * ADR-078 Ek 4). The phrase list is data
  * (data/copy/forbidden-phrases.json, K2); every pattern proves itself against its examples before it is trusted.
  */
 import * as fs from 'fs';
@@ -23,8 +24,8 @@ function strings(tree: Json, prefix = ''): [string, string][] {
 
 const regex = (rule: Rule) => new RegExp(rule.pattern, 'i');
 
-test('the list has rules for both U4 and U6', () => {
-  expect(new Set(forbidden.rules.map((r) => r.rule))).toEqual(new Set(['U4', 'U6']));
+test('the list has rules for U4, U6 and U7', () => {
+  expect(new Set(forbidden.rules.map((r) => r.rule))).toEqual(new Set(['U4', 'U6', 'U7']));
 });
 
 describe.each(forbidden.rules.map((r) => [r.id, r] as const))('rule %s', (_, rule) => {
