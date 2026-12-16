@@ -1,9 +1,22 @@
 ---
-guncelleme: 2026-11-30
+guncelleme: 2026-12-16
 ---
 # DURUM
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
+
+## ▶ PAZARLAMA ÖNCESİ GÜVEN CİLASI (16 Ara gece — denetim maddeleri 7, 15, 17, 18; agent, Levent uyurken)
+**Birleşti:** #1237 K-1541 seri dili yok: "doesn't end your run", "forgiven week used", "spare week" (TR "sayılmayan", "yedek hafta") yerine
+"off week taken in stride" / "aksak hafta sorun olmadı"; EN+TR U7 kapısı (`forbidden-phrases`), ADR-078 Ek 4. Sayaç "{onTrack} of {counted}" aynen.
+**Auto-merge'de:** #1239 K-1543 Ayarlar › Abonelik › "Redeem code" (RevenueCat `presentCodeRedemptionSheet`, kurulu 10.11.0'da doğrulandı), ADR-057 Ek 1.
+ASC'de teklif kodlarını oluşturmak Levent'te (para).
+**Levent'i bekler:** #1238 K-1542 puan isteği "Helped" denen haftalık kararda da (ADR-095 Ek 1 ÖNERİ; 28 Kas'ta B seçilmemişti, gerekçesini
+karşılayan dar an). Auto-merge kapalı; "evet" → `gh pr merge 1238 --auto --squash` (backlog çakışırsa iki kartı da tut).
+**K1 (gevşetmeyen, toplu onaya):** #1237'de today-screen/çıkartma metin beklentileri yeni metne, EN kural listesi testi U4+U6 → U4+U6+U7.
+**Madde 18 kapanmadı, gerek yok:** SCOFF ekranı ve vücut projeksiyonu silinmiş (K-1277, ADR-098; `navigation/tabs.ts` RETIRED), "6 kg (one stone)"
+hiçbir kullanıcıya görünmüyor; `projection.scoff`/`projection.support` ölü metin. Projeksiyon geri gelirse: q3 birim tercihine göre (lb), TR yeme
+bozukluğu destek kaynağı ancak birincil kaynaktan doğrulanmış resmî bir hatla (bu gece eklenmedi: ekran yok, sağlık metni Levent'te).
+**Not:** yerel `npm run check` makine yükünde (load 13-30) 5 sn zaman aşımlarıyla kırmızı; tek tek koşunca ve CI'da yeşil.
 
 ## ▶ 1.0.2 YATIRIMCI HAZIRLIĞI (3 Ara 12:56 — TestFlight derleme 33, açıklar kapandı; 1.0.1 App Review'da)
 **Birleşenler:** salon düzeltmeleri ADR-240..245 · ürün çekirdeği ADR-250..256 (ilk karar erken, protein öncelikli yemek, karar defteri, hafta ortası okuma, "3 of 4 signals", yürüyüş haritası kırpıldı, mağaza metni, kuzey yıldızı) · ölü kod silindi (#1153 #1156 #1163) · yatırımcı cilası ADR-260 (#1154–#1165) · ücretsiz hak hatası #1142 · **1.0.2 açıkları ADR-270..275 (#1170–#1176):** yemek özeti tek yapı + tek hedef kapısı, "Not counted" adımda Health/Hareket çağrısı, abone sayfasında plan adı + liste fiyatı, güvenin anlamı + grafik tarih ekseni, Codex P2'leri, look kalıntıları silindi + sağlık metni 7 (kapsanan eski metne evet alınır). Sonuç: `…/1.0.2/aciklar/SONUC.md`.
