@@ -109,6 +109,8 @@ function AppStack() {
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="sign-in" />
+        {/* The example calls before sign-in (ADR-281): over the welcome screen, which stays under it. */}
+        <Stack.Screen name="demo-call" options={{ presentation: 'modal' }} />
       </Stack.Protected>
     </Stack>
   );

@@ -434,12 +434,14 @@ describe('the steps before sign-in (ADR-280 #3)', () => {
     const { telemetry, server, settle } = await setup({ signedIn: false });
     for (let i = 0; i < 3; i++) {
       telemetry.step('WELCOME_VIEWED');
+      telemetry.step('DEMO_CALL_VIEWED');
       telemetry.step('SIGN_IN_STARTED');
       telemetry.step('SIGN_IN_FINISHED', 'CANCELLED');
       await settle();
     }
     const names = server.posts.map((post) => post.body.events?.[0].name);
     expect(names.filter((name) => name === 'WELCOME_VIEWED')).toHaveLength(1);
+    expect(names.filter((name) => name === 'DEMO_CALL_VIEWED')).toHaveLength(1);
     expect(names.filter((name) => name === 'SIGN_IN_STARTED')).toHaveLength(1);
     expect(names.filter((name) => name === 'SIGN_IN_FINISHED')).toHaveLength(3);
   });

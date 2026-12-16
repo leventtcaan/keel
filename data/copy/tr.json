@@ -2,10 +2,26 @@
   "app": {
     "name": "Next Call"
   },
+  "demoCall": {
+    "title": "Karar nasıl verilir",
+    "pick": "Bir hafta seç",
+    "case": {
+      "flatWeek": "Dört hafta kayıp, sonra bir durağan hafta",
+      "planHalf": "Kilo durağan, planın yarısından azı yapıldı",
+      "twoFlat": "Plana uyuldu, iki durağan hafta"
+    },
+    "weeks": "Haftalık ortalama",
+    "week": "{n}. hafta",
+    "weekSaid": "{week}, {weight}",
+    "kcalStep": "Günde {kcal} kcal",
+    "why": "Kural"
+  },
   "welcome": {
     "headline": "Salonda tahmin yürütmeyi bırak.",
     "lead": "Planın her hafta ayarlanır ve nedenini söyler.",
     "examplesLabel": "Örnek kararlar",
+    "examplesHint": "Aynı kuralların örnek haftalarda verdiği kararları gösterir",
+    "examplesSaid": "{label}, {call}",
     "examples": {
       "hold": "Ağırlığı koru",
       "rep": "Bir tekrar ekle",

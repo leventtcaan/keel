@@ -3,6 +3,7 @@ import {
   AppleAuthenticationButtonStyle,
   AppleAuthenticationButtonType,
 } from 'expo-apple-authentication';
+import { router } from 'expo-router';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -90,7 +91,7 @@ export default function SignInScreen() {
     <SafeAreaView style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.body}>
         <Text style={[styles.mark, { color: color.text }]}>{t('app.name')}</Text>
-        <ExampleCalls />
+        <ExampleCalls onOpen={() => router.push('/demo-call')} />
         <ScreenTitle>{t('welcome.headline')}</ScreenTitle>
         <Text style={[styles.lead, { color: color.textSecondary }]}>{t('welcome.lead')}</Text>
       </ScrollView>

@@ -2,10 +2,26 @@
   "app": {
     "name": "Next Call"
   },
+  "demoCall": {
+    "title": "How a call is made",
+    "pick": "Pick a week",
+    "case": {
+      "flatWeek": "Four weeks of losing, then one flat week",
+      "planHalf": "Weight flat, under half of the plan done",
+      "twoFlat": "Two flat weeks, plan followed"
+    },
+    "weeks": "Weekly average",
+    "week": "Week {n}",
+    "weekSaid": "{week}, {weight}",
+    "kcalStep": "{kcal} kcal a day",
+    "why": "The rule"
+  },
   "welcome": {
     "headline": "Stop guessing in the gym.",
     "lead": "Your plan adjusts every week, and tells you why.",
     "examplesLabel": "Example calls",
+    "examplesHint": "Shows calls made by the same rules on example weeks",
+    "examplesSaid": "{label}, {call}",
     "examples": {
       "hold": "Hold the weight",
       "rep": "Add one rep",

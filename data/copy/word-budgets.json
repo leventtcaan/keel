@@ -26,7 +26,7 @@
         "welcome.legal.terms",
         "welcome.legal.privacy"
       ],
-      "notFirstView": ["signIn.failed", "signIn.offline", "signIn.unavailable"]
+      "notFirstView": ["welcome.examplesHint", "welcome.examplesSaid", "signIn.failed", "signIn.offline", "signIn.unavailable"]
     },
     {
       "screen": "ob-goal",

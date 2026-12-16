@@ -19,7 +19,8 @@ const OTHER_STATES: Record<string, string[]> = {
   // Not onboarded, or resumed on the plan after the app was closed (K-967).
   "signedIn && (onboarding === 'needed' || onboarding === 'resume')": ['onboarding'],
   "signedIn && onboarding === 'unknown'": ['checking'],
-  '!signedIn': ['sign-in'],
+  // The example calls before sign-in (ADR-281): example weeks only, nothing of an account.
+  '!signedIn': ['sign-in', 'demo-call'],
 };
 
 type Screens = { byGuard: Record<string, string[]>; open: string[] };

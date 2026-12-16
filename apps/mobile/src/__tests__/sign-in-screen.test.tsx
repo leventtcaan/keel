@@ -29,6 +29,8 @@ jest.mock('@/subscription/links', () => ({ ...jest.requireActual('@/subscription
 let mockApplePress: () => void = () => {};
 
 jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices }));
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ router: { push: (...args: unknown[]) => mockPush(...args) } }));
 const mockCountStep = jest.fn();
 jest.mock('@/telemetry/track', () => ({ ...jest.requireActual('@/telemetry/track'), countStep: (...args: unknown[]) => mockCountStep(...args) }));
 jest.mock('expo-apple-authentication', () => {
@@ -85,6 +87,14 @@ describe('the steps before sign-in are counted with no account (ADR-280 #3)', ()
     await show();
     await fireEvent.press(screen.getByTestId('apple-button'));
     expect(mockCountStep).toHaveBeenLastCalledWith('SIGN_IN_FINISHED', outcome);
+  });
+
+  test('the example calls are a button that opens them, said with their words and what the tap does (ADR-281)', async () => {
+    await show();
+    const block = screen.getByRole('button', { name: t('welcome.examplesSaid', { label: t('welcome.examplesLabel'), call: t('welcome.examples.hold') }) });
+    expect(block.props.accessibilityHint).toBe(t('welcome.examplesHint'));
+    await fireEvent.press(block);
+    expect(mockPush).toHaveBeenCalledWith('/demo-call');
   });
 
   test('too many at once says the sign-in did not go through', async () => {
