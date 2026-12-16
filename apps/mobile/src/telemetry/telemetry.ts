@@ -40,7 +40,7 @@ const STEPS_KEY = 'telemetry.countedSteps';
 /** The answer to "How did you hear about Next Call?" (ADR-280 #1), for the store's attribute when that is on. */
 const CHANNEL_KEY = 'telemetry.channel';
 /** Counted once per install; the sign-in's end is counted at each attempt. */
-const ONCE_PER_INSTALL: readonly StepName[] = ['WELCOME_VIEWED', 'SIGN_IN_STARTED'];
+const ONCE_PER_INSTALL: readonly StepName[] = ['WELCOME_VIEWED', 'DEMO_CALL_VIEWED', 'SIGN_IN_STARTED'];
 /** The choices of the question, in the order shown (contract AcquisitionChannel). */
 export const CHANNELS: readonly Channel[] = ['TIKTOK', 'INSTAGRAM', 'YOUTUBE', 'REDDIT', 'X', 'APP_STORE_SEARCH', 'FRIEND', 'OTHER'];
 
