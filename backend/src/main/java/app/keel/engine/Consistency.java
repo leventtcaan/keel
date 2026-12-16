@@ -13,8 +13,9 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * The daily number: consistency (U15, product decision 29 Sep). Weekly, cumulative, never reset, one missed week forgiven
- * (U7; 04-faz3 §7.3: gym data's one-week tolerance, Lally 2010, Duolingo's streak freeze).
+ * The daily number: consistency (U15, product decision 29 Sep). Weekly, cumulative, never reset, one lone missed week
+ * tolerated (U7; 04-faz3 §7.3: gym data's one-week tolerance, Lally 2010). Not a streak: the run below is internal and never
+ * shown, the user sees only the count that never goes down and the lone off weeks taken in stride (ADR-078 Ek 4).
  */
 public final class Consistency {
 

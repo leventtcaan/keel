@@ -135,6 +135,31 @@
         "lowers the weight",
         "protects your muscle"
       ]
+    },
+    {
+      "id": "streak-mechanics",
+      "rule": "U7",
+      "source": "docs/anayasa.md#U7",
+      "why": "No streak and nothing that reads like a streak freeze (ADR-078 Ek 4): the weeks on track are a count that never goes down, not a run to keep. The store promises there is no streak to lose, so the app never names a run, a spare or forgiven week, or a freeze. A negation like 'no streak to lose' is let through.",
+      "pattern": "\\b(your\\s+run|(end|keep|lose|break)s?\\s+(your|the)\\s+(run|streak)|spare\\s+weeks?|forgiven\\s+weeks?|streak\\s+(freeze|saver|lost|broken|ends?)|daily\\s+streak|freeze\\s+(used|left))\\b",
+      "examples": [
+        "A single off week doesn't end your run",
+        "1 spare week",
+        "2 spare weeks",
+        "1 forgiven week used",
+        "Streak freeze",
+        "keep your streak",
+        "Streak lost",
+        "daily streak",
+        "1 freeze used"
+      ],
+      "nonExamples": [
+        "There is no streak to lose",
+        "1 off week taken in stride",
+        "11 of 12 weeks on track",
+        "After a run of missed sessions, a full week off lets you come back fresh.",
+        "A single off week takes nothing away: your weeks on track stay counted."
+      ]
     }
   ],
   "coachingNonExamples": [

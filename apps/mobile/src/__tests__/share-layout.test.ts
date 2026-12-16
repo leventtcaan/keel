@@ -29,7 +29,7 @@ const STREAK: Sticker = {
   kicker: 'Weeks on track',
   title: '11 of 12',
   stats: [],
-  lines: ['1 spare week'],
+  lines: ['1 off week taken in stride'],
   weeks: ['ON_TRACK', 'ON_TRACK', 'SPARE', 'ON_TRACK', 'MISSED', 'PAUSED', 'ON_TRACK', 'ON_TRACK', 'ON_TRACK', 'ON_TRACK', 'ON_TRACK', 'ON_TRACK'],
 };
 const LONG: Sticker = {

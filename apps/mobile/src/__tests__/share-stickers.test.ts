@@ -227,7 +227,7 @@ describe('what no sticker says', () => {
 
   test('the list catches what it is for, and lets "kg lifted" through', () => {
     for (const bad of ['Body weight 84 kg', '310 kcal', 'Calories burned', 'Body fat down', 'e1RM 120', 'Estimated max', 'Weighed in']) expect(NEVER.test(bad)).toBe(true);
-    for (const good of ['kg lifted', 'lb lifted', 'Squat 100 kg × 8', 'Weeks on track', '1 spare week']) expect(NEVER.test(good)).toBe(false);
+    for (const good of ['kg lifted', 'lb lifted', 'Squat 100 kg × 8', 'Weeks on track', '1 off week taken in stride']) expect(NEVER.test(good)).toBe(false);
   });
 
   test('every word of every sticker, in both units, passes the lists', () => {

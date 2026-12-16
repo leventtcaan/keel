@@ -27,7 +27,7 @@
       "source": "docs/anayasa.md#U7",
       "pattern": "\\b(failed|cheat(ed|ing)?|lazy|no\\s+excuses|streak\\s+(lost|broken))\\b",
       "examples": ["I failed 1 week", "cheat day", "no excuses", "streak broken"],
-      "nonExamples": ["1 forgiven week used", "11 of 12 weeks on track"]
+      "nonExamples": ["1 off week taken in stride", "11 of 12 weeks on track"]
     }
   ]
 }
