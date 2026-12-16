@@ -9428,3 +9428,32 @@ tasks:
       - "docs/magaza/kampanya-baglantilari.md: kanal başına bağlantı biçimi, CPP eşlemesi, ASC'de okuma; sır yok"
     tests: []
     refs: ["plan/kararlar/ADR-280-pazarlama-olcumu.md"]
+  - id: K-1532
+    title: "Girişten önce örnek karar: veri dosyası, motor kanıtı (golden), DEMO_CALL_VIEWED sözleşme + sunucu"
+    milestone: M12
+    module: backend
+    type: feature
+    size: S
+    status: in_progress
+    depends_on: [K-1528]
+    why: "ADR-281: TikTok'tan gelen değeri girişten önce görsün; örnek uydurulmaz, motorun kararıdır"
+    acceptance:
+      - "data/demo/demo-calls.json üç örnek; DemoCallsTests her birini golden yolculuğun haftası, verisi ve kararıyla eşler"
+      - "AnonymousEventName DEMO_CALL_VIEWED; TelemetryContractTests yeşil"
+    tests: ["./gradlew test"]
+    refs: ["plan/kararlar/ADR-281-giris-oncesi-ornek-karar.md"]
+  - id: K-1533
+    title: "Telefon: karşılamadaki örnek kararlar dokunulabilir, örnek karar ekranı, DEMO_CALL_VIEWED"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1532, K-1529]
+    why: "ADR-281 #2-#5"
+    acceptance:
+      - "Örnek blok düğme, demo-call açar; üç örnek, kararın gerçek metni ve kuralı, 'No AI involved' (jest)"
+      - "DEMO_CALL_VIEWED kurulum başına bir kez; karşılama kelime bütçesi aynen (jest)"
+      - "Metinler en.json + tr.json"
+    tests: ["npm run check"]
+    refs: ["plan/kararlar/ADR-281-giris-oncesi-ornek-karar.md"]
