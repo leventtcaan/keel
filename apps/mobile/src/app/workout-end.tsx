@@ -21,6 +21,7 @@ import type { Figure } from '@/train/demo';
 import { haptics } from '@/train/haptics';
 import { dayName, exerciseName } from '@/train/program';
 import { MovedCard } from '@/train/MovedCard';
+import { setText } from '@/train/session';
 import type { Move } from '@/train/trainData';
 import { type WorkoutEnd, loadWorkoutEnd } from '@/train/workoutEnd';
 import { type UnitSystem, formatLoad, volumeValue } from '@/units/units';
@@ -234,7 +235,11 @@ function Facts({ end, day, units }: { end: Ready; day: Schemas['ProgramDay'] | n
  */
 function Mark({ marks, day, units, known }: { marks: Schemas['SetMark'][]; day: Schemas['ProgramDay'] | null; units: UnitSystem; known: ReadonlyMap<string, Move> }) {
   const { color } = useTheme();
-  const set = (loadKg: number, reps: number) => t('workoutEnd.set', { load: formatLoad(loadKg, units), reps });
+  // As every other screen writes a set of the move (a pull-up's added load is "+2.5 kg"); a move not known here, as a plain load.
+  const set = (id: string, loadKg: number, reps: number) => {
+    const move = known.get(id);
+    return move === undefined ? t('workoutEnd.set', { load: formatLoad(loadKg, units), reps }) : setText({ loadKg, reps }, move, units);
+  };
   const bests = marks.filter((m) => m.kind === 'RECORD');
   if (bests.length > 0) {
     return (
@@ -245,10 +250,10 @@ function Mark({ marks, day, units, known }: { marks: Schemas['SetMark'][]; day: 
         </Text>
         {bests.map((best) => {
           const next = day?.exercises.find((e) => e.exerciseId === best.exerciseId);
-          const nextLine = next?.nextLoadKg !== undefined && next.nextReps !== undefined ? t('workoutEnd.recordNext', { set: set(next.nextLoadKg, next.nextReps) }) : null;
+          const nextLine = next?.nextLoadKg !== undefined && next.nextReps !== undefined ? t('workoutEnd.recordNext', { set: set(best.exerciseId, next.nextLoadKg, next.nextReps) }) : null;
           return (
             <View key={best.exerciseId} testID="record" style={styles.record}>
-              <Text style={[styles.recordSet, { color: color.text }]}>{t('workoutEnd.record', { move: exerciseName(best.exerciseId, known), set: set(best.loadKg, best.reps) })}</Text>
+              <Text style={[styles.recordSet, { color: color.text }]}>{t('workoutEnd.record', { move: exerciseName(best.exerciseId, known), set: set(best.exerciseId, best.loadKg, best.reps) })}</Text>
               {nextLine !== null && <Text style={[styles.small, { color: color.textSecondary }]}>{nextLine}</Text>}
             </View>
           );

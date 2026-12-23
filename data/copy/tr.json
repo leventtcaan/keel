@@ -547,8 +547,8 @@
       "settings": "Ayarlar",
       "settingsLabel": "Haftalık kararları Ayarlar'dan aç",
       "monday": {
-        "open": "Aç",
-        "yourCall": "kararın",
+        "open": "Kararını",
+        "yourCall": "aç",
         "openLabel": "Kararını aç",
         "ready": "{week}. hafta kararın hazır.",
         "readyNoWeek": "Kararın hazır.",

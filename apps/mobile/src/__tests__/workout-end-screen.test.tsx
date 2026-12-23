@@ -476,3 +476,10 @@ describe('the day goes on (K-1217)', () => {
     expect(await screen.findByText('Protein: 110 / 175 g')).toBeOnTheScreen();
   });
 });
+
+test("a new best with an added load says it is added, as every other screen does (K-1560)", async () => {
+  const pullUp = { id: 'pull_up', load: 'BODYWEIGHT_PLUS_EXTERNAL', muscles: [], unilateral: false } as unknown as Move;
+  mockEnd = { ...READY, summary: { ...SUMMARY, marks: [{ exerciseId: 'pull_up', kind: 'RECORD', loadKg: 2.5, reps: 8 }] }, moves: new Map([['pull_up', pullUp]]) };
+  await show();
+  expect(within(await screen.findByTestId('record')).getByText(/\+2\.5 kg/)).toBeTruthy();
+});
