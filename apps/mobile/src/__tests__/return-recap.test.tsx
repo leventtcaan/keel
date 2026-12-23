@@ -234,3 +234,29 @@ describe("This week's card", () => {
     expect(mockBack).toHaveBeenCalled();
   });
 });
+
+// K-1557 (the walk of 24 Dec): "7 days without a log", then "8 days away" one tap later, for the same gap.
+describe('one gap, one number', () => {
+  const RETURN: Plan = { ...CARD, offer: 'RETURN', unloggedDays: 8 };
+
+  test('the training choice after the recap says the number the recap said, not the days since the last log', async () => {
+    mockPlan = RETURN;
+    await shown(<ReturnScreen />);
+    expect(screen.getByText(t('return.recap.away.other', { days: 8 }))).toBeOnTheScreen();
+    await press(t('return.recap.today'));
+    expect(screen.getByText(t('return.unlogged.other', { days: 8 }))).toBeOnTheScreen();
+    expect(screen.queryByText(/9/)).toBeNull();
+  });
+
+  test('the recap answered already: still its number', async () => {
+    mockPlan = { ...RETURN, answered: true };
+    await shown(<ReturnScreen />);
+    expect(screen.getByText(t('return.unlogged.other', { days: 8 }))).toBeOnTheScreen();
+  });
+
+  test('no recap to say it: the days away, alone', async () => {
+    mockPlan = null;
+    await shown(<ReturnScreen />);
+    expect(screen.getByText(t('return.away.other', { days: 9 }))).toBeOnTheScreen();
+  });
+});

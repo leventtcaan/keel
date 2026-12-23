@@ -13,7 +13,7 @@ import { tokens } from '@/theme/tokens';
 import { useReduceMotion } from '@/theme/useReduceMotion';
 
 import { useGuide } from './GuideProvider';
-import { ORDER, type Rect as Frame, type StepId, cardPlacement, clipped, holePath } from './steps';
+import { ORDER, type Rect as Frame, type StepId, cardPlacement, clipped, holePath, tabBarRect } from './steps';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
@@ -100,16 +100,14 @@ function Walk({ targets, scroll, lines, active = true }: Props) {
     const id = ids[at];
     if (!active || id === undefined) return;
     let live = true;
-    // Where the tab bar starts: where the bottom inset says.
-    const tabTop = async (): Promise<number> => window.height - insets.bottom - tokens.size.tabBar;
+    // The tab bar as the bottom inset says it: This week is inside the tabs, so its inset has the bar in it already. The bar's height added
+    // once more cut the ring through the tile over it (K-1557).
+    const tabs = tabBarRect(window, insets.bottom, tokens.size.tabBar);
     const find = async (): Promise<Frame | null> => {
-      if (id === 'tabs') {
-        const top = await tabTop();
-        return { x: 0, y: top, width: window.width, height: window.height - top };
-      }
+      if (id === 'tabs') return tabs;
       let found = await settled(targets[id]);
       if (found === null) return null;
-      const floor = (await tabTop()) - tokens.space.xl;
+      const floor = tabs.y - tokens.space.xl;
       // Below the fold: the screen scrolls up to it, as far as its top stays in view.
       if (found.y + found.height > floor && scroll?.ref.current != null) {
         const by = Math.min(found.y + found.height - floor, found.y - (insets.top + tokens.space.lg));

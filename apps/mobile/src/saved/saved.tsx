@@ -1,4 +1,4 @@
-import { type ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
@@ -43,9 +43,10 @@ const Saved = createContext<Channel>({ shown: null, publish: () => {}, dismiss: 
 const Changes = createContext(0);
 /**
  * The height of a screen's own bottom dock, when it has one and no tab bar under it (K-1521, O23): the banner stands above it
- * instead of the tab bar's height. null: no such screen, the tab bar's place.
+ * instead of the tab bar's height. null: no such screen, the tab bar's place. Each screen has its own entry, the one opened last
+ * counting: a call opened over a call and closed again leaves the first one's dock in force (K-1557).
  */
-const Lift = createContext<{ lift: number | null; setLift: (height: number | null) => void }>({ lift: null, setLift: () => {} });
+const Lift = createContext<{ lift: number | null; setLift: (screen: string, height: number | null) => void }>({ lift: null, setLift: () => {} });
 
 /**
  * The app's one "something was saved, here is how to take it back" (ADR-070 Ek 2 #6): a screen that keeps a weigh-in, a
@@ -63,8 +64,18 @@ export function SavedProvider({ children }: { children: ReactNode }) {
   }, []);
   const dismiss = useCallback((id: number) => setShown((now) => (now !== null && now.id === id ? null : now)), []);
   const channel = useMemo(() => ({ shown, publish, dismiss, changed }), [shown, publish, dismiss, changed]);
-  const [lift, setLift] = useState<number | null>(null);
-  const lifted = useMemo(() => ({ lift, setLift }), [lift]);
+  const [docks, setDocks] = useState<{ screen: string; height: number }[]>([]);
+  const setLift = useCallback(
+    (screen: string, height: number | null) =>
+      setDocks((now) => {
+        if (height === null) return now.filter((dock) => dock.screen !== screen);
+        // Measured again, a dock keeps its place: a screen under another does not come to count over it.
+        return now.some((dock) => dock.screen === screen) ? now.map((dock) => (dock.screen === screen ? { screen, height } : dock)) : [...now, { screen, height }];
+      }),
+    [],
+  );
+  const lift = docks.at(-1)?.height ?? null;
+  const lifted = useMemo(() => ({ lift, setLift }), [lift, setLift]);
   return (
     <Saved.Provider value={channel}>
       <Lift.Provider value={lifted}>
@@ -103,15 +114,16 @@ export function useChangesOnClose(): void {
 
 /**
  * For a screen with its own bottom dock and no tab bar (the call screen): says the dock's height (its onLayout), and the banner
- * stands above it, not on its buttons. Null (not measured yet) leaves the banner where it is; leaving the screen puts it back.
+ * stands above it, not on its buttons. Null (not measured yet) leaves the banner where it is; leaving the screen puts it back to
+ * the dock of the screen under it, or the tab bar.
  */
 export function useBannerLift(height: number | null): void {
   const { setLift } = useContext(Lift);
+  const screen = useId();
   useEffect(() => {
-    if (height === null) return undefined;
-    setLift(height);
-    return () => setLift(null);
-  }, [height, setLift]);
+    if (height !== null) setLift(screen, height);
+  }, [height, screen, setLift]);
+  useEffect(() => () => setLift(screen, null), [screen, setLift]);
 }
 
 /** The screen's way to say "this was saved, and this takes it back". */

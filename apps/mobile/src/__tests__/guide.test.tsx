@@ -4,7 +4,8 @@
  */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useEffect } from 'react';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { t } from '@/copy';
 import { GuideOverlay, type Measurable } from '@/guide/GuideOverlay';
@@ -12,6 +13,7 @@ import { GuideProvider, useGuide } from '@/guide/GuideProvider';
 import { createGuideMark } from '@/guide/guide';
 import { cardPlacement, clipped, holePath, tabBarRect } from '@/guide/steps';
 import { ThemeProvider } from '@/theme/theme';
+import { tokens } from '@/theme/tokens';
 
 /** A kv store in memory. */
 function store(start: Record<string, string> = {}) {
@@ -190,6 +192,26 @@ test('a part with no size to point at (not drawn) is skipped over', async () => 
   await show({}, { call: TARGETS.call, workout: at(0, 0, 0, 0) });
   await tap(t('guide.next'));
   expect(step('tabs')).toBeOnTheScreen();
+});
+
+// K-1557 (the walk of 24 Dec): This week is inside the tabs, where the bottom inset has the tab bar in it. The bar's height added once more put
+// the ring's top edge through "Life got in the way?" above the bar.
+test('the tabs step rings the tab bar whole and nothing over it', async () => {
+  const inset = 83; // the tab bar and the home indicator
+  const kept = store();
+  await render(
+    <SafeAreaInsetsContext.Provider value={{ top: 59, left: 0, right: 0, bottom: inset }}>
+      <ThemeProvider>
+        <GuideProvider mark={createGuideMark({ kv: kept.kv })}>
+          <Arrive />
+          <GuideOverlay targets={{ call: absent, workout: absent }} />
+        </GuideProvider>
+      </ThemeProvider>
+    </SafeAreaInsetsContext.Provider>,
+  );
+  await flush();
+  // The card stands over the ring by the gap between them: its foot says where the ring starts.
+  expect(StyleSheet.flatten(step('tabs')?.props.style)).toMatchObject({ bottom: inset + tokens.space.md });
 });
 
 // Opened through a link to another screen (a notification's tap), the guide was drawn over that screen with This week's places.

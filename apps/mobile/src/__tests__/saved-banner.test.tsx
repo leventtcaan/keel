@@ -100,6 +100,35 @@ test('a screen with its own bottom dock lifts the banner above the dock, not the
   expect(bottomOf()).toBe(34 + tokens.size.tabBar + tokens.space.sm);
 });
 
+// K-1557 (the walk of 24 Dec): a past call opened from the coach over this week's call, then closed, took the first one's dock with it: "Call
+// applied" stood on "Got it" and swallowed the tap.
+test('a screen with a dock opened over another and closed again leaves the banner above the dock of the one under it', async () => {
+  const Docked = ({ height }: { height: number | null }) => {
+    useBannerLift(height);
+    return null;
+  };
+  const view = (over: number | null, under = 120) => (
+    <ThemeProvider scheme="light">
+      <SafeAreaInsetsContext.Provider value={{ top: 0, left: 0, right: 0, bottom: 34 }}>
+        <WithSaved>
+          <Saver />
+          <Docked key="under" height={under} />
+          {over === null ? null : <Docked key="over" height={over} />}
+        </WithSaved>
+      </SafeAreaInsetsContext.Provider>
+    </ThemeProvider>
+  );
+  const bottomOf = () => StyleSheet.flatten(screen.getByTestId('undo-banner').props.style).bottom as number;
+  const { rerender } = await render(view(null));
+  await rerender(view(0));
+  await save('80.2 kg');
+  expect(bottomOf()).toBe(34 + tokens.space.sm); // the one on top, with no dock
+  await rerender(view(0, 140)); // the one under it, measured again, does not come to count
+  expect(bottomOf()).toBe(34 + tokens.space.sm);
+  await rerender(view(null, 140));
+  expect(bottomOf()).toBe(34 + 140 + tokens.space.sm);
+});
+
 test('Undo takes the save back through its own undo, once, and the banner goes', async () => {
   const undo = jest.fn(done);
   await renderIt();

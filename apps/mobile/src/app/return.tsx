@@ -22,12 +22,13 @@ import { daysBetween } from '@/today/week';
 
 /**
  * What the screen has: the summary, the weights "Ease back in" names (null: it names none), and the recap to offer first (null: none,
- * answered, no consent, or not read: the training choice as before).
+ * answered, no consent, or not read: the training choice as before). `unlogged`: the recap's whole days without a log, answered or not;
+ * null when there is no recap to say it.
  */
 type Read =
   | { state: 'loading' }
   | { state: 'failed'; words: string }
-  | { state: 'ready'; summary: ReturnSummary; examples: string | null; recap: RecapPlan | null };
+  | { state: 'ready'; summary: ReturnSummary; examples: string | null; recap: RecapPlan | null; unlogged: number | null };
 
 const nameOf = (error: unknown) => (error instanceof Error ? error.name : 'Unknown');
 
@@ -64,7 +65,7 @@ export default function ReturnScreen() {
     if (!summary.value.shouldPrompt) return null; // answered since (another phone), or no gap: nothing to ask
     const program = train?.program.state === 'ready' ? train.program.value : null;
     const offered = recap.state === 'ready' && recap.value.offer === 'RETURN' && !recap.value.answered ? recap.value : null;
-    return { state: 'ready', summary: summary.value, examples: program === null ? null : easeExamples(program, movesOf(train, []), units), recap: offered };
+    return { state: 'ready', summary: summary.value, examples: program === null ? null : easeExamples(program, movesOf(train, []), units), recap: offered, unlogged: recap.state === 'ready' ? recap.value.unloggedDays : null };
   }, [api, training, units]);
 
   const show = useCallback((next: Read | null) => {
@@ -134,7 +135,7 @@ export default function ReturnScreen() {
     );
   }
 
-  const { summary, examples } = read;
+  const { summary, examples, unlogged } = read;
   if (read.recap !== null && !recapOver) {
     return (
       <SafeAreaView style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
@@ -158,7 +159,12 @@ export default function ReturnScreen() {
     { choice: 'PICK_UP', title: t('return.pickUp.title'), body: t('return.pickUp.body') },
     { choice: 'REBUILD', title: t('return.rebuild.title'), body: t('return.rebuild.body') },
   ];
-  const away = t(summary.awayDays === 1 ? 'return.away.one' : 'return.away.other', { days: summary.awayDays });
+  // One gap, one number (K-1557): the recap before this said "7 days without a log" (whole days, today not over), so this says the same;
+  // the days since the last log, today counted, only where no recap has a number.
+  const away =
+    unlogged === null
+      ? t(summary.awayDays === 1 ? 'return.away.one' : 'return.away.other', { days: summary.awayDays })
+      : t(unlogged === 1 ? 'return.unlogged.one' : 'return.unlogged.other', { days: unlogged });
   // The call's day as This week says it: today and tomorrow by their word, any other day by its date (K-1521, O96).
   const untilCall = summary.nextCallOn === undefined ? null : daysBetween(localDay(new Date()), summary.nextCallOn);
   const nextCall =

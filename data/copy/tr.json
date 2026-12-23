@@ -333,6 +333,10 @@
       "one": "{days} gün ara. Plan, kayıtlar ve hedefler duruyor.",
       "other": "{days} gün ara. Plan, kayıtlar ve hedefler duruyor."
     },
+    "unlogged": {
+      "one": "{days} gün kayıt yok. Plan, kayıtlar ve hedefler duruyor.",
+      "other": "{days} gün kayıt yok. Plan, kayıtlar ve hedefler duruyor."
+    },
     "suggested": "Önerilen",
     "ease": {
       "title": "Yavaş yavaş dön",
@@ -631,6 +635,8 @@
       "stepsNoneNote": "Sayılmadı",
       "proteinName": "Protein",
       "stepsName": "Adım",
+      "weighIns": "{count} / {min}",
+      "weighInsName": "Tartı",
       "stepsHint": "Bugünün yürüyüşünü açar",
       "down": "-{size}",
       "up": "+{size}",

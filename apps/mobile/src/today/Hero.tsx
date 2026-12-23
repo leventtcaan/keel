@@ -20,7 +20,7 @@ import { LockedCallView } from './LockedCallView';
 import { labelKey } from './today';
 import { WeighInCounter } from './WeighInCounter';
 import { type Hero as HeroFace, daysBetween, weekdayOf } from './week';
-import { callDayName, counterOf } from './weighInWeek';
+import { callDayName, counterOf, heroHasWeighIn } from './weighInWeek';
 import { readinessLine } from './readiness';
 import { openDetail } from '@/settings/detail';
 
@@ -32,6 +32,8 @@ type Props = {
   today: string;
   /** The weigh-ins so far and the number the trend needs, while no counter of the week is read: the first week's hero says them. */
   weighIns?: { count: number; min: number } | null;
+  /** Today has a weigh-in: the first week's hero asks for no second one (K-1557), as the week's counter does not. */
+  weighedToday?: boolean;
   onChanged: () => void;
 };
 
@@ -55,9 +57,10 @@ const DAYS_A_WEEK = 7;
 
 /**
  * The first week without the week's counter (ADR-111 Ek 3 #1-#2): the weigh-ins so far against what the trend needs, and the
- * screen's one Weigh in, so the count is not a bare "1 of 7" in the food card and the weigh-in has one door, as with a call.
+ * screen's one Weigh in, so the count is not a bare "1 of 7" in the food card and the weigh-in has one door, as with a call. Today
+ * weighed, the button is gone as it is from a call's counter: weighing again changes no count, and its door is the tile at the foot.
  */
-function WeighInsSoFar({ weighIns }: { weighIns: { count: number; min: number } | null }) {
+function WeighInsSoFar({ weighIns, showWeighIn }: { weighIns: { count: number; min: number } | null; showWeighIn: boolean }) {
   const { color } = useTheme();
   const vars = weighIns === null ? null : { count: weighIns.count, min: weighIns.min };
   // Built outside the JSX children (the raw-text guard reads them).
@@ -67,12 +70,15 @@ function WeighInsSoFar({ weighIns }: { weighIns: { count: number; min: number } 
       <Text style={[styles.count, { color: color.decisionText }]}>{t('progress.weight.count', vars)}</Text>
     </View>
   );
+  const weighIn = showWeighIn ? (
+    <View style={styles.weighIn}>
+      <Button label={t('thisWeek.counter.weighIn')} size="sm" onPress={() => router.push('/weigh-in')} />
+    </View>
+  ) : null;
   return (
     <>
       {so}
-      <View style={styles.weighIn}>
-        <Button label={t('thisWeek.counter.weighIn')} size="sm" onPress={() => router.push('/weigh-in')} />
-      </View>
+      {weighIn}
     </>
   );
 }
@@ -83,7 +89,7 @@ function WeighInsSoFar({ weighIns }: { weighIns: { count: number; min: number } 
  * that uses the call after all (K-963); Monday's "Open your call" while the check-in waits; without the consent, the calls
  * are off and the way to Settings (ADR-072 Ek 1). A paused week is the state's own card, not this block.
  */
-export function Hero({ hero, today, weighIns = null, onChanged }: Props) {
+export function Hero({ hero, today, weighIns = null, weighedToday = false, onChanged }: Props) {
   const { api, report } = useAppServices();
   const units = useUnits();
   const saved = useSaved();
@@ -227,7 +233,7 @@ export function Hero({ hero, today, weighIns = null, onChanged }: Props) {
       return (
         <DecisionBlock testID="hero" hero eyebrow={t('thisWeek.hero.start')} title={t('thisWeek.hero.firstWeek')}>
           {week === undefined ? line(t('thisWeek.hero.weighIn')) : <WeighInCounter week={week} today={today} />}
-          {week === undefined ? <WeighInsSoFar weighIns={weighIns} /> : null}
+          {week === undefined ? <WeighInsSoFar weighIns={weighIns} showWeighIn={heroHasWeighIn(hero, today, weighedToday)} /> : null}
           {short ? foot(t('thisWeek.counter.shortFoot'), null) : call === null ? null : foot(call[0], count(call[1]))}
         </DecisionBlock>
       );

@@ -197,7 +197,8 @@ export function TodayNumbers({
         key="weight"
         id="weight"
         icon="scalemass"
-        value={t("progress.weight.count", {
+        name={t("thisWeek.numbers.weighInsName")}
+        value={t("thisWeek.numbers.weighIns", {
           count: weight.count,
           min: weight.min,
         })}

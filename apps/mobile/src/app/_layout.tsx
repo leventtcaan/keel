@@ -8,6 +8,7 @@ import { Appearance, StyleSheet, View } from 'react-native';
 import { activeLocale, subscribeLocale } from '@/copy/locales';
 import { GuideProvider } from '@/guide/GuideProvider';
 import { useOpenOnTap } from '@/notifications/useOpenOnTap';
+import { overSheetHeader } from '@/navigation/overSheet';
 import { previousScreenName, pushedScreen } from '@/navigation/pushed';
 import { SavedBanner, SavedProvider } from '@/saved/saved';
 import { ProgramChangesListener } from '@/train/ProgramChangesListener';
@@ -46,7 +47,11 @@ function AppStack() {
   const signedIn = useSignedIn();
   const onboarding = useOnboarding();
   // A pushed screen has the system header with its back button, named for the screen before it (ADR-070 Ek 2 #4).
-  const pushed: PushedOptions = ({ route, navigation }) => pushedScreen(color, previousScreenName(navigation.getState(), route.key));
+  // Over a sheet (the call and the ledger from the coach) iOS shows it as a sheet with no back button: it has Close (K-1557).
+  const pushed: PushedOptions = ({ route, navigation }) => {
+    const state = navigation.getState();
+    return { ...pushedScreen(color, previousScreenName(state, route.key)), ...overSheetHeader(state, route.key) };
+  };
   // A tap on a reminder opens what it is about (K-1278): the meal reminder, meal logging on its slot; only once the tabs are there.
   useOpenOnTap(signedIn && onboarding === 'done');
   // The open route's template, for an error report (ADR-230 #4): never its parameters.
