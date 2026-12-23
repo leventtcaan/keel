@@ -121,3 +121,12 @@ test('a spoken line per row: the move, the set with its unit, and the change', (
     }),
   );
 });
+
+test('a load added to the body is said as added (K-1560); the body alone is not', () => {
+  const pullUp = new Map([['pull_up', { id: 'pull_up', load: 'BODYWEIGHT_PLUS_EXTERNAL' } as never]]);
+  const move = (loadKg: number) => ({ exerciseId: 'pull_up', best: { loadKg, reps: 8 }, change: 'SAME' as const });
+  const rows = (loadKg: number) => whatMoved([move(loadKg)], 'METRIC', pullUp).rows;
+  expect(rows(2.5)[0]?.set).toBe('+2.5 × 8');
+  expect(rows(2.5)[0]?.label).toContain('+2.5 kg × 8');
+  expect(rows(0)[0]?.set).not.toContain('+');
+});

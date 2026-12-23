@@ -253,7 +253,7 @@ export function RestTimer({ since, band, onAdjust, shift, between, compact = fal
         onAccessibilityAction={spoken}
         onLongPress={() => setAdjusting(true)}
         delayLongPress={400}
-        style={styles.rest}>
+        style={styles.dialHead}>
         <Text style={[styles.label, { color: color.text }]}>{between}</Text>
         {dial}
         {line}
@@ -306,7 +306,10 @@ export function RestTimer({ since, band, onAdjust, shift, between, compact = fal
 }
 
 const styles = StyleSheet.create({
-  rest: { alignItems: 'center', gap: tokens.space.sm, paddingVertical: tokens.space.lg },
+  // Tight under the steps: the next weight and a line of the wall fit above the dock on one screen (K-1560).
+  rest: { alignItems: 'center', gap: tokens.space.sm, paddingTop: tokens.space.lg, paddingBottom: tokens.space.sm },
+  // The dial of the rest between two moves sits in `rest` with its steps: the room round it is that one's, not its own again.
+  dialHead: { alignItems: 'center', gap: tokens.space.sm },
   dial: { width: tokens.size.restArc, height: tokens.size.restArc, alignItems: 'center', justifyContent: 'center' },
   line: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.space.md },
   time: { flexShrink: 1, ...tokens.face.display, fontSize: tokens.type.restClock, fontVariant: ['tabular-nums'], textAlign: 'center' },

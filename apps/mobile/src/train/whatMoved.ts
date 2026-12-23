@@ -42,14 +42,16 @@ export function whatMoved(moves: Move[], units: UnitSystem, known?: ReadonlyMap<
 function row(move: Move, index: number, units: UnitSystem, known?: ReadonlyMap<string, Known>): MovedRow {
   const name = exerciseName(move.exerciseId, known);
   const change = changeText(move, units);
-  const spoken = t('workoutEnd.set', {
+  // A load added to the body is said as added, as on every other screen (K-1560): "+2.5 × 8".
+  const key = known?.get(move.exerciseId)?.load === 'BODYWEIGHT_PLUS_EXTERNAL' && move.best.loadKg > 0 ? 'workout.added' : 'workoutEnd.set';
+  const spoken = t(key, {
     load: formatLoad(move.best.loadKg, units),
     reps: move.best.reps,
   });
   return {
     key: `${index}-${move.exerciseId}`,
     name,
-    set: t('workoutEnd.set', {
+    set: t(key, {
       load: loadValue(move.best.loadKg, units),
       reps: move.best.reps,
     }),
