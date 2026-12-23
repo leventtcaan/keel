@@ -40,7 +40,9 @@ export function stickersFor(facts: StickerFacts, units: UnitSystem): Sticker[] {
   return [workout(facts, units), personalRecord(facts, units), streak(facts), progress(facts, units)].filter((s): s is Sticker => s !== null);
 }
 
-const setText = (loadKg: number, reps: number, units: UnitSystem) => t('workoutEnd.set', { load: formatLoad(loadKg, units), reps });
+/** A set as the app writes it everywhere: a load added to the body is "+2.5 kg × 8" (K-1560). */
+const setText = (move: Move | undefined, loadKg: number, reps: number, units: UnitSystem) =>
+  t(move?.load === 'BODYWEIGHT_PLUS_EXTERNAL' && loadKg > 0 ? 'workout.added' : 'workoutEnd.set', { load: formatLoad(loadKg, units), reps });
 const NO_BREAK = '\u00a0';
 /** The day a workout ended, on this phone's calendar ("Oct 13"). */
 const endDay = (endedAt: string) => formatDate(new Date(endedAt), { month: 'short', day: 'numeric' });
@@ -62,7 +64,7 @@ function workout({ workout: end, moves }: StickerFacts, units: UnitSystem): Stic
           kind: marked.kind === 'RECORD' ? 'record' : 'baseline',
           label: t(marked.kind === 'RECORD' ? 'workoutEnd.recordKicker' : 'workoutEnd.baseline'),
           // The set held together with no-break spaces: a line that wraps breaks in the move's name, never in "28 kg × 6".
-          text: t('share.sticker.mark', { move: exerciseName(marked.exerciseId, moves), set: setText(marked.loadKg, marked.reps, units).replace(/ /g, NO_BREAK) }),
+          text: t('share.sticker.mark', { move: exerciseName(marked.exerciseId, moves), set: setText(moves.get(marked.exerciseId), marked.loadKg, marked.reps, units).replace(/ /g, NO_BREAK) }),
         };
   const kicker = end.endedAt === undefined ? t('workoutEnd.title') : t('share.sticker.workout.kicker', { date: endDay(end.endedAt) });
   return { kind: 'workout', kicker, title: day === undefined ? t('share.sticker.workout.plain') : dayName(day), stats, mark, lines: [], weeks: [] };
@@ -76,7 +78,7 @@ function personalRecord({ workout: end, progress: trained, moves }: StickerFacts
     if (baseline === undefined) return null;
     return { kind: 'pr', kicker: exerciseName(baseline.exerciseId, moves), title: t('workoutEnd.baseline'), stats: [], lines: [t('workoutEnd.baselineBody')], weeks: [] };
   }
-  const stats: Stat[] = [{ value: setText(record.loadKg, record.reps, units), label: t('share.sticker.pr.best') }];
+  const stats: Stat[] = [{ value: setText(moves.get(record.exerciseId), record.loadKg, record.reps, units), label: t('share.sticker.pr.best') }];
   const lift = trained?.lifts.find((l) => l.exerciseId === record.exerciseId);
   if (lift !== undefined && gain(lift) > 0) {
     stats.push({ value: t('share.sticker.pr.change', { load: formatLoad(gain(lift), units) }), label: t('share.sticker.pr.since', { date: shortDate(lift.baseline.day) }) });
