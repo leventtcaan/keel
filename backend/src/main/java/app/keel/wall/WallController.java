@@ -5,6 +5,7 @@ import app.keel.shared.ApiException;
 import app.keel.shared.ErrorCode;
 import app.keel.shared.RateLimitGroup;
 import app.keel.shared.RateLimited;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Clock;
 import java.time.Duration;
@@ -31,6 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 class WallController {
 
     /** Contract Wall. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     record Wall(List<WallLine> lines, List<WallPattern> patterns, List<WallWord> words, OwnWallLine own, Integer people) {
     }
 
@@ -47,6 +49,7 @@ class WallController {
     }
 
     /** Contract OwnWallLine. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     record OwnWallLine(UUID id, String text, String pattern, String word, int nods, int newNods) {
     }
 
