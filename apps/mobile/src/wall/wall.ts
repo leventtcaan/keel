@@ -1,0 +1,188 @@
+/**
+ * The wall on the phone (K-1551, K-1552, ADR-282): while a rest between sets runs, one line another member left, and a nod back.
+ * The lines are read once as a workout opens, so a rest never waits for the network; without them (offline, none left, turned
+ * off) the rest is the rest it was. Which lines were shown is kept on the phone only. No exercise, set or weight is ever sent.
+ */
+import type { components } from '@/api/schema';
+import type { ApiClient } from '@/api/client';
+import { track } from '@/telemetry/track';
+import type { KeyValue } from '@/units/preference';
+
+import { wallParams } from './params';
+
+type Schemas = components['schemas'];
+export type WallChoices = Pick<Schemas['Wall'], 'patterns' | 'words'>;
+export type OwnLine = Schemas['OwnWallLine'];
+
+const ON = 'wall.on';
+/** The lines shown and the day of each, and the day the first line was last asked for: { id: 'YYYY-MM-DD' }. */
+const SHOWN = 'wall.shown';
+const INVITED = 'invited';
+const DAY_MS = 86_400_000;
+
+/** What a rest shows: a line, the nods one's own line got, or, on an empty wall, the invitation to leave the first. */
+export type Card =
+  | { kind: 'line'; id: string; text: string; daysAgo: number; nodded: boolean }
+  | { kind: 'nods'; count: number; text: string }
+  | { kind: 'first' };
+
+export type Wall = Awaited<ReturnType<typeof createWall>>;
+
+type Options = { api: ApiClient; kv: KeyValue; now: () => Date; newId: () => string };
+
+export async function createWall({ api, kv, now, newId }: Options) {
+  let on = (await kv.getItemAsync(ON)) !== 'off';
+  let shown = readShown(await kv.getItemAsync(SHOWN));
+  let wall: Schemas['Wall'] | null = null;
+  let card: Card | null = null;
+  // The rest the card is for, and whether it still waits for the lines (the read can end after the rest began).
+  let rest: number | null = null;
+  let waiting = false;
+  // Counted for one workout: opened again with the next.
+  let lines = 0;
+  let told = false;
+  // An answer to an older read (the wall turned off, another workout) changes nothing.
+  let era = 0;
+  const listeners = new Set<() => void>();
+  const say = () => listeners.forEach((listener) => listener());
+  const show = (next: Card | null) => {
+    card = next;
+    say();
+  };
+
+  const recently = (key: string): boolean => {
+    const at = shown[key];
+    return at !== undefined && now().getTime() - at < wallParams.againAfterDays * DAY_MS;
+  };
+  const mark = (key: string) => {
+    // What may be shown again is forgotten: the list stays as short as two weeks of rests.
+    shown = Object.fromEntries(Object.entries({ ...shown, [key]: now().getTime() }).filter(([kept]) => kept === key || recently(kept)));
+    void kv.setItemAsync(SHOWN, JSON.stringify(shown)).catch(() => undefined);
+  };
+
+  const pick = (): Card | null => {
+    if (!on || wall === null) return null;
+    if (!told && wall.own !== undefined && wall.own.newNods > 0) {
+      told = true;
+      void api.POST('/v1/wall/line/nods-seen').catch(() => undefined);
+      return { kind: 'nods', count: wall.own.newNods, text: wall.own.text };
+    }
+    if (lines >= wallParams.linesPerWorkout) return null;
+    const next = wall.lines.find((line) => !line.nodded && !recently(line.id));
+    if (next !== undefined) {
+      if (lines === 0) track('WALL_LINE_SHOWN');
+      lines += 1;
+      mark(next.id);
+      return { kind: 'line', ...next };
+    }
+    if (wall.lines.length > 0 || wall.own !== undefined || recently(INVITED)) return null;
+    mark(INVITED);
+    return { kind: 'first' };
+  };
+
+  const read = async (): Promise<void> => {
+    const mine = ++era;
+    const { data } = await api.GET('/v1/wall');
+    if (mine !== era || data === undefined) return;
+    wall = data;
+    if (waiting) {
+      waiting = false;
+      show(pick());
+    } else say();
+  };
+
+  return {
+    /** Synchronous, for rendering (useSyncExternalStore). */
+    current: (): Card | null => card,
+    subscribe: (listener: () => void): (() => void) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    isOn: (): boolean => on,
+    /** One's own line, once the wall was read. */
+    own: (): OwnLine | null => wall?.own ?? null,
+    /** The sentences and words one's own line can be; null until the wall was read. */
+    choices: (): WallChoices | null => wall,
+
+    /** A workout opened: its lines are read, and it counts from none shown. */
+    open: async (): Promise<void> => {
+      lines = 0;
+      told = false;
+      if (on) await read().catch(() => undefined);
+    },
+    /** Read for Settings, where the own line is changed; says whether it could be. */
+    load: async (): Promise<boolean> => {
+      await read().catch(() => undefined);
+      return wall !== null;
+    },
+    /** A rest began (its start), or none runs: each rest has its own card, and one that ended takes it away. */
+    rest: (since: number | null): void => {
+      if (since === rest) return;
+      rest = since;
+      waiting = since !== null && on && wall === null;
+      show(since === null ? null : pick());
+    },
+
+    nod: (id: string): void => {
+      if (card?.kind !== 'line' || card.id !== id || card.nodded) return;
+      track('WALL_NODDED');
+      show({ ...card, nodded: true });
+      void api.POST('/v1/wall/lines/{lineId}/nod', { params: { path: { lineId: id } } }).catch(() => undefined);
+    },
+    hide: (id: string): void => {
+      if (wall !== null) wall = { ...wall, lines: wall.lines.filter((line) => line.id !== id) };
+      if (card?.kind === 'line' && card.id === id) show(null);
+      void api.POST('/v1/wall/lines/{lineId}/hide', { params: { path: { lineId: id } } }).catch(() => undefined);
+    },
+
+    /** One's line from now on; false when the server could not be told (nothing changed). */
+    leave: async (pattern: string, word: string | undefined): Promise<boolean> => {
+      const { data } = await api.POST('/v1/wall/line', { body: { id: newId(), pattern, ...(word === undefined ? {} : { word }) } }).catch(() => ({ data: undefined }));
+      if (data === undefined) return false;
+      track('WALL_LINE_LEFT');
+      if (wall !== null) wall = { ...wall, own: data };
+      if (card?.kind === 'first') card = null;
+      say();
+      return true;
+    },
+    takeDown: async (): Promise<boolean> => {
+      const answer = await api.DELETE('/v1/wall/line').catch(() => null);
+      if (answer === null || !answer.response.ok) return false;
+      if (wall !== null) wall = { ...wall, own: undefined };
+      say();
+      return true;
+    },
+
+    set: async (next: boolean): Promise<void> => {
+      on = next;
+      if (!next) {
+        era += 1;
+        waiting = false;
+        card = null;
+      }
+      say();
+      await kv.setItemAsync(ON, next ? 'on' : 'off');
+    },
+    /** Sign-out: the next person has the wall on, and nothing of this one's. */
+    forget: async (): Promise<void> => {
+      era += 1;
+      on = true;
+      shown = {};
+      wall = null;
+      waiting = false;
+      show(null);
+      await kv.removeItemAsync(ON);
+      await kv.removeItemAsync(SHOWN);
+    },
+  };
+}
+
+function readShown(kept: string | null): Record<string, number> {
+  try {
+    const parsed: unknown = JSON.parse(kept ?? '{}');
+    if (typeof parsed !== 'object' || parsed === null) return {};
+    return Object.fromEntries(Object.entries(parsed).filter((entry): entry is [string, number] => typeof entry[1] === 'number'));
+  } catch {
+    return {};
+  }
+}

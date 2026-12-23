@@ -53,6 +53,8 @@ import { SupersetLink } from '@/train/SupersetLink';
 import { nextInGroup, supersetsInForce } from '@/train/superset';
 import { askFirst } from '@/settings/askFirst';
 import { RestTimer } from '@/train/RestTimer';
+import { RestLine } from '@/wall/RestLine';
+import { theWall } from '@/wall/current';
 import { CardioDone } from '@/train/CardioDone';
 import { minutesSince, runKey } from '@/train/cardioClock';
 import { type HealthCardio, healthSuggestion, healthWindow } from '@/train/cardioFromHealth';
@@ -154,6 +156,8 @@ function Session() {
     if (rest !== null) void restAlert.start(rest, restBand.low);
   }, [rest, restBand, restAlert]);
   useEffect(() => () => void restAlert.stop(), [restAlert]);
+  // The wall's lines are read as the workout opens, so a rest never waits for the network (K-1551).
+  useEffect(() => void theWall()?.open(), []);
   // The rest as taken (K-1214), for the next set's restSeconds: it begins with the rest, ends with Ready (or Next, before a move:
   // K-1370), and any other end (a pause, a skip, a swap, leaving) voids it, so nothing but a rest before a set is ever sent.
   const restSpan = useRef<RestSpan | null>(null);
@@ -1803,6 +1807,8 @@ function Session() {
         {/* A weight offered for the next set ("That weight is light", Use or Keep) is decided here, while resting. */}
         {offerNote}
         {restUpNext}
+        {/* One line another member left, for as long as this rest (K-1551, ADR-282). */}
+        <RestLine since={rest} />
       </>
     );
 
@@ -2105,6 +2111,7 @@ function Session() {
         <RestTimer since={rest} band={restBand} shift={restShift} warn={restWarn} between={t('workout.rest.between', { name: name(restBefore) })} onAdjust={shiftRest} sound={restSoundControl} />
         {upNext}
         {beforeSet}
+        <RestLine since={rest} />
         {/* The move done, under its own name: what its sets said (the weight found, or the analysis), then its form, one tap. */}
         <Text testID="rest-done-move" style={[styles.small, styles.doneName, { color: color.muted }]}>
           {name(move.id)}

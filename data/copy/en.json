@@ -43,6 +43,39 @@
     "close": "Close",
     "dismiss": "Dismiss"
   },
+  "wall": {
+    "today": "Left today, by someone resting like you",
+    "daysAgo": { "one": "Left yesterday, mid-rest", "other": "Left {count} days ago, mid-rest" },
+    "nod": "Nod",
+    "nodLabel": "Nod at this line",
+    "nodded": "Nodded",
+    "more": "More about this line",
+    "leave": "Leave a line",
+    "leaveNext": "Leave one for whoever rests next",
+    "nods": { "one": "Someone nodded at your line", "other": "{count} people nodded at your line" },
+    "nodCount": { "one": "{count} nod", "other": "{count} nods" },
+    "first": {
+      "title": "Nobody has left a line here yet",
+      "body": "Yours would be the first one someone reads between sets."
+    },
+    "sheet": {
+      "title": "Leave a line",
+      "titleOwn": "Your line",
+      "another": "Another",
+      "leave": "Leave it",
+      "note": "One line each, no name on it. A new one takes the old one's place.",
+      "word": "Change the word",
+      "sentence": "Change the sentence",
+      "failed": "Couldn't reach the wall. Try again in a moment.",
+      "takeDown": "Take my line down",
+      "hide": "Don't show me that line again"
+    },
+    "settings": {
+      "title": "Lines while you rest",
+      "note": "One line another member left, gone when your rest is. Off, no lines are read; yours stays until you take it down.",
+      "label": "Lines from other members while you rest"
+    }
+  },
   "guide": {
     "skip": "Skip",
     "skipLabel": "Skip the guide",

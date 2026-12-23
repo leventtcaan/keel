@@ -1,0 +1,20 @@
+{
+  "parameters": [
+    {
+      "key": "lines_per_workout",
+      "value": 5,
+      "unit": "lines",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-282-duvar.md#Karar",
+      "note": "How many lines of the wall one workout shows at most (K-1551): a rest without one is the rest as it was. Not measured: the person is there to train, and a line every rest is a feed."
+    },
+    {
+      "key": "line_again_after_days",
+      "value": 14,
+      "unit": "days",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-282-duvar.md#Karar",
+      "note": "A line shown once is not shown again on this phone for this long (K-1551), and the invitation to leave the first line waits as long. Not measured: with few lines on the wall, the same one every workout would be worse than none."
+    }
+  ]
+}

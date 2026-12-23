@@ -327,6 +327,8 @@ export const tokens = {
     fillMs: 600,
     countMs: 700,
     mapMs: 500,
+    /** A nod at a line of the wall (K-1551): the card dips and comes back, each way, in milliseconds. */
+    nodMs: 130,
     /** The first-use guide moving from one step to the next, in milliseconds. */
     guideMs: 260,
     /** The guide waits for a part to stop moving (a screen sliding away over it) before it points at it: the gap between two reads, and how many at most. */
