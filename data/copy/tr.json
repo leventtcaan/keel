@@ -967,8 +967,8 @@
     "cardioOptional": "Bugün isteğe bağlı",
     "cardioMinutes": "{minutes} dk",
     "cardioOffDay": "Hafif gün",
-    "cardioDone": "Bitti",
-    "cardioDoneLabel": "Kardiyoyu bitti işaretle, {minutes} dk",
+    "cardioDone": "Kaydet",
+    "cardioDoneLabel": "Kaydet: kardiyo, {minutes} dk",
     "cardioGoes": "Bu haftanın kardiyosuna sayılır. Haftanın kararı tartı eğilimini okur; kardiyo yemeğine eklenmez.",
     "change": "Değiştir",
     "changeLabel": "Bugünkü antrenmanı değiştir",
@@ -1468,6 +1468,7 @@
       "body": "Şimdi bitirilsin mi? Kaydettiklerin saklanır.",
       "finish": "Bitir"
     },
+    "beforeFinish": "Bitirmeden önce",
     "finishNow": "Bitir",
     "saving": "Kaydediliyor…",
     "nothingSaved": "Kayıt yok, saklanan yok.",
@@ -5503,6 +5504,7 @@
       "reflectLabel": "Cevaplarından oluşturuldu",
       "callTitle": "Başlangıç kararın",
       "goal": "Hedef: {goal}",
+      "goalAtFirstCall": "Hedefini bu karar seçer.",
       "goalName": {
         "LOSE_FAT": "Yağ yak",
         "BUILD_MUSCLE": "Kas kazan",
@@ -6347,6 +6349,7 @@
       "lift": "Başka bir hareketle karşılaştır",
       "hide": "Karşılaştırmayı gizle",
       "span": "{from} ile {to} arası",
+      "none": "Karşılaştırmak için önceki döneme ait yeterli tartı henüz yok.",
       "locked": "Yan yana karşılaştırma abonelikle gelir."
     },
     "range": {

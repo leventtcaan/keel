@@ -49,6 +49,10 @@ export function FinishForm({ moves, named, unclean, onMark, note, onNote, onFini
   );
   return (
     <View testID="finish-form" style={styles.form}>
+      {/* What this second sheet is (K-1558): the form line and the note, both optional; a title, not a question that waits (ADR-244). */}
+      <Text accessibilityRole="header" style={[styles.heading, { color: color.text }]}>
+        {t('workout.beforeFinish')}
+      </Text>
       {/* K-1445 (ADR-244): the same one line as on the move's card, per move left before its last set; no question that waits. */}
       {moves.map((id) => (
         <FormCheck key={id} named name={exerciseName(id, named)} clean={!unclean.has(id)} onMark={(clean) => onMark(id, clean)} />
@@ -62,6 +66,8 @@ export function FinishForm({ moves, named, unclean, onMark, note, onNote, onFini
 
 const styles = StyleSheet.create({
   form: { gap: tokens.space.md },
+  // In the serif (ADR-094 §2), as every sheet's title.
+  heading: { ...tokens.face.display, fontSize: tokens.type.heading },
   add: { minHeight: tokens.size.touch, justifyContent: 'center', alignSelf: 'flex-start' },
   link: { textDecorationLine: 'underline' },
   text: { fontSize: tokens.type.body },

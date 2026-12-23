@@ -255,7 +255,7 @@ test('the muscle map: front and back, the move\'s areas marked; a move with no m
   const data = mockBody.mock.calls.at(-1)?.[0].data ?? [];
   const accent = palettes.light.accent;
   expect(data.filter((d) => d.color === accent).map((d) => d.slug)).toEqual(['quadriceps', 'gluteal']);
-  expect(data.filter((d) => d.color !== accent).every((d) => d.color === palettes.light.track)).toBe(true);
+  expect(data.filter((d) => d.color !== accent).every((d) => d.color === palettes.light.mapBody)).toBe(true);
   expect(data.map((d) => d.slug)).toEqual(expect.arrayContaining(['head', 'chest', 'upper-back']));
   expect(screen.getByLabelText(t('demo.mapLabel', { muscles: `${t('demo.muscle.quads')}, ${t('demo.muscle.glutes')}` }))).toBeOnTheScreen();
 });

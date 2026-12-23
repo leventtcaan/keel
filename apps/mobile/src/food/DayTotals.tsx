@@ -77,7 +77,7 @@ export function DayTotals({ budget, targets, summary, hint, proteinTargetG = nul
     // Built outside the JSX children (the raw-text guard reads them).
     const bar =
       share === null ? null : (
-        <View style={[styles.track, { backgroundColor: color.track }]}>
+        <View style={[styles.track, { backgroundColor: color.track, borderColor: color.edge }]}>
           <AnimatedFill testID={`macro-fill-${key}`} percent={share} style={[styles.fill, { backgroundColor: color.progress }]} />
         </View>
       );
@@ -112,7 +112,7 @@ export function DayTotals({ budget, targets, summary, hint, proteinTargetG = nul
         <View
           accessible
           accessibilityLabel={t('food.totals.proteinBar', { eaten: formatNumber(Math.round(proteinEaten)), target: formatNumber(proteinTarget), unit: grams })}
-          style={[styles.track, { backgroundColor: color.track }]}
+          style={[styles.track, { backgroundColor: color.track, borderColor: color.edge }]}
         >
           <AnimatedFill testID="macro-fill-protein" percent={(proteinEaten / proteinTarget) * 100} style={[styles.fill, { backgroundColor: color.progress }]} />
         </View>
@@ -194,7 +194,8 @@ const styles = StyleSheet.create({
   // The largest text sizes: one macro under the other, never a digit per line (K-1341).
   stacked: { flexDirection: 'column' },
   macro: { flex: 1, gap: 2 },
-  track: { height: tokens.size.track, borderRadius: tokens.radius.track, overflow: 'hidden' },
+  // The outline tells the bar's extent, as the calorie bar's between them (ProgressBar): the track's own fill is all but lost on the card.
+  track: { height: tokens.size.track, borderRadius: tokens.radius.track, borderWidth: tokens.border.hairline, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: tokens.radius.track },
   macroLabel: { fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.semibold },
   macroValue: { fontSize: tokens.type.body, fontVariant: ['tabular-nums'] },

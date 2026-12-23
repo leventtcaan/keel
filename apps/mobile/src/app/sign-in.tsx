@@ -91,9 +91,12 @@ export default function SignInScreen() {
     <SafeAreaView style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.body}>
         <Text style={[styles.mark, { color: color.text }]}>{t('app.name')}</Text>
-        <ExampleCalls onOpen={() => router.push('/demo-call')} />
-        <ScreenTitle>{t('welcome.headline')}</ScreenTitle>
-        <Text style={[styles.lead, { color: color.textSecondary }]}>{t('welcome.lead')}</Text>
+        {/* Between the name and the Apple button, in the middle of the room left (K-1558); a longer text or a small phone scrolls. */}
+        <View testID="welcome-middle" style={styles.middle}>
+          <ExampleCalls onOpen={() => router.push('/demo-call')} />
+          <ScreenTitle>{t('welcome.headline')}</ScreenTitle>
+          <Text style={[styles.lead, { color: color.textSecondary }]}>{t('welcome.lead')}</Text>
+        </View>
       </ScrollView>
       <View style={styles.bottom}>
         {note !== null && <Text style={[styles.text, { color: color.text }]}>{note}</Text>}
@@ -132,7 +135,8 @@ export default function SignInScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  body: { paddingHorizontal: tokens.space.lg, paddingTop: tokens.space.md, gap: tokens.space.md },
+  body: { flexGrow: 1, paddingHorizontal: tokens.space.lg, paddingVertical: tokens.space.md, gap: tokens.space.md },
+  middle: { flexGrow: 1, justifyContent: 'center', gap: tokens.space.md },
   mark: { ...tokens.face.display, fontSize: tokens.type.decisionTitle },
   lead: { fontSize: tokens.type.body },
   bottom: { paddingHorizontal: tokens.space.lg, paddingBottom: tokens.space.lg, gap: tokens.space.md },

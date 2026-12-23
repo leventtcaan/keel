@@ -106,7 +106,8 @@ export function LiftsCard({ lifts, moves, units }: { lifts: Lift[]; moves: Reado
     </Text>
   );
 
-  const others = lifts.filter((l) => l.exerciseId !== lift.exerciseId);
+  // Only a lift with a line to draw is offered beside this one (K-1558): one week is a point, and the comparison would show nothing.
+  const others = lifts.filter((l) => l.exerciseId !== lift.exerciseId && l.weeks.length >= 2);
   const pickOther = () =>
     paid.ask(() => {
       const names = others.map((l) => exerciseName(l.exerciseId, moves));

@@ -3,7 +3,7 @@
  * when it does not go through. Leaving the Apple sheet is not an error. Navigation after sign-in is the root layout's
  * (Stack.Protected), not this screen's.
  */
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { AccessibilityInfo, Linking } from 'react-native';
 
 import SignInScreen from '@/app/sign-in';
@@ -11,6 +11,7 @@ import { t } from '@/copy';
 import { EXAMPLE_CALLS } from '@/onboarding/ExampleCalls';
 import { onboardingParams } from '@/onboarding/params';
 import { ThemeProvider } from '@/theme/theme';
+import { palettes } from '@/theme/tokens';
 
 const mockServices = {
   signInWithApple: jest.fn(),
@@ -95,6 +96,14 @@ describe('the steps before sign-in are counted with no account (ADR-280 #3)', ()
     expect(block.props.accessibilityHint).toBe(t('welcome.examplesHint'));
     await fireEvent.press(block);
     expect(mockPush).toHaveBeenCalledWith('/demo-call');
+  });
+
+  test("the example has the shape of This week's own call, and the promise sits in the middle of the room left (K-1558)", async () => {
+    await show();
+    const middle = screen.getByTestId('welcome-middle');
+    expect(middle).toHaveStyle({ flexGrow: 1, justifyContent: 'center' });
+    const block = within(middle).getByRole('button', { name: t('welcome.examplesSaid', { label: t('welcome.examplesLabel'), call: t('welcome.examples.hold') }) });
+    expect(block.parent).toHaveStyle({ backgroundColor: palettes.light.accentSoft, borderColor: palettes.light.accent });
   });
 
   test('too many at once says the sign-in did not go through', async () => {

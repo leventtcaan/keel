@@ -95,6 +95,28 @@ describe('the plan: chips', () => {
   });
 });
 
+describe('the plan: "Decide for me" is answered (K-1558)', () => {
+  const at = { consented: true, firstCall: '2026-11-02' };
+
+  test('the first call picks the direction, and the plan says so under the day of the call', async () => {
+    mockProgress = { ...ready(typed([{ name: 'Push' }])), ...at };
+    await show(<PlanScreen />);
+    expect(screen.getByText(t('onboarding.plan.goalAtFirstCall'), { exact: false })).toBeOnTheScreen();
+  });
+
+  test('without a first call nothing is promised', async () => {
+    await show(<PlanScreen />);
+    expect(screen.queryByText(t('onboarding.plan.goalAtFirstCall'), { exact: false })).toBeNull();
+  });
+
+  test('a goal the person chose is a chip, not a row', async () => {
+    mockProgress = { ...ready(typed([{ name: 'Push' }]), { ...PROFILE, goal: 'LOSE_FAT' } as Schemas['Profile']), ...at };
+    await show(<PlanScreen />);
+    expect(screen.queryByText(t('onboarding.plan.goalAtFirstCall'), { exact: false })).toBeNull();
+    expect(screen.getByText(t('onboarding.plan.goal', { goal: t('onboarding.plan.goalName.LOSE_FAT') }))).toBeOnTheScreen();
+  });
+});
+
 describe('the plan: cards', () => {
   test('the first workout is the normal surface card, not a second dark one', async () => {
     await show(<PlanScreen />);

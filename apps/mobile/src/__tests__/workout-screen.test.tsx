@@ -710,6 +710,8 @@ test('a move marked not clean and then clean again is sent as clean', async () =
   await show();
   await fireEvent.press(await screen.findByText('Log set 1'));
   await endAndFinish();
+  // The second sheet says what it is (K-1558).
+  expect(within(screen.getByTestId('finish-form')).getByRole('header', { name: t('workout.beforeFinish') })).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` }));
   await fireEvent.press(screen.getByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` })); // the same tap takes it back
   await fireEvent.press(screen.getByText('Finish'));

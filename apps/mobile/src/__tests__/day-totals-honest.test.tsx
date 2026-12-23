@@ -7,6 +7,7 @@ import { render, screen } from '@testing-library/react-native';
 import { t } from '@/copy';
 import { DayTotals } from '@/food/DayTotals';
 import { ThemeProvider } from '@/theme/theme';
+import { palettes, tokens } from '@/theme/tokens';
 
 const R = (low: number, high: number) => ({ low, high });
 const ready = (left: [number, number], kcalLeft: [number, number]) =>
@@ -64,4 +65,15 @@ test('a day that could not be read: no numbers, one honest line, never "0 kcal e
   expect(screen.queryByText(t('food.totals.eaten', { value: '0', unit }))).toBeNull();
   expect(screen.queryByTestId('macros')).toBeNull();
   expect(screen.queryByTestId('headline')).toBeNull();
+});
+
+test.each(['light', 'dark'] as const)('%s: the empty part of the protein, carb and fat bars is outlined, as the calorie bar (K-1558)', async (scheme) => {
+  await render(
+    <ThemeProvider scheme={scheme}>
+      <DayTotals budget={ready([80, 100], [1000, 1200])} targets={TARGETS} />
+    </ThemeProvider>,
+  );
+  for (const key of ['protein', 'carbs', 'fat']) {
+    expect(screen.getByTestId(`macro-fill-${key}`).parent).toHaveStyle({ borderColor: palettes[scheme].edge, borderWidth: tokens.border.hairline });
+  }
 });

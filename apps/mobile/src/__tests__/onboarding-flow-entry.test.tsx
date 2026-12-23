@@ -311,15 +311,20 @@ describe('days (ADR-072 #4)', () => {
     expect(screen.getAllByRole('radio').map((option) => option.props.accessibilityLabel)).toEqual(
       [2, 3, 4, 5].map((count) => t('onboarding.days.label', { count })),
     );
-    expect(screen.queryByRole('button', { name: t('onboarding.continue') })).toBeNull();
   });
 
-  test('three is chosen when the question opens (prototype #ob-days); the way on is still a tap on a box', async () => {
+  // K-1558 (F8): was "no Continue". Three is chosen as the step opens, and tapping a chosen box again was the only way on.
+  test('Continue takes the three chosen as it opens, in one tap', async () => {
+    const router = await walkTo('days');
+    await press(t('onboarding.continue'));
+    expect(router.getPathname()).toBe('/onboarding/health-data');
+  });
+
+  test('three is chosen when the question opens (prototype #ob-days); a tap on a box is a way on too', async () => {
     const router = await walkTo('days');
     expect(screen.getByRole('radio', { name: t('onboarding.days.label', { count: 3 }) })).toBeChecked();
     for (const count of [2, 4, 5]) expect(screen.getByRole('radio', { name: t('onboarding.days.label', { count }) })).not.toBeChecked();
-    // One way on, as before: the box. Tapping the one chosen confirms it.
-    expect(screen.queryByRole('button', { name: t('onboarding.continue') })).toBeNull();
+    // Tapping the one chosen confirms it, as before.
     await choose(t('onboarding.days.label', { count: 3 }));
     expect(router.getPathname()).toBe('/onboarding/health-data');
   });

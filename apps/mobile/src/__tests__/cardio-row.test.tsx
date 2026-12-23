@@ -172,12 +172,18 @@ describe('Done: one record, kept once, with Undo', () => {
   });
 });
 
+test('the button names the action, not a status (K-1558): "Log it", in what is seen and in what is said', async () => {
+  await show();
+  expect(doneButton()).toHaveTextContent('Log it');
+  expect(doneButton()?.props.accessibilityLabel).toBe('Log it: cardio, 30 min');
+});
+
 describe('what is on record already is shown as done, never asked again (K-1019)', () => {
   test('the server\'s typed record: done with its minutes, the line, Undo by its id', async () => {
     await show({ program: programOf(cardio({ loggedToday: session({ minutes: 45 }) })) });
     expect(screen.getByText(t('workout.cardio.loggedSaid', { minutes: 45 }))).toBeOnTheScreen();
     expect(goes()).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: /Mark cardio done/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Log it: cardio/ })).toBeNull();
     await press(undoLabel);
     expect(mockServices.takeBack).toHaveBeenCalledWith('c-1', expect.any(Function), 'srv-1');
   });
@@ -186,7 +192,7 @@ describe('what is on record already is shown as done, never asked again (K-1019)
     await show({ program: programOf(cardio({ loggedToday: session({ source: 'APPLE_HEALTH', minutes: 40 }) })) });
     expect(screen.getByText(t('workout.cardio.loggedSaid', { minutes: 40 }))).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: undoLabel })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Mark cardio done/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Log it: cardio/ })).toBeNull();
   });
 
   test('one typed on this phone and not on the server yet is today\'s; another day\'s is not; a kept copy says nothing of today', async () => {
