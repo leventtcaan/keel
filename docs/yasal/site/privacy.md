@@ -145,7 +145,7 @@ the import can carry body weight; imported sessions then stay in the training lo
   app may ask how you heard about it, with fixed choices (TikTok, Instagram, YouTube, Reddit, X, App Store search,
   a friend, other); answering is up to you, and the choice is counted as above, with your account, for 90 days. The app also
   counts when you hand a share card to the share sheet (which card, not where it went) and when you send the recap after
-  days away (never your answers). Before you sign in there is no account: the welcome screen seen, the first tap on Sign in
+  days away (never your answers), and that the wall showed you a line or that you nodded or left one (never which). Before you sign in there is no account: the welcome screen seen, the first tap on Sign in
   with Apple and each sign-in's result are only added to a daily total for all users, with the app version. No account, no
   device identifier, no IP address and no time of yours is kept with them, so a total can't be tied to anyone; totals are
   deleted after 90 days.
@@ -169,6 +169,20 @@ case after 365 days. We read it to improve the app; there is no reply, as we don
 anything you'd rather keep private, such as health details.
 
 *Why:* to read what you tell us about the app (legitimate interest, GDPR Art. 6(1)(f)); sent only when you send it.
+
+### The wall {#data-wall}
+
+From app version 1.0.3, while you rest between sets the app can show you one line another member left, and you can leave one of your own. A line
+is a sentence and a word chosen from the app's own list: nobody types anything. Other members see the sentence and how many
+days ago it was left. They never see your name, your account, your workout or anything you logged, and we don't ask for a name.
+
+We keep the line you left and when, the lines you nodded at and when, and the lines you chose not to see again and when. Only
+the owner of a line is told how many people nodded at it, never who. A line that several people chose not to see is shown to
+nobody. How many people have a line on the wall is shown only from five people up. You can take your line down at any time, and
+turn the wall off in Settings; while it is off the app asks our server for no lines.
+
+*Why:* the wall is a part of the app you use, and a line stands only because you left it (contract). *How long:* until you
+change or take down the line, or delete your account. All of it is in your data export.
 
 ### Backups {#data-backups}
 

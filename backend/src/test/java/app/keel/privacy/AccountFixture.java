@@ -169,6 +169,13 @@ final class AccountFixture {
                 "fatal", false, "name", "TypeError", "message", "Cannot read property of undefined", "frames", List.of("at render (main.jsbundle:1:2)")))));
         send(account, "POST", "/v1/feedback", Map.of("appVersion", "1.0.2", "osVersion", "26.1", "deviceModel", "iPhone 16 Pro",
                 "text", "Please add a rest timer sound"));
+        // A line on the wall, a nod at another person's and one hidden (K-1550, ADR-282): the account's in all three tables.
+        send(account, "POST", "/v1/wall/line", Map.of("id", UUID.randomUUID(), "pattern", "same_song"));
+        AccountId other = TestSessions.newAccount();
+        UUID theirs = UUID.randomUUID();
+        send(other, "POST", "/v1/wall/line", Map.of("id", theirs, "pattern", "alone"));
+        assertThat(mvc.post().uri("/v1/wall/lines/" + theirs + "/nod").header("Authorization", bearer(account)).exchange()).hasStatus(204);
+        assertThat(mvc.post().uri("/v1/wall/lines/" + theirs + "/hide").header("Authorization", bearer(account)).exchange()).hasStatus(204);
         return account;
     }
 

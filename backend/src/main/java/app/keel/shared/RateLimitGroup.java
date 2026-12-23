@@ -20,7 +20,9 @@ public enum RateLimitGroup {
     /** POST /v1/feedback (ADR-230): a person writes a few, a script many. */
     FEEDBACK(Scope.ACCOUNT),
     /** POST /v1/auth/steps (ADR-280 #3): the steps before sign-in, so the address, like sign-in. */
-    ANONYMOUS_TELEMETRY(Scope.ADDRESS);
+    ANONYMOUS_TELEMETRY(Scope.ADDRESS),
+    /** The wall's writes (ADR-282): a line, a nod, a hide; a person makes a handful a workout. */
+    WALL(Scope.ACCOUNT);
 
     /** Who a count belongs to. */
     public enum Scope {
