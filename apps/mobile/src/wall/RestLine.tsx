@@ -3,6 +3,7 @@ import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { ProblemText } from '@/components/ProblemText';
 import { Text } from '@/components/Text';
 import { t, tp } from '@/copy';
 import { useTheme } from '@/theme/theme';
@@ -56,11 +57,12 @@ export function RestLine({ since }: { since: number }) {
       </>
     );
   else if (card.kind !== 'line') {
+    // Said aloud as it appears (VoiceOver hears only what it is on, K-815): the line is up, or someone nodded.
     const said = card.kind === 'nods' ? tp('wall.nods', card.count) : t('wall.left');
     body = (
       <>
         <Text style={[styles.line, { color: color.text }]}>{card.text}</Text>
-        <Text accessibilityLiveRegion="polite" style={[styles.small, { color: color.muted }]}>{said}</Text>
+        <ProblemText style={[styles.small, { color: color.muted }]}>{said}</ProblemText>
       </>
     );
   } else {

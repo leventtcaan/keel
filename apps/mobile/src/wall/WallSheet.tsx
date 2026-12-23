@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
+import { announce, ProblemText } from '@/components/ProblemText';
 import { Text } from '@/components/Text';
 import { t } from '@/copy';
 import { useTheme } from '@/theme/theme';
@@ -44,6 +45,13 @@ function Chooser({ choices, line, onClose }: { choices: WallChoices; line: strin
     setState('idle');
     setChosen(next);
   };
+  /** Another, dealt and read aloud: the button is under the finger, the sentence is not. */
+  const deal = () => {
+    const next = another(choices, chosen) ?? chosen;
+    const dealt = choices.patterns.find((p) => p.id === next.pattern);
+    change(next);
+    if (dealt !== undefined) announce(sentence(dealt, choices.words.find((w) => w.id === next.word)));
+  };
   const act = async (doing: Promise<boolean> | undefined) => {
     setState('busy');
     if ((await doing) === true) {
@@ -75,7 +83,7 @@ function Chooser({ choices, line, onClose }: { choices: WallChoices; line: strin
       </View>
     </>
   );
-  const failed = state !== 'failed' ? null : <Text accessibilityLiveRegion="polite" style={[styles.small, { color: color.text }]}>{t('wall.sheet.failed')}</Text>;
+  const failed = state !== 'failed' ? null : <ProblemText style={[styles.small, { color: color.text }]}>{t('wall.sheet.failed')}</ProblemText>;
   const takeDown = own === null ? null : <Button label={t('wall.sheet.takeDown')} variant="text" size="sm" disabled={state === 'busy'} onPress={() => void act(theWall()?.takeDown())} />;
   const hide =
     line === null ? null : (
@@ -93,13 +101,13 @@ function Chooser({ choices, line, onClose }: { choices: WallChoices; line: strin
     <BottomSheet onClose={onClose} testID="wall-sheet">
       <Text style={[styles.title, { color: color.text }]}>{own === null ? t('wall.sheet.title') : t('wall.sheet.titleOwn')}</Text>
       <View style={[styles.note, { backgroundColor: color.raise, borderColor: color.line }]}>
-        <Text testID="wall-preview" accessibilityLiveRegion="polite" style={[styles.line, { color: color.text }]}>
+        <Text testID="wall-preview" style={[styles.line, { color: color.text }]}>
           {sentence(pattern, word)}
         </Text>
       </View>
       <View style={styles.pair}>
         <View style={styles.grow}>
-          <Button label={t('wall.sheet.another')} variant="secondary" onPress={() => change(another(choices, chosen) ?? chosen)} />
+          <Button label={t('wall.sheet.another')} variant="secondary" onPress={deal} />
         </View>
         <View style={styles.grow}>
           <Button label={t('wall.sheet.leave')} busy={state === 'busy'} disabled={state === 'busy' || same || !whole} onPress={() => void act(theWall()?.leave(chosen.pattern, chosen.word))} />

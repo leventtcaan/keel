@@ -10,7 +10,7 @@ Uygulama tek kişilik: kayıt, karar, ilerleme. Ağırlık çalışan kişi salo
 hissetmesi. Kısıt: kullanıcı sayısı çok az, moderasyon ekibi yok, akış ve takipçi istenmiyor. Set arasındaki 2-3 dakika uygulamanın içinde
 geçen, kişinin telefonuna zaten baktığı tek boş zaman.
 
-## Karar
+## Karar maddeleri
 1. **Dinlenme sayacının altında bir satır.** Başka bir üyenin bıraktığı tek cümle ve yanında tek düğme: baş selamı. Dinlenme bitince satır gider.
    Akış yok, kaydırma yok, profil, takip, yorum, sayı yarışı yok. Aynı satır bir antrenmanda bir kez görünür; gösterecek satır yoksa dinlenme
    bugünkü gibidir (boş oda gösterilmez).
