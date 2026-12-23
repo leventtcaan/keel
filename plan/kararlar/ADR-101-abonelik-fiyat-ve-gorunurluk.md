@@ -33,7 +33,7 @@ fiyatımız bu kategorideki yerel fiyatların çok üstündeydi.
    | Diğer bölgeler | ABD fiyatından Apple eşitlemesi | ABD fiyatından Apple eşitlemesi | |
 
    Aylık kategori medyanında ve yıllığın çapası; yıllık medyanda. Türkiye MacroFactor'ın altında (ondan ince değer). Deneme 2 hafta, aynen.
-3. **Reklam yok.** 8.000 aylık aktif senaryosunda banner geliri ayda ≈$10-29, seyrek tam ekran ≈$19-76 (Codex senaryosu, eCPM varsayımı);
+3. **Reklam yok.** *(23 Ara 2026: Levent'in kararıyla değişti, ADR-283.)* 8.000 aylık aktif senaryosunda banner geliri ayda ≈$10-29, seyrek tam ekran ≈$19-76 (Codex senaryosu, eCPM varsayımı);
    reklam SDK'sı veri akışını App Privacy'ye sokar, hedefli reklam ATT ister (developer.apple.com/app-store/user-privacy-and-data-use);
    kayıt akışına reklam koymak ürünün "karar veren" tezine ve V2'ye ters. Yeniden açılırsa önce Levent'in tek cümlelik açık onayı (V2).
 4. **Lifetime şimdilik yok.** Koçun maliyet yapısı belli olmadan ömür boyu erişim açık uçlu yükümlülük. Koç kararı verildiğinde yeniden bakılır.

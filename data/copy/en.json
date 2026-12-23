@@ -6460,5 +6460,11 @@
     "edit": "Edit sets",
     "editLater": "You can edit this session once it reaches the server. It's saved on this phone.",
     "missing": "This session isn't on this phone."
+  },
+  "ads": {
+    "label": "Ad",
+    "about": "Not personalized. Google may use your approximate location and which app this is.",
+    "report": "Report this ad",
+    "choices": "Ad choices"
   }
 }

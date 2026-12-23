@@ -13,6 +13,7 @@
  *   text comes from the copy file, and says only that the step count is read.
  * - K-1390: the session as a Live Activity (`expo-widgets`): a widget extension target `<bundle id>.ExpoWidgetsTarget` and the App
  *   Group `group.<bundle id>`, both registered on the Apple Developer side for the app and the extension (ADR-190).
+ * - K-1554: Google's ads SDK only when ads are on and the build has KEEL_ADMOB_IOS_APP_ID (admob.build.js, ADR-283); no tracking prompt.
  * - K-308: the bundle id is configuration — the temporary dev.leventtcaan.keel until the product has its name
  *   (KEEL_IOS_BUNDLE_ID; the server's KEEL_APPLE_CLIENT_ID must be the same, ADR-028). The EAS project id is not a
  *   secret: `eas init` gives it and it goes into app.json › extra.eas (docs/eas-derleme.md). No credential is kept here.
@@ -22,6 +23,7 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 import en from '../../data/copy/en.json';
 import tr from '../../data/copy/tr.json';
 
+import { adParam, admobIosAppId } from './admob.build';
 import eas from './eas.json';
 
 const TEMPORARY_BUNDLE_ID = 'dev.leventtcaan.keel';
@@ -34,6 +36,16 @@ const TODAY_WIDGET = {
   displayName: en.widget.gallery.name,
   description: en.widget.gallery.description,
   supportedFamilies: ['systemSmall', 'systemMedium', 'accessoryRectangular', 'accessoryInline', 'accessoryCircular'],
+};
+
+// K-1554 (ADR-283): none without the switch and the id, and then the SDK is not linked either (react-native.config.js). App measurement
+// waits for the SDK's start, which comes after consent. The Android warning the plugin prints is expected: no Android app is built.
+const adsPlugin = (): [string, Record<string, unknown>][] => {
+  const iosAppId = admobIosAppId();
+  if (iosAppId === null) return [];
+  return [
+    ['react-native-google-mobile-ads', { iosAppId, delayAppMeasurementInit: true, skAdNetworkItems: adParam('ads_skadnetwork_ids') }],
+  ];
 };
 
 export default ({ config }: ConfigContext): ExpoConfig =>
@@ -88,5 +100,6 @@ export default ({ config }: ConfigContext): ExpoConfig =>
       // The session on the lock screen and the Dynamic Island (K-1390, ADR-190): the widget extension target and the App Group it
       // shares with the app, both named from the bundle id so they follow it. Local only: no push (start, update and end on the phone).
       ['expo-widgets', { bundleIdentifier: `${bundleId()}.ExpoWidgetsTarget`, groupIdentifier: `group.${bundleId()}`, enablePushNotifications: false, widgets: [TODAY_WIDGET] }],
+      ...adsPlugin(),
     ],
   }) as ExpoConfig;

@@ -1864,7 +1864,8 @@
    "expo-sensors",
    "expo-splash-screen",
    "expo-sqlite",
-   "expo-widgets"
+   "expo-widgets",
+   "react-native-google-mobile-ads"
   ],
   "dependencies": {
    "@expo/ui": null,
@@ -1906,6 +1907,7 @@
    "react-native": null,
    "react-native-body-highlighter": null,
    "react-native-gesture-handler": null,
+   "react-native-google-mobile-ads": null,
    "react-native-nitro-modules": null,
    "react-native-purchases": "RevenueCat",
    "react-native-reanimated": null,
@@ -1917,7 +1919,7 @@
    "react-native-web": null,
    "react-native-worklets": null
   },
-  "dependencies_note": "Where each runtime dependency sends data off the phone, if anywhere; null = nowhere (on-device). expo-notifications is used for local notifications only (no push token). react-native-share only hands a sticker to the Instagram app on the phone when the user taps Share to Story (the system share sheet is the same kind of hand-over): the app sends nothing itself (K-976, ADR-076)."
+  "dependencies_note": "Where each runtime dependency sends data off the phone, if anywhere; null = nowhere (on-device). expo-notifications is used for local notifications only (no push token). react-native-share only hands a sticker to the Instagram app on the phone when the user taps Share to Story (the system share sheet is the same kind of hand-over): the app sends nothing itself (K-976, ADR-076). react-native-google-mobile-ads is in no build while ads are off (data/parameters/ads.json, ADR-283): neither its plugin nor its native code; when ads are turned on it becomes \"Google\", which the outbound list then has to mark active."
  },
  "outbound": [
   {
@@ -1964,6 +1966,24 @@
    ],
    "note": "Active from app build 34 (1.0.2; K-1487, ADR-277 Ek 10): production runs provider openai (model gpt-6-luna, Ek 9) and the consent names OpenAI, offered only to a build at keel.consent.third-party-ai.min-app-build; an older app sees no offer and nothing is sent from it. Processor under OpenAI's Data Processing Addendum (effective 2026-01-01): EEA and Swiss data by OpenAI Ireland Limited, transfers out on the EU SCCs (Module Two) or an adequacy decision; UK data by OpenAI OpCo, LLC on the SCCs with the UK Addendum.",
    "terms": "developers.openai.com/api/docs/guides/your-data (read 2026-12-04): API data not used to train unless opted in; abuse monitoring logs up to 30 days; /v1/chat/completions application state none. openai.com/policies/data-processing-addendum (read 2026-12-04). Zero data retention not requested (ADR-091 Ek 5 relaxed ADR-041 #71 for this provider). Earlier candidates: docs/yasal/ai-saglayici-sartlari.md (K-806)."
+  },
+  {
+   "recipient": "Google",
+   "data": "Nothing today. When ads are on: one non-personalised banner under a finished workout's summary, only for an account without a subscription or trial. Google's ads software then receives what it reads itself: IP address (approximate location), device and app identifiers other than the advertising identifier (no tracking permission is asked), device and iOS version, which ads were shown and tapped, crash and performance data. The app passes it nothing: no account id, no health, training or food data, no keywords, no content address.",
+   "when": "only with ads_enabled, the build's AdMob ids, no subscription and, in the EEA, the UK and Switzerland, a yes in Google's consent form",
+   "basis": "consent (EEA, UK, Switzerland); legitimate interest elsewhere [to be confirmed before it is turned on]",
+   "active": false,
+   "policy": "recipients",
+   "app_privacy": [],
+   "app_privacy_when_active": [
+    "Location › Coarse Location",
+    "Identifiers › Device ID",
+    "Usage Data › Product Interaction",
+    "Usage Data › Advertising Data",
+    "Diagnostics › Crash Data",
+    "Diagnostics › Performance Data"
+   ],
+   "note": "K-1554, ADR-283. Turning ads on (data/parameters/ads.json) without marking this active, and so without naming Google in the policy, fails tools/test_veri_envanteri.py."
   }
  ],
  "apple_age_questions": {

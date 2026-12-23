@@ -27,6 +27,7 @@ COPY = ROOT / "data/copy/en.json"
 APP_JSON = ROOT / "apps/mobile/app.json"
 LABEL_DRAFT = ROOT / "docs/yasal/app-store-beyanlari.md"
 PACKAGE = ROOT / "apps/mobile/package.json"
+ADS = ROOT / "data/parameters/ads.json"
 HEALTHKIT = ROOT / "apps/mobile/src/health/healthKit.ts"
 SERVER_PROD_CONFIG = ROOT / "backend/src/main/resources/application-prod.yml"
 SERVER_CONFIG = ROOT / "backend/src/main/resources/application.yml"
@@ -394,6 +395,21 @@ class PolicyMatchesTheInventory(unittest.TestCase):
         else:
             self.assertNotIn("not active", section)
             self.assertIn(name, section)
+
+
+class AdsWaitForThePolicy(unittest.TestCase):
+    """K-1554, ADR-283: ads can't be turned on while the published policy says there are none."""
+
+    def test_ads_are_on_only_once_the_policy_says_so(self):
+        enabled = next(p["value"] for p in json.loads(ADS.read_text(encoding="utf-8"))["parameters"] if p["key"] == "ads_enabled")
+        google = next(f for f in inventory()["outbound"] if f["recipient"] == "Google")
+        self.assertIsInstance(enabled, bool)
+        if not enabled:
+            return
+        self.assertTrue(google["active"])  # and an active recipient has to be named in the policy (above)
+        policy = " ".join(PRIVACY.read_text(encoding="utf-8").split())
+        self.assertNotIn("never use it for ads", policy)
+        self.assertNotIn("We don't use analytics, advertising or crash-reporting services", policy)
 
 
 class OperationsMatchTheServer(unittest.TestCase):
