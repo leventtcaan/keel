@@ -58,6 +58,14 @@ const press = async (name: string) => {
 
 beforeEach(() => jest.clearAllMocks());
 
+// K-1557 (the walk of 24 Dec): on the check-in day "6 of 7" stood under a scale glyph alone; every number has its name (ADR-111 Ek 1 #3).
+test('the weigh-ins toward the trend say what they are, as protein and steps do', async () => {
+  await show({ weight: { summary: ready(SUMMARY(6, false)), trend: null } });
+  const tile = within(screen.getByTestId('number-weight'));
+  expect(tile.getByText(t('thisWeek.numbers.weighIns', { count: 6, min: 7 }))).toBeOnTheScreen();
+  expect(tile.getByText(t('thisWeek.numbers.weighInsName'))).toBeOnTheScreen();
+});
+
 describe('the four numbers', () => {
   test('food left, protein of its target, steps of theirs, the weight trend', async () => {
     await show();
@@ -122,7 +130,8 @@ describe('the four numbers', () => {
 describe('the trend is hidden until the server says it is ready (U8)', () => {
   test('the weigh-ins toward it instead, never the latest weigh-in', async () => {
     await show({ weight: { summary: ready(SUMMARY(3, false)), trend: null } });
-    expect(screen.getByText(t('progress.weight.count', { count: 3, min: 7 }))).toBeOnTheScreen();
+    // K1 (K-1557): the tile has its name ("Weighed"), so its number is written as the others are, "3 / 7".
+    expect(screen.getByText(t('thisWeek.numbers.weighIns', { count: 3, min: 7 }))).toBeOnTheScreen();
     expect(screen.queryByText(formatWeight(80.3, 'METRIC'))).toBeNull();
   });
 
@@ -130,6 +139,7 @@ describe('the trend is hidden until the server says it is ready (U8)', () => {
     await show({ weight: { summary: ready(SUMMARY(9, true)), trend: ready([]) } });
     expect(screen.queryByTestId('number-weight')).toBeNull();
     expect(screen.queryByText(t('progress.weight.count', { count: 7, min: 7 }))).toBeNull();
+    expect(screen.queryByText(t('thisWeek.numbers.weighIns', { count: 7, min: 7 }))).toBeNull();
   });
 
   test('the summary not read (offline, no consent, none): no weight tile, and no complaint', async () => {

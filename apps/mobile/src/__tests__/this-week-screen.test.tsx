@@ -1470,7 +1470,8 @@ describe("today's numbers (K-1206): on the first screen, under the hero", () => 
     await screen.unmount();
     await show();
     expect(mockGET.mock.calls.map((c) => c[0])).not.toContain('/v1/weight-trend');
-    expect(screen.getByText(t('progress.weight.count', { count: 3, min: 7 }))).toBeOnTheScreen();
+    // K1 (K-1557): the tile has its name ("Weighed"), so its number is written as the others are, "3 / 7".
+    expect(screen.getByText(t('thisWeek.numbers.weighIns', { count: 3, min: 7 }))).toBeOnTheScreen();
     expect(screen.queryByText(t('units.kg', { value: '80.3' }))).toBeNull();
   });
 
@@ -1900,6 +1901,76 @@ describe("this week's weigh-ins before the first calls (ADR-089, K-1058, prototy
     mockAnswers['/v1/first-weeks'] = 'offline';
     await show();
     expect(mockServices.reminders.keepWeighInWeek).not.toHaveBeenCalled();
+  });
+});
+
+// K-1557 (the walk of 24 Dec): the counter full, or today weighed, left This week with no way to weigh in, and the first week's hero went on
+// asking for a weigh-in that was in already. One door in every state: the hero's while it asks for one, else the tile at the foot.
+describe('one way to weigh in, whatever the hero says (K-1557)', () => {
+  const doors = () => [
+    ...screen.queryAllByRole('button', { name: t('thisWeek.counter.weighIn') }).map(() => 'hero'),
+    ...screen.queryAllByRole('button', { name: t('thisWeek.foot.weighIn') }).map(() => 'foot'),
+  ];
+  // Friday 30 Oct 2026; the block runs Tuesday 27 Oct to the call on Monday 2 Nov.
+  const block = (weighedDays: string[], extra: Partial<Schemas['WeighInWeek']> = {}): Schemas['WeighInWeek'] => ({
+    from: '2026-10-27',
+    to: '2026-11-02',
+    weighedDays,
+    needed: 4,
+    ...extra,
+  });
+  const FULL = ['2026-10-27', '2026-10-28', '2026-10-29', '2026-10-30'];
+  const aCall = (week: Schemas['WeighInWeek'] | undefined) => {
+    mockAnswers['/v1/decisions/current'] = ok(decision());
+    mockAnswers['/v1/consistency'] = ok({ ...CONSISTENCY, ...(week === undefined ? {} : { weighInWeek: week }) });
+  };
+  const aFirstWeek = (week: Schemas['WeighInWeek'] | undefined) => {
+    mockAnswers['/v1/first-weeks'] = ok({ week: 2, risk: [], readsRisk: false, training: true, firstCallOn: '2026-11-02', ...(week === undefined ? {} : { weighInWeek: week }) });
+  };
+  const weighedToday = () => {
+    mockAnswers['/v1/weigh-ins'] = ok([{ id: 'x', clientId: 'cx', measuredAt: new Date(2026, 9, 30, 7, 0).toISOString(), kg: 80.3, source: 'MANUAL' }]);
+  };
+
+  beforeEach(() => {
+    firstWeek();
+    onPhone(new Date(2026, 9, 30, 9, 0));
+    mockAnswers['/v1/program'] = ok({ ...PROGRAM, today: '2026-10-30', weekOf: '2026-10-26' });
+  });
+
+  test.each<[string, () => void, 'hero' | 'foot']>([
+    ['a call, weigh-ins short', () => aCall(block(['2026-10-27'])), 'hero'],
+    ['a call, the count reached', () => aCall(block(FULL)), 'foot'],
+    ['a call, today weighed and the count short', () => aCall(block(['2026-10-30'])), 'foot'],
+    ['a call just taken: the counter is the next block, today not in it', () => aCall(block([], { from: '2026-10-31', to: '2026-11-06' })), 'foot'],
+    ['a call, a short week', () => aCall(block([], { callsFrom: '2026-11-18' })), 'foot'],
+    ['a call with no counter', () => aCall(undefined), 'foot'],
+    ['the first week, no counter', () => aFirstWeek(undefined), 'hero'],
+    ['the first week, weigh-ins short', () => aFirstWeek(block(['2026-10-27'])), 'hero'],
+    ['the first week, the count reached', () => aFirstWeek(block(FULL)), 'foot'],
+    ['the first week, today weighed and the count short', () => aFirstWeek(block(['2026-10-30'])), 'foot'],
+  ])('%s', async (_state, answers, door) => {
+    answers();
+    await show();
+    expect(doors()).toEqual([door]);
+  });
+
+  test('the count reached, today not weighed: the tile opens the weigh-in the hero says makes the call surer', async () => {
+    aCall(block(['2026-10-27', '2026-10-28', '2026-10-29'], { needed: 3 }));
+    await show();
+    expect(screen.getByText(t('thisWeek.counter.enough', { day: 'Monday' }))).toBeOnTheScreen();
+    expect(doors()).toEqual(['foot']);
+    await press(t('thisWeek.foot.weighIn'));
+    expect(mockPush).toHaveBeenCalledWith('/weigh-in');
+  });
+
+  test("the first week, today weighed: the hero keeps its count and asks for no second weigh-in; weighing again is the foot's quiet tile", async () => {
+    aFirstWeek(undefined);
+    weighedToday();
+    mockAnswers['/v1/weigh-ins/summary'] = ok({ weighInCount: 1, trendMinWeighIns: 7, trendReady: false });
+    await show();
+    expect(within(screen.getByTestId('hero')).getByText(t('progress.weight.count', { count: 1, min: 7 }))).toBeOnTheScreen();
+    expect(within(screen.getByTestId('hero')).queryByRole('button')).toBeNull();
+    expect(doors()).toEqual(['foot']);
   });
 });
 

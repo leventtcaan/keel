@@ -307,6 +307,10 @@
       "one": "{days} day away. Plan, logs and goals kept.",
       "other": "{days} days away. Plan, logs and goals kept."
     },
+    "unlogged": {
+      "one": "{days} day without a log. Plan, logs and goals kept.",
+      "other": "{days} days without a log. Plan, logs and goals kept."
+    },
     "suggested": "Suggested",
     "ease": { "title": "Ease back in", "body": "One step lighter: {moves}.", "plain": "One step lighter." },
     "pickUp": { "title": "Pick up where I left off", "body": "Targets unchanged." },
@@ -524,6 +528,8 @@
       "stepsNoneNote": "Not counted",
       "proteinName": "Protein",
       "stepsName": "Steps",
+      "weighIns": "{count} / {min}",
+      "weighInsName": "Weighed",
       "stepsHint": "Opens today's walk",
       "down": "-{size}",
       "up": "+{size}",

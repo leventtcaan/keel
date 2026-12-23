@@ -37,6 +37,7 @@ import { BuildProgramPrompt } from '@/train/BuildProgramPrompt';
 import { todayFor } from '@/train/week';
 import { todaySnapshot } from '@/widgets/fromToday';
 import { homeWidgets } from '@/widgets/homeWidgets';
+import { heroHasWeighIn } from '@/today/weighInWeek';
 import { guideCallStep, heroOf, loggedDays, stripDays, trainedDays, weekHead, weekMonday } from '@/today/week';
 
 type Program = components['schemas']['Program'];
@@ -115,13 +116,9 @@ export default function TodayScreen() {
     // A state in force is the paused card on top; with none, its one quiet way in is at the foot, beside the weigh-in (ADR-098 #2: the
     // "+" is gone, so these two have their door here). The Monday check-in is the one hero: no second ask beside it.
     const stateCard = hero.kind === 'monday' ? null : <StateCard state={data.state} onChanged={reload} />;
-    // The first week's hero always has its Weigh in (the week's counter, or the count so far: ADR-111 Ek 3 #1); a call's, with the counter.
+    // The hero says the weigh-ins: the first week's always (the week's counter, or the count so far: ADR-111 Ek 3 #1), a call's with the counter.
     const counterInHero = hero.kind === 'firstWeek' || (hero.kind === 'call' && hero.weighInWeek !== undefined);
     const waiting = weightNumber(data.weight, units);
-    // The hero's counter has its own Weigh in: no second door to the same screen (ADR-111 Ek 1 #2). Built outside the JSX (raw-text guard).
-    const weighInTile = counterInHero ? null : (
-      <ActionTile testID="week-action-weigh-in" icon="scalemass" label={t('thisWeek.foot.weighIn')} onPress={() => router.push('/weigh-in')} />
-    );
     const stateOnTop = data.state?.state === 'ready';
     // The coach's one mid-week question (K-1276), built outside the JSX (the raw-text guard reads JSX children).
     const question = data.prompts?.state === 'ready' ? <PromptCard read={data.prompts} /> : null;
@@ -131,6 +128,12 @@ export default function TodayScreen() {
     const kept = read?.kept === true;
     const now = data.readAt ?? new Date();
     const today = todayFor(read?.program ?? null, kept, now);
+    // One door to the weigh-in in every state (K-1557): the hero's button while it has one (ADR-111 Ek 1 #2), else the tile at the foot (the
+    // count reached, today weighed already, today outside the counter's days). Built outside the JSX (raw-text guard).
+    const weighedToday = loggedDays(data.week?.weighIns).includes(today);
+    const weighInTile = heroHasWeighIn(hero, today, weighedToday) ? null : (
+      <ActionTile testID="week-action-weigh-in" icon="scalemass" label={t('thisWeek.foot.weighIn')} onPress={() => router.push('/weigh-in')} />
+    );
     const card = todayCardOf({ program: read?.program ?? null, kept, records: data.records ?? [], now });
     // No program on the server (not one that could not be read): the training card's place is the way to build one (K-1037).
     const noProgram =
@@ -143,7 +146,7 @@ export default function TodayScreen() {
     const call =
       hero.kind === 'paused' || hero.kind === 'none' ? null : (
         <View ref={guideCallStep(hero) ? callRef : undefined} collapsable={false}>
-          <Hero hero={hero} today={today} weighIns={waiting?.kind === 'waiting' ? waiting : null} onChanged={reload} />
+          <Hero hero={hero} today={today} weighIns={waiting?.kind === 'waiting' ? waiting : null} weighedToday={weighedToday} onChanged={reload} />
         </View>
       );
     // The coach under the call (ADR-092 Ek 2 #1): only where there is a call to ask about, read or still locked.

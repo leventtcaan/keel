@@ -9,7 +9,7 @@ import type { components } from '@/api/schema';
 import { t } from '@/copy';
 
 import { weekdayDate } from './today';
-import { type Weekday, addDays, weekdayOf } from './week';
+import { type Hero, type Weekday, addDays, weekdayOf } from './week';
 
 export type WeighInWeek = components['schemas']['WeighInWeek'];
 
@@ -32,6 +32,17 @@ const DAYS_IN_BLOCK = 7;
 
 /** The call's day by its weekday ("Monday"): the day the server named, said by its name. */
 export const callDayName = (to: string) => t(`onboarding.schedule.dayName.${weekdayOf(to)}`);
+
+/**
+ * Whether the hero block has the screen's Weigh in: the week's counter while today can still help, or the first week's count until
+ * today is weighed. False in every other state, and then the tile at the foot of This week is the one door (K-1557), so there is
+ * always exactly one, and after today's weigh-in it is the quiet one.
+ */
+export function heroHasWeighIn(hero: Hero, today: string, weighedToday: boolean): boolean {
+  if (hero.kind !== 'firstWeek' && hero.kind !== 'call') return false;
+  if (hero.weighInWeek !== undefined) return counterOf(hero.weighInWeek, today).showWeighIn;
+  return hero.kind === 'firstWeek' && !weighedToday;
+}
 
 export function counterOf(week: WeighInWeek, today: string): Counter {
   const weighed = new Set(week.weighedDays);
