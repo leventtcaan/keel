@@ -113,7 +113,7 @@ export default function ExerciseScreen() {
       ? []
       : [...marked, ...drawingAreas(figure).filter((slug) => !marked.includes(slug))].map((slug) => ({
           slug: slug as Slug, // the areas named in muscle_map_areas are checked against the drawing (exercise-screen.test)
-          color: marked.includes(slug) ? color.accent : color.track,
+          color: marked.includes(slug) ? color.accent : color.mapBody,
         }));
   const muscleMap =
     areas.length === 0 ? null : (

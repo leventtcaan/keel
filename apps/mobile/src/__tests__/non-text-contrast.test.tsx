@@ -55,6 +55,7 @@ const OUTLINED = [
   'components/Chip.tsx',
   'components/TextField.tsx',
   'components/ProgressBar.tsx',
+  'food/DayTotals.tsx',
   'onboarding/StepFrame.tsx',
   'onboarding/DayTiles.tsx',
   'app/onboarding/preparing.tsx',

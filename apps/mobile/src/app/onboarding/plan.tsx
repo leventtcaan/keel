@@ -170,10 +170,13 @@ export default function PlanScreen() {
   }
   if (call !== null) {
     const soon = call.inDays <= 0 ? t('onboarding.plan.today') : call.inDays === 1 ? t('onboarding.plan.tomorrow') : t('onboarding.plan.inDays', { count: call.inDays });
+    const note = t('onboarding.plan.callNote', { when: soon, day: t(`onboarding.schedule.dayName.${schedule.checkInDay}`) });
     callRows.push({
       label: t('onboarding.plan.firstCall'),
       value: weekdayDate(call.day),
-      note: t('onboarding.plan.callNote', { when: soon, day: t(`onboarding.schedule.dayName.${schedule.checkInDay}`) }),
+      // "Decide for me" answered (K-1558): the plan's direction is written with the first call and the server names none before it, so
+      // the plan says when, never which. The words take the place of the goal's chip, which this person has none of.
+      note: progress.profile.goal === 'DECIDE_FOR_ME' ? `${note}\n${t('onboarding.plan.goalAtFirstCall')}` : note,
     });
   }
 

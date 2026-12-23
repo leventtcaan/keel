@@ -946,6 +946,8 @@ describe('calls (ADR-078 #2, Ek 3)', () => {
   test('the call ledger is one tap from the card (K-1452, ADR-251; ADR-069 #3 took it off the surface, this brings it back)', async () => {
     answers['/v1/decisions'] = ok(decisionPage([decision('c2', '2026-10-12')], 'cursor'));
     await show();
+    // Its own words alone: without a label iOS adds the chevron's English name (K-1558).
+    expect(screen.getByTestId('calls-ledger').props.accessibilityLabel).toBe(t('progress.calls.ledgerOpen'));
     await fireEvent.press(screen.getByTestId('calls-ledger'));
     expect(mockPush).toHaveBeenCalledWith('/ledger');
   });
@@ -1124,6 +1126,7 @@ describe('the four signals (K-1454, ADR-253)', () => {
     expect(screen.getByText(t('progress.signals.title', { onTrack: 3, counted: 4, all: 4 }))).toBeOnTheScreen();
     expect(screen.getByText(t('progress.signals.nutrition.NOT_YET'))).toBeOnTheScreen();
     expect(screen.queryAllByTestId(/^strength-row-/)).toHaveLength(0);
+    expect(screen.getByTestId('signals-details').props.accessibilityLabel).toBe(t('progress.signals.details')); // never the chevron's "go down" (K-1558)
     await fireEvent.press(screen.getByTestId('signals-details'));
     expect(screen.getAllByTestId(/^strength-row-/).length).toBeGreaterThan(0);
   });

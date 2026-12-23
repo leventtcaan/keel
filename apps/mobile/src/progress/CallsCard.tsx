@@ -51,6 +51,7 @@ export function CallsCard({ items, units, folded, from = 'progress' }: { items: 
     <Pressable
       testID="calls-ledger"
       accessibilityRole="button"
+      accessibilityLabel={t('progress.calls.ledgerOpen')} // the words alone, never the chevron's own English name
       onPress={() => router.push('/ledger')}
       style={({ pressed }) => [styles.more, pressed && styles.dim]}>
       <Text style={[styles.moreText, { color: color.accent }]}>{t('progress.calls.ledgerOpen')}</Text>

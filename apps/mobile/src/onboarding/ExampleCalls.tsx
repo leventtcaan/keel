@@ -1,7 +1,7 @@
 /**
  * The welcome's example calls (prototype #welcome): the kind of call the app makes each Monday, one at a time in the
- * decision block. They turn once, each shown for welcome_example_ms, and rest on the first: no endless motion. With
- * Reduce Motion on, the first stays. Never "2 days, not 3": the engine does not propose fewer than three days
+ * decision block, in the shape of This week's own call (its ground and ring, K-1558). They turn once, each shown for
+ * welcome_example_ms, and rest on the first: no endless motion. With Reduce Motion on, the first stays. Never "2 days, not 3": the engine does not propose fewer than three days
  * (ADR-071 #8). With `onOpen` the block is a button with the arrow of a block that opens: the example calls made on example
  * weeks (ADR-281), with no new word on the welcome screen (its budget is 25).
  */
@@ -35,7 +35,7 @@ export function ExampleCalls({ onOpen }: { onOpen?: () => void } = {}) {
     return () => clearTimeout(next);
   }, [reduce, turns]);
   const shown = reduce ? EXAMPLE_CALLS[0] : EXAMPLE_CALLS[turns % EXAMPLE_CALLS.length];
-  if (onOpen === undefined) return <DecisionBlock eyebrow={t('welcome.examplesLabel')} title={t(shown)} />;
+  if (onOpen === undefined) return <DecisionBlock hero eyebrow={t('welcome.examplesLabel')} title={t(shown)} />;
   const arrow = (
     <View testID="examples-open" style={styles.arrow}>
       <SymbolView name="chevron.right" size={tokens.type.body} tintColor={color.decisionText} weight="bold" />
@@ -43,6 +43,7 @@ export function ExampleCalls({ onOpen }: { onOpen?: () => void } = {}) {
   );
   return (
     <DecisionBlock
+      hero
       eyebrow={t('welcome.examplesLabel')}
       title={t(shown)}
       aside={arrow}

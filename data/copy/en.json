@@ -822,8 +822,8 @@
     "cardioOptional": "Optional today",
     "cardioMinutes": "{minutes} min",
     "cardioOffDay": "Easy day",
-    "cardioDone": "Done",
-    "cardioDoneLabel": "Mark cardio done, {minutes} min",
+    "cardioDone": "Log it",
+    "cardioDoneLabel": "Log it: cardio, {minutes} min",
     "cardioGoes": "Counts in this week's cardio. The week's call reads your weight trend, so cardio isn't added to your food.",
     "change": "Change",
     "changeLabel": "Change today's session",
@@ -1275,6 +1275,7 @@
     "previous": "Previous",
     "previousLabel": "Previous set, {set}",
     "finishEarly": { "one": "1 move left", "other": "{count} moves left", "body": "Finish now? What you logged is saved.", "finish": "Finish" },
+    "beforeFinish": "Before you finish",
     "finishNow": "Finish",
     "saving": "Saving…",
     "nothingSaved": "Nothing logged, nothing saved.",
@@ -5243,6 +5244,7 @@
       "reflectLabel": "Built from your answers",
       "callTitle": "Your starting call",
       "goal": "Goal: {goal}",
+      "goalAtFirstCall": "Picks your goal.",
       "goalName": {
         "LOSE_FAT": "Lose fat",
         "BUILD_MUSCLE": "Build muscle",
@@ -6081,6 +6083,7 @@
       "lift": "Compare with another lift",
       "hide": "Hide the comparison",
       "span": "{from} to {to}",
+      "none": "Not enough earlier weigh-ins to compare yet.",
       "locked": "Side by side comes with a subscription."
     },
     "range": {

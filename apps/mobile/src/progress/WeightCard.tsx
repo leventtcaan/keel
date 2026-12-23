@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { announce } from '@/components/ProblemText';
 import { Text } from '@/components/Text';
 import { Section } from '@/components/Section';
 import { t } from '@/copy';
@@ -112,6 +113,7 @@ export function WeightCard({ part, units }: { part: WeightPart; units: UnitSyste
       const read = await load(() => api.GET('/v1/weight-trend', { params: { query: { from, to } } }));
       if (read.state !== 'ready') return false;
       setBefore({ stamp, key, from, to, points: read.value });
+      if (read.value.length < 2) announce(t('progress.compare.none')); // the button under the finger gives way to the line
       return true;
     });
   // Built outside the JSX below (the raw-text guard reads JSX children).
@@ -126,8 +128,12 @@ export function WeightCard({ part, units }: { part: WeightPart; units: UnitSyste
         />
       </>
     );
+  // Asked, and the period before has no line to draw (K-1558): said, in place of a "Hide" with nothing to hide.
+  const nothingBefore = before !== null && before.points.length < 2;
   const toggle =
-    days === null ? null : before === null ? (
+    days === null ? null : nothingBefore ? (
+      <Text style={[styles.fine, { color: color.muted }]}>{t('progress.compare.none')}</Text>
+    ) : before === null ? (
       <Button label={t('progress.compare.period')} variant="text" size="sm" onPress={() => void askBefore()} />
     ) : (
       <Button label={t('progress.compare.hide')} variant="text" size="sm" onPress={() => setBefore(null)} />

@@ -169,6 +169,38 @@ describe('side by side (K-1267, ADR-096: with a subscription)', () => {
     expect(screen.getAllByTestId('weight-chart')).toHaveLength(1);
   });
 
+  test.each([
+    ['none', []],
+    ['one day', [{ day: '2026-01-05', kg: 90 }]],
+  ])('no line to draw before the one shown (%s): said plainly, never "Hide" with nothing to hide (K-1558)', async (_, points) => {
+    mockServices.paidAccess.mockImplementation(async () => 'open');
+    mockServices.api.GET.mockImplementation(async () => ({ data: points, response: { status: 200 } }));
+    await showWeight();
+    await word(t('progress.compare.period'));
+    expect(screen.getAllByTestId('weight-chart')).toHaveLength(1);
+    expect(screen.getByText(t('progress.compare.none'))).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: t('progress.compare.hide') })).toBeNull();
+    expect(screen.queryByRole('button', { name: t('progress.compare.period') })).toBeNull();
+  });
+
+  test('strength: no other lift with weeks to draw, no comparison offered (K-1558)', async () => {
+    const week = (w: number) => rangeFrom(today(), 7 * w + 1);
+    const lift = (exerciseId: string, weeks: number[]) =>
+      ({
+        exerciseId,
+        baseline: { loadKg: 60, reps: 5, day: week(4) },
+        best: { loadKg: 70, reps: 5, day: week(1) },
+        stronger: true,
+        weeks: weeks.map((w) => ({ weekOf: week(w), loadKg: 60, reps: 5, held: false })),
+      }) as Schemas['LiftProgress'];
+    await render(
+      <ThemeProvider scheme="light">
+        <LiftsCard lifts={[lift('squat', [4, 1]), lift('bench_press', [1])]} moves={new Map()} units="METRIC" />
+      </ThemeProvider>,
+    );
+    expect(screen.queryByRole('button', { name: t('progress.compare.lift') })).toBeNull();
+  });
+
   test('another range chosen: the comparison of the old one goes, and so does its note', async () => {
     mockServices.paidAccess.mockImplementation(async () => 'open');
     await showWeight();

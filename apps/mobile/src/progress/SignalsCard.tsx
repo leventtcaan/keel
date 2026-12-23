@@ -55,6 +55,8 @@ export function SignalsCard({ signals, open, onToggle }: { signals: Signals; ope
       <Pressable
         testID="signals-details"
         accessibilityRole="button"
+        // Named here: without it iOS adds the chevron's own English name ("go down") to the words.
+        accessibilityLabel={toggleLabel}
         accessibilityState={{ expanded: open }}
         onPress={onToggle}
         style={({ pressed }) => [styles.more, pressed && styles.dim]}>
