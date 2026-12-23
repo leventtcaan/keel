@@ -7,13 +7,19 @@ guncelleme: 2026-12-24
 
 ## ▶ DUVAR + 1.0.3 (24 Ara gece — ADR-282; agent, Levent sınavlara çalışırken)
 **Neden:** Levent (23 Ara): uygulama tek kişilik, kitleyi bir arada tutan bir özellik + pazarlama onun üzerinden; ölçüm panosu; AdMob.
-**Birleşti:** #1251 K-1550 sunucu (`wall` modülü, V81, `data/wall/lines.json`), #1252 K-1551/K-1552 telefon: dinlenirken başka bir üyenin
-bıraktığı tek satır, bir baş selamı, kendi satırın (yazı yok, kalıp + sözcük). Codex incelemesi: 8 bulgu, 6'sı düzeldi.
+**Birleşti:** #1251 sunucu (`wall` modülü, V81, `data/wall/lines.json`), #1252 telefon (dinlenirken başka bir üyenin tek satırı, baş selamı,
+kendi satırın; yazı yok), #1254 sürüm 1.0.3. Sonra 1.0.3 baştan sona gezildi: 21 + 4 bulgu, hepsi kapandı (#1256–#1260), ikinci turda
+simülatörde doğrulandı.
+**1.0.3 derleme 38** TestFlight'a gönderildi. App Store Connect'te 1.0.3 ve Ocak etkinliği TASLAK; Add for Review, Submit ve Release Levent'te.
+Liste: `docs/magaza/1.0.3.md`.
 **Mağazadaki 1.0.2 11 Ara kodu:** giriş öncesi sayaç, "nereden duydun", örnek karar, kod kullanma ve duvar kullanıcıya 1.0.3 ile gider.
-**1.0.3:** notlar, App Review notu ve gönderim öncesi liste `docs/magaza/1.0.3.md`. Submit ve Release Levent'te.
-**AdMob:** ADR-283 taslak PR, kapalı; hesap, kimlikler ve gizlilik metni Levent'te.
-**Ölçüm:** depo dışı pano (App Store Connect + RevenueCat + rapor), her sabah zamanlanmış görev. Beşten küçük grup gizli (politika sözü).
+**Levent'i bekler:** AdMob #1253 (taslak, kapalı: hesap, kimlikler, gizlilik metni) · web sayfası #1255 (1.0.3 mağazaya çıkınca birleşir) ·
+önceki #1238, #1240, #1244, #1246.
+**K1 (gevşetmeyen, toplu onaya):** #1251 (modül, hız sınırı, olay listeleri), #1254 (sürüm), #1256–#1258 PR gövdelerinde.
+**Ölçüm:** depo dışı pano, her sabah zamanlanmış görev. Beşten küçük grup gizli (gizlilik politikasının sözü).
 **Tutmazsa:** duvarın kaldırma ölçütü ADR-282'de; yayından 4 hafta sonra okunur.
+**Açık küçük:** "Bu hafta"nın gün ayrıntısı eklenen ağırlığı artısız yazar (hareketin yük türü oraya verilmiyor) · paywall planları ve
+ilk hafta + bugün antrenman hâli bu turda gezilmedi.
 
 ## ▶ PAZARLAMA ÖNCESİ GÜVEN CİLASI (16 Ara gece — denetim maddeleri 7, 15, 17, 18; agent, Levent uyurken)
 **Birleşti:** #1237 K-1541 seri dili yok: "doesn't end your run", "forgiven week used", "spare week" (TR "sayılmayan", "yedek hafta") yerine

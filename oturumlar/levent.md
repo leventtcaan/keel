@@ -405,3 +405,10 @@
 - takıldım: ASC oturumu düştü (parola Levent'te); iki tutarsız backend testi
 - sıradaki: Levent ASC'ye girer → derleme 15 bağla + görselleri yükle → TestFlight 5 dk → Submit (Levent)
 - AI: orkestratör + oturumlar/ajanlar yazdı; Codex/agy/Sonnet dış göz; Levent K1 toplu onayı bekliyor
+
+## 2026-12-24 gece · Duvar (ADR-282), ölçüm panosu, AdMob taslağı, 1.0.3
+- yaptım: topluluk fikri (Codex dört adayı sıraladı, Sonnet kanıt taradı), duvar sunucu + telefon, günlük ölçüm panosu, AdMob taslağı, ASC'de 1.0.3 ve Ocak etkinliği taslakları, 1.0.3 baştan sona gezi ve 25 düzeltme
+- karar: Levent: topluluk + pazarlama onun üzerinden, AdMob, ölçüm. Agent: duvar (Codex vakayı öneriyordu), tezahürat yok, kişi başına tek satır, reklam yalnız antrenman sonunda
+- takıldım: gizlilik politikasının küçük grup kuralını okumadan üretimde küçük sayıları sorguladım (kullanılmadı); agy'de Neon ve Carbon yok (Google AI Pro 22 Ara'da bitmiş görünüyor); disk ve takas dar
+- sıradaki: Levent TestFlight'ta bir antrenman, sonra etkinlik ve 1.0.3 için gönderim onayı
+- AI: tasarım, sözleşme, sunucu, duvar ekranı ve denetim Opus; AdMob, web sayfası, gezi ve düzeltmeler Opus alt ajanlar; inceleme Codex

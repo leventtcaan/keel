@@ -9529,3 +9529,68 @@ tasks:
       - "Yeni selamlar bir kez söylenir (jest)"
     tests: ["npm run check", "simülatör"]
     refs: ["plan/kararlar/ADR-282-duvar.md"]
+  - id: K-1556
+    title: "Gezi: duvar ve dinlenme ekranının altı bulgusu"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: done
+    depends_on: []
+    why: "1.0.3 göndermeden önce baştan sona gezi (24 Ara)"
+    acceptance:
+      - "Bulgular düzeldi, simülatörde ikinci turda bakıldı (#1256)"
+    tests: ["npm run check", "simülatör"]
+    refs: ["docs/magaza/1.0.3.md"]
+  - id: K-1557
+    title: "Gezi: Bu hafta, karar ve geri dönüşün yedi bulgusu"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: done
+    depends_on: []
+    why: "1.0.3 göndermeden önce baştan sona gezi (24 Ara)"
+    acceptance:
+      - "Bulgular düzeldi, simülatörde ikinci turda bakıldı (#1257)"
+    tests: ["npm run check", "simülatör"]
+    refs: ["docs/magaza/1.0.3.md"]
+  - id: K-1558
+    title: "Gezi: onboarding, Gelişim, Antrenman, yemek sekiz bulgu"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: done
+    depends_on: []
+    why: "1.0.3 göndermeden önce baştan sona gezi (24 Ara)"
+    acceptance:
+      - "Bulgular düzeldi, simülatörde ikinci turda bakıldı (#1258)"
+    tests: ["npm run check", "simülatör"]
+    refs: ["docs/magaza/1.0.3.md"]
+  - id: K-1559
+    title: "Gezi: son iki soluk iz"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: done
+    depends_on: []
+    why: "1.0.3 göndermeden önce baştan sona gezi (24 Ara)"
+    acceptance:
+      - "Bulgular düzeldi, simülatörde ikinci turda bakıldı (#1259)"
+    tests: ["npm run check", "simülatör"]
+    refs: ["docs/magaza/1.0.3.md"]
+  - id: K-1560
+    title: "Gezi ikinci tur: dinlenme sığar, eklenen ağırlık artılı"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: done
+    depends_on: []
+    why: "1.0.3 göndermeden önce baştan sona gezi (24 Ara)"
+    acceptance:
+      - "Bulgular düzeldi, simülatörde ikinci turda bakıldı (#1260)"
+    tests: ["npm run check", "simülatör"]
+    refs: ["docs/magaza/1.0.3.md"]
