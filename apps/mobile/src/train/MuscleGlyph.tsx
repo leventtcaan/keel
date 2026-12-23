@@ -20,7 +20,7 @@ export function MuscleGlyph({ group, tone }: { group: string; tone?: string }) {
   const marked = new Set(muscles.flatMap((muscle) => P.muscleMapAreas[muscle] ?? []));
   // The back is seen from behind; the others from the front.
   const side = group === 'back' ? 'back' : 'front';
-  const data = drawingAreas('male').map((slug) => ({ slug: slug as Slug, color: marked.has(slug) ? color.accent : (tone ?? color.track) }));
+  const data = drawingAreas('male').map((slug) => ({ slug: slug as Slug, color: marked.has(slug) ? color.accent : (tone ?? color.mapBody) }));
   return (
     <View accessible={false} importantForAccessibility="no-hide-descendants" style={styles.glyph}>
       <Body data={data} side={side} gender="male" scale={SCALE} border="none" />

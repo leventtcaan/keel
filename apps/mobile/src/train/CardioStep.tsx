@@ -45,7 +45,7 @@ function CardioClockFace({ startedAt, minutes }: { startedAt: number; minutes: n
     <View testID="cardio-clock" accessibilityRole="timer" accessibilityLabel={t('workout.cardio.clockLabel', { time, minutes })} style={styles.clock}>
       <Text style={[styles.time, { color: color.text }]}>{time}</Text>
       <Text style={[styles.small, { color: color.textSecondary }]}>{t('workout.cardio.of', { minutes })}</Text>
-      <View style={[styles.track, { backgroundColor: color.track }]}>
+      <View style={[styles.track, { backgroundColor: color.track, borderColor: color.edge }]}>
         <View style={[styles.fill, { width: `${share * 100}%`, backgroundColor: color.progress }]} />
       </View>
     </View>
@@ -118,6 +118,6 @@ const styles = StyleSheet.create({
   link: { textDecorationLine: 'underline' },
   clock: { alignItems: 'center', gap: tokens.space.xs, paddingVertical: tokens.space.lg },
   time: { ...tokens.face.display, fontSize: tokens.type.restClock, fontVariant: ['tabular-nums'] },
-  track: { alignSelf: 'stretch', height: tokens.size.track, borderRadius: tokens.radius.track, overflow: 'hidden', marginTop: tokens.space.sm },
+  track: { borderWidth: tokens.border.hairline, alignSelf: 'stretch', height: tokens.size.track, borderRadius: tokens.radius.track, overflow: 'hidden', marginTop: tokens.space.sm },
   fill: { height: tokens.size.track, borderRadius: tokens.radius.track },
 });
