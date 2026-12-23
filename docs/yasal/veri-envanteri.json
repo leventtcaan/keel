@@ -1509,7 +1509,7 @@
    "table": "telemetry.product_event",
    "module": "telemetry",
    "class": "technical",
-   "purpose": "What you did in the app, as a closed list of event names (a screen of the setup opened, the plans were shown and from where, a search answered and how long it took, a barcode found or not, your answer to 'Did this call help?', your answer to 'How did you hear about Next Call?', which share card you handed to the share sheet, that you sent the recap after days away), with the app and iOS version. Only names, choices from fixed lists, yes/no and a duration: never a weight, a calorie, a food, an exercise, a recap's answers or what you typed.",
+   "purpose": "What you did in the app, as a closed list of event names (a screen of the setup opened, the plans were shown and from where, a search answered and how long it took, a barcode found or not, your answer to 'Did this call help?', your answer to 'How did you hear about Next Call?', which share card you handed to the share sheet, that you sent the recap after days away, that the wall showed you a line, that you nodded or left one, never which), with the app and iOS version. Only names, choices from fixed lists, yes/no and a duration: never a weight, a calorie, a food, an exercise, a recap's answers or what you typed.",
    "columns": [
     "id",
     "account_id",
@@ -1632,6 +1632,81 @@
    ],
    "kept_for": "365 days, then the nightly cleanup (TelemetryCleanup, 03:20 UTC)",
    "note": "ADR-230 #5. No reply channel: no e-mail is asked."
+  },
+  {
+   "table": "wall.line",
+   "module": "wall",
+   "class": "account",
+   "purpose": "The line you left on the wall, as the ids of a sentence and a word chosen from the app's list, when you left it, and when you last saw its nods. Other members are shown the sentence and how many days ago it was left, never whose it is.",
+   "columns": [
+    "account_id",
+    "id",
+    "pattern",
+    "word",
+    "left_at",
+    "nods_seen_at"
+   ],
+   "basis": "contract (Art. 6(1)(b)): the wall is a part of the app you use, and a line stands only because you left it",
+   "gated_by": null,
+   "erased_by": [
+    "account_deletion"
+   ],
+   "exported": true,
+   "export_key": "lines",
+   "policy": "data-wall",
+   "app_privacy": [
+    "User Content › Other User Content"
+   ],
+   "kept_for": "until you change or take down the line, or delete your account",
+   "note": "ADR-282. Nothing can be typed (WallWordsTests reads every sentence); no exercise, session or weight goes with it."
+  },
+  {
+   "table": "wall.nod",
+   "module": "wall",
+   "class": "account",
+   "purpose": "That you nodded at a line, and when. The line's owner sees only how many people nodded.",
+   "columns": [
+    "line_id",
+    "account_id",
+    "nodded_at"
+   ],
+   "basis": "contract (Art. 6(1)(b)): the wall is a part of the app you use, and a line stands only because you left it",
+   "gated_by": null,
+   "erased_by": [
+    "account_deletion"
+   ],
+   "exported": true,
+   "export_key": "nods",
+   "policy": "data-wall",
+   "app_privacy": [
+    "User Content › Other User Content"
+   ],
+   "kept_for": "until the line is changed or taken down, or you delete your account",
+   "note": "ADR-282 #5."
+  },
+  {
+   "table": "wall.hidden_line",
+   "module": "wall",
+   "class": "account",
+   "purpose": "That you chose not to see a line again, and when. A line hidden by several people is shown to nobody.",
+   "columns": [
+    "line_id",
+    "account_id",
+    "hidden_at"
+   ],
+   "basis": "contract (Art. 6(1)(b)): the wall is a part of the app you use, and a line stands only because you left it",
+   "gated_by": null,
+   "erased_by": [
+    "account_deletion"
+   ],
+   "exported": true,
+   "export_key": "hidden",
+   "policy": "data-wall",
+   "app_privacy": [
+    "User Content › Other User Content"
+   ],
+   "kept_for": "until the line is changed or taken down, or you delete your account",
+   "note": "ADR-282 #6; nobody is told who hid a line."
   }
  ],
  "phone": {

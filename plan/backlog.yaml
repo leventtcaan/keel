@@ -9485,3 +9485,47 @@ tasks:
       - "Saklı cevap seçili görünür, teşekkür satırı yalnız bu ekranda dokununca, saklı cevap yeniden sayılmaz (jest)"
     tests: ["npm run check", "simülatör"]
     refs: ["plan/kararlar/ADR-280-pazarlama-olcumu.md"]
+  - id: K-1550
+    title: "Duvar: sözcük dosyası, sözleşme, sunucu modülü"
+    milestone: M12
+    module: backend
+    type: feature
+    size: M
+    status: in_progress
+    depends_on: []
+    why: "ADR-282: tek başına çalışan kişi, set arasında başkalarının da orada olduğunu görsün"
+    acceptance:
+      - "Her kalıp x sözcük birleşimi iki dilde yasaklı ifadesiz, kısa ve tek (WallWordsTests)"
+      - "Kişi başına tek satır; başkasının satırı okuyanın dilinde, kendi satırı listede yok; selam ve gizleme bir kez sayılır; 3 gizlemede satır kalkar (WallApiTests, CI)"
+      - "Hesapla silinir, dışa aktarımda; envanter ve politika söyler"
+    tests: ["./gradlew test", "python3 tools/test_veri_envanteri.py"]
+    refs: ["plan/kararlar/ADR-282-duvar.md"]
+  - id: K-1551
+    title: "Telefon: dinlenirken bir satır ve baş selamı"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1550]
+    why: "ADR-282 #1, #5, #6"
+    acceptance:
+      - "Dinlenmede bir satır, antrenmanda her satır bir kez; dinlenme bitince gider; satır yoksa ya da çevrimdışıysa dinlenme aynı (jest)"
+      - "Selam tek dokunuş, geri dönüşü titreşim ve durum; 'Bunu gösterme' satırı kaldırır (jest)"
+      - "Ayarlardan kapanır, kapalıyken istek yok (jest)"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-282-duvar.md"]
+  - id: K-1552
+    title: "Telefon: kendi satırını bırak, değiştir, kaldır; gelen selamlar"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1550]
+    why: "ADR-282 #2, #4, #5"
+    acceptance:
+      - "Kalıp ve sözcük dokunarak seçilir, önizleme cümlenin kendisi; klavye açılmaz (jest)"
+      - "Yeni selamlar bir kez söylenir (jest)"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-282-duvar.md"]

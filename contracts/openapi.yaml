@@ -32,6 +32,7 @@ tags:
   - name: coach
   - name: subscription
   - name: telemetry
+  - name: wall
 
 paths:
   /health:
@@ -2706,6 +2707,109 @@ paths:
         default:
           $ref: "#/components/responses/Error"
 
+  # ── wall (K-1550, ADR-282) ─────────────────────────────────────────────────────────────────────────────────
+  /v1/wall:
+    get:
+      tags: [wall]
+      operationId: getWall
+      summary: Lines other members left, the choices for one's own, and one's own line
+      description: |
+        What a rest between sets shows (ADR-282): a few lines, each a pattern and a word from the server's own list, written
+        in the language of `Accept-Language` (English without one we have). Lines not nodded at yet come first, in no order of worth; never the
+        reader's own, one they hid, or one enough people hid. No name, account, exercise or count of nods goes with a line.
+        Read once for a workout; it changes nothing.
+      responses:
+        "200":
+          description: The wall
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Wall"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /v1/wall/line:
+    post:
+      tags: [wall]
+      operationId: leaveWallLine
+      summary: Leave one's line; it takes the place of the one before
+      description: |
+        One line a person (ADR-282 #4). The same `id` again changes nothing and answers the line as it stands. A new `id`
+        replaces the earlier line, whose nods go with it. A pattern or word the server does not have (or has retired), a word
+        missing where the pattern has a place for one, or given where it has none, is VALIDATION_FAILED; an `id` that is another
+        person's line is CONFLICT.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewWallLine"
+      responses:
+        "200":
+          description: The line as it stands
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OwnWallLine"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        default:
+          $ref: "#/components/responses/Error"
+    delete:
+      tags: [wall]
+      operationId: takeWallLineDown
+      summary: Take one's line down, with its nods
+      responses:
+        "204":
+          description: No line of this account stands
+        default:
+          $ref: "#/components/responses/Error"
+
+  /v1/wall/line/nods-seen:
+    post:
+      tags: [wall]
+      operationId: seeWallNods
+      summary: The nods so far were shown to the line's owner
+      responses:
+        "204":
+          description: "`newNods` starts from zero again"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /v1/wall/lines/{lineId}/nod:
+    parameters:
+      - $ref: "#/components/parameters/WallLineId"
+    post:
+      tags: [wall]
+      operationId: nodAtWallLine
+      summary: Nod at a line, once
+      description: A second nod, a nod at one's own line, or at a line that is gone changes nothing and is still 204.
+      responses:
+        "204":
+          description: Done
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /v1/wall/lines/{lineId}/hide:
+    parameters:
+      - $ref: "#/components/parameters/WallLineId"
+    post:
+      tags: [wall]
+      operationId: hideWallLine
+      summary: Never show this line again
+      description: |
+        Hidden from this reader for good; a line hidden by `keel.wall.hidden-at` different people is shown to nobody (ADR-282
+        #6). One's own line, or one that is gone, changes nothing and is still 204.
+      responses:
+        "204":
+          description: Done
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        default:
+          $ref: "#/components/responses/Error"
+
 components:
   securitySchemes:
     session:
@@ -2715,6 +2819,14 @@ components:
       description: The access token of a Session (K-203).
 
   parameters:
+    WallLineId:
+      name: lineId
+      in: path
+      required: true
+      description: A line's id, as the wall gave it.
+      schema:
+        type: string
+        format: uuid
     AppVersion:
       name: X-App-Version
       in: header
@@ -3034,6 +3146,111 @@ components:
           type: object
           additionalProperties: true
 
+    # ── wall (K-1550, ADR-282) ────────────────────────────────────────────────────────────────────────────────
+    Wall:
+      type: object
+      required: [lines, patterns, words]
+      properties:
+        lines:
+          type: array
+          maxItems: 12
+          items:
+            $ref: "#/components/schemas/WallLine"
+        patterns:
+          type: array
+          description: The sentences one's own line can be made of, in the reader's language.
+          items:
+            $ref: "#/components/schemas/WallPattern"
+        words:
+          type: array
+          description: What fits a pattern's place.
+          items:
+            $ref: "#/components/schemas/WallWord"
+        own:
+          $ref: "#/components/schemas/OwnWallLine"
+        people:
+          type: integer
+          minimum: 5
+          description: How many people have a line on the wall; left out while they are fewer than five (ADR-081's small group rule).
+
+    WallLine:
+      type: object
+      required: [id, text, daysAgo, nodded]
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+          description: The whole sentence, in the reader's language. Never typed by anyone.
+        daysAgo:
+          type: integer
+          minimum: 0
+          description: Whole days since it was left; no moment is given.
+        nodded:
+          type: boolean
+          description: The reader already nodded at it.
+
+    WallPattern:
+      type: object
+      required: [id, text, takesWord]
+      properties:
+        id:
+          type: string
+        text:
+          type: string
+          description: The sentence; with `takesWord`, `{word}` or `{Word}` (its first letter capital) stands where the word goes.
+        takesWord:
+          type: boolean
+
+    WallWord:
+      type: object
+      required: [id, text]
+      properties:
+        id:
+          type: string
+        text:
+          type: string
+
+    NewWallLine:
+      type: object
+      required: [id, pattern]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Made by the phone.
+        pattern:
+          type: string
+          maxLength: 40
+          description: A WallPattern's id.
+        word:
+          type: string
+          maxLength: 40
+          description: A WallWord's id, where the pattern takes one.
+
+    OwnWallLine:
+      type: object
+      description: One's own line; only its owner is told of its nods.
+      required: [id, text, pattern, nods, newNods]
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+        pattern:
+          type: string
+        word:
+          type: string
+        nods:
+          type: integer
+          minimum: 0
+        newNods:
+          type: integer
+          minimum: 0
+          description: Nods since the owner was last shown them (`/v1/wall/line/nods-seen`).
+
     # ── telemetry (K-1430, ADR-230) ──────────────────────────────────────────────────────────────────────────
     AppBuild:
       type: object
@@ -3073,11 +3290,12 @@ components:
         (`outcome`: Strong/Hevy). WALK_MAP_OPENED. COACH_MESSAGE_SENT. CALL_VIEWED (`changed`: the call moves the plan).
         CALL_FEEDBACK (`answer`, `changed`). FEEDBACK_SENT. SOURCE_ANSWERED (`channel`): the answer to "How did you hear
         about us?" (ADR-280 #1). STICKER_SHARED (`kind`): a share card handed to the system's share sheet. RECAP_ANSWERED:
-        the recap after days away was sent, never its answers (ADR-278).
+        the recap after days away was sent, never its answers (ADR-278). WALL_LINE_SHOWN: a workout showed its first line of
+        the wall; WALL_NODDED, WALL_LINE_LEFT: a nod given, a line left, never which (ADR-282).
       enum: [APP_OPENED, ONBOARDING_STEP, ONBOARDING_FINISHED, PAYWALL_VIEWED, PURCHASE_STARTED, PURCHASE_FINISHED,
         PURCHASE_RESTORED, WORKOUT_STARTED, WORKOUT_FINISHED, WEIGH_IN_LOGGED, MEAL_LOGGED, FOOD_SEARCHED, BARCODE_SCANNED,
         PROGRAM_DOCUMENT_READ, PROGRAM_IMPORTED, WALK_MAP_OPENED, COACH_MESSAGE_SENT, CALL_VIEWED, CALL_FEEDBACK,
-        FEEDBACK_SENT, SOURCE_ANSWERED, STICKER_SHARED, RECAP_ANSWERED]
+        FEEDBACK_SENT, SOURCE_ANSWERED, STICKER_SHARED, RECAP_ANSWERED, WALL_LINE_SHOWN, WALL_NODDED, WALL_LINE_LEFT]
 
     OnboardingStep:
       type: string

@@ -47,6 +47,7 @@ SERVER_SUITES=(
   app.keel.coach.ReplyHardeningTests
   app.keel.coach.ReplyValidatorTests
   app.keel.coach.SycophancyEvalTests
+  app.keel.wall.WallWordsTests
 )
 SERVER_ARGS=()
 for suite in "${SERVER_SUITES[@]}"; do SERVER_ARGS+=(--tests "$suite"); done

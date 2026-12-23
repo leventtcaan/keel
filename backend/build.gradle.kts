@@ -83,6 +83,10 @@ tasks.processResources {
     from("../data/telemetry") {
         into("data/telemetry")
     }
+    // The wall's patterns and words (ADR-282): the only sentences a line can be.
+    from("../data/wall") {
+        into("data/wall")
+    }
     from(files("../data/copy/forbidden-phrases.json")) {
         into("data/copy")
     }

@@ -116,6 +116,10 @@ keel:
       anonymous-telemetry:
         burst: 60
         refill-every: 2s
+      # The wall (ADR-282): one nod or hide a line shown, at most a dozen lines a workout, and one's own line changed a few times.
+      wall:
+        burst: 30
+        refill-every: 10s
   # Who can hold an account (K-225, ADR-027 #13): adults only, one age everywhere so a launch has no country table.
   profile:
     adult-age: 18
@@ -308,6 +312,12 @@ keel:
     anonymous-versions-per-day: 20
     cleanup: "0 20 3 * * *"
     cleanup-zone: UTC
+  # The wall (ADR-282): how many lines one read gives (the contract's maxItems), how many different people must hide a line before
+  # nobody is shown it, and the smallest number of people the wall says a count for (ADR-081's small group rule).
+  wall:
+    lines-per-read: 12
+    hidden-at: 3
+    min-people: 5
   subscription:
     quota-cleanup: "0 15 18 * * *"
     quota-cleanup-zone: UTC
