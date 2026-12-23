@@ -41,8 +41,8 @@ function setUp({ answer, kept = {} }: { answer?: Partial<Wall> | null; kept?: Re
     }),
     POST: jest.fn(async (path: string, init?: { body?: { pattern: string; word?: string }; params?: { path: { lineId: string } } }) => {
       calls.push(`POST ${path.replace('{lineId}', init?.params?.path.lineId ?? '')}`);
-      if (refuse) return { data: undefined };
-      return { data: path === '/v1/wall/line' ? { ...OWN, pattern: init?.body?.pattern, word: init?.body?.word, nods: 0 } : undefined };
+      if (refuse) return { data: undefined, response: new Response(null, { status: 429 }) };
+      return { data: path === '/v1/wall/line' ? { ...OWN, pattern: init?.body?.pattern, word: init?.body?.word, nods: 0 } : undefined, response: new Response(null, { status: 204 }) };
     }),
     DELETE: jest.fn(async (path: string) => {
       calls.push(`DELETE ${path}`);
@@ -145,9 +145,45 @@ test('a nod is given once and said to the server', async () => {
   wall.rest(1);
   wall.nod('a');
   wall.nod('a');
+  await Promise.resolve();
   expect(wall.current()).toMatchObject({ id: 'a', nodded: true });
   expect(world.calls).toEqual(['GET /v1/wall', 'POST /v1/wall/lines/a/nod']);
   expect(world.counted).toEqual(['WALL_LINE_SHOWN', 'WALL_NODDED']);
+});
+
+test('a nod that never reached the server is taken back and not counted', async () => {
+  const world = setUp({ answer: { lines: [line('a')] } });
+  const wall = await world.make();
+  await wall.open();
+  wall.rest(1);
+  world.refuse();
+  wall.nod('a');
+  expect(wall.current()).toMatchObject({ nodded: true });
+  await new Promise(process.nextTick);
+  expect(wall.current()).toMatchObject({ id: 'a', nodded: false });
+  expect(world.counted).toEqual(['WALL_LINE_SHOWN']);
+});
+
+test('lines read for an earlier workout are not shown when this one is offline: one may be gone from the wall', async () => {
+  const world = setUp({ answer: { lines: [line('a'), line('b')] } });
+  const wall = await world.make();
+  await wall.open();
+  wall.rest(1);
+  world.set(null);
+  await wall.open();
+  wall.rest(2);
+  expect(wall.current()).toBeNull();
+});
+
+test("a line left as the account signed out is not the next person's", async () => {
+  const world = setUp();
+  const wall = await world.make();
+  await wall.load();
+  const leaving = wall.leave('it_was', 'monday');
+  await wall.forget();
+  expect(await leaving).toBe(false);
+  await wall.load();
+  expect(wall.own()).toBeNull();
 });
 
 test('a hidden line goes at once', async () => {

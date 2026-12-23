@@ -56,8 +56,8 @@
     "nods": { "one": "Biri satırına selam verdi", "other": "{count} kişi satırına selam verdi" },
     "nodCount": { "one": "{count} selam", "other": "{count} selam" },
     "first": {
-      "title": "Buraya henüz kimse satır bırakmadı",
-      "body": "Seninki, set arasında okunan ilk satır olur."
+      "title": "Bu dinlenmede satır yok",
+      "body": "Sıradakine sen bir tane bırakır mısın?"
     },
     "sheet": {
       "title": "Bir satır bırak",
@@ -73,7 +73,8 @@
     "settings": {
       "title": "Dinlenirken satırlar",
       "note": "Başka bir üyenin bıraktığı tek satır; dinlenmen bitince gider. Kapalıyken satır okunmaz, seninki sen kaldırana kadar durur.",
-      "label": "Dinlenirken başka üyelerin satırları"
+      "label": "Dinlenirken başka üyelerin satırları",
+      "takenDown": "Satırın kaldırıldı"
     }
   },
   "guide": {

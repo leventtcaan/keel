@@ -67,8 +67,10 @@ export function RestLine({ since }: { since: number }) {
     const { id } = card;
     const age = card.daysAgo === 0 ? t('wall.today') : tp('wall.daysAgo', card.daysAgo);
     // Nodded at, the row turns to the next person in the same place: the card keeps its height, and what is under it its own.
-    const said = card.nodded && own === null ? leave(t('wall.leaveNext'), id) : <Text style={[styles.small, { color: color.muted }]}>{age}</Text>;
-    const more = card.nodded ? null : (
+    const asked = card.nodded && own === null;
+    const said = asked ? leave(t('wall.leaveNext'), id) : <Text style={[styles.small, { color: color.muted }]}>{age}</Text>;
+    // Hiding stays one tap away for as long as the line shows (ADR-282 #6): here, or in the sheet the offer opens.
+    const more = asked ? null : (
       <Pressable accessibilityRole="button" accessibilityLabel={t('wall.more')} onPress={() => setSheet({ line: id })} style={styles.more}>
         <Icon name="ellipsis" size="small" tone="muted" />
       </Pressable>

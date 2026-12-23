@@ -20,7 +20,7 @@ const SHOWN = 'wall.shown';
 const INVITED = 'invited';
 const DAY_MS = 86_400_000;
 
-/** What a rest shows: a line, the nods one's own line got, on an empty wall the invitation to leave the first, or one's own just left. */
+/** What a rest shows: a line, the nods one's own line got, with no line for this reader the invitation to leave one, or one's own just left. */
 export type Card =
   | { kind: 'line'; id: string; text: string; daysAgo: number; nodded: boolean }
   | { kind: 'nods'; count: number; text: string }
@@ -35,6 +35,8 @@ export async function createWall({ api, kv, now, newId }: Options) {
   let on = (await kv.getItemAsync(ON)) !== 'off';
   let shown = readShown(await kv.getItemAsync(SHOWN));
   let wall: Schemas['Wall'] | null = null;
+  // Whether this workout's own read answered: lines read for an earlier one may be gone from the wall since.
+  let fresh = false;
   let card: Card | null = null;
   // The rest the card is for, and whether it still waits for the lines (the read can end after the rest began).
   let rest: number | null = null;
@@ -42,8 +44,9 @@ export async function createWall({ api, kv, now, newId }: Options) {
   // Counted for one workout: opened again with the next.
   let lines = 0;
   let told = false;
-  // An answer to an older read (the wall turned off, another workout) changes nothing.
+  // An answer to an older read (the wall turned off, another workout) changes nothing; nor one that began before a sign-out.
   let era = 0;
+  let account = 0;
   const listeners = new Set<() => void>();
   const say = () => listeners.forEach((listener) => listener());
   const show = (next: Card | null) => {
@@ -62,7 +65,7 @@ export async function createWall({ api, kv, now, newId }: Options) {
   };
 
   const pick = (): Card | null => {
-    if (!on || wall === null) return null;
+    if (!on || wall === null || !fresh) return null;
     if (!told && wall.own !== undefined && wall.own.newNods > 0) {
       told = true;
       void api.POST('/v1/wall/line/nods-seen').catch(() => undefined);
@@ -86,6 +89,7 @@ export async function createWall({ api, kv, now, newId }: Options) {
     const { data } = await api.GET('/v1/wall');
     if (mine !== era || data === undefined) return;
     wall = data;
+    fresh = true;
     if (waiting) {
       waiting = false;
       show(pick());
@@ -109,6 +113,7 @@ export async function createWall({ api, kv, now, newId }: Options) {
     open: async (): Promise<void> => {
       lines = 0;
       told = false;
+      fresh = false;
       if (on) await read().catch(() => undefined);
     },
     /** Read for Settings, where the own line is changed; says whether it could be. */
@@ -120,15 +125,18 @@ export async function createWall({ api, kv, now, newId }: Options) {
     rest: (since: number | null): void => {
       if (since === rest) return;
       rest = since;
-      waiting = since !== null && on && wall === null;
+      waiting = since !== null && on && !fresh;
       show(since === null ? null : pick());
     },
 
     nod: (id: string): void => {
       if (card?.kind !== 'line' || card.id !== id || card.nodded) return;
-      track('WALL_NODDED');
       show({ ...card, nodded: true });
-      void api.POST('/v1/wall/lines/{lineId}/nod', { params: { path: { lineId: id } } }).catch(() => undefined);
+      // Said at once; taken back if it never reached the server, so the button tells the truth and can be tried again.
+      const undone = () => {
+        if (card?.kind === 'line' && card.id === id) show({ ...card, nodded: false });
+      };
+      void api.POST('/v1/wall/lines/{lineId}/nod', { params: { path: { lineId: id } } }).then(({ response }) => (response.ok ? track('WALL_NODDED') : undone()), undone);
     },
     hide: (id: string): void => {
       if (wall !== null) wall = { ...wall, lines: wall.lines.filter((line) => line.id !== id) };
@@ -138,8 +146,9 @@ export async function createWall({ api, kv, now, newId }: Options) {
 
     /** One's line from now on; false when the server could not be told (nothing changed). */
     leave: async (pattern: string, word: string | undefined): Promise<boolean> => {
+      const mine = account;
       const { data } = await api.POST('/v1/wall/line', { body: { id: newId(), pattern, ...(word === undefined ? {} : { word }) } }).catch(() => ({ data: undefined }));
-      if (data === undefined) return false;
+      if (data === undefined || mine !== account) return false;
       track('WALL_LINE_LEFT');
       if (wall !== null) wall = { ...wall, own: data };
       if (rest !== null) card = { kind: 'left', text: data.text };
@@ -147,8 +156,9 @@ export async function createWall({ api, kv, now, newId }: Options) {
       return true;
     },
     takeDown: async (): Promise<boolean> => {
+      const mine = account;
       const answer = await api.DELETE('/v1/wall/line').catch(() => null);
-      if (answer === null || !answer.response.ok) return false;
+      if (answer === null || !answer.response.ok || mine !== account) return false;
       if (wall !== null) wall = { ...wall, own: undefined };
       say();
       return true;
@@ -167,6 +177,8 @@ export async function createWall({ api, kv, now, newId }: Options) {
     /** Sign-out: the next person has the wall on, and nothing of this one's. */
     forget: async (): Promise<void> => {
       era += 1;
+      account += 1;
+      fresh = false;
       on = true;
       shown = {};
       wall = null;

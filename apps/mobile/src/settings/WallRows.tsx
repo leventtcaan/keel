@@ -14,12 +14,16 @@ export function WallRows() {
   const own = useOwnLine();
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
+  const [down, setDown] = useState(false);
   useEffect(() => {
     if (on) void theWall()?.load().then(setReady);
   }, [on]);
   const wall = theWall();
   if (wall === null) return null;
-  const row = !on ? null : (
+  // Off, no line is read, so one's own is not known here: it can still be taken down (nothing happens where there is none).
+  const row = !on ? (
+    <ListRow label={down ? t('wall.settings.takenDown') : t('wall.sheet.takeDown')} disabled={down} onPress={() => void wall.takeDown().then(setDown)} />
+  ) : (
     <ListRow
       label={own === null ? t('wall.leave') : own.text}
       value={own === null ? undefined : tp('wall.nodCount', own.nods)}

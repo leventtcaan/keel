@@ -56,8 +56,8 @@
     "nods": { "one": "Someone nodded at your line", "other": "{count} people nodded at your line" },
     "nodCount": { "one": "{count} nod", "other": "{count} nods" },
     "first": {
-      "title": "Nobody has left a line here yet",
-      "body": "Yours would be the first one someone reads between sets."
+      "title": "No line for this rest",
+      "body": "Leave one for whoever rests next?"
     },
     "sheet": {
       "title": "Leave a line",
@@ -73,7 +73,8 @@
     "settings": {
       "title": "Lines while you rest",
       "note": "One line another member left, gone when your rest is. Off, no lines are read; yours stays until you take it down.",
-      "label": "Lines from other members while you rest"
+      "label": "Lines from other members while you rest",
+      "takenDown": "Your line is down"
     }
   },
   "guide": {

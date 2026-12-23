@@ -90,6 +90,7 @@ test('someone who has a line is not asked for one', async () => {
   wallWith({ ...LINE, nodded: true }, { id: 'm', text: 'It was Monday.', pattern: 'it_was', word: 'monday', nods: 1, newNods: 0 });
   await show();
   expect(screen.queryByRole('button', { name: t('wall.leaveNext') })).toBeNull();
+  expect(button(t('wall.more'))).toBeTruthy(); // hiding stays reachable while the line shows
 });
 
 test('the nods a line got are said with the line', async () => {
@@ -160,6 +161,10 @@ describe('Settings', () => {
     await fireEvent(screen.getByRole('switch', { name: t('wall.settings.label') }), 'valueChange', false);
     expect(wall.set).toHaveBeenCalledWith(false);
     expect(screen.queryByRole('button', { name: t('wall.leave') })).toBeNull();
+    // Off, a line left before can still be taken down.
+    await fireEvent.press(button(t('wall.sheet.takeDown')));
+    expect(wall.takeDown).toHaveBeenCalled();
+    expect(await screen.findByText(t('wall.settings.takenDown'))).toBeTruthy();
   });
 
   test("one's line shows with its nods and can be taken down", async () => {
