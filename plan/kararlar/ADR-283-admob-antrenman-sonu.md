@@ -1,4 +1,4 @@
-# ADR-283 · Ücretsiz kullanıcıya tek reklam: antrenman özetinin en altında, kimlikler gelene kadar kapalı
+# ADR-283 · Ücretsiz kullanıcıya tek reklam: biten antrenmanın ekranının en altında, kimlikler gelene kadar kapalı
 
 - **Durum:** ürün kararı KABUL (Levent, 23 Ara 2026: ücretsiz kullanıcılara AdMob eklensin). Teknik kararlar KABUL (ADR-019).
   **Levent'i bekleyen:** arayüz ve gizlilik metinleri, AdMob hesabı ve adımları, App Privacy etiketi, açma kararı.
@@ -14,9 +14,17 @@ olmadığını söylüyor. Bu yüzden kod hazırlanır ama kapalı kalır: açma
 1. **Paket:** `react-native-google-mobile-ads` **17.6.1** (17 Ara 2026). `peerDependencies`: `react-native >=0.86.0`, `expo >=47`; bizde RN 0.86.3,
    Expo 57. Yalnız New Architecture (podspec eskisini reddeder; Expo 57 zaten yeni). Bakımlı: depo 22 Ara'da güncellendi, arşivli değil. İçindeki
    Google Mobile Ads iOS SDK 13.13.0, UMP 3.1.0. Sürüm sabit yazıldı: haftada bir sürüm çıkıyor, tipler elle daraltıldı (`src/ads/adDoor.ts`).
-2. **Tek yer:** `session-summary` ekranının en altı, Düzenle düğmesinden sonra. Onboarding, onay, tartı, bel, fotoğraf, yemek, koç, haftalık karar,
-   paywall ve antrenman/dinlenme sırasında asla. Bu telefonda açık bir antrenman varken eski bir özet okunursa da reklam yok. Tam ekran yok, ödüllü yok.
-   Test, SDK'yı `src/ads` dışında anan ya da başka biçim kullanan dosyayı yakalar.
+2. **Tek yer:** antrenman bitince açılan ekranın (`workout-end`) en altı: kişinin yaptığı her şeyin ve ekranın son eyleminin (Done, Share) altında.
+   Onboarding, onay, tartı, bel, fotoğraf, yemek, koç, haftalık karar, paywall ve antrenman/dinlenme sırasında asla. Tam ekran yok, ödüllü yok.
+   - **Done ve Share'in yeri:** bugün ekranın dibinde sabit duruyorlar (ADR-070 Ek 2 #1). Reklam sayfanın sonuna konsa sabit Done'ın tam üstüne
+     gelir ve yanlış dokunma toplar; AdMob kuralına aykırı. Bu yüzden **yalnız reklam görebilecek kişide** Done ve Share sayfanın sonuna iner, 56 pt boşluktan
+     sonra reklam gelir. Abonede, denemede ve reklam kapalıyken ekran birebir aynı.
+   - Bu yerleşim sayılar gelirken **bir kez** kararlaşır. Abonelik cevabı o ana yetişmediyse o ekranda reklam yok; sonradan hiçbir düğme kaymaz.
+   - **Kayıt sürerken yok:** yalnız sunucu antrenmanı aldıktan sonra. "Bekliyor" ve "okunamadı" halinde ve reddedilen bitişte reklam yok.
+   - **Yeni rekorda yok:** rekor kartı kutlamanın kendisidir ve Apple'ın puan penceresi yalnız rekorlu bitişte istenir (ADR-095). Pencerenin açılıp
+     kapandığını Apple söylemez; o yüzden rekorlu bitişte hiç reklam yok.
+   - Reklamın kendi iki satırı ("Report this ad", "Ad choices") da reklamdan 18 pt uzakta.
+   Test, SDK'yı `src/ads` dışında anan, başka biçim kullanan ya da reklamı başka ekrana koyan dosyayı yakalar.
 3. **Boyut:** satır içi uyarlanır banner (`INLINE_ADAPTIVE_BANNER`), sütun genişliğinde, en çok 250 pt. Google kaydırılan içerik için bunu öneriyor;
    sabit 300×250, 320 pt genişlikte (Display Zoom) kenar boşluğuyla sığmaz. Tavansız hali ekran boyunda olabilir.
 4. **Kime:** aboneliği ve denemesi olmayana. İptal edilmiş ama süresi süren, ödemesi yeniden denenen ve duraklatılmış abonelik de "abone" sayılır.
@@ -28,10 +36,10 @@ olmadığını söylüyor. Bu yüzden kod hazırlanır ama kapalı kalır: açma
    - UMP `canRequestAds`, onayın *toplandığını* söyler, *verildiğini* değil; ret sonrası Google "limited ads" gösterebilir. Biz ayrıca amaç 1'e bakarız:
      **ret, bilinmeyen ya da okunamayan onay = reklam yok.**
    - Google'ın formu kendiliğinden açılır; ekran bu arada bırakıldıysa açılmaz (başka ekranın üstüne binmesin).
-   - Google gerektiriyorsa (`privacyOptionsRequirementStatus`) özetin altında "Ad choices" satırı kalır; geri alınınca reklam o an gider.
+   - Google gerektiriyorsa (`privacyOptionsRequirementStatus`) reklamın yerinde "Ad choices" satırı kalır; geri alınınca reklam o an gider. Bu tek başına yetmez: açma adımı 8.
 7. **Apple 2.5.18:** reklamın üstünde "Ad" ve neye göre seçilebildiği yazar, altında "Report this ad" (mevcut geri bildirim ekranı).
 8. **Kapalı:** `data/parameters/ads.json › ads_enabled = false` **ve** derleme ortamından kimlikler (`KEEL_ADMOB_IOS_APP_ID`,
-   `EXPO_PUBLIC_ADMOB_SUMMARY_UNIT_ID`). Biri eksikse SDK başlamaz, ağa çıkılmaz, bir şey çizilmez, abonelik bile sorulmaz.
+   `EXPO_PUBLIC_ADMOB_WORKOUT_END_UNIT_ID`). Biri eksikse SDK başlamaz, ağa çıkılmaz, bir şey çizilmez, abonelik bile sorulmaz.
 9. **Açma kapısı:** `tools/test_veri_envanteri.py`, `ads_enabled` açıkken envanterde Google "active" değilse ya da politika hâlâ aşağıdaki iki cümleyi
    söylüyorsa kırılır. Active olan alıcının politikada adıyla geçmesi zaten zorunlu.
 10. **Geliştirmede** yalnız Google'ın test birimi (`TestIds.ADAPTIVE_BANNER`), ortamda gerçek kimlik olsa bile.
@@ -83,15 +91,15 @@ Doğru kalanlar: "Counts and errors are … never used for ads" ve sağlık onay
 
 **Önerilen metin (Levent onayı bekler, yayımlanmadı):**
 
-> *Short version:* We never sell your data and never use what you log for ads. If you don't have a subscription, one ad may show at the bottom of a
-> finished workout's summary. It isn't personalized, and nothing you log is given to the ad company.
+> *Short version:* We never sell your data and never use what you log for ads. If you don't have a subscription, one ad may show at the bottom of the
+> screen after you finish a workout. It isn't personalized, and nothing you log is given to the ad company.
 >
 > *Recipients:* **Google** (Google Ireland Limited for the European Economic Area and Switzerland; Google LLC elsewhere) shows that ad through its
 > AdMob software. It isn't set up at all if you have a subscription or a trial. When an ad is asked for, Google's software receives your IP address
 > (which gives an approximate location), an app-level identifier, your device and iOS version, which ads were shown or tapped, and crash and
 > performance data. We ask for non-personalized ads only and never ask for permission to track you. We don't give Google your account, your weight,
 > your food, your workouts or anything from Apple Health. In the European Economic Area, the United Kingdom and Switzerland, Google first asks for
-> your consent; if you say no, no ad is shown. You can change your answer under Ad choices, at the bottom of the same summary.
+> your consent; if you say no, no ad is shown. You can change your answer at any time under Ad choices in Settings.
 >
 > *Recipients, closing line:* Nobody else receives your data. We don't use analytics or crash-reporting services: the app's own counts and error
 > reports go only to our server.
@@ -102,7 +110,7 @@ Doğru kalanlar: "Counts and errors are … never used for ads" ve sağlık onay
 Agent hesap açmaz, sözleşme kabul etmez, ödeme bilgisi girmez.
 1. **Hesap:** admob.google.com'da hesap; ülke, para birimi ve ödeme bilgisi. Ülke ve para birimi sonradan değişmeyebilir `[doğrulanmadı]`.
 2. **Uygulama:** Apps › Add app › iOS › mağazada yayında: evet › uygulamayı ara ve seç. Çıkan **uygulama kimliği** `~` içerir.
-3. **Reklam birimi:** Banner, adı ör. "workout summary". Otomatik yenileme **kapalı**. Çıkan **birim kimliği** `/` içerir.
+3. **Reklam birimi:** Banner, adı ör. "workout end". Otomatik yenileme **kapalı**. Çıkan **birim kimliği** `/` içerir.
 4. **Hassas kategoriler** (Blocking controls › uygulama; adlar support.google.com/admob/answer/3150953): **Weight loss** (diyet ürünleri burada) ·
    **Drugs & supplements** (diyet hapı, takviye) · **Dating** · **Social Casino Games** · Get rich quick · Cosmetic procedures & body modification ·
    Reference to sex · Sexual and reproductive health. **Gambling & Betting** ve **Alcohol** varsayılan kapalı: öyle kalsın. Engelleme yalnız
@@ -112,17 +120,22 @@ Agent hesap açmaz, sözleşme kabul etmez, ödeme bilgisi girmez.
    gereği herkese açıktır.
 6. **UMP mesajı:** Privacy & messaging › European regulations › Create: bu uygulama, İngilizce ve Türkçe, **"Do not consent" açık**, hedef EEA + İngiltere +
    İsviçre, gizlilik politikası adresi, Publish. Reklam ortakları listesini mümkünse yalnız Google'a indir. **IDFA mesajı oluşturma** (ATT istemiyoruz).
-7. **EAS ortam değişkenleri** (production): `KEEL_ADMOB_IOS_APP_ID` (`~` içeren) ve `EXPO_PUBLIC_ADMOB_SUMMARY_UNIT_ID` (`/` içeren). Depoya yazılmaz.
-8. **Açma PR'ı (agent, Levent onayıyla):** gizlilik metni + envanterde Google active + App Privacy taslağı + `ads_enabled: true`; geliştirme derlemesinde
+7. **EAS ortam değişkenleri** (production): `KEEL_ADMOB_IOS_APP_ID` (`~` içeren) ve `EXPO_PUBLIC_ADMOB_WORKOUT_END_UNIT_ID` (`/` içeren). Depoya yazılmaz.
+8. **Açma PR'ı (agent, Levent onayıyla):** gizlilik metni + envanterde Google active + App Privacy taslağı + `ads_enabled: true` +
+   **Ayarlar'da "Ad choices" satırı** (henüz yazılmadı: bitiş ekranı geri açılamıyor, rızayı geri almak vermek kadar kolay olmalı, GDPR 7(3)); geliştirme derlemesinde
    test birimiyle simülatör turu (EEA onay/ret dahil). Sonra yeni mağaza derlemesi (OTA yetmez), ASC'de etiket ve yaş sorusu.
 
 ## Alternatifler
 - **`expo-ads-admob`:** Expo'dan kalktı. **Yalnız Google SDK'sıyla kendi modülümüz:** bakım yükü, kazancı yok.
-- **Bitiş ekranı (`workout-end`):** daha çok görülür ama rekor, paylaşım ve Apple'ın puan penceresi orada (ADR-095); reklam o anı böler. Seçilmedi.
-  Bilinmesi gereken: özet, bitişten hemen sonra değil Antrenman sekmesindeki listeden açılır, yani görüntüleme az olur.
+- **Eski antrenmanın özeti (`session-summary`):** bu ADR'nin ilk hali buradaydı. O ekran biten antrenmandan sonra değil, Antrenman sekmesinde eski bir
+  kayıt açılınca görünür; istenen yer değildi. Kaldırıldı.
+- **Bitiş ekranında sabit Done'ın altına ya da üstüne:** düğmenin hemen yanında kalır, ekranı kalıcı kaplar. Seçilmedi.
+- **Rekorlu bitişte de, gecikmeyle:** puan penceresinin ne zaman kapandığı bilinemez. Seçilmedi; görüntüleme azalır, bilerek.
 
 ## Sonuçlar
 - Olumlu: mağazadaki ve bugünkü derlemelerde hiçbir şey değişmez; açmak tek parametre, iki ortam değişkeni ve dürüst bir politika ister.
+- Olumsuz: reklam gören kişide Done başparmağın altında sabit değil, sayfanın sonunda. Google'ın onay formu (EEA, İngiltere, İsviçre) ilk seferde bitiş
+  ekranının üstüne açılır; simülatör turunda bakılacak.
 - Olumsuz: yeni bağımlılık (+2 geçişli paket: `@iabtcf/core`, `use-deep-compare-effect`); JS paketine kullanılmasa da girer. Açılınca gizlilik etiketi büyür.
 - `react-native.config.js` yeni bir dosya: autolinking'e başka koşul eklenecekse yeri burası.
 
@@ -132,6 +145,7 @@ Düşük: `ads_enabled: false` ve yeni derleme SDK'yı ikiliden çıkarır.
 ## Testler (kabul ↔ test)
 - `ad-build.test.ts`: switch ya da kimlik yoksa eklenti yok, `ios: null`; ikisi varsa kimlik, geciktirilmiş ölçüm, ATT metni yok; bozuk kimlik durdurur.
 - `ad-door.test.ts`: kapalıyken paket yüklenmez; sıra onay → derece → başlatma; ret/bilinmeyen/hata reklamsız; geliştirmede test birimi.
-- `summary-ad.test.tsx`: abone, deneme, okunamayan abonelik, açık antrenman reklamsız; istek birebir; etiket yalnız yüklenince; bildir ve tercih; tek yerleşim.
-- `session-summary-screen.test.tsx`: bugünkü haliyle ekran reklam için hiçbir istek atmaz.
+- `workout-end-ad.test.tsx`: abone, deneme, okunamayan abonelik, açık antrenman reklamsız; istek birebir; etiket yalnız yüklenince; bildir ve tercih; tek yerleşim.
+- `workout-end-ad-place.test.tsx`: reklam Done ve Share'den sonra, sayfanın sonunda; kayıt sürerken, rekorda, abonede ve geç cevapta yok, Done yerinde;
+  bugünkü haliyle ekran reklam için hiçbir istek atmaz.
 - `test_veri_envanteri.py`: politika değişmeden açılamaz.

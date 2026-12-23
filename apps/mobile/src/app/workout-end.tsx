@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { WorkoutEndAd, mayHaveAd } from '@/ads/WorkoutEndAd';
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
 import { MuscleMap } from '@/components/MuscleMap';
@@ -39,6 +40,9 @@ const NUMBER = (n: number) => formatNumber(n, { maximumFractionDigits: 0 });
  * sessions as segments; Share (the stickers of this workout, K-975) and Done. A record is felt (haptics, Ek 5); nothing else is. No e1RM, no badge, no points.
  * Route `/workout-end?workout=<clientId>`. Until the workout reaches the server, the hero and a way to try again: the
  * phone counts nothing.
+ * The app's one ad (K-1554, ADR-283; off without its ids) is the last thing on the screen, under Done and Share: for that person
+ * the two stand at the end of the page instead of at its foot, or the ad would sit right on top of Done. Whether they do is settled
+ * once, as the numbers come, so nothing moves under a finger later.
  */
 export default function WorkoutEndScreen() {
   const services = useAppServices();
@@ -46,6 +50,7 @@ export default function WorkoutEndScreen() {
   const { workout } = useLocalSearchParams<{ workout: string }>();
   const [end, setEnd] = useState<WorkoutEnd | null>(null);
   const [figure, setFigure] = useState<Figure>('male');
+  const [withAd, setWithAd] = useState(false);
   const felt = useRef(false);
   // The finish is counted once (K-1254); the rating request waits a moment, and leaving the screen cancels it.
   const counted = useRef(false);
@@ -58,6 +63,11 @@ export default function WorkoutEndScreen() {
       if (rating.current !== null) clearTimeout(rating.current);
     };
   }, []);
+  // Asked beside the workout's own read and never waited for: not answered by the time the numbers come, there is no ad.
+  const adAllowed = useRef(false);
+  useEffect(() => {
+    mayHaveAd(services).then((may) => (adAllowed.current = may), () => undefined);
+  }, [services]);
   // One read at a time: Try again tapped twice reads once.
   const reading = useRef(false);
 
@@ -73,11 +83,14 @@ export default function WorkoutEndScreen() {
           if (quiet && answer.kind !== 'ready') return;
           setEnd(answer);
           if (quiet) return;
+          // Only once the server has the workout, and never beside a new best: that is the celebration, and the only finish after which
+          // Apple's rating prompt is asked for (nothing says when it is up or gone).
+          setWithAd(answer.kind === 'ready' && adAllowed.current && !hasNewBest(answer));
           // VoiceOver hears what came: the numbers, or why they wait.
           announce(t(answer.kind === 'ready' ? 'workoutEnd.ready' : answer.kind === 'pending' ? 'workoutEnd.pending' : 'workoutEnd.failed'));
           if (answer.kind !== 'ready' || counted.current) return;
           counted.current = true;
-          const newBest = answer.summary.marks.some((m) => m.kind === 'RECORD');
+          const newBest = hasNewBest(answer);
           // The record is felt once, when it is first shown.
           if (newBest && !felt.current) {
             felt.current = true;
@@ -109,10 +122,14 @@ export default function WorkoutEndScreen() {
     }, [load]),
   );
 
-  return <Body end={end} units={units} figure={figure} workout={workout} onRetry={read} />;
+  return <Body end={end} units={units} figure={figure} workout={workout} withAd={withAd} onRetry={read} />;
 }
 
-function Body({ end, units, figure, workout, onRetry }: { end: WorkoutEnd | null; units: UnitSystem; figure: Figure; workout: string; onRetry: () => void }) {
+const hasNewBest = (end: Ready) => end.summary.marks.some((m) => m.kind === 'RECORD');
+
+type BodyProps = { end: WorkoutEnd | null; units: UnitSystem; figure: Figure; workout: string; withAd: boolean; onRetry: () => void };
+
+function Body({ end, units, figure, workout, withAd, onRetry }: BodyProps) {
   const { color } = useTheme();
   const ready = end?.kind === 'ready' ? end : null;
   const day = ready === null ? null : (ready.program?.days.find((d) => d.id === ready.programDayId) ?? null);
@@ -129,6 +146,12 @@ function Body({ end, units, figure, workout, onRetry }: { end: WorkoutEnd | null
   // Words under Done (ADR-094 Ek 2 › Uygulama #9): sharing is offered, never pressed on the person.
   const share =
     ready === null ? null : <Button label={t('workoutEnd.share')} variant="text" onPress={() => router.push({ pathname: '/share', params: { workout } })} />;
+  const actions = (
+    <View testID={withAd ? 'end-actions' : 'end-dock'} style={withAd ? styles.actions : styles.dock}>
+      <Button label={t('workoutEnd.done')} onPress={() => router.dismissTo('/train')} />
+      {share}
+    </View>
+  );
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
       <ScrollView testID="end-scroll" contentContainerStyle={styles.body}>
@@ -136,12 +159,11 @@ function Body({ end, units, figure, workout, onRetry }: { end: WorkoutEnd | null
         {rest}
         {ready !== null && <Worked muscles={ready.summary.muscles} figure={figure} />}
         {ready !== null && <LockScreenOffer />}
+        {withAd ? actions : null}
+        {withAd ? <WorkoutEndAd /> : null}
       </ScrollView>
       {/* The screen's one primary is Done (ADR-070 Ek 2 #1), at the foot where the thumb is, with Share under it; the page scrolls above. */}
-      <View testID="end-dock" style={styles.dock}>
-        <Button label={t('workoutEnd.done')} onPress={() => router.dismissTo('/train')} />
-        {share}
-      </View>
+      {withAd ? null : actions}
     </SafeAreaView>
   );
 }
@@ -317,6 +339,7 @@ const styles = StyleSheet.create({
   title: { ...tokens.face.display, fontSize: tokens.type.decisionTitle },
   recordSet: { ...tokens.face.display, fontSize: tokens.type.heading },
   dock: { paddingHorizontal: tokens.space.lg, paddingVertical: tokens.space.sm, gap: tokens.space.xs },
+  actions: { gap: tokens.space.xs },
   rows: { gap: tokens.space.sm },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
   stat: { flexGrow: 1, flexBasis: 0, minWidth: tokens.size.primaryButton, borderRadius: tokens.radius.card, padding: tokens.space.sm, gap: tokens.space.xs },

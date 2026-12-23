@@ -1,6 +1,6 @@
 /**
  * The one door to Google's ads SDK (K-1554, ADR-283), through react-native-google-mobile-ads 17.6.1. It opens only when ads are on in
- * data/parameters/ads.json, the build has the summary's unit id and the binary has the SDK; closed, the package is never loaded, so
+ * data/parameters/ads.json, the build has the ad's unit id and the binary has the SDK; closed, the package is never loaded, so
  * nothing starts and nothing goes to Google. The module is native and most builds do not have it (react-native.config.js), so it is
  * asked for first and loaded the first time it is needed, as the rating prompt is (review/deviceStoreReview.ts).
  *
@@ -40,7 +40,7 @@ export type AdsSdk = {
   TestIds: { ADAPTIVE_BANNER: string };
 };
 
-/** What the summary may draw: a banner or none, and whether the law here asks for a way to change the choice. */
+/** What the screen may draw: a banner or none, and whether the law here asks for a way to change the choice. */
 export type AdAnswer = { banner: { Banner: ComponentType<BannerProps>; unitId: string } | null; choices: boolean };
 export const NO_AD: AdAnswer = { banner: null, choices: false };
 
@@ -118,5 +118,5 @@ export const deviceAds: AdDoor = adDoorFor({
   on: adParams.enabled && Platform.OS === 'ios',
   dev: __DEV__,
   // The static read is what Expo inlines at build time.
-  unitId: process.env.EXPO_PUBLIC_ADMOB_SUMMARY_UNIT_ID,
+  unitId: process.env.EXPO_PUBLIC_ADMOB_WORKOUT_END_UNIT_ID,
 });

@@ -1,6 +1,7 @@
 /**
- * The app's one ad (K-1554, ADR-283): an inline banner at the very bottom of a finished workout's summary, for a person without a
- * subscription. Never while a workout is open on this phone; a subscription that cannot be read is no ad. The request is
+ * The app's one ad (K-1554, ADR-283): an inline banner at the very bottom of the screen after a finished workout, under its last
+ * action and clear of it, for a person without a subscription. Never while a workout is open on this phone (a finish the server
+ * refused is one); a subscription that cannot be read is no ad. The request is
  * non-personalised and carries nothing of the person or the workout: no keywords, no address, no id (V3). Above it, that it is an ad
  * and what Google may pick it by; below it, a way to report it (both App Review 2.5.18).
  */
@@ -11,7 +12,7 @@ import { StyleSheet, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
 import { t } from '@/copy';
-import { useAppServices } from '@/services/ServicesProvider';
+import { type PhoneServices, useAppServices } from '@/services/ServicesProvider';
 import { hasStoreSubscription } from '@/subscription/status';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -25,7 +26,15 @@ const REQUEST = { requestNonPersonalizedAdsOnly: true } as const;
 /** BannerAdSize.INLINE_ADAPTIVE_BANNER: the size Google makes for scrolling content. */
 const SIZE = 'INLINE_ADAPTIVE_BANNER';
 
-export function SummaryAd({ ads = deviceAds }: { ads?: AdDoor }) {
+/** Whether an ad may be asked for at all; Google is not asked anything here. A closed door asks nobody, the server included. */
+export async function mayHaveAd({ api, workoutRecords }: Pick<PhoneServices, 'api' | 'workoutRecords'>, ads: AdDoor = deviceAds): Promise<boolean> {
+  if (!ads.open()) return false;
+  if (activeWorkout(await workoutRecords(), Date.now()) !== null) return false;
+  const read = await load(() => api.GET('/v1/subscription'));
+  return read.state === 'ready' && !hasStoreSubscription(read.value);
+}
+
+export function WorkoutEndAd({ ads = deviceAds }: { ads?: AdDoor }) {
   const { api, workoutRecords, report } = useAppServices();
   const { color } = useTheme();
   const [answer, setAnswer] = useState<AdAnswer>(NO_AD);
@@ -42,15 +51,13 @@ export function SummaryAd({ ads = deviceAds }: { ads?: AdDoor }) {
     take(NO_AD);
   }, [report, take]);
 
-  // Asked each time the screen comes into view: a workout or a subscription may have started since.
+  // Asked each time the screen comes into view: a subscription may have started since.
   useFocusEffect(
     useCallback(() => {
       if (!ads.open()) return;
       let here = true;
       const ask = async (): Promise<AdAnswer> => {
-        if (activeWorkout(await workoutRecords(), Date.now()) !== null) return NO_AD;
-        const read = await load(() => api.GET('/v1/subscription'));
-        if (!here || read.state !== 'ready' || hasStoreSubscription(read.value)) return NO_AD;
+        if (!(await mayHaveAd({ api, workoutRecords }, ads)) || !here) return NO_AD;
         return ads.prepare(() => here);
       };
       ask().then(
@@ -70,7 +77,7 @@ export function SummaryAd({ ads = deviceAds }: { ads?: AdDoor }) {
   const reportIt = <Button label={t('ads.report')} variant="text" onPress={() => router.push('/feedback')} />;
   const changeChoice = <Button label={t('ads.choices')} variant="text" onPress={() => void ads.choose().then(take, failed)} />;
   return (
-    <View testID="summary-ad" style={styles.slot} onLayout={(event) => setWidth(Math.floor(event.nativeEvent.layout.width))}>
+    <View testID="workout-end-ad" style={styles.slot} onLayout={(event) => setWidth(Math.floor(event.nativeEvent.layout.width))}>
       {shown && (
         <View>
           <Text style={[styles.label, { color: color.textSecondary }]}>{t('ads.label')}</Text>
@@ -94,7 +101,8 @@ export function SummaryAd({ ads = deviceAds }: { ads?: AdDoor }) {
 }
 
 const styles = StyleSheet.create({
-  slot: { gap: tokens.space.xs, marginTop: tokens.space.lg },
+  // Well clear of the action above it, and its own two actions clear of it: an ad next to a button is tapped by accident.
+  slot: { gap: tokens.space.lg, marginTop: tokens.space.xl * 2 },
   label: { fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.semibold },
   about: { fontSize: tokens.type.bodySmall },
 });

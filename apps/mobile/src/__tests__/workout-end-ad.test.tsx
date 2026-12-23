@@ -1,5 +1,5 @@
 /**
- * The workout summary's one ad (K-1554, ADR-283): only for a person without a subscription, never while a workout is open, labelled,
+ * The one ad, under a finished workout (K-1554, ADR-283; where it sits: workout-end-ad-place.test.tsx): only for a person without a subscription, never while a workout is open, labelled,
  * non-personalised, with nothing of the app's data in the request; anything unknown is no ad.
  */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
@@ -8,7 +8,7 @@ import * as path from 'path';
 import { View } from 'react-native';
 
 import type { AdDoor } from '@/ads/adDoor';
-import { SummaryAd } from '@/ads/SummaryAd';
+import { WorkoutEndAd } from '@/ads/WorkoutEndAd';
 import { t } from '@/copy';
 import type { LocalRecord } from '@/sync/store';
 import { ThemeProvider } from '@/theme/theme';
@@ -53,18 +53,18 @@ beforeEach(() => {
 async function show(ads: AdDoor) {
   await render(
     <ThemeProvider>
-      <SummaryAd ads={ads} />
+      <WorkoutEndAd ads={ads} />
     </ThemeProvider>,
   );
   await act(async () => {});
-  const slot = screen.queryByTestId('summary-ad');
+  const slot = screen.queryByTestId('workout-end-ad');
   if (slot !== null) await fireEvent(slot, 'layout', { nativeEvent: { layout: { width: 327.5, height: 0, x: 0, y: 0 } } });
 }
 
 test('the door is closed (no ids): nothing is drawn and nothing is asked, not even the subscription', async () => {
   const ads = door({ open: () => false });
   await show(ads);
-  expect(screen.queryByTestId('summary-ad')).toBeNull();
+  expect(screen.queryByTestId('workout-end-ad')).toBeNull();
   expect(mockGet).not.toHaveBeenCalled();
   expect(ads.prepare).not.toHaveBeenCalled();
 });
@@ -106,11 +106,11 @@ describe('no ad, and Google is not asked anything', () => {
     mockAnswer = answer;
     const ads = door();
     await show(ads);
-    expect(screen.queryByTestId('summary-ad')).toBeNull();
+    expect(screen.queryByTestId('workout-end-ad')).toBeNull();
     expect(ads.prepare).not.toHaveBeenCalled();
   });
 
-  test('a workout is open on this phone (an older summary read between sets)', async () => {
+  test('a workout is open on this phone (its finish was refused)', async () => {
     mockRecords = [{ kind: 'workout', clientId: 'w2', seq: 1, status: 'pending', body: { startedAt: new Date().toISOString() } } as unknown as LocalRecord];
     const ads = door();
     await show(ads);
@@ -126,7 +126,7 @@ test('a subscription that ended is a person without one', async () => {
 
 test('consent could not be read: nothing drawn, said by name only', async () => {
   await show(door({ prepare: async () => Promise.reject(Object.assign(new Error('secret words'), { name: 'E' })) }));
-  expect(screen.queryByTestId('summary-ad')).toBeNull();
+  expect(screen.queryByTestId('workout-end-ad')).toBeNull();
   expect(mockServices.report).toHaveBeenCalledWith({ name: 'AdUnavailable' });
 });
 
@@ -140,11 +140,11 @@ test('where the law asks for it, the choice can be changed here; taken back, the
   expect(screen.getByRole('button', { name: t('ads.choices') })).toBeOnTheScreen();
 });
 
-test('one placement: only the workout summary draws it, and only src/ads knows the SDK', () => {
+test('one placement: only the screen after a finished workout draws it, and only src/ads knows the SDK', () => {
   const root = path.resolve(__dirname, '..');
   const files = (fs.readdirSync(root, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !f.startsWith('__tests__'));
   const naming = (what: RegExp) => files.filter((f) => what.test(fs.readFileSync(path.join(root, f), 'utf8'))).sort();
-  expect(naming(/<SummaryAd\b/)).toEqual([path.join('app', 'session-summary.tsx')]);
+  expect(naming(/<WorkoutEndAd\b/)).toEqual([path.join('app', 'workout-end.tsx')]);
   expect(naming(/react-native-google-mobile-ads/)).toEqual([path.join('ads', 'adDoor.ts')]);
   // Never full screen and never a reward: the SDK's other formats are not named anywhere.
   expect(naming(/InterstitialAd|RewardedAd|RewardedInterstitial|AppOpenAd|requestTrackingAuthorization/)).toEqual([]);

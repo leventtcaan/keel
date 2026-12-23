@@ -196,10 +196,3 @@ test('a session not on this phone: said, nothing else', async () => {
   await show();
   expect(screen.getByText(t('doneSession.missing'))).toBeOnTheScreen();
 });
-
-test('no ad ids, as shipped (K-1554): the summary asks nothing about ads and draws none', async () => {
-  await show();
-  expect(screen.getByText(t('doneSession.edit'))).toBeOnTheScreen();
-  expect(screen.queryByTestId('summary-ad')).toBeNull();
-  expect(mockServices.api.GET).not.toHaveBeenCalled();
-});

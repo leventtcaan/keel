@@ -1969,7 +1969,7 @@
   },
   {
    "recipient": "Google",
-   "data": "Nothing today. When ads are on: one non-personalised banner under a finished workout's summary, only for an account without a subscription or trial. Google's ads software then receives what it reads itself: IP address (approximate location), device and app identifiers other than the advertising identifier (no tracking permission is asked), device and iOS version, which ads were shown and tapped, crash and performance data. The app passes it nothing: no account id, no health, training or food data, no keywords, no content address.",
+   "data": "Nothing today. When ads are on: one non-personalised banner at the bottom of the screen after a finished workout, only for an account without a subscription or trial. Google's ads software then receives what it reads itself: IP address (approximate location), device and app identifiers other than the advertising identifier (no tracking permission is asked), device and iOS version, which ads were shown and tapped, crash and performance data. The app passes it nothing: no account id, no health, training or food data, no keywords, no content address.",
    "when": "only with ads_enabled, the build's AdMob ids, no subscription and, in the EEA, the UK and Switzerland, a yes in Google's consent form",
    "basis": "consent (EEA, UK, Switzerland); legitimate interest elsewhere [to be confirmed before it is turned on]",
    "active": false,

@@ -3,7 +3,6 @@ import { type ReactNode, useCallback, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { SummaryAd } from '@/ads/SummaryAd';
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
 import { ScreenTitle } from '@/components/ScreenTitle';
@@ -32,7 +31,7 @@ const PLAIN = { load: 'EXTERNAL' } as Schemas['Exercise'];
  * less the time paused; how long it was paused said beside it), and every move with its sets as they were done: load × reps, a
  * warm-up marked, a work set with its reps in reserve. The same read as the list (doneSessions.ts), so offline it is the copy on
  * the phone. Edit opens the existing correction (workout-edit, K-416) once the server has the session finished. Route
- * `/session-summary?workout=<clientId>`. The app's one ad sits at the very bottom (SummaryAd, ADR-283; off without its ids).
+ * `/session-summary?workout=<clientId>`.
  */
 export default function SessionSummaryScreen() {
   const { api, training, workoutRecords, report } = useAppServices();
@@ -134,7 +133,6 @@ export default function SessionSummaryScreen() {
       {note}
       <MoveFoldGroup testID="session-moves">{groups}</MoveFoldGroup>
       {edit}
-      <SummaryAd />
     </Frame>
   );
 }

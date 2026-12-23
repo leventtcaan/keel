@@ -9530,7 +9530,7 @@ tasks:
     tests: ["npm run check", "simülatör"]
     refs: ["plan/kararlar/ADR-282-duvar.md"]
   - id: K-1554
-    title: "Telefon: antrenman özetinin altında tek AdMob reklamı, kimlikler ve politika gelene kadar kapalı"
+    title: "Telefon: biten antrenmanın ekranının en altında tek AdMob reklamı, kimlikler ve politika gelene kadar kapalı"
     milestone: M12
     module: mobile
     type: feature
@@ -9541,7 +9541,8 @@ tasks:
     acceptance:
       - "Switch ya da kimlik yoksa SDK bağlanmaz, başlamaz, ağa çıkmaz, bir şey çizilmez (jest)"
       - "Yalnız aboneliği ve denemesi olmayana; okunamayan abonelik ve açık antrenman reklamsız (jest)"
+      - "Yalnız workout-end'in en altında, Done ve Share'in altında; kayıt sürerken ve yeni rekorda yok (jest)"
       - "Yalnız kişiselleştirilmemiş istek, uygulamadan veri yok; EEA/İngiltere/İsviçre'de ret reklamsız (jest)"
       - "Gizlilik politikası değişmeden açılamaz (test_veri_envanteri.py)"
     tests: ["npm run check", "python3 tools/test_veri_envanteri.py"]
-    refs: ["plan/kararlar/ADR-283-admob-ozet-ekrani.md"]
+    refs: ["plan/kararlar/ADR-283-admob-antrenman-sonu.md"]
