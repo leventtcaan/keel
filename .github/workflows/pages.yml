@@ -7,9 +7,9 @@ name: Legal pages
 on:
   push:
     branches: [main]
-    paths: ["docs/yasal/**", "data/copy/forbidden-phrases.json", "data/copy/forbidden-phrases.tr.json", "data/copy/web/**", "tools/water_or_stall/**", "tools/landing/**", "tools/site_*.py", ".github/workflows/pages.yml"]
+    paths: ["docs/yasal/**", "data/copy/forbidden-phrases.json", "data/copy/forbidden-phrases.tr.json", "data/copy/web/**", "data/wall/**", "tools/water_or_stall/**", "tools/wall_page/**", "tools/landing/**", "tools/site_*.py", ".github/workflows/pages.yml"]
   pull_request:
-    paths: ["docs/yasal/**", "data/copy/forbidden-phrases.json", "data/copy/forbidden-phrases.tr.json", "data/copy/web/**", "tools/water_or_stall/**", "tools/landing/**", "tools/site_*.py", ".github/workflows/pages.yml"]
+    paths: ["docs/yasal/**", "data/copy/forbidden-phrases.json", "data/copy/forbidden-phrases.tr.json", "data/copy/web/**", "data/wall/**", "tools/water_or_stall/**", "tools/wall_page/**", "tools/landing/**", "tools/site_*.py", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -36,7 +36,7 @@ jobs:
           cache-dependency-path: apps/mobile/package-lock.json
       - name: No forbidden phrase or person's name in the pages (K-801); the pages say what the repository says and can be found (K-1561)
         working-directory: apps/mobile
-        run: npm ci && npx jest src/__tests__/forbidden-phrases.test.ts src/__tests__/water-or-stall.test.ts src/__tests__/landing.test.ts src/__tests__/site-findable.test.ts
+        run: npm ci && npx jest src/__tests__/forbidden-phrases.test.ts src/__tests__/water-or-stall.test.ts src/__tests__/landing.test.ts src/__tests__/site-findable.test.ts src/__tests__/wall-page.test.ts
       - if: github.event_name != 'pull_request'
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13

@@ -7,6 +7,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://leventtcaan.github.io/keel/"/>
   </url>
   <url>
+    <loc>https://leventtcaan.github.io/keel/tr/duvar/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://leventtcaan.github.io/keel/tr/duvar/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://leventtcaan.github.io/keel/wall/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://leventtcaan.github.io/keel/wall/"/>
+  </url>
+  <url>
     <loc>https://leventtcaan.github.io/keel/tr/</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://leventtcaan.github.io/keel/tr/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://leventtcaan.github.io/keel/"/>
@@ -17,6 +23,12 @@
     <xhtml:link rel="alternate" hreflang="tr" href="https://leventtcaan.github.io/keel/tr/su-mu-durgunluk-mu/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://leventtcaan.github.io/keel/water-or-stall/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://leventtcaan.github.io/keel/water-or-stall/"/>
+  </url>
+  <url>
+    <loc>https://leventtcaan.github.io/keel/wall/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://leventtcaan.github.io/keel/wall/"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://leventtcaan.github.io/keel/tr/duvar/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://leventtcaan.github.io/keel/wall/"/>
   </url>
   <url>
     <loc>https://leventtcaan.github.io/keel/water-or-stall/</loc>
