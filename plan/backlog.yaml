@@ -9491,7 +9491,7 @@ tasks:
     module: backend
     type: feature
     size: M
-    status: in_progress
+    status: done
     depends_on: []
     why: "ADR-282: tek başına çalışan kişi, set arasında başkalarının da orada olduğunu görsün"
     acceptance:
@@ -9506,7 +9506,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: [K-1550]
     why: "ADR-282 #1, #5, #6"
     acceptance:
@@ -9521,7 +9521,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: [K-1550]
     why: "ADR-282 #2, #4, #5"
     acceptance:

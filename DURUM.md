@@ -1,9 +1,19 @@
 ---
-guncelleme: 2026-12-16
+guncelleme: 2026-12-24
 ---
 # DURUM
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
+
+## ▶ DUVAR + 1.0.3 (24 Ara gece — ADR-282; agent, Levent sınavlara çalışırken)
+**Neden:** Levent (23 Ara): uygulama tek kişilik, kitleyi bir arada tutan bir özellik + pazarlama onun üzerinden; ölçüm panosu; AdMob.
+**Birleşti:** #1251 K-1550 sunucu (`wall` modülü, V81, `data/wall/lines.json`), #1252 K-1551/K-1552 telefon: dinlenirken başka bir üyenin
+bıraktığı tek satır, bir baş selamı, kendi satırın (yazı yok, kalıp + sözcük). Codex incelemesi: 8 bulgu, 6'sı düzeldi.
+**Mağazadaki 1.0.2 11 Ara kodu:** giriş öncesi sayaç, "nereden duydun", örnek karar, kod kullanma ve duvar kullanıcıya 1.0.3 ile gider.
+**1.0.3:** notlar, App Review notu ve gönderim öncesi liste `docs/magaza/1.0.3.md`. Submit ve Release Levent'te.
+**AdMob:** ADR-283 taslak PR, kapalı; hesap, kimlikler ve gizlilik metni Levent'te.
+**Ölçüm:** depo dışı pano (App Store Connect + RevenueCat + rapor), her sabah zamanlanmış görev. Beşten küçük grup gizli (politika sözü).
+**Tutmazsa:** duvarın kaldırma ölçütü ADR-282'de; yayından 4 hafta sonra okunur.
 
 ## ▶ PAZARLAMA ÖNCESİ GÜVEN CİLASI (16 Ara gece — denetim maddeleri 7, 15, 17, 18; agent, Levent uyurken)
 **Birleşti:** #1237 K-1541 seri dili yok: "doesn't end your run", "forgiven week used", "spare week" (TR "sayılmayan", "yedek hafta") yerine
