@@ -12,7 +12,7 @@ import { useReduceMotion } from '@/theme/useReduceMotion';
 import { haptics } from '@/train/haptics';
 
 import { theWall, useOwnLine, useWallCard } from './current';
-import { WallSheet } from './WallSheet';
+import { type OthersLine, WallSheet } from './WallSheet';
 
 /**
  * Under the rest's clock (K-1551, ADR-282): one line another member left, and a nod. It comes with the rest and goes with it: no
@@ -25,7 +25,7 @@ export function RestLine({ since }: { since: number }) {
   const own = useOwnLine();
   const reduceMotion = useReduceMotion();
   const [dip] = useState(() => new Animated.Value(0));
-  const [sheet, setSheet] = useState<{ line: string | null } | null>(null);
+  const [sheet, setSheet] = useState<{ line: OthersLine | null } | null>(null);
   useEffect(() => {
     theWall()?.rest(since);
   }, [since]);
@@ -44,7 +44,7 @@ export function RestLine({ since }: { since: number }) {
       Animated.timing(dip, { toValue: 0, duration: tokens.motion.nodMs, useNativeDriver: true }),
     ]).start();
   };
-  const leave = (label: string, line: string | null) => <Button label={label} variant="text" size="sm" onPress={() => setSheet({ line })} />;
+  const leave = (label: string) => <Button label={label} variant="text" size="sm" onPress={() => setSheet({ line: null })} />;
 
   // Built outside the JSX (the raw-text guard reads what is inside it).
   let body;
@@ -53,7 +53,7 @@ export function RestLine({ since }: { since: number }) {
       <>
         <Text style={[styles.invite, { color: color.text }]}>{t('wall.first.title')}</Text>
         <Text style={[styles.small, { color: color.muted }]}>{t('wall.first.body')}</Text>
-        {leave(t('wall.leave'), null)}
+        {leave(t('wall.leave'))}
       </>
     );
   else if (card.kind !== 'line') {
@@ -66,14 +66,14 @@ export function RestLine({ since }: { since: number }) {
       </>
     );
   } else {
-    const { id } = card;
+    const { id, text } = card;
     const age = card.daysAgo === 0 ? t('wall.today') : tp('wall.daysAgo', card.daysAgo);
     // Nodded at, the row turns to the next person in the same place: the card keeps its height, and what is under it its own.
     const asked = card.nodded && own === null;
-    const said = asked ? leave(t('wall.leaveNext'), id) : <Text style={[styles.small, { color: color.muted }]}>{age}</Text>;
-    // Hiding stays one tap away for as long as the line shows (ADR-282 #6): here, or in the sheet the offer opens.
-    const more = asked ? null : (
-      <Pressable accessibilityRole="button" accessibilityLabel={t('wall.more')} onPress={() => setSheet({ line: id })} style={styles.more}>
+    const said = asked ? leave(t('wall.leaveNext')) : <Text style={[styles.small, { color: color.muted }]}>{age}</Text>;
+    // The dots are about this line, and stay for as long as it shows: hiding it is in their sheet (ADR-282 #6, K-1556).
+    const more = (
+      <Pressable accessibilityRole="button" accessibilityLabel={t('wall.more')} onPress={() => setSheet({ line: { id, text } })} style={styles.more}>
         <Icon name="ellipsis" size="small" tone="muted" />
       </Pressable>
     );

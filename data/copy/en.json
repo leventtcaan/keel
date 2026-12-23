@@ -63,12 +63,12 @@
       "title": "Leave a line",
       "titleOwn": "Your line",
       "another": "Another",
-      "leave": "Leave it",
+      "leave": "Put it up",
       "note": "One line each, no name on it. A new one takes the old one's place.",
       "choose": "Choose the words",
       "failed": "Couldn't reach the wall. Try again in a moment.",
       "takeDown": "Take my line down",
-      "hide": "Don't show me that line again"
+      "hide": "Don't show me this line again"
     },
     "settings": {
       "title": "Lines while you rest",
@@ -1117,7 +1117,7 @@
       "first": "First time",
       "reps": "{reps} reps",
       "again": "Match last time",
-      "lastTime": "Last time",
+      "lastTime": "Last time: {set}",
       "pick": "Pick a weight that's hard by the last rep, with good form."
     },
     "pick": {

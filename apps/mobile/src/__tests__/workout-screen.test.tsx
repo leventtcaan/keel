@@ -26,6 +26,8 @@ import { haptics } from '@/train/haptics';
 import { countElements } from './support/elementCount';
 import { nodeSqlite } from './support/nodeSqlite';
 import { WithSaved } from './support/saved';
+import { setWall } from '@/wall/current';
+import type { Wall } from '@/wall/wall';
 import { answerAlert } from './support/systemChoices';
 
 type Schemas = components['schemas'];
@@ -313,6 +315,20 @@ const endAndFinish = async () => {
 /** A move picked by its dot (K-971: the moves are dots, each said by its name and status). */
 const pickMove = async (name: string) =>
   fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, `) }));
+
+/** Another member's line for every rest of this test (K-1556); taken away after it. */
+const withWallLine = () => {
+  const card = { kind: 'line', id: 'a', text: 'Same song, third time.', daysAgo: 2, nodded: false } as const;
+  setWall({ current: () => card, subscribe: () => () => undefined, own: () => null, choices: () => null, isOn: () => true, lineUp: () => false, open: async () => undefined, rest: () => undefined } as unknown as Wall);
+};
+afterEach(() => setWall(null));
+/** The test ids given, in the order they stand on the page. */
+const order = (...ids: string[]) => {
+  const drawn = JSON.stringify(screen.toJSON());
+  const at = (id: string) => drawn.indexOf(`"testID":"${id}"`);
+  for (const id of ids) expect([id, at(id)]).not.toEqual([id, -1]);
+  return [...ids].sort((a, b) => at(a) - at(b));
+};
 
 /** The move's More sheet (K-1207; ADR-070 Ek 2 #1, K-1047): everything the set screen leaves off the page during a set is a row in it, and a row closes it. */
 const openMore = async () => fireEvent.press(await screen.findByRole('button', { name: t('workout.more') }));
@@ -1696,6 +1712,12 @@ describe('the rest between two moves (K-1370)', () => {
     expect(within(screen.getByTestId('session-scroll')).getByTestId('rest-between')).toBeOnTheScreen();
     expect(screen.getByTestId('rest-before-set')).toHaveTextContent(/^Set 1/);
     expect(screen.getByTestId('form-check')).toBeOnTheScreen();
+  });
+
+  test("the next move and its first set come before someone's line (K-1556)", async () => {
+    withWallLine();
+    await doBench();
+    expect(order('rest-between', 'up-next', 'rest-before-set', 'wall-card', 'rest-done-move')).toEqual(['rest-between', 'up-next', 'rest-before-set', 'wall-card', 'rest-done-move']);
   });
 
   test("the move done's dot shows its sets, with the rest over Next", async () => {
@@ -4440,8 +4462,11 @@ describe('the target line when the target is last time (K-973)', () => {
     await show();
     const goalNode = await screen.findByTestId('goal');
     const said = String(goalNode.props.accessibilityLabel); // K1 (K-1207): the kind of target is the line's spoken label, not a second text
-    expect(said).toContain(t('workout.goal.lastTime'));
-    expect(goalNode).toHaveTextContent('60 kg × 8');
+    // K1 (K-1556): last time is not the set to make: the plan's reps are the headline, last time is named as last time.
+    expect(said).toContain(t('workout.goal.lastTime', { set: '60 kg × 8' }));
+    expect(goalNode).toHaveTextContent(t('workout.goal.reps', { reps: '6-10' }));
+    expect(screen.getByTestId('goal-last', { includeHiddenElements: true })).toHaveTextContent(t('workout.goal.lastTime', { set: '60 kg × 8' }));
+    expect(screen.getByLabelText(t('workout.repsLabel')).props.value).toBe('8'); // what the fields suggest is inside it
     expect(said).toContain(t('workout.goal.pick'));
     expect(said).not.toContain(t('workout.goal.beat'));
   });
@@ -4494,8 +4519,8 @@ describe('a swapped move starts with the server\'s table for it (K-973, ADR-075 
     expect(screen.getByRole('button', { name: t('workout.log', { number: 1 }) })).toBeEnabled();
     const goalNode = screen.getByTestId('goal');
     const said = String(goalNode.props.accessibilityLabel);
-    expect(said).toContain(t('workout.goal.lastTime'));
-    expect(goalNode).toHaveTextContent('30 kg × 10');
+    expect(said).toContain(t('workout.goal.lastTime', { set: '30 kg × 10' }));
+    expect(goalNode).toHaveTextContent(t('workout.goal.reps', { reps: '6-10' })); // K1 (K-1556)
     await swapTo(INCLINE, DUMBBELL);
     expect(load().props.value).toBe('');
     expect(screen.getByRole('button', { name: t('workout.log', { number: 1 }) })).toBeDisabled();
@@ -6281,9 +6306,9 @@ describe('the rest is its own state (K-1207)', () => {
       'Suggested 2-3 min', // the band, quiet under the clock (K-1214)
       '[button Rest 15 seconds shorter]',
       '[button Rest 15 seconds longer]',
+      'Up next · Set 2 · 62.5 kg × 7', // K1 (K-1556): what to load next comes first, the set done after it
       'Set 1 · 62.5 kg × 7',
       '+1 rep vs last time.',
-      'Up next · Set 2 · 62.5 kg × 7',
       '[button Ready for set 2]',
     ]);
     expect(count).toBeLessThanOrEqual(workoutParams.restScreenMaxElements);
@@ -6294,6 +6319,15 @@ describe('the rest is its own state (K-1207)', () => {
     expect(within(steps).getAllByRole('button')).toHaveLength(2);
     for (const b of within(steps).getAllByRole('button')) expect(b).toHaveStyle({ minHeight: tokens.size.touch });
     expect(within(screen.getByTestId('rest-clock')).queryByRole('button')).toBeNull();
+  });
+
+  // K-1556: the wall's card stood between the clock and the next set, and pushed the weight to load under the dock.
+  test("the next set comes before someone's line, the set done after it", async () => {
+    withWallLine();
+    withBest();
+    await show();
+    await logFirst();
+    expect(order('rest-clock', 'rest-next', 'wall-card', 'rest-done')).toEqual(['rest-clock', 'rest-next', 'wall-card', 'rest-done']);
   });
 
   test('Ready brings the set card back, and takes the timer and its alert away', async () => {

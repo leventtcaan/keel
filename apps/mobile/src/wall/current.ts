@@ -16,3 +16,5 @@ const nothing = () => () => undefined;
 export const useWallCard = (): Card | null => useSyncExternalStore(wall?.subscribe ?? nothing, () => wall?.current() ?? null);
 export const useWallOn = (): boolean => useSyncExternalStore(wall?.subscribe ?? nothing, () => wall?.isOn() ?? false);
 export const useOwnLine = () => useSyncExternalStore(wall?.subscribe ?? nothing, () => wall?.own() ?? null);
+/** Whether a line of one's own is known to be up, the wall read or not (K-1556). */
+export const useLineUp = (): boolean => useSyncExternalStore(wall?.subscribe ?? nothing, () => wall?.lineUp() ?? false);

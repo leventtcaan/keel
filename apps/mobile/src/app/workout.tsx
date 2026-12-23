@@ -1795,7 +1795,7 @@ function Session() {
     moveId === undefined || restMove === null || moveId === restMove ? null : (
       <UpNext name={name(moveId)} equipment={move?.equipment} onTaken={() => setTaking({ move: moveId, back: null })} />
     );
-  // One line another member left, right under the clock and for as long as this rest (K-1551, ADR-282). Not beside the one-time
+  // One line another member left, under what to load next and for as long as this rest (K-1551, ADR-282). Not beside the one-time
   // offer of the rest's sound: one thing is asked at a time.
   const wallLine = rest === null || soundOffer ? null : <RestLine since={rest} />;
   const restPage =
@@ -1804,13 +1804,14 @@ function Session() {
         {/* The moves strip stays over the rest (ADR-094 Ek 2): where the session is, done in ink, this one in coral. */}
         {entries.length > 0 && dots}
         <RestTimer since={rest} band={restBand} shift={restShift} warn={restWarn} onAdjust={shiftRest} sound={restSoundControl} />
-        {wallLine}
-        {/* What the set said (the weight found, or the analysis against last time) is said with the set, where there is room for it. */}
-        {justDone}
+        {/* What to load next comes before anything else under the clock, someone's line too (K-1556). */}
         {nextSet}
         {/* A weight offered for the next set ("That weight is light", Use or Keep) is decided here, while resting. */}
         {offerNote}
         {restUpNext}
+        {wallLine}
+        {/* What the set said (the weight found, or the analysis against last time) is said with the set, where there is room for it. */}
+        {justDone}
       </>
     );
 
@@ -2111,9 +2112,9 @@ function Session() {
       <>
         {entries.length > 0 && dots}
         <RestTimer since={rest} band={restBand} shift={restShift} warn={restWarn} between={t('workout.rest.between', { name: name(restBefore) })} onAdjust={shiftRest} sound={restSoundControl} />
-        {wallLine}
         {upNext}
         {beforeSet}
+        {wallLine}
         {/* The move done, under its own name: what its sets said (the weight found, or the analysis), then its form, one tap. */}
         <Text testID="rest-done-move" style={[styles.small, styles.doneName, { color: color.muted }]}>
           {name(move.id)}

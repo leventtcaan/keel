@@ -63,7 +63,7 @@
       "title": "Bir satır bırak",
       "titleOwn": "Satırın",
       "another": "Başka",
-      "leave": "Bırak",
+      "leave": "Duvara bırak",
       "note": "Herkesin tek satırı var, üstünde ad yok. Yenisi eskisinin yerine geçer.",
       "choose": "Sözcükleri kendin seç",
       "failed": "Duvara ulaşılamadı. Birazdan yeniden dene.",
@@ -1296,7 +1296,7 @@
       "first": "İlk kez",
       "reps": "{reps} tekrar",
       "again": "Geçen seferi tut",
-      "lastTime": "Geçen sefer",
+      "lastTime": "Geçen sefer: {set}",
       "pick": "Son tekrarda zorlanacağın, formun düzgün kaldığı bir ağırlık seç."
     },
     "pick": {

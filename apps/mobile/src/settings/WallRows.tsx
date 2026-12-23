@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { ListGroup, ListRow } from '@/components/ListGroup';
 import { t, tp } from '@/copy';
-import { theWall, useOwnLine, useWallOn } from '@/wall/current';
+import { theWall, useLineUp, useOwnLine, useWallOn } from '@/wall/current';
 import { WallSheet } from '@/wall/WallSheet';
 
 /**
@@ -12,6 +12,7 @@ import { WallSheet } from '@/wall/WallSheet';
 export function WallRows() {
   const on = useWallOn();
   const own = useOwnLine();
+  const up = useLineUp();
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const [down, setDown] = useState(false);
@@ -20,13 +21,20 @@ export function WallRows() {
   }, [on]);
   const wall = theWall();
   if (wall === null) return null;
-  // Off, no line is read, so one's own is not known here: it can still be taken down (nothing happens where there is none).
+  // Off, no line is read: the way to take one's own down is here only while this phone knows one is up (K-1556).
+  const nods = own === null ? undefined : tp('wall.nodCount', own.nods);
   const row = !on ? (
-    <ListRow label={down ? t('wall.settings.takenDown') : t('wall.sheet.takeDown')} disabled={down} onPress={() => void wall.takeDown().then(setDown)} />
+    up ? (
+      <ListRow label={t('wall.sheet.takeDown')} onPress={() => void wall.takeDown().then(setDown)} />
+    ) : down ? (
+      <ListRow label={t('wall.settings.takenDown')} />
+    ) : null
   ) : (
     <ListRow
-      label={own === null ? t('wall.leave') : own.text}
-      value={own === null ? undefined : tp('wall.nodCount', own.nods)}
+      label={own === null ? t('wall.leave') : t('wall.sheet.titleOwn')}
+      detail={own?.text}
+      value={nods}
+      accessibilityLabel={own === null ? undefined : [t('wall.sheet.titleOwn'), own.text, nods].join(', ')}
       disabled={!ready}
       navigates={false}
       onPress={() => setOpen(true)}

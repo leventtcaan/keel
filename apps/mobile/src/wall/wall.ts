@@ -17,6 +17,8 @@ export type OwnLine = Schemas['OwnWallLine'];
 const ON = 'wall.on';
 /** The lines shown and the day of each, and the day the first line was last asked for: { id: 'YYYY-MM-DD' }. */
 const SHOWN = 'wall.shown';
+/** 'up' while a line of this person's is known to be up: with the wall off nothing is read, and Settings still offers to take it down (K-1556). */
+const OWN = 'wall.own';
 const INVITED = 'invited';
 const DAY_MS = 86_400_000;
 
@@ -34,6 +36,7 @@ type Options = { api: ApiClient; kv: KeyValue; now: () => Date; newId: () => str
 export async function createWall({ api, kv, now, newId }: Options) {
   let on = (await kv.getItemAsync(ON)) !== 'off';
   let shown = readShown(await kv.getItemAsync(SHOWN));
+  let up = (await kv.getItemAsync(OWN)) === 'up';
   let wall: Schemas['Wall'] | null = null;
   // Whether this workout's own read answered: lines read for an earlier one may be gone from the wall since.
   let fresh = false;
@@ -52,6 +55,12 @@ export async function createWall({ api, kv, now, newId }: Options) {
   const show = (next: Card | null) => {
     card = next;
     say();
+  };
+
+  const keepUp = (next: boolean) => {
+    if (next === up) return;
+    up = next;
+    void (next ? kv.setItemAsync(OWN, 'up') : kv.removeItemAsync(OWN)).catch(() => undefined);
   };
 
   const recently = (key: string): boolean => {
@@ -90,6 +99,7 @@ export async function createWall({ api, kv, now, newId }: Options) {
     if (mine !== era || data === undefined) return;
     wall = data;
     fresh = true;
+    keepUp(data.own !== undefined);
     if (waiting) {
       waiting = false;
       show(pick());
@@ -106,6 +116,8 @@ export async function createWall({ api, kv, now, newId }: Options) {
     isOn: (): boolean => on,
     /** One's own line, once the wall was read. */
     own: (): OwnLine | null => wall?.own ?? null,
+    /** Whether this phone knows a line of one's own is up: left or read here, and not taken down since. */
+    lineUp: (): boolean => up,
     /** The sentences and words one's own line can be; null until the wall was read. */
     choices: (): WallChoices | null => wall,
 
@@ -150,6 +162,7 @@ export async function createWall({ api, kv, now, newId }: Options) {
       const { data } = await api.POST('/v1/wall/line', { body: { id: newId(), pattern, ...(word === undefined ? {} : { word }) } }).catch(() => ({ data: undefined }));
       if (data === undefined || mine !== account) return false;
       track('WALL_LINE_LEFT');
+      keepUp(true);
       if (wall !== null) wall = { ...wall, own: data };
       if (rest !== null) card = { kind: 'left', text: data.text };
       say();
@@ -159,6 +172,7 @@ export async function createWall({ api, kv, now, newId }: Options) {
       const mine = account;
       const answer = await api.DELETE('/v1/wall/line').catch(() => null);
       if (answer === null || !answer.response.ok || mine !== account) return false;
+      keepUp(false);
       if (wall !== null) wall = { ...wall, own: undefined };
       say();
       return true;
@@ -181,11 +195,13 @@ export async function createWall({ api, kv, now, newId }: Options) {
       fresh = false;
       on = true;
       shown = {};
+      up = false;
       wall = null;
       waiting = false;
       show(null);
       await kv.removeItemAsync(ON);
       await kv.removeItemAsync(SHOWN);
+      await kv.removeItemAsync(OWN);
     },
   };
 }

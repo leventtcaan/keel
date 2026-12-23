@@ -1823,6 +1823,7 @@
      "units",
      "walks.routes",
      "wall.on",
+     "wall.own",
      "wall.shown",
      "return.recap.dismissed"
     ],
