@@ -91,10 +91,10 @@ function RestSound({ sound }: { sound: NonNullable<Props['sound']> }) {
       <Text style={[styles.offerBody, { color: color.muted }]}>{t('workout.rest.offerBody')}</Text>
       <View style={styles.pair}>
         <View style={styles.grow}>
-          <Button label={t('workout.rest.offerYes')} variant="secondary" size="sm" onPress={() => sound.onToggle(true)} />
+          <Button label={t('workout.rest.offerYes')} variant="secondary" size="sm" onSurface onPress={() => sound.onToggle(true)} />
         </View>
         <View style={styles.grow}>
-          <Button label={t('workout.rest.offerNo')} variant="secondary" size="sm" onPress={sound.onDecline} />
+          <Button label={t('workout.rest.offerNo')} variant="secondary" size="sm" onSurface onPress={sound.onDecline} />
         </View>
       </View>
     </View>
@@ -104,7 +104,7 @@ function RestSound({ sound }: { sound: NonNullable<Props['sound']> }) {
     <View testID="rest-sound-blocked" style={[styles.offer, { backgroundColor: color.surface }]}>
       {/* The app plays them itself with the screen on (K-1449): only the locked phone is without them. */}
       <Text style={[styles.offerBody, { color: color.text }]}>{t(sound.inApp === true ? 'settings.rest.soundBlockedLocked' : 'settings.rest.soundBlocked')}</Text>
-      <Button label={t('settings.rest.soundOpenSettings')} variant="secondary" size="sm" onPress={() => void Linking.openSettings()} />
+      <Button label={t('settings.rest.soundOpenSettings')} variant="secondary" size="sm" onSurface onPress={() => void Linking.openSettings()} />
     </View>
   );
   return (

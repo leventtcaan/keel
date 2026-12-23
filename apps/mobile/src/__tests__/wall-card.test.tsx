@@ -1,5 +1,5 @@
 /** The wall under the rest's clock (K-1551, K-1552, ADR-282): the line and a nod; a line for the next person offered after the nod; nobody types. */
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 
 import { t } from '@/copy';
 import { WallRows } from '@/settings/WallRows';
@@ -20,9 +20,9 @@ const CHOICES = {
 };
 const LINE: Card = { kind: 'line', id: 'a', text: 'Same song, third time.', daysAgo: 2, nodded: false };
 
-function wallWith(card: Card | null, own: OwnLine | null = null) {
+function wallWith(card: Card | null, own: OwnLine | null = null, up = own !== null) {
   const listeners = new Set<() => void>();
-  const state = { card, own, on: true };
+  const state = { card, own, on: true, up };
   const say = () => listeners.forEach((l) => l());
   const wall = {
     current: () => state.card,
@@ -32,6 +32,7 @@ function wallWith(card: Card | null, own: OwnLine | null = null) {
     },
     isOn: () => state.on,
     own: () => state.own,
+    lineUp: () => state.up,
     choices: () => CHOICES,
     open: jest.fn(async () => undefined),
     load: jest.fn(async () => true),
@@ -45,7 +46,12 @@ function wallWith(card: Card | null, own: OwnLine | null = null) {
       say();
     }),
     leave: jest.fn(async (_pattern: string, _word: string | undefined) => true),
-    takeDown: jest.fn(async () => true),
+    takeDown: jest.fn(async () => {
+      state.own = null;
+      state.up = false;
+      say();
+      return true;
+    }),
     set: jest.fn(async (next: boolean) => {
       state.on = next;
       say();
@@ -111,10 +117,46 @@ test('a line can be hidden for good', async () => {
   const wall = wallWith(LINE);
   await show();
   await fireEvent.press(button(t('wall.more')));
+  // K-1556: the sheet is about that line, in its words; one's own is not on it.
+  expect(within(screen.getByTestId('wall-sheet')).getByText('Same song, third time.')).toBeTruthy();
+  expect(screen.queryByTestId('wall-preview')).toBeNull();
   await fireEvent.press(button(t('wall.sheet.hide')));
   expect(wall.hide).toHaveBeenCalledWith('a');
   expect(screen.queryByTestId('wall-card')).toBeNull();
   expect(screen.queryByTestId('wall-sheet')).toBeNull();
+});
+
+// K-1556: the three dots are about someone else's line; one's own is a quiet second way, and its chooser hides nothing.
+test("from someone else's line there is a way to one's own, whose chooser has nothing to hide", async () => {
+  wallWith(LINE);
+  await show();
+  await fireEvent.press(button(t('wall.more')));
+  await fireEvent.press(button(t('wall.leave')));
+  expect(screen.getByTestId('wall-preview')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: t('wall.sheet.hide') })).toBeNull();
+});
+
+test('after a nod the offer opens the chooser alone, and the line can still be hidden from its dots', async () => {
+  wallWith({ ...LINE, nodded: true });
+  await show();
+  expect(button(t('wall.more'))).toBeTruthy(); // ADR-282 #6: on every line, for as long as it shows
+  await fireEvent.press(button(t('wall.leaveNext')));
+  expect(screen.getByTestId('wall-preview')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: t('wall.sheet.hide') })).toBeNull();
+});
+
+test('while the words are chosen the preview and the actions stay: only the choices scroll, sentences first', async () => {
+  wallWith({ kind: 'first' }, { id: 'm', text: 'It was Monday.', pattern: 'it_was', word: 'monday', nods: 0, newNods: 0 });
+  await show();
+  await fireEvent.press(button(t('wall.leave')));
+  expect(screen.queryByTestId('wall-choices')).toBeNull();
+  await fireEvent.press(button(t('wall.sheet.choose')));
+  const choices = within(screen.getByTestId('wall-choices'));
+  expect(choices.queryByTestId('wall-preview')).toBeNull();
+  expect(choices.queryByRole('button', { name: t('wall.sheet.another') })).toBeNull();
+  expect(choices.queryByRole('button', { name: t('wall.sheet.leave') })).toBeNull();
+  const names = choices.getAllByRole('button').map((b) => String(b.props.accessibilityLabel));
+  expect(names).toEqual(['It was …', "Came alone. Turns out I'm not.", 'Monday', 'the pigeon', t('wall.sheet.takeDown')]);
 });
 
 test("one's line is chosen by tapping: no keyboard, and the preview is the sentence itself", async () => {
@@ -155,7 +197,7 @@ test('when the wall cannot be reached the sheet stays and says so', async () => 
 
 describe('Settings', () => {
   test('the switch turns it off, and the own line row goes with it', async () => {
-    const wall = wallWith(null);
+    const wall = wallWith(null, null, true); // K-1556: this phone knows a line is up
     await show(<WallRows />);
     expect(await screen.findByRole('button', { name: t('wall.leave') })).toBeTruthy();
     await fireEvent(screen.getByRole('switch', { name: t('wall.settings.label') }), 'valueChange', false);
@@ -167,10 +209,19 @@ describe('Settings', () => {
     expect(await screen.findByText(t('wall.settings.takenDown'))).toBeTruthy();
   });
 
+  test('off, with no line this phone knows of, there is nothing to take down', async () => {
+    wallWith(null);
+    await show(<WallRows />);
+    await fireEvent(screen.getByRole('switch', { name: t('wall.settings.label') }), 'valueChange', false);
+    expect(screen.queryByRole('button', { name: t('wall.sheet.takeDown') })).toBeNull();
+  });
+
   test("one's line shows with its nods and can be taken down", async () => {
     const wall = wallWith(null, { id: 'm', text: 'It was Monday.', pattern: 'it_was', word: 'monday', nods: 4, newNods: 0 });
     await show(<WallRows />);
-    const row = await screen.findByRole('button', { name: 'It was Monday., 4 nods' });
+    const row = await screen.findByRole('button', { name: `${t('wall.sheet.titleOwn')}, It was Monday., 4 nods` });
+    expect(within(row).getByText(t('wall.sheet.titleOwn'))).toBeTruthy(); // the row says whose line it is (K-1556)
+    expect(within(row).getByText('It was Monday.')).toBeTruthy();
     await waitFor(() => expect(row).toBeEnabled());
     await fireEvent.press(row);
     await fireEvent.press(button(t('wall.sheet.takeDown')));

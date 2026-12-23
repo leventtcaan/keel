@@ -179,3 +179,16 @@ describe('the warning second (K-1371)', () => {
   });
 });
 
+
+// K-1556: a secondary button's fill is the card's own colour, so on the offer's card it had no shape.
+test.each([
+  ['the offer', { on: false, offer: true }, ['workout.rest.offerYes', 'workout.rest.offerNo']],
+  ['the way to allow the sound', { on: true, offer: false, blocked: true }, ['settings.rest.soundOpenSettings']],
+] as const)('%s: its buttons stand out from the card they are on', async (_name, sound, labels) => {
+  await render(
+    <ThemeProvider scheme="light">
+      <RestTimer since={Date.now()} band={recommendedBand()} sound={{ ...sound, onToggle: () => undefined, onDecline: () => undefined }} />
+    </ThemeProvider>,
+  );
+  for (const label of labels) expect(screen.getByRole('button', { name: t(label) })).toHaveStyle({ backgroundColor: palettes.light.raise });
+});

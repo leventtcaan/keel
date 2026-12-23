@@ -278,6 +278,46 @@ test('sign-out forgets the switch, the lines shown and the lines read', async ()
   expect(wall.choices()).toBeNull();
 });
 
+// K-1556: Settings offers to take a line down while the wall is off, when nothing may be read: the phone keeps that one is up.
+describe('whether a line of ours is up is kept on the phone', () => {
+  test('read or left it is known, over a restart and with the wall off; taken down it is not', async () => {
+    const world = setUp({ answer: { own: OWN } });
+    const wall = await world.make();
+    expect(wall.lineUp()).toBe(false);
+    await wall.open();
+    expect(wall.lineUp()).toBe(true);
+    await wall.set(false);
+    const next = await world.make();
+    expect(next.lineUp()).toBe(true);
+    world.calls.length = 0;
+    expect(await next.takeDown()).toBe(true);
+    expect(world.calls).toEqual(['DELETE /v1/wall/line']); // off, nothing is read
+    expect(next.lineUp()).toBe(false);
+    expect((await world.make()).lineUp()).toBe(false);
+    await next.leave('it_was', 'monday');
+    expect((await world.make()).lineUp()).toBe(true);
+  });
+  test('a read without one forgets it (taken down on another phone); offline and refused change nothing', async () => {
+    const world = setUp({ answer: null, kept: { 'wall.own': 'up' } });
+    const wall = await world.make();
+    await wall.open();
+    expect(wall.lineUp()).toBe(true);
+    world.set({});
+    await wall.open();
+    expect(wall.lineUp()).toBe(false);
+    world.refuse();
+    expect(await wall.leave('it_was', 'monday')).toBe(false);
+    expect(wall.lineUp()).toBe(false);
+  });
+  test('sign-out forgets it', async () => {
+    const world = setUp({ kept: { 'wall.own': 'up' } });
+    const wall = await world.make();
+    await wall.forget();
+    expect(wall.lineUp()).toBe(false);
+    expect(world.store.has('wall.own')).toBe(false);
+  });
+});
+
 test('a broken record of what was shown is an empty one', async () => {
   const wall = await setUp({ answer: { lines: [line('a')] }, kept: { 'wall.shown': '{oops' } }).make();
   await wall.open();
