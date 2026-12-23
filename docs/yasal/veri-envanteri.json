@@ -1822,6 +1822,8 @@
      "places.items",
      "units",
      "walks.routes",
+     "wall.on",
+     "wall.shown",
      "return.recap.dismissed"
     ],
     "survives_sign_out": [

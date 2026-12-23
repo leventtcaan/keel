@@ -219,6 +219,8 @@ export const tokens = {
     display: { fontFamily: 'ui-serif', fontWeight: '600' },
     displayBold: { fontFamily: 'ui-rounded', fontWeight: '600' },
     displaySemiBold: { fontFamily: 'ui-rounded', fontWeight: '500' },
+    /** What another person left (the wall, ADR-282), and only that: iOS's own hand (Bradley Hand), so a line never reads as the app speaking. */
+    hand: { fontFamily: 'BradleyHandITCTT-Bold' },
   },
   border: {
     hairline: 1,
@@ -327,6 +329,8 @@ export const tokens = {
     fillMs: 600,
     countMs: 700,
     mapMs: 500,
+    /** A nod at a line of the wall (K-1551): the card dips and comes back, each way, in milliseconds. */
+    nodMs: 130,
     /** The first-use guide moving from one step to the next, in milliseconds. */
     guideMs: 260,
     /** The guide waits for a part to stop moving (a screen sliding away over it) before it points at it: the gap between two reads, and how many at most. */

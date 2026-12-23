@@ -53,6 +53,8 @@ import { SupersetLink } from '@/train/SupersetLink';
 import { nextInGroup, supersetsInForce } from '@/train/superset';
 import { askFirst } from '@/settings/askFirst';
 import { RestTimer } from '@/train/RestTimer';
+import { RestLine } from '@/wall/RestLine';
+import { theWall } from '@/wall/current';
 import { CardioDone } from '@/train/CardioDone';
 import { minutesSince, runKey } from '@/train/cardioClock';
 import { type HealthCardio, healthSuggestion, healthWindow } from '@/train/cardioFromHealth';
@@ -154,6 +156,8 @@ function Session() {
     if (rest !== null) void restAlert.start(rest, restBand.low);
   }, [rest, restBand, restAlert]);
   useEffect(() => () => void restAlert.stop(), [restAlert]);
+  // The wall's lines are read as the workout opens, so a rest never waits for the network (K-1551).
+  useEffect(() => void theWall()?.open(), []);
   // The rest as taken (K-1214), for the next set's restSeconds: it begins with the rest, ends with Ready (or Next, before a move:
   // K-1370), and any other end (a pause, a skip, a swap, leaving) voids it, so nothing but a rest before a set is ever sent.
   const restSpan = useRef<RestSpan | null>(null);
@@ -1791,12 +1795,16 @@ function Session() {
     moveId === undefined || restMove === null || moveId === restMove ? null : (
       <UpNext name={name(moveId)} equipment={move?.equipment} onTaken={() => setTaking({ move: moveId, back: null })} />
     );
+  // One line another member left, right under the clock and for as long as this rest (K-1551, ADR-282). Not beside the one-time
+  // offer of the rest's sound: one thing is asked at a time.
+  const wallLine = rest === null || soundOffer ? null : <RestLine since={rest} />;
   const restPage =
     !resting || rest === null ? null : (
       <>
         {/* The moves strip stays over the rest (ADR-094 Ek 2): where the session is, done in ink, this one in coral. */}
         {entries.length > 0 && dots}
         <RestTimer since={rest} band={restBand} shift={restShift} warn={restWarn} onAdjust={shiftRest} sound={restSoundControl} />
+        {wallLine}
         {/* What the set said (the weight found, or the analysis against last time) is said with the set, where there is room for it. */}
         {justDone}
         {nextSet}
@@ -2103,6 +2111,7 @@ function Session() {
       <>
         {entries.length > 0 && dots}
         <RestTimer since={rest} band={restBand} shift={restShift} warn={restWarn} between={t('workout.rest.between', { name: name(restBefore) })} onAdjust={shiftRest} sound={restSoundControl} />
+        {wallLine}
         {upNext}
         {beforeSet}
         {/* The move done, under its own name: what its sets said (the weight found, or the analysis), then its form, one tap. */}

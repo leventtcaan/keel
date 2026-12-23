@@ -43,6 +43,40 @@
     "close": "Kapat",
     "dismiss": "Kapat"
   },
+  "wall": {
+    "today": "Biri bugün bıraktı",
+    "daysAgo": { "one": "Biri dün bıraktı", "other": "Biri {count} gün önce bıraktı" },
+    "nod": "Selam ver",
+    "nodLabel": "Bu satıra selam ver",
+    "nodded": "Selam verdin",
+    "more": "Bu satır için seçenekler",
+    "leave": "Bir satır bırak",
+    "leaveNext": "Sıradakine bir satır bırak",
+    "left": "Duvarda. Set arasında dinlenen biri için.",
+    "nods": { "one": "Biri satırına selam verdi", "other": "{count} kişi satırına selam verdi" },
+    "nodCount": { "one": "{count} selam", "other": "{count} selam" },
+    "first": {
+      "title": "Bu dinlenmede satır yok",
+      "body": "Sıradakine sen bir tane bırakır mısın?"
+    },
+    "sheet": {
+      "title": "Bir satır bırak",
+      "titleOwn": "Satırın",
+      "another": "Başka",
+      "leave": "Bırak",
+      "note": "Herkesin tek satırı var, üstünde ad yok. Yenisi eskisinin yerine geçer.",
+      "choose": "Sözcükleri kendin seç",
+      "failed": "Duvara ulaşılamadı. Birazdan yeniden dene.",
+      "takeDown": "Satırımı kaldır",
+      "hide": "Bu satırı bir daha gösterme"
+    },
+    "settings": {
+      "title": "Dinlenirken satırlar",
+      "note": "Başka bir üyenin bıraktığı tek satır; dinlenmen bitince gider. Kapalıyken satır okunmaz, seninki sen kaldırana kadar durur.",
+      "label": "Dinlenirken başka üyelerin satırları",
+      "takenDown": "Satırın kaldırıldı"
+    }
+  },
   "guide": {
     "skip": "Atla",
     "skipLabel": "Tanıtımı atla",
