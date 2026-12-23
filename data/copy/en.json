@@ -44,14 +44,15 @@
     "dismiss": "Dismiss"
   },
   "wall": {
-    "today": "Left today, by someone resting like you",
-    "daysAgo": { "one": "Left yesterday, mid-rest", "other": "Left {count} days ago, mid-rest" },
+    "today": "Someone left this today",
+    "daysAgo": { "one": "Someone left this yesterday", "other": "Someone left this {count} days ago" },
     "nod": "Nod",
     "nodLabel": "Nod at this line",
     "nodded": "Nodded",
     "more": "More about this line",
     "leave": "Leave a line",
     "leaveNext": "Leave one for whoever rests next",
+    "left": "It's up, for someone resting between sets.",
     "nods": { "one": "Someone nodded at your line", "other": "{count} people nodded at your line" },
     "nodCount": { "one": "{count} nod", "other": "{count} nods" },
     "first": {
@@ -64,8 +65,7 @@
       "another": "Another",
       "leave": "Leave it",
       "note": "One line each, no name on it. A new one takes the old one's place.",
-      "word": "Change the word",
-      "sentence": "Change the sentence",
+      "choose": "Choose the words",
       "failed": "Couldn't reach the wall. Try again in a moment.",
       "takeDown": "Take my line down",
       "hide": "Don't show me that line again"

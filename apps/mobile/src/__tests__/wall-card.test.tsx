@@ -78,7 +78,7 @@ test('a line, how long ago, and one tap to nod; only then a line for the next pe
   const wall = wallWith(LINE);
   await show();
   expect(screen.getByText('Same song, third time.')).toBeTruthy();
-  expect(screen.getByText('Left 2 days ago, mid-rest')).toBeTruthy();
+  expect(screen.getByText('Someone left this 2 days ago')).toBeTruthy();
   expect(screen.queryByRole('button', { name: t('wall.leaveNext') })).toBeNull();
   await fireEvent.press(button(t('wall.nodLabel')));
   expect(wall.nod).toHaveBeenCalledWith('a');
@@ -99,6 +99,13 @@ test('the nods a line got are said with the line', async () => {
   expect(screen.getByText('It was Monday.')).toBeTruthy();
 });
 
+test('a line just left is said to be up, in its own words', async () => {
+  wallWith({ kind: 'left', text: 'It was the pigeon.' });
+  await show();
+  expect(screen.getByText('It was the pigeon.')).toBeTruthy();
+  expect(screen.getByText(t('wall.left'))).toBeTruthy();
+});
+
 test('a line can be hidden for good', async () => {
   const wall = wallWith(LINE);
   await show();
@@ -115,7 +122,9 @@ test("one's line is chosen by tapping: no keyboard, and the preview is the sente
   await fireEvent.press(button(t('wall.leave')));
   expect(screen.queryByRole('search')).toBeNull();
   expect(JSON.stringify(screen.toJSON())).not.toContain('TextInput');
-  await fireEvent.press(button('It was ….'));
+  expect(screen.queryByRole('button', { name: 'the pigeon' })).toBeNull(); // one look, one tap: the words wait behind Choose
+  await fireEvent.press(button(t('wall.sheet.choose')));
+  await fireEvent.press(button('It was …'));
   await fireEvent.press(button('the pigeon'));
   expect(screen.getByTestId('wall-preview')).toHaveTextContent('It was the pigeon.');
   await fireEvent.press(button(t('wall.sheet.leave')));

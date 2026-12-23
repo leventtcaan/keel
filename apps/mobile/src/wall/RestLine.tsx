@@ -50,38 +50,43 @@ export function RestLine({ since }: { since: number }) {
   if (card.kind === 'first')
     body = (
       <>
-        <Text style={[styles.line, { color: color.text }]}>{t('wall.first.title')}</Text>
+        <Text style={[styles.invite, { color: color.text }]}>{t('wall.first.title')}</Text>
         <Text style={[styles.small, { color: color.muted }]}>{t('wall.first.body')}</Text>
         {leave(t('wall.leave'), null)}
       </>
     );
-  else if (card.kind === 'nods')
+  else if (card.kind !== 'line') {
+    const said = card.kind === 'nods' ? tp('wall.nods', card.count) : t('wall.left');
     body = (
       <>
-        <Text style={[styles.small, { color: color.muted }]}>{tp('wall.nods', card.count)}</Text>
         <Text style={[styles.line, { color: color.text }]}>{card.text}</Text>
+        <Text accessibilityLiveRegion="polite" style={[styles.small, { color: color.muted }]}>{said}</Text>
       </>
     );
-  else {
+  } else {
     const { id } = card;
-    const next = card.nodded && own === null ? leave(t('wall.leaveNext'), id) : null;
+    const age = card.daysAgo === 0 ? t('wall.today') : tp('wall.daysAgo', card.daysAgo);
+    // Nodded at, the row turns to the next person in the same place: the card keeps its height, and what is under it its own.
+    const said = card.nodded && own === null ? leave(t('wall.leaveNext'), id) : <Text style={[styles.small, { color: color.muted }]}>{age}</Text>;
+    const more = card.nodded ? null : (
+      <Pressable accessibilityRole="button" accessibilityLabel={t('wall.more')} onPress={() => setSheet({ line: id })} style={styles.more}>
+        <Icon name="ellipsis" size="small" tone="muted" />
+      </Pressable>
+    );
     body = (
       <>
         <Text style={[styles.line, { color: color.text }]}>{card.text}</Text>
         <View style={styles.foot}>
-          <Text style={[styles.small, styles.grow, { color: color.muted }]}>{card.daysAgo === 0 ? t('wall.today') : tp('wall.daysAgo', card.daysAgo)}</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={t('wall.more')} onPress={() => setSheet({ line: id })} style={styles.more}>
-            <Icon name="ellipsis" size="small" tone="muted" />
-          </Pressable>
-          <Button label={card.nodded ? t('wall.nodded') : t('wall.nod')} accessibilityLabel={card.nodded ? t('wall.nodded') : t('wall.nodLabel')} variant="secondary" size="touch" onSurface disabled={card.nodded} onPress={() => nod(id)} />
+          <View style={styles.grow}>{said}</View>
+          {more}
+          <Button label={card.nodded ? t('wall.nodded') : t('wall.nod')} accessibilityLabel={card.nodded ? t('wall.nodded') : t('wall.nodLabel')} variant="secondary" size="touch" disabled={card.nodded} onPress={() => nod(id)} />
         </View>
-        {next}
       </>
     );
   }
   return (
     <>
-      <Animated.View testID="wall-card" style={[styles.card, { backgroundColor: color.surface, transform: [{ translateY: dip }] }]}>
+      <Animated.View testID="wall-card" style={[styles.card, { backgroundColor: color.raise, borderColor: color.line, transform: [{ translateY: dip }, { rotate: '-1deg' }] }]}>
         {body}
       </Animated.View>
       {open}
@@ -90,10 +95,11 @@ export function RestLine({ since }: { since: number }) {
 }
 
 const styles = StyleSheet.create({
-  card: { alignSelf: 'stretch', gap: tokens.space.sm, padding: tokens.space.md, borderRadius: tokens.radius.card },
-  line: { ...tokens.face.display, fontSize: tokens.type.groupTitle },
+  card: { alignSelf: 'stretch', borderWidth: tokens.border.hairline, gap: tokens.space.sm, padding: tokens.space.md, borderRadius: tokens.radius.card },
+  line: { ...tokens.face.hand, fontSize: tokens.type.heading },
+  invite: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
   small: { fontSize: tokens.type.bodySmall },
   foot: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
-  grow: { flex: 1 },
+  grow: { flex: 1, alignItems: 'flex-start' },
   more: { width: tokens.size.touch, height: tokens.size.touch, alignItems: 'center', justifyContent: 'center' },
 });

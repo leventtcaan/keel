@@ -44,14 +44,15 @@
     "dismiss": "Kapat"
   },
   "wall": {
-    "today": "Bugün, senin gibi dinlenen biri bıraktı",
-    "daysAgo": { "one": "Dün, set arasında bırakıldı", "other": "{count} gün önce, set arasında bırakıldı" },
+    "today": "Biri bugün bıraktı",
+    "daysAgo": { "one": "Biri dün bıraktı", "other": "Biri {count} gün önce bıraktı" },
     "nod": "Selam ver",
     "nodLabel": "Bu satıra selam ver",
     "nodded": "Selam verdin",
     "more": "Bu satır için seçenekler",
     "leave": "Bir satır bırak",
-    "leaveNext": "Sıradaki dinlenen için bir tane bırak",
+    "leaveNext": "Sıradakine bir satır bırak",
+    "left": "Duvarda. Set arasında dinlenen biri için.",
     "nods": { "one": "Biri satırına selam verdi", "other": "{count} kişi satırına selam verdi" },
     "nodCount": { "one": "{count} selam", "other": "{count} selam" },
     "first": {
@@ -64,8 +65,7 @@
       "another": "Başka",
       "leave": "Bırak",
       "note": "Herkesin tek satırı var, üstünde ad yok. Yenisi eskisinin yerine geçer.",
-      "word": "Sözcüğü değiştir",
-      "sentence": "Cümleyi değiştir",
+      "choose": "Sözcükleri kendin seç",
       "failed": "Duvara ulaşılamadı. Birazdan yeniden dene.",
       "takeDown": "Satırımı kaldır",
       "hide": "Bu satırı bir daha gösterme"

@@ -6,7 +6,7 @@ import type { components } from '@/api/schema';
 import { type EventName } from '@/telemetry/telemetry';
 import { setTelemetry } from '@/telemetry/track';
 import { wallParams } from '@/wall/params';
-import { another, sentence } from '@/wall/sentence';
+import { another, sentence, withPattern } from '@/wall/sentence';
 import { createWall } from '@/wall/wall';
 
 type Wall = components['schemas']['Wall'];
@@ -203,6 +203,17 @@ test("one's line is left by its ids; refused, nothing changed", async () => {
   expect(wall.own()).toBeNull();
 });
 
+test('left during a rest, the rest shows it is up; the next rest shows another line again', async () => {
+  const world = setUp({ answer: { lines: [line('a'), line('b')] } });
+  const wall = await world.make();
+  await wall.open();
+  wall.rest(1);
+  await wall.leave('it_was', 'monday');
+  expect(wall.current()).toEqual({ kind: 'left', text: 'It was Monday.' });
+  wall.rest(2);
+  expect(wall.current()).toMatchObject({ kind: 'line', id: 'b' });
+});
+
 test('turned off, no line is read or shown, and it stays off', async () => {
   const world = setUp({ answer: { lines: [line('a')] } });
   const wall = await world.make();
@@ -243,8 +254,13 @@ describe("one's own sentence", () => {
   test('the word stands in its place, with a capital where the sentence starts with it', () => {
     expect(sentence(PATTERNS[0]!, WORDS[1])).toBe('Me: 0. The pigeon: 1.');
     expect(sentence(PATTERNS[1]!, WORDS[1])).toBe('It was the pigeon.');
-    expect(sentence(PATTERNS[1]!, undefined)).toBe('It was ….');
+    expect(sentence(PATTERNS[1]!, undefined)).toBe('It was …');
     expect(sentence(PATTERNS[2]!, undefined)).toBe("Came alone. Turns out I'm not.");
+  });
+  test('a sentence picked keeps the word chosen, or is dealt one: never half made', () => {
+    expect(withPattern(choices, { pattern: 'score', word: 'pigeon' }, 'it_was')).toEqual({ pattern: 'it_was', word: 'pigeon' });
+    expect(withPattern(choices, { pattern: 'alone', word: undefined }, 'it_was', () => 0)).toEqual({ pattern: 'it_was', word: 'monday' });
+    expect(withPattern(choices, { pattern: 'score', word: 'pigeon' }, 'alone')).toEqual({ pattern: 'alone', word: undefined });
   });
   test('another is whole and never the sentence showing', () => {
     for (let i = 0; i < 20; i++) {

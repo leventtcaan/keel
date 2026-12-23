@@ -13,12 +13,22 @@ const PLACE_CAPITAL = '{Word}';
 /** The sentence with its word in place; with none chosen, the place is left open ("…"). */
 export function sentence(pattern: Pattern, word: Word | undefined): string {
   if (!pattern.takesWord) return pattern.text;
-  if (word === undefined) return pattern.text.replace(PLACE, '…').replace(PLACE_CAPITAL, '…');
+  if (word === undefined) return pattern.text.replace(PLACE, '…').replace(PLACE_CAPITAL, '…').replace('….', '…');
   const [first = '', ...others] = [...word.text];
   return pattern.text.replace(PLACE, word.text).replace(PLACE_CAPITAL, first.toLocaleUpperCase(activeLocale()) + others.join(''));
 }
 
-const one = <T>(from: T[], random: () => number): T | undefined => from[Math.floor(random() * from.length)];
+function one<T extends object>(from: T[], random: () => number): T | undefined {
+  return from[Math.floor(random() * from.length)];
+}
+
+/** The sentence picked, whole: it keeps the word chosen where it takes one, or is dealt one. */
+export function withPattern(choices: WallChoices, now: Chosen, id: string, random: () => number = Math.random): Chosen {
+  const pattern = choices.patterns.find((p) => p.id === id);
+  if (pattern === undefined) return now;
+  if (!pattern.takesWord) return { pattern: id, word: undefined };
+  return { pattern: id, word: now.word ?? one(choices.words, random)?.id };
+}
 
 /** Another sentence than the one showing, by chance, whole as it stands. `random` is [0, 1). */
 export function another(choices: WallChoices, now: Chosen | null, random: () => number = Math.random): Chosen | null {

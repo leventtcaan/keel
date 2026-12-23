@@ -219,6 +219,8 @@ export const tokens = {
     display: { fontFamily: 'ui-serif', fontWeight: '600' },
     displayBold: { fontFamily: 'ui-rounded', fontWeight: '600' },
     displaySemiBold: { fontFamily: 'ui-rounded', fontWeight: '500' },
+    /** What another person left (the wall, ADR-282), and only that: iOS's own hand (Bradley Hand), so a line never reads as the app speaking. */
+    hand: { fontFamily: 'BradleyHandITCTT-Bold' },
   },
   border: {
     hairline: 1,

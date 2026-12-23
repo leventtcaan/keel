@@ -20,11 +20,12 @@ const SHOWN = 'wall.shown';
 const INVITED = 'invited';
 const DAY_MS = 86_400_000;
 
-/** What a rest shows: a line, the nods one's own line got, or, on an empty wall, the invitation to leave the first. */
+/** What a rest shows: a line, the nods one's own line got, on an empty wall the invitation to leave the first, or one's own just left. */
 export type Card =
   | { kind: 'line'; id: string; text: string; daysAgo: number; nodded: boolean }
   | { kind: 'nods'; count: number; text: string }
-  | { kind: 'first' };
+  | { kind: 'first' }
+  | { kind: 'left'; text: string };
 
 export type Wall = Awaited<ReturnType<typeof createWall>>;
 
@@ -141,7 +142,7 @@ export async function createWall({ api, kv, now, newId }: Options) {
       if (data === undefined) return false;
       track('WALL_LINE_LEFT');
       if (wall !== null) wall = { ...wall, own: data };
-      if (card?.kind === 'first') card = null;
+      if (rest !== null) card = { kind: 'left', text: data.text };
       say();
       return true;
     },
