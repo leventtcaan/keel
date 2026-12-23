@@ -2293,6 +2293,117 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/wall": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lines other members left, the choices for one's own, and one's own line
+         * @description What a rest between sets shows (ADR-282): a few lines, each a pattern and a word from the server's own list, written
+         *     in the language of `Accept-Language` (English without one we have). Lines not nodded at yet come first, in no order of worth; never the
+         *     reader's own, one they hid, or one enough people hid. No name, account, exercise or count of nods goes with a line.
+         *     Read once for a workout; it changes nothing.
+         */
+        get: operations["getWall"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/wall/line": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Leave one's line; it takes the place of the one before
+         * @description One line a person (ADR-282 #4). The same `id` again changes nothing and answers the line as it stands. A new `id`
+         *     replaces the earlier line, whose nods go with it. A pattern or word the server does not have (or has retired), a word
+         *     missing where the pattern has a place for one, or given where it has none, is VALIDATION_FAILED; an `id` that is another
+         *     person's line is CONFLICT.
+         */
+        post: operations["leaveWallLine"];
+        /** Take one's line down, with its nods */
+        delete: operations["takeWallLineDown"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/wall/line/nods-seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The nods so far were shown to the line's owner */
+        post: operations["seeWallNods"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/wall/lines/{lineId}/nod": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A line's id, as the wall gave it. */
+                lineId: components["parameters"]["WallLineId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Nod at a line, once
+         * @description A second nod, a nod at one's own line, or at a line that is gone changes nothing and is still 204.
+         */
+        post: operations["nodAtWallLine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/wall/lines/{lineId}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A line's id, as the wall gave it. */
+                lineId: components["parameters"]["WallLineId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Never show this line again
+         * @description Hidden from this reader for good; a line hidden by `keel.wall.hidden-at` different people is shown to nobody (ADR-282
+         *     #6). One's own line, or one that is gone, changes nothing and is still 204.
+         */
+        post: operations["hideWallLine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2406,6 +2517,58 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        Wall: {
+            lines: components["schemas"]["WallLine"][];
+            /** @description The sentences one's own line can be made of, in the reader's language. */
+            patterns: components["schemas"]["WallPattern"][];
+            /** @description What fits a pattern's place. */
+            words: components["schemas"]["WallWord"][];
+            own?: components["schemas"]["OwnWallLine"];
+            /** @description How many people have a line on the wall; left out while they are fewer than five (ADR-081's small group rule). */
+            people?: number;
+        };
+        WallLine: {
+            /** Format: uuid */
+            id: string;
+            /** @description The whole sentence, in the reader's language. Never typed by anyone. */
+            text: string;
+            /** @description Whole days since it was left; no moment is given. */
+            daysAgo: number;
+            /** @description The reader already nodded at it. */
+            nodded: boolean;
+        };
+        WallPattern: {
+            id: string;
+            /** @description The sentence; with `takesWord`, `{word}` or `{Word}` (its first letter capital) stands where the word goes. */
+            text: string;
+            takesWord: boolean;
+        };
+        WallWord: {
+            id: string;
+            text: string;
+        };
+        NewWallLine: {
+            /**
+             * Format: uuid
+             * @description Made by the phone.
+             */
+            id: string;
+            /** @description A WallPattern's id. */
+            pattern: string;
+            /** @description A WallWord's id, where the pattern takes one. */
+            word?: string;
+        };
+        /** @description One's own line; only its owner is told of its nods. */
+        OwnWallLine: {
+            /** Format: uuid */
+            id: string;
+            text: string;
+            pattern: string;
+            word?: string;
+            nods: number;
+            /** @description Nods since the owner was last shown them (`/v1/wall/line/nods-seen`). */
+            newNods: number;
+        };
         /** @description Which app sent it, on which iOS. Never a device identifier. */
         AppBuild: {
             appVersion: string;
@@ -2423,10 +2586,11 @@ export interface components {
          *     (`outcome`: Strong/Hevy). WALK_MAP_OPENED. COACH_MESSAGE_SENT. CALL_VIEWED (`changed`: the call moves the plan).
          *     CALL_FEEDBACK (`answer`, `changed`). FEEDBACK_SENT. SOURCE_ANSWERED (`channel`): the answer to "How did you hear
          *     about us?" (ADR-280 #1). STICKER_SHARED (`kind`): a share card handed to the system's share sheet. RECAP_ANSWERED:
-         *     the recap after days away was sent, never its answers (ADR-278).
+         *     the recap after days away was sent, never its answers (ADR-278). WALL_LINE_SHOWN: a workout showed its first line of
+         *     the wall; WALL_NODDED, WALL_LINE_LEFT: a nod given, a line left, never which (ADR-282).
          * @enum {string}
          */
-        ProductEventName: "APP_OPENED" | "ONBOARDING_STEP" | "ONBOARDING_FINISHED" | "PAYWALL_VIEWED" | "PURCHASE_STARTED" | "PURCHASE_FINISHED" | "PURCHASE_RESTORED" | "WORKOUT_STARTED" | "WORKOUT_FINISHED" | "WEIGH_IN_LOGGED" | "MEAL_LOGGED" | "FOOD_SEARCHED" | "BARCODE_SCANNED" | "PROGRAM_DOCUMENT_READ" | "PROGRAM_IMPORTED" | "WALK_MAP_OPENED" | "COACH_MESSAGE_SENT" | "CALL_VIEWED" | "CALL_FEEDBACK" | "FEEDBACK_SENT" | "SOURCE_ANSWERED" | "STICKER_SHARED" | "RECAP_ANSWERED";
+        ProductEventName: "APP_OPENED" | "ONBOARDING_STEP" | "ONBOARDING_FINISHED" | "PAYWALL_VIEWED" | "PURCHASE_STARTED" | "PURCHASE_FINISHED" | "PURCHASE_RESTORED" | "WORKOUT_STARTED" | "WORKOUT_FINISHED" | "WEIGH_IN_LOGGED" | "MEAL_LOGGED" | "FOOD_SEARCHED" | "BARCODE_SCANNED" | "PROGRAM_DOCUMENT_READ" | "PROGRAM_IMPORTED" | "WALK_MAP_OPENED" | "COACH_MESSAGE_SENT" | "CALL_VIEWED" | "CALL_FEEDBACK" | "FEEDBACK_SENT" | "SOURCE_ANSWERED" | "STICKER_SHARED" | "RECAP_ANSWERED" | "WALL_LINE_SHOWN" | "WALL_NODDED" | "WALL_LINE_LEFT";
         /** @enum {string} */
         OnboardingStep: "WELCOME" | "GOAL" | "EXPERIENCE" | "PROGRAM" | "OWN_PROGRAM" | "REVIEW" | "DAYS" | "CONSENT" | "ABOUT" | "ACTIVITY" | "WEIGHTS" | "PLAN";
         /**
@@ -5263,6 +5427,8 @@ export interface components {
         };
     };
     parameters: {
+        /** @description A line's id, as the wall gave it. */
+        WallLineId: string;
         /**
          * @description The app's version and build, as `<version> (<build>)`, e.g. `1.0.2 (34)` (ADR-277 Ek 10, K-1487; the name is in
          *     data/parameters/quota.yaml). The phone sends it on every request when it can tell its build. The AI is offered only to a
@@ -8198,6 +8364,137 @@ export interface operations {
         };
         responses: {
             /** @description Kept */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            429: components["responses"]["RateLimited"];
+            default: components["responses"]["Error"];
+        };
+    };
+    getWall: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The wall */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Wall"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    leaveWallLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewWallLine"];
+            };
+        };
+        responses: {
+            /** @description The line as it stands */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnWallLine"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+            default: components["responses"]["Error"];
+        };
+    };
+    takeWallLineDown: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No line of this account stands */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    seeWallNods: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `newNods` starts from zero again */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    nodAtWallLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A line's id, as the wall gave it. */
+                lineId: components["parameters"]["WallLineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            429: components["responses"]["RateLimited"];
+            default: components["responses"]["Error"];
+        };
+    };
+    hideWallLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A line's id, as the wall gave it. */
+                lineId: components["parameters"]["WallLineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
             204: {
                 headers: {
                     [name: string]: unknown;
