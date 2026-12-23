@@ -6775,5 +6775,11 @@
     "edit": "Setleri düzenle",
     "editLater": "Bu antrenman sunucuya ulaşınca düzenleyebilirsin. Bu telefonda kayıtlı.",
     "missing": "Bu antrenman bu telefonda yok."
+  },
+  "ads": {
+    "label": "Reklam",
+    "about": "Kişiselleştirilmez. Google yaklaşık konumunu ve bunun hangi uygulama olduğunu kullanabilir.",
+    "report": "Bu reklamı bildir",
+    "choices": "Reklam tercihleri"
   }
 }

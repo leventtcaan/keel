@@ -1,0 +1,36 @@
+{
+  "parameters": [
+    {
+      "key": "ads_enabled",
+      "value": false,
+      "unit": "flag",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-283-admob-antrenman-sonu.md#Karar",
+      "note": "The one switch of the ad under a finished workout (K-1554). Off: Google's SDK is not linked into the binary (react-native.config.js), nothing is asked and nothing is drawn. On, it also needs the build's own ids: KEEL_ADMOB_IOS_APP_ID and EXPO_PUBLIC_ADMOB_WORKOUT_END_UNIT_ID. Turn it on only after the privacy policy, the data inventory (Google active) and the App Privacy label say it: tools/test_veri_envanteri.py fails otherwise."
+    },
+    {
+      "key": "ads_max_content_rating",
+      "value": "G",
+      "unit": "rating",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-283-admob-antrenman-sonu.md#Karar",
+      "note": "Google's strictest content label (MaxAdContentRating of react-native-google-mobile-ads 17.6.1: G, PG, T, MA), set before the SDK starts."
+    },
+    {
+      "key": "ads_banner_max_height",
+      "value": 250,
+      "unit": "pt",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-283-admob-antrenman-sonu.md#Karar",
+      "note": "The inline adaptive banner's ceiling. Without one Google allows an ad as tall as the screen; 250 is the medium rectangle's height."
+    },
+    {
+      "key": "ads_skadnetwork_ids",
+      "value": ["cstr6suwn9.skadnetwork"],
+      "unit": "ids",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-283-admob-antrenman-sonu.md#Karar",
+      "note": "Info.plist SKAdNetworkItems: Google's own id only (developers.google.com/admob/ios/quick-start). The third-party buyers in Google's example are left out."
+    }
+  ]
+}
