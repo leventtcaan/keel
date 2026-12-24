@@ -16,7 +16,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools/water_or_stall"))
+sys.path[:0] = [str(ROOT / "tools/water_or_stall"), str(ROOT / "tools")]
+import site_head  # noqa: E402
 from build import e, read_json, site_config  # noqa: E402  (the water-or-stall page's helpers)
 
 SITE = ROOT / "docs/yasal/site"
@@ -74,7 +75,6 @@ def page(language, words, other, web, tool_path):
     price_values = {"usMonth": prices["us"]["month"], "usYear": prices["us"]["year"], "ukMonth": prices["uk"]["month"],
                     "ukYear": prices["uk"]["year"], "trMonth": prices["tr"]["month"], "trYear": prices["tr"]["year"],
                     "trialWeeks": prices["trialWeeks"]}
-    canonical = f"{url}{baseurl}/{words['path']}"
 
     steps = "\n".join(f"      <li><h3>{e(st['title'])}</h3><p>{e(st['body'])}</p></li>" for st in words["week"]["steps"])
     calls = []
@@ -88,7 +88,7 @@ def page(language, words, other, web, tool_path):
             f'        <p class="nc-call-why">{e(words["calls"]["why"])}: {e(d["why"])}</p>\n'
             f"      </figure>")
     shots = "\n".join(
-        f'      <figure><img src="{up}assets/landing/{language}/{name}" width="660" height="1434" loading="lazy" '
+        f'      <figure><img itemprop="screenshot" src="{up}assets/landing/{language}/{name}" width="660" height="1434" loading="lazy" '
         f'alt="{e(words["screens"]["alt"][name])}"></figure>' for name in web["screenshots"]["files"])
     features = "\n".join(
         f'    <h3>{e(words["features"]["names"][head])}</h3>\n    <ul>\n'
@@ -106,18 +106,15 @@ def page(language, words, other, web, tool_path):
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{e(words['meta']['title'])}</title>
-  <meta name="description" content="{e(words['meta']['description'])}">
-  <link rel="canonical" href="{e(canonical)}">
-  <link rel="alternate" hreflang="{language}" href="{e(canonical)}">
-  <link rel="alternate" hreflang="{other['lang']}" href="{e(f"{url}{baseurl}/{other['path']}")}">
+{site_head.head(url + baseurl, language, words, other, up)}
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#17191B" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="{up}assets/landing/style.css">
 </head>
 <body>
-<main class="nc">
+<main class="nc" itemscope itemtype="https://schema.org/MobileApplication">
+{site_head.facts(url + baseurl, language, words, "MobileApplication", words["brand"], "iOS")}
   <nav class="nc-top">
     <a class="nc-brand" href="{up}{words['path']}">{e(words['brand'])}</a>
     <a href="{up}{other['path']}" hreflang="{other['lang']}" lang="{other['lang']}">{e(words['switchLanguage'])}</a>
@@ -126,7 +123,7 @@ def page(language, words, other, web, tool_path):
   <h1>{e(blocks[1])}</h1>
   <p class="nc-lede">{e(blocks[0])}</p>
   <div class="nc-actions">
-    <a class="nc-cta" href="{e(store_url())}">{e(words['cta'])}</a>
+    <a class="nc-cta" itemprop="installUrl" href="{e(store_url())}">{e(words['cta'])}</a>
     <a href="{up}{tool_path}">{e(words['toolLink'])}</a>
   </div>
 

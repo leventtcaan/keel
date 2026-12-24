@@ -22,9 +22,10 @@
     "lang": "en",
     "path": "water-or-stall/",
     "meta": {
-      "title": "Is it water or a stall? A free weigh-in reader",
-      "description": "Enter your morning weigh-ins and see whether a flat or rising scale is water or a real stall, read with the same rules the Next Call app uses each week. Nothing leaves your browser."
+      "title": "Water weight or a real plateau? Free weigh-in checker",
+      "description": "Scale stuck? Enter your morning weigh-ins and see whether it is water or a real stall, read by fixed rules. Free, and nothing leaves your browser."
     },
+    "brand": "Next Call",
     "switchLanguage": "Türkçe",
     "title": "Is it water or a stall?",
     "lede": "Put in your recent morning weigh-ins. This page reads them with the same rules Next Call uses for its weekly call, and tells you whether the scale is still noise or something real.",
@@ -136,9 +137,10 @@
     "lang": "tr",
     "path": "tr/su-mu-durgunluk-mu/",
     "meta": {
-      "title": "Su mu, durgunluk mu? Ücretsiz tartı okuyucu",
-      "description": "Sabah tartılarını gir, sabit ya da yükselen tartının su mu yoksa gerçek bir durgunluk mu olduğunu Next Call uygulamasının her hafta kullandığı kurallarla gör. Hiçbir şey tarayıcından çıkmaz."
+      "title": "Kilo verme platosu mu, su mu? Ücretsiz tartı okuyucu",
+      "description": "Tartı yerinde mi sayıyor? Sabah tartılarını gir, su mu gerçek bir durgunluk mu sabit kurallarla gör. Ücretsiz, hiçbir şey tarayıcından çıkmaz."
     },
+    "brand": "Next Call",
     "switchLanguage": "English",
     "title": "Su mu, durgunluk mu?",
     "lede": "Son sabah tartılarını gir. Bu sayfa onları Next Call'un haftalık kararında kullandığı kurallarla okur ve tartının hâlâ gürültü mü yoksa gerçek bir şey mi olduğunu söyler.",

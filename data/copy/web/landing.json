@@ -21,9 +21,10 @@
     "path": "",
     "storeSections": {"features": ["TRAINING", "FOOD", "PROGRESS", "THE COACH"], "questions": "QUESTIONS", "subscription": "SUBSCRIPTION"},
     "meta": {
-      "title": "Next Call: one clear training and calorie call each week",
-      "description": "Next Call is an iPhone coach for people who lift and track what they eat. Each week it makes one call from your own logs, shows the rule behind it, and says not yet when the data is thin."
+      "title": "Next Call: weekly lifting and diet coach for iPhone",
+      "description": "An iPhone app for people who lift and track food. Once a week it reads your logs and makes one call: keep the plan, or change calories, steps or training."
     },
+    "share": {"line": "The weekly coach for people who lift. For iPhone.", "alt": "Next Call: everything else shows you the data, this one makes the call. Beside it, the app's weekly call screen."},
     "switchLanguage": "Türkçe",
     "brand": "Next Call",
     "cta": "Download on the App Store",
@@ -75,9 +76,10 @@
     "path": "tr/",
     "storeSections": {"features": ["ANTRENMAN", "BESLENME", "GELİŞİM", "KOÇ"], "questions": "SORULAR", "subscription": "ABONELİK"},
     "meta": {
-      "title": "Next Call: her hafta tek net antrenman ve kalori kararı",
-      "description": "Next Call, ağırlık çalışan ve ne yediğini takip edenler için bir iPhone koçu. Her hafta kendi kayıtlarından tek karar verir, dayandığı kuralı gösterir, veri azsa henüz değil der."
+      "title": "Next Call: iPhone için haftalık spor ve diyet koçu",
+      "description": "Ağırlık çalışan ve yediğini kaydedenler için iPhone uygulaması. Haftada bir tek karar verir: planı koru ya da kaloriyi, adımı veya antrenmanı değiştir."
     },
+    "share": {"line": "Ağırlık çalışanlar için haftalık koç, iPhone'da.", "alt": "Next Call: diğer her şey sana veriyi gösterir, bu uygulama kararı verir. Yanında uygulamanın haftalık karar ekranı."},
     "switchLanguage": "English",
     "brand": "Next Call",
     "cta": "App Store'dan indir",
