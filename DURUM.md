@@ -5,21 +5,21 @@ guncelleme: 2026-12-24
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
 
-## ▶ DUVAR + 1.0.3 (24 Ara gece — ADR-282; agent, Levent sınavlara çalışırken)
-**Neden:** Levent (23 Ara): uygulama tek kişilik, kitleyi bir arada tutan bir özellik + pazarlama onun üzerinden; ölçüm panosu; AdMob.
-**Birleşti:** #1251 sunucu (`wall` modülü, V81, `data/wall/lines.json`), #1252 telefon (dinlenirken başka bir üyenin tek satırı, baş selamı,
-kendi satırın; yazı yok), #1254 sürüm 1.0.3. Sonra 1.0.3 baştan sona gezildi: 21 + 4 bulgu, hepsi kapandı (#1256–#1260), ikinci turda
-simülatörde doğrulandı.
-**1.0.3 derleme 38** TestFlight'a gönderildi. App Store Connect'te 1.0.3 ve Ocak etkinliği TASLAK; Add for Review, Submit ve Release Levent'te.
-Liste: `docs/magaza/1.0.3.md`.
-**Mağazadaki 1.0.2 11 Ara kodu:** giriş öncesi sayaç, "nereden duydun", örnek karar, kod kullanma ve duvar kullanıcıya 1.0.3 ile gider.
-**Levent'i bekler:** AdMob #1253 (taslak, kapalı: hesap, kimlikler, gizlilik metni) · web sayfası #1255 (1.0.3 mağazaya çıkınca birleşir) ·
-önceki #1238, #1240, #1244, #1246.
-**K1 (gevşetmeyen, toplu onaya):** #1251 (modül, hız sınırı, olay listeleri), #1254 (sürüm), #1256–#1258 PR gövdelerinde.
-**Ölçüm:** depo dışı pano, her sabah zamanlanmış görev. Beşten küçük grup gizli (gizlilik politikasının sözü).
-**Tutmazsa:** duvarın kaldırma ölçütü ADR-282'de; yayından 4 hafta sonra okunur.
-**Açık küçük:** "Bu hafta"nın gün ayrıntısı eklenen ağırlığı artısız yazar (hareketin yük türü oraya verilmiyor) · paywall planları ve
-ilk hafta + bugün antrenman hâli bu turda gezilmedi.
+## ▶ 1.0.3 İNCELEMEDE (24 Ara 04:31 — duvar + Salon, derleme 39, yayın ELLE; Levent'in sohbetteki onayıyla agent gönderdi)
+**App Store Connect:** 1.0.3 (39) WAITING_FOR_REVIEW (0c903543) · Ocak etkinliği WAITING_FOR_REVIEW (c2873122, 1-31 Oca, görünüm 26 Ara) · editör
+başvurusu gönderildi (14 Oca). Yaş anketi: User-Generated Content ve Social Media Evet, 18+ aynen. Release Levent'te.
+**Duvar (ADR-282):** #1251, #1252. **Salon (ADR-284):** haftanın en çok selam alan üç satırı, herkesin satırları, antrenman sonu notu, "Bu kişiyi
+gösterme": #1261, #1263, #1265, #1266, #1267. Codex önce kişi sıralamasını eledi, sonra 7 bulgu; hepsi kapandı ya da gerekçeyle bırakıldı.
+**Gezi:** 1.0.3 baştan sona, 21 + 4 bulgu kapandı (#1256-#1260); Salon ayrıca gezildi.
+**Görünürlük:** #1244, #1240, #1246, #1262 birleşti, site canlı (site haritası, paylaşım görseli, uygulama bandı). #1238 geri alındı (#1264, süzülmüş puan,
+Apple yasağı).
+**1.0.3 mağazaya çıkınca:** #1255 (duvar web sayfası) birleşir · özel ürün sayfaları (yeni anahtar kelimelerle) · panoda deneylerin saati başlar.
+**Levent'i bekler:** TestFlight'ta gerçek telefonda bir antrenman, sonra Release · AdMob #1253 (hesap, kimlikler, gizlilik metni) · Google Search Console'a
+site haritası · Çin için iki beyan (31 Oca 2027; gerekmiyorsa Çin satıştan çıkar).
+**K1 (gevşetmeyen, toplu onaya):** #1251, #1254, #1256-#1258, #1261, #1263, #1265, #1266, #1240, #1244, #1246 gövdelerinde.
+**Ölçüm:** depo dışı pano, her sabah zamanlanmış görev; beşten küçük grup gizli. Kaldırma ölçütleri ADR-282 ve ADR-284'te.
+**Açık küçük:** "Bu hafta"nın gün ayrıntısı eklenen ağırlığı artısız yazar · Salon'un kaldırma ölçütünün sorgusu yazılmadı · en büyük yazı boyutu ve
+VoiceOver gerçek telefonda denenmedi.
 
 ## ▶ PAZARLAMA ÖNCESİ GÜVEN CİLASI (16 Ara gece — denetim maddeleri 7, 15, 17, 18; agent, Levent uyurken)
 **Birleşti:** #1237 K-1541 seri dili yok: "doesn't end your run", "forgiven week used", "spare week" (TR "sayılmayan", "yedek hafta") yerine
