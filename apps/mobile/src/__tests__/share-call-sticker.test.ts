@@ -1,6 +1,6 @@
 // constitution-audit (tools/anayasa-denetimi.sh)
 /**
- * This week's call as a share card (ADR-076 Ek 2, ÖNERİ: the owner's yes pending). Only a training or adherence call that
+ * This week's call as a share card (ADR-076 Ek 2). Only a training or adherence call that
  * share.json lists by its copy key: its sentence and one reason whose short line counts only the plan and the sessions. Never
  * a safety call, a call that waits, a calorie, direction or body call; never a weight pace, a calorie step, a body weight or a
  * body fat (U4, U5, V3, ADR-055 #104). Every word a card can say is held to the forbidden phrases and the share list.
@@ -72,6 +72,19 @@ test('a reason that reads a weight pace is never on a card: the next reason that
   expect(card(going, 'IMPERIAL')!.lines.join(' ')).not.toMatch(/kg|lb|0\.4/);
 });
 
+test('a reason about the body or food is never on a card, even one with no number in it', () => {
+  const steady = (rule: string) =>
+    call({
+      action: { type: 'CONTINUE' } as Decision['action'],
+      copyKey: 'decision.continue.toward_goal',
+      reasons: [{ rule: 'toward_goal', source: { tag: 'EXPERIENCE' }, facts: { kgPerWeek: -0.4, weeks: 3 } }, { rule, source: { tag: 'LITERATURE' } }],
+    });
+  for (const rule of ['weight_steady_waist_down', 'bulk_ceiling', 'low_fat_floor', 'energy_floor', 'cycle_check_needed', 'data_insufficient']) {
+    expect([rule, card(steady(rule))]).toEqual([rule, undefined]);
+  }
+  expect(card(steady('training_log_stable'))).toBeDefined();
+});
+
 test('no reason that can be said (only a weight pace, or a count the call did not keep): no card', () => {
   expect(card(call({ copyKey: 'decision.continue.toward_goal', reasons: [{ rule: 'toward_goal', source: { tag: 'EXPERIENCE' }, facts: { kgPerWeek: -0.4, weeks: 3 } }] }))).toBeUndefined();
   expect(card(call({ reasons: [{ rule: 'plateau', source: { tag: 'EXPERIENCE' } }] }))).toBeUndefined();
@@ -86,10 +99,12 @@ describe('every word a card can say (the lists in share.json)', () => {
   type Tree = { [key: string]: string | Tree };
   const lookup = (key: string): string => key.split('.').reduce<string | Tree>((node, part) => (node as Tree)[part], en as unknown as Tree) as string;
   const allowed = new Set(shareParams.callCardReasonNumbers);
-  const reasonKeys = Object.keys(en.decision.ruleShort).filter((rule) =>
-    [...lookup(`decision.ruleShort.${rule}`).matchAll(/\{(\w+)\}/g)].every(([, name]) => allowed.has(name)),
-  );
-  const words = [t('share.sticker.call.kicker'), ...shareParams.callCardKeys.map((key) => lookup(`${key}.title`))];
+  const reasonKeys = shareParams.callCardReasonRules;
+  const words = [
+    t('share.sticker.call.kicker'),
+    ...shareParams.callCardKeys.map((key) => lookup(`${key}.title`)),
+    ...reasonKeys.map((rule) => lookup(`decision.ruleShort.${rule}`)),
+  ];
 
   test('each listed call has its sentence, in a training or adherence call', () => {
     for (const key of shareParams.callCardKeys) {
@@ -100,11 +115,13 @@ describe('every word a card can say (the lists in share.json)', () => {
 
   test('a reason may count only the plan and the sessions: never a weight pace or a calorie step', () => {
     expect([...allowed].sort()).toEqual(['done', 'planned', 'sessions', 'weeks']);
-    for (const rule of reasonKeys) expect(lookup(`decision.ruleShort.${rule}`)).not.toMatch(/\{(kgPerWeek|kcal)\}/);
+    for (const rule of reasonKeys) {
+      for (const [, name] of lookup(`decision.ruleShort.${rule}`).matchAll(/\{(\w+)\}/g)) expect([rule, allowed.has(name)]).toEqual([rule, true]);
+    }
   });
 
   test('no sentence says a body weight, a calorie or a body fat (a week number, as in "week 2", is the plan\'s)', () => {
-    for (const text of words) expect(text).not.toMatch(/\d\s*(kg|lb|kcal|%)|\bkg\b|\blb\b|kcal|calorie|\bfat\b|body\s*weight|weigh-in|weighed/i);
+    for (const text of words) expect(text).not.toMatch(/\d\s*(kg|lb|kcal|%)|\bkg\b|\blb\b|kcal|calorie|\bfat\b|body\s*weight|weigh-in|weighed|\bwaist\b|\blean/i);
   });
 
   test('held to the forbidden phrases and the share list', () => {

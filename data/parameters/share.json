@@ -51,7 +51,7 @@
       "unit": "copy_keys",
       "tag": "urun",
       "source": "plan/kararlar/ADR-076-paylasim-cikartma.md#Ek 2",
-      "note": "ÖNERİ (ADR-076 Ek 2, the owner's yes pending): the weekly calls that may become a share card, by their copy key. Only training and adherence calls; never a safety call, a call that waits, a calorie, direction or body call (U4, U5, ADR-055 #104)."
+      "note": "The weekly calls that may become a share card, by their copy key. Only training and adherence calls; never a safety call, a call that waits, a calorie, direction or body call (U4, U5, ADR-055 #104)."
     },
     {
       "key": "call_card_reason_numbers",
@@ -65,6 +65,32 @@
       "tag": "urun",
       "source": "plan/kararlar/ADR-076-paylasim-cikartma.md#Ek 2",
       "note": "The only numbers a call card's reason may carry (Reason.facts): counts of the plan and the sessions. A reason that reads a weight pace (kgPerWeek) or a calorie step (kcal) is never on a card."
+    },
+    {
+      "key": "call_card_reason_rules",
+      "value": [
+        "first_week_on_track",
+        "first_week_add_day",
+        "first_week_move_missed",
+        "adherence_low",
+        "adherence_partial",
+        "plan_missed",
+        "full_rest_week",
+        "sessions_missed",
+        "plateau",
+        "load_held_still_stalled",
+        "long_stagnation",
+        "loads_regressed",
+        "loads_dropped",
+        "training_log_improving",
+        "training_log_stable",
+        "training_log_declining",
+        "recovery_log_poor"
+      ],
+      "unit": "rules",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-076-paylasim-cikartma.md#Ek 2",
+      "note": "The only reasons a call card may give, by rule: how much of the plan happened and what the lifts did. A reason about the body, the food or the scale (weight_steady_waist_down) is never on a card, even with no number in it (V3)."
     }
   ]
 }

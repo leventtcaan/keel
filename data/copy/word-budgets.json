@@ -2091,7 +2091,7 @@
           "dynamic": [{ "what": "the move (Romanian deadlift)", "words": 2 }]
         },
         {
-          "face": "the Call sticker (ADR-076 Ek 2, ÖNERİ)",
+          "face": "the Call sticker (ADR-076 Ek 2)",
           "keys": ["share.sticker.call.kicker", "app.name", "share.sticker.find"],
           "dynamic": [
             { "what": "the call's sentence, the longest share.json lists (Same number of days, better days.)", "words": 8 },

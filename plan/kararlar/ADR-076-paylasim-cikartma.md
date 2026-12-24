@@ -12,7 +12,7 @@ indirmeden reels ve story'lerden tanıyor (ADR-071 #6). Bugün paylaşım RN `Sh
 `react-native-view-shot` kurulu değil.
 
 ## Karar
-1. **Giriş:** antrenman sonu "Share your workout". Haftalık karar paylaşılmaz ("the call" çıktı, Levent); B8+B10'un karar kartı yerine
+1. **Giriş:** antrenman sonu "Share your workout". Haftalık karar paylaşılmaz ("the call" çıktı, Levent; 24 Ara'dan beri Ek 2'nin listesi hariç); B8+B10'un karar kartı yerine
    antrenman verisi.
 2. **Dört çıkartma** (şeffaf PNG, ürünün sesiyle):
    - **Workout:** seans adı, dakika, kaldırılan toplam kilo, set sayısı, rekor ya da ilk seansta "Baseline set".
@@ -86,7 +86,8 @@ planla bir paylaşım (Levent).
 - **Sonra:** ADR-280 #7 kampanya bağlantıları (`pt`/`ct`) gelince mesajdaki adres kanal başına olabilir (K-1531 belgesi); bugün düz sayfa.
 - **Testler:** çıkartma görünümü (satır her çıkartmada, kelime işaretinin altında, soluk), cihaz paylaşımı (dosya + mesaj; sayfa yoksa
   yalnız dosya; istek yok), `shareMessage`, `appPage`.
-## Ek 2 · "Bu haftanın kararı" paylaşım kartı (K-1545, 2026-12-16, öneren: agent) — **ÖNERİ, Levent onayı bekler**
+
+## Ek 2 · "Bu haftanın kararı" paylaşım kartı (K-1545, 2026-12-16, öneren: agent) — **KABUL (Levent, 2026-12-24)**
 - **Bağlam:** pazarlama araştırması (ikinci dalga): rakiplerin hiçbiri kuralı göstermiyor; bugün paylaşılan antrenman, rekor, haftalar ve
   gelişim. Ürünün tezi ("This one makes the call") paylaşılamıyor. #1 Levent'in kararı ("the call paylaşılmaz"); gerekçesi sağlık sinyali
   taşıyan kararların (güvenlik ağı) dışarı çıkma riskiydi (ADR-055 #104). Bu ek o riski kapalı tutan dar bir kart önerir.
@@ -97,9 +98,12 @@ planla bir paylaşım (Levent).
   2. **Kart:** "This week's call" / "Bu haftanın kararı", kararın cümlesi (çağrı ekranındaki başlık, ör. "Keep the same weight this
      week."), tek gerekçe satırı (kuralın kısa cümlesi, `decision.ruleShort`), kelime işareti. Gerekçe yalnız planın ve seansların
      sayısını taşıyabilir (`call_card_reason_numbers`: done, planned, sessions, weeks); kilo hızı (`kgPerWeek`) ya da kalori adımı
-     (`kcal`) okuyan gerekçe asla. Söylenebilir gerekçe yoksa kart yok.
+     (`kcal`) okuyan gerekçe asla. Gerekçenin kendisi de listededir (`call_card_reason_rules`: planın ne kadarı yapıldı, kaldırışlar ne
+     yaptı); beden, yemek ya da tartı söyleyen gerekçe ("Weight held steady while your waist went down.") sayısız da olsa asla.
+     Söylenebilir gerekçe yoksa kart yok.
   3. Vücut ağırlığı, kalori, yağ sayısı yok (U4, U5); metinler yasaklı ifade ve paylaşım listesinden geçer (test).
   4. Sıra: antrenman, PR, **karar**, haftalar, gelişim. `STICKER_SHARED.kind` sözleşmede `CALL` (ADR-280 #2), sunucu enum'u aynı PR'da.
 - **Alternatif:** kart yok (bugün). Ürünün tezi paylaşılamaz.
-- **Durum:** kod ve testler PR'da hazır, **otomatik birleştirme kapalı** (ürün kararı #1'in değişikliği). Levent "evet" derse birleşir;
-  sunucu (CALL enum'u) telefon sürümünden önce dağıtılır.
+- **Durum:** KABUL, 2026-12-24. Levent sohbette: "görünmezlik problem dedin bunu optimize etmek adına ne gerekli ise yap tüm aksiyonları al
+  ve uygulamayı görünür kıl". Koordinatör bunu bu eki bekleyen PR'ın (#1246) onayı olarak okudu. #1'in "karar paylaşılmaz"ı bu listeyle
+  daralır. Sunucu (CALL enum'u) telefon sürümünden önce dağıtılır.

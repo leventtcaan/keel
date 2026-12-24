@@ -9308,8 +9308,6 @@ tasks:
     refs: ["plan/kararlar/ADR-057-paywall-telefonda.md"]
   - id: K-1544
     title: "Paylaşım: çıkartmada 'App Store' satırı, paylaşım sayfasında uygulamanın App Store adresi"
-  - id: K-1545
-    title: "Paylaşım: 'Bu haftanın kararı' kartı (cümle + kuralın kısa gerekçesi), yalnız antrenman/uyum kararları; güvenlik ve kalori asla"
     milestone: M12
     module: mobile
     type: feature
@@ -9323,9 +9321,15 @@ tasks:
       - "Paylaşım ekranı kelime bütçesi gevşetilmeden (copy-budget)"
     tests: ["npm run check"]
     refs: ["plan/kararlar/ADR-076-paylasim-cikartma.md", "plan/kararlar/ADR-280-pazarlama-olcumu.md"]
-    status: review
+  - id: K-1545
+    title: "Paylaşım: 'Bu haftanın kararı' kartı (cümle + kuralın kısa gerekçesi), yalnız antrenman/uyum kararları; güvenlik ve kalori asla"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: done
     depends_on: []
-    why: "Pazarlama ikinci dalga: kimse kuralı göstermiyor; ürünün tezi paylaşılamıyor (ADR-076 Ek 2 ÖNERİ, Levent onayı bekler)"
+    why: "Pazarlama ikinci dalga: kimse kuralı göstermiyor; ürünün tezi paylaşılamıyor (ADR-076 Ek 2 KABUL 24 Ara 2026)"
     acceptance:
       - "Kart yalnız share.json call_card_keys kararlarında; safety, bekleyen, kalori/yön/kısa kesim ve kilitli karar asla (jest)"
       - "Gerekçe yalnız done/planned/sessions/weeks sayar; kgPerWeek ya da kcal okuyan gerekçe asla; söylenecek gerekçe yoksa kart yok (jest)"

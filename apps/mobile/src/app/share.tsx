@@ -36,7 +36,7 @@ type Facts = StickerFacts & { partial: boolean; waiting: boolean };
  * their own behind them (the gallery or the camera; else a dark ground). The card shown, captured as a PNG on the phone
  * (react-native-view-shot), goes to the system share sheet, where Instagram's Story is with the rest: one Share, no
  * separate Story or "In Instagram" way. The photo is the user's own and stays on the phone; the progress photos are not
- * offered. The screen only reads; the app sends the image nowhere. This week's call is a card only as ADR-076 Ek 2 proposes (ÖNERİ):
+ * offered. The screen only reads; the app sends the image nowhere. This week's call is a card only as ADR-076 Ek 2 allows:
  * a training or adherence call share.json lists, never a safety call; a call that cannot be read is no card, not a failure.
  */
 /** A card's kind as the count names it (contract ShareKind). */

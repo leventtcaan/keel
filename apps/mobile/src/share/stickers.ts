@@ -2,7 +2,7 @@
  * The share stickers' words (K-975, ADR-076 #2): four stickers, each from the server's numbers as they are (the workout's
  * summary, the consistency record, the training progress). Nothing is computed beyond a difference of two kilos the
  * server states; no body weight, calorie, body fat or estimated max is ever read here (U4, V3, B10), no blame (U7). The weekly
- * call is a card only as ADR-076 Ek 2 proposes (ÖNERİ, the owner's yes pending): a training or adherence call share.json lists,
+ * call is a card only as ADR-076 Ek 2 allows: a training or adherence call share.json lists,
  * its sentence and one reason that counts only the plan and the sessions; never a safety call. Drawing them is Sticker.tsx;
  * handing them on is shareImage.ts.
  */
@@ -92,8 +92,9 @@ function personalRecord({ workout: end, progress: trained, moves }: StickerFacts
 }
 
 /**
- * This week's call (ADR-076 Ek 2, ÖNERİ): its sentence as the call screen says it, and the first reason whose short line counts
- * only what share.json allows (the plan's and the sessions' counts; never a weight pace or a calorie step). Only a call share.json
+ * This week's call (ADR-076 Ek 2): its sentence as the call screen says it, and the first reason share.json lists
+ * (the plan's and the lifts'; never one about the body, the food or the scale) whose short line counts only what it allows (the
+ * plan's and the sessions' counts; never a weight pace or a calorie step). Only a call share.json
  * lists by its copy key; never one resting on the safety net. No reason that can be said: no card.
  */
 function weeklyCall({ call }: StickerFacts, units: UnitSystem): Sticker | null {
@@ -102,7 +103,7 @@ function weeklyCall({ call }: StickerFacts, units: UnitSystem): Sticker | null {
   if (!has(title)) return null;
   const allowed = new Set(shareParams.callCardReasonNumbers);
   const reason = call.reasons
-    .filter((r) => has(`decision.ruleShort.${r.rule}`))
+    .filter((r) => shareParams.callCardReasonRules.includes(r.rule) && has(`decision.ruleShort.${r.rule}`))
     .filter((r) => [...t(`decision.ruleShort.${r.rule}`).matchAll(/\{(\w+)\}/g)].every(([, name]) => allowed.has(name)))
     .map((r) => shortLine(r, units))
     .find((line): line is string => line !== null);

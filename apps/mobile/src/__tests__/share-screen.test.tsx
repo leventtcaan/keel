@@ -176,7 +176,7 @@ test('from a workout: the four cards, the workout first, its words shown; one Sh
   expect(screen.getByText(t('share.note'))).toBeOnTheScreen();
 });
 
-// ADR-076 Ek 2 (ÖNERİ): this week's call, when it is one share.json lists, is a card after the PR; a locked call is none.
+// ADR-076 Ek 2: this week's call, when it is one share.json lists, is a card after the PR; a locked call is none.
 test("this week's call is a card: its sentence and its reason, after the PR", async () => {
   mockAnswers['/v1/decisions/current'] = ok({
     id: 'd1', madeOn: '2026-10-12', action: { type: 'STOP_LOAD_INCREASE' }, confidence: 'MEDIUM', nextReview: '2026-10-26', nextCallOn: '2026-10-19',
