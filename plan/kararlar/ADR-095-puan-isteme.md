@@ -38,7 +38,7 @@ süzgeçli geri bildirim manipülasyon sayılır (Business giriş paragrafı). P
 2. **Eşikler uygun:** en az 3 bitmiş antrenman, ilk kullanımdan en az 7 gün, iki istek arası en az 14 gün; aynı gün paywall ya da satın alma olduysa sorulmaz.
 3. **Ayarlar'da "Uygulamayı puanla" satırı olsun.**
 
-## Ek 1 · İkinci an: "Helped" denen haftalık karar (K-1542, 2026-12-16, öneren: agent) — **ÖNERİ, Levent onayı bekler**
+## Ek 1 · İkinci an: "Helped" denen haftalık karar (K-1542, 2026-12-16, öneren: agent) — **KABUL (Levent, 2026-12-24)**
 - **Bağlam:** pazarlama denetimi (madde 15): puan isteği yalnız rekorlu antrenman bitişinde; yalnız yemek ya da tartı kaydeden kişiye hiç
   sorulmuyor, ürünün kalbi olan haftalık karar hiç tetiklemiyor. Puanlar yalnız ağırlık kaldıranlardan geliyor.
 - **28 Kas kararıyla ilişkisi:** Levent B'yi (her karardan sonra) "karar her zaman iyi haber değil, kötü haberden sonra puan istemek ters
@@ -49,4 +49,5 @@ süzgeçli geri bildirim manipülasyon sayılır (Business giriş paragrafı). P
   Apple'ın yıllık 3 sınırı. Antrenman sayısı şartı yalnız bitiş anında (yardım eden karar zaten bir haftanın yaşandığını söyler). "Not sure",
   "Didn't help" ve bekleyen karar ("not yet", `NO_DECISION_YET`: soru hiç sorulmaz) asla. Yeni eşik yok; eşikler `review.json`'da aynen.
 - **StoreKit:** istek dokunuşun kendisinden gelmez; teşekkür satırı görüldükten sonra gelir (bitiş ekranındaki gecikmenin aynısı).
-- **Durum:** kod ve testler PR'da hazır, **otomatik birleştirme kapalı**: ürün kararı (28 Kas ADR'si Levent'in). Levent "evet" derse birleşir.
+- **Durum:** KABUL, 2026-12-24. Levent sohbette: "görünmezlik problem dedin bunu optimize etmek adına ne gerekli ise yap tüm aksiyonları al
+  ve uygulamayı görünür kıl". Koordinatör bunu bu eki bekleyen PR'ın (#1238) onayı olarak okudu.
