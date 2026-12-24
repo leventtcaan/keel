@@ -145,7 +145,7 @@ the import can carry body weight; imported sessions then stay in the training lo
   app may ask how you heard about it, with fixed choices (TikTok, Instagram, YouTube, Reddit, X, App Store search,
   a friend, other); answering is up to you, and the choice is counted as above, with your account, for 90 days. The app also
   counts when you hand a share card to the share sheet (which card, not where it went) and when you send the recap after
-  days away (never your answers), and that the wall showed you a line or that you nodded or left one (never which). Before you sign in there is no account: the welcome screen seen, the first tap on Sign in
+  days away (never your answers), and that the wall showed you a line, that you nodded or left one, opened the floor or shared a finish note (never which). Before you sign in there is no account: the welcome screen seen, the first tap on Sign in
   with Apple and each sign-in's result are only added to a daily total for all users, with the app version. No account, no
   device identifier, no IP address and no time of yours is kept with them, so a total can't be tied to anyone; totals are
   deleted after 90 days.
@@ -173,16 +173,32 @@ anything you'd rather keep private, such as health details.
 ### The wall {#data-wall}
 
 From app version 1.0.3, while you rest between sets the app can show you one line another member left, and you can leave one of your own. A line
-is a sentence and a word chosen from the app's own list: nobody types anything. Other members see the sentence and how many
-days ago it was left. They never see your name, your account, your workout or anything you logged, and we don't ask for a name.
+is a sentence and a word chosen from the app's own list: nobody types anything. After a workout you can also share a finish
+note, one sentence from the app's list. It goes up only when you tap Share, never by itself. One screen, the floor, lists every
+member's line and finish notes.
 
-We keep the line you left and when, the lines you nodded at and when, and the lines you chose not to see again and when. Only
-the owner of a line is told how many people nodded at it, never who. A line that several people chose not to see is shown to
-nobody. How many people have a line on the wall is shown only from five people up. You can take your line down at any time, and
-turn the wall off in Settings; while it is off the app asks our server for no lines.
+**What other members see.** The sentence and how many days ago it was left. They never see your name, your account, your workout
+(no exercise, day, sets, length or weight) or anything you logged, and we don't ask for a name. Nothing we show them says that
+two sentences are the same person's.
 
-*Why:* the wall is a part of the app you use, and a line stands only because you left it (contract). *How long:* until you
-change or take down the line, or delete your account. All of it is in your data export.
+**Who sees the nods.** The three lines or notes that got the most nods in a week stand on top of the floor, and every member sees
+how many people nodded at each of them, never who. They are shown only while at least five people have something on the floor.
+On everything else only its owner is told how many nodded. How many people have a line on the wall is also said only from five up.
+
+**"Don't show me this person".** Choose it on any line or note and you are never shown anything by the member who left it again.
+To do that we keep that you hid that account, and when. We don't tell you who it is and we don't tell them. All of theirs goes
+from your screen at once, so in a small group someone who hides you could work out which sentences were yours. It is also a report: a
+line or note that three different people hid is shown to nobody. It can't be undone in the app; write to
+{{ site.contact_email }} if you need it to be.
+
+We keep the line and the finish notes you left and when, what you nodded at and when, and what and whom you hid and when. You can
+take your line or a note down at any time, and turn all of it off in Settings; while it is off the app asks our server for none
+of it, and what you left stays until you take it down or its time is up.
+
+*Why:* the wall is a part of the app you use, and a line or a note stands only because you left it (contract). *How long:* a line until you
+change it or take it down. A finish note for 7 days: after that nobody is shown it, and it is deleted that night. Nods and hidden
+lines go with the line or note they are about. Whom you hid, until one of you deletes the account. All of it goes with your
+account and is in your data export, where a person you hid is only a date.
 
 ### Backups {#data-backups}
 

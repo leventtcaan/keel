@@ -56,3 +56,8 @@ Geri dönmenin maliyeti: düşük (ekran parçası ve modül kalkar, bir göç t
 
 ## Doğrulama
 `WallWordsTests`, `WallApiTests` (CI, veritabanı), `ModularityTests`, `EndToEndDeletionTests`, `test_veri_envanteri.py`; telefonda jest.
+
+## Ek 1 (24 Ara 2026, ADR-284)
+Levent üyeler arası bir akış ve sıralama istedi. Değişenler: **#1** "akış yok" artık yalnız dinlenme kartı için geçerli, bütün satırlar "Salon" ekranında listelenir; **#5**
+haftanın en çok selam alan üç satırında sayıyı herkes görür, öbürlerinde yine yalnız sahibi; **#6** gizlenen artık satır değil, onu bırakan kişidir. Dinlenme kartı bitiş notu
+da gösterebilir. Diğer maddeler aynen.

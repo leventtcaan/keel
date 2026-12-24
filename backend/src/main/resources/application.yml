@@ -116,9 +116,10 @@ keel:
       anonymous-telemetry:
         burst: 60
         refill-every: 2s
-      # The wall (ADR-282): one nod or hide a line shown, at most a dozen lines a workout, and one's own line changed a few times.
+      # The wall (ADR-282, ADR-284): one nod or hide a line shown, and one's own changed a few times. The floor lists up to 50:
+      # someone nodding down the whole of it in a minute is still let through.
       wall:
-        burst: 30
+        burst: 60
         refill-every: 10s
   # Who can hold an account (K-225, ADR-027 #13): adults only, one age everywhere so a launch has no country table.
   profile:
@@ -318,6 +319,14 @@ keel:
     lines-per-read: 12
     hidden-at: 3
     min-people: 5
+    # The floor (ADR-284): how many lines and notes it lists (the contract's maxItems), how many of the week's most nodded at stand
+    # above them and from how many nods (one nod is no ranking), and how long a finish note stays. The night's run deletes older ones.
+    floor-items: 50
+    week-lines: 3
+    week-min-nods: 2
+    note-keep: 7d
+    note-cleanup: "0 50 3 * * *"
+    note-cleanup-zone: UTC
   subscription:
     quota-cleanup: "0 15 18 * * *"
     quota-cleanup-zone: UTC

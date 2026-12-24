@@ -26,7 +26,7 @@ Health'ten okunup gönderilmeyenler, yerel bildirimler girmez.
 | Diagnostics › Performance Data | Analytics | Evet | Hayır | Yemek aramasının telefondan görünen süresi (`telemetry.product_event.duration_ms`) |
 | Diagnostics › Other Diagnostic Data | App Functionality | Evet | Hayır | Hata ve geri bildirimle uygulama sürümü, iOS sürümü, cihaz modeli |
 | User Content › Customer Support | App Functionality | Evet | Hayır | Ayarlar › Send feedback metni (`telemetry.feedback`, ADR-230 #5) |
-| User Content › Other User Content | App Functionality | Evet | Hayır | AI koç (1.0.2 derleme 34'ten, K-1487): koça yazılanlar, koç hafızası, yazıyla anlatılan öğün; AI onayıyla OpenAI'ya da gider (envanter › outbound › OpenAI) |
+| User Content › Other User Content | App Functionality | Evet | Hayır | AI koç (1.0.2 derleme 34'ten, K-1487): koça yazılanlar, koç hafızası, yazıyla anlatılan öğün; AI onayıyla OpenAI'ya da gider (envanter › outbound › OpenAI); duvar ve salon (1.0.3, ADR-282, ADR-284): bırakılan satır, bitiş notu, selam, gizleme |
 | Purchases › Purchase History | App Functionality, Analytics | Evet | Hayır | Abonelik durumu ve RevenueCat olayları (sunucu); RevenueCat SDK'sının satın alma kaydı — RevenueCat'in rehberi Purchase History'yi "Analytics" ve "App Functionality" için seçmeyi söylüyor |
 <!-- label:end -->
 
@@ -49,7 +49,7 @@ Gerekçeler:
 
 ## 2. Yaş derecelendirmesi anketi
 
-Anketin hesapladığı derece **9+** (aşağıdaki cevaplarla; "Health or Wellness Topics" her sıklıkta 9+). **Override to Higher Age Rating → 18+
+Anketin hesapladığı derece 1.0.2'ye kadar **9+** ("Health or Wellness Topics" her sıklıkta 9+), 1.0.3'ten **13+** ("Social Media"). **Override to Higher Age Rating → 18+
 zorunlu:** Apple: "If your app has a EULA with minimum age requirements that exceed the rating that Apple calculated, you must override to a
 rating that adheres to the requirements." Kullanım şartlarımız 18+ diyor (K-225) → ASC'de 18+ seçilir; mağaza 18+ gösterir, içerik açıklamaları
 anket cevaplarından gelir (https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating/, 4 Eki 2026).
@@ -60,10 +60,10 @@ anket cevaplarından gelir (https://developer.apple.com/help/app-store-connect/m
 | Parental Controls | No | Uygulamada ebeveyn denetimi yok |
 | Age Assurance | No | Yalnız doğum yılı beyanı var (K-225); yaş doğrulama mekanizması değil |
 | Unrestricted Web Access | No | Uygulama içinde serbest tarayıcı yok; yalnız yasal sayfalar ve Apple'ın abonelik sayfası açılır |
-| User-Generated Content | No | Kullanıcılar arası içerik paylaşımı yok; notlar ve koç soruları yalnız kullanıcının kendisine |
-| Social Media | No | — |
-| Social Media Disabled for Users Under 13 | No (uygulanmaz) | Sosyal özellik yok |
-| Messaging and Chat | No | Kullanıcılar arası mesajlaşma yok; koç ekranı kurallı yanıt verir (AI açılınca da kişiler arası değil) `[doğrulanmadı: Apple'ın tanımı AI sohbetini kapsıyor mu — M10'da bak]` |
+| User-Generated Content | **Yes** (1.0.3'ten) | Duvar ve salon (ADR-282, ADR-284): üyenin seçtiği hazır cümle bütün üyelere görünür. Yazı, foto, ses yok; Apple'ın tanımı "broad distribution of content created by users" olduğu için evet |
+| Social Media | **Yes** (1.0.3'ten, Levent onaylar) | Salon: herkese açık liste ve selam. Apple'ın tanımı "feeds that allow users to engage with … user-generated content through … likes" (24 Ara 2026'da okundu) buna uyuyor; en az 13+ verir, 18+ seçimimiz değişmez |
+| Social Media Disabled for Users Under 13 | No | Declared Age Range API çağrılmıyor; uygulama zaten 18+ |
+| Messaging and Chat | No | Kullanıcılar arası mesajlaşma yok (hazır cümle kimseye yöneltilmez, cevaplanmaz); koç ekranı kurallı yanıt verir (AI açılınca da kişiler arası değil) `[doğrulanmadı: Apple'ın tanımı AI sohbetini kapsıyor mu — M10'da bak]` |
 | Advertising | No | Reklam yok |
 | Profanity or Crude Humor | None | — |
 | Horror/Fear Themes | None | — |

@@ -23,7 +23,7 @@ Paket kökü `app.keel` (geçici; ürün adı gelince değişebilir). Modüller:
 | `subscription` | Yetki, kota sayaçları | identity, profile (K-508: kotanın günü kullanıcının saat diliminde) |
 | `privacy` | Tek egress kapısı, veri dışa aktarma, silme olayı, silmede Apple girişinin iptali (ADR-062) | consent, identity |
 | `telemetry` | Birinci taraf ürün olayları, JS hata raporu, geri bildirim (ADR-230); hesapla silinir | — (yalnız shared) |
-| `wall` | Dinlenirken görünen satırlar, baş selamı, gizleme (ADR-282); hesapla silinir | — (yalnız shared) |
+| `wall` | Dinlenirken görünen satırlar, baş selamı, gizleme (ADR-282); salon ve bitiş notları (ADR-284); hesapla silinir | — (yalnız shared) |
 | `coach` | Dil katmanı: anlatım, serbest metin → kayıt, soru bütçesi, araçla okuma (ADR-277) | decision, nutrition, training, subscription, privacy, consent, measurement (ADR-277 #10: yalnız okuma) |
 
 - Hesap silme `privacy`'den **olay** olarak yayınlanır; modüller dinler (döngü oluşmaz).

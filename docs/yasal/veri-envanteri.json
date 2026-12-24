@@ -1509,7 +1509,7 @@
    "table": "telemetry.product_event",
    "module": "telemetry",
    "class": "technical",
-   "purpose": "What you did in the app, as a closed list of event names (a screen of the setup opened, the plans were shown and from where, a search answered and how long it took, a barcode found or not, your answer to 'Did this call help?', your answer to 'How did you hear about Next Call?', which share card you handed to the share sheet, that you sent the recap after days away, that the wall showed you a line, that you nodded or left one, never which), with the app and iOS version. Only names, choices from fixed lists, yes/no and a duration: never a weight, a calorie, a food, an exercise, a recap's answers or what you typed.",
+   "purpose": "What you did in the app, as a closed list of event names (a screen of the setup opened, the plans were shown and from where, a search answered and how long it took, a barcode found or not, your answer to 'Did this call help?', your answer to 'How did you hear about Next Call?', which share card you handed to the share sheet, that you sent the recap after days away, that the wall showed you a line, that you nodded or left one, that you opened the floor or shared a finish note, never which), with the app and iOS version. Only names, choices from fixed lists, yes/no and a duration: never a weight, a calorie, a food, an exercise, a recap's answers or what you typed.",
    "columns": [
     "id",
     "account_id",
@@ -1664,7 +1664,7 @@
    "table": "wall.nod",
    "module": "wall",
    "class": "account",
-   "purpose": "That you nodded at a line, and when. The line's owner sees only how many people nodded.",
+   "purpose": "That you nodded at a line, and when. The line's owner sees how many people nodded, never who; for the week's three most nodded at lines every member does.",
    "columns": [
     "line_id",
     "account_id",
@@ -1682,13 +1682,13 @@
     "User Content › Other User Content"
    ],
    "kept_for": "until the line is changed or taken down, or you delete your account",
-   "note": "ADR-282 #5."
+   "note": "ADR-282 #5, ADR-284 #2."
   },
   {
    "table": "wall.hidden_line",
    "module": "wall",
    "class": "account",
-   "purpose": "That you chose not to see a line again, and when. A line hidden by several people is shown to nobody.",
+   "purpose": "That you chose not to see a line again (or, with it, whoever left it), and when. A line hidden by several people is shown to nobody.",
    "columns": [
     "line_id",
     "account_id",
@@ -1707,6 +1707,107 @@
    ],
    "kept_for": "until the line is changed or taken down, or you delete your account",
    "note": "ADR-282 #6; nobody is told who hid a line."
+  },
+  {
+   "table": "wall.note",
+   "module": "wall",
+   "class": "account",
+   "purpose": "The finish note you shared after a workout, as the id of a sentence from the app's list, and when. Other members are shown the sentence and how many days ago it was shared, never whose it is.",
+   "columns": [
+    "id",
+    "account_id",
+    "note",
+    "shared_on",
+    "shared_at"
+   ],
+   "basis": "contract (Art. 6(1)(b)): the wall is a part of the app you use, and a line stands only because you left it",
+   "gated_by": null,
+   "erased_by": [
+    "account_deletion",
+    "time"
+   ],
+   "exported": true,
+   "export_key": "notes",
+   "policy": "data-wall",
+   "app_privacy": [
+    "User Content › Other User Content"
+   ],
+   "kept_for": "7 days, then deleted that night (03:50 UTC); sooner if you take it down, share another the same day or delete your account",
+   "note": "ADR-284 #4. Only by a tap, never by itself; nothing of the workout goes with it (WallWordsTests reads every sentence)."
+  },
+  {
+   "table": "wall.note_nod",
+   "module": "wall",
+   "class": "account",
+   "purpose": "That you nodded at a finish note, and when. Its owner sees how many people nodded, never who; for the week's three most nodded at every member does.",
+   "columns": [
+    "note_id",
+    "account_id",
+    "nodded_at"
+   ],
+   "basis": "contract (Art. 6(1)(b)): the wall is a part of the app you use, and a line stands only because you left it",
+   "gated_by": null,
+   "erased_by": [
+    "account_deletion",
+    "time"
+   ],
+   "exported": true,
+   "export_key": "noteNods",
+   "policy": "data-wall",
+   "app_privacy": [
+    "User Content › Other User Content"
+   ],
+   "kept_for": "as long as the finish note, 7 days at most, or until you delete your account",
+   "note": "ADR-284 #2, #5."
+  },
+  {
+   "table": "wall.hidden_note",
+   "module": "wall",
+   "class": "account",
+   "purpose": "That you chose not to see a finish note again, with whoever shared it, and when. A note hidden by several people is shown to nobody.",
+   "columns": [
+    "note_id",
+    "account_id",
+    "hidden_at"
+   ],
+   "basis": "contract (Art. 6(1)(b)): the wall is a part of the app you use, and a line stands only because you left it",
+   "gated_by": null,
+   "erased_by": [
+    "account_deletion",
+    "time"
+   ],
+   "exported": true,
+   "export_key": "hiddenNotes",
+   "policy": "data-wall",
+   "app_privacy": [
+    "User Content › Other User Content"
+   ],
+   "kept_for": "as long as the finish note, 7 days at most, or until you delete your account",
+   "note": "ADR-284 #6; nobody is told who hid a note."
+  },
+  {
+   "table": "wall.hidden_person",
+   "module": "wall",
+   "class": "account",
+   "purpose": "That you never want to see anything by the member who left a line or a note, and when. Neither of you is told who the other is.",
+   "columns": [
+    "account_id",
+    "hidden_account_id",
+    "hidden_at"
+   ],
+   "basis": "contract (Art. 6(1)(b)): the wall is a part of the app you use, and a line stands only because you left it",
+   "gated_by": null,
+   "erased_by": [
+    "account_deletion"
+   ],
+   "exported": true,
+   "export_key": "hiddenPeople",
+   "policy": "data-wall",
+   "app_privacy": [
+    "User Content › Other User Content"
+   ],
+   "kept_for": "until you or the person you hid delete the account",
+   "note": "ADR-284 #6. The export says when, not whom: who a line is by is told to nobody."
   }
  ],
  "phone": {

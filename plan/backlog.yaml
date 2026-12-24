@@ -9594,3 +9594,20 @@ tasks:
       - "Bulgular düzeldi, simülatörde ikinci turda bakıldı (#1260)"
     tests: ["npm run check", "simülatör"]
     refs: ["docs/magaza/1.0.3.md"]
+  - id: K-1562
+    title: "Salon: bitiş notları, haftanın üç satırı, kişiyi gizleme (sözcükler, sözleşme, sunucu)"
+    milestone: M12
+    module: backend
+    type: feature
+    size: M
+    status: done
+    depends_on: [K-1550]
+    why: "ADR-284: Levent üyeler arası akış ve sıralama istedi (24 Ara 2026)"
+    acceptance:
+      - "Salon herkesin satırını ve notunu yeniden eskiye verir, en çok 50; hiçbir cevap iki satırı bir kişiye bağlamaz (FloorApiTests, CI)"
+      - "Haftanın üç satırı en az 5 kişi ve 2 selamla; bitiş notu günde bir, 7 gün (FloorApiTests, CI)"
+      - "Kişiyi gizleyen onun hiçbir şeyini bir daha görmez; 3 kişide satır herkesten kalkar (FloorApiTests, CI)"
+      - "Her bitiş notu iki dilde okunur, antrenmandan bir şey söylemez (WallWordsTests)"
+      - "Hesapla silinir, dışa aktarımda; envanter ve politika söyler"
+    tests: ["./gradlew test", "python3 tools/test_veri_envanteri.py"]
+    refs: ["plan/kararlar/ADR-284-salon.md"]

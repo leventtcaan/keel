@@ -15,8 +15,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Every sentence the wall can hold is read here (ADR-282 #2, #3): all combinations of the patterns and the words, in both
- * languages. Nobody moderates the wall, so this is what makes a line safe to show.
+ * Every sentence the wall can hold is read here (ADR-282 #2, #3): all combinations of the patterns and the words, and every finish
+ * note (ADR-284 #4), in both languages. Nobody moderates the wall, so this is what makes a line safe to show.
  */
 class WallWordsTests {
 
@@ -29,6 +29,12 @@ class WallWordsTests {
                     + "calorie|diet|pain|hurt|skip|one more|don't stop|ugly|loser)\\b");
     private static final Pattern NOT_COMPANY_TR = Pattern.compile(
             "(?iu)yaparsın|başarırsın|hadi|devam et|pes etme|durma|bahane|güçlüsün|zayıf|şişman|yağ|kilo|kalori|diyet|acı|ağrı|atla|bir tane daha|çirkin");
+
+    /** What would tell whose workout a finish note is about (ADR-284 #4): a move, a day of the plan, sets, minutes, a load. */
+    private static final Pattern OF_THE_WORKOUT_EN = Pattern.compile(
+            "(?i)\\b(squats?|bench|deadlifts?|press(es)?|curls?|rows?|legs?|chest|back day|arms?|shoulders?|upper|lower|sets?|reps?|minutes?|hours?|pounds?|lbs?)\\b|\\d");
+    private static final Pattern OF_THE_WORKOUT_TR = Pattern.compile(
+            "(?iu)squat|bench|deadlift|press|curl|bacak|göğüs|sırt|kol günü|omuz|üst gövde|alt gövde|(?<!\\p{L})set|tekrar|dakika|saat|\\d");
 
     private final WallWords words = new WallWords();
 
@@ -53,6 +59,25 @@ class WallWordsTests {
     void noCombinationCheersCommandsOrSpeaksOfABody() {
         assertThat(everyLine(Locale.ENGLISH)).noneMatch(line -> NOT_COMPANY_EN.matcher(line).find());
         assertThat(everyLine(TR)).noneMatch(line -> NOT_COMPANY_TR.matcher(line).find());
+    }
+
+    @Test
+    void noFinishNoteSaysAnythingOfTheWorkout() {
+        assertThat(words.notes()).hasSizeGreaterThanOrEqualTo(20).allSatisfy(note -> {
+            assertThat(OF_THE_WORKOUT_EN.matcher(note.in(Locale.ENGLISH)).find()).as(note.id()).isFalse();
+            assertThat(OF_THE_WORKOUT_TR.matcher(note.in(TR)).find()).as(note.id()).isFalse();
+            assertThat(note.takesWord()).as(note.id()).isFalse();
+        });
+    }
+
+    @Test
+    void aNoteIsWrittenInTheReadersLanguageAndOnlyFromTheList() {
+        assertThat(words.writeNote("bar_stays", Locale.ENGLISH)).contains("Done for today. The bar stays.");
+        assertThat(words.writeNote("bar_stays", TR)).contains("Bugünlük bu kadar. Bar burada kalıyor.");
+        assertThat(words.writeNote("alone", TR)).as("a line's pattern is no note").isEmpty();
+        assertThat(words.allowsNote("bar_stays")).isTrue();
+        assertThat(words.allowsNote("alone")).isFalse();
+        assertThat(words.allows("bar_stays", null)).as("nor a note a line").isFalse();
     }
 
     @Test
@@ -105,6 +130,9 @@ class WallWordsTests {
             for (WallWords.Entry word : words.words()) {
                 lines.add(words.write(pattern.id(), word.id(), language).orElseThrow());
             }
+        }
+        for (WallWords.Entry note : words.notes()) {
+            lines.add(words.writeNote(note.id(), language).orElseThrow());
         }
         return lines;
     }

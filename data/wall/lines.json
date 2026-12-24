@@ -1,5 +1,5 @@
 {
-  "_about": "Every line that can stand on the wall (K-1550, ADR-282): a pattern, some with one {word}, and the words that fit it. Nobody types text: a line is two ids, and the server writes it in the reader's language. The rule for a new entry: company, never cheering (no 'you can do it', ADR-282 #3), nothing about bodies, food amounts, weight, pain or skipping rest. A word is singular and stands in the nominative in Turkish, so it fits every pattern. Ids are never reused or removed (a line may still use one); 'retired': true takes one out of the choices. WallWordsTests reads every combination.",
+  "_about": "Every line that can stand on the wall (K-1550, ADR-282): a pattern, some with one {word}, and the words that fit it; and every finish note one can share after a workout (K-1562, ADR-284), whole as it stands. Nobody types text: a line is two ids, and the server writes it in the reader's language. The rule for a new entry: company, never cheering (no 'you can do it', ADR-282 #3), nothing about bodies, food amounts, weight, pain or skipping rest; in a note nothing of the workout either (no exercise, day, sets, minutes: they tell a person apart). A word is singular and stands in the nominative in Turkish, so it fits every pattern. Ids are never reused or removed (a line may still use one); 'retired': true takes one out of the choices. WallWordsTests reads every combination.",
   "patterns": [
     { "id": "score", "en": "Me: 0. {Word}: 1.", "tr": "Ben: 0. {Word}: 1." },
     { "id": "opponent", "en": "Today's opponent: {word}.", "tr": "Bugünkü rakip: {word}." },
@@ -43,5 +43,31 @@
     { "id": "bottle", "en": "my water bottle", "tr": "suluğum" },
     { "id": "locker_key", "en": "my locker key", "tr": "dolap anahtarım" },
     { "id": "left_sock", "en": "my left sock", "tr": "sol çorabım" }
+  ],
+  "notes": [
+    { "id": "bar_stays", "en": "Done for today. The bar stays.", "tr": "Bugünlük bu kadar. Bar burada kalıyor." },
+    { "id": "nobody_asked", "en": "Nobody asked, but I'm done.", "tr": "Kimse sormadı ama bitirdim." },
+    { "id": "went_anyway", "en": "Didn't want to come. Came. Going home.", "tr": "Gelmek istemedim. Geldim. Gidiyorum." },
+    { "id": "looked_in", "en": "Only came in to look around. Stayed.", "tr": "Bir bakıp çıkacaktım. Kaldım." },
+    { "id": "bag", "en": "My bag is ready to go. I'm not.", "tr": "Çantam gitmeye hazır. Ben değilim." },
+    { "id": "shoe", "en": "Sat down to tie my shoe. Still sitting.", "tr": "Ayakkabımı bağlamaya oturdum. Hâlâ oturuyorum." },
+    { "id": "in_place", "en": "Everything is back in its place. Except me.", "tr": "Her şey yerli yerinde. Bir ben değilim." },
+    { "id": "water", "en": "The water ran out first. Then I did.", "tr": "Önce su bitti. Sonra ben." },
+    { "id": "door", "en": "Pushed the door. It said pull.", "tr": "Kapıyı ittim. Çekiniz yazıyordu." },
+    { "id": "keys", "en": "Looked for my keys. They were in my hand.", "tr": "Anahtarımı aradım. Elimdeymiş." },
+    { "id": "shirt", "en": "My shirt was inside out. Nobody said a word.", "tr": "Tişörtümü ters giymişim. Kimse de söylemedi." },
+    { "id": "towel", "en": "Forgot my towel. It lives there now.", "tr": "Havlumu unuttum. Artık orada yaşıyor." },
+    { "id": "elevator", "en": "Taking the elevator. No questions.", "tr": "Asansöre biniyorum. Soru almıyorum." },
+    { "id": "nap", "en": "The plan from here is a nap.", "tr": "Bundan sonraki plan: şekerleme." },
+    { "id": "shower", "en": "The shower has been informed.", "tr": "Duşa haber verildi." },
+    { "id": "cat", "en": "Told the cat about it. No interest.", "tr": "Kediye anlattım. İlgilenmedi." },
+    { "id": "daylight", "en": "It was light when I went in. It isn't now.", "tr": "Girerken hava aydınlıktı. Çıkarken değildi." },
+    { "id": "list", "en": "Crossed it off the list. It was the whole list.", "tr": "Listeden sildim. Listede bir bu vardı." },
+    { "id": "message", "en": "Now I can answer that message.", "tr": "Artık o mesaja cevap verebilirim." },
+    { "id": "place_warm", "en": "The spot is free. I kept it warm.", "tr": "Yer boşaldı. Sıcak bıraktım." },
+    { "id": "as_you_were", "en": "That's it from me. As you were.", "tr": "Benden bu kadar. Size kolay gelsin." },
+    { "id": "next_time", "en": "Same place next time. I know the way.", "tr": "Bir dahaki sefere yine burası. Yolu biliyorum." },
+    { "id": "lights", "en": "Somebody else can get the lights.", "tr": "Işıkları başkası kapatsın." },
+    { "id": "headphones", "en": "My headphones died halfway. I heard everything.", "tr": "Kulaklığımın şarjı bitti. Her şeyi duydum." }
   ]
 }
