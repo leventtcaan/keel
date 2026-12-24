@@ -49,7 +49,7 @@ function world({ view, failed = false, on = true, own = null }: { view: View | n
     read: jest.fn(async () => !state.failed),
     freshen: jest.fn(async () => undefined),
     nod: jest.fn(),
-    share: jest.fn(async (_note: string) => true),
+    share: jest.fn(async (note: string): Promise<string | null> => note),
     takeDown: jest.fn(async (_item: Item) => true),
     forget: jest.fn(),
   };
@@ -286,13 +286,25 @@ describe('the finish note', () => {
 
   test('a share that failed says so and can be tried again with the same sentence', async () => {
     const { floor } = world({ view: floorOf() });
-    floor.share.mockResolvedValueOnce(false);
+    floor.share.mockResolvedValueOnce(null);
     await show(<FinishNote />);
     const words = screen.getByTestId('finish-note-words').props.children;
     await fireEvent.press(button(t('floor.finish.share')));
     expect(await screen.findByText(t('floor.finish.failed'))).toBeTruthy();
     expect(screen.getByTestId('finish-note-words').props.children).toBe(words);
     expect(button(t('floor.finish.share'))).toBeEnabled();
+  });
+
+  test('when another phone\'s note is the one that stands, that one is shown as up', async () => {
+    const { floor } = world({ view: floorOf() });
+    await show(<FinishNote />);
+    const dealt = String(screen.getByTestId('finish-note-words').props.children);
+    const other = NOTES.find((note) => note.text !== dealt)!;
+    floor.share.mockResolvedValueOnce(other.id);
+    await fireEvent.press(button(t('floor.finish.share')));
+    expect(await screen.findByText(t('floor.finish.up'))).toBeTruthy();
+    expect(screen.getByTestId('finish-note-words')).toHaveTextContent(other.text);
+    expect(said).toHaveBeenCalledWith(other.text);
   });
 
   test('without the sentences, or turned off, it is not there', async () => {

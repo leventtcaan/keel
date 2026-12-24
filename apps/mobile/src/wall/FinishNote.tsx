@@ -44,10 +44,15 @@ export function FinishNote() {
   const share = async () => {
     setChosen(note.id);
     setState('busy');
-    if ((await theFloor()?.share(note.id)) === true) {
-      haptics.setDone();
-      setState('up');
-    } else setState('failed');
+    const stands = (await theFloor()?.share(note.id)) ?? null;
+    if (stands === null) return setState('failed');
+    // Another of theirs, shared from another phone at the same moment, may be the one that is up: then it is the one shown.
+    if (stands !== note.id) {
+      setChosen(stands);
+      announce(notes.find((one) => one.id === stands)?.text ?? '');
+    }
+    haptics.setDone();
+    setState('up');
   };
 
   // Built outside the JSX (the raw-text guard reads what is inside it).
