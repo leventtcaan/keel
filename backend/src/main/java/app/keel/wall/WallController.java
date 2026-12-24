@@ -89,11 +89,11 @@ class WallController {
         if (line.id() == null || line.pattern() == null || !words.allows(line.pattern(), line.word())) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED);
         }
-        Optional<WallStore.Owner> owner = store.ownerOf(line.id());
-        if (owner.isPresent() && (owner.get().note() || !owner.get().account().equals(account.value()))) {
+        List<WallStore.Owner> owners = store.claim(line.id());
+        if (owners.stream().anyMatch(owner -> owner.note() || !owner.account().equals(account.value()))) {
             throw new ApiException(ErrorCode.CONFLICT);
         }
-        if (owner.isEmpty()) {
+        if (owners.isEmpty()) {
             store.leave(account, line.id(), line.pattern(), line.word(), clock.instant());
         }
         return own(account, WallWords.language(request)).orElseThrow(() -> new ApiException(ErrorCode.INTERNAL));
@@ -104,6 +104,13 @@ class WallController {
     @Transactional
     void takeDown(AccountId account) {
         store.takeDown(account);
+    }
+
+    @DeleteMapping("/v1/wall/lines/{lineId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    void takeThatDown(AccountId account, @PathVariable UUID lineId) {
+        store.takeDown(account, lineId);
     }
 
     @PostMapping("/v1/wall/line/nods-seen")

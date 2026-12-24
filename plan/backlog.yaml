@@ -9688,3 +9688,18 @@ tasks:
       - "Kararın sorusuna verilen hiçbir cevap puan penceresi açmaz (call-help.test.tsx, review-prompt.test.ts)"
     tests: ["npm run check"]
     refs: ["plan/kararlar/ADR-095-puan-isteme.md"]
+  - id: K-1565
+    title: "Salon sunucusu: bir kimlik tek şey, kendi satırı kimliğiyle silinir, aynı anda iki not"
+    milestone: M12
+    module: backend
+    type: fix
+    size: S
+    status: done
+    depends_on: [K-1562]
+    why: "Codex ve güvenlik incelemesi (24 Ara 2026): aynı kimliği satır ve nota veren kişi gizlenemiyordu"
+    acceptance:
+      - "Aynı anda gönderilen aynı kimlik tek şeye verilir; ikilenmiş kimliğin sahibi de gizlenir (FloorApiTests, CI)"
+      - "Kendi satırı ve notları 50 sınırından bağımsız gelir; kimlikle silme sonradan bırakılanı silmez (FloorApiTests, CI)"
+      - "Aynı anda iki nottan yerini alamayan CONFLICT alır (FloorApiTests, CI)"
+    tests: ["./gradlew test"]
+    refs: ["plan/kararlar/ADR-284-salon.md"]

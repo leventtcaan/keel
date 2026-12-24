@@ -16,6 +16,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CyclicBarrier;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,6 +32,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
 /** The floor (K-1562, ADR-284): everyone's lines and finish notes, the week's three, and hiding a person nobody names. */
@@ -49,6 +54,12 @@ class FloorApiTests {
 
     @Autowired
     WallCleanup cleanup;
+
+    @Autowired
+    WallStore store;
+
+    @Autowired
+    TransactionTemplate transactions;
 
     private final AccountId ada = TestSessions.newAccount();
     private final AccountId bora = TestSessions.newAccount();
@@ -87,7 +98,8 @@ class FloorApiTests {
 
         Map<String, Object> floor = floor(reader, "en");
 
-        assertThat(floor.keySet()).containsExactlyInAnyOrder("week", "items", "whole", "notes");
+        assertThat(floor.keySet()).containsExactlyInAnyOrder("week", "items", "whole", "own", "notes");
+        assertThat(own(floor)).as("own is the reader's, never another's").isEmpty();
         assertThat(items(floor)).hasSize(2).allSatisfy(item -> assertThat(item.keySet()).containsExactlyInAnyOrder("id", "text", "daysAgo", "nodded"));
         assertThat(ids(floor)).containsExactlyInAnyOrder(line.toString(), note.toString());
         for (AccountId anyone : List.of(ada, bora, reader)) {
@@ -105,6 +117,25 @@ class FloorApiTests {
         assertThat(items(floor(ada, "en"))).extracting(item -> item.get("mine"), item -> item.get("nods"))
                 .containsExactlyInAnyOrder(tuple("LINE", 0), tuple("NOTE", 1));
         assertThat(items(floor(bora, "en"))).allSatisfy(item -> assertThat(item).doesNotContainKeys("mine", "nods"));
+    }
+
+    @Test
+    void whatIsOnesOwnIsAlwaysGivenToTakeDownHoweverMuchCameAfter() throws Exception {
+        UUID line = leave(ada, "alone", null);
+        at(line, 6);
+        UUID note = share(ada, "bar_stays");
+        at(note, 5);
+        act(bora, "/v1/wall/lines/" + note + "/nod");
+        for (int person = 0; person < 50; person++) {
+            leave(TestSessions.newAccount(), "same_song", null);
+        }
+
+        Map<String, Object> floor = floor(ada, "en");
+
+        assertThat(ids(floor)).doesNotContain(line.toString(), note.toString());
+        assertThat(own(floor)).extracting(item -> item.get("id"), item -> item.get("mine"), item -> item.get("nods")).containsExactly(
+                tuple(note.toString(), "NOTE", 1), tuple(line.toString(), "LINE", 0));
+        assertThat(own(floor(bora, "en"))).isEmpty();
     }
 
     // --- The feed ---
@@ -280,6 +311,38 @@ class FloorApiTests {
         assertThat(jdbc.sql("select count(*) from wall.hidden_person").query(Integer.class).single()).isZero();
     }
 
+    @Test
+    void anIdSentAtOnceForALineAndANoteIsGivenToOneAndItsOwnerCanBeHidden() throws Exception {
+        for (int round = 0; round < 20; round++) {
+            AccountId person = TestSessions.newAccount();
+            UUID id = UUID.randomUUID();
+
+            List<Integer> answers = together(() -> sendLine(person, id, "alone", null), () -> sendNote(person, id, "bar_stays"));
+
+            assertThat(answers).containsExactlyInAnyOrder(200, 409);
+            assertThat(jdbc.sql("select (select count(*) from wall.line where id = :id) + (select count(*) from wall.note where id = :id)")
+                    .param("id", id).query(Integer.class).single()).isEqualTo(1);
+            act(reader, "/v1/wall/lines/" + id + "/hide-person");
+        }
+        assertThat(items(floor(reader, "en"))).isEmpty();
+    }
+
+    @Test
+    void aPersonWhoseIdWasGivenTwiceCanStillBeHidden() throws Exception {
+        UUID id = leave(ada, "alone", null);
+        OffsetDateTime now = utc(Instant.now());
+        for (AccountId owner : List.of(ada, bora)) {
+            jdbc.sql("delete from wall.note").update();
+            jdbc.sql("insert into wall.note (id, account_id, note, shared_on, shared_at) values (:id, :account, 'towel', :day, :now)").param("id", id)
+                    .param("account", owner.value()).param("day", now.toLocalDate()).param("now", now).update();
+            AccountId hiding = TestSessions.newAccount();
+
+            act(hiding, "/v1/wall/lines/" + id + "/hide-person");
+
+            assertThat(items(floor(hiding, "en"))).isEmpty();
+        }
+    }
+
     // --- Finish notes ---
 
     @Test
@@ -351,6 +414,52 @@ class FloorApiTests {
     }
 
     @Test
+    void ofTwoNotesSharedAtOnceTheOneThatDoesNotStandIsToldSo() throws Exception {
+        for (int round = 0; round < 20; round++) {
+            AccountId person = TestSessions.newAccount();
+            UUID one = UUID.randomUUID();
+            UUID other = UUID.randomUUID();
+
+            List<Integer> answers = together(() -> sendNote(person, one, "bar_stays"), () -> sendNote(person, other, "towel"));
+
+            // One after the other, the second takes the first's place and both are 200; never is a note answered that was not put up.
+            List<UUID> standing = jdbc.sql("select id from wall.note where account_id = :account").param("account", person.value()).query(UUID.class).list();
+            assertThat(standing).hasSize(1);
+            assertThat(answers.get(standing.getFirst().equals(one) ? 0 : 1)).isEqualTo(200);
+            assertThat(answers).allMatch(status -> status == 200 || status == 409);
+        }
+    }
+
+    @Test
+    void aNoteThatLostToAnotherOfTheSameMomentIsAConflict() {
+        UUID standing = UUID.randomUUID();
+        // The other phone's note is written but not yet committed while this one is sent: it waits, and then it is not the one.
+        int answer = transactions.execute(status -> {
+            store.share(ada, standing, "bar_stays", Instant.now());
+            var sending = CompletableFuture.supplyAsync(() -> sendNote(ada, UUID.randomUUID(), "towel").getResponse().getStatus());
+            waitsForALock();
+            return sending;
+        }).join();
+
+        assertThat(answer).isEqualTo(409);
+        assertThat(jdbc.sql("select id from wall.note where account_id = :account").param("account", ada.value()).query(UUID.class).list())
+                .containsExactly(standing);
+    }
+
+    @Test
+    void takingALineDownByItsIdLeavesTheOneLeftSince() throws Exception {
+        UUID old = leave(ada, "alone", null);
+        UUID since = leave(ada, "same_song", null);
+
+        assertThat(delete(ada, "/v1/wall/lines/" + old)).hasStatus(204);
+        assertThat(delete(bora, "/v1/wall/lines/" + since)).hasStatus(204);
+        assertThat(ids(floor(reader, "en"))).containsExactly(since.toString());
+
+        assertThat(delete(ada, "/v1/wall/lines/" + since)).hasStatus(204);
+        assertThat(items(floor(reader, "en"))).isEmpty();
+    }
+
+    @Test
     void aNoteIsTakenDownByItsOwnerOnly() throws Exception {
         UUID note = share(ada, "bar_stays");
         act(bora, "/v1/wall/lines/" + note + "/nod");
@@ -366,6 +475,38 @@ class FloorApiTests {
     @Test
     void theFloorNeedsASession() {
         assertThat(mvc.get().uri("/v1/wall/floor").exchange()).hasStatus(401);
+    }
+
+    /** Both sent at the same moment; their statuses in the order given. */
+    @SafeVarargs
+    private static List<Integer> together(Supplier<MvcTestResult>... requests) {
+        CyclicBarrier start = new CyclicBarrier(requests.length);
+        return Stream.of(requests).map(request -> CompletableFuture.supplyAsync(() -> {
+            try {
+                start.await();
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+            return request.get().getResponse().getStatus();
+        }, task -> new Thread(task).start())).toList().stream().map(CompletableFuture::join).toList();
+    }
+
+    private void waitsForALock() {
+        Instant until = Instant.now().plusSeconds(10);
+        while (jdbc.sql("select count(*) from pg_stat_activity where wait_event_type = 'Lock' and query like '%wall.note%'").query(Integer.class).single() == 0) {
+            // Inside a transaction the activity is read once and kept, until it is let go of.
+            jdbc.sql("select 1 from (select pg_stat_clear_snapshot()) cleared").query(Integer.class).single();
+            assertThat(Instant.now()).as("the other request waits for this one").isBefore(until);
+            Thread.onSpinWait();
+        }
+    }
+
+    private MvcTestResult delete(AccountId account, String uri) {
+        return mvc.delete().uri(uri).header("Authorization", bearer(account)).exchange();
+    }
+
+    private static List<Map<String, Object>> own(Map<String, Object> floor) {
+        return (List<Map<String, Object>>) floor.get("own");
     }
 
     private UUID leave(AccountId account, String pattern, String word) {

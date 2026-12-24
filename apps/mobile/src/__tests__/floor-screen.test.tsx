@@ -33,7 +33,7 @@ const NOTES = [
   { id: 'door', text: 'Pushed the door. It said pull.' },
 ];
 const item = (id: string, more: Partial<Item> = {}): Item => ({ id, text: `Line ${id}.`, daysAgo: 1, nodded: false, ...more });
-const floorOf = (more: Partial<View> = {}): View => ({ week: [], items: [], whole: true, notes: NOTES, ...more });
+const floorOf = (more: Partial<View> = {}): View => ({ week: [], items: [], whole: true, own: [], notes: NOTES, ...more });
 
 function world({ view, failed = false, on = true, own = null }: { view: View | null; failed?: boolean; on?: boolean; own?: OwnLine | null }) {
   const listeners = new Set<() => void>();
