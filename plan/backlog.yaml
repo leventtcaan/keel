@@ -9291,6 +9291,22 @@ tasks:
       - "Motor davranışı değişmez; Consistency javadoc'u seri dondurmaya dayanmaz"
     tests: ["npm run check"]
     refs: ["plan/kararlar/ADR-078-ilerleme.md", "docs/anayasa.md"]
+  - id: K-1542
+    title: "Puan isteği: kişi haftalık karara 'Helped' deyince de (Apple'ın penceresi, aynı korumalar); 'not yet' kararda asla"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: done
+    depends_on: []
+    why: "Pazarlama denetimi madde 15: puan yalnız rekorlu antrenmanda isteniyor, yalnız yemek/tartı kaydeden hiç görmüyor (ADR-095 Ek 1, KABUL 24 Ara 2026)"
+    acceptance:
+      - "'Helped' cevabından review_prompt_delay_ms sonra maybeAsk({ helpedCall: true }); dokunuşun kendisinde değil (jest)"
+      - "'Not sure', 'Didn't help', bekleyen karar ve gecikmeden önce ekrandan çıkış: istek yok (jest)"
+      - "İlk hafta, 14 gün aralık (iki an ortak), paywall günü korumaları aynen; antrenman sayısı yalnız bitişte (jest)"
+      - "Eşikler data/parameters/review.json'da; yeni eşik yok"
+    tests: ["npm run check"]
+    refs: ["plan/kararlar/ADR-095-puan-isteme.md", "plan/kararlar/ADR-230-ilk-dokunus-olcum.md"]
   - id: K-1543
     title: "Ayarlar › Abonelik: 'Redeem code' satırı Apple'ın teklif kodu sayfasını açar"
     milestone: M12
