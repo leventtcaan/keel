@@ -10,7 +10,7 @@ import { tokens } from '@/theme/tokens';
 
 import { theFloor, useFloor, useWallOn } from './current';
 import type { FloorView } from './floor';
-import { PaperNote } from './PaperNote';
+import { PaperNote, Words } from './PaperNote';
 
 /** The newest thing somebody else left, or the week's first where everything else is one's own. */
 const othersIn = (floor: FloorView) => [...floor.items, ...floor.week].find((item) => item.mine === undefined);
@@ -34,7 +34,7 @@ export function FloorCard() {
   const empty = floor !== null && floor.items.length + floor.week.length === 0;
   const words = line?.text ?? t(floor === null ? 'floor.card.waiting' : empty ? 'floor.card.empty' : 'floor.card.onlyMine');
   // The hand is a person's words only; what the app says stays in the app's own face.
-  const body = <Text style={[line === undefined ? styles.said : styles.line, { color: line === undefined ? color.muted : color.text }]}>{words}</Text>;
+  const body = line === undefined ? <Text style={[styles.said, { color: color.muted }]}>{words}</Text> : <Words size="groupTitle">{words}</Words>;
   return (
     <Pressable
       testID="floor-card"
@@ -58,7 +58,6 @@ const styles = StyleSheet.create({
   title: { fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.semibold },
   // Room for two rows of the hand at any time: the longest line takes both, and nothing under the card moves when it comes.
   body: { minHeight: tokens.type.groupTitle * tokens.textScale.lineRatio * 2, justifyContent: 'center' },
-  line: { ...tokens.face.hand, fontSize: tokens.type.groupTitle },
   said: { fontSize: tokens.type.body },
   dim: { opacity: tokens.opacity.dim },
 });

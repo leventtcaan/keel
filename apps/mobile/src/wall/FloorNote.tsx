@@ -10,7 +10,7 @@ import { haptics } from '@/train/haptics';
 
 import { theFloor } from './current';
 import type { FloorItem } from './floor';
-import { type Lean, PaperNote, useDip } from './PaperNote';
+import { type Lean, PaperNote, useDip, Words } from './PaperNote';
 
 /**
  * One line or finish note on the floor (ADR-284): the sentence in the hand, how many days ago, a nod, and the dots to what can be
@@ -41,7 +41,7 @@ export function FloorNote({ item, lean, ofTheWeek = false, onMore }: { item: Flo
   );
   return (
     <PaperNote testID={ofTheWeek ? 'floor-week-note' : 'floor-note'} lean={lean} dip={dip}>
-      <Text style={[ofTheWeek ? styles.large : styles.line, { color: color.text }]}>{item.text}</Text>
+      <Words size={ofTheWeek ? 'decisionTitle' : 'heading'}>{item.text}</Words>
       <View style={styles.foot}>
         <Text style={[styles.facts, { color: color.muted }]}>{facts}</Text>
         <Pressable accessibilityRole="button" accessibilityLabel={t('floor.moreLabel', { line: item.text })} onPress={() => onMore(item)} style={styles.more}>
@@ -54,8 +54,6 @@ export function FloorNote({ item, lean, ofTheWeek = false, onMore }: { item: Flo
 }
 
 const styles = StyleSheet.create({
-  line: { ...tokens.face.hand, fontSize: tokens.type.heading },
-  large: { ...tokens.face.hand, fontSize: tokens.type.decisionTitle },
   foot: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
   facts: { flex: 1, fontSize: tokens.type.bodySmall },
   more: { width: tokens.size.touch, height: tokens.size.touch, alignItems: 'center', justifyContent: 'center' },

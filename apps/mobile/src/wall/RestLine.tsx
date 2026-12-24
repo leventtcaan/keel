@@ -11,7 +11,7 @@ import { tokens } from '@/theme/tokens';
 import { haptics } from '@/train/haptics';
 
 import { theWall, useOwnLine, useWallCard } from './current';
-import { PaperNote, useDip } from './PaperNote';
+import { PaperNote, useDip, Words } from './PaperNote';
 import { type OthersLine, WallSheet } from './WallSheet';
 
 /**
@@ -56,7 +56,7 @@ export function RestLine({ since }: { since: number }) {
     const said = card.kind === 'nods' ? tp('wall.nods', card.count) : t('wall.left');
     body = (
       <>
-        <Text style={[styles.line, { color: color.text }]}>{card.text}</Text>
+        <Words>{card.text}</Words>
         <ProblemText style={[styles.small, { color: color.muted }]}>{said}</ProblemText>
       </>
     );
@@ -74,7 +74,7 @@ export function RestLine({ since }: { since: number }) {
     );
     body = (
       <>
-        <Text style={[styles.line, { color: color.text }]}>{card.text}</Text>
+        <Words>{card.text}</Words>
         <View style={styles.foot}>
           <View style={styles.grow}>{said}</View>
           {more}
@@ -94,7 +94,6 @@ export function RestLine({ since }: { since: number }) {
 }
 
 const styles = StyleSheet.create({
-  line: { ...tokens.face.hand, fontSize: tokens.type.heading },
   invite: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
   small: { fontSize: tokens.type.bodySmall },
   foot: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },

@@ -90,12 +90,8 @@ function RestSound({ sound }: { sound: NonNullable<Props['sound']> }) {
       <Text style={[styles.offerTitle, { color: color.text }]}>{t('workout.rest.offerTitle')}</Text>
       <Text style={[styles.offerBody, { color: color.muted }]}>{t('workout.rest.offerBody')}</Text>
       <View style={styles.pair}>
-        <View style={styles.grow}>
-          <Button label={t('workout.rest.offerYes')} variant="secondary" size="sm" onSurface onPress={() => sound.onToggle(true)} />
-        </View>
-        <View style={styles.grow}>
-          <Button label={t('workout.rest.offerNo')} variant="secondary" size="sm" onSurface onPress={sound.onDecline} />
-        </View>
+        <Button label={t('workout.rest.offerYes')} variant="secondary" size="sm" onSurface onPress={() => sound.onToggle(true)} />
+        <Button label={t('workout.rest.offerNo')} variant="secondary" size="sm" onSurface onPress={sound.onDecline} />
       </View>
     </View>
   );

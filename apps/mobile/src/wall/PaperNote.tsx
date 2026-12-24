@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from 'react';
 import { Animated, StyleSheet } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { useReduceMotion } from '@/theme/useReduceMotion';
@@ -35,6 +36,17 @@ export function PaperNote({ lean = 'left', dip, testID, children }: { lean?: Lea
   );
 }
 
+/** A person's words, in the hand (ADR-284). No last word is left alone on a second row: the joke is often in it. */
+export function Words({ size = 'heading', testID, children }: { size?: 'groupTitle' | 'heading' | 'decisionTitle'; testID?: string; children: string }) {
+  const { color } = useTheme();
+  return (
+    <Text testID={testID} lineBreakStrategyIOS="push-out" style={[styles.words, { fontSize: tokens.type[size], color: color.text }]}>
+      {children}
+    </Text>
+  );
+}
+
 const styles = StyleSheet.create({
+  words: { ...tokens.face.hand },
   card: { alignSelf: 'stretch', borderWidth: tokens.border.hairline, gap: tokens.space.sm, padding: tokens.space.md, borderRadius: tokens.radius.card },
 });

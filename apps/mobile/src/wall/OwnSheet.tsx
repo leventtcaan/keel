@@ -12,6 +12,7 @@ import { haptics } from '@/train/haptics';
 
 import { theFloor, useWallChoices } from './current';
 import type { FloorItem } from './floor';
+import { PaperNote, Words } from './PaperNote';
 import { Chooser } from './WallSheet';
 
 /**
@@ -39,13 +40,16 @@ export function OwnSheet({ item, onClose }: { item: FloorItem; onClose: () => vo
     );
   }
   // Built outside the JSX (the raw-text guard reads what is inside it).
-  const nods = item.nods === undefined ? null : <Text style={[styles.small, { color: color.muted }]}>{tp('wall.nodCount', item.nods)}</Text>;
+  // None yet says nothing: a zero beside one's own words reads as a score.
+  const nods = item.nods === undefined || item.nods === 0 ? null : <Text style={[styles.small, { color: color.muted }]}>{tp('wall.nodCount', item.nods)}</Text>;
   const week = item.mine !== 'NOTE' ? null : <Text style={[styles.small, { color: color.muted }]}>{t('floor.own.week')}</Text>;
   const change = item.mine !== 'LINE' || choices === null ? null : <Button label={t('floor.own.change')} variant="text" size="sm" onPress={() => setChanging(true)} />;
   const failed = state !== 'failed' ? null : <ProblemText style={[styles.small, { color: color.text }]}>{t('wall.sheet.failed')}</ProblemText>;
   return (
     <BottomSheet onClose={onClose} testID="floor-own-sheet">
-      <Text style={[styles.line, { color: color.text }]}>{item.text}</Text>
+      <PaperNote>
+        <Words>{item.text}</Words>
+      </PaperNote>
       {nods}
       {week}
       <Button label={t('floor.own.takeDown')} variant="secondary" busy={state === 'busy'} disabled={state === 'busy'} onPress={() => void takeDown()} />
@@ -56,6 +60,5 @@ export function OwnSheet({ item, onClose }: { item: FloorItem; onClose: () => vo
 }
 
 const styles = StyleSheet.create({
-  line: { ...tokens.face.hand, fontSize: tokens.type.decisionTitle },
   small: { fontSize: tokens.type.bodySmall },
 });

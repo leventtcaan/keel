@@ -69,7 +69,7 @@
       "failed": "Couldn't reach the wall. Try again in a moment.",
       "takeDown": "Take my line down",
       "hide": "Don't show me this person",
-      "hideBody": "You won't see anything they leave again, and they aren't told. If three different people do this, this line comes down for everyone. There's no undo.",
+      "hideBody": "You won't see anything by this person again, and they aren't told. If three different people do this, this line comes down for everyone. There's no undo.",
       "hidden": "Done. You won't see anything from them again.",
       "gone": "That line was already gone, so nobody was hidden."
     },
@@ -98,7 +98,8 @@
     "failed": "The floor didn't load. Check your connection and try again.",
     "stale": "Couldn't refresh. What you see may be a little old.",
     "retry": "Try again",
-    "off": "Lines from other members are off. The switch is in Settings, under Training, then Rest.",
+    "off": "Lines from other members are off.",
+    "toSettings": "Turn them on in Settings",
     "card": {
       "label": "The floor. {line}",
       "waiting": "What other members left",
@@ -112,7 +113,8 @@
     },
     "finish": {
       "title": "One for the floor?",
-      "note": "Other members see this sentence and how many days ago. Nothing about your workout. One a day: a new one takes today's place.",
+      "titleUp": "Your note",
+      "note": "Other members see only the sentence and its day. One a day: a new one replaces today's.",
       "share": "Share on the floor",
       "up": "It's on the floor for a week.",
       "open": "See the floor",

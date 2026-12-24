@@ -11,8 +11,9 @@ import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { haptics } from '@/train/haptics';
 
-import { theWall, useOwnLine } from './current';
-import { type Chosen, another, sentence, withPattern } from './sentence';
+import { theWall, useFloor, useOwnLine } from './current';
+import { PaperNote, Words } from './PaperNote';
+import { type Chosen, another, notUpYet, sentence, withPattern } from './sentence';
 import type { WallChoices } from './wall';
 
 const nothing = () => () => undefined;
@@ -25,16 +26,16 @@ const CHOICES_SHARE = 0.4;
 
 /**
  * The wall's sheet: about someone else's line (`line`, opened from its three dots), or one's own. From the first there is a quiet way
- * to the second, in the same sheet (K-1556).
+ * to the second, in the same sheet (K-1556); not on the floor (`aboutOnly`), which has its own way to it.
  */
-export function WallSheet({ line, onClose }: { line: OthersLine | null; onClose: () => void }) {
+export function WallSheet({ line, aboutOnly = false, onClose }: { line: OthersLine | null; aboutOnly?: boolean; onClose: () => void }) {
   const wall = theWall();
   const choices = useSyncExternalStore(wall?.subscribe ?? nothing, () => wall?.choices() ?? null);
   const [about, setAbout] = useState(line);
   if (wall === null) return null;
   // Hiding someone never waits for the sentences one's own line can be: only the chooser needs them.
   let body;
-  if (about !== null) body = <AboutLine line={about} onOwn={choices === null ? null : () => setAbout(null)} onClose={onClose} />;
+  if (about !== null) body = <AboutLine line={about} onOwn={choices === null || aboutOnly ? null : () => setAbout(null)} onClose={onClose} />;
   else if (choices !== null) body = <Chooser choices={choices} onClose={onClose} />;
   else return null;
   return (
@@ -65,7 +66,9 @@ function AboutLine({ line, onOwn, onClose }: { line: OthersLine; onOwn: (() => v
   const toOwn = onOwn === null ? null : <Button label={own === null ? t('wall.leave') : t('wall.sheet.titleOwn')} variant="text" size="sm" onPress={onOwn} />;
   return (
     <>
-      <Text style={[styles.line, { color: color.text }]}>{line.text}</Text>
+      <PaperNote>
+        <Words>{line.text}</Words>
+      </PaperNote>
       <Text style={[styles.small, { color: color.muted }]}>{t('wall.sheet.hideBody')}</Text>
       <Button label={t('wall.sheet.hide')} variant="secondary" busy={state === 'busy'} disabled={state === 'busy' || state === 'gone'} onPress={() => void hide()} />
       {said}
@@ -82,9 +85,11 @@ export function Chooser({ choices, onClose }: { choices: WallChoices; onClose: (
   const { color } = useTheme();
   const { height } = useWindowDimensions();
   const own = useOwnLine();
+  // Dealt from what nobody has up, as far as this phone has read the floor; any sentence can still be chosen.
+  const free = { ...choices, patterns: notUpYet(choices.patterns, useFloor()) };
   // A sentence the server no longer offers cannot be shown as chosen: another is dealt.
   const offered = own !== null && choices.patterns.some((p) => p.id === own.pattern);
-  const [chosen, setChosen] = useState<Chosen | null>(() => (offered ? { pattern: own.pattern, word: own.word } : another(choices, null)));
+  const [chosen, setChosen] = useState<Chosen | null>(() => (offered ? { pattern: own.pattern, word: own.word } : another(free, null)));
   const [choosing, setChoosing] = useState(false);
   const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
   const pattern = choices.patterns.find((p) => p.id === chosen?.pattern);
@@ -99,7 +104,7 @@ export function Chooser({ choices, onClose }: { choices: WallChoices; onClose: (
   };
   /** Another, dealt and read aloud: the button is under the finger, the sentence is not. */
   const deal = () => {
-    const next = another(choices, chosen) ?? chosen;
+    const next = another(free, chosen) ?? chosen;
     const dealt = choices.patterns.find((p) => p.id === next.pattern);
     change(next);
     if (dealt !== undefined) announce(sentence(dealt, choices.words.find((w) => w.id === next.word)));
@@ -154,12 +159,14 @@ export function Chooser({ choices, onClose }: { choices: WallChoices; onClose: (
   );
   return (
     <>
-      <Text style={[styles.title, { color: color.text }]}>{own === null ? t('wall.sheet.title') : t('wall.sheet.titleOwn')}</Text>
-      <View style={[styles.note, { backgroundColor: color.raise, borderColor: color.line }]}>
-        <Text testID="wall-preview" style={[styles.line, { color: color.text }]}>
-          {sentence(pattern, word)}
-        </Text>
-      </View>
+      <Text accessibilityRole="header" style={[styles.title, { color: color.text }]}>{own === null ? t('wall.sheet.title') : t('wall.sheet.titleOwn')}</Text>
+      <PaperNote>
+        <View style={styles.words}>
+          <Words testID="wall-preview" size="decisionTitle">
+            {sentence(pattern, word)}
+          </Words>
+        </View>
+      </PaperNote>
       <View style={styles.pair}>
         <View style={styles.grow}>
           <Button label={t('wall.sheet.another')} variant="secondary" onPress={deal} />
@@ -175,10 +182,9 @@ export function Chooser({ choices, onClose }: { choices: WallChoices; onClose: (
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: tokens.type.heading, fontWeight: tokens.weight.bold },
+  title: { ...tokens.face.display, fontSize: tokens.type.heading },
   // Two rows of the hand at any time: another line never moves the buttons under the thumb.
-  note: { borderWidth: tokens.border.hairline, minHeight: tokens.size.primaryButton * 2, justifyContent: 'center', padding: tokens.space.md, borderRadius: tokens.radius.card },
-  line: { ...tokens.face.hand, fontSize: tokens.type.decisionTitle },
+  words: { minHeight: tokens.type.decisionTitle * tokens.textScale.lineRatio * 2, justifyContent: 'center' },
   small: { fontSize: tokens.type.bodySmall },
   pair: { flexDirection: 'row', gap: tokens.space.sm },
   grow: { flex: 1 },

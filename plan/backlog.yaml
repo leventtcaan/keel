@@ -9719,3 +9719,19 @@ tasks:
       - "Yenileme sırasında başarısız olan selam geri alınır (jest)"
     tests: ["npm run check"]
     refs: ["plan/kararlar/ADR-284-salon.md"]
+  - id: K-1564
+    title: "Salon'un görünüş turu: simülatörde bulunan zayıf yerler"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: done
+    depends_on: [K-1563]
+    why: "Salon ilk kez simülatörde gezildi (24 Ara 2026); ADR-284'ün görünüşü"
+    acceptance:
+      - "Satır bırakma listenin üstünde; boş salon boş bir not kâğıdı; kapalıyken Ayarlar'a götüren düğme (jest, simülatör)"
+      - "Alttan açılan sayfaların son düğmesi ana ekran çizgisine oturmaz (jest, simülatör)"
+      - "Antrenman'da programın satırı başlığın altında, salon kartı ikisinin altında (simülatör)"
+      - "Dağıtılan cümle salonda duranlardan biri değil; sıfır selam yazılmaz (jest)"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-284-salon.md"]

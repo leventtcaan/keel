@@ -11,8 +11,8 @@ import { tokens } from '@/theme/tokens';
 import { haptics } from '@/train/haptics';
 
 import { theFloor, useFloor, useWallOn } from './current';
-import { PaperNote } from './PaperNote';
-import { anotherNote } from './sentence';
+import { PaperNote, Words } from './PaperNote';
+import { anotherNote, notUpYet } from './sentence';
 
 /**
  * After a workout, last on its page (ADR-284 #4): one sentence for the floor, dealt whole; Another deals the next, and only the tap on
@@ -22,20 +22,23 @@ import { anotherNote } from './sentence';
 export function FinishNote() {
   const { color } = useTheme();
   const on = useWallOn();
-  const notes = useFloor()?.notes ?? null;
+  const floor = useFloor();
+  const notes = floor?.notes ?? null;
   const [chosen, setChosen] = useState<string | null>(null);
   const [state, setState] = useState<'idle' | 'busy' | 'failed' | 'up'>('idle');
   useEffect(() => {
     if (on) void theFloor()?.read();
   }, [on]);
-  // Dealt once the sentences are here, and kept while the floor is read again.
+  // Dealt once the sentences are here, and kept while the floor is read again: the first from a place in the list that nobody has up.
   const [dealt] = useState(() => Math.random());
-  const first = notes?.[Math.floor(dealt * notes.length)];
+  const from = notes === null ? 0 : Math.floor(dealt * notes.length);
+  const first = notes === null ? undefined : notUpYet([...notes.slice(from), ...notes.slice(0, from)], floor)[0];
   const note = notes?.find((one) => one.id === chosen) ?? first;
   if (!on || notes === null || note === undefined) return null;
 
   const deal = () => {
-    const next = anotherNote(notes, note.id);
+    const others = notes.filter((one) => one.id !== note.id);
+    const next = anotherNote(others.length === 0 ? notes : notUpYet(others, floor), note.id);
     setState('idle');
     setChosen(next.id);
     // The button is under the finger, the sentence is not.
@@ -78,13 +81,11 @@ export function FinishNote() {
   return (
     <View testID="finish-note" style={styles.block}>
       <Text accessibilityRole="header" style={[styles.title, { color: color.text }]}>
-        {t('floor.finish.title')}
+        {t(state === 'up' ? 'floor.finish.titleUp' : 'floor.finish.title')}
       </Text>
       <PaperNote>
         <View style={styles.words}>
-          <Text testID="finish-note-words" style={[styles.line, { color: color.text }]}>
-            {note.text}
-          </Text>
+          <Words testID="finish-note-words">{note.text}</Words>
         </View>
       </PaperNote>
       {below}
@@ -98,7 +99,6 @@ const styles = StyleSheet.create({
   title: { ...tokens.face.display, fontSize: tokens.type.heading },
   // Two rows of the hand at any time: another sentence never moves the buttons under the thumb.
   words: { minHeight: tokens.type.heading * tokens.textScale.lineRatio * 2, justifyContent: 'center' },
-  line: { ...tokens.face.hand, fontSize: tokens.type.heading },
   small: { fontSize: tokens.type.bodySmall },
   pair: { flexDirection: 'row', gap: tokens.space.sm },
   grow: { flex: 1 },
