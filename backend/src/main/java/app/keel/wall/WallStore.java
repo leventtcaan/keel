@@ -123,13 +123,22 @@ class WallStore {
                         row.getInt("nods"), row.getInt("new_nods"))).optional();
     }
 
-    /** Whose line or note this is. */
-    Optional<Owner> ownerOf(UUID id) {
+    /**
+     * Whose id this is before it is given to a line or a note: one id is one thing, across both tables. Two requests with the same id
+     * take turns here until their transactions end, so the second sees what the first made of it.
+     */
+    List<Owner> claim(UUID id) {
+        jdbc.sql("select 1 from pg_advisory_xact_lock(hashtextextended(:scope, 0))").param("scope", "wall:" + id).query(Integer.class).single();
+        return ownersOf(id);
+    }
+
+    /** Whose line or note this is; more than one only where an id was given twice, before {@link #claim}. */
+    List<Owner> ownersOf(UUID id) {
         return jdbc.sql("""
                 select account_id, false as is_note from wall.line where id = :id
                 union all
                 select account_id, true from wall.note where id = :id""").param("id", id)
-                .query((row, n) -> new Owner(row.getObject("account_id", UUID.class), row.getBoolean("is_note"))).optional();
+                .query((row, n) -> new Owner(row.getObject("account_id", UUID.class), row.getBoolean("is_note"))).list();
     }
 
     /** The account's line from now on; the one before goes with its nods and hides (the cascade). Two at once: the first stands. */
@@ -146,23 +155,34 @@ class WallStore {
         jdbc.sql("delete from wall.line where account_id = :account").param("account", account.value()).update();
     }
 
-    /** The account's finish note of this UTC day; the day's earlier one goes with its nods and hides. Two at once: the first stands. */
-    void share(AccountId account, UUID id, String note, Instant now) {
-        jdbc.sql("delete from wall.note where account_id = :account and shared_on = :day").param("account", account.value()).param("day", day(now)).update();
-        jdbc.sql("""
-                insert into wall.note (id, account_id, note, shared_on, shared_at) values (:id, :account, :note, :day, :now)
-                on conflict (account_id, shared_on) do nothing""")
-                .param("id", id).param("account", account.value()).param("note", note).param("day", day(now)).param("now", utc(now)).update();
+    /** Only this line of the account's: one left since stands. */
+    void takeDown(AccountId account, UUID id) {
+        jdbc.sql("delete from wall.line where id = :id and account_id = :account").param("id", id).param("account", account.value()).update();
     }
 
-    /** The account's note with this id, or else the one of this UTC day. */
-    Optional<Item> note(AccountId account, UUID id, Instant now) {
+    /**
+     * The account's finish note of this UTC day; the day's earlier one goes with its nods and hides. Two at once: the first stands, and
+     * the answer is false for the other.
+     */
+    boolean share(AccountId account, UUID id, String note, Instant now) {
+        jdbc.sql("delete from wall.note where account_id = :account and shared_on = :day").param("account", account.value()).param("day", day(now)).update();
         return jdbc.sql("""
-                select t.id, true as is_note, t.note as pattern, null as word, t.shared_at as left_at, true as own, false as by_reader,
-                       (select count(*) from wall.note_nod n where n.note_id = t.id) as nods
-                from wall.note t where t.account_id = :account and (t.id = :id or t.shared_on = :day)
-                order by t.id = :id desc limit 1""")
-                .param("account", account.value()).param("id", id).param("day", day(now)).query(WallStore::item).optional();
+                insert into wall.note (id, account_id, note, shared_on, shared_at) values (:id, :account, :note, :day, :now)
+                on conflict (account_id, shared_on) do nothing""")
+                .param("id", id).param("account", account.value()).param("note", note).param("day", day(now)).param("now", utc(now)).update() == 1;
+    }
+
+    /** Everything of the account's own that is kept, newest first: whatever the feed's limit or others' hiding leaves out. */
+    List<Item> owned(AccountId account, Instant notesFrom) {
+        return jdbc.sql("""
+                select l.id, false as is_note, l.pattern, l.word, l.left_at, true as own, false as by_reader,
+                       (select count(*) from wall.nod n where n.line_id = l.id) as nods
+                from wall.line l where l.account_id = :account
+                union all
+                select t.id, true, t.note, null, t.shared_at, true, false, (select count(*) from wall.note_nod n where n.note_id = t.id)
+                from wall.note t where t.account_id = :account and t.shared_at > :notesFrom
+                order by left_at desc, id""")
+                .param("account", account.value()).param("notesFrom", utc(notesFrom)).query(WallStore::item).list();
     }
 
     void takeNoteDown(AccountId account, UUID id) {

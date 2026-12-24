@@ -15,7 +15,6 @@ import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -38,7 +37,7 @@ import org.springframework.web.bind.annotation.RestController;
 class FloorController {
 
     /** Contract Floor. */
-    record Floor(List<FloorItem> week, List<FloorItem> items, boolean whole, List<FinishNoteChoice> notes) {
+    record Floor(List<FloorItem> week, List<FloorItem> items, boolean whole, List<FloorItem> own, List<FinishNoteChoice> notes) {
     }
 
     /** Contract FloorOwn. */
@@ -87,6 +86,7 @@ class FloorController {
         return new Floor(week.stream().flatMap(item -> written(item, true, language, now)).toList(),
                 below.stream().limit(properties.floorItems()).flatMap(item -> written(item, item.own(), language, now)).toList(),
                 below.size() <= properties.floorItems(),
+                store.owned(account, notesFrom).stream().flatMap(item -> written(item, true, language, now)).toList(),
                 words.notes().stream().map(entry -> new FinishNoteChoice(entry.id(), entry.in(language))).toList());
     }
 
@@ -98,15 +98,16 @@ class FloorController {
             throw new ApiException(ErrorCode.VALIDATION_FAILED);
         }
         Instant now = clock.instant();
-        Optional<WallStore.Owner> owner = store.ownerOf(note.id());
-        if (owner.isPresent() && !(owner.get().note() && owner.get().account().equals(account.value()))) {
+        List<WallStore.Owner> owners = store.claim(note.id());
+        if (owners.stream().anyMatch(owner -> !owner.note() || !owner.account().equals(account.value()))) {
             throw new ApiException(ErrorCode.CONFLICT);
         }
-        if (owner.isEmpty()) {
-            store.share(account, note.id(), note.note(), now);
+        // Another note of theirs came at the same moment and stands: this one was not shared, and is not answered as if it were.
+        if (owners.isEmpty() && !store.share(account, note.id(), note.note(), now)) {
+            throw new ApiException(ErrorCode.CONFLICT);
         }
-        return store.note(account, note.id(), now).stream().flatMap(item -> written(item, true, WallWords.language(request), now)).findFirst()
-                .orElseThrow(() -> new ApiException(ErrorCode.INTERNAL));
+        return store.owned(account, Instant.EPOCH).stream().filter(item -> item.id().equals(note.id()))
+                .flatMap(item -> written(item, true, WallWords.language(request), now)).findFirst().orElseThrow(() -> new ApiException(ErrorCode.INTERNAL));
     }
 
     @DeleteMapping("/v1/wall/notes/{noteId}")
@@ -122,10 +123,13 @@ class FloorController {
     @Transactional
     void hidePerson(AccountId account, @PathVariable UUID lineId) {
         // Gone, nobody can be hidden by it, and that is said: a block that did not happen is never answered as done.
-        UUID person = store.ownerOf(lineId).map(WallStore.Owner::account).filter(owner -> !owner.equals(account.value()))
-                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+        Set<UUID> people = store.ownersOf(lineId).stream().map(WallStore.Owner::account).filter(owner -> !owner.equals(account.value()))
+                .collect(Collectors.toSet());
+        if (people.isEmpty()) {
+            throw new ApiException(ErrorCode.NOT_FOUND);
+        }
         Instant now = clock.instant();
-        store.hidePerson(account, person, now);
+        people.forEach(person -> store.hidePerson(account, person, now));
         store.hide(account, lineId, now);
     }
 

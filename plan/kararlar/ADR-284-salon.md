@@ -70,3 +70,11 @@ Olumlu: antrenman dışında da birbirini gören bir yer; yazı yazılmadığı 
 ## Doğrulama
 `WallWordsTests`, `FloorApiTests` (bir kişinin satırı ve notu, iki ayrı kişininkinden harfi harfine ayırt edilemez), `WallApiTests`, `EndToEndDeletionTests`,
 `test_veri_envanteri.py`; telefonda jest.
+
+## Ek 1 (24 Ara 2026, K-1565, K-1566): Codex ve güvenlik incelemesinin bulguları
+- **Bir kimlik tek şeydir.** Aynı kimlik aynı anda satıra ve nota verilebiliyor, sahibi gizlenemiyordu. Kimlik artık iki tabloda birlikte kilitlenerek alınır; eskiden ikilenmiş
+  bir kimlik de gizlemeyi durdurmaz.
+- **Kişinin kendi bıraktıkları her zaman gelir** (`own`): 50'nin dışında kalan, hatta başkalarınca kaldırılan satır ya da not da sahibince silinebilir.
+- **Satır kimliğiyle kaldırılır:** eski bir ekran, başka telefondan bırakılan yeni satırı silemez. Kimliksiz silme derleme 38 için durur.
+- **Aynı anda paylaşılan iki nottan yerini alamayan** CONFLICT alır; paylaşılmış gibi cevaplanmaz.
+- **Gizleme onaylanınca** telefon salonun eski hâlini hemen bırakır ve yalnız gizlemeden sonra başlayan bir okumayla yeniden doldurur.
