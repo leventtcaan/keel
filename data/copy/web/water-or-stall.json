@@ -100,7 +100,7 @@
     "docs": {
       "H1": "measuring body weight",
       "J1": "differences between men and women",
-      "H3": "gaps in the research",
+      "H3": "lowering calories when the weight stands still",
       "03": "the weekly coaching decision tree",
       "G2": "coaching rules for losing weight",
       "G3": "coaching rules for gaining weight"
@@ -214,7 +214,7 @@
     "docs": {
       "H1": "vücut ağırlığını ölçmek",
       "J1": "kadın ve erkek arasındaki farklar",
-      "H3": "araştırmadaki boşluklar",
+      "H3": "kilo yerinde sayınca kaloriyi düşürmek",
       "03": "haftalık koçluk karar ağacı",
       "G2": "kilo vermede koçluk kuralları",
       "G3": "kilo almada koçluk kuralları"
@@ -244,6 +244,6 @@
       "rulesFile": "Yukarıdaki sayılar, veri olarak:",
       "rulesFileLink": "rules.json"
     },
-    "footer": {"privacy": "Gizlilik Politikası", "terms": "Kullanım Koşulları", "health": "Sağlık Bildirimi", "notice": "Yetişkinler için genel bir sağlıklı yaşam aracıdır, tıbbi tavsiye değildir."}
+    "footer": {"privacy": "Gizlilik Politikası (İngilizce)", "terms": "Kullanım Koşulları (İngilizce)", "health": "Sağlık Bildirimi (İngilizce)", "notice": "Yetişkinler için genel bir sağlıklı yaşam aracıdır, tıbbi tavsiye değildir."}
   }
 }

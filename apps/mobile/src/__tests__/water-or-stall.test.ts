@@ -153,6 +153,12 @@ describe('the built pages', () => {
     expect(code).not.toMatch(/\bfetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB|document\.cookie|WebSocket/);
   });
 
+  test.each(pages.map((p) => [p.language, p] as const))('%s: names its sources in words, never by our document codes', (_language, p) => {
+    const visible = p.text.replace(/<script[\s\S]*?<\/script>/g, '');
+    expect(visible).not.toMatch(/\((?:03|[A-Z]\d) [^)]*\)/);
+    expect(read('docs/yasal/site/assets/water-or-stall/page.js')).not.toMatch(/\.anchor/);
+  });
+
   test('every rule the page cites is in the rule map, with a tag and a document it can name', () => {
     for (const entry of Object.values(rules.rules as Record<string, { sources: Record<string, { tag: string; doc: string }[]> }>)) {
       for (const source of Object.values(entry.sources).flat()) {

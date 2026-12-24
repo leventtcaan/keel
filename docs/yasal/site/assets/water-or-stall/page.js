@@ -87,7 +87,7 @@
   function sources(rule, phase) {
     const cited = rules.rules[rule].sources;
     const list = cited[phase] || cited.any;
-    return list.map((s) => S.tags[s.tag] + ': ' + S.docs[s.doc] + ' (' + s.doc + ' ' + s.anchor + ')');
+    return list.map((s) => S.tags[s.tag] + ': ' + S.docs[s.doc]);
   }
 
   /** Weekly means as a line, the noise band around the first week, today's week as the "you are here" dot (ADR-094). */

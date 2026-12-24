@@ -61,7 +61,8 @@ def engine_parameters():
 
 
 def cited(source):
-    """A research path as the page shows it: the document's code and the anchor, never the path (K-523)."""
+    """A research path as rules.json carries it: the document's code and the anchor, never the path (K-523). The page itself
+    names the document in words, without the code."""
     path, anchor = source.split("#", 1)
     return {"doc": Path(path).name.split("-", 1)[0], "anchor": anchor}
 
@@ -183,10 +184,10 @@ def page(language, words, rules, other, example, app):
         f"        <li><h3>{e(filled(s['title'], values))}</h3><p>{e(filled(s['body'], values))}</p></li>" for s in x["steps"])
     questions = "\n".join(
         f"        <dt>{e(filled(q['q'], values))}</dt><dd>{e(filled(q['a'], values))}</dd>" for q in x["questions"])
-    cited_docs = sorted({(s["tag"], s["doc"], s["anchor"]) for r in rules["rules"].values() for l in r["sources"].values() for s in l},
-                        key=lambda t: (t[1], t[2]))
+    cited_docs = sorted({(s["tag"], s["doc"]) for r in rules["rules"].values() for l in r["sources"].values() for s in l},
+                        key=lambda t: t[1])
     source_items = "\n".join(
-        f"        <li>{e(words['tags'][tag])}: {e(words['docs'][doc])} ({e(doc)} {e(anchor)})</li>" for tag, doc, anchor in cited_docs)
+        f"        <li>{e(words['tags'][tag])}: {e(words['docs'][doc])}</li>" for tag, doc in cited_docs)
 
     return f"""<!DOCTYPE html>
 <!-- Built by tools/water_or_stall/build.py from data/copy and data/parameters; do not edit by hand. -->
