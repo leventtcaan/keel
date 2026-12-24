@@ -91,6 +91,7 @@ describe('legal texts (K-801, ADR-060)', () => {
   test('reads every page and the config', () => {
     expect(pages.map(([name]) => name).sort()).toEqual([
       '_config.yml',
+      '_layouts/default.html',
       'health.md',
       'index.html',
       'privacy.md',

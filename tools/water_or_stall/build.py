@@ -21,6 +21,9 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+import site_head  # noqa: E402
+
 SITE = ROOT / "docs/yasal/site"
 ASSETS = SITE / "assets/water-or-stall"
 HERE = Path(__file__).resolve().parent
@@ -166,7 +169,6 @@ def page(language, words, rules, other, example, app):
     values = placeholders(rules, language)
     f = words["form"]
     x = words["explanation"]
-    canonical = f"{url}{baseurl}/{words['path']}"
     data = {
         "lang": language,
         "strings": {"form": f, "errors": words["errors"], "result": words["result"], "tags": words["tags"], "docs": words["docs"], "app": app},
@@ -195,19 +197,16 @@ def page(language, words, rules, other, example, app):
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{e(words['meta']['title'])}</title>
-  <meta name="description" content="{e(words['meta']['description'])}">
-  <link rel="canonical" href="{e(canonical)}">
-  <link rel="alternate" hreflang="{language}" href="{e(canonical)}">
-  <link rel="alternate" hreflang="{other['lang']}" href="{e(f"{url}{baseurl}/{other['path']}")}">
+{site_head.head(url + baseurl, language, words, other, up)}
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#17191B" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="{assets}style.css">
 </head>
 <body>
-<main class="wos">
-  <nav class="wos-top"><a href="{up}{other['path']}" hreflang="{other['lang']}" lang="{other['lang']}">{e(words['switchLanguage'])}</a></nav>
+<main class="wos" itemscope itemtype="https://schema.org/WebApplication">
+{site_head.facts(url + baseurl, language, words, "WebApplication", words["title"], "Any")}
+  <nav class="wos-top"><a class="wos-brand" href="{up}{site_head.share_words(language)['path']}">{e(words['brand'])}</a><a href="{up}{other['path']}" hreflang="{other['lang']}" lang="{other['lang']}">{e(words['switchLanguage'])}</a></nav>
   <h1>{e(words['title'])}</h1>
   <p class="wos-lede">{e(words['lede'])}</p>
   <p class="wos-quiet">{e(words['privacy'])}</p>

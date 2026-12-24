@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://leventtcaan.github.io/keel/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://leventtcaan.github.io/keel/"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://leventtcaan.github.io/keel/tr/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://leventtcaan.github.io/keel/"/>
+  </url>
+  <url>
+    <loc>https://leventtcaan.github.io/keel/tr/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://leventtcaan.github.io/keel/tr/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://leventtcaan.github.io/keel/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://leventtcaan.github.io/keel/"/>
+  </url>
+  <url>
+    <loc>https://leventtcaan.github.io/keel/tr/su-mu-durgunluk-mu/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://leventtcaan.github.io/keel/tr/su-mu-durgunluk-mu/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://leventtcaan.github.io/keel/water-or-stall/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://leventtcaan.github.io/keel/water-or-stall/"/>
+  </url>
+  <url>
+    <loc>https://leventtcaan.github.io/keel/water-or-stall/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://leventtcaan.github.io/keel/water-or-stall/"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://leventtcaan.github.io/keel/tr/su-mu-durgunluk-mu/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://leventtcaan.github.io/keel/water-or-stall/"/>
+  </url>
+  <url>
+    <loc>https://leventtcaan.github.io/keel/health/</loc>
+  </url>
+  <url>
+    <loc>https://leventtcaan.github.io/keel/privacy/</loc>
+  </url>
+  <url>
+    <loc>https://leventtcaan.github.io/keel/terms/</loc>
+  </url>
+</urlset>

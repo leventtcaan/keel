@@ -9626,6 +9626,22 @@ tasks:
       - "Bulgular düzeldi, simülatörde ikinci turda bakıldı (#1260)"
     tests: ["npm run check", "simülatör"]
     refs: ["docs/magaza/1.0.3.md"]
+  - id: K-1561
+    title: "Site aramada ve paylaşımda bulunur: başlık, açıklama, dil eşleri, site haritası, paylaşım görseli, uygulama bandı"
+    milestone: M12
+    module: docs
+    type: feature
+    size: S
+    status: done
+    depends_on: []
+    why: "Levent 24 Ara: görünmezlik sorunu; ön sayfa ve tartı okuyucu yayında ama arama motoruna ve bağlantı önizlemesine kendini anlatmıyor"
+    acceptance:
+      - "Her sayfada tek başlık (en çok 60) ve açıklama (en çok 160), canonical, EN/TR hreflang + x-default, paylaşım görseli, apple-itunes-app (jest)"
+      - "sitemap.xml yayındaki her sayfayı kendi adresiyle sayar; robots.txt haritayı gösterir (jest)"
+      - "Uygulama schema.org MobileApplication olarak, yalnız doğru alanlarla: puan, yorum, kullanıcı sayısı yok (jest)"
+      - "Ön sayfa, tartı okuyucu ve mağaza birbirine bağlı; hiçbir sayfa başka adresten betik ya da görsel yüklemez, yasal sayfalar dahil (jest)"
+    tests: ["npm run check", "python3 tools/site_index.py --check"]
+    refs: ["plan/kararlar/ADR-094-gorsel-dil-sicak-defter.md", "docs/anayasa.md"]
   - id: K-1562
     title: "Salon: bitiş notları, haftanın üç satırı, kişiyi gizleme (sözcükler, sözleşme, sunucu)"
     milestone: M12
