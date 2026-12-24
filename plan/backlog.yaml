@@ -9675,3 +9675,16 @@ tasks:
       - "Ayarlardaki anahtar kapalıyken istek yok, kart yok (jest)"
     tests: ["npm run check", "simülatör"]
     refs: ["plan/kararlar/ADR-284-salon.md", "docs/magaza/1.0.3.md"]
+  - id: K-1567
+    title: "Puan isteği cevaba göre süzülmez: K-1542 geri alındı"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: XS
+    status: done
+    depends_on: []
+    why: "App Review Guidelines: filtered feedback; yalnız 'Helped' diyene sormak süzmektir"
+    acceptance:
+      - "Kararın sorusuna verilen hiçbir cevap puan penceresi açmaz (call-help.test.tsx, review-prompt.test.ts)"
+    tests: ["npm run check"]
+    refs: ["plan/kararlar/ADR-095-puan-isteme.md"]

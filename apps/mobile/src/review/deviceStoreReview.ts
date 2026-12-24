@@ -2,7 +2,7 @@
  * Apple's rating prompt on the phone (K-1254, ADR-095), through expo-store-review (~57.0.3, docs.expo.dev v57 › StoreReview:
  * `isAvailableAsync`, `requestReview`, `storeUrl`). On iOS it is SKStoreReviewController: Apple decides whether to show it
  * (at most three times in 365 days) and never in TestFlight, where `isAvailableAsync` is false — then it throws by name, so
- * the request is not counted. Never called from a tap (StoreKit), only by reviewPrompt.ts after a finish or a call the person said helped (ADR-095 Ek 1).
+ * the request is not counted. Never called from a tap (StoreKit), only by reviewPrompt.ts after a finish.
  *
  * The module is native: a binary built before it (an older development build) does not have it. It is loaded the first time
  * it is needed, as the RevenueCat SDK is (revenueCat.ts), so such a binary runs on — without the prompt and the rate row —

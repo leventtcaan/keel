@@ -1,7 +1,6 @@
 /**
- * Asking for an App Store rating (K-1254, ADR-095): only Apple's own prompt, only after a finish with a new best or a weekly
- * call the person said helped (ADR-095 Ek 1), and only once the person has used the app — for a finish at least three finished
- * workouts, a week since first use, two weeks since the last
+ * Asking for an App Store rating (K-1254, ADR-095): only Apple's own prompt, only after a finish with a new best, and only
+ * once the person has used the app — at least three finished workouts, a week since first use, two weeks since the last
  * request, and never on a day the paywall was opened. Everything it remembers stays on the phone (kv). The thresholds are
  * data/parameters/review.json's (K2).
  */
@@ -137,37 +136,4 @@ test('sign-out forgets it all: the next person starts from their own first day',
   await prompt.maybeAsk({ newBest: true });
   await prompt.forget();
   expect([...kv.data.keys()].filter((key) => key.startsWith('review.'))).toEqual([]);
-});
-
-// ── a weekly call the person said helped (ADR-095 Ek 1) ─────────────────────────────────────────────────────────────
-test('a call that helped, after a week of use: asked, with no workout at all (someone who logs only food or weight)', async () => {
-  const { ask, prompt, at } = await setup();
-  at(8);
-  expect(await prompt.maybeAsk({ helpedCall: true })).toBe(true);
-  expect(ask).toHaveBeenCalledTimes(1);
-});
-
-test('a call that helped keeps every other guard: the first week, two weeks between, the paywall day', async () => {
-  const { ask, prompt, at } = await setup();
-  at(6);
-  expect(await prompt.maybeAsk({ helpedCall: true })).toBe(false);
-  at(8);
-  await prompt.notePaywall();
-  expect(await prompt.maybeAsk({ helpedCall: true })).toBe(false);
-  at(9);
-  expect(await prompt.maybeAsk({ helpedCall: true })).toBe(true);
-  at(22);
-  expect(await prompt.maybeAsk({ helpedCall: true })).toBe(false);
-  expect(await prompt.maybeAsk({ newBest: true })).toBe(false); // the two moments share the gap
-  at(23);
-  expect(await prompt.maybeAsk({ helpedCall: true })).toBe(true);
-  expect(ask).toHaveBeenCalledTimes(2);
-});
-
-test('a finish still needs its workouts: a helped call does not lower that bar', async () => {
-  const { ask, prompt, at, finish } = await setup();
-  at(8);
-  await finish('w1');
-  expect(await prompt.maybeAsk({ newBest: true })).toBe(false);
-  expect(ask).not.toHaveBeenCalled();
 });
