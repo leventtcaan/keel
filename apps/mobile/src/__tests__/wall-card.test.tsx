@@ -41,9 +41,10 @@ function wallWith(card: Card | null, own: OwnLine | null = null, up = own !== nu
       if (state.card?.kind === 'line') state.card = { ...state.card, nodded: true };
       say();
     }),
-    hide: jest.fn(() => {
+    hidePerson: jest.fn(async (_id: string) => {
       state.card = null;
       say();
+      return 'done' as const;
     }),
     leave: jest.fn(async (_pattern: string, _word: string | undefined) => true),
     takeDown: jest.fn(async () => {
@@ -113,7 +114,8 @@ test('a line just left is said to be up, in its own words', async () => {
   expect(screen.getByText(t('wall.left'))).toBeTruthy();
 });
 
-test('a line can be hidden for good', async () => {
+// K1 (ADR-284 #6): hiding was of the one line; it is of whoever left it, and the sheet closes once the server did it.
+test('whoever left a line can be hidden for good', async () => {
   const wall = wallWith(LINE);
   await show();
   await fireEvent.press(button(t('wall.more')));
@@ -121,9 +123,9 @@ test('a line can be hidden for good', async () => {
   expect(within(screen.getByTestId('wall-sheet')).getByText('Same song, third time.')).toBeTruthy();
   expect(screen.queryByTestId('wall-preview')).toBeNull();
   await fireEvent.press(button(t('wall.sheet.hide')));
-  expect(wall.hide).toHaveBeenCalledWith('a');
+  expect(wall.hidePerson).toHaveBeenCalledWith('a');
+  await waitFor(() => expect(screen.queryByTestId('wall-sheet')).toBeNull());
   expect(screen.queryByTestId('wall-card')).toBeNull();
-  expect(screen.queryByTestId('wall-sheet')).toBeNull();
 });
 
 // K-1556: the three dots are about someone else's line; one's own is a quiet second way, and its chooser hides nothing.

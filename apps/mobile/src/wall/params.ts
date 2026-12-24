@@ -11,4 +11,5 @@ function param(key: string): number {
 export const wallParams = {
   linesPerWorkout: param('lines_per_workout'),
   againAfterDays: param('line_again_after_days'),
+  floorReadAgainAfterMinutes: param('floor_read_again_after_minutes'),
 };

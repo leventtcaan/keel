@@ -47,7 +47,7 @@ import { deviceFatalFile } from '@/telemetry/deviceFatalFile';
 import { type ErrorUtilsLike, type RejectionTrackerHost, installGlobalErrorHandler, installRejectionTracker } from '@/telemetry/errorHandler';
 import { metricDiagnostics } from '../../modules/metric-diagnostics';
 import { openScreen, setTelemetry, track } from '@/telemetry/track';
-import { setWall } from '@/wall/current';
+import { setFloor, setWall } from '@/wall/current';
 import type { Language } from '@/copy/locales';
 import type { Appearance } from '@/theme/appearance';
 import type { UnitSystem } from '@/units/units';
@@ -138,6 +138,7 @@ async function build(): Promise<PhoneServices> {
   // Counting for our own server (ADR-230): the app opened now, and every time it comes to the front, which also sends what waits.
   setTelemetry(services.telemetry);
   setWall(services.wall);
+  setFloor(services.floor);
   const opened = () => {
     track('APP_OPENED');
     void services.telemetry.flush();

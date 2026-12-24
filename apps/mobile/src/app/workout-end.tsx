@@ -25,6 +25,7 @@ import { setText } from '@/train/session';
 import type { Move } from '@/train/trainData';
 import { type WorkoutEnd, loadWorkoutEnd } from '@/train/workoutEnd';
 import { type UnitSystem, formatLoad, volumeValue } from '@/units/units';
+import { FinishNote } from '@/wall/FinishNote';
 
 type Schemas = components['schemas'];
 
@@ -137,6 +138,8 @@ function Body({ end, units, figure, workout, onRetry }: { end: WorkoutEnd | null
         {rest}
         {ready !== null && <Worked muscles={ready.summary.muscles} figure={figure} />}
         {ready !== null && <LockScreenOffer />}
+        {/* Last, under all of what the person did, and only once the finish is saved (ADR-284 #4): it comes when it comes, Done never waits. */}
+        {ready !== null && <FinishNote />}
       </ScrollView>
       {/* The screen's one primary is Done (ADR-070 Ek 2 #1), at the foot where the thumb is, with Share under it; the page scrolls above. */}
       <View testID="end-dock" style={styles.dock}>

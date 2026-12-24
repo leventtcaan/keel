@@ -1,5 +1,6 @@
 /**
- * The wall on the phone (K-1551, K-1552, ADR-282): while a rest between sets runs, one line another member left, and a nod back.
+ * The wall on the phone (K-1551, K-1552, ADR-282): while a rest between sets runs, one line (or finish note, ADR-284 #7) another
+ * member left, and a nod back. The floor, all of them on one screen, is floor.ts.
  * The lines are read once as a workout opens, so a rest never waits for the network; without them (offline, none left, turned
  * off) the rest is the rest it was. Which lines were shown is kept on the phone only. No exercise, set or weight is ever sent.
  */
@@ -31,6 +32,9 @@ export type Card =
 
 export type Wall = Awaited<ReturnType<typeof createWall>>;
 
+/** What came of hiding a person: done; the line was gone by then, so nobody was; or the server could not be told. */
+export type Hidden = 'done' | 'gone' | 'failed';
+
 type Options = { api: ApiClient; kv: KeyValue; now: () => Date; newId: () => string };
 
 export async function createWall({ api, kv, now, newId }: Options) {
@@ -51,6 +55,7 @@ export async function createWall({ api, kv, now, newId }: Options) {
   let era = 0;
   let account = 0;
   const listeners = new Set<() => void>();
+  const hiddenListeners = new Set<(id: string) => Promise<void>>();
   const say = () => listeners.forEach((listener) => listener());
   const show = (next: Card | null) => {
     card = next;
@@ -150,10 +155,24 @@ export async function createWall({ api, kv, now, newId }: Options) {
       };
       void api.POST('/v1/wall/lines/{lineId}/nod', { params: { path: { lineId: id } } }).then(({ response }) => (response.ok ? track('WALL_NODDED') : undone()), undone);
     },
-    hide: (id: string): void => {
+    /**
+     * Never anything by whoever left this again (ADR-284 #6). Only the server knows who that is, so the lines read before are not
+     * shown any more until they are read again without theirs; said as done only when the server did it.
+     */
+    hidePerson: async (id: string): Promise<Hidden> => {
+      const answer = await api.POST('/v1/wall/lines/{lineId}/hide-person', { params: { path: { lineId: id } } }).catch(() => null);
+      if (answer === null || !(answer.response.ok || answer.response.status === 404)) return 'failed';
       if (wall !== null) wall = { ...wall, lines: wall.lines.filter((line) => line.id !== id) };
       if (card?.kind === 'line' && card.id === id) show(null);
-      void api.POST('/v1/wall/lines/{lineId}/hide', { params: { path: { lineId: id } } }).catch(() => undefined);
+      if (!answer.response.ok) return 'gone';
+      fresh = false;
+      if (on && wall !== null) void read().catch(() => undefined);
+      await Promise.all([...hiddenListeners].map((listener) => listener(id)));
+      return 'done';
+    },
+    /** For the floor, which shows the same people's: told once someone was hidden, and waited for. */
+    onPersonHidden: (listener: (id: string) => Promise<void>): void => {
+      hiddenListeners.add(listener);
     },
 
     /** One's line from now on; false when the server could not be told (nothing changed). */

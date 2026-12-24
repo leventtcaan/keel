@@ -186,14 +186,32 @@ test("a line left as the account signed out is not the next person's", async () 
   expect(wall.own()).toBeNull();
 });
 
-test('a hidden line goes at once', async () => {
-  const world = setUp({ answer: { lines: [line('a')] } });
+// K1 (ADR-284 #6): what is hidden is the person who left the line, so it goes once the server did it, and the lines are read again.
+test('someone hidden: their line goes, and no line read before is shown until they are read again without theirs', async () => {
+  const world = setUp({ answer: { lines: [line('a'), line('theirs-too')] } });
   const wall = await world.make();
   await wall.open();
   wall.rest(1);
-  wall.hide('a');
+  world.set({ lines: [line('other')] });
+  const hiding = wall.hidePerson('a');
+  await expect(hiding).resolves.toBe('done');
   expect(wall.current()).toBeNull();
-  expect(world.calls).toContain('POST /v1/wall/lines/a/hide');
+  expect(world.calls).toEqual(['GET /v1/wall', 'POST /v1/wall/lines/a/hide-person', 'GET /v1/wall']);
+  await new Promise((resolve) => setImmediate(resolve));
+  wall.rest(2);
+  expect(wall.current()).toMatchObject({ id: 'other' });
+});
+
+test('someone hidden and the lines not readable again: the rests go on without one', async () => {
+  const world = setUp({ answer: { lines: [line('a'), line('theirs-too')] } });
+  const wall = await world.make();
+  await wall.open();
+  wall.rest(1);
+  world.set(null);
+  await wall.hidePerson('a');
+  await new Promise((resolve) => setImmediate(resolve));
+  wall.rest(2);
+  expect(wall.current()).toBeNull();
 });
 
 test("the nods one's line got are said once, on the first rest", async () => {
