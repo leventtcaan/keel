@@ -54,8 +54,10 @@ export async function createWall({ api, kv, now, newId }: Options) {
   // An answer to an older read (the wall turned off, another workout) changes nothing; nor one that began before a sign-out.
   let era = 0;
   let account = 0;
+  // A line whose answer never came: tried again it is the same line, not a second one that wipes the first with its nods.
+  let unanswered: { pattern: string; word: string | undefined; id: string } | null = null;
   const listeners = new Set<() => void>();
-  const hiddenListeners = new Set<(id: string) => Promise<void>>();
+  const hiddenListeners = new Set<() => void>();
   const say = () => listeners.forEach((listener) => listener());
   const show = (next: Card | null) => {
     card = next;
@@ -162,24 +164,32 @@ export async function createWall({ api, kv, now, newId }: Options) {
     hidePerson: async (id: string): Promise<Hidden> => {
       const answer = await api.POST('/v1/wall/lines/{lineId}/hide-person', { params: { path: { lineId: id } } }).catch(() => null);
       if (answer === null || !(answer.response.ok || answer.response.status === 404)) return 'failed';
-      if (wall !== null) wall = { ...wall, lines: wall.lines.filter((line) => line.id !== id) };
-      if (card?.kind === 'line' && card.id === id) show(null);
-      if (!answer.response.ok) return 'gone';
+      if (!answer.response.ok) {
+        if (wall !== null) wall = { ...wall, lines: wall.lines.filter((line) => line.id !== id) };
+        if (card?.kind === 'line' && card.id === id) show(null);
+        return 'gone';
+      }
+      // An answer to a read that began before this may still hold theirs: it changes nothing.
+      era += 1;
       fresh = false;
-      if (on && wall !== null) void read().catch(() => undefined);
-      await Promise.all([...hiddenListeners].map((listener) => listener(id)));
+      if (wall !== null) wall = { ...wall, lines: [] };
+      if (card?.kind === 'line') show(null);
+      if (on) void read().catch(() => undefined);
+      hiddenListeners.forEach((listener) => listener());
       return 'done';
     },
-    /** For the floor, which shows the same people's: told once someone was hidden, and waited for. */
-    onPersonHidden: (listener: (id: string) => Promise<void>): void => {
+    /** For the floor, which shows the same people's: told at once when someone was hidden. */
+    onPersonHidden: (listener: () => void): void => {
       hiddenListeners.add(listener);
     },
 
     /** One's line from now on; false when the server could not be told (nothing changed). */
     leave: async (pattern: string, word: string | undefined): Promise<boolean> => {
       const mine = account;
-      const { data } = await api.POST('/v1/wall/line', { body: { id: newId(), pattern, ...(word === undefined ? {} : { word }) } }).catch(() => ({ data: undefined }));
+      if (unanswered === null || unanswered.pattern !== pattern || unanswered.word !== word) unanswered = { pattern, word, id: newId() };
+      const { data } = await api.POST('/v1/wall/line', { body: { id: unanswered.id, pattern, ...(word === undefined ? {} : { word }) } }).catch(() => ({ data: undefined }));
       if (data === undefined || mine !== account) return false;
+      unanswered = null;
       track('WALL_LINE_LEFT');
       keepUp(true);
       if (wall !== null) wall = { ...wall, own: data };
@@ -187,13 +197,23 @@ export async function createWall({ api, kv, now, newId }: Options) {
       say();
       return true;
     },
-    takeDown: async (): Promise<boolean> => {
+    /**
+     * Takes one's line down: the one with this id or else the one this phone shows, so one left since from another phone stands. Turned
+     * off, no line is read or shown, and it is whichever is up.
+     */
+    takeDown: async (id: string | undefined = on ? wall?.own?.id : undefined): Promise<boolean> => {
       const mine = account;
-      const answer = await api.DELETE('/v1/wall/line').catch(() => null);
+      const asked = id === undefined ? api.DELETE('/v1/wall/line') : api.DELETE('/v1/wall/lines/{lineId}', { params: { path: { lineId: id } } });
+      const answer = await asked.catch(() => null);
       if (answer === null || !answer.response.ok || mine !== account) return false;
-      keepUp(false);
-      if (wall !== null) wall = { ...wall, own: undefined };
+      // Another line than the one taken down may be known here already: it is still up.
+      if (id === undefined || wall?.own === undefined || wall.own.id === id) {
+        keepUp(false);
+        if (wall !== null) wall = { ...wall, own: undefined };
+      }
       say();
+      // And one may be up that this phone does not know of.
+      if (id !== undefined && on) void read().catch(() => undefined);
       return true;
     },
 
@@ -215,6 +235,7 @@ export async function createWall({ api, kv, now, newId }: Options) {
       on = true;
       shown = {};
       up = false;
+      unanswered = null;
       wall = null;
       waiting = false;
       show(null);

@@ -9703,3 +9703,19 @@ tasks:
       - "Aynı anda iki nottan yerini alamayan CONFLICT alır (FloorApiTests, CI)"
     tests: ["./gradlew test"]
     refs: ["plan/kararlar/ADR-284-salon.md"]
+  - id: K-1566
+    title: "Salon telefonda: gizlenen hemen gider, yeniden deneme aynı notu gönderir, geri alınan selam geri alınır"
+    milestone: M12
+    module: mobile
+    type: fix
+    size: S
+    status: done
+    depends_on: [K-1565]
+    why: "Codex incelemesi (24 Ara 2026), ADR-284 Ek 1"
+    acceptance:
+      - "Gizleme onaylanınca salonun eski hâli hiçbir durumda yeniden görünmez (jest)"
+      - "Cevabı kaybolan paylaşım aynı kimlikle yeniden gider; başka telefondan gelen not duruyorsa o gösterilir (jest)"
+      - "Kendi satırı 50'nin dışında da kaldırılabilir ve kimliğiyle kaldırılır (jest)"
+      - "Yenileme sırasında başarısız olan selam geri alınır (jest)"
+    tests: ["npm run check"]
+    refs: ["plan/kararlar/ADR-284-salon.md"]

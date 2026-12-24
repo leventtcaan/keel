@@ -53,14 +53,26 @@ async function setUp(first: View | null, kept: Record<string, string> = {}) {
   let time = new Date(2026, 11, 24, 18, 0, 0).getTime();
   const counted: EventName[] = [];
   setTelemetry({ track: (name: EventName) => void counted.push(name), reportError: () => undefined } as unknown as Parameters<typeof setTelemetry>[0]);
-  const wall = await createWall({ api: api as never, kv, now: () => new Date(time), newId: () => 'new-id' });
-  const floor = createFloor({ api: api as never, now: () => new Date(time), newId: () => 'new-id', wall });
+  let ids = 0;
+  const newId = () => `id-${++ids}`;
+  const wall = await createWall({ api: api as never, kv, now: () => new Date(time), newId });
+  const floor = createFloor({ api: api as never, now: () => new Date(time), newId, wall });
   return {
-    wall, floor, calls, bodies, counted,
+    api, wall, floor, calls, bodies, counted,
     answer: (next: View | null) => void (answer = next),
     status: (next: number) => void (status = next),
     pass: (ms: number) => void (time += ms),
   };
+}
+/** A request whose answer comes when the test says. */
+function held<T>() {
+  let give: (value: T) => void = () => undefined;
+  let lose: () => void = () => undefined;
+  const promise = new Promise<T>((resolve, reject) => {
+    give = resolve;
+    lose = () => reject(new TypeError('Network request failed'));
+  });
+  return { promise, give, lose };
 }
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 afterEach(() => setTelemetry(null));
@@ -122,21 +134,71 @@ test('a nod that did not arrive is taken back; there is none at one\'s own', asy
   expect(world.counted).toEqual([]);
 });
 
-test('someone hidden is gone with everything of theirs, which only the server can tell', async () => {
+// K1 (ADR-284 Ek 1): the rest of theirs stayed until the floor was read again; now nothing of the old floor shows once the hiding is done.
+test('someone hidden: the floor goes at once, and comes back from a read that began after', async () => {
   const world = await setUp(floorOf({ week: [item('theirs-too')], items: [item('theirs'), item('other')] }));
   await world.floor.read();
-  world.answer(floorOf({ items: [item('other')] }));
+  const before = held<{ data: View }>();
+  const after = held<{ data: View }>();
+  world.api.GET.mockImplementation((async (path: string) => (path === '/v1/wall' ? { data: { lines: [], patterns: [], words: [] } } : reads.shift()!.promise)) as never);
+  const reads = [before, after];
+  void world.floor.read(); // on its way when the person is hidden
   expect(await world.wall.hidePerson('theirs')).toBe('done');
-  expect(world.calls).toContain('POST /v1/wall/lines/theirs/hide-person');
-  expect(world.floor.current()).toEqual(floorOf({ items: [item('other')] }));
+  expect(world.floor.current()).toBeNull();
+  before.give({ data: floorOf({ items: [item('theirs-too'), item('other')] }) });
+  await settle();
+  expect(world.floor.current()).toBeNull();
+  after.give({ data: floorOf({ items: [item('other')] }) });
+  await settle();
+  expect(world.floor.current()?.items).toEqual([item('other')]);
 });
 
-test('someone hidden and the floor not readable: nothing is shown rather than something of theirs', async () => {
+test('someone hidden and the floor not readable: the old one is never shown again, and trying again is offered', async () => {
   const world = await setUp(floorOf({ items: [item('theirs'), item('theirs-too')] }));
   await world.floor.read();
   world.answer(null);
   expect(await world.wall.hidePerson('theirs')).toBe('done');
+  await settle();
   expect(world.floor.current()).toBeNull();
+  expect(world.floor.failed()).toBe(true);
+  expect(await world.floor.read()).toBe(false);
+  expect(world.floor.current()).toBeNull();
+});
+
+test('a nod that fails while the floor is read again is taken back, whether that read comes or not', async () => {
+  for (const arrives of [true, false]) {
+    const world = await setUp(floorOf({ week: [item('w', { nods: 3 })] }));
+    await world.floor.read();
+    const nodding = held<never>();
+    world.api.POST.mockImplementation((() => nodding.promise) as never);
+    world.floor.nod('w');
+    if (!arrives) world.answer(null);
+    await world.floor.read();
+    expect(world.floor.current()?.week[0]).toMatchObject({ nodded: true, nods: 4 }); // still on its way: an answer from before it does not lose it
+    nodding.lose();
+    await settle();
+    expect(world.floor.current()?.week[0]).toMatchObject({ nodded: false, nods: 3 });
+  }
+});
+
+test('a nod the server already counts is not counted twice', async () => {
+  const world = await setUp(floorOf({ week: [item('w', { nods: 3 })] }));
+  await world.floor.read();
+  world.floor.nod('w');
+  await settle();
+  world.answer(floorOf({ week: [item('w', { nods: 4, nodded: true })] }));
+  await world.floor.read();
+  expect(world.floor.current()?.week[0]).toMatchObject({ nodded: true, nods: 4 });
+});
+
+test("one's own that fell past the feed's end is there to take down, among those of its days, and only once", async () => {
+  const line = item('l', { mine: 'LINE', nods: 0, daysAgo: 3 });
+  const note = item('n', { mine: 'NOTE', nods: 1, daysAgo: 0 });
+  const world = await setUp(floorOf({ items: [note, item('a', { daysAgo: 2 }), item('b', { daysAgo: 5 })], own: [note, line], whole: false }));
+  await world.floor.read();
+  expect(world.floor.current()?.items.map((one) => one.id)).toEqual(['n', 'a', 'l', 'b']);
+  expect(await world.floor.takeDown(line)).toBe(true);
+  expect(world.floor.current()?.items.map((one) => one.id)).toEqual(['n', 'a', 'b']);
 });
 
 test('a line that was gone hides nobody, and a request that failed is not said as done', async () => {
@@ -153,12 +215,37 @@ test('a finish note is shared as the id of its sentence and nothing else, and co
   const world = await setUp(floorOf());
   await world.floor.read();
   expect(world.bodies).toEqual([]);
-  expect(await world.floor.share('door')).toBe(true);
-  expect(world.bodies).toEqual([{ id: 'new-id', note: 'door' }]);
+  expect(await world.floor.share('door')).toBe('door');
+  expect(world.bodies).toEqual([{ id: 'id-1', note: 'door' }]);
   expect(world.counted).toEqual(['NOTE_SHARED']);
   world.status(500);
-  expect(await world.floor.share('door')).toBe(false);
+  expect(await world.floor.share('door')).toBeNull();
   expect(world.counted).toEqual(['NOTE_SHARED']);
+});
+
+test('a note whose answer was lost is the same note when tried again that day; another sentence, or another day, is another', async () => {
+  const world = await setUp(floorOf());
+  world.status(500);
+  await world.floor.share('door');
+  await world.floor.share('door');
+  await world.floor.share('bar_stays');
+  world.status(204);
+  await world.floor.share('bar_stays');
+  await world.floor.share('bar_stays'); // answered before: shared again on purpose
+  world.status(500);
+  await world.floor.share('door');
+  world.pass(86_400_000);
+  await world.floor.share('door');
+  expect(world.bodies.map((body) => (body as { id: string }).id)).toEqual(['id-1', 'id-1', 'id-2', 'id-2', 'id-3', 'id-4', 'id-5']);
+});
+
+test("another phone's note that came at the same moment stands: it is the one answered, and nothing is counted as shared", async () => {
+  const world = await setUp(floorOf({ items: [item('x', { mine: 'NOTE', nods: 0, daysAgo: 0, text: NOTES[0]!.text })], own: [item('x', { mine: 'NOTE', nods: 0, daysAgo: 0, text: NOTES[0]!.text })] }));
+  world.status(409);
+  expect(await world.floor.share('door')).toBe('bar_stays');
+  expect(world.counted).toEqual([]);
+  world.answer(null);
+  expect(await world.floor.share('door')).toBeNull(); // what stands is not known: not said
 });
 
 test("one's own is taken down by what it is, and stays when the server could not be told", async () => {
@@ -172,7 +259,8 @@ test("one's own is taken down by what it is, and stays when the server could not
   world.status(204);
   expect(await world.floor.takeDown(note)).toBe(true);
   expect(await world.floor.takeDown(line)).toBe(true);
-  expect(world.calls.slice(-2)).toEqual(['DELETE /v1/wall/notes/n', 'DELETE /v1/wall/line']);
+  // K1 (ADR-284 Ek 1): by its id, so a line left since from another phone stands.
+  expect(world.calls.filter((call) => call.startsWith('DELETE')).slice(-2)).toEqual(['DELETE /v1/wall/notes/n', 'DELETE /v1/wall/lines/l']);
   expect(world.floor.current()?.items).toEqual([]);
 });
 

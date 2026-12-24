@@ -44,8 +44,8 @@ function setUp({ answer, kept = {} }: { answer?: Partial<Wall> | null; kept?: Re
       if (refuse) return { data: undefined, response: new Response(null, { status: 429 }) };
       return { data: path === '/v1/wall/line' ? { ...OWN, pattern: init?.body?.pattern, word: init?.body?.word, nods: 0 } : undefined, response: new Response(null, { status: 204 }) };
     }),
-    DELETE: jest.fn(async (path: string) => {
-      calls.push(`DELETE ${path}`);
+    DELETE: jest.fn(async (path: string, init?: { params?: { path: { lineId: string } } }) => {
+      calls.push(`DELETE ${path.replace('{lineId}', init?.params?.path.lineId ?? '')}`);
       return { response: new Response(null, { status: 204 }) };
     }),
   };
@@ -364,4 +364,54 @@ describe("one's own sentence", () => {
       if (next.word !== undefined) expect(next.word).toBe('pigeon');
     }
   });
+});
+
+// ADR-284 Ek 1 (K-1566).
+test("one's line is taken down by its id, and one left since from another phone is known after", async () => {
+  const world = setUp({ answer: { own: OWN } });
+  const wall = await world.make();
+  await wall.load();
+  world.set({ own: { ...OWN, id: 'since' } });
+  expect(await wall.takeDown()).toBe(true);
+  expect(world.calls).toContain('DELETE /v1/wall/lines/mine');
+  await new Promise((resolve) => setImmediate(resolve));
+  expect(wall.own()?.id).toBe('since');
+  expect(wall.lineUp()).toBe(true);
+});
+
+test('turned off, whichever line is up is taken down', async () => {
+  const world = setUp({ answer: { own: OWN } });
+  const wall = await world.make();
+  await wall.load();
+  await wall.set(false);
+  expect(await wall.takeDown()).toBe(true);
+  expect(world.calls).toContain('DELETE /v1/wall/line');
+});
+
+test('a line whose answer was lost is the same line when tried again', async () => {
+  const world = setUp();
+  let ids = 0;
+  const wall = await createWall({ api: world.api as never, kv: { getItemAsync: async () => null, setItemAsync: async () => undefined, removeItemAsync: async () => undefined }, now: () => new Date(), newId: () => `id-${++ids}` });
+  world.api.POST.mockRejectedValueOnce(new TypeError('Network request failed'));
+  expect(await wall.leave('it_was', 'monday')).toBe(false);
+  expect(await wall.leave('it_was', 'monday')).toBe(true);
+  expect(await wall.leave('it_was', 'monday')).toBe(true);
+  const sent = world.api.POST.mock.calls.map(([, init]) => (init?.body as unknown as { id: string }).id);
+  expect(sent).toEqual(['id-1', 'id-1', 'id-2']);
+});
+
+test('an answer on its way when someone is hidden does not bring theirs back', async () => {
+  const world = setUp({ answer: { lines: [line('a')] } });
+  const wall = await world.make();
+  await wall.open();
+  wall.rest(1);
+  let give: (value: unknown) => void = () => undefined;
+  world.api.GET.mockImplementationOnce((() => new Promise((resolve) => (give = resolve))) as never);
+  void wall.load();
+  world.set(null);
+  await wall.hidePerson('a');
+  give({ data: { lines: [line('theirs-too')], patterns: PATTERNS, words: WORDS } });
+  await new Promise((resolve) => setImmediate(resolve));
+  wall.rest(2);
+  expect(wall.current()).toBeNull();
 });
