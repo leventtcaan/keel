@@ -101,6 +101,10 @@ tasks.withType<Test>().configureEach {
     inputs.file("../contracts/openapi.yaml").withPropertyName("contract").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir("../arastirma").withPropertyName("research").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir("../apps/mobile/assets").withPropertyName("appAssets").withPathSensitivity(PathSensitivity.RELATIVE)
+    // The water-or-stall page's fixtures and published numbers (WaterOrStallParityTests).
+    inputs.dir("../tools/water_or_stall").withPropertyName("waterOrStallFixtures").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file("../docs/yasal/site/assets/water-or-stall/rules.json").withPropertyName("waterOrStallRules")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 // ADR-009: specification tests written before their task starts carry @Tag("pending").

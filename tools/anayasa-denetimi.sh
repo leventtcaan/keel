@@ -30,6 +30,7 @@ MOBILE_SUITES=(
   kv-keys.test.ts
   no-fixed-locale.test.ts
   walks-words-and-privacy.test.ts
+  water-or-stall.test.ts
 )
 (cd apps/mobile && npx --no-install jest --ci "${MOBILE_SUITES[@]/#/src/__tests__/}")
 
