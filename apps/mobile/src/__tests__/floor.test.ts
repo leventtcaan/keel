@@ -19,7 +19,7 @@ const NOTES = [
   { id: 'bar_stays', text: 'Done for today. The bar stays.' },
   { id: 'door', text: 'Pushed the door. It said pull.' },
 ];
-const floorOf = (more: Partial<View> = {}): View => ({ week: [], items: [], whole: true, notes: NOTES, ...more });
+const floorOf = (more: Partial<View> = {}): View => ({ week: [], items: [], whole: true, own: [], notes: NOTES, ...more });
 
 async function setUp(first: View | null, kept: Record<string, string> = {}) {
   const store = new Map(Object.entries(kept));

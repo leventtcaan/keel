@@ -2358,6 +2358,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/wall/lines/{lineId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A line's or a finish note's id, as the wall or the floor gave it. */
+                lineId: components["parameters"]["WallLineId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Take this line of one's own down, with its nods
+         * @description Only the line with this id: one left since, from another phone, stands (ADR-284 Ek 1). `DELETE /v1/wall/line` takes down
+         *     whichever stands; the app up to build 38 asks that.
+         */
+        delete: operations["takeThatWallLineDown"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/wall/lines/{lineId}/nod": {
         parameters: {
             query?: never;
@@ -2469,7 +2493,8 @@ export interface paths {
          * @description One sentence of the server's own list, shared by a tap at a workout's end (ADR-284 #4); nothing of the workout goes with it.
          *     One a UTC day: a second takes the place of the day's first, whose nods go with it. The same `id` again changes nothing and
          *     answers the note as it stands. Gone `keel.wall.note-keep` after it was shared. A note the server does not have (or has
-         *     retired) is VALIDATION_FAILED; an `id` already used for a line, or by another person, is CONFLICT.
+         *     retired) is VALIDATION_FAILED; an `id` already used for a line, or by another person, is CONFLICT. So is a note shared at the
+         *     same moment as another of the same account: the other stands, and this one was not shared.
          */
         post: operations["shareFinishNote"];
         delete?: never;
@@ -2671,6 +2696,11 @@ export interface components {
             items: components["schemas"]["FloorItem"][];
             /** @description Whether `week` and `items` are all there is for this reader; false when older ones were left out. */
             whole: boolean;
+            /**
+             * @description Everything of the reader's own that is kept, the line and the finish notes, newest first, with their nods, wherever it is
+             *     above or left out there: so it can always be taken down. Never anyone else's.
+             */
+            own: components["schemas"]["FloorItem"][];
             /** @description The sentences a finish note can be, in the reader's language. */
             notes: components["schemas"]["FinishNoteChoice"][];
         };
@@ -8591,6 +8621,28 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description `newNods` starts from zero again */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    takeThatWallLineDown: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A line's or a finish note's id, as the wall or the floor gave it. */
+                lineId: components["parameters"]["WallLineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No line of this account has this id */
             204: {
                 headers: {
                     [name: string]: unknown;
