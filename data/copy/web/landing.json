@@ -34,12 +34,12 @@
         {"title": "Log as you do.", "body": "Sets, meals and morning weigh-ins, in seconds."},
         {"title": "Safety first.", "body": "Each week, on your day, a safety check runs before anything else."},
         {"title": "One call.", "body": "Keep the plan, or change calories, steps or training loads. One change at a time."},
-        {"title": "Not yet, when the data is thin.", "body": "Without enough mornings, the call says so and says when it looks again."}
+        {"title": "Not yet, when the data is thin.", "body": "Without enough morning weigh-ins, the call says so and says when it looks again."}
       ]
     },
     "calls": {
       "heading": "Three real calls",
-      "intro": "Word for word, as the app shows them.",
+      "intro": "Three of the calls a week can end with, each with its reason.",
       "why": "Why"
     },
     "screens": {
@@ -85,15 +85,15 @@
     "week": {
       "heading": "Bir hafta nasıl geçer",
       "steps": [
-        {"title": "Kaydını yine yap.", "body": "Setler, öğünler ve sabah tartıları, saniyeler içinde."},
+        {"title": "Kaydını tut.", "body": "Setler, öğünler ve sabah tartıları, saniyeler içinde."},
         {"title": "Önce güvenlik.", "body": "Her hafta, senin gününde, her şeyden önce bir güvenlik kontrolü yapılır."},
         {"title": "Tek karar.", "body": "Planı koru ya da kaloriyi, adımı veya antrenman yükünü değiştir. Bir seferde tek değişiklik."},
-        {"title": "Veri azsa henüz değil.", "body": "Yeterli sabah yoksa karar bunu söyler ve ne zaman yeniden bakacağını söyler."}
+        {"title": "Veri azsa henüz değil.", "body": "Yeterli sabah tartısı yoksa karar bunu ve ne zaman yeniden bakacağını söyler."}
       ]
     },
     "calls": {
       "heading": "Üç gerçek karar",
-      "intro": "Uygulamanın gösterdiği gibi, kelimesi kelimesine.",
+      "intro": "Bir haftanın bitebileceği kararlardan üçü, her biri nedeniyle.",
       "why": "Neden"
     },
     "screens": {
@@ -119,9 +119,9 @@
       "lines": [
         "Bu sitede analitik, çerez ya da izleyici yok."
       ],
-      "policy": "Gizlilik Politikasını oku"
+      "policy": "Gizlilik Politikasını oku (İngilizce)"
     },
     "support": {"heading": "Destek", "line": "Soru ya da sorun için {email} adresine yaz."},
-    "footer": {"privacy": "Gizlilik Politikası", "terms": "Kullanım Koşulları", "health": "Sağlık Bildirimi", "notice": "Yetişkinler için genel bir sağlıklı yaşam koçudur, tıbbi tavsiye değildir."}
+    "footer": {"privacy": "Gizlilik Politikası (İngilizce)", "terms": "Kullanım Koşulları (İngilizce)", "health": "Sağlık Bildirimi (İngilizce)", "notice": "Yetişkinler için genel bir sağlıklı yaşam koçudur, tıbbi tavsiye değildir."}
   }
 }
