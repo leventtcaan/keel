@@ -3318,8 +3318,8 @@ components:
 
     ShareKind:
       type: string
-      description: Which share card was handed to the share sheet (ADR-280 #2).
-      enum: [WORKOUT, PR, STREAK, PROGRESS]
+      description: Which share card was handed to the share sheet (ADR-280 #2). CALL is this week's call (ADR-076 Ek 2).
+      enum: [WORKOUT, PR, STREAK, PROGRESS, CALL]
 
     AnonymousEventName:
       type: string

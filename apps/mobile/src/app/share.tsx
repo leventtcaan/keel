@@ -36,10 +36,11 @@ type Facts = StickerFacts & { partial: boolean; waiting: boolean };
  * their own behind them (the gallery or the camera; else a dark ground). The card shown, captured as a PNG on the phone
  * (react-native-view-shot), goes to the system share sheet, where Instagram's Story is with the rest: one Share, no
  * separate Story or "In Instagram" way. The photo is the user's own and stays on the phone; the progress photos are not
- * offered. The screen only reads; the app sends the image nowhere. The weekly call is not a card (ADR-076 #1).
+ * offered. The screen only reads; the app sends the image nowhere. This week's call is a card only as ADR-076 Ek 2 allows:
+ * a training or adherence call share.json lists, never a safety call; a call that cannot be read is no card, not a failure.
  */
 /** A card's kind as the count names it (contract ShareKind). */
-const SHARE_KIND: Record<StickerKind, components['schemas']['ShareKind']> = { workout: 'WORKOUT', pr: 'PR', streak: 'STREAK', progress: 'PROGRESS' };
+const SHARE_KIND: Record<StickerKind, components['schemas']['ShareKind']> = { workout: 'WORKOUT', pr: 'PR', streak: 'STREAK', progress: 'PROGRESS', call: 'CALL' };
 
 export default function ShareScreen() {
   const services = useAppServices();
@@ -66,8 +67,9 @@ export default function ShareScreen() {
         load(() => api.GET('/v1/training-progress')),
         training.read(api).catch(() => null),
         training.own(api).catch(() => []),
+        load(() => api.GET('/v1/decisions/current')),
       ])
-        .then(([end, consistency, progress, data, own]) =>
+        .then(([end, consistency, progress, data, own, call]) =>
           setFacts({
             workout:
               end?.kind === 'ready'
@@ -76,6 +78,8 @@ export default function ShareScreen() {
             consistency: consistency.state === 'ready' ? consistency.value : null,
             progress: progress.state === 'ready' ? progress.value : null,
             moves: movesOf(data, own),
+            // A locked call (no subscription) says nothing of its content: no card.
+            call: call.state === 'ready' && !('locked' in call.value) ? call.value : null,
             // Said, so a card that is missing is not read as "nothing yet": a part the server could not give.
             partial: [consistency, progress].some((read) => read.state === 'failed') || end?.kind === 'failed',
             waiting: end?.kind === 'pending',

@@ -148,7 +148,7 @@ async function show() {
 /** The cards' control: VoiceOver's adjustable, its value the card shown ("Workout, 1 of 4"). */
 const cards = () => screen.getByRole('adjustable', { name: t('share.cards') });
 const current = () => String(cards().props.accessibilityValue?.text ?? '');
-const kindOf = (value: string) => (['workout', 'pr', 'streak', 'progress'] as const).find((k) => value.startsWith(t(`share.kind.${k}`)));
+const kindOf = (value: string) => (['workout', 'pr', 'call', 'streak', 'progress'] as const).find((k) => value.startsWith(t(`share.kind.${k}`)));
 /** The card shown, by its words. */
 const sticker = () => screen.getByTestId(`sticker-${kindOf(current())}`).props.children as string;
 const backdrop = () => screen.getByTestId(`backdrop-${kindOf(current())}`).props.children as string;
@@ -174,6 +174,28 @@ test('from a workout: the four cards, the workout first, its words shown; one Sh
   expect(screen.getByRole('button', { name: t('share.share') })).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: /story|instagram/i })).toBeNull();
   expect(screen.getByText(t('share.note'))).toBeOnTheScreen();
+});
+
+// ADR-076 Ek 2: this week's call, when it is one share.json lists, is a card after the PR; a locked call is none.
+test("this week's call is a card: its sentence and its reason, after the PR", async () => {
+  mockAnswers['/v1/decisions/current'] = ok({
+    id: 'd1', madeOn: '2026-10-12', action: { type: 'STOP_LOAD_INCREASE' }, confidence: 'MEDIUM', nextReview: '2026-10-26', nextCallOn: '2026-10-19',
+    reasons: [{ rule: 'plateau', source: { tag: 'EXPERIENCE' }, facts: { sessions: 3 } }],
+    copyKey: 'decision.stop_load_increase.plateau', application: { state: 'APPLIED' }, declinable: true, changes: [],
+  });
+  await show();
+
+  expect(current()).toBe(t('share.page', { kind: t('share.kind.workout'), n: 1, count: 5 }));
+  await goTo('call');
+  expect(current()).toBe(t('share.page', { kind: t('share.kind.call'), n: 3, count: 5 }));
+  expect(sticker()).toContain('Keep the same weight this week.');
+  expect(sticker()).toContain('Sessions stalled: 3.');
+});
+
+test('a locked call (no subscription) is no card', async () => {
+  mockAnswers['/v1/decisions/current'] = ok({ id: 'd1', madeOn: '2026-10-12', weekOf: '2026-10-12', nextCallOn: '2026-10-19', locked: true });
+  await show();
+  expect(current()).toBe(t('share.page', { kind: t('share.kind.workout'), n: 1, count: 4 }));
 });
 
 test('the cards are swiped through, one at a time: a swipe that comes to rest on a card makes it the one shared', async () => {
@@ -356,7 +378,7 @@ test('the workout is read by the id it came with; the weeks and lifts from the s
   await show();
 
   expect(loadWorkoutSummary).toHaveBeenCalledWith(mockServices, 'w1');
-  expect(mockServices.api.GET.mock.calls.map(([path]) => path).sort()).toEqual(['/v1/consistency', '/v1/training-progress']);
+  expect(mockServices.api.GET.mock.calls.map(([path]) => path).sort()).toEqual(['/v1/consistency', '/v1/decisions/current', '/v1/training-progress']);
   expect(mockServices.training.read).toHaveBeenCalled();
 });
 
@@ -369,7 +391,7 @@ test("the stickers read no health data: with the real reading, the consents are 
   expect(sticker()).toContain(t('programDays.full_body_a.name'));
   expect(mockServices.consents.granted).not.toHaveBeenCalled();
   // The summary once, the weeks once, the lifts once: nothing twice.
-  expect(mockServices.api.GET.mock.calls.map(([path]) => path).sort()).toEqual(['/v1/consistency', '/v1/training-progress', '/v1/workouts/{id}/summary']);
+  expect(mockServices.api.GET.mock.calls.map(([path]) => path).sort()).toEqual(['/v1/consistency', '/v1/decisions/current', '/v1/training-progress', '/v1/workouts/{id}/summary']);
 });
 
 describe('a photo of your own', () => {

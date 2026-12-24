@@ -1988,6 +1988,7 @@
     "kind": {
       "workout": "Workout",
       "pr": "PR",
+      "call": "This week's call",
       "streak": "Weeks on track",
       "progress": "Progress"
     },
@@ -2019,6 +2020,7 @@
       },
       "mark": "{move} · {set}",
       "find": "App Store",
+      "call": { "kicker": "This week's call" },
       "pr": {
         "kicker": "New best",
         "best": "best set ever",

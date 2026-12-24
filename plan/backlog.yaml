@@ -9337,6 +9337,22 @@ tasks:
       - "Paylaşım ekranı kelime bütçesi gevşetilmeden (copy-budget)"
     tests: ["npm run check"]
     refs: ["plan/kararlar/ADR-076-paylasim-cikartma.md", "plan/kararlar/ADR-280-pazarlama-olcumu.md"]
+  - id: K-1545
+    title: "Paylaşım: 'Bu haftanın kararı' kartı (cümle + kuralın kısa gerekçesi), yalnız antrenman/uyum kararları; güvenlik ve kalori asla"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: S
+    status: done
+    depends_on: []
+    why: "Pazarlama ikinci dalga: kimse kuralı göstermiyor; ürünün tezi paylaşılamıyor (ADR-076 Ek 2 KABUL 24 Ara 2026)"
+    acceptance:
+      - "Kart yalnız share.json call_card_keys kararlarında; safety, bekleyen, kalori/yön/kısa kesim ve kilitli karar asla (jest)"
+      - "Gerekçe yalnız done/planned/sessions/weeks sayar; kgPerWeek ya da kcal okuyan gerekçe asla; söylenecek gerekçe yoksa kart yok (jest)"
+      - "Metinler yasaklı ifade ve paylaşım listesinden geçer; kelime bütçesi (jest)"
+      - "ShareKind CALL sözleşme + sunucu enum; mobil tipler üretildi"
+    tests: ["npm run check", "./gradlew test (CI)"]
+    refs: ["plan/kararlar/ADR-076-paylasim-cikartma.md", "plan/kararlar/ADR-055-m6-cevaplari.md", "plan/kararlar/ADR-280-pazarlama-olcumu.md"]
   - id: K-1504
     title: "Ücretsiz koç kural tabanlı: karar (ADR-279) ve sözleşme"
     milestone: M12

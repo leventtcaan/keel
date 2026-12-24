@@ -24,6 +24,7 @@ MOBILE_SUITES=(
   typography.test.ts
   colour-roles.test.ts
   share-stickers.test.ts
+  share-call-sticker.test.ts
   parameters.test.ts
   routes-protected.test.ts
   retired-entries.test.ts
