@@ -45,6 +45,8 @@ class WallApiTests {
     @BeforeEach
     void anEmptyWall() {
         jdbc.sql("delete from wall.line").update();
+        // Finish notes are read among the lines (ADR-284 #7): another suite's would be counted here.
+        jdbc.sql("delete from wall.note").update();
     }
 
     @Test

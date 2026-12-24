@@ -1,8 +1,10 @@
 package app.keel.wall;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -13,8 +15,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Every sentence the wall can hold (data/wall/lines.json, ADR-282 #2): patterns, some with a place for one word, and the words.
- * A line is written here, in the reader's language, from two ids; English where the language is not one we have.
+ * Every sentence the wall can hold (data/wall/lines.json, ADR-282 #2): patterns, some with a place for one word, the words, and
+ * the finish notes, whole as they stand (ADR-284 #4). A line is written here, in the reader's language, from two ids; English where the language is not one we have.
  */
 @Component
 class WallWords {
@@ -39,15 +41,27 @@ class WallWords {
 
     private final Map<String, Entry> patterns;
     private final Map<String, Entry> words;
+    private final Map<String, Entry> notes;
 
     WallWords() {
         try (InputStream file = WallWords.class.getResourceAsStream(FILE)) {
             JsonNode root = JsonMapper.builder().build().readTree(file);
             this.patterns = entries(root.get("patterns"));
             this.words = entries(root.get("words"));
+            this.notes = entries(root.get("notes"));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /** The sentence of a line or a finish note, or empty as above. */
+    Optional<String> write(WallStore.Item item, Locale language) {
+        return item.note() ? writeNote(item.pattern(), language) : write(item.pattern(), item.word(), language);
+    }
+
+    /** The reader's languages as the request lists them (Accept-Language), best first. */
+    static Locale language(HttpServletRequest request) {
+        return language(Collections.list(request.getLocales()));
     }
 
     /** The first of the reader's languages we have, or English. */
@@ -57,11 +71,30 @@ class WallWords {
 
     /** What can be chosen now, as the file orders it. */
     List<Entry> patterns() {
-        return patterns.values().stream().filter(entry -> !entry.retired()).toList();
+        return offered(patterns);
     }
 
     List<Entry> words() {
-        return words.values().stream().filter(entry -> !entry.retired()).toList();
+        return offered(words);
+    }
+
+    List<Entry> notes() {
+        return offered(notes);
+    }
+
+    private static List<Entry> offered(Map<String, Entry> entries) {
+        return entries.values().stream().filter(entry -> !entry.retired()).toList();
+    }
+
+    /** Whether a new finish note can be this: known and not retired. */
+    boolean allowsNote(String note) {
+        Entry chosen = notes.get(note);
+        return chosen != null && !chosen.retired();
+    }
+
+    /** The finish note's sentence, or empty when its id is not in the file (it is then not shown). */
+    Optional<String> writeNote(String note, Locale language) {
+        return Optional.ofNullable(notes.get(note)).map(entry -> entry.in(language));
     }
 
     /** Whether a new line can be this: both known and not retired, and a word exactly where the pattern takes one. */

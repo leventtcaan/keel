@@ -302,6 +302,19 @@ class InventoryMatchesTheMigrations(unittest.TestCase):
         self.assertIn(f"{int(hour):02d}:{int(minute):02d} {zone}", entry["kept_for"])
         self.assertIn(f"{days} days", _section(PRIVACY.read_text(encoding="utf-8"), "data-subscription"))
 
+    def test_the_finish_notes_retention_is_the_servers(self):
+        # K-1562, ADR-284 #4: how long a finish note is kept, in the inventory and the policy, from keel.wall.note-keep and the
+        # night's run (note-cleanup).
+        config = SERVER_CONFIG.read_text(encoding="utf-8")
+        days = re.search(r"^    note-keep:\s*(\d+)d\s*$", config, re.M).group(1)
+        minute, hour = re.search(r'^    note-cleanup:\s*"0 (\d+) (\d+) \* \* \*"', config, re.M).groups()
+        zone = re.search(r"^    note-cleanup-zone:\s*(\S+)", config, re.M).group(1)
+        entry = next(e for e in inventory()["server"] if e["table"] == "wall.note")
+        self.assertIn("time", entry["erased_by"])
+        self.assertIn(f"{days} days", entry["kept_for"])
+        self.assertIn(f"{int(hour):02d}:{int(minute):02d} {zone}", entry["kept_for"])
+        self.assertIn(f"A finish note for {days} days", " ".join(_section(PRIVACY.read_text(encoding="utf-8"), "data-wall").split()))
+
     def test_the_refresh_tokens_retention_is_the_servers(self):
         # K-810: how long a refresh token is kept, said in the inventory and the policy, from the server's own settings —
         # its lifetime (keel.session.refresh-ttl) and the night's run (keel.session.expired-cleanup).

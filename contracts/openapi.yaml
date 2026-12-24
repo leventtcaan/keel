@@ -2707,7 +2707,7 @@ paths:
         default:
           $ref: "#/components/responses/Error"
 
-  # ── wall (K-1550, ADR-282) ─────────────────────────────────────────────────────────────────────────────────
+  # ── wall (K-1550, ADR-282; K-1562, ADR-284) ───────────────────────────────────────────────────────────────
   /v1/wall:
     get:
       tags: [wall]
@@ -2715,9 +2715,10 @@ paths:
       summary: Lines other members left, the choices for one's own, and one's own line
       description: |
         What a rest between sets shows (ADR-282): a few lines, each a pattern and a word from the server's own list, written
-        in the language of `Accept-Language` (English without one we have). Lines not nodded at yet come first, in no order of worth; never the
-        reader's own, one they hid, or one enough people hid. No name, account, exercise or count of nods goes with a line.
-        Read once for a workout; it changes nothing.
+        in the language of `Accept-Language` (English without one we have). A finish note (ADR-284 #7) reads as a line does and is
+        nodded at and hidden by its id the same way. Lines not nodded at yet come first, in no order of worth; never the
+        reader's own, one they hid, one enough people hid, or anything by a person they hid. No name, account, exercise or count
+        of nods goes with a line. Read once for a workout; it changes nothing.
       responses:
         "200":
           description: The wall
@@ -2801,12 +2802,100 @@ paths:
       summary: Never show this line again
       description: |
         Hidden from this reader for good; a line hidden by `keel.wall.hidden-at` different people is shown to nobody (ADR-282
-        #6). One's own line, or one that is gone, changes nothing and is still 204.
+        #6). One's own line, or one that is gone, changes nothing and is still 204. The app up to build 38 asks this; after it
+        the app hides the person (`/hide-person`, ADR-284 #6).
       responses:
         "204":
           description: Done
         "429":
           $ref: "#/components/responses/RateLimited"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /v1/wall/lines/{lineId}/hide-person:
+    parameters:
+      - $ref: "#/components/parameters/WallLineId"
+    post:
+      tags: [wall]
+      operationId: hideWallPerson
+      summary: Never show anything by whoever left this again
+      description: |
+        The block and the report of the wall (ADR-284 #6). The server knows whose line or finish note it is; the reader is never
+        told. Nothing by that person, now or later, is in any answer to this reader again, and the line counts as hidden by one
+        more person (`keel.wall.hidden-at` of them: shown to nobody). The person hidden is not told. NOT_FOUND when the line is
+        gone (changed, taken down) or one's own: then nobody was hidden.
+      responses:
+        "204":
+          description: Hidden
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /v1/wall/floor:
+    get:
+      tags: [wall]
+      operationId: getFloor
+      summary: The floor, everyone's lines and finish notes in one list
+      description: |
+        One screen for all members (ADR-284): every line and finish note, newest first, at most `keel.wall.floor-items`, and above
+        them the week's most nodded at. Written in the language of `Accept-Language`, as the wall. No answer says whose anything
+        is, or that two of them are one person's. Without what the reader hid, what enough people hid, and anything by a person
+        the reader hid. It changes nothing.
+      responses:
+        "200":
+          description: The floor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Floor"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /v1/wall/note:
+    post:
+      tags: [wall]
+      operationId: shareFinishNote
+      summary: Share a finish note
+      description: |
+        One sentence of the server's own list, shared by a tap at a workout's end (ADR-284 #4); nothing of the workout goes with it.
+        One a UTC day: a second takes the place of the day's first, whose nods go with it. The same `id` again changes nothing and
+        answers the note as it stands. Gone `keel.wall.note-keep` after it was shared. A note the server does not have (or has
+        retired) is VALIDATION_FAILED; an `id` already used for a line, or by another person, is CONFLICT.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewFinishNote"
+      responses:
+        "200":
+          description: The note as it stands
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FloorItem"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /v1/wall/notes/{noteId}:
+    delete:
+      tags: [wall]
+      operationId: takeFinishNoteDown
+      summary: Take a finish note of one's own down, with its nods
+      parameters:
+        - name: noteId
+          in: path
+          required: true
+          description: The note's id, as the floor gave it.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: No note of this account has this id
         default:
           $ref: "#/components/responses/Error"
 
@@ -2823,7 +2912,7 @@ components:
       name: lineId
       in: path
       required: true
-      description: A line's id, as the wall gave it.
+      description: A line's or a finish note's id, as the wall or the floor gave it.
       schema:
         type: string
         format: uuid
@@ -3146,7 +3235,7 @@ components:
           type: object
           additionalProperties: true
 
-    # ── wall (K-1550, ADR-282) ────────────────────────────────────────────────────────────────────────────────
+    # ── wall (K-1550, ADR-282; K-1562, ADR-284) ──────────────────────────────────────────────────────────────
     Wall:
       type: object
       required: [lines, patterns, words]
@@ -3251,6 +3340,88 @@ components:
           minimum: 0
           description: Nods since the owner was last shown them (`/v1/wall/line/nods-seen`).
 
+    Floor:
+      type: object
+      required: [week, items, whole, notes]
+      properties:
+        week:
+          type: array
+          maxItems: 3
+          description: |
+            This week's most nodded at, most first, the older first where they tie (ADR-284 #2); a week is Monday 00:00 UTC to
+            Monday. Only what at least two people nodded at this week, and empty while fewer than five different people have
+            something on the floor. Not repeated in `items`.
+          items:
+            $ref: "#/components/schemas/FloorItem"
+        items:
+          type: array
+          maxItems: 50
+          description: Everything else, newest first.
+          items:
+            $ref: "#/components/schemas/FloorItem"
+        whole:
+          type: boolean
+          description: Whether `week` and `items` are all there is for this reader; false when older ones were left out.
+        notes:
+          type: array
+          description: The sentences a finish note can be, in the reader's language.
+          items:
+            $ref: "#/components/schemas/FinishNoteChoice"
+
+    FloorItem:
+      type: object
+      description: A line or a finish note on the floor. Another person's says nothing of them.
+      required: [id, text, daysAgo, nodded]
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+          description: The whole sentence, in the reader's language. Never typed by anyone.
+        daysAgo:
+          type: integer
+          minimum: 0
+          description: Whole days since it was left; no moment is given.
+        nodded:
+          type: boolean
+          description: The reader already nodded at it.
+        mine:
+          $ref: "#/components/schemas/FloorOwn"
+        nods:
+          type: integer
+          minimum: 0
+          description: |
+            In `week`, how many people nodded at it this week. On one's own outside it, how many nodded at it so far, told to its
+            owner only. Left out on every other.
+
+    FloorOwn:
+      type: string
+      description: On the reader's own only, and which of the two it is, for taking it down.
+      enum: [LINE, NOTE]
+
+    FinishNoteChoice:
+      type: object
+      required: [id, text]
+      properties:
+        id:
+          type: string
+        text:
+          type: string
+
+    NewFinishNote:
+      type: object
+      required: [id, note]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Made by the phone.
+        note:
+          type: string
+          maxLength: 40
+          description: A FinishNoteChoice's id.
+
     # ── telemetry (K-1430, ADR-230) ──────────────────────────────────────────────────────────────────────────
     AppBuild:
       type: object
@@ -3291,11 +3462,13 @@ components:
         CALL_FEEDBACK (`answer`, `changed`). FEEDBACK_SENT. SOURCE_ANSWERED (`channel`): the answer to "How did you hear
         about us?" (ADR-280 #1). STICKER_SHARED (`kind`): a share card handed to the system's share sheet. RECAP_ANSWERED:
         the recap after days away was sent, never its answers (ADR-278). WALL_LINE_SHOWN: a workout showed its first line of
-        the wall; WALL_NODDED, WALL_LINE_LEFT: a nod given, a line left, never which (ADR-282).
+        the wall; WALL_NODDED, WALL_LINE_LEFT: a nod given, a line left, never which (ADR-282). FLOOR_VIEWED: the floor opened;
+        NOTE_SHARED: a finish note shared, never which (ADR-284).
       enum: [APP_OPENED, ONBOARDING_STEP, ONBOARDING_FINISHED, PAYWALL_VIEWED, PURCHASE_STARTED, PURCHASE_FINISHED,
         PURCHASE_RESTORED, WORKOUT_STARTED, WORKOUT_FINISHED, WEIGH_IN_LOGGED, MEAL_LOGGED, FOOD_SEARCHED, BARCODE_SCANNED,
         PROGRAM_DOCUMENT_READ, PROGRAM_IMPORTED, WALK_MAP_OPENED, COACH_MESSAGE_SENT, CALL_VIEWED, CALL_FEEDBACK,
-        FEEDBACK_SENT, SOURCE_ANSWERED, STICKER_SHARED, RECAP_ANSWERED, WALL_LINE_SHOWN, WALL_NODDED, WALL_LINE_LEFT]
+        FEEDBACK_SENT, SOURCE_ANSWERED, STICKER_SHARED, RECAP_ANSWERED, WALL_LINE_SHOWN, WALL_NODDED, WALL_LINE_LEFT,
+        FLOOR_VIEWED, NOTE_SHARED]
 
     OnboardingStep:
       type: string

@@ -176,6 +176,14 @@ final class AccountFixture {
         send(other, "POST", "/v1/wall/line", Map.of("id", theirs, "pattern", "alone"));
         assertThat(mvc.post().uri("/v1/wall/lines/" + theirs + "/nod").header("Authorization", bearer(account)).exchange()).hasStatus(204);
         assertThat(mvc.post().uri("/v1/wall/lines/" + theirs + "/hide").header("Authorization", bearer(account)).exchange()).hasStatus(204);
+        // A finish note, a nod at another person's, that person hidden, and this account hidden by them (K-1562, ADR-284).
+        UUID ownNote = UUID.randomUUID();
+        UUID theirNote = UUID.randomUUID();
+        send(account, "POST", "/v1/wall/note", Map.of("id", ownNote, "note", "bar_stays"));
+        send(other, "POST", "/v1/wall/note", Map.of("id", theirNote, "note", "towel"));
+        assertThat(mvc.post().uri("/v1/wall/lines/" + theirNote + "/nod").header("Authorization", bearer(account)).exchange()).hasStatus(204);
+        assertThat(mvc.post().uri("/v1/wall/lines/" + theirNote + "/hide-person").header("Authorization", bearer(account)).exchange()).hasStatus(204);
+        assertThat(mvc.post().uri("/v1/wall/lines/" + ownNote + "/hide-person").header("Authorization", bearer(other)).exchange()).hasStatus(204);
         return account;
     }
 

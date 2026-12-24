@@ -10,7 +10,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -72,11 +71,10 @@ class WallController {
     @GetMapping("/v1/wall")
     @Transactional(readOnly = true)
     Wall wall(AccountId account, HttpServletRequest request) {
-        Locale language = language(request);
+        Locale language = WallWords.language(request);
         Instant now = clock.instant();
-        List<WallLine> lines = store.lines(account, properties.hiddenAt(), properties.linesPerRead()).stream()
-                .flatMap(line -> words.write(line.pattern(), line.word(), language)
-                        .map(text -> new WallLine(line.id(), text, Math.max(0, Duration.between(line.leftAt(), now).toDays()), line.nodded())).stream())
+        List<WallLine> lines = store.lines(account, properties.hiddenAt(), now.minus(properties.noteKeep()), properties.linesPerRead()).stream()
+                .flatMap(line -> words.write(line, language).map(text -> new WallLine(line.id(), text, daysAgo(line, now), line.nodded())).stream())
                 .toList();
         int people = store.people();
         return new Wall(lines, words.patterns().stream().map(entry -> new WallPattern(entry.id(), entry.in(language), entry.takesWord())).toList(),
@@ -91,14 +89,14 @@ class WallController {
         if (line.id() == null || line.pattern() == null || !words.allows(line.pattern(), line.word())) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED);
         }
-        Optional<UUID> owner = store.ownerOf(line.id());
-        if (owner.isPresent() && !owner.get().equals(account.value())) {
+        Optional<WallStore.Owner> owner = store.ownerOf(line.id());
+        if (owner.isPresent() && (owner.get().note() || !owner.get().account().equals(account.value()))) {
             throw new ApiException(ErrorCode.CONFLICT);
         }
         if (owner.isEmpty()) {
             store.leave(account, line.id(), line.pattern(), line.word(), clock.instant());
         }
-        return own(account, language(request)).orElseThrow(() -> new ApiException(ErrorCode.INTERNAL));
+        return own(account, WallWords.language(request)).orElseThrow(() -> new ApiException(ErrorCode.INTERNAL));
     }
 
     @DeleteMapping("/v1/wall/line")
@@ -136,8 +134,7 @@ class WallController {
                 .map(text -> new OwnWallLine(line.id(), text, line.pattern(), line.word(), line.nods(), line.newNods())));
     }
 
-    /** The reader's languages as the request lists them (Accept-Language), best first. */
-    private static Locale language(HttpServletRequest request) {
-        return WallWords.language(Collections.list(request.getLocales()));
+    static long daysAgo(WallStore.Item item, Instant now) {
+        return Math.max(0, Duration.between(item.leftAt(), now).toDays());
     }
 }

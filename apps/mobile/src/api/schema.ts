@@ -2303,9 +2303,10 @@ export interface paths {
         /**
          * Lines other members left, the choices for one's own, and one's own line
          * @description What a rest between sets shows (ADR-282): a few lines, each a pattern and a word from the server's own list, written
-         *     in the language of `Accept-Language` (English without one we have). Lines not nodded at yet come first, in no order of worth; never the
-         *     reader's own, one they hid, or one enough people hid. No name, account, exercise or count of nods goes with a line.
-         *     Read once for a workout; it changes nothing.
+         *     in the language of `Accept-Language` (English without one we have). A finish note (ADR-284 #7) reads as a line does and is
+         *     nodded at and hidden by its id the same way. Lines not nodded at yet come first, in no order of worth; never the
+         *     reader's own, one they hid, one enough people hid, or anything by a person they hid. No name, account, exercise or count
+         *     of nods goes with a line. Read once for a workout; it changes nothing.
          */
         get: operations["getWall"];
         put?: never;
@@ -2362,7 +2363,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description A line's id, as the wall gave it. */
+                /** @description A line's or a finish note's id, as the wall or the floor gave it. */
                 lineId: components["parameters"]["WallLineId"];
             };
             cookie?: never;
@@ -2385,7 +2386,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description A line's id, as the wall gave it. */
+                /** @description A line's or a finish note's id, as the wall or the floor gave it. */
                 lineId: components["parameters"]["WallLineId"];
             };
             cookie?: never;
@@ -2395,10 +2396,100 @@ export interface paths {
         /**
          * Never show this line again
          * @description Hidden from this reader for good; a line hidden by `keel.wall.hidden-at` different people is shown to nobody (ADR-282
-         *     #6). One's own line, or one that is gone, changes nothing and is still 204.
+         *     #6). One's own line, or one that is gone, changes nothing and is still 204. The app up to build 38 asks this; after it
+         *     the app hides the person (`/hide-person`, ADR-284 #6).
          */
         post: operations["hideWallLine"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/wall/lines/{lineId}/hide-person": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A line's or a finish note's id, as the wall or the floor gave it. */
+                lineId: components["parameters"]["WallLineId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Never show anything by whoever left this again
+         * @description The block and the report of the wall (ADR-284 #6). The server knows whose line or finish note it is; the reader is never
+         *     told. Nothing by that person, now or later, is in any answer to this reader again, and the line counts as hidden by one
+         *     more person (`keel.wall.hidden-at` of them: shown to nobody). The person hidden is not told. NOT_FOUND when the line is
+         *     gone (changed, taken down) or one's own: then nobody was hidden.
+         */
+        post: operations["hideWallPerson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/wall/floor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The floor, everyone's lines and finish notes in one list
+         * @description One screen for all members (ADR-284): every line and finish note, newest first, at most `keel.wall.floor-items`, and above
+         *     them the week's most nodded at. Written in the language of `Accept-Language`, as the wall. No answer says whose anything
+         *     is, or that two of them are one person's. Without what the reader hid, what enough people hid, and anything by a person
+         *     the reader hid. It changes nothing.
+         */
+        get: operations["getFloor"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/wall/note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Share a finish note
+         * @description One sentence of the server's own list, shared by a tap at a workout's end (ADR-284 #4); nothing of the workout goes with it.
+         *     One a UTC day: a second takes the place of the day's first, whose nods go with it. The same `id` again changes nothing and
+         *     answers the note as it stands. Gone `keel.wall.note-keep` after it was shared. A note the server does not have (or has
+         *     retired) is VALIDATION_FAILED; an `id` already used for a line, or by another person, is CONFLICT.
+         */
+        post: operations["shareFinishNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/wall/notes/{noteId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Take a finish note of one's own down, with its nods */
+        delete: operations["takeFinishNoteDown"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2569,6 +2660,55 @@ export interface components {
             /** @description Nods since the owner was last shown them (`/v1/wall/line/nods-seen`). */
             newNods: number;
         };
+        Floor: {
+            /**
+             * @description This week's most nodded at, most first, the older first where they tie (ADR-284 #2); a week is Monday 00:00 UTC to
+             *     Monday. Only what at least two people nodded at this week, and empty while fewer than five different people have
+             *     something on the floor. Not repeated in `items`.
+             */
+            week: components["schemas"]["FloorItem"][];
+            /** @description Everything else, newest first. */
+            items: components["schemas"]["FloorItem"][];
+            /** @description Whether `week` and `items` are all there is for this reader; false when older ones were left out. */
+            whole: boolean;
+            /** @description The sentences a finish note can be, in the reader's language. */
+            notes: components["schemas"]["FinishNoteChoice"][];
+        };
+        /** @description A line or a finish note on the floor. Another person's says nothing of them. */
+        FloorItem: {
+            /** Format: uuid */
+            id: string;
+            /** @description The whole sentence, in the reader's language. Never typed by anyone. */
+            text: string;
+            /** @description Whole days since it was left; no moment is given. */
+            daysAgo: number;
+            /** @description The reader already nodded at it. */
+            nodded: boolean;
+            mine?: components["schemas"]["FloorOwn"];
+            /**
+             * @description In `week`, how many people nodded at it this week. On one's own outside it, how many nodded at it so far, told to its
+             *     owner only. Left out on every other.
+             */
+            nods?: number;
+        };
+        /**
+         * @description On the reader's own only, and which of the two it is, for taking it down.
+         * @enum {string}
+         */
+        FloorOwn: "LINE" | "NOTE";
+        FinishNoteChoice: {
+            id: string;
+            text: string;
+        };
+        NewFinishNote: {
+            /**
+             * Format: uuid
+             * @description Made by the phone.
+             */
+            id: string;
+            /** @description A FinishNoteChoice's id. */
+            note: string;
+        };
         /** @description Which app sent it, on which iOS. Never a device identifier. */
         AppBuild: {
             appVersion: string;
@@ -2587,10 +2727,11 @@ export interface components {
          *     CALL_FEEDBACK (`answer`, `changed`). FEEDBACK_SENT. SOURCE_ANSWERED (`channel`): the answer to "How did you hear
          *     about us?" (ADR-280 #1). STICKER_SHARED (`kind`): a share card handed to the system's share sheet. RECAP_ANSWERED:
          *     the recap after days away was sent, never its answers (ADR-278). WALL_LINE_SHOWN: a workout showed its first line of
-         *     the wall; WALL_NODDED, WALL_LINE_LEFT: a nod given, a line left, never which (ADR-282).
+         *     the wall; WALL_NODDED, WALL_LINE_LEFT: a nod given, a line left, never which (ADR-282). FLOOR_VIEWED: the floor opened;
+         *     NOTE_SHARED: a finish note shared, never which (ADR-284).
          * @enum {string}
          */
-        ProductEventName: "APP_OPENED" | "ONBOARDING_STEP" | "ONBOARDING_FINISHED" | "PAYWALL_VIEWED" | "PURCHASE_STARTED" | "PURCHASE_FINISHED" | "PURCHASE_RESTORED" | "WORKOUT_STARTED" | "WORKOUT_FINISHED" | "WEIGH_IN_LOGGED" | "MEAL_LOGGED" | "FOOD_SEARCHED" | "BARCODE_SCANNED" | "PROGRAM_DOCUMENT_READ" | "PROGRAM_IMPORTED" | "WALK_MAP_OPENED" | "COACH_MESSAGE_SENT" | "CALL_VIEWED" | "CALL_FEEDBACK" | "FEEDBACK_SENT" | "SOURCE_ANSWERED" | "STICKER_SHARED" | "RECAP_ANSWERED" | "WALL_LINE_SHOWN" | "WALL_NODDED" | "WALL_LINE_LEFT";
+        ProductEventName: "APP_OPENED" | "ONBOARDING_STEP" | "ONBOARDING_FINISHED" | "PAYWALL_VIEWED" | "PURCHASE_STARTED" | "PURCHASE_FINISHED" | "PURCHASE_RESTORED" | "WORKOUT_STARTED" | "WORKOUT_FINISHED" | "WEIGH_IN_LOGGED" | "MEAL_LOGGED" | "FOOD_SEARCHED" | "BARCODE_SCANNED" | "PROGRAM_DOCUMENT_READ" | "PROGRAM_IMPORTED" | "WALK_MAP_OPENED" | "COACH_MESSAGE_SENT" | "CALL_VIEWED" | "CALL_FEEDBACK" | "FEEDBACK_SENT" | "SOURCE_ANSWERED" | "STICKER_SHARED" | "RECAP_ANSWERED" | "WALL_LINE_SHOWN" | "WALL_NODDED" | "WALL_LINE_LEFT" | "FLOOR_VIEWED" | "NOTE_SHARED";
         /** @enum {string} */
         OnboardingStep: "WELCOME" | "GOAL" | "EXPERIENCE" | "PROGRAM" | "OWN_PROGRAM" | "REVIEW" | "DAYS" | "CONSENT" | "ABOUT" | "ACTIVITY" | "WEIGHTS" | "PLAN";
         /**
@@ -5427,7 +5568,7 @@ export interface components {
         };
     };
     parameters: {
-        /** @description A line's id, as the wall gave it. */
+        /** @description A line's or a finish note's id, as the wall or the floor gave it. */
         WallLineId: string;
         /**
          * @description The app's version and build, as `<version> (<build>)`, e.g. `1.0.2 (34)` (ADR-277 Ek 10, K-1487; the name is in
@@ -8464,7 +8605,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description A line's id, as the wall gave it. */
+                /** @description A line's or a finish note's id, as the wall or the floor gave it. */
                 lineId: components["parameters"]["WallLineId"];
             };
             cookie?: never;
@@ -8487,7 +8628,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description A line's id, as the wall gave it. */
+                /** @description A line's or a finish note's id, as the wall or the floor gave it. */
                 lineId: components["parameters"]["WallLineId"];
             };
             cookie?: never;
@@ -8502,6 +8643,98 @@ export interface operations {
                 content?: never;
             };
             429: components["responses"]["RateLimited"];
+            default: components["responses"]["Error"];
+        };
+    };
+    hideWallPerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A line's or a finish note's id, as the wall or the floor gave it. */
+                lineId: components["parameters"]["WallLineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Hidden */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            429: components["responses"]["RateLimited"];
+            default: components["responses"]["Error"];
+        };
+    };
+    getFloor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The floor */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Floor"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    shareFinishNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewFinishNote"];
+            };
+        };
+        responses: {
+            /** @description The note as it stands */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloorItem"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+            default: components["responses"]["Error"];
+        };
+    };
+    takeFinishNoteDown: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The note's id, as the floor gave it. */
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No note of this account has this id */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             default: components["responses"]["Error"];
         };
     };
