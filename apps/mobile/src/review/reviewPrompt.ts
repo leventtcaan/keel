@@ -1,10 +1,8 @@
 /**
  * Asking for an App Store rating (K-1254, ADR-095): only Apple's own prompt (App Store Review Guidelines 5.6.1: no custom
- * prompt, no reward, no "do you like it?" filter), at one of two good moments only, and only once the person has used
- * the app. After a workout finish with a new best: enough finished workouts. After a weekly call the person said helped
- * (ADR-095 Ek 1, the moment someone who only logs food or weight also reaches): the call itself is the engagement, so no
- * workout count; never after a call that waits ("not yet"), where the question is not put. Both: a week since first use,
- * two weeks since the last request, never on a day the paywall was opened. Apple then decides whether to show anything (at most three times in 365 days) and says nothing back.
+ * prompt, no reward, no "do you like it?" filter), only after a workout finish with a new best, and only once the person has
+ * used the app: enough finished workouts, a week since first use, two weeks since the last request, never on a day the
+ * paywall was opened. Apple then decides whether to show anything (at most three times in 365 days) and says nothing back.
  * What it remembers — counts and days — stays on the phone (V1-V3). The thresholds are data/parameters/review.json's (K2).
  */
 import params from '../../../../data/parameters/review.json';
@@ -41,19 +39,13 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** Whole days from one calendar day to another (read as dates only: no time zone moves them). */
 const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / DAY_MS);
 
-/** The two moments a rating may be asked at (ADR-095 #2, Ek 1). */
-export type ReviewMoment = { newBest: boolean } | { helpedCall: true };
-
 export type ReviewPrompt = {
   /** A workout was finished (its end screen opened): counted once by its id. */
   noteFinish(workoutId: string): Promise<void>;
   /** The paywall was opened today: no rating is asked for on a day money was on the table. */
   notePaywall(): Promise<void>;
-  /**
-   * At a good moment: a finish (with a new best, after enough workouts) or a call the person said helped. Asks Apple for its
-   * prompt when everything allows it; true when it was asked.
-   */
-  maybeAsk(moment: ReviewMoment): Promise<boolean>;
+  /** After a finish: asks Apple for its prompt when everything allows it; true when it was asked. */
+  maybeAsk(finish: { newBest: boolean }): Promise<boolean>;
   /** At sign-out: the counts are this account's; the next person starts afresh. */
   forget(): Promise<void>;
 };
@@ -76,13 +68,11 @@ export async function createReviewPrompt({ kv, now = () => new Date(), ask }: { 
       await kv.setItemAsync(KEYS.lastFinish, workoutId);
     },
     notePaywall: async () => kv.setItemAsync(KEYS.paywall, today()),
-    maybeAsk: async (moment) => {
-      const afterFinish = 'newBest' in moment;
-      if (afterFinish && !moment.newBest) return false;
+    maybeAsk: async ({ newBest }) => {
+      if (!newBest) return false;
       const day = today();
       const [firstUse, finished, lastAsked, paywall] = await Promise.all([KEYS.firstUse, KEYS.finished, KEYS.lastAsked, KEYS.paywall].map((key) => kv.getItemAsync(key)));
-      // The workout count is the finish's own sign of use; a helped call is one already (a week of the plan was lived).
-      if (afterFinish && Number(finished ?? '0') < reviewParams.minFinishedWorkouts) return false;
+      if (Number(finished ?? '0') < reviewParams.minFinishedWorkouts) return false;
       if (firstUse === null || daysBetween(firstUse, day) < reviewParams.minDaysSinceFirstUse) return false;
       if (lastAsked !== null && daysBetween(lastAsked, day) < reviewParams.minDaysBetweenRequests) return false;
       if (paywall === day) return false;

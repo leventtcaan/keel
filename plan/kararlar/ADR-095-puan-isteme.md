@@ -39,6 +39,10 @@ süzgeçli geri bildirim manipülasyon sayılır (Business giriş paragrafı). P
 3. **Ayarlar'da "Uygulamayı puanla" satırı olsun.**
 
 ## Ek 1 · İkinci an: "Helped" denen haftalık karar (K-1542, 2026-12-16, öneren: agent) — **KABUL (Levent, 2026-12-24)**
+
+> **GERİ ALINDI (24 Ara 2026, agent; K-1567).** Yalnız "Helped" diyene puan sormak süzülmüş geri bildirimdir. App Review Guidelines, giriş bölümü 3:
+> "manipulate reviews, inflate your chart rankings with paid, incentivized, filtered, or fake feedback" (24 Ara'da okundu). Mağazaya hiç çıkmadı.
+> Puan yalnız ana karardaki anda sorulur (antrenman bitişi, cevaba bakmadan). Karardan sonra sormak yeniden istenirse her cevapta aynı olur.
 - **Bağlam:** pazarlama denetimi (madde 15): puan isteği yalnız rekorlu antrenman bitişinde; yalnız yemek ya da tartı kaydeden kişiye hiç
   sorulmuyor, ürünün kalbi olan haftalık karar hiç tetiklemiyor. Puanlar yalnız ağırlık kaldıranlardan geliyor.
 - **28 Kas kararıyla ilişkisi:** Levent B'yi (her karardan sonra) "karar her zaman iyi haber değil, kötü haberden sonra puan istemek ters
