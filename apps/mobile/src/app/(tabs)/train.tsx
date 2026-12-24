@@ -29,6 +29,7 @@ import { programNotes, restNote } from '@/train/program';
 import { TodayCard } from '@/train/TodayCard';
 import { movesOf } from '@/train/trainData';
 import { WeekRow } from '@/train/WeekRow';
+import { FloorCard } from '@/wall/FloorCard';
 import { type WeekRow as WeekSessionRow, anyDayRows, finishedDay, movedOffToday, sessionDone, sessionState, splitName, todayKind, weekRows } from '@/train/week';
 
 type Schemas = components['schemas'];
@@ -343,6 +344,7 @@ function Screen({ children, editable = false }: { children: ReactNode; editable?
             </View>
             {edit}
           </View>
+          <FloorCard />
           {children}
         </ScrollView>
       </View>

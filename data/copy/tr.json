@@ -52,7 +52,7 @@
     "more": "Bu satır için seçenekler",
     "leave": "Bir satır bırak",
     "leaveNext": "Sıradakine bir satır bırak",
-    "left": "Duvarda. Set arasında dinlenen biri için.",
+    "left": "Duvarda. Kim uğrarsa onun.",
     "nods": { "one": "Biri satırına selam verdi", "other": "{count} kişi satırına selam verdi" },
     "nodCount": { "one": "{count} selam", "other": "{count} selam" },
     "first": {
@@ -68,13 +68,55 @@
       "choose": "Sözcükleri kendin seç",
       "failed": "Duvara ulaşılamadı. Birazdan yeniden dene.",
       "takeDown": "Satırımı kaldır",
-      "hide": "Bu satırı bir daha gösterme"
+      "hide": "Bu kişiyi gösterme",
+      "hideBody": "Bıraktığı hiçbir şey bir daha karşına çıkmaz, haberi de olmaz. Üç ayrı kişi aynısını yaparsa bu satır herkesten kalkar. Geri dönüşü yok.",
+      "hidden": "Tamam. Ondan bir şey görmeyeceksin artık.",
+      "gone": "Bu satır çoktan kalkmış, kimse gizlenmedi."
     },
     "settings": {
-      "title": "Dinlenirken satırlar",
-      "note": "Başka bir üyenin bıraktığı tek satır; dinlenmen bitince gider. Kapalıyken satır okunmaz, seninki sen kaldırana kadar durur.",
-      "label": "Dinlenirken başka üyelerin satırları",
+      "title": "Başka üyelerin satırları",
+      "note": "Dinlenirken bir tane, salonda hepsi, antrenman sonunda bitiş notu. Kapalıyken hiçbiri okunmaz ve görünmez; bıraktıkların durur.",
+      "label": "Başka üyelerin satırları: dinlenirken, salonda ve antrenman sonunda",
       "takenDown": "Satırın kaldırıldı"
+    }
+  },
+  "floor": {
+    "title": "Salon",
+    "intro": "Üyelerin bıraktıkları. Hazır cümleler, isim yok.",
+    "week": "Haftanın satırları",
+    "rest": "Geri kalanımız",
+    "today": "Bugün",
+    "daysAgo": { "one": "Dün", "other": "{count} gün önce" },
+    "mine": "Senin",
+    "nodLabel": "Selam ver: {line}",
+    "moreLabel": "Seçenekler: {line}",
+    "end": "Hepimiz bu kadarız.",
+    "endMore": "Bugünlük bu kadar.",
+    "empty": "Henüz kimse bir şey bırakmadı. Salon bekler.",
+    "onlyMine": "Şimdilik bir tek sen varsın. Salonu birinin açması lazım.",
+    "loading": "Salon açılıyor…",
+    "failed": "Salon yüklenemedi. Bağlantına bakıp yeniden dene.",
+    "stale": "Yenilenemedi. Gördüklerin biraz eski olabilir.",
+    "retry": "Yeniden dene",
+    "off": "Başka üyelerin satırları kapalı. Anahtarı Ayarlar'da, Antrenman altında, Dinlenme bölümünde.",
+    "card": {
+      "label": "Salon. {line}",
+      "waiting": "Başka üyelerin bıraktıkları",
+      "empty": "Henüz kimse bir şey bırakmadı. İlk sen bırakır mısın?",
+      "onlyMine": "Şimdilik yalnız seninki duruyor."
+    },
+    "own": {
+      "takeDown": "Kaldır",
+      "change": "Değiştir",
+      "week": "Bitiş notu bir hafta sonra kendiliğinden kalkar."
+    },
+    "finish": {
+      "title": "Salona bir not?",
+      "note": "Diğer üyeler bu cümleyi ve kaç gün önce bırakıldığını görür. Antrenmanından hiçbir şey görmezler. Günde bir not: yenisi bugünkünün yerine geçer.",
+      "share": "Salonda paylaş",
+      "up": "Bir hafta salonda.",
+      "open": "Salona bak",
+      "failed": "Paylaşılamadı. Birazdan yeniden dene."
     }
   },
   "guide": {

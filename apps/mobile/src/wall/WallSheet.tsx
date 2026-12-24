@@ -31,8 +31,12 @@ export function WallSheet({ line, onClose }: { line: OthersLine | null; onClose:
   const wall = theWall();
   const choices = useSyncExternalStore(wall?.subscribe ?? nothing, () => wall?.choices() ?? null);
   const [about, setAbout] = useState(line);
-  if (wall === null || choices === null) return null;
-  const body = about === null ? <Chooser choices={choices} onClose={onClose} /> : <AboutLine line={about} onOwn={() => setAbout(null)} onClose={onClose} />;
+  if (wall === null) return null;
+  // Hiding someone never waits for the sentences one's own line can be: only the chooser needs them.
+  let body;
+  if (about !== null) body = <AboutLine line={about} onOwn={choices === null ? null : () => setAbout(null)} onClose={onClose} />;
+  else if (choices !== null) body = <Chooser choices={choices} onClose={onClose} />;
+  else return null;
   return (
     <BottomSheet onClose={onClose} testID="wall-sheet">
       {body}
@@ -40,22 +44,32 @@ export function WallSheet({ line, onClose }: { line: OthersLine | null; onClose:
   );
 }
 
-/** Someone else's line, in its own words, and what can be done about it: never see it again (ADR-282 #6). */
-function AboutLine({ line, onOwn, onClose }: { line: OthersLine; onOwn: () => void; onClose: () => void }) {
+/**
+ * Someone else's line, in its own words, and what can be done about it: never see anything by whoever left it again (ADR-284 #6: the
+ * block and the report). What it does is said before the tap, and it is said as done only once the server did it.
+ */
+function AboutLine({ line, onOwn, onClose }: { line: OthersLine; onOwn: (() => void) | null; onClose: () => void }) {
   const { color } = useTheme();
   const own = useOwnLine();
+  const [state, setState] = useState<'idle' | 'busy' | 'gone' | 'failed'>('idle');
+  const hide = async () => {
+    setState('busy');
+    const answer = (await theWall()?.hidePerson(line.id)) ?? 'failed';
+    if (answer !== 'done') return setState(answer);
+    haptics.setDone();
+    announce(t('wall.sheet.hidden'));
+    onClose();
+  };
+  const problem = state === 'gone' ? t('wall.sheet.gone') : state === 'failed' ? t('wall.sheet.failed') : null;
+  const said = problem === null ? null : <ProblemText style={[styles.small, { color: color.text }]}>{problem}</ProblemText>;
+  const toOwn = onOwn === null ? null : <Button label={own === null ? t('wall.leave') : t('wall.sheet.titleOwn')} variant="text" size="sm" onPress={onOwn} />;
   return (
     <>
       <Text style={[styles.line, { color: color.text }]}>{line.text}</Text>
-      <Button
-        label={t('wall.sheet.hide')}
-        variant="secondary"
-        onPress={() => {
-          theWall()?.hide(line.id);
-          onClose();
-        }}
-      />
-      <Button label={own === null ? t('wall.leave') : t('wall.sheet.titleOwn')} variant="text" size="sm" onPress={onOwn} />
+      <Text style={[styles.small, { color: color.muted }]}>{t('wall.sheet.hideBody')}</Text>
+      <Button label={t('wall.sheet.hide')} variant="secondary" busy={state === 'busy'} disabled={state === 'busy' || state === 'gone'} onPress={() => void hide()} />
+      {said}
+      {toOwn}
     </>
   );
 }
@@ -64,7 +78,7 @@ function AboutLine({ line, onOwn, onClose }: { line: OthersLine; onOwn: () => vo
  * One's own line (K-1552, ADR-282 #2, #4). Nobody types: the sentence is dealt whole and Another deals the next, one look and one tap
  * mid-rest; its words can be chosen by whoever wants to. One line a person: this one takes the place of the one before, and says so.
  */
-function Chooser({ choices, onClose }: { choices: WallChoices; onClose: () => void }) {
+export function Chooser({ choices, onClose }: { choices: WallChoices; onClose: () => void }) {
   const { color } = useTheme();
   const { height } = useWindowDimensions();
   const own = useOwnLine();

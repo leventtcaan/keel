@@ -36,6 +36,7 @@ import { type SessionSkips, createSessionSkips } from '@/train/skips';
 import { type SessionSwaps, createSessionSwaps } from '@/train/sessionSwaps';
 import { liveSession } from '@/train/liveSession';
 import { homeWidgets } from '@/widgets/homeWidgets';
+import { type Floor, createFloor } from '@/wall/floor';
 import { type Wall, createWall } from '@/wall/wall';
 import { type AlertAccess, type RestAlert, alertsUnavailable, createRestAlert } from '@/train/restAlert';
 import { type RestSound, createRestSound } from '@/train/restSound';
@@ -223,6 +224,8 @@ export type AppServices = {
   walks: Walks;
   /** One line another member left, shown while a rest runs, and one's own (K-1551, ADR-282). */
   wall: Wall;
+  /** Everyone's lines and finish notes on one screen (K-1563, ADR-284). */
+  floor: Floor;
 };
 
 export async function createAppServices({
@@ -300,6 +303,7 @@ export async function createAppServices({
   const planPreviews = createPlanPreviews();
   const guide = createGuideMark({ kv });
   const wall = await createWall({ api, kv, now, newId: newClientId });
+  const floor = createFloor({ api, now, newId: newClientId, wall });
   const walks = await createWalks({ kv });
   // The walk map left the app (ADR-254 Ek 1): the places it kept go from the phone at the first start without it.
   await kv.removeItemAsync(PLACES_GONE).catch(reportName);
@@ -395,6 +399,7 @@ export async function createAppServices({
     planPreviews.forget(); // and the plan just shown, kept in memory for the paywall (K-967)
     guide.forget().catch(reportError); // and the first-use guide's mark: the next person has not seen it (K-1065)
     wall.forget().catch(reportError); // and the wall's switch and the lines shown (K-1551)
+    floor.forget(); // and the floor as this person read it, kept in memory (K-1563)
     walks.forget().catch(reportError); // and the user's walks: personal, the next person starts with none (K-1216)
     gate.forget().catch(reportError); // and whether this account met the paywall: the next one is asked afresh (K-706)
     photoCache.clear().catch(reportError); // and a meal photo's files a read cut short left in the cache (K-811, V1)
@@ -432,6 +437,7 @@ export async function createAppServices({
     guide,
     walks,
     wall,
+    floor,
     bodyFigure: async () => ((await kv.getItemAsync(FIGURE)) === 'female' ? 'female' : 'male'),
     musclesAsked: {
       read: async () => {

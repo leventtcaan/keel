@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
@@ -8,10 +8,10 @@ import { Text } from '@/components/Text';
 import { t, tp } from '@/copy';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
-import { useReduceMotion } from '@/theme/useReduceMotion';
 import { haptics } from '@/train/haptics';
 
 import { theWall, useOwnLine, useWallCard } from './current';
+import { PaperNote, useDip } from './PaperNote';
 import { type OthersLine, WallSheet } from './WallSheet';
 
 /**
@@ -23,8 +23,7 @@ export function RestLine({ since }: { since: number }) {
   const { color } = useTheme();
   const card = useWallCard();
   const own = useOwnLine();
-  const reduceMotion = useReduceMotion();
-  const [dip] = useState(() => new Animated.Value(0));
+  const { dip, nodded } = useDip();
   const [sheet, setSheet] = useState<{ line: OthersLine | null } | null>(null);
   useEffect(() => {
     theWall()?.rest(since);
@@ -38,11 +37,7 @@ export function RestLine({ since }: { since: number }) {
   const nod = (id: string) => {
     haptics.setDone();
     theWall()?.nod(id);
-    if (reduceMotion) return;
-    Animated.sequence([
-      Animated.timing(dip, { toValue: tokens.space.sm, duration: tokens.motion.nodMs, useNativeDriver: true }),
-      Animated.timing(dip, { toValue: 0, duration: tokens.motion.nodMs, useNativeDriver: true }),
-    ]).start();
+    nodded();
   };
   const leave = (label: string) => <Button label={label} variant="text" size="sm" onPress={() => setSheet({ line: null })} />;
 
@@ -71,7 +66,7 @@ export function RestLine({ since }: { since: number }) {
     // Nodded at, the row turns to the next person in the same place: the card keeps its height, and what is under it its own.
     const asked = card.nodded && own === null;
     const said = asked ? leave(t('wall.leaveNext')) : <Text style={[styles.small, { color: color.muted }]}>{age}</Text>;
-    // The dots are about this line, and stay for as long as it shows: hiding it is in their sheet (ADR-282 #6, K-1556).
+    // The dots are about this line, and stay for as long as it shows: hiding who left it is in their sheet (ADR-284 #6, K-1556).
     const more = (
       <Pressable accessibilityRole="button" accessibilityLabel={t('wall.more')} onPress={() => setSheet({ line: { id, text } })} style={styles.more}>
         <Icon name="ellipsis" size="small" tone="muted" />
@@ -90,16 +85,15 @@ export function RestLine({ since }: { since: number }) {
   }
   return (
     <>
-      <Animated.View testID="wall-card" style={[styles.card, { backgroundColor: color.raise, borderColor: color.line, transform: [{ translateY: dip }, { rotate: '-1deg' }] }]}>
+      <PaperNote testID="wall-card" dip={dip}>
         {body}
-      </Animated.View>
+      </PaperNote>
       {open}
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { alignSelf: 'stretch', borderWidth: tokens.border.hairline, gap: tokens.space.sm, padding: tokens.space.md, borderRadius: tokens.radius.card },
   line: { ...tokens.face.hand, fontSize: tokens.type.heading },
   invite: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
   small: { fontSize: tokens.type.bodySmall },

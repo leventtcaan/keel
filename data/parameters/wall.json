@@ -15,6 +15,14 @@
       "tag": "urun",
       "source": "plan/kararlar/ADR-282-duvar.md#Karar",
       "note": "A line shown once is not shown again on this phone for this long (K-1551), and the invitation to leave the first line waits as long. Not measured: with few lines on the wall, the same one every workout would be worse than none."
+    },
+    {
+      "key": "floor_read_again_after_minutes",
+      "value": 10,
+      "unit": "minutes",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-284-salon.md#Karar",
+      "note": "How long the card on Train shows the floor as it was read before asking again (K-1563): the tab comes into view many times a day and the card shows one line. The floor's own screen always reads. Not measured."
     }
   ]
 }

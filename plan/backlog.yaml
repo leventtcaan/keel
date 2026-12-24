@@ -9643,3 +9643,19 @@ tasks:
       - "Hesapla silinir, dışa aktarımda; envanter ve politika söyler"
     tests: ["./gradlew test", "python3 tools/test_veri_envanteri.py"]
     refs: ["plan/kararlar/ADR-284-salon.md"]
+  - id: K-1563
+    title: "Telefon: Salon ekranı, Antrenman'daki kart, antrenman sonunda bitiş notu"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: done
+    depends_on: [K-1562]
+    why: "ADR-284 #1-#7"
+    acceptance:
+      - "Haftanın üç satırı üstte ve sayılı, öbürlerinde sayı yok; yükleniyor, çevrimdışı, boş, yalnız kendisininki, kapalı durumları (jest)"
+      - "Bitiş notu yalnız Paylaş'a dokununca gider; antrenman sunucuya varmadıysa görünmez; Done'ı bekletmez (jest)"
+      - "Bu kişiyi gösterme ne yaptığını önce söyler, sunucu yapmadan 'tamam' demez (jest)"
+      - "Ayarlardaki anahtar kapalıyken istek yok, kart yok (jest)"
+    tests: ["npm run check", "simülatör"]
+    refs: ["plan/kararlar/ADR-284-salon.md", "docs/magaza/1.0.3.md"]
