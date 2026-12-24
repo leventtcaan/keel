@@ -37,6 +37,10 @@ düşünmüştüm tüm kullanıcılar bazında. bunu da araştır ekle"
 - **Gizlenen kişi bir dinlenmede de gizlense** telefon, okuduğu satırları sunucudan yeniden almadan göstermez: hangisinin onun olduğunu yalnız sunucu bilir.
 - **Anahtar kapalıyken** bırakılan not yedi gününü doldurur; kaldırmak için anahtar açılır.
 - **Antrenman sekmesindeki kart** satır gelmeden de aynı yükseklikte durur, altındaki günün antrenmanı yerinden oynamaz; satırı en çok 10 dakikada bir yeniler.
+- **Satır bırakma düğmesi listenin üstünde** (K-1564): elli satırın altında kimse bulmaz. Başkasının üç noktası yalnız o kişiyle ilgilidir.
+- **Dağıtılan cümle salonda duranlardan biri olmaz** (K-1564), boşta cümle varken: kapalı listede aynı cümle iki kez görünce insan değil makine sanılır.
+  Elle seçen istediğini seçer.
+- **Sıfır selam yazılmaz** (K-1564): kendi cümlesinin yanında sıfır, puan gibi okunur.
 - Hız sınırı WALL 30'dan 60'a: 50 satırın hepsine selam veren biri takılmasın.
 - Yeni tablolar eklenir, eskisi değişmez: bir önceki sunucu imajına dönülebilir.
 

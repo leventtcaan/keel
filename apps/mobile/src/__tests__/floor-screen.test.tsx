@@ -4,7 +4,7 @@
  * only by the tap on Share.
  */
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, StyleSheet } from 'react-native';
 
 import FloorScreen from '@/app/floor';
 import type { components } from '@/api/schema';
@@ -127,6 +127,31 @@ describe('the floor', () => {
     expect(screen.queryByRole('button', { name: 'Nod at: Line m.' })).toBeNull();
   });
 
+  test('the way to leave a line is above the lines, not under fifty of them', async () => {
+    world({ view: floorOf({ week: TOP.filter((i) => i.mine === undefined), items: [item('a')] }) });
+    await show();
+    const order = [t('floor.intro'), t('wall.leave'), t('floor.week')];
+    expect(screen.getAllByText(/./).map((node) => String(node.props.children)).filter((words) => order.includes(words))).toEqual(order);
+    expect(screen.getAllByRole('button', { name: t('wall.leave') })).toHaveLength(1);
+  });
+
+  test("the dots are about that person only: the screen has its own way to leave a line", async () => {
+    world({ view: floorOf({ items: [item('a')] }) });
+    await show();
+    await fireEvent.press(button('More about: Line a.'));
+    expect(within(screen.getByTestId('wall-sheet')).queryByRole('button', { name: t('wall.leave') })).toBeNull();
+  });
+
+  test('a new line on top turns none of the notes under it', async () => {
+    const turn = (index: number) => StyleSheet.flatten(screen.getAllByTestId('floor-note')[index]!.props.style).transform;
+    const { set } = world({ view: floorOf({ items: [item('a'), item('b')] }) });
+    await show();
+    const [a, b] = [turn(0), turn(1)];
+    expect(a).not.toEqual(b);
+    await set({ view: floorOf({ items: [item('new', { daysAgo: 0 }), item('a'), item('b')] }) });
+    expect([turn(1), turn(2)]).toEqual([a, b]);
+  });
+
   test('empty, it says so and offers a line', async () => {
     world({ view: floorOf() });
     await show();
@@ -167,6 +192,8 @@ describe('the floor', () => {
     const { floor, wall } = world({ view: floorOf({ items: [item('a')] }), on: false });
     await show();
     expect(screen.getByText(t('floor.off'))).toBeTruthy();
+    await fireEvent.press(button(t('floor.toSettings')));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/settings-detail', params: { part: 'rest' } });
     expect(screen.queryByText('Line a.')).toBeNull();
     expect(floor.read).not.toHaveBeenCalled();
     expect(wall.load).not.toHaveBeenCalled();
@@ -213,6 +240,13 @@ describe('the floor', () => {
     await fireEvent.press(button(t('floor.own.takeDown')));
     expect(floor.takeDown).toHaveBeenLastCalledWith(note);
     await waitFor(() => expect(screen.queryByTestId('floor-own-sheet')).toBeNull());
+  });
+
+  test("with no nod yet, one's own says nothing of it: a zero reads as a score", async () => {
+    world({ view: floorOf({ items: [item('m', { mine: 'NOTE', nods: 0 })] }) });
+    await show();
+    await fireEvent.press(button('More about: Line m.'));
+    expect(within(screen.getByTestId('floor-own-sheet')).queryByText('0 nods')).toBeNull();
   });
 
   test("one's own line is changed in the same sheet, and the floor read again after it", async () => {
@@ -279,9 +313,17 @@ describe('the finish note', () => {
     expect(floor.share).toHaveBeenCalledWith(NOTES.find((note) => note.text === after)?.id);
     expect(await screen.findByText(t('floor.finish.up'))).toBeTruthy();
     expect(said).toHaveBeenCalledWith(t('floor.finish.up'));
+    expect(screen.queryByText(t('floor.finish.title'))).toBeNull(); // answered, it is no question any more
+    expect(screen.getByText(t('floor.finish.titleUp'))).toBeTruthy();
     expect(screen.queryByRole('button', { name: t('floor.finish.share') })).toBeNull();
     await fireEvent.press(button(t('floor.finish.open')));
     expect(mockPush).toHaveBeenCalledWith('/floor');
+  });
+
+  test('a sentence somebody already has up is not dealt while another is free', async () => {
+    world({ view: floorOf({ items: [item('a', { text: NOTES[0]!.text })] }) });
+    await show(<FinishNote />);
+    expect(screen.getByTestId('finish-note-words').props.children).toBe(NOTES[1]!.text);
   });
 
   test('a share that failed says so and can be tried again with the same sentence', async () => {

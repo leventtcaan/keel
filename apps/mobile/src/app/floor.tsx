@@ -8,6 +8,7 @@ import { ProblemText } from '@/components/ProblemText';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { Text } from '@/components/Text';
 import { t } from '@/copy';
+import { openDetail } from '@/settings/detail';
 import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -15,12 +16,13 @@ import { theFloor, theWall, useFloor, useFloorFailed, useOwnLine, useWallChoices
 import type { FloorItem, FloorView } from '@/wall/floor';
 import { FloorNote } from '@/wall/FloorNote';
 import { OwnSheet } from '@/wall/OwnSheet';
-import type { Lean } from '@/wall/PaperNote';
+import { type Lean, PaperNote } from '@/wall/PaperNote';
 import { WallSheet } from '@/wall/WallSheet';
 
 type Sheet = { about: 'others' | 'own'; item: FloorItem } | { about: 'leave' };
 
-const leanOf = (index: number): Lean => (index % 2 === 0 ? 'left' : 'right');
+/** Counted from the foot of the list: a new line on top turns none of those under it. */
+const leanOf = (index: number, of: FloorItem[]): Lean => ((of.length - index) % 2 === 0 ? 'left' : 'right');
 
 /**
  * The floor (K-1563, ADR-284): one screen for all members. The week's most nodded at on top, larger, with their nods; under them every
@@ -65,7 +67,13 @@ export default function FloorScreen() {
 
   // Built outside the JSX (the raw-text guard reads what is inside it).
   let body;
-  if (!on) body = <Text style={[styles.text, { color: color.text }]}>{t('floor.off')}</Text>;
+  if (!on)
+    body = (
+      <>
+        <Text style={[styles.text, { color: color.text }]}>{t('floor.off')}</Text>
+        <Button label={t('floor.toSettings')} variant="secondary" size="touch" onPress={() => openDetail('rest')} />
+      </>
+    );
   else if (floor !== null) body = <Everyone floor={floor} failed={failed} onMore={more} onLeave={() => setSheet({ about: 'leave' })} />;
   else if (failed)
     body = (
@@ -77,7 +85,7 @@ export default function FloorScreen() {
   else body = <ActivityIndicator accessible accessibilityLabel={t('floor.loading')} color={color.muted} style={styles.loading} />;
 
   let open = null;
-  if (sheet?.about === 'others') open = <WallSheet line={sheet.item} onClose={closeAndRead} />;
+  if (sheet?.about === 'others') open = <WallSheet line={sheet.item} aboutOnly onClose={closeAndRead} />;
   else if (sheet?.about === 'own') open = <OwnSheet item={sheet.item} onClose={closeAndRead} />;
   else if (sheet?.about === 'leave') open = <WallSheet line={null} onClose={closeAndRead} />;
   const refresh = on ? <RefreshControl refreshing={pulling} onRefresh={pull} tintColor={color.muted} /> : undefined;
@@ -110,16 +118,17 @@ function Everyone({ floor, failed, onMore, onLeave }: { floor: FloorView; failed
     </Text>
   );
   const stale = !failed ? null : <ProblemText style={[styles.small, { color: color.muted }]}>{t('floor.stale')}</ProblemText>;
-  // Offered once the sentences are here and none of one's own is up: one line a person.
-  const leave = choices === null || lineUp ? null : <Button label={t('wall.leave')} variant="secondary" onPress={onLeave} />;
+  // Offered once the sentences are here and none of one's own is up: one line a person. Above the lines, not under fifty of them.
+  const leave = choices === null || lineUp ? null : <Button label={t('wall.leave')} variant="secondary" size="touch" onPress={onLeave} />;
   if (all.length === 0) {
     return (
       <>
         {stale}
-        <Text testID="floor-empty" style={[styles.text, { color: color.text }]}>
-          {t('floor.empty')}
-        </Text>
-        {leave}
+        {/* A blank note, waiting: the app's words on it, in the app's own face. */}
+        <PaperNote testID="floor-empty">
+          <Text style={[styles.text, { color: color.text }]}>{t('floor.empty')}</Text>
+          {leave}
+        </PaperNote>
       </>
     );
   }
@@ -128,7 +137,7 @@ function Everyone({ floor, failed, onMore, onLeave }: { floor: FloorView; failed
       <View testID="floor-week" style={styles.group}>
         {heading(t('floor.week'))}
         {week.map((item, index) => (
-          <FloorNote key={item.id} item={item} lean={leanOf(index)} ofTheWeek onMore={onMore} />
+          <FloorNote key={item.id} item={item} lean={leanOf(index, week)} ofTheWeek onMore={onMore} />
         ))}
       </View>
     );
@@ -138,15 +147,15 @@ function Everyone({ floor, failed, onMore, onLeave }: { floor: FloorView; failed
   return (
     <>
       {stale}
+      {leave}
       {top}
       <View style={styles.group}>
         {title}
         {items.map((item, index) => (
-          <FloorNote key={item.id} item={item} lean={leanOf(index)} onMore={onMore} />
+          <FloorNote key={item.id} item={item} lean={leanOf(index, items)} onMore={onMore} />
         ))}
       </View>
       <Text style={[styles.end, { color: color.muted }]}>{end}</Text>
-      {leave}
     </>
   );
 }

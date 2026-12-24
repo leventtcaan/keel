@@ -228,8 +228,7 @@ export default function TrainScreen() {
       </>
     );
   return (
-    <Screen editable>
-      <Text style={[styles.text, { color: color.textSecondary }]}>{t('train.head', { split: splitName(program), days })}</Text>
+    <Screen editable head={t('train.head', { split: splitName(program), days })}>
       {applied}
       {decision !== null && <CallRow decision={decision} onChanged={reload} />}
       {kept}
@@ -321,8 +320,8 @@ const startable = (program: Schemas['Program'], row: WeekSessionRow, records: Lo
 
 const SAID = { conflict: 'todayChange.conflict', offline: 'todayChange.offline', failed: 'todayChange.failed' } as const;
 
-/** The tab's frame; with a program, "Edit" beside the title (prototype `#train` › `.tlink`). */
-function Screen({ children, editable = false }: { children: ReactNode; editable?: boolean }) {
+/** The tab's frame; with a program, "Edit" beside the title (prototype `#train` › `.tlink`) and `head`, the program, right under it. */
+function Screen({ children, editable = false, head }: { children: ReactNode; editable?: boolean; head?: string }) {
   const { color } = useTheme();
   const edit = editable ? (
     <Pressable
@@ -333,6 +332,8 @@ function Screen({ children, editable = false }: { children: ReactNode; editable?
       <Text style={[styles.text, styles.bold, { color: color.accent }]}>{t('editProgram.edit')}</Text>
     </Pressable>
   ) : null;
+  // The program's line belongs to the title: the floor's card comes under both, not between them (K-1564).
+  const under = head === undefined ? null : <Text style={[styles.text, { color: color.textSecondary }]}>{head}</Text>;
   return (
     // Bottom edge too: inside native tabs the bottom inset includes the tab bar, so the "+" floats above it (K-1050).
     <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
@@ -344,6 +345,7 @@ function Screen({ children, editable = false }: { children: ReactNode; editable?
             </View>
             {edit}
           </View>
+          {under}
           <FloorCard />
           {children}
         </ScrollView>

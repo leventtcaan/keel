@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useContext } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { t } from '@/copy';
 import { useTheme } from '@/theme/theme';
@@ -15,16 +15,19 @@ import { useReduceMotion } from '@/theme/useReduceMotion';
 export function BottomSheet({ children, onClose, testID }: { children: ReactNode; onClose: () => void; testID?: string }) {
   const { color } = useTheme();
   const reduceMotion = useReduceMotion();
+  // The screen's own inset (K-1564): SafeAreaView measures itself while the sheet is still sliding in, finds nothing under it, and the
+  // last button sat on the home indicator.
+  const below = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   return (
     <Modal transparent animationType={reduceMotion ? 'none' : 'slide'} onRequestClose={onClose}>
       <View style={styles.root}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('modal.dismiss')} onPress={onClose} style={[styles.dim, { backgroundColor: color.shadow }]} />
-        <SafeAreaView testID={testID} edges={['bottom']} style={[styles.sheet, { backgroundColor: color.background }]}>
+        <View testID={testID} style={[styles.sheet, { backgroundColor: color.background, paddingBottom: below }]}>
           <View style={[styles.grabber, { backgroundColor: color.line }]} />
           <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" bounces={false}>
             {children}
           </ScrollView>
-        </SafeAreaView>
+        </View>
       </View>
     </Modal>
   );

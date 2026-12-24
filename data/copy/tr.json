@@ -98,7 +98,8 @@
     "failed": "Salon yüklenemedi. Bağlantına bakıp yeniden dene.",
     "stale": "Yenilenemedi. Gördüklerin biraz eski olabilir.",
     "retry": "Yeniden dene",
-    "off": "Başka üyelerin satırları kapalı. Anahtarı Ayarlar'da, Antrenman altında, Dinlenme bölümünde.",
+    "off": "Başka üyelerin satırları kapalı.",
+    "toSettings": "Ayarlar'dan aç",
     "card": {
       "label": "Salon. {line}",
       "waiting": "Başka üyelerin bıraktıkları",
@@ -112,7 +113,8 @@
     },
     "finish": {
       "title": "Salona bir not?",
-      "note": "Diğer üyeler bu cümleyi ve kaç gün önce bırakıldığını görür. Antrenmanından hiçbir şey görmezler. Günde bir not: yenisi bugünkünün yerine geçer.",
+      "titleUp": "Notun",
+      "note": "Diğer üyeler yalnız cümleyi ve gününü görür. Günde bir not: yenisi bugünkünün yerine geçer.",
       "share": "Salonda paylaş",
       "up": "Bir hafta salonda.",
       "open": "Salona bak",

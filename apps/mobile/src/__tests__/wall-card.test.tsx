@@ -218,6 +218,13 @@ describe('Settings', () => {
     expect(screen.queryByRole('button', { name: t('wall.sheet.takeDown') })).toBeNull();
   });
 
+  test("one's line with no nod yet shows no zero", async () => {
+    wallWith(null, { id: 'm', text: 'It was Monday.', pattern: 'it_was', word: 'monday', nods: 0, newNods: 0 });
+    await show(<WallRows />);
+    expect(await screen.findByRole('button', { name: `${t('wall.sheet.titleOwn')}, It was Monday.` })).toBeTruthy();
+    expect(screen.queryByText('0 nods')).toBeNull();
+  });
+
   test("one's line shows with its nods and can be taken down", async () => {
     const wall = wallWith(null, { id: 'm', text: 'It was Monday.', pattern: 'it_was', word: 'monday', nods: 4, newNods: 0 });
     await show(<WallRows />);
