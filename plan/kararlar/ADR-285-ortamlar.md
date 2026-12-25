@@ -74,3 +74,8 @@ hazırlıkta 60 saniyede hazır oldu, 82 göç uygulandı, iki konteyner toplam 
 - **Tavuk-yumurta:** hazırlığın dış adresi canlının Caddy'sinde durur. O adres değişirse ilk geçiş elle terfi ister (README › Staging).
 - **Kendi kuralımızı çiğnedik:** `staging/passed` dosyasının biçimi tek sürümde değişti; sunucuda kurulu olan eski `ci-deploy` yenisini
   okuyamazdı. Biçim değişikliği iki sürüm ister (önce ikisini de okuyan). Kural dosyanın başında.
+
+## Ek 2 (25 Ara) — dağıtımda kesinti yerine bekleme (K-1578)
+Her backend dağıtımı kullanıcıya ~35 saniye 502 gösteriyordu (ölçüldü). Caddy artık bağlantı kuramadığı isteği 45 saniyeye kadar bekletip yeniden
+dener (`lb_try_duration`; VPS'te geçici konteynerlerle denendi: ayarlı istek 9 sn sonra 200, ayarsız anında 502; GET ve POST). İki kopyalı
+(mavi-yeşil) dağıtım seçilmedi: iki sürüm aynı anda aynı şemada ve zamanlayıcılarla çalışırdı, bu ölçekte karşılığı yok.

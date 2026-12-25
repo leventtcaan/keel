@@ -9826,3 +9826,43 @@ tasks:
       - "SSH yalnız keel ve keel-backup; ayar değişince yeni bir giriş denenir (test, sshd -T)"
     tests: ["python3 tools/test_deploy.py"]
     refs: ["plan/kararlar/ADR-065-vps-kurulumu.md"]
+  - id: K-1576
+    title: "npm güvenlik: cross-spawn ve ws"
+    milestone: M12
+    module: mobile
+    type: chore
+    size: S
+    status: done
+    depends_on: []
+    why: "Üç haftadır açık duran bir kritik uyarı"
+    acceptance:
+      - "Kritik npm uyarısı kalmaz; package.json değişmez (npm audit, CI)"
+    tests: ["npm run check"]
+    refs: ["plan/kararlar/ADR-019-yetki-devri-ve-otomasyon.md"]
+  - id: K-1577
+    title: "Spring Boot 4.1.4: Tomcat, Jackson, Spring Security yamaları"
+    milestone: M12
+    module: shared
+    type: chore
+    size: S
+    status: done
+    depends_on: [K-1573]
+    why: "Backend bağımlılıkları ilk kez tarandı: 14 uyarı, 5'i kritik"
+    acceptance:
+      - "Backend için açık Dependabot uyarısı kalmaz"
+    tests: ["./gradlew build (CI)", "hazırlık duman testi"]
+    refs: ["plan/kararlar/ADR-285-ortamlar.md"]
+  - id: K-1578
+    title: "Dağıtım sırasında istek düşmez, bekler"
+    milestone: M12
+    module: infra
+    type: feature
+    size: S
+    status: done
+    depends_on: [K-1571]
+    why: "Her backend dağıtımı ~35 saniye 502 demekti (ölçüldü)"
+    acceptance:
+      - "Caddy bağlantı kuramadığı isteği 45 saniyeye kadar bekletir; backend'in görmüş olabileceği POST ikinci kez gitmez (test)"
+      - "Bir dağıtım sırasında dışarıdan sorulan istekler 502 almaz (ölçüm)"
+    tests: ["python3 tools/test_deploy.py"]
+    refs: ["plan/kararlar/ADR-285-ortamlar.md"]

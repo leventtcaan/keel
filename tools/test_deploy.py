@@ -208,7 +208,7 @@ class Staging(unittest.TestCase):
     def test_caddy_serves_it_under_its_own_name_and_search_engines_are_told_to_stay_out(self):
         caddyfile = (DEPLOY / "Caddyfile").read_text()
         block = re.search(r"(?ms)^staging\.keel-beta\.duckdns\.org \{\n(.*?)^\}", caddyfile).group(1)
-        self.assertIn("reverse_proxy staging-backend:8080", block)
+        self.assertIn("reverse_proxy staging-backend:8080 {", block)
         self.assertIn('X-Robots-Tag "noindex, nofollow"', block)
 
     def test_no_production_data_is_ever_copied_into_it(self):
@@ -300,7 +300,16 @@ class Retention(unittest.TestCase):
         caddyfile = (DEPLOY / "Caddyfile").read_text()
         directives = [l.strip() for l in caddyfile.splitlines() if l.strip() and not l.strip().startswith("#")]
         self.assertFalse([d for d in directives if re.match(r"log\b", d)])
-        self.assertIn("reverse_proxy backend:8080", directives)
+        self.assertIn("reverse_proxy backend:8080 {", directives)
+
+    def test_a_request_waits_out_a_release_instead_of_failing(self):
+        # K-1578: a release restarts the backend; measured, 35 seconds of 502 each time.
+        caddyfile = (DEPLOY / "Caddyfile").read_text()
+        for backend in ("backend", "staging-backend"):
+            block = re.search(rf"(?ms)^\treverse_proxy {backend}:8080 \{{\n(.*?)^\t\}}", caddyfile).group(1)
+            self.assertIn("lb_try_duration 45s", block)
+            self.assertIn("lb_try_interval 500ms", block)
+            self.assertNotIn("lb_retry_match", block, "a request the backend has already seen is never sent twice")
 
     def test_caddy_trusts_no_forwarded_header_so_the_client_address_the_backend_counts_is_the_one_caddy_saw(self):
         # K-817: Caddy's reverse_proxy ignores a client's X-Forwarded-For unless trusted_proxies names its sender; none is

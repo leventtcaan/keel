@@ -14,7 +14,13 @@
 	}
 	# The backend counts requests by client address (K-817). reverse_proxy sets X-Forwarded-For to the address Caddy saw and
 	# ignores one a client sends, as long as no trusted_proxies is named here (tools/test_deploy.py keeps it so).
-	reverse_proxy backend:8080
+	# A release restarts the backend (K-1578): a request that finds no one there is held and tried again, up to 45 seconds, instead
+	# of failing. Only when no connection was made at all: one the backend may have seen is not sent twice (Caddy's default
+	# but for GET).
+	reverse_proxy backend:8080 {
+		lb_try_duration 45s
+		lb_try_interval 500ms
+	}
 }
 
 # Staging (K-1570, ADR-285): the commit production runs next. Its backend is on a network of its own, under a name of its own.
@@ -29,7 +35,10 @@ staging.keel-beta.duckdns.org {
 		X-Robots-Tag "noindex, nofollow"
 		-Server
 	}
-	reverse_proxy staging-backend:8080
+	reverse_proxy staging-backend:8080 {
+		lb_try_duration 45s
+		lb_try_interval 500ms
+	}
 }
 
 # Other sites on this server (K-1010): one *.caddy file each in /opt/sites, outside keel's deploy. An empty folder is fine.
