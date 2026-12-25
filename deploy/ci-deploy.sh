@@ -7,12 +7,13 @@
 #                    requires <commit> on main and not older than what runs, takes deploy/ from that commit (never from
 #                    the client), loads the image only if it carries exactly that one tag, and runs it in staging
 #                    (staging.sh, K-1570). Nothing of production changes.
-#   promote <commit> releases to production the image staging runs now, if it is this commit's and it got ready there.
-#   deploy <commit>  both at once without staging: how CI released before K-1570; goes when the workflow has moved over.
+#   promote <commit> releases to production the image staging runs now, if it is this commit's and it got ready there; then
+#                    asks production from outside (smoke.sh) and puts image and files back if an answer is wrong.
 # What a stolen key can still do: put a forged image in service — it would read .env and the database; not the host.
 set -euo pipefail
 home=${KEEL_HOME:-/opt/keel}
 repository=${KEEL_REPOSITORY:-https://github.com/leventtcaan/keel.git}
+production=https://api.getlure.xyz
 refuse() { echo "refused: $*" >&2; exit 2; }
 commit_re='^[0-9a-f]{40}$'
 
@@ -30,7 +31,7 @@ case ${verb:-} in
     running
     exit 0
     ;;
-  stage | promote | deploy)
+  stage | promote)
     [[ ${commit:-} =~ $commit_re && -z ${rest:-} ]] || refuse "$verb takes one full commit id"
     ;;
   *) refuse "unknown command" ;;
@@ -49,6 +50,15 @@ git -C "$source" merge-base --is-ancestor "$commit" main || refuse "$commit is n
 now=$(running)
 if [[ -n $now ]]; then
   git -C "$source" merge-base --is-ancestor "$now" "$commit" || refuse "$commit is not newer than the running $now"
+  # A new migration that takes something away (its contract line, tools/test_migrations.py) needs the change that stopped using
+  # it to run already: otherwise a release that fails puts back an image that still reads what is gone (K-1573).
+  while read -r migration; do
+    [[ -n $migration ]] || continue
+    for pr in $(git -C "$source" show "$commit:$migration" | sed -nE 's/^-- contract: .*#([0-9]+).*/\1/p'); do
+      git -C "$source" log --format=%s "$now" | grep -F "(#$pr)" >/dev/null \
+        || refuse "$(basename "$migration") takes away what production still uses: #$pr is not released yet"
+    done
+  done < <(git -C "$source" diff --name-only --diff-filter=A "$now" "$commit" -- backend/src/main/resources/db/migration)
 fi
 
 trap 'rm -f "$home/.incoming-image.tar"; rm -rf "$home/.deploy-incoming"' EXIT
@@ -87,22 +97,29 @@ if [[ $verb == stage ]]; then
   exit 0
 fi
 
-if [[ $verb == promote ]]; then
-  [[ $(cat "$home/staging/passed" 2>/dev/null) == "keel-backend:$commit" ]] || refuse "$commit is not what staging runs and passed"
-else
-  load_image
-fi
+# promote. What already runs is left alone: going back from it would be a downgrade, `previous` is the release before.
+if [[ $now == "$commit" ]]; then echo "production already runs $commit"; exit 0; fi
+image_id=$(docker image inspect -f '{{.Id}}' "keel-backend:$commit" 2>/dev/null || true)
+[[ $(cat "$home/staging/passed" 2>/dev/null) == "keel-backend:$commit $image_id" ]] || refuse "$commit is not what staging runs and passed"
 take_files "$home"
-if ! "$home/deploy/release.sh" "keel-backend:$commit"; then
-  # release.sh put the old image back; its compose file and Caddyfile go back with it.
-  if [[ -d $home/deploy.old ]]; then
-    rm -rf "$home/deploy"
-    mv "$home/deploy.old" "$home/deploy"
-    "$home/deploy/kc" up -d --remove-orphans
-    # Caddy reads its file through a bind mount of the folder just replaced.
-    rm -f "$home/.caddyfile-applied"
-    "$home/deploy/kc" up -d --force-recreate --no-deps caddy
+released=no
+if "$home/deploy/release.sh" "keel-backend:$commit"; then
+  released=yes
+  if "$home/deploy/smoke.sh" "$production"; then
+    rm -rf "$home/deploy.old"
+    exit 0
   fi
-  exit 1
+  echo "production does not answer as it should; putting back what was there" >&2
 fi
-rm -rf "$home/deploy.old"
+if [[ -d $home/deploy.old ]]; then
+  # The old compose file and Caddyfile go back with the old image.
+  rm -rf "$home/deploy"
+  mv "$home/deploy.old" "$home/deploy"
+  "$home/deploy/kc" up -d --remove-orphans
+  # Caddy reads its file through a bind mount of the folder just replaced.
+  rm -f "$home/.caddyfile-applied"
+  "$home/deploy/kc" up -d --force-recreate --no-deps caddy
+fi
+# A release that failed put its image back itself.
+if [[ $released == yes ]]; then "$home/deploy/release.sh" --rollback; fi
+exit 1

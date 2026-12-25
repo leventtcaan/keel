@@ -9741,7 +9741,7 @@ tasks:
     module: infra
     type: feature
     size: M
-    status: doing
+    status: done
     depends_on: [K-902]
     why: "Levent, 25 Ara 2026: dev, qa, prod ortamları var mı? main'e giren her değişiklik ilk kez canlıda çalışıyordu (ADR-285)"
     acceptance:
@@ -9759,7 +9759,7 @@ tasks:
     module: infra
     type: feature
     size: S
-    status: todo
+    status: done
     depends_on: [K-1570]
     why: "ADR-285; CI'ın eski doğrudan yolu (deploy) sunucudan kalkar"
     acceptance:
@@ -9774,7 +9774,7 @@ tasks:
     module: infra
     type: feature
     size: S
-    status: todo
+    status: done
     depends_on: [K-1571]
     why: "Kesinti, dolu disk, düşen yedek ya da bekleyen çekirdek yaması ancak şikâyetle anlaşılıyordu (28 Kas denetimi R2, R6)"
     acceptance:
@@ -9789,7 +9789,7 @@ tasks:
     module: infra
     type: feature
     size: S
-    status: todo
+    status: done
     depends_on: [K-1570]
     why: "Public depoda sır taraması kapalıydı; backend bağımlılıkları için hiç uyarı yoktu; yıkıcı göç geri almayı bozar"
     acceptance:
@@ -9811,4 +9811,18 @@ tasks:
       - "Provanın alanı yedeğin boyuna yeter; sunucunun belleği yetmiyorsa başlamadan söyler (test)"
       - "En yeni yedek geri yüklenir, her tablonun satır sayısı eşit (prova çıktısı)"
     tests: ["python3 tools/test_deploy.py", "deploy/restore-drill.sh"]
+    refs: ["plan/kararlar/ADR-065-vps-kurulumu.md"]
+  - id: K-1575
+    title: "Sunucu: takas alanı ve SSH kapısı (yalnız iki kullanıcı, üç deneme)"
+    milestone: M12
+    module: infra
+    type: chore
+    size: S
+    status: done
+    depends_on: [K-901]
+    why: "Takas yoktu (bellek darlığı veritabanını düşürür); günde binlerce SSH denemesi (28 Kas denetimi R5, R7)"
+    acceptance:
+      - "2 GB takas, yeniden başlatmadan sonra da açık (test, swapon --show)"
+      - "SSH yalnız keel ve keel-backup; ayar değişince yeni bir giriş denenir (test, sshd -T)"
+    tests: ["python3 tools/test_deploy.py"]
     refs: ["plan/kararlar/ADR-065-vps-kurulumu.md"]

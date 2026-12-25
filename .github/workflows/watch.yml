@@ -1,0 +1,35 @@
+# Production, asked from outside (K-1572, ADR-285): is it up, does it answer as it should, is the certificate far from its end.
+# A failed run is told by GitHub's own e-mail to the owner; no other service, no secret, nothing written. GitHub starts a
+# scheduled run late when it is busy, and stops them in a repository with no commit for 60 days.
+name: Watch
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  production:
+    name: Production from outside
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # A release restarts the backend for under a minute: asked again before anyone is told.
+      - name: The app's address
+        run: deploy/smoke.sh https://api.getlure.xyz --certificate || { sleep 120; deploy/smoke.sh https://api.getlure.xyz --certificate; }
+      # Builds before 1.0.1 and RevenueCat's webhook still use the first one (K-1035).
+      - name: The first address
+        if: always()
+        run: deploy/smoke.sh https://keel-beta.duckdns.org --certificate || { sleep 120; deploy/smoke.sh https://keel-beta.duckdns.org --certificate; }

@@ -63,5 +63,6 @@ until address=$(docker inspect -f '{{(index .NetworkSettings.Networks "keel_stag
   fi
   sleep "$poll_seconds"
 done
-echo "$image" > "$staging/passed"
+# With its id: the tag could later name another image.
+echo "$image $(docker image inspect -f '{{.Id}}' "$image")" > "$staging/passed"
 echo "staging runs $image"

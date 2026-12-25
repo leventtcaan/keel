@@ -1,0 +1,41 @@
+# What the backend really ships, told to GitHub (K-1573, ADR-285). Dependabot reads package-lock.json by itself but not what
+# Gradle resolves: until this ran, a hole in a library of the server that keeps health data raised no alert. Runs on main when
+# the dependencies change, and weekly. It opens no pull request: versions stay in the version catalog (ADR-019 #6).
+name: Dependency graph
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**/*.gradle.kts"
+      - "backend/gradle/**"
+      - ".github/workflows/dependency-graph.yml"
+  schedule:
+    - cron: "40 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    name: Backend dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # the dependency submission API asks for it; nothing is pushed
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/dependency-submission@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+        with:
+          build-root-directory: backend
+          dependency-graph: generate-and-submit
+        env:
+          # Only what the server ships: a hole in a test library is not one of the server's.
+          DEPENDENCY_GRAPH_INCLUDE_CONFIGURATIONS: "(runtimeClasspath|productionRuntimeClasspath)"

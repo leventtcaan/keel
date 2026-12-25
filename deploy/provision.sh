@@ -30,6 +30,17 @@ SOURCES
 apt-get update
 apt-get -y install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 
+# Swap (K-1575): without it a moment short of memory ends in the kernel killing PostgreSQL or the backend. Used last, not often.
+if [[ ! -e /swapfile ]]; then
+  fallocate -l 2G /swapfile
+  chmod 600 /swapfile
+  mkswap /swapfile
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+swapon --show=NAME --noheadings | grep -qx /swapfile || swapon /swapfile
+echo 'vm.swappiness = 10' > /etc/sysctl.d/60-keel.conf
+sysctl -q -p /etc/sysctl.d/60-keel.conf
+
 # Security updates install themselves (Ubuntu's unattended-upgrades: security pocket only by default).
 cat > /etc/apt/apt.conf.d/20auto-upgrades <<'CONF'
 APT::Periodic::Update-Package-Lists "1";

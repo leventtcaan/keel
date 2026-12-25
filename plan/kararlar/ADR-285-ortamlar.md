@@ -51,7 +51,8 @@ Aynı işte, aynı dosyalarda kapanan iki açık:
 ## Sonuçlar
 - Olumlu: bozuk göç, bozuk Compose, eksik ayar canlıdan önce görülür; geri alma dosyaları da geri alır (`ci-deploy.sh`).
 - Olumsuz (kabul): dağıtım birkaç dakika uzar. Hazırlık aynı makinede: çekirdek, disk ve Caddy ortak, makine düşerse ikisi birden düşer.
-  **Caddy'nin kendisi hazırlıkta denenmez** (tek Caddy var). Duman testi giriş yapmış bir kullanıcının yolculuğunu yürümez; onu CI'ın API testleri yürür.
+  **Caddy'nin kendisi hazırlıkta denenmez** (tek Caddy var); bu yüzden terfiden sonra canlı dışarıdan sorulur, cevap yanlışsa imaj ve dosyalar
+  kendiliğinden geri döner. Duman testi giriş yapmış bir kullanıcının yolculuğunu yürümez; onu CI'ın API testleri yürür.
   Hazırlıkta elle gezmek için o kimlikle ayrı bir uygulama derlemesi gerekir (Apple hesabında kayıt, Levent).
 - `deploy/deploy.sh` (Mac'ten elle) hazırlığı atlar: yalnız CI çalışmadığında.
 

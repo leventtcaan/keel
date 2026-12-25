@@ -55,7 +55,10 @@ apply_host_files() {
   # The weekly Open Food Facts refresh (K-1448, ADR-100 Ek 10).
   host_file keel-off-refresh.service "$etc/systemd/system/keel-off-refresh.service" && units=1
   host_file keel-off-refresh.timer "$etc/systemd/system/keel-off-refresh.timer" && units=1
-  if ((units)); then sudo systemctl daemon-reload; sudo systemctl enable --now keel-backup.timer keel-off-refresh.timer; fi
+  # The server's hourly look at itself (K-1572).
+  host_file keel-check.service "$etc/systemd/system/keel-check.service" && units=1
+  host_file keel-check.timer "$etc/systemd/system/keel-check.timer" && units=1
+  if ((units)); then sudo systemctl daemon-reload; sudo systemctl enable --now keel-backup.timer keel-off-refresh.timer keel-check.timer; fi
   # Enabled whatever changed (Codex review of K-1448): a failed enable is tried again on the next release, and stops this one (set -e).
   sudo systemctl is-enabled --quiet keel-off-refresh.timer || sudo systemctl enable --now keel-off-refresh.timer
   if host_file journald-keel.conf "$etc/systemd/journald.conf.d/zz-keel.conf"; then sudo systemctl restart systemd-journald; fi
