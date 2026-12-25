@@ -1114,6 +1114,15 @@ class CiDeployCommand(unittest.TestCase):
         self.assertEqual(self.calls(), [f"release two keel-backend:{self.second}", "smoke two https://api.getlure.xyz", "kc one up -d --remove-orphans",
                                         "kc one up -d --force-recreate --no-deps caddy", "release one --rollback"])
 
+    def test_promoting_what_already_runs_does_nothing(self):
+        # Its `previous` is the release before: going back from here would be a downgrade nobody asked for.
+        self.stage(self.second)
+        (self.home / "release-current").write_text(f"keel-backend:{self.second}\n")
+        (self.home / "smoke-fails").write_text("")
+        self.log.write_text("")
+        self.assertEqual(self.run_command(f"promote {self.second}").returncode, 0)
+        self.assertEqual(self.calls(), [])
+
     def test_a_migration_that_takes_away_waits_until_the_code_that_stopped_using_it_runs(self):
         # K-1573: staged before that, a failed release would put back an image that still reads what is gone.
         migrations = self.origin / "backend/src/main/resources/db/migration"

@@ -97,7 +97,8 @@ if [[ $verb == stage ]]; then
   exit 0
 fi
 
-# promote
+# promote. What already runs is left alone: going back from it would be a downgrade, `previous` is the release before.
+if [[ $now == "$commit" ]]; then echo "production already runs $commit"; exit 0; fi
 image_id=$(docker image inspect -f '{{.Id}}' "keel-backend:$commit" 2>/dev/null || true)
 [[ $(cat "$home/staging/passed" 2>/dev/null) == "keel-backend:$commit $image_id" ]] || refuse "$commit is not what staging runs and passed"
 take_files "$home"
