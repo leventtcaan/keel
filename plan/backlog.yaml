@@ -9774,7 +9774,7 @@ tasks:
     module: infra
     type: feature
     size: S
-    status: todo
+    status: done
     depends_on: [K-1571]
     why: "Kesinti, dolu disk, düşen yedek ya da bekleyen çekirdek yaması ancak şikâyetle anlaşılıyordu (28 Kas denetimi R2, R6)"
     acceptance:

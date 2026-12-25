@@ -1,0 +1,8 @@
+# The server looks at itself (K-1572, ADR-285): deploy/check.sh, as root (it reads the journal and writes beside the backups).
+[Unit]
+Description=keel server check
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/keel/deploy/check.sh

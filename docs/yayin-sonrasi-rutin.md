@@ -8,7 +8,7 @@ kotası orada "çeyrekte 150.000" yazıyor, Apple sayfası **1 milyon** diyor; h
 - [ ] ASC › Apps › Next Call › **Ratings and Reviews**: yeni yorum var mı (bölüm 5).
 - [ ] ASC › **TestFlight › Crashes** ve Xcode Organizer: yeni çökme grubu var mı. Sayı eşiği yok; yeni grup = karta çevir.
 - [ ] RevenueCat (proje "Next Call") › **Overview**: yeni deneme, iade, ters giden bir şey var mı.
-- [ ] Destek e-postası. Sunucu sağlığı için ayrı bir şey yok; `docker ps` ancak şikâyet gelirse.
+- [ ] Destek e-postası. Sunucu kendini haber verir (K-1572): dışarıdan bakış düşerse GitHub e-postası, içeriden bir sorun varsa Mac bildirimi. Ayrıca bakma.
 
 ## 2. Her hafta (30 dk, pazartesi)
 - [ ] `ssh keel-vps /opt/keel/deploy/weekly-report.sh` (öncü göstergeler, ADR-081; bölüm 7).
@@ -17,6 +17,7 @@ kotası orada "çeyrekte 150.000" yazıyor, Apple sayfası **1 milyon** diyor; h
 - [ ] RevenueCat: deneme → ücretli dönüşüm, aktif abonelik, iptal ve iade (bölüm 7).
 - [ ] ASC › **Analytics**: gösterim, ürün sayfası görüntüleme, indirme; geçen haftayla kıyas.
 - [ ] ASC › **Sales and Trends**: net indirme, yenileme.
+- [ ] Ayda bir: `deploy/restore-drill.sh` (yedekten geri yükleme provası).
 - [ ] Açık Dependabot PR'ları (CLAUDE.md kuralı), `DURUM.md` güncel mi.
 - [ ] Haftanın tek kararı: ne düzeltilecek, kart olarak `plan/backlog.yaml`'a.
 

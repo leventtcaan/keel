@@ -479,6 +479,7 @@ class Release(unittest.TestCase):
         (self.home / "etc/systemd/system").mkdir(parents=True)
         (self.home / "etc/systemd/journald.conf.d").mkdir(parents=True)
         for name in ("release.sh", "Caddyfile", "keel-backup.service", "keel-backup.timer", "keel-off-refresh.service", "keel-off-refresh.timer",
+                     "keel-check.service", "keel-check.timer",
                      "journald-keel.conf", "ci-deploy.sh"):
             (self.home / "deploy" / name).write_bytes((DEPLOY / name).read_bytes())
         (self.home / ".env").write_text("KEEL_DOMAIN=example.org\n")
@@ -647,6 +648,186 @@ class Release(unittest.TestCase):
         forced = self.home / "lib/ci-deploy"
         self.assertEqual(forced.read_bytes(), (DEPLOY / "ci-deploy.sh").read_bytes())
         self.assertTrue(forced.stat().st_mode & 0o111)
+
+
+class Stand(unittest.TestCase):
+    """A script of deploy/ run for real in a folder of its own, against stand-ins for the commands it calls."""
+
+    def setUp(self):
+        self.home = Path(tempfile.mkdtemp())
+        (self.home / "bin").mkdir()
+        self.log = self.home / "calls.log"
+        self.log.write_text("")
+
+    def stub(self, name, body):
+        path = self.home / "bin" / name
+        path.write_text(f"#!/bin/bash\n{body}\n")
+        path.chmod(0o755)
+
+    def run_it(self, script, *args, **env):
+        return subprocess.run(["bash", str(script), *args], capture_output=True, text=True,
+                              env={"PATH": f"{self.home / 'bin'}:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin", "HOME": str(self.home), "FAKE_HOME": str(self.home), **env})
+
+
+class TheServerLooksAtItself(Stand):
+    """K-1572: deploy/check.sh. Everything well writes an empty status; each trouble is one line, naming no one."""
+
+    def setUp(self):
+        super().setUp()
+        (self.home / "deploy").mkdir()
+        for name in ("watch.env", "retention.env"):
+            (self.home / "deploy" / name).write_bytes((DEPLOY / name).read_bytes())
+        self.backups = self.home / "backups"
+        self.backups.mkdir()
+        (self.backups / "keel-now.dump.age").write_text("x")
+        (self.home / "meminfo").write_text("MemTotal: 8000 kB\nMemFree: 100 kB\nMemAvailable: 4000 kB\n")
+        (self.home / "uptime").write_text("864000.00 1.00\n")  # ten days
+        self.stub("df", "printf 'Use%%\\n %s%%\\n' \"${FAKE_DISK:-16}\"")
+        self.stub("docker", 'case "$*" in *"${FAKE_STOPPED:-none}"*) echo exited;; *) echo running;; esac')
+        self.stub("systemctl", '[[ $* == *"${FAKE_FAILED:-none}"* ]]')
+        self.stub("journalctl", 'for ((i = 0; i < ${FAKE_ERRORS:-0}; i++)); do echo "2026-12-25T10:00:00Z ERROR 1 --- keel : failure error_code=X"; done; echo "2026-12-25T10:00:00Z  WARN 1 --- an ERROR in words"')
+        self.stub("chgrp", "exit 0")
+
+    def status(self, **env):
+        out = self.run_it(DEPLOY / "check.sh", KEEL_HOME=str(self.home), KEEL_BACKUPS=str(self.backups), KEEL_MEMINFO=str(self.home / "meminfo"),
+                          KEEL_UPTIME=str(self.home / "uptime"), KEEL_REBOOT_REQUIRED=str(self.home / "reboot-required"), **env)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return (self.backups / "status").read_text().splitlines()
+
+    def test_a_well_server_writes_an_empty_status(self):
+        self.assertEqual(self.status(), [])
+
+    def test_each_trouble_is_one_line(self):
+        for env, line in (({"FAKE_DISK": "91"}, "the disk is 91% full"), ({"FAKE_STOPPED": "keel-caddy-1"}, "keel-caddy-1 is exited"),
+                          ({"FAKE_FAILED": "keel-backup.service"}, "keel-backup.service failed"),
+                          ({"FAKE_ERRORS": "3"}, "the backend logged 3 errors in the last hour")):
+            with self.subTest(line=line):
+                self.assertEqual(self.status(**env), [line])
+        (self.home / "meminfo").write_text("MemTotal: 8000 kB\nMemAvailable: 400 kB\n")
+        self.assertEqual(self.status(), ["only 5% of the memory is free"])
+
+    def test_an_old_backup_and_a_restart_left_waiting_are_told(self):
+        old = 1_700_000_000
+        os.utime(self.backups / "keel-now.dump.age", (old, old))
+        (self.home / "reboot-required").write_text("")
+        self.assertEqual(self.status(), ["no backup in the last 26 hours", "security updates wait for a restart; the server has been up 10 days"])
+        (self.home / "uptime").write_text("86400.00 1.00\n")
+        self.assertEqual(self.status(), ["no backup in the last 26 hours"], "a restart is not asked for the day after an update")
+
+    def test_it_runs_hourly_on_the_host_and_stays_enabled(self):
+        self.assertIn("ExecStart=/opt/keel/deploy/check.sh", (DEPLOY / "keel-check.service").read_text())
+        self.assertIn("OnCalendar=hourly", (DEPLOY / "keel-check.timer").read_text())
+        release = (DEPLOY / "release.sh").read_text()
+        for unit in ("keel-check.service", "keel-check.timer"):
+            self.assertIn(f'host_file {unit} "$etc/systemd/system/{unit}"', release)
+
+
+class TheMacTells(Stand):
+    """K-1572: the hourly pull also takes the server's own report, and says a trouble once a day, not once an hour."""
+
+    def setUp(self):
+        super().setUp()
+        self.stub("tmutil", "exit 0")
+        self.stub("osascript", 'echo "$*" >> "$FAKE_HOME/calls.log"')
+        # The pull: a fresh backup and whatever the server's status says.
+        self.stub("rsync3", 'if [[ $1 == --version ]]; then echo "rsync  version 3.4.1"; exit 0; fi\necho "$*" >> "$FAKE_HOME/rsync.log"\n'
+                            'touch "$HOME/KeelBackups/keel-new.dump.age"; cp -p "$FAKE_HOME/server-status" "$HOME/KeelBackups/status" 2>/dev/null || true')
+
+    def pull(self):
+        out = self.run_it(DEPLOY / "mac/pull-backups.sh", KEEL_RSYNC=str(self.home / "bin/rsync3"))
+        return out.returncode, self.log.read_text().splitlines()
+
+    def test_a_well_server_is_quiet(self):
+        (self.home / "server-status").write_text("")
+        self.assertEqual(self.pull(), (0, []))
+        self.assertIn("--include=status", (self.home / "rsync.log").read_text())
+
+    def test_a_trouble_is_told_once_and_again_only_when_it_changes(self):
+        (self.home / "server-status").write_text("the disk is 91% full\n")
+        for _ in range(3):
+            code, told = self.pull()
+        self.assertEqual(code, 0, "the backup itself came")
+        self.assertEqual(len(told), 1)
+        self.assertIn("the disk is 91% full", told[0])
+        (self.home / "server-status").write_text("the disk is 95% full\n")
+        self.assertEqual(len(self.pull()[1]), 2)
+
+    def test_a_report_that_stopped_coming_is_told(self):
+        status = self.home / "server-status"
+        status.write_text("")
+        os.utime(status, (1_700_000_000, 1_700_000_000))
+        self.assertIn("has not reported", self.pull()[1][0])
+
+    def test_what_the_server_wrote_never_runs_as_a_script(self):
+        (self.home / "server-status").write_text('x" & (do shell script "touch /tmp/owned") & "\n')
+        told = self.pull()[1][0]
+        self.assertNotIn('"', told.split("display notification", 1)[1].split('with title')[0].strip().strip('"'))
+
+    def test_it_is_installed_apart_from_any_checkout(self):
+        # It ran from a checkout 192 commits behind: what was merged never reached it.
+        install = (DEPLOY / "mac/install-pull.sh").read_text()
+        self.assertIn("Library/Application Support/keel", install)
+        for name in ("retention.env", "watch.env", "pull-backups.sh"):
+            self.assertIn(name, install)
+
+
+class TheOutsideLook(Stand):
+    """K-1572: smoke.sh and the scheduled workflow that asks production from outside."""
+
+    def setUp(self):
+        super().setUp()
+        self.stub("curl", '[[ -e $FAKE_HOME/down ]] && exit 7\nurl=${@: -1}\ncase $url in http://*) printf 308;; */health) printf 200;; */actuator) printf 404;; *) printf "${FAKE_STRANGER:-401}";; esac')
+        self.stub("openssl", 'if [[ $1 == s_client ]]; then echo certificate; else cat >/dev/null; [[ ! -e $FAKE_HOME/ending ]]; fi')
+
+    def smoke(self, **env):
+        return self.run_it(DEPLOY / "smoke.sh", "https://example.org", **env)
+
+    def test_it_passes_only_when_every_answer_is_the_expected_one(self):
+        out = self.smoke()
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        self.assertNotEqual(self.smoke(FAKE_STRANGER="200").returncode, 0, "a stranger who is let in fails it")
+        (self.home / "ending").write_text("")
+        out = self.smoke()
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("certificate", out.stdout)
+        (self.home / "ending").unlink()
+        (self.home / "down").write_text("")
+        self.assertNotEqual(self.smoke().returncode, 0)
+
+    def test_production_is_asked_on_a_schedule_under_both_its_names_with_no_secret(self):
+        watch = (ROOT / ".github/workflows/watch.yml").read_text()
+        self.assertRegex(watch, r"(?m)^  schedule:\n    - cron: ")
+        for name in ("https://api.getlure.xyz", "https://keel-beta.duckdns.org"):
+            self.assertIn(name, watch)
+        self.assertIn("deploy/smoke.sh", watch)
+        self.assertNotIn("secrets.", watch)
+        self.assertRegex(watch, r"(?m)^permissions:\n  contents: read$")
+        for uses in re.findall(r"uses: (\S+)", watch):
+            self.assertRegex(uses, r"@[0-9a-f]{40}$")
+
+    def test_the_numbers_are_written_once(self):
+        names = set(re.findall(r"^([A-Z_]+)=\d+$", (DEPLOY / "watch.env").read_text(), re.M))
+        read = set()
+        for script in ("check.sh", "smoke.sh", "mac/pull-backups.sh"):
+            read |= set(re.findall(r"\b([A-Z]+_ALERT_[A-Z_]+|[A-Z]+_ALERT_[A-Z]+)\b", (DEPLOY / script).read_text()))
+        self.assertEqual(names, read - {"BACKUP_ALERT_HOURS"}, "each is read, none is written elsewhere")
+
+
+class TheRestoreDrill(unittest.TestCase):
+    """K-1574: the database grew past the drill's fixed 1 GB, so it could only have failed."""
+
+    def test_its_room_follows_the_databases_size_and_never_production_out_of_memory(self):
+        drill = (DEPLOY / "restore-drill.sh").read_text()
+        self.assertIn("pg_database_size", drill)
+        self.assertIn("MemAvailable", drill)
+        self.assertNotIn("KEEL_DRILL_MEMORY:-1g", drill)
+        self.assertLess(drill.index("MemAvailable"), drill.index("docker run"), "asked before anything starts")
+
+    def test_what_the_server_answers_is_a_number_before_the_mac_counts_with_it(self):
+        # Bash evaluates a name inside (( )): an answer like `a[$(command)]` from a taken-over server would run on the Mac.
+        drill = (DEPLOY / "restore-drill.sh").read_text()
+        self.assertIn("[[ $need =~ ^[0-9]+$ && $free =~ ^[0-9]+$ ]]", drill)
+        self.assertLess(drill.index("[[ $need =~"), drill.index("((free >="))
 
 
 class TheLiveRunsFindings(unittest.TestCase):

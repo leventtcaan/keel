@@ -5,6 +5,8 @@
 set -euo pipefail
 base=${1:?usage: smoke.sh https://<host>}
 [[ $base =~ ^https://[a-z0-9.-]+$ ]] || { echo "not an https address: $base" >&2; exit 2; }
+host=${base#https://}
+source "$(dirname "$0")/watch.env"
 failed=0
 
 expect() { # <what it shows> <status> <curl arguments…>
@@ -17,5 +19,11 @@ expect "ready: started, migrated, food data in" 200 "$base/health"
 expect "a stranger gets no one's data" 401 "$base/v1/subscription"
 expect "an unsigned store event is refused" 401 -X POST -H 'Content-Type: application/json' -d '{}' "$base/webhooks/revenuecat"
 expect "the framework's inside is not served" 404 "$base/actuator"
-expect "plain HTTP is sent to HTTPS" 308 "http://${base#https://}/health"
+expect "plain HTTP is sent to HTTPS" 308 "http://$host/health"
+# Caddy renews it by itself about a month before its end; this fails when that has stopped working, while there is time.
+if openssl s_client -servername "$host" -connect "$host:443" </dev/null 2>/dev/null | openssl x509 -noout -checkend $((CERT_ALERT_DAYS * 86400)) >/dev/null 2>&1; then
+  echo "ok    the certificate has more than $CERT_ALERT_DAYS days"
+else
+  echo "FAIL  the certificate ends within $CERT_ALERT_DAYS days, or could not be read"; failed=1
+fi
 exit "$failed"

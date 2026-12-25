@@ -23,6 +23,8 @@ backend (`prod` profile, K-907) and Caddy (HTTPS, the only open ports). Everythi
 | `fetch-fdc.sh` | Downloads FoodData Central's releases (Foundation, SR Legacy, Survey/FNDDS, Branded; ADR-008, ADR-090) for the backend to import; `prune` deletes an imported Branded release's CSV files (2.8 GB) |
 | `fetch-off.sh`, `off_filter.py` | Streams Open Food Facts' nightly dump once through the filter (products of each region with a name and the four nutrients, ADR-088, ADR-090) into `/opt/keel/off/off-tr.jsonl` and `off-us.jsonl` (and every region already there); the backend imports each at start and at its weekly check when the file changed |
 | `keel-off-refresh.service`, `.timer` | Runs `fetch-off.sh` every Sunday 03:00 UTC as keel (K-1448, ADR-100 Ek 10); `release.sh` installs and enables them |
+| `check.sh`, `keel-check.*` | Hourly the server looks at itself (disk, memory, containers, backup, failed units, a restart left waiting, the backend's errors) and writes what is wrong beside the backups; the Mac tells |
+| `watch.env` | When someone is told: every threshold of `check.sh`, `smoke.sh` and the Mac |
 | `ci-deploy.sh`, `authorize-ci.sh` | The CI key's only command on the server, installed root's (K-902); letting that key in |
 
 ## First setup (once)
@@ -72,6 +74,11 @@ Once, on the Mac, after the first deploy:
 - **Backups:** `ssh keel-vps 'ls -l /var/backups/keel'` · `systemctl list-timers keel-backup.timer` · on the Mac
   `~/KeelBackups`, `~/Library/Logs/keel-backup-pull.log`.
 
+- **Who tells when something is wrong (K-1572):** from outside, `.github/workflows/watch.yml` asks production every quarter of an
+  hour (up, right answers, certificate) and GitHub e-mails a failed run; from inside, `check.sh`'s report comes to the Mac with the
+  backups and is shown as a notification. Ask by hand: `deploy/smoke.sh https://api.getlure.xyz` ·
+  `ssh keel-vps 'sudo /opt/keel/deploy/check.sh'` (no output: nothing is wrong).
+- **Restore drill:** every month and after a big migration: `deploy/restore-drill.sh`.
 - **Leading indicators:** `ssh keel-vps /opt/keel/deploy/weekly-report.sh` (Mondays; `--as-of YYYY-MM-DD`, `--weeks N`). One table, a row per
   sign-up week, no total (a hidden week could be read by subtraction); a group of fewer than five accounts shows only "under 5". It reads the tables the server already keeps, in a read-only session; it opens nothing and sends
   nothing. Definitions: the header of `weekly-report.sql`, ADR-081.

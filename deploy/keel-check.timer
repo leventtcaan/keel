@@ -1,0 +1,11 @@
+# Every hour; the Mac takes the result with the backups (deploy/mac/pull-backups.sh).
+[Unit]
+Description=keel server check, hourly
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=2m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
