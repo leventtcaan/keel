@@ -53,7 +53,9 @@ Once, on the Mac, after the first deploy:
 ## Staging (K-1570, ADR-285)
 `https://staging.getlure.xyz`, on the same server, under `/opt/keel/staging`. It runs the commit production runs next, with the
 `prod` profile, no real key and **never production's data** (it holds health data): only what someone testing puts in.
-- To point a development build at it: `EXPO_PUBLIC_API_URL=https://staging.getlure.xyz npx expo start --dev-client`.
+- Signing in here needs a build of its own: `KEEL_IOS_BUNDLE_ID=dev.leventtcaan.keel.staging` (registered in the Apple account first)
+  and `EXPO_PUBLIC_API_URL=https://staging.getlure.xyz`. The app's own id is refused on purpose: an Apple token given to staging
+  would be good in production too.
 - **Logs:** `ssh keel-vps 'journalctl CONTAINER_NAME=keel-staging-staging-backend-1 --since today'`.
 - **A migration that was tried here and then rewritten** no longer matches what staging applied, and staging does not start:
   `ssh keel-vps /opt/keel/staging/deploy/staging.sh --reset`, then run the Deploy job again. Production is not touched by any of this.

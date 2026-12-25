@@ -32,8 +32,9 @@ services:
       KEEL_COACH_PROVIDER: "off"
       KEEL_OPENAI_API_KEY: ""
       KEEL_REVENUECAT_API_KEY: ""
-      # The app's bundle id (public): an identity token of a development build signs in here too.
-      KEEL_APPLE_CLIENT_ID: dev.leventtcaan.keel
+      # Never the app's own: an Apple token is good for whoever its client id names, so one seen here could open that person's
+      # account in production. A build that signs in here is made with KEEL_IOS_BUNDLE_ID set to this.
+      KEEL_APPLE_CLIENT_ID: dev.leventtcaan.keel.staging
       SERVER_TOMCAT_REMOTEIP_INTERNALPROXIES: 172.30.251.0/24
       # The weekly Open Food Facts files (530 thousand products) stay production's: no folder, no import.
       KEEL_OFF_IMPORT_DIR: !reset null

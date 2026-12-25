@@ -46,6 +46,11 @@ if [[ ! -d $staging/fdc ]]; then
 fi
 
 docker tag "$image" keel-backend:staging
+# Commits staged before this one: only a release prunes, and one that failed here never gets that far. A tag goes, not an
+# image production still names current or previous.
+for tag in $(docker images --format '{{.Repository}}:{{.Tag}}' keel-backend); do
+  if [[ $tag =~ ^keel-backend:[0-9a-f]{40}$ && $tag != "$image" ]]; then docker rmi "$tag" >/dev/null 2>&1 || true; fi
+done
 sc up -d --remove-orphans
 
 # Asked directly, not through Caddy: this says whether the image starts. Caddy's way in is checked from outside (smoke.sh).

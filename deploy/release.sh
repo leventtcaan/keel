@@ -68,7 +68,7 @@ apply_caddyfile() {
   local applied="$home/.caddyfile-applied" now
   now=$(cksum < "$home/deploy/Caddyfile")
   [[ -f $applied && $(cat "$applied") == "$now" ]] && return 0
-  "$kc" up -d --force-recreate --no-deps caddy
+  "$kc" up -d --force-recreate --no-deps caddy || return 1
   echo "$now" > "$applied"
 }
 
@@ -115,9 +115,8 @@ if [[ -n $current && $current != "$new" ]]; then
 fi
 docker tag "$new" keel-backend:current
 apply_host_files || true
-"$kc" up -d --remove-orphans
-apply_caddyfile
-if healthy; then
+# Compose failing halfway is a failed release like any other: the old image goes back (K-1570).
+if "$kc" up -d --remove-orphans && apply_caddyfile && healthy; then
   # What runs, by name, for the next deploy (ci-deploy.sh released: an older commit is not put over a newer one).
   if [[ -n $current && $current != "$new" && -f $home/release-current ]]; then cp "$home/release-current" "$home/release-previous"; fi
   echo "$image" > "$home/release-current"

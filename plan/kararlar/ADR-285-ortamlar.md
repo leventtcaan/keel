@@ -28,6 +28,7 @@ uygulanmış göçü geri almaz.
 - **Aynı tanım:** `compose.staging.yaml`, canlının servislerini `extends` ile alır; fark yalnız dosyada gerekçesiyle yazılı olanlardır.
 - **Yalıtım:** ayrı proje, veritabanı, ağ, sır. Servisin adı `staging-backend`: Caddy iki ön ağda da olduğundan ikinci bir `backend` adı canlı
   isteklerin yarısını hazırlığa gönderirdi. Bellek ve işlemci sınırı var. Koç kapalı; Apple, OpenAI, RevenueCat anahtarı yok.
+  Apple istemci kimliği de ayrı (`….keel.staging`): aynı olsaydı hazırlıkta görülen bir giriş jetonu canlıda da geçerdi.
 - **Veritabanı kalıcı:** göç, bir önceki sürümün bıraktığı şemada koşar. Yeniden yazılan göç için `staging.sh --reset`.
 - **Ayrı bir QA ortamı yok:** tek geliştirici var; QA'nın işini CI (otomatik) ve hazırlık (gerçek ortam) görür. İkinci kişi gelince yeniden bakılır.
 
@@ -51,6 +52,7 @@ Aynı işte, aynı dosyalarda kapanan iki açık:
 - Olumlu: bozuk göç, bozuk Compose, eksik ayar canlıdan önce görülür; geri alma dosyaları da geri alır (`ci-deploy.sh`).
 - Olumsuz (kabul): dağıtım birkaç dakika uzar. Hazırlık aynı makinede: çekirdek, disk ve Caddy ortak, makine düşerse ikisi birden düşer.
   **Caddy'nin kendisi hazırlıkta denenmez** (tek Caddy var). Duman testi giriş yapmış bir kullanıcının yolculuğunu yürümez; onu CI'ın API testleri yürür.
+  Hazırlıkta elle gezmek için o kimlikle ayrı bir uygulama derlemesi gerekir (Apple hesabında kayıt, Levent).
 - `deploy/deploy.sh` (Mac'ten elle) hazırlığı atlar: yalnız CI çalışmadığında.
 
 ## Geri dönmenin maliyeti

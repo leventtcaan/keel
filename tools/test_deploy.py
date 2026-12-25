@@ -184,6 +184,8 @@ class Staging(unittest.TestCase):
         self.assertEqual(env["SPRING_PROFILES_ACTIVE"], "prod", "what is tried is what production runs")
         self.assertEqual(env["KEEL_PRODUCTION"], "false", "no Apple key here")
         self.assertEqual(env["KEEL_COACH_PROVIDER"], "off")
+        # An Apple token is good for whoever its client id names: with the app's own, one seen here would open an account there.
+        self.assertRegex(env["KEEL_APPLE_CLIENT_ID"], r"\.staging$")
         for secret in ("KEEL_OPENAI_API_KEY", "KEEL_REVENUECAT_API_KEY"):
             self.assertEqual(env[secret], "", "no real key, whatever the file holds")
         subnet = self.production["networks"]["staging"]["ipam"]["config"][0]["subnet"]
@@ -260,6 +262,14 @@ class StagingScript(unittest.TestCase):
         (self.home / "down").write_text("")
         self.assertNotEqual(self.run_script("keel-backend:def").returncode, 0)
         self.assertFalse((self.home / "staging/passed").exists(), "a failed one leaves nothing production could take")
+
+    def test_images_that_never_reached_production_do_not_pile_up(self):
+        # Only a release prunes; commits that keep failing here would fill the disk production writes to.
+        old, new = "keel-backend:" + "a" * 40, "keel-backend:" + "b" * 40
+        self.stub("docker", '#!/bin/sh\necho "docker $*" >> "$FAKE_HOME/calls.log"\ncase "$*" in *inspect*IPAddress*) echo 172.30.251.3;; '
+                            f'images*) printf "keel-backend:current\\nkeel-backend:previous\\nkeel-backend:staging\\n{old}\\n{new}\\n";; esac\nexit 0\n')
+        self.assertEqual(self.run_script(new).returncode, 0)
+        self.assertEqual([c for c in self.log.read_text().splitlines() if " rmi " in c], [f"docker rmi {old}"])
 
     def test_a_reset_empties_only_stagings_own_database(self):
         self.assertEqual(self.run_script("--reset").returncode, 0)
@@ -548,6 +558,16 @@ class Release(unittest.TestCase):
         tags = self.tags()
         self.assertEqual((tags["keel-backend:current"], tags["keel-backend:previous"]), ("sha256:old", "sha256:older"))
 
+    def test_a_compose_that_fails_puts_the_old_image_back_too(self):
+        # Compose itself can stop halfway (a network, a limit, a name): set -e left the new image as current and nothing running.
+        self.run_release("keel-backend:one")
+        kc = self.home / "deploy/kc"
+        kc.write_text('#!/bin/sh\necho "kc $*" >> "$FAKE_HOME/calls.log"\ncase "$*" in *--remove-orphans*) exit 1;; esac\n')
+        before = self.tags()
+        self.assertEqual(self.run_release("keel-backend:two").returncode, 1)
+        self.assertEqual(self.tags()["keel-backend:current"], before["keel-backend:current"])
+        self.assertEqual(self.log.read_text().splitlines()[-1], "kc up -d", "the old one is started again")
+
     def test_a_backend_that_restarts_after_answering_fails_the_release(self):
         # I2: /health answers before the start's own work is done; a crash after it shows as a restart.
         self.run_release("keel-backend:old")
@@ -753,7 +773,8 @@ class CiDeployCommand(unittest.TestCase):
         (self.home / "bin").mkdir()
         self.log = self.home / "calls.log"
         self.log.write_text("")
-        self.stub("docker", '#!/bin/sh\necho "docker $*" >> "$FAKE_HOME/calls.log"; cat >/dev/null; exit 0\n')
+        self.stub("docker", '#!/bin/sh\necho "docker $*" >> "$FAKE_HOME/calls.log"; cat >/dev/null; [ ! -e "$FAKE_HOME/load-fails" ]\n')
+        self.stub("flock", '#!/bin/sh\n[ ! -e "$FAKE_HOME/busy" ]\n')  # the server's util-linux
         # The "GitHub" repository: main with two commits, and a branch that is not main.
         self.origin = self.home / "origin"
         self.git("init", "-q", "-b", "main", str(self.origin))
@@ -843,6 +864,20 @@ class CiDeployCommand(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.calls(), [f"release two keel-backend:{self.second}"], "the image staging ran, not a second one")
         self.assertEqual((self.home / "deploy/marker").read_text(), "two")
+
+    def test_a_second_stage_takes_the_first_ones_pass_away_before_its_image_is_loaded(self):
+        # The tag may now name another image: the pass was for the one before.
+        stage = lambda: self.run_command(f"stage {self.second}", self.image(f"keel-backend:{self.second}")).returncode
+        self.assertEqual(stage(), 0)
+        (self.home / "load-fails").write_text("")
+        self.assertNotEqual(stage(), 0)
+        self.assertNotEqual(self.run_command(f"promote {self.second}").returncode, 0)
+
+    def test_one_at_a_time_whoever_calls(self):
+        (self.home / "busy").write_text("")
+        self.assertNotEqual(self.run_command(f"stage {self.second}", self.image(f"keel-backend:{self.second}")).returncode, 0)
+        self.assertEqual(self.calls(), [])
+        self.assertEqual(self.run_command("released").returncode, 0, "asking what runs waits for no one")
 
     def test_a_failed_release_puts_the_servers_files_back_too(self):
         # release.sh puts the old image back; without this the old image would run under the new compose file.

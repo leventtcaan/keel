@@ -36,6 +36,10 @@ case ${verb:-} in
   *) refuse "unknown command" ;;
 esac
 
+# One stage or promote at a time, whoever calls: they share the incoming files, and a promote must not meet a stage halfway.
+exec 8>"$home/.ci-deploy.lock"
+flock -w 900 8 || refuse "another stage or promote is running"
+
 # main, as the repository has it now — fetched by the server, not told by the client.
 source="$home/source.git"
 [[ -d $source ]] || git init -q --bare "$source"
@@ -73,6 +77,8 @@ take_files() {
 }
 
 if [[ $verb == stage ]]; then
+  # What passed before was another image, even under this commit's name.
+  rm -f "$home/staging/passed"
   load_image
   mkdir -p "$home/staging"
   take_files "$home/staging"
