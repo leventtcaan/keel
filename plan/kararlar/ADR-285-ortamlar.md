@@ -1,0 +1,67 @@
+# ADR-285 · Ortamlar: geliştirme → hazırlık (staging) → canlı, aynı imaj terfi eder
+- **Durum:** KABUL (teknik — agent, ADR-019)
+- **Tarih:** 2026-12-25 · **Karar veren:** agent (soruyu açan: Levent, "dev, qa, prod var mı, yoksa neden yok?")
+
+## Bağlam
+25 Aralık'a kadar iki ortam vardı: geliştiricinin Mac'i (`local` profili, `backend/compose.yaml`) ve canlı. Arada hiçbir şey yoktu: `main`'e
+giren her backend/data/deploy değişikliği CI yeşilse dakikalar içinde canlıya gidiyordu (3-24 Aralık arası son 100 Deploy koşusunun 91'i başarılı).
+Neden böyleydi: ADR-013 "sıfır ek maliyet, tek VPS" dedi, ADR-066 en kısa yolu kurdu; kullanıcı yokken doğruydu. Hiçbir ADR hazırlık
+ortamını tartışıp reddetmedi, yani bu bir karar değil, eksik kalmış bir soruydu. Uygulama mağazada ve sağlık verisi tutuyor; koşul değişti.
+
+CI'ın göremediği, ilk kez canlıda denenen şeyler: gerçek `prod` profili ve Compose dosyası, konteynerin bellek ve yetki sınırları, göçün
+**dolu ve eski şemalı** bir veritabanında koşması (Testcontainers her seferinde boş başlar), Caddy, ağlar. `release.sh` bozuk imajı geri alır ama
+uygulanmış göçü geri almaz.
+
+## Karar sürücüleri
+1. Sıfır ek maliyet (ADR-013). 2. Canlı, hazırlık yüzünden asla bozulmaz. 3. Sağlık verisi canlıdan çıkmaz (V3). 4. Tek kişilik ekip: elle adım yok.
+
+## Karar
+| Ortam | Nerede | Veri | Kim koşturur |
+|---|---|---|---|
+| Geliştirme | Mac, `local` profili | sentetik | elle |
+| CI | GitHub koşucusu, Testcontainers | her koşuda boş | her PR |
+| **Hazırlık** `staging.getlure.xyz` | aynı VPS, Compose projesi `keel-staging` | yalnız sentetik; **canlının kopyası asla** | `main`'e her birleşme |
+| Canlı `api.getlure.xyz` | VPS, Compose projesi `keel` | gerçek | hazırlıktan terfi |
+
+- **Bir kez derlenir, terfi eder:** CI imajı `stage <commit>` ile gönderir; sunucu onu hazırlıkta çalıştırır; `deploy/smoke.sh` dışarıdan sorar;
+  `promote <commit>` **aynı** imajı canlıya alır. Sunucu, hazırlıkta hazır olmamış bir commit'in terfisini reddeder. Terfi otomatiktir.
+- **Aynı tanım:** `compose.staging.yaml`, canlının servislerini `extends` ile alır; fark yalnız dosyada gerekçesiyle yazılı olanlardır.
+- **Yalıtım:** ayrı proje, veritabanı, ağ, sır. Servisin adı `staging-backend`: Caddy iki ön ağda da olduğundan ikinci bir `backend` adı canlı
+  isteklerin yarısını hazırlığa gönderirdi. Bellek ve işlemci sınırı var. Koç kapalı; Apple, OpenAI, RevenueCat anahtarı yok.
+  Apple istemci kimliği de ayrı (`….keel.staging`): aynı olsaydı hazırlıkta görülen bir giriş jetonu canlıda da geçerdi.
+- **Veritabanı kalıcı:** göç, bir önceki sürümün bıraktığı şemada koşar. Yeniden yazılan göç için `staging.sh --reset`.
+- **Ayrı bir QA ortamı yok:** tek geliştirici var; QA'nın işini CI (otomatik) ve hazırlık (gerçek ortam) görür. İkinci kişi gelince yeniden bakılır.
+
+Aynı işte, aynı dosyalarda kapanan iki açık:
+- **Ortak ağ:** `clarifin` ve `dilmac` canlı backend'in ağındaydı (`edge`). Backend o alt ağdan gelen `X-Forwarded-For`'a güvendiği için, ele
+  geçirilmiş bir komşu site istemci adresini uydurup istek sınırını aşabilirdi (ADR-082 #7 "ağda yalnız Caddy ve backend var" diyordu; K-1010'dan
+  beri doğru değildi). Backend artık `front` ağında (172.30.252.0/24), orada yalnız Caddy var.
+- **Konteyner yetkileri:** hepsinde `cap_drop: ALL` + `no-new-privileges`, yalnız gereken yetki geri verilir; backend'in dosya sistemi salt okunur;
+  her servisin bellek sınırı var.
+
+## Alternatifler ve neden o değil
+| Alternatif | Neden değil |
+|---|---|
+| İkinci VPS | Gerçek yalıtım (çekirdek, disk ortak olmazdı) ama aylık para; Levent'in kararı. Compose projesi aynen taşınır |
+| Canlının anonimleştirilmiş kopyası | Sağlık verisi (GDPR Md. 9); az kullanıcıda anonimleştirme güvenilir değil |
+| Terfide elle onay | Her birleşme Levent'i bekler (ADR-019'un kaldırdığı kapı); kapı insan değil, hazırlık ve duman testi |
+| PR başına geçici ortam | Tek VPS'in belleği; CI zaten PR'ı sınıyor |
+| Kubernetes, Dokploy | ADR-064 #6; üç servis için fazla |
+
+## Sonuçlar
+- Olumlu: bozuk göç, bozuk Compose, eksik ayar canlıdan önce görülür; geri alma dosyaları da geri alır (`ci-deploy.sh`).
+- Olumsuz (kabul): dağıtım birkaç dakika uzar. Hazırlık aynı makinede: çekirdek, disk ve Caddy ortak, makine düşerse ikisi birden düşer.
+  **Caddy'nin kendisi hazırlıkta denenmez** (tek Caddy var). Duman testi giriş yapmış bir kullanıcının yolculuğunu yürümez; onu CI'ın API testleri yürür.
+  Hazırlıkta elle gezmek için o kimlikle ayrı bir uygulama derlemesi gerekir (Apple hesabında kayıt, Levent).
+- `deploy/deploy.sh` (Mac'ten elle) hazırlığı atlar: yalnız CI çalışmadığında.
+
+## Geri dönmenin maliyeti
+Düşük: `compose.staging.yaml` durdurulur, iş akışı eski komuta döner.
+
+## Etkilenen
+`deploy/`, `.github/workflows/deploy.yml`, `application.yml` (güvenilen alt ağ), `tools/test_deploy.py`; ADR-066 (dağıtım yolu), ADR-082 #7 (alt ağ ve
+üyelik) bu kayıtla güncellenir. Kartlar K-1570 … K-1574.
+
+## Doğrulama
+`tools/test_deploy.py` (`Staging`, `StagingScript`, `CiDeployCommand`, `TheServices`); 25 Aralık'ta birleşmeden önce VPS'te deneme: canlının imajı
+hazırlıkta 60 saniyede hazır oldu, 82 göç uygulandı, iki konteyner toplam ~340 MB; canlı `/health` 200 kaldı.

@@ -70,12 +70,25 @@ class TheServices(unittest.TestCase):
     def test_postgresql_is_on_the_internal_network_only_which_has_no_way_out(self):
         self.assertEqual(set(self.services["postgres"]["networks"]), {"internal"})
         self.assertTrue(self.config["networks"]["internal"].get("internal"))
-        self.assertFalse(self.config["networks"]["edge"].get("internal"))
+        self.assertFalse(self.config["networks"]["front"].get("internal"))
 
     def test_every_log_goes_to_journald(self):
         for name, service in self.services.items():
             with self.subTest(service=name):
                 self.assertEqual(service.get("logging", {}).get("driver"), "journald")
+
+    def test_no_service_can_gain_a_privilege_and_each_keeps_only_the_ones_it_needs(self):
+        # K-1570: what a taken-over process could do inside its container. PostgreSQL's image starts as root, takes its data
+        # folder over and drops to postgres; Caddy binds 80 and 443; the backend needs nothing and writes only to /tmp.
+        needs = {"backend": [], "caddy": ["NET_BIND_SERVICE"], "postgres": ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID"]}
+        for name, service in self.services.items():
+            with self.subTest(service=name):
+                self.assertEqual(service.get("cap_drop"), ["ALL"])
+                self.assertEqual(sorted(service.get("cap_add") or []), needs[name])
+                self.assertEqual(service.get("security_opt"), ["no-new-privileges:true"])
+                self.assertTrue(service.get("mem_limit"), "one service cannot take the whole server's memory")
+        self.assertTrue(self.services["backend"].get("read_only"))
+        self.assertEqual(self.services["backend"].get("tmpfs"), ["/tmp"])
 
     def test_the_backend_runs_the_vps_profile_and_restarts(self):
         backend = self.services["backend"]
@@ -123,6 +136,148 @@ class TheImage(unittest.TestCase):
         self.assertIn("!backend/", ignore)
 
 
+def staging():
+    """compose.staging.yaml as Docker Compose resolves it, the way deploy/staging.sh calls it: deploy/ is in the project folder."""
+    with tempfile.TemporaryDirectory() as project:
+        Path(project, ".env").write_text("")
+        Path(project, "deploy").symlink_to(DEPLOY)
+        out = subprocess.run(["docker", "compose", "--project-directory", project, "-f", f"{project}/deploy/compose.staging.yaml", "config", "--format", "json"],
+                             env={"PATH": "/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin", "KEEL_DB_PASSWORD": "x", "KEEL_DOMAIN": "example.org"},
+                             capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+class Staging(unittest.TestCase):
+    """K-1570, ADR-285: the environment between CI and production, on the same server and apart from production."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.config = staging()
+        cls.production = compose()
+        cls.backend = cls.config["services"]["staging-backend"]
+
+    def test_it_is_a_project_of_its_own_with_a_database_of_its_own(self):
+        self.assertEqual(self.config["name"], "keel-staging")
+        self.assertEqual(sorted(self.config["services"]), ["postgres", "staging-backend"])
+        volumes = {v["name"] for v in self.config["volumes"].values()}
+        self.assertFalse(volumes & {v["name"] for v in self.production["volumes"].values()}, "no volume is production's")
+
+    def test_caddy_can_never_send_production_traffic_to_it(self):
+        # Compose names a container after its service on every network. Caddy is on both front networks: two containers called
+        # `backend` would share production's requests between them.
+        self.assertNotIn("backend", self.config["services"])
+        for service in self.config["services"].values():
+            for network in service["networks"].values():
+                self.assertNotIn("backend", (network or {}).get("aliases") or [])
+
+    def test_it_shares_no_network_with_productions_backend_or_database(self):
+        def names(config, services):
+            return {config["networks"][n]["name"] for s in services for n in config["services"][s]["networks"]}
+        mine = names(self.config, self.config["services"])
+        self.assertFalse(mine & names(self.production, ["backend", "postgres"]))
+        self.assertEqual(mine & names(self.production, ["caddy"]), {"keel_staging_front"}, "Caddy reaches it, on a network of its own")
+        self.assertEqual(sorted(self.config["services"]["postgres"]["networks"]), ["internal"])
+        self.assertIs(self.config["networks"]["internal"].get("internal"), True)
+
+    def test_it_runs_productions_profile_but_holds_no_real_key(self):
+        env = self.backend["environment"]
+        self.assertEqual(env["SPRING_PROFILES_ACTIVE"], "prod", "what is tried is what production runs")
+        self.assertEqual(env["KEEL_PRODUCTION"], "false", "no Apple key here")
+        self.assertEqual(env["KEEL_COACH_PROVIDER"], "off")
+        # An Apple token is good for whoever its client id names: with the app's own, one seen here would open an account there.
+        self.assertRegex(env["KEEL_APPLE_CLIENT_ID"], r"\.staging$")
+        for secret in ("KEEL_OPENAI_API_KEY", "KEEL_REVENUECAT_API_KEY"):
+            self.assertEqual(env[secret], "", "no real key, whatever the file holds")
+        subnet = self.production["networks"]["staging"]["ipam"]["config"][0]["subnet"]
+        self.assertEqual(env["SERVER_TOMCAT_REMOTEIP_INTERNALPROXIES"], subnet)
+
+    def test_the_same_database_release_and_the_same_hardening_as_production(self):
+        self.assertEqual(self.config["services"]["postgres"]["image"], self.production["services"]["postgres"]["image"])
+        for mine, theirs in (("staging-backend", "backend"), ("postgres", "postgres")):
+            for key in ("cap_drop", "cap_add", "security_opt", "read_only", "tmpfs", "logging"):
+                with self.subTest(service=mine, key=key):
+                    self.assertEqual(self.config["services"][mine].get(key), self.production["services"][theirs].get(key))
+
+    def test_it_can_never_take_productions_memory_or_processors(self):
+        for name, service in self.config["services"].items():
+            with self.subTest(service=name):
+                self.assertFalse(service.get("ports"))
+                self.assertLessEqual(int(service["mem_limit"]), 1024 ** 3)
+                self.assertLessEqual(float(service["cpus"]), 1)
+
+    def test_caddy_serves_it_under_its_own_name_and_search_engines_are_told_to_stay_out(self):
+        caddyfile = (DEPLOY / "Caddyfile").read_text()
+        block = re.search(r"(?ms)^staging\.getlure\.xyz \{\n(.*?)^\}", caddyfile).group(1)
+        self.assertIn("reverse_proxy staging-backend:8080", block)
+        self.assertIn('X-Robots-Tag "noindex, nofollow"', block)
+
+    def test_no_production_data_is_ever_copied_into_it(self):
+        script = (DEPLOY / "staging.sh").read_text()
+        self.assertNotRegex(script, r"pg_dump|pg_restore|keel-postgres-1|/var/backups")
+
+
+class StagingScript(unittest.TestCase):
+    """deploy/staging.sh run for real against stand-ins for docker and curl."""
+
+    def setUp(self):
+        self.home = Path(tempfile.mkdtemp())
+        self.deploy = self.home / "staging/deploy"
+        self.deploy.mkdir(parents=True)
+        (self.home / "bin").mkdir()
+        for name in ("staging.sh", "compose.staging.yaml"):
+            (self.deploy / name).write_bytes((DEPLOY / name).read_bytes())
+        self.log = self.home / "calls.log"
+        self.log.write_text("")
+        self.stub("docker", '#!/bin/sh\necho "docker $*" >> "$FAKE_HOME/calls.log"\ncase "$*" in *inspect*IPAddress*) echo 172.30.251.3;; esac\nexit 0\n')
+        self.stub("curl", '#!/bin/sh\necho "curl $*" >> "$FAKE_HOME/calls.log"\n[ -e "$FAKE_HOME/down" ] && exit 22\nexit 0\n')
+        self.stub("flock", "#!/bin/sh\nexit 0\n")
+
+    def stub(self, name, text):
+        path = self.home / "bin" / name
+        path.write_text(text)
+        path.chmod(0o755)
+
+    def run_script(self, *args):
+        env = {"PATH": f"{self.home / 'bin'}:/usr/bin:/bin", "FAKE_HOME": str(self.home), "KEEL_HOME": str(self.home),
+               "KEEL_STAGING_WAIT": "1", "KEEL_STAGING_POLL": "1"}
+        return subprocess.run(["bash", str(self.deploy / "staging.sh"), *args], env=env, capture_output=True, text=True)
+
+    def test_its_secrets_are_made_on_the_server_once_and_never_printed(self):
+        first = self.run_script("keel-backend:abc")
+        self.assertEqual(first.returncode, 0, first.stderr)
+        env = self.home / "staging/.env"
+        self.assertEqual(env.stat().st_mode & 0o777, 0o600)
+        values = dict(line.split("=", 1) for line in env.read_text().splitlines())
+        self.assertEqual(sorted(values), ["KEEL_DB_PASSWORD", "KEEL_REVENUECAT_WEBHOOK_SECRET", "KEEL_SESSION_SECRET"])
+        for value in values.values():
+            self.assertGreaterEqual(len(value), 32)
+            self.assertNotIn(value, first.stdout + first.stderr + self.log.read_text())
+        kept = env.read_text()
+        self.run_script("keel-backend:def")
+        self.assertEqual(env.read_text(), kept, "PostgreSQL keeps the password it started with")
+
+    def test_what_passed_is_written_down_only_after_it_answered(self):
+        self.assertEqual(self.run_script("keel-backend:abc").returncode, 0)
+        self.assertEqual((self.home / "staging/passed").read_text().strip(), "keel-backend:abc")
+        (self.home / "down").write_text("")
+        self.assertNotEqual(self.run_script("keel-backend:def").returncode, 0)
+        self.assertFalse((self.home / "staging/passed").exists(), "a failed one leaves nothing production could take")
+
+    def test_images_that_never_reached_production_do_not_pile_up(self):
+        # Only a release prunes; commits that keep failing here would fill the disk production writes to.
+        old, new = "keel-backend:" + "a" * 40, "keel-backend:" + "b" * 40
+        self.stub("docker", '#!/bin/sh\necho "docker $*" >> "$FAKE_HOME/calls.log"\ncase "$*" in *inspect*IPAddress*) echo 172.30.251.3;; '
+                            f'images*) printf "keel-backend:current\\nkeel-backend:previous\\nkeel-backend:staging\\n{old}\\n{new}\\n";; esac\nexit 0\n')
+        self.assertEqual(self.run_script(new).returncode, 0)
+        self.assertEqual([c for c in self.log.read_text().splitlines() if " rmi " in c], [f"docker rmi {old}"])
+
+    def test_a_reset_empties_only_stagings_own_database(self):
+        self.assertEqual(self.run_script("--reset").returncode, 0)
+        downs = [c for c in self.log.read_text().splitlines() if " down" in c]
+        self.assertEqual(len(downs), 1)
+        self.assertIn("compose.staging.yaml down --volumes", downs[0])
+
+
 class Retention(unittest.TestCase):
     def test_the_numbers_are_written_once(self):
         days = retention()
@@ -154,16 +309,20 @@ class Retention(unittest.TestCase):
         directives = [l.strip() for l in caddyfile.splitlines() if l.strip() and not l.strip().startswith("#")]
         self.assertFalse([d for d in directives if re.search(r"trusted_proxies|X-Forwarded-For|client_ip_headers", d)])
 
-    def test_the_edge_network_is_pinned_and_it_is_the_only_one_the_backend_trusts_the_client_address_from(self):
+    def test_the_front_network_is_pinned_and_it_is_the_only_one_the_backend_trusts_the_client_address_from(self):
         # K-817, ADR-082: the backend takes X-Forwarded-For only from a connection inside server.tomcat.remoteip.internal-proxies;
-        # that must be exactly the edge subnet, and only Caddy and the backend may be on it.
-        ipam = compose()["networks"]["edge"]["ipam"]["config"]
+        # that must be exactly the front subnet, and only Caddy and the backend may be on it. The other sites on this server
+        # (K-1010) are on `edge` with Caddy, where a taken-over one could name any address (K-1570, ADR-285).
+        config = compose()
+        ipam = config["networks"]["front"]["ipam"]["config"]
         self.assertEqual(len(ipam), 1)
         yml = (ROOT / "backend/src/main/resources/application.yml").read_text()
         trusted = re.search(r'^\s*internal-proxies:\s*"([^"]+)"', yml, re.M).group(1)
         self.assertEqual(trusted, ipam[0]["subnet"])
-        on_edge = sorted(name for name, service in compose()["services"].items() if "edge" in service.get("networks", {}))
-        self.assertEqual(on_edge, ["backend", "caddy"])
+        self.assertEqual(config["services"]["backend"]["environment"]["SERVER_TOMCAT_REMOTEIP_INTERNALPROXIES"], trusted,
+                         "an older image put back by a rollback trusts the same network")
+        on = {net: sorted(n for n, s in config["services"].items() if net in s.get("networks", {})) for net in ("front", "edge")}
+        self.assertEqual(on, {"front": ["backend", "caddy"], "edge": ["caddy"]})
 
     def test_caddy_imports_other_sites_read_only(self):
         caddyfile = (DEPLOY / "Caddyfile").read_text()
@@ -380,6 +539,12 @@ class Release(unittest.TestCase):
         self.assertNotIn("keel-backend:older", tags, "images neither current nor previous are removed (disk)")
         self.assertNotIn("keel-backend:stale", tags)
 
+    def test_the_image_staging_runs_is_not_pruned(self):
+        # K-1570: staging may run a commit that never reached production; removing a running image's tag would fail the release.
+        self.load("keel-backend:staging")
+        self.assertEqual(self.run_release("keel-backend:one").returncode, 0)
+        self.assertIn("keel-backend:staging", self.tags())
+
     def test_releasing_the_current_image_again_keeps_the_previous(self):
         self.run_release("keel-backend:old")
         self.run_release("keel-backend:new")
@@ -392,6 +557,16 @@ class Release(unittest.TestCase):
         self.assertNotEqual(self.run_release("keel-backend:new", down=True).returncode, 0)
         tags = self.tags()
         self.assertEqual((tags["keel-backend:current"], tags["keel-backend:previous"]), ("sha256:old", "sha256:older"))
+
+    def test_a_compose_that_fails_puts_the_old_image_back_too(self):
+        # Compose itself can stop halfway (a network, a limit, a name): set -e left the new image as current and nothing running.
+        self.run_release("keel-backend:one")
+        kc = self.home / "deploy/kc"
+        kc.write_text('#!/bin/sh\necho "kc $*" >> "$FAKE_HOME/calls.log"\ncase "$*" in *--remove-orphans*) exit 1;; esac\n')
+        before = self.tags()
+        self.assertEqual(self.run_release("keel-backend:two").returncode, 1)
+        self.assertEqual(self.tags()["keel-backend:current"], before["keel-backend:current"])
+        self.assertEqual(self.log.read_text().splitlines()[-1], "kc up -d", "the old one is started again")
 
     def test_a_backend_that_restarts_after_answering_fails_the_release(self):
         # I2: /health answers before the start's own work is done; a crash after it shows as a restart.
@@ -598,7 +773,8 @@ class CiDeployCommand(unittest.TestCase):
         (self.home / "bin").mkdir()
         self.log = self.home / "calls.log"
         self.log.write_text("")
-        self.stub("docker", '#!/bin/sh\necho "docker $*" >> "$FAKE_HOME/calls.log"; cat >/dev/null; exit 0\n')
+        self.stub("docker", '#!/bin/sh\necho "docker $*" >> "$FAKE_HOME/calls.log"; cat >/dev/null; [ ! -e "$FAKE_HOME/load-fails" ]\n')
+        self.stub("flock", '#!/bin/sh\n[ ! -e "$FAKE_HOME/busy" ]\n')  # the server's util-linux
         # The "GitHub" repository: main with two commits, and a branch that is not main.
         self.origin = self.home / "origin"
         self.git("init", "-q", "-b", "main", str(self.origin))
@@ -618,6 +794,10 @@ class CiDeployCommand(unittest.TestCase):
         release = deploy / "release.sh"
         release.write_text(f'#!/bin/sh\necho "release {marker} $*" >> "$FAKE_HOME/calls.log"\n')
         release.chmod(0o755)
+        for name, body in (("staging.sh", f'echo "staging {marker} $*" >> "$FAKE_HOME/calls.log"; echo "$1" > "$KEEL_HOME/staging/passed"'),
+                           ("kc", f'echo "kc {marker} $*" >> "$FAKE_HOME/calls.log"')):
+            (deploy / name).write_text(f"#!/bin/sh\n{body}\n")
+            (deploy / name).chmod(0o755)
         self.git("-C", str(self.origin), "add", "-A")
         self.git("-C", str(self.origin), "commit", "-q", "-m", marker)
         return self.git("-C", str(self.origin), "rev-parse", "HEAD")
@@ -642,10 +822,10 @@ class CiDeployCommand(unittest.TestCase):
     def calls(self):
         return self.log.read_text().splitlines()
 
-    def test_anything_but_its_two_commands_is_refused_before_anything_runs(self):
+    def test_anything_but_its_commands_is_refused_before_anything_runs(self):
         sha = self.second
         for command in ("", "bash", "deploy", "deploy 123", f"deploy {sha} extra", f"deploy {sha};id", "deploy $(id)",
-                        f"deploy {sha.upper()}", "released x", f"files {sha}", f"image {sha}"):
+                        f"deploy {sha.upper()}", "stage", f"stage {sha} extra", "promote", f"promote {sha};id", "released x", f"files {sha}", f"image {sha}"):
             with self.subTest(command=command):
                 self.assertNotEqual(self.run_command(command).returncode, 0)
         self.assertEqual(self.calls(), [], "nothing was called")
@@ -662,6 +842,54 @@ class CiDeployCommand(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((self.home / "deploy/marker").read_text(), "two")
         self.assertEqual(self.calls(), ["docker load -q -i " + str(self.home / ".incoming-image.tar"), f"release two keel-backend:{self.second}"])
+
+    def test_stage_loads_the_image_into_staging_and_touches_nothing_of_production(self):
+        result = self.run_command(f"stage {self.second}", self.image(f"keel-backend:{self.second}"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.home / "staging/deploy/marker").read_text(), "two")
+        self.assertFalse((self.home / "deploy").exists())
+        self.assertEqual(self.calls(), ["docker load -q -i " + str(self.home / ".incoming-image.tar"), f"staging two keel-backend:{self.second}"])
+
+    def test_promote_releases_what_staging_passed_and_nothing_else(self):
+        for passed in (None, f"keel-backend:{self.first}\n"):
+            with self.subTest(passed=passed):
+                if passed:
+                    (self.home / "staging").mkdir(exist_ok=True)
+                    (self.home / "staging/passed").write_text(passed)
+                self.assertNotEqual(self.run_command(f"promote {self.second}").returncode, 0)
+                self.assertEqual(self.calls(), [])
+        self.run_command(f"stage {self.second}", self.image(f"keel-backend:{self.second}"))
+        self.log.write_text("")
+        result = self.run_command(f"promote {self.second}")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.calls(), [f"release two keel-backend:{self.second}"], "the image staging ran, not a second one")
+        self.assertEqual((self.home / "deploy/marker").read_text(), "two")
+
+    def test_a_second_stage_takes_the_first_ones_pass_away_before_its_image_is_loaded(self):
+        # The tag may now name another image: the pass was for the one before.
+        stage = lambda: self.run_command(f"stage {self.second}", self.image(f"keel-backend:{self.second}")).returncode
+        self.assertEqual(stage(), 0)
+        (self.home / "load-fails").write_text("")
+        self.assertNotEqual(stage(), 0)
+        self.assertNotEqual(self.run_command(f"promote {self.second}").returncode, 0)
+
+    def test_one_at_a_time_whoever_calls(self):
+        (self.home / "busy").write_text("")
+        self.assertNotEqual(self.run_command(f"stage {self.second}", self.image(f"keel-backend:{self.second}")).returncode, 0)
+        self.assertEqual(self.calls(), [])
+        self.assertEqual(self.run_command("released").returncode, 0, "asking what runs waits for no one")
+
+    def test_a_failed_release_puts_the_servers_files_back_too(self):
+        # release.sh puts the old image back; without this the old image would run under the new compose file.
+        self.run_command(f"deploy {self.first}", self.image(f"keel-backend:{self.first}"))
+        release = self.origin / "deploy/release.sh"
+        release.write_text("#!/bin/sh\nexit 1\n")
+        self.git("-C", str(self.origin), "commit", "-q", "-am", "breaks")
+        broken = self.git("-C", str(self.origin), "rev-parse", "HEAD")
+        self.log.write_text("")
+        self.assertNotEqual(self.run_command(f"deploy {broken}", self.image(f"keel-backend:{broken}")).returncode, 0)
+        self.assertEqual((self.home / "deploy/marker").read_text(), "one")
+        self.assertIn("kc one up -d --remove-orphans", self.calls())
 
     def test_a_commit_not_on_main_is_refused(self):
         self.assertNotEqual(self.run_command(f"deploy {self.stray}", self.image(f"keel-backend:{self.stray}")).returncode, 0)

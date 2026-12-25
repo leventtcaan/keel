@@ -7,6 +7,8 @@ backend (`prod` profile, K-907) and Caddy (HTTPS, the only open ports). Everythi
 |---|---|
 | `backend.Dockerfile` | The backend image, built from the repository root (`data/` goes into the jar) |
 | `compose.yaml`, `Caddyfile`, `kc` | The services; `kc` is `docker compose` for `/opt/keel` |
+| `compose.staging.yaml`, `staging.sh` | Staging (K-1570, ADR-285): production's services extended, in a project, database, networks and secrets of its own; `staging.sh <image>` runs one there, `--reset` empties it |
+| `smoke.sh` | Asks a running server from outside whether it stands as it should: `deploy/smoke.sh https://staging.getlure.xyz` (or `https://api.getlure.xyz`; it only asks) |
 | `env.example` | The names of the secrets in `/opt/keel/.env` (never the values — V5) |
 | `retention.env` | How long backups and logs are kept — the policy states these numbers |
 | `provision.sh` | Prepares a fresh server once (Docker, users, firewall, journald only — no rsyslog, backup timer) |
@@ -48,8 +50,18 @@ Once, on the Mac, after the first deploy:
    then delete the local private file; variables `KEEL_DEPLOY_HOST` (the domain) and `KEEL_DEPLOY_KNOWN_HOSTS`
    (`ssh-keyscan -t ed25519 <domain>`, checked against `ssh keel-vps 'ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub'`).
 
+## Staging (K-1570, ADR-285)
+`https://staging.getlure.xyz`, on the same server, under `/opt/keel/staging`. It runs the commit production runs next, with the
+`prod` profile, no real key and **never production's data** (it holds health data): only what someone testing puts in.
+- Signing in here needs a build of its own: `KEEL_IOS_BUNDLE_ID=dev.leventtcaan.keel.staging` (registered in the Apple account first)
+  and `EXPO_PUBLIC_API_URL=https://staging.getlure.xyz`. The app's own id is refused on purpose: an Apple token given to staging
+  would be good in production too.
+- **Logs:** `ssh keel-vps 'journalctl CONTAINER_NAME=keel-staging-staging-backend-1 --since today'`.
+- **A migration that was tried here and then rewritten** no longer matches what staging applied, and staging does not start:
+  `ssh keel-vps /opt/keel/staging/deploy/staging.sh --reset`, then run the Deploy job again. Production is not touched by any of this.
+
 ## Every day
-- **Deploy:** CI does it on every merge to `main` (Actions › Deploy); by hand: `deploy/deploy.sh [commit]`.
+- **Deploy:** CI does it on every merge to `main` (Actions › Deploy); by hand, only when CI cannot (it skips staging): `deploy/deploy.sh [commit]`.
 - **Roll back:** `ssh keel-vps /opt/keel/deploy/release.sh --rollback` (the image before the last release). A migration
   already applied stays (Flyway does not undo). The previous image runs on the newer schema only if that migration added
   without dropping or renaming; a release whose migration drops or renames needs a fix forward, not a rollback.

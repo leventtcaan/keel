@@ -1,0 +1,57 @@
+# Staging (K-1570, ADR-285): where a commit of main runs before production does, on the same server. Run through
+# deploy/staging.sh from /opt/keel/staging (its .env is staging's own, made there). The services are production's, extended:
+# a change to compose.yaml is tried here first (`file` is read from the project folder, /opt/keel/staging). What differs, and why:
+#   - Its own project, database volume and networks. Never production's data: it holds health data (V3), so staging starts
+#     empty and has only what someone testing puts in.
+#   - `staging-backend`, never `backend`: Compose names a container after its service on every network, and Caddy is on both
+#     front networks. A second `backend` would be sent half of production's requests.
+#   - No real key: the coach is off, Apple's and RevenueCat's are not here.
+#   - Small limits: production's memory and processors are not staging's to take.
+name: keel-staging
+
+services:
+  postgres:
+    extends:
+      file: deploy/compose.yaml
+      service: postgres
+    # Terse as in production (V3); production's memory settings are for its two million foods, these are not here.
+    command: !override ["postgres", "-c", "log_error_verbosity=terse", "-c", "log_min_error_statement=panic"]
+    mem_limit: 512m
+    cpus: 1
+    networks: !override [internal]
+
+  staging-backend:
+    extends:
+      file: deploy/compose.yaml
+      service: backend
+    image: keel-backend:staging
+    env_file: !override [.env]
+    environment:
+      # With the `prod` profile, so what is tried is what production runs; not production, so Apple's key is not required.
+      KEEL_PRODUCTION: "false"
+      KEEL_COACH_PROVIDER: "off"
+      KEEL_OPENAI_API_KEY: ""
+      KEEL_REVENUECAT_API_KEY: ""
+      # Never the app's own: an Apple token is good for whoever its client id names, so one seen here could open that person's
+      # account in production. A build that signs in here is made with KEEL_IOS_BUNDLE_ID set to this.
+      KEEL_APPLE_CLIENT_ID: dev.leventtcaan.keel.staging
+      SERVER_TOMCAT_REMOTEIP_INTERNALPROXIES: 172.30.251.0/24
+      # The weekly Open Food Facts files (530 thousand products) stay production's: no folder, no import.
+      KEEL_OFF_IMPORT_DIR: !reset null
+    # The two small FoodData Central releases (staging.sh links them), not the 1.9 million branded products.
+    volumes: !override
+      - ./fdc:/fdc:ro
+    mem_limit: 1g
+    cpus: 1
+    networks: !override [internal, front]
+
+networks:
+  internal:
+    internal: true
+  # Production's compose.yaml makes it, because its Caddy is on it: production must start whether staging exists or not.
+  front:
+    name: keel_staging_front
+    external: true
+
+volumes:
+  postgres:

@@ -68,17 +68,17 @@ apply_caddyfile() {
   local applied="$home/.caddyfile-applied" now
   now=$(cksum < "$home/deploy/Caddyfile")
   [[ -f $applied && $(cat "$applied") == "$now" ]] && return 0
-  "$kc" up -d --force-recreate --no-deps caddy
+  "$kc" up -d --force-recreate --no-deps caddy || return 1
   echo "$now" > "$applied"
 }
 
-# Disk: only current and previous are kept.
+# Disk: only current and previous are kept, and what staging runs (K-1570).
 prune() {
   local keep_current keep_previous tag
   keep_current=$(id_of keel-backend:current)
   keep_previous=$(id_of keel-backend:previous)
   for tag in $(docker images --format '{{.Repository}}:{{.Tag}}' keel-backend); do
-    [[ $tag == keel-backend:current || $tag == keel-backend:previous ]] && continue
+    [[ $tag == keel-backend:current || $tag == keel-backend:previous || $tag == keel-backend:staging ]] && continue
     local id; id=$(id_of "$tag")
     [[ $id == "$keep_current" || $id == "$keep_previous" ]] && continue
     docker rmi "$tag" >/dev/null
@@ -115,9 +115,8 @@ if [[ -n $current && $current != "$new" ]]; then
 fi
 docker tag "$new" keel-backend:current
 apply_host_files || true
-"$kc" up -d --remove-orphans
-apply_caddyfile
-if healthy; then
+# Compose failing halfway is a failed release like any other: the old image goes back (K-1570).
+if "$kc" up -d --remove-orphans && apply_caddyfile && healthy; then
   # What runs, by name, for the next deploy (ci-deploy.sh released: an older commit is not put over a newer one).
   if [[ -n $current && $current != "$new" && -f $home/release-current ]]; then cp "$home/release-current" "$home/release-previous"; fi
   echo "$image" > "$home/release-current"

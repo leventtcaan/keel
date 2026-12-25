@@ -64,6 +64,9 @@ hesabın spam'ini durdurmaz.
 - GCRA: istemci başına tek `long`; boşta olanı atmak = kovası dolu olanı atmak, ayrı zamanlayıcı yok.
 - Başlığa güvenmemek: sınırı aşmak için istemcinin kendi anahtarını seçebilmesi sınırı anlamsız kılar.
 
+> **ADR-285 (25 Ara 2026) madde 7'yi günceller:** `edge` ağında K-1010'dan beri komşu siteler de vardı, "yalnız Caddy ve backend" doğru
+> değildi. Güvenilen ağ artık `front`, alt ağı `172.30.252.0/24`; orada yalnız Caddy ve backend var (test denetler).
+
 ## Alternatifler ve neden o değil
 - **Bucket4j/Resilience4j:** gereksiz bağımlılık (yukarıda).
 - **Caddy `rate_limit` modülü:** resmî imajda yok (eklenti derlemesi gerekir), hesap başına sayamaz (oturum jetonunu çözmez).

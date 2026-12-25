@@ -457,13 +457,13 @@ keel:
 # never repeats the path.
 server:
   # Behind Caddy (deploy/Caddyfile) the connection's address is Caddy's. Tomcat takes the client's from X-Forwarded-For only
-  # when the connection comes from this subnet, the one deploy/compose.yaml pins for the edge network Caddy is on (K-817;
+  # when the connection comes from this subnet, the one deploy/compose.yaml pins for the front network Caddy is on (K-817;
   # tools/test_deploy.py checks they are the same): a connection from anywhere else cannot choose its address. Caddy
   # overwrites what clients send in that header with the address it saw (ADR-082).
   forward-headers-strategy: native
   tomcat:
     remoteip:
-      internal-proxies: "172.30.250.0/24"
+      internal-proxies: "172.30.252.0/24"
   error:
     include-path: never
     include-message: never
