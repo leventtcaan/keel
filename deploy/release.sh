@@ -72,13 +72,13 @@ apply_caddyfile() {
   echo "$now" > "$applied"
 }
 
-# Disk: only current and previous are kept.
+# Disk: only current and previous are kept, and what staging runs (K-1570).
 prune() {
   local keep_current keep_previous tag
   keep_current=$(id_of keel-backend:current)
   keep_previous=$(id_of keel-backend:previous)
   for tag in $(docker images --format '{{.Repository}}:{{.Tag}}' keel-backend); do
-    [[ $tag == keel-backend:current || $tag == keel-backend:previous ]] && continue
+    [[ $tag == keel-backend:current || $tag == keel-backend:previous || $tag == keel-backend:staging ]] && continue
     local id; id=$(id_of "$tag")
     [[ $id == "$keep_current" || $id == "$keep_previous" ]] && continue
     docker rmi "$tag" >/dev/null

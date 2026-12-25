@@ -9735,3 +9735,80 @@ tasks:
       - "Dağıtılan cümle salonda duranlardan biri değil; sıfır selam yazılmaz (jest)"
     tests: ["npm run check", "simülatör"]
     refs: ["plan/kararlar/ADR-284-salon.md"]
+  - id: K-1570
+    title: "Hazırlık (staging) ortamı: aynı VPS'te, canlıdan ayrı; konteyner yetkileri kısılır, backend komşu sitelerin ağından çıkar"
+    milestone: M12
+    module: infra
+    type: feature
+    size: M
+    status: doing
+    depends_on: [K-902]
+    why: "Levent, 25 Ara 2026: dev, qa, prod ortamları var mı? main'e giren her değişiklik ilk kez canlıda çalışıyordu (ADR-285)"
+    acceptance:
+      - "staging.getlure.xyz canlının Compose servislerini extends ile çalıştırır; ayrı proje, veritabanı, ağ, sır (test)"
+      - "Caddy canlı isteği hazırlığa gönderemez: orada backend adlı servis yok (test)"
+      - "ci-deploy.sh stage yalnız hazırlığa dokunur; promote yalnız hazırlıkta hazır olmuş commit'i kabul eder (test)"
+      - "Başarısız sürümde deploy/ dosyaları da geri döner (test)"
+      - "Backend'in istemci adresi için güvendiği ağda yalnız Caddy var (test)"
+      - "Her konteyner cap_drop ALL, no-new-privileges, bellek sınırı (test); VPS'te üçü de açılır"
+    tests: ["python3 tools/test_deploy.py", "RateLimitConfigTests", "deploy/smoke.sh"]
+    refs: ["plan/kararlar/ADR-285-ortamlar.md", "plan/kararlar/ADR-082-api-hiz-siniri.md"]
+  - id: K-1571
+    title: "CI: imaj hazırlıkta çalışır, duman testini geçer, aynı imaj canlıya terfi eder"
+    milestone: M12
+    module: infra
+    type: feature
+    size: S
+    status: todo
+    depends_on: [K-1570]
+    why: "ADR-285; CI'ın eski doğrudan yolu (deploy) sunucudan kalkar"
+    acceptance:
+      - "deploy.yml sırası: derle, stage, hazırlık duman testi, promote, canlı duman testi (test)"
+      - "ci-deploy.sh deploy komutu kalkar: hazırlığı atlayan CI yolu yok (test)"
+      - "main'e bir birleşme bu yoldan canlıya çıkar (Actions koşusu)"
+    tests: ["python3 tools/test_deploy.py", "Deploy koşusu"]
+    refs: ["plan/kararlar/ADR-285-ortamlar.md"]
+  - id: K-1572
+    title: "İzleme: dışarıdan sağlık ve sertifika denetimi, sunucunun kendi durum raporu, haber verme"
+    milestone: M12
+    module: infra
+    type: feature
+    size: S
+    status: todo
+    depends_on: [K-1571]
+    why: "Kesinti, dolu disk, düşen yedek ya da bekleyen çekirdek yaması ancak şikâyetle anlaşılıyordu (28 Kas denetimi R2, R6)"
+    acceptance:
+      - "Zamanlanmış iş akışı canlıyı dışarıdan sorar, sertifikanın kalan gününe bakar; düşünce GitHub e-posta atar (test)"
+      - "Sunucu saatte bir kendine bakar (disk, bellek, konteyner, yedek yaşı, yeniden başlatma bekleyişi); Mac'in yedek çekmesi sonucu alır ve bildirir (test)"
+      - "Eşikler tek dosyada (K2)"
+    tests: ["python3 tools/test_deploy.py"]
+    refs: ["plan/kararlar/ADR-285-ortamlar.md"]
+  - id: K-1573
+    title: "Güvenlik taraması ve göç kapısı: backend bağımlılıkları, sır ve kod taraması, yıkıcı göç açıkça yazılır"
+    milestone: M12
+    module: infra
+    type: feature
+    size: S
+    status: todo
+    depends_on: [K-1570]
+    why: "Public depoda sır taraması kapalıydı; backend bağımlılıkları için hiç uyarı yoktu; yıkıcı göç geri almayı bozar"
+    acceptance:
+      - "Gradle bağımlılıkları GitHub'ın bağımlılık grafiğine gider, Dependabot uyarısı üretir"
+      - "Sır taraması ve gönderme koruması, CodeQL açık; production ortamı yalnız main"
+      - "Sütun/tablo silen ya da yeniden adlandıran yeni göç, eski kodun onu ne zaman bıraktığını yazmadan CI'dan geçmez (test)"
+    tests: ["python3 tools/test_migrations.py"]
+    refs: ["plan/kararlar/ADR-285-ortamlar.md"]
+  - id: K-1574
+    title: "Geri yükleme provası büyüyen veritabanıyla yeniden koşar"
+    milestone: M12
+    module: infra
+    type: fix
+    size: S
+    status: todo
+    depends_on: [K-901]
+    why: "Prova 5 Ekim'den beri koşmadı; veritabanı 1,7 GB oldu, provanın 1 GB'lık geçici alanına sığmaz"
+    acceptance:
+      - "Provanın alanı yedeğin boyuna yeter; sunucunun belleği yetmiyorsa başlamadan söyler (test)"
+      - "En yeni yedek geri yüklenir, her tablonun satır sayısı eşit (prova çıktısı)"
+    tests: ["python3 tools/test_deploy.py", "deploy/restore-drill.sh"]
+    refs: ["plan/kararlar/ADR-065-vps-kurulumu.md"]

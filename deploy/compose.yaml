@@ -8,6 +8,12 @@ x-logging: &logging
   logging:
     driver: journald
 
+# What a taken-over process could do inside its container (K-1570): no capability but the ones named below each service, and
+# none gained later. PostgreSQL's image starts as root, takes its data folder over, then drops to the postgres user.
+x-hardened: &hardened
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
 services:
   postgres:
     # The version catalog's release (backend/gradle/libs.versions.toml › postgres-image; tools/test_deploy.py).
@@ -36,7 +42,9 @@ services:
       retries: 10
     # Only on the internal network: no port on the host, no way out.
     networks: [internal]
-    <<: *logging
+    mem_limit: 3g # 1.5 GB of its own buffers, the rest for its sessions and the files it reads
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    <<: [*logging, *hardened]
 
   backend:
     image: keel-backend:current
@@ -52,6 +60,8 @@ services:
       # The Open Food Facts subsets by region (ADR-088, ADR-090): off-tr.jsonl, off-us.jsonl, each imported at start when it changed;
       # no file there, nothing happens. USDA Branded (1.9 million products) and these run after start, one after the other, in the background.
       KEEL_OFF_IMPORT_DIR: /off
+      # The front network below, as application.yml says it: here too, so an older image a rollback puts back trusts the same one.
+      SERVER_TOMCAT_REMOTEIP_INTERNALPROXIES: 172.30.252.0/24
     volumes:
       - ./fdc:/fdc:ro
       - ./off:/off:ro
@@ -61,9 +71,12 @@ services:
     # The heap is 75% of this (deploy/backend.Dockerfile); PostgreSQL and Caddy share the rest. At 1g the idle server
     # sat at 918 MiB after its first start (the JVM keeps what it took): 1.5g leaves room for a heavy request.
     mem_limit: 1536m
-    # Internal to reach PostgreSQL; edge to be reached by Caddy and to call Apple (sign-in keys, revocation).
-    networks: [internal, edge]
-    <<: *logging
+    # Internal to reach PostgreSQL; front to be reached by Caddy and to call Apple (sign-in keys, revocation).
+    networks: [internal, front]
+    # Its files are the image's and stay as they were built; Tomcat's work folder is in memory.
+    read_only: true
+    tmpfs: [/tmp]
+    <<: [*logging, *hardened]
 
   caddy:
     image: caddy:2.11.6-alpine@sha256:d44355d3c2149dc580ce2cac735955d1c08d3d00882c30489c241aa51a5c10d9
@@ -81,18 +94,32 @@ services:
       - caddy-data:/data
       - caddy-config:/config
     depends_on: [backend]
-    networks: [edge]
-    <<: *logging
+    networks: [front, edge, staging]
+    mem_limit: 256m
+    cap_add: [NET_BIND_SERVICE]
+    <<: [*logging, *hardened]
 
 networks:
   internal:
     internal: true
   # The subnet is pinned: the backend trusts X-Forwarded-For from exactly this range and no other (server.tomcat.remoteip.
   # internal-proxies in backend application.yml; tools/test_deploy.py checks they match). Caddy is the only other member.
+  front:
+    ipam:
+      config:
+        - subnet: 172.30.252.0/24
+  # Caddy and the other sites on this server (K-1010), which join it by name (keel_edge). keel's backend is not here (K-1570):
+  # a site on it could reach the backend past Caddy and name any client address.
   edge:
     ipam:
       config:
         - subnet: 172.30.250.0/24
+  # Caddy and staging's backend (compose.staging.yaml). Made here, so production never waits for staging to exist.
+  staging:
+    name: keel_staging_front
+    ipam:
+      config:
+        - subnet: 172.30.251.0/24
 
 volumes:
   postgres:

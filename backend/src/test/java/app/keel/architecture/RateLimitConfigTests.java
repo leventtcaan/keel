@@ -51,16 +51,16 @@ class RateLimitConfigTests {
     }
 
     @Test
-    void theContainerTakesTheClientAddressFromXForwardedForOnlyWhenTheProxyIsOnTheEdgeNetwork() {
+    void theContainerTakesTheClientAddressFromXForwardedForOnlyWhenTheProxyIsOnTheFrontNetwork() {
         ProductionProfileTests.server("prod").run(context -> {
             var env = context.getEnvironment();
             String trusted = env.getProperty("server.tomcat.remoteip.internal-proxies");
 
             assertThat(env.getProperty("server.forward-headers-strategy")).isEqualTo("native");
             assertThat(trusted).as("trusted proxies").isNotBlank();
-            // Exactly the subnet deploy/compose.yaml pins for the edge network (tools/test_deploy.py checks they match): nothing
+            // Exactly the subnet deploy/compose.yaml pins for the front network (tools/test_deploy.py checks they match): nothing
             // wider (no 172.16/12, 192.168/16, loopback, 10/8, link-local), so only Caddy's network can choose an address.
-            assertThat(List.of(trusted.split("\\s*,\\s*"))).containsExactly("172.30.250.0/24");
+            assertThat(List.of(trusted.split("\\s*,\\s*"))).containsExactly("172.30.252.0/24");
             assertThat(env.getProperty("server.tomcat.remoteip.remote-ip-header", "X-Forwarded-For")).isEqualTo("X-Forwarded-For");
         });
     }

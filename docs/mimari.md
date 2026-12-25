@@ -50,6 +50,10 @@ flowchart TB
 6. Kullanıcı "neden?" derse gerekçe listesi (veri + kural + kaynak etiketi) açılır. Kullanıcı itiraz ederse `coach`
    anlatır ama kararı **değiştiremez**; kararı yalnız yeni veri değiştirir (U2).
 
+## Ortamlar (ADR-285)
+Mac (`local`) → CI (her PR, boş veritabanı) → hazırlık (`staging.getlure.xyz`, aynı VPS, sentetik veri) → canlı (`api.getlure.xyz`).
+İmaj CI'da bir kez derlenir; hazırlıkta ayağa kalkıp duman testini geçen imajın aynısı canlıya geçer. Canlı verisi hazırlığa kopyalanmaz.
+
 ## Modüller
 Tam liste ve izinli bağımlılıklar: ADR-015. Özet: `engine` hiçbir şeye bağlı değil; `coach` `engine`'e değil
 `decision`'a bağlı; dışarı giden her çağrı `privacy`'den geçer.

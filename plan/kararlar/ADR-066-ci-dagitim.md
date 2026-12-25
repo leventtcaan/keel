@@ -64,3 +64,7 @@ tar'la `deploy/`'u (zorunlu komutun kendisi, `release.sh`, `compose.yaml` dahil)
 **Kalan risk (açıkça):** çalınan CI anahtarıyla sahte bir imaj dağıtılabilir — o kapsayıcı `.env`'i (DB parolası, Apple anahtarı, oturum
 anahtarı) ve veritabanındaki **bütün kullanıcı verisini** okur; ana makineye erişemez. Önlem: anahtar yalnız `production` ortamında; sızarsa
 `authorized_keys`'ten silinir, sırlar döndürülür.
+
+## Ek 2 (25 Ara) — hazırlık ortamı araya girdi (ADR-285)
+CI artık `stage <commit>` (imaj hazırlıkta çalışır) → `smoke.sh` → `promote <commit>` (aynı imaj canlıya) sırasını izler. Sürüm başarısız olursa
+`ci-deploy.sh` imajla birlikte `deploy/` dosyalarını da geri koyar; önceden eski imaj yeni Compose dosyasıyla kalıyordu.
