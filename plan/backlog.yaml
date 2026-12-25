@@ -9789,7 +9789,7 @@ tasks:
     module: infra
     type: feature
     size: S
-    status: todo
+    status: done
     depends_on: [K-1570]
     why: "Public depoda sır taraması kapalıydı; backend bağımlılıkları için hiç uyarı yoktu; yıkıcı göç geri almayı bozar"
     acceptance:

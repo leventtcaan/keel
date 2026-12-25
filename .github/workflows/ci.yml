@@ -66,5 +66,7 @@ jobs:
         run: python3 tools/test_olcum_raporu.py
       - name: The server's deploy files — images pinned, ports, logs, retention, secrets' names (K-901, ADR-065)
         run: python3 tools/test_deploy.py
+      - name: A migration that takes something away names the release that stopped using it (K-1573, ADR-285)
+        run: python3 tools/test_migrations.py
       - name: The constitution audit's command lists every scan (K-804, ADR-061)
         run: python3 tools/test_anayasa_denetimi.py

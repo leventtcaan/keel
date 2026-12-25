@@ -67,7 +67,8 @@ Once, on the Mac, after the first deploy:
 - **Deploy:** CI does it on every merge to `main` (Actions › Deploy); by hand, only when CI cannot (it skips staging): `deploy/deploy.sh [commit]`.
 - **Roll back:** `ssh keel-vps /opt/keel/deploy/release.sh --rollback` (the image before the last release). A migration
   already applied stays (Flyway does not undo). The previous image runs on the newer schema only if that migration added
-  without dropping or renaming; a release whose migration drops or renames needs a fix forward, not a rollback.
+  without dropping or renaming; a release whose migration drops or renames needs a fix forward, not a rollback. So one that
+  takes something away comes a release after the code that stopped using it, and says so (`tools/test_migrations.py`, in CI).
 - **Logs:** `ssh keel-vps 'journalctl CONTAINER_NAME=keel-backend-1 --since today'`. They hold no account, no request
   body, no health data (V3, `LogWhitelistTests`; PostgreSQL logs terse, without rows or statements); only in journald
   (no rsyslog), kept 14 days (`retention.env`).
