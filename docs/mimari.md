@@ -51,7 +51,7 @@ flowchart TB
    anlatır ama kararı **değiştiremez**; kararı yalnız yeni veri değiştirir (U2).
 
 ## Ortamlar (ADR-285)
-Mac (`local`) → CI (her PR, boş veritabanı) → hazırlık (`staging.getlure.xyz`, aynı VPS, sentetik veri) → canlı (`api.getlure.xyz`).
+Mac (`local`) → CI (her PR, boş veritabanı) → hazırlık (`staging.keel-beta.duckdns.org`, aynı VPS, sentetik veri) → canlı (`api.getlure.xyz`).
 İmaj CI'da bir kez derlenir; hazırlıkta ayağa kalkıp duman testini geçen imajın aynısı canlıya geçer. Canlı verisi hazırlığa kopyalanmaz.
 
 ## Modüller

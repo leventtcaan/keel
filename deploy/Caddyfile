@@ -18,7 +18,8 @@
 }
 
 # Staging (K-1570, ADR-285): the commit production runs next. Its backend is on a network of its own, under a name of its own.
-staging.getlure.xyz {
+# DuckDNS answers for every name under ours, so this one needs no record.
+staging.keel-beta.duckdns.org {
 	request_body {
 		max_size 5MB
 	}

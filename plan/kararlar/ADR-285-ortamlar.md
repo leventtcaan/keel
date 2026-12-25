@@ -20,7 +20,7 @@ uygulanmış göçü geri almaz.
 |---|---|---|---|
 | Geliştirme | Mac, `local` profili | sentetik | elle |
 | CI | GitHub koşucusu, Testcontainers | her koşuda boş | her PR |
-| **Hazırlık** `staging.getlure.xyz` | aynı VPS, Compose projesi `keel-staging` | yalnız sentetik; **canlının kopyası asla** | `main`'e her birleşme |
+| **Hazırlık** `staging.keel-beta.duckdns.org` | aynı VPS, Compose projesi `keel-staging` | yalnız sentetik; **canlının kopyası asla** | `main`'e her birleşme |
 | Canlı `api.getlure.xyz` | VPS, Compose projesi `keel` | gerçek | hazırlıktan terfi |
 
 - **Bir kez derlenir, terfi eder:** CI imajı `stage <commit>` ile gönderir; sunucu onu hazırlıkta çalıştırır; `deploy/smoke.sh` dışarıdan sorar;
@@ -66,3 +66,11 @@ Düşük: `compose.staging.yaml` durdurulur, iş akışı eski komuta döner.
 ## Doğrulama
 `tools/test_deploy.py` (`Staging`, `StagingScript`, `CiDeployCommand`, `TheServices`); 25 Aralık'ta birleşmeden önce VPS'te deneme: canlının imajı
 hazırlıkta 60 saniyede hazır oldu, 82 göç uygulandı, iki konteyner toplam ~340 MB; canlı `/health` 200 kaldı.
+
+## Ek 1 (25 Ara, ilk gerçek koşu)
+- **Ad:** `staging.getlure.xyz` için DNS kaydı hiç yoktu; agent iki adı birlikte sorup `api`'nin cevabını onun sanmıştı. İlk Deploy koşusu
+  hazırlık duman testinde durdu, terfi atlandı, canlı etkilenmedi. Yeni ad `staging.keel-beta.duckdns.org`: DuckDNS alt adları kayıt
+  istemeden çözer.
+- **Tavuk-yumurta:** hazırlığın dış adresi canlının Caddy'sinde durur. O adres değişirse ilk geçiş elle terfi ister (README › Staging).
+- **Kendi kuralımızı çiğnedik:** `staging/passed` dosyasının biçimi tek sürümde değişti; sunucuda kurulu olan eski `ci-deploy` yenisini
+  okuyamazdı. Biçim değişikliği iki sürüm ister (önce ikisini de okuyan). Kural dosyanın başında.

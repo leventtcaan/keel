@@ -207,7 +207,7 @@ class Staging(unittest.TestCase):
 
     def test_caddy_serves_it_under_its_own_name_and_search_engines_are_told_to_stay_out(self):
         caddyfile = (DEPLOY / "Caddyfile").read_text()
-        block = re.search(r"(?ms)^staging\.getlure\.xyz \{\n(.*?)^\}", caddyfile).group(1)
+        block = re.search(r"(?ms)^staging\.keel-beta\.duckdns\.org \{\n(.*?)^\}", caddyfile).group(1)
         self.assertIn("reverse_proxy staging-backend:8080", block)
         self.assertIn('X-Robots-Tag "noindex, nofollow"', block)
 
@@ -807,7 +807,7 @@ class TheOutsideLook(Stand):
 
     def setUp(self):
         super().setUp()
-        self.stub("curl", '[[ -e $FAKE_HOME/down ]] && exit 7\nurl=${@: -1}\ncase $url in http://*) printf 308;; */health) printf 200;; */actuator) printf 404;; *) printf "${FAKE_STRANGER:-401}";; esac')
+        self.stub("curl", '[[ -e $FAKE_HOME/down ]] && { echo "curl: (6) Could not resolve host" >&2; exit 6; }\nurl=${@: -1}\ncase $url in http://*) printf 308;; */health) printf 200;; */actuator) printf 404;; *) printf "${FAKE_STRANGER:-401}";; esac')
         self.stub("openssl", 'if [[ $1 == s_client ]]; then echo certificate; else cat >/dev/null; [[ ! -e $FAKE_HOME/ending ]]; fi')
 
     def smoke(self, **env):
@@ -824,7 +824,9 @@ class TheOutsideLook(Stand):
         self.assertIn("certificate", out.stdout)
         (self.home / "ending").unlink()
         (self.home / "down").write_text("")
-        self.assertNotEqual(self.smoke().returncode, 0)
+        out = self.smoke()
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("Could not resolve host", out.stdout, "why there is no answer is said")
 
     def test_production_is_asked_on_a_schedule_under_both_its_names_with_no_secret(self):
         watch = (ROOT / ".github/workflows/watch.yml").read_text()
@@ -966,7 +968,7 @@ class ContinuousDeployment(unittest.TestCase):
 
     def test_production_gets_the_image_staging_ran_and_only_after_staging_answered(self):
         # K-1571, ADR-285: built once; staged, asked from outside, promoted (the server asks production and goes back if it must).
-        order = ["docker build ", "ssh vps stage ", "smoke.sh https://staging.getlure.xyz", 'ssh vps promote "$COMMIT"']
+        order = ["docker build ", "ssh vps stage ", "smoke.sh https://staging.keel-beta.duckdns.org", 'ssh vps promote "$COMMIT"']
         at = [self.workflow.index(step) for step in order]
         self.assertEqual(at, sorted(at))
         for step in order:

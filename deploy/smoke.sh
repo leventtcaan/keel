@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Asks a running server, from outside, whether it stands as it should (K-1570, ADR-285):  smoke.sh https://staging.getlure.xyz
+# Asks a running server, from outside, whether it stands as it should (K-1570, ADR-285):  smoke.sh https://staging.keel-beta.duckdns.org
 # DNS, the certificate, Caddy, the backend and its database are all on the way. It only asks: nothing is written, no account
 # is used, and every answer it expects is the same for anyone on the internet. With --certificate also how long that lasts:
 # for the scheduled look (watch.yml), not for a release, which must not be taken back for it.
@@ -11,8 +11,11 @@ source "$(dirname "$0")/watch.env"
 failed=0
 
 expect() { # <what it shows> <status> <curl arguments…>
-  local what=$1 want=$2 got; shift 2
-  got=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 --retry 3 --retry-delay 3 --retry-connrefused "$@" 2>/dev/null) || got="no answer"
+  local what=$1 want=$2 got why; shift 2
+  got=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 --retry 3 --retry-delay 3 --retry-connrefused "$@" 2>/dev/null) || {
+    why=$(curl -sS -o /dev/null --max-time 10 "$@" 2>&1 | head -1) || true
+    got="no answer (${why:-it came on another try})"
+  }
   if [[ $got == "$want" ]]; then echo "ok    $what ($got)"; else echo "FAIL  $what: expected $want, got $got"; failed=1; fi
 }
 

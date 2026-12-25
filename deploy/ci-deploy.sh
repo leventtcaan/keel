@@ -9,6 +9,8 @@
 #                    (staging.sh, K-1570). Nothing of production changes.
 #   promote <commit> releases to production the image staging runs now, if it is this commit's and it got ready there; then
 #                    asks production from outside (smoke.sh) and puts image and files back if an answer is wrong.
+# The one installed is the last release's: it reads what this commit's staging.sh writes (staging/passed). Changing what that
+# file holds takes two releases, first one that reads both.
 # What a stolen key can still do: put a forged image in service — it would read .env and the database; not the host.
 set -euo pipefail
 home=${KEEL_HOME:-/opt/keel}
