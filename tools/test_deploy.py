@@ -419,6 +419,18 @@ class TheReviewsFindings(unittest.TestCase):
         self.assertIn("PermitRootLogin no", harden)
         self.assertIn("ssh -o BatchMode=yes", harden, "it logs in as keel with a key before closing anything")
 
+    def test_only_the_two_users_with_a_key_may_ask_and_a_new_login_is_tried_after(self):
+        # K-1575: a user added to the server later cannot log in from outside by accident.
+        harden = (DEPLOY / "harden-ssh.sh").read_text()
+        self.assertIn("\nAllowUsers keel keel-backup\n", harden)
+        self.assertIn("\nX11Forwarding no\n", harden)
+        self.assertGreater(harden.rindex("ssh -o BatchMode=yes"), harden.index("systemctl restart ssh"))
+
+    def test_the_server_has_swap_that_survives_a_restart(self):
+        provision = (DEPLOY / "provision.sh").read_text()
+        self.assertIn("/swapfile none swap sw 0 0' >> /etc/fstab", provision)
+        self.assertIn("vm.swappiness = 10", provision)
+
     def test_init_env_refuses_values_compose_would_mangle(self):
         # I8: an unquoted $ or ' #' cuts the value in compose's .env parser.
         self.assertIn("^[A-Za-z0-9._~+/=-]+$", (DEPLOY / "init-env.sh").read_text())

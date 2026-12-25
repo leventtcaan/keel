@@ -9812,3 +9812,17 @@ tasks:
       - "En yeni yedek geri yüklenir, her tablonun satır sayısı eşit (prova çıktısı)"
     tests: ["python3 tools/test_deploy.py", "deploy/restore-drill.sh"]
     refs: ["plan/kararlar/ADR-065-vps-kurulumu.md"]
+  - id: K-1575
+    title: "Sunucu: takas alanı ve SSH kapısı (yalnız iki kullanıcı, üç deneme)"
+    milestone: M12
+    module: infra
+    type: chore
+    size: S
+    status: done
+    depends_on: [K-901]
+    why: "Takas yoktu (bellek darlığı veritabanını düşürür); günde binlerce SSH denemesi (28 Kas denetimi R5, R7)"
+    acceptance:
+      - "2 GB takas, yeniden başlatmadan sonra da açık (test, swapon --show)"
+      - "SSH yalnız keel ve keel-backup; ayar değişince yeni bir giriş denenir (test, sshd -T)"
+    tests: ["python3 tools/test_deploy.py"]
+    refs: ["plan/kararlar/ADR-065-vps-kurulumu.md"]
