@@ -44,7 +44,7 @@ On the Mac (`~/.ssh/config` has `keel-vps` → root at first, `keel` after provi
 `.github/workflows/deploy.yml`: CI green on a push to `main` → that commit's image is built once on GitHub's runner → `stage`: the
 image (`docker save | gzip`, no registry) and the commit id go down SSH to the CI key's only command, `/usr/local/lib/keel/ci-deploy`
 (root's; `ci-deploy.sh`), which runs it in staging → `smoke.sh` asks staging from outside → `promote`: the same image goes to
-production → `smoke.sh` asks production (ADR-285). The server fetches `main` itself, requires the commit on it and not older than
+production, the server asks it with `smoke.sh`, and image and files go back if an answer is wrong (ADR-285). The server fetches `main` itself, requires the commit on it and not older than
 what runs, takes `deploy/` from that commit, loads the image only under that one tag, and promotes only what staging passed. A stolen CI key can put a forged image
 in service (it would read `.env` and the database) but cannot run anything else or reach the host.
 Once, on the Mac, after the first deploy:
@@ -68,7 +68,7 @@ Once, on the Mac, after the first deploy:
 - **Roll back:** `ssh keel-vps /opt/keel/deploy/release.sh --rollback` (the image before the last release). A migration
   already applied stays (Flyway does not undo). The previous image runs on the newer schema only if that migration added
   without dropping or renaming; a release whose migration drops or renames needs a fix forward, not a rollback. So one that
-  takes something away comes a release after the code that stopped using it, and says so (`tools/test_migrations.py`, in CI).
+  takes something away comes a release after the code that stopped using it, and says so (`tools/test_migrations.py`, in CI); the server refuses it until that code runs in production.
 - **Logs:** `ssh keel-vps 'journalctl CONTAINER_NAME=keel-backend-1 --since today'`. They hold no account, no request
   body, no health data (V3, `LogWhitelistTests`; PostgreSQL logs terse, without rows or statements); only in journald
   (no rsyslog), kept 14 days (`retention.env`).

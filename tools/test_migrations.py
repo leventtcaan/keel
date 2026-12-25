@@ -7,6 +7,11 @@ than the code that stopped using the thing, and names that release in its header
 
     -- contract: unused since 1.0.3 (#1267)
 
+The list of values a column allows is a CHECK that is dropped and added again. Such a migration says it only adds to the list, or
+names the release like the others:
+
+    -- widens: adds COACH_FREE_ANSWER
+
 Migrations up to V82 were released before this rule and are left as they are (Flyway checks that they never change).
 
     python3 tools/test_migrations.py
@@ -18,6 +23,8 @@ from pathlib import Path
 MIGRATIONS = Path(__file__).resolve().parent.parent / "backend/src/main/resources/db/migration"
 BEFORE_THE_RULE = 82
 CONTRACT = re.compile(r"^-- contract: .*#\d+", re.M)
+WIDENS = re.compile(r"^-- widens: \S", re.M)
+REPLACES_A_CHECK = "replaces a check"
 TAKES_AWAY = {
     "drops a table, column, schema, view or type": r"\bdrop\s+(table|column|schema|view|materialized\s+view|type)\b",
     "drops a column (short form)": r"\balter\s+table\b[^;]*\bdrop\s+(?!constraint\b|default\b|not\b|expression\b|identity\b|column\b)\w+",
@@ -35,7 +42,10 @@ def without_comments(sql):
 
 def takes_away(sql):
     body = without_comments(sql)
-    return [what for what, pattern in TAKES_AWAY.items() if re.search(pattern, body, re.S)]
+    found = [what for what, pattern in TAKES_AWAY.items() if re.search(pattern, body, re.S)]
+    if re.search(r"\bdrop\s+constraint\b", body) and re.search(r"\badd\s+(constraint\s+\w+\s+)?check\b", body):
+        found.append(REPLACES_A_CHECK)
+    return found
 
 
 def unexplained(files):
@@ -43,8 +53,9 @@ def unexplained(files):
     found = []
     for name, sql in files:
         version = int(name[1:name.index("__")])
-        if version > BEFORE_THE_RULE and takes_away(sql) and not CONTRACT.search(sql):
-            found.append((name, takes_away(sql)))
+        left = [what for what in takes_away(sql) if not (what == REPLACES_A_CHECK and WIDENS.search(sql))]
+        if version > BEFORE_THE_RULE and left and not CONTRACT.search(sql):
+            found.append((name, left))
     return found
 
 
@@ -69,6 +80,14 @@ class Migrations(unittest.TestCase):
                     "alter table a.b add column d text not null default 'x';", "create type t as enum ('a');"):
             with self.subTest(sql=sql):
                 self.assertEqual(takes_away(sql), [])
+
+    def test_a_check_that_is_replaced_says_whether_it_widens(self):
+        # The list of allowed values lives in such a check. Narrowed, it refuses what the previous image still writes.
+        sql = "alter table a.b drop constraint k;\nalter table a.b add constraint k check (c in ('X', 'Y'));"
+        self.assertEqual(len(unexplained([("V83__x.sql", sql)])), 1)
+        self.assertEqual(unexplained([("V83__x.sql", "-- widens: adds Y\n" + sql)]), [])
+        self.assertEqual(unexplained([("V83__x.sql", "-- contract: X unused since 1.0.3 (#1267)\n" + sql)]), [])
+        self.assertEqual(len(unexplained([("V83__x.sql", "-- widens: adds Y\n" + sql + "\ndrop table a.c;")])), 1, "it speaks for the check only")
 
     def test_a_contract_line_without_a_pull_request_explains_nothing(self):
         self.assertEqual(len(unexplained([("V83__x.sql", "-- contract: fine\ndrop table a.b;")])), 1)

@@ -7,8 +7,14 @@
 set -euo pipefail
 host=${1:-keel-vps}
 address=$(ssh -G "$host" | awk '$1 == "hostname" {print $2}')
-ssh -o BatchMode=yes -o User=keel "$address" 'sudo -n true' || { echo "keel cannot log in with a key and sudo: nothing changed" >&2; exit 1; }
-ssh -o BatchMode=yes -o User=keel "$address" 'sudo tee /etc/ssh/sshd_config.d/10-keel.conf >/dev/null <<CONF
+# One session stays open across the change: it can put the old settings back when a new login is refused.
+door=$(mktemp -d)/door
+ssh -o BatchMode=yes -o ControlMaster=yes -o ControlPath="$door" -o ControlPersist=yes -o User=keel "$address" 'sudo -n true' \
+  || { echo "keel cannot log in with a key and sudo: nothing changed" >&2; exit 1; }
+through() { ssh -o BatchMode=yes -o ControlPath="$door" -o User=keel "$address" "$@"; }
+trap 'ssh -o ControlPath="$door" -O exit "$address" 2>/dev/null || true' EXIT
+through 'sudo touch /etc/ssh/sshd_config.d/10-keel.conf && sudo cp /etc/ssh/sshd_config.d/10-keel.conf /etc/ssh/10-keel.conf.before
+sudo tee /etc/ssh/sshd_config.d/10-keel.conf >/dev/null <<CONF
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitRootLogin no
@@ -18,6 +24,10 @@ LoginGraceTime 30
 X11Forwarding no
 CONF
 sudo sshd -t && sudo systemctl restart ssh'
-# A new login, not the one above: the door is still open with the new settings.
-ssh -o BatchMode=yes -o ControlPath=none -o User=keel "$address" true || { echo "keel cannot log in any more: from a session still open, remove /etc/ssh/sshd_config.d/10-keel.conf and restart ssh" >&2; exit 1; }
+if ! ssh -o BatchMode=yes -o ControlPath=none -o User=keel "$address" 'sudo -n true'; then
+  through 'sudo mv /etc/ssh/10-keel.conf.before /etc/ssh/sshd_config.d/10-keel.conf && sudo systemctl restart ssh'
+  echo "keel could not log in with the new settings (more than three keys offered?): the old ones are back" >&2
+  exit 1
+fi
+through 'sudo rm -f /etc/ssh/10-keel.conf.before'
 echo "hardened. Set User keel for $host in ~/.ssh/config."

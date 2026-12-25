@@ -88,11 +88,7 @@ jobs:
         if: steps.newer.outputs.deploy == 'true'
         run: deploy/smoke.sh https://staging.getlure.xyz
 
-      - name: The same image goes to production
+      - name: The same image goes to production (the server asks it from outside, and goes back if an answer is wrong)
         if: steps.newer.outputs.deploy == 'true'
         run: |
           ssh vps promote "$COMMIT"
-
-      - name: Production answers as it should, from outside
-        if: steps.newer.outputs.deploy == 'true'
-        run: deploy/smoke.sh https://api.getlure.xyz

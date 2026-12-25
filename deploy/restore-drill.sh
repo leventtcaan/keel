@@ -3,7 +3,7 @@
 # the Mac), restored into a throwaway PostgreSQL on the VPS that has no network and no disk (tmpfs, bounded), and every
 # table's row count is compared with the counts the backup took when it was made (its .counts file). The throwaway
 # container is removed at the end, whatever happens; the live database is never written. Its room follows the live
-# database's size (K-1574); without enough free memory on the server it says so and starts nothing.
+# database's size and is kept out of the server's swap (K-1574, K-1575); without enough free memory on the server it says so and starts nothing.
 #   deploy/restore-drill.sh
 set -euo pipefail
 host=${KEEL_HOST:-keel-vps}
@@ -22,7 +22,7 @@ free=$(ssh "$host" "awk '/^MemAvailable/{print int(\$2 / 1024)}' /proc/meminfo")
 ((free >= need + 1024)) || { echo "the drill needs ${need} MB and the server has ${free} MB free: nothing started" >&2; exit 1; }
 memory="${need}m"
 
-ssh "$host" "docker run -d --rm --name $drill --network none --memory $memory --tmpfs /var/lib/postgresql:size=$memory \
+ssh "$host" "docker run -d --rm --name $drill --network none --memory $memory --memory-swap $memory --tmpfs /var/lib/postgresql:size=$memory \
   -e POSTGRES_USER=keel -e POSTGRES_DB=keel -e POSTGRES_HOST_AUTH_METHOD=trust $image postgres -c fsync=off -c max_wal_size=256MB >/dev/null"
 trap 'ssh "$host" "docker rm -f $drill >/dev/null 2>&1 || true"' EXIT
 # Over TCP: the image's first start runs a socket-only server, then restarts; only the real one listens on 127.0.0.1.

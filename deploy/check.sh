@@ -20,8 +20,9 @@ free=$(awk '/^MemTotal/{total=$2} /^MemAvailable/{available=$2} END {print int(a
 ((free >= MEMORY_ALERT_PERCENT_FREE)) || wrong "only ${free}% of the memory is free"
 
 for name in keel-backend-1 keel-postgres-1 keel-caddy-1; do
-  state=$(docker inspect -f '{{.State.Status}}' "$name" 2>/dev/null || echo missing)
-  [[ $state == running ]] || wrong "$name is $state"
+  # With Docker's own look at it where the service has one (PostgreSQL's pg_isready).
+  state=$(docker inspect -f '{{.State.Status}}{{if .State.Health}} {{.State.Health.Status}}{{end}}' "$name" 2>/dev/null || echo missing)
+  [[ $state == running || $state == "running healthy" || $state == "running starting" ]] || wrong "$name is $state"
 done
 
 for unit in keel-backup.service keel-off-refresh.service unattended-upgrades.service; do

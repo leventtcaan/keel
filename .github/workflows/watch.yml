@@ -28,8 +28,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # A release restarts the backend for under a minute: asked again before anyone is told.
       - name: The app's address
-        run: deploy/smoke.sh https://api.getlure.xyz || { sleep 120; deploy/smoke.sh https://api.getlure.xyz; }
+        run: deploy/smoke.sh https://api.getlure.xyz --certificate || { sleep 120; deploy/smoke.sh https://api.getlure.xyz --certificate; }
       # Builds before 1.0.1 and RevenueCat's webhook still use the first one (K-1035).
       - name: The first address
         if: always()
-        run: deploy/smoke.sh https://keel-beta.duckdns.org || { sleep 120; deploy/smoke.sh https://keel-beta.duckdns.org; }
+        run: deploy/smoke.sh https://keel-beta.duckdns.org --certificate || { sleep 120; deploy/smoke.sh https://keel-beta.duckdns.org --certificate; }

@@ -228,7 +228,7 @@ class StagingScript(unittest.TestCase):
             (self.deploy / name).write_bytes((DEPLOY / name).read_bytes())
         self.log = self.home / "calls.log"
         self.log.write_text("")
-        self.stub("docker", '#!/bin/sh\necho "docker $*" >> "$FAKE_HOME/calls.log"\ncase "$*" in *inspect*IPAddress*) echo 172.30.251.3;; esac\nexit 0\n')
+        self.stub("docker", '#!/bin/sh\necho "docker $*" >> "$FAKE_HOME/calls.log"\ncase "$*" in *inspect*IPAddress*) echo 172.30.251.3;; "image inspect"*) echo sha256:one;; esac\nexit 0\n')
         self.stub("curl", '#!/bin/sh\necho "curl $*" >> "$FAKE_HOME/calls.log"\n[ -e "$FAKE_HOME/down" ] && exit 22\nexit 0\n')
         self.stub("flock", "#!/bin/sh\nexit 0\n")
 
@@ -258,7 +258,7 @@ class StagingScript(unittest.TestCase):
 
     def test_what_passed_is_written_down_only_after_it_answered(self):
         self.assertEqual(self.run_script("keel-backend:abc").returncode, 0)
-        self.assertEqual((self.home / "staging/passed").read_text().strip(), "keel-backend:abc")
+        self.assertEqual((self.home / "staging/passed").read_text().strip(), "keel-backend:abc sha256:one", "the tag can move; the id cannot")
         (self.home / "down").write_text("")
         self.assertNotEqual(self.run_script("keel-backend:def").returncode, 0)
         self.assertFalse((self.home / "staging/passed").exists(), "a failed one leaves nothing production could take")
@@ -424,7 +424,9 @@ class TheReviewsFindings(unittest.TestCase):
         harden = (DEPLOY / "harden-ssh.sh").read_text()
         self.assertIn("\nAllowUsers keel keel-backup\n", harden)
         self.assertIn("\nX11Forwarding no\n", harden)
-        self.assertGreater(harden.rindex("ssh -o BatchMode=yes"), harden.index("systemctl restart ssh"))
+        self.assertGreater(harden.index("ControlPath=none"), harden.index("systemctl restart ssh"))
+        self.assertGreater(harden.index("10-keel.conf.before /etc/ssh"), harden.index("ControlPath=none"), "refused: the old settings go back")
+        self.assertIn("ControlMaster=yes", harden, "through a session opened before the change")
 
     def test_the_server_has_swap_that_survives_a_restart(self):
         provision = (DEPLOY / "provision.sh").read_text()
@@ -718,6 +720,10 @@ class TheServerLooksAtItself(Stand):
         (self.home / "meminfo").write_text("MemTotal: 8000 kB\nMemAvailable: 400 kB\n")
         self.assertEqual(self.status(), ["only 5% of the memory is free"])
 
+    def test_a_database_that_runs_but_answers_no_one_is_told(self):
+        self.stub("docker", 'case "$*" in *postgres*) echo "running unhealthy";; *) echo running;; esac')
+        self.assertEqual(self.status(), ["keel-postgres-1 is running unhealthy"])
+
     def test_an_old_backup_and_a_restart_left_waiting_are_told(self):
         old = 1_700_000_000
         os.utime(self.backups / "keel-now.dump.age", (old, old))
@@ -770,6 +776,19 @@ class TheMacTells(Stand):
         os.utime(status, (1_700_000_000, 1_700_000_000))
         self.assertIn("has not reported", self.pull()[1][0])
 
+    def test_a_pull_that_cannot_reach_the_server_still_looks_at_the_age_of_what_is_here(self):
+        # A refused key ended the script before it looked: neither backups nor reports came, and nobody was told.
+        self.stub("rsync3", '[[ $1 == --version ]] && { echo "rsync  version 3.4.1"; exit 0; }\nexit 255')
+        (self.home / "KeelBackups").mkdir()
+        fresh = self.home / "KeelBackups/keel-old.dump.age"
+        fresh.write_text("x")
+        code, told = self.pull()
+        self.assertNotEqual(code, 0)
+        self.assertEqual(told, [], "the Mac may only be off the network")
+        old = int(__import__("time").time()) - 30 * 3600
+        os.utime(fresh, (old, old))
+        self.assertIn("No backup newer than 26 hours", self.pull()[1][0])
+
     def test_what_the_server_wrote_never_runs_as_a_script(self):
         (self.home / "server-status").write_text('x" & (do shell script "touch /tmp/owned") & "\n')
         told = self.pull()[1][0]
@@ -799,7 +818,8 @@ class TheOutsideLook(Stand):
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertNotEqual(self.smoke(FAKE_STRANGER="200").returncode, 0, "a stranger who is let in fails it")
         (self.home / "ending").write_text("")
-        out = self.smoke()
+        self.assertEqual(self.smoke().returncode, 0, "a release is not taken back for a certificate that ends in two weeks")
+        out = self.run_it(DEPLOY / "smoke.sh", "https://example.org", "--certificate")
         self.assertNotEqual(out.returncode, 0)
         self.assertIn("certificate", out.stdout)
         (self.home / "ending").unlink()
@@ -811,7 +831,8 @@ class TheOutsideLook(Stand):
         self.assertRegex(watch, r"(?m)^  schedule:\n    - cron: ")
         for name in ("https://api.getlure.xyz", "https://keel-beta.duckdns.org"):
             self.assertIn(name, watch)
-        self.assertIn("deploy/smoke.sh", watch)
+        for call in re.findall(r"deploy/smoke\.sh [^;|\n]*", watch):
+            self.assertIn("--certificate", call)
         self.assertNotIn("secrets.", watch)
         self.assertRegex(watch, r"(?m)^permissions:\n  contents: read$")
         for uses in re.findall(r"uses: (\S+)", watch):
@@ -833,6 +854,7 @@ class TheRestoreDrill(unittest.TestCase):
         self.assertIn("pg_database_size", drill)
         self.assertIn("MemAvailable", drill)
         self.assertNotIn("KEEL_DRILL_MEMORY:-1g", drill)
+        self.assertIn("--memory $memory --memory-swap $memory", drill, "the opened backup is never written to the server's swap")
         self.assertLess(drill.index("MemAvailable"), drill.index("docker run"), "asked before anything starts")
 
     def test_what_the_server_answers_is_a_number_before_the_mac_counts_with_it(self):
@@ -943,8 +965,8 @@ class ContinuousDeployment(unittest.TestCase):
         self.assertIn('| ssh vps stage "$COMMIT"', self.workflow)
 
     def test_production_gets_the_image_staging_ran_and_only_after_staging_answered(self):
-        # K-1571, ADR-285: built once; staged, asked from outside, promoted, asked again.
-        order = ["docker build ", "ssh vps stage ", "smoke.sh https://staging.getlure.xyz", 'ssh vps promote "$COMMIT"', "smoke.sh https://api.getlure.xyz"]
+        # K-1571, ADR-285: built once; staged, asked from outside, promoted (the server asks production and goes back if it must).
+        order = ["docker build ", "ssh vps stage ", "smoke.sh https://staging.getlure.xyz", 'ssh vps promote "$COMMIT"']
         at = [self.workflow.index(step) for step in order]
         self.assertEqual(at, sorted(at))
         for step in order:
@@ -976,7 +998,8 @@ class CiDeployCommand(unittest.TestCase):
         (self.home / "bin").mkdir()
         self.log = self.home / "calls.log"
         self.log.write_text("")
-        self.stub("docker", '#!/bin/sh\necho "docker $*" >> "$FAKE_HOME/calls.log"; cat >/dev/null; [ ! -e "$FAKE_HOME/load-fails" ]\n')
+        self.stub("docker", '#!/bin/sh\nif [ "$1 $2" = "image inspect" ]; then cat "$FAKE_HOME/image-id" 2>/dev/null || echo sha256:one; exit 0; fi\n'
+                            'echo "docker $*" >> "$FAKE_HOME/calls.log"; cat >/dev/null; [ ! -e "$FAKE_HOME/load-fails" ]\n')
         self.stub("flock", '#!/bin/sh\n[ ! -e "$FAKE_HOME/busy" ]\n')  # the server's util-linux
         # The "GitHub" repository: main with two commits, and a branch that is not main.
         self.origin = self.home / "origin"
@@ -997,7 +1020,8 @@ class CiDeployCommand(unittest.TestCase):
         release = deploy / "release.sh"
         release.write_text(f'#!/bin/sh\necho "release {marker} $*" >> "$FAKE_HOME/calls.log"\n')
         release.chmod(0o755)
-        for name, body in (("staging.sh", f'echo "staging {marker} $*" >> "$FAKE_HOME/calls.log"; echo "$1" > "$KEEL_HOME/staging/passed"'),
+        for name, body in (("staging.sh", f'echo "staging {marker} $*" >> "$FAKE_HOME/calls.log"; echo "$1 sha256:one" > "$KEEL_HOME/staging/passed"'),
+                           ("smoke.sh", f'echo "smoke {marker} $*" >> "$FAKE_HOME/calls.log"; [ ! -e "$FAKE_HOME/smoke-fails" ]'),
                            ("kc", f'echo "kc {marker} $*" >> "$FAKE_HOME/calls.log"')):
             (deploy / name).write_text(f"#!/bin/sh\n{body}\n")
             (deploy / name).chmod(0o755)
@@ -1056,7 +1080,7 @@ class CiDeployCommand(unittest.TestCase):
         self.assertEqual(self.calls(), ["docker load -q -i " + str(self.home / ".incoming-image.tar"), f"staging two keel-backend:{self.second}"])
 
     def test_promote_releases_what_staging_passed_and_nothing_else(self):
-        for passed in (None, f"keel-backend:{self.first}\n"):
+        for passed in (None, f"keel-backend:{self.first} sha256:one\n", f"keel-backend:{self.second} sha256:built-again-by-hand\n"):
             with self.subTest(passed=passed):
                 if passed:
                     (self.home / "staging").mkdir(exist_ok=True)
@@ -1067,7 +1091,7 @@ class CiDeployCommand(unittest.TestCase):
         self.log.write_text("")
         result = self.run_command(f"promote {self.second}")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(self.calls(), [f"release two keel-backend:{self.second}"], "the image staging ran, not a second one")
+        self.assertEqual(self.calls(), [f"release two keel-backend:{self.second}", "smoke two https://api.getlure.xyz"], "the image staging ran, not a second one")
         self.assertEqual((self.home / "deploy/marker").read_text(), "two")
 
     def test_a_second_stage_takes_the_first_ones_pass_away_before_its_image_is_loaded(self):
@@ -1077,6 +1101,32 @@ class CiDeployCommand(unittest.TestCase):
         (self.home / "load-fails").write_text("")
         self.assertNotEqual(stage(), 0)
         self.assertNotEqual(self.run_command(f"promote {self.second}").returncode, 0)
+
+    def test_production_answering_wrongly_from_outside_goes_back_whole(self):
+        # Caddy's file is first read in production (there is one Caddy): /health can answer while the way to the API is broken.
+        self.stage(self.first)
+        self.assertEqual(self.run_command(f"promote {self.first}").returncode, 0)
+        self.stage(self.second)
+        self.log.write_text("")
+        (self.home / "smoke-fails").write_text("")
+        self.assertNotEqual(self.run_command(f"promote {self.second}").returncode, 0)
+        self.assertEqual((self.home / "deploy/marker").read_text(), "one")
+        self.assertEqual(self.calls(), [f"release two keel-backend:{self.second}", "smoke two https://api.getlure.xyz", "kc one up -d --remove-orphans",
+                                        "kc one up -d --force-recreate --no-deps caddy", "release one --rollback"])
+
+    def test_a_migration_that_takes_away_waits_until_the_code_that_stopped_using_it_runs(self):
+        # K-1573: staged before that, a failed release would put back an image that still reads what is gone.
+        migrations = self.origin / "backend/src/main/resources/db/migration"
+        migrations.mkdir(parents=True)
+        (self.home / "release-current").write_text(f"keel-backend:{self.second}\n")
+        self.git("-C", str(self.origin), "commit", "-q", "--allow-empty", "-m", "feat: stop reading b.c (#1300)")
+        stopped = self.git("-C", str(self.origin), "rev-parse", "HEAD")
+        (migrations / "V90__x.sql").write_text("-- contract: unused since 1.0.4 (#1300)\nalter table a.b drop column c;\n")
+        takes = self.commit("takes")
+        self.assertNotEqual(self.stage(takes).returncode, 0, "production still runs the one before")
+        self.assertEqual(self.calls(), [])
+        (self.home / "release-current").write_text(f"keel-backend:{stopped}\n")
+        self.assertEqual(self.stage(takes).returncode, 0)
 
     def test_one_at_a_time_whoever_calls(self):
         (self.home / "busy").write_text("")
