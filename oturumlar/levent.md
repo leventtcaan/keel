@@ -412,3 +412,10 @@
 - takıldım: gizlilik politikasının küçük grup kuralını okumadan üretimde küçük sayıları sorguladım (kullanılmadı); agy'de Neon ve Carbon yok (Google AI Pro 22 Ara'da bitmiş görünüyor); disk ve takas dar
 - sıradaki: Levent TestFlight'ta bir antrenman, sonra etkinlik ve 1.0.3 için gönderim onayı
 - AI: tasarım, sözleşme, sunucu, duvar ekranı ve denetim Opus; AdMob, web sayfası, gezi ve düzeltmeler Opus alt ajanlar; inceleme Codex
+
+## 2026-12-25 · Ortamlar ve SDLC denetimi (ADR-285)
+- yaptım: hazırlık ortamı, aynı imajın terfisi ve kendiliğinden geri dönüş, dışarıdan + içeriden izleme, bağımlılık/sır/kod taraması, göç kapısı, konteyner ve SSH sertleştirme, takas, Spring Boot 4.1.4, dağıtımda istek bekletme (#1268-#1270, #1272-#1274)
+- karar: agent, ADR-285: aynı VPS'te hazırlık, canlı verisi asla kopyalanmaz, terfi otomatik; ayrı QA ortamı ve ikinci VPS yok
+- takıldım: `staging.getlure.xyz`'nin DNS'i var sandım (yoktu; hazırlık kapısı yakaladı); `staging/passed` biçimini tek sürümde değiştirip kendi kuralımı çiğnedim (bir terfi elle)
+- sıradaki: Levent: sunucuyu yeniden başlatma onayı, sonra geri yükleme provası (K-1574)
+- AI: tasarım, kod, testler Opus; iki tur bağımsız inceleme Codex (14 bulgu) + otomatik güvenlik incelemesi (2 bulgu), hepsi kapandı; Levent soruyu sordu, K1 onayı bekliyor

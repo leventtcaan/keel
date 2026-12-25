@@ -1,9 +1,22 @@
 ---
-guncelleme: 2026-12-24
+guncelleme: 2026-12-25
 ---
 # DURUM
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
+
+## ▶ ORTAMLAR VE SUNUCU (25 Ara — ADR-285; Levent: "dev, qa, prod var mı?")
+**Artık:** Mac → CI → hazırlık (`https://staging.keel-beta.duckdns.org`, aynı VPS, sentetik veri) → canlı. `main`'e giren backend/data/deploy değişikliği önce
+hazırlıkta çalışır, duman testini geçerse **aynı imaj** canlıya terfi eder; canlı yanlış cevap verirse imaj ve dosyalar kendiliğinden geri döner.
+**Birleşti:** #1268, #1270, #1272 (hazırlık, terfi, izleme, tarama, SSH, takas) · #1269 npm kritik · #1273 Spring Boot 4.1.4 (14 uyarı, 5 kritik) ·
+#1274 dağıtımda istek beklemesi. GitHub: sır taraması + CodeQL açık, `production` ortamı yalnız `main`; `app/1.0.x-NN` etiketleri.
+**Haber verme:** dışarıdan `watch.yml` (15 dk, GitHub e-postası), içeriden `check.sh` → Mac bildirimi.
+**Levent'i bekler:** (1) sunucuyu yeniden başlatma (64 gün, çekirdek ve libc yaması bekliyor; ~2-3 dk kesinti) · (2) geri yükleme provası (K-1574: betik düzeldi,
+`deploy/restore-drill.sh`, yedek anahtarını Mac'te kullanır) · (3) yedek anahtarının çevrimdışı kopyası var mı · (4) `getlure.xyz` 4 Tem 2027'de biter, otomatik
+yenileme kapalı · (5) hazırlıkta elle gezmek istersen Apple'da `dev.leventtcaan.keel.staging` kimliği.
+**K1 (gevşetmeyen, toplu onaya):** #1268, #1270, #1274 (`test_deploy.py`, `RateLimitConfigTests`: güvenilen ağ, dağıtım komutları, Caddyfile bloğu).
+**Bilinen sınır:** hazırlık aynı makinede (makine düşerse ikisi de); duman testi giriş yapmış yolculuğu yürümez; 15 npm uyarısı Expo SDK yükseltmesini bekler;
+`keel-main` klasörü 192 commit geride ve içinde commitlenmemiş değişiklik var (dokunulmadı).
 
 ## ▶ 1.0.3 İNCELEMEDE (24 Ara 04:31 — duvar + Salon, derleme 39, yayın ELLE; Levent'in sohbetteki onayıyla agent gönderdi)
 **App Store Connect:** 1.0.3 (39) WAITING_FOR_REVIEW (0c903543) · Ocak etkinliği WAITING_FOR_REVIEW (c2873122, 1-31 Oca, görünüm 26 Ara) · editör
