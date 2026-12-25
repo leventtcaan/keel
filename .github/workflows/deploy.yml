@@ -86,7 +86,7 @@ jobs:
 
       - name: Staging answers as it should, from outside
         if: steps.newer.outputs.deploy == 'true'
-        run: deploy/smoke.sh https://staging.getlure.xyz
+        run: deploy/smoke.sh https://staging.keel-beta.duckdns.org
 
       - name: The same image goes to production (the server asks it from outside, and goes back if an answer is wrong)
         if: steps.newer.outputs.deploy == 'true'

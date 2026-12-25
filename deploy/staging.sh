@@ -10,7 +10,7 @@ staging="$home/staging"
 wait_seconds=${KEEL_STAGING_WAIT:-300} # the first start imports the food data; later ones take seconds
 poll_seconds=${KEEL_STAGING_POLL:-5}
 # The domain is Caddy's in the file staging extends: Compose wants it named, no service here reads it.
-sc() { KEEL_DOMAIN=staging.getlure.xyz docker compose --project-directory "$staging" -f "$staging/deploy/compose.staging.yaml" "$@"; }
+sc() { KEEL_DOMAIN=staging.keel-beta.duckdns.org docker compose --project-directory "$staging" -f "$staging/deploy/compose.staging.yaml" "$@"; }
 
 exec 9>"$staging/.lock"
 flock -w 900 9 || { echo "staging is busy" >&2; exit 1; }

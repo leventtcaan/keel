@@ -9745,7 +9745,7 @@ tasks:
     depends_on: [K-902]
     why: "Levent, 25 Ara 2026: dev, qa, prod ortamları var mı? main'e giren her değişiklik ilk kez canlıda çalışıyordu (ADR-285)"
     acceptance:
-      - "staging.getlure.xyz canlının Compose servislerini extends ile çalıştırır; ayrı proje, veritabanı, ağ, sır (test)"
+      - "staging.keel-beta.duckdns.org canlının Compose servislerini extends ile çalıştırır; ayrı proje, veritabanı, ağ, sır (test)"
       - "Caddy canlı isteği hazırlığa gönderemez: orada backend adlı servis yok (test)"
       - "ci-deploy.sh stage yalnız hazırlığa dokunur; promote yalnız hazırlıkta hazır olmuş commit'i kabul eder (test)"
       - "Başarısız sürümde deploy/ dosyaları da geri döner (test)"
