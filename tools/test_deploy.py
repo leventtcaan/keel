@@ -747,7 +747,17 @@ class ContinuousDeployment(unittest.TestCase):
 
     def test_the_runner_sends_an_image_and_a_commit_id_only(self):
         self.assertNotIn("git archive", self.workflow)
-        self.assertIn('| ssh vps deploy "$COMMIT"', self.workflow)
+        self.assertIn('| ssh vps stage "$COMMIT"', self.workflow)
+
+    def test_production_gets_the_image_staging_ran_and_only_after_staging_answered(self):
+        # K-1571, ADR-285: built once; staged, asked from outside, promoted, asked again.
+        order = ["docker build ", "ssh vps stage ", "smoke.sh https://staging.getlure.xyz", 'ssh vps promote "$COMMIT"', "smoke.sh https://api.getlure.xyz"]
+        at = [self.workflow.index(step) for step in order]
+        self.assertEqual(at, sorted(at))
+        for step in order:
+            self.assertEqual(self.workflow.count(step), 1, step)
+        self.assertNotIn("continue-on-error", self.workflow)
+        self.assertNotRegex(self.workflow, r"if: .*(always|failure)\(", "a step after a failed one does not run")
 
     def test_every_step_stops_on_a_broken_pipe(self):
         self.assertRegex(self.workflow, r"(?m)^defaults:\n  run:\n    shell: bash$")
@@ -824,8 +834,8 @@ class CiDeployCommand(unittest.TestCase):
 
     def test_anything_but_its_commands_is_refused_before_anything_runs(self):
         sha = self.second
-        for command in ("", "bash", "deploy", "deploy 123", f"deploy {sha} extra", f"deploy {sha};id", "deploy $(id)",
-                        f"deploy {sha.upper()}", "stage", f"stage {sha} extra", "promote", f"promote {sha};id", "released x", f"files {sha}", f"image {sha}"):
+        for command in ("", "bash", "stage 123", f"stage {sha};id", "stage $(id)", f"stage {sha.upper()}", f"deploy {sha}",
+                        "stage", f"stage {sha} extra", "promote", f"promote {sha};id", "released x", f"files {sha}", f"image {sha}"):
             with self.subTest(command=command):
                 self.assertNotEqual(self.run_command(command).returncode, 0)
         self.assertEqual(self.calls(), [], "nothing was called")
@@ -837,11 +847,13 @@ class CiDeployCommand(unittest.TestCase):
         (self.home / "release-current").write_text("keel-backend:previous\n")
         self.assertNotEqual(self.run_command("released").returncode, 0, "a name that is not a commit is an error, not a skip")
 
-    def test_deploy_takes_deploy_from_main_on_the_server_and_releases_with_it(self):
-        result = self.run_command(f"deploy {self.second}", self.image(f"keel-backend:{self.second}"))
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual((self.home / "deploy/marker").read_text(), "two")
-        self.assertEqual(self.calls(), ["docker load -q -i " + str(self.home / ".incoming-image.tar"), f"release two keel-backend:{self.second}"])
+    def stage(self, commit):
+        return self.run_command(f"stage {commit}", self.image(f"keel-backend:{commit}"))
+
+    def test_there_is_no_way_to_production_past_staging(self):
+        self.assertNotEqual(self.run_command(f"deploy {self.second}", self.image(f"keel-backend:{self.second}")).returncode, 0)
+        self.assertEqual(self.calls(), [])
+        self.assertFalse((self.home / "deploy").exists())
 
     def test_stage_loads_the_image_into_staging_and_touches_nothing_of_production(self):
         result = self.run_command(f"stage {self.second}", self.image(f"keel-backend:{self.second}"))
@@ -881,31 +893,33 @@ class CiDeployCommand(unittest.TestCase):
 
     def test_a_failed_release_puts_the_servers_files_back_too(self):
         # release.sh puts the old image back; without this the old image would run under the new compose file.
-        self.run_command(f"deploy {self.first}", self.image(f"keel-backend:{self.first}"))
+        self.stage(self.first)
+        self.assertEqual(self.run_command(f"promote {self.first}").returncode, 0)
         release = self.origin / "deploy/release.sh"
         release.write_text("#!/bin/sh\nexit 1\n")
         self.git("-C", str(self.origin), "commit", "-q", "-am", "breaks")
         broken = self.git("-C", str(self.origin), "rev-parse", "HEAD")
+        self.assertEqual(self.stage(broken).returncode, 0)
         self.log.write_text("")
-        self.assertNotEqual(self.run_command(f"deploy {broken}", self.image(f"keel-backend:{broken}")).returncode, 0)
+        self.assertNotEqual(self.run_command(f"promote {broken}").returncode, 0)
         self.assertEqual((self.home / "deploy/marker").read_text(), "one")
         self.assertIn("kc one up -d --remove-orphans", self.calls())
 
     def test_a_commit_not_on_main_is_refused(self):
-        self.assertNotEqual(self.run_command(f"deploy {self.stray}", self.image(f"keel-backend:{self.stray}")).returncode, 0)
-        self.assertNotEqual(self.run_command(f"deploy {'a' * 40}", self.image(f"keel-backend:{'a' * 40}")).returncode, 0)
+        self.assertNotEqual(self.run_command(f"stage {self.stray}", self.image(f"keel-backend:{self.stray}")).returncode, 0)
+        self.assertNotEqual(self.run_command(f"stage {'a' * 40}", self.image(f"keel-backend:{'a' * 40}")).returncode, 0)
         self.assertEqual(self.calls(), [])
         self.assertFalse((self.home / "deploy").exists())
 
     def test_an_older_commit_than_the_running_one_is_refused(self):
         (self.home / "release-current").write_text(f"keel-backend:{self.second}\n")
-        self.assertNotEqual(self.run_command(f"deploy {self.first}", self.image(f"keel-backend:{self.first}")).returncode, 0)
+        self.assertNotEqual(self.run_command(f"stage {self.first}", self.image(f"keel-backend:{self.first}")).returncode, 0)
         self.assertEqual(self.calls(), [])
 
     def test_an_image_carrying_any_other_tag_is_not_loaded(self):
         for tags in ([f"keel-backend:{self.second}", "keel-backend:previous"], ["keel-backend:current"], [], [f"keel-backend:{self.first}"]):
             with self.subTest(tags=tags):
-                self.assertNotEqual(self.run_command(f"deploy {self.second}", self.image(*tags)).returncode, 0)
+                self.assertNotEqual(self.run_command(f"stage {self.second}", self.image(*tags)).returncode, 0)
         self.assertEqual(self.calls(), [])
 
 

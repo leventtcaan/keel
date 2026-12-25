@@ -9741,7 +9741,7 @@ tasks:
     module: infra
     type: feature
     size: M
-    status: doing
+    status: done
     depends_on: [K-902]
     why: "Levent, 25 Ara 2026: dev, qa, prod ortamları var mı? main'e giren her değişiklik ilk kez canlıda çalışıyordu (ADR-285)"
     acceptance:
@@ -9759,7 +9759,7 @@ tasks:
     module: infra
     type: feature
     size: S
-    status: todo
+    status: done
     depends_on: [K-1570]
     why: "ADR-285; CI'ın eski doğrudan yolu (deploy) sunucudan kalkar"
     acceptance:

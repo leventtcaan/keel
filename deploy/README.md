@@ -39,10 +39,11 @@ On the Mac (`~/.ssh/config` has `keel-vps` → root at first, `keel` after provi
 6. `deploy/deploy.sh` · `deploy/mac/install-pull.sh` · after the first backup: `deploy/restore-drill.sh`
 
 ## Continuous deployment (K-902, ADR-066)
-`.github/workflows/deploy.yml`: CI green on a push to `main` → that commit's image is built on GitHub's runner → the image
-(`docker save | gzip`, no registry) and the commit id go down SSH to the CI key's only command, `/usr/local/lib/keel/ci-deploy`
-(root's; `ci-deploy.sh`). The server fetches `main` itself, requires the commit on it and not older than what runs, takes
-`deploy/` from that commit, loads the image only under that one tag, and releases it. A stolen CI key can put a forged image
+`.github/workflows/deploy.yml`: CI green on a push to `main` → that commit's image is built once on GitHub's runner → `stage`: the
+image (`docker save | gzip`, no registry) and the commit id go down SSH to the CI key's only command, `/usr/local/lib/keel/ci-deploy`
+(root's; `ci-deploy.sh`), which runs it in staging → `smoke.sh` asks staging from outside → `promote`: the same image goes to
+production → `smoke.sh` asks production (ADR-285). The server fetches `main` itself, requires the commit on it and not older than
+what runs, takes `deploy/` from that commit, loads the image only under that one tag, and promotes only what staging passed. A stolen CI key can put a forged image
 in service (it would read `.env` and the database) but cannot run anything else or reach the host.
 Once, on the Mac, after the first deploy:
 1. `ssh-keygen -t ed25519 -N '' -C keel-ci-deploy -f ~/.ssh/keel_ci_deploy` · `deploy/authorize-ci.sh ~/.ssh/keel_ci_deploy.pub`

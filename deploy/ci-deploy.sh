@@ -8,7 +8,6 @@
 #                    the client), loads the image only if it carries exactly that one tag, and runs it in staging
 #                    (staging.sh, K-1570). Nothing of production changes.
 #   promote <commit> releases to production the image staging runs now, if it is this commit's and it got ready there.
-#   deploy <commit>  both at once without staging: how CI released before K-1570; goes when the workflow has moved over.
 # What a stolen key can still do: put a forged image in service — it would read .env and the database; not the host.
 set -euo pipefail
 home=${KEEL_HOME:-/opt/keel}
@@ -30,7 +29,7 @@ case ${verb:-} in
     running
     exit 0
     ;;
-  stage | promote | deploy)
+  stage | promote)
     [[ ${commit:-} =~ $commit_re && -z ${rest:-} ]] || refuse "$verb takes one full commit id"
     ;;
   *) refuse "unknown command" ;;
@@ -87,11 +86,8 @@ if [[ $verb == stage ]]; then
   exit 0
 fi
 
-if [[ $verb == promote ]]; then
-  [[ $(cat "$home/staging/passed" 2>/dev/null) == "keel-backend:$commit" ]] || refuse "$commit is not what staging runs and passed"
-else
-  load_image
-fi
+# promote
+[[ $(cat "$home/staging/passed" 2>/dev/null) == "keel-backend:$commit" ]] || refuse "$commit is not what staging runs and passed"
 take_files "$home"
 if ! "$home/deploy/release.sh" "keel-backend:$commit"; then
   # release.sh put the old image back; its compose file and Caddyfile go back with it.

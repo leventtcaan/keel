@@ -1,8 +1,9 @@
-# Continuous deployment (K-902, ADR-066): after CI passed on a push to main, that commit's image is built here and sent
-# with its commit id over SSH — nothing else. The server's forced command (deploy/ci-deploy.sh, root's) fetches main
-# itself, takes deploy/ from that commit, loads the image only under that one tag, and releases it (release.sh puts the
-# old one back if /health does not answer). No registry: the image is published nowhere. The host key is pinned. The
-# repository is public: nothing here prints a value.
+# Continuous deployment (K-902, ADR-066; K-1571, ADR-285): after CI passed on a push to main, that commit's image is built
+# here once and sent with its commit id over SSH — nothing else. It runs in staging first; when staging answers as it should
+# from outside, the same image goes to production. The server's forced command (deploy/ci-deploy.sh, root's) fetches main
+# itself, takes deploy/ from that commit, loads the image only under that one tag, and promotes only what staging passed
+# (release.sh puts the old one back if /health does not answer). No registry: the image is published nowhere. The host key
+# is pinned. The repository is public: nothing here prints a value.
 name: Deploy
 
 on:
@@ -78,7 +79,20 @@ jobs:
           docker build -f deploy/backend.Dockerfile -t "keel-backend:$COMMIT" .
           docker image ls "keel-backend:$COMMIT" --format 'image {{.ID}} {{.Size}}'
 
-      - name: Send the image and the commit id; the server releases it
+      - name: Staging runs it (the image and the commit id are all that is sent)
         if: steps.newer.outputs.deploy == 'true'
         run: |
-          docker save "keel-backend:$COMMIT" | gzip | ssh vps deploy "$COMMIT"
+          docker save "keel-backend:$COMMIT" | gzip | ssh vps stage "$COMMIT"
+
+      - name: Staging answers as it should, from outside
+        if: steps.newer.outputs.deploy == 'true'
+        run: deploy/smoke.sh https://staging.getlure.xyz
+
+      - name: The same image goes to production
+        if: steps.newer.outputs.deploy == 'true'
+        run: |
+          ssh vps promote "$COMMIT"
+
+      - name: Production answers as it should, from outside
+        if: steps.newer.outputs.deploy == 'true'
+        run: deploy/smoke.sh https://api.getlure.xyz
