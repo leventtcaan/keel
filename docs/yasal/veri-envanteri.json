@@ -1393,7 +1393,7 @@
    "table": "subscription.daily_use",
    "module": "subscription",
    "class": "subscription",
-   "purpose": "How many coach messages, rule-based coach answers and meal photo analyses you used each day — a count, no content.",
+   "purpose": "How many coach messages and rule-based coach answers you used each day — a count, no content. The meal photo analysis is retired (#971): no app offers it and the AI consent never names a photo, so it is no longer counted.",
    "columns": [
     "account_id",
     "day",

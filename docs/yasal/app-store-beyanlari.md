@@ -18,10 +18,10 @@ Health'ten okunup gönderilmeyenler, yerel bildirimler girmez.
 <!-- label:start -->
 | Apple veri türü | Amaç | Kimliğe bağlı | İzleme | Envanterden dayanak |
 |---|---|---|---|---|
-| Health & Fitness › Health | App Functionality | Evet | Hayır | Tartı, bel, görünüş, fotoğraf sonucu, aktivite günü, öğün ve tarifler, plan ve kararlar, beyan edilen durum, koç sorularına cevaplar, profil (yaş, boy, cinsiyet, kaçınılan besinler) — HEALTH_DATA rızasıyla |
+| Health & Fitness › Health | App Functionality | Evet | Hayır | Tartı, bel, aktivite günü, öğün ve tarifler, plan ve kararlar, beyan edilen durum, koç sorularına cevaplar, dönüş özeti (`decision.gap_recap`, 1.0.2, ADR-278), profil (yaş, boy, cinsiyet); eski sürümlerden kalan görünüş ve fotoğraf sonucu satırları (yalnız dışa aktarma ve silme, ADR-275 #4) — HEALTH_DATA rızasıyla |
 | Health & Fitness › Fitness | App Functionality | Evet | Hayır | Antrenman ve set kaydı, program ve geçmişi, salon ekipmanı, kendi hareketleri; kardiyo kaydı (Apple Health egzersizinden önerilen süre ve tür kişi kullanırsa, kaynak APPLE_HEALTH; 1.0.2, K-1443) |
 | Identifiers › User ID | App Functionality | Evet | Hayır | Apple'ın bu uygulamaya özgü kullanıcı kimliği (`identity.account`); RevenueCat'e giden opak hesap UUID'si |
-| Usage Data › Product Interaction | App Functionality, Analytics | Evet | Hayır | Günlük kullanım sayaçları (`subscription.daily_use`): koç mesajı ve öğün fotoğrafı analizi sayısı, içerik yok — kota için; ürün olayları (`telemetry.product_event`, ADR-230): kapalı liste, sağlık değeri ve serbest metin yok |
+| Usage Data › Product Interaction | App Functionality, Analytics | Evet | Hayır | Günlük kullanım sayaçları (`subscription.daily_use`): koç mesajı ve abonesiz kural tabanlı koç cevabı sayısı (ADR-279), içerik yok — kota için; ürün olayları (`telemetry.product_event`, ADR-230): kapalı liste, sağlık değeri ve serbest metin yok |
 | Diagnostics › Crash Data | App Functionality | Evet | Hayır | Yakalanan JS hataları (`telemetry.client_error`, ADR-230 #4): tür, temizlenmiş mesaj, yığın satırları |
 | Diagnostics › Performance Data | Analytics | Evet | Hayır | Yemek aramasının telefondan görünen süresi (`telemetry.product_event.duration_ms`) |
 | Diagnostics › Other Diagnostic Data | App Functionality | Evet | Hayır | Hata ve geri bildirimle uygulama sürümü, iOS sürümü, cihaz modeli |
@@ -34,7 +34,7 @@ Gerekçeler:
 - **Purchase History › Analytics:** RevenueCat'in kendi rehberi (https://www.revenuecat.com/docs/platform-resources/apple-platform-resources/apple-app-privacy,
   4 Eki) "Purchase History" için hem "Analytics" hem "App Functionality" seçilmesini istiyor (RevenueCat paneli). Biz analitik yapmıyoruz; tür
   RevenueCat'in işlediği için var.
-- **Usage Data › Product Interaction:** `subscription.daily_use` hesap başı günlük koç mesajı ve fotoğraf analizi sayısını ~3 gün tutar (kota) →
+- **Usage Data › Product Interaction:** `subscription.daily_use` hesap başı günlük koç mesajı ve kural tabanlı koç cevabı sayısını ~3 gün tutar (kota) →
   Apple'ın "collect" tanımına giriyor; App Functionality için beyan edilir.
 - **Toplanmayanlar:** Contact Info (Apple'dan ad/e-posta istenmiyor: `requestedScopes: []`), Location, Contacts, Browsing/Search History, Usage Data'nın geri kalanı (reklam yok; ürün analitiği yalnız birinci taraf, Product Interaction'da),
   Diagnostics'in üçüncü taraf hali (çökme raporlama SDK'sı yok; kendi sunucumuza giden hata raporu yukarıda, ADR-230), Financial Info (ödeme Apple'da; Apple: geliştirici ödeme bilgisine erişmiyorsa toplanmış sayılmaz),
