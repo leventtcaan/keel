@@ -1,0 +1,34 @@
+{
+  "_about": "The wall page's own words (K-1553; docs/yasal/site/wall and tr/duvar, built by tools/wall_page/build.py). The sentences are data/wall/lines.json's and the two labels in appKeys are the app's (data/copy/en.json, tr.json); neither is written here. What the page says about its sentences stays true: they are the app's own, dealt by chance, and no person's.",
+  "appKeys": { "another": "wall.sheet.another", "choose": "wall.sheet.choose" },
+  "en": {
+    "path": "wall/",
+    "title": "The wall",
+    "meta": { "title": "The wall · Next Call", "description": "One handwritten line at a time, the kind you may find between two sets." },
+    "copy": "Copy",
+    "copied": "Copied.",
+    "copyFailed": "Couldn't copy. The line is selected, so you can copy it by hand.",
+    "word": "Word",
+    "sentence": "Sentence",
+    "about": "In the Next Call app you may find one line like this while you rest between sets, left by another member.",
+    "honest": "The ones here are the app's own sentences, dealt by chance.",
+    "store": "Next Call on the App Store",
+    "privacy": "Privacy",
+    "switchLanguage": "English"
+  },
+  "tr": {
+    "path": "tr/duvar/",
+    "title": "Duvar",
+    "meta": { "title": "Duvar · Next Call", "description": "Her seferinde el yazısıyla tek satır; iki set arasında karşına çıkabilecek türden." },
+    "copy": "Kopyala",
+    "copied": "Kopyalandı.",
+    "copyFailed": "Kopyalanamadı. Satır seçili, elle kopyalayabilirsin.",
+    "word": "Sözcük",
+    "sentence": "Cümle",
+    "about": "Next Call uygulamasında, set arasında dinlenirken başka bir üyenin bıraktığı böyle bir satırla karşılaşabilirsin.",
+    "honest": "Buradakiler uygulamanın kendi cümleleri, rastgele geliyor.",
+    "store": "App Store'da Next Call",
+    "privacy": "Gizlilik",
+    "switchLanguage": "Türkçe"
+  }
+}

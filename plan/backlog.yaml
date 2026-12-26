@@ -9561,6 +9561,22 @@ tasks:
       - "Yeni selamlar bir kez söylenir (jest)"
     tests: ["npm run check", "simülatör"]
     refs: ["plan/kararlar/ADR-282-duvar.md"]
+  - id: K-1553
+    title: "Site: duvar sayfası (wall/ ve tr/duvar/), uygulamadaki satırlarla oynanan tek not"
+    milestone: M12
+    module: docs
+    type: feature
+    size: S
+    status: doing
+    depends_on: [K-1550]
+    why: "ADR-282: duvarın cümleleri uygulama kurulmadan da denenebilsin"
+    acceptance:
+      - "Cümleler data/wall/lines.json ile aynı; yazım ve büyük harf kuralı uygulamanınkiyle her birleşimde aynı (jest)"
+      - "Sayfa istek göndermez, saklamaz, saymaz; yalnız kendi dosyalarını yükler (jest)"
+      - "360 px, açık ve koyu tema, klavye, ekran okuyucu, azaltılmış hareket"
+      - "Birleştirmek yayınlar: Levent'in onayı"
+    tests: ["npx jest src/__tests__/wall-page.test.ts", "python3 tools/wall_page/build.py --check"]
+    refs: ["plan/kararlar/ADR-282-duvar.md"]
   - id: K-1556
     title: "Gezi: duvar ve dinlenme ekranının altı bulgusu"
     milestone: M12

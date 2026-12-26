@@ -58,14 +58,14 @@ def head(site, language, words, other, up):
   <meta name="twitter:card" content="summary_large_image">"""
 
 
-def facts(site, language, words, kind, name, runs_on):
+def facts(site, language, words, kind, name, runs_on, category="HealthApplication"):
     """The page's subject as schema.org microdata, inside an element that carries itemscope and itemtype: kind is
-    MobileApplication (the app) or WebApplication (the weigh-in reader). Both are free to get; what the app's subscription
+    MobileApplication (the app) or WebApplication (the weigh-in reader, the wall's page). Both are free to get; what the app's subscription
     costs is in the page's own text."""
     return f"""  <meta itemprop="name" content="{e(name)}">
   <meta itemprop="url" content="{e(f"{site}/{words['path']}")}">
   <meta itemprop="description" content="{e(words['meta']['description'])}">
-  <meta itemprop="applicationCategory" content="HealthApplication">
+  <meta itemprop="applicationCategory" content="{e(category)}">
   <meta itemprop="operatingSystem" content="{e(runs_on)}">
   <meta itemprop="inLanguage" content="{language}">
   <meta itemprop="image" content="{e(f'{site}/assets/share/{language}.jpg')}">
