@@ -79,3 +79,8 @@ hazırlıkta 60 saniyede hazır oldu, 82 göç uygulandı, iki konteyner toplam 
 Her backend dağıtımı kullanıcıya ~35 saniye 502 gösteriyordu (ölçüldü). Caddy artık bağlantı kuramadığı isteği 45 saniyeye kadar bekletip yeniden
 dener (`lb_try_duration`; VPS'te geçici konteynerlerle denendi: ayarlı istek 9 sn sonra 200, ayarsız anında 502; GET ve POST). İki kopyalı
 (mavi-yeşil) dağıtım seçilmedi: iki sürüm aynı anda aynı şemada ve zamanlayıcılarla çalışırdı, bu ölçekte karşılığı yok.
+
+## Ek 3 (26 Ara) — GitHub'ın zamanlayıcısı izleme için yetmiyor
+`watch.yml` 15 dakikada bire kurulu; ilk 13 saatte ~52 yerine **2** kez koştu (25 Ara 23:04, 26 Ara 02:55 UTC). GitHub zamanlanmış koşuları geciktirir ve
+atlar. İş akışı kalır (sertifika ve doğru cevap denetimi için yeterli), ama kesintiyi dakikalar içinde haber vermez. Runner'ı sürekli açık tutan
+bir döngü seçilmedi: GitHub Actions'ın amacı değil. Doğru araç ücretsiz bir dış izleme servisi; hesap açmak Levent'te.

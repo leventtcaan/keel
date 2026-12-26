@@ -1,5 +1,5 @@
 ---
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 ---
 # DURUM
 
@@ -10,8 +10,10 @@ guncelleme: 2026-12-25
 hazırlıkta çalışır, duman testini geçerse **aynı imaj** canlıya terfi eder; canlı yanlış cevap verirse imaj ve dosyalar kendiliğinden geri döner.
 **Birleşti:** #1268, #1270, #1272 (hazırlık, terfi, izleme, tarama, SSH, takas) · #1269 npm kritik · #1273 Spring Boot 4.1.4 (14 uyarı, 5 kritik) ·
 #1274 dağıtımda istek beklemesi. GitHub: sır taraması + CodeQL açık, `production` ortamı yalnız `main`; `app/1.0.x-NN` etiketleri.
-**Haber verme:** dışarıdan `watch.yml` (15 dk, GitHub e-postası), içeriden `check.sh` → Mac bildirimi.
-**Levent'i bekler:** (1) sunucuyu yeniden başlatma (64 gün, çekirdek ve libc yaması bekliyor; ~2-3 dk kesinti) · (2) geri yükleme provası (K-1574: betik düzeldi,
+**Haber verme:** içeriden `check.sh` → Mac bildirimi (çalışıyor). **Dışarıdan zayıf:** `watch.yml` 15 dakikaya kurulu ama GitHub ilk 13 saatte yalnız 2 kez
+koşturdu; kesinti saatlerce fark edilmeyebilir (ADR-285 Ek 3). Çözüm ücretsiz bir dış izleme hesabı (Levent).
+**Yeniden başlatıldı (26 Ara 02:45 UTC, Levent onayı):** çekirdek 6.8.0-155, kesinti 44 sn, bütün siteler ve 7 hesap yerinde, durum raporu boş.
+**Levent'i bekler:** (1) dış izleme hesabı (yalnız `/health` adresi verilir) · (2) geri yükleme provası (K-1574: betik düzeldi,
 `deploy/restore-drill.sh`, yedek anahtarını Mac'te kullanır) · (3) yedek anahtarının çevrimdışı kopyası var mı · (4) `getlure.xyz` 4 Tem 2027'de biter, otomatik
 yenileme kapalı · (5) hazırlıkta elle gezmek istersen Apple'da `dev.leventtcaan.keel.staging` kimliği.
 **K1 (gevşetmeyen, toplu onaya):** #1268, #1270, #1274 (`test_deploy.py`, `RateLimitConfigTests`: güvenilen ağ, dağıtım komutları, Caddyfile bloğu).
