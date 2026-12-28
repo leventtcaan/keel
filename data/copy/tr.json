@@ -2206,10 +2206,10 @@
     },
     "barcode": {
       "missTitle": "Bu ürün henüz veritabanında yok. Etiketinden bir kez ekle: sonraki taramada bulunur.",
-      "addIt": "Ekle",
+      "addIt": "Kendin ekle",
       "searchInstead": "Bunun yerine ara",
       "scan": "Barkod tara",
-      "scanShort": "Tara",
+      "scanShort": "Barkod",
       "title": "Barkod tara",
       "denied": "Kamera erişimi kapalı. Ayarlar'dan aç ya da numarayı yaz.",
       "type": "Ya da numarayı yaz",

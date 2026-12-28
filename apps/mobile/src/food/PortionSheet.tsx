@@ -6,7 +6,6 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
-import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { useKeyboardLift } from '@/components/KeyboardFrame';
 import { Stepper } from '@/components/Stepper';
@@ -25,6 +24,7 @@ import { foodParams } from './params';
 import { portionOf, quantityInPortion, stepOf } from './portions';
 import { kcalText, rangeText } from './single';
 import { isShownUnit } from './turkishMeasures';
+import { UnitSegments } from './UnitSegments';
 
 type Schemas = components['schemas'];
 
@@ -64,7 +64,7 @@ type Props = {
 
 /**
  * The portion step (Evre 7 A, ADR-090 #1, #5): a sheet over the screen with the food's calories as the big number and its macros as a bar
- * and three figures, the portions it is eaten in as chips (g and oz last), the quantity on a stepper whose number can be typed on a
+ * and three figures, the portions it is eaten in as blocks (g and oz last, g always there), the quantity on a stepper whose number can be typed on a
  * numeric pad (one control for the amount: a counted food steps by half a portion, ADR-100 Ek 8), a heart for Favorites — and the screen's one button, fixed at the foot above
  * the keyboard: "Add to Breakfast · 220 kcal". The numbers follow every choice. A quick add is the same sheet with its calories and macros
  * as fields. Closing it (the x, a tap outside) adds nothing.
@@ -133,7 +133,7 @@ export function PortionSheet({ item, index, known, recipes, estimate, logged, sl
 
   const figures =
     numbers === null || quick !== undefined ? null : (
-      <View style={styles.part}>
+      <View style={styles.figures}>
         <View style={styles.bigLine}>
           <Text testID={`numbers-${index}`} style={[styles.big, { color: color.text }]}>
             {formatNumber(numbers.kcal)}
@@ -146,17 +146,14 @@ export function PortionSheet({ item, index, known, recipes, estimate, logged, sl
 
   const chips =
     quick !== undefined ? null : (
-      <View style={styles.chips} testID={`units-${index}`}>
-        {item.units.filter((unit) => isShownUnit(unit) || unit === item.unit).map((unit) => (
-          <Chip
-            key={unit}
-            label={portionLabel(item.portions, unit)}
-            accessibilityLabel={t('meal.item.unitSpoken', { name: item.name, unit: unitLabel(unit) })}
-            selected={unit === item.unit}
-            onPress={() => unit !== item.unit && onChange({ unit, quantity: quantityInPortion(item, unit) })}
-          />
-        ))}
-      </View>
+      <UnitSegments
+        testID={`units-${index}`}
+        units={item.units
+          .filter((unit) => isShownUnit(unit) || unit === item.unit)
+          .map((unit) => ({ value: unit, label: portionLabel(item.portions, unit), spoken: t('meal.item.unitSpoken', { name: item.name, unit: unitLabel(unit) }) }))}
+        value={item.unit}
+        onChange={(unit) => unit !== item.unit && onChange({ unit, quantity: quantityInPortion(item, unit) })}
+      />
     );
   const stepper =
     quick !== undefined ? null : (
@@ -224,7 +221,7 @@ export function PortionSheet({ item, index, known, recipes, estimate, logged, sl
     <View style={StyleSheet.absoluteFill} testID="portion-sheet" accessibilityViewIsModal>
       <Pressable accessibilityRole="button" accessibilityLabel={t('meal.sheet.closeSpoken')} onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: color.text, opacity: tokens.opacity.scrim }]} />
       <View style={styles.anchor} pointerEvents="box-none">
-        <Animated.View style={[styles.panel, { backgroundColor: color.background, paddingBottom: bottom + tokens.space.sm }, motion]}>
+        <Animated.View style={[styles.panel, { backgroundColor: color.surface, paddingBottom: bottom + tokens.space.sm }, motion]}>
           <View style={[styles.grabber, { backgroundColor: color.edge }]} />
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body} bounces={false}>
             {head}
@@ -249,7 +246,7 @@ export function PortionSheet({ item, index, known, recipes, estimate, logged, sl
 
 const styles = StyleSheet.create({
   anchor: { flex: 1, justifyContent: 'flex-end' },
-  panel: { maxHeight: '90%', borderTopLeftRadius: tokens.radius.card + tokens.space.sm, borderTopRightRadius: tokens.radius.card + tokens.space.sm, paddingTop: tokens.space.sm },
+  panel: { maxHeight: '90%', borderTopLeftRadius: tokens.radius.sheet, borderTopRightRadius: tokens.radius.sheet, paddingTop: tokens.space.sm },
   grabber: { alignSelf: 'center', width: tokens.size.touch - tokens.space.sm, height: tokens.size.track - 2, borderRadius: tokens.radius.track },
   body: { gap: tokens.space.md, paddingHorizontal: tokens.space.lg, paddingTop: tokens.space.md, paddingBottom: tokens.space.md },
   dock: { paddingHorizontal: tokens.space.lg, paddingTop: tokens.space.sm },
@@ -259,10 +256,10 @@ const styles = StyleSheet.create({
   title: { ...tokens.face.display, fontSize: tokens.type.heading },
   headButton: { width: tokens.size.touch, height: tokens.size.touch, alignItems: 'center', justifyContent: 'center' },
   part: { gap: tokens.space.sm },
+  figures: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', columnGap: tokens.space.lg, rowGap: tokens.space.sm },
   bigLine: { flexDirection: 'row', alignItems: 'baseline', gap: tokens.space.sm },
   big: { ...tokens.face.displayBold, fontSize: tokens.type.display, fontVariant: ['tabular-nums'] },
   bigUnit: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
   macros: { flexDirection: 'row', gap: tokens.space.sm },
   macro: { flex: 1 },
   detailsRow: { minHeight: tokens.size.touch / 2, justifyContent: 'center' },
