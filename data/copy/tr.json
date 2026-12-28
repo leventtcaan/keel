@@ -1422,7 +1422,9 @@
     "head": {
       "set": "#",
       "today": "Bugün",
-      "last": "Geçen sefer"
+      "last": "Geçen sefer",
+      "setName": "Set",
+      "added": "+{unit}"
     },
     "side": {
       "LEFT": "Sol",
@@ -1506,6 +1508,19 @@
     },
     "previous": "Önceki",
     "previousLabel": "Önceki set, {set}",
+    "previousNone": "Önceki set yok",
+    "boxOf": "{number}. set, {name}",
+    "addSet": "Set ekle",
+    "restFor": "{time} dinlenme",
+    "raised": "+{load}",
+    "raisedLabel": "Geçen seferden {load} fazla",
+    "pickFirst": "{reps} tekrar kaldırabileceğin bir ağırlık seç. Sonrakini biz ayarlarız.",
+    "pad": {
+      "delete": "Sil",
+      "close": "Sayı klavyesini kapat",
+      "next": "Sonraki",
+      "save": "Seti kaydet"
+    },
     "finishEarly": {
       "one": "1 hareket kaldı",
       "other": "{count} hareket kaldı",

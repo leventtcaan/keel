@@ -45,3 +45,8 @@ envanterimiz incelendi. Kanıt, rakip ayrıntısı ve ekran ekran akış depo d�
 ## Uygulama sırası
 Görsel yön ve Levent'in seçimi → set tablosu → Today ve + → Food → onboarding, hesap, teklif → weekly update ve Progress → bitiş ve paylaşım → silme ve metin
 taraması. Sürüm hepsi bitmeden çıkmaz. Sunucu işi ve yemek ölçümü görsel seçimi beklemez.
+
+## Uygulama notu · kalan tekrar sorusu (K-1584, K-1585)
+Ana (bileşik) harekette son iki sette sorulur; izolasyonda sorulmaz; ağırlığı henüz bulunmamış harekette bulunana kadar her sette sorulur. Tek taraflı
+harekette iki taraf ayrı sayılır. Atlanabilir, atlanan cevap boş gider. Şıklar 0 · 1 · 2+ (`rir_choices`, G6 K-40). Yalnız son set sorulsaydı, tek tek
+atlanan cevaplarda gerçek kuvvet düşüşü çoğu zaman görülmüyordu (`LastSetRirTests`).

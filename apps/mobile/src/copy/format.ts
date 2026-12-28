@@ -39,3 +39,8 @@ export const formatDate = (value: Date, options: Intl.DateTimeFormatOptions): st
 /** Hour and minute as the language writes them (3:05 PM, 15:05). */
 export const formatTime = (value: Date, options: Intl.DateTimeFormatOptions = {}): string =>
   formatDate(value, { hour: 'numeric', minute: '2-digit', ...options });
+
+/** The mark the language writes a decimal with, read off a number it writes: "." or ",". */
+export function decimalMark(): string {
+  return formatDecimal(0.5, 1).replace(/\d/g, '');
+}

@@ -35,6 +35,8 @@ export const workoutParams = {
   /** How long the undo banner stays after a save (ADR-070 Ek 2 #6, UndoBanner). */
   undoBannerMs: param<number>('undo_banner_ms'),
   rirChoices: param<number[]>('rir_choices'),
+  /** On how many of a compound move's last sets reps left is asked (repsLeftAsk.ts). */
+  rirAskedLastSets: param<number>('rir_asked_last_sets'),
   /** Reps left from which a first-session set says its weight is light (ADR-075 #3, Ek 1; the picker's last choice, "2+"). */
   calibrationRirMin: param<number>('calibration_rir_min'),
   maxLoadKg: param<number>('set_max_load_kg'),

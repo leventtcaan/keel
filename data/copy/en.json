@@ -1240,7 +1240,9 @@
     "head": {
       "set": "#",
       "today": "Today",
-      "last": "Last time"
+      "last": "Last time",
+      "setName": "Set",
+      "added": "+{unit}"
     },
     "side": {
       "LEFT": "L",
@@ -1324,6 +1326,19 @@
     },
     "previous": "Previous",
     "previousLabel": "Previous set, {set}",
+    "previousNone": "No previous set",
+    "boxOf": "Set {number}, {name}",
+    "addSet": "Add set",
+    "restFor": "{time} rest",
+    "raised": "+{load}",
+    "raisedLabel": "{load} more than last time",
+    "pickFirst": "Pick a weight you can lift for {reps}. We'll set the next one.",
+    "pad": {
+      "delete": "Delete",
+      "close": "Hide the number pad",
+      "next": "Next",
+      "save": "Save set"
+    },
     "finishEarly": { "one": "1 move left", "other": "{count} moves left", "body": "Finish now? What you logged is saved.", "finish": "Finish" },
     "beforeFinish": "Before you finish",
     "finishNow": "Finish",
