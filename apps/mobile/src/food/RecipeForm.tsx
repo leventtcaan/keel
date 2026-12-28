@@ -1,6 +1,6 @@
 import { useNavigation } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Keyboard, StyleSheet, View } from 'react-native';
 
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
@@ -55,8 +55,8 @@ export function RecipeForm({ slot, onSaved, onCancel }: Props) {
   const [problem, setProblem, occurrence] = useProblem();
   const [busy, setBusy] = useState(false);
   const saving = useRef(false); // two taps at once must not make two recipes
-  // The save under way: its clientId, and what was first sent with it.
-  const attempt = useRef<{ clientId: string; sent: string } | null>(null);
+  // The save under way: its clientId, and every version sent with it (the server may hold any of them).
+  const attempt = useRef<{ clientId: string; sent: Set<string> } | null>(null);
 
   // A swipe down would throw the ingredients away with no question.
   useEffect(() => {
@@ -75,17 +75,19 @@ export function RecipeForm({ slot, onSaved, onCancel }: Props) {
     if (requests === null) return setProblem(t('recipe.missing.items'));
     saving.current = true;
     setBusy(true);
+    Keyboard.dismiss();
     setProblem(null);
     const recipe = { name: name.trim(), portions, items: requests };
     const words = JSON.stringify(recipe);
     const post = () => {
-      attempt.current ??= { clientId: newClientId(), sent: words };
+      attempt.current ??= { clientId: newClientId(), sent: new Set() };
+      attempt.current.sent.add(words);
       return api.POST('/v1/recipes', { body: { clientId: attempt.current.clientId, ...recipe } });
     };
     try {
       let answer = await post();
       // A save whose answer was lost had gone through with other words: that one goes, and what is on the screen is kept.
-      if (answer.data !== undefined && answer.response.status === 200 && attempt.current?.sent !== words) {
+      if (answer.data !== undefined && answer.response.status === 200 && (attempt.current?.sent.size ?? 0) > 1) {
         const { response } = await api.DELETE('/v1/recipes/{id}', { params: { path: { id: answer.data.id } } });
         if (!response.ok && response.status !== 404) return setProblem(t('recipe.needsConnection'));
         attempt.current = null;
@@ -183,22 +185,25 @@ export function RecipeForm({ slot, onSaved, onCancel }: Props) {
             </Text>
             <Button label={t('meal.own.cancel')} variant="text" onPress={leave} disabled={busy} />
           </View>
-          <FormScroll contentContainerStyle={styles.body}>
-            <TextField label={t('recipe.name')} value={name} onChangeText={setName} maxLength={foodParams.recipeNameMaxChars} autoFocus />
-            <Stepper label={t('recipe.portions')} value={portions} onChange={setPortions} step={1} min={1} max={foodParams.recipePortionsMax} />
-            <View style={styles.group}>
-              <SectionHeader title={t('recipe.ingredients')} />
-              {list}
-              <FoodPicker
-                full={items.length >= foodParams.itemsMax}
-                fullNote={t('recipe.full', { max: foodParams.itemsMax })}
-                onFood={(food) => {
-                  setKnown((before) => new Map(before).set(food.id, food));
-                  setOpen({ index: null, item: itemOf(food) });
-                }}
-              />
-            </View>
-          </FormScroll>
+          {/* While it is being saved nothing changes under it: what is typed then would not be in what was sent. */}
+          <View style={styles.fill} pointerEvents={busy ? 'none' : 'auto'} testID="recipe-body">
+            <FormScroll contentContainerStyle={styles.body}>
+              <TextField label={t('recipe.name')} value={name} onChangeText={setName} maxLength={foodParams.recipeNameMaxChars} autoFocus />
+              <Stepper label={t('recipe.portions')} value={portions} onChange={setPortions} step={1} min={1} max={foodParams.recipePortionsMax} />
+              <View style={styles.group}>
+                <SectionHeader title={t('recipe.ingredients')} />
+                {list}
+                <FoodPicker
+                  full={items.length >= foodParams.itemsMax}
+                  fullNote={t('recipe.full', { max: foodParams.itemsMax })}
+                  onFood={(food) => {
+                    setKnown((before) => new Map(before).set(food.id, food));
+                    setOpen({ index: null, item: itemOf(food) });
+                  }}
+                />
+              </View>
+            </FormScroll>
+          </View>
           <View style={styles.dock}>
             {problemLine}
             {eachLine}

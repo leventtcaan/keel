@@ -42,7 +42,8 @@ const estimateOf = ({ items }: Schemas['FoodEstimateRequest']) => {
   };
 };
 
-let mockRecipes: Schemas['Recipe'][] = [];
+let mockRecipes: Schemas['Recipe'][] | null = [];
+let mockUsual: Schemas['Suggestion'][] = [];
 let mockSave: (body: Schemas['NewRecipe']) => Promise<Answer>;
 const mockRecord = jest.fn(async (_record: unknown) => true);
 const mockPOST = jest.fn(async (path: string, init: { body: never }): Promise<Answer> => {
@@ -60,7 +61,7 @@ jest.mock('expo-router', () => ({
   useNavigation: () => ({ setOptions: mockSetOptions }),
 }));
 const mockServices = {
-  api: { GET: jest.fn(async (path: string) => (path === '/v1/recipes' ? ok(mockRecipes) : path === '/v1/meals' ? ok([]) : refused())), POST: mockPOST, DELETE: mockDELETE },
+  api: { GET: jest.fn(async (path: string) => (path === '/v1/recipes' && mockRecipes !== null ? ok(mockRecipes) : path === '/v1/foods/frequent' ? ok(mockUsual) : path === '/v1/meals' ? ok([]) : refused())), POST: mockPOST, DELETE: mockDELETE },
   queue: { record: mockRecord, drain: async () => {} },
   mealRecords: async () => [],
   consents: { granted: async () => true, remember: jest.fn() },
@@ -76,6 +77,7 @@ const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 beforeEach(() => {
   jest.clearAllMocks();
   mockRecipes = [];
+  mockUsual = [];
   mockSave = async (body) => ok(saved(body), 201);
 });
 
@@ -253,4 +255,72 @@ test('a recipe whose ingredient is gone says so, cannot be logged, and can be de
 
 test("a portion's share is rounded as the server rounds it: outward (U5)", () => {
   expect(shareOf({ kcal: R(100, 101), proteinG: R(10, 10) }, 3)).toEqual({ kcal: R(33, 34), proteinG: R(3, 4) });
+});
+
+const EATEN: Schemas['Suggestion'] = { foodId: `recipe:${SOUP.id}`, name: SOUP.name, amount: { quantity: 2, unit: 'portion' }, kcal: R(550), proteinG: R(30) };
+
+test('a recipe deleted here does not come back under what is usually had: the server would refuse it', async () => {
+  mockRecipes = [SOUP];
+  mockUsual = [EATEN];
+  await show();
+  await press(t('meal.recipes.add', { name: SOUP.name }));
+  await press(t('recipes.deleteSpoken', { name: SOUP.name }));
+  const buttons = alert.mock.calls[0]?.[2] as { style?: string; onPress?: () => void }[];
+  await act(async () => buttons.find((one) => one.style === 'destructive')?.onPress?.());
+  expect(screen.queryByText(SOUP.name)).toBeNull();
+});
+
+test('the recipes could not be read: one eaten before is still offered and can be added (the server judges it)', async () => {
+  mockRecipes = null;
+  mockUsual = [EATEN];
+  await show();
+  await act(async () => fireEvent.press(screen.getByTestId(`usual-${EATEN.foodId}`)));
+  await act(async () => fireEvent.press(within(screen.getByTestId('portion-sheet')).getByRole('button', { name: /550/ })));
+  expect(mockRecord).toHaveBeenCalledTimes(1);
+});
+
+test('changed, lost, and changed back: still what is on the screen', async () => {
+  let kept: Schemas['NewRecipe'] | null = null;
+  const lost = async () => {
+    throw new TypeError('Network request failed');
+  };
+  mockSave = lost;
+  await start('Pilaf');
+  await addRice();
+  await press(t('recipe.save'));
+  await fireEvent.changeText(screen.getByLabelText(t('recipe.name')), 'Pilav');
+  mockSave = async (body) => {
+    kept = body;
+    return lost();
+  };
+  await press(t('recipe.save'));
+  await fireEvent.changeText(screen.getByLabelText(t('recipe.name')), 'Pilaf');
+  mockSave = async (body) => (kept !== null && body.clientId === kept.clientId ? ok(saved(kept), 200) : ok(saved(body), 201));
+  await press(t('recipe.save'));
+  expect(within(screen.getByTestId('portion-sheet')).getByText('Pilaf')).toBeOnTheScreen();
+});
+
+test('left after a save that lost its answer: the list is read again, so a recipe that was kept is seen', async () => {
+  mockSave = async () => {
+    mockRecipes = [SOUP];
+    throw new TypeError('Network request failed');
+  };
+  await start();
+  await addRice();
+  await press(t('recipe.save'));
+  await press(t('meal.own.cancel'));
+  const buttons = alert.mock.calls[0]?.[2] as { style?: string; onPress?: () => void }[];
+  await act(async () => buttons.find((one) => one.style === 'destructive')?.onPress?.());
+  expect(within(screen.getByTestId('browse-recipes')).getByText(SOUP.name)).toBeOnTheScreen();
+});
+
+test('nothing can be changed while it is being saved', async () => {
+  let answer: (value: Answer) => void = () => {};
+  mockSave = () => new Promise((resolve) => (answer = resolve));
+  await start();
+  await addRice();
+  await press(t('recipe.save'));
+  expect(screen.getByTestId('recipe-body').props.pointerEvents).toBe('none');
+  await act(async () => answer(refused(400)));
+  expect(screen.getByTestId('recipe-body').props.pointerEvents).toBe('auto');
 });
