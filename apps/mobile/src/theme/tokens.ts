@@ -197,6 +197,8 @@ export const tokens = {
     setNumber: 36,
     setNumberLong: 28,
     previousSet: 23,
+    /** The calories left on Food, the page's one big number (ADR-288 §2). */
+    dayNumber: 62,
     /** The smallest a long stepper number is set (191.46 lb, a number past the usual length): shrinks to here, never below. */
     stepperValueMin: 22,
     /** ADR-070 #5, kept by ADR-094. */

@@ -4,9 +4,6 @@ import { Text } from '@/components/Text';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
-/** Smaller than a chip's touch target (the chips above it are size.touch with their padding): the press still reaches size.touch (hitSlop). */
-const SEGMENT = tokens.size.touch - tokens.space.sm;
-
 type Unit = {
   value: string;
   /** On the segment, already translated. */
@@ -23,16 +20,14 @@ type Props = {
 };
 
 /**
- * The units of one food (prototype `.seg`, ADR-070 Ek 2 #1): a track with the chosen one raised in the text colour, smaller than
- * the slot chips above it and with no outline, so the two choices never look like one control. A food can have more units than
- * `Segmented` takes (each serving it names, then grams), so they wrap in the track instead of sharing one row. Each is a button
- * that says whether it is selected; the drawn segment is small and its press reaches size.touch.
+ * The units of one food as blocks (ADR-288): the chosen one inverted, as the set to do now is, so it never looks like the orange button
+ * under it. A food can have more units than `Segmented` takes (each serving it names, then grams), so they wrap. Each is a full touch
+ * target and a button that says whether it is selected.
  */
 export function UnitSegments({ units, value, onChange, testID }: Props) {
   const { color } = useTheme();
-  const reach = (tokens.size.touch - SEGMENT) / 2;
   return (
-    <View testID={testID} style={[styles.track, { backgroundColor: color.surface }]}>
+    <View testID={testID} style={styles.row}>
       {units.map((unit) => {
         const selected = unit.value === value;
         return (
@@ -41,9 +36,8 @@ export function UnitSegments({ units, value, onChange, testID }: Props) {
             accessibilityRole="button"
             accessibilityLabel={unit.spoken}
             accessibilityState={{ selected }}
-            hitSlop={{ top: reach, bottom: reach }}
             onPress={() => onChange(unit.value)}
-            style={[styles.segment, selected && { backgroundColor: color.text }]}>
+            style={[styles.segment, { backgroundColor: selected ? color.text : color.raise }]}>
             <Text style={[styles.label, { color: selected ? color.background : color.text }]}>{unit.label}</Text>
           </Pressable>
         );
@@ -53,12 +47,7 @@ export function UnitSegments({ units, value, onChange, testID }: Props) {
 }
 
 const styles = StyleSheet.create({
-  track: { flexDirection: 'row', flexWrap: 'wrap', alignSelf: 'flex-start', padding: tokens.space.xs, gap: tokens.space.xs, borderRadius: tokens.radius.button + tokens.space.xs },
-  segment: {
-    minHeight: SEGMENT,
-    justifyContent: 'center',
-    paddingHorizontal: tokens.space.md,
-    borderRadius: tokens.radius.button,
-  },
-  label: { fontSize: tokens.type.label, fontWeight: tokens.weight.semibold, textAlign: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
+  segment: { flexGrow: 1, minHeight: tokens.size.touch, justifyContent: 'center', paddingHorizontal: tokens.space.md, borderRadius: tokens.radius.chip },
+  label: { fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.semibold, textAlign: 'center' },
 });

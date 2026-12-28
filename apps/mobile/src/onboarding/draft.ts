@@ -7,12 +7,14 @@ import type { components } from '@/api/schema';
 import { type UnitSystem, heightCmFromImperial, parseWaistCm, parseWeightKg, roundTo } from '@/units/units';
 
 import { type Answers, type RetiredStep, type Step, walk } from './flow';
+import { type FirstStep, answered } from './planFirst';
 import { defaultTrainingDays, onboardingParams as P } from './params';
 import type { StartingWeights } from './weights';
 
 type Schemas = components['schemas'];
 export type Weekday = Schemas['Weekday'];
 export type Profile = Schemas['Profile'];
+export type Equipment = Schemas['ProgramEquipment'];
 
 export const WEEK: readonly Weekday[] = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
 
@@ -42,6 +44,16 @@ export type Draft = {
   ownProgramCatalog: NonNullable<Answers['ownProgramCatalog']>;
   /** The user decided on that program's review: changes applied, or kept as it is (ADR-073 #3). */
   reviewed: boolean;
+  /** Walked with no account yet: the plan comes first and the answers wait on the phone (K-1588, planFirst.ts). */
+  planFirst: boolean;
+  /** What the program is built for (ADR-289); not asked when none is built. */
+  equipment: Equipment | null;
+  /** They only want to log: no program is built and none is brought in. */
+  justLog: boolean;
+  /** A program of their own, to be brought in later from the Workout tab. */
+  ownLater: boolean;
+  /** The one offer after the plan was on screen: never a second time (ADR-286 #2). */
+  offered: boolean;
 };
 
 export const emptyDraft: Draft = {
@@ -61,6 +73,21 @@ export const emptyDraft: Draft = {
   ownProgram: null,
   ownProgramCatalog: [],
   reviewed: false,
+  planFirst: false,
+  equipment: null,
+  justLog: false,
+  ownLater: false,
+  offered: false,
+};
+
+/** What the health data consent covers, unanswered: a consent declined leaves none of it behind. */
+export const withoutHealth: Pick<Draft, 'height' | 'birthYear' | 'sex' | 'activityLevel' | 'weight' | 'waist'> = {
+  height: emptyDraft.height,
+  birthYear: '',
+  sex: null,
+  activityLevel: null,
+  weight: '',
+  waist: '',
 };
 
 /**
@@ -119,7 +146,7 @@ export function heightCm(height: Draft['height'], system: UnitSystem): number | 
 }
 
 /** Whether the step's answers let the user go on. The information steps ask nothing. */
-export function stepComplete(step: Step | RetiredStep, draft: Draft, system: UnitSystem, thisYear: number): boolean {
+export function stepComplete(step: FirstStep | RetiredStep, draft: Draft, system: UnitSystem, thisYear: number): boolean {
   switch (step) {
     case 'goal':
       return draft.goal !== null;
@@ -131,6 +158,8 @@ export function stepComplete(step: Step | RetiredStep, draft: Draft, system: Uni
       return draft.ownProgram !== null;
     case 'review':
       return draft.ownProgram !== null && draft.reviewed;
+    case 'equipment':
+      return draft.equipment !== null;
     case 'days':
       return draft.trainingDays.length > 0;
     case 'consent':
@@ -193,11 +222,13 @@ const unanswered = (draft: Draft, units: UnitSystem, thisYear: number) =>
 
 /** Whether the walk's answers make a profile (the plan can be prepared on them). */
 export function profileReady(draft: Draft, units: UnitSystem, thisYear: number): boolean {
+  if (draft.planFirst) return answered(draft, units, thisYear);
   return unanswered(draft, units, thisYear) === undefined;
 }
 
 /** The profile to PUT. Throws on a draft that is not complete: the screens only offer "finish" once it is. */
 export function toProfile(draft: Draft, { units, timeZone, thisYear }: Context): Profile {
+  if (draft.planFirst) return planFirstProfile(draft, { units, timeZone, thisYear });
   const incomplete = unanswered(draft, units, thisYear);
   if (incomplete !== undefined) throw new Error(`onboarding step ${incomplete} is not complete`);
   // Checked by stepComplete above; the non-null reads below cannot fail. Last month's sessions and a usual time are no
@@ -217,4 +248,25 @@ export function toProfile(draft: Draft, { units, timeZone, thisYear }: Context):
     },
     units,
   };
+}
+
+/**
+ * The same for the walk before the account. Without the consent nothing about the body was asked and none is sent. Training days
+ * are only those a program is built on: a program brought in names its own, and someone who only logs has none.
+ */
+function planFirstProfile(draft: Draft, { units, timeZone, thisYear }: Context): Profile {
+  if (!answered(draft, units, thisYear)) throw new Error('onboarding is not complete');
+  const body =
+    draft.healthConsent === 'granted'
+      ? { sex: draft.sex!, heightCm: heightCm(draft.height, units)!, birthYear: Number(draft.birthYear.trim()), activityLevel: draft.activityLevel! }
+      : {};
+  const days = draft.programChoice === 'BUILD_ONE_FOR_ME' || draft.ownProgram !== null ? draft.trainingDays : [];
+  return {
+    goal: draft.goal!,
+    ...body,
+    experience: draft.experience!,
+    programChoice: draft.programChoice!,
+    schedule: { trainingDays: days, checkInDay: P.checkInDay, timeZone },
+    units,
+  } as Profile;
 }

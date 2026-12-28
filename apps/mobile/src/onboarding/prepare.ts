@@ -69,9 +69,9 @@ const failure = (name: 'NoConnection' | 'ServerError' | 'ProgramMissing') =>
   Object.assign(new Error(`preparing the plan: ${name}`), { name });
 
 /** The answer's data; none for the statuses that mean "none" (`none`); anything else throws by name. */
-async function answer<T>(request: () => Promise<Answer<T>>): Promise<T>;
-async function answer<T>(request: () => Promise<Answer<T>>, none: readonly number[]): Promise<T | null>;
-async function answer<T>(request: () => Promise<Answer<T>>, none: readonly number[] = []): Promise<T | null> {
+export async function answer<T>(request: () => Promise<Answer<T>>): Promise<T>;
+export async function answer<T>(request: () => Promise<Answer<T>>, none: readonly number[]): Promise<T | null>;
+export async function answer<T>(request: () => Promise<Answer<T>>, none: readonly number[] = []): Promise<T | null> {
   let got: Answer<T>;
   try {
     got = await request();
@@ -84,7 +84,7 @@ async function answer<T>(request: () => Promise<Answer<T>>, none: readonly numbe
 }
 
 /** No program yet. */
-const NO_PROGRAM = [404] as const;
+export const NO_PROGRAM = [404] as const;
 /** No starting target to show (ADR-072 Ek 1): no consent on the server, no weigh-in in the window, no profile or a plan begun. */
 const NO_STARTING_TARGET = [403, 404, 409] as const;
 /** No first call to name (ADR-077 Ek 2): no consent on the server, the first weeks over, no profile. */

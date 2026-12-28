@@ -78,10 +78,13 @@ export default function MealScreen() {
       <LogMeal {...(day === undefined ? {} : { day })} {...(slot === undefined ? {} : { slotParam: slot })} />
     );
 
+  // A new meal's title is the meal itself (MealPicker), with Close and what is left of the day beside it: LogMeal draws that row. A handed
+  // meal's title is the meal too (K-1491): the bar holds only Close then.
+  const bar = logging ? null : <ModalClose {...(titled ? { title: t(edit === undefined ? 'meal.title' : 'meal.editTitle') } : {})} accessibilityLabel={t('meal.closeLabel')} />;
+
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
-      {/* A new meal's title is the meal itself (MealPicker, ADR-094 Ek 4 #1), a handed one's too (K-1491): the bar holds only Close then. */}
-      <ModalClose {...(titled ? { title: t(edit === undefined ? 'meal.title' : 'meal.editTitle') } : {})} accessibilityLabel={t('meal.closeLabel')} />
+      {bar}
       {consent}
       {entry}
     </SafeAreaView>
