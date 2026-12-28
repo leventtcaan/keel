@@ -33,6 +33,14 @@ public class ConsentGate {
     }
 
     /**
+     * Whether a yes to {@code textVersion} would stand now (K-1582): for a request made before there is an account to keep the
+     * consent for. Never the AI's: that one is to a provider and data, and is only ever given by an account.
+     */
+    public boolean stands(ConsentKind kind, String textVersion) {
+        return kind != ConsentKind.THIRD_PARTY_AI && textVersion != null && properties.holds(kind, textVersion, null, null);
+    }
+
+    /**
      * The AI consent, to this very provider and this data (V2, K-503, K-505): given now, to the provider and the data the
      * server states — and those are the call's. A call to another provider, or with data the user did not agree to send,
      * is refused like no consent at all.

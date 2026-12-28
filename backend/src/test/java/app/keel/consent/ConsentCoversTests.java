@@ -42,6 +42,16 @@ class ConsentCoversTests {
     }
 
     @Test
+    void aYesBeforeTheAccountStandsAsAKeptOneWouldAndNeverForTheAi() {
+        // K-1582: no account, so no record is read: the gate says whether a yes to this text would stand.
+        ConsentGate gate = new ConsentGate(null, properties, null);
+        assertThat(gate.stands(ConsentKind.HEALTH_DATA, "5")).isTrue();
+        assertThat(gate.stands(ConsentKind.HEALTH_DATA, "4")).isFalse();
+        assertThat(gate.stands(ConsentKind.HEALTH_DATA, null)).isFalse();
+        assertThat(gate.stands(ConsentKind.THIRD_PARTY_AI, "2-draft")).isFalse();
+    }
+
+    @Test
     void noCoversMeansOnlyTheCurrentText() {
         ConsentProperties none = new ConsentProperties(Map.of(ConsentKind.APPLE_HEALTH, "2"), null, null);
         assertThat(none.holds(ConsentKind.APPLE_HEALTH, "1-draft", null, null)).isFalse();

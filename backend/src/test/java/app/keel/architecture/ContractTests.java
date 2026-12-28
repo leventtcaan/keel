@@ -259,6 +259,24 @@ class ContractTests {
         assertThat(map(taken.get("responses"))).containsKey("204");
     }
 
+    @Test
+    void thePlanBeforeTheAccountIsTheServersFieldForFieldAndOpen() throws Exception {
+        // K-1582 (ADR-287): asked before sign-in, so no session; the health answers are together, behind the consent they name.
+        Map<String, Object> schemas = schemas();
+        Map<String, String> sent = Map.of("PlanPreviewRequest", "app.keel.decision.PlanPreviewController$PreviewRequest", "PlanPreviewHealth",
+                "app.keel.decision.PlanPreviewController$Health", "PlanPreview", "app.keel.decision.PlanPreviewController$PlanPreview",
+                "PreviewWorkout", "app.keel.training.ProgramPreviews$Workout", "PreviewExercise", "app.keel.training.ProgramPreviews$Move");
+        for (Map.Entry<String, String> schema : sent.entrySet()) {
+            assertThat(properties(map(schemas.get(schema.getKey()))).keySet()).as(schema.getKey())
+                    .containsExactlyInAnyOrderElementsOf(componentNames(Class.forName(schema.getValue())));
+        }
+        assertThat(list(map(schemas.get("PlanPreviewHealth")).get("required"))).contains("consentTextVersion");
+        assertThat(properties(map(schemas.get("PlanPreviewRequest"))).keySet()).as("health data is only inside health")
+                .doesNotContain("sex", "birthYear", "heightCm", "weightKg", "activityLevel");
+        Map<String, Object> post = map(map(map(contract().get("paths")).get("/v1/auth/plan-preview")).get("post"));
+        assertThat(list(post.get("security"))).isEmpty();
+    }
+
     private static List<String> componentNames(Class<?> record) {
         return Arrays.stream(record.getRecordComponents()).map(RecordComponent::getName).toList();
     }
