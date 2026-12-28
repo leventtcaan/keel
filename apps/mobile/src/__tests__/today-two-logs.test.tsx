@@ -119,6 +119,9 @@ test('the workout: its name, how much it is, three moves with their weights, an 
   expect(squat.getByText('80 kg')).toBeOnTheScreen();
   expect(squat.getByText('3 × 8')).toBeOnTheScreen();
   expect(screen.getByTestId('move-squat').props.accessibilityLabel).toContain('80 kg × 8');
+  // The arrow is said, not only drawn; a weight held says nothing of it.
+  expect(screen.getByTestId('move-squat').props.accessibilityLabel).toContain(t('workout.raisedLabel', { load: '2.5 kg' }));
+  expect(screen.getByTestId('move-bench_press').props.accessibilityLabel).not.toContain(t('workout.raisedLabel', { load: '' }).trim());
   expect(card.getByText('1 more exercise')).toBeOnTheScreen();
   await fireEvent.press(card.getByRole('button', { name: t('thisWeek.today.startLabel', { session: t('programDays.full_body_b.name') }) }));
   expect(mockGo).toHaveBeenLastCalledWith('push', { pathname: '/workout', params: { day: 'c' } });
@@ -151,6 +154,14 @@ test('an account with nothing yet still has the ways in: an empty workout, Log f
   for (const name of [t('workout.empty.start'), t('thisWeek.food.logLabel'), t('thisWeek.weight.logLabel')]) expect(screen.getByRole('button', { name })).toBeOnTheScreen();
   expect(screen.getByText(t('thisWeek.weight.none'))).toBeOnTheScreen();
   expect(screen.queryByTestId('today-steps')).toBeNull();
+});
+
+test('the program could not be read and none is kept: a workout still starts, and nothing says to build a program', async () => {
+  mockAnswers['/v1/program'] = refused(500, 'INTERNAL');
+  await show();
+  await fireEvent.press(within(screen.getByTestId('empty-workout-card')).getByRole('button', { name: t('workout.empty.start') }));
+  expect(mockGo).toHaveBeenLastCalledWith('push', { pathname: '/workout', params: { empty: '1' } });
+  expect(screen.queryByTestId('build-program-card')).toBeNull();
 });
 
 describe('the weekly update: a card only when there is one to open', () => {

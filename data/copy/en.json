@@ -534,7 +534,7 @@
       "weighIn": "Log a weigh-in"
     },
     "update": { "title": "Weekly update", "see": "See update" },
-    "weight": { "log": "Log", "logLabel": "Log weight", "none": "No weight yet", "first": "{count} of {min} weigh-ins", "steps": "{steps} steps", "stepsOf": "{steps} of {target} steps" },
+    "weight": { "log": "Log", "logLabel": "Log weight", "none": "No weight yet", "first": "{count} of {min} weigh-ins", "stepsOf": "{steps} of {target} steps" },
     "today": {
       "label": "Today's workout",
       "today": "Today",

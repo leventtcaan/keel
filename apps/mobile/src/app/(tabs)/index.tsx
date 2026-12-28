@@ -123,6 +123,9 @@ export default function TodayScreen() {
           <BuildProgramPrompt />
           {emptyWorkout}
         </Card>
+      ) : card.kind === 'none' ? (
+        // The program could not be read and the phone keeps none: a workout still starts.
+        <Card testID="empty-workout-card">{emptyWorkout}</Card>
       ) : null;
     const door = updateDoor(hero);
     // Held in a view for the guide only where there is something to see: an empty one would still add a gap.

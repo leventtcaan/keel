@@ -46,11 +46,11 @@ function targetOf(planned: Schemas['PlannedExercise'], move: Schemas['Exercise']
 }
 
 /** The weight today asks for, alone at the row's end, and whether it went up; null for the body alone or with no target yet: the plan's sets say it. */
-function loadOf(planned: Schemas['PlannedExercise'], move: Schemas['Exercise'] | undefined, units: UnitSystem): { load: string; raised: boolean } | null {
+function loadOf(planned: Schemas['PlannedExercise'], move: Schemas['Exercise'] | undefined, units: UnitSystem): { load: string; raisedBy: string | null } | null {
   const { nextLoadKg: kg, lastBestSet: last } = planned;
   if (kg === undefined || kg === 0 || move?.load === 'BODYWEIGHT') return null;
   const load = formatLoad(kg, units);
-  return { load: move?.load === 'BODYWEIGHT_PLUS_EXTERNAL' ? `+${load}` : load, raised: last !== undefined && last.loadKg < kg };
+  return { load: move?.load === 'BODYWEIGHT_PLUS_EXTERNAL' ? `+${load}` : load, raisedBy: last !== undefined && last.loadKg < kg ? formatLoad(kg - last.loadKg, units) : null };
 }
 
 const counted = (key: string, count: number) => t(`${key}.${count === 1 ? 'one' : 'other'}`, { count });
@@ -292,7 +292,8 @@ export function TodayCard({ card, program, today, parts, onChanged }: Props) {
           const move = parts?.moves.get(id);
           // What today asks, said once: the sets and reps under the name, the weight at the row's end, an arrow where it went up (ADR-286).
           const load = loadOf(planned, move, units);
-          const arrow = load?.raised ? <Icon name="arrow.up.right" size="small" tone="up" /> : null;
+          const raisedBy = load?.raisedBy ?? null;
+          const arrow = raisedBy !== null ? <Icon name="arrow.up.right" size="small" tone="up" /> : null;
           const target =
             load === null ? null : (
               <View style={styles.load}>
@@ -301,8 +302,9 @@ export function TodayCard({ card, program, today, parts, onChanged }: Props) {
               </View>
             );
           const reps = planned.nextReps ?? repCount(planned.reps);
+          const spoken = [exerciseName(id, parts?.moves), t('dayPlan.today', { plan: targetOf(planned, move, units) }), ...(raisedBy === null ? [] : [t('workout.raisedLabel', { load: raisedBy })])].join('. ');
           return (
-            <View key={id} testID={`move-${id}`} accessible accessibilityLabel={`${exerciseName(id, parts?.moves)}. ${t('dayPlan.today', { plan: targetOf(planned, move, units) })}`} style={styles.move}>
+            <View key={id} testID={`move-${id}`} accessible accessibilityLabel={spoken} style={styles.move}>
               <MoveThumb equipment={move?.equipment} onSurface />
               <View style={styles.moveText}>
                 <Text style={[styles.moveName, { color: color.text }]}>{exerciseName(id, parts?.moves)}</Text>

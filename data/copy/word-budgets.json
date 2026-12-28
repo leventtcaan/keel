@@ -775,6 +775,7 @@
         "thisWeek.strip.letter.SUNDAY"
       ],
       "notFirstView": [
+        "workout.raisedLabel",
         "dayPlan.today",
         "food.budget.kcalUnit",
         "food.budget.single",
@@ -1124,6 +1125,7 @@
         "thisWeek.strip.letter.SUNDAY"
       ],
       "notFirstView": [
+        "workout.raisedLabel",
         "dayPlan.today",
         "food.budget.kcalUnit",
         "food.budget.single",
