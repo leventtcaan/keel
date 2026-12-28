@@ -1931,7 +1931,16 @@
     "save": "Tarifi kaydet",
     "needsConnection": "Tarifi kaydetmek için bağlantı gerekir. Çevrimiçi olunca tekrar dene.",
     "refused": "Tarif kaydedilemedi. Malzeme miktarlarını kontrol et. Çok tarifin varsa kullanmadığın birini sil.",
-    "savedEarlier": "Bu tarifin önceki kaydı tamamlanmıştı, bu yüzden sonraki değişikliklerin tutulmadı. Tarifi tariflerinden silip yeniden gir."
+    "savedEarlier": "Bu tarifin önceki kaydı tamamlanmıştı, bu yüzden sonraki değişikliklerin tutulmadı. Tarifi tariflerinden silip yeniden gir.",
+    "each": "Porsiyon başına",
+    "addIngredient": "Tarife ekle",
+    "full": "Bir tarifte en fazla {max} malzeme olur.",
+    "discard": {
+      "title": "Tarif bırakılsın mı?",
+      "body": "Girdiklerin saklanmaz.",
+      "confirm": "Bırak",
+      "keep": "Düzenlemeye devam et"
+    }
   },
   "meal": {
     "logNow": "Şimdi kaydet",
@@ -2229,10 +2238,10 @@
     },
     "barcode": {
       "missTitle": "Bu ürün henüz veritabanında yok. Etiketinden bir kez ekle: sonraki taramada bulunur.",
-      "addIt": "Ekle",
+      "addIt": "Kendin ekle",
       "searchInstead": "Bunun yerine ara",
       "scan": "Barkod tara",
-      "scanShort": "Tara",
+      "scanShort": "Barkod",
       "title": "Barkod tara",
       "denied": "Kamera erişimi kapalı. Ayarlar'dan aç ya da numarayı yaz.",
       "type": "Ya da numarayı yaz",
