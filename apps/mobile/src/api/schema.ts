@@ -2248,6 +2248,35 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/plan-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The plan worked out before there is an account; nothing is kept (K-1582, ADR-287)
+         * @description The onboarding shows the plan before it asks to sign in, so this route is open (no session). It answers what the same
+         *     answers give once the account exists: the first workout POST /v1/program/generate would lay on the next training day, and
+         *     the numbers GET /v1/targets/starting would give after the profile and that weigh-in (one computation, U1). A program needs
+         *     `trainingDays`; the calorie and protein start needs `health`. Each is left out of the answer when it was not asked
+         *     for, and asking for neither is VALIDATION_FAILED.
+         *     Nothing is stored and nothing that was sent is logged. `health` is health data: it must name the version of the health
+         *     data consent text the person agreed to, and without a version that stands now the whole request is CONSENT_REQUIRED and
+         *     nothing is worked out. That consent is not recorded here (there is no account to record it for): the app grants it
+         *     with PUT /v1/consents/HEALTH_DATA after sign-in. Adults only, as the profile. Limited per address, one count together with
+         *     POST /v1/auth/steps. Under /v1/auth/ because, like sign-in, it is called before there is a session.
+         */
+        post: operations["previewPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/telemetry/errors": {
         parameters: {
             query?: never;
@@ -5155,6 +5184,48 @@ export interface components {
             proteinG: number;
             /** @description The daily step target the plan starts with (steps_target_start in data/parameters/nutrition.yaml). */
             stepsPerDay: number;
+        };
+        /** @description The onboarding's answers a plan is worked out from, before the account (K-1582). At least one of trainingDays and health. */
+        PlanPreviewRequest: {
+            /** @description IANA zone, e.g. Europe/Istanbul; today is the person's local day. */
+            timeZone: string;
+            /** @description As ProgramRequest. Absent when the person wants no program. */
+            trainingDays?: components["schemas"]["Weekday"][];
+            health?: components["schemas"]["PlanPreviewHealth"];
+        };
+        /**
+         * @description The answers the starting numbers need, under the health data consent; the same bounds as Profile and NewWeighIn. The goal is not
+         *     asked for: the plan starts at the maintenance estimate whatever the goal, so it would change nothing here.
+         */
+        PlanPreviewHealth: {
+            /** @description The version of the health data consent text the person said yes to (as ConsentGrant.textVersion). */
+            consentTextVersion: string;
+            sex: components["schemas"]["Sex"];
+            /** @description Adults only, as Profile.birthYear. */
+            birthYear: number;
+            heightCm: number;
+            /** @description At most 2 decimals, as NewWeighIn.kg. */
+            weightKg: number;
+            activityLevel?: components["schemas"]["ActivityLevel"];
+        };
+        PlanPreview: {
+            firstWorkout?: components["schemas"]["PreviewWorkout"];
+            startingTarget?: components["schemas"]["StartingTarget"];
+        };
+        /** @description The program's session on the first training day from today on. */
+        PreviewWorkout: {
+            /** @description Copy key of the day's name, as ProgramDay.nameKey. */
+            nameKey: string;
+            /** Format: date */
+            date: string;
+            exercises: components["schemas"]["PreviewExercise"][];
+        };
+        /** @description A planned move without what only an account has (a load, a history). */
+        PreviewExercise: {
+            exerciseId: string;
+            sets: number;
+            reps: components["schemas"]["RepRange"];
+            targetRir: number;
         };
         CoachQuestion: {
             text: string;
@@ -8492,6 +8563,32 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            429: components["responses"]["RateLimited"];
+            default: components["responses"]["Error"];
+        };
+    };
+    previewPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanPreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description The plan these answers start with */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanPreview"];
+                };
             };
             429: components["responses"]["RateLimited"];
             default: components["responses"]["Error"];

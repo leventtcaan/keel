@@ -112,10 +112,12 @@ keel:
       feedback:
         burst: 5
         refill-every: 2m
-      # The steps before sign-in (ADR-280 #3): at most three a phone, so the sign-in's numbers fit a carrier's shared address.
+      # Before there is an account (ADR-280 #3, ADR-287 #5): at most three steps a phone, and a plan worked out once and again when an
+      # answer changes. Twice the calls of before the plan came here, so four times the sign-in's refill keeps a carrier's shared
+      # address moving; a plan costs no query and no money, the limit only stops a loop.
       anonymous-telemetry:
-        burst: 60
-        refill-every: 2s
+        burst: 120
+        refill-every: 500ms
       # The wall (ADR-282, ADR-284): one nod or hide a line shown, and one's own changed a few times. The floor lists up to 50:
       # someone nodding down the whole of it in a minute is still let through.
       wall:

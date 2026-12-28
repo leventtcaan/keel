@@ -4,12 +4,7 @@ import app.keel.shared.AccountId;
 import app.keel.shared.ApiException;
 import app.keel.shared.ErrorCode;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import java.time.Clock;
-import java.time.DateTimeException;
 import java.time.DayOfWeek;
-import java.time.LocalDate;
-import java.time.Year;
-import java.time.ZoneId;
 import java.util.HashSet;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -56,20 +51,15 @@ class ProfileController {
     }
 
     private static final Pattern CLOCK_TIME = Pattern.compile("([01][0-9]|2[0-3]):[0-5][0-9]");
-    private static final int MIN_HEIGHT_CM = 100;
-    private static final int MAX_HEIGHT_CM = 250;
-    private static final int MIN_BIRTH_YEAR = 1900;
 
     private final ProfileStore store;
-    private final Clock clock;
-    private final ProfileLimits limits;
+    private final BodyRules bodies;
     private final ObjectProvider<FirstCalls> firstCalls;
 
-    ProfileController(ProfileStore store, Clock clock, ProfileLimits limits, ObjectProvider<FirstCalls> firstCalls) {
+    ProfileController(ProfileStore store, BodyRules bodies, ObjectProvider<FirstCalls> firstCalls) {
         this.firstCalls = firstCalls;
         this.store = store;
-        this.clock = clock;
-        this.limits = limits;
+        this.bodies = bodies;
     }
 
     @GetMapping
@@ -121,20 +111,9 @@ class ProfileController {
                 || schedule.trainingDays() == null || schedule.checkInDay() == null || schedule.timeZone() == null) {
             return false;
         }
-        boolean height = profile.heightCm() >= MIN_HEIGHT_CM && profile.heightCm() <= MAX_HEIGHT_CM;
-        boolean born = profile.birthYear() >= MIN_BIRTH_YEAR && profile.birthYear() <= Year.now(clock).getValue();
         boolean days = !schedule.trainingDays().contains(null) && new HashSet<>(schedule.trainingDays()).size() == schedule.trainingDays().size();
         boolean time = schedule.usualTrainingTime() == null || CLOCK_TIME.matcher(schedule.usualTrainingTime()).matches();
-        return height && born && days && time && knownZone(schedule.timeZone())
-                && AgeGate.certainlyAtLeast(profile.birthYear(), LocalDate.now(clock.withZone(ZoneId.of(schedule.timeZone()))), limits.adultAge());
-    }
-
-    private static boolean knownZone(String zone) {
-        try {
-            ZoneId.of(zone);
-            return true;
-        } catch (DateTimeException unknown) {
-            return false;
-        }
+        return days && time && BodyRules.zone(schedule.timeZone())
+                .filter(zone -> bodies.accepts(profile.heightCm(), profile.birthYear(), zone)).isPresent();
     }
 }

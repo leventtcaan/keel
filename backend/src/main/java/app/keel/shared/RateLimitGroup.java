@@ -19,7 +19,10 @@ public enum RateLimitGroup {
     TELEMETRY(Scope.ACCOUNT),
     /** POST /v1/feedback (ADR-230): a person writes a few, a script many. */
     FEEDBACK(Scope.ACCOUNT),
-    /** POST /v1/auth/steps (ADR-280 #3): the steps before sign-in, so the address, like sign-in. */
+    /**
+     * What a phone sends before it has an account, counted together by the address, like sign-in: POST /v1/auth/steps (ADR-280
+     * #3) and POST /v1/auth/plan-preview (ADR-287 #5).
+     */
     ANONYMOUS_TELEMETRY(Scope.ADDRESS),
     /** The wall's writes (ADR-282): a line, a nod, a hide; a person makes a handful a workout. */
     WALL(Scope.ACCOUNT);

@@ -25,10 +25,17 @@ public class Measurements {
 
     private final MeasurementStore store;
     private final Profiles profiles;
+    private final MeasurementLimits limits;
 
-    Measurements(MeasurementStore store, Profiles profiles) {
+    Measurements(MeasurementStore store, Profiles profiles, MeasurementLimits limits) {
+        this.limits = limits;
         this.store = store;
         this.profiles = profiles;
+    }
+
+    /** Whether a weigh-in could be {@code kg}: the same bounds as a logged one, for a weight that is not logged (K-1582). */
+    public boolean couldWeigh(BigDecimal kg) {
+        return limits.weight(kg);
     }
 
     /** The user's time zone: the profile's, UTC until there is one. */
