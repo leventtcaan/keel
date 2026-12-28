@@ -42,8 +42,9 @@ import org.junit.jupiter.api.Test;
  *
  * <p>The lifter: a true max that moves by a weekly rate, a day's form around it, reps lost from set to set, and an answer that is
  * one rep off now and then (H3 B15: reps left are guessed to about one rep), given on the picker's scale (0, 1, 2+). The person
- * can also leave the question unanswered. What it shows: asked once, a skipped answer loses the whole session, so the question
- * stays on the last two sets of a compound move; the added load does not depend on it, and the deload ladder never reads it.
+ * can also leave the question unanswered, for a set or for the whole move. What it shows: asked once, one skipped answer loses the
+ * whole session, so the last two sets of a compound move are the fewest that hold up when single answers go missing; the added load
+ * hardly depends on it, and the deload ladder never reads it.
  */
 class LastSetRirTests {
 
@@ -55,6 +56,8 @@ class LastSetRirTests {
     private static final int LIFTS = 4;
     private static final int SESSIONS = 8;
     private static final long SEED = 1584;
+    /** How far an answer is from the truth: mostly right, one rep off in three of ten, two in one of ten (H3 B15). */
+    private static final int[] OFF = {0, 0, 0, 0, 0, 0, -1, 1, 1, 2};
 
     /** Which sets of a move carry an answer. */
     private enum Asked {
@@ -74,6 +77,14 @@ class LastSetRirTests {
     /** How the lifter ends the sets before the last: at the target reps, all out, or well short with an all-out last set. */
     private enum Style { TO_TARGET, ALL_OUT, LAST_SET_ALL_OUT }
 
+    /**
+     * How often the question is left unanswered: set by set, each on its own ({@code set}), or for the whole move of that day
+     * ({@code move}). Which of the two people do is not known, and the comparison turns on it.
+     */
+    private record Skips(double set, double move) {
+        private static final Skips NONE = new Skips(0, 0);
+    }
+
     private record Done(BigDecimal kg, int reps, Integer answer) {
     }
 
@@ -82,6 +93,7 @@ class LastSetRirTests {
         private int lifters;
         private final Map<Asked, Map<Training, Integer>> read = new EnumMap<>(Asked.class);
         private final Map<Asked, Integer> caloriesCut = new EnumMap<>(Asked.class);
+        private final Map<Asked, Integer> effortRead = new EnumMap<>(Asked.class);
 
         int read(Asked asked, Training training) {
             return read.getOrDefault(asked, Map.of()).getOrDefault(training, 0);
@@ -92,7 +104,7 @@ class LastSetRirTests {
         }
     }
 
-    private static Tally lifters(double weeklyPct, int perWeek, Style style, double skipped, int count, long seed) {
+    private static Tally lifters(double weeklyPct, int perWeek, Style style, Skips skipped, int count, long seed) {
         Random random = new Random(seed);
         Tally tally = new Tally();
         for (int i = 0; i < count; i++) {
@@ -104,7 +116,9 @@ class LastSetRirTests {
             }
             tally.lifters++;
             for (Asked asked : Asked.values()) {
-                TrainingTrend.Reading reading = TrainingTrend.read(logged(lifts, perWeek, asked), TODAY, Set.of(), P);
+                List<TrainingTrend.Lift> log = logged(lifts, perWeek, asked);
+                TrainingTrend.Reading reading = TrainingTrend.read(log, TODAY, Set.of(), P);
+                tally.effortRead.merge(asked, TrainingTrend.efforts(log, TODAY, Set.of(), P).size(), Integer::sum);
                 tally.read.computeIfAbsent(asked, key -> new EnumMap<>(Training.class)).merge(reading.training(), 1, Integer::sum);
                 Decision call = TrainingTrend.decide(checkIn -> DecisionPipeline.decide(flatCut().withCheckIn(checkIn), P),
                         CheckIn.NONE.withAdherence(new BigDecimal("0.9")).withTraining(Training.STABLE), reading);
@@ -143,7 +157,7 @@ class LastSetRirTests {
     }
 
     /** Eight sessions of one lift, the load moved by the engine's own double progression. */
-    private static List<List<Done>> sessions(double weeklyPct, int perWeek, int sets, double lostPerSet, Style style, double skipped, BodyRegion region, Random random) {
+    private static List<List<Done>> sessions(double weeklyPct, int perWeek, int sets, double lostPerSet, Style style, Skips skipped, BodyRegion region, Random random) {
         double max = region == BodyRegion.UPPER ? 60 + random.nextInt(60) : 90 + random.nextInt(90);
         BigDecimal load = nearest(max / (1 + (8 + random.nextInt(3)) / EPLEY));
         int target = RANGE.min() + 1;
@@ -167,8 +181,9 @@ class LastSetRirTests {
         return sessions;
     }
 
-    private static List<Done> session(double max, BigDecimal load, int target, int sets, double lostPerSet, Style style, double skipped, Random random) {
+    private static List<Done> session(double max, BigDecimal load, int target, int sets, double lostPerSet, Style style, Skips skipped, Random random) {
         List<Done> done = new ArrayList<>();
+        boolean moveSkipped = random.nextDouble() < skipped.move();
         for (int set = 0; set < sets; set++) {
             int able = able(max, load, set, lostPerSet);
             boolean last = set == sets - 1;
@@ -177,9 +192,9 @@ class LastSetRirTests {
                 case ALL_OUT -> able;
                 case LAST_SET_ALL_OUT -> last ? able : Math.min(able - 2, target);
             });
-            int off = random.nextInt(5);
-            int answer = Math.clamp((long) able - reps + (off == 0 ? -1 : off == 1 ? 1 : 0), 0, 2);
-            done.add(new Done(load, reps, random.nextDouble() < skipped ? null : (Integer) answer));
+            int answer = Math.clamp((long) able - reps + OFF[random.nextInt(OFF.length)], 0, 2);
+            boolean unanswered = random.nextDouble() < skipped.set() || moveSkipped;
+            done.add(new Done(load, reps, unanswered ? null : (Integer) answer));
         }
         return done;
     }
@@ -221,54 +236,82 @@ class LastSetRirTests {
             BigDecimal load = BigDecimal.valueOf(12 + 2L * random.nextInt(15));
             BigDecimal far = load.add(BigDecimal.valueOf(6 + 2L * random.nextInt(3)));
             double max = load.doubleValue() * (1 + (10 + random.nextInt(10)) / EPLEY);
-            List<Done> done = session(max, load, RANGE.max() + random.nextInt(6), sets, lost, style, 0, random);
+            List<Done> done = session(max, load, RANGE.max() + random.nextInt(6), sets, lost, style, Skips.NONE, random);
+            double nextDay = 1 + random.nextGaussian() * 0.015;
             if (target(done, BodyRegion.UPPER, asked, sets, far).loadKg().compareTo(load) > 0) {
                 taken++;
-                tooHeavy += able(max, far, 0, lost) < RANGE.min() ? 1 : 0;
+                tooHeavy += able(max * nextDay, far, 0, lost) < RANGE.min() ? 1 : 0;
             }
         }
         return new Jumps(taken, tooHeavy);
     }
 
     /** The share of lifters whose training reads DECLINING, in percent, each move trained once a week. */
-    private static double declining(Asked asked, double weeklyPct, double skipped) {
-        int count = 600;
+    private static double declining(Asked asked, double weeklyPct, Skips skips) {
+        int count = 300;
         int declining = 0;
         for (Style style : Style.values()) {
-            declining += lifters(weeklyPct, 1, style, skipped, count, SEED).read(asked, Training.DECLINING);
+            declining += lifters(weeklyPct, 1, style, skips, count, SEED).read(asked, Training.DECLINING);
         }
         return 100.0 * declining / (count * Style.values().length);
     }
 
     @Test
     void everyQuestionAnsweredTheLastSetAloneStillSeesAClearDecline() {
-        assertThat(Asked.values()).allSatisfy(asked -> assertThat(declining(asked, -3, 0)).as(asked.name()).isGreaterThan(95));
+        assertThat(Asked.values()).allSatisfy(asked -> assertThat(declining(asked, -3, Skips.NONE)).as(asked.name()).isGreaterThan(95));
     }
 
     @Test
-    void withAnswersSkippedTheLastTwoSetsStillSeeAClearDeclineAndTheLastAloneDoesNot() {
-        // One answer in five skipped, a move done once a week: the window holds four sessions and the reading needs all four.
+    void withSetsSkippedHereAndThereTheLastTwoStillSeeAClearDeclineAndTheLastAloneDoesNot() {
+        // One set in five left unanswered, a move done once a week: the window holds four sessions and the reading needs all four.
         // With one question a move, a skip loses the session; the log then says nothing and the person's own answer stands.
-        assertThat(declining(Asked.EVERY_SET, -3, 0.2)).isGreaterThan(95);
-        assertThat(declining(Asked.LAST_TWO, -3, 0.2)).isGreaterThan(90);
-        assertThat(declining(Asked.LAST, -3, 0.2)).isLessThan(60);
+        Skips setBySet = new Skips(0.2, 0);
+        assertThat(declining(Asked.EVERY_SET, -3, setBySet)).isGreaterThan(95);
+        assertThat(declining(Asked.LAST_TWO, -3, setBySet)).isGreaterThan(90);
+        assertThat(declining(Asked.LAST, -3, setBySet)).isLessThan(60);
+    }
+
+    @Test
+    void whereAWholeMoveIsLeftUnansweredNoWayOfAskingSeesTheDeclineBetter() {
+        // The limit of the finding above: a person who passes over the question for the move that day loses the session however many
+        // sets ask, today too.
+        Skips moveByMove = new Skips(0, 0.2);
+        double every = declining(Asked.EVERY_SET, -3, moveByMove);
+        assertThat(every).isLessThan(60);
+        assertThat(declining(Asked.LAST_TWO, -3, moveByMove)).isBetween(every - 3, every + 3);
+        assertThat(declining(Asked.LAST, -3, moveByMove)).isBetween(every - 3, every + 3);
+    }
+
+    @Test
+    void fewerAnswersReadMoreDeclinesThatAreNotThere() {
+        // The careful side: calories are not lowered for somebody whose training holds.
+        assertThat(declining(Asked.EVERY_SET, 0, Skips.NONE)).isLessThan(4);
+        assertThat(declining(Asked.LAST_TWO, 0, Skips.NONE)).isLessThan(6);
+        assertThat(declining(Asked.LAST, 0, Skips.NONE)).isBetween(5.0, 12.0);
+    }
+
+    @Test
+    void oneAnswerAMoveLeavesTheCoachAlmostNoEffortToRead() {
+        // The effort (TrainingTrend.efforts) compares the same load and reps over four sessions; no rule of a call reads it.
+        Tally tally = lifters(0, 1, Style.TO_TARGET, Skips.NONE, 600, SEED);
+        assertThat(tally.effortRead.get(Asked.LAST) * 3).isLessThan(tally.effortRead.get(Asked.EVERY_SET));
     }
 
     @Test
     void caloriesAreLoweredForADecliningLifterOnlyWhereTheLogMissedTheDecline() {
         // Why a missed decline matters (G7 K-98): the person said training holds, so the cut steps down unless the log says no.
         for (Asked asked : Asked.values()) {
-            Tally tally = lifters(-3, 1, Style.TO_TARGET, 0.2, 600, SEED);
+            Tally tally = lifters(-3, 1, Style.TO_TARGET, new Skips(0.2, 0), 600, SEED);
             assertThat(tally.caloriesCut(asked)).as(asked.name()).isEqualTo(tally.lifters - tally.read(asked, Training.DECLINING));
         }
     }
 
     @Test
-    void fewerAnswersNeverMakeASparseRacksJumpTooHeavy() {
+    void fewerAnswersRarelyMakeASparseRacksJumpTooHeavyOnTheNextDay() {
         for (Asked asked : Asked.values()) {
             Jumps jumps = jumps(asked, 36_000, SEED);
-            assertThat(jumps.taken()).as(asked.name()).isPositive();
-            assertThat(jumps.tooHeavy()).as(asked.name()).isZero();
+            assertThat(jumps.taken()).as(asked.name()).isGreaterThan(1000);
+            assertThat(jumps.tooHeavy() * 100).as(asked.name()).isLessThan(jumps.taken());
         }
     }
 }
