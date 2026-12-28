@@ -9957,7 +9957,7 @@ tasks:
     module: mobile
     type: feature
     size: L
-    status: todo
+    status: doing
     depends_on: [K-1580, K-1584]
     why: "Uygulamanın ana işi"
     acceptance:

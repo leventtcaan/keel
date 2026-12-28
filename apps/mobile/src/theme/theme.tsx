@@ -1,6 +1,6 @@
 /**
- * Theme: the palette for the person's appearance choice (ADR-070 #3, kept by ADR-094: Light, Dark or System, Light until
- * they pick) and the decision block's palette. Every screen takes the choice, the workout and its celebration too (K-1510,
+ * Theme: the palette for the person's appearance choice (ADR-288: Light, Dark or System, System until they
+ * pick) and the decision block's palette. Every screen takes the choice, the workout and its celebration too (K-1510,
  * ADR-094 Ek 10: the forced dark focus mode is gone). Components read colours only through useTheme(). Under ADR-094 the call sits on the page, so
  * the block's palette equals the page's; `inverse` stays the one place that would change it.
  */
@@ -44,14 +44,14 @@ export function inverse(p: Palette): Palette {
 }
 
 type ProviderProps = {
-  /** The person's choice (Settings › Appearance); Light when not given. */
+  /** The person's choice (Settings › Appearance); the phone's own when not given. */
   appearance?: Appearance;
   /** Overrides everything; for tests, previews and dark-only screens. */
   scheme?: ColorScheme;
   children: ReactNode;
 };
 
-export function ThemeProvider({ appearance = 'light', scheme, children }: ProviderProps) {
+export function ThemeProvider({ appearance = 'system', scheme, children }: ProviderProps) {
   const system = useColorScheme();
   // System with no preference reported ('unspecified') reads as light, the default iOS appearance.
   const followed: ColorScheme = appearance === 'system' ? (system === 'dark' ? 'dark' : 'light') : appearance;

@@ -1,5 +1,5 @@
 /**
- * The appearance choice (ADR-070 #3): Light, Dark or System, Light until the person picks; kept on the phone.
+ * The appearance choice (ADR-070 #3): Light, Dark or System, System until the person picks (ADR-288); kept on the phone.
  */
 import { createAppearance } from '@/theme/appearance';
 
@@ -13,9 +13,9 @@ function memoryKv(seed: Record<string, string> = {}) {
   };
 }
 
-test('nothing chosen yet: Light', async () => {
+test('nothing chosen yet: System, so the app follows the phone (ADR-288)', async () => {
   const appearance = await createAppearance({ kv: memoryKv() });
-  expect(appearance.current()).toBe('light');
+  expect(appearance.current()).toBe('system');
 });
 
 test.each(['light', 'dark', 'system'] as const)('a kept %s choice is read at start', async (choice) => {
@@ -23,9 +23,9 @@ test.each(['light', 'dark', 'system'] as const)('a kept %s choice is read at sta
   expect(appearance.current()).toBe(choice);
 });
 
-test('a value this app does not know is not trusted: Light', async () => {
+test('a value this app does not know is not trusted: System', async () => {
   const appearance = await createAppearance({ kv: memoryKv({ appearance: 'sepia' }) });
-  expect(appearance.current()).toBe('light');
+  expect(appearance.current()).toBe('system');
 });
 
 test('a choice is kept on the phone and heard by subscribers', async () => {
@@ -56,14 +56,14 @@ test('an unsubscribed listener hears nothing more', async () => {
   expect(heard).not.toHaveBeenCalled();
 });
 
-test('sign-out forgets the choice: the next person starts on Light', async () => {
+test('sign-out forgets the choice: the next person starts on System', async () => {
   const kv = memoryKv({ appearance: 'dark' });
   const appearance = await createAppearance({ kv });
   const heard = jest.fn();
   appearance.subscribe(heard);
   await appearance.forget();
   expect(kv.items.has('appearance')).toBe(false);
-  expect(appearance.current()).toBe('light');
+  expect(appearance.current()).toBe('system');
   expect(heard).toHaveBeenCalledTimes(1);
 });
 
@@ -73,6 +73,6 @@ test('a choice the phone could not keep changes nothing, and the caller hears wh
   const heard = jest.fn();
   appearance.subscribe(heard);
   await expect(appearance.set('dark')).rejects.toThrow('disk full');
-  expect(appearance.current()).toBe('light');
+  expect(appearance.current()).toBe('system');
   expect(heard).not.toHaveBeenCalled();
 });

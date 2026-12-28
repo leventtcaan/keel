@@ -36,7 +36,7 @@ export function BottomSheet({ children, onClose, testID }: { children: ReactNode
 const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end' },
   dim: { ...StyleSheet.absoluteFill, opacity: tokens.opacity.scrim },
-  sheet: { maxHeight: '85%', borderTopLeftRadius: tokens.radius.card, borderTopRightRadius: tokens.radius.card },
+  sheet: { maxHeight: '85%', borderTopLeftRadius: tokens.radius.sheet, borderTopRightRadius: tokens.radius.sheet },
   grabber: { alignSelf: 'center', width: tokens.size.touch, height: tokens.border.outline * 2, borderRadius: tokens.radius.track, marginTop: tokens.space.sm },
   body: { padding: tokens.space.lg, gap: tokens.space.sm },
 });

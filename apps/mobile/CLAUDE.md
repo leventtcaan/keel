@@ -1,7 +1,7 @@
 # apps/mobile/ — CLAUDE.md
 
 Expo SDK 57 · React Native · TypeScript · expo-router. Kök kurallar: `../../CLAUDE.md`, `../../docs/anayasa.md`.
-Görsel dil **Demir: düz zemin, köşeli blok, dar ve iri sistem rakamı, turuncu = eylem ve ilerleme, yeşil = bitti, büyük harf yok** (ADR-288; rol tablosu her ekran için tek kaynak). Kod K-1585 ile geçer; o güne kadar `theme/` eski dilde (ADR-094, `colour-roles.test.ts`). Light/Dark/System seçici sürer, varsayılan System olur; sistem katmanı Native Tabs (ADR-016) · mimari ADR-006.
+Görsel dil **Demir: düz zemin, köşeli blok, dar ve iri sistem rakamı, turuncu = eylem ve ilerleme, yeşil = bitti, büyük harf yok** (ADR-288; rol tablosu her ekran için tek kaynak). `theme/` bu dilde (K-1585); ekranların düzeni kart kart geçer. Light/Dark/System seçici sürer, varsayılan System; sistem katmanı Native Tabs (ADR-016) · mimari ADR-006.
 
 ## Expo her sürümde değişir — ezberden yazma
 Expo her SDK'da API kırar; hatırladığın API büyük ihtimalle taşınmış ya da kalkmıştır. Bir Expo/EAS/React Native API'sine

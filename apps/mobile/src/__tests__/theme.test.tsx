@@ -1,5 +1,5 @@
 /**
- * The theme is the person's choice, Light until they pick (ADR-070 #3); System follows the phone. The decision block
+ * The theme is the person's choice, the phone's own until they pick (ADR-288); System follows the phone. The decision block
  * flips it (inverse surface) and the workout's focus mode is always dark (ADR-070 #4).
  */
 import { renderHook } from '@testing-library/react-native';
@@ -21,11 +21,11 @@ function inProvider() {
   };
 }
 
-test('nothing chosen: light, even on a phone set to dark', async () => {
-  mockScheme.mockReturnValue('dark');
+test.each(['light', 'dark'] as const)('nothing chosen: the phone decides (%s) (ADR-288)', async (phone) => {
+  mockScheme.mockReturnValue(phone);
   const { result } = await renderHook(() => useTheme(), { wrapper: inProvider() });
-  expect(result.current.scheme).toBe('light');
-  expect(result.current.color).toEqual(palettes.light);
+  expect(result.current.scheme).toBe(phone);
+  expect(result.current.color).toEqual(palettes[phone]);
 });
 
 test.each([

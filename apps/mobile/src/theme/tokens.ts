@@ -1,111 +1,120 @@
 /**
- * Design tokens: "Sıcak defter" (ADR-094, replaces ADR-070): an off-white paper page, petrol for the decision and the
- * action, coral for "where you are and how far you came", three soft grounds that group things, no inverted block.
- * The only file in the app allowed to hold colour values, font names and type sizes; tokens.test.ts enforces it.
- * Each colour keeps one role in every screen, sheet and pop-up (ADR-094 §1, colour-roles.test.ts). The person picks
- * Light, Dark or System in Settings, Light until they do (ADR-070 #3, kept). Reference: prototip/gorsel-yon/y5-*.jpg.
- * Contrast of every pair is held in contrast.test.ts (text 4.5:1, marks 3:1).
+ * Design tokens: "Demir" (ADR-288, replaces ADR-094): a flat page, square blocks, large condensed system numbers, orange for
+ * the action and progress, green for done. The only file in the app allowed to hold colour values, font names and type
+ * sizes; tokens.test.ts enforces it. Each colour keeps one role in every screen, sheet and pop-up. The person picks Light,
+ * Dark or System in Settings, System until they do. Reference: prototip/gorsel-yon/demir/. Contrast of every pair is held in
+ * contrast.test.ts (text 4.5:1, marks 3:1).
  */
 const light = {
-  /** The paper. */
-  background: '#F7F5F0',
-  /** A card or a neutral group: the day's sand ground (ADR-094 §1: no white card on the paper). */
-  surface: '#F1ECE3',
-  /** Buttons that sit on a surface (RIR and scale pickers). */
-  raise: '#FCFBF8',
-  line: '#E4DED2',
-  /** What shows a control or its state: a field's box, an unselected chip, a pending dot. 3:1 on the page, a surface and each soft ground (WCAG 1.4.11, K-816). `line` stays the quiet divider. */
-  edge: '#837C70',
-  text: '#24221F',
-  textSecondary: '#45413B',
-  muted: '#6B665E',
-  /** The empty part of a bar: light enough that the coral fill on it reaches 3:1. */
-  track: '#EEE9E0',
-  /** A missed week on the share sticker, drawn plainly: neutral, never the warning or the progress colour (U7), 3:1 against the card. */
-  weekMissed: '#837C70',
-  /** Petrol: the decision and the action (the call's accent, links and text buttons, a selection, a done mark, the chart's line). */
-  accent: '#1F6B73',
+  /** The page: flat, nothing drawn on it. */
+  background: '#E9EAEB',
+  /** A card and an exercise block: told from the page by its colour, no border, no shadow. */
+  surface: '#FFFFFF',
+  /** A field, a secondary button and a cell on a surface. */
+  raise: '#EEEFF0',
+  /** The quiet divider. */
+  line: '#D3D5D8',
+  /** What shows a control or its state: a field, an unselected chip, the empty box of a set still to do. 3:1 on the page, a surface and a field (WCAG 1.4.11). */
+  edge: '#7D8086',
+  /** Words and numbers; the cells of the set to do now are its inverse. */
+  text: '#0D0D0E',
+  textSecondary: '#33363A',
+  /** Secondary words, the previous set. */
+  muted: '#55585D',
+  /** The empty part of a bar. */
+  track: '#DCDEE0',
+  /** A missed week, drawn plainly: neutral, never a warning (U7). */
+  weekMissed: '#7D8086',
+  /** Orange as words and marks: links, text buttons, a selection, a chart's line. */
+  accent: '#AD3A05',
   onAccent: '#FFFFFF',
-  /** A selected option's ground and the accent's quiet fills; the target band under a chart. */
-  accentSoft: '#E3EEEE',
-  /** Between accentSoft and accent: the muscle map's area partly filled (a share of the week's target, ADR-078 #4). */
-  accentMid: '#8DB8BC',
-  /** The muscle map's body on a card, and a planned muscle on it (ADR-160 #5): each tells from the card's sand and from the next fill, so the map reads before a set is done. */
-  mapBody: '#DCD4C6',
-  mapPlanned: '#B3D2D5',
-  /** The primary button: petrol, as every action (ADR-094 §3). */
-  cta: '#1F6B73',
-  onCta: '#FFFFFF',
-  /** Coral as a mark: today, the walked part of the week, a progress bar's fill, "you are here". Never a warning, a range, the primary button or body text (ADR-094 §1). */
-  progress: '#CF6647',
-  /** Coral as a short label (today's name): the darker shade that reads as text. */
-  progressText: '#A84F38',
-  /** Soft grounds (ADR-094 §1), at most three groups on a screen: time (the week path, history), the day (the day's numbers, a coach answer), a suggestion (what the coach or the engine proposes). */
-  tintTime: '#E8F0EA',
-  tintDay: '#F1ECE3',
-  tintSuggest: '#FBEAE3',
-  /** The call's accent and its text on it. The call sits on the page now (no inverted block), so these are the page's own. */
-  accentInk: '#1F6B73',
+  /** A selected option's ground; the target band under a chart. */
+  accentSoft: '#FBE3D8',
+  /** Between accentSoft and accent: the muscle map's area partly filled (ADR-078 #4). */
+  accentMid: '#E88A5E',
+  /** The muscle map's body on a card, and a planned muscle on it (ADR-160 #5). */
+  mapBody: '#D3D5D8',
+  mapPlanned: '#F6C3AA',
+  /** The primary button, the + and the tick of the set to do now. Light is a shade deeper than dark so the button stands 3:1 off the page. */
+  cta: '#E9510F',
+  /** Words on the orange fill: near black, never white (white is under 4.5:1). */
+  onCta: '#160700',
+  /** A bar's fill, today, "you are here". Never a warning. */
+  progress: '#D94C0C',
+  /** Progress as a short label. */
+  progressText: '#AD3A05',
+  /** Green says done, and only that: a set done, its words, its tick's box and the tick on it. */
+  done: '#D3F0DF',
+  onDone: '#0A4A2A',
+  doneMark: '#0F7A44',
+  onDoneMark: '#FFFFFF',
+  /** A weight that goes up: the arrow and its number. */
+  up: '#0B6B3B',
+  /** Groups of ADR-094 not yet redrawn: the field's ground, a card's own, and a soft orange for what the engine proposes. */
+  tintTime: '#EEEFF0',
+  tintDay: '#FFFFFF',
+  tintSuggest: '#FBE9E0',
+  /** The decision sits on the page (no inverted block), so these are the page's own. */
+  accentInk: '#AD3A05',
   onAccentInk: '#FFFFFF',
-  /** Real warnings only: a destructive action, a safety hold; always with a word or an icon (ADR-094 §1). */
+  /** Real warnings only: a destructive action, a safety hold; always with a word or an icon. */
   warn: '#B3261E',
   onWarn: '#FFFFFF',
-  /** The decision "block" is the page itself (ADR-094 §1 drops ADR-070 #2's inverted block). */
-  decisionBackground: '#F7F5F0',
-  decisionText: '#24221F',
-  decisionTextSecondary: '#45413B',
-  decisionMuted: '#6B665E',
-  decisionLine: '#E4DED2',
-  /** `edge` inside the block. */
-  decisionEdge: '#837C70',
-  /**
-   * The three macros, the same everywhere a number of them is drawn (a food row, the portion step, the day's bars; Evre 7 A): protein in
-   * petrol, carbs a brown amber, fat violet; none of them coral (coral is progress, ADR-094 §1). Each is 4.5:1 on the page and on a
-   * surface, and always beside its letter or name: colour alone never says which macro it is.
-   */
-  macroProtein: '#1F6B73',
-  macroCarbs: '#8F5A12',
+  decisionBackground: '#E9EAEB',
+  decisionText: '#0D0D0E',
+  decisionTextSecondary: '#33363A',
+  decisionMuted: '#55585D',
+  decisionLine: '#D3D5D8',
+  decisionEdge: '#7D8086',
+  /** The three macros, each always beside its letter or name. Until Food is redrawn (K-1587). */
+  macroProtein: '#AD3A05',
+  macroCarbs: '#1F6B73',
   macroFat: '#5B4FC4',
   /** The floating "+"'s shadow, the one control that sits over the content (K-1050). */
-  shadow: '#24221F',
+  shadow: '#0D0D0E',
 } as const;
 
 const dark: Record<keyof typeof light, string> = {
-  background: '#17191B',
-  surface: '#24231F',
-  raise: '#2E2D29',
-  line: '#2E3135',
-  edge: '#837D73',
-  text: '#ECE8E1',
-  textSecondary: '#D3CEC5',
-  muted: '#A39E95',
-  track: '#2E2D29',
-  weekMissed: '#837D73',
-  accent: '#5FB3BB',
-  onAccent: '#17191B',
-  accentSoft: '#16302F',
-  accentMid: '#3B7F86',
-  mapBody: '#3A3833',
-  mapPlanned: '#264C4E',
-  cta: '#5FB3BB',
-  onCta: '#17191B',
-  progress: '#F08C70',
-  progressText: '#F08C70',
-  tintTime: '#1E2A25',
-  tintDay: '#24231F',
-  tintSuggest: '#2E211C',
-  accentInk: '#5FB3BB',
-  onAccentInk: '#17191B',
+  background: '#0A0A0B',
+  surface: '#18191B',
+  raise: '#26282B',
+  line: '#303236',
+  edge: '#75797F',
+  text: '#F7F7F5',
+  textSecondary: '#D5D7DA',
+  muted: '#A5A8AD',
+  track: '#33363A',
+  weekMissed: '#75797F',
+  accent: '#FF8A55',
+  onAccent: '#160700',
+  accentSoft: '#3A1E10',
+  accentMid: '#B0532A',
+  mapBody: '#3A3D42',
+  mapPlanned: '#683A26',
+  cta: '#FF6B2C',
+  onCta: '#160700',
+  progress: '#FF6B2C',
+  progressText: '#FF8A55',
+  done: '#143823',
+  onDone: '#C4F5D9',
+  doneMark: '#38C878',
+  onDoneMark: '#03200F',
+  up: '#5DDC93',
+  tintTime: '#26282B',
+  tintDay: '#18191B',
+  tintSuggest: '#2E1A10',
+  accentInk: '#FF8A55',
+  onAccentInk: '#160700',
   warn: '#FF8A80',
   onWarn: '#17191B',
-  decisionBackground: '#17191B',
-  decisionText: '#ECE8E1',
-  decisionTextSecondary: '#D3CEC5',
-  decisionMuted: '#A39E95',
-  decisionLine: '#2E3135',
-  decisionEdge: '#837D73',
-  macroProtein: '#5FB3BB',
-  macroCarbs: '#E0A85A',
+  decisionBackground: '#0A0A0B',
+  decisionText: '#F7F7F5',
+  decisionTextSecondary: '#D5D7DA',
+  decisionMuted: '#A5A8AD',
+  decisionLine: '#303236',
+  decisionEdge: '#75797F',
+  macroProtein: '#FF8A55',
+  macroCarbs: '#5FB3BB',
   macroFat: '#A89BFF',
   shadow: '#000000',
 };
@@ -116,15 +125,17 @@ export type Palette = Record<keyof typeof light, string>;
 
 
 export const tokens = {
-  /** ADR-094 §3: soft groups 20, buttons a pill (half the primary button's height). */
+  /** ADR-288 §3: cards and buttons 6, a cell or a small box 3 to 4, a sheet 10; only the "+" is round. */
   radius: {
-    card: 20,
-    button: 26,
+    card: 6,
+    button: 6,
     /** A choice the person picks: onboarding answers, option cards. */
-    option: 16,
-    chip: 8,
-    check: 6,
-    track: 3,
+    option: 6,
+    chip: 4,
+    check: 4,
+    cell: 3,
+    sheet: 10,
+    track: 2,
   },
   space: {
     xs: 4,
@@ -134,16 +145,14 @@ export const tokens = {
     xl: 28,
   },
   /**
-   * ADR-094 §2: headings, the call and the big weight speak in the iOS system serif (New York); numbers in the system's
-   * rounded design (SF Pro Rounded); body text stays the system font so Dynamic Type works. React Native 0.86.3 maps these
-   * family names to UIFontDescriptor system designs (RCTFontUtils.mm › RCTGetFontDescriptorSystemDesign, checked
-   * 2026-11-25), so there is nothing to load. The key names stay from ADR-070 so the screens keep their roles:
-   * `display` is the serif voice, `displayBold` and `displaySemiBold` are numbers.
+   * ADR-288 §2: headings and numbers in the condensed system face, the rest in the system font so Dynamic Type works. React
+   * Native 0.86.3 gives the condensed trait to the family name SystemCondensed (RCTFontUtils.mm, checked 2026-12-29), so there
+   * is nothing to load.
    */
   font: {
-    display: 'ui-serif',
-    displayBold: 'ui-rounded',
-    displaySemiBold: 'ui-rounded',
+    display: 'SystemCondensed',
+    displayBold: 'SystemCondensed',
+    displaySemiBold: 'SystemCondensed',
     /** Body text set back to the system font inside a heading or number (a unit after a value). */
     text: 'system-ui',
   },
@@ -160,14 +169,14 @@ export const tokens = {
    */
   stackFromScale: 1.6,
   type: {
-    screenTitle: 34,
+    screenTitle: 42,
     decisionTitle: 30,
     /** This week's call as the screen's hero (ADR-111 #1): the title that names the app's one decision. */
     decisionHero: 36,
-    heading: 24,
+    heading: 29,
     /** A group's title on a Settings page (ADR-094 Ek 9): the serif voice, under the page's own title. */
-    groupTitle: 20,
-    number: 22,
+    groupTitle: 25,
+    number: 26,
     /** The paywall's headline and the example call's number (prototype paywall-v2 `h1`, `.hnums b`), and the number it replaces (`.hnums s`). */
     display: 44,
     displaySmall: 24,
@@ -208,17 +217,19 @@ export const tokens = {
     regular: '400',
     semibold: '600',
     bold: '700',
+    /** Headings and numbers in the condensed face. */
+    heavy: '800',
     /** The heaviest system weight (UIFontWeightBlack); FitText sizes a label's box with a hidden copy in it (K-910). */
     black: '900',
   },
   /**
-   * A face is a family with its weight (ADR-094 §2): the serif speaks semibold, numbers are semibold or medium. Components
-   * spread a face (`...tokens.face.display`) instead of naming a family, so no screen is left at a regular weight.
+   * A face is a family with its weight (ADR-288 §2). Components spread a face (`...tokens.face.display`) instead of naming a
+   * family, so no screen is left at a regular weight.
    */
   face: {
-    display: { fontFamily: 'ui-serif', fontWeight: '600' },
-    displayBold: { fontFamily: 'ui-rounded', fontWeight: '600' },
-    displaySemiBold: { fontFamily: 'ui-rounded', fontWeight: '500' },
+    display: { fontFamily: 'SystemCondensed', fontWeight: '800' },
+    displayBold: { fontFamily: 'SystemCondensed', fontWeight: '800' },
+    displaySemiBold: { fontFamily: 'SystemCondensed', fontWeight: '700' },
     /** What another person left (the wall, ADR-282), and only that: iOS's own hand (Bradley Hand), so a line never reads as the app speaking. */
     hand: { fontFamily: 'BradleyHandITCTT-Bold' },
   },
@@ -244,7 +255,7 @@ export const tokens = {
     touch: 44,
     /** A tick box beside a line (K-1440: "Form wasn't clean"). */
     check: 24,
-    /** The screen's one primary button: a 52 pt pill (ADR-094 §3). */
+    /** The screen's one primary button: 52 pt tall (ADR-288 §3). */
     primaryButton: 52,
     /** A field for a few sentences (Send feedback, ADR-230 #5): about five lines of body text before it grows. */
     note: 132,
@@ -303,7 +314,7 @@ export const tokens = {
   icon: {
     small: 20,
     regular: 24,
-    weight: 'medium',
+    weight: 'bold',
   },
   /** What floats over the content (the "+", K-1050): a soft drop under it. */
   float: { offsetY: 4, blur: 12, opacity: 0.24 },

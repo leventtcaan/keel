@@ -157,7 +157,7 @@ export default function RootLayout() {
   }
   if (!ready) return null;
 
-  // The outer theme (Light, the default) serves what shows before the services open: the start-up error screen.
+  // The outer theme (the phone's own, the default) serves what shows before the services open: the start-up error screen.
   return (
     <ThemeProvider>
       <ServicesProvider>

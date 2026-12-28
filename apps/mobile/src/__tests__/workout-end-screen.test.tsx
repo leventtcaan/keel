@@ -396,13 +396,14 @@ describe('one primary (ADR-070 Ek 2 #1)', () => {
   const primaries = () => screen.getAllByRole('button').filter((b) => StyleSheet.flatten(b.props.style)?.backgroundColor === palettes.light.cta);
 
   // K1 (K-1243; ADR-094 Ek 2 › Uygulama #9, the founder chose "the calm flow"): Share is words under Done, not a filled secondary.
-  test('Done is the only primary, in the petrol of the theme in force; Share your workout is words, no fill', async () => {
+  test('Done is the only primary, in the orange of the theme in force; Share your workout is words, no fill', async () => {
     await show();
     await screen.findByText(t('workoutEnd.title'));
     expect(primaries().map((b) => b.props.accessibilityLabel)).toEqual([t('workoutEnd.done')]);
     expect(fill(t('workoutEnd.share'))).toBeUndefined();
     expect(fill(t('workoutEnd.done'))).toBe(palettes.light.cta);
-    expect(palettes.light.cta).toBe(palettes.light.accent);
+    // K1 (K-1585, ADR-288 §1): was "the fill is the accent". The action's fill and the action as words are two oranges now.
+    expect(palettes.light.cta).toBe('#E9510F');
   });
 
   // K1 (K-1243): was "Done comes last, under Share". Done and Share stand at the foot of the screen, out of the scroll, Done first.
