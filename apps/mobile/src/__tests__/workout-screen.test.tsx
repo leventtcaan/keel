@@ -353,7 +353,7 @@ const aimSaid = () => String(reached(within(screen.getByTestId('rir-row')).getBy
 /** After a set the rest has the screen (K-1207): Ready gives the set card back. Waits for either, taps Ready if it is the one there. */
 const toSet = async (name: string) => {
   const found = await waitFor(() => {
-    const ready = screen.queryByRole('button', { name: /^Ready for set/ });
+    const ready = screen.queryByRole('button', { name: /ready for set/ });
     const log = screen.queryByLabelText(name);
     if (ready === null && log === null) throw new Error(`neither Ready nor ${name}`);
     return { ready, log };
@@ -364,10 +364,10 @@ const toSet = async (name: string) => {
 /** The set card back after a rest (K-1207): Ready when the rest is up, nothing to do when it is not. */
 const backToCard = async () => {
   await waitFor(() => {
-    if (screen.queryByRole('button', { name: /^Ready for set/ }) === null && screen.queryByTestId('active-set') === null && screen.queryByTestId('done-summary') === null)
+    if (screen.queryByRole('button', { name: /ready for set/ }) === null && screen.queryByTestId('active-set') === null && screen.queryByTestId('done-summary') === null)
       throw new Error('no Ready, no card');
   });
-  const ready = screen.queryByRole('button', { name: /^Ready for set/ });
+  const ready = screen.queryByRole('button', { name: /ready for set/ });
   if (ready !== null) await fireEvent.press(ready);
 };
 /** The sets done, opened (K-1207: they are one line until a tap). */
@@ -445,8 +445,9 @@ test('one tap logs the set as suggested, with no reps left nobody picked, under 
   ]);
   // K1 (K-1207): the rest has the screen; the set card is back with Ready, as Log set 2.
   expect(within(await screen.findByTestId('rest')).getByText('2:00')).toBeTruthy(); // counts down from the band's low end
-  expect(screen.queryByLabelText('Log set 2')).toBeNull();
-  await fireEvent.press(screen.getByRole('button', { name: /^Ready for set 2/ }));
+  // K1 (K-1585, ADR-288 §3): was "the rest has the screen": the next set can be logged while it runs.
+  expect(screen.getByLabelText('Log set 2')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: /ready for set 2/ }));
   expect(await screen.findByLabelText('Log set 2')).toBeTruthy();
   // The set's number is the button's and the card's spoken name; no "Set 2 of 3" line is written on the page.
   expect(setSaid()).toContain('Set 2 of 3');
@@ -1083,13 +1084,14 @@ describe('a move added to the session, outside the plan (K-416)', () => {
     expect(screen.getAllByText('Bench press').length).toBeGreaterThan(0);
   });
 
-  test('"One more set" gives the added move one more row, and after it the move is done again', async () => {
+  // K1 (K-1585): was the button "One more set" under a move done; "Add set" is the table's last line, on every move.
+  test('"Add set" gives the added move one more row, and after it the move is done again', async () => {
     await show();
     await addByName('lat', latName);
     await logTyped('50', '10', t('workout.log', { number: 1 }));
     await fireEvent.press(await toSet(t('workout.log', { number: 2 })));
     await fireEvent.press(await toSet(t('workout.log', { number: 3 })));
-    await fireEvent.press(await screen.findByRole('button', { name: t('workout.add.oneMore') }));
+    await fireEvent.press(await screen.findByRole('button', { name: t('workout.addSet') }));
     await fireEvent.press(await toSet(t('workout.log', { number: 4 })));
     expect(screen.queryByLabelText(t('workout.log', { number: 5 }))).toBeNull();
     expect(await screen.findByRole('button', { name: /^Next: / })).toBeOnTheScreen();
@@ -1580,7 +1582,7 @@ describe('the rest taken is kept on the next set (K-1214)', () => {
       await fireEvent.press(await screen.findByLabelText('Log set 1'));
       await screen.findByTestId('rest');
       jest.setSystemTime(Date.now() + 135_000);
-      await fireEvent.press(screen.getByRole('button', { name: /^Ready for set 2/ }));
+      await fireEvent.press(screen.getByRole('button', { name: /ready for set 2/ }));
       // The set itself takes a minute; it is not rest.
       jest.setSystemTime(Date.now() + 60_000);
       await fireEvent.press(await screen.findByLabelText('Log set 2'));
@@ -1600,9 +1602,9 @@ describe('the rest taken is kept on the next set (K-1214)', () => {
       await fireEvent.press(await screen.findByLabelText('Log set 1'));
       await screen.findByTestId('rest');
       jest.setSystemTime(Date.now() + 135_000);
-      await fireEvent.press(screen.getByRole('button', { name: /^Ready for set 2/ }));
+      await fireEvent.press(screen.getByRole('button', { name: /ready for set 2/ }));
       await fireEvent.press(await screen.findByLabelText('Log set 2'));
-      await fireEvent.press(await screen.findByRole('button', { name: /^Ready for set 3/ }));
+      await fireEvent.press(await screen.findByRole('button', { name: /ready for set 3/ }));
       const rows = within(await screen.findByTestId('set-rows'));
       expect(rows.getByText(t('workout.rest.taken', { time: '2:15' }))).toBeOnTheScreen();
       expect(rows.getAllByText(new RegExp(t('workout.rest.taken', { time: '' }).trim()))).toHaveLength(1);
@@ -1649,7 +1651,9 @@ describe('the rest between two moves (K-1370)', () => {
     const between = await doBench();
     expect(between.getByText(t('workout.rest.between', { name: rowName }))).toBeOnTheScreen();
     expect(between.getByText('2:00')).toBeOnTheScreen();
-    expect(between.getByText(t('workout.rest.suggested', { band: '2-3 min' }))).toBeOnTheScreen();
+    await fireEvent.press(between.getByTestId('rest-clock')); // K1 (K-1585): the band is on the clock's sheet
+    expect(screen.getByText(t('workout.rest.suggested', { band: '2-3 min' }))).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: t('modal.dismiss') }));
     expect(mockServices.restAlert.start).toHaveBeenLastCalledWith(expect.any(Number), workoutParams.restSecondsMin);
     expect(screen.getByTestId('form-check')).toBeOnTheScreen(); // the form line of the move done is on the rest's page
     expect(within(screen.getByTestId('dock')).getByRole('button', { name: t('workout.next', { name: rowName }) })).toBeOnTheScreen();
@@ -1685,9 +1689,9 @@ describe('the rest between two moves (K-1370)', () => {
   });
 
   // Review of K-1370: the line and the dial are two timers of one rest; the alert moved by +15 must not part from the clock.
-  test('+15 on the line stays when the next move is picked by its dot and the dial takes over', async () => {
+  test('+15 between two moves stays when the next move is picked by its dot', async () => {
     const between = await doBench();
-    await fireEvent(screen.getByTestId('rest-between'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+    await fireEvent(between.getByTestId('rest-clock'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
     expect(between.getByText('2:15')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${rowName}, `) }));
     expect(within(screen.getByTestId('rest')).getByText('2:15')).toBeOnTheScreen();
@@ -1722,20 +1726,23 @@ describe('the rest between two moves (K-1370)', () => {
     expect(mockServices.restAlert.stop.mock.calls.length).toBeGreaterThan(stops);
   });
 
-  // K-1440 (ADR-240, the founder in the gym: the rest was a second's glance, then the form question had the screen).
-  test("it has the page: the dial, the next move with its first set, and the form as one line; no set card of the move done", async () => {
+  // K1 (K-1585, ADR-288 §3): was "it has the page: the dial, the next move with its first set, no set card of the move done" (K-1440). The
+  // rest is a bar at the foot now, large and with its own line, over Next; the move done keeps its sets and its form line on the page.
+  test('it is the bar over Next: the clock and its 15 seconds; the move done keeps its sets and its form line', async () => {
     await doBench();
-    expect(screen.queryByTestId('set-rows')).toBeNull();
-    expect(within(screen.getByTestId('dock')).queryByTestId('rest-between')).toBeNull(); // not a bar over Next
-    expect(within(screen.getByTestId('session-scroll')).getByTestId('rest-between')).toBeOnTheScreen();
-    expect(screen.getByTestId('rest-before-set')).toHaveTextContent(/^Set 1/);
+    const dock = within(screen.getByTestId('dock'));
+    expect(dock.getByTestId('rest-between')).toBeOnTheScreen();
+    expect(within(dock.getByTestId('rest-steps')).getAllByRole('button')).toHaveLength(2); // Next is the way past it: no Skip beside it
+    expect(screen.getByTestId('set-rows')).toBeOnTheScreen();
     expect(screen.getByTestId('form-check')).toBeOnTheScreen();
+    expect(within(screen.getByTestId('up-next')).getByText(rowName)).toBeOnTheScreen();
   });
 
-  test("the next move and its first set come before someone's line (K-1556)", async () => {
+  test("the next move comes before someone's line (K-1556)", async () => {
     withWallLine();
     await doBench();
-    expect(order('rest-between', 'up-next', 'rest-before-set', 'wall-card', 'rest-done-move')).toEqual(['rest-between', 'up-next', 'rest-before-set', 'wall-card', 'rest-done-move']);
+    // K1 (K-1585): the move done and what comes next are the page's, someone's line after them; the bar is at the foot.
+    expect(order('set-rows', 'form-check', 'up-next', 'wall-card', 'rest-between')).toEqual(['set-rows', 'form-check', 'up-next', 'wall-card', 'rest-between']);
   });
 
   test("the move done's dot shows its sets, with the rest over Next", async () => {
@@ -1743,7 +1750,7 @@ describe('the rest between two moves (K-1370)', () => {
     await fireEvent.press(screen.getByRole('button', { name: /^Bench press, / }));
     expect(screen.getByTestId('set-rows')).toBeOnTheScreen();
     expect(within(screen.getByTestId('dock')).getByTestId('rest-between')).toBeOnTheScreen();
-    expect(within(screen.getByTestId('dock')).queryByTestId('rest-steps')).toBeNull(); // one line over Next, not the dial
+    expect(within(screen.getByTestId('dock')).getByTestId('rest-steps')).toBeOnTheScreen(); // K1 (K-1585): the same bar on every page
   });
 
   // Codex review of K-1440: from the next move's dot back to the move done, its sets on the first tap.
@@ -1770,9 +1777,12 @@ describe('the rest sound from the rest (K-1444)', () => {
     await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await screen.findByTestId('rest');
   };
+  // K1 (K-1585): the speaker stood beside -15 / +15; the bar has room for the clock and three buttons, so its switch is a tap away.
+  const openSheet = async () => fireEvent.press(screen.getByTestId('rest-clock'));
 
-  test('a speaker beside -15 / +15 says whether the sound is on; a tap turns it on and sets this rest again', async () => {
+  test('the clock\'s sheet says whether the sound is on; a tap turns it on and sets this rest again', async () => {
     await toRest();
+    await openSheet();
     const speaker = screen.getByRole('switch', { name: t('workout.rest.soundToggle') });
     expect(speaker).not.toBeChecked();
     const starts = mockServices.restAlert.start.mock.calls.length;
@@ -1785,6 +1795,7 @@ describe('the rest sound from the rest (K-1444)', () => {
   test('on, a tap turns it off', async () => {
     mockRestSound = true;
     await toRest();
+    await openSheet();
     const speaker = screen.getByRole('switch', { name: t('workout.rest.soundToggle') });
     expect(speaker).toBeChecked();
     await fireEvent.press(speaker);
@@ -1806,9 +1817,10 @@ describe('the rest sound from the rest (K-1444)', () => {
   test('on where iOS keeps the tones from playing: said under the speaker, with the way to iOS Settings', async () => {
     mockServices.restSound.turnOn.mockImplementationOnce(async () => ({ granted: false, canAskAgain: false }));
     await toRest();
+    await openSheet();
     await fireEvent.press(screen.getByRole('switch', { name: t('workout.rest.soundToggle') }));
     mockRestSound = true;
-    await fireEvent.press(screen.getByRole('button', { name: t('workout.rest.moreLabel', { seconds: workoutParams.restAdjustSeconds }) })); // a render with it on
+    await fireEvent.press(within(screen.getByTestId('rest-adjust')).getByRole('button', { name: t('workout.rest.moreLabel', { seconds: workoutParams.restAdjustSeconds }) })); // a render with it on
     expect(await screen.findByTestId('rest-sound-blocked')).toBeOnTheScreen();
   });
 
@@ -1864,7 +1876,8 @@ describe("the rest band and the user's own rest (K-1214)", () => {
     const rest = await logFirstSet();
     expect(rest.getByText('2:00')).toBeTruthy();
     // K1 (K-1238, ADR-094 Ek 2): the band says what it is, "Suggested 2-3 min".
-    expect(rest.getByTestId('rest-band')).toHaveTextContent(t('workout.rest.suggested', { band: '2-3 min' }));
+    await fireEvent.press(rest.getByTestId('rest-clock')); // K1 (K-1585): on the clock's sheet
+    expect(screen.getByTestId('rest-band')).toHaveTextContent(t('workout.rest.suggested', { band: '2-3 min' }));
     expect(mockServices.restAlert.start).toHaveBeenLastCalledWith(expect.any(Number), 120);
   });
 
@@ -1873,7 +1886,9 @@ describe("the rest band and the user's own rest (K-1214)", () => {
     mockData = { ...mockData, exercises: { state: 'ready', value: EXERCISES.map((m) => ({ ...m, kind: 'COMPOUND' as const })) } };
     const rest = await logFirstSet();
     expect(rest.getByText('1:30')).toBeTruthy();
-    expect(rest.queryByTestId('rest-band')).toBeNull();
+    await fireEvent.press(rest.getByTestId('rest-clock'));
+    expect(screen.getByTestId('rest-adjust')).toBeOnTheScreen();
+    expect(screen.queryByTestId('rest-band')).toBeNull();
     expect(mockServices.restAlert.start).toHaveBeenLastCalledWith(expect.any(Number), 90);
   });
 
@@ -2127,17 +2142,17 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
     expect(mockStatusBars.mounted).toBe(0);
   });
 
-  // K1 (K-1207): was K-1048's "the rest takes room only while it shows: no slot". The rest is no slot at all now: it is the screen, in the
-  // page, with Ready in the dock; the slot is the pause's bar only.
-  test('the rest is the page, not a slot: no slot with it, the card is back with Ready', async () => {
+  // K1 (K-1207): was K-1048's "the rest takes room only while it shows: no slot"; then the rest was the page itself.
+  // K1 (K-1585, ADR-288 §3): it is a bar at the foot, there only while it runs, and the page under it stays.
+  test('the rest takes room at the foot only while it runs; the page stays', async () => {
     await show();
     await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(screen.queryByTestId('rest-slot')).toBeNull();
     await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
     await screen.findByTestId('rest');
-    expect(screen.queryByTestId('rest-slot')).toBeNull();
-    expect(within(screen.getByTestId('session-scroll')).getByTestId('rest')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: /^Ready for set/ }));
+    expect(within(screen.getByTestId('dock')).getByTestId('rest')).toBeOnTheScreen();
+    expect(within(screen.getByTestId('session-scroll')).getByTestId('set-rows')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: /ready for set/ }));
     expect(screen.queryByTestId('rest')).toBeNull();
     expect(screen.queryByTestId('rest-slot')).toBeNull();
   });
@@ -2150,15 +2165,15 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
     expect(within(screen.getByTestId('more-sheet')).getByRole('button', { name: t('superset.link') })).toBeOnTheScreen();
   });
 
-  test('in a superset up next is the partner, not the next move of the day', async () => {
+  test('in a superset the round goes back to the partner, not to the next move of the day', async () => {
     const RAISE = { id: 'lateral_raise', nameKey: 'exercises.lateral_raise.name', load: 'EXTERNAL', unilateral: false } as Schemas['Exercise'];
     const three = { ...DAY, exercises: [...DAY.exercises, { exerciseId: 'lateral_raise', baseSets: 2, sets: 2, reps: { min: 10, max: 15 }, targetRir: 1 }] };
     mockData = { ...mockData, program: { state: 'ready', value: { ...PROGRAM, days: [three] } }, exercises: { state: 'ready', value: [...EXERCISES, RAISE] } };
     await show();
     await more(t('superset.link'));
     await fireEvent.press(screen.getByRole('button', { name: t('superset.pick', { name: t('exercises.lateral_raise.name') }) }));
-    // K1 (K-1207): Up next is for the rest, not the set, and only where the move changes. In the round it is the partner's turn: after the
-    // bench and the raise, the rest says the bench (the next set's move), not the day's next move (the row).
+    // In the round it is the partner's turn: after the bench and the raise, the bench, not the day's next move (the row).
+    // K1 (K-1585): said by the page itself under the rest, the bench's own; it was a line on the rest's page.
     expect(screen.queryByTestId('up-next')).toBeNull();
     await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await waitFor(() => expect(sets()).toHaveLength(1));
@@ -2166,7 +2181,8 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
     await fireEvent.changeText(screen.getByLabelText('Reps'), '12');
     await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await screen.findByTestId('rest');
-    expect(within(screen.getByTestId('up-next')).getByText('Bench press')).toBeOnTheScreen();
+    expect(within(screen.getByTestId('move-head')).getByText('Bench press')).toBeOnTheScreen();
+    expect(screen.getByLabelText(t('workout.log', { number: 2 }))).toBeOnTheScreen();
   });
 
   test('each dot stays a full-height touch target, and the dots share one line, never wrapped (ADR-087 #3)', async () => {
@@ -2223,16 +2239,15 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
 
   // Evre 7 C2 (the walk: "the timer bar pushes the set card down ~55 pt, taps land on the wrong target"): the rest is the dock's first
   // line, so it comes and goes at the foot and the set card above it never moves; it counts DOWN, with 15 seconds a tap either way.
-  // K1 (K-1207): was "the rest is in the dock above Log set ... 15 seconds longer or shorter a tap". The clock is the screen, Ready the dock's one
-  // button, and the 15 seconds are a press and hold (below, "the rest is its own state").
-  test('the rest counts down from the band in the page, with Ready in the dock', async () => {
+  // K1 (K-1585, ADR-288 §3): was "in the page, with Ready in the dock" (K-1207). The whole rest is the dock's: its clock, 15 seconds, Skip.
+  test('the rest counts down from the band in the dock, with Skip beside its clock', async () => {
     await show();
     await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await screen.findByTestId('rest');
-    expect(within(screen.getByTestId('dock')).queryByTestId('rest')).toBeNull();
-    expect(within(screen.getByTestId('session-scroll')).getByTestId('rest')).toBeOnTheScreen();
+    expect(within(screen.getByTestId('dock')).getByTestId('rest')).toBeOnTheScreen();
+    expect(within(screen.getByTestId('session-scroll')).queryByTestId('rest')).toBeNull();
     expect(within(screen.getByTestId('rest')).getByText('2:00')).toBeTruthy();
-    expect(within(screen.getByTestId('dock')).getByRole('button', { name: /^Ready for set/ })).toBeOnTheScreen();
+    expect(within(screen.getByTestId('dock')).getByRole('button', { name: /ready for set/ })).toBeOnTheScreen();
     expect(JSON.stringify(screen.toJSON())).not.toContain('2:00-3:00');
   });
 
@@ -2251,16 +2266,15 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
     }
   });
 
-  test('the rest is in the scrolled page and Ready sits in the fixed dock, where Log set was', async () => {
+  test('the rest is in the fixed dock, no overlay on the page; the next set stays in the scrolled page', async () => {
     await show();
     await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await screen.findByTestId('rest');
     const page = screen.getByTestId('session-scroll');
-    expect(within(page).getByTestId('rest')).toBeOnTheScreen();
+    expect(within(page).queryByTestId('rest')).toBeNull(); // K1 (K-1585, ADR-288 §3)
     expect(screen.getByTestId('rest')).not.toHaveStyle({ position: 'absolute' });
-    expect(within(screen.getByTestId('dock')).getByRole('button', { name: /^Ready for set 2/ })).toBeOnTheScreen();
-    expect(within(page).queryByLabelText(t('workout.log', { number: 2 }))).toBeNull();
-    expect(within(screen.getByTestId('dock')).queryByLabelText(t('workout.log', { number: 2 }))).toBeNull(); // the card is back only with Ready
+    expect(within(screen.getByTestId('dock')).getByRole('button', { name: /ready for set 2/ })).toBeOnTheScreen();
+    expect(within(page).getByLabelText(t('workout.log', { number: 2 }))).toBeOnTheScreen();
   });
 
   test('the rest can be ended with Ready: its timer and its alert go', async () => {
@@ -2268,7 +2282,7 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
     await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await screen.findByTestId('rest');
     mockServices.restAlert.stop.mockClear();
-    await fireEvent.press(screen.getByRole('button', { name: /^Ready for set/ }));
+    await fireEvent.press(screen.getByRole('button', { name: /ready for set/ }));
     expect(screen.queryByTestId('rest')).toBeNull();
     expect(mockServices.restAlert.stop).toHaveBeenCalled();
   });
@@ -4765,12 +4779,11 @@ describe('the analysis line after the sets (K-973, ADR-075 #4)', () => {
     expect(await screen.findByText("+1 rep vs last time.")).toBeOnTheScreen();
   });
 
-  // K1 (K-1238, ADR-094 Ek 2): was "it sits in the sets done, closed until they are opened". The rest says it, on the card of the set
-  // just done; the set card holds the set, and the line is under the set rows only once the move is done (no rest after its last set).
-  test('it is said on the rest, with the set just done, and not in the dock; the set card holds the set', async () => {
+  // K1 (K-1585): was on the rest's page, on the card of the set just done. It stands under the move's sets for as long as the rest runs.
+  test('it is said during the rest, under the sets it is about, and not in the dock; gone with the rest', async () => {
     await show();
     await logWith(1);
-    const line = within(screen.getByTestId('rest-done')).getByTestId('insight'); // on the rest, where there is room for it
+    const line = within(screen.getByTestId('session-scroll')).getByTestId('insight');
     expect(line.props.accessibilityLabel).toBe("+1 rep vs last time.");
     expect(within(screen.getByTestId('dock')).queryByTestId('insight')).toBeNull();
     await backToCard();
@@ -6305,7 +6318,7 @@ describe('the set screen shows one thing (K-1207)', () => {
 
 // K-1207, PR B: the rest is its own state.
 describe('the rest is its own state (K-1207)', () => {
-  const READY = /^Ready for set/;
+  const READY = /ready for set/;
   const withBest = () => {
     const bench = { ...DAY.exercises[0], nextReps: 7, lastBestSet: { loadKg: 62.5, reps: 6, rir: 1 } };
     mockData = { ...mockData, program: { state: 'ready', value: { ...PROGRAM, days: [{ ...DAY, exercises: [bench, DAY.exercises[1]] }] } } };
@@ -6315,68 +6328,79 @@ describe('the rest is its own state (K-1207)', () => {
     await screen.findByTestId('rest');
   };
 
-  // K1 (K-1238, ADR-094 Ek 2): the moves strip stays over the rest (it was gone with the card), the set just done is on its own card, and
-  // the next set is on the sand card, "Up next · Set 2 · 62.5 kg × 7".
-  test('after a set the card is gone: the strip, the clock, the set just done, the next set and one Ready are what is on the screen', async () => {
+  // K1 (K-1585, ADR-288 §3): was "after a set the card is gone: the strip, the clock, the set just done, the next set and one Ready". The
+  // rest takes nothing away: the sets stay, the one done among them with its tick, the next with its numbers and its own tick.
+  test('after a set the page stays: the set done, the next one ready to log, and the rest as a bar at the foot with Skip', async () => {
     withBest();
     await show();
     await logFirst();
-    for (const gone of ['active-set', 'rir-row', 'set-rows', 'goal', 'up-next', 'rest-slot']) expect(screen.queryByTestId(gone)).toBeNull();
     expect(screen.getByTestId('move-dots')).toBeOnTheScreen();
-    expect(within(screen.getByTestId('rest-done')).getByText(t('workout.rest.justDone', { number: '1', set: '62.5 kg × 7' }))).toBeOnTheScreen();
-    expect(screen.getByTestId('rest-arc')).toBeOnTheScreen();
-    expect(screen.queryByLabelText('Weight (kg)')).toBeNull();
-    expect(screen.queryByLabelText(t('workout.log', { number: 2 }))).toBeNull();
-    expect(within(screen.getByTestId('rest')).getByText('2:00')).toBeOnTheScreen();
-    // The next set, one line: the suggestion for row 2, said with its number.
-    const next = screen.getByTestId('rest-next');
-    expect(next).toHaveTextContent(t('workout.rest.upNext', { number: '2', set: '62.5 kg × 7' }));
-    expect(next.props.accessibilityLabel).toBe(t('workout.rest.nextLabel', { number: 2, set: '62.5 kg × 7' }));
-    // One primary, in the dock where Log set was: Ready.
-    const ready = within(screen.getByTestId('dock')).getByRole('button', { name: READY });
+    expect(screen.getByLabelText(t('workout.doneSetNoLeft', { number: '1', set: '62.5 kg × 7' }))).toBeOnTheScreen();
+    expect(screen.getByLabelText('Weight (kg)').props.value).toBe('62.5');
+    expect(screen.getByLabelText('Reps').props.value).toBe('7');
+    expect(screen.getByLabelText(t('workout.log', { number: 2 }))).toBeEnabled();
+    expect(screen.queryByTestId('up-next')).toBeNull();
+    const bar = within(within(screen.getByTestId('dock')).getByTestId('rest'));
+    expect(bar.getByText('2:00')).toBeOnTheScreen();
+    expect(bar.getByTestId('rest-left', { includeHiddenElements: true })).toHaveStyle({ width: '100%' });
+    const ready = bar.getByRole('button', { name: READY });
     expect(ready).toHaveTextContent(t('workout.rest.end'));
     expect(ready.props.accessibilityLabel).toBe(t('workout.rest.readyLabel', { number: 2 }));
-    expect(within(screen.getByTestId('dock')).getAllByRole('button')).toHaveLength(1);
   });
 
-  test('what is on the screen during the rest is within the budget, and is what the card names', async () => {
+  test('the next set logged while it runs keeps the rest as taken so far, and starts its own', async () => {
+    jest.useFakeTimers({ advanceTimers: true });
+    try {
+      await show();
+      await logFirst();
+      jest.setSystemTime(Date.now() + 75_000);
+      await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 2 })));
+      await screen.findByLabelText(t('workout.log', { number: 3 }));
+      const second = sets()[1];
+      expect(second.kind === 'set' ? second.body.restSeconds : null).toBeCloseTo(75, 0);
+      expect(within(screen.getByTestId('rest')).getByText('2:00')).toBeOnTheScreen();
+      expect(mockServices.restAlert.start).toHaveBeenCalledTimes(2);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  test('a number can be typed while it runs: the pad takes the bar\'s place, and the rest goes on under it', async () => {
+    await show();
+    await logFirst();
+    await openBox('reps');
+    expect(screen.getByTestId('keypad')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.pad.close') }));
+    expect(screen.getByTestId('rest')).toBeOnTheScreen();
+    expect(mockServices.restAlert.stop).not.toHaveBeenCalled();
+  });
+
+  test('what is on the screen during the rest is the set\'s page and one bar, within the budget', async () => {
     withBest();
     await show();
     await logFirst();
     const { count, labels } = countElements(screen.toJSON(), true);
-    // K1 (K-1238, ADR-094 Ek 2): the strip over the rest, the set just done on its card with what it said, and the next set named.
-    expect(labels).toEqual([
-      '[session-header]',
-      '[move-dots]',
-      '2:00',
-      'Suggested 2-3 min', // the band, quiet under the clock (K-1214)
-      '[button Rest 15 seconds shorter]',
-      '[button Rest 15 seconds longer]',
-      'Up next · Set 2 · 62.5 kg × 7', // K1 (K-1556): what to load next comes first, the set done after it
-      'Set 1 · 62.5 kg × 7',
-      '+1 rep vs last time.',
-      '[button Ready for set 2]',
-    ]);
+    // K1 (K-1585): the page and the bar (one unit, as the session's own bar), where the dial, the set done and the next set were.
+    expect(labels).toEqual(['[session-header]', '[move-dots]', 'Bench press', '[button More]', '6-10 reps', '2:00 rest', '[set-rows]', '+1 rep vs last time.', '[rest]']);
     expect(count).toBeLessThanOrEqual(workoutParams.restScreenMaxElements);
     expect(countElements(screen.toJSON(), false).count).toBeLessThanOrEqual(workoutParams.restScreenMaxRawElements);
-    // The 15 s buttons are one centred row under the clock, not beside or over its digits, each a full touch target.
-    const steps = screen.getByTestId('rest-steps');
-    expect(StyleSheet.flatten(steps.props.style)).toMatchObject({ flexDirection: 'row', justifyContent: 'center' });
-    expect(within(steps).getAllByRole('button')).toHaveLength(2);
-    for (const b of within(steps).getAllByRole('button')) expect(b).toHaveStyle({ minHeight: tokens.size.touch });
+    // Every control of the bar is a full touch target.
+    const steps = within(screen.getByTestId('rest-steps')).getAllByRole('button');
+    expect(steps).toHaveLength(3);
+    for (const b of steps) expect(Number(StyleSheet.flatten(b.props.style).minHeight)).toBeGreaterThanOrEqual(tokens.size.touch);
     expect(within(screen.getByTestId('rest-clock')).queryByRole('button')).toBeNull();
   });
 
   // K-1556: the wall's card stood between the clock and the next set, and pushed the weight to load under the dock.
-  test("the next set comes before someone's line, the set done after it", async () => {
+  test("the sets come before someone's line", async () => {
     withWallLine();
     withBest();
     await show();
     await logFirst();
-    expect(order('rest-clock', 'rest-next', 'wall-card', 'rest-done')).toEqual(['rest-clock', 'rest-next', 'wall-card', 'rest-done']);
+    expect(order('set-rows', 'insight', 'wall-card', 'rest')).toEqual(['set-rows', 'insight', 'wall-card', 'rest']);
   });
 
-  test('Ready brings the set card back, and takes the timer and its alert away', async () => {
+  test('Skip takes the timer and its alert away', async () => {
     await show();
     await logFirst();
     mockServices.restAlert.stop.mockClear();
@@ -6388,7 +6412,7 @@ describe('the rest is its own state (K-1207)', () => {
     expect(screen.getByLabelText('Weight (kg)')).toBeOnTheScreen();
   });
 
-  test('over, the clock stops at 0:00 and says so in the accent; the card waits for Ready', async () => {
+  test('over, the clock stops at 0:00 and says so in the accent, and waits for Skip or the next set', async () => {
     jest.useFakeTimers({ advanceTimers: true });
     try {
       await show();
@@ -6397,9 +6421,9 @@ describe('the rest is its own state (K-1207)', () => {
       const rest = within(screen.getByTestId('rest'));
       expect(rest.getByText('0:00')).toHaveStyle({ color: palettes.light.accent });
       expect(rest.getByText(t('workout.rest.over'))).toBeOnTheScreen();
-      expect(screen.queryByTestId('active-set')).toBeNull();
+      expect(screen.getByTestId('active-set')).toBeOnTheScreen(); // K1 (K-1585): the page is there all along
       await fireEvent.press(screen.getByRole('button', { name: READY }));
-      expect(screen.getByTestId('active-set')).toBeOnTheScreen();
+      expect(screen.queryByTestId('rest')).toBeNull();
     } finally {
       jest.useRealTimers();
     }
@@ -6463,7 +6487,7 @@ describe('the rest is its own state (K-1207)', () => {
     expect(await screen.findByTestId('end-sheet')).toBeOnTheScreen();
   });
 
-  test('in a superset the rest says the next move (Up next), with its Taken?, where the move changes', async () => {
+  test('in a superset the page is the next move\'s while it rests, with Taken? in its menu', async () => {
     const rowName = t('exercises.one_arm_dumbbell_row.name');
     const rowSide = (side: 'LEFT' | 'RIGHT') => t('workout.logSide', { number: 1, side: t(`workout.sideName.${side}`) });
     await show();
@@ -6477,8 +6501,10 @@ describe('the rest is its own state (K-1207)', () => {
       await fireEvent.press(log);
     }
     await screen.findByTestId('rest');
-    expect(within(screen.getByTestId('up-next')).getByText('Bench press')).toBeOnTheScreen();
-    expect(screen.getByTestId('up-next-taken')).toBeOnTheScreen();
+    // K1 (K-1585): was a line "Up next" on the rest's page, with its own Taken?.
+    expect(within(screen.getByTestId('move-head')).getByText('Bench press')).toBeOnTheScreen();
+    await openMore();
+    expect(within(screen.getByTestId('more-sheet')).getByRole('button', { name: t('taken.openLabel', { move: 'Bench press' }) })).toBeOnTheScreen();
   });
 
   test('a move done keeps its Up next with Taken? (the next move, before walking there), where Next is the dock', async () => {
@@ -6531,7 +6557,7 @@ describe('the session on the lock screen and the Dynamic Island (K-1390)', () =>
     const live = lastLive();
     expect(live.phase).toBe('rest');
     expect(live.endsAt - live.since).toBe(workoutParams.restSecondsMin * 1000);
-    expect(screen.getByTestId('rest-next')).toHaveTextContent(live.detail);
+    expect(live.detail).toBe(t('workout.rest.upNext', { number: '2', set: '62.5 kg × 6' })); // K1 (K-1585): read off the rest's page before
     expect(live.count).toBe(t('workout.live.count', { number: 2, count: 3 }));
   });
 
@@ -6555,7 +6581,7 @@ describe('the session on the lock screen and the Dynamic Island (K-1390)', () =>
     await screen.findByRole('button', { name: /^Next: / });
     const row = t('exercises.one_arm_dumbbell_row.name');
     // K1 (K-1441): the detail was "Rest before One-arm row"; it is now that move's first set, as the rest's page says it.
-    expect(lastLive()).toMatchObject({ phase: 'rest', move: row, detail: screen.getByTestId('rest-before-set').props.children, canRest: true });
+    expect(lastLive()).toMatchObject({ phase: 'rest', move: row, detail: expect.stringMatching(/^Set 1/), canRest: true }); // K1 (K-1585): read off the rest's page before
     expect(lastLive().endsAt - lastLive().since).toBe(workoutParams.restSecondsMin * 1000);
   });
 

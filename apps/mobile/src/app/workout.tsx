@@ -152,9 +152,6 @@ function Session() {
   // The user's 15 s changes to this rest (K-1207), kept with the rest and not with the timer drawn: the line over Next and the dial
   // are two timers of one rest, so moving from one to the other keeps the change the alert was moved by (review of K-1370).
   const [restShift, setRestShift] = useState(0);
-  // The rest between two moves has the page (K-1440); the done move's dot tapped during it shows that move's card (its sets, to edit
-  // one) until the rest ends: kept as the rest it was opened in, so a new rest has the page again.
-  const [peekRest, setPeekRest] = useState<number | null>(null);
   // The rest's voice in the background (K-411): set when a rest starts, moved by the next, gone when the session is left.
   useEffect(() => {
     if (rest !== null) void restAlert.start(rest, restBand.low);
@@ -1386,7 +1383,6 @@ function Session() {
       })}
       selected={selected}
       onPick={(id) => {
-        if (rest !== null && restBefore !== null && id === restMove) setPeekRest(rest);
         setPicked(id);
         setEditing(null);
         // What was said on the cardio step stays with it.
@@ -1725,33 +1721,19 @@ function Session() {
       />
     );
 
-  // The rest is its own state (K-1207): the set card is gone while it counts, and comes back with Ready or when the rest is over and Ready
-  // is tapped. Not while paused (the pause ends the rest), nor over the cardio step or a discarded workout.
+  // A rest between two sets counts (ADR-288 §3): the page stays as it is, its bar at the foot. Not while paused (the pause ends the rest), nor
+  // over the cardio step or a discarded workout.
   const resting = rest !== null && pause.pausedAt === null && discarded === null && !cardioShown && move !== undefined && row !== null && plan !== null && plan.current !== null;
   const nextNumber = Math.floor((plan?.current ?? 0) / sides) + 1;
-  // The next set to make (ADR-094 Ek 2): on the sand card, "Up next · Set 2 · 28 kg × 6"; its set and side are the spoken label.
+  // The next set to make, for the lock screen: "Up next · Set 2 · 28 kg × 6".
   const nextLine = (() => {
     if (!resting || row === null || move === undefined) return null;
     const { loadKg, reps } = row.suggested;
     const set = loadKg !== null && reps !== null ? setText({ loadKg, reps }, move, units) : reps !== null ? t('workout.goal.reps', { reps }) : null;
     const number = setNumberText(nextNumber, row.side);
-    // No set to name (nothing to go on yet): the set's number alone, with no dangling comma.
-    const said =
-      set === null
-        ? t('workout.setNumber', { number })
-        : row.side === 'BOTH'
-          ? t('workout.rest.nextLabel', { number: nextNumber, set })
-          : t('workout.rest.nextSideLabel', { number: nextNumber, side: t(`workout.sideName.${row.side}`), set });
-    return { shown: set === null ? t('workout.setNumber', { number }) : t('workout.rest.upNext', { number, set }), said };
+    // No set to name (nothing to go on yet): the set's number alone.
+    return set === null ? t('workout.setNumber', { number }) : t('workout.rest.upNext', { number, set });
   })();
-  const nextSet =
-    nextLine === null ? null : (
-      <View style={[styles.restCard, { backgroundColor: color.tintDay }]}>
-        <Text testID="rest-next" accessibilityLabel={nextLine.said} style={[styles.nextSet, { color: color.text }]}>
-          {nextLine.shown}
-        </Text>
-      </View>
-    );
   // The session on the lock screen and in the Dynamic Island (K-1390): what this page says now, in a few words. None once
   // discarded, over the cardio step, or for a session open too long to show a time.
   const thenId = upNextId !== undefined && upNextId !== moveId ? upNextId : undefined;
@@ -1817,7 +1799,7 @@ function Session() {
             phase: resting ? 'rest' : pause.pausedAt !== null ? 'paused' : 'set',
             move: name(moveId),
             // A move with every set done says what comes after it, in its place.
-            detail: resting && nextLine !== null ? nextLine.shown : pause.pausedAt !== null ? t('workout.paused') : heading === '' ? thenText : liveSetDetail,
+            detail: resting && nextLine !== null ? nextLine : pause.pausedAt !== null ? t('workout.paused') : heading === '' ? thenText : liveSetDetail,
             count: plan === null || plan.current === null ? '' : t('workout.live.count', { number: Math.floor(plan.current / sides) + 1, count: plan.rows.length / sides }),
             then: heading === '' && !resting ? '' : thenText,
             since: resting && rest !== null ? rest : 0,
@@ -1836,77 +1818,11 @@ function Session() {
     else if (action === 'skip' && resting) readyRest();
     else if (action === 'skip' && betweenMoves && nextId !== undefined) goNext(nextId);
   };
-  // The set just done, and what it said against last time (the weight found, or the analysis), on one quiet card (ADR-094 Ek 2).
-  const justDone = (() => {
-    if (!resting) return null;
-    const id = restMove ?? moveId;
-    const rested = id === moveId ? plan : (plans[entries.findIndex((e) => e.exerciseId === id)] ?? null);
-    const doneMove = id === null || id === undefined ? undefined : moves.get(id);
-    const index = rested === null ? -1 : rested.rows.findLastIndex((r) => r.done !== null);
-    const last = index < 0 || rested === null ? null : rested.rows[index];
-    const note = calibration?.kind === 'found' ? t('workout.calibrate.found', { load: formatLoad(calibration.kg, units) }) : analysis;
-    if (last?.done == null || doneMove === undefined) return note === null ? null : <InsightLine text={note} />;
-    const doneSides = doneMove.unilateral ? 2 : 1;
-    const count = Math.floor(index / doneSides) + 1;
-    const number = setNumberText(count, last.side);
-    // Built outside the JSX (the raw-text guard reads what is inside it).
-    const insight =
-      note === null ? null : (
-        <Text testID="insight" accessibilityLabel={note} style={[styles.small, { color: color.muted }]}>
-          {note}
-        </Text>
-      );
-    return (
-      <View testID="rest-done" style={[styles.restCard, { backgroundColor: color.surface }]}>
-        <Text style={[styles.doneSet, { color: color.text }]}>{t('workout.rest.justDone', { number, set: setText(last.done, doneMove, units) })}</Text>
-        {insight}
-      </View>
-    );
-  })();
-  // Up next only where the move changes (a superset's round done: the next set is its partner's), named with its Taken?; the move after
-  // this one is the done move's (Next in the dock) and not for the rest between its sets.
-  const restUpNext =
-    moveId === undefined || restMove === null || moveId === restMove ? null : (
-      <UpNext name={name(moveId)} equipment={move?.equipment} onTaken={() => setTaking({ move: moveId, back: null })} />
-    );
-  // One line another member left, under what to load next and for as long as this rest (K-1551, ADR-282). Not beside the one-time
-  // offer of the rest's sound: one thing is asked at a time.
-  const wallLine = rest === null || soundOffer ? null : <RestLine since={rest} />;
-  const restPage =
-    !resting || rest === null ? null : (
-      <>
-        {/* The moves strip stays over the rest (ADR-094 Ek 2): where the session is, done in ink, this one in coral. */}
-        {entries.length > 0 && dots}
-        <RestTimer since={rest} band={restBand} shift={restShift} warn={restWarn} onAdjust={shiftRest} sound={restSoundControl} />
-        {/* What to load next comes before anything else under the clock, someone's line too (K-1556). */}
-        {nextSet}
-        {/* A weight offered for the next set ("That weight is light", Use or Keep) is decided here, while resting. */}
-        {offerNote}
-        {restUpNext}
-        {wallLine}
-        {/* What the set said (the weight found, or the analysis against last time) is said with the set, where there is room for it. */}
-        {justDone}
-      </>
-    );
-
-  // The rest between two moves as the page (K-1440, ADR-240; the founder in the gym: a bar over Next was a second's glance, then the
-  // form question had the screen): the dial, the move it is before with that move's first set to make, its Taken?, and the move
-  // done's form as one quiet line. Next in the dock ends it, as before.
-  const betweenFull = betweenMoves && peekRest !== rest;
-  // Codex review of K-1440: the page may have been scrolled down to the last set; the dial is the page's top, so it comes into view.
-  useEffect(() => {
-    if (!betweenFull || frame.current.scrolled === 0) return;
-    frame.current.scrolled = 0;
-    scroller.current?.scrollTo({ y: 0, animated: false });
-  }, [betweenFull]);
-  const beforeSet =
-    beforeLine === null ? null : (
-      <View style={[styles.restCard, { backgroundColor: color.tintDay }]}>
-        <Text testID="rest-before-set" style={[styles.nextSet, { color: color.text }]}>
-          {beforeLine}
-        </Text>
-      </View>
-    );
+  // While it rests, the last set's word (against last time) stands under the table it is about.
+  const restInsight = resting && restMove === moveId ? analysisLine : null;
+  // One line another member left, under the sets for as long as this rest (K-1551, ADR-282). Not beside the one-time offer of the
+  // rest's sound: one thing is asked at a time.
+  const wallLine = rest === null || soundOffer || !(resting || betweenMoves) ? null : <RestLine since={rest} />;
 
   /**
    * The number pad (K-1585), in the dock's place while a box is open. Minus and plus are the steppers' (the gym's own loads; the kg one
@@ -1914,7 +1830,7 @@ function Session() {
    * the reps to the set saved; on a row still to come it closes the pad.
    */
   const pad = (() => {
-    if (openBox === null || move === undefined || plan === null || resting || cardioShown || discarded !== null) return null;
+    if (openBox === null || move === undefined || plan === null || cardioShown || discarded !== null) return null;
     const { row: at, field } = openBox;
     const open = entryOf(at);
     const isLoad = field === 'load';
@@ -1993,8 +1909,6 @@ function Session() {
   const dockButton =
     finishing ? null : cardioShown ? (
       cardioDock
-    ) : resting ? (
-      <Button label={t('workout.rest.end')} accessibilityLabel={t('workout.rest.readyLabel', { number: nextNumber })} onPress={readyRest} />
     ) : move !== undefined && row !== null ? (
       // The set is saved by its own tick, in its row (K-1585).
       null
@@ -2055,21 +1969,25 @@ function Session() {
       </View>
     </View>
   );
-  // The rest between two moves (K-1370): over the dock's Next, while the move just done keeps its card. Not while paused (the
-  // pause ends the rest), nor over the cardio step; picked on another move with sets left, the rest has the screen as ever.
-  const betweenBar =
-    betweenFull || rest === null || restBefore === null || !betweenShown || resting || pause.pausedAt !== null || discarded !== null || cardioShown || row !== null ? null : (
+  // The rest (ADR-288 §3): a bar at the foot, the page over it as it was. Between the sets of a move Skip ends it; between two moves
+  // (K-1370) it names the next one and stands over the dock's Next, while the move just done keeps its card. Not while paused (the pause
+  // ends the rest), nor over the cardio step.
+  const restBar =
+    rest === null || !(resting || betweenMoves) ? null : (
       <RestTimer
+        // Another rest is another clock: from its own start, its last seconds felt anew.
+        key={rest}
         since={rest}
         band={restBand}
         shift={restShift}
         warn={restWarn}
-        between={t('workout.rest.between', { name: name(restBefore) })}
-        compact
+        between={betweenMoves && restBefore !== null ? t('workout.rest.between', { name: name(restBefore) }) : undefined}
+        skip={betweenMoves ? undefined : { label: t('workout.rest.readyLabel', { number: nextNumber }), onPress: readyRest }}
         onAdjust={shiftRest}
+        sound={restSoundControl}
       />
     );
-  const restShown = pause.pausedAt !== null && discarded === null ? pausedBar : betweenBar;
+  const restShown = pause.pausedAt !== null && discarded === null ? pausedBar : restBar;
   // Built outside the JSX (the raw-text guard reads what is inside it).
   const restSlot =
     restShown === null ? null : (
@@ -2186,17 +2104,6 @@ function Session() {
         {cardioProblem}
       </>
     );
-  // A move added outside the plan has its sets and is done after them; one more is asked for here (Evre 7, issue 684).
-  const addedDone = planned === undefined && plan !== null && plan.current === null && moveId !== undefined && !left.includes(moveId);
-  const oneMore =
-    !addedDone || moveId === undefined ? null : (
-      <Button
-        label={t('workout.add.oneMore')}
-        variant="secondary"
-        size="sm"
-        onPress={addSet}
-      />
-    );
   const moreSheet =
     moveId === undefined ? null : (
       <MoreSheet
@@ -2216,31 +2123,15 @@ function Session() {
     else setMoreOpen(false);
   };
   const sheet = sheetBody === null ? null : <BottomSheet onClose={closeSheet}>{sheetBody}</BottomSheet>;
-  const betweenPage =
-    !betweenFull || rest === null || restBefore === null || move === undefined ? null : (
-      <>
-        {entries.length > 0 && dots}
-        <RestTimer since={rest} band={restBand} shift={restShift} warn={restWarn} between={t('workout.rest.between', { name: name(restBefore) })} onAdjust={shiftRest} sound={restSoundControl} />
-        {upNext}
-        {beforeSet}
-        {wallLine}
-        {/* The move done, under its own name: what its sets said (the weight found, or the analysis), then its form, one tap. */}
-        <Text testID="rest-done-move" style={[styles.small, styles.doneName, { color: color.muted }]}>
-          {name(move.id)}
-        </Text>
-        {weightFound}
-        {analysisLine}
-        <FormCheck name={name(move.id)} clean={!unclean.has(move.id)} onMark={(clean) => markForm(move.id, clean)} />
-        {oneMore}
-      </>
-    );
   const session = (
     <>
       {entries.length > 0 && dots}
       {head}
       {card}
       {/* Up next is for the move done, whose Next is in the dock, and for the rest where the move changes; not for the set (K-1207). */}
+      {restInsight}
       {row === null ? upNext : null}
+      {wallLine}
       {moveId !== undefined && move !== undefined && move.name !== undefined && move.muscles.length === 0 && musclesAsked !== null && !musclesAsked.includes(moveId) ? (
         <OwnMoveMusclesAsk name={move.name} onAnswer={(region) => askMuscles(moveId, region)} onDismiss={() => askMuscles(moveId, null)} />
       ) : null}
@@ -2281,7 +2172,7 @@ function Session() {
             }}>
             {data?.kept === true && <Text style={[styles.small, { color: color.muted }]}>{t('workout.kept')}</Text>}
             {loadFailed}
-            {discarded !== null ? discardedPanel : cardioShown ? cardioPage : resting ? restPage : betweenPage ?? session}
+            {discarded !== null ? discardedPanel : cardioShown ? cardioPage : session}
           </ScrollView>
           {undoBar}
         </View>
@@ -2331,8 +2222,6 @@ const styles = StyleSheet.create({
   name: { ...tokens.face.display, fontSize: tokens.type.heading },
   text: { fontSize: tokens.type.body },
   small: { fontSize: tokens.type.bodySmall },
-  nextSet: { ...tokens.face.display, fontSize: tokens.type.heading },
-  doneSet: { ...tokens.face.display, fontSize: tokens.type.number },
   doneName: { fontWeight: tokens.weight.semibold, marginTop: tokens.space.sm },
   restCard: { gap: tokens.space.xs, paddingHorizontal: tokens.space.lg, paddingVertical: tokens.space.md, borderRadius: tokens.radius.card },
 });

@@ -184,8 +184,9 @@ export const tokens = {
     tile: 56,
     /** The photo timer's countdown over the viewfinder (prototype `.cnt`), in the display face. */
     countdown: 140,
-    /** The workout rest's clock (K-1207): the one big thing on the screen while it counts, in the display face. */
+    /** The cardio step's running clock, the one big thing on its page, and the rest's in its bar at the foot (ADR-288 §3). */
     restClock: 96,
+    restBarClock: 52,
     button: 16,
     buttonSmall: 14,
     /** The stepper's value, in the display face (prototype `.stp .sv b`). */
@@ -267,9 +268,6 @@ export const tokens = {
     row: 52,
     /** The stepper's - and + (prototype `.stp .sb2`). */
     stepperButton: 48,
-    /** The rest's dial (ADR-094 Ek 2): the coral arc round the clock, and its stroke. */
-    restArc: 280,
-    restArcStroke: 12,
     /** A photo day in the comparison's strip of every day (K-1261): wide enough to tell the pose, five or so in a row. */
     photoThumb: 64,
     /** The set table (ADR-288 §3): a row's height, the gap between its cells, the set's own cell (with a side: wider) and the tick's. */
@@ -282,6 +280,8 @@ export const tokens = {
     setNumberFitChars: 4,
     /** The text size (iOS's multiplier) past which a set takes two lines: the numbers under the set. */
     setStackedFrom: 1.35,
+    /** The rest bar's clock, at least this wide: under it the buttons wrap. */
+    restClockMin: 88,
     /** A key of the workout's number pad. */
     padKey: 48,
     /** How many characters of the stepper's number fit at full size; more, and the number is set smaller (see `fitValue`). */
