@@ -9958,7 +9958,7 @@ tasks:
     module: mobile
     type: feature
     size: L
-    status: todo
+    status: doing
     depends_on: [K-1580, K-1584]
     why: "Uygulamanın ana işi"
     acceptance:
@@ -10068,7 +10068,7 @@ tasks:
     module: training
     type: feature
     size: M
-    status: todo
+    status: doing
     depends_on: []
     why: "Katalogda ön bacak, kalça, baldır, sırt ve omuz için aletsiz hareket yok; bugün kurulacak program bacaksız olurdu (ADR-289 #6)"
     acceptance:
