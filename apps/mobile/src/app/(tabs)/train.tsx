@@ -21,6 +21,7 @@ import { load, readCall } from '@/today/today';
 import { useReadOnFocus } from '@/today/useReadOnFocus';
 import { AnyDayRows } from '@/train/AnyDayRows';
 import { BuildProgramPrompt } from '@/train/BuildProgramPrompt';
+import { EmptyWorkout } from '@/train/EmptyWorkout';
 import { CallRow } from '@/train/CallRow';
 import { changeToday } from '@/train/changes';
 import { DoneSessions } from '@/train/DoneSessionList';
@@ -31,6 +32,7 @@ import { movesOf } from '@/train/trainData';
 import { WeekRow } from '@/train/WeekRow';
 import { FloorCard } from '@/wall/FloorCard';
 import { type WeekRow as WeekSessionRow, anyDayRows, finishedDay, movedOffToday, sessionDone, sessionState, splitName, todayKind, weekRows } from '@/train/week';
+import { activeWorkout } from '@/train/workout';
 
 type Schemas = components['schemas'];
 
@@ -153,6 +155,7 @@ export default function TrainScreen() {
       <Screen>
         {loading}
         {problem}
+        {data === null ? null : <EmptyWorkout underWay={activeWorkout(data.records) !== null} />}
         {none}
       </Screen>
     );
@@ -229,6 +232,7 @@ export default function TrainScreen() {
     );
   return (
     <Screen editable head={t('train.head', { split: splitName(program), days })}>
+      {active === null ? <EmptyWorkout underWay={false} /> : null}
       {applied}
       {decision !== null && <CallRow decision={decision} onChanged={reload} />}
       {kept}

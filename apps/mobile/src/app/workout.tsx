@@ -127,7 +127,9 @@ function Session() {
   useEffect(() => {
     void services.musclesAsked?.read().then(setMusclesAsked).catch(() => setMusclesAsked([]));
   }, [services.musclesAsked]);
-  const { day: opened } = useLocalSearchParams<{ day?: string }>();
+  // `empty`: a workout with no program day (ADR-286), its moves the ones added in it.
+  const { day: opened, empty } = useLocalSearchParams<{ day?: string; empty?: string }>();
+  const begun = opened !== undefined || empty !== undefined;
   const units = useUnits();
   const { color } = useTheme();
   const saved = useSaved();
@@ -347,7 +349,7 @@ function Session() {
   const refresh = useCallback(() => workoutRecords().then(setRecords).catch(named), [workoutRecords, named]);
   // The workout under way. Opened on a day to start it, one left open past the server's close is not under way: it is
   // closed there, and would hold the screen on a day gone (K-972); opened to continue, it is shown so it can be ended.
-  const underWay = useCallback((kept: LocalRecord[]) => activeWorkout(kept, opened === undefined ? undefined : openedAt), [opened, openedAt]);
+  const underWay = useCallback((kept: LocalRecord[]) => activeWorkout(kept, begun ? openedAt : undefined), [begun, openedAt]);
   useEffect(() => {
     void Promise.all([training.read(api), training.own(api), workoutRecords()])
       .then(async ([read, mine, kept]) => {
@@ -378,6 +380,9 @@ function Session() {
   // The workout under way decides the day; otherwise the day the session was opened on, not kept until a set is logged.
   const dayId = active === null ? (opened ?? null) : active.programDayId;
   const day = program?.days.find((d) => d.id === dayId) ?? null;
+  // Without a program day: opened so, or the one under way was started so. `ready`: there is a session to log in.
+  const free = active === null ? empty !== undefined && opened === undefined : active.programDayId === null;
+  const ready = day !== null || free;
   const done = active?.sets ?? [];
   // Warm-ups done before the workout is kept wait here, ids and all, and go with its first work set: a workout with
   // warm-ups alone is no session (K-220). Leaving before a work set leaves nothing behind.
@@ -426,7 +431,7 @@ function Session() {
   );
   // A move added for today after a move picked stands right after it (K-1382); the others at the end, in the order added.
   const entries: { exerciseId: string; planned?: components['schemas']['PlannedExercise']; base?: components['schemas']['PlannedExercise'] }[] =
-    day === null
+    !ready
       ? []
       : extraIds.reduce<{ exerciseId: string; planned?: components['schemas']['PlannedExercise']; base?: components['schemas']['PlannedExercise'] }[]>(
           (list, exerciseId) => placed(list, { exerciseId }, { after: addedAfter[exerciseId] ?? null }),
@@ -567,9 +572,9 @@ function Session() {
   const [wentLighter, setWentLighter] = useState<string | null>(null);
 
   /** Keeps the workout on the phone with its first set, started when the session was opened (its time runs on). */
-  const start = async (programDayId: string): Promise<string> => {
+  const start = async (programDayId: string | null): Promise<string> => {
     const clientId = newClientId();
-    await queue.record({ kind: 'workout', body: { clientId, startedAt: new Date(openedAt).toISOString(), programDayId } });
+    await queue.record({ kind: 'workout', body: { clientId, startedAt: new Date(openedAt).toISOString(), ...(programDayId === null ? {} : { programDayId }) } });
     track('WORKOUT_STARTED');
     // Today's training reminder is not for a day already trained (ADR-120 #2); a failure here never holds the session up.
     void reminders.sessionBegun().catch(named);
@@ -605,7 +610,7 @@ function Session() {
   };
 
   const log = async () => {
-    if (saving.current || day === null || move === undefined || row === null || plan === null) return;
+    if (saving.current || !ready || move === undefined || row === null || plan === null) return;
     const parsed = parseEntry(entry.load, entry.reps, move, units, entry.loadKg);
     if (parsed === null) {
       setProblem({ row: rowKey, text: t('workout.invalid') });
@@ -618,7 +623,7 @@ function Session() {
     try {
       // The workout this set belongs to: the one under way as last read, or — read again, as a set that failed after its
       // workout was kept, or another screen, may have started one since — none yet, and this set starts it.
-      const workoutClientId = active?.clientId ?? underWay(await workoutRecords())?.clientId ?? (await start(day.id));
+      const workoutClientId = active?.clientId ?? underWay(await workoutRecords())?.clientId ?? (await start(day?.id ?? null));
       // The warm-ups waiting go first, under their own ids: one already saved before a failure is not saved twice.
       for (const warmup of held) await queue.record({ kind: 'set', workoutClientId, body: warmup });
       setHeld([]);
@@ -684,7 +689,7 @@ function Session() {
   // A warm-up's problem is its move's: picking another move does not carry it.
   const warmupKey = `warmup-${move?.id ?? ''}`;
   const logWarmup = async () => {
-    if (saving.current || day === null || move === undefined) return;
+    if (saving.current || !ready || move === undefined) return;
     const warmup = warming[warmupsDone(warmedUp, move)];
     if (warmup === undefined) return;
     saving.current = true;
@@ -1060,7 +1065,8 @@ function Session() {
       setOwn(mine.some((m) => m.id === kept.id) ? mine : [...mine, ownMove(kept)]);
       // On to its card (K-1382): its numbers, its place and the scope, as a catalog move's.
       setCreating(null);
-      setCarding(kept.id);
+      if (free) addMove(kept.id);
+      else setCarding(kept.id);
       return 'saved';
     } catch (error) {
       named(error);
@@ -1078,7 +1084,7 @@ function Session() {
   const createButton =
     typedName === '' ? null : <Button label={t('workout.add.create', { name: typedName })} variant="secondary" size="sm" onPress={() => setCreating(typedName)} />;
   const addPanel =
-    day === null ? null : creating !== null ? (
+    !ready ? null : creating !== null ? (
       <OwnMoveQuestions
         name={creating}
         catalog={[...moves.values()].filter((m) => !inSession.has(m.id))}
@@ -1114,7 +1120,7 @@ function Session() {
             key={m.id}
             accessibilityRole="button"
             accessibilityLabel={t('workout.add.pick', { name: exerciseName(m.id, moves) })}
-            onPress={() => setCarding(m.id)}
+            onPress={() => (free ? addMove(m.id) : setCarding(m.id))}
             style={({ pressed }) => [styles.move, { backgroundColor: color.surface }, pressed && styles.dim]}>
             <MoveThumb equipment={m.equipment} />
             <Text style={[styles.text, styles.grow, { color: color.text }]}>{exerciseName(m.id, moves)}</Text>
@@ -1642,7 +1648,7 @@ function Session() {
           ...(!canSkipSet ? [] : [{ key: 'skipSet', label: t('workout.skipSet'), accessibilityLabel: t('workout.skipSetLabel') }]),
           ...(!canSkipMove ? [] : [{ key: 'skipMove', label: t('workout.skipMove'), accessibilityLabel: t('workout.skipMoveLabel', { name: name(moveId) }) }]),
           ...(!canLink ? [] : [partners.length > 0 ? { key: 'unlink', label: t('superset.unlink') } : { key: 'superset', label: t('superset.link') }]),
-          ...(day === null || adding !== null || creating !== null ? [] : [{ key: 'add', label: t('workout.add.open') }]),
+          ...(!ready || adding !== null || creating !== null ? [] : [{ key: 'add', label: t('workout.add.open') }]),
           ...(!canFinish ? [] : [{ key: 'finish', label: t('workout.finish') }]),
         ];
   const pickMore = (key: string) => {
@@ -1942,7 +1948,7 @@ function Session() {
       null
     ) : nextId !== undefined ? (
       <Button label={t('workout.next', { name: name(nextId) })} onPress={() => goNext(nextId)} />
-    ) : day === null && active === null ? null : cardioDue ? (
+    ) : active === null && (!ready || entries.length === 0) ? null : cardioDue ? (
       <Button label={t('workout.cardio.next')} onPress={openCardio} />
     ) : (
       <Button label={t(closing ? 'workout.saving' : 'workout.finish')} onPress={() => onFinish()} disabled={busy} busy={closing} />
@@ -2052,7 +2058,7 @@ function Session() {
     );
   // The program was made again (new days) or cannot be read: the workout under way can still be finished.
   const dayGone =
-    active !== null && day === null && data !== null ? (
+    active !== null && day === null && !free && data !== null ? (
       <Text style={[styles.text, { color: color.muted }]}>{t('workout.dayGone')}</Text>
     ) : null;
   const loadFailed = failed ? <Text style={[styles.text, { color: color.muted }]}>{t('workout.loadFailed')}</Text> : null;
@@ -2234,6 +2240,15 @@ function Session() {
             {index === selected ? underWay_ : otherBlock(e.exerciseId, e.planned, plans[index] ?? null)}
           </View>
         ));
+  // Nothing in it yet: what to do first, over the one button.
+  const emptyNote =
+    !ready || entries.length > 0 || adding !== null || creating !== null || data === null ? null : (
+      <Text style={[styles.text, { color: color.textSecondary }]}>{t('workout.empty.line')}</Text>
+    );
+  const addMoveButton =
+    !ready || adding !== null || creating !== null || data === null ? null : (
+      <Button label={t('workout.add.exercise')} variant={entries.length === 0 ? 'primary' : 'secondary'} onPress={() => setAdding('')} />
+    );
   const session = (
     <>
       {blocks}
@@ -2241,7 +2256,9 @@ function Session() {
       {moveId !== undefined && move !== undefined && move.name !== undefined && move.muscles.length === 0 && musclesAsked !== null && !musclesAsked.includes(moveId) ? (
         <OwnMoveMusclesAsk name={move.name} onAnswer={(region) => askMuscles(moveId, region)} onDismiss={() => askMuscles(moveId, null)} />
       ) : null}
+      {emptyNote}
       {addPanel}
+      {addMoveButton}
       {addCard}
       {everyFailed && <ProblemText style={[styles.small, { color: color.text }]}>{t('addMove.everyFailed')}</ProblemText>}
       {dayGone}
