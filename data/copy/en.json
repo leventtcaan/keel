@@ -2002,10 +2002,10 @@
     },
     "barcode": {
       "missTitle": "That product isn't in the database yet. Add it from its label once: the next scan finds it.",
-      "addIt": "Add it",
+      "addIt": "Add it yourself",
       "searchInstead": "Search instead",
       "scan": "Scan a barcode",
-      "scanShort": "Scan",
+      "scanShort": "Barcode",
       "title": "Scan a barcode",
       "denied": "Camera access is off. Allow it in Settings, or type the number.",
       "type": "Or type the number",

@@ -57,7 +57,8 @@ export function itemOf(food: Schemas['Food'], amount?: Pick<Schemas['Amount'], '
     return {
       foodId: food.id,
       name: food.name,
-      units: portions.map((portion) => portion.unit),
+      // Grams are always there (ADR-286): a food whose own list has none can still be weighed.
+      units: [...new Set([...portions.map((portion) => portion.unit), GRAMS])],
       quantity: String(start.quantity),
       unit: start.unit,
       weighed: false,
