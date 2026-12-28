@@ -42,7 +42,7 @@ export function TodayFood({ budget, targets }: { budget: Loaded<Schemas['DayBudg
     targetKcal > 0 ? <ProgressBar value={eatenKcal / targetKcal} label={t('food.totals.barLabel', { eaten: formatNumber(eatenKcal), target: formatNumber(targetKcal), unit })} /> : null;
 
   const split = targets.state === 'ready' ? targets.value : null;
-  const grams = t('food.budget.gramUnit');
+  const grams = t('food.totals.gramsShort');
   const macro = (key: 'protein' | 'carbs' | 'fat', value: number, goal: number | undefined) => {
     const known = goal !== undefined && goal > 0;
     const said = known ? t('food.totals.ofTarget', { eaten: value, target: goal, unit: grams }) : t('food.totals.of', { eaten: value, unit: grams });
