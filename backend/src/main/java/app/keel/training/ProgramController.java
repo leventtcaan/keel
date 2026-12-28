@@ -511,12 +511,13 @@ class ProgramController {
         TrainingMoves moves = customs.moves(account, catalog);
         // The 1.0.2 additions as swaps only for a phone that has their names (K-1447, ADR-180 Ek 1).
         boolean additions = CLIENT_MOVES.knowsAdditions();
+        boolean bodyweight = CLIENT_MOVES.knowsBodyweight();
         BiFunction<ProgramStore.PlannedExercise, List<String>, PlannedExercise> asShown = (planned, onTheDay) -> {
             Optional<NextTargets.Target> next = next(planned, held, back, moves);
             int thisWeeksSets = TrainingChanges.sets(planned.sets(), lighter);
             Optional<TrainingLog.WorkSet> best = SessionTable.best(lastSessions.getOrDefault(planned.exerciseId(), List.of()));
             SessionTable.Table table = SessionTable.table(moves, planned, next, best, held, thisWeeksSets, back.parameters(), back.gym());
-            List<String> swapOptions = SwapOptions.of(planned.exerciseId(), onTheDay, catalog, back.gym(), additions, program.equipment());
+            List<String> swapOptions = SwapOptions.of(planned.exerciseId(), onTheDay, catalog, back.gym(), additions, bodyweight, program.equipment());
             List<SwapOptionTable> swapTables = SwapOptionTables.of(swapOptions, planned, catalog, lastSessions, back.parameters(), back.gym());
             return new PlannedExercise(planned.id(), planned.exerciseId(), planned.sets(), thisWeeksSets,
                     new Reps(planned.repMin(), planned.repMax()), planned.targetRir(), next.map(NextTargets.Target::loadKg).orElse(null),

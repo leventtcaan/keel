@@ -51,7 +51,7 @@ class DraftSetsTool implements CoachTool {
 
     @Autowired
     DraftSetsTool(ExerciseCatalog catalog, TrainingReads training) {
-        this(DraftWords.fromClasspath(), () -> catalog.all().stream().map(ExerciseCatalog.Exercise::id).toList(),
+        this(DraftWords.fromClasspath(), () -> catalog.everyPhoneKnows().stream().map(ExerciseCatalog.Exercise::id).toList(),
                 id -> catalog.find(id).map(move -> new Move(move.load() != ExerciseCatalog.Load.EXTERNAL, move.load() == ExerciseCatalog.Load.BODYWEIGHT,
                         move.unilateral())),
                 account -> training.today(account).map(planned -> planned.stream().map(TrainingReads.PlannedMove::exerciseId).toList()).orElse(List.of()));
