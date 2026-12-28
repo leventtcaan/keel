@@ -56,7 +56,8 @@ class ProgramController {
     private static final ClientMoves CLIENT_MOVES = ClientMoves.fromClasspath();
 
 
-    record ProgramRequest(List<DayOfWeek> trainingDays) {
+    /** Contract ProgramRequest; {@code equipment} null: not said, a full gym. */
+    record ProgramRequest(List<DayOfWeek> trainingDays, ProgramEquipment equipment) {
     }
 
     record Reps(Integer min, Integer max) {
@@ -142,7 +143,7 @@ class ProgramController {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record Program(UUID id, ProgramStore.Source source, List<ProgramDay> days, DeloadWeek deload, LocalDate restUntil,
             LocalDate loadHeldSince, Boolean backAfterBreak, ProgramReviews.Review review, ProgramCardio cardio, LocalDate today,
-            LocalDate weekOf, List<WeekSession> week, boolean canAddDay, Integer cardioStepsCover) {
+            LocalDate weekOf, List<WeekSession> week, boolean canAddDay, Integer cardioStepsCover, ProgramEquipment equipment) {
     }
 
     /**
@@ -291,13 +292,13 @@ class ProgramController {
         require(days != null && !days.contains(null) && Set.copyOf(days).size() == days.size());
         Set<DayOfWeek> trainingDays = days.isEmpty() ? EnumSet.noneOf(DayOfWeek.class) : EnumSet.copyOf(days);
         require(templates.forDays(trainingDays.size()).isPresent());
-        List<ProgramStore.Day> program = ProgramGenerator.generate(trainingDays, templates, catalog, parametersFor(account)).stream()
+        List<ProgramStore.Day> program = ProgramGenerator.generate(trainingDays, templates.with(request.equipment()), catalog, parametersFor(account)).stream()
                 .map(day -> new ProgramStore.Day(null, day.nameKey(), null, day.weekday(), day.exercises().stream()
                         .map(planned -> new ProgramStore.PlannedExercise(planned.exerciseId(), planned.sets(), planned.reps().min(),
                                 planned.reps().max(), planned.targetRir()))
                         .toList()))
                 .toList();
-        return view(account, store.replace(account, ProgramStore.Source.GENERATED, program));
+        return view(account, store.replace(account, ProgramStore.Source.GENERATED, program, request.equipment()));
     }
 
     /**
@@ -369,7 +370,7 @@ class ProgramController {
         require(request.weekday() != null);
         Parameters p = parametersFor(account);
         Optional<GymStore.Gym> gym = gyms.current(account);
-        return view(account, reviews.addDay(account, (program, replan) -> ProgramDayAdds.added(program, request.weekday(), templates, catalog, p,
+        return view(account, reviews.addDay(account, (program, replan) -> ProgramDayAdds.added(program, request.weekday(), templates.with(program.equipment()), catalog, p,
                 startingWeightReps.reps(), gym, replan), today(account), zone(account)));
     }
 
@@ -515,7 +516,7 @@ class ProgramController {
             int thisWeeksSets = TrainingChanges.sets(planned.sets(), lighter);
             Optional<TrainingLog.WorkSet> best = SessionTable.best(lastSessions.getOrDefault(planned.exerciseId(), List.of()));
             SessionTable.Table table = SessionTable.table(moves, planned, next, best, held, thisWeeksSets, back.parameters(), back.gym());
-            List<String> swapOptions = SwapOptions.of(planned.exerciseId(), onTheDay, catalog, back.gym(), additions);
+            List<String> swapOptions = SwapOptions.of(planned.exerciseId(), onTheDay, catalog, back.gym(), additions, program.equipment());
             List<SwapOptionTable> swapTables = SwapOptionTables.of(swapOptions, planned, catalog, lastSessions, back.parameters(), back.gym());
             return new PlannedExercise(planned.id(), planned.exerciseId(), planned.sets(), thisWeeksSets,
                     new Reps(planned.repMin(), planned.repMax()), planned.targetRir(), next.map(NextTargets.Target::loadKg).orElse(null),
@@ -548,7 +549,7 @@ class ProgramController {
                 TrainingChanges.inForce(changes, TrainingChanges.Kind.HOLD_LOAD, today).map(TrainingChanges.Change::startsOn).orElse(null),
                 backAfterBreak ? Boolean.TRUE : null, reviews.review(account, program, back.parameters()),
                 cardioRead.week().orElse(null), today, TodayChanges.monday(today), week, ProgramDayAdds.canAdd(program, templates),
-                cardioRead.stepsCover().isPresent() ? cardioRead.stepsCover().getAsInt() : null);
+                cardioRead.stepsCover().isPresent() ? cardioRead.stepsCover().getAsInt() : null, program.equipment());
     }
 
     /**

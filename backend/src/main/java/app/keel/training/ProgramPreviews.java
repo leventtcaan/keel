@@ -40,10 +40,10 @@ public class ProgramPreviews {
         return days.stream().noneMatch(Objects::isNull) && Set.copyOf(days).size() == days.size() && templates.forDays(days.size()).isPresent();
     }
 
-    /** The program's session on the first of {@code days} from {@code today} on (today's, if it is one). */
-    public Workout firstWorkout(Set<DayOfWeek> days, Sex sex, LocalDate today) {
+    /** The program's session on the first of {@code days} from {@code today} on (today's, if it is one); {@code equipment} null is a full gym. */
+    public Workout firstWorkout(Set<DayOfWeek> days, ProgramEquipment equipment, Sex sex, LocalDate today) {
         LocalDate first = today.datesUntil(today.plusWeeks(1)).filter(day -> days.contains(day.getDayOfWeek())).findFirst().orElseThrow();
-        ProgramGenerator.PlannedDay planned = ProgramGenerator.generate(days, templates, catalog, parameters.forSex(sex)).stream()
+        ProgramGenerator.PlannedDay planned = ProgramGenerator.generate(days, templates.with(equipment), catalog, parameters.forSex(sex)).stream()
                 .filter(day -> day.weekday() == first.getDayOfWeek()).findFirst().orElseThrow();
         return new Workout(planned.nameKey(), first, planned.exercises().stream()
                 .map(move -> new Move(move.exerciseId(), move.sets(), move.reps(), move.targetRir())).toList());

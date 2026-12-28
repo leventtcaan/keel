@@ -54,7 +54,7 @@ class PlanPreviewFailureTests {
         when(consent.stands(any(), any())).thenReturn(false);
 
         assertThat(org.assertj.core.api.Assertions.catchThrowableOfType(ApiException.class,
-                () -> controller.preview(new PlanPreviewController.PreviewRequest("Mars/Olympus", List.of(DayOfWeek.MONDAY), health))).code())
+                () -> controller.preview(new PlanPreviewController.PreviewRequest("Mars/Olympus", List.of(DayOfWeek.MONDAY), null, health))).code())
                 .isEqualTo(ErrorCode.CONSENT_REQUIRED);
         org.mockito.Mockito.verifyNoInteractions(programs, bodies, measurements);
     }
@@ -63,7 +63,7 @@ class PlanPreviewFailureTests {
     void theNumbersStartAtTheEnginesMaintenanceNeverUnderTheRestingEnergy() {
         when(consent.stands(any(), any())).thenReturn(true);
 
-        StartingTarget start = controller.preview(new PlanPreviewController.PreviewRequest("UTC", null, health)).startingTarget();
+        StartingTarget start = controller.preview(new PlanPreviewController.PreviewRequest("UTC", null, null, health)).startingTarget();
 
         // 80 kg, 180 cm, 30 years: resting 1780 (H6 A1, as DecisionPipelineTests); the start is maintenance, so over it.
         assertThat(start.targetKcal()).isGreaterThan(1780).isBetween(start.maintenanceKcal().low(), start.maintenanceKcal().high());
@@ -73,7 +73,7 @@ class PlanPreviewFailureTests {
 
     @Test
     void theHealthAnswersAreInNoTextOfTheRequest() {
-        assertThat(new PlanPreviewController.PreviewRequest("UTC", null, health).toString()).doesNotContain("1996", "180", "80", "MALE");
+        assertThat(new PlanPreviewController.PreviewRequest("UTC", null, null, health).toString()).doesNotContain("1996", "180", "80", "MALE");
     }
 
     /** 23:30 UTC on New Year's Eve: already the new year in Istanbul, still the old one in New York. */
@@ -84,11 +84,11 @@ class PlanPreviewFailureTests {
         Clock midnight = Clock.fixed(Instant.parse("2026-12-31T23:30:00Z"), ZoneOffset.UTC);
         PlanPreviewController atMidnight = new PlanPreviewController(programs, consent, bodies, measurements, RepositoryParameters.set(), midnight);
 
-        atMidnight.preview(new PlanPreviewController.PreviewRequest("Europe/Istanbul", List.of(DayOfWeek.MONDAY), health));
-        atMidnight.preview(new PlanPreviewController.PreviewRequest("America/New_York", List.of(DayOfWeek.MONDAY), health));
+        atMidnight.preview(new PlanPreviewController.PreviewRequest("Europe/Istanbul", List.of(DayOfWeek.MONDAY), null, health));
+        atMidnight.preview(new PlanPreviewController.PreviewRequest("America/New_York", List.of(DayOfWeek.MONDAY), null, health));
 
-        verify(programs).firstWorkout(Set.of(DayOfWeek.MONDAY), Sex.MALE, LocalDate.of(2027, 1, 1));
-        verify(programs).firstWorkout(Set.of(DayOfWeek.MONDAY), Sex.MALE, LocalDate.of(2026, 12, 31));
+        verify(programs).firstWorkout(Set.of(DayOfWeek.MONDAY), null, Sex.MALE, LocalDate.of(2027, 1, 1));
+        verify(programs).firstWorkout(Set.of(DayOfWeek.MONDAY), null, Sex.MALE, LocalDate.of(2026, 12, 31));
         verify(bodies).accepts(180, 1996, ZoneId.of("Europe/Istanbul"));
         verify(bodies).accepts(180, 1996, ZoneId.of("America/New_York"));
     }

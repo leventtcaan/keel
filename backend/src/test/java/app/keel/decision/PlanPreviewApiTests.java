@@ -60,18 +60,23 @@ class PlanPreviewApiTests {
 
     @Test
     void theSameAnswersGiveTheSamePlanOnceThereIsAnAccount() throws Exception {
-        record Person(String sex, String activity, List<String> days) {
+        record Person(String sex, String activity, List<String> days, String equipment) {
         }
-        for (Person person : List.of(new Person("MALE", null, List.of("MONDAY", "WEDNESDAY", "FRIDAY")),
-                new Person("FEMALE", "ACTIVE", List.of("TUESDAY", "THURSDAY")),
-                new Person("MALE", "INACTIVE", List.of("MONDAY", "TUESDAY", "THURSDAY", "FRIDAY", "SATURDAY")))) {
+        for (Person person : List.of(new Person("MALE", null, List.of("MONDAY", "WEDNESDAY", "FRIDAY"), null),
+                new Person("FEMALE", "ACTIVE", List.of("TUESDAY", "THURSDAY"), null),
+                new Person("MALE", "INACTIVE", List.of("MONDAY", "TUESDAY", "THURSDAY", "FRIDAY", "SATURDAY"), null),
+                new Person("FEMALE", "ACTIVE", List.of("MONDAY", "TUESDAY", "THURSDAY", "FRIDAY"), "DUMBBELLS"))) {
             Map<String, Object> request = request(health -> {
                 health.put("sex", person.sex());
                 if (person.activity() != null) {
                     health.put("activityLevel", person.activity());
                 }
             });
-            request.put("trainingDays", person.days());
+            Map<String, Object> asked = new HashMap<>(Map.of("trainingDays", person.days()));
+            if (person.equipment() != null) {
+                asked.put("equipment", person.equipment());
+            }
+            request.putAll(asked);
 
             Map<String, Object> preview = map(post(request));
 
@@ -86,7 +91,7 @@ class PlanPreviewApiTests {
             assertThat(send(account, "PUT", "/v1/profile", profile)).hasStatusOk();
             assertThat(send(account, "POST", "/v1/weigh-ins", Map.of("clientId", UUID.randomUUID(), "measuredAt", Instant.now().toString(), "kg",
                     Double.valueOf(KG), "source", "MANUAL"))).hasStatus(201);
-            Map<String, Object> program = map(send(account, "POST", "/v1/program/generate", Map.of("trainingDays", person.days())));
+            Map<String, Object> program = map(send(account, "POST", "/v1/program/generate", asked));
 
             assertThat(preview.get("startingTarget")).as("%s", person).isEqualTo(map(send(account, "GET", "/v1/targets/starting", null)));
             Map<?, ?> first = (Map<?, ?>) preview.get("firstWorkout");
