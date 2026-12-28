@@ -94,7 +94,7 @@ function Ready() {
       <View style={styles.bottom}>
         {keep}
         {save}
-        <Button label={t('onboarding.first.ready.change')} variant="secondary" onPress={() => router.replace('/onboarding?change=1')} />
+        <Button label={t('onboarding.first.ready.change')} variant="secondary" onPress={() => router.dismissTo('/onboarding?change=1')} />
         <LegalLine />
       </View>
     </SafeAreaView>
