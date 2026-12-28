@@ -9866,3 +9866,17 @@ tasks:
       - "Bir dağıtım sırasında dışarıdan sorulan istekler 502 almaz (ölçüm)"
     tests: ["python3 tools/test_deploy.py"]
     refs: ["plan/kararlar/ADR-285-ortamlar.md"]
+  - id: K-1579
+    title: "1.0.4: mağaza adı ve metni aranan sözcüklerle"
+    milestone: M12
+    module: shared
+    type: chore
+    size: S
+    status: in_progress
+    depends_on: []
+    why: "Mağazada günde ~8 gösterim; ad ve alt başlık insanların aradığı sözcükleri taşımıyor"
+    acceptance:
+      - "Ad, alt başlık, anahtar kelime ve açıklama ADR-080 Ek 3'teki gibi; Apple sınırları testli"
+      - "1.0.4 App Store'da; yayından önce arama sırası tabanı ölçüldü"
+    tests: ["npm run check"]
+    refs: ["plan/kararlar/ADR-080-en-hizli-temiz-yayin.md"]
