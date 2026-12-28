@@ -9,7 +9,8 @@ dump serves every region; a product sold in two regions is in both files.
 Kept: sold in the region, with a name and kcal, protein, carbohydrate and fat per 100 g.
   TR  countries_tags en:turkey / en:turkiye, or a GS1 Turkey barcode (869...); the name in Turkish first.
   US  countries_tags en:united-states; the name in English first. (The barcode prefix says where a brand registered, not where it
-      is sold, so it is not used for the United States.)
+      is sold, so it is not used for the United States or the United Kingdom.)
+  GB  countries_tags en:united-kingdom; the name in English first.
 Only the fields the import reads are written. Counts go to stderr at the end.
 """
 import json
@@ -17,11 +18,14 @@ import os
 import sys
 
 NUTRIENTS = ("energy-kcal_100g", "proteins_100g", "carbohydrates_100g", "fat_100g")
+# The same four where Open Food Facts keeps them since its product schema 1003 (2026): nutrition.aggregated_set.nutrients.
+MOVED_NUTRIENTS = ("energy-kcal", "proteins", "carbohydrates", "fat")
 
 # region -> (country tags, GS1 barcode prefix or None, product name fields in order of preference)
 REGIONS = {
     "TR": ({"en:turkey", "en:turkiye"}, "869", ("product_name_tr", "product_name", "product_name_en")),
     "US": ({"en:united-states"}, None, ("product_name_en", "product_name")),
+    "GB": ({"en:united-kingdom"}, None, ("product_name_en", "product_name")),
 }
 
 
@@ -31,6 +35,25 @@ def number(value):
     except (TypeError, ValueError):
         return None
     return n if n >= 0 else None
+
+
+def per_100(product):
+    """kcal, protein, carbohydrate, fat per 100 g (or ml) as sold; None for one the label does not give.
+
+    The dump has two shapes side by side, by when a product was last saved: "nutriments", and since schema 1003 "nutrition", with
+    "nutriments" left empty (K-1581: read alone, the old one lost nearly every well-known product, more each week). An estimate
+    from the ingredients is not the number on the label and is not taken.
+    """
+    old = product.get("nutriments") or {}
+    values = [number(old.get(k)) for k in NUTRIENTS]
+    if any(v is not None for v in values):
+        return values
+    label = (product.get("nutrition") or {}).get("aggregated_set") or {}
+    if label.get("per") not in ("100g", "100ml") or label.get("preparation") != "as_sold":
+        return [None] * len(MOVED_NUTRIENTS)
+    given = label.get("nutrients") or {}
+    moved = [given.get(k) or {} for k in MOVED_NUTRIENTS]
+    return [None if m.get("source") == "estimate" else number(m.get("value")) for m in moved]
 
 
 def sold_in(region, code, tags):
@@ -68,8 +91,7 @@ def main(argv):
             if not code.isdigit() or not 8 <= len(code) <= 14:
                 continue
             tags = set(p.get("countries_tags") or [])
-            nut = p.get("nutriments") or {}
-            values = [number(nut.get(k)) for k in NUTRIENTS]
+            values = per_100(p)
             for region in regions:
                 if not sold_in(region, code, tags):
                     continue
