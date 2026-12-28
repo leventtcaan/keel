@@ -1,6 +1,8 @@
 package app.keel.training;
 
+import app.keel.engine.Parameters;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,9 +35,11 @@ final class ProgramTemplates {
     private static final Set<String> SLOT_FIELDS = Set.of("exercise", "sets");
 
     private final Map<Integer, List<Day>> byDayCount;
+    private final Map<ProgramEquipment, ProgramTemplates> kits;
 
-    private ProgramTemplates(Map<Integer, List<Day>> byDayCount) {
+    private ProgramTemplates(Map<Integer, List<Day>> byDayCount, Map<ProgramEquipment, ProgramTemplates> kits) {
         this.byDayCount = byDayCount;
+        this.kits = kits;
     }
 
     /** The templates from their files (file name → parsed YAML); IllegalArgumentException naming the first problem. */
@@ -50,7 +54,27 @@ final class ProgramTemplates {
                 throw new IllegalArgumentException("Program templates: " + file + " is not shaped as a template", wrongShape);
             }
         });
-        return new ProgramTemplates(Map.copyOf(byDayCount));
+        return new ProgramTemplates(Map.copyOf(byDayCount), Map.of());
+    }
+
+    /** These templates, and the same ones for each kit (K-1583, KitTemplates): made once, so a kit that cannot fill a day stops the application. */
+    ProgramTemplates withKits(ExerciseCatalog catalog, Parameters parameters) {
+        Map<ProgramEquipment, ProgramTemplates> made = new EnumMap<>(ProgramEquipment.class);
+        for (ProgramEquipment kit : ProgramEquipment.values()) {
+            if (kit != ProgramEquipment.FULL_GYM) {
+                Map<Integer, List<Day>> days = new HashMap<>();
+                byDayCount.forEach((count, template) -> days.put(count,
+                        template.stream().map(day -> KitTemplates.day(day, kit, catalog, parameters)).toList()));
+                made.put(kit, new ProgramTemplates(Map.copyOf(days), Map.of()));
+            }
+        }
+        return new ProgramTemplates(byDayCount, made);
+    }
+
+    /** The templates for what the person trains with; null (never said) is a full gym. */
+    ProgramTemplates with(ProgramEquipment equipment) {
+        return equipment == null || equipment == ProgramEquipment.FULL_GYM ? this
+                : Optional.ofNullable(kits.get(equipment)).orElseThrow(() -> new IllegalStateException("No program templates for " + equipment));
     }
 
     @SuppressWarnings("unchecked")

@@ -1,5 +1,5 @@
 ---
-guncelleme: 2026-12-28
+guncelleme: 2026-12-29
 ---
 # DURUM
 
@@ -11,9 +11,12 @@ guncelleme: 2026-12-28
 **1.0.3 mağazada** (26 Ara). #1255 (duvar web sayfası) bekletiliyor: Duvar kalkıyor (ADR-286 #4), bu PR ve AdMob taslağı #1253 kapanacak.
 **Yön:** rakip ürün, tutan video, mağaza ve kendi envanterimiz incelendi; çıktı depo dışında (`side-session-notes/local_db405007…/donus/`: URUN, BIZIM, VIDEO,
 REKLAM, MAGAZA, OLCUM). **Levent dört kararı onayladı (28 Ara): ADR-286**, kartlar K-1580…K-1592. **Görsel yön seçildi (29 Ara):
-Demir, telefonun temasını izler (ADR-288, K-1580 bitti).** Paralel: yemek ölçümü (K-1581), sunucu (K-1582, K-1583, K-1584). Aktif mobil iş set tablosu
-(K-1585, beş küçük PR, sırayla: #1283 renk, yazı ve köşe; #1284 set tablosu ve sayı klavyesi; #1285 dinlenme çubuğu;
-#1286 bütün hareketler tek sayfada; #1289 programsız antrenman. Hepsi K1 onayı bekler; simülatör gezisi yapılmadı).
+Demir, telefonun temasını izler (ADR-288, K-1580 bitti).** Yemek ölçümü eşiği geçti (arama 48/50, barkod 25/30; K-1581); canlıya yeni ürünler
+3 Ocak 03:00 UTC indirmesiyle gelir, **ondan önce yemek duyurulmaz**. Sunucuda hesaptan önce plan (ADR-287) ve dambıl programı (ADR-289) hazır.
+Süren: set tablosu (K-1585: #1283, #1284, sonra dinlenme çubuğu ve boş antrenman) · bench seçeneği ve aletsiz program (K-1583, K-1593).
+**Yeni sürümün ön şartı:** girişten önce sağlık verisi gönderildiğini söyleyen gizlilik metni (Levent 29 Ara onayladı), plan ucunu çağıran sürüm
+gönderilmeden önce yayınlanır; PR o güne kadar taslak kalır.
+**K1 ONAYLANDI (Levent, 29 Ara):** #1283, #1284 (yeni ekran) ve #1279 (`FoodRegionTests` 2, `test_deploy.py` 1; onaydan önce birleşmişti).
 **K1 (gevşetmeyen):** #1275 (yeni ad ve sürüm numarası; ad Levent onaylı).
 
 ## ▶ ORTAMLAR VE SUNUCU (25 Ara — ADR-285; Levent: "dev, qa, prod var mı?")
