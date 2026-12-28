@@ -45,3 +45,9 @@ var olmak için değil.
 ## Ek 2 (16 Eki, Levent): ad ve fiyat
 - Ürün adı **Next Call** (mağazada "Next Call: Lift & Diet Coach"); App Store'da aynı adlı uygulama yok (iTunes arama, 16 Eki); tam marka taraması yapılmadı [doğrulanmadı]. Paket kimliği `dev.leventtcaan.keel` kalır (görünmez).
 - Fiyat ADR-012: $12,99/ay, $59,99/yıl; deneme 2 hafta ücretsiz (ADR-071). Entitlement `premium` (sunucu yapılandırması).
+
+## Ek 3 (28 Ara, Levent onayıyla): mağaza adı aranan sözcükleri taşır
+- Ad: **Next Call: Gym Log & Macros** / *Workout & Calorie Tracker*; TR **Next Call: Antrenman Programı** / *Kalori Takibi, Makro ve Spor*. Ek 2'deki mağaza
+  adı değişti, ürün adı aynı. Anahtar kelimeler ve açıklama da yenilendi; açıklamada başka uygulama adı geçmez.
+- Neden: eski adın sözcükleri App Store'un arama önerilerinde ya çıkmıyor ya da çok geç çıkıyor; genel aramaların neredeyse hiçbirinde ilk ~190 sonuçta değiliz.
+- Yalnız metin değişir (1.0.4): etkisi yeni arayüzden ayrı ölçülür. Yayından 21 gün sonra hedef aramalarda ilk 100'e girilmezse ad yeniden ele alınır.

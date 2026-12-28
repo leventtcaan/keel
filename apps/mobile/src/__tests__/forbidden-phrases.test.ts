@@ -214,8 +214,8 @@ describe('store texts (K-804, K-1002, K-1003, ADR-061, ADR-080)', () => {
     expect(Object.keys(store.subscriptions).sort()).toEqual(['monthly', 'yearly']);
   });
 
-  test('the name is the product name with the two words that say what it is (ADR-080 Ek 2, 05 §6.6)', () => {
-    expect(store.name).toBe('Next Call: Lift & Diet Coach');
+  test('the name is the product name with words people search for (ADR-080 Ek 3)', () => {
+    expect(store.name).toBe('Next Call: Gym Log & Macros');
   });
 
   describe('keywords (05 §3.2: no space after a comma, no repeats, one word each)', () => {

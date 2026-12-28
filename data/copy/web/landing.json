@@ -19,7 +19,7 @@
   "en": {
     "lang": "en",
     "path": "",
-    "storeSections": {"features": ["TRAINING", "FOOD", "PROGRESS", "THE COACH"], "questions": "QUESTIONS", "subscription": "SUBSCRIPTION"},
+    "storeSections": {"features": ["WORKOUT LOG", "CALORIE AND MACRO TRACKER", "WEIGHT AND STRENGTH", "THE COACH"], "questions": "QUESTIONS", "subscription": "SUBSCRIPTION"},
     "meta": {
       "title": "Next Call: weekly lifting and diet coach for iPhone",
       "description": "An iPhone app for people who lift and track food. Once a week it reads your logs and makes one call: keep the plan, or change calories, steps or training."
@@ -51,7 +51,7 @@
         "02.jpg": "A set in the gym: the weight and reps to aim for."
       }
     },
-    "features": {"heading": "What it does", "names": {"TRAINING": "Training", "FOOD": "Food", "PROGRESS": "Progress", "THE COACH": "The coach"}},
+    "features": {"heading": "What it does", "names": {"WORKOUT LOG": "Workout log", "CALORIE AND MACRO TRACKER": "Calorie and macro tracker", "WEIGHT AND STRENGTH": "Weight and strength", "THE COACH": "The coach"}},
     "tool": {
       "heading": "Is it water or a stall?",
       "body": "Put in your recent weigh-ins and see what the app's rules make of them. Free, in your browser, nothing sent."
@@ -74,7 +74,7 @@
   "tr": {
     "lang": "tr",
     "path": "tr/",
-    "storeSections": {"features": ["ANTRENMAN", "BESLENME", "GELİŞİM", "KOÇ"], "questions": "SORULAR", "subscription": "ABONELİK"},
+    "storeSections": {"features": ["ANTRENMAN TAKİBİ", "KALORİ VE MAKRO TAKİBİ", "KİLO VE GÜÇ", "KOÇ"], "questions": "SORULAR", "subscription": "ABONELİK"},
     "meta": {
       "title": "Next Call: iPhone için haftalık spor ve diyet koçu",
       "description": "Ağırlık çalışan ve yediğini kaydedenler için iPhone uygulaması. Haftada bir tek karar verir: planı koru ya da kaloriyi, adımı veya antrenmanı değiştir."
@@ -106,7 +106,7 @@
         "02.jpg": "Salonda bir set: hedeflenecek ağırlık ve tekrar."
       }
     },
-    "features": {"heading": "Ne yapar", "names": {"ANTRENMAN": "Antrenman", "BESLENME": "Beslenme", "GELİŞİM": "Gelişim", "KOÇ": "Koç"}},
+    "features": {"heading": "Ne yapar", "names": {"ANTRENMAN TAKİBİ": "Antrenman takibi", "KALORİ VE MAKRO TAKİBİ": "Kalori ve makro takibi", "KİLO VE GÜÇ": "Kilo ve güç", "KOÇ": "Koç"}},
     "tool": {
       "heading": "Su mu, durgunluk mu?",
       "body": "Son tartılarını gir, uygulamanın kurallarının onlardan ne çıkardığını gör. Ücretsiz, tarayıcında, hiçbir şey gönderilmez."
