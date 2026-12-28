@@ -16,7 +16,7 @@ import java.util.Set;
 final class FoodRegion {
 
     /** The regions the database has foods for (nutrition.food.region). */
-    static final Set<String> KNOWN = Set.of("US", "TR");
+    static final Set<String> KNOWN = Set.of("US", "TR", "GB");
 
     // A language alone points to the region whose foods it is most likely about.
     private static final Map<String, String> LANGUAGE_REGION = Map.of("en", "US", "tr", "TR");
@@ -98,6 +98,9 @@ final class FoodRegion {
         String id = zone.getId();
         if (id.equals("Europe/Istanbul") || id.equals("Asia/Istanbul") || id.equals("Turkey")) {
             return Optional.of("TR");
+        }
+        if (id.equals("Europe/London") || id.equals("Europe/Belfast") || id.equals("GB")) {
+            return Optional.of("GB");
         }
         // The United States' own zones (IANA zone1970.tab, US): "America/" alone is a whole continent (Toronto, Mexico City, São Paulo;
         // review of #1072, now that the zone comes before a bare language).

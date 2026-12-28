@@ -9900,7 +9900,7 @@ tasks:
     module: nutrition
     type: feature
     size: M
-    status: doing
+    status: done
     depends_on: []
     why: "Yemek tarafı zayıfsa insan onu ayrı uygulamaya taşır"
     acceptance:

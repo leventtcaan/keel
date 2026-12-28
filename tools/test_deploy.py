@@ -354,7 +354,7 @@ class Retention(unittest.TestCase):
         self.assertIn("User=keel", service)
         self.assertIn("ExecStart=/opt/keel/deploy/fetch-off.sh", service)
         known = subprocess.run([sys.executable, "-I", str(DEPLOY / "off_filter.py"), "--known"], capture_output=True, text=True, check=True)
-        self.assertEqual(known.stdout.split(), ["TR", "US"])  # what fetch-off.sh may add from the disk; another region file is left as it is
+        self.assertEqual(known.stdout.split(), ["GB", "TR", "US"])  # what fetch-off.sh may add from the disk; another region file is left as it is
         sources = "\n".join(p.read_text() for p in (ROOT / "backend/src/main").rglob("*.java"))
         self.assertNotRegex(sources, r"openfoodfacts\.(org|net)/api|world\.openfoodfacts")
 
@@ -1330,6 +1330,40 @@ class TheOpenFoodFactsFile(unittest.TestCase):
                          self.product(nutriments={**full, "fat_100g": -1}),
                          self.product(code="86905040123x5"))
         self.assertEqual(kept, [])
+
+    @staticmethod
+    def moved(per="100g", preparation="as_sold", **changed):
+        """The nutrition as Open Food Facts writes it since its schema 1003: "nutriments" is empty."""
+        nutrients = {"energy-kcal": {"value": 362, "unit": "kcal", "source": "packaging"}, "proteins": {"value": 12, "unit": "g", "source": "packaging"},
+                     "carbohydrates": {"value": 69, "unit": "g", "source": "packaging"}, "fat": {"value": 2, "unit": "g", "source": "packaging"}}
+        nutrients.update(changed)
+        return {"nutriments": {}, "nutrition": {"aggregated_set": {"per": per, "preparation": preparation, "nutrients": nutrients}}}
+
+    def test_a_product_whose_nutrition_moved_to_the_new_field_is_kept(self):
+        # K-1581: 28 of 30 well-known barcodes were in the dump and none of them had "nutriments" any more.
+        kept = self.kept(self.product(**self.moved()), self.product("8690504012352", **self.moved(per="100ml")))
+        self.assertEqual([(p["kcal"], p["protein"], p["carbs"], p["fat"]) for p in kept], [(362.0, 12.0, 69.0, 2.0)] * 2)
+
+    def test_a_moved_value_that_is_not_the_label_s_per_100_is_not_taken(self):
+        self.assertEqual(self.kept(self.product(**self.moved(per="serving")),
+                                   self.product(**self.moved(preparation="prepared")),
+                                   self.product(**self.moved(fat={"value": 2, "unit": "g", "source": "estimate"})),
+                                   self.product(**self.moved(fat={"unit": "g", "source": "packaging"})),
+                                   self.product(nutriments={}, nutrition=None),
+                                   self.product(nutriments={}, nutrition={"input_sets": []})), [])
+
+    def test_a_british_product_by_its_country_and_not_by_its_barcode(self):
+        written, _ = self.run_filter(self.product("5010029000016", countries_tags=["en:united-kingdom"], product_name="Weetabix"),
+                                     self.product("5000168001159", countries_tags=["en:france"], product_name="Digestive"), regions=("GB",))
+        self.assertEqual([(p["code"], p["region"]) for p in written["GB"]], [("5010029000016", "GB")])
+
+    def test_the_measurement_s_short_dump_gives_the_filter_what_the_whole_one_does(self):
+        # tools/off_compact.py keeps only the fields the filter reads (K-1581): a field the filter starts to read must be kept there too.
+        lines = [self.product(), self.product("8690504012352", **self.moved()), self.product("8690504012369", nutriments={})]
+        short = subprocess.run([sys.executable, "-I", str(ROOT / "tools" / "off_compact.py")], input="\n".join(lines) + "\n", capture_output=True, text=True,
+                               check=True).stdout.splitlines()
+        self.assertEqual(self.kept(*short), self.kept(*lines))
+        self.assertEqual(len(self.kept(*short)), 2)
 
     def test_one_pass_writes_every_region_and_a_product_sold_in_two_is_in_both(self):
         written, errors = self.run_filter(
