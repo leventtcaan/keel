@@ -426,3 +426,10 @@
 - takıldım: açıklamada olmayan bir özellik (tarif) yazılmıştı, gönderimden önce çıktı; Mac'te disk 3 GB
 - sıradaki: Levent URUN.md'deki dört kararı verir, sonra görsel yön
 - AI: araştırmayı ayrı oturumlar yaptı; metni ve gönderimi ben denetledim
+
+## 2026-12-29 · Yemek kalite kapısı ölçüldü (K-1581)
+- yaptım: 50 arama, 24 yedek arama, 30 barkod sonuçtan önce sabitlendi; ölçüm GitHub koşucusunda (`food-quality.yml`); arama 46 → 48/50, barkod 8 → 25/30
+- karar: ADR-100 Ek 12: süzgeç Open Food Facts'in taşınan besin alanını da okur; İngiltere ürün bölgesi oldu
+- takıldım: Mac'te disk 127 MB'a indi, yerel iş bir süre durdu; canlı veri ancak Pazar indirmesiyle değişir
+- sıradaki: haftalık indirmeden sonra canlıdaki ürün sayısına bakmak
+- AI: agent yazdı ve ölçtü; etiketleri alt ajanlar topladı, birkaçı kaynağında kontrol edildi

@@ -272,3 +272,26 @@ Yeni tablo `nutrition.food_name` (K-1287, göç). Önce/sonra sonuçları bu ADR
   çiğ satırdan pişmişe (ör. "pirinç": `fdc:168877` → `fdc:168878` "Pirinç (pişmiş)"); "çiğ pirinç", "kuru makarna", "raw rice" çiğe. Kalan kaçaklar
   öncekiyle aynı (şalgam, crisps; börek Türkçe adlı değil). Önce/sonra yeni sette ölçüldü: önce, çiğ satır henüz "(çiğ)" adını taşımadığı için tablo
   hatayı saymıyordu; ilk kimlik dökümü gösteriyordu (11 vakanın hepsinde ilk sonuç çiğ satırdı).
+
+## Ek 12 · Arama ve barkod sabit listelerle ölçüldü; Open Food Facts'in taşınan besin alanı (agent, 29 Ara 2026; K-1581, ADR-286 #5)
+- **Yöntem:** 50 arama (ABD 20, İngiltere 10, Türkiye 20), 24 yedek arama ve 30 barkod (pazar başına 10) ilk sonuçtan **önce** commit'lendi
+  (`backend/src/test/resources/nutrition/quality/`). Aramada beklenen kalori USDA SR Legacy satırlarının aralığı, barkodda üretici ya da satıcı sayfasındaki etiket.
+  `gh workflow run food-quality.yml` açık veriyi sunucunun kendi içe aktarıcılarıyla bir koşucuda kurar ve uygulamanın uçlarını sorar; canlı sunucu ve
+  veritabanı okunmaz (`foodSearchEval` okur). Hazırlık ortamında markalı ürün olmadığı için orada ölçülmedi.
+
+| ölçü | önce | sonra | eşik |
+|---|---|---|---|
+| arama, doğru yiyecek ilk 3'te ve kalorisi makul | 46/50 | **48/50** | 45 |
+| yedek arama (düzeltme yapılmayan liste) | 21/24 | 22/24 | |
+| barkod, kalori etiketten en çok %10 sapar | 8/30 | **25/30** | 24 |
+| OFF ürünü: TR · US · GB | 2.702 · 266.968 · 0 | 14.364 · 457.031 · 151.837 | |
+
+- **Kök neden 1:** Open Food Facts besini `nutriments`'ten `nutrition.aggregated_set`'e taşıyor (ürün şeması 1003); iki biçim dökümde yan yana. Süzgeç eskisini
+  okuyordu, yeni biçimli ürün "kalorisi yok" sayılıp atılıyordu. 30 barkodun 29'u dökümdeydi, hiçbirinde eski alan yoktu. Ek 9'daki "Türkiye'de ürünlerin
+  %10,4'ünde besin dolu" sonucu bu yüzden veri eksikliği sayılmamalı. Süzgeç iki biçimi de okur; tahmin, porsiyon ve hazırlanmış değer alınmaz.
+- **Kök neden 2:** İngiltere ürünü içe aktarılmıyordu ve "en" + Europe/London ABD sayılıyordu. `GB` bölgesi: süzgeç, haftalık indirme, dil başlığı, saat dilimi (#3, #5).
+- **Kalan 5 barkod:** Chobani (+%70) ve Fairlife (+%140) USDA Branded'da yanlış, porsiyon değeri 100 g değeri gibi duruyor; kutu Coca-Cola'nın OFF'taki Türkiye etiketi
+  İspanyolca (`en:Turquía`), süzgeç onu tanımıyor; Dardanel (4x75 g) dökümde yok; İçim Labne'nin besini dökümde boş. Kalan aramalar: "patates kızartması" (kalori aralığın altında), "haşlanmış yumurta" (sonuç yok);
+  yedekte "tavuk but" (Türkçe adı yok) ve "mashed potatoes" (öncekinde geçiyordu; yeni gelen kuru ürün ilk üçe girdi).
+- **Sınır:** 50 aramanın 34'ü sıralamanın ayarlandığı değerlendirme setinde de var; yedek liste bu yüzden ayrı. 30 barkod bilinen ürünlerdir, piyasanın tamamı için oran değildir.
+- **Canlıya geçiş:** yeni süzgeç sunucuya dağıtımla gider, ürünler bir sonraki `fetch-off.sh` koşusunda (Pazar 03:00 UTC) gelir.

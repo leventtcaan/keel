@@ -354,7 +354,7 @@ class Retention(unittest.TestCase):
         self.assertIn("User=keel", service)
         self.assertIn("ExecStart=/opt/keel/deploy/fetch-off.sh", service)
         known = subprocess.run([sys.executable, "-I", str(DEPLOY / "off_filter.py"), "--known"], capture_output=True, text=True, check=True)
-        self.assertEqual(known.stdout.split(), ["TR", "US"])  # what fetch-off.sh may add from the disk; another region file is left as it is
+        self.assertEqual(known.stdout.split(), ["GB", "TR", "US"])  # what fetch-off.sh may add from the disk; another region file is left as it is
         sources = "\n".join(p.read_text() for p in (ROOT / "backend/src/main").rglob("*.java"))
         self.assertNotRegex(sources, r"openfoodfacts\.(org|net)/api|world\.openfoodfacts")
 
