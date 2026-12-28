@@ -2150,6 +2150,17 @@
     "tools/olcum_raporu.py"
    ],
    "policy": "data-technical"
+  },
+  {
+   "name": "plan preview before sign-in",
+   "data": "What the plan is worked out from, sent once by the app and answered in the same request (K-1582, ADR-287): height, weight, birth year, sex, the activity level when it was answered, and the version of the health data consent text the person agreed to; training days and what they train with; the time zone. Without the consent only the training answers and the time zone are sent. No account, no device identifier.",
+   "where": "our server (Contabo, Germany), in memory while it answers",
+   "kept_for": "not stored: no table, no log line with what was sent (PlanPreviewApiTests). If the person creates an account, the app saves the answers there as profile, weigh-in and program, listed above",
+   "basis": "explicit consent (Art. 6(1)(a) and Art. 9(2)(a)) for the health answers; steps the person asks for before a contract (Art. 6(1)(b)) for the training answers",
+   "source": [
+    "backend/src/main/java/app/keel/decision/PlanPreviewController.java"
+   ],
+   "policy": "data-plan-preview"
   }
  ]
 }

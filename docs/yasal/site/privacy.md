@@ -34,6 +34,12 @@ No data protection officer has been appointed.
 *Why:* to run your account and keep it safe (contract). *How long:* your Apple user id until you delete your account;
 refresh tokens as above, and all of them when you delete your account.
 
+### Your plan before you have an account {#data-plan-preview}
+
+So that you can see your plan before you create an account, your height, weight, birth year, sex and training answers are sent
+to our server if you give permission. They are used only to work out the plan and are not stored. If you create an account,
+your answers are saved to it.
+
 ### Your consents {#data-consents}
 
 Every consent you give or withdraw is a record: which consent, which version of its text, and when. *Why:* to prove what

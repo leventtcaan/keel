@@ -44,6 +44,9 @@ Gerekçeler:
   Photos or Videos **eklenmez**: öğün fotoğrafı emekli (#971), AI onayı fotoğrafı anmıyor. Apple'ın formunda "paylaşılan" diye ayrı bir alan
   yok: üçüncü taraf ortağın topladığı veri de aynı türlerde beyan edilir (app-privacy-details: "data you or your third-party partners collect").
   Envanterde OpenAI akışının `app_privacy`'sinde (açılış PR'ında `app_privacy_when_active`'ten taşındı).
+- **Hesaptan önce plan (ADR-287, K-1582; ucu çağıran sürümden itibaren):** boy, kilo, doğum yılı, cinsiyet, aktivite ve antrenman cevapları planı hesaplamak için
+  gönderilir, cevap verilince sunucuda kalmaz. Apple'ın "collect" tanımı isteğe gerçek zamanlı hizmetten uzun süre erişilebilir tutmaktır; bu istek tek başına girmez,
+  **etiket tablosu değişmez**. Aynı cevaplar hesap açılınca profil, tartı ve program olarak saklanır; onlar zaten Health ve Fitness satırlarında, kimliğe bağlı beyanlı.
 - **Kesinleşmeyen [doğrulanmadı]:** Sign in with Apple'ın verdiği kimliğin "User ID" sayılması bizim yorumumuz (Apple'ın "assigned user ID"
   örneğine uyuyor); M10'da ASC formundaki açıklamayla yeniden bakılır.
 
