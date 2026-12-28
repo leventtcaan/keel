@@ -233,6 +233,48 @@ paths:
                 $ref: "#/components/schemas/Profile"
         default:
           $ref: "#/components/responses/Error"
+  /v1/profile/basics:
+    get:
+      tags: [profile]
+      operationId: getProfileBasics
+      summary: The profile without the health answers
+      description: |
+        What an account has that finished onboarding without the health data consent (K-1588, ADR-287). A whole profile has these too, so
+        an app that knows this path asks here whether onboarding is done. `GET /v1/profile` stays NOT_FOUND while there is only this:
+        an app that does not know the path sees an account that has not finished onboarding, never a profile with a field missing.
+      responses:
+        "200":
+          description: The basics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileBasics"
+        default:
+          $ref: "#/components/responses/Error"
+    put:
+      tags: [profile]
+      operationId: putProfileBasics
+      summary: Finish onboarding without the health data consent
+      description: |
+        Training, the program and the log work from here. The engine has no profile: no calories, no protein, no weight call, the same
+        answers as for an account without one, until `PUT /v1/profile` sends the whole profile; the first week counts from that day.
+        Sex, height, birth year and activity are not part of the request and are never kept from it. Where a whole profile is there
+        already they stay, and only these fields change. The user's age is not known from this, so it says nothing about being an adult.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileBasics"
+      responses:
+        "200":
+          description: The stored basics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileBasics"
+        default:
+          $ref: "#/components/responses/Error"
   /v1/profile/plan-seen:
     put:
       tags: [profile]
@@ -3719,6 +3761,24 @@ components:
           $ref: "#/components/schemas/Schedule"
         food:
           $ref: "#/components/schemas/FoodPreferences"
+        units:
+          type: string
+          enum: [METRIC, IMPERIAL]
+    ProfileBasics:
+      type: object
+      description: A Profile without the health answers; each field as there.
+      required: [goal, programChoice, schedule, units]
+      properties:
+        goal:
+          type: string
+          enum: [LOSE_FAT, BUILD_MUSCLE, DECIDE_FOR_ME]
+        experience:
+          $ref: "#/components/schemas/Experience"
+        programChoice:
+          type: string
+          enum: [BUILD_ONE_FOR_ME, BRING_MY_OWN]
+        schedule:
+          $ref: "#/components/schemas/Schedule"
         units:
           type: string
           enum: [METRIC, IMPERIAL]
