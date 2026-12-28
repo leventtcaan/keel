@@ -354,12 +354,12 @@ const aimSaid = () => String(reached(within(screen.getByTestId('rir-row')).getBy
 const toSet = async (name: string) => {
   const found = await waitFor(() => {
     const ready = screen.queryByRole('button', { name: /^Ready for set/ });
-    const log = screen.queryByText(name);
+    const log = screen.queryByLabelText(name);
     if (ready === null && log === null) throw new Error(`neither Ready nor ${name}`);
     return { ready, log };
   });
   if (found.ready !== null) await fireEvent.press(found.ready);
-  return screen.findByText(name);
+  return screen.findByLabelText(name);
 };
 /** The set card back after a rest (K-1207): Ready when the rest is up, nothing to do when it is not. */
 const backToCard = async () => {
@@ -400,28 +400,42 @@ const stepName = (which: 'moreLoad' | 'lessLoad' | 'moreReps' | 'lessReps') =>
     label: which.endsWith('Load') ? t('workout.loadLabel', { unit: t(mockUnits === 'METRIC' ? 'units.kgUnit' : 'units.lbUnit') }) : t('workout.repsLabel'),
   });
 
+/** One step of the set under way: its box opened, then the number pad's minus or plus (K1, K-1585: they stood under the box before). */
+const step = async (which: Parameters<typeof stepName>[0]) => {
+  await openBox(which.endsWith('Load') ? 'load' : 'reps');
+  await fireEvent.press(within(screen.getByTestId('keypad')).getByRole('button', { name: stepName(which) }));
+};
+const openBox = async (field: 'load' | 'reps') => {
+  const unit = t(mockUnits === 'METRIC' ? 'units.kgUnit' : 'units.lbUnit');
+  await fireEvent(screen.getByLabelText(field === 'load' ? t('workout.loadLabel', { unit }) : t('workout.repsLabel')), 'focus');
+};
+
 // K-971 (ADR-075 #1): one set under way, filled with the suggestion; the rows of sets to do and the phone's last-time
 // column are gone (the server's target line has its own tests below). Last time's sets still fill the suggestion
 // (workout.test.ts).
 test("the day's moves, and the move under way filled with the server's next target", async () => {
   await show();
   // K-1207: the day's name is no longer under the clock; the screen is the move under way.
-  expect(await screen.findByText('Log set 1')).toBeTruthy();
+  expect(await screen.findByLabelText('Log set 1')).toBeTruthy();
   expect(screen.queryByText('Upper A')).toBeNull();
   expect(screen.getAllByText('Bench press').length).toBeGreaterThan(0);
   // K-971: the moves are dots, each said with its status.
   expect(screen.getByLabelText(t('workout.dot', { name: 'Bench press', status: '3 sets' }))).toBeTruthy(); // before any set
-  // K-1207: the aim for reps left is said to a screen reader on the row, not written on the card.
-  expect(aimSaid()).toBe(t('workout.targetRir', { max: 1 }));
-  expect(screen.queryByText(t('workout.targetRir', { max: 1 }))).toBeNull();
   expect(screen.getByLabelText('Weight (kg)').props.value).toBe('62.5');
   expect(screen.getByLabelText('Reps').props.value).toBe('6');
+  // K-1207: the aim for reps left is said to a screen reader on the row, not written on the card.
+  // K1 (K-1585, ADR-286): asked on the last two sets of a compound move, so it is the second set's of three.
+  expect(screen.queryByTestId('rir-row')).toBeNull();
+  await fireEvent.press(screen.getByLabelText('Log set 1'));
+  await toSet('Log set 2');
+  expect(aimSaid()).toBe(t('workout.targetRir', { max: 1 }));
+  expect(screen.queryByText(t('workout.targetRir', { max: 1 }))).toBeNull();
 });
 
 // K1 (K-1238; 9b, ADR-094 Ek 2 #1, Levent chose "it goes empty"): reps left is not picked for the person, so one tap logs the set without it.
 test('one tap logs the set as suggested, with no reps left nobody picked, under the workout; then the rest timer runs', async () => {
   await show();
-  await fireEvent.press(await screen.findByText('Log set 1'));
+  await fireEvent.press(await screen.findByLabelText('Log set 1'));
   expect(sets()).toEqual([
     {
       kind: 'set',
@@ -431,9 +445,9 @@ test('one tap logs the set as suggested, with no reps left nobody picked, under 
   ]);
   // K1 (K-1207): the rest has the screen; the set card is back with Ready, as Log set 2.
   expect(within(await screen.findByTestId('rest')).getByText('2:00')).toBeTruthy(); // counts down from the band's low end
-  expect(screen.queryByText('Log set 2')).toBeNull();
+  expect(screen.queryByLabelText('Log set 2')).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: /^Ready for set 2/ }));
-  expect(await screen.findByText('Log set 2')).toBeTruthy();
+  expect(await screen.findByLabelText('Log set 2')).toBeTruthy();
   // The set's number is the button's and the card's spoken name; no "Set 2 of 3" line is written on the page.
   expect(setSaid()).toContain('Set 2 of 3');
   expect(screen.queryByText('Set 2 of 3')).toBeNull();
@@ -453,11 +467,13 @@ test('the move under way opens its history and records (K-415)', async () => {
 
 test('what is typed and the RIR picked are what is logged; 2+ is logged as 2 (ADR-075 #2)', async () => {
   await show();
+  await fireEvent.press(await screen.findByLabelText('Log set 1'));
+  await toSet('Log set 2'); // K1 (K-1585): the first set of three that asks
   await fireEvent.changeText(await screen.findByLabelText('Weight (kg)'), '60');
   await fireEvent.changeText(screen.getByLabelText('Reps'), '5');
   await fireEvent.press(screen.getByText('2+'));
-  await fireEvent.press(screen.getByText('Log set 1'));
-  expect(sets()[0].body).toMatchObject({ loadKg: 60, reps: 5, rir: 2 });
+  await fireEvent.press(screen.getByLabelText('Log set 2'));
+  expect(sets()[1].body).toMatchObject({ loadKg: 60, reps: 5, rir: 2 });
 });
 
 test('a note goes with the set it was written for, and the next set starts without one (K-422)', async () => {
@@ -465,7 +481,7 @@ test('a note goes with the set it was written for, and the next set starts witho
   expect(screen.queryByLabelText('Note on this set')).toBeNull(); // closed: one tap stays one tap
   await more(t('workout.note.add'));
   await fireEvent.changeText(screen.getByLabelText('Note on this set'), 'Left shoulder pinched');
-  await fireEvent.press(screen.getByText('Log set 1'));
+  await fireEvent.press(screen.getByLabelText('Log set 1'));
   expect(sets()[0].body).toMatchObject({ note: 'Left shoulder pinched' });
   await fireEvent.press(await toSet('Log set 2'));
   expect(sets()[1].body).not.toHaveProperty('note');
@@ -474,7 +490,7 @@ test('a note goes with the set it was written for, and the next set starts witho
 // K1 (K-1445, ADR-244): the note's field was open at every finish; it opens on "Add a note" (nothing typed is asked).
 test('the session note is one tap away at the finish, and goes with it (K-422)', async () => {
   await show();
-  await fireEvent.press(await screen.findByText('Log set 1'));
+  await fireEvent.press(await screen.findByLabelText('Log set 1'));
   await endAndFinish();
   expect(screen.queryByLabelText('Note on this workout (optional)')).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: t('workout.note.sessionAdd') }));
@@ -487,7 +503,7 @@ test('the session note is one tap away at the finish, and goes with it (K-422)',
 test('a set the server would refuse is not logged, and the screen says what to check', async () => {
   await show();
   await fireEvent.changeText(await screen.findByLabelText('Reps'), '0');
-  await fireEvent.press(screen.getByText('Log set 1'));
+  await fireEvent.press(screen.getByLabelText('Log set 1'));
   expect(sets()).toEqual([]);
   expect(screen.getByText('Check the weight and the reps.')).toBeTruthy();
 });
@@ -497,14 +513,14 @@ test('another move can be picked; a one-sided move is logged side by side', asyn
   await pickMove('One-arm dumbbell row');
   await fireEvent.changeText(screen.getByLabelText('Weight (kg)'), '20');
   await fireEvent.changeText(screen.getByLabelText('Reps'), '12');
-  await fireEvent.press(screen.getByText('Log set 1 · left'));
+  await fireEvent.press(screen.getByLabelText('Log set 1 · left'));
   expect(sets()[0].body).toMatchObject({ exerciseId: 'one_arm_dumbbell_row', side: 'LEFT', loadKg: 20, reps: 12 });
   expect(await toSet('Log set 1 · right')).toBeTruthy();
 });
 
 test("finishing asks about each move's form; a move marked not clean is sent, and the summary opens", async () => {
   await show();
-  await fireEvent.press(await screen.findByText('Log set 1'));
+  await fireEvent.press(await screen.findByLabelText('Log set 1'));
   await endAndFinish();
   // K1 (K-1445): was a "How was your form?" heading with two chips per move; one line per move now.
   await fireEvent.press(screen.getByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` }));
@@ -525,9 +541,9 @@ test('a workout opened from a day is kept on the phone only once its first set i
   mockRecords = lastWeek();
   mockParams = { day: 'day-a' };
   await show();
-  expect(await screen.findByText('Log set 1')).toBeTruthy();
+  expect(await screen.findByLabelText('Log set 1')).toBeTruthy();
   expect(mockRecord).not.toHaveBeenCalled();
-  await fireEvent.press(screen.getByText('Log set 1'));
+  await fireEvent.press(screen.getByLabelText('Log set 1'));
   const [workout, set] = mockRecord.mock.calls.map(([o]) => o);
   expect(workout).toEqual({ kind: 'workout', body: { clientId: expect.any(String), startedAt: expect.any(String), programDayId: 'day-a' } });
   expect(set).toMatchObject({ kind: 'set', workoutClientId: workout.kind === 'workout' ? workout.body.clientId : '' });
@@ -541,11 +557,11 @@ test('sets handed from the coach fill the move under way; the first one logged s
   mockParams = { day: 'day-a' };
   handOffSets({ exerciseId: 'bench_press', sets: [{ loadKg: 80, reps: 8 }] });
   await show();
-  expect(await screen.findByText('Log set 1')).toBeTruthy();
+  expect(await screen.findByLabelText('Log set 1')).toBeTruthy();
   expect(screen.getByLabelText('Weight (kg)').props.value).toBe('80');
   expect(screen.getByLabelText('Reps').props.value).toBe('8');
   expect(mockRecord).not.toHaveBeenCalled();
-  await fireEvent.press(screen.getByText('Log set 1'));
+  await fireEvent.press(screen.getByLabelText('Log set 1'));
   const [workout, set] = mockRecord.mock.calls.map(([o]) => o);
   expect(workout).toEqual({ kind: 'workout', body: { clientId: expect.any(String), startedAt: expect.any(String), programDayId: 'day-a' } });
   expect(set).toMatchObject({ kind: 'set', body: { exerciseId: 'bench_press', loadKg: 80, reps: 8 } });
@@ -558,7 +574,7 @@ test('sets handed for a move the session does not have add that move for today, 
     mockParams = { day: 'day-a' };
     handOffSets({ exerciseId: 'squat', sets: [{ loadKg: 100, reps: 5 }] });
     await show();
-    expect(await screen.findByText('Log set 1')).toBeTruthy();
+    expect(await screen.findByLabelText('Log set 1')).toBeTruthy();
     expect(screen.getAllByText(t('exercises.squat.name')).length).toBeGreaterThan(0);
     expect(screen.getByLabelText('Weight (kg)').props.value).toBe('100');
     expect(screen.getByLabelText('Reps').props.value).toBe('5');
@@ -580,7 +596,7 @@ test('finishing before any set closes the screen and sends nothing: an empty wor
 test('when the move picked is done, Next brings up the next move with sets left', async () => {
   await show();
   await pickMove('Bench press'); // its dot, picked by the user
-  await fireEvent.press(screen.getByText('Log set 1'));
+  await fireEvent.press(screen.getByLabelText('Log set 1'));
   await fireEvent.press(await toSet('Log set 2'));
   await fireEvent.press(await toSet('Log set 3'));
   await fireEvent.press(await screen.findByRole('button', { name: t('workout.next', { name: 'One-arm dumbbell row' }) }));
@@ -599,9 +615,9 @@ test('a set that cannot be saved says so; trying again keeps the one workout alr
     return keep(outbound);
   });
   await show();
-  await fireEvent.press(await screen.findByText('Log set 1'));
+  await fireEvent.press(await screen.findByLabelText('Log set 1'));
   expect(await screen.findByText("That set couldn't be saved on the phone. Try again.")).toBeTruthy();
-  await fireEvent.press(screen.getByText('Log set 1'));
+  await fireEvent.press(screen.getByLabelText('Log set 1'));
   const kinds = mockRecord.mock.calls.map(([o]) => o.kind);
   expect(kinds.filter((k) => k === 'workout')).toHaveLength(1);
   expect(await toSet('Log set 2')).toBeTruthy();
@@ -612,7 +628,7 @@ test('a set saved but not read back is not called unsaved: no message, and no se
   mockWorkoutRecords.mockImplementationOnce(async () => {
     throw Object.assign(new Error('read'), { name: 'ReadFailed' });
   });
-  await fireEvent.press(await screen.findByText('Log set 1'));
+  await fireEvent.press(await screen.findByLabelText('Log set 1'));
   expect(screen.queryByText("That set couldn't be saved on the phone. Try again.")).toBeNull();
   expect(mockRecord.mock.calls.filter(([o]) => o.kind === 'set')).toHaveLength(1);
 });
@@ -647,7 +663,7 @@ test('two quick taps log one set and one workout', async () => {
     await gate;
     return keep(outbound);
   });
-  const log = await screen.findByText('Log set 1');
+  const log = await screen.findByLabelText('Log set 1');
   await fireEvent.press(log);
   await fireEvent.press(log);
   release();
@@ -659,7 +675,7 @@ test('two quick taps log one set and one workout', async () => {
 test("in lb, an untouched suggestion logs the server's kg; a typed one, what was typed", async () => {
   mockUnits = 'IMPERIAL';
   await show();
-  await fireEvent.press(await screen.findByText('Log set 1'));
+  await fireEvent.press(await screen.findByLabelText('Log set 1'));
   expect(sets()[0].body).toMatchObject({ loadKg: 62.5 });
   await backToCard();
   await fireEvent.changeText(await screen.findByLabelText('Weight (lb)'), '140');
@@ -671,7 +687,7 @@ test("in lb, an untouched suggestion logs the server's kg; a typed one, what was
 // picked; the finish asks only about a move left before its last set.
 describe('the form question at the end of the move', () => {
   const doBench = async () => {
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await fireEvent.press(await toSet(t('workout.log', { number: 2 })));
     await fireEvent.press(await toSet(t('workout.log', { number: 3 })));
     return within(await screen.findByTestId('form-check'));
@@ -681,7 +697,7 @@ describe('the form question at the end of the move', () => {
   // what the engine assumes, so the line is "Form wasn't clean", unticked; one tap ticks it.
   test("after the last set one quiet line offers \"Form wasn't clean\", unticked; not before it", async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(screen.queryByTestId('form-check')).toBeNull();
     await doBench();
     const line = screen.getByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` });
@@ -708,7 +724,7 @@ describe('the form question at the end of the move', () => {
 
 test('a move marked not clean and then clean again is sent as clean', async () => {
   await show();
-  await fireEvent.press(await screen.findByText('Log set 1'));
+  await fireEvent.press(await screen.findByLabelText('Log set 1'));
   await endAndFinish();
   // The second sheet says what it is (K-1558).
   expect(within(screen.getByTestId('finish-form')).getByRole('header', { name: t('workout.beforeFinish') })).toBeOnTheScreen();
@@ -782,7 +798,7 @@ describe("warm-ups (K-417, G1 K-17): three before the day's first move, one befo
     await show();
     await fireEvent.press(await screen.findByText('Log warm-up 1'));
     await fireEvent.press(await screen.findByText('Log warm-up 2'));
-    await fireEvent.press(screen.getByText('Log set 1'));
+    await fireEvent.press(screen.getByLabelText('Log set 1'));
     expect(await toSet('Log set 2')).toBeTruthy();
     const sent = mockRecord.mock.calls.map(([o]) => o);
     expect(sent.map((o) => (o.kind === 'set' ? o.body.setType : o.kind))).toEqual(['workout', 'WARM_UP', 'WARM_UP', 'WORKING']);
@@ -806,9 +822,9 @@ describe("warm-ups (K-417, G1 K-17): three before the day's first move, one befo
     await show();
     await fireEvent.press(await screen.findByText('Log warm-up 1'));
     await fireEvent.press(await screen.findByText('Log warm-up 2'));
-    await fireEvent.press(screen.getByText('Log set 1'));
+    await fireEvent.press(screen.getByLabelText('Log set 1'));
     expect(await screen.findByText("That set couldn't be saved on the phone. Try again.")).toBeTruthy();
-    await fireEvent.press(screen.getByText('Log set 1'));
+    await fireEvent.press(screen.getByLabelText('Log set 1'));
     expect(await toSet('Log set 2')).toBeTruthy();
     const kept = mockRecords.filter((r) => r.kind === 'set').map((r) => (r.body as Schemas['NewSet']).setType);
     expect(kept).toEqual(['WORKING', 'WARM_UP', 'WARM_UP', 'WORKING']); // last week's, then today's
@@ -916,7 +932,7 @@ describe("warm-ups (K-417, G1 K-17): three before the day's first move, one befo
     mockUnits = 'IMPERIAL';
     mockData = { ...mockData, exercises: { state: 'ready', value: BARBELL }, gym: GYM };
     await show();
-    await screen.findByText('Log set 1');
+    await screen.findByLabelText('Log set 1');
     const sheet = await sheetInfo();
     expect(sheet.info.getByText('45 + 2.5 lb a side')).toBeTruthy(); // 140 lb, the 62.5 kg under way
     expect(sheet.info.queryByText(/kg a side/)).toBeNull();
@@ -990,7 +1006,7 @@ describe('a move added to the session, outside the plan (K-416)', () => {
     expect(screen.getByLabelText(t('workout.repsLabel')).props.value).toBe(fewest);
     await fireEvent.changeText(screen.getByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') })), '50');
     await fireEvent.changeText(screen.getByLabelText(t('workout.repsLabel')), '10');
-    await fireEvent.press(screen.getByText('Log set 1'));
+    await fireEvent.press(screen.getByLabelText('Log set 1'));
     expect(sets().at(-1)).toEqual({
       kind: 'set',
       workoutClientId: 'w1',
@@ -1035,7 +1051,7 @@ describe('a move added to the session, outside the plan (K-416)', () => {
     await toSet(button); // after a set the rest has the screen (K-1207): Ready first, the card is under it
     await fireEvent.changeText(screen.getByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') })), load);
     await fireEvent.changeText(screen.getByLabelText(t('workout.repsLabel')), reps);
-    await fireEvent.press(screen.getByText(button));
+    await fireEvent.press(screen.getByLabelText(button));
   };
   const sideButton = (side: 'LEFT' | 'RIGHT') => t('workout.logSide', { number: 1, side: t(`workout.sideName.${side}`) });
 
@@ -1059,11 +1075,11 @@ describe('a move added to the session, outside the plan (K-416)', () => {
     expect(setSaid()).toContain(t('workout.setOf', { number: 2, count: workoutParams.addedMoveSets })); // K-1207: said, not written
     await fireEvent.press(await toSet(t('workout.log', { number: 2 })));
     await fireEvent.press(await toSet(t('workout.log', { number: 3 })));
-    expect(screen.queryByText(t('workout.log', { number: 4 }))).toBeNull();
+    expect(screen.queryByLabelText(t('workout.log', { number: 4 }))).toBeNull();
     const next = await screen.findByRole('button', { name: /^Next: / });
     expect(sets().map((s) => s.body.exerciseId)).toEqual(['lat_pulldown', 'lat_pulldown', 'lat_pulldown']);
     await fireEvent.press(next);
-    expect(await screen.findByText(t('workout.log', { number: 1 }))).toBeOnTheScreen();
+    expect(await screen.findByLabelText(t('workout.log', { number: 1 }))).toBeOnTheScreen();
     expect(screen.getAllByText('Bench press').length).toBeGreaterThan(0);
   });
 
@@ -1075,7 +1091,7 @@ describe('a move added to the session, outside the plan (K-416)', () => {
     await fireEvent.press(await toSet(t('workout.log', { number: 3 })));
     await fireEvent.press(await screen.findByRole('button', { name: t('workout.add.oneMore') }));
     await fireEvent.press(await toSet(t('workout.log', { number: 4 })));
-    expect(screen.queryByText(t('workout.log', { number: 5 }))).toBeNull();
+    expect(screen.queryByLabelText(t('workout.log', { number: 5 }))).toBeNull();
     expect(await screen.findByRole('button', { name: /^Next: / })).toBeOnTheScreen();
   });
 
@@ -1087,7 +1103,7 @@ describe('a move added to the session, outside the plan (K-416)', () => {
     await show();
     // The added move is done (its dot says so); the plan's first move is the set under way, and Finish is on the page.
     expect(await screen.findByRole('button', { name: t('workout.dot', { name: latName, status: t('workout.allDone') }) })).toBeOnTheScreen();
-    expect(await screen.findByText(t('workout.log', { number: 1 }))).toBeOnTheScreen();
+    expect(await screen.findByLabelText(t('workout.log', { number: 1 }))).toBeOnTheScreen();
     // K-1207: Finish is a row of the More sheet.
     await openMore();
     expect(screen.getByRole('button', { name: t('workout.finish') })).toBeOnTheScreen();
@@ -1095,11 +1111,11 @@ describe('a move added to the session, outside the plan (K-416)', () => {
 
   test('Finish workout is in the More sheet whenever something is logged, not only under End: mid-session, and it asks about form', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await openMore();
     expect(screen.queryByRole('button', { name: t('workout.finish') })).toBeNull(); // nothing logged: End closes it, nothing to finish
     await closeMore();
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await backToCard(); // the rest has the screen after a set (K-1207); the sheet is on the card
     await more(t('workout.finish'));
     expect(await screen.findByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` })).toBeOnTheScreen();
@@ -1109,20 +1125,20 @@ describe('a move added to the session, outside the plan (K-416)', () => {
   test('Finish with moves left asks once ("N moves left"); "Keep going" leaves the session as it was', async () => {
     const alert = answerAlert('keep');
     await show();
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await backToCard(); // the rest has the screen after a set (K-1207); the sheet is on the card
     await more(t('workout.finish'));
     expect(alert).toHaveBeenCalledTimes(1);
     expect(String(alert.mock.calls[0][0])).toMatch(/moves? left/);
     expect(screen.queryByTestId('finish-form')).toBeNull();
-    expect(screen.getByText(t('workout.log', { number: 2 }))).toBeOnTheScreen();
+    expect(screen.getByLabelText(t('workout.log', { number: 2 }))).toBeOnTheScreen();
     expect(sets()).toHaveLength(1);
   });
 
   test('Finish anyway goes on to the finish, with what was logged', async () => {
     answerAlert('confirm');
     await show();
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await backToCard(); // the rest has the screen after a set (K-1207); the sheet is on the card
     await more(t('workout.finish'));
     expect(await screen.findByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` })).toBeOnTheScreen();
@@ -1189,7 +1205,7 @@ describe("the user's own move (K-416, ADR-035)", () => {
     expect(screen.queryByText('custom:1')).toBeNull();
     await fireEvent.changeText(screen.getByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') })), '30');
     await fireEvent.changeText(screen.getByLabelText(t('workout.repsLabel')), '10');
-    await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
     expect(sets().at(-1)?.body).toMatchObject({ exerciseId: 'custom:1', loadKg: 30, reps: 10 });
     await endAndFinish();
     expect(await screen.findByLabelText(`Landmine press: ${t('workout.form.notClean')}`)).toBeOnTheScreen();
@@ -1294,7 +1310,7 @@ describe("creating the user's own move (K-1382, ADR-180 #4): the matches first, 
     expect(screen.queryByText(t('addMove.own.title'))).toBeNull();
     await fireEvent.changeText(screen.getByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') })), '30');
     await fireEvent.changeText(screen.getByLabelText(t('workout.repsLabel')), '10');
-    await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
     expect(sets().at(-1)?.body).toMatchObject({ exerciseId: 'custom:9' });
   });
 
@@ -1401,7 +1417,7 @@ describe('supersets (K-416, ADR-035): an id on the sets, the partner next, the r
     await toSet(button); // after a set the rest has the screen (K-1207): Ready first, the card is under it
     await fireEvent.changeText(screen.getByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') })), '20');
     await fireEvent.changeText(screen.getByLabelText(t('workout.repsLabel')), '10');
-    await fireEvent.press(screen.getByText(button));
+    await fireEvent.press(screen.getByLabelText(button));
   };
   const rowSide = (side: 'LEFT' | 'RIGHT', number = 1) => t('workout.logSide', { number, side: t(`workout.sideName.${side}`) });
 
@@ -1409,7 +1425,7 @@ describe('supersets (K-416, ADR-035): an id on the sets, the partner next, the r
     await show();
     await link();
     expect(screen.getByText(t('superset.with', { names: rowName }))).toBeOnTheScreen();
-    await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
     expect(await toSet(rowSide('LEFT'))).toBeOnTheScreen();
     expect(screen.queryByTestId('rest')).toBeNull();
     await typeAndLog(rowSide('LEFT'));
@@ -1476,9 +1492,9 @@ describe('supersets (K-416, ADR-035): an id on the sets, the partner next, the r
     await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${rowName}`) }));
     await typeAndLog(rowSide('LEFT'));
     await typeAndLog(rowSide('RIGHT'));
-    expect(await screen.findByText(t('workout.log', { number: 1 }))).toBeOnTheScreen(); // the bench
+    expect(await screen.findByLabelText(t('workout.log', { number: 1 }))).toBeOnTheScreen(); // the bench
     expect(screen.queryByTestId('rest')).toBeNull(); // mid-round
-    await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
     expect(await screen.findByTestId('rest')).toBeOnTheScreen();
   });
 
@@ -1501,7 +1517,7 @@ describe('supersets (K-416, ADR-035): an id on the sets, the partner next, the r
     const next = await screen.findByRole('button', { name: t('workout.next', { name: t('exercises.lateral_raise.name') }) });
     expect(screen.queryByTestId('rest')).toBeNull();
     await fireEvent.press(next);
-    expect(await screen.findByText(t('workout.log', { number: 1 }))).toBeOnTheScreen(); // the raise
+    expect(await screen.findByLabelText(t('workout.log', { number: 1 }))).toBeOnTheScreen(); // the raise
     expect(screen.getByText(t('exercises.lateral_raise.name'))).toBeOnTheScreen();
   });
 
@@ -1547,7 +1563,7 @@ describe('supersets (K-416, ADR-035): an id on the sets, the partner next, the r
     await openMore();
     expect(screen.getByRole('button', { name: t('superset.link') })).toBeOnTheScreen();
     await openMore();
-    await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
     expect(sets().at(-1)?.body.supersetId).toBeUndefined();
     expect(screen.getByTestId('rest')).toBeOnTheScreen();
     expect(screen.queryByText(t('superset.with', { names: rowName }))).toBeNull();
@@ -1561,13 +1577,13 @@ describe('the rest taken is kept on the next set (K-1214)', () => {
     jest.useFakeTimers({ advanceTimers: true });
     try {
       await show();
-      await fireEvent.press(await screen.findByText('Log set 1'));
+      await fireEvent.press(await screen.findByLabelText('Log set 1'));
       await screen.findByTestId('rest');
       jest.setSystemTime(Date.now() + 135_000);
       await fireEvent.press(screen.getByRole('button', { name: /^Ready for set 2/ }));
       // The set itself takes a minute; it is not rest.
       jest.setSystemTime(Date.now() + 60_000);
-      await fireEvent.press(await screen.findByText('Log set 2'));
+      await fireEvent.press(await screen.findByLabelText('Log set 2'));
       await screen.findByTestId('rest');
       expect(rests()).toEqual([undefined, expect.closeTo(135, 0)]);
     } finally {
@@ -1581,11 +1597,11 @@ describe('the rest taken is kept on the next set (K-1214)', () => {
     jest.useFakeTimers({ advanceTimers: true });
     try {
       await show();
-      await fireEvent.press(await screen.findByText('Log set 1'));
+      await fireEvent.press(await screen.findByLabelText('Log set 1'));
       await screen.findByTestId('rest');
       jest.setSystemTime(Date.now() + 135_000);
       await fireEvent.press(screen.getByRole('button', { name: /^Ready for set 2/ }));
-      await fireEvent.press(await screen.findByText('Log set 2'));
+      await fireEvent.press(await screen.findByLabelText('Log set 2'));
       await fireEvent.press(await screen.findByRole('button', { name: /^Ready for set 3/ }));
       const rows = within(await screen.findByTestId('set-rows'));
       expect(rows.getByText(t('workout.rest.taken', { time: '2:15' }))).toBeOnTheScreen();
@@ -1601,13 +1617,13 @@ describe('the rest taken is kept on the next set (K-1214)', () => {
     jest.useFakeTimers({ advanceTimers: true });
     try {
       await show();
-      await fireEvent.press(await screen.findByText('Log set 1'));
+      await fireEvent.press(await screen.findByLabelText('Log set 1'));
       await screen.findByTestId('rest');
       jest.setSystemTime(Date.now() + 90_000);
       await fireEvent.press(screen.getByRole('button', { name: t('workout.pauseLabel') }));
       jest.setSystemTime(Date.now() + 600_000);
       await fireEvent.press(within(screen.getByTestId('session-header')).getByRole('button', { name: t('workout.resumeLabel') }));
-      await fireEvent.press(await screen.findByText('Log set 2'));
+      await fireEvent.press(await screen.findByLabelText('Log set 2'));
       expect(rests()).toEqual([undefined, undefined]);
     } finally {
       jest.useRealTimers();
@@ -1623,7 +1639,7 @@ describe('the rest between two moves (K-1370)', () => {
   const rests = () => sets().map((o) => (o.kind === 'set' ? o.body.restSeconds : undefined));
   const doBench = async () => {
     await show();
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await fireEvent.press(await toSet(t('workout.log', { number: 2 })));
     await fireEvent.press(await toSet(t('workout.log', { number: 3 })));
     return within(await screen.findByTestId('rest-between'));
@@ -1661,7 +1677,7 @@ describe('the rest between two moves (K-1370)', () => {
       jest.setSystemTime(Date.now() + 40_000); // setting up the next move is not rest once Next was pressed
       await fireEvent.changeText(screen.getByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') })), '20');
       await fireEvent.changeText(screen.getByLabelText(t('workout.repsLabel')), '10');
-      await fireEvent.press(await screen.findByText(t('workout.logSide', { number: 1, side: t('workout.sideName.LEFT') })));
+      await fireEvent.press(await screen.findByLabelText(t('workout.logSide', { number: 1, side: t('workout.sideName.LEFT') })));
       expect(rests().at(-1)).toBeCloseTo(150, 0);
     } finally {
       jest.useRealTimers();
@@ -1686,7 +1702,7 @@ describe('the rest between two moves (K-1370)', () => {
       await toSet(button);
       await fireEvent.changeText(screen.getByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') })), '20');
       await fireEvent.changeText(screen.getByLabelText(t('workout.repsLabel')), '10');
-      await fireEvent.press(await screen.findByText(button));
+      await fireEvent.press(await screen.findByLabelText(button));
     }
     await screen.findByTestId('rest'); // the rest between the row's sets
     await fireEvent.press(screen.getByRole('button', { name: /^Bench press, / }));
@@ -1699,7 +1715,7 @@ describe('the rest between two moves (K-1370)', () => {
     // K-1440: the rest has the page; the done move's dot opens its card, the rest counting on over Next.
     await fireEvent.press(screen.getByRole('button', { name: /^Bench press, / }));
     expect(within(screen.getByTestId('dock')).getByTestId('rest-between')).toBeOnTheScreen();
-    await fireEvent.press(within(screen.getByTestId('set-rows')).getAllByRole('button').at(-1)!);
+    await fireEvent.press(within(screen.getByTestId('set-rows')).getAllByTestId('set-done').at(-1)!); // K1 (K-1585): Add set is the table's last button
     await fireEvent.press(within(screen.getByTestId('edit-set')).getByRole('button', { name: t('workout.edit.delete') }));
     await waitFor(() => expect(screen.queryByTestId('rest-between')).toBeNull());
     expect(screen.queryByTestId('rest')).toBeNull();
@@ -1751,7 +1767,7 @@ describe('the rest between two moves (K-1370)', () => {
 describe('the rest sound from the rest (K-1444)', () => {
   const toRest = async () => {
     await show();
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await screen.findByTestId('rest');
   };
 
@@ -1840,7 +1856,7 @@ describe('the rest sound from the rest (K-1444)', () => {
 describe("the rest band and the user's own rest (K-1214)", () => {
   const logFirstSet = async () => {
     await show();
-    await fireEvent.press(await screen.findByText('Log set 1'));
+    await fireEvent.press(await screen.findByLabelText('Log set 1'));
     return within(await screen.findByTestId('rest'));
   };
 
@@ -1881,7 +1897,7 @@ describe('the rest in the background (K-411)', () => {
   test('a work set starts the rest and its alert, from the moment it was logged; the next set moves it', async () => {
     await show();
     const before = Date.now();
-    await fireEvent.press(await screen.findByText('Log set 1'));
+    await fireEvent.press(await screen.findByLabelText('Log set 1'));
     await toSet('Log set 2');
     expect(mockServices.restAlert.start).toHaveBeenCalledTimes(1);
     const [since] = mockServices.restAlert.start.mock.calls[0];
@@ -1894,7 +1910,7 @@ describe('the rest in the background (K-411)', () => {
 
   test('leaving the session takes the alert away', async () => {
     await show();
-    await fireEvent.press(await screen.findByText('Log set 1'));
+    await fireEvent.press(await screen.findByLabelText('Log set 1'));
     await screen.findByTestId('rest');
     expect(mockServices.restAlert.stop).not.toHaveBeenCalled();
     await screen.unmount();
@@ -1907,13 +1923,13 @@ describe('the rest in the background (K-411)', () => {
       await toSet(button); // after a set the rest has the screen (K-1207): Ready first, the card is under it
       await fireEvent.changeText(screen.getByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') })), '20');
       await fireEvent.changeText(screen.getByLabelText(t('workout.repsLabel')), '10');
-      await fireEvent.press(screen.getByText(button));
+      await fireEvent.press(screen.getByLabelText(button));
     };
     const rowSide = (side: 'LEFT' | 'RIGHT') => t('workout.logSide', { number: 1, side: t(`workout.sideName.${side}`) });
     await show();
     await more(t('superset.link'));
     await fireEvent.press(screen.getByRole('button', { name: t('superset.pick', { name: rowName }) }));
-    await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
     await toSet(rowSide('LEFT'));
     await typeAndLog(rowSide('LEFT'));
     await toSet(rowSide('RIGHT'));
@@ -1934,7 +1950,7 @@ describe('the rest in the background (K-411)', () => {
 describe('the finished session to Apple Health (K-412)', () => {
   test('finished with work in it: one workout, from its start to the finish, under its own id', async () => {
     await show();
-    await fireEvent.press(await screen.findByText('Log set 1'));
+    await fireEvent.press(await screen.findByLabelText('Log set 1'));
     await endAndFinish();
     const before = Date.now();
     await fireEvent.press(screen.getByText('Finish'));
@@ -1949,7 +1965,7 @@ describe('the finished session to Apple Health (K-412)', () => {
 
   test('a finish the phone could not keep: nothing to write', async () => {
     await show();
-    await fireEvent.press(await screen.findByText('Log set 1'));
+    await fireEvent.press(await screen.findByLabelText('Log set 1'));
     await endAndFinish();
     mockRecord.mockImplementation(async (outbound: Outbound) => {
       if (outbound.kind === 'finish') throw Object.assign(new Error('disk'), { name: 'StoreFailed' });
@@ -1975,7 +1991,7 @@ describe("today's session as the week has it (K-971, K-964, ADR-073 Ek 3): the s
   test('the short version: only the moves the server lists, and the count is theirs', async () => {
     withWeek({ short: true, exerciseIds: ['bench_press'] });
     await show();
-    await screen.findByText('Log set 1');
+    await screen.findByLabelText('Log set 1');
     expect(dotCount()).toBe(1); // K1 (K-1207): the count was "0 of 1 exercise"; the dots are the count now
     expect(screen.queryByText(t('exercises.one_arm_dumbbell_row.name'))).toBeNull();
   });
@@ -1984,7 +2000,7 @@ describe("today's session as the week has it (K-971, K-964, ADR-073 Ek 3): the s
     // w1 started 2026-09-28; today is later: the list is still that day's.
     withWeek({ short: true, exerciseIds: ['bench_press'] });
     await show();
-    await screen.findByText('Log set 1');
+    await screen.findByLabelText('Log set 1');
     expect(dotCount()).toBe(1); // K1 (K-1207): the count was "0 of 1 exercise"; the dots are the count now
   });
 
@@ -1993,7 +2009,7 @@ describe("today's session as the week has it (K-971, K-964, ADR-073 Ek 3): the s
     mockParams = { day: 'day-a' };
     withWeek({ short: true, exerciseIds: ['bench_press'] }); // 2026-09-28, long past
     await show();
-    await screen.findByText('Log set 1');
+    await screen.findByLabelText('Log set 1');
     expect(dotCount()).toBe(2); // K1 (K-1207): the count was "0 of 2 exercises"; the dots are the count now
   });
 
@@ -2003,7 +2019,7 @@ describe("today's session as the week has it (K-971, K-964, ADR-073 Ek 3): the s
     withWeek({ short: true, exerciseIds: ['bench_press'] });
     mockData = { ...mockData, program: { state: 'ready', value: { ...(mockData.program as { value: Schemas['Program'] }).value, today: '2026-09-28' } } };
     await show();
-    await screen.findByText('Log set 1');
+    await screen.findByLabelText('Log set 1');
     expect(dotCount()).toBe(1); // K1 (K-1207): the count was "0 of 1 exercise"; the dots are the count now
   });
 
@@ -2019,7 +2035,7 @@ describe("today's session as the week has it (K-971, K-964, ADR-073 Ek 3): the s
     expect(screen.queryByText('Bench press')).toBeNull();
     expect(screen.getByLabelText('Weight (kg)').props.value).toBe(''); // no target, no history of its own
     await fireEvent.changeText(screen.getByLabelText('Weight (kg)'), '24');
-    await fireEvent.press(screen.getByText('Log set 1'));
+    await fireEvent.press(screen.getByLabelText('Log set 1'));
     expect(sets()[0].body).toMatchObject({ exerciseId: 'dumbbell_bench_press', loadKg: 24 });
   });
 });
@@ -2034,7 +2050,7 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
     await toSet(button); // after a set the rest has the screen (K-1207): Ready first, the card is under it
     await fireEvent.changeText(screen.getByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') })), '20');
     await fireEvent.changeText(screen.getByLabelText(t('workout.repsLabel')), '10');
-    await fireEvent.press(await screen.findByText(button));
+    await fireEvent.press(await screen.findByLabelText(button));
   };
 
   // K1 (K-1510, ADR-094 Ek 10; Levent 11 Dec: "switches straight to a dark theme, a bit silly"): was "dark whatever the appearance
@@ -2045,9 +2061,9 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
         <WorkoutScreen />
       </ThemeProvider>,
     );
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(screen.getByTestId('screen')).toHaveStyle({ backgroundColor: palettes[scheme].background });
-    expect(screen.getByText(t('workout.log', { number: 1 }))).toHaveStyle({ color: palettes[scheme].onCta });
+    expect(screen.getByLabelText(t('workout.log', { number: 1 }))).toHaveStyle({ backgroundColor: palettes[scheme].cta }); // K1 (K-1585): a tick, no words to read the ink of; its ink is set-grid.test.tsx's
     expect(mockStatusBar).not.toHaveBeenCalled();
   });
 
@@ -2055,7 +2071,7 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
     mockRecords = lastWeek();
     mockParams = { day: 'day-a' };
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(clock()).toBe('0:00');
   });
 
@@ -2066,10 +2082,10 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
     try {
       const opened = Date.now();
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       // A minute and a half of warming up before the first set.
       jest.setSystemTime(opened + 90_000);
-      await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+      await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
       await toSet(t('workout.log', { number: 2 }));
       await act(async () => jest.advanceTimersByTime(1000));
       const workout = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'workout');
@@ -2086,16 +2102,18 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
     const hours = workoutParams.unfinishedSessionCloseHours;
     mockRecords = [...lastWeek(), record('workout', 'w2', { clientId: 'w2', startedAt: minutesAgo(hours * 60 + 5), programDayId: 'day-a' })];
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(screen.queryByTestId('session-clock')).toBeNull();
   });
 
   test('the keyboard does not hide the dock: the page and the dock rise above it', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
-    // The rise itself (iOS padding) is the device's to show; here, that the dock and the page are inside what rises.
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    // The rise itself (iOS padding) is the device's to show; here, that the page and what stands at its foot are inside what rises.
+    // K1 (K-1585): during a set that is the number pad, in the dock's place; the tick is in the set's row.
+    await openBox('load');
     const avoiding = within(screen.getByTestId('keyboard-avoiding'));
-    expect(avoiding.getByTestId('dock')).toBeOnTheScreen();
+    expect(avoiding.getByTestId('keypad')).toBeOnTheScreen();
     expect(avoiding.getByTestId('session-scroll')).toBeOnTheScreen();
   });
 
@@ -2103,7 +2121,7 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
   // in front or behind a screen opened from it: the app's theme holds it.
   test('no status bar of its own, in front or behind a screen opened from it', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(mockStatusBars.mounted).toBe(0);
     await act(async () => mockBlur?.());
     expect(mockStatusBars.mounted).toBe(0);
@@ -2113,9 +2131,9 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
   // page, with Ready in the dock; the slot is the pause's bar only.
   test('the rest is the page, not a slot: no slot with it, the card is back with Ready', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(screen.queryByTestId('rest-slot')).toBeNull();
-    await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
     await screen.findByTestId('rest');
     expect(screen.queryByTestId('rest-slot')).toBeNull();
     expect(within(screen.getByTestId('session-scroll')).getByTestId('rest')).toBeOnTheScreen();
@@ -2126,7 +2144,7 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
 
   test("the superset link is a row of the move's More menu, with the move and not over the set (K-1047)", async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(screen.queryByRole('button', { name: t('superset.link') })).toBeNull(); // closed: one row of links
     await openMore();
     expect(within(screen.getByTestId('more-sheet')).getByRole('button', { name: t('superset.link') })).toBeOnTheScreen();
@@ -2142,18 +2160,18 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
     // K1 (K-1207): Up next is for the rest, not the set, and only where the move changes. In the round it is the partner's turn: after the
     // bench and the raise, the rest says the bench (the next set's move), not the day's next move (the row).
     expect(screen.queryByTestId('up-next')).toBeNull();
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await waitFor(() => expect(sets()).toHaveLength(1));
     await fireEvent.changeText(await screen.findByLabelText('Weight (kg)'), '10');
     await fireEvent.changeText(screen.getByLabelText('Reps'), '12');
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await screen.findByTestId('rest');
     expect(within(screen.getByTestId('up-next')).getByText('Bench press')).toBeOnTheScreen();
   });
 
   test('each dot stays a full-height touch target, and the dots share one line, never wrapped (ADR-087 #3)', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(dot('Bench press')).toHaveStyle({ minHeight: tokens.size.touch, flex: 1 });
     expect(screen.getByTestId('move-dots')).not.toHaveStyle({ flexWrap: 'wrap' });
   });
@@ -2168,7 +2186,8 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
     expect(await toSet(t('workout.log', { number: 2 }))).toBeOnTheScreen();
     expect(clock()).toMatch(/^12:0\d$/);
     // K1 (K-1238, ADR-094 Ek 2): the sets are rows of their own, the one done with its mark, no longer a folded line.
-    expect(within(screen.getByTestId('set-rows')).getByText('62.5 kg × 7')).toBeOnTheScreen();
+    // K1 (K-1585): the weight and the reps stand in their own cells.
+    for (const cell of ['62.5', '7']) expect(within(screen.getByTestId('set-done')).getByText(cell)).toBeOnTheScreen();
     expect(screen.getByLabelText(t('workout.doneSet', { number: 1, set: '62.5 kg × 7', left: '1' }))).toBeOnTheScreen();
     expect(setSaid()).toContain(t('workout.setOf', { number: 2, count: 3 }));
   });
@@ -2178,7 +2197,7 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
   // is said with it to a screen reader. What the person reads in their own unit stays: a lb person's target reads on the rack.
   test('there is no PREVIOUS line on the card: the target line is the one number to make', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(screen.queryByTestId('previous-set')).toBeNull();
     expect(screen.queryByText(t('workout.previous'))).toBeNull();
     expect(screen.queryByText('57.5 kg × 8')).toBeNull();
@@ -2187,14 +2206,16 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
   test('a lb person reads the target to the nearest 5 lb (62.5 kg is 137.8 lb to the decimal, 140 lb on a rack)', async () => {
     mockUnits = 'IMPERIAL';
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
-    expect(screen.getByTestId('goal')).toHaveTextContent(/^140 lb × 6/);
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    // K1 (K-1585): the target's numbers are the boxes', its words the line's label.
+    expect(String(screen.getByTestId('goal').props.accessibilityLabel)).toContain('140 lb × 6');
+    expect(screen.getByLabelText(t('workout.loadLabel', { unit: t('units.lbUnit') })).props.value).toBe('140');
   });
 
   test('a set kept is felt once (a light tick)', async () => {
     const tick = jest.spyOn(haptics, 'setDone');
     await show();
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await toSet(t('workout.log', { number: 2 }));
     expect(tick).toHaveBeenCalledTimes(1);
     tick.mockRestore();
@@ -2206,7 +2227,7 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
   // button, and the 15 seconds are a press and hold (below, "the rest is its own state").
   test('the rest counts down from the band in the page, with Ready in the dock', async () => {
     await show();
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await screen.findByTestId('rest');
     expect(within(screen.getByTestId('dock')).queryByTestId('rest')).toBeNull();
     expect(within(screen.getByTestId('session-scroll')).getByTestId('rest')).toBeOnTheScreen();
@@ -2219,7 +2240,7 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
     jest.useFakeTimers({ advanceTimers: true });
     try {
       await show();
-      await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+      await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
       await screen.findByTestId('rest');
       await act(async () => jest.advanceTimersByTime((workoutParams.restSecondsMin + 30) * 1000));
       const rest = within(screen.getByTestId('rest'));
@@ -2232,19 +2253,19 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
 
   test('the rest is in the scrolled page and Ready sits in the fixed dock, where Log set was', async () => {
     await show();
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await screen.findByTestId('rest');
     const page = screen.getByTestId('session-scroll');
     expect(within(page).getByTestId('rest')).toBeOnTheScreen();
     expect(screen.getByTestId('rest')).not.toHaveStyle({ position: 'absolute' });
     expect(within(screen.getByTestId('dock')).getByRole('button', { name: /^Ready for set 2/ })).toBeOnTheScreen();
-    expect(within(page).queryByText(t('workout.log', { number: 2 }))).toBeNull();
-    expect(within(screen.getByTestId('dock')).queryByText(t('workout.log', { number: 2 }))).toBeNull(); // the card is back only with Ready
+    expect(within(page).queryByLabelText(t('workout.log', { number: 2 }))).toBeNull();
+    expect(within(screen.getByTestId('dock')).queryByLabelText(t('workout.log', { number: 2 }))).toBeNull(); // the card is back only with Ready
   });
 
   test('the rest can be ended with Ready: its timer and its alert go', async () => {
     await show();
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await screen.findByTestId('rest');
     mockServices.restAlert.stop.mockClear();
     await fireEvent.press(screen.getByRole('button', { name: /^Ready for set/ }));
@@ -2256,14 +2277,14 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
   // card and Next; the rest before the next move counts over Next (its own line, not the dial), and after the day's last move none.
   test("C4: after a move's last set the move keeps its card; Next names the next move, and after the last move, Finish", async () => {
     await show();
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await fireEvent.press(await toSet(t('workout.log', { number: 2 })));
     await fireEvent.press(await toSet(t('workout.log', { number: 3 })));
     const next = await screen.findByRole('button', { name: t('workout.next', { name: rowName }) });
     expect(screen.queryByTestId('rest')).toBeNull(); // not the dial: the move done has the screen
     expect(screen.getByTestId('rest-between')).toBeOnTheScreen();
     expect(mockServices.restAlert.start).toHaveBeenCalledTimes(3); // after sets 1 and 2, and before the next move
-    expect(screen.queryByText(t('workout.log', { number: 1 }))).toBeNull(); // the bench stays on screen, done
+    expect(screen.queryByLabelText(t('workout.log', { number: 1 }))).toBeNull(); // the bench stays on screen, done
     await fireEvent.press(next);
     await typeAndLog(rowSide(1, 'LEFT'));
     await typeAndLog(rowSide(1, 'RIGHT'));
@@ -2276,9 +2297,9 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
 
   test('up next names the move after this one once this one is done (Next is the dock); not during a set, nor between its sets (K-1207)', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(screen.queryByTestId('up-next')).toBeNull();
-    await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
     await screen.findByTestId('rest');
     expect(screen.queryByTestId('up-next')).toBeNull();
     await fireEvent.press(await toSet(t('workout.log', { number: 2 })));
@@ -2291,12 +2312,12 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
 
   test('a dot for each move says its name and where it stands; the one under way is selected, a tap picks another', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(dot('Bench press')).toBeSelected();
     expect(dot(rowName)).not.toBeSelected();
     expect(screen.getByLabelText(t('workout.dot', { name: rowName, status: t('workout.sets', { count: 2 }) }))).toBeOnTheScreen();
     await fireEvent.press(dot(rowName));
-    expect(screen.getByText(rowSide(1, 'LEFT'))).toBeOnTheScreen();
+    expect(screen.getByLabelText(rowSide(1, 'LEFT'))).toBeOnTheScreen();
   });
 
   test("the target line: the server's next set to beat, and last time's best", async () => {
@@ -2305,7 +2326,9 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
     await show();
     const goal = await screen.findByTestId('goal');
     // K1 (K-1207): one line, the number to make; what kind of target it is and last time's best are for a screen reader.
-    expect(goal).toHaveTextContent('62.5 kg × 6');
+    // K1 (K-1585): the number to make is in the boxes, ready to log; the line shows the plan's reps.
+    expect(goal).toHaveTextContent(t('workout.goal.reps', { reps: '6-10' }));
+    expect([screen.getByLabelText('Weight (kg)').props.value, screen.getByLabelText('Reps').props.value]).toEqual(['62.5', '6']);
     expect(goal.props.accessibilityLabel).toBe([t('workout.goal.beat'), '62.5 kg × 6', t('workout.goal.last', { set: '60 kg × 8' })].join('. '));
     expect(screen.queryByText(t('workout.goal.beat'))).toBeNull();
     expect(screen.queryByText(t('workout.goal.last', { set: '60 kg × 8' }))).toBeNull();
@@ -2316,7 +2339,9 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
     const goalNode = await screen.findByTestId('goal');
     const said = String(goalNode.props.accessibilityLabel); // K1 (K-1207): the kind of target is the line's spoken label, not a second text
     expect(said).toContain(t('workout.goal.start'));
-    expect(goalNode).toHaveTextContent('62.5 kg × 6-10');
+    expect(said).toContain('62.5 kg × 6-10'); // K1 (K-1585): the weight is in the box, the range on the line
+    expect(goalNode).toHaveTextContent(t('workout.goal.reps', { reps: '6-10' }));
+    expect(screen.getByLabelText('Weight (kg)').props.value).toBe('62.5');
   });
 
   test('no load known: the range alone', async () => {
@@ -2331,19 +2356,18 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
   describe('the weight and the reps: steppers, or typed', () => {
     const load = () => screen.getByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') }));
     const reps = () => screen.getByLabelText(t('workout.repsLabel'));
-    const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
 
     test('without a gym, a step is the smallest pair of plates either way; the reps one at a time', async () => {
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
-      await press(stepName('moreLoad'));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
+      await step('moreLoad');
       expect(load().props.value).toBe('65');
-      await press(stepName('lessLoad'));
-      await press(stepName('lessLoad'));
+      await step('lessLoad');
+      await step('lessLoad');
       expect(load().props.value).toBe('60');
-      await press(stepName('moreReps'));
+      await step('moreReps');
       expect(reps().props.value).toBe('7');
-      await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+      await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
       expect(sets()[0].body).toMatchObject({ loadKg: 60, reps: 7 });
     });
 
@@ -2353,15 +2377,15 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
       const at100 = { ...DAY, exercises: [{ ...DAY.exercises[0], nextLoadKg: 100 }, DAY.exercises[1]] };
       mockData = { ...mockData, exercises: { state: 'ready', value: BARBELL }, gym: GYM, program: { state: 'ready', value: { ...PROGRAM, days: [at100] } } };
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
-      await press(stepName('moreLoad'));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
+      await step('moreLoad');
       expect(load().props.value).toBe('110');
-      await press(stepName('lessLoad'));
+      await step('lessLoad');
       expect(load().props.value).toBe('100');
-      await press(stepName('lessLoad'));
+      await step('lessLoad');
       expect(load().props.value).toBe('90');
       await fireEvent.changeText(load(), '102.5');
-      await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+      await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
       expect(sets()[0].body).toMatchObject({ loadKg: 102.5 });
     });
 
@@ -2370,14 +2394,15 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
       mockData = { ...mockData, program: { state: 'ready', value: { ...PROGRAM, days: [at75] } } };
       await show();
       expect((await screen.findByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') }))).props.value).toBe('75');
-      await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+      await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
       expect(sets()[0].body).toMatchObject({ loadKg: 75 });
     });
 
     test('less and more are drawn, not typed characters; VoiceOver says what they do', async () => {
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       for (const which of ['lessLoad', 'moreLoad', 'lessReps', 'moreReps'] as const) {
+        await openBox(which.endsWith('Load') ? 'load' : 'reps'); // K1 (K-1585): the number pad's
         expect(within(screen.getByRole('button', { name: stepName(which) })).queryByText(/./)).toBeNull();
       }
     });
@@ -2390,13 +2415,13 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
       mockData = { ...mockData, exercises: { state: 'ready', value: BARBELL }, gym: GYM, program: { state: 'ready', value: { ...PROGRAM, days: [at] } } };
       const lb = () => screen.getByLabelText(t('workout.loadLabel', { unit: t('units.lbUnit') }));
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       expect(lb().props.value).toBe('225');
-      await press(stepName('lessLoad'));
+      await step('lessLoad');
       expect(lb().props.value).toBe('220'); // 100 kg
-      await press(stepName('lessLoad'));
+      await step('lessLoad');
       expect(lb().props.value).toBe('215'); // 97.5 kg
-      await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+      await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
       expect(sets()[0].body).toMatchObject({ loadKg: 97.5 });
     });
 
@@ -2406,27 +2431,28 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
       const at = { ...DAY, exercises: [{ ...DAY.exercises[0], nextLoadKg: 11.34 }, DAY.exercises[1]] };
       mockData = { ...mockData, exercises: { state: 'ready', value: DUMBBELLS }, gym: LB_DB, program: { state: 'ready', value: { ...PROGRAM, days: [at] } } };
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       expect(load().props.value).toBe('11.3');
-      await press(stepName('moreLoad'));
+      await step('moreLoad');
       expect(load().props.value).toBe('13.6');
-      await press(stepName('moreLoad'));
+      await step('moreLoad');
       expect(load().props.value).toBe('15.9');
-      await press(stepName('lessLoad'));
-      await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+      await step('lessLoad');
+      await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
       expect(sets()[0].body).toMatchObject({ loadKg: 13.61 });
     });
 
     test('reps typed past the most a set takes: less brings them down to it', async () => {
       await show();
       await fireEvent.changeText(await screen.findByLabelText(t('workout.repsLabel')), '999');
-      await press(stepName('lessReps'));
+      await step('lessReps');
       expect(reps().props.value).toBe(String(workoutParams.maxReps));
     });
 
     test('fewer reps stops at one', async () => {
       await show();
       await fireEvent.changeText(await screen.findByLabelText(t('workout.repsLabel')), '1');
+      await openBox('reps');
       expect(screen.getByRole('button', { name: stepName('lessReps') })).toBeDisabled();
     });
 
@@ -2434,17 +2460,18 @@ describe('the focus mode session (K-971, ADR-075 #1-#2, ADR-070 #4)', () => {
     // hint of the row's own name, which a screen reader reaches.
     test('reps left in the tank: 0, 1 and 2+, none of them picked until the person picks, the aim said by its name', async () => {
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
+      await toSet(t('workout.log', { number: 2 })); // K1 (K-1585): the first set of three that asks
       expect(screen.getByText(t('workout.rir.title'))).toBeOnTheScreen();
       expect(aimSaid()).toBe(t('workout.targetRir', { max: 1 }));
       for (const choice of ['0', '1', '2+']) expect(screen.getByRole('button', { name: choice })).not.toBeSelected();
       // Logging is not held back for it (Levent, 26 Nov: "it goes empty").
-      expect(screen.getByRole('button', { name: t('workout.log', { number: 1 }) })).toBeEnabled();
+      expect(screen.getByRole('button', { name: t('workout.log', { number: 2 }) })).toBeEnabled();
     });
 
     test('left alone the set goes without reps left; picked, the pick; the next set starts with none picked again', async () => {
       await show();
-      await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+      await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
       expect(sets()[0].body).not.toHaveProperty('rir');
       await toSet(t('workout.log', { number: 2 }));
       for (const choice of ['0', '1', '2+']) expect(screen.getByRole('button', { name: choice })).not.toBeSelected();
@@ -2481,7 +2508,7 @@ describe('Pause and Resume (K-972, ADR-075 #5): the time stops, and goes on from
     try {
       open(5);
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       await pause();
       const stopped = clockSeconds();
       await tick(60_000);
@@ -2498,7 +2525,7 @@ describe('Pause and Resume (K-972, ADR-075 #5): the time stops, and goes on from
   test('paused is plain to see, the rest ends with its alert, and the pause is kept with its workout', async () => {
     open(5);
     await show();
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await screen.findByTestId('rest');
     mockServices.restAlert.stop.mockClear();
     await pause();
@@ -2524,16 +2551,16 @@ describe('Pause and Resume (K-972, ADR-075 #5): the time stops, and goes on from
     open(3);
     mockPause = { workout: 'w0', pause: { pausedAt: Date.now() - 60_000, pausedMs: 0 } };
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(screen.queryByText(t('workout.paused'))).toBeNull();
   });
 
   test('a set logged while paused means the session goes on: it resumes', async () => {
     open(5);
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await pause();
-    await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
     await toSet(t('workout.log', { number: 2 }));
     expect(screen.queryByText(t('workout.paused'))).toBeNull();
     expect(mockPause?.pause.pausedAt).toBeNull();
@@ -2545,10 +2572,10 @@ describe('Pause and Resume (K-972, ADR-075 #5): the time stops, and goes on from
       mockRecords = lastWeek();
       mockParams = { day: 'day-a' };
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       await pause();
       jest.setSystemTime(Date.now() + 30_000);
-      await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+      await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
       await toSet(t('workout.log', { number: 2 }));
       const workout = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'workout');
       expect(mockPause?.workout).toBe(workout?.kind === 'workout' ? workout.body.clientId : 'none');
@@ -2563,7 +2590,7 @@ describe('Pause and Resume (K-972, ADR-075 #5): the time stops, and goes on from
   test('resumed, a rest the pause ended does not come back, nor its alert', async () => {
     open(5);
     await show();
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await screen.findByTestId('rest');
     expect(mockServices.restAlert.start).toHaveBeenCalledTimes(1);
     await pause();
@@ -2581,7 +2608,7 @@ describe('Pause and Resume (K-972, ADR-075 #5): the time stops, and goes on from
       return keep(outbound);
     });
     await show();
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await pause();
     await act(async () => release());
     await toSet(t('workout.log', { number: 2 }));
@@ -2593,7 +2620,7 @@ describe('Pause and Resume (K-972, ADR-075 #5): the time stops, and goes on from
   test('a warm-up logged while paused: the session goes on', async () => {
     open(5);
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await pause();
     await fireEvent.press(screen.getByText('Log warm-up 1'));
     await screen.findByText('Log warm-up 2');
@@ -2603,7 +2630,7 @@ describe('Pause and Resume (K-972, ADR-075 #5): the time stops, and goes on from
   test('one Resume, the header\'s, a full touch target; the paused line only says so', async () => {
     open(5);
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(screen.getByRole('button', { name: t('workout.pauseLabel') })).toHaveStyle({ minHeight: tokens.size.touch });
     await pause();
     expect(within(screen.getByTestId('rest-slot')).queryByRole('button')).toBeNull();
@@ -2615,7 +2642,7 @@ describe('Pause and Resume (K-972, ADR-075 #5): the time stops, and goes on from
     try {
       open(5);
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       await pause();
       expect(said).toHaveBeenLastCalledWith(t('workout.paused'));
       const time = screen.getByTestId('session-clock').props.children as string;
@@ -2632,7 +2659,7 @@ describe('Pause and Resume (K-972, ADR-075 #5): the time stops, and goes on from
     try {
       open(5);
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       await pause();
       const stopped = clockSeconds();
       jest.setSystemTime(Date.now() + 60_000); // no tick in between
@@ -2650,7 +2677,7 @@ describe('Pause and Resume (K-972, ADR-075 #5): the time stops, and goes on from
     try {
       open(5);
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       const before = clockSeconds();
       jest.setSystemTime(Date.now() + 10 * 60_000); // the app was away: no tick
       const onChange = listen.mock.calls.map(([, handler]) => handler).at(-1);
@@ -2672,12 +2699,12 @@ describe('Skip set and Skip move (K-972, ADR-075 #5): nothing is sent, no catch-
 
   test('a set skipped is a grey Skipped row, never a set; the next set is under way, with no rest', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await skipSet();
     // K1 (K-1238, ADR-094 Ek 2): the Skipped row is one of the move's set rows, not a folded line.
     expect(within(screen.getByTestId('set-rows')).getByText(t('workout.skipped'))).toBeOnTheScreen();
     expect(screen.getByLabelText(t('workout.skippedSet', { number: '1' }))).toBeOnTheScreen();
-    expect(screen.getByText(t('workout.log', { number: 2 }))).toBeOnTheScreen();
+    expect(screen.getByLabelText(t('workout.log', { number: 2 }))).toBeOnTheScreen();
     expect(sets()).toEqual([]);
     expect(screen.queryByTestId('rest')).toBeNull();
     expect(screen.getByText(t('workout.setSkipped'))).toBeOnTheScreen();
@@ -2685,17 +2712,17 @@ describe('Skip set and Skip move (K-972, ADR-075 #5): nothing is sent, no catch-
 
   test('undone, the skipped set is the one under way again', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await skipSet();
     await fireEvent.press(screen.getByRole('button', { name: t('workout.undoLabel') }));
-    expect(screen.getByText(t('workout.log', { number: 1 }))).toBeOnTheScreen();
+    expect(screen.getByLabelText(t('workout.log', { number: 1 }))).toBeOnTheScreen();
     expect(screen.queryByTestId('done-summary')).toBeNull();
     expect(screen.queryByLabelText(t('workout.skippedSet', { number: '1' }))).toBeNull();
   });
 
   test("the move's last set skipped: no rest, Next names the next move (C4)", async () => {
     await show();
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await fireEvent.press(await toSet(t('workout.log', { number: 2 })));
     await toSet(t('workout.log', { number: 3 }));
     await skipSet();
@@ -2705,10 +2732,10 @@ describe('Skip set and Skip move (K-972, ADR-075 #5): nothing is sent, no catch-
 
   test('a move skipped: its dot says so, the next move comes up, nothing is sent; undone, it is back', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await skipMove('Bench press');
     expect(screen.getByLabelText(t('workout.dot', { name: 'Bench press', status: t('workout.statusSkipped') }))).toBeOnTheScreen();
-    expect(screen.getByText(t('workout.logSide', { number: 1, side: t('workout.sideName.LEFT') }))).toBeOnTheScreen();
+    expect(screen.getByLabelText(t('workout.logSide', { number: 1, side: t('workout.sideName.LEFT') }))).toBeOnTheScreen();
     expect(screen.getByText(t('workout.moveSkipped'))).toBeOnTheScreen();
     expect(sets()).toEqual([]);
     await fireEvent.press(screen.getByRole('button', { name: t('workout.undoLabel') }));
@@ -2718,9 +2745,10 @@ describe('Skip set and Skip move (K-972, ADR-075 #5): nothing is sent, no catch-
   // K1 (K-1207): was "Skip set is in the dock under Log set". The dock is Log set alone; both skips are rows of the More sheet.
   test('Log set is the dock alone; Skip set and Skip move are rows of the More sheet', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
-    expect(within(screen.getByTestId('dock')).queryByRole('button', { name: t('workout.skipSetLabel') })).toBeNull();
-    expect(within(screen.getByTestId('dock')).queryByRole('button', { name: t('workout.skipMoveLabel', { name: 'Bench press' }) })).toBeNull();
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    // K1 (K-1585): there is no dock during a set; neither skip is anywhere on the page.
+    expect(screen.queryByRole('button', { name: t('workout.skipSetLabel') })).toBeNull();
+    expect(screen.queryByRole('button', { name: t('workout.skipMoveLabel', { name: 'Bench press' }) })).toBeNull();
     await openMore();
     const sheet = within(screen.getByTestId('more-sheet'));
     expect(sheet.getByRole('button', { name: t('workout.skipSetLabel') })).toBeOnTheScreen();
@@ -2760,13 +2788,13 @@ describe('Skip set and Skip move (K-972, ADR-075 #5): nothing is sent, no catch-
     await openDone();
     expect(screen.getByLabelText(t('workout.skippedSet', { number: `1${t('workout.side.LEFT')}` }))).toBeOnTheScreen();
     expect(screen.getByLabelText(t('workout.skippedSet', { number: `1${t('workout.side.RIGHT')}` }))).toBeOnTheScreen();
-    expect(screen.getByText(t('workout.logSide', { number: 2, side: t('workout.sideName.LEFT') }))).toBeOnTheScreen();
+    expect(screen.getByLabelText(t('workout.logSide', { number: 2, side: t('workout.sideName.LEFT') }))).toBeOnTheScreen();
     expect(screen.getByText('Log warm-up 1')).toBeOnTheScreen();
   });
 
   test('after a skip the next set is logged as it is: its own number, the suggestion', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await skipSet();
     await fireEvent.press(await toSet(t('workout.log', { number: 2 })));
     expect(sets()).toEqual([
@@ -2779,7 +2807,7 @@ describe('Skip set and Skip move (K-972, ADR-075 #5): nothing is sent, no catch-
     const said = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
     try {
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       await skipSet();
       expect(said).toHaveBeenLastCalledWith(t('workout.setSkipped'));
       expect(screen.getByRole('button', { name: t('workout.undoLabel') })).toHaveStyle({ minHeight: tokens.size.touch });
@@ -2790,28 +2818,28 @@ describe('Skip set and Skip move (K-972, ADR-075 #5): nothing is sent, no catch-
 
   test('a move skipped and undone: back on that move', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await skipMove('Bench press');
     await fireEvent.press(screen.getByRole('button', { name: t('workout.undoLabel') }));
     expect(dot('Bench press')).toBeSelected();
-    expect(screen.getByText(t('workout.log', { number: 1 }))).toBeOnTheScreen();
+    expect(screen.getByLabelText(t('workout.log', { number: 1 }))).toBeOnTheScreen();
   });
 
   test('a skipped move opened says so, and can be brought back', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await skipMove('Bench press');
     await fireEvent.press(dot('Bench press'));
     expect(screen.getByText(t('workout.moveIsSkipped'))).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: t('workout.bringBack') }));
-    expect(screen.getByText(t('workout.log', { number: 1 }))).toBeOnTheScreen();
+    expect(screen.getByLabelText(t('workout.log', { number: 1 }))).toBeOnTheScreen();
   });
 
   test('skipped before the first set: the workout that set starts keeps the skip', async () => {
     mockRecords = lastWeek();
     mockParams = { day: 'day-a' };
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await skipSet();
     await fireEvent.press(await toSet(t('workout.log', { number: 2 })));
     await toSet(t('workout.log', { number: 3 }));
@@ -2822,13 +2850,13 @@ describe('Skip set and Skip move (K-972, ADR-075 #5): nothing is sent, no catch-
   test("another workout's skips are not this one's", async () => {
     mockSkips = { workout: 'w0', skips: { bench_press: { sets: [{ side: 'BOTH', set: 0 }], move: false } } };
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(screen.queryByLabelText(t('workout.skippedSet', { number: '1' }))).toBeNull();
   });
 
   test('finished, its skips are forgotten', async () => {
     await show();
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await toSet(t('workout.log', { number: 2 }));
     await skipSet();
     await endAndFinish();
@@ -2838,7 +2866,7 @@ describe('Skip set and Skip move (K-972, ADR-075 #5): nothing is sent, no catch-
 
   test('kept with the workout: opened again, what was skipped still is', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await skipSet();
     expect(mockSkips).toEqual({ workout: 'w1', skips: { bench_press: { sets: [{ side: 'BOTH', set: 0 }], move: false } } });
     await screen.unmount();
@@ -3006,7 +3034,7 @@ describe('End: finish and save, fill in the rest later, or discard (K-972, ADR-0
     for (const key of ['workout.ending.finishNote', 'workout.ending.laterNote', 'workout.ending.discardNote']) expect(screen.queryByText(t(key))).toBeNull();
     expect(screen.getByRole('button', { name: `${t('workout.ending.finish')}. ${t('workout.ending.finishNote')}` })).toBeOnTheScreen();
     await choose('workout.ending.back');
-    expect(screen.getByText(t('workout.log', { number: 2 }))).toBeOnTheScreen();
+    expect(screen.getByLabelText(t('workout.log', { number: 2 }))).toBeOnTheScreen();
   });
 
   test('Discard this workout is the menu\'s destructive action: the warning colour as words, no fill (ADR-070 Ek 2 #1)', async () => {
@@ -3256,7 +3284,7 @@ describe('End: finish and save, fill in the rest later, or discard (K-972, ADR-0
       stale();
       mockParams = { day: 'day-a' };
       await show();
-      await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+      await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
       const began = mockRecord.mock.calls.map(([o]) => o).filter((o) => o.kind === 'workout');
       expect(began).toHaveLength(1);
       expect(sets()[0].workoutClientId).toBe(began[0].kind === 'workout' ? began[0].body.clientId : '');
@@ -3504,7 +3532,7 @@ describe('a move swapped inside the session (K-972, ADR-073 #6, ADR-075 #5): thi
     expect(sheet.queryByRole('button', { name: /^Bench press/ })).toBeNull(); // not itself
     // Closed, the session is as it was.
     await fireEvent.press(screen.getByRole('button', { name: t('swap.close') }));
-    expect(screen.getByText(t('workout.log', { number: 1 }))).toBeOnTheScreen();
+    expect(screen.getByLabelText(t('workout.log', { number: 1 }))).toBeOnTheScreen();
   });
 
   // K1 (K-1207; K-1047 had "one row of text buttons and More"): the move's head is its name and ONE More; How to, History, Swap and Taken
@@ -3545,7 +3573,7 @@ describe('a move swapped inside the session (K-972, ADR-073 #6, ADR-075 #5): thi
   test('no Swap where there is nothing to swap for: no options, or every option is on the day already', async () => {
     mockData = { ...mockData, program: { state: 'ready', value: programWith(['one_arm_dumbbell_row']) } };
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await openMore();
     expect(screen.queryByRole('button', { name: t('swap.label', { move: 'Bench press' }) })).toBeNull();
     await closeMore();
@@ -3589,7 +3617,7 @@ describe('a move swapped inside the session (K-972, ADR-073 #6, ADR-075 #5): thi
     await swapTo(DUMBBELL);
     await fireEvent.changeText(screen.getByLabelText('Weight (kg)'), '30');
     await fireEvent.changeText(screen.getByLabelText('Reps'), '10');
-    await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
     expect(sets()).toEqual([
       {
         kind: 'set',
@@ -3608,7 +3636,7 @@ describe('a move swapped inside the session (K-972, ADR-073 #6, ADR-075 #5): thi
     expect(screen.getByLabelText('Reps').props.value).toBe('6'); // the planned range's bottom
     // The next set carries what was just lifted: that is this session's, not a guess.
     await fireEvent.changeText(screen.getByLabelText('Weight (kg)'), '30');
-    await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
     await toSet(t('workout.log', { number: 2 }));
     expect(screen.getByLabelText('Weight (kg)').props.value).toBe('30');
   });
@@ -3694,11 +3722,11 @@ describe('a move swapped inside the session (K-972, ADR-073 #6, ADR-075 #5): thi
     mockRecords = lastWeek();
     mockParams = { day: 'day-a' };
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await swapTo(DUMBBELL);
     expect(mockRecord).not.toHaveBeenCalled(); // an empty workout is no session
     await fireEvent.changeText(screen.getByLabelText('Weight (kg)'), '30');
-    await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
     await toSet(t('workout.log', { number: 2 }));
     const workout = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'workout');
     expect(mockSwaps).toEqual({ workout: workout?.kind === 'workout' ? workout.body.clientId : 'none', swaps: { bench_press: 'dumbbell_bench_press' } });
@@ -3707,7 +3735,7 @@ describe('a move swapped inside the session (K-972, ADR-073 #6, ADR-075 #5): thi
 
   test('the sets already done of the old move stay on it: it is still in the session, to carry on', async () => {
     await show();
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await toSet(t('workout.log', { number: 2 }));
     await swapTo(DUMBBELL);
     expect(head().getByText(DUMBBELL)).toBeOnTheScreen();
@@ -3724,7 +3752,7 @@ describe('a move swapped inside the session (K-972, ADR-073 #6, ADR-075 #5): thi
     await show();
     await swapTo(DUMBBELL);
     await fireEvent.changeText(screen.getByLabelText('Weight (kg)'), '30');
-    await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
     await toSet(t('workout.log', { number: 2 }));
     expect(screen.queryByRole('button', { name: t('workout.undoLabel') })).toBeNull();
   });
@@ -3733,7 +3761,7 @@ describe('a move swapped inside the session (K-972, ADR-073 #6, ADR-075 #5): thi
     await show();
     await swapTo(DUMBBELL);
     await fireEvent.changeText(screen.getByLabelText('Weight (kg)'), '30');
-    await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
     await toSet(t('workout.log', { number: 2 }));
     await endAndFinish();
     await fireEvent.press(screen.getByText('Finish'));
@@ -3744,7 +3772,7 @@ describe('a move swapped inside the session (K-972, ADR-073 #6, ADR-075 #5): thi
     await show();
     await swapTo(DUMBBELL);
     await fireEvent.changeText(screen.getByLabelText('Weight (kg)'), '30');
-    await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
     await toSet(t('workout.log', { number: 2 }));
     await fireEvent.press(screen.getByRole('button', { name: t('workout.endLabel') }));
     await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${t('workout.ending.discard')}`) }));
@@ -3765,7 +3793,7 @@ describe('a move swapped inside the session (K-972, ADR-073 #6, ADR-075 #5): thi
     await fireEvent.press(screen.getByRole('button', { name: t('workout.endLabel') }));
     expect(screen.getByText(t('workout.ending.title'))).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: t('workout.ending.back') }));
-    expect(screen.getByText(t('workout.log', { number: 1 }))).toBeOnTheScreen();
+    expect(screen.getByLabelText(t('workout.log', { number: 1 }))).toBeOnTheScreen();
   });
 
   test('every option is a full touch target with a name for VoiceOver', async () => {
@@ -3787,7 +3815,7 @@ describe('a move swapped inside the session (K-972, ADR-073 #6, ADR-075 #5): thi
       await toSet(button); // after a set the rest has the screen (K-1207): Ready first, the card is under it
       await fireEvent.changeText(screen.getByLabelText('Weight (kg)'), kg);
       await fireEvent.changeText(screen.getByLabelText('Reps'), '10');
-      await fireEvent.press(await screen.findByText(button));
+      await fireEvent.press(await screen.findByLabelText(button));
     };
     const side = (number: number, which: 'LEFT' | 'RIGHT') => t('workout.logSide', { number, side: t(`workout.sideName.${which}`) });
     const partnerLine = (name: string) => t('superset.with', { names: name });
@@ -3796,7 +3824,7 @@ describe('a move swapped inside the session (K-972, ADR-073 #6, ADR-075 #5): thi
     test('under way: after the partner it is the swapped move that comes next, not the one it replaced', async () => {
       await show();
       await linkWithRow();
-      await fireEvent.press(screen.getByText(t('workout.log', { number: 1 }))); // the bench, set 1
+      await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 }))); // the bench, set 1
       await typeAndLog(side(1, 'LEFT'));
       await typeAndLog(side(1, 'RIGHT'));
       await toSet(t('workout.log', { number: 2 })); // the bench again
@@ -3849,7 +3877,7 @@ describe('a move swapped inside the session (K-972, ADR-073 #6, ADR-075 #5): thi
       await fireEvent.press(screen.getAllByTestId('swap-option')[0]);
       expect(head().getByText('Bench press')).toBeOnTheScreen();
       expect(screen.getByText(partnerLine(ROW))).toBeOnTheScreen();
-      await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+      await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
       expect(await toSet(side(1, 'LEFT'))).toBeOnTheScreen();
       expect(sets()[0].body).toMatchObject({ exerciseId: 'bench_press', supersetId: expect.any(String) });
     });
@@ -3861,7 +3889,7 @@ describe('a move swapped inside the session (K-972, ADR-073 #6, ADR-075 #5): thi
       await fireEvent.press(screen.getByRole('button', { name: t('workout.undoLabel') }));
       expect(head().getByText('Bench press')).toBeOnTheScreen();
       expect(screen.getByText(partnerLine(ROW))).toBeOnTheScreen();
-      await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+      await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
       expect(await toSet(side(1, 'LEFT'))).toBeOnTheScreen();
       expect(screen.getByText(partnerLine('Bench press'))).toBeOnTheScreen();
       expect(sets()[0].body).toMatchObject({ exerciseId: 'bench_press', supersetId: expect.any(String) });
@@ -3887,7 +3915,7 @@ describe('a move swapped inside the session (K-972, ADR-073 #6, ADR-075 #5): thi
 
   test('the planned moves count: a move swapped after a set of it is still one done', async () => {
     await show();
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await toSet(t('workout.log', { number: 2 }));
     // K1 (K-1207): "1 of 2 exercises" is no longer written. The move swapped away from stays in the session with its set (a dot of its
     // own), and the swapped-in one stands in the planned move's place: three dots, the plan's two and the one with a set done.
@@ -3904,7 +3932,7 @@ describe('a move swapped inside the session (K-972, ADR-073 #6, ADR-075 #5): thi
     expect(dotCount()).toBe(2); // K1 (K-1207): the count text is gone; the swapped-in move stands in the planned move's place, one dot
     expect(startedCount()).toBe(0);
     await fireEvent.changeText(screen.getByLabelText('Weight (kg)'), '30');
-    await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
     await toSet(t('workout.log', { number: 2 }));
     expect(dotCount()).toBe(2);
     expect(startedCount()).toBe(1);
@@ -3940,7 +3968,6 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
     if (rir !== undefined) await fireEvent.press(screen.getByRole('button', { name: rir }));
     await fireEvent.press(logButton());
   };
-  const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
   // The first session of the move: the phone has nothing of it (the default records have the bench done last week).
   beforeEach(() => {
     withBench(NEW_BENCH);
@@ -3949,13 +3976,14 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
 
   test('the weight starts empty and says so: "Pick a weight", and Log set is off with the reason', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(load().props.value).toBe('');
     expect(load().props.placeholder).toBe(t('workout.pick.placeholder'));
-    expect(screen.getByText(t('workout.pick.caption'))).toBeOnTheScreen();
+    expect(load().props.accessibilityValue).toEqual({ text: t('workout.pick.caption') }); // K1 (K-1585): said; the box itself says "Pick"
     expect(logButton()).toBeDisabled();
-    expect(screen.getByText(t('workout.pick.why'))).toBeOnTheScreen();
-    expect(within(screen.getByTestId('dock')).getByRole('button', { name: t('workout.log', { number: 1 }) })).toBeOnTheScreen();
+    // K1 (K-1585): the reason says what to pick by, the plan's reps; the tick is in the set's row, not the dock.
+    expect(screen.getByText(t('workout.pickFirst', { reps: '6-10' }))).toBeOnTheScreen();
+    expect(within(screen.getByTestId('set-now')).getByRole('button', { name: t('workout.log', { number: 1 }) })).toBeOnTheScreen();
     await fireEvent.press(logButton());
     expect(sets()).toEqual([]);
     expect(screen.queryByText(t('workout.invalid'))).toBeNull();
@@ -3966,12 +3994,13 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
     await fireEvent.changeText(await screen.findByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') })), '40');
     expect(logButton()).toBeEnabled();
     expect(screen.queryByText(t('workout.pick.why'))).toBeNull();
+    expect(screen.queryByTestId('pick-weight')).toBeNull();
   });
 
   test('the first tap on more weight is the smallest pair of plates without a gym', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
-    await press(stepName('moreLoad'));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    await step('moreLoad');
     expect(load().props.value).toBe(String(workoutParams.loadStep.kg));
     expect(logButton()).toBeEnabled();
   });
@@ -3980,8 +4009,8 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
     const GYM = { barKg: 20, platesKg: [20, 10, 5, 2.5, 1.25], dumbbellsKg: [], stackStepKg: null, machineStepsKg: {} };
     mockData = { ...mockData, gym: GYM, exercises: { state: 'ready', value: EXERCISES.map((m) => ({ ...m, equipment: 'BARBELL' })) as Schemas['Exercise'][] } };
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
-    await press(stepName('moreLoad'));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    await step('moreLoad');
     expect(load().props.value).toBe('20');
   });
 
@@ -3996,10 +4025,10 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
     test('a barbell move starts from the empty bar: 20 kg', async () => {
       equipped('BARBELL');
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
-      await press(stepName('moreLoad'));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
+      await step('moreLoad');
       expect(load().props.value).toBe('20');
-      await press(stepName('moreLoad'));
+      await step('moreLoad');
       expect(load().props.value).toBe('22.5');
       await fireEvent.press(logButton());
       expect(sets()[0].body).toMatchObject({ loadKg: 22.5 });
@@ -4009,8 +4038,8 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
       mockUnits = 'IMPERIAL';
       equipped('BARBELL');
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
-      await press(stepName('moreLoad'));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
+      await step('moreLoad');
       expect(load('units.lbUnit').props.value).toBe('45');
       await fireEvent.changeText(screen.getByLabelText(t('workout.repsLabel')), '8');
       await fireEvent.press(logButton());
@@ -4020,15 +4049,15 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
     test.each(['PLATE_LOADED', 'MACHINE', 'CABLE', 'DUMBBELL'])('%s starts from the smallest step, not from a bar', async (equipment) => {
       equipped(equipment);
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
-      await press(stepName('moreLoad'));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
+      await step('moreLoad');
       expect(load().props.value).toBe(String(workoutParams.loadStep.kg));
     });
 
     test('the empty weight can be typed instead, with a comma', async () => {
       equipped('BARBELL');
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       expect(load().props.value).toBe('');
       await fireEvent.changeText(load(), '62,5');
       expect(logButton()).toBeEnabled();
@@ -4040,12 +4069,12 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
     test('cleared again, the weight is empty and the button waits for one', async () => {
       equipped('BARBELL');
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       await fireEvent.changeText(load(), '60');
       await fireEvent.changeText(load(), '');
       expect(load().props.value).toBe('');
       expect(logButton()).toBeDisabled();
-      expect(screen.getByText(t('workout.pick.why'))).toBeOnTheScreen();
+      expect(screen.getByText(t('workout.pickFirst', { reps: '6-10' }))).toBeOnTheScreen(); // K1 (K-1585)
     });
   });
 
@@ -4053,8 +4082,8 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
     const RACK = { barKg: null, platesKg: [], dumbbellsKg: [4, 6, 8, 10], stackStepKg: null, machineStepsKg: {} };
     mockData = { ...mockData, gym: RACK, exercises: { state: 'ready', value: EXERCISES.map((m) => ({ ...m, equipment: 'DUMBBELL' })) as Schemas['Exercise'][] } };
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
-    await press(stepName('moreLoad'));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    await step('moreLoad');
     expect(load().props.value).toBe('4');
   });
 
@@ -4063,13 +4092,16 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
   test('a move done before (a second session) starts with its last weight: nothing to pick, no weight found', async () => {
     mockRecords = [...lastWeek(), record('workout', 'w1', { clientId: 'w1', startedAt: '2026-09-28T17:00:00Z', programDayId: 'day-a' })];
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(load().props.value).toBe('57.5');
     expect(logButton()).toBeEnabled();
     expect(screen.queryByText(t('workout.pick.why'))).toBeNull();
-    await fireEvent.press(screen.getByRole('button', { name: '1' }));
+    expect(screen.queryByTestId('pick-weight')).toBeNull();
     await fireEvent.press(logButton());
-    await toSet(t('workout.log', { number: 2 }));
+    await toSet(t('workout.log', { number: 2 })); // K1 (K-1585): its weight is known, so the first set does not ask
+    await fireEvent.press(screen.getByRole('button', { name: '1' }));
+    await fireEvent.press(logButton(2));
+    await toSet(t('workout.log', { number: 3 }));
     expect(screen.queryByText(/Starting weight found/)).toBeNull();
     expect(sets()[0].body).toMatchObject({ loadKg: 57.5 });
   });
@@ -4077,14 +4109,14 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
   test("a move the server says was done (its last best set) starts with that weight, though this phone kept nothing", async () => {
     withBench({ ...NEW_BENCH, lastBestSet: { loadKg: 60, reps: 8, rir: 1 } });
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(load().props.value).toBe('60');
     expect(logButton()).toBeEnabled();
   });
 
   test('the weight found: after a set in the range with 1 rep left, the screen says the starting weight is found', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(screen.queryByTestId('insight')).toBeNull();
     await type('40', '8', '1');
     expect(await screen.findByText(t('workout.calibrate.found', { load: '40 kg' }))).toBeOnTheScreen();
@@ -4093,7 +4125,7 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
 
   test('2+ reps left: the weight is light, and the next set is offered one step heavier, to take or keep', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await type('40', '8', '2+');
     expect(await screen.findByText(t('workout.calibrate.light', { load: '42.5 kg' }))).toBeOnTheScreen();
     expect(screen.queryByText(t('workout.calibrate.found', { load: '40 kg' }))).toBeNull();
@@ -4108,7 +4140,7 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
 
   test('taking the heavier weight offered is no "too heavy" mark (K-1263)', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await type('40', '8', '2+');
     await screen.findByText(t('workout.calibrate.light', { load: '42.5 kg' }));
     await backToCard();
@@ -4120,7 +4152,7 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
 
   test('keeping the weight puts the offer away, and the set is logged at it', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await type('40', '8', '2+');
     await fireEvent.press(await screen.findByRole('button', { name: t('workout.tooHeavy.keep', { load: '40 kg' }) }));
     expect(screen.queryByText(t('workout.calibrate.light', { load: '42.5 kg' }))).toBeNull();
@@ -4132,7 +4164,7 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
 
   test('Keep is for the move: the rows after it do not ask again', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await type('40', '8', '2+');
     await fireEvent.press(await screen.findByRole('button', { name: t('workout.tooHeavy.keep', { load: '40 kg' }) }));
     await backToCard();
@@ -4144,7 +4176,7 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
 
   test('the offer buttons are full touch targets', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await type('40', '8', '2+');
     expect(await screen.findByRole('button', { name: t('workout.tooHeavy.use', { load: '42.5 kg' }) })).toHaveStyle({ minHeight: tokens.size.touch });
     expect(screen.getByRole('button', { name: t('workout.tooHeavy.keep', { load: '40 kg' }) })).toHaveStyle({ minHeight: tokens.size.touch });
@@ -4208,9 +4240,10 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
 
     test('it starts at 0, not "Pick a weight": Log set is on and the set goes as the body alone', async () => {
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       expect(added().props.value).toBe('0');
       expect(screen.queryByText(t('workout.pick.why'))).toBeNull();
+      expect(screen.queryByTestId('pick-weight')).toBeNull();
       expect(screen.queryByText(t('workout.pick.caption'))).toBeNull();
       expect(logButton()).toBeEnabled();
       await fireEvent.press(screen.getByRole('button', { name: '1' }));
@@ -4222,10 +4255,11 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
 
     test('the field left empty is the body alone too', async () => {
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       await fireEvent.changeText(added(), '');
       expect(logButton()).toBeEnabled();
       expect(screen.queryByText(t('workout.pick.why'))).toBeNull();
+      expect(screen.queryByTestId('pick-weight')).toBeNull();
       await fireEvent.press(logButton());
       await toSet(t('workout.log', { number: 2 }));
       expect(sets()[0].body).toMatchObject({ loadKg: 0 });
@@ -4233,7 +4267,7 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
 
     test('2+ reps left at the body alone still offers a first added weight', async () => {
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       await fireEvent.press(screen.getByRole('button', { name: '2+' }));
       await fireEvent.press(logButton());
       expect(await screen.findByText(t('workout.calibrate.light', { load: '2.5 kg' }))).toBeOnTheScreen();
@@ -4244,7 +4278,7 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
     const SPARSE = { barKg: 20, platesKg: [20, 10, 5], dumbbellsKg: [], stackStepKg: null, machineStepsKg: {} };
     mockData = { ...mockData, gym: SPARSE, exercises: { state: 'ready', value: EXERCISES.map((m) => ({ ...m, equipment: 'BARBELL' })) as Schemas['Exercise'][] } };
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await type('40', '8', '2+');
     expect(await screen.findByText(t('workout.calibrate.found', { load: '40 kg' }))).toBeOnTheScreen();
     expect(screen.queryByText(/Next set/)).toBeNull();
@@ -4253,17 +4287,18 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
   test('a move with a target is not calibrated: 2+ reps left says nothing of a heavier weight', async () => {
     withBench({ ...NEW_BENCH, nextLoadKg: 62.5, nextReps: 6 });
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
+    await toSet(t('workout.log', { number: 2 })); // K1 (K-1585): the first set of three that asks
     await fireEvent.press(screen.getByRole('button', { name: '2+' }));
-    await fireEvent.press(logButton());
-    await toSet(t('workout.log', { number: 2 }));
+    await fireEvent.press(logButton(2));
+    await toSet(t('workout.log', { number: 3 }));
     expect(screen.queryByText(/Next set/)).toBeNull();
     expect(screen.queryByText(/Starting weight found/)).toBeNull();
   });
 
   test('the word follows the sets as they are: the set deleted, the word goes', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await type('40', '8', '1');
     await screen.findByText(t('workout.calibrate.found', { load: '40 kg' }));
     await backToCard();
@@ -4276,7 +4311,7 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
   test('a lb user reads the word in lb', async () => {
     mockUnits = 'IMPERIAL';
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await fireEvent.changeText(load('units.lbUnit'), '90');
     await fireEvent.changeText(screen.getByLabelText(t('workout.repsLabel')), '8');
     await fireEvent.press(screen.getByRole('button', { name: '1' }));
@@ -4298,7 +4333,7 @@ describe('"Too heavy?": the server\'s lighter load, to take or keep (K-973, G1 d
   // K1 (K-1207): was "a link with the weight, far from both skips". The set screen has no links; it is a row of the sheet.
   test('a row of the More sheet, a full touch target; not on the set screen', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(screen.queryByText(t('workout.tooHeavy.link'))).toBeNull();
     await openMore();
     const row = within(screen.getByTestId('more-sheet')).getByRole('button', { name: t('workout.tooHeavy.label') });
@@ -4309,14 +4344,14 @@ describe('"Too heavy?": the server\'s lighter load, to take or keep (K-973, G1 d
   test('no lighter weight from the server: no row', async () => {
     withBench(DAY.exercises[0]);
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await openMore();
     expect(screen.queryByRole('button', { name: t('workout.tooHeavy.label') })).toBeNull();
   });
 
   test('asked: the advice and the two ways out, the lighter weight and the one shown', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(screen.queryByText(t('workout.tooHeavy.ask'))).toBeNull();
     await ask();
     expect(screen.getByText(t('workout.tooHeavy.ask'))).toBeOnTheScreen();
@@ -4326,7 +4361,7 @@ describe('"Too heavy?": the server\'s lighter load, to take or keep (K-973, G1 d
 
   test('both ways out are full touch targets', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await ask();
     expect(screen.getByRole('button', { name: t('workout.tooHeavy.use', { load: '60 kg' }) })).toHaveStyle({ minHeight: tokens.size.touch });
     expect(screen.getByRole('button', { name: t('workout.tooHeavy.keep', { load: '62.5 kg' }) })).toHaveStyle({ minHeight: tokens.size.touch });
@@ -4334,7 +4369,7 @@ describe('"Too heavy?": the server\'s lighter load, to take or keep (K-973, G1 d
 
   test('Use takes the lighter weight; the set is logged at it and the next one carries it', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await ask();
     await fireEvent.press(screen.getByRole('button', { name: t('workout.tooHeavy.use', { load: '60 kg' }) }));
     expect(load().props.value).toBe('60');
@@ -4347,7 +4382,7 @@ describe('"Too heavy?": the server\'s lighter load, to take or keep (K-973, G1 d
 
   test('Use: the set logged at the lighter weight carries the mark for the next session; the set after it does not (K-1262, K-1263)', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await ask();
     await fireEvent.press(screen.getByRole('button', { name: t('workout.tooHeavy.use', { load: '60 kg' }) }));
     await fireEvent.press(screen.getByRole('button', { name: t('workout.log', { number: 1 }) }));
@@ -4360,7 +4395,7 @@ describe('"Too heavy?": the server\'s lighter load, to take or keep (K-973, G1 d
 
   test('a marked set deleted: the set logged again in its place carries no mark (K-1263 review)', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await ask();
     await fireEvent.press(screen.getByRole('button', { name: t('workout.tooHeavy.use', { load: '60 kg' }) }));
     await fireEvent.press(screen.getByRole('button', { name: t('workout.log', { number: 1 }) }));
@@ -4377,7 +4412,7 @@ describe('"Too heavy?": the server\'s lighter load, to take or keep (K-973, G1 d
 
   test('Keep sends no mark: the weight shown was the person\'s answer', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await ask();
     await fireEvent.press(screen.getByRole('button', { name: t('workout.tooHeavy.keep', { load: '62.5 kg' }) }));
     await fireEvent.press(screen.getByRole('button', { name: t('workout.log', { number: 1 }) }));
@@ -4387,7 +4422,7 @@ describe('"Too heavy?": the server\'s lighter load, to take or keep (K-973, G1 d
   test('free: no subscription is read, and going lighter shows no lock and no plans (ADR-096, ADR-091 Ek 3)', async () => {
     // The screen's services have no subscription at all: reading one would fail the screen. A load cut is never a selling moment.
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await ask();
     expect(screen.queryByText(t('subscription.seePlans'))).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: t('workout.tooHeavy.use', { load: '60 kg' }) }));
@@ -4399,7 +4434,7 @@ describe('"Too heavy?": the server\'s lighter load, to take or keep (K-973, G1 d
 
   test('Keep leaves the weight as it is and puts the question away', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await ask();
     await fireEvent.press(screen.getByRole('button', { name: t('workout.tooHeavy.keep', { load: '62.5 kg' }) }));
     expect(load().props.value).toBe('62.5');
@@ -4409,12 +4444,12 @@ describe('"Too heavy?": the server\'s lighter load, to take or keep (K-973, G1 d
   test('no link where the server has no lighter load, or the weight shown is not above it', async () => {
     withBench({ ...DAY.exercises[0] });
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(screen.queryByText(t('workout.tooHeavy.link'))).toBeNull();
     await screen.unmount();
     withBench(TARGET);
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await fireEvent.changeText(load(), '57.5');
     expect(screen.queryByText(t('workout.tooHeavy.link'))).toBeNull();
   });
@@ -4424,7 +4459,7 @@ describe('"Too heavy?": the server\'s lighter load, to take or keep (K-973, G1 d
     try {
       mockUnits = 'IMPERIAL';
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       await ask();
       expect(said).toHaveBeenLastCalledWith(t('workout.tooHeavy.ask'));
       expect(screen.getByRole('button', { name: t('workout.tooHeavy.use', { load: formatLoad(60, 'IMPERIAL') }) })).toBeOnTheScreen();
@@ -4445,7 +4480,8 @@ describe('the target line when the target is last time (K-973)', () => {
     const goalNode = await screen.findByTestId('goal');
     const said = String(goalNode.props.accessibilityLabel); // K1 (K-1207): the kind of target is the line's spoken label, not a second text
     expect(said).toContain(t('workout.goal.again'));
-    expect(goalNode).toHaveTextContent('62.5 kg × 6');
+    expect(said).toContain('62.5 kg × 6'); // K1 (K-1585): the numbers are in the boxes
+    expect([screen.getByLabelText('Weight (kg)').props.value, screen.getByLabelText('Reps').props.value]).toEqual(['62.5', '6']);
     expect(said).not.toContain(t('workout.goal.beat'));
     expect(screen.queryByText(/Last:/)).toBeNull();
   });
@@ -4601,7 +4637,7 @@ describe('the moves swapped away from (K-973, ADR-075 Ek 7, Ek 8)', () => {
     await toSet(button); // after a set the rest has the screen (K-1207): Ready first, the card is under it
     await fireEvent.changeText(screen.getByLabelText('Weight (kg)'), kg);
     await fireEvent.changeText(screen.getByLabelText('Reps'), '10');
-    await fireEvent.press(await screen.findByText(button));
+    await fireEvent.press(await screen.findByLabelText(button));
   };
   const side = (number: number, which: 'LEFT' | 'RIGHT') => t('workout.logSide', { number, side: t(`workout.sideName.${which}`) });
   const partnerLine = (name: string) => t('superset.with', { names: name });
@@ -4667,7 +4703,7 @@ describe('the moves swapped away from (K-973, ADR-075 Ek 7, Ek 8)', () => {
 
   test('a move swapped away from, its sets done, holds back neither the finish nor the next move', async () => {
     await show();
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 }))); // the bench, set 1
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 }))); // the bench, set 1
     await toSet(t('workout.log', { number: 2 }));
     await swapTo(DUMBBELL);
     await typeAndLog(t('workout.log', { number: 1 }), '30');
@@ -4685,13 +4721,13 @@ describe('the moves swapped away from (K-973, ADR-075 Ek 7, Ek 8)', () => {
 
   test('its dot is there, with the sets it has, done', async () => {
     await show();
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await toSet(t('workout.log', { number: 2 }));
     await swapTo(DUMBBELL);
     await pickMove('Bench press');
     // K1 (K-1238): logged with no reps left picked, the done row says the set without it.
     expect(screen.getByLabelText(t('workout.doneSetNoLeft', { number: '1', set: '62.5 kg × 6' }))).toBeOnTheScreen();
-    expect(screen.queryByText(t('workout.log', { number: 2 }))).toBeNull(); // no open row to log
+    expect(screen.queryByLabelText(t('workout.log', { number: 2 }))).toBeNull(); // no open row to log
   });
 });
 
@@ -5409,12 +5445,13 @@ describe('walkthrough round 3: the session (K-1013)', () => {
       expect(said).toContain(t('workout.goal.first'));
       expect(said).not.toContain(t('workout.goal.pick'));
       expect(screen.queryByText(t('workout.pick.why'))).toBeNull();
+      expect(screen.queryByTestId('pick-weight')).toBeNull();
     });
 
     test.each(['pull_up', 'push_up'])('%s: no warm-up line, though it is the first move of the day', async (id) => {
       serve(id);
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       expect(screen.queryByText(t('workout.warmup.title'))).toBeNull();
     });
 
@@ -5427,7 +5464,7 @@ describe('walkthrough round 3: the session (K-1013)', () => {
     test('a pull-up with a weight added (the server has +20 kg for it) keeps its warm-up: one easy set, the body alone', async () => {
       withPlanned({ nextLoadKg: 20, nextReps: 6 });
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       expect(screen.getByText(t('workout.warmup.title'))).toBeOnTheScreen();
       expect(screen.getByText(t('workout.warmup.log', { number: 1 }))).toBeOnTheScreen();
     });
@@ -5435,7 +5472,7 @@ describe('walkthrough round 3: the session (K-1013)', () => {
     test("last time's best set with a weight added is a known added load too", async () => {
       withPlanned({ lastBestSet: { loadKg: 10, reps: 6, rir: 1 } });
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       expect(screen.getByText(t('workout.warmup.title'))).toBeOnTheScreen();
     });
 
@@ -5586,13 +5623,13 @@ describe('the workout screen on the system (K-1047)', () => {
     test('a move whose equipment the catalog knows has the icon of that class', async () => {
       mockData = { ...mockData, exercises: { state: 'ready', value: EXERCISES.map((m) => ({ ...m, equipment: 'DUMBBELL' })) as Schemas['Exercise'][] } };
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       expect(within(screen.getByTestId('move-head')).getByTestId('move-thumb-DUMBBELL', { includeHiddenElements: true })).toBeTruthy(); // hidden from VoiceOver: the name is beside it
     });
 
     test('a move with no equipment known has none: no guessed icon', async () => {
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       expect(within(screen.getByTestId('move-head')).queryByTestId(/^move-thumb-/, { includeHiddenElements: true })).toBeNull();
     });
   });
@@ -5601,7 +5638,7 @@ describe('the workout screen on the system (K-1047)', () => {
   describe('More', () => {
     test('opens the sheet: the rarer rows with the move\'s own, closed by the dim or by a choice', async () => {
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       expect(screen.queryByTestId('more-sheet')).toBeNull();
       await openMore();
       const sheet = within(screen.getByTestId('more-sheet'));
@@ -5653,10 +5690,14 @@ describe('the workout screen on the system (K-1047)', () => {
   describe('the set card: the shared Stepper for the weight and the reps', () => {
     test('both are adjustable controls with the Stepper\'s own buttons, the weight with its unit', async () => {
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       for (const field of [loadField(), repsField()]) expect(field.props.accessibilityRole).toBe('adjustable');
       expect(loadField().props.accessibilityValue).toEqual({ text: '62.5 kg' });
-      for (const which of ['moreLoad', 'lessLoad', 'moreReps', 'lessReps'] as const) expect(screen.getByRole('button', { name: stepName(which) })).toBeOnTheScreen();
+      // K1 (K-1585): the buttons are the number pad's, for the box that is open.
+      for (const which of ['moreLoad', 'lessLoad', 'moreReps', 'lessReps'] as const) {
+        await openBox(which.endsWith('Load') ? 'load' : 'reps');
+        expect(screen.getByRole('button', { name: stepName(which) })).toBeOnTheScreen();
+      }
       // VoiceOver steps them the way the buttons do (the gym's loads, the reps one at a time).
       await fireEvent(loadField(), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
       expect(loadField().props.value).toBe('65');
@@ -5671,33 +5712,34 @@ describe('the workout screen on the system (K-1047)', () => {
       expect(loadField().props.value).toBe('62,5'); // as typed, while it is typed
       await fireEvent(loadField(), 'blur');
       expect(loadField().props.value).toBe('62.5');
-      await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+      await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
       expect(sets()[0].body).toMatchObject({ loadKg: 62.5 });
     });
 
     test('a weight with two decimals is kept as typed (11.34 kg is a 25 lb dumbbell)', async () => {
       await show();
       await fireEvent.changeText(await screen.findByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') })), '11,34');
-      await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+      await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
       expect(sets()[0].body).toMatchObject({ loadKg: 11.34 });
     });
 
     test('a tap on + with the keyboard still up shows the new weight, not what was typed', async () => {
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       await fireEvent(loadField(), 'focus');
       await fireEvent.changeText(loadField(), '50');
       expect(loadField().props.value).toBe('50');
-      await fireEvent.press(screen.getByRole('button', { name: stepName('moreLoad') }));
+      await step('moreLoad');
       expect(loadField().props.value).toBe('52.5');
     });
 
     test('reps left stays 0, 1 and 2+ under the steppers, and the one primary is Log set', async () => {
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
+      await toSet(t('workout.log', { number: 2 })); // K1 (K-1585): the first set of three that asks
       for (const choice of ['0', '1', '2+']) expect(screen.getByRole('button', { name: choice })).toBeOnTheScreen();
       const filled = screen.getAllByRole('button').filter((b) => StyleSheet.flatten(b.props.style)?.backgroundColor === palettes.light.cta);
-      expect(filled.map((b) => b.props.accessibilityLabel)).toEqual([t('workout.log', { number: 1 })]);
+      expect(filled.map((b) => b.props.accessibilityLabel)).toEqual([t('workout.log', { number: 2 })]);
     });
   });
 
@@ -5708,7 +5750,7 @@ describe('the workout screen on the system (K-1047)', () => {
         await show();
         await fireEvent.changeText(await screen.findByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') })), '60');
         expect(dismiss).not.toHaveBeenCalled();
-        await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+        await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
         await toSet(t('workout.log', { number: 2 }));
         expect(dismiss).toHaveBeenCalledTimes(1);
       } finally {
@@ -5721,7 +5763,7 @@ describe('the workout screen on the system (K-1047)', () => {
       try {
         await show();
         await fireEvent.changeText(await screen.findByLabelText(t('workout.repsLabel')), '');
-        await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+        await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
         expect(await screen.findByText(t('workout.invalid'))).toBeOnTheScreen();
         expect(dismiss).not.toHaveBeenCalled();
       } finally {
@@ -5746,36 +5788,38 @@ describe('the first view of a set (K-1048)', () => {
   beforeEach(() => scrolls.mockClear());
 
   // K1 (K-1207): was "Log set and Skip set share one row of the dock". Skip set is a row of the More sheet; the dock is Log set, full width.
-  test('Log set is the dock\'s one button, full width: Skip set is not beside it', async () => {
+  test('Log set is the one button of the set\'s row: Skip set is not beside it', async () => {
     await show();
     const log = await screen.findByRole('button', { name: t('workout.log', { number: 1 }) });
-    expect(within(screen.getByTestId('dock')).getByRole('button', { name: t('workout.log', { number: 1 }) })).toBe(log);
-    expect(within(screen.getByTestId('dock')).getAllByRole('button')).toHaveLength(1);
+    // K1 (K-1585): the button is the tick at the end of the set's own row, and the row's one button.
+    expect(within(screen.getByTestId('set-now')).getAllByRole('button')).toEqual([log]);
+    expect(screen.queryByTestId('dock')).toBeNull();
     expect(screen.queryByTestId('dock-row')).toBeNull();
     expect(screen.queryByRole('button', { name: t('workout.skipSetLabel') })).toBeNull();
-    expect(log).toHaveStyle({ minHeight: tokens.size.primaryButton });
+    expect(log).toHaveStyle({ minHeight: tokens.size.setRow, width: tokens.size.setTick });
   });
 
   // K1 (K-1238, ADR-094 Ek 2): was "compact steppers, the field named in the box". The two are tall boxes side by side: the number alone
   // in the middle, no caption on it (the field's name is the screen reader's), the minus and the plus under it as full touch targets.
-  test('the weight and the reps are two tall boxes side by side: the number alone, the minus and plus under it', async () => {
+  test('the weight and the reps are two boxes of one row: the number alone, the minus and plus on the number pad', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
-    const boxes = card().getAllByTestId('stepper-box');
-    expect(boxes).toHaveLength(2);
-    expect(StyleSheet.flatten(boxes[0].parent?.props.style)).toMatchObject({ flexDirection: 'row' });
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    // K1 (K-1585): the two boxes stand in the set's row; the minus and the plus are the number pad's, up once a box is opened.
     const weight = t('workout.loadLabel', { unit: t('units.kgUnit') });
+    const now = within(screen.getByTestId('set-now'));
     // No caption over the number: the name is the field's, said once.
     expect(screen.queryAllByText(weight, { includeHiddenElements: true })).toHaveLength(0);
-    expect(within(boxes[0]).getByLabelText(weight)).toBeOnTheScreen();
-    expect(within(boxes[1]).getByLabelText(t('workout.repsLabel'))).toBeOnTheScreen();
-    for (const name of [stepName('moreLoad'), stepName('lessReps')])
-      expect(StyleSheet.flatten(screen.getByRole('button', { name }).props.style)).toMatchObject({ flex: 1, minHeight: tokens.size.stepperButton });
+    for (const name of [weight, t('workout.repsLabel')]) expect(now.getByLabelText(name)).toHaveStyle({ minHeight: tokens.size.setRow });
+    expect(screen.queryByTestId('keypad')).toBeNull();
+    await openBox('load');
+    expect(card().queryByTestId('keypad')).toBeNull();
+    for (const which of ['lessLoad', 'moreLoad'] as const) expect(StyleSheet.flatten(screen.getByRole('button', { name: stepName(which) }).props.style)).toMatchObject({ height: tokens.size.padKey });
   });
 
-  test('"Reps left in the tank" is one optional row under the steppers in the card, before the dock', async () => {
+  test('"Reps left in the tank" is one optional row under the set to do now, in the table', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
+    await toSet(t('workout.log', { number: 2 })); // K1 (K-1585): the first set of three that asks
     expect(card().getByText(t('workout.rir.title'))).toBeOnTheScreen();
     expect(aimSaid()).toBe(t('workout.targetRir', { max: 1 }));
     expect(card().queryByText(t('workout.targetRir', { max: 1 }))).toBeNull(); // K1 (K-1207): said to a screen reader, not written
@@ -5785,7 +5829,7 @@ describe('the first view of a set (K-1048)', () => {
   test('the card has no head row of links; "Too heavy?" and "Add a note" are rows of the More sheet', async () => {
     mockData = { ...mockData, program: { state: 'ready', value: { ...PROGRAM, days: [{ ...DAY, exercises: [TARGET, DAY.exercises[1]] }] } } };
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(screen.queryByTestId('set-head')).toBeNull();
     expect(card().queryByRole('button', { name: t('workout.tooHeavy.label') })).toBeNull();
     expect(card().queryByRole('button', { name: t('workout.note.add') })).toBeNull();
@@ -5799,7 +5843,7 @@ describe('the first view of a set (K-1048)', () => {
     const SE_VIEWPORT = 478; // 667 - status bar 20 - header 54 - dock 115, by the tokens (the dock is one button tall now)
     test('hidden by 120 pt: the page scrolls by that, with a little air', async () => {
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       await layout('session-scroll', { height: SE_VIEWPORT });
       await layout('active-set', { y: 230, height: 340 }); // ends at 570, 92 under the viewport's bottom
       expect(scrolls).toHaveBeenLastCalledWith({ y: 570 + tokens.space.sm - SE_VIEWPORT, animated: false });
@@ -5807,7 +5851,7 @@ describe('the first view of a set (K-1048)', () => {
 
     test('it fits: the page is not moved', async () => {
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       await layout('session-scroll', { height: 691 }); // a Pro Max
       await layout('active-set', { y: 230, height: 340 });
       expect(scrolls).not.toHaveBeenCalled();
@@ -5815,7 +5859,7 @@ describe('the first view of a set (K-1048)', () => {
 
     test('the viewport shrinks (the rest shows, the keyboard comes): it is brought into view again', async () => {
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       await layout('session-scroll', { height: 640 });
       await layout('active-set', { y: 230, height: 340 });
       expect(scrolls).not.toHaveBeenCalled();
@@ -5825,7 +5869,7 @@ describe('the first view of a set (K-1048)', () => {
 
     test('a person who scrolled it into view already is not pulled', async () => {
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       await layout('session-scroll', { height: SE_VIEWPORT });
       await act(async () => {
         fireEvent.scroll(screen.getByTestId('session-scroll'), { nativeEvent: { contentOffset: { x: 0, y: 300 } } });
@@ -5924,7 +5968,7 @@ describe('Taken: a move whose equipment is busy', () => {
     // The other swaps are one more tap away.
     expect(screen.getByRole('button', { name: t('taken.more') })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: t('swap.close') }));
-    expect(screen.getByText(t('workout.log', { number: 1 }))).toBeOnTheScreen();
+    expect(screen.getByLabelText(t('workout.log', { number: 1 }))).toBeOnTheScreen();
   });
 
   test('two taps: Taken, then a move on other equipment; it stands in the place and nothing is sent', async () => {
@@ -5964,7 +6008,7 @@ describe('Taken: a move whose equipment is busy', () => {
     const said = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
     try {
       await show();
-      await screen.findByText(t('workout.log', { number: 1 }));
+      await screen.findByLabelText(t('workout.log', { number: 1 }));
       expect(order()).toEqual([PULLDOWN, BENCH, OVERHEAD]);
       await openTaken();
       await fireEvent.press(screen.getByTestId('taken-later'));
@@ -5985,7 +6029,7 @@ describe('Taken: a move whose equipment is busy', () => {
     mockSwaps = { workout: 'w1', swaps: {} };
     mockMore = { workout: 'w1', behind: ['lat_pulldown'], taken: ['lat_pulldown'] };
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(order()).toEqual([BENCH, OVERHEAD, PULLDOWN]);
   });
 
@@ -5993,7 +6037,7 @@ describe('Taken: a move whose equipment is busy', () => {
     await show();
     await openTaken();
     await fireEvent.press(screen.getByTestId('taken-later'));
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await endAndFinish();
     await fireEvent.press(await screen.findByText('Finish'));
     const finish = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'finish');
@@ -6003,7 +6047,7 @@ describe('Taken: a move whose equipment is busy', () => {
   test('a workout where nothing was taken sends no such list', async () => {
     await show();
     await fireEvent.changeText(await screen.findByLabelText('Weight (kg)'), '50');
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await toSet(t('workout.log', { number: 2 }));
     await endAndFinish();
     await fireEvent.press(await screen.findByText('Finish'));
@@ -6041,26 +6085,26 @@ describe('the page does not move under the finger (final pass 3)', () => {
 
   test('the Undo bar is an overlay above the dock: not in the scrolled content, absolute, and Undo still works', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await skipSet();
     const bar = screen.getByTestId('undo-bar');
     expect(within(screen.getByTestId('session-scroll')).queryByTestId('undo-bar')).toBeNull();
     expect(StyleSheet.flatten(bar.props.style)).toMatchObject({ position: 'absolute' });
     await fireEvent.press(within(bar).getByRole('button', { name: t('workout.undoLabel') }));
     expect(screen.queryByTestId('undo-bar')).toBeNull();
-    expect(screen.getByText(t('workout.log', { number: 1 }))).toBeOnTheScreen();
+    expect(screen.getByLabelText(t('workout.log', { number: 1 }))).toBeOnTheScreen();
   });
 
   // K1 (K-1207): was "the Finish link has its place from the start" (a hidden link kept the page from moving when it arrived). Finish is a
   // row of the More sheet now, so there is no link on the page to arrive: nothing is reserved, nothing appears under the finger.
   test('Finish is no link on the page: nothing is reserved for it, and the first set adds nothing to the page; the sheet offers it from then', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(screen.queryByTestId('finish-link', { includeHiddenElements: true })).toBeNull();
     await openMore();
     expect(screen.queryByRole('button', { name: t('workout.finish') })).toBeNull();
     await closeMore();
-    await fireEvent.press(screen.getByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
     await toSet(t('workout.log', { number: 2 }));
     expect(screen.queryByTestId('finish-link', { includeHiddenElements: true })).toBeNull();
     expect(screen.queryByRole('button', { name: t('workout.finish') })).toBeNull();
@@ -6072,7 +6116,7 @@ describe('the page does not move under the finger (final pass 3)', () => {
   // foot of the page with the dock is the pause's bar, and the page leaves room for it as measured.
   test('while the pause bar shows, the page leaves room for the footer it takes (measured), and gives it back', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     const padding = () => StyleSheet.flatten(screen.getByTestId('session-scroll').props.contentContainerStyle).paddingBottom as number;
     const base = padding();
     await fireEvent.press(screen.getByRole('button', { name: t('workout.pauseLabel') }));
@@ -6087,7 +6131,7 @@ describe('the page does not move under the finger (final pass 3)', () => {
 describe('finishing says what it is doing (final pass 3)', () => {
   test('while the finish is being kept the button says Saving… and cannot be pressed again', async () => {
     await show();
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await endAndFinish();
     let release: () => void = () => {};
     const gate = new Promise<void>((resolve) => {
@@ -6113,7 +6157,7 @@ describe('finishing says what it is doing (final pass 3)', () => {
         </WithSaved>
       </ThemeProvider>,
     );
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await fireEvent.press(await screen.findByRole('button', { name: t('workout.more') }));
     await fireEvent.press(screen.getByRole('button', { name: t('workout.skipMoveLabel', { name: 'Bench press' }) }));
     await fireEvent.press(await screen.findByRole('button', { name: t('workout.more') }));
@@ -6181,9 +6225,9 @@ describe('the set screen shows one thing (K-1207)', () => {
     await show();
     await toSet(t('workout.log', { number: 2 }));
     const { count, labels } = countElements(screen.toJSON(), true);
-    // The budget is the card's "about ten": the bar, the dots, the name (its set count is said by it), More, the target, two boxes, reps left,
-    // the move's set rows (one picture, as the dots: K1, K-1238, ADR-094 Ek 2, where the folded "sets done" line was) and Log set.
-    expect(labels).toEqual(['[session-header]', '[move-dots]', 'Bench press', '[button More]', '62.5 kg × 6', '[stepper-box]', '[stepper-box]', '[rir-row]', '[set-rows]', '[button Log set 2]']);
+    // The budget is the card's "about ten": the bar, the dots, the name (its set count is said by it), More, the plan's reps, the rest and
+    // the move's sets, one table (K1, K-1585: the target, two boxes, reps left and Log set stood beside it; they are in it now).
+    expect(labels).toEqual(['[session-header]', '[move-dots]', 'Bench press', '[button More]', '6-10 reps', '2:00 rest', '+2.5 kg', '[set-rows]']);
     expect(labels.filter((l) => l.includes(t('workout.upNext')))).toEqual([]);
     expect(count).toBeLessThanOrEqual(workoutParams.setScreenMaxElements);
     // The looser second guard: with no unit, every dot, stepper button and chip counted on its own.
@@ -6267,7 +6311,7 @@ describe('the rest is its own state (K-1207)', () => {
     mockData = { ...mockData, program: { state: 'ready', value: { ...PROGRAM, days: [{ ...DAY, exercises: [bench, DAY.exercises[1]] }] } } };
   };
   const logFirst = async () => {
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await screen.findByTestId('rest');
   };
 
@@ -6282,7 +6326,7 @@ describe('the rest is its own state (K-1207)', () => {
     expect(within(screen.getByTestId('rest-done')).getByText(t('workout.rest.justDone', { number: '1', set: '62.5 kg × 7' }))).toBeOnTheScreen();
     expect(screen.getByTestId('rest-arc')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Weight (kg)')).toBeNull();
-    expect(screen.queryByText(t('workout.log', { number: 2 }))).toBeNull();
+    expect(screen.queryByLabelText(t('workout.log', { number: 2 }))).toBeNull();
     expect(within(screen.getByTestId('rest')).getByText('2:00')).toBeOnTheScreen();
     // The next set, one line: the suggestion for row 2, said with its number.
     const next = screen.getByTestId('rest-next');
@@ -6340,7 +6384,7 @@ describe('the rest is its own state (K-1207)', () => {
     expect(screen.queryByTestId('rest')).toBeNull();
     expect(mockServices.restAlert.stop).toHaveBeenCalled();
     expect(screen.getByTestId('active-set')).toBeOnTheScreen();
-    expect(screen.getByText(t('workout.log', { number: 2 }))).toBeOnTheScreen();
+    expect(screen.getByLabelText(t('workout.log', { number: 2 }))).toBeOnTheScreen();
     expect(screen.getByLabelText('Weight (kg)')).toBeOnTheScreen();
   });
 
@@ -6425,7 +6469,7 @@ describe('the rest is its own state (K-1207)', () => {
     await show();
     await more(t('superset.link'));
     await fireEvent.press(screen.getByRole('button', { name: t('superset.pick', { name: rowName }) }));
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     for (const side of ['LEFT', 'RIGHT'] as const) {
       const log = await toSet(rowSide(side));
       await fireEvent.changeText(screen.getByLabelText('Weight (kg)'), '20');
@@ -6439,7 +6483,7 @@ describe('the rest is its own state (K-1207)', () => {
 
   test('a move done keeps its Up next with Taken? (the next move, before walking there), where Next is the dock', async () => {
     await show();
-    await fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await fireEvent.press(await toSet(t('workout.log', { number: 2 })));
     await fireEvent.press(await toSet(t('workout.log', { number: 3 })));
     await screen.findByRole('button', { name: /^Next: / });
@@ -6449,7 +6493,7 @@ describe('the rest is its own state (K-1207)', () => {
 });
 
 describe('the session on the lock screen and the Dynamic Island (K-1390)', () => {
-  const logFirst = async () => fireEvent.press(await screen.findByText(t('workout.log', { number: 1 })));
+  const logFirst = async () => fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
   // A session begun now: the fixture's is from September, open longer than the server keeps one (no time shown, no activity).
   beforeEach(() => {
     mockRecords = [...lastWeek(), record('workout', 'w1', { clientId: 'w1', startedAt: new Date().toISOString(), programDayId: 'day-a' })];
@@ -6458,14 +6502,14 @@ describe('the session on the lock screen and the Dynamic Island (K-1390)', () =>
   test('a session open longer than the server keeps one has no activity: it can only be finished or discarded', async () => {
     reset();
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(mockLive.show).not.toHaveBeenCalled();
   });
 
   // K1 (K-1441, ADR-241): the detail was "Set 1 of 3"; it now carries the set's target too, what "Set done" logs.
   test('the session screen opens the activity on its move: the name, which set and its target, the move after it, and no clock', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     expect(lastLive()).toMatchObject({
       phase: 'set',
       move: t('exercises.bench_press.name'),
@@ -6518,7 +6562,7 @@ describe('the session on the lock screen and the Dynamic Island (K-1390)', () =>
   // K-1441 (ADR-241): the session run from the lock screen; each press does what the screen's own button does.
   test('"Set done" on the lock screen logs the set under way, as Log set does, and the rest begins', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await act(async () => mockLive.handler?.('done', lastLive().doneKey));
     expect(await screen.findByTestId('rest')).toBeOnTheScreen();
     expect(sets()).toHaveLength(1);
@@ -6534,7 +6578,7 @@ describe('the session on the lock screen and the Dynamic Island (K-1390)', () =>
     expect(lastLive().endsAt).toBe(before + workoutParams.restAdjustSeconds * 1000);
     await act(async () => mockLive.handler?.('skip'));
     expect(screen.queryByTestId('rest')).toBeNull();
-    expect(await screen.findByText(t('workout.log', { number: 2 }))).toBeOnTheScreen();
+    expect(await screen.findByLabelText(t('workout.log', { number: 2 }))).toBeOnTheScreen();
   });
 
   test('"Skip rest" between two moves goes on to the next move, as Next does', async () => {
@@ -6562,7 +6606,7 @@ describe('the session on the lock screen and the Dynamic Island (K-1390)', () =>
 
   test('"Set done" drawn for a set since done, or for another set, logs nothing', async () => {
     await show();
-    await screen.findByText(t('workout.log', { number: 1 }));
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
     await act(async () => mockLive.handler?.('done', 'bench_press-99'));
     expect(sets()).toHaveLength(0);
   });
@@ -6590,5 +6634,59 @@ describe('the session on the lock screen and the Dynamic Island (K-1390)', () =>
     mockLive.stop.mockClear();
     await screen.unmount();
     expect(mockLive.stop).toHaveBeenCalled();
+  });
+});
+
+describe('the set table and its number pad on the workout (K-1585)', () => {
+  const key = (name: string) => fireEvent.press(within(screen.getByTestId('keypad')).getByLabelText(name));
+  const next = () => fireEvent.press(screen.getByTestId('keypad-next'));
+
+  test('typed on the pad: the first key takes the number\'s place, Next goes to the reps, then saves the set and closes the pad', async () => {
+    await show();
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    await openBox('load');
+    for (const k of ['7', '0', '.', '5']) await key(k);
+    expect(screen.getByLabelText('Weight (kg)').props.value).toBe('70.5');
+    await next();
+    await key('9');
+    expect(screen.getByLabelText('Reps').props.value).toBe('9');
+    expect(screen.getByTestId('keypad-next').props.accessibilityLabel).toBe(t('workout.pad.save'));
+    await next();
+    await screen.findByTestId('rest');
+    expect(sets()).toHaveLength(1);
+    expect(sets()[0].body).toMatchObject({ loadKg: 70.5, reps: 9 });
+    await toSet(t('workout.log', { number: 2 }));
+    expect(screen.queryByTestId('keypad')).toBeNull();
+  });
+
+  test('a set to come filled ahead keeps what was typed until its turn, and nothing is saved for it before', async () => {
+    await show();
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    await fireEvent.changeText(screen.getByLabelText(t('workout.boxOf', { number: '2', name: 'Reps' })), '4');
+    expect(sets()).toEqual([]);
+    await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
+    await fireEvent.press(await toSet(t('workout.log', { number: 2 })));
+    expect(sets().map((s) => s.body.reps)).toEqual([6, 4]);
+  });
+
+  test('Add set gives a planned move one more, filled like the others, and the move is done after it', async () => {
+    await show();
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.addSet') }));
+    expect(setSaid()).toContain(t('workout.setOf', { number: 1, count: 4 }));
+    await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
+    for (const number of [2, 3, 4]) await fireEvent.press(await toSet(t('workout.log', { number })));
+    expect(await screen.findByRole('button', { name: /^Next: / })).toBeOnTheScreen();
+    expect(sets()).toHaveLength(4);
+  });
+
+  test('a note being written has the phone\'s keyboard to itself: the pad goes', async () => {
+    await show();
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    await more(t('workout.note.add'));
+    await openBox('reps');
+    expect(screen.getByTestId('keypad')).toBeOnTheScreen();
+    await fireEvent(screen.getByLabelText('Note on this set'), 'focus');
+    expect(screen.queryByTestId('keypad')).toBeNull();
   });
 });

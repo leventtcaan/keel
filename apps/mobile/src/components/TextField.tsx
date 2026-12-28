@@ -34,10 +34,11 @@ type Props = {
   onSearch?: () => void;
   /** Opened to be typed in at once (a search panel the person just asked for): the keyboard comes up with it. */
   autoFocus?: boolean;
+  onFocus?: () => void;
 };
 
 /** A labelled field for a short answer: a number, a year, a time — or, multiline, a note. */
-export function TextField({ label, value, onChangeText, suffix, hint, problem, problemOccurrence, announceProblem = true, keyboardType, maxLength, multiline = false, onSearch, autoFocus = false }: Props) {
+export function TextField({ label, value, onChangeText, suffix, hint, problem, problemOccurrence, announceProblem = true, keyboardType, maxLength, multiline = false, onSearch, autoFocus = false, onFocus }: Props) {
   const { color } = useTheme();
   const note = problem ?? hint;
   const numeric = isNumberPad(keyboardType);
@@ -56,6 +57,7 @@ export function TextField({ label, value, onChangeText, suffix, hint, problem, p
           maxLength={maxLength}
           multiline={multiline}
           autoFocus={autoFocus}
+          onFocus={onFocus}
           // On a card (surface on surface) an empty field would not show at all (K-416, simulator).
           inputAccessoryViewID={doneId}
           {...(numeric ? { placeholder: EMPTY, placeholderTextColor: color.muted } : {})}
