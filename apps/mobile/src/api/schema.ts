@@ -3824,9 +3824,12 @@ export interface components {
          *     bench or bar. DUMBBELLS_AND_BENCH: the same with a flat bench, so presses, flies and rows on it too, none that needs the bench
          *     tilted. The program, a day added to it, its swapOptions and its review's suggestions then hold no move that needs
          *     anything else. There is no such move for the lats (a row takes a pulldown's place) or for the glutes first.
+         *     BODYWEIGHT (K-1593): the floor, a stair and a towel; the program has no move for the back, the biceps or the shoulders first, as
+         *     none can be done without a bar. A phone that offers it lists `moves-bodyweight` in X-Keel-Features: the
+         *     program has moves an earlier one has no name for.
          * @enum {string}
          */
-        ProgramEquipment: "FULL_GYM" | "DUMBBELLS" | "DUMBBELLS_AND_BENCH";
+        ProgramEquipment: "FULL_GYM" | "DUMBBELLS" | "DUMBBELLS_AND_BENCH" | "BODYWEIGHT";
         NewWorkout: {
             clientId: components["schemas"]["ClientId"];
             /** Format: date-time */

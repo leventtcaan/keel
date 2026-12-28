@@ -4947,6 +4947,14 @@
       "name": "Alt vücut B",
       "split": "Üst / Alt vücut"
     },
+    "upper_c": {
+      "name": "Üst vücut C",
+      "split": "Üst / Alt vücut"
+    },
+    "lower_c": {
+      "name": "Alt vücut C",
+      "split": "Üst / Alt vücut"
+    },
     "push": {
       "name": "Push",
       "split": "Push / Pull / Bacak"

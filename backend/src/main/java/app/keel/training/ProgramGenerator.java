@@ -33,14 +33,19 @@ final class ProgramGenerator {
                 parameters.wholeNumber(ParameterKey.REP_RANGE_COMPOUND_MAX));
         RepRange isolation = new RepRange(parameters.wholeNumber(ParameterKey.REP_RANGE_ISOLATION_MIN),
                 parameters.wholeNumber(ParameterKey.REP_RANGE_ISOLATION_MAX));
+        int bodyweightMax = parameters.wholeNumber(ParameterKey.REP_RANGE_BODYWEIGHT_MAX);
         int targetRir = parameters.wholeNumber(ParameterKey.TARGET_RIR_MAX);
         List<DayOfWeek> weekdays = new ArrayList<>(new TreeSet<>(trainingDays));
         List<PlannedDay> program = new ArrayList<>();
         for (int i = 0; i < template.size(); i++) {
             ProgramTemplates.Day day = template.get(i);
-            program.add(new PlannedDay(day.nameKey(), weekdays.get(i), day.exercises().stream().map(slot -> new Planned(slot.exerciseId(),
-                    slot.sets(), catalog.find(slot.exerciseId()).orElseThrow().kind() == ExerciseCatalog.Kind.COMPOUND ? compound : isolation,
-                    targetRir)).toList()));
+            program.add(new PlannedDay(day.nameKey(), weekdays.get(i), day.exercises().stream().map(slot -> {
+                ExerciseCatalog.Exercise move = catalog.find(slot.exerciseId()).orElseThrow();
+                RepRange range = move.kind() == ExerciseCatalog.Kind.COMPOUND ? compound : isolation;
+                // The body cannot be made heavier, so the reps climb further (H14 B2).
+                return new Planned(slot.exerciseId(), slot.sets(),
+                        move.load() == ExerciseCatalog.Load.BODYWEIGHT ? new RepRange(range.min(), bodyweightMax) : range, targetRir);
+            }).toList()));
         }
         return List.copyOf(program);
     }

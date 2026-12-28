@@ -2,6 +2,7 @@ package app.keel.training;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.tuple;
 
 import app.keel.engine.ParameterKey;
 import app.keel.engine.Parameters;
@@ -24,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -43,13 +45,21 @@ class ProgramKitTests {
     private static final Set<String> ON_A_BENCH = Set.of("dumbbell_bench_press", "dumbbell_fly", "dumbbell_pullover", "decline_push_up",
             "incline_push_up", "one_arm_dumbbell_row", "bench_dip", "bulgarian_split_squat");
     private static final Map<ProgramEquipment, Set<String>> MOVES = Map.of(ProgramEquipment.DUMBBELLS, AT_HOME,
-            ProgramEquipment.DUMBBELLS_AND_BENCH, Stream.concat(AT_HOME.stream(), ON_A_BENCH.stream()).collect(Collectors.toSet()));
+            ProgramEquipment.DUMBBELLS_AND_BENCH, Stream.concat(AT_HOME.stream(), ON_A_BENCH.stream()).collect(Collectors.toSet()),
+            ProgramEquipment.BODYWEIGHT, Set.of("push_up", "diamond_push_up", "bodyweight_squat", "bodyweight_walking_lunge", "bodyweight_glute_bridge",
+                    "single_leg_glute_bridge", "hamstring_slide", "bodyweight_calf_raise", "reverse_crunch", "lying_leg_raise", "v_up", "crunch",
+                    "bicycle_crunch", "russian_twist"));
     private static ExerciseCatalog catalog;
     private static ProgramTemplates templates;
 
     /** Every kit with every number of days. */
     static Stream<Arguments> kitsAndDays() {
         return kitsAndDays(7);
+    }
+
+    /** The kits whose program is the gym's with other moves; the bodyweight one is its own. */
+    static Stream<Arguments> kitsFromTheGymsProgramAndDays() {
+        return kitsAndDays().filter(kitAndDays -> kitAndDays.get()[0] != ProgramEquipment.BODYWEIGHT);
     }
 
     /** Seven days leave none to add. */
@@ -86,7 +96,7 @@ class ProgramKitTests {
 
     /** The same days with the same names, and each muscle the gym's program trains, but the lats (a row stands in) and the glutes. */
     @ParameterizedTest
-    @MethodSource("kitsAndDays")
+    @MethodSource("kitsFromTheGymsProgramAndDays")
     void onlyTheLatsAndTheGlutesHaveNoMoveOfTheirOwn(ProgramEquipment kit, int days) {
         List<ProgramTemplates.Day> gym = templates.forDays(days).orElseThrow();
         List<ProgramTemplates.Day> home = templates.with(kit).forDays(days).orElseThrow();
@@ -119,6 +129,26 @@ class ProgramKitTests {
                     || daysTrained.get(muscle) >= P.wholeNumber(ParameterKey.FREQUENCY_PER_MUSCLE_PER_WEEK)).as(muscle + " days").isTrue());
         }
         assertThat(ProgramReviews.suggestions(stored(kit, days), catalog, P)).as("its own review").isEmpty();
+    }
+
+    /** K-1593: the same muscles whatever the days, legs among them; the ones without a move are known, not forgotten. */
+    @ParameterizedTest
+    @ValueSource(ints = {1, 2, 3, 4, 5, 6, 7})
+    void withNoEquipmentTheProgramTrainsWhatTheBodyAloneCan(int days) {
+        Set<String> trained = week(templates.with(ProgramEquipment.BODYWEIGHT).forDays(days).orElseThrow()).keySet();
+        assertThat(trained).contains("chest", "quads", "glutes", "hamstrings", "calves", "abs");
+        assertThat(trained.contains("triceps")).as("triceps: not in one day, as in a gym").isEqualTo(days >= 2);
+        assertThat(trained).doesNotContain("lats", "upper_back", "biceps", "front_delts", "side_delts", "rear_delts");
+    }
+
+    /** H14 B2: a move whose load cannot grow climbs to rep_range_bodyweight_max; one that takes a load keeps its kind's range. */
+    @Test
+    void repsClimbFurtherWhereTheLoadCannot() {
+        assertThat(stored(ProgramEquipment.BODYWEIGHT, 4).days()).flatExtracting(ProgramStore.Day::exercises).extracting("exerciseId", "repMin", "repMax")
+                .contains(tuple("push_up", 6, 25), tuple("bodyweight_squat", 6, 25), tuple("hamstring_slide", 8, 25))
+                .allSatisfy(planned -> assertThat(planned.toList().get(2)).isEqualTo(25));
+        assertThat(stored(ProgramEquipment.DUMBBELLS, 4).days()).flatExtracting(ProgramStore.Day::exercises).extracting("exerciseId", "repMin", "repMax")
+                .contains(tuple("push_up", 6, 25), tuple("dumbbell_row", 6, 10), tuple("lateral_raise", 8, 12));
     }
 
     /** One day written out, so what the rule does can be read: Monday of four days. */
@@ -226,6 +256,17 @@ class ProgramKitTests {
         ExerciseCatalog chestOnly = ExerciseCatalogTestData.catalogWith(Map.of("dumbbells", Map.of("chest", List.of("push_up"))));
         ProgramTemplates gym = ProgramTemplates.of(ProgramTemplateTests.files(), chestOnly);
         assertThatIllegalArgumentException().as("no move for a leg day").isThrownBy(() -> gym.withKits(chestOnly, P));
+
+        Map<String, Object> files = ProgramTemplateTests.files();
+        files.put("trampoline-1-days.yaml", files.get("1-days.yaml"));
+        assertThatIllegalArgumentException().isThrownBy(() -> ProgramTemplates.of(files, catalog)).withMessageContaining("trampoline is not a kit");
+        files.remove("trampoline-1-days.yaml");
+        files.put("bodyweight-1-days.yaml", files.get("1-days.yaml"));
+        assertThatIllegalArgumentException().as("a gym's day").isThrownBy(() -> ProgramTemplates.of(files, catalog).withKits(catalog, P))
+                .withMessageContaining("is not in the kit BODYWEIGHT");
+        files.remove("bodyweight-1-days.yaml");
+        assertThatIllegalArgumentException().as("a missing number of days").isThrownBy(() -> ProgramTemplates.of(files, catalog).withKits(catalog, P))
+                .withMessageContaining("same numbers of days");
     }
 
     private static Map<String, Integer> week(List<ProgramTemplates.Day> days) {

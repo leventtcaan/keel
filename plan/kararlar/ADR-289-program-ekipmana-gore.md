@@ -25,23 +25,19 @@ kurulmasını istiyor: tam salon, dambıl/ev, vücut ağırlığı.
    salonda olduğu gibi (ADR-180 Ek 1) kite göre reddedilmez, yoksa Undo eski hareketi geri koyamazdı.
 5. **Geriye uyumlu.** İstekte `equipment` yoksa ya da `FULL_GYM` ise program bugünküyle birebir aynı. Boş alan "sorulmadı" demektir ve cevapta görünmez.
    Hesaptan önceki plan (ADR-287) da aynı alanı alır.
-6. **Vücut ağırlığı bu sürümde yok; K-1593'ü bekler.** Aletsiz yapılabilen hareketler yalnız göğüs, triceps ve karın için var:
-
-| Kas | Katalogda aletsiz hareket | Eksik |
-|---|---|---|
-| Göğüs, triceps, karın, yan karın | push-up, diamond push-up, crunch ailesi | yok |
-| Ön bacak, kalça | yok (hepsi dambıl ya da bar kayıtlı) | squat, split squat, lunge, glute bridge'in ağırlıksız hâli |
-| Arka bacak | yalnız Nordic curl; ayak sabitleme ister, başlangıç için çok ağır | kaydırmalı bacak curl'ü, tek bacak hinge |
-| Baldır | yok (tek bacak kalkış dambıl kayıtlı) | ağırlıksız kalkış |
-| Sırt, biceps | yok; pull-up, chin-up, inverted row demir ister | demirsiz karşılığı zayıf; "barfiks demirin var mı" sorusu gerekebilir |
-| Ön, yan, arka omuz | yok | pike push-up; yan ve arka omuz için karşılık yok |
-
-   Bununla kurulacak "program" bacaksız ve sırtsız olurdu. Uydurmak yerine seçenek sözleşmeye konmadı; `ProgramEquipment`'a sonradan değer eklemek geriye uyumlu.
+6. **Vücut ağırlığı için eksik hareketler K-1593'te eklendi** (ADR-180 Ek 2): squat, yürüyen lunge, iki glute bridge, kaydırmalı bacak curl'ü, baldır. Demirsiz
+   sırt ve biceps, bir de omuz (ön, yan, arka) için kaynakta hareket yok; uydurulmadı, programda bu kaslar yok.
 
 7. **Bench sorulur; cevap ayrı kittir** (`DUMBBELLS_AND_BENCH`, V84 yalnız izin verilen değerleri genişletir). Kit, dambıl kiti artı **düz** bench: kişiye
    bench'in eğilip eğilmediği sorulmuyor, olmayan aleti yazmamak için eğim isteyen hareket (incline press, incline fly, incline row, incline curl, spider curl)
    listede yok. Eklenen 8 hareket: dambıl bench press, dambıl fly, pullover, ayaklar yüksekte şınav, eller yüksekte şınav, tek kol row, bench dip, Bulgarian split squat.
    Sırtta bench destekli row önce gelir: ağırlık büyüyünce serbest row'u bel sınırlar (G1 K-58).
+8. **Vücut ağırlığının kendi programı var** (`BODYWEIGHT`, V85; `data/programs/bodyweight-<n>-days.yaml`, 1-7 gün). #1'deki kural burada işlemez: salonun çekiş
+   gününde aletsiz tek hareket yok, gün boş kalırdı. Üst ve alt vücut dönüşümlüdür; set ve sıklık sınırları öteki şablonlarla aynı parametrelerden, testle
+   tutulur. **Şablonlar ve kitin listesi taslaktır, Levent'in onayını bekler.** Açık soru: barfiks demiri sorulsun mu; evet ise sırt ve biceps de programa girer.
+9. **Yükü artmayan harekette tekrar 25'e kadar çıkar** (`rep_range_bodyweight_max`, [literatür], `arastirma/ham/H14-vucut-agirligi-tekrar.md` B2). Alt uç aynı kalır, yani
+   şınav 6-25. Kural harekete bağlıdır (`load: bodyweight`), kite değil: dambıl programındaki şınav da böyle olur, program incelemesi 25'e kadar uyarmaz. Salon
+   şablonlarında böyle hareket yok, salon programı aynen kalır.
 
 ## Alternatifler
 | Alternatif | Neden değil |
@@ -54,9 +50,9 @@ kurulmasını istiyor: tam salon, dambıl/ev, vücut ağırlığı.
 
 ## Sonuçlar
 - Olumlu: evde ilk gün yapılabilen program; bütün gün sayılarında set ve sıklık sınırları tutuyor (test).
-- Olumsuz: benchsiz göğüs yalnız şınav. Şınavda yük artmaz ve 6-10 tekrar güçlü birine kolay gelir; daha yüksek aralık için kaynağımız yok, uydurulmadı.
+- Olumsuz: benchsiz göğüs yalnız şınav. Aletsiz programda sırt, biceps ve omuz yok; 10 tekrarın üstündeki setten e1RM üretilmediği için o hareketlerde güç eğilimi de çıkmaz.
   Yeni hareketlerin çoğunun form görseli yok. Omuz press, Arnold press, kickback ve concentration curl'ün yapılışı artık bench ya da sandalye diyor (29 Ara).
-  Kalça ayrı hareketle çalışmaz (squat ve hinge'te ikinci kas).
+  Dambıl kitlerinde kalça ayrı hareketle çalışmaz (squat ve hinge'te ikinci kas).
 
 ## Geri dönmenin maliyeti
 Düşük: bir veri dosyası, boş olabilen bir sütun, isteğe bağlı bir alan.

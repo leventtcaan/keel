@@ -444,7 +444,8 @@ class ProgramReviews {
                     if (kind == LiftKind.ISOLATION) {
                         own.putIfAbsent(muscle, planned.exerciseId());
                     }
-                    moves.add(new ProgramReview.Move(planned.exerciseId(), muscle, kind, planned.sets(), planned.repMin(), planned.repMax()));
+                    moves.add(new ProgramReview.Move(planned.exerciseId(), muscle, kind, planned.sets(), planned.repMin(), planned.repMax(),
+                            exercise.get().load() == ExerciseCatalog.Load.BODYWEIGHT));
                     at.add(i);
                 }
             }
