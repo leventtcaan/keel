@@ -45,6 +45,8 @@ type Props = {
   slot: Schemas['MealSlot'];
   /** `add`: a food for the meal; `save`: a logged item being corrected; `done`: an item of a meal still being put together. */
   mode: 'add' | 'save' | 'done';
+  /** Other words for the one button, already translated (an ingredient goes into a recipe, not a meal). */
+  submitLabel?: string;
   /** The heart: absent for a recipe, a quick add. */
   favorite?: { on: boolean; onToggle: () => void };
   /** The server's one question about the amount ("Weighing it makes it exact"), already worded; absent when it asks none. */
@@ -58,8 +60,9 @@ type Props = {
   onChange: (part: Partial<DraftItem>) => void;
   onSubmit: () => void;
   onClose: () => void;
-  /** A correction can take the item out of the meal. */
+  /** A correction can take the item out of the meal; `removeWords` for what is taken away instead (a recipe deleted). */
   onRemove?: () => void;
+  removeWords?: { label: string; spoken: string };
 };
 
 /**
@@ -69,7 +72,7 @@ type Props = {
  * the keyboard: "Add to Breakfast · 220 kcal". The numbers follow every choice. A quick add is the same sheet with its calories and macros
  * as fields. Closing it (the x, a tap outside) adds nothing.
  */
-export function PortionSheet({ item, index, known, recipes, estimate, logged, slot, mode, favorite, question, waiting = false, busy, blocked, onChange, onSubmit, onClose, onRemove }: Props) {
+export function PortionSheet({ item, index, known, recipes, estimate, logged, slot, mode, submitLabel, favorite, question, waiting = false, busy, blocked, onChange, onSubmit, onClose, onRemove, removeWords }: Props) {
   const { color } = useTheme();
   const reduce = useReduceMotion();
   const insets = useContext(SafeAreaInsetsContext);
@@ -213,7 +216,7 @@ export function PortionSheet({ item, index, known, recipes, estimate, logged, sl
     );
 
   const removal =
-    onRemove === undefined ? null : <Button label={t('meal.item.remove')} accessibilityLabel={t('meal.item.removeSpoken', { name: item.name })} variant="destructive" onPress={onRemove} />;
+    onRemove === undefined ? null : <Button label={removeWords?.label ?? t('meal.item.remove')} accessibilityLabel={removeWords?.spoken ?? t('meal.item.removeSpoken', { name: item.name })} variant="destructive" onPress={onRemove} />;
   const questionLine = question === undefined || question === null ? null : <Text style={[styles.small, { color: color.textSecondary }]}>{question}</Text>;
   const problemLine = issueText === null ? null : <Text style={[styles.small, { color: color.text }]}>{issueText}</Text>;
   return (
@@ -235,7 +238,7 @@ export function PortionSheet({ item, index, known, recipes, estimate, logged, sl
             {removal}
           </ScrollView>
           <View style={styles.dock}>
-            <Button label={mode === 'add' ? label : t(mode === 'save' ? 'meal.edit.save' : 'meal.done')} onPress={onSubmit} disabled={busy || blocked || issue !== null} busy={busy} />
+            <Button label={submitLabel !== undefined ? submitLabel : mode === 'add' ? label : t(mode === 'save' ? 'meal.edit.save' : 'meal.done')} onPress={onSubmit} disabled={busy || blocked || issue !== null} busy={busy} />
           </View>
         </Animated.View>
       </View>

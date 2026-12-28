@@ -9,13 +9,15 @@ import { t } from '@/copy';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
-import { PORTION } from './draft';
+import { amountPhrase } from './amountText';
+import { PORTION, recipeItemId } from './draft';
 import { dayLabel } from './dayLabel';
 import { FoodList, type FoodRowData } from './FoodList';
 import { foodRow, suggestionRow } from './foodRows';
 import { foodParams } from './params';
+import { ONE_PORTION, isUnavailable } from './recipe';
 import { SectionHeader } from './SectionHeader';
-import { kcalText } from './single';
+import { kcalText, macrosOf } from './single';
 import type { SlotLog } from './tray';
 import { useStacked } from './useStacked';
 
@@ -25,6 +27,8 @@ type Props = {
   slot: Schemas['MealSlot'];
   favorites: Schemas['Food'][];
   favoriteIds: ReadonlySet<string>;
+  /** The user's recipes, the one just made first. */
+  recipes: Schemas['Recipe'][];
   /** The foods usually had at this meal (the server filters by meal), most often first. */
   usual: Schemas['Suggestion'][];
   /** The foods eaten lately at this meal, freshest first. */
@@ -40,22 +44,27 @@ type Props = {
   onOpenFood: (food: Schemas['Food']) => void;
   onLogFood: (food: Schemas['Food']) => void;
   onLogAgain: (log: SlotLog) => void;
+  /** A recipe's portion step; one that can no longer be worked out: the question whether to delete it. */
+  onOpenRecipe: (recipe: Schemas['Recipe']) => void;
+  onLogRecipe: (recipe: Schemas['Recipe']) => void;
   onFavorite: (foodId: string, on: boolean) => void;
 };
 
 /**
  * What can be logged without typing (Evre 7 A, ADR-090 Ek 6): one list with sections, in the order a person reaches for them. A whole past
- * meal first, as one row ("Same as yesterday's breakfast"); the hearted foods; the foods usually had at this meal; the recent ones — each
+ * meal first, as one row ("Same as yesterday's breakfast"); the hearted foods; the user's recipes; the foods usually had at this meal; the recent ones — each
  * food once, in the highest section it belongs to. Every row has the same look: a plus logs the portion shown right away, the row opens the
  * portion step, the heart keeps the food. A user with nothing yet is told how to start (the first day): search or scan, one line.
  */
-export function FoodHome({ slot, favorites, favoriteIds, usual, recent, again, today, added, onOpenSuggestion, onLogSuggestion, onOpenFood, onLogFood, onLogAgain, onFavorite }: Props) {
+export function FoodHome({ slot, favorites, favoriteIds, recipes, usual, recent, again, today, added, onOpenSuggestion, onLogSuggestion, onOpenFood, onLogFood, onLogAgain, onOpenRecipe, onLogRecipe, onFavorite }: Props) {
   const { color } = useTheme();
   const [allFavorites, setAllFavorites] = useState(false);
+  const [allRecipes, setAllRecipes] = useState(false);
   const [moreRecent, setMoreRecent] = useState(false);
   const slotName = t(`food.slot.${slot}`).toLowerCase();
 
-  const taken = new Set(favorites.map((food) => food.id));
+  const recipesShown = allRecipes ? recipes : recipes.slice(0, foodParams.browseFavoritesMax);
+  const taken = new Set([...favorites.map((food) => food.id), ...recipesShown.map(recipeItemId)]);
   const usualShown = usual.filter((one) => !taken.has(one.foodId)).slice(0, foodParams.browseUsualMax);
   usualShown.forEach((one) => taken.add(one.foodId));
   const recentAll = recent.filter((one) => !taken.has(one.foodId));
@@ -99,7 +108,24 @@ export function FoodHome({ slot, favorites, favoriteIds, usual, recent, again, t
     };
   });
 
-  const nothing = favorites.length === 0 && usualShown.length === 0 && recentAll.length === 0 && again.length === 0;
+  const recipeRows: FoodRowData[] = recipesShown.map((recipe) => {
+    const { perPortion } = recipe;
+    const id = { key: recipe.id, testID: `recipe-${recipe.id}`, name: recipe.name, onOpen: () => onOpenRecipe(recipe) };
+    if (perPortion === undefined || isUnavailable(recipe)) return { ...id, sub: t('recipes.unavailable'), openLabel: t('recipes.deleteSpoken', { name: recipe.name }) };
+    const { kcal, ...macros } = macrosOf(perPortion);
+    return {
+      ...id,
+      sub: amountPhrase(ONE_PORTION),
+      kcal,
+      macros,
+      onLog: () => onLogRecipe(recipe),
+      openLabel: t('meal.recipes.add', { name: recipe.name }),
+      logLabel: t('meal.search.logNow', { name: recipe.name }),
+      ...(added.has(recipeItemId(recipe)) ? { added: true } : {}),
+    };
+  });
+
+  const nothing = favorites.length === 0 && recipes.length === 0 && usualShown.length === 0 && recentAll.length === 0 && again.length === 0;
   if (nothing) return <EmptyState icon="magnifyingglass" text={t('meal.home.empty')} testID="browse-empty" />;
 
   // Built outside the JSX children (the raw-text guard reads them).
@@ -124,6 +150,14 @@ export function FoodHome({ slot, favorites, favoriteIds, usual, recent, again, t
         <Text style={[styles.hintText, { color: color.muted }]}>{t('meal.home.favoritesEmpty')}</Text>
       </View>
     );
+  const allRecipesAction = recipes.length > recipesShown.length ? { action: { label: t('meal.home.showAll', { count: recipes.length }), onPress: () => setAllRecipes(true) } } : {};
+  const recipesBlock =
+    recipeRows.length === 0 ? null : (
+      <View style={styles.group}>
+        <SectionHeader title={t('meal.recipes.heading')} {...allRecipesAction} />
+        <FoodList rows={recipeRows} testID="browse-recipes" />
+      </View>
+    );
   const usualBlock = usualShown.length === 0 ? null : <FoodList title={t(`meal.forSlot.${slot}.usual`)} rows={suggestionRows(usualShown, 'usual')} testID="browse-usual" />;
   const moreRecentAction = recentAll.length > recentShown.length ? { action: { label: t('meal.home.showMore'), onPress: () => setMoreRecent(true) } } : {};
   const recentBlock =
@@ -141,6 +175,7 @@ export function FoodHome({ slot, favorites, favoriteIds, usual, recent, again, t
         <SectionHeader title={t('meal.home.favorites')} {...showAll} />
         {favoritesBody}
       </View>
+      {recipesBlock}
       {usualBlock}
       {recentBlock}
     </View>
