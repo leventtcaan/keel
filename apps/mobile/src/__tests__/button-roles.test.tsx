@@ -25,8 +25,8 @@ describe.each(schemes)('roles in the %s theme', (scheme) => {
     await renderIn(scheme, <Button label="Go" onPress={() => {}} />);
     expect(drawn('Go')).toMatchObject({ backgroundColor: p.cta, borderRadius: tokens.radius.button, minHeight: tokens.size.primaryButton });
     expect(inkOf('Go').color).toBe(p.onCta);
-    // The primary action is petrol, the colour of the decision and the action, in both themes (ADR-094 §1).
-    expect(drawn('Go').backgroundColor).toBe(p.accent);
+    // K1 (K-1585, ADR-288 §1): was "the fill is the accent". The action is an orange fill; the accent is that orange as words.
+    expect(drawn('Go').backgroundColor).toBe({ light: '#E9510F', dark: '#FF6B2C' }[scheme]);
   });
 
   test('secondary is a surface fill with the ink label and no outline', async () => {
@@ -103,10 +103,10 @@ describe('sizes keep their meaning', () => {
 describe('where the colours come from', () => {
   // K1 (K-1510, ADR-094 Ek 10): was "in the focus mode (the workout) the primary button is turquoise even on a light page". The workout
   // takes the person's theme: on a light page its primary is the light petrol.
-  test('in the workout the primary button is the petrol of the theme in force', async () => {
+  test('in the workout the primary button is the orange of the theme in force', async () => {
     await renderIn('light', <Button label="Log set" onPress={() => {}} />);
     expect(drawn('Log set').backgroundColor).toBe(palettes.light.cta);
-    expect(drawn('Log set').backgroundColor).toBe(palettes.light.accent);
+    expect(drawn('Log set').backgroundColor).toBe('#E9510F');
     expect(inkOf('Log set').color).toBe(palettes.light.onCta);
   });
 

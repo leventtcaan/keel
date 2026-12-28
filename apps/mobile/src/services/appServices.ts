@@ -368,7 +368,7 @@ export async function createAppServices({
     }
     store.clear().catch(reportError);
     units.forget().catch(reportError); // the preference belongs to the account too
-    appearance.forget().catch(reportError); // and the appearance chosen: the next person starts on Light
+    appearance.forget().catch(reportError); // and the appearance chosen: the next person starts on System
     language.forget().catch(reportError); // and the language chosen: the next person starts on System
     restPreference.forget().catch(reportError); // and their own rest: the next person starts on the recommended band (K-1214)
     restSound.forget().catch(reportError); // and the rest's sound: off for the next person (K-1371)

@@ -28,10 +28,10 @@ const shown = (equipment: Equipment | undefined) =>
   );
 
 describe.each(CLASSES)('%s', (equipment) => {
-  test('has the one symbol of its class, drawn by the Icon component (medium weight)', async () => {
+  test('has the one symbol of its class, drawn by the Icon component (bold, ADR-288 §3)', async () => {
     await shown(equipment);
     expect(screen.getByTestId(`move-thumb-${equipment}`, HIDDEN)).toBeTruthy();
-    expect(symbol().props).toMatchObject({ weight: 'medium' });
+    expect(symbol().props).toMatchObject({ weight: 'bold' });
   });
 
   test('is decorative: the move name is beside it, so VoiceOver passes over it', async () => {

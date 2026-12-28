@@ -5,7 +5,7 @@ import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
 /**
- * The screen's heading; in the serif voice, sentence case (ADR-094 §2). `accent` is a second line in the accent colour (the
+ * The screen's heading; in the condensed face, sentence case (ADR-288 §2). `accent` is a second line in the accent colour (the
  * paywall's "for 2 weeks"); `label` is what a screen reader says of both lines together.
  */
 export function ScreenTitle({ children, accent, label }: { children: string; accent?: string; label?: string }) {

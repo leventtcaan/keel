@@ -5,8 +5,8 @@
 import { fontAssets } from '@/theme/fonts';
 import { tokens } from '@/theme/tokens';
 
-/** The family names React Native 0.86.3 maps to UIFontDescriptor system designs (RCTFontUtils.mm › RCTGetFontDescriptorSystemDesign). */
-const SYSTEM_DESIGNS = ['system-ui', 'ui-sans-serif', 'ui-serif', 'ui-rounded', 'ui-monospace'];
+/** The family names React Native 0.86.3 maps to UIFontDescriptor system designs (RCTFontUtils.mm › RCTGetFontDescriptorSystemDesign), and the one it gives the condensed trait (ADR-288 §2). */
+const SYSTEM_DESIGNS = ['SystemCondensed', 'system-ui', 'ui-sans-serif', 'ui-serif', 'ui-rounded', 'ui-monospace'];
 
 test('every font the tokens name is a system design or a loaded asset', () => {
   for (const family of Object.values(tokens.font)) {
