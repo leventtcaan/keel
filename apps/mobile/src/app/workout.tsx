@@ -2243,7 +2243,7 @@ function Session() {
   // Nothing in it yet: what to do first, over the one button.
   const emptyNote =
     !ready || entries.length > 0 || adding !== null || creating !== null || data === null ? null : (
-      <Text style={[styles.text, { color: color.textSecondary }]}>{t('workout.empty.line')}</Text>
+      <Text style={[styles.text, { color: color.muted }]}>{t('workout.empty.line')}</Text>
     );
   const addMoveButton =
     !ready || adding !== null || creating !== null || data === null ? null : (
