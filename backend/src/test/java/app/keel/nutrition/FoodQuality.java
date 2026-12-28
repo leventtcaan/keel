@@ -83,6 +83,10 @@ class FoodQuality {
         queue.submit(imported::countDown);
         assertThat(imported.await(IMPORT_HOURS, TimeUnit.HOURS)).as("the imports queued at the start are done").isTrue();
         jdbc.sql("analyze nutrition.food").update();
+        if (Boolean.parseBoolean(System.getenv("FOOD_QUALITY_IMPORT_ONLY"))) {
+            // The run that fills the database: nothing to measure yet.
+            return;
+        }
         for (Market market : Market.values()) {
             bearers.put(market, person(market));
         }
