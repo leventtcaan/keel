@@ -234,6 +234,36 @@ class ProgramKitTests {
                 .flatExtracting(ProgramStore.Day::exercises).extracting("exerciseId").contains("leg_extension");
     }
 
+    /** A move the review adds has the range the generator gives it, so the stored program and the engine's diff agree when it is applied. */
+    @Test
+    void theReviewAddsABodyweightMoveWithItsOwnRange() {
+        ProgramStore.Program program = stored(ProgramEquipment.BODYWEIGHT, 4);
+        Map<String, Integer> cut = Map.of("reverse_crunch", 2, "lying_leg_raise", 1);
+        ProgramStore.Program fewer = program.withDays(program.days().stream().map(day -> new ProgramStore.Day(day.id(), day.nameKey(), day.name(),
+                day.weekday(), day.exercises().stream().map(move -> move.withSets(cut.getOrDefault(move.exerciseId(), move.sets()))).toList())).toList());
+
+        ProgramStore.Program after = ProgramReviews.apply(fewer, List.of("TOO_FEW_SETS:abs"), catalog, P).program();
+
+        assertThat(after.days()).flatExtracting(ProgramStore.Day::exercises).filteredOn(move -> catalog.find(move.exerciseId()).orElseThrow()
+                .muscles().getFirst().equals("abs")).hasSize(3).extracting("repMin", "repMax").containsOnly(tuple(8, 25));
+    }
+
+    /** A push-up's 6-25 on a dumbbell press would hold its load back until 25 reps; taken back, the push-up has its own again. */
+    @Test
+    void aSwapBetweenTheBodyAndALoadTakesTheNewMovesRange() {
+        ProgramStore.PlannedExercise pushUp = new ProgramStore.PlannedExercise("push_up", 3, 6, 25, 1);
+        ProgramEquipment kit = ProgramEquipment.DUMBBELLS_AND_BENCH;
+
+        ProgramStore.PlannedExercise press = ProgramGenerator.inPlaceOf(pushUp, "dumbbell_bench_press", kit, catalog, P);
+        assertThat(press).isEqualTo(new ProgramStore.PlannedExercise("dumbbell_bench_press", 3, 6, 10, 1));
+        assertThat(ProgramGenerator.inPlaceOf(press, "push_up", kit, catalog, P)).isEqualTo(pushUp);
+        // A range the user set stays, and so does every range in a gym's program.
+        assertThat(ProgramGenerator.inPlaceOf(new ProgramStore.PlannedExercise("push_up", 5, 5, 5, 1), "dumbbell_bench_press", kit, catalog, P))
+                .isEqualTo(new ProgramStore.PlannedExercise("dumbbell_bench_press", 5, 5, 5, 1));
+        assertThat(ProgramGenerator.inPlaceOf(new ProgramStore.PlannedExercise("bench_press", 3, 6, 10, 1), "push_up", null, catalog, P))
+                .isEqualTo(new ProgramStore.PlannedExercise("push_up", 3, 6, 10, 1));
+    }
+
     /** The change log keeps programs as JSON and an undo replays on them (ReviewChangeStore): the equipment comes back, and one logged before has none. */
     @Test
     void theEquipmentSurvivesTheChangeLog() {

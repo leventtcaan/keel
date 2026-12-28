@@ -1,5 +1,6 @@
 package app.keel.training;
 
+import app.keel.engine.Parameters;
 import app.keel.shared.AccountId;
 import app.keel.shared.ApiException;
 import app.keel.shared.ErrorCode;
@@ -108,7 +109,7 @@ class TodaySessions {
      */
     @Transactional
     ProgramStore.Program swap(AccountId account, UUID programDayId, String exerciseId, String to, Scope scope, LocalDate today, ZoneId zone,
-            int shortMoves) {
+            int shortMoves, Parameters parameters) {
         ProgramStore.Program program = programs.locked(account).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
         ProgramStore.Day day = program.days().stream().filter(candidate -> candidate.id().equals(programDayId)).findFirst()
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
@@ -138,7 +139,7 @@ class TodaySessions {
         List<ProgramStore.Day> days = program.days().stream().map(other -> !other.id().equals(programDayId) ? other
                 : new ProgramStore.Day(other.id(), other.nameKey(), other.name(), other.weekday(), other.exercises().stream()
                         .map(move -> move.exerciseId().equals(exerciseId)
-                                ? new ProgramStore.PlannedExercise(to, move.sets(), move.repMin(), move.repMax(), move.targetRir())
+                                ? ProgramGenerator.inPlaceOf(move, to, program.equipment(), catalog, parameters)
                                 : move)
                         .toList()))
                 .toList();

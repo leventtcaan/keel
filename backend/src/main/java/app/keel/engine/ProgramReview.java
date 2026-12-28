@@ -111,11 +111,17 @@ public final class ProgramReview {
     /**
      * What the review needs from the exercise catalog: an isolation move per muscle to top a muscle up with, and the muscles
      * with their own weekly minimum (arm_weekly_sets_min, G1 K-61), both from data (data/exercises, data/muscles.yaml).
+     * {@code bodyweight}: which of those moves have the body as their load ({@link Move#bodyweight}).
      */
-    public record Catalog(Map<String, String> isolationByMuscle, Set<String> armMuscles) {
+    public record Catalog(Map<String, String> isolationByMuscle, Set<String> armMuscles, Set<String> bodyweight) {
         public Catalog {
             isolationByMuscle = Map.copyOf(isolationByMuscle);
             armMuscles = Set.copyOf(armMuscles);
+            bodyweight = Set.copyOf(bodyweight);
+        }
+
+        public Catalog(Map<String, String> isolationByMuscle, Set<String> armMuscles) {
+            this(isolationByMuscle, armMuscles, Set.of());
         }
     }
 
@@ -460,8 +466,9 @@ public final class ProgramReview {
             if (existing >= 0) {
                 changes.add(new SetSets(d, existing, isolation, moves.get(existing).sets(), moves.get(existing).sets() + add));
             } else {
-                changes.add(new AddExercise(d, new Move(isolation, muscle, LiftKind.ISOLATION, add,
-                        limits.get(ParameterKey.REP_RANGE_ISOLATION_MIN), limits.get(ParameterKey.REP_RANGE_ISOLATION_MAX))));
+                boolean bodyweight = catalog.bodyweight().contains(isolation);
+                changes.add(new AddExercise(d, new Move(isolation, muscle, LiftKind.ISOLATION, add, limits.get(ParameterKey.REP_RANGE_ISOLATION_MIN),
+                        limits.get(bodyweight ? ParameterKey.REP_RANGE_BODYWEIGHT_MAX : ParameterKey.REP_RANGE_ISOLATION_MAX), bodyweight)));
             }
             after += add;
         }

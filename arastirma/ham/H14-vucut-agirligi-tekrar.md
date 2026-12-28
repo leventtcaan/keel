@@ -17,7 +17,9 @@
    göğüs ve triceps kalınlığı artışı.
 
 ## B2 · Karar
-Yükü artırılamayan harekette aralığın **üst ucu 25 tekrar** (`rep_range_bodyweight_max`): karşılaştırılıp eşit bulunan en yüksek aralığın ucu (madde 2). Alt uç
+Yükü artırılamayan harekette aralığın **üst ucu 25 tekrar** (`rep_range_bodyweight_max`): madde 2'deki 20-25RM aralığının ucu. Bu bir seçimdir, bilinen sınır değil:
+aynı derlemede 25-35RM ile 8-12RM arasında kas kalınlığında fark bulmayan çalışma da var (Schoenfeld 2015, 18 antrenmanlı erkek), 20-30RM'yi geride bulan da
+(Schuenke 2012, 27 antrenmansız kadın). 25, G1 K-21'in anlamsız dediği 30-40'ın altında kalır. Alt uç
 hareket türünün alt ucu kalır (6 ya da 8): kişiye ağır gelen şınav için G1 K-21 geçerli.
 
 ## B3 · Sınırlar

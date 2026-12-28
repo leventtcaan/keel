@@ -1352,7 +1352,8 @@ paths:
         that day, which must be on today and not started (CONFLICT otherwise: a workout of that day started today, under way
         or finished, swaps in the session itself); `to` is checked against the session's moves after today's earlier swaps,
         and the planned move again undoes the swap. FROM_NOW_ON: the
-        program changes: the move's row gets the new move with the same sets and rep range, and no target (the new move
+        program changes: the move's row gets the new move with the same sets and rep range (in a program for less than a full gym, a generated range
+        becomes the new move's own: a bodyweight move's goes higher), and no target (the new move
         has its own history and target, double progression per move); every other move keeps its row and target, the
         program its source and days. This week's swap for today of that move, or to the new move, ends (the plan is the
         swap now). The review's change log is cleared (the edit is the program now: "N changes applied · Undo" goes). VALIDATION_FAILED: `to` is not among the move's swap options (the user's own move has none).
