@@ -107,12 +107,6 @@ function after(day: string, count: number, unit: NonNullable<Plan['trial']>['uni
   const lastDay = new Date(Date.UTC(date.getUTCFullYear(), months + 1, 0)).getUTCDate();
   return new Date(Date.UTC(date.getUTCFullYear(), months, Math.min(date.getUTCDate(), lastDay))).toISOString().slice(0, 10);
 }
-/** The day the plan's trial ends, by the store's own length, as words; null without a trial. */
-export function trialEnds(plan: Plan, today: string): string | null {
-  if (plan.trial === null) return null;
-  // A calendar day: no time zone moves it.
-  return formatDate(new Date(`${after(today, plan.trial.count, plan.trial.unit)}T00:00:00Z`), { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-}
 const MONTHS_A_YEAR = 12;
 const DAYS_A_WEEK = 7;
 

@@ -5348,22 +5348,6 @@
         "change": "Cevaplarımı değiştir"
       },
       "saving": { "title": "Planın kaydediliyor…", "stuck": "Planın henüz kaydedilmedi" },
-      "offer": {
-        "freeTitle": "Ücretsiz",
-        "free": {
-          "log": "Bütün setler ve istediğin her program",
-          "weights": "Her hareket için sıradaki ağırlığın",
-          "food": "Barkod okuyuculu yemek kaydı"
-        },
-        "proTitle": "Abonelikle",
-        "pro": {
-          "weekly": "İlk güncellemeden sonra her hafta yeni bir güncelleme, gerekçesiyle",
-          "charts": "Yıllık grafikler"
-        },
-        "ends": "{date} tarihine kadar ücretsiz.",
-        "later": "Ücretsiz devam et",
-        "active": "Haftalık güncellemelerin ve yıllık grafiklerin açık."
-      },
       "ownLater": "Sonra ekle"
     },
     "progress": "Adım {step} / {total}",

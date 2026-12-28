@@ -19,7 +19,6 @@ import { ExampleCard } from '@/subscription/ExampleCard';
 import { type ReadyCall, ReadyCallHero, WeightExample, callOpened, loadReadyCall } from '@/subscription/PaywallHero';
 import { YourPlanCard } from '@/subscription/YourPlanCard';
 import { configuredLegalLinks } from '@/subscription/links';
-import { OfferClose, OfferFree, OfferLater, OfferPro, offerOn } from '@/subscription/OfferParts';
 import { type Opened, confirmActive, openPaywall, restorePurchases, subscribe, wait } from '@/subscription/paywall';
 import { subscriptionParams } from '@/subscription/params';
 import { PlanOption, TimelineCard, type ValueRow, Values } from '@/subscription/PaywallParts';
@@ -28,7 +27,7 @@ import { savingPercent } from '@/subscription/saving';
 import type { Plan } from '@/subscription/store';
 import { TrialReminderOffer } from '@/subscription/TrialReminderOffer';
 import { heldPlanWords, useHeldPlan } from '@/subscription/held';
-import { paywallTimeline, paywallWords, planWords, subscribedLine, trialEnds, trialLine, trialNext } from '@/subscription/words';
+import { paywallTimeline, paywallWords, planWords, subscribedLine, trialLine, trialNext } from '@/subscription/words';
 import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -68,8 +67,6 @@ type Props = {
   preview?: PlanPreview | null;
   /** The week of the person's locked call, when its "See plans" opened the paywall (ADR-094 Ek 8 #2): the hero is theirs. */
   lockedWeek?: string | null;
-  /** The one offer after the plan (K-1588, ADR-286 #2): a way out from the first moment, what stays free, and no plans, no offer. */
-  offer?: { onShown: () => void; onClose: () => void } | null;
 };
 
 /**
@@ -84,7 +81,7 @@ type Props = {
  * the plans, Restore (where the store is in the build) and Terms and Privacy are still at the bottom (App Review 3.1.1, K-1352).
  * At iOS's larger text sizes the two plans stand one under the other, so the store's price is never cut.
  */
-export function Paywall({ required = false, onActive, preview = null, lockedWeek = null, offer = null }: Props) {
+export function Paywall({ required = false, onActive, preview = null, lockedWeek = null }: Props) {
   const { api, purchases, report, reviewPrompt } = useAppServices();
   const { color } = useTheme();
   const insets = useContext(SafeAreaInsetsContext);
@@ -162,18 +159,11 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
   useEffect(() => {
     let live = true; // an answer after the screen closed changes nothing
     void opening().then((opened) => {
-      if (!live) return;
-      if (offer === null) return setStep(opened);
-      // Nothing to offer (no plans, no connection, subscribed already): not a page that says so, straight on.
-      if (opened.at !== 'plans') return offer.onClose();
-      offer.onShown();
-      setStep(opened);
+      if (live) setStep(opened);
     });
     return () => {
       live = false;
     };
-    // The offer's answers are asked once, as it opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opening]);
   const open = async () => {
     setStep({ at: 'loading' });
@@ -260,9 +250,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
     <Text style={[styles.text, { color: color[tone] }]}>{words}</Text>
   );
   // The gate has no way out but the plans and, behind a button, the account: ADR-058 › 107, App Review 5.1.1(v).
-  const corner = offer !== null ? (
-    <OfferClose onPress={offer.onClose} />
-  ) : required ? (
+  const corner = required ? (
     <AccountButton onPress={() => setAccount(true)} />
   ) : (
     <Button label={t('subscription.close')} variant="text" size="sm" onPress={() => router.back()} />
@@ -296,7 +284,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
       </View>
     );
   } else if (step.at === 'active') {
-    const onward = required || offer !== null ? <Button label={t('subscription.continue')} onPress={() => (offer === null ? onActive?.() : offer.onClose())} /> : null;
+    const onward = required ? <Button label={t('subscription.continue')} onPress={() => onActive?.()} /> : null;
     const callIsOpen = readyCall !== null && opened === readyCall.id;
     // A free trial, with its end: said as one (ADR-101 Ek 2), not as a subscription.
     const trial = step.subscription?.status === 'TRIAL' && step.subscription.accessUntil !== undefined ? step.subscription.accessUntil : null;
@@ -338,7 +326,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
         <ScreenTitle>{t(trial === null ? 'subscription.activeTitle' : 'subscription.trialTitle')}</ScreenTitle>
         {/* The state's facts in one card: what is open, the plan, the day it renews or ends (what the server says, as Settings says it). */}
         <Panel>
-          {text(offer !== null ? offerOn() : trial === null ? subscribedLine(coachOffered) : trialLine(coachOffered, trial))}
+          {text(trial === null ? subscribedLine(coachOffered) : trialLine(coachOffered, trial))}
           {callIsOpen && text(t('subscription.callOpen', { date: weekdayDate(readyCall.weekOf) }))}
           {trial !== null
             ? text(trialNext(trial, trialPlan), 'textSecondary')
@@ -376,8 +364,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
     // The hero (ADR-094 Ek 8 #2, ADR-091 Ek 7 #1): the person's own call waiting locked, once the server confirms it, with their
     // weight (nothing while it is asked); else, on the day onboarding ended and with calls, the plan they just saw, tagged Yours
     // (K-1058); else an example told in weight. Without calls, the set's example.
-    if (offer !== null) hero = <OfferFree />;
-    else if (readyCall !== null) hero = <ReadyCallHero ready={readyCall} />;
+    if (readyCall !== null) hero = <ReadyCallHero ready={readyCall} />;
     else if (ready === 'asking') hero = null;
     else if (plan !== null && plan.firstCall !== null) hero = <YourPlanCard preview={{ ...plan, firstCall: plan.firstCall }} />;
     else hero = calls ? <WeightExample /> : <ExampleCard />;
@@ -397,7 +384,6 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
       values = [{ words: call }, { words: t('subscription.values.ledger') }, { words: t('subscription.values.trends') }];
       if (coachSold(coachOffered)) values.push({ words: t('subscription.values.coach') });
     }
-    const later = offer === null ? null : <OfferLater disabled={step.busy !== null} onPress={offer.onClose} />;
     const choose = (id: string) => setStep((now) => (now.at === 'plans' && now.busy === null ? { ...now, chosen: id, note: null } : now));
     body = (
       <View style={styles.part}>
@@ -408,7 +394,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
             <PlanOption key={plan.id} line={planWords(plan, saving)} price={plan.price} selected={plan.id === chosen.id} disabled={step.busy !== null} onPress={() => choose(plan.id)} />
           ))}
         </View>
-        {offer === null ? <Values rows={values} /> : <OfferPro ends={trialEnds(chosen, today)} />}
+        <Values rows={values} />
         {/* The full terms (Apple 3.1.2): the line at the bottom says them in short. */}
         <View style={styles.terms}>{words.terms.map((line) => <Text key={line} style={[styles.fine, { color: color.muted }]}>{line}</Text>)}</View>
       </View>
@@ -425,7 +411,6 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
           <Text style={[styles.bold, { color: color.text }]}>{words.dock.price}</Text>
           {words.dock.tail}
         </Text>
-        {later}
         <View style={styles.links}>
           <QuietLink label={t('subscription.restore')} disabled={step.busy !== null} onPress={() => void restore()} />
           {legal}
@@ -434,7 +419,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
     );
   }
 
-  const statusBand = required || offer !== null ? <View testID="status-bar-band" style={{ height: insets?.top ?? 0, backgroundColor: color.background }} /> : null;
+  const statusBand = required ? <View testID="status-bar-band" style={{ height: insets?.top ?? 0, backgroundColor: color.background }} /> : null;
   return (
     <View testID="paywall" style={[styles.safe, { backgroundColor: color.background }]}>
       {/* The status bar's own place, outside the scroll (ADR-087 #2), only where the page fills the screen (the gate): scrolled,
@@ -443,13 +428,12 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
       {statusBand}
       <ScrollView testID="paywall-scroll" contentContainerStyle={[styles.scroll, dockHeight > 0 && { paddingBottom: dockHeight }]}>
         <View style={styles.top}>
-          <View style={[styles.head, offer !== null && styles.headOffer]}>
-            {offer !== null && corner}
+          <View style={styles.head}>
             <View style={styles.brand}>
               <BrandMark />
               <Text style={[styles.brandName, { color: color.text }]}>{t('app.name')}</Text>
             </View>
-            {offer === null && corner}
+            {corner}
           </View>
           {hero}
         </View>
@@ -484,7 +468,6 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 1 },
   top: { paddingHorizontal: tokens.space.lg, paddingTop: tokens.space.sm, gap: tokens.space.md },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: tokens.size.touch },
-  headOffer: { justifyContent: 'flex-start', gap: tokens.space.sm },
   brand: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
   brandName: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
   body: { padding: tokens.space.lg, gap: tokens.space.md },

@@ -30,7 +30,7 @@ export default function SavingScreen() {
  * with the same answers, or left by signing out. No way back meanwhile: the account is made.
  */
 function Saving() {
-  const { draft, setProgress } = useDraft();
+  const { draft } = useDraft();
   const { api, profile, queue, consents, withdrawHealthData, reminders, report, signOut } = useAppServices();
   const units = useUnits();
   const { color } = useTheme();
@@ -50,12 +50,7 @@ function Saving() {
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         keepFirstCall: (firstCall) => reminders.keepFirstCall(firstCall),
       });
-      // The offer once, after the plan is safe (ADR-286 #2). Without the health data consent there is no weekly update to sell.
       if (outcome === 'ownProgram') router.replace('/onboarding/own-program');
-      else if (!draft.offered && draft.healthConsent === 'granted') {
-        setProgress((latest) => ({ ...latest, planSeen: true })); // the offer opens only from here, never from a link
-        router.replace('/onboarding/offer');
-      }
       else await profile.finish(); // the root layout opens the tabs
     } catch (error) {
       const name = error instanceof Error ? error.name : 'Unknown';
@@ -65,7 +60,7 @@ function Saving() {
       running.current = false;
       setBusy(false);
     }
-  }, [draft, api, units, profile, queue, consents, withdrawHealthData, report, reminders, setProblem, setProgress]);
+  }, [draft, api, units, profile, queue, consents, withdrawHealthData, report, reminders, setProblem]);
 
   // Once, as it opens; after a failure the person tries again.
   const opened = useRef(false);
