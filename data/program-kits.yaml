@@ -27,8 +27,8 @@ program_kits:
     abs: [crunch, reverse_crunch, lying_leg_raise, v_up]
     obliques: [side_bend, russian_twist, bicycle_crunch]
   # The kit above and a flat bench. Nobody is asked whether the bench tilts, so a move on an incline (incline_dumbbell_press, incline_dumbbell_fly,
-  # incline_dumbbell_row, incline_dumbbell_curl, spider_curl) is not here. The row on the bench comes first: a free row is held back by the lower
-  # back (G1 K-58). New beside the kit above, not yet seen by the product owner: dumbbell_bench_press, dumbbell_fly, dumbbell_pullover,
+  # incline_dumbbell_row, incline_dumbbell_curl, spider_curl) is not here. The row on the bench comes first: once the weights are heavy the lower
+  # back is what limits a free one (G1 K-58). New beside the kit above, not yet seen by the product owner: dumbbell_bench_press, dumbbell_fly, dumbbell_pullover,
   # decline_push_up, incline_push_up, one_arm_dumbbell_row, bench_dip, bulgarian_split_squat.
   dumbbells_and_bench:
     chest: [dumbbell_bench_press, dumbbell_fly, push_up, dumbbell_pullover, decline_push_up, incline_push_up]

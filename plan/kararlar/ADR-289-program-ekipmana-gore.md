@@ -41,7 +41,7 @@ kurulmasını istiyor: tam salon, dambıl/ev, vücut ağırlığı.
 7. **Bench sorulur; cevap ayrı kittir** (`DUMBBELLS_AND_BENCH`, V84 yalnız izin verilen değerleri genişletir). Kit, dambıl kiti artı **düz** bench: kişiye
    bench'in eğilip eğilmediği sorulmuyor, olmayan aleti yazmamak için eğim isteyen hareket (incline press, incline fly, incline row, incline curl, spider curl)
    listede yok. Eklenen 8 hareket: dambıl bench press, dambıl fly, pullover, ayaklar yüksekte şınav, eller yüksekte şınav, tek kol row, bench dip, Bulgarian split squat.
-   Sırtta bench destekli row önce gelir: serbest row'u bel sınırlar (G1 K-58).
+   Sırtta bench destekli row önce gelir: ağırlık büyüyünce serbest row'u bel sınırlar (G1 K-58).
 
 ## Alternatifler
 | Alternatif | Neden değil |
