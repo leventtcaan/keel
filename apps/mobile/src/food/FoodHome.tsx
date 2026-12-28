@@ -172,8 +172,8 @@ function AgainRow({ log, today, slot, slotName, onLog }: { log: SlotLog; today: 
         </Text>
       </View>
       <Text style={[styles.againKcal, { color: color.text }]}>{kcalText(log.kcal)}</Text>
-      <View testID={`again-${log.day}-log`}>
-        <Icon name="plus.circle.fill" tone="accent" />
+      <View testID={`again-${log.day}-log`} style={[styles.plus, { backgroundColor: color.raise }]}>
+        <Icon name="plus" size="small" tone="accent" />
       </View>
     </Pressable>
   );
@@ -185,6 +185,7 @@ const styles = StyleSheet.create({
   hint: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, borderRadius: tokens.radius.card, padding: tokens.space.md },
   hintText: { flex: 1, fontSize: tokens.type.bodySmall },
   again: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, borderRadius: tokens.radius.card, padding: tokens.space.md, minHeight: tokens.size.row },
+  plus: { width: tokens.size.touch, height: tokens.size.touch, borderRadius: tokens.radius.chip, alignItems: 'center', justifyContent: 'center' },
   againTexts: { flex: 1, minWidth: 0, gap: tokens.space.xs },
   againTitle: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
   againItems: { fontSize: tokens.type.bodySmall },
