@@ -24,7 +24,7 @@ import { formatNumber } from '@/copy/format';
 import { budgetLine } from './budget';
 import { amountPhrase } from './amountText';
 import { addDays, dayLabel, eatenAtFor } from './dayLabel';
-import { type DraftItem, type KnownFoods, type KnownRecipes, PORTION, QUICK, addFood, addQuick, recipeItemId, requestsOf, withChange } from './draft';
+import { type DraftItem, type KnownFoods, type KnownRecipes, PORTION, QUICK, RECIPE, addFood, addQuick, recipeItemId, requestsOf, withChange } from './draft';
 import { FoodHome } from './FoodHome';
 import { FoodPicker } from './FoodPicker';
 import { foodRow, suggestionRow } from './foodRows';
@@ -110,8 +110,10 @@ export function LogMeal({ day, slotParam }: Props) {
   // The portion step: one item at a time. Its food is known (the portions), its estimate follows it (the range of Details).
   const [items, setItems] = useState<DraftItem[]>([]);
   const [known, setKnown] = useState<KnownFoods>(() => new Map());
-  const { recipes, add: addMade, askToDelete } = useRecipes();
-  const knownRecipes: KnownRecipes | undefined = recipes === null ? undefined : new Map(recipes.map((recipe) => [recipeItemId(recipe), recipe]));
+  const { recipes, read: recipesRead, reload: rereadRecipes, add: addMade, askToDelete } = useRecipes();
+  const byItem: KnownRecipes = new Map(recipes.map((recipe) => [recipeItemId(recipe), recipe]));
+  // Before the whole list was read, a recipe not in it is not known to be gone: the server judges it.
+  const knownRecipes = recipesRead ? byItem : undefined;
   // A recipe being made stands in place of the log (RecipeForm); the meal, the tray and the picked slot wait behind it.
   const [making, setMaking] = useState(false);
   const requests = requestsOf(items, known, knownRecipes);
@@ -262,6 +264,13 @@ export function LogMeal({ day, slotParam }: Props) {
   const anyFoods = foodsOf(extras.history);
   const recent = ownRecent.length > 0 ? ownRecent : recentRead.filter((one) => anyFoods.has(one.foodId));
 
+  // A recipe eaten before and deleted since, or that can no longer be worked out: the server would refuse it, so it is not offered.
+  const stillThere = (one: Schemas['Suggestion']) => {
+    if (knownRecipes === undefined || one.amount.unit !== PORTION || !one.foodId.startsWith(RECIPE)) return true;
+    const recipe = knownRecipes.get(one.foodId);
+    return recipe !== undefined && !isUnavailable(recipe);
+  };
+
   const editItem = (one: TrayItem) => {
     if (one.meal === undefined || one.index === undefined) return;
     router.push({ pathname: '/meal', params: { edit: one.meal.id, day: targetDay, item: String(one.index) } });
@@ -273,7 +282,7 @@ export function LogMeal({ day, slotParam }: Props) {
   const question = item !== undefined && asked !== undefined && has(asked.copyKey) ? t(asked.copyKey) : null;
   const canFavorite = item !== undefined && item.quick === undefined && item.unit !== PORTION;
   const total = kcalBySlot[slot];
-  const openRecipe = item === undefined ? undefined : knownRecipes?.get(item.foodId);
+  const openRecipe = item === undefined ? undefined : byItem.get(item.foodId);
 
   const past = targetDay !== today;
   const line = left === null ? null : budgetLine(left).kcal;
@@ -321,7 +330,11 @@ export function LogMeal({ day, slotParam }: Props) {
     return (
       <RecipeForm
         slot={slot}
-        onCancel={() => setMaking(false)}
+        onCancel={() => {
+          setMaking(false);
+          // A save whose answer was lost may have kept it all the same: then it is in the list, not hidden.
+          rereadRecipes();
+        }}
         onSaved={(recipe) => {
           addMade(recipe);
           setMaking(false);
@@ -366,9 +379,9 @@ export function LogMeal({ day, slotParam }: Props) {
                 slot={slot}
                 favorites={extras.favorites}
                 favoriteIds={extras.favoriteIds}
-                recipes={recipes ?? []}
-                usual={usual}
-                recent={recent}
+                recipes={recipes}
+                usual={usual.filter(stillThere)}
+                recent={recent.filter(stillThere)}
                 again={again}
                 today={today}
                 added={marks}

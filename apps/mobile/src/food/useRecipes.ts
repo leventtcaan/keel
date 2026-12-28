@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
 import type { components } from '@/api/schema';
@@ -14,30 +14,41 @@ type Schemas = components['schemas'];
  * does the logging. One just made is put first; one deleted leaves at once, after a question, and only if the server took it.
  */
 export function useRecipes(): {
-  /** Null until read. */
-  recipes: Schemas['Recipe'][] | null;
+  recipes: Schemas['Recipe'][];
+  /** The whole list was read: only then is a recipe that is not in it known to be gone. */
+  read: boolean;
+  reload: () => void;
   add: (recipe: Schemas['Recipe']) => void;
   askToDelete: (recipe: Schemas['Recipe'], onDeleted?: () => void) => void;
 } {
   const { api, report } = useAppServices();
-  const [recipes, setRecipes] = useState<Schemas['Recipe'][] | null>(null);
-  useEffect(() => {
-    let live = true;
+  const [recipes, setRecipes] = useState<Schemas['Recipe'][]>([]);
+  const [read, setRead] = useState(false);
+  const live = useRef(true);
+  const reload = useCallback(() => {
     void load(() => api.GET('/v1/recipes'))
-      // One made before the answer came stays.
-      .then((answer) => live && answer.state === 'ready' && setRecipes((made) => [...(made ?? []), ...answer.value.filter((one) => made?.some((mine) => mine.id === one.id) !== true)]))
+      .then((answer) => {
+        if (!live.current || answer.state !== 'ready') return;
+        // One made while the answer was on its way stays.
+        setRecipes((shown) => [...shown.filter((mine) => !answer.value.some((one) => one.id === mine.id)), ...answer.value]);
+        setRead(true);
+      })
       .catch(() => undefined);
-    return () => {
-      live = false;
-    };
   }, [api]);
+  useEffect(() => {
+    live.current = true;
+    reload();
+    return () => {
+      live.current = false;
+    };
+  }, [reload]);
 
   const remove = async (recipe: Schemas['Recipe'], onDeleted?: () => void) => {
     try {
       const { response } = await api.DELETE('/v1/recipes/{id}', { params: { path: { id: recipe.id } } });
       // Already gone (deleted on another phone) is what was asked for.
       if (response.ok || response.status === 404) {
-        setRecipes((before) => (before ?? []).filter((one) => one.id !== recipe.id));
+        setRecipes((before) => before.filter((one) => one.id !== recipe.id));
         onDeleted?.();
         return;
       }
@@ -49,7 +60,9 @@ export function useRecipes(): {
 
   return {
     recipes,
-    add: (recipe) => setRecipes((before) => [recipe, ...(before ?? []).filter((one) => one.id !== recipe.id)]),
+    read,
+    reload,
+    add: (recipe) => setRecipes((before) => [recipe, ...before.filter((one) => one.id !== recipe.id)]),
     askToDelete: (recipe, onDeleted) =>
       askFirst({
         title: t('recipes.confirmTitle', { name: recipe.name }),
