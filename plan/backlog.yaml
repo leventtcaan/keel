@@ -9872,7 +9872,7 @@ tasks:
     module: shared
     type: chore
     size: S
-    status: in_progress
+    status: doing
     depends_on: []
     why: "Mağazada günde ~8 gösterim; ad ve alt başlık insanların aradığı sözcükleri taşımıyor"
     acceptance:
@@ -9886,7 +9886,7 @@ tasks:
     module: design
     type: feature
     size: M
-    status: in_progress
+    status: doing
     depends_on: []
     why: "Mobil kod bu seçimi bekler"
     acceptance:
@@ -9900,7 +9900,7 @@ tasks:
     module: nutrition
     type: feature
     size: M
-    status: in_progress
+    status: doing
     depends_on: []
     why: "Yemek tarafı zayıfsa insan onu ayrı uygulamaya taşır"
     acceptance:
@@ -9915,7 +9915,7 @@ tasks:
     module: backend
     type: feature
     size: M
-    status: in_progress
+    status: doing
     depends_on: []
     why: "Hesap plandan sonra isteniyor; motor sunucuda"
     acceptance:
@@ -9929,7 +9929,7 @@ tasks:
     module: training
     type: feature
     size: M
-    status: in_progress
+    status: doing
     depends_on: []
     why: "Evde çalışana salon aleti yazan program ilk gün bırakılır"
     acceptance:
@@ -9943,7 +9943,7 @@ tasks:
     module: engine
     type: spike
     size: S
-    status: in_progress
+    status: doing
     depends_on: []
     why: "Her sette soru kaydı yavaşlatıyor"
     acceptance:
