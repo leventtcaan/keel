@@ -9943,12 +9943,11 @@ tasks:
     module: engine
     type: spike
     size: S
-    status: done
+    status: doing
     depends_on: []
     why: "Her sette soru kaydı yavaşlatıyor"
     acceptance:
       - "Yalnız son setin cevabıyla karar, bugünkü kararla karşılaştırıldı; fark raporu ve öneri"
-      - "Sonuç: ana harekette son iki set; ilk seans kalibrasyonunda her set; izolasyonda gerekmez (LastSetRirTests)"
     tests: ["motor testleri"]
     refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]
   - id: K-1585

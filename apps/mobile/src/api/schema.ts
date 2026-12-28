@@ -3306,6 +3306,7 @@ export interface components {
             /** @enum {string} */
             source: "GENERATED" | "OWN";
             days: components["schemas"]["ProgramDay"][];
+            equipment?: components["schemas"]["ProgramEquipment"];
             cardio?: components["schemas"]["ProgramCardio"];
             review?: components["schemas"]["ProgramReview"];
             /**
@@ -3816,7 +3817,15 @@ export interface components {
         ProgramRequest: {
             /** @description 1 to 7 days; seven is the user's choice, with a short note on the screen (ADR-090 */
             trainingDays: components["schemas"]["Weekday"][];
+            equipment?: components["schemas"]["ProgramEquipment"];
         };
+        /**
+         * @description What the person trains with (K-1583); a full gym when absent. DUMBBELLS: dumbbells, the floor and a chair, no bench or
+         *     bar. The program, a day added to it, its swapOptions and its review's suggestions then hold no move that needs
+         *     anything else. There is no such move for the lats (a row takes a pulldown's place) or for the glutes first.
+         * @enum {string}
+         */
+        ProgramEquipment: "FULL_GYM" | "DUMBBELLS";
         NewWorkout: {
             clientId: components["schemas"]["ClientId"];
             /** Format: date-time */
@@ -5191,6 +5200,7 @@ export interface components {
             timeZone: string;
             /** @description As ProgramRequest. Absent when the person wants no program. */
             trainingDays?: components["schemas"]["Weekday"][];
+            equipment?: components["schemas"]["ProgramEquipment"];
             health?: components["schemas"]["PlanPreviewHealth"];
         };
         /**
