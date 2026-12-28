@@ -76,7 +76,17 @@ class ProgramStore {
     record Day(UUID id, String nameKey, String name, DayOfWeek weekday, List<PlannedExercise> exercises) {
     }
 
-    record Program(UUID id, Source source, List<Day> days) {
+    /** {@code equipment}: what the program was made for (K-1583); null when it was never said, which is a full gym. */
+    record Program(UUID id, Source source, List<Day> days, ProgramEquipment equipment) {
+
+        Program(UUID id, Source source, List<Day> days) {
+            this(id, source, days, null);
+        }
+
+        /** The same program with other days: its source and equipment stay. */
+        Program withDays(List<Day> newDays) {
+            return new Program(id, source, newDays, equipment);
+        }
     }
 
     private final JdbcClient jdbc;
@@ -106,11 +116,18 @@ class ProgramStore {
      */
     @Transactional
     Program replace(AccountId account, Source source, List<Day> days) {
+        return replace(account, source, days, null);
+    }
+
+    /** As {@link #replace(AccountId, Source, List)}, with what the program is made for (null: not said). */
+    @Transactional
+    Program replace(AccountId account, Source source, List<Day> days, ProgramEquipment equipment) {
         UUID program = jdbc.sql("""
-                insert into training.program (id, account_id, source, created_at) values (:id, :account, :source, :now)
-                on conflict (account_id) do update set source = excluded.source, created_at = excluded.created_at
+                insert into training.program (id, account_id, source, equipment, created_at) values (:id, :account, :source, :equipment, :now)
+                on conflict (account_id) do update set source = excluded.source, equipment = excluded.equipment, created_at = excluded.created_at
                 returning id""")
                 .param("id", UUID.randomUUID()).param("account", account.value()).param("source", source.name())
+                .param("equipment", equipment == null ? null : equipment.name())
                 .param("now", clock.instant().atOffset(ZoneOffset.UTC)).query(UUID.class).single();
         jdbc.sql("delete from training.program_day where program_id = :program").param("program", program).update();
         // The review's changes were made to the program replaced: none can be undone onto this one (K-956).
@@ -229,9 +246,10 @@ class ProgramStore {
      * nested inside another's row mapper would hold one connection per level (K-211 review).
      */
     Optional<Program> current(AccountId account) {
-        Optional<Program> head = jdbc.sql("select id, source from training.program where account_id = :account")
+        Optional<Program> head = jdbc.sql("select id, source, equipment from training.program where account_id = :account")
                 .param("account", account.value())
-                .query((row, n) -> new Program(row.getObject("id", UUID.class), Source.valueOf(row.getString("source")), List.of()))
+                .query((row, n) -> new Program(row.getObject("id", UUID.class), Source.valueOf(row.getString("source")), List.of(),
+                        row.getString("equipment") == null ? null : ProgramEquipment.valueOf(row.getString("equipment"))))
                 .optional();
         if (head.isEmpty()) {
             return head;
@@ -260,7 +278,7 @@ class ProgramStore {
                 .list().stream()
                 .map(day -> new Day(day.id(), day.nameKey(), day.name(), day.weekday(), List.copyOf(exercises.getOrDefault(day.id(), List.of()))))
                 .toList();
-        return Optional.of(new Program(program, head.get().source(), days));
+        return Optional.of(head.get().withDays(days));
     }
 
     /**
