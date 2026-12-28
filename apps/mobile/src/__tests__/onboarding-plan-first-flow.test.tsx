@@ -327,6 +327,28 @@ describe('nothing answered is lost', () => {
   });
 });
 
+describe('a link into the middle of it', () => {
+  // The older walk's screens save the profile as they open: with these answers they would send health data with no account and no
+  // consent recorded, and leave a mark that later saved them over the profile of whoever signed in.
+  test.each(['preparing', 'plan', 'own-program', 'program-import', 'program-type', 'program-document', 'review', 'weights', 'saving'])(
+    'signed out with every answer given, /onboarding/%s sends nothing and shows the plan',
+    async (screenName) => {
+      mockKept.draft = ANSWERED;
+      const router = await open(`/onboarding/${screenName}`);
+      expect(mockProfile.store).not.toHaveBeenCalled();
+      expect(mockApi.PUT).not.toHaveBeenCalled();
+      expect(mockApi.POST.mock.calls.every(([path]) => path === '/v1/auth/plan-preview')).toBe(true);
+      expect(['/onboarding/ready', '/welcome']).toContain(router.getPathname());
+    },
+  );
+
+  test.each([['about', null], ['activity', null], ['about', 'declined'], ['activity', 'declined']] as const)('/onboarding/%s with the consent %s: the consent, not the body questions', async (screenName, healthConsent) => {
+    mockKept.draft = { ...ANSWERED, ...withoutHealth, healthConsent };
+    const router = await open(`/onboarding/${screenName}`);
+    expect(router.getPathname()).toBe('/onboarding/health-data');
+  });
+});
+
 test('an account that has its profile: the tabs, no question, and nothing written over it', async () => {
   mockKept.draft = { ...emptyDraft, planFirst: true, adult: true };
   const router = await open('/');
