@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Text } from '@/components/Text';
 import { t } from '@/copy';
@@ -30,8 +31,32 @@ export function OfferFree() {
   );
 }
 
+/** The day the trial ends, as the store's offer makes it, and what a subscription adds: only what works today. */
+export function OfferPro({ ends }: { ends: string | null }) {
+  const { color } = useTheme();
+  const last = ends === null ? null : <Text style={[styles.ends, { color: color.text }]}>{t('onboarding.first.offer.ends', { date: ends })}</Text>;
+  return (
+    <>
+      {last}
+      <Text accessibilityRole="header" style={[styles.title, { color: color.text }]}>
+        {t('onboarding.first.offer.proTitle')}
+      </Text>
+      <Values rows={[{ words: t('onboarding.first.offer.pro.weekly') }, { words: t('onboarding.first.offer.pro.charts') }]} />
+    </>
+  );
+}
+
+/** The same way out in words, under the button that buys. */
+export function OfferLater({ disabled, onPress }: { disabled: boolean; onPress: () => void }) {
+  return <Button label={t('onboarding.first.offer.later')} variant="secondary" disabled={disabled} onPress={onPress} />;
+}
+
+/** What is open once subscribed here. */
+export const offerOn = () => t('onboarding.first.offer.active');
+
 const styles = StyleSheet.create({
   close: { width: tokens.size.touch, height: tokens.size.touch, alignItems: 'center', justifyContent: 'center' },
   free: { borderRadius: tokens.radius.card, padding: tokens.space.md, gap: tokens.space.sm },
+  ends: { fontSize: tokens.type.body, fontWeight: tokens.weight.bold },
   title: { ...tokens.face.display, fontSize: tokens.type.displaySmall },
 });

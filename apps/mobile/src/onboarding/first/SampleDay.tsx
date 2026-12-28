@@ -1,10 +1,9 @@
-import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Text } from '@/components/Text';
 import { t } from '@/copy';
-import { formatDecimal, formatPlain } from '@/copy/format';
+import { formatDecimal } from '@/copy/format';
 import { useUnits } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -31,57 +30,25 @@ export function SampleDay() {
   const { color } = useTheme();
   const units = useUnits();
   const load = LOAD[units];
-  const words = (text: string, style: object, ink: string = color.text) => (
-    <Text allowFontScaling={false} style={[style, { color: ink }]}>
-      {text}
-    </Text>
-  );
-  const cell = (key: string, style: object, ground: string, content: ReactNode) => (
-    <View key={key} style={[styles.cell, style, { backgroundColor: ground }]}>
-      {content}
-    </View>
-  );
-  const bar = (share: number, style: object) => (
-    <View style={[styles.track, style, { backgroundColor: color.track }]}>
-      <View style={[styles.fill, { width: `${Math.round(share * 100)}%`, backgroundColor: color.progress }]} />
-    </View>
-  );
   const heads = [
-    { key: 'set', style: styles.set, text: t('workout.head.setName') },
-    { key: 'previous', style: styles.previous, text: t('workout.previous') },
-    { key: 'load', style: styles.load, text: t(units === 'METRIC' ? 'units.kgUnit' : 'units.lbUnit') },
-    { key: 'reps', style: styles.reps, text: t('workout.repsLabel') },
-    { key: 'tick', style: styles.tick, text: '' },
-  ].map(({ key, style, text }) => (
-    <View key={key} style={style}>
-      {words(text, styles.head, color.muted)}
-    </View>
-  ));
-  const rows = SETS.map(({ reps, done }, i) => {
-    const quiet = done ? color.done : color.raise;
-    const box = done ? color.done : color.text;
-    const ink = done ? color.onDone : color.background;
-    const last = t('start.sample.set', { load: formatDecimal(load.last, 1), reps: LAST_REPS });
-    return (
-      <View key={i} style={styles.row}>
-        {cell('set', styles.set, quiet, words(String(i + 1), styles.small, done ? color.onDone : color.text))}
-        {cell('previous', styles.previous, quiet, words(last, styles.small, done ? color.onDone : color.muted))}
-        {cell('load', styles.load, box, words(formatDecimal(load.now, 1), styles.number, ink))}
-        {cell('reps', styles.reps, box, words(String(reps), styles.number, ink))}
-        {cell('tick', styles.tick, done ? color.doneMark : color.cta, <Icon name="checkmark" size="small" tone={done ? 'onDoneMark' : 'onCta'} />)}
-      </View>
-    );
-  });
-  const macros = MACROS.map(({ name, eaten, target }) => (
-    <View key={name} style={styles.macro}>
-      <View style={styles.amount}>
-        {words(String(eaten), styles.eaten)}
-        {words(t('start.sample.of', { target }), styles.target, color.muted)}
-      </View>
-      {words(t(`food.totals.${name}`), styles.target, color.muted)}
-      {bar(eaten / target, styles.thin)}
-    </View>
-  ));
+    { style: styles.set, text: t('workout.head.setName') },
+    { style: styles.previous, text: t('workout.previous') },
+    { style: styles.load, text: t(units === 'METRIC' ? 'units.kgUnit' : 'units.lbUnit') },
+    { style: styles.reps, text: t('workout.repsLabel') },
+  ];
+  const last = t('start.sample.set', { load: formatDecimal(load.last, 1), reps: LAST_REPS });
+  const rows = SETS.map(({ reps, done }, i) => ({
+    set: i + 1,
+    reps,
+    quiet: { backgroundColor: done ? color.done : color.raise },
+    box: { backgroundColor: done ? color.done : color.text },
+    ink: { color: done ? color.onDone : color.background },
+    small: { color: done ? color.onDone : color.text },
+    before: { color: done ? color.onDone : color.muted },
+    tick: { backgroundColor: done ? color.doneMark : color.cta },
+    tone: done ? ('onDoneMark' as const) : ('onCta' as const),
+  }));
+  const filled = (share: number) => ({ width: `${Math.round(share * 100)}%` as const, backgroundColor: color.progress });
   return (
     <View
       accessible
@@ -89,17 +56,57 @@ export function SampleDay() {
       accessibilityLabel={t('start.sample.label', { move: exerciseName(MOVE), kcal: KCAL_LEFT })}
       style={[styles.phone, { borderColor: color.text, backgroundColor: color.background }]}>
       <View style={[styles.block, { backgroundColor: color.surface }]}>
-        {words(exerciseName(MOVE), styles.move)}
-        <View style={styles.row}>{heads}</View>
-        {rows}
+        <Text allowFontScaling={false} style={[styles.move, { color: color.text }]}>{exerciseName(MOVE)}</Text>
+        <View style={styles.row}>
+          {heads.map(({ style, text }) => (
+            <View key={text} style={style}>
+              <Text allowFontScaling={false} style={[styles.head, { color: color.muted }]}>{text}</Text>
+            </View>
+          ))}
+          <View style={styles.tick} />
+        </View>
+        {rows.map((row) => (
+          <View key={row.set} style={styles.row}>
+            <View style={[styles.cell, styles.set, row.quiet]}>
+              <Text allowFontScaling={false} style={[styles.small, row.small]}>{row.set}</Text>
+            </View>
+            <View style={[styles.cell, styles.previous, row.quiet]}>
+              <Text allowFontScaling={false} style={[styles.small, row.before]}>{last}</Text>
+            </View>
+            <View style={[styles.cell, styles.load, row.box]}>
+              <Text allowFontScaling={false} style={[styles.number, row.ink]}>{formatDecimal(load.now, 1)}</Text>
+            </View>
+            <View style={[styles.cell, styles.reps, row.box]}>
+              <Text allowFontScaling={false} style={[styles.number, row.ink]}>{row.reps}</Text>
+            </View>
+            <View style={[styles.cell, styles.tick, row.tick]}>
+              <Icon name="checkmark" size="small" tone={row.tone} />
+            </View>
+          </View>
+        ))}
       </View>
       <View style={[styles.block, styles.card, { backgroundColor: color.surface }]}>
         <View style={styles.amount}>
-          {words(formatPlain(KCAL_LEFT), styles.kcal)}
-          {words(t('start.sample.kcalLeft'), styles.unit)}
+          <Text allowFontScaling={false} style={[styles.kcal, { color: color.text }]}>{KCAL_LEFT}</Text>
+          <Text allowFontScaling={false} style={[styles.unit, { color: color.text }]}>{t('start.sample.kcalLeft')}</Text>
         </View>
-        {bar(KCAL_SHARE, styles.thick)}
-        <View style={styles.macros}>{macros}</View>
+        <View style={[styles.track, styles.thick, { backgroundColor: color.track }]}>
+          <View style={[styles.fill, filled(KCAL_SHARE)]} />
+        </View>
+        <View style={styles.macros}>
+          {MACROS.map(({ name, eaten, target }) => (
+            <View key={name} style={styles.macro}>
+              <View style={styles.amount}>
+                <Text allowFontScaling={false} style={[styles.eaten, { color: color.text }]}>{eaten}</Text>
+                <Text allowFontScaling={false} style={[styles.target, { color: color.muted }]}>{t('start.sample.of', { target })}</Text>
+              </View>
+              <Text allowFontScaling={false} style={[styles.target, { color: color.muted }]}>{t(`food.totals.${name}`)}</Text>
+              <View style={[styles.track, styles.thin, { backgroundColor: color.track }]}>
+                <View style={[styles.fill, filled(eaten / target)]} />
+              </View>
+            </View>
+          ))}
+        </View>
       </View>
     </View>
   );

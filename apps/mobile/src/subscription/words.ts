@@ -20,9 +20,6 @@ export function dayWords(moment: string | Date): string {
   return DAY(typeof moment === 'string' ? new Date(moment) : moment);
 }
 
-/** A calendar day (YYYY-MM-DD) in the same words; no time zone moves it. */
-const calendarDay = (day: string) => formatDate(new Date(`${day}T00:00:00Z`), { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-
 /** "7 days", "1 week": the trial in the store's own unit. */
 export function span(trial: NonNullable<Plan['trial']>): string {
   return trial.count === 1 ? t(`subscription.trialSpanOne.${trial.unit}`) : t(`subscription.trialSpan.${trial.unit}`, { count: String(trial.count) });
@@ -60,8 +57,6 @@ export type PaywallWords = {
   dock: { strong: string | null; lead: string | null; price: string; tail: string; label: string };
   /** The button. */
   action: string;
-  /** The day the trial ends, as words; null without one. */
-  ends: string | null;
 };
 
 /** The line at the bottom: "No charge today." (the trial only), "Then" (the same), the price as the store gives it, and how it renews. */
@@ -81,7 +76,7 @@ export function paywallWords(plan: Plan, today: string): PaywallWords {
   const cancel = t('subscription.cancelNote');
   if (plan.trial === null) {
     const title = t('subscription.title');
-    return { title, lead: title, accent: null, terms: [cancel], dock: dockWords(plan, null), action: t('subscription.subscribe'), ends: null };
+    return { title, lead: title, accent: null, terms: [cancel], dock: dockWords(plan, null), action: t('subscription.subscribe') };
   }
   const trial = span(plan.trial);
   return {
@@ -91,7 +86,6 @@ export function paywallWords(plan: Plan, today: string): PaywallWords {
     terms: [cancel],
     dock: dockWords(plan, t('subscription.dock.noCharge')),
     action: t('subscription.startTrial', { trial: t(`subscription.trial.${plan.trial.unit}`, { count: String(plan.trial.count) }) }),
-    ends: calendarDay(after(today, plan.trial.count, plan.trial.unit)),
   };
 }
 
@@ -112,6 +106,12 @@ function after(day: string, count: number, unit: NonNullable<Plan['trial']>['uni
   // Day 0 of the month after the target is the target's last day.
   const lastDay = new Date(Date.UTC(date.getUTCFullYear(), months + 1, 0)).getUTCDate();
   return new Date(Date.UTC(date.getUTCFullYear(), months, Math.min(date.getUTCDate(), lastDay))).toISOString().slice(0, 10);
+}
+/** The day the plan's trial ends, by the store's own length, as words; null without a trial. */
+export function trialEnds(plan: Plan, today: string): string | null {
+  if (plan.trial === null) return null;
+  // A calendar day: no time zone moves it.
+  return formatDate(new Date(`${after(today, plan.trial.count, plan.trial.unit)}T00:00:00Z`), { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 }
 const MONTHS_A_YEAR = 12;
 const DAYS_A_WEEK = 7;

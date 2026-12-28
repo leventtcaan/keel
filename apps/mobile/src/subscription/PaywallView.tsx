@@ -19,7 +19,7 @@ import { ExampleCard } from '@/subscription/ExampleCard';
 import { type ReadyCall, ReadyCallHero, WeightExample, callOpened, loadReadyCall } from '@/subscription/PaywallHero';
 import { YourPlanCard } from '@/subscription/YourPlanCard';
 import { configuredLegalLinks } from '@/subscription/links';
-import { OfferClose, OfferFree } from '@/subscription/OfferParts';
+import { OfferClose, OfferFree, OfferLater, OfferPro, offerOn } from '@/subscription/OfferParts';
 import { type Opened, confirmActive, openPaywall, restorePurchases, subscribe, wait } from '@/subscription/paywall';
 import { subscriptionParams } from '@/subscription/params';
 import { PlanOption, TimelineCard, type ValueRow, Values } from '@/subscription/PaywallParts';
@@ -28,7 +28,7 @@ import { savingPercent } from '@/subscription/saving';
 import type { Plan } from '@/subscription/store';
 import { TrialReminderOffer } from '@/subscription/TrialReminderOffer';
 import { heldPlanWords, useHeldPlan } from '@/subscription/held';
-import { paywallTimeline, paywallWords, planWords, subscribedLine, trialLine, trialNext } from '@/subscription/words';
+import { paywallTimeline, paywallWords, planWords, subscribedLine, trialEnds, trialLine, trialNext } from '@/subscription/words';
 import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -338,7 +338,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
         <ScreenTitle>{t(trial === null ? 'subscription.activeTitle' : 'subscription.trialTitle')}</ScreenTitle>
         {/* The state's facts in one card: what is open, the plan, the day it renews or ends (what the server says, as Settings says it). */}
         <Panel>
-          {text(offer !== null ? t('onboarding.first.offer.active') : trial === null ? subscribedLine(coachOffered) : trialLine(coachOffered, trial))}
+          {text(offer !== null ? offerOn() : trial === null ? subscribedLine(coachOffered) : trialLine(coachOffered, trial))}
           {callIsOpen && text(t('subscription.callOpen', { date: weekdayDate(readyCall.weekOf) }))}
           {trial !== null
             ? text(trialNext(trial, trialPlan), 'textSecondary')
@@ -397,9 +397,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
       values = [{ words: call }, { words: t('subscription.values.ledger') }, { words: t('subscription.values.trends') }];
       if (coachSold(coachOffered)) values.push({ words: t('subscription.values.coach') });
     }
-    if (offer !== null) values = [{ words: t('onboarding.first.offer.pro.weekly') }, { words: t('onboarding.first.offer.pro.charts') }];
-    const proTitle = offer === null ? null : <Text accessibilityRole="header" style={[styles.brandName, { color: color.text }]}>{t('onboarding.first.offer.proTitle')}</Text>;
-    const ends = offer !== null && words.ends !== null ? <Text style={[styles.text, styles.bold, { color: color.text }]}>{t('onboarding.first.offer.ends', { date: words.ends })}</Text> : null;
+    const later = offer === null ? null : <OfferLater disabled={step.busy !== null} onPress={offer.onClose} />;
     const choose = (id: string) => setStep((now) => (now.at === 'plans' && now.busy === null ? { ...now, chosen: id, note: null } : now));
     body = (
       <View style={styles.part}>
@@ -410,9 +408,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
             <PlanOption key={plan.id} line={planWords(plan, saving)} price={plan.price} selected={plan.id === chosen.id} disabled={step.busy !== null} onPress={() => choose(plan.id)} />
           ))}
         </View>
-        {ends}
-        {proTitle}
-        <Values rows={values} />
+        {offer === null ? <Values rows={values} /> : <OfferPro ends={trialEnds(chosen, today)} />}
         {/* The full terms (Apple 3.1.2): the line at the bottom says them in short. */}
         <View style={styles.terms}>{words.terms.map((line) => <Text key={line} style={[styles.fine, { color: color.muted }]}>{line}</Text>)}</View>
       </View>
@@ -429,7 +425,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
           <Text style={[styles.bold, { color: color.text }]}>{words.dock.price}</Text>
           {words.dock.tail}
         </Text>
-        {offer !== null && <Button label={t('onboarding.first.offer.later')} variant="secondary" disabled={step.busy !== null} onPress={offer.onClose} />}
+        {later}
         <View style={styles.links}>
           <QuietLink label={t('subscription.restore')} disabled={step.busy !== null} onPress={() => void restore()} />
           {legal}

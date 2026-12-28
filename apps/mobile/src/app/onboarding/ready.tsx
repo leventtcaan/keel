@@ -1,5 +1,5 @@
 import { Redirect, router } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -40,21 +40,22 @@ function Ready() {
   const { color } = useTheme();
   const [request] = useState(() => previewRequest(draft, units, Intl.DateTimeFormat().resolvedOptions().timeZone));
   const [answer, setAnswer] = useState<PlanAnswer | null>(null);
-  const live = useRef(true);
-  const read = useCallback(async () => {
-    if (request === null) return;
-    setAnswer(null);
-    const next = await readPreview(api, request);
-    if (live.current) setAnswer(next);
-  }, [api, request]);
+  const [tries, setTries] = useState(0);
+  useEffect(() => track('ONBOARDING_STEP', { step: 'PLAN' }), []);
   useEffect(() => {
-    live.current = true;
-    track('ONBOARDING_STEP', { step: 'PLAN' });
-    void read();
+    if (request === null) return;
+    let live = true; // an answer after the screen closed, or after a new try, changes nothing
+    void readPreview(api, request).then((next) => {
+      if (live) setAnswer(next);
+    });
     return () => {
-      live.current = false;
+      live = false;
     };
-  }, [read]);
+  }, [api, request, tries]);
+  const again = () => {
+    setAnswer(null);
+    setTries((n) => n + 1);
+  };
 
   // Signed in from here, and the account is known to have no profile: its answers are saved. One that has its own never gets this far
   // (the root layout opens the tabs), and one not known yet waits on the checking screen.
@@ -75,7 +76,7 @@ function Ready() {
         <ProblemText occurrence={answer} style={[styles.text, { color: color.text }]}>
           {t(`onboarding.first.ready.${answer.kind}`)}
         </ProblemText>
-        <Button label={t('onboarding.tryAgain')} variant="secondary" onPress={() => void read()} />
+        <Button label={t('onboarding.tryAgain')} variant="secondary" onPress={again} />
       </>
     );
   }
