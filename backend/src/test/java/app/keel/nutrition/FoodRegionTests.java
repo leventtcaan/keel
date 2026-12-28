@@ -39,7 +39,7 @@ class FoodRegionTests {
 
     @Test
     void aCountryTheDatabaseHasNoFoodsForFallsThroughToTheNextLanguage() {
-        assertThat(FoodRegion.of("en-GB,en;q=0.9", Optional.empty())).as("en-GB, then en").contains("US");
+        assertThat(FoodRegion.of("en-AU,en;q=0.9", Optional.empty())).as("en-AU, then en").contains("US");
         assertThat(FoodRegion.of("fr-FR", Optional.empty())).isEmpty();
         assertThat(FoodRegion.of("de-DE,fr;q=0.5", Optional.empty())).isEmpty();
     }
@@ -65,10 +65,18 @@ class FoodRegionTests {
         // K-1410: the app sends its language alone ("en"); an English user in Istanbul was read as American and saw US products first.
         assertThat(FoodRegion.of("en", Optional.of(ZoneId.of("Europe/Istanbul")))).contains("TR");
         assertThat(FoodRegion.of("tr", Optional.of(ZoneId.of("America/Chicago")))).as("where they shop").contains("US");
-        assertThat(FoodRegion.of("en-GB,en;q=0.9", Optional.of(ZoneId.of("Europe/Istanbul")))).as("a country without foods says nothing").contains("TR");
+        assertThat(FoodRegion.of("en-AU,en;q=0.9", Optional.of(ZoneId.of("Europe/Istanbul")))).as("a country without foods says nothing").contains("TR");
         assertThat(FoodRegion.of("en", Optional.of(ZoneId.of("Europe/Paris")))).as("a zone without foods leaves the guess").contains("US");
         assertThat(FoodRegion.of("tr", Optional.of(ZoneId.of("America/Toronto")))).as("America is not the United States").contains("TR");
         assertThat(FoodRegion.of(null, Optional.of(ZoneId.of("America/Indiana/Indianapolis")))).contains("US");
         assertThat(FoodRegion.of(null, Optional.of(ZoneId.of("America/Mexico_City")))).isEmpty();
+    }
+
+    @Test
+    void theUnitedKingdomByItsCountryOrItsTimeZone() {
+        // K-1581 (ADR-100 #3, #5): the app sends "en" alone, so in Britain the profile's time zone is what says it.
+        assertThat(FoodRegion.of("en-GB,en;q=0.9", Optional.empty())).contains("GB");
+        assertThat(FoodRegion.of("en", Optional.of(ZoneId.of("Europe/London")))).contains("GB");
+        assertThat(FoodRegion.of("en", Optional.of(ZoneId.of("Europe/Dublin")))).as("Ireland is not the United Kingdom").contains("US");
     }
 }

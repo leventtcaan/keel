@@ -209,7 +209,7 @@ public final class SearchEvaluation {
         return c.tr() != null ? "tr" : "en";
     }
 
-    /** The region the app's search reads for the case: only a region the database has foods for (FoodRegion.KNOWN); "GB" is none today. */
+    /** The region the app's search reads for the case: only a region the database has foods for (FoodRegion.KNOWN). */
     private static String region(Case c) {
         return c.region() != null && FoodRegion.KNOWN.contains(c.region()) ? c.region() : null;
     }

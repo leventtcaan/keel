@@ -9886,21 +9886,21 @@ tasks:
     module: design
     type: feature
     size: M
-    status: doing
+    status: done
     depends_on: []
     why: "Mobil kod bu seçimi bekler"
     acceptance:
       - "En az 3 yön, her birinde aynı 6 ekran ve gerçekçi veri"
       - "Levent bir yön seçti; renk, yazı ve bileşen kuralları ADR olarak yazıldı"
     tests: ["Levent seçimi"]
-    refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]
+    refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md", "plan/kararlar/ADR-288-gorsel-dil-demir.md"]
   - id: K-1581
     title: "Yemek kalite kapısı: 50 arama, 30 barkod"
     milestone: M12
     module: nutrition
     type: feature
     size: M
-    status: doing
+    status: done
     depends_on: []
     why: "Yemek tarafı zayıfsa insan onu ayrı uygulamaya taşır"
     acceptance:

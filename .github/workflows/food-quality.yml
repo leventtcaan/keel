@@ -1,0 +1,187 @@
+# The food search and the barcode, measured (K-1581, ADR-286 #5). One command: gh workflow run food-quality.yml [--ref <branch>]
+# It fills an empty PostgreSQL with the public releases production imports (USDA FoodData Central, Open Food Facts), through the
+# server's own importers, and asks the 50 searches and 30 barcodes of backend/src/test/resources/nutrition/quality. No server of
+# ours is asked and no user's data is anywhere near. The two sources are read side by side the first time in a week (Open Food Facts
+# is 13 GB, read once) and the filled database is kept: after that only the last job works, on the kept one.
+name: Food quality
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["food-quality/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: food-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  KEEL_DB_URL: jdbc:postgresql://127.0.0.1:5432/keel
+  KEEL_DB_USER: keel
+  KEEL_DB_PASSWORD: runner-only
+  # Not a secret: signs nothing outside this run.
+  KEEL_REVENUECAT_WEBHOOK_SECRET: food-quality-run
+
+jobs:
+  products:
+    name: Open Food Facts, only the fields the filter reads
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: key
+        run: echo "key=off-world-${{ hashFiles('tools/off_compact.py') }}-$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - id: kept
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: world.jsonl.gz
+          key: ${{ steps.key.outputs.key }}
+          lookup-only: true
+      - if: steps.kept.outputs.cache-hit != 'true'
+        run: |
+          set -o pipefail
+          curl -fsSL --retry 3 https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz | gunzip -c \
+            | parallel --pipe --keep-order --block 40M -j "$(nproc)" python3 -I tools/off_compact.py | gzip -1 > world.jsonl.gz
+          ls -la world.jsonl.gz
+      - if: steps.kept.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: world.jsonl.gz
+          key: ${{ steps.key.outputs.key }}
+
+  usda:
+    name: USDA, by the server's importers
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: key
+        run: echo "key=food-db-usda-${{ hashFiles('deploy/fetch-fdc.sh', 'backend/src/main/java/app/keel/nutrition/Fdc*.java', 'backend/src/main/java/app/keel/nutrition/Csv.java') }}" >> "$GITHUB_OUTPUT"
+      - id: kept
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: usda.dump
+          key: ${{ steps.key.outputs.key }}
+          lookup-only: true
+      - if: steps.kept.outputs.cache-hit != 'true'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+      - if: steps.kept.outputs.cache-hit != 'true'
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: The releases production imports, and an empty database
+        if: steps.kept.outputs.cache-hit != 'true'
+        run: |
+          tools/food_quality_db.sh start
+          mkdir -p "$RUNNER_TEMP/fdc"
+          fetch() {
+            local folder=FoodData_Central_$1 files=()
+            if [[ $1 == branded_* ]]; then files=("$folder/food.csv" "$folder/branded_food.csv" "$folder/food_nutrient.csv"); fi
+            curl -fsSL --retry 3 -o "$1.zip" "https://fdc.nal.usda.gov/fdc-datasets/$folder.zip"
+            unzip -q "$1.zip" "${files[@]}" -d "$RUNNER_TEMP/fdc"
+            rm "$1.zip"
+          }
+          # The releases are named once, in deploy/fetch-fdc.sh.
+          pids=()
+          for release in $(sed -n 's/^releases=.*:-"\(.*\)"}$/\1/p' deploy/fetch-fdc.sh); do fetch "$release" & pids+=($!); done
+          for pid in "${pids[@]}"; do wait "$pid"; done
+          ls "$RUNNER_TEMP/fdc"; df -h /
+      - name: Import
+        if: steps.kept.outputs.cache-hit != 'true'
+        working-directory: backend
+        env:
+          KEEL_FDC_IMPORT_DIR: ${{ runner.temp }}/fdc
+          FOOD_QUALITY_IMPORT_ONLY: "true"
+        run: |
+          ./gradlew foodQuality --console=plain
+          ../tools/food_quality_db.sh dump ../usda.dump
+      - if: steps.kept.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: usda.dump
+          key: ${{ steps.key.outputs.key }}
+
+  measure:
+    name: Search and barcode
+    needs: [products, usda]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: The filled database, kept from an earlier run
+        id: full
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: full.dump
+          key: food-db-full-${{ needs.usda.outputs.key }}-${{ needs.products.outputs.key }}-${{ hashFiles('deploy/off_filter.py', 'backend/src/main/java/app/keel/nutrition/Off*.java') }}
+      - if: steps.full.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: usda.dump
+          key: ${{ needs.usda.outputs.key }}
+          fail-on-cache-miss: true
+      - if: steps.full.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: world.jsonl.gz
+          key: ${{ needs.products.outputs.key }}
+          fail-on-cache-miss: true
+      - name: Fill the database
+        if: steps.full.outputs.cache-hit != 'true'
+        env:
+          KEEL_FDC_IMPORT_DIR: ${{ runner.temp }}/none
+          KEEL_OFF_IMPORT_DIR: ${{ runner.temp }}/import
+          FOOD_QUALITY_IMPORT_ONLY: "true"
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/none" "$RUNNER_TEMP/import" backend/build
+          # The products the app imports, by the server's own filter; beside it, what Open Food Facts itself says of the 30 barcodes.
+          gunzip -c world.jsonl.gz | python3 -I deploy/off_filter.py "$RUNNER_TEMP/import" $(python3 -I deploy/off_filter.py --known) & filter=$!
+          jq -r '.cases[].barcode | ltrimstr("0") | "\"code\":\"\(.)\"", "\"code\":\"0\(.)\"", "\"code\":\"00\(.)\""' \
+            backend/src/test/resources/nutrition/quality/barcode-30.json > codes
+          (gunzip -c world.jsonl.gz | grep -F -f codes > backend/build/off-barcodes.jsonl || true) & said=$!
+          tools/food_quality_db.sh start
+          tools/food_quality_db.sh restore usda.dump
+          wait "$said"; wait "$filter"
+          rm usda.dump world.jsonl.gz
+          wc -l "$RUNNER_TEMP"/import/*; cat backend/build/off-barcodes.jsonl
+          (cd backend && ./gradlew foodQuality --console=plain)
+          tools/food_quality_db.sh dump full.dump
+      - if: steps.full.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: full.dump
+          key: ${{ steps.full.outputs.cache-primary-key }}
+      - if: steps.full.outputs.cache-hit == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/none"
+          tools/food_quality_db.sh start
+          tools/food_quality_db.sh restore full.dump
+      - name: Measure
+        working-directory: backend
+        env:
+          # Set, so the dishes and the names of data/food are loaded from this commit; the folder holds no release to import.
+          KEEL_FDC_IMPORT_DIR: ${{ runner.temp }}/none
+        run: |
+          ./gradlew foodQuality --console=plain
+          cat build/food-quality.md >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: food-quality
+          path: |
+            backend/build/food-quality.md
+            backend/build/off-barcodes.jsonl
+          retention-days: 30
