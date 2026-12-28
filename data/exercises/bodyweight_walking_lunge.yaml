@@ -3,7 +3,7 @@
 # No clips or form image yet. needs_names: true: only a phone that says it has this move's name is given it (quota.yaml moves_bodyweight_feature_token).
 id: bodyweight_walking_lunge
 kind: compound
-muscles: [quads, glutes, hamstrings]
+muscles: [quads, glutes, hamstrings, calves]
 alternatives: [walking_lunge]
 load: bodyweight
 equipment: bodyweight
