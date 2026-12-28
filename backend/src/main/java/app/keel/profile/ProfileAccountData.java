@@ -39,12 +39,12 @@ class ProfileAccountData implements AccountDataExport {
     }
 
     /**
-     * The stored profile, with when onboarding finished and when the plan was first seen (K-990, K-993): kept for the
+     * The stored profile (its basics, when there is no more), with when onboarding finished and when the plan was first seen (K-990, K-993): kept for the
      * account, so exported (the inventory's onboarded_at, plan_seen_at).
      */
     @Override
     public Object export(AccountId account) {
-        return store.find(account).<Object>map(profile -> {
+        return store.find(account).<Object>map(profile -> profile).or(() -> store.basics(account)).<Object>map(profile -> {
             Map<String, Object> exported = new LinkedHashMap<>(json.convertValue(profile, new TypeReference<Map<String, Object>>() {
             }));
             store.onboardedAt(account).ifPresent(at -> exported.put("onboardedAt", at));
