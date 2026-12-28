@@ -9,6 +9,8 @@ import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { exerciseName } from '@/train/program';
 
+import { SampleBar } from './SampleBar';
+
 /** An example day, not anyone's: the numbers of the picture chosen for the welcome (prototip/gorsel-yon/demir/karsilama). */
 const MOVE = 'bench_press';
 const LOAD = { METRIC: { now: 62.5, last: 60 }, IMPERIAL: { now: 140, last: 135 } } as const;
@@ -48,7 +50,6 @@ export function SampleDay() {
     tick: { backgroundColor: done ? color.doneMark : color.cta },
     tone: done ? ('onDoneMark' as const) : ('onCta' as const),
   }));
-  const filled = (share: number) => ({ width: `${Math.round(share * 100)}%` as const, backgroundColor: color.progress });
   return (
     <View
       accessible
@@ -90,9 +91,7 @@ export function SampleDay() {
           <Text allowFontScaling={false} style={[styles.kcal, { color: color.text }]}>{KCAL_LEFT}</Text>
           <Text allowFontScaling={false} style={[styles.unit, { color: color.text }]}>{t('start.sample.kcalLeft')}</Text>
         </View>
-        <View style={[styles.track, styles.thick, { backgroundColor: color.track }]}>
-          <View style={[styles.fill, filled(KCAL_SHARE)]} />
-        </View>
+        <SampleBar share={KCAL_SHARE} thick />
         <View style={styles.macros}>
           {MACROS.map(({ name, eaten, target }) => (
             <View key={name} style={styles.macro}>
@@ -101,9 +100,7 @@ export function SampleDay() {
                 <Text allowFontScaling={false} style={[styles.target, { color: color.muted }]}>{t('start.sample.of', { target })}</Text>
               </View>
               <Text allowFontScaling={false} style={[styles.target, { color: color.muted }]}>{t(`food.totals.${name}`)}</Text>
-              <View style={[styles.track, styles.thin, { backgroundColor: color.track }]}>
-                <View style={[styles.fill, filled(eaten / target)]} />
-              </View>
+              <SampleBar share={eaten / target} />
             </View>
           ))}
         </View>
@@ -136,8 +133,4 @@ const styles = StyleSheet.create({
   target: { fontSize: tokens.type.min },
   macros: { flexDirection: 'row', gap: tokens.space.md },
   macro: { flex: 1, gap: tokens.space.xs },
-  track: { overflow: 'hidden', borderRadius: tokens.radius.track },
-  thick: { height: tokens.space.sm },
-  thin: { height: tokens.space.xs },
-  fill: { height: '100%' },
 });
