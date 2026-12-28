@@ -108,7 +108,7 @@ class SessionProgress {
                 .ifPresent(day -> {
                     Optional<ProfileFacts> profile = profiles.of(account);
                     Parameters p = parameters.forSex(profile.map(facts -> Sex.valueOf(facts.sex().name())).orElse(Sex.MALE));
-                    ZoneId zone = profile.map(ProfileFacts::timeZone).orElse(ZoneOffset.UTC);
+                    ZoneId zone = profiles.timeZone(account).orElse(ZoneOffset.UTC);
                     LocalDate on = workout.startedAt().atZone(zone).toLocalDate();
                     Optional<GymStore.Gym> gym = gyms.current(account);
                     Optional<TrainingChanges.Change> lighter = TrainingChanges.inForce(calls.changes(account), TrainingChanges.Kind.LIGHTER_WEEK, on);

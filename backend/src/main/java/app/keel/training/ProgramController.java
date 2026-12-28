@@ -478,7 +478,7 @@ class ProgramController {
     }
 
     private ZoneId zone(AccountId account) {
-        return profiles.of(account).map(ProfileFacts::timeZone).orElse(ZoneOffset.UTC);
+        return profiles.timeZone(account).orElse(ZoneOffset.UTC);
     }
 
     /**
@@ -492,7 +492,7 @@ class ProgramController {
     /** The program as it is this week: the calls in force today on the user's calendar (K-217). */
     private Program view(AccountId account, ProgramStore.Program program) {
         Optional<ProfileFacts> facts = profiles.of(account);
-        ZoneId zone = facts.map(ProfileFacts::timeZone).orElse(ZoneOffset.UTC);
+        ZoneId zone = profiles.timeZone(account).orElse(ZoneOffset.UTC);
         LocalDate today = LocalDate.now(clock.withZone(zone));
         List<TrainingChanges.Change> changes = calls.changes(account);
         Optional<TrainingChanges.Change> lighter = TrainingChanges.inForce(changes, TrainingChanges.Kind.LIGHTER_WEEK, today);
