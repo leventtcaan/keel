@@ -3,6 +3,7 @@ package app.keel.decision;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import app.keel.consent.ConsentGate;
@@ -12,14 +13,18 @@ import app.keel.measurement.Measurements;
 import app.keel.profile.BodyRules;
 import app.keel.shared.ApiException;
 import app.keel.shared.ErrorCode;
+import app.keel.shared.RateLimitGroup;
+import app.keel.shared.RateLimited;
 import app.keel.training.ProgramPreviews;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -69,5 +74,31 @@ class PlanPreviewFailureTests {
     @Test
     void theHealthAnswersAreInNoTextOfTheRequest() {
         assertThat(new PlanPreviewController.PreviewRequest("UTC", null, health).toString()).doesNotContain("1996", "180", "80", "MALE");
+    }
+
+    /** 23:30 UTC on New Year's Eve: already the new year in Istanbul, still the old one in New York. */
+    @Test
+    void theDayAndTheAdultCheckAreInThePersonsOwnZone() {
+        when(consent.stands(any(), any())).thenReturn(true);
+        when(programs.canPlan(any())).thenReturn(true);
+        Clock midnight = Clock.fixed(Instant.parse("2026-12-31T23:30:00Z"), ZoneOffset.UTC);
+        PlanPreviewController atMidnight = new PlanPreviewController(programs, consent, bodies, measurements, RepositoryParameters.set(), midnight);
+
+        atMidnight.preview(new PlanPreviewController.PreviewRequest("Europe/Istanbul", List.of(DayOfWeek.MONDAY), health));
+        atMidnight.preview(new PlanPreviewController.PreviewRequest("America/New_York", List.of(DayOfWeek.MONDAY), health));
+
+        verify(programs).firstWorkout(Set.of(DayOfWeek.MONDAY), Sex.MALE, LocalDate.of(2027, 1, 1));
+        verify(programs).firstWorkout(Set.of(DayOfWeek.MONDAY), Sex.MALE, LocalDate.of(2026, 12, 31));
+        verify(bodies).accepts(180, 1996, ZoneId.of("Europe/Istanbul"));
+        verify(bodies).accepts(180, 1996, ZoneId.of("America/New_York"));
+    }
+
+    /** Open to anybody, so it is counted with the other route before sign-in (what a count does is RateLimitApiTests'). */
+    @Test
+    void theOpenRouteIsLimited() throws NoSuchMethodException {
+        RateLimited limit = PlanPreviewController.class.getDeclaredMethod("preview", PlanPreviewController.PreviewRequest.class).getAnnotation(RateLimited.class);
+
+        assertThat(limit).isNotNull();
+        assertThat(limit.value()).isEqualTo(RateLimitGroup.ANONYMOUS_TELEMETRY);
     }
 }

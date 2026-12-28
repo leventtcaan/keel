@@ -116,13 +116,16 @@ class PlanPreviewApiTests {
                 post(request(health -> health.put("weightKg", 583.47))),
                 post(request(health -> health.put("sex", KG))),
                 raw("{\"health\":{\"weightKg\":" + KG + ",\"heightCm\":" + HEIGHT_CM + ",\"birthYear\":" + BIRTH_YEAR + ","));
-        assertThat(post(request(health -> { }))).hasStatusOk();
+        assertThat(post(request(health -> {
+            health.put("sex", "FEMALE");
+            health.put("activityLevel", "INACTIVE");
+        }))).hasStatusOk();
 
         assertThat(refused).extracting(result -> result.getResponse().getStatus()).containsExactly(403, 400, 400, 400);
         for (MvcTestResult result : refused) {
             assertThat(result.getResponse().getContentAsString()).doesNotContain("83.47", "187", "1973");
         }
-        assertThat(log.getAll()).contains(ROUTE).doesNotContain("83.47", "heightCm", "=187", " 187", "1973", "weightKg");
+        assertThat(log.getAll()).contains(ROUTE).doesNotContain("83.47", "heightCm", "=187", " 187", "1973", "weightKg", "FEMALE", "INACTIVE");
     }
 
     @Test
