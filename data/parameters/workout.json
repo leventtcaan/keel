@@ -53,15 +53,15 @@
       "unit": "elements",
       "tag": "urun",
       "source": "plan/evre-8-butun-urun.md#1.3",
-      "note": "K-1207 (the rest screen): the most discrete things (a text, a button, a field; the bar and the moves strip one each) the rest shows while it runs: the strip, the clock, the set just done and what it said, the next set, Up next where the move changes, Ready. The audit counted about 58. A test renders a rest and counts them (elementCount.ts). 8 -> 10 (K-1238, the founder 26 Nov 2026, ADR-094 Ek 2): the A layout keeps the strip over the rest and names the set just done. 10 -> 11 (K-1585, ADR-286): Add exercise at the foot of the page, which stays under the rest."
+      "note": "K-1207 (the rest screen): the most discrete things (a text, a button, a field; the bar and the moves strip one each) the rest shows while it runs: the strip, the clock, the set just done and what it said, the next set, Up next where the move changes, Ready. The audit counted about 58. A test renders a rest and counts them (elementCount.ts). 8 -> 10 (K-1238, the founder 26 Nov 2026, ADR-094 Ek 2): the A layout keeps the strip over the rest and names the set just done. 10 -> 11 (K-1585, ADR-288 §3): every move of the day is on one page, so the next move's block, counted as one, is on the screen too."
     },
     {
       "key": "session_rest_max_raw_elements",
-      "value": 30,
+      "value": 27,
       "unit": "elements",
       "tag": "urun",
       "source": "plan/evre-8-butun-urun.md#1.3",
-      "note": "K-1207: the looser second guard of the rest screen, counting the bar's End, time and Pause on their own too (the first guard counts the bar as one). 12 -> 30 (K-1585, ADR-288 §3, the frame the founder chose): the rest is a bar at the foot and no page of its own, so the set screen stays under it: its own 26 (session_set_max_raw_elements) and the bar's four, the clock, 15 seconds either way, Skip."
+      "note": "K-1207: the looser second guard of the rest screen, counting the bar's End, time and Pause on their own too (the first guard counts the bar as one). 12 -> 27 (K-1585, ADR-288 §3, the frame the founder chose): the rest is a bar at the foot and no page of its own, so the set screen stays under it, with one line of facts instead of two; the header's way down is in it (27)."
     },
     {
       "key": "rest_tick_last_seconds",

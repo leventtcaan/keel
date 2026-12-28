@@ -4779,8 +4779,8 @@ describe('the analysis line after the sets (K-973, ADR-075 #4)', () => {
     expect(await screen.findByText("+1 rep vs last time.")).toBeOnTheScreen();
   });
 
-  // K1 (K-1585): was on the rest's page, on the card of the set just done. It stands under the move's sets for as long as the rest runs.
-  test('it is said during the rest, under the sets it is about, and not in the dock; gone with the rest', async () => {
+  // K1 (K-1585): was on the rest's page, on the card of the set just done. It takes the place of the move's facts for as long as the rest runs.
+  test('it is said during the rest, over the sets it is about, and not in the dock; gone with the rest', async () => {
     await show();
     await logWith(1);
     const line = within(screen.getByTestId('session-scroll')).getByTestId('insight');
@@ -6382,8 +6382,8 @@ describe('the rest is its own state (K-1207)', () => {
     await show();
     await logFirst();
     const { count, labels } = countElements(screen.toJSON(), true);
-    // K1 (K-1585): the page and the bar (one unit, as the session's own bar), where the dial, the set done and the next set were.
-    expect(labels).toEqual(['[session-header]', '[move-dots]', 'Bench press', '[button More]', '6-10 reps', '2:00 rest', '[set-rows]', '+1 rep vs last time.', '[block]', '[button Add exercise]', '[rest]']);
+    // K1 (K-1585): the page stays, where the dial, the set done and the next set were. Counted as before: the clock and each button of the bar.
+    expect(labels).toEqual(['[session-header]', '[move-dots]', 'Bench press', '[button More]', '+1 rep vs last time.', '[set-rows]', '[block]', '[button Rest 15 seconds shorter]', '2:00', '[button Rest 15 seconds longer]', '[button Skip rest, ready for set 2]']);
     expect(count).toBeLessThanOrEqual(workoutParams.restScreenMaxElements);
     expect(countElements(screen.toJSON(), false).count).toBeLessThanOrEqual(workoutParams.restScreenMaxRawElements);
     // Every control of the bar is a full touch target.
@@ -6399,7 +6399,7 @@ describe('the rest is its own state (K-1207)', () => {
     withBest();
     await show();
     await logFirst();
-    expect(order('set-rows', 'insight', 'wall-card', 'rest')).toEqual(['set-rows', 'insight', 'wall-card', 'rest']);
+    expect(order('insight', 'set-rows', 'wall-card', 'rest')).toEqual(['insight', 'set-rows', 'wall-card', 'rest']);
   });
 
   test('Skip takes the timer and its alert away', async () => {
