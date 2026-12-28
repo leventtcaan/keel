@@ -6,7 +6,8 @@
 #
 # Each list: the catalog's moves the kit is enough for, under their main muscle, in the order the program takes them. A move not
 # listed is not in the kit, so one added to the catalog is offered here only once somebody has looked at what it needs.
-# DRAFT until the product owner approves it, like the program templates: coaching content, not a technical choice.
+# Coaching content, so the product owner's: the dumbbell list was approved on 29 December 2026 (ADR-289). The bench's own moves are
+# marked below until they are seen.
 program_kits:
   # Dumbbells, the floor, a chair with a back and a stair (the calf raise). No bench, bar, pull-up bar, box or anything to hold the feet:
   # a dumbbell press lying down, a pull-up, a step-up, a sit-up are not here.
@@ -21,6 +22,24 @@ program_kits:
     triceps: [dumbbell_overhead_triceps_extension, triceps_kickback, diamond_push_up]
     forearms: [hammer_curl]
     quads: [goblet_squat, reverse_lunge, split_squat, dumbbell_lunge, walking_lunge]
+    hamstrings: [dumbbell_romanian_deadlift, single_leg_romanian_deadlift]
+    calves: [single_leg_calf_raise]
+    abs: [crunch, reverse_crunch, lying_leg_raise, v_up]
+    obliques: [side_bend, russian_twist, bicycle_crunch]
+  # The kit above and a flat bench. Nobody is asked whether the bench tilts, so a move on an incline (incline_dumbbell_press, incline_dumbbell_fly,
+  # incline_dumbbell_row, incline_dumbbell_curl, spider_curl) is not here. The row on the bench comes first: a free row is held back by the lower
+  # back (G1 K-58). New beside the kit above, not yet seen by the product owner: dumbbell_bench_press, dumbbell_fly, dumbbell_pullover,
+  # decline_push_up, incline_push_up, one_arm_dumbbell_row, bench_dip, bulgarian_split_squat.
+  dumbbells_and_bench:
+    chest: [dumbbell_bench_press, dumbbell_fly, push_up, dumbbell_pullover, decline_push_up, incline_push_up]
+    front_delts: [dumbbell_shoulder_press, arnold_press, front_raise]
+    side_delts: [lateral_raise]
+    rear_delts: [rear_delt_fly]
+    upper_back: [one_arm_dumbbell_row, dumbbell_row, dumbbell_shrug]
+    biceps: [dumbbell_curl, concentration_curl]
+    triceps: [dumbbell_overhead_triceps_extension, triceps_kickback, bench_dip, diamond_push_up]
+    forearms: [hammer_curl]
+    quads: [goblet_squat, bulgarian_split_squat, reverse_lunge, split_squat, dumbbell_lunge, walking_lunge]
     hamstrings: [dumbbell_romanian_deadlift, single_leg_romanian_deadlift]
     calves: [single_leg_calf_raise]
     abs: [crunch, reverse_crunch, lying_leg_raise, v_up]
