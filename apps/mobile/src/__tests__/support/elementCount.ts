@@ -6,7 +6,6 @@
  * - a `unit` is one however many parts it has: the session's bar (End, time, Pause: chrome that is the same in every state),
  *   the move dots (one progress picture), a stepper (a number with its two buttons), the reps-left row (one optional answer) and the
  *   move's set rows (one picture of the move, as the dots are of the session; K-1238, ADR-094 Ek 2);
- *   the rest's bar at the foot (one clock with its three buttons, as the session's bar; K1, K-1585, ADR-288 §3);
  * - another move's block is one, in both counts: the budget is for the move under way, the others stand further down the page (K1, K-1585,
  *   ADR-288 §3: every move on one page);
  * - what a person cannot see or reach (hidden from accessibility, opacity 0) is not counted.
@@ -16,7 +15,7 @@ import type { ReactTestRendererJSON } from 'react-test-renderer';
 
 type Node = ReactTestRendererJSON | string;
 
-export const UNITS = ['session-header', 'move-dots', 'stepper-box', 'rir-row', 'set-rows', 'rest'];
+export const UNITS = ['session-header', 'move-dots', 'stepper-box', 'rir-row', 'set-rows'];
 
 const OTHER_MOVE = 'block';
 
