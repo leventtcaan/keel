@@ -20,8 +20,9 @@ type Schemas = components['schemas'];
  * heavier it is than last time, where the server raised it (nextLoadKg over lastBestSet). The reps carry the target's words for a screen
  * reader (goalWords.ts); the set to make itself is in the boxes. With a last time but no target, last time is written (K-1556). Nothing is said of a weight held or lowered: the boxes have
  * it, and it is no failure (U7).
+ * `under`: whether the move is the one under way; the others on the page carry no ids of their own.
  */
-export function MoveFacts({ planned, move, restSeconds }: { planned: Schemas['PlannedExercise'] | undefined; move: Schemas['Exercise']; restSeconds: number }) {
+export function MoveFacts({ under = true, planned, move, restSeconds }: { under?: boolean; planned: Schemas['PlannedExercise'] | undefined; move: Schemas['Exercise']; restSeconds: number }) {
   const { color } = useTheme();
   const units = useUnits();
   const next = planned?.nextLoadKg;
@@ -29,7 +30,7 @@ export function MoveFacts({ planned, move, restSeconds }: { planned: Schemas['Pl
   const raisedBy = next === undefined || last === undefined || next <= last ? null : formatLoad(next - last, units);
   const raised =
     raisedBy === null ? null : (
-      <View testID="move-raised" accessible accessibilityLabel={t('workout.raisedLabel', { load: raisedBy })} style={styles.fact}>
+      <View testID={under ? 'move-raised' : undefined} accessible accessibilityLabel={t('workout.raisedLabel', { load: raisedBy })} style={styles.fact}>
         <Icon name="arrow.up.right" size="small" tone="up" />
         <Text style={[styles.text, styles.strong, { color: color.up }]}>{t('workout.raised', { load: raisedBy })}</Text>
       </View>
@@ -37,18 +38,18 @@ export function MoveFacts({ planned, move, restSeconds }: { planned: Schemas['Pl
   const words = planned === undefined ? null : goalWords(planned, move, units);
   const goal =
     words === null || planned === undefined ? null : (
-      <Text testID="goal" accessibilityLabel={words.said} style={[styles.text, { color: color.muted }]}>
+      <Text testID={under ? 'goal' : undefined} accessibilityLabel={words.said} style={[styles.text, { color: color.muted }]}>
         {t('workout.goal.reps', { reps: repCount(planned.reps) })}
       </Text>
     );
   const lastTime =
     words === null || words.lastTime === null ? null : (
-      <Text testID="goal-last" accessibilityElementsHidden importantForAccessibility="no" style={[styles.text, { color: color.muted }]}>
+      <Text testID={under ? 'goal-last' : undefined} accessibilityElementsHidden importantForAccessibility="no" style={[styles.text, { color: color.muted }]}>
         {words.lastTime}
       </Text>
     );
   return (
-    <View testID="move-facts" style={styles.line}>
+    <View testID={under ? 'move-facts' : undefined} style={styles.line}>
       {goal}
       <View style={styles.fact}>
         <Icon name="timer" size="small" tone="muted" />

@@ -496,7 +496,7 @@ test('the session note is one tap away at the finish, and goes with it (K-422)',
   expect(screen.queryByLabelText('Note on this workout (optional)')).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: t('workout.note.sessionAdd') }));
   await fireEvent.changeText(await screen.findByLabelText('Note on this workout (optional)'), 'Slept 5 hours');
-  await fireEvent.press(screen.getByText('Finish'));
+  await fireEvent.press(within(screen.getByTestId('finish-form')).getByText('Finish'));
   const finish = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'finish');
   expect(finish?.kind === 'finish' && finish.body).toMatchObject({ note: 'Slept 5 hours' });
 });
@@ -525,7 +525,7 @@ test("finishing asks about each move's form; a move marked not clean is sent, an
   await endAndFinish();
   // K1 (K-1445): was a "How was your form?" heading with two chips per move; one line per move now.
   await fireEvent.press(screen.getByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` }));
-  await fireEvent.press(screen.getByText('Finish'));
+  await fireEvent.press(within(screen.getByTestId('finish-form')).getByText('Finish'));
   const finish = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'finish');
   expect(finish).toMatchObject({ kind: 'finish', workoutClientId: 'w1', body: { uncleanExerciseIds: ['bench_press'] } });
   // The summary of what was done takes the session's place (K-406).
@@ -717,7 +717,7 @@ describe('the form question at the end of the move', () => {
     const sheet = within(await screen.findByTestId('finish-form'));
     expect(sheet.queryByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` })).toBeNull(); // the card's answer stands
     expect(sheet.queryByText(t('workout.form.title'))).toBeNull();
-    await fireEvent.press(screen.getByText('Finish'));
+    await fireEvent.press(within(screen.getByTestId('finish-form')).getByText('Finish'));
     const finish = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'finish');
     expect(finish).toMatchObject({ body: { uncleanExerciseIds: ['bench_press'] } });
   });
@@ -731,7 +731,7 @@ test('a move marked not clean and then clean again is sent as clean', async () =
   expect(within(screen.getByTestId('finish-form')).getByRole('header', { name: t('workout.beforeFinish') })).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` }));
   await fireEvent.press(screen.getByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` })); // the same tap takes it back
-  await fireEvent.press(screen.getByText('Finish'));
+  await fireEvent.press(within(screen.getByTestId('finish-form')).getByText('Finish'));
   const finish = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'finish');
   expect(finish).toMatchObject({ body: { uncleanExerciseIds: [] } });
 });
@@ -1491,7 +1491,7 @@ describe('supersets (K-416, ADR-035): an id on the sets, the partner next, the r
   test("the round is the order it was started in, not linked in: the row first, the rest after the bench", async () => {
     await show();
     await link(); // linked on the bench's card
-    await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${rowName}`) }));
+    await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${rowName}, `) })); // K1 (K-1585): its dot; its own sets are on the page too
     await typeAndLog(rowSide('LEFT'));
     await typeAndLog(rowSide('RIGHT'));
     expect(await screen.findByLabelText(t('workout.log', { number: 1 }))).toBeOnTheScreen(); // the bench
@@ -1968,7 +1968,7 @@ describe('the finished session to Apple Health (K-412)', () => {
     await fireEvent.press(await screen.findByLabelText('Log set 1'));
     await endAndFinish();
     const before = Date.now();
-    await fireEvent.press(screen.getByText('Finish'));
+    await fireEvent.press(within(screen.getByTestId('finish-form')).getByText('Finish'));
     expect(mockServices.healthWriting.workoutFinished).toHaveBeenCalledTimes(1);
     const [workout] = mockServices.healthWriting.workoutFinished.mock.calls[0] as unknown as [{ id: string; start: Date; end: Date }];
     expect(workout.id).toBe('w1');
@@ -1986,7 +1986,7 @@ describe('the finished session to Apple Health (K-412)', () => {
       if (outbound.kind === 'finish') throw Object.assign(new Error('disk'), { name: 'StoreFailed' });
       return keep(outbound);
     });
-    await fireEvent.press(screen.getByText('Finish'));
+    await fireEvent.press(within(screen.getByTestId('finish-form')).getByText('Finish'));
     expect(mockServices.healthWriting.workoutFinished).not.toHaveBeenCalled();
   });
 
@@ -2874,7 +2874,7 @@ describe('Skip set and Skip move (K-972, ADR-075 #5): nothing is sent, no catch-
     await toSet(t('workout.log', { number: 2 }));
     await skipSet();
     await endAndFinish();
-    await fireEvent.press(screen.getByText('Finish'));
+    await fireEvent.press(within(screen.getByTestId('finish-form')).getByText('Finish'));
     expect(mockServices.sessionSkips.forget).toHaveBeenCalled();
   });
 
@@ -3200,7 +3200,7 @@ describe('End: finish and save, fill in the rest later, or discard (K-972, ADR-0
     mockPause = { workout: 'w2', pause: { pausedAt: null, pausedMs: 10 * 60_000 } };
     await show();
     await endAndFinish();
-    await fireEvent.press(await screen.findByText('Finish'));
+    await fireEvent.press(within(await screen.findByTestId('finish-form')).getByText('Finish'));
     const finish = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'finish');
     expect(finish?.kind === 'finish' && finish.body.pausedSeconds).toBe(600);
     const [workout] = mockServices.healthWriting.workoutFinished.mock.calls[0] as unknown as [{ start: Date; end: Date }];
@@ -3215,7 +3215,7 @@ describe('End: finish and save, fill in the rest later, or discard (K-972, ADR-0
     mockPause = { workout: 'w2', pause: { pausedAt: null, pausedMs: 60 * 60_000 } };
     await show();
     await endAndFinish();
-    await fireEvent.press(await screen.findByText('Finish'));
+    await fireEvent.press(within(await screen.findByTestId('finish-form')).getByText('Finish'));
     const finish = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'finish');
     const length = Date.now() - startedAt;
     const sent = finish?.kind === 'finish' ? (finish.body.pausedSeconds ?? -1) : -1;
@@ -3250,7 +3250,7 @@ describe('End: finish and save, fill in the rest later, or discard (K-972, ADR-0
         // Paused as it was left: Resume is offered.
         expect(await screen.findByRole('button', { name: t('workout.resumeLabel') })).toBeOnTheScreen();
         await endAndFinish();
-        await fireEvent.press(await screen.findByText('Finish'));
+        await fireEvent.press(within(await screen.findByTestId('finish-form')).getByText('Finish'));
         const finish = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'finish');
         const sent = finish?.kind === 'finish' ? (finish.body.pausedSeconds ?? 0) : 0;
         expect(sent).toBeGreaterThanOrEqual(3.5 * 3600);
@@ -3778,7 +3778,7 @@ describe('a move swapped inside the session (K-972, ADR-073 #6, ADR-075 #5): thi
     await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
     await toSet(t('workout.log', { number: 2 }));
     await endAndFinish();
-    await fireEvent.press(screen.getByText('Finish'));
+    await fireEvent.press(within(screen.getByTestId('finish-form')).getByText('Finish'));
     expect(mockServices.sessionSwaps.forget).toHaveBeenCalled();
   });
 
@@ -5180,12 +5180,13 @@ describe('the last step: cardio (K-973, ADR-074 #3, ADR-075 #6)', () => {
   });
 
   // K1 (K-1442, ADR-242): the one primary was Done; it is Start now (Done, the minutes chosen, stays one tap away).
-  test('one primary button at a time: Start until a choice is made, then Finish workout', async () => {
+  // K1 (K-1585, ADR-288 §3): beside the header's Finish, filled on every page.
+  test('one primary button at a time under the header: Start until a choice is made, then Finish workout', async () => {
     await show();
     await toCardio();
-    expect(filled()).toEqual([t('workout.cardio.startLabel', { minutes: 30 })]);
+    expect(filled()).toEqual([t('workout.endLabel'), t('workout.cardio.startLabel', { minutes: 30 })]);
     await fireEvent.press(dock().getByRole('button', { name: t('workout.cardio.later') }));
-    expect(filled()).toEqual([t('workout.finish')]);
+    expect(filled()).toEqual([t('workout.endLabel'), t('workout.finish')]);
   });
 
   test('a choice made, Next: cardio does not come back; the moves are one tap away on their dots', async () => {
@@ -5746,13 +5747,14 @@ describe('the workout screen on the system (K-1047)', () => {
       expect(loadField().props.value).toBe('52.5');
     });
 
-    test('reps left stays 0, 1 and 2+ under the steppers, and the one primary is Log set', async () => {
+    // K1 (K-1585, ADR-288 §3): the header's Finish is filled too, on every page.
+    test('reps left stays 0, 1 and 2+ under the sets, and the page\'s one primary is Log set', async () => {
       await show();
       await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
       await toSet(t('workout.log', { number: 2 })); // K1 (K-1585): the first set of three that asks
       for (const choice of ['0', '1', '2+']) expect(screen.getByRole('button', { name: choice })).toBeOnTheScreen();
       const filled = screen.getAllByRole('button').filter((b) => StyleSheet.flatten(b.props.style)?.backgroundColor === palettes.light.cta);
-      expect(filled.map((b) => b.props.accessibilityLabel)).toEqual([t('workout.log', { number: 2 })]);
+      expect(filled.map((b) => b.props.accessibilityLabel)).toEqual([t('workout.endLabel'), t('workout.log', { number: 2 })]);
     });
   });
 
@@ -6052,7 +6054,7 @@ describe('Taken: a move whose equipment is busy', () => {
     await fireEvent.press(screen.getByTestId('taken-later'));
     await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await endAndFinish();
-    await fireEvent.press(await screen.findByText('Finish'));
+    await fireEvent.press(within(await screen.findByTestId('finish-form')).getByText('Finish'));
     const finish = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'finish');
     expect(finish?.kind === 'finish' && finish.body).toMatchObject({ takenExerciseIds: ['lat_pulldown'] });
   });
@@ -6063,7 +6065,7 @@ describe('Taken: a move whose equipment is busy', () => {
     await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await toSet(t('workout.log', { number: 2 }));
     await endAndFinish();
-    await fireEvent.press(await screen.findByText('Finish'));
+    await fireEvent.press(within(await screen.findByTestId('finish-form')).getByText('Finish'));
     const finish = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'finish');
     expect(finish?.kind).toBe('finish');
     expect(finish?.kind === 'finish' && finish.body).not.toHaveProperty('takenExerciseIds');
@@ -6240,7 +6242,7 @@ describe('the set screen shows one thing (K-1207)', () => {
     const { count, labels } = countElements(screen.toJSON(), true);
     // The budget is the card's "about ten": the bar, the dots, the name (its set count is said by it), More, the plan's reps, the rest and
     // the move's sets, one table (K1, K-1585: the target, two boxes, reps left and Log set stood beside it; they are in it now).
-    expect(labels).toEqual(['[session-header]', '[move-dots]', 'Bench press', '[button More]', '6-10 reps', '2:00 rest', '+2.5 kg', '[set-rows]']);
+    expect(labels).toEqual(['[session-header]', '[move-dots]', 'Bench press', '[button More]', '6-10 reps', '2:00 rest', '+2.5 kg', '[set-rows]', '[block]']);
     expect(labels.filter((l) => l.includes(t('workout.upNext')))).toEqual([]);
     expect(count).toBeLessThanOrEqual(workoutParams.setScreenMaxElements);
     // The looser second guard: with no unit, every dot, stepper button and chip counted on its own.
@@ -6288,7 +6290,7 @@ describe('the set screen shows one thing (K-1207)', () => {
     ]);
   });
 
-  test('the set card has no outline and no near-white frame; the one filled button is Log set', async () => {
+  test('the set card has no outline and no near-white frame; the page\'s one filled button is Log set', async () => {
     withTarget();
     midMove();
     await show();
@@ -6297,7 +6299,7 @@ describe('the set screen shows one thing (K-1207)', () => {
     expect(card.borderWidth ?? 0).toBe(0);
     expect(card.borderColor).toBeUndefined();
     const filled = screen.getAllByRole('button').filter((b) => StyleSheet.flatten(b.props.style)?.backgroundColor === palettes.light.cta);
-    expect(filled.map((b) => b.props.accessibilityLabel)).toEqual([t('workout.log', { number: 2 })]);
+    expect(filled.map((b) => b.props.accessibilityLabel)).toEqual([t('workout.endLabel'), t('workout.log', { number: 2 })]);
   });
 
   test('the counter itself: a unit is one, a hidden thing is none', () => {
@@ -6381,7 +6383,7 @@ describe('the rest is its own state (K-1207)', () => {
     await logFirst();
     const { count, labels } = countElements(screen.toJSON(), true);
     // K1 (K-1585): the page and the bar (one unit, as the session's own bar), where the dial, the set done and the next set were.
-    expect(labels).toEqual(['[session-header]', '[move-dots]', 'Bench press', '[button More]', '6-10 reps', '2:00 rest', '[set-rows]', '+1 rep vs last time.', '[rest]']);
+    expect(labels).toEqual(['[session-header]', '[move-dots]', 'Bench press', '[button More]', '6-10 reps', '2:00 rest', '[set-rows]', '+1 rep vs last time.', '[block]', '[rest]']);
     expect(count).toBeLessThanOrEqual(workoutParams.restScreenMaxElements);
     expect(countElements(screen.toJSON(), false).count).toBeLessThanOrEqual(workoutParams.restScreenMaxRawElements);
     // Every control of the bar is a full touch target.
@@ -6714,5 +6716,57 @@ describe('the set table and its number pad on the workout (K-1585)', () => {
     expect(screen.getByTestId('keypad')).toBeOnTheScreen();
     await fireEvent(screen.getByLabelText('Note on this set'), 'focus');
     expect(screen.queryByTestId('keypad')).toBeNull();
+  });
+});
+
+describe('every move on one page (K-1585, ADR-288 §3)', () => {
+  const rowName = t('exercises.one_arm_dumbbell_row.name');
+  const logFirst = async () => {
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
+    await screen.findByTestId('rest');
+  };
+  const others = () => screen.getAllByTestId('block');
+  const rowLog = () => screen.getByLabelText(t('workout.ofMove', { said: t('workout.logSide', { number: 1, side: t('workout.sideName.LEFT') }), name: rowName }));
+
+  test('the moves of the day stand under one another, the one under way lit, the others with their own sets', async () => {
+    await show();
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    expect(within(screen.getByTestId('block-now')).getByText('Bench press')).toBeOnTheScreen();
+    expect(others()).toHaveLength(DAY.exercises.length - 1);
+    expect(within(others()[0]).getByText(rowName)).toBeOnTheScreen();
+    expect(within(others()[0]).getByTestId('other-set-rows')).toBeOnTheScreen();
+    expect(screen.getAllByTestId('set-now')).toHaveLength(1);
+  });
+
+  test("another move's set is saved with one tap, on that move, and the page is then on it", async () => {
+    await show();
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    const box = within(others()[0]).getAllByLabelText(new RegExp(t('workout.repsLabel')))[0];
+    await fireEvent.changeText(box, '8');
+    const load = within(others()[0]).getAllByLabelText(/Weight/)[0];
+    await fireEvent.changeText(load, '20');
+    await fireEvent.press(rowLog());
+    await waitFor(() => expect(sets()).toHaveLength(1));
+    expect(sets()[0].body).toMatchObject({ exerciseId: 'one_arm_dumbbell_row', loadKg: 20, reps: 8, side: 'LEFT' });
+    expect(within(screen.getByTestId('block-now')).getByText(rowName)).toBeOnTheScreen();
+  });
+
+  test("another move's menu opens on that move", async () => {
+    await show();
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.moreOf', { name: rowName }) }));
+    expect(within(screen.getByTestId('more-sheet')).getByText(rowName)).toBeOnTheScreen();
+    expect(within(screen.getByTestId('block-now')).getByText(rowName)).toBeOnTheScreen();
+  });
+
+  test('the way down leaves the workout open, and Finish is always in reach', async () => {
+    mockParams = { day: 'day-a' };
+    mockRecords = lastWeek();
+    await show();
+    await logFirst();
+    expect(screen.getByRole('button', { name: t('workout.endLabel') })).toHaveTextContent(t('workout.end'));
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.leaveLabel') }));
+    expect(mockRecord.mock.calls.map(([o]) => o.kind)).not.toContain('finish');
+    expect(mockPause?.pause.pausedAt).not.toBeNull();
   });
 });

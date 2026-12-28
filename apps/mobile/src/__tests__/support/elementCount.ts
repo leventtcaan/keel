@@ -7,6 +7,8 @@
  *   the move dots (one progress picture), a stepper (a number with its two buttons), the reps-left row (one optional answer) and the
  *   move's set rows (one picture of the move, as the dots are of the session; K-1238, ADR-094 Ek 2);
  *   the rest's bar at the foot (one clock with its three buttons, as the session's bar; K1, K-1585, ADR-288 §3);
+ * - another move's block is one, in both counts: the budget is for the move under way, the others stand further down the page (K1, K-1585,
+ *   ADR-288 §3: every move on one page);
  * - what a person cannot see or reach (hidden from accessibility, opacity 0) is not counted.
  * `raw` counts the same screen with no unit: every dot, every button of a stepper, every chip.
  */
@@ -15,6 +17,8 @@ import type { ReactTestRendererJSON } from 'react-test-renderer';
 type Node = ReactTestRendererJSON | string;
 
 export const UNITS = ['session-header', 'move-dots', 'stepper-box', 'rir-row', 'set-rows', 'rest'];
+
+const OTHER_MOVE = 'block';
 
 export type Count = { count: number; labels: string[] };
 
@@ -40,6 +44,10 @@ export function countElements(root: Node | Node[] | null, units: boolean): Count
     const props = (node.props ?? {}) as Record<string, unknown>;
     if (hidden(props)) return;
     const id = typeof props.testID === 'string' ? props.testID : null;
+    if (id === OTHER_MOVE) {
+      labels.push(`[${id}]`);
+      return;
+    }
     if (units && id !== null && UNITS.includes(id)) {
       labels.push(`[${id}]`);
       return;

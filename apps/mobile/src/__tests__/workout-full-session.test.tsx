@@ -309,7 +309,7 @@ describe('a full session, to the end', () => {
     }
     const finish = await screen.findByRole('button', { name: t('workout.finish') });
     await fireEvent.press(finish);
-    await fireEvent.press(await screen.findByText('Finish'));
+    await fireEvent.press(within(await screen.findByTestId('finish-form')).getByText('Finish'));
     expect(finishedRecords()).toHaveLength(1);
     expect(mockReplace).toHaveBeenCalledWith({ pathname: '/workout-end', params: { workout: expect.any(String) } });
   });
@@ -318,7 +318,7 @@ describe('a full session, to the end', () => {
     await show();
     await logNext(1);
     await endAndFinish();
-    await fireEvent.press(await screen.findByText('Finish'));
+    await fireEvent.press(within(await screen.findByTestId('finish-form')).getByText('Finish'));
     expect(finishedRecords()).toHaveLength(1);
     expect(mockReplace).toHaveBeenCalledWith({ pathname: '/workout-end', params: { workout: expect.any(String) } });
   });

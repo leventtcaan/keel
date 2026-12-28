@@ -41,11 +41,11 @@
     },
     {
       "key": "session_set_max_raw_elements",
-      "value": 24,
+      "value": 25,
       "unit": "elements",
       "tag": "urun",
       "source": "plan/evre-8-butun-urun.md#1.3",
-      "note": "K-1207: the looser second guard of the set screen, counting every dot, stepper button and chip on its own (the first guard counts the bar, the dots, a stepper, the reps-left row and the move's set rows as one each). The audit's 53 and the state before were 41 this way. 22 -> 24 (K-1238, the founder 26 Nov 2026, ADR-094 Ek 2): the A layout's quiet set rows (one line per set of the move)."
+      "note": "K-1207: the looser second guard of the set screen, counting every dot, stepper button and chip on its own (the first guard counts the bar, the dots, a stepper, the reps-left row and the move's set rows as one each). The audit's 53 and the state before were 41 this way. 22 -> 24 (K-1238, the founder 26 Nov 2026, ADR-094 Ek 2): the A layout's quiet set rows (one line per set of the move). 24 -> 25 (K-1585, ADR-288 §3): the bar's way down, which leaves the workout open."
     },
     {
       "key": "session_rest_max_elements",
@@ -57,11 +57,11 @@
     },
     {
       "key": "session_rest_max_raw_elements",
-      "value": 28,
+      "value": 29,
       "unit": "elements",
       "tag": "urun",
       "source": "plan/evre-8-butun-urun.md#1.3",
-      "note": "K-1207: the looser second guard of the rest screen, counting the bar's End, time and Pause on their own too (the first guard counts the bar as one). 12 -> 28 (K-1585, ADR-288 §3, the frame the founder chose): the rest is a bar at the foot and no page of its own, so the set screen stays under it: its own 24 (session_set_max_raw_elements) and the bar's four, the clock, 15 seconds either way, Skip."
+      "note": "K-1207: the looser second guard of the rest screen, counting the bar's End, time and Pause on their own too (the first guard counts the bar as one). 12 -> 29 (K-1585, ADR-288 §3, the frame the founder chose): the rest is a bar at the foot and no page of its own, so the set screen stays under it: its own 25 (session_set_max_raw_elements) and the bar's four, the clock, 15 seconds either way, Skip."
     },
     {
       "key": "rest_tick_last_seconds",

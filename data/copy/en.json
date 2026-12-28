@@ -1093,8 +1093,11 @@
     },
     "progress": "{done} of {count} moves",
     "targetRir": "Aim for 0-{max}",
-    "end": "End",
-    "endLabel": "End the workout",
+    "end": "Finish",
+    "endLabel": "Finish the workout",
+    "leaveLabel": "Leave, the workout stays open",
+    "ofMove": "{name}. {said}",
+    "moreOf": "More, {name}",
     "ending": {
       "title": "End the workout?",
       "setsLeft": {

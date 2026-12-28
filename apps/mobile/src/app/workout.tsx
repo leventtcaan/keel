@@ -68,6 +68,7 @@ import { type RestSpan, readySpan, restSecondsOf, startSpan } from '@/train/rest
 import { SessionHeader } from '@/train/SessionHeader';
 import type { Entry } from '@/train/boxEntry';
 import { Keypad } from '@/train/Keypad';
+import { MoreDots } from '@/train/MoreDots';
 import { MoveFacts } from '@/train/MoveFacts';
 import { pressKey } from '@/train/padKeys';
 import { RepsLeft } from '@/train/RepsLeft';
@@ -467,15 +468,24 @@ function Session() {
     frame.current.scrolled = to;
     scroller.current?.scrollTo({ y: to, animated: false });
   };
-  // Another move is another page: from its top, and its card brought into view again (its frame may not change, and then no
-  // layout event comes to say so).
+  // Every move stands on the one page (ADR-288 §3): where each one's block begins. Another move is gone to at its block's top (its dot,
+  // Next, a partner's turn), then its set brought into view; one taken up by a touch inside its block stays under the finger.
+  const blockTops = useRef(new Map<string, number>());
+  const touched = useRef<string | null>(null);
+  const following = useRef<string | null>(null);
+  const goToBlock = (id: string) => {
+    const top = Math.max(0, (blockTops.current.get(id) ?? 0) - tokens.space.sm);
+    if (frame.current.scrolled === top) return;
+    frame.current.scrolled = top;
+    scroller.current?.scrollTo({ y: top, animated: false });
+  };
   useEffect(() => {
-    if (frame.current.scrolled !== 0) {
-      frame.current.scrolled = 0;
-      scroller.current?.scrollTo({ y: 0, animated: false });
-    }
+    const here = touched.current === moveId;
+    touched.current = null;
+    following.current = here || moveId === undefined ? null : moveId;
+    if (!here && moveId !== undefined) goToBlock(moveId);
     reveal();
-  }, [moveId]); // `reveal` reads refs only: the move is what this follows.
+  }, [moveId]); // `reveal` and `goToBlock` read refs only: the move is what this follows.
   const choosing = menu !== null && menu.move === moveId && menu.choosing;
   const move = moveId === undefined ? undefined : moves.get(moveId);
   const row = plan === null || plan.current === null ? null : plan.rows[plan.current];
@@ -510,13 +520,14 @@ function Session() {
 
   // The boxes hold each row's suggestion until the user changes it. What was typed belongs to its row, so a new row starts from its own
   // suggestion, and a problem said about one row is gone at the next.
-  const keyOf = (at: number | null) => `${moveId ?? ''}-${at ?? 'done'}`;
+  const keyFor = (id: string | undefined, at: number | null) => `${id ?? ''}-${at ?? 'done'}`;
+  const keyOf = (at: number | null) => keyFor(moveId, at);
   const rowKey = keyOf(plan?.current ?? null);
   const [typed, setTyped] = useState<Record<string, Entry>>({});
-  const suggestedEntry = (at: number): Entry => {
+  const suggestedEntry = (id: string | undefined, at: number): Entry => {
     // A row of the move the coach was told of starts from what the person said (K-1481); any other from its suggestion.
-    const told = handed !== null && moveId === handed.exerciseId ? handedRow(handed, at) : undefined;
-    const from = told === undefined ? plan?.rows[at]?.suggested : { loadKg: told.loadKg, reps: told.reps };
+    const told = handed !== null && id === handed.exerciseId ? handedRow(handed, at) : undefined;
+    const from = told === undefined ? plans[entries.findIndex((e) => e.exerciseId === id)]?.rows[at]?.suggested : { loadKg: told.loadKg, reps: told.reps };
     return {
       load: from === undefined || from.loadKg === null ? '' : loadText(from.loadKg, units),
       loadKg: from?.loadKg ?? null,
@@ -526,8 +537,11 @@ function Session() {
       note: null,
     };
   };
-  const entryOf = (at: number): Entry => typed[keyOf(at)] ?? suggestedEntry(at);
-  const changeRow = (at: number, change: Partial<Entry>) => setTyped((before) => ({ ...before, [keyOf(at)]: { ...(before[keyOf(at)] ?? suggestedEntry(at)), ...change } }));
+  const entryIn = (id: string | undefined, at: number): Entry => typed[keyFor(id, at)] ?? suggestedEntry(id, at);
+  const changeIn = (id: string | undefined, at: number, change: Partial<Entry>) =>
+    setTyped((before) => ({ ...before, [keyFor(id, at)]: { ...(before[keyFor(id, at)] ?? suggestedEntry(id, at)), ...change } }));
+  const entryOf = (at: number): Entry => entryIn(moveId, at);
+  const changeRow = (at: number, change: Partial<Entry>) => changeIn(moveId, at, change);
   const entry = entryOf(plan?.current ?? -1);
   const setEntry = (change: Partial<Entry>) => {
     if (plan !== null && plan.current !== null) changeRow(plan.current, change);
@@ -1465,16 +1479,17 @@ function Session() {
       />
     );
   /** One step of a box (the pad's minus and plus, VoiceOver's swipe); null where it would not move. The kg it lands on is kept (setEntry). */
-  const stepBox = (at: OpenBox, direction: 1 | -1): (() => void) | null => {
-    if (move === undefined) return null;
-    const open = entryOf(at.row);
+  const stepIn = (id: string | undefined, of: Move | undefined, at: OpenBox, direction: 1 | -1): (() => void) | null => {
+    if (of === undefined) return null;
+    const open = entryIn(id, at.row);
     if (at.field === 'reps') {
       const reps = stepReps(open.reps, direction);
-      return reps === null ? null : () => changeRow(at.row, { reps: String(reps) });
+      return reps === null ? null : () => changeIn(id, at.row, { reps: String(reps) });
     }
-    const kg = stepLoad(parseLoad(open.load, units, open.loadKg), direction, move, data?.gym, units);
-    return kg === null ? null : () => changeRow(at.row, { load: loadText(kg, units), loadKg: kg });
+    const kg = stepLoad(parseLoad(open.load, units, open.loadKg), direction, of, data?.gym, units);
+    return kg === null ? null : () => changeIn(id, at.row, { load: loadText(kg, units), loadKg: kg });
   };
+  const stepBox = (at: OpenBox, direction: 1 | -1) => stepIn(moveId, move, at, direction);
   // Under the set to do now: how many more reps were possible, on the sets that ask (repsLeftAsk.ts); a note asked for; what went wrong.
   const weightUnknown =
     planned !== undefined && move !== undefined && records !== null && move.load !== 'BODYWEIGHT' && planned.nextLoadKg === undefined && calibration?.kind !== 'found' && !hasHistory(planned, lastTime(records, move.id, active?.clientId ?? ''));
@@ -1500,15 +1515,28 @@ function Session() {
   const gridHeight = useRef(0);
   const rowInUse = keyOf(openBox?.row ?? plan?.current ?? null);
   const gridPlaced = () => {
+    const blockTop = moveId === undefined ? 0 : (blockTops.current.get(moveId) ?? 0);
     // Until the row itself is measured, the end of the table stands for it.
-    frame.current.cardBottom = gridTop.current + (rowBottoms.current.get(rowInUse) ?? gridHeight.current);
+    frame.current.cardBottom = blockTop + gridTop.current + (rowBottoms.current.get(rowInUse) ?? gridHeight.current);
     reveal();
   };
-  const addSet = () => {
-    if (moveId === undefined) return;
-    setMoreSets((before) => ({ ...before, [moveId]: (before[moveId] ?? 0) + 1 }));
-    setPicked(moveId);
+  /** A touch in a move's own block makes it the one under way, and the page stays where the finger is. */
+  const takeUp = (id: string) => {
+    if (id !== moveId) touched.current = id;
+    setPicked(id);
+    if (id !== moveId) setEditing(null);
   };
+  const addSetTo = (id: string) => {
+    setMoreSets((before) => ({ ...before, [id]: (before[id] ?? 0) + 1 }));
+    takeUp(id);
+  };
+  // The tick of another move's set: that move is taken up, then its set logged as Log set logs it, once the page is that move's.
+  const toLog = useRef<string | null>(null);
+  useEffect(() => {
+    if (toLog.current === null || toLog.current !== moveId) return;
+    toLog.current = null;
+    void log();
+  }); // `log` reads this render's move: it runs in the first one the move is under way in.
   const placeRow = useRef(gridPlaced);
   useEffect(() => {
     placeRow.current = gridPlaced;
@@ -1535,7 +1563,7 @@ function Session() {
           onStep={(at, direction) => stepBox(at, direction)?.()}
           onLog={() => void log()}
           onEdit={(set, number) => setEditing({ set, number })}
-          onAddSet={plan.skippedMove === true || left.includes(move.id) ? null : addSet}
+          onAddSet={plan.skippedMove === true || left.includes(move.id) ? null : () => addSetTo(move.id)}
           box={openBox}
           onBox={(next) => setBox({ ...next, move: move.id, fresh: true })}
           busy={busy}
@@ -1658,7 +1686,7 @@ function Session() {
               {name(moveId)}
             </Text>
           </View>
-          <Button label={t('workout.more')} variant="secondary" size="touch" onPress={() => setMoreOpen(true)} />
+          <MoreDots label={t('workout.more')} onPress={() => setMoreOpen(true)} />
         </View>
         {facts}
         {supersetBlock}
@@ -2086,7 +2114,6 @@ function Session() {
   const cardioPage =
     cardioMinutes === null ? null : (
       <>
-        {entries.length > 0 && dots}
         <CardioStep
           pick={cardioPick}
           onPick={(next) => {
@@ -2123,14 +2150,93 @@ function Session() {
     else setMoreOpen(false);
   };
   const sheet = sheetBody === null ? null : <BottomSheet onClose={closeSheet}>{sheetBody}</BottomSheet>;
-  const session = (
+  /** Another move of the session on the same page: its name, its facts and its sets; a touch in it takes it up. */
+  const otherBlock = (id: string, its: components['schemas']['PlannedExercise'] | undefined, itsPlan: ExercisePlan | null) => {
+    const of = moves.get(id);
+    const openMenu = () => {
+      takeUp(id);
+      setMoreOpen(true);
+    };
+    const picture = of?.equipment === undefined ? null : <MoveThumb equipment={of.equipment} />;
+    const table =
+      of === undefined || itsPlan === null ? (
+        <Text style={[styles.text, { color: color.muted }]}>{t('workout.unknownMove')}</Text>
+      ) : itsPlan.skippedMove === true ? (
+        <Text style={[styles.text, { color: color.muted }]}>{t('workout.skipped')}</Text>
+      ) : (
+        <SetGrid
+          of={name(id)}
+          plan={itsPlan}
+          move={of}
+          entryOf={(at) => entryIn(id, at)}
+          onChange={(at, change) => changeIn(id, at, change)}
+          onStep={(at, direction) => stepIn(id, of, at, direction)?.()}
+          onLog={() => {
+            toLog.current = id;
+            takeUp(id);
+          }}
+          onEdit={(set, number) => {
+            takeUp(id);
+            setEditing({ set, number });
+          }}
+          onAddSet={left.includes(id) ? null : () => addSetTo(id)}
+          box={null}
+          onBox={(next) => {
+            takeUp(id);
+            setBox({ ...next, move: id, fresh: true });
+          }}
+          busy={busy}
+        />
+      );
+    const its_ = of === undefined ? null : <MoveFacts under={false} planned={its} move={of} restSeconds={bandFor(of.kind, restChoice).low} />;
+    return (
+      <>
+        <View style={styles.head}>
+          <View style={styles.nameRow}>
+            {picture}
+            <View style={styles.grow}>
+              <Text accessibilityRole="header" style={[styles.name, { color: color.text }]}>
+                {name(id)}
+              </Text>
+            </View>
+            <MoreDots label={t('workout.moreOf', { name: name(id) })} onPress={openMenu} />
+          </View>
+          {its_}
+        </View>
+        {table}
+      </>
+    );
+  };
+  const placeBlock = (id: string, top: number) => {
+    blockTops.current.set(id, top);
+    if (id !== moveId) return;
+    // The blocks above it changed height as it was gone to: its top is where the page goes, until the person scrolls.
+    if (following.current === id) goToBlock(id);
+    gridPlaced();
+  };
+  const underWay_ = (
     <>
-      {entries.length > 0 && dots}
       {head}
       {card}
-      {/* Up next is for the move done, whose Next is in the dock, and for the rest where the move changes; not for the set (K-1207). */}
       {restInsight}
       {row === null ? upNext : null}
+    </>
+  );
+  const blocks =
+    entries.length === 0
+      ? underWay_
+      : entries.map((e, index) => (
+          <View
+            key={e.exerciseId}
+            testID={index === selected ? 'block-now' : 'block'}
+            onLayout={(event: LayoutChangeEvent) => placeBlock(e.exerciseId, event.nativeEvent.layout.y)}
+            style={[styles.block, { backgroundColor: color.surface }]}>
+            {index === selected ? underWay_ : otherBlock(e.exerciseId, e.planned, plans[index] ?? null)}
+          </View>
+        ));
+  const session = (
+    <>
+      {blocks}
       {wallLine}
       {moveId !== undefined && move !== undefined && move.name !== undefined && move.muscles.length === 0 && musclesAsked !== null && !musclesAsked.includes(moveId) ? (
         <OwnMoveMusclesAsk name={move.name} onAnswer={(region) => askMuscles(moveId, region)} onDismiss={() => askMuscles(moveId, null)} />
@@ -2154,7 +2260,9 @@ function Session() {
       <KeyboardAvoidingView testID="keyboard-avoiding" style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.top}>
           {/* A workout discarded stands at its time (K-1493): no workout is under way, and the screen's opening is not its start. */}
-          <SessionHeader since={stale ? null : discarded !== null ? Date.parse(discarded.startedAt) : (startedAt ?? openedAt)} stoppedAt={discarded?.at ?? null} onEnd={onEnd} pause={discarded === null ? pause : { pausedAt: null, pausedMs: discarded.pausedMs }} onPause={discarded === null ? togglePause : null} />
+          <SessionHeader since={stale ? null : discarded !== null ? Date.parse(discarded.startedAt) : (startedAt ?? openedAt)} stoppedAt={discarded?.at ?? null} onEnd={onEnd} onLeave={active === null ? () => router.back() : stale || discarded !== null ? null : later} pause={discarded === null ? pause : { pausedAt: null, pausedMs: discarded.pausedMs }} onPause={discarded === null ? togglePause : null} />
+          {/* The session's whole progress picture, always there over the page: a tap goes to that move. */}
+          {discarded !== null || entries.length === 0 ? null : dots}
         </View>
         <View style={styles.page}>
           <ScrollView
@@ -2163,6 +2271,9 @@ function Session() {
             contentContainerStyle={[styles.body, { paddingBottom: roomBelow }]}
             keyboardShouldPersistTaps="handled"
             scrollEventThrottle={16}
+            onScrollBeginDrag={() => {
+              following.current = null;
+            }}
             onScroll={(event) => {
               frame.current.scrolled = event.nativeEvent.contentOffset.y;
             }}
@@ -2202,6 +2313,8 @@ const styles = StyleSheet.create({
   top: { paddingHorizontal: tokens.space.lg, gap: tokens.space.xs },
   pausedBar: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, padding: tokens.space.sm, borderRadius: tokens.radius.card },
   body: { padding: tokens.space.lg, gap: tokens.space.sm },
+  // A move's block runs edge to edge (ADR-288 §3): the page's own sides are taken back.
+  block: { marginHorizontal: -tokens.space.lg, paddingHorizontal: tokens.space.md, paddingVertical: tokens.space.md, gap: tokens.space.sm },
   cardioDock: { gap: tokens.space.sm },
   pair: { flexDirection: 'row', gap: tokens.space.sm },
   dock: { paddingHorizontal: tokens.space.lg, paddingVertical: tokens.space.sm, gap: tokens.space.sm, borderTopWidth: tokens.border.hairline, alignItems: 'stretch' },
