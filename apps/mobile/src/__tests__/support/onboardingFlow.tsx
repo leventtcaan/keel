@@ -17,6 +17,7 @@ import { confirmAboutWheels, tapWheelRow } from './aboutWheels';
 import type { Draft } from '@/onboarding/draft';
 import type { OnboardingState } from '@/onboarding/profileStatus';
 import type { SignInResult } from '@/session/appleSignIn';
+import type { Plan } from '@/subscription/store';
 
 jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
 jest.mock('expo-symbols', () => {
@@ -170,6 +171,16 @@ export const mockWithdrawHealthData = jest.fn(async () => {
   if (mockState.consentStatus !== 200) throw Object.assign(new Error('x'), { name: 'ConsentRefused' });
 });
 export const mockReport = jest.fn();
+/** The store: no plans unless a test gives some, so the offer after the plan (K-1588) is passed over. */
+export const mockPurchases = {
+  available: true,
+  identify: jest.fn(async () => {}),
+  forget: jest.fn(async () => {}),
+  plans: jest.fn(async (): Promise<Plan[]> => []),
+  buy: jest.fn(async () => 'cancelled' as const),
+  restore: jest.fn(async () => {}),
+  manage: jest.fn(async () => {}),
+};
 export const mockKeepOnPhone = jest.fn(async (system: 'METRIC' | 'IMPERIAL') => {
   mockState.units = system;
   mockUnitsListeners.forEach((listener) => listener());
@@ -198,6 +209,9 @@ jest.mock('@/services/ServicesProvider', () => ({
     signInWithApple: mockSignIn,
     appleAvailable: async () => mockState.apple,
     keptAnswers: mockKept,
+    purchases: mockPurchases,
+    reviewPrompt: { noteFinish: async () => {}, notePaywall: async () => {}, maybeAsk: async () => false },
+    trialReminder: { keep: async () => {}, when: async () => null, canRemind: () => true, remind: async () => 'set', forget: async () => {} },
     profile: mockProfile,
     signOut: mockSignOut,
     api: mockApi,

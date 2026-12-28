@@ -20,6 +20,9 @@ export function dayWords(moment: string | Date): string {
   return DAY(typeof moment === 'string' ? new Date(moment) : moment);
 }
 
+/** A calendar day (YYYY-MM-DD) in the same words; no time zone moves it. */
+const calendarDay = (day: string) => formatDate(new Date(`${day}T00:00:00Z`), { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
 /** "7 days", "1 week": the trial in the store's own unit. */
 export function span(trial: NonNullable<Plan['trial']>): string {
   return trial.count === 1 ? t(`subscription.trialSpanOne.${trial.unit}`) : t(`subscription.trialSpan.${trial.unit}`, { count: String(trial.count) });
@@ -57,6 +60,8 @@ export type PaywallWords = {
   dock: { strong: string | null; lead: string | null; price: string; tail: string; label: string };
   /** The button. */
   action: string;
+  /** The day the trial ends, as words; null without one. */
+  ends: string | null;
 };
 
 /** The line at the bottom: "No charge today." (the trial only), "Then" (the same), the price as the store gives it, and how it renews. */
@@ -76,7 +81,7 @@ export function paywallWords(plan: Plan, today: string): PaywallWords {
   const cancel = t('subscription.cancelNote');
   if (plan.trial === null) {
     const title = t('subscription.title');
-    return { title, lead: title, accent: null, terms: [cancel], dock: dockWords(plan, null), action: t('subscription.subscribe') };
+    return { title, lead: title, accent: null, terms: [cancel], dock: dockWords(plan, null), action: t('subscription.subscribe'), ends: null };
   }
   const trial = span(plan.trial);
   return {
@@ -86,6 +91,7 @@ export function paywallWords(plan: Plan, today: string): PaywallWords {
     terms: [cancel],
     dock: dockWords(plan, t('subscription.dock.noCharge')),
     action: t('subscription.startTrial', { trial: t(`subscription.trial.${plan.trial.unit}`, { count: String(plan.trial.count) }) }),
+    ends: calendarDay(after(today, plan.trial.count, plan.trial.unit)),
   };
 }
 

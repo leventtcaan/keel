@@ -7,7 +7,7 @@ import { Text } from '@/components/Text';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
 import { ExampleCalls } from '@/onboarding/ExampleCalls';
-import { AppleSignIn } from '@/session/AppleSignIn';
+import { SignInButton } from '@/session/SignInButton';
 import { LegalLine } from '@/session/LegalLine';
 import { countStep, track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
@@ -42,7 +42,7 @@ export default function SignInScreen() {
         </View>
       </ScrollView>
       <View style={styles.bottom}>
-        <AppleSignIn />
+        <SignInButton />
         <LegalLine />
       </View>
     </SafeAreaView>

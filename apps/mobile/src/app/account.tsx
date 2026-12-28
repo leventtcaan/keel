@@ -8,7 +8,7 @@ import { ScreenTitle } from '@/components/ScreenTitle';
 import { Text } from '@/components/Text';
 import { t } from '@/copy';
 import { useAppServices } from '@/services/ServicesProvider';
-import { AppleSignIn } from '@/session/AppleSignIn';
+import { SignInButton } from '@/session/SignInButton';
 import { LegalLine } from '@/session/LegalLine';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -30,7 +30,7 @@ export default function AccountScreen() {
         <Text style={[styles.lead, { color: color.muted }]}>{t('start.back.lead')}</Text>
       </View>
       <View style={styles.bottom}>
-        <AppleSignIn />
+        <SignInButton />
         <Button label={t('onboarding.back')} variant="secondary" onPress={back} />
         <LegalLine />
       </View>

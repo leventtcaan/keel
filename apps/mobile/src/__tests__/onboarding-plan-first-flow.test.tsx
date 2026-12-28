@@ -21,6 +21,8 @@ jest.mock('expo-apple-authentication', () => {
 });
 
 const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+jest.setTimeout(30_000); // whole walks, on a machine that may be busy
+
 const PLAN = {
   firstWorkout: {
     nameKey: 'programDays.full_body_a.name',

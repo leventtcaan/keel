@@ -34,7 +34,7 @@ function message(result: SignInResult | null): string | null {
  * Sign in with Apple, the only way in (ADR-011): the button, and what is said when it did not go through. Where it leads is the
  * root layout's: once signed in, its guards change the screen. `saves`: it saves what is on the screen ("Continue with Apple").
  */
-export function AppleSignIn({ saves = false }: { saves?: boolean }) {
+export function SignInButton({ saves = false }: { saves?: boolean }) {
   const { signInWithApple, appleAvailable } = useAppServices();
   const { scheme, color } = useTheme();
   const [available, setAvailable] = useState<boolean | null>(null);

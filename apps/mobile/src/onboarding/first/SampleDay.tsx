@@ -78,7 +78,7 @@ export function SampleDay() {
         {words(String(eaten), styles.eaten)}
         {words(t('start.sample.of', { target }), styles.target, color.muted)}
       </View>
-      {words(t(`food.budget.${name}`), styles.target, color.muted)}
+      {words(t(`food.totals.${name}`), styles.target, color.muted)}
       {bar(eaten / target, styles.thin)}
     </View>
   ));

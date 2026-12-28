@@ -12,8 +12,8 @@ import { PlanBlocks } from '@/onboarding/first/PlanBlocks';
 import { useDraft } from '@/onboarding/OnboardingContext';
 import { answered } from '@/onboarding/planFirst';
 import { type PlanAnswer, previewRequest, readPreview } from '@/onboarding/planPreview';
-import { useAppServices, useSignedIn, useUnits } from '@/services/ServicesProvider';
-import { AppleSignIn } from '@/session/AppleSignIn';
+import { useAppServices, useOnboarding, useSignedIn, useUnits } from '@/services/ServicesProvider';
+import { SignInButton } from '@/session/SignInButton';
 import { LegalLine } from '@/session/LegalLine';
 import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
@@ -56,6 +56,15 @@ function Ready() {
     };
   }, [read]);
 
+  // Signed in from here, and the account is known to have no profile: its answers are saved. One that has its own never gets this far
+  // (the root layout opens the tabs), and one not known yet waits on the checking screen.
+  const onboarding = useOnboarding();
+  const [openedOut] = useState(!signedIn);
+  const go = openedOut && signedIn && (onboarding === 'needed' || onboarding === 'resume');
+  useEffect(() => {
+    if (go) router.replace('/onboarding/saving');
+  }, [go]);
+
   const plan = answer?.kind === 'ready' ? answer.plan : null;
   const line = (words: string) => <Text style={[styles.text, { color: color.muted }]}>{words}</Text>;
   let body = plan === null ? null : <PlanBlocks plan={plan} />;
@@ -72,7 +81,7 @@ function Ready() {
   }
   const brings = draft.programChoice === 'BRING_MY_OWN';
   const next = brings ? line(t(draft.justLog ? 'onboarding.first.ready.log' : 'onboarding.first.ready.own')) : null;
-  const save = signedIn ? <Button label={t('onboarding.first.ready.save')} onPress={() => router.push('/onboarding/saving')} /> : <AppleSignIn saves />;
+  const save = signedIn ? <Button label={t('onboarding.first.ready.save')} onPress={() => router.push('/onboarding/saving')} /> : <SignInButton saves />;
   const keep = signedIn ? null : line(t('onboarding.first.ready.keep'));
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>

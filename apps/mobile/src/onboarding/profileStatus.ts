@@ -24,7 +24,7 @@ type Options = {
   api: ApiClient;
   units: UnitsPreference;
   /** The profile the server holds, after each read or save that still belongs to this account (the reminders, K-410). */
-  onProfile?: (profile: AnyProfile) => Promise<void>;
+  onProfile?(profile: AnyProfile): Promise<void>;
 };
 
 const KEY = 'onboarded';
