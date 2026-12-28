@@ -67,8 +67,9 @@ export default function AboutStep() {
     ) : null;
 
   // Optional: empty is fine, a typed one must be a length the server keeps (the step's own check, `stepComplete`).
+  // Not asked before the account (K-1588): one question less on the way to the plan, and Settings takes it.
   const waist =
-    draft.healthConsent === 'granted' ? (
+    draft.healthConsent === 'granted' && !draft.planFirst ? (
       <View>
         <TextField
           label={t(metric ? 'onboarding.about.waist.centimetres' : 'onboarding.about.waist.inches')}

@@ -1388,7 +1388,7 @@ class DecisionService {
         }
         Parameters p = parameters.forSex(shown.getFirst().snapshot().sex());
         int trendDays = p.wholeNumber(ParameterKey.TREND_DISPLAY_DAYS);
-        LocalDate today = LocalDate.now(clock.withZone(profiles.of(account).map(ProfileFacts::timeZone).orElse(java.time.ZoneOffset.UTC)));
+        LocalDate today = LocalDate.now(clock.withZone(profiles.timeZone(account).orElse(java.time.ZoneOffset.UTC)));
         LocalDate from = shown.getLast().madeOn().minusDays(Math.max(trendDays, DAYS_PER_WEEK));
         LocalDate to = cursor.map(CallStore.Call::madeOn).orElse(today);
         List<WeighIn> weights = measurements.dailyWeightsWithImported(account, from, to);

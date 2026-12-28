@@ -288,7 +288,8 @@ export async function createAppServices({
     onProfile: async (read) => {
       // The account has a profile, its own from before or the one these answers made: nothing here is written over it.
       await keptAnswers.forget();
-      await kv.setItemAsync(FIGURE, read.sex === 'FEMALE' ? 'female' : 'male').catch(reportName);
+      // Without the health data consent the sex is not known: the figure stays the default one.
+      if ('sex' in read) await kv.setItemAsync(FIGURE, read.sex === 'FEMALE' ? 'female' : 'male').catch(reportName);
       await reminders.keepSchedule(read.schedule);
     },
   });

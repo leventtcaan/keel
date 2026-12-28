@@ -207,9 +207,8 @@ describe('the day navigator', () => {
     // K1 (K-1524, tour O62): was "1,650 kcal left". A past day is closed: the same 1,650, said as under its target, never "left".
     expect(screen.getByText(t('food.totals.past.under', { value: '1,650', unit: t('food.budget.kcalUnit') }))).toBeOnTheScreen();
     expect(screen.queryByText(t('food.totals.left', { value: '1,650', unit: t('food.budget.kcalUnit') }))).toBeNull();
-    // Protein: what is left, and what was eaten under its bar; the target once, in the Targets line (ADR-270).
-    expect(screen.getByTestId('protein-eaten')).toHaveTextContent(t('food.eatenLine.text', { value: '45', unit: 'g' }));
-    expect(screen.queryByText('45 / 150 g')).toBeNull();
+    // K1 (ADR-286): protein is one of the three macros, eaten over target; it was the lead with "Eaten 45 g" under it.
+    expect(screen.getByText('45 / 150 g')).toBeOnTheScreen();
   });
 
   test('today\'s items say their amount in the portion\'s words: "1 large", "2 × 1 slice"', async () => {
@@ -246,13 +245,14 @@ describe('the day navigator', () => {
     expect(screen.getByTestId('day-2026-09-28')).toBeSelected();
   });
 
-  test('logging goes into the day shown: today\'s button, or a past day\'s, with the day in the link', async () => {
+  test('logging goes into the day shown: today\'s plus, or a past day\'s, with the day in the link', async () => {
     await show();
-    await press(screen.getByRole('button', { name: t('food.log') }));
-    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/meal', params: { day: '2026-09-29' } });
+    // K1 (ADR-286): was one button at the foot; each meal has its plus.
+    await press(screen.getByTestId('add-DINNER'));
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/meal', params: { day: '2026-09-29', slot: 'DINNER' } });
     await press(screen.getByTestId('day-2026-09-25'));
-    await press(screen.getByRole('button', { name: t('food.logDay') }));
-    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/meal', params: { day: '2026-09-25' } });
+    await press(screen.getByTestId('add-DINNER'));
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/meal', params: { day: '2026-09-25', slot: 'DINNER' } });
   });
 
   test('an item opens its correction; the plus of a meal adds to its slot of that day', async () => {
@@ -269,7 +269,7 @@ describe('the day navigator', () => {
     await show();
     await press(screen.getByTestId('day-2026-09-28')); // K1 (K-1250, Ek 5 #2): no chevrons, the strip's day before
     expect(screen.getByText(t('food.meals.noneDay'))).toBeOnTheScreen();
-    await press(screen.getByTestId('empty-DINNER'));
+    await press(within(screen.getByTestId('empty-DINNER')).getByTestId('add-DINNER'));
     expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/meal', params: { day: '2026-09-28', slot: 'DINNER' } });
   });
 });
@@ -483,6 +483,7 @@ describe('first-day rough edges (K-1066)', () => {
     test('with the first day only, nothing is said of what a meal is', async () => {
       mockMeals = days(1);
       await show();
+      await press(screen.getByTestId('totals-detail'));
       expect(screen.queryByText(hint())).toBeNull();
       expect(screen.queryByText(/meals a day/)).toBeNull();
     });
@@ -490,6 +491,8 @@ describe('first-day rough edges (K-1066)', () => {
     test('from the third day of the user\'s own pattern it is said', async () => {
       mockMeals = days(3);
       await show();
+      expect(screen.queryByText(hint())).toBeNull();
+      await press(screen.getByTestId('totals-detail')); // K1 (ADR-286): under Details, no paragraph on the first view
       expect(screen.getByText(hint())).toBeOnTheScreen();
     });
   });

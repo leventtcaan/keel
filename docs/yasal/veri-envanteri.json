@@ -180,7 +180,7 @@
    "app_privacy": [
     "Health & Fitness › Health"
    ],
-   "note": "Contract (ProfileAccountData.java). The foods to avoid are no longer kept; their column was dropped (ADR-130, V67)."
+   "note": "Contract (ProfileAccountData.java). Without the health data consent the app can finish onboarding with the basics alone: sex, height, birth year and activity are then empty (ADR-287 Ek 1, V85). The foods to avoid are no longer kept; their column was dropped (ADR-130, V67)."
   },
   {
    "table": "measurement.weigh_in",

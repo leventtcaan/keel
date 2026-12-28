@@ -37,7 +37,7 @@ export default function WeightsStep() {
   };
   const skip = () => {
     update({ startingWeights: {} });
-    router.push(routeAfter(null));
+    router.push(routeAfter('weights', draft));
   };
   const groups = startingWeightGroups(draft);
   const anySet = groups.some(({ moves }) => moves.some((move) => draft.startingWeights[move] !== undefined));
@@ -49,7 +49,7 @@ export default function WeightsStep() {
       // One exit in the dock: Skip while nothing is set (it sends none), Continue once a lift is (it sends those).
       actions={
         anySet ? (
-          <Button label={t('onboarding.continue')} onPress={() => router.push(routeAfter(null))} />
+          <Button label={t('onboarding.continue')} onPress={() => router.push(routeAfter('weights', draft))} />
         ) : (
           <Button label={t('onboarding.weights.skip')} onPress={skip} />
         )

@@ -14,6 +14,7 @@ import type { StartingWeights } from './weights';
 type Schemas = components['schemas'];
 export type Weekday = Schemas['Weekday'];
 export type Profile = Schemas['Profile'];
+export type AnyProfile = Profile | Schemas['ProfileBasics'];
 export type Equipment = Schemas['ProgramEquipment'];
 
 export const WEEK: readonly Weekday[] = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
@@ -230,7 +231,7 @@ export function profileReady(draft: Draft, units: UnitSystem, thisYear: number):
 }
 
 /** The profile to PUT. Throws on a draft that is not complete: the screens only offer "finish" once it is. */
-export function toProfile(draft: Draft, { units, timeZone, thisYear }: Context): Profile {
+export function toProfile(draft: Draft, { units, timeZone, thisYear }: Context): AnyProfile {
   if (draft.planFirst) return planFirstProfile(draft, { units, timeZone, thisYear });
   const incomplete = unanswered(draft, units, thisYear);
   if (incomplete !== undefined) throw new Error(`onboarding step ${incomplete} is not complete`);
@@ -254,22 +255,23 @@ export function toProfile(draft: Draft, { units, timeZone, thisYear }: Context):
 }
 
 /**
- * The same for the walk before the account. Without the consent nothing about the body was asked and none is sent. Training days
- * are only those a program is built on: a program brought in names its own, and someone who only logs has none.
+ * The same for the walk before the account. Without the consent nothing about the body was asked, and what comes out is the basics,
+ * which have no place for it (K-1594). Training days are only those a program is built on: a program brought in names its own, and
+ * someone who only logs has none.
  */
-function planFirstProfile(draft: Draft, { units, timeZone, thisYear }: Context): Profile {
+function planFirstProfile(draft: Draft, { units, timeZone, thisYear }: Context): AnyProfile {
   if (!answered(draft, units, thisYear)) throw new Error('onboarding is not complete');
-  const body =
-    draft.healthConsent === 'granted'
-      ? { sex: draft.sex!, heightCm: heightCm(draft.height, units)!, birthYear: Number(draft.birthYear.trim()), activityLevel: draft.activityLevel! }
-      : {};
-  const days = draft.programChoice === 'BUILD_ONE_FOR_ME' || draft.ownProgram !== null ? draft.trainingDays : [];
-  return {
+  const basics = {
     goal: draft.goal!,
-    ...body,
     experience: draft.experience!,
     programChoice: draft.programChoice!,
-    schedule: { trainingDays: days, checkInDay: P.checkInDay, timeZone },
+    schedule: {
+      trainingDays: draft.programChoice === 'BUILD_ONE_FOR_ME' || draft.ownProgram !== null ? draft.trainingDays : [],
+      checkInDay: P.checkInDay,
+      timeZone,
+    },
     units,
-  } as Profile;
+  };
+  if (draft.healthConsent !== 'granted') return basics;
+  return { ...basics, sex: draft.sex!, heightCm: heightCm(draft.height, units)!, birthYear: Number(draft.birthYear.trim()), activityLevel: draft.activityLevel! };
 }

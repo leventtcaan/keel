@@ -34,8 +34,8 @@ export function ErrorBoundary(props: ErrorBoundaryProps) {
 export const unstable_settings = { anchor: '(tabs)' };
 
 // Root stack: the tabs, and the "+" sheet over whichever tab opened it (K-953). The tabs themselves are in
-// (tabs)/_layout.tsx; the app opens on the first one, This week. Signed out, the only screen is sign-in (K-305): when the
-// session ends (sign-out, a refused refresh) the guarded screens leave the history and sign-in takes their place.
+// (tabs)/_layout.tsx; the app opens on the first one, This week. Signed out, it opens on welcome (K-1588): when the
+// session ends (sign-out, a refused refresh) the guarded screens leave the history and welcome takes their place.
 // Signed in without a profile, the only screens are onboarding's (K-306); not known yet, the one that asks the server.
 // Onboarded, the tabs: the paywall is a screen like any other, opened by a tap and closed again, never by itself (ADR-091 #1 and
 // Ek 7 #1, K-1202, K-1255; it was the only screen of an account that never subscribed, K-706, ADR-058 › 107).
@@ -107,16 +107,21 @@ function AppStack() {
         {/* The conversational coach (ADR-092): opened from a call's starter questions. */}
         <Stack.Screen name="coach" options={{ presentation: 'modal' }} />
       </Stack.Protected>
+      {/* Signed out (K-1588): welcome is the first, then the questions (they come before the account) or the sign-in alone. */}
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="welcome" />
+        <Stack.Screen name="account" />
+      </Stack.Protected>
       {/* Not finished, or finished up to the plan before the app was closed (K-967: resumed on the plan). */}
-      <Stack.Protected guard={signedIn && (onboarding === 'needed' || onboarding === 'resume')}>
+      <Stack.Protected guard={!signedIn || onboarding === 'needed' || onboarding === 'resume'}>
         <Stack.Screen name="onboarding" />
       </Stack.Protected>
       <Stack.Protected guard={signedIn && onboarding === 'unknown'}>
         <Stack.Screen name="checking" />
       </Stack.Protected>
-      <Stack.Protected guard={!signedIn}>
+      {/* The welcome before K-1588 and its example calls: nothing opens them, a link neither, until K-1591 deletes them. */}
+      <Stack.Protected guard={false}>
         <Stack.Screen name="sign-in" />
-        {/* The example calls before sign-in (ADR-281): over the welcome screen, which stays under it. */}
         <Stack.Screen name="demo-call" options={{ presentation: 'modal' }} />
       </Stack.Protected>
     </Stack>

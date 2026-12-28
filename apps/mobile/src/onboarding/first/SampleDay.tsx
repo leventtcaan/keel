@@ -61,12 +61,12 @@ export function SampleDay() {
     const quiet = done ? color.done : color.raise;
     const box = done ? color.done : color.text;
     const ink = done ? color.onDone : color.background;
-    const last = t('start.sample.set', { load: formatDecimal(load.last), reps: LAST_REPS });
+    const last = t('start.sample.set', { load: formatDecimal(load.last, 1), reps: LAST_REPS });
     return (
       <View key={i} style={styles.row}>
         {cell('set', styles.set, quiet, words(String(i + 1), styles.small, done ? color.onDone : color.text))}
         {cell('previous', styles.previous, quiet, words(last, styles.small, done ? color.onDone : color.muted))}
-        {cell('load', styles.load, box, words(formatDecimal(load.now), styles.number, ink))}
+        {cell('load', styles.load, box, words(formatDecimal(load.now, 1), styles.number, ink))}
         {cell('reps', styles.reps, box, words(String(reps), styles.number, ink))}
         {cell('tick', styles.tick, done ? color.doneMark : color.cta, <Icon name="checkmark" size="small" tone={done ? 'onDoneMark' : 'onCta'} />)}
       </View>

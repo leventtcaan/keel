@@ -12,14 +12,19 @@ import type { ApiClient } from '@/api/client';
 import type { components } from '@/api/schema';
 import type { KeyValue, UnitsPreference } from '@/units/preference';
 
+import type { AnyProfile } from './draft';
+
 export type OnboardingState = 'unknown' | 'needed' | 'resume' | 'done';
 type Profile = components['schemas']['Profile'];
+/** What an account without the health data consent is held with (K-1594): a profile with nothing about the body. */
+export type ProfileBasics = components['schemas']['ProfileBasics'];
+const isFull = (profile: AnyProfile): profile is Profile => 'sex' in profile;
 type Options = {
   kv: KeyValue;
   api: ApiClient;
   units: UnitsPreference;
   /** The profile the server holds, after each read or save that still belongs to this account (the reminders, K-410). */
-  onProfile?: (profile: Profile) => Promise<void>;
+  onProfile?: (profile: AnyProfile) => Promise<void>;
 };
 
 const KEY = 'onboarded';
@@ -55,7 +60,19 @@ export async function createProfileStatus({ kv, api, units, onProfile }: Options
     } catch {
       throw failure('NoConnection', 'profile read: no answer');
     }
-    const { data, response } = answer;
+    let data: AnyProfile | undefined = answer.data;
+    let { response } = answer;
+    if (response.status === 404) {
+      // No profile: the account may have finished without the health data consent, which leaves the basics alone.
+      let basics;
+      try {
+        basics = await api.GET('/v1/profile/basics');
+      } catch {
+        throw failure('NoConnection', 'profile basics read: no answer');
+      }
+      data = basics.data;
+      response = basics.response;
+    }
     if (data !== undefined) {
       await adoptUnits(data.units);
       if (!(await open())) {
@@ -82,14 +99,14 @@ export async function createProfileStatus({ kv, api, units, onProfile }: Options
   }
 
   /** A profile stored before the walk's end (`store`) or found on resuming, for this account: `finish` marks it done. */
-  let stored: { profile: Profile; generation: number } | null = null;
+  let stored: { profile: AnyProfile; generation: number } | null = null;
 
   /** The PUT both ways of saving share: the units the server answers with are adopted; a failure throws by name. */
-  async function put(profile: Profile): Promise<Profile> {
+  async function put(profile: AnyProfile): Promise<AnyProfile> {
     const adoptUnits = units.beginRead();
     let answer;
     try {
-      answer = await api.PUT('/v1/profile', { body: profile });
+      answer = isFull(profile) ? await api.PUT('/v1/profile', { body: profile }) : await api.PUT('/v1/profile/basics', { body: profile });
     } catch {
       throw failure('NoConnection', 'profile save: no answer');
     }
@@ -99,7 +116,7 @@ export async function createProfileStatus({ kv, api, units, onProfile }: Options
     return data;
   }
 
-  async function markDone(startedIn: number, profile: Profile) {
+  async function markDone(startedIn: number, profile: AnyProfile) {
     if (startedIn !== generation) return;
     // The mark first: closed between the two, neither is kept and the server's profile reads as done.
     await kv.removeItemAsync(OPEN);
@@ -137,7 +154,7 @@ export async function createProfileStatus({ kv, api, units, onProfile }: Options
     },
 
     /** The finished onboarding: the whole profile, once. A refusal throws with its status; onboarding stays open. */
-    save: async (profile: Profile): Promise<void> => {
+    save: async (profile: AnyProfile): Promise<void> => {
       const startedIn = generation;
       await markDone(startedIn, await put(profile));
     },
@@ -146,18 +163,18 @@ export async function createProfileStatus({ kv, api, units, onProfile }: Options
      * The whole profile on the server, onboarding still open (K-967): the plan is built and shown on it before the walk
      * ends (ADR-072 #2). Throws like `save`. What the server holds comes back, and waits for `finish`.
      */
-    store: async (profile: Profile): Promise<Profile> => {
+    store: async <P extends AnyProfile>(profile: P): Promise<P> => {
       const startedIn = generation;
       // Marked first: closed during or after the save, the next start finds the plan still to be seen.
       await kv.setItemAsync(OPEN, '1');
       if (startedIn !== generation) await kv.removeItemAsync(OPEN);
-      const held = await put(profile);
+      const held = (await put(profile)) as P; // the server answers with what it was sent
       if (startedIn === generation) stored = { profile: held, generation: startedIn };
       return held;
     },
 
-    /** The profile a resumed onboarding was saved with (the server's); none otherwise. */
-    resumed: (): Profile | null => (state === 'resume' && stored !== null && stored.generation === generation ? stored.profile : null),
+    /** The profile a resumed onboarding was saved with (the server's); none otherwise, nor from the basics (the kept answers go on, K-1588). */
+    resumed: (): Profile | null => (state === 'resume' && stored !== null && stored.generation === generation && isFull(stored.profile) ? stored.profile : null),
 
     /**
      * The end of the walk after `store` (or on resuming): done, kept, the mark dropped, handed on. Nothing stored for this

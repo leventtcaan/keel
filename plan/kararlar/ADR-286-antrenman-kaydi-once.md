@@ -10,7 +10,7 @@ envanterimiz incelendi. Kanıt, rakip ayrıntısı ve ekran ekran akış depo d�
 ## Karar
 1. **Ana iş antrenman kaydı, ikinci iş yemek kaydı.** Ana ekran bugünün iki kaydına götürür. Haftalık karar motoru kalır ve kararı yine yalnız o verir (U1);
    iki yerde görünür: sıradaki ağırlık ve haftada bir "weekly update". Bize özgü sözcükler (call, check-in, ledger, floor, signals) arayüzden çıkar.
-2. **Abonelik teklifi plandan hemen sonra bir kez çıkar.** İlk andan kapatılabilir, ücretsiz olanlar üstünde yazar, deneme süresi aynı. Uygulamada reklam yok.
+2. **Abonelik teklifi plandan hemen sonra bir kez çıkar.** İlk andan kapatılabilir, ücretsiz olanlar üstünde yazar, deneme süresi aynı. ~~Uygulamada reklam yok.~~ *(29 Ara: değişti, Ek 1.)*
    Kayıt, barkod, programlar ve sıradaki ağırlık önerisi ücretsiz kalır.
 3. **Fotoğrafla ve yazıyla yemek kaydı yalnız abonede** açılır: OpenAI'ı adıyla söyleyen açık onay (V2), küçültülmüş fotoğraf, sunucuda saklanmaz, kişi miktarları
    görüp onaylamadan kayıt yok. Ücretsiz üyede model çağrısı yok. **Açma şartı:** 30 tartılmış öğünde deneme ve sonucunu Levent'in görmesi.
@@ -28,7 +28,7 @@ envanterimiz incelendi. Kanıt, rakip ayrıntısı ve ekran ekran akış depo d�
 | ADR-250 #2 | Yemekte ilk sayı kalori. Kararın yazılan kaloriyi okumadığı gerçeği değişmez ve metinde böyle söylenir |
 | ADR-277, ADR-279 | Koç sohbeti kalkar; öğün okuma ayrı özellik olur |
 | ADR-282, ADR-284 | Duvar ve Salon kalkar |
-| ADR-101 #3 | "Reklam yok" yeniden geçerli; AdMob taslağı (#1253) kapanır |
+| ADR-101 #3 | *(29 Ara, Ek 1)* Ücretsiz üyeye tek reklam; AdMob taslağı (#1253, ADR-283) sürer |
 
 ## Alternatifler
 | Alternatif | Neden değil |
@@ -50,3 +50,12 @@ taraması. Sürüm hepsi bitmeden çıkmaz. Sunucu işi ve yemek ölçümü gör
 Ana (bileşik) harekette son iki sette sorulur; izolasyonda sorulmaz; ağırlığı henüz bulunmamış harekette bulunana kadar her sette sorulur. Tek taraflı
 harekette iki taraf ayrı sayılır. Atlanabilir, atlanan cevap boş gider. Şıklar 0 · 1 · 2+ (`rir_choices`, G6 K-40). Yalnız son set sorulsaydı, tek tek
 atlanan cevaplarda gerçek kuvvet düşüşü çoğu zaman görülmüyordu (`LastSetRirTests`).
+
+## Ek 1 · 29 Ara 2026: reklam geri, herkese 18+ onayı (Levent)
+1. **Reklam:** ücretsiz üyeye reklam olacak; aynı AdMob hesabı sonraki uygulama ve oyunlarda da kullanılacak. Yeri ve sınırları taslak ADR-283'teki gibi:
+   yalnız biten antrenmanın ekranının en altında tek banner; kayıt, dinlenme, yemek, onboarding ve teklif ekranında yok; abonede ve denemede yok.
+   Hesap, uygulama kaydı ve reklam birimi açıldı; kimlikler depoya yazılmaz.
+2. **Reklam şu şartlar tamamlanmadan açılmaz:** gizlilik metni, App Privacy ve yaş derecelendirmesi (Levent onayı) · izleme sorusunun cevabı (ADR-283 açık
+   risk) · Avrupa onay mesajı · Ayarlar'da tercihi değiştirme satırı · reklam kütüphanesinin yaklaşık konum toplaması kapalı ve testli (konum izni olan
+   uygulamada kendiliğinden topluyor).
+3. **18+:** herkes sorulardan ve veri gönderiminden önce 18 yaşından büyük olduğunu kendisi onaylar. Doğum yılı 18 altı çıkarsa bugünkü kural geçerlidir.
