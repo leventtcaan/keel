@@ -20,6 +20,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * A program for dumbbells at home (K-1583, ADR-288): no move that needs anything else, for every number of days and wherever a move
@@ -28,12 +29,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 class ProgramKitTests {
 
     private static final Parameters P = RepositoryParameters.forSex(Sex.MALE);
-    /** What dumbbells, the floor and a chair are enough for, written out: a move that joins it is a decision, not a side effect. */
+    /** What dumbbells, the floor, a chair and a stair are enough for, written out: a move that joins it is a decision, not a side effect. */
     private static final Set<String> AT_HOME = Set.of("push_up", "diamond_push_up", "dumbbell_shoulder_press", "arnold_press", "front_raise",
             "lateral_raise", "rear_delt_fly", "dumbbell_row", "dumbbell_shrug", "dumbbell_curl", "concentration_curl", "hammer_curl",
             "dumbbell_overhead_triceps_extension", "triceps_kickback", "goblet_squat", "reverse_lunge", "split_squat", "dumbbell_lunge",
             "walking_lunge", "dumbbell_romanian_deadlift", "single_leg_romanian_deadlift", "single_leg_calf_raise", "crunch", "reverse_crunch",
-            "sit_up", "lying_leg_raise", "v_up", "side_bend", "russian_twist", "bicycle_crunch");
+            "lying_leg_raise", "v_up", "side_bend", "russian_twist", "bicycle_crunch");
     private static ExerciseCatalog catalog;
     private static ProgramTemplates templates;
 
@@ -155,6 +156,18 @@ class ProgramKitTests {
         ProgramStore.Program inGym = new ProgramStore.Program(fewer.id(), fewer.source(), fewer.days());
         assertThat(ProgramReviews.apply(inGym, List.of("TOO_FEW_SETS:quads"), catalog, P).program().days())
                 .flatExtracting(ProgramStore.Day::exercises).extracting("exerciseId").contains("leg_extension");
+    }
+
+    /** The change log keeps programs as JSON and an undo replays on them (ReviewChangeStore): the equipment comes back, and one logged before has none. */
+    @Test
+    void theEquipmentSurvivesTheChangeLog() {
+        JsonMapper json = JsonMapper.builder().build();
+        ProgramStore.Program program = stored(3);
+        String logged = json.writeValueAsString(program);
+
+        assertThat(json.readValue(logged, ProgramStore.Program.class)).isEqualTo(program);
+        assertThat(json.readValue(logged.replace(",\"equipment\":\"DUMBBELLS\"", ""), ProgramStore.Program.class))
+                .isEqualTo(new ProgramStore.Program(program.id(), program.source(), program.days()));
     }
 
     @Test

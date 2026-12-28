@@ -8,7 +8,8 @@
 # listed is not in the kit, so one added to the catalog is offered here only once somebody has looked at what it needs.
 # DRAFT until the product owner approves it, like the program templates: coaching content, not a technical choice.
 program_kits:
-  # Dumbbells, the floor and a chair. No bench, bar, pull-up bar or box: a dumbbell press lying down, a pull-up, a step-up are not here.
+  # Dumbbells, the floor, a chair with a back and a stair (the calf raise). No bench, bar, pull-up bar, box or anything to hold the feet:
+  # a dumbbell press lying down, a pull-up, a step-up, a sit-up are not here.
   # The catalog has no move of this kit for the lats (a row stands in) and the glutes (trained second by the squat and the hinge).
   dumbbells:
     chest: [push_up]
@@ -22,5 +23,5 @@ program_kits:
     quads: [goblet_squat, reverse_lunge, split_squat, dumbbell_lunge, walking_lunge]
     hamstrings: [dumbbell_romanian_deadlift, single_leg_romanian_deadlift]
     calves: [single_leg_calf_raise]
-    abs: [crunch, reverse_crunch, sit_up, lying_leg_raise, v_up]
+    abs: [crunch, reverse_crunch, lying_leg_raise, v_up]
     obliques: [side_bend, russian_twist, bicycle_crunch]

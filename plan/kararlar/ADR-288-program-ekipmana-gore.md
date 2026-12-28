@@ -16,11 +16,13 @@ kurulmasını istiyor: tam salon, dambıl/ev, vücut ağırlığı.
      için en az set `sets_per_session_per_muscle_min`. İkisi de var olan parametre; yeni sayı yok.
    - Kitin hiç hareketi olmayan kas programdan çıkar, yerine başka şey konmaz.
 2. **Kit izin listesidir.** `data/program-kits.yaml` kitin yapabildiği hareketleri tek tek sayar. Kataloğa sonradan giren hareket kendiliğinden eve girmez.
-   Dambıl kiti: dambıl, yer ve sandalye. **Bench varsayılmaz**; bench, barfiks demiri ya da basamak isteyen hareket listede yok.
+   Dambıl kiti: dambıl, yer, arkalıklı sandalye ve merdiven basamağı (yalnız baldır). **Bench varsayılmaz**; bench, barfiks demiri, kutu ya da ayak
+   sabitleme isteyen hareket listede yok.
 3. **1.0.2 eklemeleri dambıl programına girer.** ADR-180 Ek 1 programı kurucu 40 hareketle sınırlıyordu. O 40'ta dambılla yapılan arka bacak, triceps ve
    baldır hareketi yok; sınır kalsa program kurulamaz. Tam salon programı aynen kalır, daralma yalnız kitlerde. Kas verileri ADR-180'deki kaynaktan.
 4. **Program ekipmanını hatırlar** (`training.program.equipment`, boş olabilir; V83). Gün ekleme, değiştirme önerileri ve program incelemesi aynı kitte
-   kalır. Yoksa dambıl programına eklenen gün salon günü olurdu.
+   kalır. Yoksa dambıl programına eklenen gün salon günü olurdu. Süzülen yalnız **önerilerdir**: kişi kendi eliyle başka hareket koyabilir ve değiştirme isteği
+   salonda olduğu gibi (ADR-180 Ek 1) kite göre reddedilmez, yoksa Undo eski hareketi geri koyamazdı.
 5. **Geriye uyumlu.** İstekte `equipment` yoksa ya da `FULL_GYM` ise program bugünküyle birebir aynı. Boş alan "sorulmadı" demektir ve cevapta görünmez.
    Hesaptan önceki plan (ADR-287) da aynı alanı alır.
 6. **Vücut ağırlığı bu sürümde yok; K-1593'ü bekler.** Aletsiz yapılabilen hareketler yalnız göğüs, triceps ve karın için var:
@@ -47,7 +49,8 @@ kurulmasını istiyor: tam salon, dambıl/ev, vücut ağırlığı.
 ## Sonuçlar
 - Olumlu: evde ilk gün yapılabilen program; bütün gün sayılarında set ve sıklık sınırları tutuyor (test).
 - Olumsuz: benchsiz göğüs yalnız şınav. Şınavda yük artmaz ve 6-10 tekrar güçlü birine kolay gelir; daha yüksek aralık için kaynağımız yok, uydurulmadı.
-  Yeni hareketlerin çoğunun form görseli yok. Kalça ayrı hareketle çalışmaz (squat ve hinge'te ikinci kas).
+  Yeni hareketlerin çoğunun form görseli yok. Omuz press, Arnold press, kickback ve concentration curl'ün yapılış adımları "bench" diyor; sandalyeyle
+  yapılır ama metin salona göre yazılmış, seçenek açılmadan düzeltilmeli. Kalça ayrı hareketle çalışmaz (squat ve hinge'te ikinci kas).
 
 ## Geri dönmenin maliyeti
 Düşük: bir veri dosyası, boş olabilen bir sütun, isteğe bağlı bir alan.

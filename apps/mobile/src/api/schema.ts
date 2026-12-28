@@ -3820,8 +3820,8 @@ export interface components {
             equipment?: components["schemas"]["ProgramEquipment"];
         };
         /**
-         * @description What the person trains with (K-1583); a full gym when absent. DUMBBELLS: dumbbells, the floor and a chair, no bench or
-         *     bar. The program, a day added to it, its swapOptions and its review's suggestions then hold no move that needs
+         * @description What the person trains with (K-1583); a full gym when absent. DUMBBELLS: dumbbells, the floor, a chair and a stair, no
+         *     bench or bar. The program, a day added to it, its swapOptions and its review's suggestions then hold no move that needs
          *     anything else. There is no such move for the lats (a row takes a pulldown's place) or for the glutes first.
          * @enum {string}
          */
