@@ -39,6 +39,7 @@ jest.mock('@/services/ServicesProvider', () => ({
   useUnits: () => 'METRIC',
   useAppServices: () => ({
     profile: mockProfile,
+    keptAnswers: { current: () => null, keep: async () => {}, forget: async () => {} },
     api: mockApi,
     queue: mockQueue,
     health: mockHealth,
