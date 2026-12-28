@@ -62,6 +62,8 @@ type Props = {
   added?: ReadonlySet<string>;
   /** The keyboard comes up with the screen (nothing else to offer yet). */
   autoFocus?: boolean;
+  /** Opens on the barcode reader (the plus menu's Scan barcode); closed, the search is there as always. */
+  scanFirst?: boolean;
 };
 
 /**
@@ -75,12 +77,12 @@ type Props = {
  * the box until something is typed, Create food and New recipe words under the list. Shared by the meal and the recipe entry (the same item flow, K-423). The picker keeps the answers it had (K-1410, ADR-210 #6): words
  * searched again come back at once, and more letters narrow the list on the screen at once to the foods that still hold every word.
  */
-export function FoodPicker({ full, fullNote, onFood, onLogNow, onQuickAdd, onCreateRecipe, idle, belowSearch, favorites, onFavorite, added, autoFocus }: Props) {
+export function FoodPicker({ full, fullNote, onFood, onLogNow, onQuickAdd, onCreateRecipe, idle, belowSearch, favorites, onFavorite, added, autoFocus, scanFirst = false }: Props) {
   const { api } = useAppServices();
   const { color } = useTheme();
   const [query, setQuery] = useState('');
   const [found, setFound] = useState<Found>({ state: 'idle' });
-  const [scanning, setScanning] = useState(false);
+  const [scanning, setScanning] = useState(scanFirst);
   // The form for a food of the user's own, open from "Create food" or "Add it" (with the barcode that was not found).
   const [creating, setCreating] = useState<{ gtin?: string; name?: string } | null>(null);
   const searchSeq = useRef(0);
