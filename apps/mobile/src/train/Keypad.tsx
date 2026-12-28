@@ -39,7 +39,7 @@ export function Keypad({ label, decimals, onKey, less, more, next, nextDisabled,
   const fill = { backgroundColor: color.raise };
   const key = (value: string) => (
     <Pressable key={value} accessibilityRole="keyboardkey" accessibilityLabel={value} onPress={() => onKey(value)} style={({ pressed }) => [styles.key, fill, pressed && styles.dim]}>
-      <Text maxFontSizeMultiplier={1} style={[styles.digit, { color: color.text }]}>
+      <Text style={[styles.digit, { color: color.text }]}>
         {value}
       </Text>
     </Pressable>
@@ -89,7 +89,7 @@ export function Keypad({ label, decimals, onKey, less, more, next, nextDisabled,
           disabled={nextDisabled}
           onPress={onNext}
           style={({ pressed }) => [styles.next, { backgroundColor: color.cta }, (pressed || nextDisabled) && styles.dim]}>
-          <Text numberOfLines={2} style={[styles.nextText, { color: color.onCta }]}>
+          <Text style={[styles.nextText, { color: color.onCta }]}>
             {next}
           </Text>
         </Pressable>
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
   keys: { flex: 3, gap: tokens.space.xs },
   side: { flex: 2, gap: tokens.space.xs },
   row: { flexDirection: 'row', gap: tokens.space.xs },
-  key: { flexGrow: 1, flexBasis: 0, height: tokens.size.padKey, borderRadius: tokens.radius.button, alignItems: 'center', justifyContent: 'center' },
+  key: { flexGrow: 1, flexBasis: 0, minHeight: tokens.size.padKey, borderRadius: tokens.radius.button, alignItems: 'center', justifyContent: 'center' },
   digit: { ...tokens.face.displayBold, fontSize: tokens.type.heading },
   next: { flex: 1, borderRadius: tokens.radius.button, alignItems: 'center', justifyContent: 'center', paddingHorizontal: tokens.space.sm },
   nextText: { fontSize: tokens.type.button, fontWeight: tokens.weight.bold, textAlign: 'center' },

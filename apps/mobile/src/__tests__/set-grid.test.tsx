@@ -3,6 +3,7 @@
  * done is told from one to come by more than colour; and the workout's own number pad.
  */
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import * as RN from 'react-native';
 import { StyleSheet } from 'react-native';
 
 import type { components } from '@/api/schema';
@@ -154,6 +155,20 @@ test('a long weight steps down a size, so it is not cut on a small phone', async
   await show({ entry: { ...ENTRY, load: '102.5', loadKg: 102.5 } });
   expect(flat(screen.getByLabelText('Weight (kg)')).fontSize).toBe(tokens.type.setNumberLong);
   expect(flat(screen.getByLabelText('Reps')).fontSize).toBe(tokens.type.setNumber);
+});
+
+test('at a larger text size the weight and the reps take a line of their own under the set, still one tick to save it', async () => {
+  const size = jest.spyOn(RN, 'useWindowDimensions').mockReturnValue({ width: 375, height: 667, scale: 2, fontScale: 2 });
+  try {
+    await show();
+    const now = within(screen.getByTestId('set-now'));
+    for (const name of ['Weight (kg)', 'Reps']) expect(flat(now.getByLabelText(name)).flex).toBe(1);
+    expect(now.getAllByText('Reps', { includeHiddenElements: true })).toHaveLength(1); // its name over the box: the table's own are gone
+    await fireEvent.press(now.getByRole('button', { name: t('workout.log', { number: 2 }) }));
+    expect(on.log).toHaveBeenCalledTimes(1);
+  } finally {
+    size.mockRestore();
+  }
 });
 
 test('Add set adds one', async () => {

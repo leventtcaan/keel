@@ -280,6 +280,8 @@ export const tokens = {
     setTick: 56,
     /** How many characters of a set's weight fit at full size in the table's box on the smallest phone; more, and it steps down. */
     setNumberFitChars: 4,
+    /** The text size (iOS's multiplier) past which a set takes two lines: the numbers under the set. */
+    setStackedFrom: 1.35,
     /** A key of the workout's number pad. */
     padKey: 48,
     /** How many characters of the stepper's number fit at full size; more, and the number is set smaller (see `fitValue`). */

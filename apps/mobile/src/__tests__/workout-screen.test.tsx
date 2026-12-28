@@ -5813,7 +5813,7 @@ describe('the first view of a set (K-1048)', () => {
     expect(screen.queryByTestId('keypad')).toBeNull();
     await openBox('load');
     expect(card().queryByTestId('keypad')).toBeNull();
-    for (const which of ['lessLoad', 'moreLoad'] as const) expect(StyleSheet.flatten(screen.getByRole('button', { name: stepName(which) }).props.style)).toMatchObject({ height: tokens.size.padKey });
+    for (const which of ['lessLoad', 'moreLoad'] as const) expect(StyleSheet.flatten(screen.getByRole('button', { name: stepName(which) }).props.style)).toMatchObject({ minHeight: tokens.size.padKey });
   });
 
   test('"Reps left in the tank" is one optional row under the set to do now, in the table', async () => {

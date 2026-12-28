@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef } from 'react';
-import { type AccessibilityActionEvent, type LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
+import { type AccessibilityActionEvent, type LayoutChangeEvent, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Text, TextInput } from '@/components/Text';
@@ -69,6 +69,8 @@ const ACTIONS = [{ name: 'increment' }, { name: 'decrement' }];
 export function SetGrid({ plan, move, entryOf, onChange, onStep, onLog, onEdit, onAddSet, box, onBox, busy, onRowLayout, children }: Props) {
   const { color } = useTheme();
   const units = useUnits();
+  // Larger Text: past this size five cells no longer fit one line, so the weight and the reps go under the set, each half as wide.
+  const stacked = useWindowDimensions().fontScale > tokens.size.setStackedFrom;
   const inputs = useRef(new Map<string, TextInput | null>());
   // The pad's Next moves the box: the field it moves to takes the cursor.
   const wanted = box === null ? null : `${box.row}-${box.field}`;
@@ -81,19 +83,48 @@ export function SetGrid({ plan, move, entryOf, onChange, onStep, onLog, onEdit, 
   const added = move.load === 'BODYWEIGHT_PLUS_EXTERNAL';
   const loadLabel = t(added ? 'workout.addedLabel' : 'workout.loadLabel', { unit });
   const loadHead = added ? t('workout.head.added', { unit }) : unit;
-  const setWidth = move.unilateral ? styles.setCellSided : styles.setCell;
+  const setWidth = stacked ? styles.setCellGrown : move.unilateral ? styles.setCellSided : styles.setCell;
 
   // Built outside the JSX, as everywhere here (the raw-text guard reads what is inside it).
+  const loadName = weighed ? <Text style={[styles.head, stacked ? styles.half : styles.loadCell, { color: color.muted }]}>{loadHead}</Text> : null;
+  const repsName = <Text style={[styles.head, stacked ? styles.half : styles.repsCell, { color: color.muted }]}>{t('workout.repsLabel')}</Text>;
+  const names = stacked ? null : (
+    <>
+      {loadName}
+      {repsName}
+    </>
+  );
   const head = (
     // Each cell says its own column, so the line of names is the eye's only.
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.row}>
       <Text style={[styles.head, setWidth, { color: color.muted }]}>{t('workout.head.setName')}</Text>
       <Text style={[styles.head, styles.previousCell, { color: color.muted }]}>{t('workout.previous')}</Text>
-      {weighed ? <Text style={[styles.head, styles.loadCell, { color: color.muted }]}>{loadHead}</Text> : null}
-      <Text style={[styles.head, styles.repsCell, { color: color.muted }]}>{t('workout.repsLabel')}</Text>
+      {names}
       <View style={styles.tickCell} />
     </View>
   );
+
+  /** One set: its five cells on one line, or, stacked, the two numbers on a line of their own under their names. */
+  const line = (lead: ReactNode, numbers: ReactNode, tick: ReactNode) =>
+    stacked ? (
+      <View style={styles.grid}>
+        <View style={styles.row}>
+          {lead}
+          {tick}
+        </View>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.row}>
+          {loadName}
+          {repsName}
+        </View>
+        <View style={styles.row}>{numbers}</View>
+      </View>
+    ) : (
+      <View style={styles.row}>
+        {lead}
+        {numbers}
+        {tick}
+      </View>
+    );
 
   const previous = (row: SetRow) => (row.last === null ? '-' : previousText(row.last, move, units));
 
@@ -108,6 +139,35 @@ export function SetGrid({ plan, move, entryOf, onChange, onStep, onLog, onEdit, 
     const ground = { backgroundColor: color.done };
     const ink = { color: color.onDone };
     const long = weighed && boxText({ load: '', loadKg: done.loadKg, reps: '', rir: null, note: null }, 'load', units);
+    const lead = (
+      <>
+        <View style={[styles.cell, setWidth, ground]}>
+          <Text style={[styles.small, ink]}>{number}</Text>
+        </View>
+        <View style={[styles.cell, styles.previousCell, ground]}>
+          <Text style={[styles.small, ink]}>{previous(row)}</Text>
+        </View>
+      </>
+    );
+    const load =
+      long === false ? null : (
+        <View style={[styles.cell, stacked ? styles.half : styles.loadCell, ground]}>
+          <Text style={[styles.number, long.length > tokens.size.setNumberFitChars && styles.numberLong, ink]}>{long}</Text>
+        </View>
+      );
+    const numbers = (
+      <>
+        {load}
+        <View style={[styles.cell, stacked ? styles.half : styles.repsCell, ground]}>
+          <Text style={[styles.number, ink]}>{done.reps}</Text>
+        </View>
+      </>
+    );
+    const mark = (
+      <View style={[styles.cell, styles.tickCell, { backgroundColor: color.doneMark }]}>
+        <Icon name="checkmark" tone="onDoneMark" />
+      </View>
+    );
     return (
       <Pressable
         key={key}
@@ -117,33 +177,7 @@ export function SetGrid({ plan, move, entryOf, onChange, onStep, onLog, onEdit, 
         accessibilityHint={t('workout.editHint')}
         onPress={() => onEdit(done, number)}
         style={({ pressed }) => pressed && styles.dim}>
-        <View style={styles.row}>
-        <View style={[styles.cell, setWidth, ground]}>
-          <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.small, ink]}>
-            {number}
-          </Text>
-        </View>
-        <View style={[styles.cell, styles.previousCell, ground]}>
-          <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.small, ink]}>
-            {previous(row)}
-          </Text>
-        </View>
-        {long === false ? null : (
-          <View style={[styles.cell, styles.loadCell, ground]}>
-            <Text numberOfLines={1} maxFontSizeMultiplier={1} style={[styles.number, long.length > tokens.size.setNumberFitChars && styles.numberLong, ink]}>
-              {long}
-            </Text>
-          </View>
-        )}
-        <View style={[styles.cell, styles.repsCell, ground]}>
-          <Text numberOfLines={1} maxFontSizeMultiplier={1} style={[styles.number, ink]}>
-            {done.reps}
-          </Text>
-        </View>
-        <View style={[styles.cell, styles.tickCell, { backgroundColor: color.doneMark }]}>
-          <Icon name="checkmark" tone="onDoneMark" />
-        </View>
-        </View>
+        {line(lead, numbers, mark)}
         {restNote}
       </Pressable>
     );
@@ -185,11 +219,10 @@ export function SetGrid({ plan, move, entryOf, onChange, onStep, onLog, onEdit, 
         }}
         showSoftInputOnFocus={false}
         selectTextOnFocus
-        maxFontSizeMultiplier={1}
         style={[
           styles.cell,
           styles.number,
-          which === 'load' ? styles.loadCell : styles.repsCell,
+          stacked ? styles.half : which === 'load' ? styles.loadCell : styles.repsCell,
           long && styles.numberLong,
           styles.field,
           now ? { backgroundColor: color.text, color: color.background } : [styles.empty, { backgroundColor: color.raise, borderColor: color.edge, color: color.text }],
@@ -222,26 +255,29 @@ export function SetGrid({ plan, move, entryOf, onChange, onStep, onLog, onEdit, 
     ) : (
       <View accessible accessibilityLabel={t('workout.setToDo', { number })} style={[styles.cell, styles.tickCell, styles.empty, { borderColor: color.edge }]} />
     );
+    const lead = (
+      <>
+        <View style={[styles.cell, setWidth, quiet]}>
+          <Text style={[styles.small, { color: color.text }]}>{number}</Text>
+        </View>
+        <View
+          accessible
+          accessibilityLabel={row.last === null ? t('workout.previousNone') : t('workout.previousLabel', { set: setText(row.last, move, units) })}
+          style={[styles.cell, styles.previousCell, quiet]}>
+          <Text style={[styles.small, { color: color.muted }]}>{previous(row)}</Text>
+        </View>
+      </>
+    );
+    const load = weighed ? field(index, 'load', now, number) : null;
+    const numbers = (
+      <>
+        {load}
+        {field(index, 'reps', now, number)}
+      </>
+    );
     return (
       <View key={key} testID={now ? 'set-now' : 'set-to-do'} onLayout={(event) => onRowLayout?.(index, event)}>
-        <View style={styles.row}>
-          <View style={[styles.cell, setWidth, quiet]}>
-            <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.small, { color: color.text }]}>
-              {number}
-            </Text>
-          </View>
-          <View
-            accessible
-            accessibilityLabel={row.last === null ? t('workout.previousNone') : t('workout.previousLabel', { set: setText(row.last, move, units) })}
-            style={[styles.cell, styles.previousCell, quiet]}>
-            <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.small, { color: color.muted }]}>
-              {previous(row)}
-            </Text>
-          </View>
-          {weighed ? field(index, 'load', now, number) : null}
-          {field(index, 'reps', now, number)}
-          {tick}
-        </View>
+        {line(lead, numbers, tick)}
         {now ? children : null}
       </View>
     );
@@ -289,6 +325,8 @@ const styles = StyleSheet.create({
   cell: { minHeight: tokens.size.setRow, borderRadius: tokens.radius.cell, alignItems: 'center', justifyContent: 'center' },
   setCell: { width: tokens.size.setNumberCell },
   setCellSided: { width: tokens.size.setNumberCellSided },
+  setCellGrown: { minWidth: tokens.size.setTick },
+  half: { flex: 1, minWidth: 0 },
   // The three share what the fixed cells leave; the previous set is the longest text, set smaller.
   previousCell: { flex: 6, minWidth: 0 },
   loadCell: { flex: 5, minWidth: 0 },
