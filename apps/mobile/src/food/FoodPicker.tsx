@@ -41,12 +41,16 @@ type Found =
 type Props = {
   /** The list holds as many items as the server takes: nothing more is offered, from a barcode either. */
   full: boolean;
+  /** What is said then, already translated; the meal's own words by default. */
+  fullNote?: string;
   /** A food picked: added to the meal on its natural portion, open as the portion step. */
   onFood: (food: Schemas['Food']) => void;
   /** A food logged as it stands, in one tap (the plus on a result); absent: results have no plus. */
   onLogNow?: (food: Schemas['Food']) => void;
   /** A quick add asked for (calories and macros typed, no food). Absent: no such button. */
   onQuickAdd?: () => void;
+  /** A recipe to be made (K-1587). Absent: no such word (a recipe holds no recipe). */
+  onCreateRecipe?: () => void;
   /** What to show while the search box is empty: favorites, the usual, recent, a past meal (FoodHome). */
   idle?: ReactNode;
   /** Shown directly under the search box, whatever it holds: the meal's tray. */
@@ -68,10 +72,10 @@ type Props = {
  * FoodList row: name, brand and portion, the macros as three marks, its calories as one number (ADR-090 #5), a heart and a plus that
  * logs it as it stands. A barcode that is found goes straight to the portion step; one that is not offers "Add it" (the product from its
  * label, the barcode filled in) and "Search instead" — never a dead end. Barcode and Quick add are two blocks under
- * the box until something is typed, Create food a word under the list. Shared by the meal and the recipe entry (the same item flow, K-423). The picker keeps the answers it had (K-1410, ADR-210 #6): words
+ * the box until something is typed, Create food and New recipe words under the list. Shared by the meal and the recipe entry (the same item flow, K-423). The picker keeps the answers it had (K-1410, ADR-210 #6): words
  * searched again come back at once, and more letters narrow the list on the screen at once to the foods that still hold every word.
  */
-export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSearch, favorites, onFavorite, added, autoFocus }: Props) {
+export function FoodPicker({ full, fullNote, onFood, onLogNow, onQuickAdd, onCreateRecipe, idle, belowSearch, favorites, onFavorite, added, autoFocus }: Props) {
   const { api } = useAppServices();
   const { color } = useTheme();
   const [query, setQuery] = useState('');
@@ -208,7 +212,7 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
 
   const results = full ? [] : (shown() ?? []);
   const note = full
-    ? t('meal.full', { max: foodParams.itemsMax })
+    ? (fullNote ?? t('meal.full', { max: foodParams.itemsMax }))
     : found.state === 'tooShort'
       ? t('meal.search.tooShort', { min: foodParams.searchMinChars })
       : found.state === 'searching'
@@ -261,10 +265,12 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
     ) : null;
   // Quick add beside a retry, when the search or the scan did not work: the tiles above are not there then.
   const quickLink = onQuickAdd === undefined ? null : <Button label={t('meal.quickAdd.open')} variant="text" size="sm" onPress={onQuickAdd} />;
+  const recipeLink = onCreateRecipe === undefined ? null : <Button label={t('recipes.new')} variant="text" size="sm" onPress={onCreateRecipe} />;
   const links =
     full || found.state !== 'idle' ? null : (
       <View style={styles.links} testID="food-links">
         <Button label={t('meal.own.short')} accessibilityLabel={t('meal.own.open')} variant="text" size="sm" onPress={() => setCreating({})} />
+        {recipeLink}
       </View>
     );
   // The ways in beside typing, under the box until something is typed: the results need the room over the keyboard (ADR-286, K-1587).

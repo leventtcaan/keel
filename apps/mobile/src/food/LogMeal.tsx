@@ -24,7 +24,7 @@ import { formatNumber } from '@/copy/format';
 import { budgetLine } from './budget';
 import { amountPhrase } from './amountText';
 import { addDays, dayLabel, eatenAtFor } from './dayLabel';
-import { type DraftItem, type KnownFoods, PORTION, QUICK, addFood, addQuick, requestsOf, withChange } from './draft';
+import { type DraftItem, type KnownFoods, type KnownRecipes, PORTION, QUICK, addFood, addQuick, recipeItemId, requestsOf, withChange } from './draft';
 import { FoodHome } from './FoodHome';
 import { FoodPicker } from './FoodPicker';
 import { foodRow, suggestionRow } from './foodRows';
@@ -34,11 +34,15 @@ import { MealTray } from './MealTray';
 import { defaultSlot } from './meals';
 import { foodParams } from './params';
 import { PortionSheet } from './PortionSheet';
+import { RecipeForm } from './RecipeForm';
+import { ONE_PORTION, isUnavailable, portionOfRecipe } from './recipe';
 import { addedFood } from './savedMeal';
 import { ALL_SLOTS, likelySlot, usedSlots, withinDay } from './slots';
 import { kcalText, mid } from './single';
 import { type Added, logsToRepeat, slotKcal, slotLogs, trayOf, type SlotLog, type TrayItem } from './tray';
 import { useDayMeals } from './useDayMeals';
+import { useEstimate } from './useEstimate';
+import { useRecipes } from './useRecipes';
 import { useFoodExtras, useUsualFoods } from './useFoodExtras';
 import { useRecentFoods } from './useMealStart';
 
@@ -58,7 +62,7 @@ type Props = {
  * Logging food (K-407, K-1063; Evre 7 A, ADR-090 Ek 6; ADR-286, K-1587): which meal (the right one chosen from the clock and the user's
  * own pattern) with what is left of the day beside it, a large search, Barcode and Quick add under it, a small tray of what the meal already holds on the day with the
  * way to the whole day, and — until something is typed — one list of what the user eats: a past meal as one row, Favorites, the foods
- * usually had at this meal, Recent. Every row has a plus that logs the portion shown in one tap and a heart; a row opens the portion step,
+ * usually had at this meal, Recent, and the user's recipes; New recipe makes one in place (RecipeForm), then opens its portion step. Every row has a plus that logs the portion shown in one tap and a heart; a row opens the portion step,
  * a sheet with the numbers, the portions, the quantity and the one button. Logging does not close the screen: the tray grows, a light
  * "Added · Undo" stands above the foot, and Done leaves. Saved on the phone first and sent when it can be (K-304). A correction is another
  * screen (MealItems).
@@ -106,21 +110,12 @@ export function LogMeal({ day, slotParam }: Props) {
   // The portion step: one item at a time. Its food is known (the portions), its estimate follows it (the range of Details).
   const [items, setItems] = useState<DraftItem[]>([]);
   const [known, setKnown] = useState<KnownFoods>(() => new Map());
-  const [estimate, setEstimate] = useState<{ key: string; value: Schemas['FoodEstimate'] | null } | null>(null);
-  const requests = requestsOf(items, known);
-  const key = requests === null ? null : JSON.stringify(requests);
-  useEffect(() => {
-    if (key === null) return;
-    let live = true;
-    void load(() => api.POST('/v1/food-estimates', { body: { items: JSON.parse(key) as Schemas['ItemRequest'][] } })).then((answer) => {
-      if (live) setEstimate({ key, value: answer.state === 'ready' ? answer.value : null });
-    });
-    return () => {
-      live = false;
-    };
-  }, [api, key]);
-  const shownEstimate = estimate !== null && estimate.key === key ? estimate.value : null;
-  const waiting = key !== null && (estimate === null || estimate.key !== key);
+  const { recipes, add: addMade, askToDelete } = useRecipes();
+  const knownRecipes: KnownRecipes | undefined = recipes === null ? undefined : new Map(recipes.map((recipe) => [recipeItemId(recipe), recipe]));
+  // A recipe being made stands in place of the log (RecipeForm); the meal, the tray and the picked slot wait behind it.
+  const [making, setMaking] = useState(false);
+  const requests = requestsOf(items, known, knownRecipes);
+  const { estimate: shownEstimate, waiting } = useEstimate(requests);
 
   const open = (food: Schemas['Food'], amount?: Pick<Schemas['Amount'], 'quantity' | 'unit'>) => {
     setItems(addFood([], food, amount));
@@ -207,6 +202,18 @@ export function LogMeal({ day, slotParam }: Props) {
   };
   const logEaten = (eaten: Schemas['Suggestion']) =>
     keep(`food:${eaten.foodId}`, [{ body: { items: [{ foodId: eaten.foodId, amount: eaten.amount }] }, shown: [{ name: eaten.name, amount: amountPhrase(eaten.amount), kcal: suggestionRow(eaten).kcal }] }], [eaten.foodId], 'RECENT');
+  const logRecipe = (recipe: Schemas['Recipe']) =>
+    keep(
+      `food:${recipeItemId(recipe)}`,
+      [
+        {
+          body: { items: [{ foodId: recipeItemId(recipe), amount: { ...ONE_PORTION, certainty: 'ESTIMATED' } }] },
+          shown: [{ name: recipe.name, amount: amountPhrase(ONE_PORTION), kcal: recipe.perPortion === undefined ? null : mid(recipe.perPortion.kcal) }],
+        },
+      ],
+      [recipeItemId(recipe)],
+      'RECIPE',
+    );
   /** A whole past meal of this slot again: one record per log of it, kept together, taken back together. */
   const logAgain = (log: SlotLog) =>
     keep(
@@ -266,6 +273,7 @@ export function LogMeal({ day, slotParam }: Props) {
   const question = item !== undefined && asked !== undefined && has(asked.copyKey) ? t(asked.copyKey) : null;
   const canFavorite = item !== undefined && item.quick === undefined && item.unit !== PORTION;
   const total = kcalBySlot[slot];
+  const openRecipe = item === undefined ? undefined : knownRecipes?.get(item.foodId);
 
   const past = targetDay !== today;
   const line = left === null ? null : budgetLine(left).kcal;
@@ -287,6 +295,7 @@ export function LogMeal({ day, slotParam }: Props) {
         item={item}
         index={0}
         known={known}
+        {...(knownRecipes === undefined ? {} : { recipes: knownRecipes })}
         {...(shownEstimate?.items[0] === undefined ? {} : { estimate: shownEstimate.items[0] })}
         waiting={waiting}
         slot={slot}
@@ -295,6 +304,12 @@ export function LogMeal({ day, slotParam }: Props) {
         {...(canFavorite
           ? { favorite: { on: extras.favoriteIds.has(item.foodId), onToggle: () => void extras.setFavorite(item.foodId, !extras.favoriteIds.has(item.foodId)) } }
           : {})}
+        {...(openRecipe === undefined
+          ? {}
+          : {
+              onRemove: () => askToDelete(openRecipe, () => setItems([])),
+              removeWords: { label: t('recipes.delete'), spoken: t('recipes.deleteSpoken', { name: openRecipe.name }) },
+            })}
         busy={false}
         blocked={requests === null}
         onChange={(part) => setItems((before) => before.map((one, i) => (i === 0 ? withChange(one, part) : one)))}
@@ -302,6 +317,19 @@ export function LogMeal({ day, slotParam }: Props) {
         onClose={() => setItems([])}
       />
     );
+  if (making) {
+    return (
+      <RecipeForm
+        slot={slot}
+        onCancel={() => setMaking(false)}
+        onSaved={(recipe) => {
+          addMade(recipe);
+          setMaking(false);
+          setItems(portionOfRecipe(recipe));
+        }}
+      />
+    );
+  }
   return (
     <>
       <KeyboardFrame>
@@ -321,6 +349,7 @@ export function LogMeal({ day, slotParam }: Props) {
             onFood={(food) => open(food)}
             onLogNow={(food) => void logFood(food)}
             onQuickAdd={() => setItems(addQuick([], { kcal: '', protein: '', carbs: '', fat: '' }))}
+            onCreateRecipe={() => setMaking(true)}
             favorites={extras.favoriteIds}
             onFavorite={(foodId, on) => void extras.setFavorite(foodId, on)}
             added={marks}
@@ -337,6 +366,7 @@ export function LogMeal({ day, slotParam }: Props) {
                 slot={slot}
                 favorites={extras.favorites}
                 favoriteIds={extras.favoriteIds}
+                recipes={recipes ?? []}
                 usual={usual}
                 recent={recent}
                 again={again}
@@ -346,6 +376,8 @@ export function LogMeal({ day, slotParam }: Props) {
                 onLogSuggestion={(eaten) => void logEaten(eaten)}
                 onOpenFood={(food) => open(food)}
                 onLogFood={(food) => void logFood(food)}
+                onOpenRecipe={(recipe) => (isUnavailable(recipe) ? askToDelete(recipe) : setItems(portionOfRecipe(recipe)))}
+                onLogRecipe={(recipe) => void logRecipe(recipe)}
                 onLogAgain={(log) => void logAgain(log)}
                 onFavorite={(foodId, on) => void extras.setFavorite(foodId, on)}
               />
