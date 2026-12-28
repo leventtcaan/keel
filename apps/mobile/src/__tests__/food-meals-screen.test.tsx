@@ -304,8 +304,9 @@ test("offline: the meals the phone holds, and no offers (yesterday's list is not
 
 test('a meal is logged from here: the way to the meal screen', async () => {
   await show();
-  await act(async () => fireEvent.press(screen.getByRole('button', { name: t('food.log') })));
-  expect(mockPush).toHaveBeenCalledWith({ pathname: '/meal', params: { day: '2026-09-29' } });
+  // K1 (ADR-286): the plus of the meal, not one button at the foot.
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: t('food.meals.addTo', { slot: t('food.slot.DINNER') }) })));
+  expect(mockPush).toHaveBeenCalledWith({ pathname: '/meal', params: { day: '2026-09-29', slot: 'DINNER' } });
 });
 
 test("a logged item is one tap from its correction, in place; one not sent yet is not (the server doesn't have it)", async () => {

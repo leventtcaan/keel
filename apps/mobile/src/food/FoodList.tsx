@@ -38,7 +38,7 @@ export type FoodRowData = {
 
 /**
  * A list of foods to pick from (Evre 7 A, ADR-090 Ek 6): one card, rows split by a hairline. Each row is the food (name, brand and portion,
- * its macros as three coloured marks), its calories as one number, a heart and a plus. The row opens the portion step; the plus logs the
+ * its calories and its macros), a heart and a plus. The row opens the portion step; the plus logs the
  * portion shown right away (a long press on it opens the step too); the heart keeps the food in Favorites. One row, one look, for
  * search results, favorites, the foods usually had at the meal and the recent ones. {@code dimmed}: an opacity, for a list that is about
  * to be replaced (the old words' results while the new words are searched, K-1208).
@@ -88,9 +88,16 @@ function FoodRow({ row, first }: { row: FoodRowData; first: boolean }) {
         accessibilityLabel={row.added === true ? t('meal.row.added') : (row.logLabel ?? t('meal.logNow'))}
         onPress={row.onLog}
         onLongPress={row.onOpen}
-        style={styles.side}>
-        <Icon name={row.added === true ? 'checkmark.circle.fill' : 'plus.circle.fill'} tone="accent" />
+        style={({ pressed }) => [styles.plus, { backgroundColor: row.added === true ? color.done : color.raise }, pressed && styles.dim]}>
+        <Icon name={row.added === true ? 'checkmark' : 'plus'} size="small" tone={row.added === true ? 'onDone' : 'accent'} />
       </Pressable>
+    );
+  const sub = row.sub === undefined ? null : <Text style={[styles.sub, { color: color.muted }]}>{row.sub}</Text>;
+  const kcal =
+    row.kcal === undefined ? null : (
+      <Text style={[styles.kcal, { color: color.text }]} testID={id('kcal')}>
+        {t('food.single.kcal', { value: formatNumber(row.kcal) })}
+      </Text>
     );
   return (
     <View key={stacked ? 'stacked' : 'row'} style={styles.row}>
@@ -103,18 +110,12 @@ function FoodRow({ row, first }: { row: FoodRowData; first: boolean }) {
             </Text>
             {badge}
           </View>
-          {row.sub === undefined ? null : (
-            <Text style={[styles.sub, { color: color.muted }]}>
-              {row.sub}
-            </Text>
-          )}
-          {row.macros === undefined ? null : <MacroChips {...row.macros} />}
+          {sub}
+          <View style={styles.numbers}>
+            {kcal}
+            {row.macros === undefined ? null : <MacroChips {...row.macros} />}
+          </View>
         </View>
-        {row.kcal === undefined ? null : (
-          <Text style={[styles.kcal, { color: color.text }]} testID={id('kcal')}>
-            {t('food.single.kcal', { value: formatNumber(row.kcal) })}
-          </Text>
-        )}
       </Pressable>
       {heart}
       {plus}
@@ -136,6 +137,10 @@ const styles = StyleSheet.create({
   sub: { fontSize: tokens.type.bodySmall },
   kcal: { fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.semibold, fontVariant: ['tabular-nums'] },
   badge: { overflow: 'hidden', borderRadius: tokens.radius.chip, paddingHorizontal: tokens.space.sm, paddingVertical: 2, fontSize: tokens.type.min, fontWeight: tokens.weight.semibold },
+  // Its calories, then its macros: one line of numbers under the food's words.
+  numbers: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: tokens.space.md },
+  plus: { width: tokens.size.touch, height: tokens.size.touch, marginRight: tokens.space.sm, borderRadius: tokens.radius.chip, alignItems: 'center', justifyContent: 'center' },
+  dim: { opacity: tokens.opacity.dim },
   // A side button is a full touch target wide, the row's height tall.
   side: { minWidth: tokens.size.touch, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
 });

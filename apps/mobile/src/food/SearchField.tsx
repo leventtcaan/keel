@@ -18,17 +18,15 @@ type Props = {
   /** What the last search found, one short line under the field (searching, nothing found); absent: nothing. */
   hint?: string;
   maxLength?: number;
-  /** Reads a barcode: the barcode icon at the end of the box while it is empty. Absent: none. */
-  onScan?: () => void;
   autoFocus?: boolean;
 };
 
 /**
- * The food search (Evre 7 A): a large rounded field, filled rather than outlined, as iOS draws its own search: a magnifying glass, the
- * words, and at the end one icon button that is the barcode while the box is empty and a clear (x) once it holds words. The glass is
+ * The food search (Evre 7 A): a large field, filled rather than outlined, as iOS draws its own search: a magnifying glass, the
+ * words, and at the end a clear (x) once it holds any (the barcode has a block of its own under it, K-1587). The glass is
  * drawn, not read: the label names the field. It searches as the user types (ADR-085), so there is no Search button.
  */
-export function SearchField({ label, placeholder, value, onChangeText, onSearch, hint, maxLength, onScan, autoFocus = false }: Props) {
+export function SearchField({ label, placeholder, value, onChangeText, onSearch, hint, maxLength, autoFocus = false }: Props) {
   const { color } = useTheme();
   // The words are the field's own while it holds any (K-1052): a value sent back on every key raced the keys and dropped
   // letters typed fast (14 typed, 1 kept). Only an empty value is sent, so the screen can still empty the box (a food
@@ -39,11 +37,7 @@ export function SearchField({ label, placeholder, value, onChangeText, onSearch,
       <Pressable testID="search-clear" accessibilityRole="button" accessibilityLabel={t('meal.search.clear')} onPress={() => onChangeText('')} style={styles.end}>
         <Icon name="xmark.circle.fill" size="small" tone="muted" />
       </Pressable>
-    ) : onScan === undefined ? null : (
-      <Pressable testID="scan-button" accessibilityRole="button" accessibilityLabel={t('meal.barcode.scan')} onPress={onScan} style={styles.end}>
-        <Icon name="barcode.viewfinder" tone="accent" testID="scan-icon" />
-      </Pressable>
-    );
+    ) : null;
   return (
     <View style={styles.field}>
       <View style={[styles.box, { backgroundColor: color.surface }]}>

@@ -8,7 +8,9 @@ guncelleme: 2026-12-29
 ## ▶ 1.0.4 İNCELEMEDE + YÖN DEĞİŞİKLİĞİ (28 Ara — Levent: "piyasa ne istiyorsa onu yapmamız lazım")
 **1.0.4 (derleme 40) WAITING_FOR_REVIEW, 28 Ara 22:20; onaylanınca kendiliğinden yayınlanır** (Levent'in "Gönder" onayı). Yalnız mağaza metni: ad
 "Next Call: Gym Log & Macros", TR "Next Call: Antrenman Programı" (ADR-080 Ek 3, K-1579, #1275, #1276). Yayından 21 gün sonra arama sırası tabanla karşılaştırılır.
-**1.0.3 mağazada** (26 Ara). #1255 (duvar web sayfası) bekletiliyor: Duvar kalkıyor (ADR-286 #4), bu PR ve AdMob taslağı #1253 kapanacak.
+**1.0.3 mağazada** (26 Ara). #1255 (duvar web sayfası) bekletiliyor: Duvar kalkıyor (ADR-286 #4), bu PR kapanacak.
+**Reklam geri (Levent, 29 Ara; ADR-286 Ek 1):** AdMob hesabı açıldı, Google doğruluyor; #1253 şartlar tamamlanana kadar kapalı ve taslak. 1.0.4 yayınlanınca
+AdMob'da uygulama doğrulanır (kayıt `donus/ADMOB.md`). **18+ onayı** herkese (K-1588).
 **Yön:** rakip ürün, tutan video, mağaza ve kendi envanterimiz incelendi; çıktı depo dışında (`side-session-notes/local_db405007…/donus/`: URUN, BIZIM, VIDEO,
 REKLAM, MAGAZA, OLCUM). **Levent dört kararı onayladı (28 Ara): ADR-286**, kartlar K-1580…K-1592. **Görsel yön seçildi (29 Ara):
 Demir, telefonun temasını izler (ADR-288, K-1580 bitti).** Yemek ölçümü eşiği geçti (arama 48/50, barkod 25/30; K-1581); canlıya yeni ürünler

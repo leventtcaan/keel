@@ -2,7 +2,6 @@ package app.keel.measurement;
 
 import app.keel.engine.WaistTrend;
 import app.keel.engine.WeighIn;
-import app.keel.profile.ProfileFacts;
 import app.keel.profile.Profiles;
 import app.keel.shared.AccountId;
 import java.math.BigDecimal;
@@ -40,7 +39,7 @@ public class Measurements {
 
     /** The user's time zone: the profile's, UTC until there is one. */
     ZoneId zoneOf(AccountId account) {
-        return profiles.of(account).map(ProfileFacts::timeZone).orElse(ZoneOffset.UTC);
+        return profiles.timeZone(account).orElse(ZoneOffset.UTC);
     }
 
     /**

@@ -57,7 +57,8 @@ export function itemOf(food: Schemas['Food'], amount?: Pick<Schemas['Amount'], '
     return {
       foodId: food.id,
       name: food.name,
-      units: portions.map((portion) => portion.unit),
+      // Grams are always there (ADR-286): a food whose own list has none can still be weighed.
+      units: [...new Set([...portions.map((portion) => portion.unit), GRAMS])],
       quantity: String(start.quantity),
       unit: start.unit,
       weighed: false,
@@ -132,7 +133,8 @@ export function withChange(item: DraftItem, part: Partial<DraftItem>): DraftItem
 
 /** A recipe's unit in a meal (ADR-034 #2): portions — never grams, the recipe's weight is not known. */
 export const PORTION = 'portion';
-export const recipeItemId = (recipe: Schemas['Recipe']) => `recipe:${recipe.id}`;
+export const RECIPE = 'recipe:';
+export const recipeItemId = (recipe: Schemas['Recipe']) => `${RECIPE}${recipe.id}`;
 const isRecipe = (item: DraftItem) => item.unit === PORTION;
 
 /** A recipe added: one item counted in portions, no amount yet (K-423). */

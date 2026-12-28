@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import type { SFSymbol } from 'expo-symbols';
 
 import { Text } from '@/components/Text';
 import type { components } from '@/api/schema';
@@ -40,12 +41,16 @@ type Found =
 type Props = {
   /** The list holds as many items as the server takes: nothing more is offered, from a barcode either. */
   full: boolean;
+  /** What is said then, already translated; the meal's own words by default. */
+  fullNote?: string;
   /** A food picked: added to the meal on its natural portion, open as the portion step. */
   onFood: (food: Schemas['Food']) => void;
   /** A food logged as it stands, in one tap (the plus on a result); absent: results have no plus. */
   onLogNow?: (food: Schemas['Food']) => void;
   /** A quick add asked for (calories and macros typed, no food). Absent: no such button. */
   onQuickAdd?: () => void;
+  /** A recipe to be made (K-1587). Absent: no such word (a recipe holds no recipe). */
+  onCreateRecipe?: () => void;
   /** What to show while the search box is empty: favorites, the usual, recent, a past meal (FoodHome). */
   idle?: ReactNode;
   /** Shown directly under the search box, whatever it holds: the meal's tray. */
@@ -66,11 +71,11 @@ type Props = {
  * asked: a late one (slow network) never replaces a newer list, and none comes back once something was picked. A result is a
  * FoodList row: name, brand and portion, the macros as three marks, its calories as one number (ADR-090 #5), a heart and a plus that
  * logs it as it stands. A barcode that is found goes straight to the portion step; one that is not offers "Add it" (the product from its
- * label, the barcode filled in) and "Search instead" — never a dead end. Quick add and Create food are two icon buttons under the
- * search. Shared by the meal and the recipe entry (the same item flow, K-423). The picker keeps the answers it had (K-1410, ADR-210 #6): words
+ * label, the barcode filled in) and "Search instead" — never a dead end. Barcode and Quick add are two blocks under
+ * the box until something is typed, Create food and New recipe words under the list. Shared by the meal and the recipe entry (the same item flow, K-423). The picker keeps the answers it had (K-1410, ADR-210 #6): words
  * searched again come back at once, and more letters narrow the list on the screen at once to the foods that still hold every word.
  */
-export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSearch, favorites, onFavorite, added, autoFocus }: Props) {
+export function FoodPicker({ full, fullNote, onFood, onLogNow, onQuickAdd, onCreateRecipe, idle, belowSearch, favorites, onFavorite, added, autoFocus }: Props) {
   const { api } = useAppServices();
   const { color } = useTheme();
   const [query, setQuery] = useState('');
@@ -207,7 +212,7 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
 
   const results = full ? [] : (shown() ?? []);
   const note = full
-    ? t('meal.full', { max: foodParams.itemsMax })
+    ? (fullNote ?? t('meal.full', { max: foodParams.itemsMax }))
     : found.state === 'tooShort'
       ? t('meal.search.tooShort', { min: foodParams.searchMinChars })
       : found.state === 'searching'
@@ -258,13 +263,23 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
         </View>
       </Card>
     ) : null;
-  // The rare ways in, as two petrol text buttons under the list (ADR-094 Ek 4 #4): they take no room above what is eaten every day.
+  // Quick add beside a retry, when the search or the scan did not work: the tiles above are not there then.
   const quickLink = onQuickAdd === undefined ? null : <Button label={t('meal.quickAdd.open')} variant="text" size="sm" onPress={onQuickAdd} />;
+  const recipeLink = onCreateRecipe === undefined ? null : <Button label={t('recipes.new')} variant="text" size="sm" onPress={onCreateRecipe} />;
   const links =
     full || found.state !== 'idle' ? null : (
       <View style={styles.links} testID="food-links">
-        {quickLink}
         <Button label={t('meal.own.short')} accessibilityLabel={t('meal.own.open')} variant="text" size="sm" onPress={() => setCreating({})} />
+        {recipeLink}
+      </View>
+    );
+  // The ways in beside typing, under the box until something is typed: the results need the room over the keyboard (ADR-286, K-1587).
+  const quickTile = onQuickAdd === undefined ? null : <Tile icon="number" label={t('meal.quickAdd.open')} onPress={onQuickAdd} />;
+  const tiles =
+    full || found.state !== 'idle' ? null : (
+      <View style={styles.tiles} testID="food-tiles">
+        <Tile icon="barcode.viewfinder" label={t('meal.barcode.scanShort')} spoken={t('meal.barcode.scan')} iconID="scan-icon" onPress={() => setScanning(true)} />
+        {quickTile}
       </View>
     );
   const empty = noMatch ? (
@@ -314,7 +329,6 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
   }
   return (
     <View style={styles.search}>
-      {/* A full list takes no more, from a barcode either. The barcode is an icon at the end of the box; VoiceOver says "Scan a barcode". */}
       <SearchField
         label={t('meal.search.label')}
         placeholder={t('meal.search.placeholder')}
@@ -324,8 +338,8 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
         hint={missed === null ? (note ?? undefined) : undefined}
         maxLength={foodParams.searchMaxChars}
         {...(autoFocus === true ? { autoFocus: true } : {})}
-        {...(full ? {} : { onScan: () => setScanning(true) })}
       />
+      {tiles}
       {belowSearch}
       {missed}
       {resultList}
@@ -338,7 +352,22 @@ export function FoodPicker({ full, onFood, onLogNow, onQuickAdd, idle, belowSear
   );
 }
 
+/** One way in: its icon over its word, in a block of its own (ADR-288). */
+function Tile({ icon, label, spoken = label, iconID, onPress }: { icon: SFSymbol; label: string; spoken?: string; iconID?: string; onPress: () => void }) {
+  const { color } = useTheme();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={spoken} onPress={onPress} style={({ pressed }) => [styles.tile, { backgroundColor: color.surface }, pressed && styles.dim]}>
+      <Icon name={icon} testID={iconID} />
+      <Text style={[styles.tileWord, { color: color.text }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  tiles: { flexDirection: 'row', gap: tokens.space.sm },
+  tile: { flex: 1, minHeight: tokens.size.setRow, alignItems: 'center', justifyContent: 'center', gap: tokens.space.xs, paddingVertical: tokens.space.sm, borderRadius: tokens.radius.card },
+  tileWord: { fontSize: tokens.type.label, fontWeight: tokens.weight.semibold, textAlign: 'center' },
+  dim: { opacity: tokens.opacity.dim },
   search: { gap: tokens.space.md },
   group: { gap: tokens.space.xs },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },

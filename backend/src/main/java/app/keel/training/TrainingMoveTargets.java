@@ -53,7 +53,7 @@ public class TrainingMoveTargets {
             return Optional.empty();
         }
         Optional<ProfileFacts> facts = profiles.of(account);
-        ZoneId zone = facts.map(ProfileFacts::timeZone).orElse(ZoneOffset.UTC);
+        ZoneId zone = profiles.timeZone(account).orElse(ZoneOffset.UTC);
         LocalDate today = LocalDate.now(clock.withZone(zone));
         Parameters forAccount = parameters.forSex(facts.map(profile -> Sex.valueOf(profile.sex().name())).orElse(Sex.MALE));
         Optional<LocalDate> lastSession = returns.breakFrom(account,

@@ -1,6 +1,5 @@
 package app.keel.training;
 
-import app.keel.profile.ProfileFacts;
 import app.keel.profile.Profiles;
 import app.keel.shared.AccountId;
 import java.math.BigDecimal;
@@ -67,7 +66,7 @@ public class TrainingCalls {
      */
     @Transactional
     public void endHold(AccountId account) {
-        LocalDate today = LocalDate.now(clock.withZone(profiles.of(account).map(ProfileFacts::timeZone).orElse(ZoneOffset.UTC)));
+        LocalDate today = LocalDate.now(clock.withZone(profiles.timeZone(account).orElse(ZoneOffset.UTC)));
         jdbc.sql("""
                 update training.program_change set ends_on = greatest(:dayBefore, starts_on - 1)
                 where account_id = :account and kind = 'HOLD_LOAD' and ends_on is null""")
