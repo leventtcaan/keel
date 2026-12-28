@@ -22,6 +22,8 @@ export default function OnboardingLayout() {
   return (
     <OnboardingProvider resumed={resumed}>
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.background } }}>
+        {/* Named first: the router puts the screens named here before the others, and the walk opens on the first of them. */}
+        <Stack.Screen name="index" />
         {/* Off the walk (ADR-069 #3, ADR-072 #8; flow.ts RETIRED_STEPS): the code stays, nothing opens them, a link neither. */}
         <Stack.Protected guard={false}>
           <Stack.Screen name="photos" />
