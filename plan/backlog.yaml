@@ -9915,14 +9915,14 @@ tasks:
     module: backend
     type: feature
     size: M
-    status: doing
+    status: done
     depends_on: []
     why: "Hesap plandan sonra isteniyor; motor sunucuda"
     acceptance:
       - "Uç, cevaplardan ilk antrenmanı ve günlük hedefleri verir, hiçbir şey saklamaz ve loglamaz (test)"
       - "Kimliksiz uçta hız sınırı ve girdi sınırları var"
     tests: ["./gradlew test (CI)"]
-    refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]
+    refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md", "plan/kararlar/ADR-287-hesaptan-once-plan.md"]
   - id: K-1583
     title: "Program ekipmana göre kurulur"
     milestone: M12

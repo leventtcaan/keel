@@ -2660,6 +2660,41 @@ paths:
         default:
           $ref: "#/components/responses/Error"
 
+  /v1/auth/plan-preview:
+    post:
+      tags: [decision]
+      operationId: previewPlan
+      summary: The plan worked out before there is an account; nothing is kept (K-1582, ADR-287)
+      description: |
+        The onboarding shows the plan before it asks to sign in, so this route is open (no session). It answers what the same
+        answers give once the account exists: the first workout POST /v1/program/generate would lay on the next training day, and
+        the numbers GET /v1/targets/starting would give after the profile and that weigh-in (one computation, U1). A program needs
+        `trainingDays`; the calorie and protein start needs `health`. Each is left out of the answer when it was not asked
+        for, and asking for neither is VALIDATION_FAILED.
+        Nothing is stored and nothing that was sent is logged. `health` is health data: it must name the version of the health
+        data consent text the person agreed to, and without a version that stands now the whole request is CONSENT_REQUIRED and
+        nothing is worked out. That consent is not recorded here (there is no account to record it for): the app grants it
+        with PUT /v1/consents/HEALTH_DATA after sign-in. Adults only, as the profile. Limited per address, one count together with
+        POST /v1/auth/steps. Under /v1/auth/ because, like sign-in, it is called before there is a session.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlanPreviewRequest"
+      responses:
+        "200":
+          description: The plan these answers start with
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlanPreview"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        default:
+          $ref: "#/components/responses/Error"
+
   /v1/telemetry/errors:
     post:
       tags: [telemetry]
@@ -7256,6 +7291,89 @@ components:
           type: integer
           minimum: 1
           description: The daily step target the plan starts with (steps_target_start in data/parameters/nutrition.yaml).
+
+    PlanPreviewRequest:
+      type: object
+      description: The onboarding's answers a plan is worked out from, before the account (K-1582). At least one of trainingDays and health.
+      required: [timeZone]
+      properties:
+        timeZone:
+          type: string
+          description: IANA zone, e.g. Europe/Istanbul; today is the person's local day.
+        trainingDays:
+          type: array
+          description: As ProgramRequest. Absent when the person wants no program.
+          minItems: 1
+          maxItems: 7
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Weekday"
+        health:
+          $ref: "#/components/schemas/PlanPreviewHealth"
+    PlanPreviewHealth:
+      type: object
+      description: |
+        The answers the starting numbers need, under the health data consent; the same bounds as Profile and NewWeighIn. The goal is not
+        asked for: the plan starts at the maintenance estimate whatever the goal, so it would change nothing here.
+      required: [consentTextVersion, sex, birthYear, heightCm, weightKg]
+      properties:
+        consentTextVersion:
+          type: string
+          description: The version of the health data consent text the person said yes to (as ConsentGrant.textVersion).
+        sex:
+          $ref: "#/components/schemas/Sex"
+        birthYear:
+          type: integer
+          minimum: 1900
+          description: Adults only, as Profile.birthYear.
+        heightCm:
+          type: integer
+          minimum: 100
+          maximum: 250
+        weightKg:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 500
+          description: At most 2 decimals, as NewWeighIn.kg.
+        activityLevel:
+          $ref: "#/components/schemas/ActivityLevel"
+    PlanPreview:
+      type: object
+      properties:
+        firstWorkout:
+          $ref: "#/components/schemas/PreviewWorkout"
+        startingTarget:
+          $ref: "#/components/schemas/StartingTarget"
+    PreviewWorkout:
+      type: object
+      description: The program's session on the first training day from today on.
+      required: [nameKey, date, exercises]
+      properties:
+        nameKey:
+          type: string
+          description: Copy key of the day's name, as ProgramDay.nameKey.
+        date:
+          type: string
+          format: date
+        exercises:
+          type: array
+          items:
+            $ref: "#/components/schemas/PreviewExercise"
+    PreviewExercise:
+      type: object
+      description: A planned move without what only an account has (a load, a history).
+      required: [exerciseId, sets, reps, targetRir]
+      properties:
+        exerciseId:
+          type: string
+        sets:
+          type: integer
+          minimum: 1
+        reps:
+          $ref: "#/components/schemas/RepRange"
+        targetRir:
+          type: integer
+          minimum: 0
 
     # ── coach ────────────────────────────────────────────────────────────────────────────────────────────────
     CoachQuestion:
