@@ -12,6 +12,7 @@ import app.keel.shared.ApiException;
 import app.keel.shared.ErrorCode;
 import app.keel.shared.RateLimitGroup;
 import app.keel.shared.RateLimited;
+import app.keel.training.ProgramEquipment;
 import app.keel.training.ProgramPreviews;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.math.BigDecimal;
@@ -34,7 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
 class PlanPreviewController {
 
     /** Contract PlanPreviewRequest. */
-    record PreviewRequest(String timeZone, List<DayOfWeek> trainingDays, Health health) {
+    record PreviewRequest(String timeZone, List<DayOfWeek> trainingDays, ProgramEquipment equipment, Health health) {
     }
 
     /** Contract PlanPreviewHealth. */
@@ -85,7 +86,7 @@ class PlanPreviewController {
         LocalDate today = LocalDate.now(clock.withZone(zone));
         // Without the health answers the parameters are the ones an account without a profile gets (ProgramController.parametersFor).
         Sex sex = health == null ? Sex.MALE : health.sex();
-        return new PlanPreview(days == null ? null : programs.firstWorkout(EnumSet.copyOf(days), sex, today),
+        return new PlanPreview(days == null ? null : programs.firstWorkout(EnumSet.copyOf(days), request.equipment(), sex, today),
                 health == null ? null : StartingTarget.ofFirstWeighIn(sex, health.weightKg(), new Profile(today.getYear() - health.birthYear(),
                         health.heightCm()), Optional.ofNullable(health.activityLevel()), today, days == null ? 0 : days.size(), parameters.forSex(sex)));
     }

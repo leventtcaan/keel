@@ -4458,6 +4458,8 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ProgramDay"
+        equipment:
+          $ref: "#/components/schemas/ProgramEquipment"
         cardio:
           $ref: "#/components/schemas/ProgramCardio"
         review:
@@ -5250,6 +5252,15 @@ components:
           uniqueItems: true
           items:
             $ref: "#/components/schemas/Weekday"
+        equipment:
+          $ref: "#/components/schemas/ProgramEquipment"
+    ProgramEquipment:
+      type: string
+      enum: [FULL_GYM, DUMBBELLS]
+      description: |
+        What the person trains with (K-1583); a full gym when absent. DUMBBELLS: dumbbells, the floor, a chair and a stair, no
+        bench or bar. The program, a day added to it, its swapOptions and its review's suggestions then hold no move that needs
+        anything else. There is no such move for the lats (a row takes a pulldown's place) or for the glutes first.
     NewWorkout:
       type: object
       required: [clientId, startedAt]
@@ -7308,6 +7319,8 @@ components:
           uniqueItems: true
           items:
             $ref: "#/components/schemas/Weekday"
+        equipment:
+          $ref: "#/components/schemas/ProgramEquipment"
         health:
           $ref: "#/components/schemas/PlanPreviewHealth"
     PlanPreviewHealth:

@@ -35,7 +35,7 @@ class TrainingReadsTests {
                                 move("calf_raise", 2, null, List.of()))),
                 new ProgramController.ProgramDay(PUSH, "program.day.push", null, DayOfWeek.MONDAY, List.of(move("bench_press", 3, null, List.of()))));
         return new ProgramController.Program(UUID.randomUUID(), ProgramStore.Source.GENERATED, days, null, null, null, null, null, null, TODAY,
-                TodayChanges.monday(TODAY), week, false, null);
+                TodayChanges.monday(TODAY), week, false, null, null);
     }
 
     @Test

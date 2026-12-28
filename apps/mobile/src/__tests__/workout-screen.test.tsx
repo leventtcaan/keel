@@ -6687,6 +6687,21 @@ describe('the set table and its number pad on the workout (K-1585)', () => {
     expect(screen.queryByTestId('keypad')).toBeNull();
   });
 
+  test('a set that asks for reps left is saved by its tick alone, unanswered; the question stands under the row and never moves the tick', async () => {
+    await show();
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
+    await toSet(t('workout.log', { number: 2 }));
+    const tick = screen.getByLabelText(t('workout.log', { number: 2 }));
+    expect(tick).toBeEnabled();
+    const row = within(screen.getByTestId('set-now'));
+    expect(row.getByTestId('rir-row')).toBeOnTheScreen();
+    const drawn = JSON.stringify(screen.toJSON());
+    expect(drawn.indexOf('"testID":"set-tick"')).toBeLessThan(drawn.indexOf('"testID":"rir-row"'));
+    await fireEvent.press(tick);
+    await waitFor(() => expect(sets()).toHaveLength(2));
+    expect(sets()[1].body).not.toHaveProperty('rir');
+  });
+
   test('a set to come filled ahead keeps what was typed until its turn, and nothing is saved for it before', async () => {
     await show();
     await screen.findByLabelText(t('workout.log', { number: 1 }));
