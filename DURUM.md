@@ -12,7 +12,8 @@ guncelleme: 2026-12-28
 **Yön:** rakip ürün, tutan video, mağaza ve kendi envanterimiz incelendi; çıktı depo dışında (`side-session-notes/local_db405007…/donus/`: URUN, BIZIM, VIDEO,
 REKLAM, MAGAZA, OLCUM). **Levent dört kararı onayladı (28 Ara): ADR-286**, kartlar K-1580…K-1592. **Görsel yön seçildi (29 Ara):
 Demir, telefonun temasını izler (ADR-288, K-1580 bitti).** Paralel: yemek ölçümü (K-1581), sunucu (K-1582, K-1583, K-1584). Aktif mobil iş set tablosu
-(K-1585, dört küçük PR: #1283 renk, yazı ve köşe; #1284 set tablosu ve sayı klavyesi; sonra dinlenme çubuğu; hepsi K1 onayı bekler).
+(K-1585, beş küçük PR, sırayla: #1283 renk, yazı ve köşe; #1284 set tablosu ve sayı klavyesi; #1285 dinlenme çubuğu;
+#1286 bütün hareketler tek sayfada; #1289 programsız antrenman. Hepsi K1 onayı bekler; simülatör gezisi yapılmadı).
 **K1 (gevşetmeyen):** #1275 (yeni ad ve sürüm numarası; ad Levent onaylı).
 
 ## ▶ ORTAMLAR VE SUNUCU (25 Ara — ADR-285; Levent: "dev, qa, prod var mı?")
