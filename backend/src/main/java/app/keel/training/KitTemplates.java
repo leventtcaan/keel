@@ -9,7 +9,7 @@ import java.util.Optional;
 import java.util.function.Predicate;
 
 /**
- * A template's day for somebody without a full gym (K-1583, ADR-288, G1 K-36): a move the kit has stays; one it lacks gives its place
+ * A template's day for somebody without a full gym (K-1583, ADR-289, G1 K-36): a move the kit has stays; one it lacks gives its place
  * and its sets to the kit's first move for the same muscle that is not on the day (for a lat pull, a row: swap_groups, G1 K-77). A
  * compound move is replaced only by a compound one (G6 K-35). With no such move left, the sets go to the day's move for that muscle. A
  * muscle's sets on the day stay within sets_per_session_per_muscle_max (G1 K-10), and a second move is not added for less than

@@ -1,4 +1,4 @@
-# What a person can train with, when it is not a full gym (K-1583, ADR-288). A program for a kit is the program for the same
+# What a person can train with, when it is not a full gym (K-1583, ADR-289). A program for a kit is the program for the same
 # number of days (data/programs) with every move the kit lacks replaced by one of the same muscle that it has:
 # the muscle has few functions, and any sensible move for them does (arastirma/ham/guray/G1-antrenman.md#K-36, [tecrübe]); a lat pull
 # and a row stand in for each other (data/muscles.yaml swap_groups, G1 K-77); a compound move is not replaced by an isolation one

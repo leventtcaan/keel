@@ -23,7 +23,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * A program for dumbbells at home (K-1583, ADR-288): no move that needs anything else, for every number of days and wherever a move
+ * A program for dumbbells at home (K-1583, ADR-289): no move that needs anything else, for every number of days and wherever a move
  * can come from later (an added day, a swap, the review), and the coaching limits a full gym's program keeps.
  */
 class ProgramKitTests {

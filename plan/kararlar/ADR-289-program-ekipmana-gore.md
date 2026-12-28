@@ -1,4 +1,4 @@
-# ADR-288 · Program ekipmana göre: aynı şablon, evde yapılabilen hareketler
+# ADR-289 · Program ekipmana göre: aynı şablon, evde yapılabilen hareketler
 - **Durum:** KABUL (teknik; agent, ADR-019 ve ADR-286 kapsamında). **Hareket listesi taslak:** `data/program-kits.yaml` koçluk içeriğidir, uygulama bu seçeneği
   göstermeden önce Levent'in onayını bekler (#3).
 - **Tarih:** 2026-12-29 · **Kart:** K-1583 · **Karar veren:** agent

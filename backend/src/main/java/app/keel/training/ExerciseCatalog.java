@@ -251,7 +251,7 @@ public final class ExerciseCatalog {
 
     /**
      * The moves the program review may top a program up with, the first of a muscle taken: the founding ones by id
-     * ({@link #offered()}); for a kit its own, the 1.0.2 additions with them, in the kit's order (ADR-288 #3).
+     * ({@link #offered()}); for a kit its own, the 1.0.2 additions with them, in the kit's order (ADR-289 #3).
      */
     List<Exercise> topUps(ProgramEquipment equipment) {
         return equipment == null || equipment == ProgramEquipment.FULL_GYM ? offered()
