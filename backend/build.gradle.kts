@@ -111,10 +111,29 @@ tasks.withType<Test>().configureEach {
 // `test` (and therefore `build` and CI) excludes them; `pendingTest` runs only them.
 tasks.test {
     useJUnitPlatform {
-        excludeTags("pending")
+        excludeTags("pending", "food-quality")
     }
     // The database tests run only in CI (no Docker on the development Mac): a failure says expected and actual there,
     // not just the line. Test data only — fixtures, never a user's.
+    testLogging {
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+}
+
+// K-1581 (ADR-286 #5): the 50 searches and 30 barcodes, asked of a database with the public food releases in it (FoodQuality). A
+// measurement, not part of build: .github/workflows/food-quality.yml makes that database and runs it; KEEL_DB_* name it.
+tasks.register<Test>("foodQuality") {
+    description = "Measures the food search and the barcode against the fixed lists; writes build/food-quality.md."
+    group = "verification"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform {
+        includeTags("food-quality")
+    }
+    // JUnit's class scan takes any name with the tag; Gradle's own up-to-date check would skip a second measurement.
+    outputs.upToDateWhen { false }
+    maxHeapSize = "3g"
     testLogging {
         events("failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL

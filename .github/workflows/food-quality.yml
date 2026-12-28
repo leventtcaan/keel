@@ -1,0 +1,151 @@
+# The food search and the barcode, measured (K-1581, ADR-286 #5). One command: gh workflow run food-quality.yml [--ref <branch>]
+# It fills an empty PostgreSQL with the public releases production imports (USDA FoodData Central, Open Food Facts), through the
+# server's own importers, and asks the 50 searches and 30 barcodes of backend/src/test/resources/nutrition/quality. No server of
+# ours is asked and no user's data is anywhere near. The first run of a week takes a couple of hours (13 GB of Open Food Facts are read once);
+# after it the filled database comes from the cache and only the measurement runs.
+name: Food quality
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["food-quality/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: food-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  KEEL_DB_URL: jdbc:postgresql://127.0.0.1:5432/keel
+  KEEL_DB_USER: keel
+  KEEL_DB_PASSWORD: runner-only
+  # Not a secret: signs nothing outside this run.
+  KEEL_REVENUECAT_WEBHOOK_SECRET: food-quality-run
+
+jobs:
+  measure:
+    name: Search and barcode
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Which data
+        id: key
+        run: |
+          echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/off" "$RUNNER_TEMP/fdc" "$RUNNER_TEMP/import" "$RUNNER_TEMP/dump"
+
+      - name: Open Food Facts, every product, only the fields the filter reads
+        id: world
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/off/world.jsonl.gz
+          key: off-world-${{ hashFiles('tools/off_compact.py') }}-${{ steps.key.outputs.week }}
+          restore-keys: off-world-${{ hashFiles('tools/off_compact.py') }}-
+      - name: Read Open Food Facts' dump once
+        if: steps.world.outputs.cache-matched-key == ''
+        run: |
+          set -o pipefail
+          curl -fsSL --retry 3 https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz | gunzip -c \
+            | parallel --pipe --keep-order --block 40M -j "$(nproc)" python3 -I tools/off_compact.py | gzip -6 > "$RUNNER_TEMP/off/world.jsonl.gz"
+          ls -la "$RUNNER_TEMP/off"
+      - if: steps.world.outputs.cache-matched-key == ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/off/world.jsonl.gz
+          key: ${{ steps.world.outputs.cache-primary-key }}
+
+      - name: The products the app imports, by the server's own filter
+        run: |
+          set -o pipefail
+          gunzip -c "$RUNNER_TEMP/off/world.jsonl.gz" | python3 -I deploy/off_filter.py "$RUNNER_TEMP/import" $(python3 -I deploy/off_filter.py --known)
+          wc -l "$RUNNER_TEMP"/import/*
+      - name: What Open Food Facts itself says of the 30 barcodes
+        run: |
+          python3 - > "$RUNNER_TEMP/codes" <<'PY'
+          import json
+          for c in json.load(open("backend/src/test/resources/nutrition/quality/barcode-30.json"))["cases"]:
+              print('"code":"' + c["barcode"].lstrip("0")), print('"code":"0' + c["barcode"].lstrip("0"))
+          PY
+          mkdir -p backend/build
+          gunzip -c "$RUNNER_TEMP/off/world.jsonl.gz" | grep -F -f "$RUNNER_TEMP/codes" > backend/build/off-barcodes.jsonl || true
+          cat backend/build/off-barcodes.jsonl
+
+      - name: The filled database
+        id: database
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/dump/usda.dump
+          key: food-db-usda-${{ hashFiles('deploy/fetch-fdc.sh', 'backend/src/main/java/app/keel/nutrition/Fdc*.java', 'backend/src/main/java/app/keel/nutrition/Csv.java') }}
+      - name: USDA's releases
+        if: steps.database.outputs.cache-hit != 'true'
+        run: |
+          cd "$RUNNER_TEMP/fdc"
+          # The releases production imports, named once in deploy/fetch-fdc.sh.
+          for release in $(sed -n 's/^releases=.*:-"\(.*\)"}$/\1/p' "$GITHUB_WORKSPACE/deploy/fetch-fdc.sh"); do
+            folder=FoodData_Central_$release
+            curl -fsSL --retry 3 -o release.zip "https://fdc.nal.usda.gov/fdc-datasets/$folder.zip"
+            if [[ $release == branded_* ]]; then
+              unzip -q release.zip "$folder/food.csv" "$folder/branded_food.csv" "$folder/food_nutrient.csv"
+            else
+              unzip -q release.zip
+            fi
+            rm release.zip
+          done
+          ls; df -h /
+      - name: PostgreSQL as production sets it
+        run: |
+          image=$(sed -n 's/^postgres-image = "\(.*\)"$/\1/p' backend/gradle/libs.versions.toml)
+          docker run -d --name food-db -p 127.0.0.1:5432:5432 --shm-size 256m -e POSTGRES_DB=keel -e POSTGRES_USER=keel -e POSTGRES_PASSWORD="$KEEL_DB_PASSWORD" "postgres:$image" \
+            postgres -c shared_buffers=1536MB -c effective_cache_size=5GB -c random_page_cost=1.1 -c work_mem=16MB -c maintenance_work_mem=1GB -c synchronous_commit=off -c max_wal_size=8GB
+          for _ in $(seq 60); do docker exec food-db pg_isready -h 127.0.0.1 -U keel -d keel && break; sleep 1; done
+      - name: Put the cached database back
+        if: steps.database.outputs.cache-hit == 'true'
+        run: |
+          docker cp "$RUNNER_TEMP/dump/usda.dump" food-db:/tmp/usda.dump
+          docker exec food-db pg_restore -U keel -d keel -j 4 --no-owner /tmp/usda.dump
+          docker exec food-db rm /tmp/usda.dump
+      - name: Import USDA with the server's importers
+        if: steps.database.outputs.cache-hit != 'true'
+        working-directory: backend
+        env:
+          KEEL_FDC_IMPORT_DIR: ${{ runner.temp }}/fdc
+        run: |
+          # The measurement run on USDA alone: its numbers are not read, what it leaves in the database is.
+          ./gradlew foodQuality --console=plain
+          docker exec food-db pg_dump -U keel -d keel -Fc -Z zstd:3 -f /tmp/usda.dump
+          docker cp food-db:/tmp/usda.dump "$RUNNER_TEMP/dump/usda.dump"
+          docker exec food-db rm /tmp/usda.dump
+          rm -rf "$RUNNER_TEMP/fdc"/*
+          ls -la "$RUNNER_TEMP/dump"; df -h /
+      - if: steps.database.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/dump/usda.dump
+          key: ${{ steps.database.outputs.cache-primary-key }}
+
+      - name: Import Open Food Facts and measure
+        working-directory: backend
+        env:
+          # Set, so the dishes and the names of data/food are loaded from this commit; the folder has no release left to import.
+          KEEL_FDC_IMPORT_DIR: ${{ runner.temp }}/fdc
+          KEEL_OFF_IMPORT_DIR: ${{ runner.temp }}/import
+        run: ./gradlew foodQuality --console=plain
+      - name: The report
+        if: always()
+        run: cat backend/build/food-quality.md >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: food-quality
+          path: |
+            backend/build/food-quality.md
+            backend/build/off-barcodes.jsonl
+          retention-days: 30
