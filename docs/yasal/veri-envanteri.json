@@ -377,11 +377,12 @@
    "table": "training.program",
    "module": "training",
    "class": "training",
-   "purpose": "Your current program and whether it was generated or your own.",
+   "purpose": "Your current program, whether it was generated or your own, and what it was made for (a full gym or dumbbells).",
    "columns": [
     "id",
     "account_id",
     "source",
+    "equipment",
     "created_at"
    ],
    "basis": "contract (Art. 6(1)(b))",

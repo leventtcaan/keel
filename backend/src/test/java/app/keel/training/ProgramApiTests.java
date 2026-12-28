@@ -83,6 +83,27 @@ class ProgramApiTests {
         assertThat((List<?>) map(send(account, "GET", "/v1/program", null)).get("days")).hasSizeBetween(3, 4);
     }
 
+    /** K-1583: the equipment is kept with the program, so an added day and the swaps keep to it; without it nothing is said. */
+    @Test
+    void aProgramForDumbbellsStaysOneAndAnEarlierAppSeesNoChange() throws Exception {
+        AccountId account = TestSessions.newAccount();
+        Map<String, Object> earlier = map(send(account, "POST", "/v1/program/generate", Map.of("trainingDays", FOUR_DAYS)));
+        assertThat(earlier).doesNotContainKey("equipment");
+        assertThat(earlier.toString()).contains("bench_press");
+
+        Map<String, Object> made = map(send(account, "POST", "/v1/program/generate", Map.of("trainingDays", FOUR_DAYS, "equipment", "DUMBBELLS")));
+        assertThat(made).containsEntry("equipment", "DUMBBELLS");
+        assertThat(made.toString()).contains("push_up").doesNotContain("bench_press", "pulldown", "barbell", "cable", "machine");
+
+        Map<String, Object> added = map(send(account, "POST", "/v1/program/days", Map.of("weekday", "SUNDAY")));
+        assertThat((java.util.List<?>) added.get("days")).hasSize(5);
+        assertThat(added).containsEntry("equipment", "DUMBBELLS");
+        assertThat(added.toString()).doesNotContain("bench_press", "pulldown", "barbell", "cable", "machine");
+
+        assertThat(map(send(account, "POST", "/v1/program/generate", Map.of("trainingDays", FOUR_DAYS)))).doesNotContainKey("equipment");
+        assertThat(send(account, "POST", "/v1/program/generate", Map.of("trainingDays", FOUR_DAYS, "equipment", "KETTLEBELLS"))).hasStatus(400);
+    }
+
     private int generate(String bearer, List<String> days) {
         return mvc.post().uri("/v1/program/generate").header("Authorization", bearer).contentType(MediaType.APPLICATION_JSON)
                 .content(JSON.writeValueAsString(Map.of("trainingDays", days))).exchange().getResponse().getStatus();

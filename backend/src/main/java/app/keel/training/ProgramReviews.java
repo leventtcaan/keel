@@ -18,7 +18,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.HexFormat;
@@ -195,7 +194,7 @@ class ProgramReviews {
         if (days.equals(current.days())) {
             return current;
         }
-        requireStartedDaysStay(account, current, new ProgramStore.Program(current.id(), current.source(), days), today, zone);
+        requireStartedDaysStay(account, current, current.withDays(days), today, zone);
         ProgramStore.Program stored = programs.rewrite(account, days);
         changes.add(account, List.of(Step.edit(current, stored)), clock.instant());
         relay(account, current, stored, TodayChanges.monday(today));
@@ -221,7 +220,7 @@ class ProgramReviews {
         ProgramStore.Program current = programs.locked(account).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
         boolean startedToday = !workouts.between(account, today.atStartOfDay(zone).toInstant(), today.plusDays(1).atStartOfDay(zone).toInstant()).isEmpty();
         List<ProgramStore.Day> days = add.to(current, !startedToday).orElseThrow(() -> new ApiException(ErrorCode.CONFLICT));
-        requireStartedDaysStay(account, current, new ProgramStore.Program(current.id(), current.source(), days), today, zone);
+        requireStartedDaysStay(account, current, current.withDays(days), today, zone);
         ProgramStore.Program stored = programs.rewrite(account, days);
         changes.add(account, List.of(Step.edit(current, stored)), clock.instant());
         relay(account, current, stored, TodayChanges.monday(today));
@@ -412,7 +411,7 @@ class ProgramReviews {
                 return row != null && row.repMin() == move.repMin() && row.repMax() == move.repMax() ? move.inRowOf(row) : move;
             }).toList());
         }).toList();
-        return new ProgramStore.Program(program.id(), program.source(), days);
+        return program.withDays(days);
     }
 
     static String id(ProgramReview.Suggestion suggestion) {
@@ -453,8 +452,8 @@ class ProgramReviews {
             positions.add(List.copyOf(at));
         }
         Map<String, String> isolation = new HashMap<>();
-        catalog.offered().stream().filter(exercise -> exercise.kind() == ExerciseCatalog.Kind.ISOLATION)
-                .sorted(Comparator.comparing(ExerciseCatalog.Exercise::id))
+        // Never one the program's equipment is not enough for (K-1583).
+        catalog.topUps(program.equipment()).stream().filter(exercise -> exercise.kind() == ExerciseCatalog.Kind.ISOLATION)
                 .forEach(exercise -> isolation.putIfAbsent(exercise.muscles().getFirst(), exercise.id()));
         isolation.putAll(own);
         return new Engine(new ProgramReview.Program(days), List.copyOf(positions), new ProgramReview.Catalog(isolation, catalog.armMuscles()));
@@ -506,7 +505,7 @@ class ProgramReviews {
                 days.add(new ProgramStore.Day(day.id(), day.nameKey(), day.name(), day.weekday(), List.copyOf(moves)));
             }
         }
-        ProgramStore.Program after = new ProgramStore.Program(program.id(), program.source(), List.copyOf(days));
+        ProgramStore.Program after = program.withDays(List.copyOf(days));
         if (!trainingDays(engine(after, catalog).program()).equals(trainingDays(expected))) {
             throw new IllegalStateException("The stored program does not match the engine's diff for " + id(suggestion));
         }

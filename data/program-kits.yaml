@@ -1,0 +1,27 @@
+# What a person can train with, when it is not a full gym (K-1583, ADR-289). A program for a kit is the program for the same
+# number of days (data/programs) with every move the kit lacks replaced by one of the same muscle that it has:
+# the muscle has few functions, and any sensible move for them does (arastirma/ham/guray/G1-antrenman.md#K-36, [tecrübe]); a lat pull
+# and a row stand in for each other (data/muscles.yaml swap_groups, G1 K-77); a compound move is not replaced by an isolation one
+# (arastirma/ham/guray/G6-eski-arsiv.md#K-35). The sets stay the template's: the limits are data/parameters/training.yaml's.
+#
+# Each list: the catalog's moves the kit is enough for, under their main muscle, in the order the program takes them. A move not
+# listed is not in the kit, so one added to the catalog is offered here only once somebody has looked at what it needs.
+# DRAFT until the product owner approves it, like the program templates: coaching content, not a technical choice.
+program_kits:
+  # Dumbbells, the floor, a chair with a back and a stair (the calf raise). No bench, bar, pull-up bar, box or anything to hold the feet:
+  # a dumbbell press lying down, a pull-up, a step-up, a sit-up are not here.
+  # The catalog has no move of this kit for the lats (a row stands in) and the glutes (trained second by the squat and the hinge).
+  dumbbells:
+    chest: [push_up]
+    front_delts: [dumbbell_shoulder_press, arnold_press, front_raise]
+    side_delts: [lateral_raise]
+    rear_delts: [rear_delt_fly]
+    upper_back: [dumbbell_row, dumbbell_shrug]
+    biceps: [dumbbell_curl, concentration_curl]
+    triceps: [dumbbell_overhead_triceps_extension, triceps_kickback, diamond_push_up]
+    forearms: [hammer_curl]
+    quads: [goblet_squat, reverse_lunge, split_squat, dumbbell_lunge, walking_lunge]
+    hamstrings: [dumbbell_romanian_deadlift, single_leg_romanian_deadlift]
+    calves: [single_leg_calf_raise]
+    abs: [crunch, reverse_crunch, lying_leg_raise, v_up]
+    obliques: [side_bend, russian_twist, bicycle_crunch]
