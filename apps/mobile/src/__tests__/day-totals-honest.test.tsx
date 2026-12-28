@@ -36,7 +36,7 @@ async function show(budget: never, extra: { past?: boolean } = {}) {
 test('a past day: calories and protein read as under target, never as left', async () => {
   await show(ready([80, 100], [1000, 1200]), { past: true });
   expect(screen.getByText(t('food.totals.past.under', { value: '1,100', unit }))).toBeOnTheScreen();
-  expect(screen.getByRole('header')).toHaveTextContent(t('food.totals.past.proteinUnder', { value: '90', unit: g }));
+  expect(screen.getByText('70 / 160 g')).toBeOnTheScreen(); // K1 (ADR-286): was "90 g protein under target" as the lead
   expect(screen.queryByText(t('food.totals.left', { value: '1,100', unit }))).toBeNull();
   expect(screen.queryByText(t('food.totals.proteinLeft', { value: '90', unit: g }))).toBeNull();
 });
@@ -56,7 +56,7 @@ test('a past day over the target: the value over target, no "today" caption', as
 test('today keeps today\'s words', async () => {
   await show(ready([80, 100], [1000, 1200]));
   expect(screen.getByText(t('food.totals.left', { value: '1,100', unit }))).toBeOnTheScreen();
-  expect(screen.getByRole('header')).toHaveTextContent(t('food.totals.proteinLeft', { value: '90', unit: g }));
+  expect(screen.getByRole('header')).toHaveTextContent(t('food.totals.left', { value: '1,100', unit })); // K1 (ADR-286): protein was the lead
 });
 
 test('a day that could not be read: no numbers, one honest line, never "0 kcal eaten"', async () => {
