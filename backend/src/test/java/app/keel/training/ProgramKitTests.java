@@ -16,15 +16,19 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * A program for dumbbells at home (K-1583, ADR-289): no move that needs anything else, for every number of days and wherever a move
- * can come from later (an added day, a swap, the review), and the coaching limits a full gym's program keeps.
+ * A program for dumbbells at home, with a bench or without one (K-1583, ADR-289): no move that needs anything else, for every number
+ * of days and wherever a move can come from later (an added day, a swap, the review), and the coaching limits a full gym's program keeps.
  */
 class ProgramKitTests {
 
@@ -35,8 +39,33 @@ class ProgramKitTests {
             "dumbbell_overhead_triceps_extension", "triceps_kickback", "goblet_squat", "reverse_lunge", "split_squat", "dumbbell_lunge",
             "walking_lunge", "dumbbell_romanian_deadlift", "single_leg_romanian_deadlift", "single_leg_calf_raise", "crunch", "reverse_crunch",
             "lying_leg_raise", "v_up", "side_bend", "russian_twist", "bicycle_crunch");
+    /** What a flat bench adds to them, written out: none of these needs it tilted. */
+    private static final Set<String> ON_A_BENCH = Set.of("dumbbell_bench_press", "dumbbell_fly", "dumbbell_pullover", "decline_push_up",
+            "incline_push_up", "one_arm_dumbbell_row", "bench_dip", "bulgarian_split_squat");
+    private static final Map<ProgramEquipment, Set<String>> MOVES = Map.of(ProgramEquipment.DUMBBELLS, AT_HOME,
+            ProgramEquipment.DUMBBELLS_AND_BENCH, Stream.concat(AT_HOME.stream(), ON_A_BENCH.stream()).collect(Collectors.toSet()));
     private static ExerciseCatalog catalog;
     private static ProgramTemplates templates;
+
+    /** Every kit with every number of days. */
+    static Stream<Arguments> kitsAndDays() {
+        return kitsAndDays(7);
+    }
+
+    /** Seven days leave none to add. */
+    static Stream<Arguments> kitsAndDaysWithOneFree() {
+        return kitsAndDays(6);
+    }
+
+    private static Stream<Arguments> kitsAndDays(int most) {
+        return MOVES.keySet().stream().sorted().flatMap(kit -> IntStream.rangeClosed(1, most).mapToObj(days -> Arguments.of(kit, days)));
+    }
+
+    @Test
+    void everyKitIsTestedHere() {
+        assertThat(MOVES.keySet()).isEqualTo(EnumSet.complementOf(EnumSet.of(ProgramEquipment.FULL_GYM)));
+        assertThat(ON_A_BENCH).doesNotContainAnyElementsOf(AT_HOME);
+    }
 
     @BeforeAll
     static void load() throws IOException {
@@ -45,22 +74,22 @@ class ProgramKitTests {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {1, 2, 3, 4, 5, 6, 7})
-    void noMoveNeedsAnythingElse(int days) {
-        List<ProgramTemplates.Day> home = templates.with(ProgramEquipment.DUMBBELLS).forDays(days).orElseThrow();
+    @MethodSource("kitsAndDays")
+    void noMoveNeedsAnythingElse(ProgramEquipment kit, int days) {
+        List<ProgramTemplates.Day> home = templates.with(kit).forDays(days).orElseThrow();
 
         assertThat(home).hasSize(days).allSatisfy(day -> {
-            assertThat(day.exercises()).extracting(ProgramTemplates.Slot::exerciseId).isSubsetOf(AT_HOME).doesNotHaveDuplicates();
+            assertThat(day.exercises()).extracting(ProgramTemplates.Slot::exerciseId).isSubsetOf(MOVES.get(kit)).doesNotHaveDuplicates();
             assertThat(day.exercises()).as(day.key()).hasSizeGreaterThanOrEqualTo(2);
         });
     }
 
     /** The same days with the same names, and each muscle the gym's program trains, but the lats (a row stands in) and the glutes. */
     @ParameterizedTest
-    @ValueSource(ints = {1, 2, 3, 4, 5, 6, 7})
-    void onlyTheLatsAndTheGlutesHaveNoMoveOfTheirOwn(int days) {
+    @MethodSource("kitsAndDays")
+    void onlyTheLatsAndTheGlutesHaveNoMoveOfTheirOwn(ProgramEquipment kit, int days) {
         List<ProgramTemplates.Day> gym = templates.forDays(days).orElseThrow();
-        List<ProgramTemplates.Day> home = templates.with(ProgramEquipment.DUMBBELLS).forDays(days).orElseThrow();
+        List<ProgramTemplates.Day> home = templates.with(kit).forDays(days).orElseThrow();
 
         assertThat(home).extracting(ProgramTemplates.Day::key).isEqualTo(gym.stream().map(ProgramTemplates.Day::key).toList());
         Set<String> trained = new java.util.TreeSet<>(week(gym).keySet());
@@ -69,9 +98,9 @@ class ProgramKitTests {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {1, 2, 3, 4, 5, 6, 7})
-    void theCoachingLimitsHoldAsInAGym(int days) {
-        List<ProgramTemplates.Day> home = templates.with(ProgramEquipment.DUMBBELLS).forDays(days).orElseThrow();
+    @MethodSource("kitsAndDays")
+    void theCoachingLimitsHoldAsInAGym(ProgramEquipment kit, int days) {
+        List<ProgramTemplates.Day> home = templates.with(kit).forDays(days).orElseThrow();
         Map<String, Integer> daysTrained = new TreeMap<>();
         for (ProgramTemplates.Day day : home) {
             Map<String, Integer> session = week(List.of(day));
@@ -89,7 +118,7 @@ class ProgramKitTests {
             week.forEach((muscle, sets) -> assertThat(sets < split
                     || daysTrained.get(muscle) >= P.wholeNumber(ParameterKey.FREQUENCY_PER_MUSCLE_PER_WEEK)).as(muscle + " days").isTrue());
         }
-        assertThat(ProgramReviews.suggestions(stored(days), catalog, P)).as("its own review").isEmpty();
+        assertThat(ProgramReviews.suggestions(stored(kit, days), catalog, P)).as("its own review").isEmpty();
     }
 
     /** One day written out, so what the rule does can be read: Monday of four days. */
@@ -105,6 +134,23 @@ class ProgramKitTests {
                 new ProgramTemplates.Slot("dumbbell_overhead_triceps_extension", 3)); // pushdown
     }
 
+    /** The same Monday with a bench: a press on it, and the second row that keeps the back's sets on two moves. */
+    @Test
+    void theSameDayWithABench() {
+        assertThat(templates.with(ProgramEquipment.DUMBBELLS_AND_BENCH).forDays(4).orElseThrow().getFirst().exercises()).containsExactly(
+                new ProgramTemplates.Slot("dumbbell_bench_press", 3), // bench press
+                new ProgramTemplates.Slot("one_arm_dumbbell_row", 3), // lat pulldown
+                new ProgramTemplates.Slot("dumbbell_row", 2), // seated row
+                new ProgramTemplates.Slot("dumbbell_shoulder_press", 2), // kept
+                new ProgramTemplates.Slot("lateral_raise", 3), // kept
+                new ProgramTemplates.Slot("rear_delt_fly", 2), // reverse pec deck
+                new ProgramTemplates.Slot("dumbbell_curl", 3), // barbell curl
+                new ProgramTemplates.Slot("dumbbell_overhead_triceps_extension", 3)); // pushdown
+        // Thursday's cable fly is a fly on the bench, and its incline press the flat one: nobody said the bench tilts.
+        assertThat(templates.with(ProgramEquipment.DUMBBELLS_AND_BENCH).forDays(4).orElseThrow().get(2).exercises()).startsWith(
+                new ProgramTemplates.Slot("dumbbell_bench_press", 3), new ProgramTemplates.Slot("dumbbell_fly", 2));
+    }
+
     @Test
     void aFullGymAndNothingSaidAreTodaysProgram() {
         for (int days = 1; days <= 7; days++) {
@@ -115,15 +161,15 @@ class ProgramKitTests {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {1, 2, 3, 4, 5, 6})
-    void anAddedDayKeepsToTheEquipment(int days) {
-        ProgramTemplates home = templates.with(ProgramEquipment.DUMBBELLS);
+    @MethodSource("kitsAndDaysWithOneFree")
+    void anAddedDayKeepsToTheEquipment(ProgramEquipment kit, int days) {
+        ProgramTemplates home = templates.with(kit);
         for (boolean replan : new boolean[] {true, false}) {
-            List<ProgramStore.Day> after = ProgramDayAdds.added(stored(days), DayOfWeek.of(days + 1), home, catalog, P, 8, Optional.empty(), replan)
+            List<ProgramStore.Day> after = ProgramDayAdds.added(stored(kit, days), DayOfWeek.of(days + 1), home, catalog, P, 8, Optional.empty(), replan)
                     .orElseThrow();
-            assertThat(after).hasSize(days + 1).flatExtracting(ProgramStore.Day::exercises).extracting("exerciseId").isSubsetOf(AT_HOME);
+            assertThat(after).hasSize(days + 1).flatExtracting(ProgramStore.Day::exercises).extracting("exerciseId").isSubsetOf(MOVES.get(kit));
         }
-        assertThat(ProgramDayAdds.asGenerated(stored(days), home, catalog, P)).isTrue();
+        assertThat(ProgramDayAdds.asGenerated(stored(kit, days), home, catalog, P)).isTrue();
     }
 
     @Test
@@ -132,16 +178,16 @@ class ProgramKitTests {
                 .containsExactlyInAnyOrder("reverse_lunge", "split_squat", "dumbbell_lunge", "walking_lunge");
         assertThat(SwapOptions.of("goblet_squat", List.of("goblet_squat"), catalog, Optional.empty(), true, null))
                 .isEqualTo(SwapOptions.of("goblet_squat", List.of("goblet_squat"), catalog, Optional.empty(), true)).contains("squat");
-        for (String move : AT_HOME) {
-            assertThat(SwapOptions.of(move, List.of(), catalog, Optional.empty(), true, ProgramEquipment.DUMBBELLS)).as(move).isSubsetOf(AT_HOME);
-        }
+        MOVES.forEach((kit, moves) -> moves.forEach(move -> assertThat(SwapOptions.of(move, List.of(), catalog, Optional.empty(), true, kit))
+                .as(kit + " " + move).isSubsetOf(moves)));
     }
 
     /** The review adds a move the person can do, and suggests none where the kit has none: quads get no leg extension. */
     @Test
     void theReviewTopsUpWithinTheEquipment() {
-        assertThat(catalog.topUps(ProgramEquipment.DUMBBELLS)).extracting(ExerciseCatalog.Exercise::id).containsExactlyInAnyOrderElementsOf(AT_HOME);
-        ProgramStore.Program program = stored(4);
+        MOVES.forEach((kit, moves) -> assertThat(catalog.topUps(kit)).as("%s", kit).extracting(ExerciseCatalog.Exercise::id)
+                .containsExactlyInAnyOrderElementsOf(moves));
+        ProgramStore.Program program = stored(ProgramEquipment.DUMBBELLS, 4);
         Set<String> cut = Set.of("dumbbell_shoulder_press", "goblet_squat", "reverse_lunge");
         ProgramStore.Program fewer = program.withDays(program.days().stream().map(day -> new ProgramStore.Day(day.id(), day.nameKey(), day.name(),
                 day.weekday(), day.exercises().stream().map(move -> cut.contains(move.exerciseId()) ? move.withSets(1) : move).toList())).toList());
@@ -162,7 +208,7 @@ class ProgramKitTests {
     @Test
     void theEquipmentSurvivesTheChangeLog() {
         JsonMapper json = JsonMapper.builder().build();
-        ProgramStore.Program program = stored(3);
+        ProgramStore.Program program = stored(ProgramEquipment.DUMBBELLS, 3);
         String logged = json.writeValueAsString(program);
 
         assertThat(json.readValue(logged, ProgramStore.Program.class)).isEqualTo(program);
@@ -189,12 +235,12 @@ class ProgramKitTests {
         return sets;
     }
 
-    private static ProgramStore.Program stored(int days) {
+    private static ProgramStore.Program stored(ProgramEquipment kit, int days) {
         Set<DayOfWeek> weekdays = EnumSet.copyOf(List.of(DayOfWeek.values()).subList(0, days));
         return new ProgramStore.Program(UUID.randomUUID(), ProgramStore.Source.GENERATED,
-                ProgramGenerator.generate(weekdays, templates.with(ProgramEquipment.DUMBBELLS), catalog, P).stream()
+                ProgramGenerator.generate(weekdays, templates.with(kit), catalog, P).stream()
                         .map(day -> new ProgramStore.Day(UUID.randomUUID(), day.nameKey(), null, day.weekday(), day.exercises().stream()
                                 .map(move -> new ProgramStore.PlannedExercise(move.exerciseId(), move.sets(), move.reps().min(), move.reps().max(),
-                                        move.targetRir())).toList())).toList(), ProgramEquipment.DUMBBELLS);
+                                        move.targetRir())).toList())).toList(), kit);
     }
 }
