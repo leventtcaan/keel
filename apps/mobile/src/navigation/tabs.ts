@@ -1,7 +1,7 @@
 /**
- * The main tabs, in order (ADR-098 #1: This week, Train, Food, Progress; the app opens on This week). `name` is the route file in
- * app/(tabs)/, `titleKey` the en.json key, `icon` the SF Symbol for the unselected and selected tab. There is no "+": every
- * action has its own door on a tab (ADR-098 #2).
+ * The main tabs, in order (ADR-286: Today, Workout, Food, Progress; the app opens on Today). `name` is the route file in
+ * app/(tabs)/, `titleKey` the en.json key, `icon` the SF Symbol for the unselected and selected tab. The "+" beside them
+ * (ADD) is no tab: it opens the add sheet (ADR-286, in place of ADR-098 #2).
  */
 import type { SFSymbolIcon } from 'expo-router/unstable-native-tabs';
 
@@ -24,6 +24,12 @@ export const TABS: readonly TabRoute[] = [
     icon: { default: 'chart.line.uptrend.xyaxis', selected: 'chart.line.uptrend.xyaxis' },
   },
 ];
+
+/**
+ * The "+" beside the tabs (ADR-286, ADR-288): the system's own separate circle on iOS 26 (the search role), the last item of the bar before
+ * it. It is never selected; `name` is a route file only because the bar asks for one.
+ */
+export const ADD = { name: 'add', titleKey: 'tabs.add', icon: 'plus' } as const;
 
 /**
  * Screens taken off the surface (ADR-069 #3) and deleted (K-1277, ADR-098): no file, no route, so a link to one opens This week.

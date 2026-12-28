@@ -140,8 +140,8 @@
       "other": "On training days, your session shows here."
     },
     "tabs": {
-      "title": "Train, Food and Progress",
-      "body": "Train is your week. Food is today. Progress shows what moved."
+      "title": "Workout, Food and Progress",
+      "body": "Workout is your week. Food is today. Progress shows what moved."
     }
   },
   "signIn": {
@@ -225,17 +225,24 @@
     "decrease": "Decrease {label}"
   },
   "tabs": {
-    "today": "This week",
-    "train": "Train",
+    "today": "Today",
+    "train": "Workout",
     "food": "Food",
-    "progress": "Progress"
+    "progress": "Progress",
+    "add": "Add"
+  },
+  "plus": {
+    "food": "Log food",
+    "barcode": "Scan barcode",
+    "workout": "Start workout",
+    "weight": "Log weight"
   },
   "screens": {
     "today": {
-      "title": "This week"
+      "title": "Today"
     },
     "train": {
-      "title": "Train"
+      "title": "Workout"
     },
     "progress": {
       "title": "Progress"
@@ -1349,7 +1356,7 @@
     "unknownMove": "This move isn't known to this version of the app.",
     "finishFailed": "The workout couldn't be finished on the phone. Try again.",
     "dayGone": "This workout's day is no longer in your program. Finish it to start a new one.",
-    "loadFailed": "This workout couldn't be opened. Try again from the Train tab.",
+    "loadFailed": "This workout couldn't be opened. Try again from the Workout tab.",
     "progressOne": "{done} of 1 move",
     "warmup": {
       "title": "Warm-up",
