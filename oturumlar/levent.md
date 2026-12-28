@@ -419,3 +419,10 @@
 - takıldım: `staging.getlure.xyz`'nin DNS'i var sandım (yoktu; hazırlık kapısı yakaladı); `staging/passed` biçimini tek sürümde değiştirip kendi kuralımı çiğnedim (bir terfi elle)
 - sıradaki: Levent: sunucuyu yeniden başlatma onayı, sonra geri yükleme provası (K-1574)
 - AI: tasarım, kod, testler Opus; iki tur bağımsız inceleme Codex (14 bulgu) + otomatik güvenlik incelemesi (2 bulgu), hepsi kapandı; Levent soruyu sordu, K1 onayı bekliyor
+
+## 2026-12-28 · Yön değişti: piyasanın istediği uygulama; 1.0.4 incelemede
+- yaptım: rakip ürün, tutan video, mağaza ve kendi envanterimiz dört oturumda incelendi (çıktı depo dışında, `donus/`); 1.0.4 yeni ad ve metinle App Review'a gitti (#1275, #1276)
+- karar: Levent: "piyasa ne istiyorsa onu yapmamız lazım"; mağaza adı aranan sözcükleri taşır (ADR-080 Ek 3)
+- takıldım: açıklamada olmayan bir özellik (tarif) yazılmıştı, gönderimden önce çıktı; Mac'te disk 3 GB
+- sıradaki: Levent URUN.md'deki dört kararı verir, sonra görsel yön
+- AI: araştırmayı ayrı oturumlar yaptı; metni ve gönderimi ben denetledim

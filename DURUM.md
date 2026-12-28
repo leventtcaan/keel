@@ -1,9 +1,17 @@
 ---
-guncelleme: 2026-12-26
+guncelleme: 2026-12-28
 ---
 # DURUM
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
+
+## ▶ 1.0.4 İNCELEMEDE + YÖN DEĞİŞİKLİĞİ (28 Ara — Levent: "piyasa ne istiyorsa onu yapmamız lazım")
+**1.0.4 (derleme 40) WAITING_FOR_REVIEW, 28 Ara 22:20; onaylanınca kendiliğinden yayınlanır** (Levent'in "Gönder" onayı). Yalnız mağaza metni: ad
+"Next Call: Gym Log & Macros", TR "Next Call: Antrenman Programı" (ADR-080 Ek 3, K-1579, #1275, #1276). Yayından 21 gün sonra arama sırası tabanla karşılaştırılır.
+**1.0.3 mağazada** (26 Ara). #1255 (duvar web sayfası) bekletiliyor: Salon/Duvar'ın kalıp kalmayacağı Levent'in kararında.
+**Yön:** rakip ürün, tutan video, mağaza ve kendi envanterimiz incelendi; çıktı depo dışında (`side-session-notes/local_db405007…/donus/`: URUN, BIZIM, VIDEO,
+REKLAM, MAGAZA, OLCUM). **Levent'i bekler:** URUN.md'nin başındaki dört karar. Onaydan sonra önce görsel yön ve seçim, sonra kod.
+**K1 (gevşetmeyen):** #1275 (yeni ad ve sürüm numarası; ad Levent onaylı).
 
 ## ▶ ORTAMLAR VE SUNUCU (25 Ara — ADR-285; Levent: "dev, qa, prod var mı?")
 **Artık:** Mac → CI → hazırlık (`https://staging.keel-beta.duckdns.org`, aynı VPS, sentetik veri) → canlı. `main`'e giren backend/data/deploy değişikliği önce
