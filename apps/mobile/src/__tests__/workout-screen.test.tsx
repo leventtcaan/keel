@@ -6766,6 +6766,16 @@ describe('every move on one page (K-1585, ADR-288 §3)', () => {
     expect(within(screen.getByTestId('block-now')).getByText(rowName)).toBeOnTheScreen();
   });
 
+  test("a touch in another move's box opens the pad on that move, and the keys type there", async () => {
+    await show();
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    await fireEvent(within(others()[0]).getAllByLabelText(new RegExp(t('workout.repsLabel')))[0], 'focus');
+    expect(within(screen.getByTestId('block-now')).getByText(rowName)).toBeOnTheScreen();
+    await fireEvent.press(within(screen.getByTestId('keypad')).getByLabelText('9'));
+    expect(screen.getByLabelText('Reps').props.value).toBe('9');
+    expect(sets()).toEqual([]);
+  });
+
   test("another move's menu opens on that move", async () => {
     await show();
     await screen.findByLabelText(t('workout.log', { number: 1 }));
