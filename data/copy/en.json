@@ -16,6 +16,29 @@
     "kcalStep": "{kcal} kcal a day",
     "why": "The rule"
   },
+  "start": {
+    "title": "Gym log and calorie tracker",
+    "lead": "Log your sets and food. Your next weights update themselves.",
+    "go": "Get started",
+    "account": "I have an account",
+    "adult": {
+      "title": "Are you 18 or older?",
+      "body": "Next Call is for adults.",
+      "yes": "I'm 18 or older",
+      "no": "No",
+      "refused": "You need to be 18 or older to use Next Call."
+    },
+    "sample": {
+      "label": "An example: two sets of {move} done, the third next, and {kcal} kcal left today.",
+      "kcalLeft": "kcal left",
+      "set": "{load} × {reps}",
+      "of": "/ {target} g"
+    },
+    "back": {
+      "title": "Welcome back",
+      "lead": "Sign in with the Apple Account you used before."
+    }
+  },
   "welcome": {
     "headline": "Stop guessing in the gym.",
     "lead": "Your plan adjusts every week, and tells you why.",
@@ -5040,6 +5063,47 @@
     "lbSpoken": "pounds"
   },
   "onboarding": {
+    "first": {
+      "goal": { "title": "What's your goal?", "both": "Both, or not sure" },
+      "program": {
+        "title": "How do you want to start?",
+        "build": { "title": "Build me a program", "body": "For your days and your equipment" },
+        "own": { "title": "I have a program", "body": "Import it or type it in" },
+        "log": { "title": "Just log", "body": "No program, no questions about one" }
+      },
+      "equipment": {
+        "title": "Where do you train?",
+        "gym": "Full gym",
+        "home": "At home with dumbbells",
+        "bench": "Do you have a bench?",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "consent": {
+        "why": "Your weight, height, age and meals count as health data.",
+        "without": "Without it you can still train and log. There is no calorie target."
+      },
+      "ready": {
+        "title": "Your plan is ready",
+        "plain": "You're all set",
+        "loading": "Working out your plan…",
+        "offline": "No connection, so the plan can't be shown yet. Your answers are kept.",
+        "failed": "The plan couldn't be worked out right now. Your answers are kept.",
+        "workout": "First workout",
+        "sets": "{sets} × {reps}",
+        "more": { "one": "and 1 more", "other": "and {count} more" },
+        "food": "Every day",
+        "kcal": "kcal",
+        "protein": "g protein",
+        "own": "Your program comes next, right after you sign in.",
+        "log": "No program for now. You can add one any time.",
+        "keep": "Sign in to keep it.",
+        "save": "Save my plan",
+        "change": "Change my answers"
+      },
+      "saving": { "title": "Saving your plan…", "stuck": "Your plan isn't saved yet" },
+      "ownLater": "Add it later"
+    },
     "progress": "Step {step} of {total}",
     "back": "Back",
     "backMark": "‹",

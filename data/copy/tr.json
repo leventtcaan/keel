@@ -16,6 +16,29 @@
     "kcalStep": "Günde {kcal} kcal",
     "why": "Kural"
   },
+  "start": {
+    "title": "Antrenman ve kalori takibi",
+    "lead": "Setlerini ve yemeğini yaz. Sıradaki ağırlıkların kendiliğinden güncellenir.",
+    "go": "Başla",
+    "account": "Hesabım var",
+    "adult": {
+      "title": "18 yaşında ya da daha büyük müsün?",
+      "body": "Next Call yetişkinler içindir.",
+      "yes": "18 yaşındayım ya da daha büyüğüm",
+      "no": "Hayır",
+      "refused": "Next Call'u kullanmak için en az 18 yaşında olmalısın."
+    },
+    "sample": {
+      "label": "Bir örnek: {move} hareketinde iki set bitmiş, sırada üçüncüsü var ve bugün {kcal} kcal kalmış.",
+      "kcalLeft": "kcal kaldı",
+      "set": "{load} × {reps}",
+      "of": "/ {target} g"
+    },
+    "back": {
+      "title": "Tekrar hoş geldin",
+      "lead": "Daha önce kullandığın Apple Hesabı ile giriş yap."
+    }
+  },
   "welcome": {
     "headline": "Salonda tahmin yürütmeyi bırak.",
     "lead": "Planın her hafta ayarlanır ve nedenini söyler.",
@@ -5284,6 +5307,47 @@
     "lbSpoken": "pound"
   },
   "onboarding": {
+    "first": {
+      "goal": { "title": "Hedefin ne?", "both": "İkisi de ya da emin değilim" },
+      "program": {
+        "title": "Nasıl başlamak istersin?",
+        "build": { "title": "Bana program kur", "body": "Günlerine ve ekipmanına göre" },
+        "own": { "title": "Programım var", "body": "İçe aktar ya da elle yaz" },
+        "log": { "title": "Yalnız kayıt tutacağım", "body": "Program yok, program sorusu da yok" }
+      },
+      "equipment": {
+        "title": "Nerede çalışıyorsun?",
+        "gym": "Tam donanımlı salon",
+        "home": "Evde, dambılla",
+        "bench": "Bench'in var mı?",
+        "yes": "Evet",
+        "no": "Hayır"
+      },
+      "consent": {
+        "why": "Kilon, boyun, yaşın ve öğünlerin sağlık verisi sayılır.",
+        "without": "İzin vermesen de antrenman yapıp kayıt tutabilirsin. Kalori hedefi olmaz."
+      },
+      "ready": {
+        "title": "Planın hazır",
+        "plain": "Hazırsın",
+        "loading": "Planın hesaplanıyor…",
+        "offline": "Bağlantı yok, plan henüz gösterilemiyor. Cevapların duruyor.",
+        "failed": "Plan şu an hesaplanamadı. Cevapların duruyor.",
+        "workout": "İlk antrenman",
+        "sets": "{sets} × {reps}",
+        "more": { "one": "ve 1 hareket daha", "other": "ve {count} hareket daha" },
+        "food": "Her gün",
+        "kcal": "kcal",
+        "protein": "g protein",
+        "own": "Giriş yaptıktan hemen sonra sıra programında.",
+        "log": "Şimdilik program yok. İstediğin zaman ekleyebilirsin.",
+        "keep": "Saklamak için giriş yap.",
+        "save": "Planımı kaydet",
+        "change": "Cevaplarımı değiştir"
+      },
+      "saving": { "title": "Planın kaydediliyor…", "stuck": "Planın henüz kaydedilmedi" },
+      "ownLater": "Sonra ekle"
+    },
     "progress": "Adım {step} / {total}",
     "back": "Geri",
     "backMark": "‹",

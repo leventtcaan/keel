@@ -26,10 +26,10 @@ describe('who sees onboarding', () => {
     expect(router.getPathname()).toBe('/');
   });
 
-  test('signed out: sign-in, never onboarding', async () => {
+  test('signed out: welcome, never a question before the 18+ confirmation (K-1588)', async () => {
     mockState.signedIn = false;
     const router = await open('/onboarding');
-    expect(router.getPathname()).toBe('/sign-in');
+    expect(router.getPathname()).toBe('/welcome');
   });
 
   const named = (name: string) => Object.assign(new Error(name), { name });

@@ -46,6 +46,8 @@ export type Draft = {
   reviewed: boolean;
   /** Walked with no account yet: the plan comes first and the answers wait on the phone (K-1588, planFirst.ts). */
   planFirst: boolean;
+  /** They said they are 18 or older, before the first question (ADR-286 Ek 1 #3). */
+  adult: boolean;
   /** What the program is built for (ADR-289); not asked when none is built. */
   equipment: Equipment | null;
   /** They only want to log: no program is built and none is brought in. */
@@ -74,6 +76,7 @@ export const emptyDraft: Draft = {
   ownProgramCatalog: [],
   reviewed: false,
   planFirst: false,
+  adult: false,
   equipment: null,
   justLog: false,
   ownLater: false,
