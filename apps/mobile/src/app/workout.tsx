@@ -1643,7 +1643,12 @@ function Session() {
   const openHowTo = () => router.push({ pathname: '/exercise', params: { exercise: moveId } });
   // "Set 2 of 3, 6-10 reps": said with the move's name (a screen reader reaches the name; the card shows no heading, Log set names the set).
   const setSaid = heading === '' ? '' : planned === undefined ? heading : [heading, repsText(planned.reps)].join(', ');
-  const facts = move === undefined ? null : <MoveFacts planned={planned} move={move} restSeconds={bandFor(move.kind, restChoice).low} />;
+  // A rest between two sets counts (ADR-288 §3): the page stays as it is, its bar at the foot. Not while paused (the pause ends the rest), nor
+  // over the cardio step or a discarded workout.
+  const resting = rest !== null && pause.pausedAt === null && discarded === null && !cardioShown && move !== undefined && row !== null && plan !== null && plan.current !== null;
+  // While it rests, what the last set said against last time takes this line's place: nothing under it moves, and the clock is at the foot.
+  const saidInRest = !resting ? undefined : restMove === moveId && weightFound === null ? analysis : null;
+  const facts = move === undefined ? null : <MoveFacts planned={planned} move={move} restSeconds={bandFor(move.kind, restChoice).low} saidInRest={saidInRest} />;
   const head =
     moveId === undefined ? null : (
       <View testID="move-head" style={styles.head}>
@@ -1721,9 +1726,6 @@ function Session() {
       />
     );
 
-  // A rest between two sets counts (ADR-288 §3): the page stays as it is, its bar at the foot. Not while paused (the pause ends the rest), nor
-  // over the cardio step or a discarded workout.
-  const resting = rest !== null && pause.pausedAt === null && discarded === null && !cardioShown && move !== undefined && row !== null && plan !== null && plan.current !== null;
   const nextNumber = Math.floor((plan?.current ?? 0) / sides) + 1;
   // The next set to make, for the lock screen: "Up next · Set 2 · 28 kg × 6".
   const nextLine = (() => {
@@ -1818,8 +1820,6 @@ function Session() {
     else if (action === 'skip' && resting) readyRest();
     else if (action === 'skip' && betweenMoves && nextId !== undefined) goNext(nextId);
   };
-  // While it rests, the last set's word (against last time) stands under the table it is about.
-  const restInsight = resting && restMove === moveId ? analysisLine : null;
   // One line another member left, under the sets for as long as this rest (K-1551, ADR-282). Not beside the one-time offer of the
   // rest's sound: one thing is asked at a time.
   const wallLine = rest === null || soundOffer || !(resting || betweenMoves) ? null : <RestLine since={rest} />;
@@ -2129,7 +2129,6 @@ function Session() {
       {head}
       {card}
       {/* Up next is for the move done, whose Next is in the dock, and for the rest where the move changes; not for the set (K-1207). */}
-      {restInsight}
       {row === null ? upNext : null}
       {wallLine}
       {moveId !== undefined && move !== undefined && move.name !== undefined && move.muscles.length === 0 && musclesAsked !== null && !musclesAsked.includes(moveId) ? (
