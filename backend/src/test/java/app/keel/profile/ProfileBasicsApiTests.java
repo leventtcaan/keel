@@ -3,12 +3,15 @@ package app.keel.profile;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import app.keel.consent.ConsentTextVersions;
 import app.keel.identity.TestSessions;
 import app.keel.persistence.PostgresTestConfiguration;
 import app.keel.shared.AccountId;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.List;
@@ -37,8 +40,8 @@ import tools.jackson.databind.json.JsonMapper;
 class ProfileBasicsApiTests {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    /** Fourteen hours ahead of UTC: for most of the day the calendar there is a day on. */
-    private static final String ZONE = "Pacific/Kiritimati";
+    /** Fourteen hours ahead of UTC or eleven behind: whichever is on another day than UTC now, so a day read in UTC fails at any hour. */
+    private static final String ZONE = LocalTime.now(ZoneOffset.UTC).isAfter(LocalTime.of(10, 30)) ? "Pacific/Kiritimati" : "Pacific/Pago_Pago";
 
     @Autowired
     MockMvcTester mvc;
@@ -102,6 +105,12 @@ class ProfileBasicsApiTests {
         AccountId withBasics = TestSessions.newAccount();
         send(withBasics, "PUT", "/v1/profile/basics", basics());
         AccountId withNothing = TestSessions.newAccount();
+        // With the consent, so that it is the missing profile that answers and not the consent gate before it.
+        for (AccountId account : List.of(withBasics, withNothing)) {
+            assertThat(send(account, "PUT", "/v1/consents/HEALTH_DATA", Map.of("textVersion", ConsentTextVersions.HEALTH_DATA))).hasStatusOk();
+            assertThat(send(account, "POST", "/v1/weigh-ins", Map.of("clientId", UUID.randomUUID(), "measuredAt", Instant.now().toString(), "kg", 70,
+                    "source", "MANUAL"))).hasStatus(201);
+        }
 
         assertThat(profiles.of(withBasics)).isEmpty();
         for (String path : List.of("/v1/check-ins/current", "/v1/decisions/current", "/v1/projection", "/v1/targets", "/v1/targets/starting",
@@ -110,6 +119,7 @@ class ProfileBasicsApiTests {
             assertThat(answer.getResponse().getStatus()).as(path).isLessThan(500)
                     .isEqualTo(send(withNothing, "GET", path, null).getResponse().getStatus());
         }
+        assertThat(send(withBasics, "GET", "/v1/targets/starting", null).getResponse().getStatus()).as("no starting calories").isNotEqualTo(200);
         assertThat(send(withBasics, "PUT", "/v1/profile/plan-seen", null)).as("no plan was made").hasStatus(404);
     }
 
@@ -121,6 +131,7 @@ class ProfileBasicsApiTests {
         Map<String, Object> program = read(send(account, "POST", "/v1/program/generate", Map.of("trainingDays", List.of("TUESDAY", "FRIDAY"))));
 
         LocalDate there = LocalDate.now(ZoneId.of(ZONE));
+        assertThat(program.get("today")).isEqualTo(there.toString()).isNotEqualTo(LocalDate.now(ZoneOffset.UTC).toString());
         assertThat(program.get("weekOf")).isEqualTo(there.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY)).toString());
         assertThat(profiles.timeZone(account)).contains(ZoneId.of(ZONE));
         assertThat(profiles.timeZone(TestSessions.newAccount())).isEmpty();
