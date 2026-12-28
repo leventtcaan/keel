@@ -1,6 +1,5 @@
 package app.keel.nutrition;
 
-import app.keel.profile.ProfileFacts;
 import app.keel.profile.Profiles;
 import app.keel.shared.AccountId;
 import app.keel.shared.ApiException;
@@ -34,7 +33,7 @@ public class FoodDay {
     }
 
     public Optional<Today> today(AccountId account) {
-        LocalDate day = LocalDate.now(clock.withZone(profiles.of(account).map(ProfileFacts::timeZone).orElse(ZoneOffset.UTC)));
+        LocalDate day = LocalDate.now(clock.withZone(profiles.timeZone(account).orElse(ZoneOffset.UTC)));
         try {
             return Optional.of(of(meals.budget(account, day)));
         } catch (ApiException noTarget) {

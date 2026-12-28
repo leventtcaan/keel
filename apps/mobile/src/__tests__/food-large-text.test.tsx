@@ -77,10 +77,9 @@ describe('at the largest text sizes', () => {
 
   test('a macro\'s number and its unit never part: "175 g" is held by a no-break space (coordinator, AX5)', async () => {
     await show();
-    // Carbs and fat as eaten over target; protein leads with what is left, its eaten amount under the bar (ADR-270).
+    // K1 (ADR-286): was carbs and fat, with protein's own line; the three read alike.
     const values = screen.getAllByText(/\/ \d+\u00a0g$/, { normalizer: (text: string) => text });
-    expect(values).toHaveLength(2);
-    expect(screen.getByTestId('protein-eaten')).toHaveTextContent(/^\D+\d+\u00a0g$/, { normalizer: (text: string) => text });
+    expect(values).toHaveLength(3);
   });
 
   test("a meal's name has a line of its own; its calories and buttons go under it", async () => {
@@ -98,7 +97,7 @@ describe('at the largest text sizes', () => {
     await show();
     expect(flat('empty-BREAKFAST').flexWrap).toBe('wrap');
     // The name grows (flex 1) on an ordinary row; a wrap breaks by the basis, so the name must have a line of its own (review).
-    expect(flat('name-empty-BREAKFAST').flexBasis).toBe('100%');
+    expect(flat('what-empty-BREAKFAST').flexBasis).toBe('100%');
   });
 });
 

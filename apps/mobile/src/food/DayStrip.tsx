@@ -25,10 +25,9 @@ const letterOf = (day: string) => WEEKDAY_LETTER(new Date(`${day}T00:00:00Z`));
 const dateOf = (day: string) => String(Number(day.slice(8, 10)));
 
 /**
- * The day as the page's title and a week of days under it (K-1063, ADR-090 Ek 3; ADR-094 Ek 5): the day in words in the serif
- * ("Today", "Fri, Sep 25"), then a strip of the last month that shows a week at a time — a dot on each day with something logged, the
- * day shown filled in petrol (a selection, ADR-094 §1), today's letter in coral when another day is shown. Any day of the strip can be
- * read, changed and logged into; nothing after today. The strip scrolls to the day shown.
+ * The page's title with the day in words beside it ("Today", "Fri, Sep 25"), and the last month as boxes, a week at a time (K-1063,
+ * ADR-288): a dot on each day with something logged, the day shown outlined in ink. Any day of the strip can be read, changed and
+ * logged into; nothing after today. The strip scrolls to the day shown.
  */
 export function DayStrip({ day, today, logged, onChange }: Props) {
   const { color } = useTheme();
@@ -45,9 +44,14 @@ export function DayStrip({ day, today, logged, onChange }: Props) {
   }, [index, cell, days.length]);
   return (
     <View testID="day-strip" style={styles.wrap}>
-      <Text accessibilityRole="header" testID="day-label" style={[styles.label, { color: color.text }]}>
-        {dayLabel(day, today)}
-      </Text>
+      <View style={styles.head}>
+        <Text accessibilityRole="header" style={[styles.title, { color: color.text }]}>
+          {t('tabs.food')}
+        </Text>
+        <Text accessibilityRole="header" testID="day-label" style={[styles.label, { color: color.textSecondary }]}>
+          {dayLabel(day, today)}
+        </Text>
+      </View>
       <ScrollView
         ref={scroll}
         horizontal
@@ -55,7 +59,6 @@ export function DayStrip({ day, today, logged, onChange }: Props) {
         onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
         {days.map((value) => {
           const selected = value === day;
-          const letter = selected ? color.onAccent : value === today ? color.progressText : color.muted;
           return (
             <Pressable
               key={value}
@@ -64,10 +67,12 @@ export function DayStrip({ day, today, logged, onChange }: Props) {
               accessibilityLabel={`${dayLabel(value, today)}${logged.has(value) ? `, ${t('food.day.hasMeals')}` : ''}`}
               accessibilityState={{ selected }}
               onPress={() => onChange(value)}
-              style={[styles.cell, { width: cell }, selected && { backgroundColor: color.accent }]}>
-              <Text style={[styles.letter, { color: letter }]}>{letterOf(value)}</Text>
-              <Text style={[styles.date, { color: selected ? color.onAccent : color.text }]}>{dateOf(value)}</Text>
-              <View style={[styles.dot, logged.has(value) && { backgroundColor: selected ? color.onAccent : color.accent }]} />
+              style={[styles.cell, { width: cell }]}>
+              <Text style={[styles.letter, selected && styles.bold, { color: selected || value === today ? color.text : color.muted }]}>{letterOf(value)}</Text>
+              <View testID={`box-${value}`} style={[styles.box, { backgroundColor: color.surface, borderColor: selected ? color.text : color.surface }]}>
+                <Text style={[styles.date, { color: color.text }]}>{dateOf(value)}</Text>
+                <View style={[styles.dot, logged.has(value) && { backgroundColor: color.accent }]} />
+              </View>
             </Pressable>
           );
         })}
@@ -78,9 +83,14 @@ export function DayStrip({ day, today, logged, onChange }: Props) {
 
 const styles = StyleSheet.create({
   wrap: { gap: tokens.space.sm },
-  label: { ...tokens.face.display, fontSize: tokens.type.screenTitle },
-  cell: { alignItems: 'center', paddingVertical: tokens.space.xs, borderRadius: tokens.radius.button, gap: 2 },
+  head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: tokens.space.md },
+  title: { ...tokens.face.display, fontSize: tokens.type.screenTitle },
+  label: { ...tokens.face.display, fontSize: tokens.type.displaySmall },
+  cell: { alignItems: 'center', gap: tokens.space.xs, paddingHorizontal: tokens.size.setGap / 2 },
+  // The day shown is outlined in ink, as a chosen thing is; orange stays the action's (ADR-288).
+  box: { alignSelf: 'stretch', minHeight: tokens.size.touch, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.chip, borderWidth: tokens.border.selected },
   letter: { fontSize: tokens.type.bodySmall },
-  date: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold, fontVariant: ['tabular-nums'] },
+  bold: { fontWeight: tokens.weight.bold },
+  date: { ...tokens.face.display, fontSize: tokens.type.body, fontVariant: ['tabular-nums'] },
   dot: { width: 6, height: 6, borderRadius: 3 },
 });

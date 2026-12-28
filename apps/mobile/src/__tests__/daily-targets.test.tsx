@@ -270,16 +270,17 @@ describe('eaten written, the target once, one way to its editor', () => {
   };
   const kcal = t('food.budget.kcalUnit');
 
-  test('the Food page: eaten under each bar, the targets in one line with Edit, opening Daily targets on Calories', async () => {
+  test('the Food page: eaten beside what is left, the goal once, opening Daily targets on Calories', async () => {
     await render(
       <ThemeProvider>
         <DayTotals budget={{ state: 'ready', value: BUDGET }} targets={{ state: 'none' }} />
       </ThemeProvider>,
     );
     expect(screen.getByTestId('kcal-eaten')).toHaveTextContent(t('food.eatenLine.text', { value: '1,240', unit: kcal }));
-    expect(screen.getByTestId('protein-eaten')).toHaveTextContent(t('food.eatenLine.text', { value: '65', unit: 'g' }));
-    expect(screen.getByText('2,700 kcal · 150 g')).toBeTruthy();
-    // One way to change a target on the card: the Targets line, never a second button.
+    // K1 (ADR-286): was the line "2,700 kcal · 150 g" with Edit; the goal is written and is the button, both numbers are its value.
+    expect(screen.getByText(t('food.totals.goal', { kcal: '2,700' }))).toBeTruthy();
+    expect(screen.getByRole('button', { name: t('thisWeek.targets.editLabel') }).props.accessibilityValue).toEqual({ text: '2,700 kcal · 150 g' });
+    // One way to change a target on the card, never a second button.
     expect(screen.getAllByRole('button', { name: t('thisWeek.targets.editLabel') })).toHaveLength(1);
     expect(screen.queryByText(/2,700 kcal$/)).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: t('thisWeek.targets.editLabel') }));
