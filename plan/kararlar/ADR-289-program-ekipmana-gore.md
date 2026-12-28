@@ -1,6 +1,6 @@
 # ADR-289 · Program ekipmana göre: aynı şablon, evde yapılabilen hareketler
-- **Durum:** KABUL (teknik; agent, ADR-019 ve ADR-286 kapsamında). **Hareket listesi taslak:** `data/program-kits.yaml` koçluk içeriğidir, uygulama bu seçeneği
-  göstermeden önce Levent'in onayını bekler (#3).
+- **Durum:** KABUL (teknik; agent, ADR-019 ve ADR-286 kapsamında). **Dambıl listesi: Levent onayladı, 29 Aralık 2026** (benchsiz liste ve "bench var mı" sorusu).
+  Bench kitinin eklediği 8 hareketi Levent henüz görmedi (#7).
 - **Tarih:** 2026-12-29 · **Kart:** K-1583 · **Karar veren:** agent
 
 ## Bağlam
@@ -38,19 +38,25 @@ kurulmasını istiyor: tam salon, dambıl/ev, vücut ağırlığı.
 
    Bununla kurulacak "program" bacaksız ve sırtsız olurdu. Uydurmak yerine seçenek sözleşmeye konmadı; `ProgramEquipment`'a sonradan değer eklemek geriye uyumlu.
 
+7. **Bench sorulur; cevap ayrı kittir** (`DUMBBELLS_AND_BENCH`, V84 yalnız izin verilen değerleri genişletir). Kit, dambıl kiti artı **düz** bench: kişiye
+   bench'in eğilip eğilmediği sorulmuyor, olmayan aleti yazmamak için eğim isteyen hareket (incline press, incline fly, incline row, incline curl, spider curl)
+   listede yok. Eklenen 8 hareket: dambıl bench press, dambıl fly, pullover, ayaklar yüksekte şınav, eller yüksekte şınav, tek kol row, bench dip, Bulgarian split squat.
+   Sırtta bench destekli row önce gelir: ağırlık büyüyünce serbest row'u bel sınırlar (G1 K-58).
+
 ## Alternatifler
 | Alternatif | Neden değil |
 |---|---|
 | Kit başına 7 ayrı şablon | 14 dosya elle eşit tutulur; set sınırları her birinde yeniden bozulabilir |
 | Katalogdaki `equipment` alanıyla süzmek | "Dambıl" dambıl bench press'i, "vücut ağırlığı" pull-up'ı da kapsıyor; ikisi de evde olmayan alet ister |
 | Ekipmanı saklamayıp programdan çıkarmak | Kişi bir hareket değiştirince tahmin bozulur |
-| Dambıl kitinde bench varsaymak | Olmayan aleti yazmak en sık öneri şikâyeti; bench ayrı bir kit olarak eklenebilir |
+| Bench kitinde eğimi varsaymak | Düz bench'i olana ilk hafta yapamayacağı incline press yazılır; istenirse soru "eğimi ayarlanıyor mu" diye genişler |
+| Dambıl kitinde bench varsaymak | Olmayan aleti yazmak en sık öneri şikâyeti; bench ayrı kittir (#7) |
 
 ## Sonuçlar
 - Olumlu: evde ilk gün yapılabilen program; bütün gün sayılarında set ve sıklık sınırları tutuyor (test).
 - Olumsuz: benchsiz göğüs yalnız şınav. Şınavda yük artmaz ve 6-10 tekrar güçlü birine kolay gelir; daha yüksek aralık için kaynağımız yok, uydurulmadı.
-  Yeni hareketlerin çoğunun form görseli yok. Omuz press, Arnold press, kickback ve concentration curl'ün yapılış adımları "bench" diyor; sandalyeyle
-  yapılır ama metin salona göre yazılmış, seçenek açılmadan düzeltilmeli. Kalça ayrı hareketle çalışmaz (squat ve hinge'te ikinci kas).
+  Yeni hareketlerin çoğunun form görseli yok. Omuz press, Arnold press, kickback ve concentration curl'ün yapılışı artık bench ya da sandalye diyor (29 Ara).
+  Kalça ayrı hareketle çalışmaz (squat ve hinge'te ikinci kas).
 
 ## Geri dönmenin maliyeti
 Düşük: bir veri dosyası, boş olabilen bir sütun, isteğe bağlı bir alan.
