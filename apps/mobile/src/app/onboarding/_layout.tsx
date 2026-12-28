@@ -16,6 +16,7 @@ export default function OnboardingLayout() {
   const signedIn = useSignedIn();
   // Resumed after a restart with the plan still to be seen (K-967): the plan is prepared on the profile the server holds.
   const resumed = useOnboarding() === 'resume' ? profile.resumed() : null;
+  const waiting = keptAnswers.current() !== null;
   // No question before the 18+ answer, which welcome asks (ADR-286 Ek 1 #3): a link lands there, and so does a sign-out from here.
   if (!signedIn && keptAnswers.current()?.adult !== true) return <Redirect href="/welcome" />;
   return (
@@ -26,6 +27,22 @@ export default function OnboardingLayout() {
           <Stack.Screen name="photos" />
           <Stack.Screen name="expectations" />
           <Stack.Screen name="apple-health" />
+        </Stack.Protected>
+        {/* The older walk's end saves the profile as it opens: never with answers given before an account, which the plan and the
+            saving take (K-1588). A link there lands on the first screen. */}
+        <Stack.Protected guard={!waiting}>
+          <Stack.Screen name="preparing" />
+          <Stack.Screen name="plan" />
+        </Stack.Protected>
+        {/* What only an account can keep: a program brought in, and the answers written to it. */}
+        <Stack.Protected guard={signedIn}>
+          <Stack.Screen name="own-program" />
+          <Stack.Screen name="program-import" />
+          <Stack.Screen name="program-type" />
+          <Stack.Screen name="program-document" />
+          <Stack.Screen name="review" />
+          <Stack.Screen name="weights" />
+          <Stack.Screen name="saving" />
         </Stack.Protected>
       </Stack>
     </OnboardingProvider>

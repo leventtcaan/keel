@@ -1,3 +1,4 @@
+import { Redirect } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Text';
@@ -33,7 +34,14 @@ import { INCHES_PER_FOOT, type UnitSystem, weightNumber } from '@/units/units';
  * here too (K-310), with Settings' own control (a screen reader hears the units, "Metric (kg, cm)"): no profile yet, so the choice stays on the phone and goes out with the profile. With the same consent the
  * waist is asked, optional (K-1272, ADR-098 #4): a woman cutting fat gets her calorie step with it. Its number stays the engine's (U4).
  */
-export default function AboutStep() {
+export default function AboutScreen() {
+  const { draft } = useDraft();
+  // Before the account the consent comes first, for a link too: nothing about the body is asked, or kept, without it (K-1588).
+  if (draft.planFirst && draft.healthConsent !== 'granted') return <Redirect href="/onboarding/health-data" />;
+  return <AboutStep />;
+}
+
+function AboutStep() {
   const { draft, update } = useDraft();
   const { units } = useAppServices();
   const system = useUnits();
