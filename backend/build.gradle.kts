@@ -66,8 +66,8 @@ tasks.processResources {
     from("../data/programs") {
         into("data/programs")
     }
-    // Its two closed vocabularies: muscles (with regions) and setup fields (K-219).
-    from(files("../data/muscles.yaml", "../data/exercise-setup.yaml")) {
+    // Its two closed vocabularies, muscles (with regions) and setup fields (K-219), and what a kit short of a full gym has (K-1583).
+    from(files("../data/muscles.yaml", "../data/exercise-setup.yaml", "../data/program-kits.yaml")) {
         into("data")
     }
     // The coach's instructions and the replies it may never give (K-505), and the phrases no text may carry (U4, U6,

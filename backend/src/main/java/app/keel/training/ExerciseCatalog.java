@@ -59,15 +59,18 @@ public final class ExerciseCatalog {
     private final Map<String, Region> regions;
     private final Set<String> arms;
     private final List<Set<String>> swapGroups;
+    /** Each kit's moves by their main muscle, in the program's order (data/program-kits.yaml); a full gym has every move and no entry. */
+    private final Map<ProgramEquipment, Map<String, List<Exercise>>> kits;
 
     private ExerciseCatalog(Map<String, Exercise> byId, Set<String> unoffered, Set<String> noSwap, Map<String, Region> regions, Set<String> arms,
-            List<Set<String>> swapGroups) {
+            List<Set<String>> swapGroups, Map<ProgramEquipment, Map<String, List<Exercise>>> kits) {
         this.byId = byId;
         this.unoffered = unoffered;
         this.noSwap = noSwap;
         this.regions = regions;
         this.arms = arms;
         this.swapGroups = swapGroups;
+        this.kits = kits;
     }
 
     /** The catalog from its files (file name → parsed YAML); IllegalArgumentException naming the first problem. */
@@ -167,7 +170,47 @@ public final class ExerciseCatalog {
                 require(byId.containsKey(alternative), move.id() + ": alternative " + alternative + " is not in the catalog");
             }
         }
-        return new ExerciseCatalog(byId, Set.copyOf(unoffered), Set.copyOf(noSwap), Map.copyOf(regions), arms, List.copyOf(swapGroups));
+        return new ExerciseCatalog(byId, Set.copyOf(unoffered), Set.copyOf(noSwap), Map.copyOf(regions), arms, List.copyOf(swapGroups),
+                kits((Map<String, Object>) vocabulary.getOrDefault("program_kits", Map.of()), byId));
+    }
+
+    /** Each kit's lists checked against the catalog: a move it has, once, under its main muscle, on equipment the kit can be. */
+    @SuppressWarnings("unchecked")
+    private static Map<ProgramEquipment, Map<String, List<Exercise>>> kits(Map<String, Object> raw, Map<String, Exercise> byId) {
+        Map<ProgramEquipment, Map<String, List<Exercise>>> kits = new java.util.EnumMap<>(ProgramEquipment.class);
+        raw.forEach((name, muscles) -> {
+            String where = "program-kits.yaml " + name;
+            ProgramEquipment kit = value(ProgramEquipment.class, name, where);
+            require(kit != ProgramEquipment.FULL_GYM, where + ": a full gym has every move");
+            Map<String, List<Exercise>> byMuscle = new java.util.LinkedHashMap<>();
+            ((Map<String, List<String>>) muscles).forEach((muscle, ids) -> byMuscle.put(muscle, ids.stream().map(id -> {
+                Exercise move = byId.get(id);
+                require(move != null, where + ": " + id + " is not in the catalog");
+                require(move.muscles().getFirst().equals(muscle), where + ": " + id + " does not train " + muscle + " first");
+                require(move.equipment() == Equipment.DUMBBELL || move.equipment() == Equipment.BODYWEIGHT, where + ": " + id + " needs a gym");
+                return move;
+            }).toList()));
+            List<String> listed = byMuscle.values().stream().flatMap(List::stream).map(Exercise::id).toList();
+            require(Set.copyOf(listed).size() == listed.size(), where + ": a move is listed once");
+            kits.put(kit, byMuscle);
+        });
+        return kits;
+    }
+
+    /** Whether somebody with {@code equipment} can do the move; null (never said) is a full gym, as every program before K-1583. */
+    boolean canDo(ProgramEquipment equipment, Exercise move) {
+        return equipment == null || equipment == ProgramEquipment.FULL_GYM || kitMoves(equipment, move.muscles().getFirst()).contains(move);
+    }
+
+    /** The kit's moves for the muscle, in the order a program takes them; none for a muscle it has nothing for. */
+    List<Exercise> kitMoves(ProgramEquipment kit, String muscle) {
+        return kits.getOrDefault(kit, Map.of()).getOrDefault(muscle, List.of());
+    }
+
+    /** The muscle, then the ones whose moves stand in for its ({@link #standsIn}). */
+    List<String> standIns(String muscle) {
+        return java.util.stream.Stream.concat(java.util.stream.Stream.of(muscle),
+                regions.keySet().stream().filter(other -> !other.equals(muscle) && standsIn(muscle, other)).sorted()).toList();
     }
 
     /** The muscles with their own weekly minimum, arm_weekly_sets_min (data/muscles.yaml arm_muscles; G1 K-61). */
@@ -204,6 +247,15 @@ public final class ExerciseCatalog {
      */
     public List<Exercise> swappable() {
         return byId.values().stream().filter(move -> !noSwap.contains(move.id())).toList();
+    }
+
+    /**
+     * The moves the program review may top a program up with, the first of a muscle taken: the founding ones by id
+     * ({@link #offered()}); for a kit its own, the 1.0.2 additions with them, in the kit's order (ADR-288 #3).
+     */
+    List<Exercise> topUps(ProgramEquipment equipment) {
+        return equipment == null || equipment == ProgramEquipment.FULL_GYM ? offered()
+                : kits.getOrDefault(equipment, Map.of()).values().stream().flatMap(List::stream).toList();
     }
 
     /** Whether the move is one of {@link #offered()}: the founding moves the engine was measured with. */

@@ -34,7 +34,7 @@ class ProgramPreviewsTests {
         for (int count = 1; count <= 7; count++) {
             EnumSet<DayOfWeek> days = EnumSet.copyOf(Arrays.asList(DayOfWeek.values()).subList(0, count));
 
-            ProgramPreviews.Workout first = previews.firstWorkout(days, Sex.FEMALE, TODAY);
+            ProgramPreviews.Workout first = previews.firstWorkout(days, null, Sex.FEMALE, TODAY);
 
             ProgramGenerator.PlannedDay generated = ProgramGenerator.generate(days, templates, catalog, RepositoryParameters.forSex(Sex.FEMALE)).stream()
                     .filter(day -> day.weekday() == first.date().getDayOfWeek()).findFirst().orElseThrow();
@@ -46,8 +46,8 @@ class ProgramPreviewsTests {
 
     @Test
     void todayCountsAndAWeekdayGoneByIsNextWeeks() {
-        assertThat(previews.firstWorkout(EnumSet.of(DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY), Sex.MALE, TODAY).date()).isEqualTo(TODAY);
-        assertThat(previews.firstWorkout(EnumSet.of(DayOfWeek.TUESDAY), Sex.MALE, TODAY).date()).isEqualTo(TODAY.plusDays(6));
+        assertThat(previews.firstWorkout(EnumSet.of(DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY), null, Sex.MALE, TODAY).date()).isEqualTo(TODAY);
+        assertThat(previews.firstWorkout(EnumSet.of(DayOfWeek.TUESDAY), null, Sex.MALE, TODAY).date()).isEqualTo(TODAY.plusDays(6));
     }
 
     @Test
@@ -56,5 +56,14 @@ class ProgramPreviewsTests {
         assertThat(previews.canPlan(List.of())).isFalse();
         assertThat(previews.canPlan(List.of(DayOfWeek.MONDAY, DayOfWeek.MONDAY))).isFalse();
         assertThat(previews.canPlan(Arrays.asList(DayOfWeek.MONDAY, null))).isFalse();
+    }
+
+    @Test
+    void theEquipmentIsTheProgramsToo() {
+        ProgramPreviews withKits = new ProgramPreviews(templates.withKits(catalog, RepositoryParameters.forSex(Sex.MALE)), catalog, RepositoryParameters.set());
+
+        assertThat(withKits.firstWorkout(EnumSet.of(DayOfWeek.WEDNESDAY), ProgramEquipment.DUMBBELLS, Sex.MALE, TODAY).exercises())
+                .extracting(ProgramPreviews.Move::exerciseId)
+                .containsExactly("goblet_squat", "push_up", "dumbbell_row", "dumbbell_romanian_deadlift", "dumbbell_shoulder_press");
     }
 }

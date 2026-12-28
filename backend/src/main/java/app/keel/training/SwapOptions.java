@@ -23,7 +23,7 @@ final class SwapOptions {
 
     /** Every swap the catalog has, the 1.0.2 additions with them: a swap's check (a phone that sends one knows its name). */
     static List<String> of(String exerciseId, Collection<String> onTheDay, ExerciseCatalog catalog, Optional<GymStore.Gym> gym) {
-        return of(exerciseId, onTheDay, catalog, gym, true);
+        return of(exerciseId, onTheDay, catalog, gym, true, null);
     }
 
     /**
@@ -31,6 +31,12 @@ final class SwapOptions {
      * (ADR-180 Ek 1, X-Keel-Features moves-1-0-2); an earlier one would show their raw ids, so it is offered the founding moves.
      */
     static List<String> of(String exerciseId, Collection<String> onTheDay, ExerciseCatalog catalog, Optional<GymStore.Gym> gym, boolean additions) {
+        return of(exerciseId, onTheDay, catalog, gym, additions, null);
+    }
+
+    /** As above, only moves the program's {@code equipment} is enough for (K-1583); null is a full gym. */
+    static List<String> of(String exerciseId, Collection<String> onTheDay, ExerciseCatalog catalog, Optional<GymStore.Gym> gym, boolean additions,
+            ProgramEquipment equipment) {
         return catalog.find(exerciseId).map(move -> {
             String muscle = move.muscles().getFirst();
             List<String> swappable = catalog.swappable().stream().map(ExerciseCatalog.Exercise::id).toList();
@@ -49,7 +55,8 @@ final class SwapOptions {
                     : Stream.concat(sameMuscle.stream(), standingIn.stream()).filter(other -> !catalog.isOffered(other));
             return Stream.of(alternatives, founding, added).flatMap(Function.identity())
                     .filter(other -> !onTheDay.contains(other.id()) && !other.id().equals(exerciseId))
-                    .filter(other -> gym.map(inUse -> mayHave(inUse, other.equipment())).orElse(true)).map(ExerciseCatalog.Exercise::id).distinct()
+                    .filter(other -> gym.map(inUse -> mayHave(inUse, other.equipment())).orElse(true))
+                    .filter(other -> catalog.canDo(equipment, other)).map(ExerciseCatalog.Exercise::id).distinct()
                     .toList();
         }).orElse(List.of());
     }

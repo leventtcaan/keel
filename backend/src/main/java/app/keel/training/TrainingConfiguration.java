@@ -1,5 +1,7 @@
 package app.keel.training;
 
+import app.keel.engine.ParameterSet;
+import app.keel.engine.Sex;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
@@ -26,9 +28,9 @@ class TrainingConfiguration {
                 files.put(file.getFilename(), new Yaml(strict).load(in));
             }
         }
-        // The two closed vocabularies a move names from: muscles (with their regions) and setup fields.
+        // The two closed vocabularies a move names from, muscles (with their regions) and setup fields, and the kits (K-1583).
         Map<String, Object> vocabulary = new HashMap<>();
-        for (String file : new String[] {"data/muscles.yaml", "data/exercise-setup.yaml"}) {
+        for (String file : new String[] {"data/muscles.yaml", "data/exercise-setup.yaml", "data/program-kits.yaml"}) {
             try (InputStream in = new ClassPathResource(file).getInputStream()) {
                 vocabulary.putAll(new Yaml(strict).<Map<String, Object>>load(in));
             }
@@ -44,7 +46,7 @@ class TrainingConfiguration {
 
     /** The program templates (K-211, data/programs), checked against the catalog as they load. */
     @Bean
-    ProgramTemplates programTemplates(ExerciseCatalog catalog) throws IOException {
+    ProgramTemplates programTemplates(ExerciseCatalog catalog, ParameterSet parameters) throws IOException {
         LoaderOptions strict = new LoaderOptions();
         strict.setAllowDuplicateKeys(false);
         Map<String, Object> files = new HashMap<>();
@@ -53,6 +55,7 @@ class TrainingConfiguration {
                 files.put(file.getFilename(), new Yaml(strict).load(in));
             }
         }
-        return ProgramTemplates.of(files, catalog);
+        // The set limits have one value for both sexes, as ProgramController.parametersFor says.
+        return ProgramTemplates.of(files, catalog).withKits(catalog, parameters.forSex(Sex.MALE));
     }
 }

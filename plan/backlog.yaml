@@ -9933,10 +9933,11 @@ tasks:
     depends_on: []
     why: "Evde çalışana salon aleti yazan program ilk gün bırakılır"
     acceptance:
+      - "[durum 29 Ara] Tam salon ve dambıl bitti (ADR-288). Vücut ağırlığı bekliyor: katalogda bacak, sırt ve omuz için aletsiz hareket yok, K-1593"
       - "Tam salon, dambıl ve vücut ağırlığı için program; seçilmeyen alet programda yok (test)"
       - "Kural kaynağı ve parametresi yazılı (U14, K2)"
     tests: ["./gradlew test (CI)"]
-    refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]
+    refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md", "plan/kararlar/ADR-288-program-ekipmana-gore.md"]
   - id: K-1584
     title: "Kalan tekrar sorusu harekette bir kez: motor kararı bozulmaz"
     milestone: M12
@@ -10060,3 +10061,18 @@ tasks:
       - "Ücretsiz üyede model çağrısı yok (test); onaysız istek reddedilir (test)"
     tests: ["./gradlew test (CI)", "npm run check"]
     refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]
+  - id: K-1593
+    title: "Vücut ağırlığı programı: eksik aletsiz hareketler ve kit"
+    milestone: M12
+    module: training
+    type: feature
+    size: M
+    status: todo
+    depends_on: []
+    why: "Katalogda ön bacak, kalça, baldır, sırt ve omuz için aletsiz hareket yok; bugün kurulacak program bacaksız olurdu (ADR-288 #6)"
+    acceptance:
+      - "Eksik hareketler kaynağıyla kataloğa girer (ADR-180 yolu); adlarını bilmeyen eski uygulamaya gösterilmez"
+      - "Barfiks demiri sorusu ve kitin hareket listesi Levent'in onayında; şınavın tekrar aralığı kaynağa bağlı"
+      - "ProgramEquipment BODYWEIGHT; bütün gün sayılarında yalnız kitin hareketleri (ProgramKitTests)"
+    tests: ["./gradlew test (CI)"]
+    refs: ["plan/kararlar/ADR-288-program-ekipmana-gore.md"]
