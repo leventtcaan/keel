@@ -15,40 +15,32 @@ import { useGuide } from '@/guide/GuideProvider';
 import { workoutLine } from '@/guide/workoutLine';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
-import { useCoachOffered } from '@/coach/useCoachOffered';
-import { CoachRow } from '@/today/CoachRow';
-import { Hero } from '@/today/Hero';
-import { PromptCard } from '@/today/PromptCard';
-import { RecapCard } from '@/today/RecapCard';
 import { StateCard } from '@/today/StateCard';
 import type { TodayData } from '@/today/today';
-import { ActionTile } from '@/today/ActionTile';
-import { StepsCall } from '@/today/StepsCall';
-import { TodayBlock } from '@/today/TodayBlock';
-import { weightNumber } from '@/today/numbers';
+import { stepsNumber, weightNumber } from '@/today/numbers';
 import { TodayCard } from '@/today/TodayCard';
+import { TodayFood } from '@/today/TodayFood';
+import { TodayWeight } from '@/today/TodayWeight';
+import { UpdateCard, updateDoor } from '@/today/UpdateCard';
 import { todayCardOf } from '@/today/todayWorkout';
 import { useToday } from '@/today/useToday';
 import { useUnits } from '@/services/ServicesProvider';
 import { DaySheet } from '@/today/DaySheet';
+import { DayStrip } from '@/today/DayStrip';
 import { dayView } from '@/today/dayView';
-import { WeekStrip } from '@/today/WeekStrip';
 import { BuildProgramPrompt } from '@/train/BuildProgramPrompt';
 import { EmptyWorkout } from '@/train/EmptyWorkout';
 import { todayFor } from '@/train/week';
 import { todaySnapshot } from '@/widgets/fromToday';
 import { homeWidgets } from '@/widgets/homeWidgets';
-import { heroHasWeighIn } from '@/today/weighInWeek';
-import { guideCallStep, heroOf, loggedDays, stripDays, trainedDays, weekHead, weekMonday } from '@/today/week';
+import { heroOf, loggedDays, stripDays, trainedDays, weekMonday } from '@/today/week';
 
 type Program = components['schemas']['Program'];
 
 /**
- * This week (K-969, ADR-077 #1, prototype #home and #home-mon): the week strip under the week's number and record, one
- * hero block (the first week, this week's call, Monday's "Open your call", a paused week, or the calls off without the
- * consent), the coach's one line under a call (ADR-092 Ek 2 #1), then today's numbers and workout. No paragraphs (ADR-069 #3, ADR-077 #1):
- * the consistency's parts, and the first weeks' words are off this screen; the coach's one question is a quiet row low on it (K-1276). Settings top right. Every week, date and count is the server's;
- * the phone lays its week out and counts the days to the dates it gave (ADR-077 Ek 2). A part that failed says so once.
+ * Today (ADR-286, ADR-288): the two things one logs, a tap away. The week's days; the weekly update, only when there is one to open; today's
+ * workout; today's food; weight. No other card: a week paused by the user is the one exception, since "I'm back" is on it. Every week, date
+ * and number is the server's. A part that failed says so once.
  */
 export default function TodayScreen() {
   const { color } = useTheme();
@@ -78,7 +70,6 @@ export default function TodayScreen() {
   useEffect(() => {
     if (data !== null) homeWidgets.show(todaySnapshot(data));
   }, [data]);
-  const coachOffered = useCoachOffered(data !== null);
   const units = useUnits();
   const [openDay, setOpenDay] = useState<string | null>(null);
   const loaded = data !== null;
@@ -114,27 +105,14 @@ export default function TodayScreen() {
     const program = answered !== null && answered.read === data ? answered.program : data.program.state === 'ready' ? data.program.value : null;
     const sessions = program?.week ?? [];
     const hero = heroOf(data);
-    // A state in force is the paused card on top; with none, its one quiet way in is at the foot, beside the weigh-in (ADR-098 #2: the
-    // "+" is gone, so these two have their door here). The Monday check-in is the one hero: no second ask beside it.
-    const stateCard = hero.kind === 'monday' ? null : <StateCard state={data.state} onChanged={reload} />;
-    // The hero says the weigh-ins: the first week's always (the week's counter, or the count so far: ADR-111 Ek 3 #1), a call's with the counter.
-    const counterInHero = hero.kind === 'firstWeek' || (hero.kind === 'call' && hero.weighInWeek !== undefined);
-    const waiting = weightNumber(data.weight, units);
     const stateOnTop = data.state?.state === 'ready';
-    // The coach's one mid-week question (K-1276), built outside the JSX (the raw-text guard reads JSX children).
-    const question = data.prompts?.state === 'ready' ? <PromptCard read={data.prompts} /> : null;
+    const stateCard = stateOnTop ? <StateCard state={data.state} onChanged={reload} /> : null;
     // Today as the training screens read it (src/train/week.ts › todayFor): the server's, the phone's day only without its
     // word (the program not read: the copy the Train tab keeps, or none). One today for the strip, the hero and the card.
     const read = answered !== null && answered.read === data ? { program: answered.program, kept: false } : (data.cardProgram ?? null);
     const kept = read?.kept === true;
     const now = data.readAt ?? new Date();
     const today = todayFor(read?.program ?? null, kept, now);
-    // One door to the weigh-in in every state (K-1557): the hero's button while it has one (ADR-111 Ek 1 #2), else the tile at the foot (the
-    // count reached, today weighed already, today outside the counter's days). Built outside the JSX (raw-text guard).
-    const weighedToday = loggedDays(data.week?.weighIns).includes(today);
-    const weighInTile = heroHasWeighIn(hero, today, weighedToday) ? null : (
-      <ActionTile testID="week-action-weigh-in" icon="scalemass" label={t('thisWeek.foot.weighIn')} onPress={() => router.push('/weigh-in')} />
-    );
     const card = todayCardOf({ program: read?.program ?? null, kept, records: data.records ?? [], now });
     // A workout with no program (ADR-286); one under way has its own card here, with its Continue.
     const emptyWorkout = card.kind === 'open' ? null : <EmptyWorkout underWay={false} />;
@@ -146,16 +124,14 @@ export default function TodayScreen() {
           {emptyWorkout}
         </Card>
       ) : null;
-    // The parts the guide points at are held in a view only where there is something to see: an empty one would still add a gap.
-    const call =
-      hero.kind === 'paused' || hero.kind === 'none' ? null : (
-        <View ref={guideCallStep(hero) ? callRef : undefined} collapsable={false}>
-          <Hero hero={hero} today={today} weighIns={waiting?.kind === 'waiting' ? waiting : null} weighedToday={weighedToday} onChanged={reload} />
+    const door = updateDoor(hero);
+    // Held in a view for the guide only where there is something to see: an empty one would still add a gap.
+    const update =
+      door === null ? null : (
+        <View ref={callRef} collapsable={false}>
+          <UpdateCard onOpen={door} />
         </View>
       );
-    // The coach under the call (ADR-092 Ek 2 #1): only where there is a call to ask about, read or still locked.
-    // Its box is free text, so it is there only while the server's model is on (K-1282).
-    const coach = !coachOffered ? null : hero.kind === 'call' ? <CoachRow decisionId={hero.decision.id} /> : hero.kind === 'locked' ? <CoachRow /> : null;
     const workout =
       card.kind === 'none' ? null : (
         <View ref={workoutRef} collapsable={false}>
@@ -172,8 +148,6 @@ export default function TodayScreen() {
         </View>
       );
     guideLines = { workout: workoutLine(card, read?.program ?? null, today) };
-    // Today's numbers right under the hero (K-1206): the food line with "Log", protein, steps and the weight trend are on the first screen.
-    const numbers = <TodayBlock budget={data.budget} targets={data.targets} starting={data.starting} stepsToday={data.stepsToday} weight={data.weight} walk={data.walk} units={units} weighInsInHero={counterInHero} stepsCall={<StepsCall key={data.readAt?.getTime() ?? 0} onCounted={reload} />} />;
     const opened = openDay === null ? null : stripDays(monday, today, sessions, trainedDays(data.week?.workouts), loggedDays(data.week?.weighIns)).find((d) => d.date === openDay);
     if (opened !== undefined && opened !== null)
       daySheet = (
@@ -185,27 +159,13 @@ export default function TodayScreen() {
       );
     top = (
       <>
-        <WeekStrip
-          head={weekHead(data.consistency, data.firstWeeks)}
-          days={stripDays(monday, today, sessions, trainedDays(data.week?.workouts), loggedDays(data.week?.weighIns))}
-          onDay={(d) => setOpenDay(d.date)}
-        />
-        {/* A paused week is the state's own card ("I'm back"); back, its welcome stays until another state is read. With the
-            check-in open the Monday block is the one hero: the check-in asks whether the state still holds (word budget). */}
-        {stateOnTop ? stateCard : null}
-        {/* A short gap without a log (ADR-278 #1): a light way to add context, set aside with one tap. */}
-        <RecapCard readAt={data.readAt?.getTime() ?? 0} />
-        {call}
-        {coach}
-        {numbers}
+        <DayStrip days={stripDays(monday, today, sessions, trainedDays(data.week?.workouts), loggedDays(data.week?.weighIns))} onDay={(d) => setOpenDay(d.date)} />
+        {stateCard}
+        {update}
         {noProgram}
         {workout}
-        {/* The coach's one question (K-1276, ADR-098 #4): low on the screen, off the first view; an answer never changes the call (U2). */}
-        {question}
-        <View testID="week-foot" style={styles.foot}>
-          {weighInTile}
-          {stateOnTop ? null : stateCard}
-        </View>
+        <TodayFood budget={data.budget} targets={data.targets} />
+        <TodayWeight weight={weightNumber(data.weight, units)} steps={stepsNumber(data.targets, data.starting, data.stepsToday)} units={units} />
       </>
     );
   }
@@ -244,8 +204,6 @@ const styles = StyleSheet.create({
   gear: { width: tokens.size.touch, height: tokens.size.touch, borderRadius: tokens.size.touch / 2, alignItems: 'center', justifyContent: 'center' },
   dim: { opacity: tokens.opacity.dim },
   note: { gap: tokens.space.sm },
-  // Two tiles side by side (ADR-111 #2); at a large text size they stack, never squeezed.
-  foot: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch', gap: tokens.space.sm },
   text: { fontSize: tokens.type.body },
   frame: { flex: 1 },
 });

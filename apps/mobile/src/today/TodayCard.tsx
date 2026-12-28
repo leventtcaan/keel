@@ -14,7 +14,7 @@ import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { type Changed, changeToday } from '@/train/changes';
-import { lastLine } from '@/train/beforeWorkout';
+import { estimatedMinutes } from '@/train/beforeWorkout';
 import { MoveThumb } from '@/train/MoveThumb';
 import { OpenElsewhere } from '@/train/OpenElsewhere';
 import { workoutParams } from '@/train/params';
@@ -44,6 +44,16 @@ function targetOf(planned: Schemas['PlannedExercise'], move: Schemas['Exercise']
   const key = move?.load === 'BODYWEIGHT_PLUS_EXTERNAL' ? 'thisWeek.today.added' : 'thisWeek.today.target';
   return t(key, { load: formatLoad(kg, units), reps });
 }
+
+/** The weight today asks for, alone at the row's end, and whether it went up; null for the body alone or with no target yet: the plan's sets say it. */
+function loadOf(planned: Schemas['PlannedExercise'], move: Schemas['Exercise'] | undefined, units: UnitSystem): { load: string; raised: boolean } | null {
+  const { nextLoadKg: kg, lastBestSet: last } = planned;
+  if (kg === undefined || kg === 0 || move?.load === 'BODYWEIGHT') return null;
+  const load = formatLoad(kg, units);
+  return { load: move?.load === 'BODYWEIGHT_PLUS_EXTERNAL' ? `+${load}` : load, raised: last !== undefined && last.loadKg < kg };
+}
+
+const counted = (key: string, count: number) => t(`${key}.${count === 1 ? 'one' : 'other'}`, { count });
 
 /** "8,420 kg": the load lifted, the server's sum, whole, in the user's unit. */
 function lifted(kg: number, units: UnitSystem): string {
@@ -122,28 +132,29 @@ export function TodayCard({ card, program, today, parts, onChanged }: Props) {
 
   const name = (day: Schemas['ProgramDay'] | null) => (day === null ? '' : dayName(day));
   const fine = (text: string) => <Text style={[styles.fine, { color: color.textSecondary }]}>{text}</Text>;
-  // The label is today's name, in coral text as the week path's today (ADR-094 §1 progressText); the session's name is
-  // the card's heading, in the serif voice (§2).
-  const head = (title: string, session: string, right: ReactNode) => (
+  // The session's name is the card's heading (ADR-288); a line over it only where the day says more than its workout (open, done).
+  const head = (title: string | null, session: string, right: ReactNode) => {
+    const over = title === null ? null : <Text style={[styles.title, { color: color.progressText }]}>{title}</Text>;
+    return (
     <View style={styles.head}>
       <View style={styles.titles}>
-        <Text style={[styles.title, { color: color.progressText }]}>{title}</Text>
+        {over}
         <Text accessibilityRole="header" style={[styles.session, { color: color.text }]}>
           {session}
         </Text>
       </View>
       {right}
     </View>
-  );
-  // K-970's page to change today, for today's session: an icon in the text role (the accent, no fill, size.touch to press), so
-  // Start stays the card's one primary and the first view keeps its words (ADR-077 #1, ADR-070 Ek 2 #1).
+    );
+  };
+  // K-970's page to change today (another day, tomorrow, skip) behind the card's three dots (ADR-286).
   const change = (programDayId: string) => (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={t('thisWeek.today.changeLabel')}
       onPress={() => router.push({ pathname: '/today-change', params: { day: programDayId } })}
       style={({ pressed }) => [styles.icon, pressed && styles.dim]}>
-      <Icon name="slider.horizontal.3" size="small" tone="accent" />
+      <Icon name="ellipsis" size="small" />
     </Pressable>
   );
   // The cardio line (prototype `.cl`): planned minutes, or done once the server says it was logged today (K-1029). No ruled
@@ -242,11 +253,13 @@ export function TodayCard({ card, program, today, parts, onChanged }: Props) {
           </View>
         );
       const minutes = program === null ? null : cardioToday(program, today);
+      const another = <Button label={t('thisWeek.today.startAnother')} variant="secondary" onPress={() => router.navigate('/train')} />;
       body = (
         <>
-          {head(t('thisWeek.today.today'), t('thisWeek.today.rest'), null)}
+          {head(null, t('thisWeek.today.rest'), null)}
           {nextLine}
           {cardioLine(minutes, program !== null && cardioLoggedToday(program, today), false)}
+          {another}
         </>
       );
       break;
@@ -257,7 +270,7 @@ export function TodayCard({ card, program, today, parts, onChanged }: Props) {
       // The card's one primary, full width at its foot (prototype 5).
       const start = (
         <Button
-          label={t('thisWeek.today.start')}
+          label={t('thisWeek.today.startWorkout')}
           accessibilityLabel={t('thisWeek.today.startLabel', { session: name(day) })}
           onPress={() => router.push({ pathname: '/workout', params: { day: day.id } })}
         />
@@ -268,29 +281,32 @@ export function TodayCard({ card, program, today, parts, onChanged }: Props) {
       // The session's own moves, as the session takes them (short version, today's swaps): one rule for both.
       const all = sessionMoves(day, program?.week, today);
       const rest = all.length - FIRST_MOVES;
-      const more = rest > 0 ? <Text style={[styles.fine, { color: color.textSecondary }]}>{t('thisWeek.today.more', { count: rest })}</Text> : null;
+      const more = rest > 0 ? <Text style={[styles.fine, { color: color.muted }]}>{counted('thisWeek.today.moreMoves', rest)}</Text> : null;
+      const length = estimatedMinutes(all, short ? 0 : (minutes ?? 0));
+      const size = counted('thisWeek.today.size', all.length);
+      const facts = <Text testID="today-size" style={[styles.fine, { color: color.muted }]}>{length === null ? size : t('thisWeek.today.sizeTime', { size, minutes: length })}</Text>;
       const moves = all
         .slice(0, FIRST_MOVES)
         .map((planned) => {
           const id = planned.exerciseId;
           const move = parts?.moves.get(id);
-          // The last time under the name, quiet: history, not the decision (petrol) and not today's ask (ADR-094 §1).
-          const before = lastLine(planned, move, units);
-          const last = before === null ? null : <Text style={[styles.last, { color: color.textSecondary }]}>{before}</Text>;
-          // Today's ask is the move's own number on the right, said once, in the rounded numbers (9c-5).
-          // Read apart from the last time, VoiceOver says it is today's ("Today: 80 kg × 8").
-          const ask = targetOf(planned, move, units);
-          const target = (
-            <Text accessibilityLabel={t('dayPlan.today', { plan: ask })} style={[styles.target, { color: color.text }]}>
-              {ask}
-            </Text>
-          );
+          // What today asks, said once: the sets and reps under the name, the weight at the row's end, an arrow where it went up (ADR-286).
+          const load = loadOf(planned, move, units);
+          const arrow = load?.raised ? <Icon name="arrow.up.right" size="small" tone="up" /> : null;
+          const target =
+            load === null ? null : (
+              <View style={styles.load}>
+                {arrow}
+                <Text style={[styles.target, { color: color.text }]}>{load.load}</Text>
+              </View>
+            );
+          const reps = planned.nextReps ?? repCount(planned.reps);
           return (
-            <View key={id} testID={`move-${id}`} style={styles.move}>
+            <View key={id} testID={`move-${id}`} accessible accessibilityLabel={`${exerciseName(id, parts?.moves)}. ${t('dayPlan.today', { plan: targetOf(planned, move, units) })}`} style={styles.move}>
               <MoveThumb equipment={move?.equipment} onSurface />
               <View style={styles.moveText}>
                 <Text style={[styles.moveName, { color: color.text }]}>{exerciseName(id, parts?.moves)}</Text>
-                {last}
+                <Text style={[styles.last, { color: color.muted }]}>{t('train.setsReps', { sets: planned.sets, reps })}</Text>
               </View>
               {target}
             </View>
@@ -301,10 +317,11 @@ export function TodayCard({ card, program, today, parts, onChanged }: Props) {
       body = (
         <>
           {head(
-            t('thisWeek.today.today'),
+            null,
             name(day),
             change(day.id),
           )}
+          {facts}
           {moves}
           {more}
           {cardio}
@@ -316,7 +333,7 @@ export function TodayCard({ card, program, today, parts, onChanged }: Props) {
     }
   }
   return (
-    <View testID="today-card" accessibilityLabel={t('thisWeek.today.label')} style={[styles.card, { backgroundColor: color.tintDay }]}>
+    <View testID="today-card" accessibilityLabel={t('thisWeek.today.label')} style={[styles.card, { backgroundColor: color.surface }]}>
       {body}
       {problem}
     </View>
@@ -337,7 +354,8 @@ const styles = StyleSheet.create({
   last: { fontSize: tokens.type.bodySmall, fontVariant: ['tabular-nums'] },
   moveName: { fontSize: tokens.type.body },
   // The number keeps its width and the name wraps beside it (a long name, large Dynamic Type).
-  target: { ...tokens.face.displaySemiBold, fontSize: tokens.type.body, fontVariant: ['tabular-nums'], textAlign: 'right', flexShrink: 0 },
+  load: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.xs },
+  target: { ...tokens.face.displaySemiBold, fontSize: tokens.type.displaySmall, fontVariant: ['tabular-nums'], textAlign: 'right', flexShrink: 0 },
   icon: { width: tokens.size.touch, height: tokens.size.touch, alignItems: 'center', justifyContent: 'center' },
   dim: { opacity: tokens.opacity.dim },
   tick: { width: tokens.size.touch, height: tokens.size.touch, borderRadius: tokens.size.touch / 2, alignItems: 'center', justifyContent: 'center' },

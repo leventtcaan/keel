@@ -634,6 +634,8 @@
       "shortFoot": "Antrenman plana göre sürüyor",
       "weighIn": "Tartıl"
     },
+    "update": { "title": "Haftalık güncelleme", "see": "Güncellemeyi gör" },
+    "weight": { "log": "Ekle", "logLabel": "Kilo ekle", "none": "Henüz kilo yok", "first": "{min} tartımdan {count} tamam", "steps": "{steps} adım", "stepsOf": "{target} adımdan {steps}" },
     "foot": {
       "weighIn": "Tartı kaydet"
     },
@@ -644,6 +646,11 @@
       "full": "Tam antrenman",
       "undo": "Geri al",
       "start": "Başlat",
+      "startWorkout": "Antrenmana başla",
+      "startAnother": "Başka antrenman başlat",
+      "size": { "one": "1 hareket", "other": "{count} hareket" },
+      "sizeTime": "{size} · {minutes} dk",
+      "moreMoves": { "one": "1 hareket daha", "other": "{count} hareket daha" },
       "startLabel": "Başlat: {session}",
       "changeLabel": "Bugünkü antrenmanı değiştir",
       "rest": "Dinlenme günü",
@@ -710,6 +717,9 @@
       "over": "Fazla",
       "around": "Hedef civarı",
       "log": "Ekle",
+      "kcalLeft": "kcal kaldı",
+      "kcalOver": "kcal fazla",
+      "logFood": "Yemek ekle",
       "lineLabel": "Bugünün beslenmesi. {lead} {amount}",
       "lineLabelAround": "Bugünün beslenmesi. {lead}",
       "showRange": "Aralığı göster",
@@ -6106,6 +6116,7 @@
       "title": "Antrenman",
       "days": "Antrenman günleri",
       "import": "Antrenmanları içe aktar",
+      "pause": "Planı duraklat",
       "importFrom": "Strong, Hevy",
       "none": "Henüz yok",
       "unread": "Yüklenemedi"
