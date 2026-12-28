@@ -1,5 +1,5 @@
 # ADR-094 · Görsel dil: Sıcak defter (petrol karar, mercan ilerleme, kırık beyaz kâğıt)
-- **Durum:** KABUL (Levent, 2026-11-25)
+- **Durum:** YERİNİ ALDI → ADR-288 (Levent, 2026-12-29); öncesinde KABUL (Levent, 2026-11-25)
 - **Tarih:** 2026-11-25 · **Karar veren:** Levent (öneren: agent)
 - **Yerine geçtiği:** ADR-070 (renk, zemin, karar bloğu, tipografi). ADR-070'in tire yasağı (#7), halka yasağı (#8), tema seçici (#3)
   ve Ek 2'nin bileşen rolleri bu ADR'de aynen sürer; renkleri ve yazıları bu ADR verir.

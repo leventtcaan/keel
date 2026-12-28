@@ -35,7 +35,7 @@ Hepsini baştan okuma; gerektiğinde aç.
 | Motor parametreleri (eşik, pencere, oran) | `data/parameters/*.yaml` | Motor işinde |
 | Arayüz metinleri | `data/copy/en.json` | Arayüz işinde |
 | Araştırma (salt okunur kaynak) | `arastirma/` — sentez `00-05`, ham `ham/`, Güray kuralları `ham/guray/G1-G7` | Kural ya da iddia yazarken |
-| Görsel dil: **Sıcak defter** (petrol karar, mercan ilerleme, kırık beyaz; her ekran ve pop-up aynı rol tablosu) — ADR-094; taslaklar `prototip/gorsel-yon/` (y5 seçilen) | `prototip/` | Arayüz işinde |
+| Görsel dil: **Demir** (dar ve iri rakam, turuncu eylem, yeşil bitti; telefonun temasını izler; her ekran aynı rol tablosu) — ADR-288; seçilen kareler `prototip/gorsel-yon/demir/` | `prototip/` | Arayüz işinde |
 | Hareket çekim kontrol listesi | `docs/hareket-cekim-kontrol-listesi.md` | Klip işinde (ADR-017) |
 
 Kod dizinlerinde (`backend/`, `apps/mobile/`, `contracts/`) kendi `CLAUDE.md`'si vardır; o dizinde çalışırken yüklenir.
