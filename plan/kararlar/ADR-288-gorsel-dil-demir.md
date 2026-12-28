@@ -19,7 +19,7 @@ Uygulamanın tek görsel dili **Demir**: düz zemin, köşeli bloklar, dar ve ç
 hata durumlarında ve ileride eklenecek ekranlarda aynı rol tablosu geçerlidir. Tablonun dışında renk kullanmak hatadır.
 
 **Tema:** varsayılan **System**. Ayarlardaki Light / Dark / System seçici kalır ve kişinin seçtiği korunur. Hiç seçim yapmamış mevcut kullanıcı Light'tan
-System'a geçer. Antrenman ekranı da temayı izler, artık her zaman koyu değildir.
+System'a geçer. Antrenman ekranı da temayı izler (K-1510'dan beri öyle; zorla koyu tema geri gelmez).
 
 ### 1 · Renk rolleri
 | Token (öneri adı) | Açık | Koyu | Rolü |
@@ -31,7 +31,7 @@ System'a geçer. Antrenman ekranı da temayı izler, artık her zaman koyu deği
 | `inkSecondary` | `#55585D` | `#A5A8AD` | ikincil metin, önceki set |
 | `hairline` | `#D3D5D8` | `#303236` | ince ayırıcı |
 | `edge` | `#7D8086` | `#75797F` | bekleyen setin ve düzenlenebilir alanın çerçevesi |
-| `action` | `#FF6B2C` | `#FF6B2C` | birincil düğme, + düğmesi, sıradaki setin ✓ kutusu, yapılan gün |
+| `action` | `#E9510F` | `#FF6B2C` | birincil düğme, + düğmesi, sıradaki setin ✓ kutusu, yapılan gün |
 | `onAction` | `#160700` | `#160700` | turuncu üstü metin ve işaret (beyaz değil) |
 | `actionText` | `#AD3A05` | `#FF8A55` | metin düğmesi, bağlantı |
 | `progress` | `#D94C0C` | `#FF6B2C` | ilerleme çubuğunun dolgusu |
@@ -105,3 +105,10 @@ Açılış sayfası ve yasal sayfalar şimdilik eski dilde kalır.
 - `contrast.test.ts` ve `colour-roles.test.ts` bu tabloya geçer. Eski renkleri bekleyen testlerin değişmesi bu karardan doğar; gevşetme olmaz (K1).
 - Tema testi: seçim yoksa System, seçim varsa korunur.
 - Her ekran simülatörde açık ve koyu, Levent'le birlikte görülür.
+
+## Uygulama notları (K-1585)
+- **Açık temada eylem turuncusu `#E9510F`.** Seçilen karedeki `#FF6B2C` açık zeminde 2,36:1 kalıyordu; depodaki kontrast testi birincil düğmeden
+  3:1 ister ve gevşetilmedi. Yeni ton zeminde 3,09:1, üstündeki koyu yazıda 5,31:1. Koyu tema aynen `#FF6B2C`.
+- Koddaki adlar eski kaldı, roller yeni: `ground` → `background`, `field` → `raise`, `ink` → `text`, `inkSecondary` → `muted`, `hairline` → `line`,
+  `action` → `cta`, `actionText` → `accent` ve `progressText`, `progressTrack` → `track`.
+- ADR-094'ün üç yumuşak zemini (`tintTime`, `tintDay`, `tintSuggest`) o ekranlar yeniden çizilene kadar kutu, kart ve açık turuncu rengine iner.

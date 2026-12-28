@@ -39,8 +39,9 @@ describe.each(['light', 'dark'] as ColorScheme[])('in the %s theme', (scheme) =>
   });
 });
 
-test('the weight is medium and the two sizes are 20 and 24 (ADR-070 Ek 2 #3)', () => {
-  expect(tokens.icon).toEqual({ small: 20, regular: 24, weight: 'medium' });
+// K1 (K-1585, ADR-288 §3): was medium. The lines are bold beside the condensed face; the sizes stay.
+test('the weight is bold and the two sizes are 20 and 24 (ADR-288 §3)', () => {
+  expect(tokens.icon).toEqual({ small: 20, regular: 24, weight: 'bold' });
 });
 
 describe('accessibility', () => {
