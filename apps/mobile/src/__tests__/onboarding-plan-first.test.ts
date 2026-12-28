@@ -140,6 +140,19 @@ describe('the answers kept on the phone until an account has them', () => {
     expect(kv.items.size).toBe(0);
   });
 
+  test.each([['an older text', '"0"'], ['no text named', 'null']])('a consent given to %s is asked again; the other answers stay', async (_, version) => {
+    const kv = phone();
+    await (await createKeptAnswers({ kv, report })).keep(built);
+    const kept = kv.items.get('onboarding.draft')!;
+    const older = kept.replace(`"consentText":"${consentVersion('HEALTH_DATA')}"`, `"consentText":${version}`);
+    expect(older).not.toBe(kept);
+    kv.items.set('onboarding.draft', older);
+    const current = (await createKeptAnswers({ kv, report })).current();
+    expect(current).toEqual({ ...built, healthConsent: null });
+    expect(answered(current!, 'METRIC', THIS_YEAR)).toBe(false);
+    expect(previewRequest(current!, 'METRIC', ZONE)).not.toHaveProperty('health');
+  });
+
   test('what cannot be read as answers is no answers', async () => {
     const kv = phone();
     for (const broken of ['{', '[]', 'null', '{"version":0,"draft":{}}']) {

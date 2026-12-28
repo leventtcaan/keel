@@ -6,7 +6,7 @@
 import type { components } from '@/api/schema';
 import { type UnitSystem, heightCmFromImperial, parseWaistCm, parseWeightKg, roundTo } from '@/units/units';
 
-import { type Answers, type RetiredStep, type Step, walk } from './flow';
+import { type Answers, type RetiredStep, walk } from './flow';
 import { type FirstStep, answered } from './planFirst';
 import { defaultTrainingDays, onboardingParams as P } from './params';
 import type { StartingWeights } from './weights';
