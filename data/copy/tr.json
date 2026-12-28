@@ -225,14 +225,21 @@
     "decrease": "{label} azalt"
   },
   "tabs": {
-    "today": "Bu hafta",
+    "today": "Bugün",
     "train": "Antrenman",
     "food": "Beslenme",
-    "progress": "Gelişim"
+    "progress": "Gelişim",
+    "add": "Ekle"
+  },
+  "plus": {
+    "food": "Yemek ekle",
+    "barcode": "Barkod tara",
+    "workout": "Antrenmana başla",
+    "weight": "Kilo ekle"
   },
   "screens": {
     "today": {
-      "title": "Bu hafta"
+      "title": "Bugün"
     },
     "train": {
       "title": "Antrenman"
@@ -1792,7 +1799,9 @@
       "proteinLeft": "{value} {unit} protein kaldı",
       "proteinDone": "Protein hedefi tamam",
       "proteinBar": "{eaten} / {target} {unit} protein yendi",
-      "reads": "Haftalık kararın tartını ve protein günlerini okur. Buradaki kalori senin için.",
+      "reads": "Haftalık güncellemen tartını ve protein günlerini okur, buraya yazılan kaloriyi değil.",
+      "goal": "Hedef {kcal}",
+      "goals": "Hedefler",
       "rangeProteinLeft": "Kalan protein: {protein}",
       "unread": "Bu günün toplamları okunamadı.",
       "past": {

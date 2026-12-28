@@ -26,6 +26,14 @@ public class Profiles {
     }
 
     /**
+     * The user's time zone. An account that has only the basics (no health data consent, ADR-287 Ek 1) has one too, while {@link #of}
+     * is empty for it: the engine has no profile to go by, but a workout is still on the user's own day.
+     */
+    public Optional<ZoneId> timeZone(AccountId account) {
+        return store.basics(account).map(basics -> ZoneId.of(basics.schedule().timeZone()));
+    }
+
+    /**
      * The user's goal changed after onboarding (K-1340, ADR-140): decision writes it with the plan's new direction, so the
      * two never part. A no-op without a profile.
      */
@@ -34,7 +42,7 @@ public class Profiles {
     }
 
     /**
-     * When onboarding finished (K-990, ADR-077 Ek 2): the profile's first save. Empty without a profile, and for a profile
+     * When onboarding finished (K-990, ADR-077 Ek 2): the first save of the whole profile (until then, of its basics). Empty without a profile, and for a profile
      * saved before this was kept — the first week of those counts from the account's first sign-in.
      */
     public Optional<Instant> onboardedAt(AccountId account) {

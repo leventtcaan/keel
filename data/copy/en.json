@@ -140,8 +140,8 @@
       "other": "On training days, your session shows here."
     },
     "tabs": {
-      "title": "Train, Food and Progress",
-      "body": "Train is your week. Food is today. Progress shows what moved."
+      "title": "Workout, Food and Progress",
+      "body": "Workout is your week. Food is today. Progress shows what moved."
     }
   },
   "signIn": {
@@ -225,17 +225,24 @@
     "decrease": "Decrease {label}"
   },
   "tabs": {
-    "today": "This week",
-    "train": "Train",
+    "today": "Today",
+    "train": "Workout",
     "food": "Food",
-    "progress": "Progress"
+    "progress": "Progress",
+    "add": "Add"
+  },
+  "plus": {
+    "food": "Log food",
+    "barcode": "Scan barcode",
+    "workout": "Start workout",
+    "weight": "Log weight"
   },
   "screens": {
     "today": {
-      "title": "This week"
+      "title": "Today"
     },
     "train": {
-      "title": "Train"
+      "title": "Workout"
     },
     "progress": {
       "title": "Progress"
@@ -1350,7 +1357,7 @@
     "unknownMove": "This move isn't known to this version of the app.",
     "finishFailed": "The workout couldn't be finished on the phone. Try again.",
     "dayGone": "This workout's day is no longer in your program. Finish it to start a new one.",
-    "loadFailed": "This workout couldn't be opened. Try again from the Train tab.",
+    "loadFailed": "This workout couldn't be opened. Try again from the Workout tab.",
     "progressOne": "{done} of 1 move",
     "warmup": {
       "title": "Warm-up",
@@ -1589,7 +1596,9 @@
       "proteinLeft": "{value} {unit} protein left",
       "proteinDone": "Protein target reached",
       "proteinBar": "{eaten} of {target} {unit} protein eaten",
-      "reads": "Your weekly call reads your scale and your protein days. Calories here are for you.",
+      "reads": "Your weekly update reads your scale and your protein days, not the calories logged here.",
+      "goal": "Goal {kcal}",
+      "goals": "Goals",
       "rangeProteinLeft": "Protein left: {protein}",
       "unread": "Couldn't read this day's totals.",
       "past": {
@@ -1662,7 +1671,7 @@
       "BREAKFAST": "Breakfast",
       "LUNCH": "Lunch",
       "DINNER": "Dinner",
-      "SNACK": "Snack"
+      "SNACK": "Snacks"
     },
     "repeat": {
       "titleDay": "Same as the day before",
@@ -1727,7 +1736,7 @@
       "BREAKFAST": { "add": "Add to Breakfast", "addKcal": "Add to Breakfast · {kcal}", "usual": "Usually at breakfast", "yesterday": "Same as yesterday's breakfast", "other": "Your last breakfast, {day}" },
       "LUNCH": { "add": "Add to Lunch", "addKcal": "Add to Lunch · {kcal}", "usual": "Usually at lunch", "yesterday": "Same as yesterday's lunch", "other": "Your last lunch, {day}" },
       "DINNER": { "add": "Add to Dinner", "addKcal": "Add to Dinner · {kcal}", "usual": "Usually at dinner", "yesterday": "Same as yesterday's dinner", "other": "Your last dinner, {day}" },
-      "SNACK": { "add": "Add to Snack", "addKcal": "Add to Snack · {kcal}", "usual": "Usually at snack", "yesterday": "Same as yesterday's snack", "other": "Your last snack, {day}" }
+      "SNACK": { "add": "Add to Snacks", "addKcal": "Add to Snacks · {kcal}", "usual": "Usually at snack", "yesterday": "Same as yesterday's snack", "other": "Your last snack, {day}" }
     },
     "tray": {
       "title": "{slot} · {day}",
