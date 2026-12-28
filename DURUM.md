@@ -8,9 +8,10 @@ guncelleme: 2026-12-28
 ## ▶ 1.0.4 İNCELEMEDE + YÖN DEĞİŞİKLİĞİ (28 Ara — Levent: "piyasa ne istiyorsa onu yapmamız lazım")
 **1.0.4 (derleme 40) WAITING_FOR_REVIEW, 28 Ara 22:20; onaylanınca kendiliğinden yayınlanır** (Levent'in "Gönder" onayı). Yalnız mağaza metni: ad
 "Next Call: Gym Log & Macros", TR "Next Call: Antrenman Programı" (ADR-080 Ek 3, K-1579, #1275, #1276). Yayından 21 gün sonra arama sırası tabanla karşılaştırılır.
-**1.0.3 mağazada** (26 Ara). #1255 (duvar web sayfası) bekletiliyor: Salon/Duvar'ın kalıp kalmayacağı Levent'in kararında.
+**1.0.3 mağazada** (26 Ara). #1255 (duvar web sayfası) bekletiliyor: Duvar kalkıyor (ADR-286 #4), bu PR ve AdMob taslağı #1253 kapanacak.
 **Yön:** rakip ürün, tutan video, mağaza ve kendi envanterimiz incelendi; çıktı depo dışında (`side-session-notes/local_db405007…/donus/`: URUN, BIZIM, VIDEO,
-REKLAM, MAGAZA, OLCUM). **Levent'i bekler:** URUN.md'nin başındaki dört karar. Onaydan sonra önce görsel yön ve seçim, sonra kod.
+REKLAM, MAGAZA, OLCUM). **Levent dört kararı onayladı (28 Ara): ADR-286**, kartlar K-1580…K-1592. Şu an paralel: görsel yön (K-1580), yemek ölçümü
+(K-1581), sunucu (K-1582, K-1583, K-1584). Mobil kod görsel seçimi bekler.
 **K1 (gevşetmeyen):** #1275 (yeni ad ve sürüm numarası; ad Levent onaylı).
 
 ## ▶ ORTAMLAR VE SUNUCU (25 Ara — ADR-285; Levent: "dev, qa, prod var mı?")

@@ -9880,3 +9880,183 @@ tasks:
       - "1.0.4 App Store'da; yayından önce arama sırası tabanı ölçüldü"
     tests: ["npm run check"]
     refs: ["plan/kararlar/ADR-080-en-hizli-temiz-yayin.md"]
+  - id: K-1580
+    title: "Görsel yön: yeni ana ekranlar, Levent seçer"
+    milestone: M12
+    module: design
+    type: feature
+    size: M
+    status: in_progress
+    depends_on: []
+    why: "Mobil kod bu seçimi bekler"
+    acceptance:
+      - "En az 3 yön, her birinde aynı 6 ekran ve gerçekçi veri"
+      - "Levent bir yön seçti; renk, yazı ve bileşen kuralları ADR olarak yazıldı"
+    tests: ["Levent seçimi"]
+    refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]
+  - id: K-1581
+    title: "Yemek kalite kapısı: 50 arama, 30 barkod"
+    milestone: M12
+    module: nutrition
+    type: feature
+    size: M
+    status: in_progress
+    depends_on: []
+    why: "Yemek tarafı zayıfsa insan onu ayrı uygulamaya taşır"
+    acceptance:
+      - "50 aramada doğru yiyecek ilk 3te en az 45"
+      - "30 barkodda kalori etiketten en çok %10 sapar, en az 24"
+      - "Ölçüm betiği depoda, yeniden koşar"
+    tests: ["ölçüm betiği", "./gradlew test (CI)"]
+    refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]
+  - id: K-1582
+    title: "Hesaptan önce plan: saklamayan hesaplama ucu"
+    milestone: M12
+    module: backend
+    type: feature
+    size: M
+    status: in_progress
+    depends_on: []
+    why: "Hesap plandan sonra isteniyor; motor sunucuda"
+    acceptance:
+      - "Uç, cevaplardan ilk antrenmanı ve günlük hedefleri verir, hiçbir şey saklamaz ve loglamaz (test)"
+      - "Kimliksiz uçta hız sınırı ve girdi sınırları var"
+    tests: ["./gradlew test (CI)"]
+    refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]
+  - id: K-1583
+    title: "Program ekipmana göre kurulur"
+    milestone: M12
+    module: training
+    type: feature
+    size: M
+    status: in_progress
+    depends_on: []
+    why: "Evde çalışana salon aleti yazan program ilk gün bırakılır"
+    acceptance:
+      - "Tam salon, dambıl ve vücut ağırlığı için program; seçilmeyen alet programda yok (test)"
+      - "Kural kaynağı ve parametresi yazılı (U14, K2)"
+    tests: ["./gradlew test (CI)"]
+    refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]
+  - id: K-1584
+    title: "Kalan tekrar sorusu harekette bir kez: motor kararı bozulmaz"
+    milestone: M12
+    module: engine
+    type: spike
+    size: S
+    status: in_progress
+    depends_on: []
+    why: "Her sette soru kaydı yavaşlatıyor"
+    acceptance:
+      - "Yalnız son setin cevabıyla karar, bugünkü kararla karşılaştırıldı; fark raporu ve öneri"
+    tests: ["motor testleri"]
+    refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]
+  - id: K-1585
+    title: "Seans ekranı: set tablosu, boş antrenman, dinlenme çubuğu"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: L
+    status: todo
+    depends_on: [K-1580, K-1584]
+    why: "Uygulamanın ana işi"
+    acceptance:
+      - "Önceki set, kilo, tekrar ve onay tek satırda; dolu gelen set tek dokunuşla kaydedilir"
+      - "Programsız antrenman başlar"
+      - "İnternetsiz kayıt ve kilit ekranı bozulmaz"
+    tests: ["npm run check", "simülatör gezisi"]
+    refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]
+  - id: K-1586
+    title: "Today, alt çubuk ve + menüsü"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1585]
+    why: "İlk ekran iki kayda götürür"
+    acceptance:
+      - "Today bugünün antrenmanı, kalan kalori ve kiloyu gösterir; karar kartı yalnız hazırken çıkar"
+    tests: ["npm run check", "simülatör gezisi"]
+    refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]
+  - id: K-1587
+    title: "Food ve yemek kaydı yeniden"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: L
+    status: todo
+    depends_on: [K-1580, K-1581]
+    why: "İkinci ana iş"
+    acceptance:
+      - "İlk sayı kalan kalori; öğünlere ayrılmış gün; gram her yiyecekte"
+      - "Tarif oluşturma ekranı var"
+    tests: ["npm run check", "simülatör gezisi"]
+    refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]
+  - id: K-1588
+    title: "Onboarding: tek soru, plan, hesap, kapatılabilir teklif"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: L
+    status: todo
+    depends_on: [K-1580, K-1582, K-1583]
+    why: "İlk 2 dakika"
+    acceptance:
+      - "Rıza sağlık sorularından önce; hesap plandan sonra"
+      - "Teklif bir kez çıkar, ilk andan kapanır"
+    tests: ["npm run check", "simülatör gezisi"]
+    refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]
+  - id: K-1589
+    title: "Weekly update ve Progress"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1586]
+    why: "Kararın yeni yeri"
+    acceptance:
+      - "Eski sayı, yeni sayı ve neden tek ekranda; geri alınabilir"
+    tests: ["npm run check", "simülatör gezisi"]
+    refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]
+  - id: K-1590
+    title: "Antrenman sonu ve paylaşım kartları"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1585]
+    why: "Uygulamanın kendi kendine yayılan tek yeri"
+    acceptance:
+      - "Bitince özet açılır; kartlarda uygulamanın adı yazar"
+    tests: ["npm run check", "simülatör gezisi"]
+    refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]
+  - id: K-1591
+    title: "Silme ve metin taraması"
+    milestone: M12
+    module: mobile
+    type: chore
+    size: L
+    status: todo
+    depends_on: [K-1586, K-1587, K-1588, K-1589, K-1590]
+    why: "Levent 28 Ara: testleriyle silinsin"
+    acceptance:
+      - "ADR-286 #4 listesi ve testleri depoda yok; kullanıcı verisi duruyor"
+      - "Çıkan sözcükler EN ve TR metinde yok (test)"
+    tests: ["npm run check", "tools/anayasa-denetimi.sh"]
+    refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]
+  - id: K-1592
+    title: "Foto ve yazıyla yemek kaydı, yalnız abonede"
+    milestone: M12
+    module: nutrition
+    type: feature
+    size: L
+    status: todo
+    depends_on: [K-1587]
+    why: "Kategorinin ana vaadi"
+    acceptance:
+      - "30 tartılmış öğünde ölçüldü ve sonucu Levent gördü; görülmeden kapalı"
+      - "Ücretsiz üyede model çağrısı yok (test); onaysız istek reddedilir (test)"
+    tests: ["./gradlew test (CI)", "npm run check"]
+    refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]
