@@ -215,17 +215,17 @@ describe('the four paths, with no account until the plan is on the screen', () =
   });
 
   test('allowed, then declined on the way back: the body answers leave the phone', async () => {
-    const router = await toProgram();
-    await row('program.log.title');
-    await press(t('onboarding.healthData.allow'));
-    await body();
+    mockKept.draft = { ...ANSWERED, programChoice: 'BRING_MY_OWN', justLog: true, equipment: null };
+    const router = await open('/');
+    await press(t('start.go'));
     await press(t('onboarding.first.ready.change'));
     expect(router.getPathname()).toBe('/onboarding');
-    await choose(t('onboarding.goal.lose_fat.title'));
+    await choose(t('onboarding.goal.build_muscle.title'));
     await choose(t('onboarding.experience.NEW'));
     await row('program.log.title');
     await press(t('onboarding.healthData.notNow'));
-    expect(mockKept.draft).toMatchObject({ ...withoutHealth, goal: 'LOSE_FAT', healthConsent: 'declined' });
+    expect(router.getPathname()).toBe('/onboarding/ready');
+    expect(mockKept.draft).toMatchObject({ ...withoutHealth, goal: 'BUILD_MUSCLE', healthConsent: 'declined' });
   });
 });
 
