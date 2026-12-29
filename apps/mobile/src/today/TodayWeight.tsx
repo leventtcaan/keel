@@ -15,12 +15,13 @@ import type { WeightNumber } from './numbers';
 
 /**
  * Weight, in one row (ADR-286): the trend's number, what it moved and its line, then Log. Until the server has a trend, how many weigh-ins it
- * has; one morning's reading is never the number (U8). Today's steps are on the same row where the phone counts them, never a zero made up.
+ * has; one morning's reading is never the number (U8). Not read (offline): the row's name alone, never "none". Today's steps are on the same row where the phone counts them, never a zero made up.
  */
 export function TodayWeight({ weight, steps, units }: { weight: WeightNumber | null; steps: { steps: number | null; target: number } | null; units: UnitSystem }) {
   const { color } = useTheme();
   const trend = weight?.kind === 'trend' ? weight : null;
-  const shown = trend !== null ? formatWeight(trend.kg, units) : weight?.kind === 'waiting' && weight.count > 0 ? t('thisWeek.weight.first', { count: weight.count, min: weight.min }) : t('thisWeek.weight.none');
+  const none = t(weight?.kind === 'unread' ? 'thisWeek.weight.title' : 'thisWeek.weight.none');
+  const shown = trend !== null ? formatWeight(trend.kg, units) : weight?.kind === 'waiting' && weight.count > 0 ? t('thisWeek.weight.first', { count: weight.count, min: weight.min }) : none;
   const change = trend?.change ?? null;
   const way = change === null ? null : change.direction === 'down' ? 'Down' : change.direction === 'up' ? 'Up' : 'Steady';
   const moved = change === null ? null : <Text style={[styles.note, { color: color.muted }]}>{t(`thisWeek.numbers.change${way}`, { size: change.size, span: change.span })}</Text>;

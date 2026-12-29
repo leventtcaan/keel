@@ -479,7 +479,7 @@
       "weighIn": "Tartıl"
     },
     "update": { "title": "Haftalık güncelleme", "see": "Güncellemeyi gör" },
-    "weight": { "log": "Ekle", "logLabel": "Kilo ekle", "none": "Henüz kilo yok", "first": "{min} tartımdan {count} tamam", "stepsOf": "{target} adımdan {steps}" },
+    "weight": { "title": "Kilo", "log": "Ekle", "logLabel": "Kilo ekle", "none": "Henüz kilo yok", "first": "{min} tartımdan {count} tamam", "stepsOf": "{target} adımdan {steps}" },
     "foot": {
       "weighIn": "Tartı kaydet"
     },

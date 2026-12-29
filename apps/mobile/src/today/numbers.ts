@@ -36,7 +36,9 @@ export type WeightNumber =
       /** The server's trend points over the same window, oldest first, as kilograms: the small line on This week draws them. */
       points: number[];
     }
-  | { kind: 'waiting'; count: number; min: number };
+  | { kind: 'waiting'; count: number; min: number }
+  /** There may be a weight, and the server did not say it: never worded as none (K-1591). */
+  | { kind: 'unread' };
 
 /**
  * The period the change covers ("12 weeks", "11 days"). Never rounded up (ADR-274 #3: 11 days read "2 weeks"): whole weeks when it is
@@ -52,14 +54,17 @@ export function spanText(from: string, to: string): string {
 
 /**
  * The weight tile: the latest trend value and its change over the window the chart shows (the first day drawn to the latest);
- * the weigh-ins toward the trend while it is not ready, or ready with no day in the window; nothing when the server did not say.
+ * the weigh-ins toward the trend while it is not ready, or ready with no day in the window; `unread` where a read failed; nothing
+ * when the server did not say.
  */
 export function weightNumber(read: WeightRead | undefined, units: UnitSystem): WeightNumber | null {
-  if (read === undefined || read.summary.state !== 'ready') return null;
+  if (read === undefined) return null;
+  if (read.summary.state !== 'ready') return read.summary.state === 'failed' ? { kind: 'unread' } : null;
   const { weighInCount, trendMinWeighIns } = read.summary.value;
   const waiting: WeightNumber = { kind: 'waiting', count: Math.min(weighInCount, trendMinWeighIns), min: trendMinWeighIns };
-  // Ready by the server's word: the trend or nothing. A trend that failed or has no day in the window is no tile (never "7 of 7").
+  // Ready by the server's word: the trend or nothing. A trend that failed or has no day in the window has no number (never "7 of 7").
   if (read.summary.value.trendReady) {
+    if (read.trend?.state === 'failed') return { kind: 'unread' };
     if (read.trend?.state !== 'ready' || read.trend.value.length === 0) return null;
   } else return waiting;
   const points = read.trend.value;
