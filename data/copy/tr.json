@@ -517,7 +517,6 @@
   "thisWeek": {
     "targets": {"label": "Hedefler", "kcal": "{kcal} kcal", "protein": "{protein} g", "steps": "{steps} adım", "join": " · ", "edit": "Düzenle", "editLabel": "Günlük hedeflerini düzenle"},
     "settings": "Ayarlar",
-    "week": "{week}. hafta",
     "onTrack": "{onTrack}/{counted} hafta hedefte",
     "onTrackOne": "{onTrack}/{counted} hafta hedefte",
     "countedByWeek": "Hafta hafta sayılır",
@@ -544,46 +543,6 @@
         "SATURDAY": "Ct",
         "SUNDAY": "Pz"
       }
-    },
-    "hero": {
-      "openCall": "Kararı aç",
-      "start": "Başlangıcın",
-      "firstWeek": "İlk hafta",
-      "weighIn": "Çoğu sabah tartıl.",
-      "weighIns": "Kilo trendine doğru",
-      "firstCall": "İlk karar {day}",
-      "nextCall": "Sonraki karar {day}",
-      "inDays": "{count} gün",
-      "tomorrow": "Yarın",
-      "today": "Bugün",
-      "notApplied": "Geçen haftanın planı sürüyor.",
-      "notAppliedShort": "Uygulanmadı",
-      "pending": "Henüz uygulanmadı",
-      "useCall": "Bu kararı uygula",
-      "yourWeek": "Haftan",
-      "train": "Antrenman yap, nasıl hissettiğine bak.",
-      "callsOff": "Haftalık kararlar kapalı",
-      "settings": "Ayarlar",
-      "settingsLabel": "Haftalık kararları Ayarlar'dan aç",
-      "monday": {
-        "open": "Kararını",
-        "yourCall": "aç",
-        "openLabel": "Kararını aç",
-        "ready": "{week}. hafta kararın hazır.",
-        "readyNoWeek": "Kararın hazır.",
-        "one": "Önce bir soru.",
-        "other": "Önce {count} soru."
-      }
-    },
-    "readiness": {
-      "weighIns": "{day} kararı önce biraz daha tartı bekliyor.",
-      "weeks": "{day} kararı önceki haftaları da okur ve biri eksik kaldı: kararlar {date} itibarıyla.",
-      "ready": "{day} kararının okuduğu her şey tamam.",
-      "observing": "{date} tarihine dek gerçek bakım kalorin izleniyor. Yemek kararları o gün başlar.",
-      "window": "{day} kararı planın tam penceresini bekliyor: kararlar {date} itibarıyla.",
-      "waist": "Bir bel ölçümü, {day} kararının kaloriyi düşürebilmesini sağlar.",
-      "profile": "{day} kararı yaşını ve boyunu bekliyor (Ayarlar).",
-      "waiting": "{day} kararı bekleyecek: {what}"
     },
     "counter": {
       "title": "{day} kararından önce tartı",
@@ -860,10 +819,6 @@
     }
   },
   "today": {
-    "prompt": {
-      "failed": "Gönderilemedi. Bağlantını kontrol edip tekrar dene.",
-      "refused": "Bizim tarafta bir sorun oldu. Biraz sonra tekrar dene."
-    },
     "state": {
       "paused": "Duraklatıldı: {state}, {since} tarihinden beri.",
       "pausedUntil": "Duraklatıldı: {state}, {until} tarihine kadar.",
@@ -873,7 +828,6 @@
       "failed": "Değiştirilemedi. Bağlantını kontrol edip tekrar dene."
     },
     "call": {
-      "eyebrow": "Bu haftanın kararı",
       "source": {
         "EXPERIENCE": "Koçluk deneyiminden",
         "LITERATURE": "Araştırmadan",
