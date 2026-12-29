@@ -36,6 +36,8 @@ görülünce birleşir · izin düğmesi "Continue" kalır (5. turdaki "I agree"
 "haftalık güncellemelerin işe yarayıp yaramadığını" · kaldırılan ağırlık her yerde aynı yuvarlanır (#1349; lb beklentisi 9.435 yerine 9.436) · internetsizken okunamayan kilo için "No weight yet" denmez
 (`today-numbers`, `today-rules`).
 **K1 ONAYLANDI (Levent, 29 Ara, 7. tur):** #1353 (`non-text-contrast` 1 test; biten hareket yeşil) · #1359 (`edit-program-screen` 4, `train-screen` 1 test; "moves" yerine "exercises").
+**ONAYLANDI (Levent, 30 Ara, 8. tur):** mağaza kareleri (EN lb, EN kg, TR; yeni sürümle yüklenir, şimdi değil) · #1363 (`bold-text` 1 testin yazı boyutu ayarı, beklenti aynı) ·
+`stall_window` sıfır değişimde "Your weight has not changed in 3 weeks" der (`call-changes` 1 beklenti) · #1339 kareleri için yerel `.env`'e örnek fiyat ayarı (yalnız simülatör).
 **K1 (gevşetmeyen):** #1275 (yeni ad ve sürüm numarası; ad Levent onaylı).
 
 ## ▶ ORTAMLAR VE SUNUCU (25 Ara — ADR-285; Levent: "dev, qa, prod var mı?")
