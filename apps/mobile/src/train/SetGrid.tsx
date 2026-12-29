@@ -56,7 +56,7 @@ export function boxText(entry: Entry, field: Field, units: UnitSystem): string {
 }
 
 /** The set of last time in its narrow cell: "60 × 10" (the unit is the column's), a bodyweight set its reps alone. */
-function previousText(last: Schemas['NewSet'], move: Schemas['Exercise'], units: UnitSystem): string {
+function previousText(last: NonNullable<SetRow['last']>, move: Schemas['Exercise'], units: UnitSystem): string {
   if (move.load === 'BODYWEIGHT') return String(last.reps);
   return t('workout.set', { load: formatDecimal(loadValue(last.loadKg, units), loadInputDecimals), reps: last.reps });
 }

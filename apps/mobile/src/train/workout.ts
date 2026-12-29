@@ -23,8 +23,11 @@ export type SetRow = {
    * move added to the session that was never done before: no range to start from — none is made up, K-416).
    */
   suggested: { loadKg: number | null; reps: number | null };
-  /** The same row last time (same side, same position), if there was one. */
-  last: NewSet | null;
+  /**
+   * The same row last time (same side, same position), if there was one. On a phone that kept none of it, the first row has the set
+   * the server knows of that time (`lastBestSet`), and the others none.
+   */
+  last: (Pick<NewSet, 'loadKg' | 'reps'> & Partial<NewSet>) | null;
   done: NewSet | null;
   /** Skipped in this session (K-972): no set, no catch-up; the next row is the one after. */
   skipped?: boolean;
@@ -155,7 +158,7 @@ export function planExercise(
           loadKg: move.load === 'BODYWEIGHT' ? 0 : (lifted ?? acceptedKg ?? planned.nextLoadKg ?? lastLoad ?? (move.load === 'BODYWEIGHT_PLUS_EXTERNAL' ? 0 : null)),
           reps: planned.nextReps ?? lastRows[i]?.reps ?? planned.reps.min,
         },
-        last: lastRows[i] ?? null,
+        last: lastRows[i] ?? (last.length === 0 && i === 0 ? (planned.lastBestSet ?? null) : null),
         done: doneSet,
         skipped: cell === 'skipped' || (skipped.move && doneSet === null),
       });
