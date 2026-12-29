@@ -404,7 +404,8 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
         {/* What happens when, under the screen's heading, before the prices (ADR-094 Ek 8 #3; arastirma M2 › K3). The offer has the
             free and the paid list there, so its dates come after the prices, which stay whole in the first view. */}
         {offer === null && dates}
-        <View testID="paywall-plans" accessibilityRole="radiogroup" style={[styles.plans, stacked && styles.plansStacked]}>
+        {/* Its key: turned from a column back to a row while open, each plan kept the column's height as its width and Monthly left the screen (K-1591). */}
+        <View key={stacked ? 'stacked' : 'beside'} testID="paywall-plans" accessibilityRole="radiogroup" style={[styles.plans, stacked && styles.plansStacked]}>
           {step.plans.map((plan) => (
             <PlanOption key={plan.id} line={planWords(plan, saving)} price={plan.price} selected={plan.id === chosen.id} disabled={step.busy !== null} onPress={() => choose(plan.id)} />
           ))}

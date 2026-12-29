@@ -5,7 +5,7 @@
  * 5.1.1(v): reachable without paying) — on the gate that cannot be closed.
  */
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { useAppServices } from '@/services/ServicesProvider';
@@ -256,6 +256,23 @@ describe('the bottom that stays', () => {
     await press(t('subscription.subscribe'));
     expect(mockStore.buy).toHaveBeenCalledWith('$rc_monthly');
   });
+});
+
+test('the text size changed back while the page is open: the plans are laid out anew side by side, not at the width they had in a column', async () => {
+  const window = Dimensions.get('window');
+  const sized = (fontScale: number) => act(async () => Dimensions.set({ window: { ...window, fontScale }, screen: Dimensions.get('screen') }));
+  try {
+    await sized(tokens.stackFromScale);
+    await render(<ThemeProvider scheme="light"><SubscribeScreen /></ThemeProvider>);
+    await act(async () => {});
+    const column = screen.getByTestId('paywall-plans');
+    expect(column).toHaveStyle({ flexDirection: 'column' });
+    await sized(1);
+    expect(screen.getByTestId('paywall-plans')).toHaveStyle({ flexDirection: 'row' });
+    expect(column).not.toBeOnTheScreen(); // a new row, not the old column turned
+  } finally {
+    await sized(window.fontScale);
+  }
 });
 
 describe('the plans are above the fold, and nothing hides behind the dock (evre 7 final pass)', () => {
