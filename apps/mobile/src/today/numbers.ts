@@ -54,8 +54,8 @@ export function spanText(from: string, to: string): string {
 
 /**
  * The weight tile: the latest trend value and its change over the window the chart shows (the first day drawn to the latest);
- * the weigh-ins toward the trend while it is not ready, or ready with no day in the window; `unread` where the read failed or the trend
- * has nothing to show; nothing without the consent or an answer.
+ * the weigh-ins toward the trend while it is not ready, or ready with no day in the window; `unread` where a read failed; nothing
+ * when the server did not say.
  */
 export function weightNumber(read: WeightRead | undefined, units: UnitSystem): WeightNumber | null {
   if (read === undefined) return null;
@@ -64,7 +64,8 @@ export function weightNumber(read: WeightRead | undefined, units: UnitSystem): W
   const waiting: WeightNumber = { kind: 'waiting', count: Math.min(weighInCount, trendMinWeighIns), min: trendMinWeighIns };
   // Ready by the server's word: the trend or nothing. A trend that failed or has no day in the window has no number (never "7 of 7").
   if (read.summary.value.trendReady) {
-    if (read.trend?.state !== 'ready' || read.trend.value.length === 0) return { kind: 'unread' };
+    if (read.trend?.state === 'failed') return { kind: 'unread' };
+    if (read.trend?.state !== 'ready' || read.trend.value.length === 0) return null;
   } else return waiting;
   const points = read.trend.value;
   const [from, to] = [points[0], points[points.length - 1]];

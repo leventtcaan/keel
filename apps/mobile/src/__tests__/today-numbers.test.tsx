@@ -137,7 +137,7 @@ describe('the trend is hidden until the server says it is ready (U8)', () => {
 
   test('ready but no day in the window: only the way to log, not "7 of 7"', async () => {
     await show({ weight: { summary: ready(SUMMARY(9, true)), trend: ready([]) } });
-    nameAndLog();
+    onlyLog();
   });
 
   test('no summary (no consent, none): only the way to log, and no complaint', async () => {
@@ -147,6 +147,12 @@ describe('the trend is hidden until the server says it is ready (U8)', () => {
       await screen.unmount();
     }
     expect(weightNumber(undefined, 'METRIC')).toBeNull();
+  });
+
+  test('an account with no weigh-in at all still hears "No weight yet"', async () => {
+    await show({ weight: { summary: ready(SUMMARY(0, false)), trend: null } });
+    onlyLog();
+    expect(screen.queryByText(t('thisWeek.weight.title'))).toBeNull();
   });
 
   test('the summary not read (offline): the way to log, never "No weight yet" to someone who has weighed', async () => {
