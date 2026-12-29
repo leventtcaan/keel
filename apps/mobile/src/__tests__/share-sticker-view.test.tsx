@@ -134,11 +134,12 @@ test('every sticker says where the app is, its last line, small and muted', asyn
 });
 
 describe('behind the card', () => {
-  test('dark: a Story-sized image (9:16 from share.json), a solid dark ground, the card low in it inside its margins', async () => {
+  // K1 (K-1590): on a plain ground the card stands in the middle (it was low, over half an empty image); on a photo it stays low, off the face.
+  test('dark: a Story-sized image (9:16 from share.json), a solid dark ground, the card in the middle inside its margins', async () => {
     await show(WORKOUT, 360, { kind: 'dark' });
 
     const k = 360 / shareParams.storyWidth;
-    expect(style(screen.getByTestId('image'))).toMatchObject({ width: 360, backgroundColor: palettes.dark.background, justifyContent: 'flex-end' });
+    expect(style(screen.getByTestId('image'))).toMatchObject({ width: 360, backgroundColor: palettes.dark.background, justifyContent: 'center' });
     expect(style(screen.getByTestId('image')).height).toBeCloseTo(360 * (shareParams.storyHeight / shareParams.storyWidth), 5);
     expect(style(screen.getByTestId('image')).paddingHorizontal).toBeCloseTo(FRAME.side * k, 5);
     expect(style(screen.getByTestId('image')).paddingBottom).toBeCloseTo(FRAME.foot * k, 5);
@@ -147,7 +148,7 @@ describe('behind the card', () => {
 
   test('light: the same image on the light page', async () => {
     await show(WORKOUT, 360, { kind: 'light' });
-    expect(style(screen.getByTestId('image'))).toMatchObject({ width: 360, backgroundColor: palettes.light.background, justifyContent: 'flex-end' });
+    expect(style(screen.getByTestId('image'))).toMatchObject({ width: 360, backgroundColor: palettes.light.background, justifyContent: 'center' });
   });
 
   test('clear: the words alone, no ground and no card behind them, in the light ink a photo needs', async () => {
@@ -156,7 +157,8 @@ describe('behind the card', () => {
     expect(frame.height).toBeUndefined();
     expect(frame.backgroundColor).toBeUndefined();
     expect(style(screen.getByTestId('card')).backgroundColor).toBeUndefined();
-    expect(style(screen.getByText(WORKOUT.title)).color).toBe(palettes.dark.text);
+    // Every word in the full ink: a muted one is lost on a picture.
+    for (const words of [WORKOUT.title, 'kg lifted', t('share.sticker.find')]) expect(style(screen.getByText(words)).color).toBe(palettes.dark.text);
     expect(photos()).toEqual([]);
   });
 
@@ -166,6 +168,7 @@ describe('behind the card', () => {
     const [photo] = photos();
     expect(photo.props.source).toEqual({ uri: PHOTO.uri });
     expect(photo.props.resizeMode).toBe('cover');
+    expect(style(screen.getByTestId('image')).justifyContent).toBe('flex-end');
     expect(style(photo)).toMatchObject({ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 });
   });
 

@@ -33,5 +33,6 @@ export function Preview({ sticker, backdrop, width, imageRef }: Props) {
 }
 
 const styles = StyleSheet.create({
-  frame: { alignSelf: 'center', overflow: 'hidden', borderRadius: tokens.radius.card },
+  // An edge, so a light image is told from a light page and a dark one from a dark page.
+  frame: { alignSelf: 'center', overflow: 'hidden', borderRadius: tokens.radius.card, borderWidth: StyleSheet.hairlineWidth, borderColor: palettes.light.edge },
 });

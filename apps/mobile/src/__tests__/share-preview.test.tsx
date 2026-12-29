@@ -31,6 +31,11 @@ test('a clear card, as tall as its words, stands at the foot of the frame, where
   expect(image.top).toBeUndefined();
 });
 
+test('the frame has an edge: a light image is told from a light page', async () => {
+  const { frame } = await shown();
+  expect(frame).toMatchObject({ borderWidth: expect.any(Number), borderColor: expect.any(String) });
+});
+
 test('the frame is 9:16 at the width asked', async () => {
   const { frame } = await shown({ kind: 'dark' });
   expect(frame.width).toBe(240);

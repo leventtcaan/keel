@@ -33,7 +33,7 @@ type Props = {
  * (SF Condensed), which an SVG cannot draw, and turned into the PNG on the phone by react-native-view-shot through the ref.
  * Every measure is in image units (layout.ts, 1080 wide) times `width` over that, so the view is `width` points wide and
  * its capture that times the screen's scale, which the screen picks to come out at share.json's width. With a backdrop
- * the image is the Story size (9:16, ADR-076 #8) with the card low in it, on the user's own photo, a dark or a light ground;
+ * the image is the Story size (9:16, ADR-076 #8) with the card in it, low on the user's own photo, in the middle of a dark or a light ground;
  * clear or without, the card alone, as tall as its words, on nothing. Nothing is drawn by a server and no body or figure goes in
  * (U12); the photo is the user's file, read here and nowhere else (V1).
  */
@@ -47,12 +47,13 @@ export const StickerImage = forwardRef<View, Props>(function StickerImage({ stic
   const frame =
     backdrop === undefined || clear
       ? { width, paddingHorizontal: u(FRAME.side) }
-      : { ...styles.story, backgroundColor: ink.background, width, height: (width * shareParams.storyHeight) / shareParams.storyWidth, paddingHorizontal: u(FRAME.side), paddingBottom: u(FRAME.foot) };
+      : { ...styles.story, justifyContent: backdrop.kind === 'photo' ? ('flex-end' as const) : ('center' as const), backgroundColor: ink.background, width, height: (width * shareParams.storyHeight) / shareParams.storyWidth, paddingHorizontal: u(FRAME.side), paddingBottom: u(FRAME.foot) };
   const ground = clear ? null : { backgroundColor: ink.surface };
-  const rule = <View style={[styles.rule, { backgroundColor: ink.line }]} />;
+  const rule = <View style={[styles.rule, { backgroundColor: clear ? ink.text : ink.line }]} />;
   const photo = backdrop?.kind === 'photo' ? <Image source={{ uri: backdrop.uri }} resizeMode="cover" accessible={false} style={StyleSheet.absoluteFill} /> : null;
   const main = { color: ink.text };
-  const quiet = { color: ink.muted };
+  // On nothing, every word in the full ink: a muted one is lost on whatever picture it lands on.
+  const quiet = { color: clear ? ink.text : ink.muted };
   const kicker = { color: ink.progressText, fontWeight: tokens.weight.semibold };
   const { mark } = sticker;
   const markLabel = mark?.kind === 'record' ? kicker : quiet;
@@ -161,7 +162,7 @@ function weekLook(state: WeekCell, ink: Palette): object {
 }
 
 const styles = StyleSheet.create({
-  story: { justifyContent: 'flex-end', overflow: 'hidden' },
+  story: { overflow: 'hidden' },
   row: { flexDirection: 'row' },
   number: { fontVariant: ['tabular-nums'] },
   rule: { height: StyleSheet.hairlineWidth },
