@@ -1,12 +1,13 @@
 /**
  * Large text on a narrow phone (K-1591, seen on an iPhone SE): side-by-side texts left each other so little room that a word broke in
- * the middle ("Fini/sh", "Travelin/g"). From tokens.stackFromScale on, one goes under the other or keeps its width.
+ * the middle ("Your pro/gra/m", "Fini/sh", "Travelin/g"). From tokens.stackFromScale on, one goes under the other or keeps its width.
  */
-import { act, render, screen } from '@testing-library/react-native';
+import { act, render, screen, within } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { Dimensions, StyleSheet } from 'react-native';
 
 import StateScreen from '@/app/state';
+import { ListRow } from '@/components/ListGroup';
 import { t } from '@/copy';
 import { ThemeProvider } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -25,6 +26,23 @@ async function at(fontScale: number, ui: ReactElement) {
   size.mockRestore();
 }
 const LARGE = tokens.stackFromScale;
+
+describe('a row of a list', () => {
+  const row = <ListRow testID="row" label="Your program" value="21 exercises" detail="Mon, Wed, Fri" onPress={() => {}} navigates />;
+
+  test('large: the value stands under the label, over the detail, and is read as before', async () => {
+    await at(LARGE, row);
+    const texts = within(screen.getByTestId('row')).getAllByText(/./).map((text) => text.props.children);
+    expect(texts).toEqual(['Your program', '21 exercises', 'Mon, Wed, Fri']);
+    expect(flat(screen.getByText('21 exercises')).textAlign).toBeUndefined();
+    expect(screen.getByRole('button', { name: 'Your program, 21 exercises' })).toBeOnTheScreen();
+  });
+
+  test('otherwise the value keeps its place at the end of the row', async () => {
+    await at(1, row);
+    expect(flat(screen.getByText('21 exercises'))).toMatchObject({ textAlign: 'right' });
+  });
+});
 
 describe('Finish in a workout', () => {
   const header = <SessionHeader since={0} onEnd={() => {}} pause={{ pausedAt: null, total: 0 } as never} onPause={null} />;

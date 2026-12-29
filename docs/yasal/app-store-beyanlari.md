@@ -63,8 +63,8 @@ anket cevaplarından gelir (https://developer.apple.com/help/app-store-connect/m
 | Parental Controls | No | Uygulamada ebeveyn denetimi yok |
 | Age Assurance | No | Yalnız doğum yılı beyanı var (K-225); yaş doğrulama mekanizması değil |
 | Unrestricted Web Access | No | Uygulama içinde serbest tarayıcı yok; yalnız yasal sayfalar ve Apple'ın abonelik sayfası açılır |
-| User-Generated Content | **Yes** (1.0.3'ten) | Duvar ve salon (ADR-282, ADR-284): üyenin seçtiği hazır cümle bütün üyelere görünür. Yazı, foto, ses yok; Apple'ın tanımı "broad distribution of content created by users" olduğu için evet |
-| Social Media | **Yes** (1.0.3'ten, Levent onaylar) | Salon: herkese açık liste ve selam. Apple'ın tanımı "feeds that allow users to engage with … user-generated content through … likes" (24 Ara 2026'da okundu) buna uyuyor; en az 13+ verir, 18+ seçimimiz değişmez |
+| User-Generated Content | **Yes** (1.0.3 ve 1.0.4) · **No** (sonraki sürümle) | Sonraki sürümde Duvar ve salon yok (ADR-286 #4). 1.0.3 ve 1.0.4: Duvar ve salon (ADR-282, ADR-284): üyenin seçtiği hazır cümle bütün üyelere görünür. Yazı, foto, ses yok; Apple'ın tanımı "broad distribution of content created by users" olduğu için evet |
+| Social Media | **Yes** (1.0.3 ve 1.0.4) · **No** (sonraki sürümle; Levent onayladı, DURUM 30 Ara 2026, 9. tur) | Sonraki sürümde salon yok (ADR-286 #4). 1.0.3 ve 1.0.4: Salon: herkese açık liste ve selam. Apple'ın tanımı "feeds that allow users to engage with … user-generated content through … likes" (24 Ara 2026'da okundu) buna uyuyor; en az 13+ verir, 18+ seçimimiz değişmez |
 | Social Media Disabled for Users Under 13 | No | Declared Age Range API çağrılmıyor; uygulama zaten 18+ |
 | Messaging and Chat | No | Kullanıcılar arası mesajlaşma yok (hazır cümle kimseye yöneltilmez, cevaplanmaz); koç ekranı kurallı yanıt verir (AI açılınca da kişiler arası değil) `[doğrulanmadı: Apple'ın tanımı AI sohbetini kapsıyor mu — M10'da bak]` |
 | Advertising | No | Reklam yok |

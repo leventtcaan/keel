@@ -2135,7 +2135,8 @@
       "window_not_full": "Your plan is judged over its full window, not before."
     },
     "ruleShortFlat": {
-      "not_toward_goal": "Your weight has not changed in {weeks} weeks."
+      "not_toward_goal": "Your weight has not changed in {weeks} weeks.",
+      "stall_window": "Your weight has not changed in {weeks} weeks."
     },
     "ruleShort": {
       "first_week_on_track": "{done} of {planned} sessions happened. The plan stays.",

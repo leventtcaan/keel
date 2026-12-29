@@ -5,7 +5,7 @@
  * 5.1.1(v): reachable without paying) — on the gate that cannot be closed.
  */
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { useAppServices } from '@/services/ServicesProvider';
@@ -258,6 +258,23 @@ describe('the bottom that stays', () => {
   });
 });
 
+test('the text size changed back while the page is open: the plans are laid out anew side by side, not at the width they had in a column', async () => {
+  const window = Dimensions.get('window');
+  const sized = (fontScale: number) => act(async () => Dimensions.set({ window: { ...window, fontScale }, screen: Dimensions.get('screen') }));
+  try {
+    await sized(tokens.stackFromScale);
+    await render(<ThemeProvider scheme="light"><SubscribeScreen /></ThemeProvider>);
+    await act(async () => {});
+    const column = screen.getByTestId('paywall-plans');
+    expect(column).toHaveStyle({ flexDirection: 'column' });
+    await sized(1);
+    expect(screen.getByTestId('paywall-plans')).toHaveStyle({ flexDirection: 'row' });
+    expect(column).not.toBeOnTheScreen(); // a new row, not the old column turned
+  } finally {
+    await sized(window.fontScale);
+  }
+});
+
 describe('the plans are above the fold, and nothing hides behind the dock (evre 7 final pass)', () => {
   test('the timeline under the screen\'s heading comes first, then Yearly and Monthly, before the benefits and the terms (ADR-094 Ek 8 #3)', async () => {
     mockPreview = PREVIEW;
@@ -281,12 +298,14 @@ describe('the plans are above the fold, and nothing hides behind the dock (evre 
     expect(benefit).toBeLessThan(terms);
   });
 
-  test('the page ends with room as tall as the dock, so the chosen Monthly is never behind it', async () => {
+  test('the dock stands under the page, not over it: the chosen Monthly is never behind it, and the page ends without empty room', async () => {
     await show();
-    const scroll = screen.getByTestId('paywall-scroll');
-    expect(StyleSheet.flatten(scroll.props.contentContainerStyle).paddingBottom ?? 0).toBe(0); // not measured yet
+    const column = screen.getByTestId('paywall').children.map((child) => (typeof child === 'string' ? '' : child.props.testID));
+    expect(column.indexOf('paywall-dock')).toBe(column.indexOf('paywall-scroll') + 1);
+    expect(StyleSheet.flatten(screen.getByTestId('paywall-dock').props.style).position).toBeUndefined();
+    // Its height is not kept a second time at the end of the page, not even once it is laid out.
     await act(async () => fireEvent(screen.getByTestId('paywall-dock'), 'layout', { nativeEvent: { layout: { x: 0, y: 700, width: 440, height: 188 } } }));
-    expect(StyleSheet.flatten(screen.getByTestId('paywall-scroll').props.contentContainerStyle).paddingBottom).toBe(188);
+    expect(StyleSheet.flatten(screen.getByTestId('paywall-scroll').props.contentContainerStyle).paddingBottom ?? 0).toBe(0);
   });
 });
 
