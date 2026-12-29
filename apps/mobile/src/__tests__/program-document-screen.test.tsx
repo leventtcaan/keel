@@ -94,7 +94,6 @@ const mockServices = {
   withdrawHealthData: jest.fn(async () => {}),
   consents: { remember: jest.fn(async () => {}), granted: jest.fn(async () => false), held: jest.fn(async () => false) },
   planPreviews: { keep: jest.fn() },
-  guide: { seen: async () => true, markSeen: async () => {}, forget: async () => {} },
   reminders: { current: () => mockReminderSettings, subscribe: () => () => {}, turnOn: jest.fn(), turnOff: jest.fn(), keepFirstCall: async () => {} },
   units: { current: () => 'METRIC', keepOnPhone: jest.fn(async () => {}) },
   importFile: { pick: jest.fn(async () => null) },

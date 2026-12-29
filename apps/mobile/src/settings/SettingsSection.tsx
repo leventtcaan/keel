@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
 
-import { ListGroup } from '@/components/ListGroup';
-import { GuideRow } from '@/guide/GuideGroup';
 
 import { AccountSection } from './AccountSection';
 import { AppearanceSection } from './AppearanceSection';
@@ -11,7 +9,7 @@ import { FeedbackGroup } from './FeedbackGroup';
 import { HealthGroup } from './HealthGroup';
 import { LanguageSection } from './LanguageSection';
 import { LegalGroup } from './LegalGroup';
-import { RateRow } from './RateGroup';
+import { RateGroup } from './RateGroup';
 import { RemindersSection } from './RemindersSection';
 import type { SectionId } from './sections';
 import { SubscriptionSection } from './SubscriptionSection';
@@ -49,11 +47,7 @@ export function SettingsSection({ section, granted }: { section: SectionId; gran
     case 'about':
       return (
         <>
-          {/* How it works and Rate the app: one group, not two lone rows a page's gap apart (K-1363). */}
-          <ListGroup testID="group-about">
-            <GuideRow />
-            <RateRow />
-          </ListGroup>
+          <RateGroup />
           <FeedbackGroup />
           <DataSourcesGroup />
           <LegalGroup />

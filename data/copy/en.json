@@ -119,29 +119,6 @@
       "failed": "Couldn't share it. Try again in a moment."
     }
   },
-  "guide": {
-    "skip": "Skip",
-    "skipLabel": "Skip the guide",
-    "next": "Next",
-    "done": "Got it",
-    "step": "Step {step} of {total}",
-    "call": {
-      "title": "Your weekly call",
-      "body": "One call a week: what to eat and lift next."
-    },
-    "workout": {
-      "title": "Today's workout",
-      "body": "Tap Start. Your sets and loads are ready.",
-      "first": "Tap Start. Session 1 finds your weights.",
-      "done": "Today's done. Next: {session}, {weekday}.",
-      "doneLast": "Today's done. Nice work.",
-      "other": "On training days, your session shows here."
-    },
-    "tabs": {
-      "title": "Workout, Food and Progress",
-      "body": "Workout is your week. Food is today. Progress shows what moved."
-    }
-  },
   "signIn": {
     "note": "One tap with your Apple ID. We keep no name and no email.",
     "failed": "Sign-in didn't go through. Try again.",
@@ -342,13 +319,6 @@
         "why": "One weigh-in gives the next call a fresh start.",
         "yes": "Weigh in after this",
         "no": "Skip"
-      },
-      "card": {
-        "title": "Welcome back",
-        "away": {
-          "one": "{days} day without a log. Add a little context, or start from today?",
-          "other": "{days} days without a log. Add a little context, or start from today?"
-        }
       }
     },
     "title": "Welcome back",
@@ -451,7 +421,6 @@
   "thisWeek": {
     "targets": {"label": "Targets", "kcal": "{kcal} kcal", "protein": "{protein} g", "steps": "{steps} steps", "join": " · ", "edit": "Edit", "editLabel": "Edit your daily targets"},
     "settings": "Settings",
-    "week": "Week {week}",
     "onTrack": "{onTrack}/{counted} weeks on track",
     "onTrackOne": "{onTrack}/{counted} week on track",
     "countedByWeek": "Counted by week",
@@ -470,46 +439,6 @@
       "planned": "planned",
       "today": "today",
       "letter": { "MONDAY": "M", "TUESDAY": "T", "WEDNESDAY": "W", "THURSDAY": "T", "FRIDAY": "F", "SATURDAY": "S", "SUNDAY": "S" }
-    },
-    "hero": {
-      "openCall": "Open the call",
-      "start": "Your start",
-      "firstWeek": "First week",
-      "weighIn": "Weigh in most mornings.",
-      "weighIns": "Toward your weight trend",
-      "firstCall": "First call {day}",
-      "nextCall": "Next call {day}",
-      "inDays": "{count} days",
-      "tomorrow": "Tomorrow",
-      "today": "Today",
-      "notApplied": "Last week's plan stays.",
-      "notAppliedShort": "Not applied",
-      "pending": "Not applied yet",
-      "useCall": "Use this call",
-      "yourWeek": "Your week",
-      "train": "Train, and see how it feels.",
-      "callsOff": "Weekly calls are off",
-      "settings": "Settings",
-      "settingsLabel": "Turn on weekly calls in Settings",
-      "monday": {
-        "open": "Open",
-        "yourCall": "your call",
-        "openLabel": "Open your call",
-        "ready": "Your week {week} call is ready.",
-        "readyNoWeek": "Your call is ready.",
-        "one": "One question first.",
-        "other": "{count} questions first."
-      }
-    },
-    "readiness": {
-      "weighIns": "{day}'s call needs more weigh-ins first.",
-      "weeks": "{day}'s call reads earlier weeks too, and one was short: calls from {date}.",
-      "ready": "Everything {day}'s call reads is in.",
-      "observing": "Watching your real maintenance until {date}. Food calls start then.",
-      "window": "{day}'s call waits for the plan's full window: calls from {date}.",
-      "waist": "A waist measurement lets {day}'s call lower calories.",
-      "profile": "{day}'s call needs your age and height (Settings).",
-      "waiting": "{day}'s call will wait: {what}"
     },
     "counter": {
       "title": "Weigh-ins until {day}",
@@ -767,36 +696,6 @@
     }
   },
   "today": {
-    "prompt": {
-      "failed": "Couldn't send that. Check your connection and try again.",
-      "refused": "Something went wrong on our side. Try again in a moment."
-    },
-    "checkIn": {
-      "title": "This week's check-in",
-      "questions": "{count} short questions, then your call.",
-      "one": "One short question, then your call.",
-      "none": "Nothing to ask this week: your call is ready to make.",
-      "open": "Check in"
-    },
-    "consistency": {
-      "title": "Consistency this week",
-      "percent": "{percent} %",
-      "of": "{done} of {planned} planned actions",
-      "training": "Training",
-      "protein": "Protein",
-      "steps": "Steps",
-      "weighIns": "Weigh-ins",
-      "part": "{done}/{planned}",
-      "partSpoken": "{part}: {done} of {planned}",
-      "record": "{onTrack} of {counted} weeks on track",
-      "forgiven": {
-        "one": "1 off week taken in stride",
-        "other": "{count} off weeks taken in stride"
-      },
-      "recordWithForgiven": "{record} · {forgiven}",
-      "firstWeek": "Your number starts with your first weekly check-in.",
-      "paused": "This week is paused: it counts neither way."
-    },
     "state": {
       "paused": "Paused: {state}, since {since}.",
       "pausedUntil": "Paused: {state}, until {until}.",
@@ -806,14 +705,6 @@
       "failed": "Couldn't change this. Check your connection and try again."
     },
     "call": {
-      "eyebrow": "This week's call",
-      "confidence": {
-        "LOW": "Low confidence",
-        "MEDIUM": "Medium confidence",
-        "HIGH": "High confidence"
-      },
-      "why": "Why this call",
-      "hide": "Hide the reasons",
       "source": {
         "EXPERIENCE": "From coaching experience",
         "LITERATURE": "From research",
@@ -821,10 +712,6 @@
       },
       "nextCall": "Next call {date}",
     "data": "See the data behind it",
-    "hold": "Nothing to do differently.",
-    "waitNote": "Keep logging the same way. That's what makes the next call clear.",
-    "oneThing": "Only one change at a time, so we know what worked. Everything else stays as it is.",
-    "apply": "Apply from today",
     "undone": "Undone: your plan is back as it was.",
     "appliedLead": "Call applied",
     "appliedJoin": " \u00b7 ",
@@ -832,8 +719,7 @@
     "undoOffline": "Not undone: no connection. Try again in a moment.",
     "applyFailed": "Not applied: no connection. Try again in a moment.",
     "applyRefused": "This call can't be applied any more. Your next check-in makes a new one.",
-    "applyError": "Not applied: something went wrong on our side. Try again in a moment.",
-      "none": "Your first call comes after your first weekly check-in."
+    "applyError": "Not applied: something went wrong on our side. Try again in a moment."
     },
     "chips": {
       "why": "Why this call?",
@@ -5150,16 +5036,9 @@
   "walks": {
     "km": "{value} km",
     "mi": "{value} mi",
-    "line": {
-      "route": "{steps} left: {name} and back",
-      "minutes": "{steps} left, about {minutes} min"
-    },
     "label": {
       "route": "{steps} steps left today. {name} and back is about {minutes} minutes of walking.",
       "minutes": "{steps} steps left today. That is about {minutes} minutes of walking."
-    },
-    "today": {
-      "hint": "Opens today's walk"
     }
   },
   "units": {
@@ -5726,7 +5605,7 @@
       "off": "Off",
       "healthLine": "Health data, Apple Health, imports",
       "coachLine": "The AI consent, what it remembers",
-      "aboutLine": "How it works, rate the app, legal",
+      "aboutLine": "Rate the app, feedback, legal",
       "accountLine": "Export, sign out, delete account"
     },
     "coach": {
@@ -5754,9 +5633,6 @@
         "log": "Say what you ate, weighed or lifted, and save it with one tap.",
         "memory": "The coach keeps in mind what you ask it to."
       }
-    },
-    "guide": {
-      "row": "How it works"
     },
     "rate": {
       "row": "Rate the app",
@@ -6331,13 +6207,7 @@
       "steady": "Weight steady."
     },
     "targets": {
-      "label": {
-        "protein": "Protein, {eaten} of {target} grams",
-        "steps": "Steps today {steps}, goal {target}",
-        "stepsOff": "Steps, nothing counted today, goal {target}"
-      },
       "hint": {
-        "meal": "Opens the meal log",
         "health": "Opens Apple Health",
         "connect": "Opens Settings to connect Apple Health"
       }
