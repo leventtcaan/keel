@@ -31,6 +31,7 @@ jest.mock('@expo/ui/swift-ui', () => {
     ),
   };
 });
+let mockWalks: { id: string; name: string; km: number }[] = [];
 const mockListeners = new Set<() => void>();
 const mockChange = (next: Partial<ReminderSettings>) => {
   mockSettings = { ...mockSettings, ...next };
@@ -60,6 +61,7 @@ const mockServices = {
       mockRoutine = minute === null ? { ...mockRoutine, minute: 7 * 60 + 10, source: 'learned' } : { ...mockRoutine, minute, source: 'yours' };
     }),
   },
+  walks: { current: () => mockWalks, subscribe: () => () => {} },
   report: jest.fn(),
 };
 const mockPush = jest.fn();
@@ -84,6 +86,7 @@ beforeEach(() => {
   mockSettings = { enabled: false, cue: '' };
   mockPermission = { granted: false, canAskAgain: true };
   mockRoutine = { minute: 7 * 60 + 10, source: 'learned', days: ['MONDAY', 'THURSDAY'] };
+  mockWalks = [];
   mockListeners.clear();
 });
 
@@ -398,5 +401,32 @@ describe('the meal reminder, the fourth kind', () => {
     await show();
     expect(screen.getByRole('button', { name: t('settings.reminders.turnOnAll') })).toBeTruthy();
     expect(t('settings.reminders.turnOnAll')).toBe('Turn on all of them');
+  });
+});
+
+// The walk page was the only way to My walks; it is gone (ADR-286 #4), the walks a person typed are not (K-1591).
+describe('My walks, under the evening walk switch', () => {
+  const walksRow = () => screen.queryByRole('button', { name: new RegExp(`^${t('settings.walks.title')}`) });
+  const allowed = { granted: true, canAskAgain: false };
+
+  test('with the evening walk idea on: a row that opens them', async () => {
+    mockSettings = { enabled: true, cue: '', walkOn: true };
+    mockPermission = allowed;
+    await show();
+    await press(`${t('settings.walks.title')}, ${t('settings.walks.none')}`);
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/settings-detail', params: { part: 'walks' } });
+  });
+
+  test('with it off and none kept: no row, as nothing uses them', async () => {
+    mockSettings = { enabled: true, cue: '' };
+    mockPermission = allowed;
+    await show();
+    expect(walksRow()).toBeNull();
+  });
+
+  test('walks kept stay in reach, to see and remove, even with every reminder off', async () => {
+    mockWalks = [{ id: '1', name: 'Gym', km: 1.8 }];
+    await show();
+    expect(screen.getByRole('button', { name: `${t('settings.walks.title')}, ${t('settings.walks.count', { count: 1 })}` })).toBeOnTheScreen();
   });
 });

@@ -272,7 +272,7 @@ export function planReminders({ schedule: kept, programDays, cue, lastOpened, no
   // still ahead. Not inside a state still on. The words are the line the home screen shows: an offer, never a debt (U7).
   if (walkNudge != null && walkNudge.day === dayOf(now) && walkNudge.remaining >= P.walkNudgeMinRemaining && (until === null || walkNudge.day > until)) {
     const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, minutesOf(P.walkNudgeTime));
-    if (at > now) plan.push({ id: `walk-${walkNudge.day}`, kind: 'walk', when: { at }, title: t('reminders.walk.title'), body: walkNudge.body, opens: { pathname: '/walk' } });
+    if (at > now) plan.push({ id: `walk-${walkNudge.day}`, kind: 'walk', when: { at }, title: t('reminders.walk.title'), body: walkNudge.body, opens: { pathname: '/' } });
   }
 
   // The photo morning (ADR-220 #3): once, the morning the next window opens, at the weigh-in's time (H1: the photo on the same
