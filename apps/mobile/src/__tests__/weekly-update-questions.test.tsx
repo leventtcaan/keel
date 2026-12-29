@@ -1,11 +1,11 @@
 /**
- * The Monday check-in (K-501, U9): only the questions the server asks, in its order, each with why it is asked; the
- * answers go once, under one clientId, and the engine makes the week's call. Nothing of it is kept on the phone: a
- * failed send leaves the answers on the screen only — CYCLE_STOPPED is never kept or logged anywhere (V4, ADR-020 L-1).
+ * The weekly update's questions (K-501, U9, K-1589): only what the server asks, in its order, each with why it is asked; the answers go
+ * once, under one clientId, and the same screen then shows what the engine made of them. Nothing of it is kept on the phone: a failed
+ * send leaves the answers on the screen only. CYCLE_STOPPED is never kept or logged anywhere (V4, ADR-020 L-1).
  */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
-import CheckInScreen from '@/app/check-in';
+import WeeklyUpdateScreen from '@/app/weekly-update';
 import type { components } from '@/api/schema';
 import { t, tp } from '@/copy';
 import { ThemeProvider } from '@/theme/theme';
@@ -31,17 +31,44 @@ const CYCLE: Schemas['Question'] = {
   reasonCopyKey: 'checkIn.reason.cycle_stopped',
 };
 const ENERGY: Schemas['Question'] = { kind: 'ENERGY', format: 'SCALE_1_10', copyKey: 'checkIn.question.training', reasonCopyKey: 'checkIn.reason.training' };
-const CALL = { id: 'c1', madeOn: '2026-10-05', action: { type: 'CONTINUE' } };
+const CALL: Schemas['Decision'] = {
+  id: 'c1',
+  madeOn: '2026-10-05',
+  action: { type: 'CONTINUE' } as Schemas['Decision']['action'],
+  reasons: [{ rule: 'toward_goal', source: { tag: 'LITERATURE' }, facts: { kgPerWeek: -0.4, weeks: 3 } }],
+  confidence: 'HIGH',
+  nextReview: '2026-10-19',
+  nextCallOn: '2026-10-12',
+  copyKey: 'decision.continue.toward_goal',
+  application: { state: 'NOT_NEEDED' },
+  declinable: false,
+  changes: [],
+};
 
 let mockCheckIn: () => Promise<Answer> = async () => ok({ weekOf: '2026-10-05', answered: false, questions: [TRAINING, CYCLE] });
 let mockSend: () => Promise<Answer> = async () => ok(CALL);
-const mockGET = jest.fn(async (_path: string) => mockCheckIn());
-const mockPOST = jest.fn(async (_path: string, _init: { body: Schemas['CheckInAnswers'] }) => mockSend());
+// The answers in, the server's week is answered and its update is there to read.
+let mockIn = false;
+const theirs = async (): Promise<Answer> => (mockIn ? ok(CALL) : refused(404, 'NOT_FOUND'));
+let mockUpdate = theirs;
+const mockGET = jest.fn(async (path: string): Promise<Answer> => {
+  if (path === '/v1/check-ins/current') return mockIn ? ok({ weekOf: '2026-10-05', answered: true, questions: [] }) : mockCheckIn();
+  return path === '/v1/decisions/current' ? mockUpdate() : refused(404, 'NOT_FOUND');
+});
+const checkInReads = () => mockGET.mock.calls.filter(([path]) => path === '/v1/check-ins/current').length;
+const mockPOST = jest.fn(async (_path: string, _init: { body: Schemas['CheckInAnswers'] }) => {
+  const answer = await mockSend();
+  if (answer.data !== undefined) mockIn = true;
+  return answer;
+});
 const mockBack = jest.fn();
 const mockPush = jest.fn();
 jest.mock('expo-crypto', () => ({ randomUUID: () => jest.requireActual<typeof import('node:crypto')>('node:crypto').randomUUID() }));
-const mockReplace = jest.fn();
-jest.mock('expo-router', () => ({ router: { back: () => mockBack(), push: (to: string) => mockPush(to), replace: (to: string) => mockReplace(to) } }));
+jest.mock('expo-router', () => ({
+  router: { back: () => mockBack(), push: (to: unknown) => mockPush(to) },
+  useLocalSearchParams: () => ({}),
+  useFocusEffect: () => {},
+}));
 // The answers have nowhere to be kept, by design: no key-value store on hand. The queue is for the optional waist alone (K-1272).
 const mockOrder: string[] = [];
 const mockQueue = {
@@ -62,6 +89,8 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockOrder.length = 0;
   mockUnits = 'METRIC';
+  mockIn = false;
+  mockUpdate = theirs;
   mockCheckIn = async () => ok({ weekOf: '2026-10-05', answered: false, questions: [TRAINING, CYCLE] });
   mockSend = async () => ok(CALL);
 });
@@ -69,16 +98,21 @@ beforeEach(() => {
 async function show() {
   await render(
     <ThemeProvider>
-      <CheckInScreen />
+      <WeeklyUpdateScreen />
     </ThemeProvider>,
   );
   await act(async () => {});
 }
+// The screen's first render loads and compiles what it draws. Paid once here, under its own budget, as today-screen.test.tsx does.
+beforeAll(async () => {
+  await show();
+  await screen.unmount();
+}, 30_000);
 const press = async (name: string) => {
   await fireEvent.press(screen.getByRole('button', { name }));
   await act(async () => {});
 };
-const sendButton = () => screen.getByRole('button', { name: t('checkIn.screen.send') });
+const sendButton = () => screen.getByRole('button', { name: t('weeklyUpdate.see') });
 const sent = () => mockPOST.mock.calls.map(([, init]) => init.body);
 
 test("the server's questions, in its order, each with why it is asked", async () => {
@@ -100,7 +134,7 @@ test('the call is asked for only once every question is answered; the answers go
   expect(sendButton()).toBeDisabled();
   await press(t('checkIn.choice.training.stable'));
   expect(sendButton()).toBeEnabled();
-  await press(t('checkIn.screen.send'));
+  await press(t('weeklyUpdate.see'));
   expect(sent()).toEqual([
     {
       clientId: expect.stringMatching(/^[0-9a-f-]{36}$/),
@@ -111,8 +145,8 @@ test('the call is asked for only once every question is answered; the answers go
       ],
     },
   ]);
-  // K-978 (ADR-077 #2, flow C2): the answers make the call, and its screen takes the check-in's place.
-  expect(mockReplace).toHaveBeenCalledWith('/call');
+  // K-1589: the same screen shows what the engine made of them.
+  expect(screen.getByText(t('weeklyUpdate.keepPlan'))).toBeOnTheScreen();
   expect(mockBack).not.toHaveBeenCalled();
 });
 
@@ -121,7 +155,7 @@ test('a choice can be changed before sending: the last one goes', async () => {
   await press(t('checkIn.choice.training.stable'));
   await press(t('checkIn.choice.training.declining'));
   await press(t('checkIn.choice.cycle_stopped.no'));
-  await press(t('checkIn.screen.send'));
+  await press(t('weeklyUpdate.see'));
   expect(sent()[0].answers[0]).toEqual({ kind: 'TRAINING', choice: 'DECLINING' });
 });
 
@@ -133,7 +167,7 @@ test('"Haven\'t trained" (K-1031): the fourth choice is the server\'s, a full to
   expect(t('checkIn.choice.training.not_trained')).toBe("Haven't trained");
   await press(t('checkIn.choice.training.not_trained'));
   expect(chip).toBeSelected();
-  await press(t('checkIn.screen.send'));
+  await press(t('weeklyUpdate.see'));
   // The phone sends what was picked; what it means for the call is the engine's (U1).
   expect(sent()).toEqual([{ clientId: expect.any(String), weekOf: '2026-10-05', answers: [{ kind: 'TRAINING', choice: 'NOT_TRAINED' }] }]);
 });
@@ -154,7 +188,7 @@ test('a question the server reads only after some answers (onlyAfter): hidden, n
   await press(t('checkIn.choice.training.not_trained'));
   expect(screen.queryByText(t('checkIn.question.appetite'))).toBeNull();
   expect(sendButton()).toBeEnabled();
-  await press(t('checkIn.screen.send'));
+  await press(t('weeklyUpdate.see'));
   expect(sent()[0].answers).toEqual([{ kind: 'TRAINING', choice: 'NOT_TRAINED' }]);
 });
 
@@ -179,7 +213,7 @@ test('onlyAfter: another training answer brings the question back, and an answer
   // With a choice that leaves it needed, it is back, and what was picked is sent with it.
   await press(t('checkIn.choice.training.improving'));
   expect(screen.getByText(t('checkIn.question.appetite'))).toBeOnTheScreen();
-  await press(t('checkIn.screen.send'));
+  await press(t('weeklyUpdate.see'));
   expect(sent()[0].answers).toEqual([
     { kind: 'TRAINING', choice: 'IMPROVING' },
     { kind: 'APPETITE', choice: 'NORMAL' },
@@ -189,16 +223,9 @@ test('onlyAfter: another training answer brings the question back, and an answer
 test('nothing to ask: it says so, and the call is one tap away', async () => {
   mockCheckIn = async () => ok({ weekOf: '2026-10-05', answered: false, questions: [] });
   await show();
-  expect(screen.getByText(t('checkIn.screen.none'))).toBeOnTheScreen();
-  await press(t('checkIn.screen.send'));
+  expect(screen.getByText(t('weeklyUpdate.nothingToAsk'))).toBeOnTheScreen();
+  await press(t('weeklyUpdate.see'));
   expect(sent()).toEqual([{ clientId: expect.any(String), weekOf: '2026-10-05', answers: [] }]);
-});
-
-test("the week's call already made: it says where it is, and offers nothing to send", async () => {
-  mockCheckIn = async () => ok({ weekOf: '2026-10-05', answered: true, questions: [] });
-  await show();
-  expect(screen.getByText(t('checkIn.screen.answered'))).toBeOnTheScreen();
-  expect(screen.queryByRole('button', { name: t('checkIn.screen.send') })).toBeNull();
 });
 
 test('a send that does not arrive says so, keeps the answers on the screen only, and goes again under the same clientId', async () => {
@@ -206,14 +233,14 @@ test('a send that does not arrive says so, keeps the answers on the screen only,
   await show();
   await press(t('checkIn.choice.training.stable'));
   await press(t('checkIn.choice.cycle_stopped.yes'));
-  await press(t('checkIn.screen.send'));
+  await press(t('weeklyUpdate.see'));
   expect(screen.getByText(t('checkIn.screen.sendFailed'))).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: t('checkIn.choice.cycle_stopped.yes') })).toBeSelected();
   expect(mockBack).not.toHaveBeenCalled();
   mockSend = async () => ok(CALL);
-  await press(t('checkIn.screen.send'));
+  await press(t('weeklyUpdate.see'));
   expect(sent()[1].clientId).toBe(sent()[0].clientId);
-  expect(mockReplace).toHaveBeenCalledWith('/call'); // K-978: on to the call
+  expect(screen.getByText(t('weeklyUpdate.keepPlan'))).toBeOnTheScreen();
 });
 
 test('V4: the cycle answer is sent and nowhere else — not reported, not logged', async () => {
@@ -222,7 +249,7 @@ test('V4: the cycle answer is sent and nowhere else — not reported, not logged
   await show();
   await press(t('checkIn.choice.training.stable'));
   await press(t('checkIn.choice.cycle_stopped.yes'));
-  await press(t('checkIn.screen.send'));
+  await press(t('weeklyUpdate.see'));
   const said = JSON.stringify([...logs.flatMap((spy) => spy.mock.calls), ...mockServices.report.mock.calls]);
   expect(said).not.toMatch(/YES|CYCLE/);
   expect(mockServices.report).toHaveBeenCalledWith({ name: 'ServerError' });
@@ -235,9 +262,9 @@ test('the week moved under it (409): the check-in is read again, and its answers
   mockSend = async () => refused(409, 'CONFLICT');
   await show();
   await press(t('checkIn.choice.training.stable'));
-  await press(t('checkIn.screen.send'));
-  expect(mockGET).toHaveBeenCalledTimes(2);
-  expect(screen.getByText(t('checkIn.screen.moved'))).toBeOnTheScreen();
+  await press(t('weeklyUpdate.see'));
+  expect(checkInReads()).toBe(2);
+  expect(screen.getByText(t('weeklyUpdate.moved'))).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: t('checkIn.choice.training.stable') })).not.toBeSelected();
   expect(sendButton()).toBeDisabled();
 });
@@ -257,16 +284,16 @@ test('a scale question: ten steps, the number sent', async () => {
   await show();
   for (let n = 1; n <= 10; n++) expect(screen.getByRole('button', { name: t('checkIn.screen.scaleSpoken', { n }) })).toBeOnTheScreen();
   await press(t('checkIn.screen.scaleSpoken', { n: 7 }));
-  await press(t('checkIn.screen.send'));
+  await press(t('weeklyUpdate.see'));
   expect(sent()[0].answers).toEqual([{ kind: 'ENERGY', scale: 7 }]);
 });
 
 test('the check-in that cannot be read says so, and can be read again', async () => {
   mockCheckIn = async () => Promise.reject(new TypeError('Network request failed'));
   await show();
-  expect(screen.getByText(t('checkIn.screen.failed'))).toBeOnTheScreen();
+  expect(screen.getByText(t('weeklyUpdate.failed'))).toBeOnTheScreen();
   mockCheckIn = async () => ok({ weekOf: '2026-10-05', answered: false, questions: [TRAINING] });
-  await press(t('checkIn.screen.retry'));
+  await press(t('weeklyUpdate.retry'));
   expect(screen.getByText(t('checkIn.question.training'))).toBeOnTheScreen();
 });
 
@@ -288,6 +315,7 @@ test('a Health read that fails is reported and the check-in still opens', async 
 
 test('without the health data consent: one line and the way to Settings', async () => {
   mockCheckIn = async () => refused(403, 'CONSENT_REQUIRED');
+  mockUpdate = mockCheckIn;
   await show();
   expect(screen.getByText(t('today.consent.body'))).toBeOnTheScreen();
   await press(t('today.consent.open'));
@@ -312,13 +340,6 @@ test('two taps on send while it is on its way send once', async () => {
   await act(async () => answer(ok(CALL)));
 });
 
-test('the way back is the system header\'s, on every state of the screen: the screen draws none', async () => {
-  mockCheckIn = async () => ok({ weekOf: '2026-10-05', answered: true, questions: [] });
-  await show();
-  expect(screen.queryByRole('button', { name: /^(‹ )?(Back|This week)$/ })).toBeNull();
-  expect(mockBack).not.toHaveBeenCalled();
-});
-
 test('the screen left while the answers are on their way: nothing is closed when they arrive', async () => {
   let answer: (a: Answer) => void = () => {};
   mockSend = () => new Promise((resolve) => (answer = resolve));
@@ -328,26 +349,28 @@ test('the screen left while the answers are on their way: nothing is closed when
   await screen.unmount();
   await act(async () => answer(ok(CALL)));
   expect(mockBack).not.toHaveBeenCalled();
-  expect(mockReplace).not.toHaveBeenCalled(); // K-978: nor is the call opened over whatever is there now
+  expect(mockPush).not.toHaveBeenCalled();
 });
 
 test('the consent withdrawn meanwhile (403 on the send): said as the consent, not as a fault', async () => {
   mockCheckIn = async () => ok({ weekOf: '2026-10-05', answered: false, questions: [] });
   mockSend = async () => refused(403, 'CONSENT_REQUIRED');
   await show();
-  await press(t('checkIn.screen.send'));
+  await press(t('weeklyUpdate.see'));
   expect(screen.getByText(t('today.consent.body'))).toBeOnTheScreen();
   expect(screen.queryByText(t('checkIn.screen.serverError'))).toBeNull();
 });
 
-test('the week moved and its call is already made: the screen says only that the call is in', async () => {
-  let reads = 0;
-  mockCheckIn = async () => (++reads === 1 ? ok({ weekOf: '2026-10-05', answered: false, questions: [] }) : ok({ weekOf: '2026-10-05', answered: true, questions: [] }));
-  mockSend = async () => refused(409, 'CONFLICT');
+test('the week moved and its update is already made (409): the update itself shows, with nothing said of a move', async () => {
+  mockCheckIn = async () => ok({ weekOf: '2026-10-05', answered: false, questions: [] });
+  mockSend = async () => {
+    mockIn = true;
+    return refused(409, 'CONFLICT');
+  };
   await show();
-  await press(t('checkIn.screen.send'));
-  expect(screen.getByText(t('checkIn.screen.answered'))).toBeOnTheScreen();
-  expect(screen.queryByText(t('checkIn.screen.moved'))).toBeNull();
+  await press(t('weeklyUpdate.see'));
+  expect(screen.getByText(t('weeklyUpdate.keepPlan'))).toBeOnTheScreen();
+  expect(screen.queryByText(t('weeklyUpdate.moved'))).toBeNull();
 });
 
 describe('the first week (K-978, ADR-077 #2)', () => {
@@ -368,14 +391,10 @@ describe('the first week (K-978, ADR-077 #2)', () => {
       expect(screen.getByRole('button', { name: t(`checkIn.choice.week1_feel.${choice}`) })).toBeOnTheScreen();
     }
     await press(t('checkIn.choice.week1_feel.could_do_more'));
-    await press(t('checkIn.screen.send'));
+    await press(t('weeklyUpdate.see'));
     expect(sent()).toEqual([expect.objectContaining({ answers: [{ kind: 'WEEK1_FEEL', choice: 'COULD_DO_MORE' }] })]);
   });
 
-  test('no paragraph beside the questions: each says why it is asked, under itself', async () => {
-    await show();
-    expect(screen.queryByText(/Only what your logs/)).toBeNull();
-  });
 });
 
 // ── the optional waist (K-1272, ADR-098 #4) ──────────────────────────────────────────────────────────────────
@@ -391,7 +410,7 @@ test('the waist is asked, optional: left empty, the call goes as before and no m
   expect(screen.getByText(t('checkIn.screen.waist.why'))).toBeOnTheScreen();
   await press(t('checkIn.choice.cycle_stopped.no'));
   await press(t('checkIn.choice.training.stable'));
-  await press(t('checkIn.screen.send'));
+  await press(t('weeklyUpdate.see'));
   expect(mockQueue.record).not.toHaveBeenCalled();
   expect(sent()).toHaveLength(1);
 });
@@ -400,7 +419,7 @@ test('a week with no questions still offers the waist, and sends it with the cal
   mockCheckIn = async () => ok({ weekOf: '2026-10-05', answered: false, questions: [] });
   await show();
   await typeWaist('71.5');
-  await press(t('checkIn.screen.send'));
+  await press(t('weeklyUpdate.see'));
   expect(mockQueue.record).toHaveBeenCalledWith({
     kind: 'waist',
     body: { clientId: expect.any(String), measuredOn: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), cm: 71.5 },
@@ -417,7 +436,7 @@ test('the waist is on the server before the answers go, so the call reads it', a
   await press(t('checkIn.choice.cycle_stopped.no'));
   await press(t('checkIn.choice.training.stable'));
   await typeWaist('80');
-  await press(t('checkIn.screen.send'));
+  await press(t('weeklyUpdate.see'));
   expect(mockOrder).toEqual(['record waist', 'drain', 'answers']);
 });
 
@@ -436,7 +455,7 @@ test('imperial: the waist is typed in inches and goes in centimetres', async () 
   await show();
   await fireEvent.changeText(screen.getByLabelText(t('checkIn.screen.waist.inches')), '30');
   await act(async () => {});
-  await press(t('checkIn.screen.send'));
+  await press(t('weeklyUpdate.see'));
   expect(mockQueue.record).toHaveBeenCalledWith({ kind: 'waist', body: expect.objectContaining({ cm: 76.2 }) });
 });
 
@@ -450,25 +469,35 @@ describe('what the screen found, said as it is (K-1351)', () => {
     let answer: (value: Answer) => void = () => {};
     mockCheckIn = () => new Promise<Answer>((resolve) => (answer = resolve));
     await show();
-    expect(screen.getByLabelText(t('checkIn.screen.loading'))).toBeOnTheScreen();
+    expect(screen.getByLabelText(t('weeklyUpdate.loading'))).toBeOnTheScreen();
     await act(async () => answer(ok({ weekOf: '2026-10-05', answered: false, questions: [TRAINING] })));
-    expect(screen.queryByLabelText(t('checkIn.screen.loading'))).toBeNull();
+    expect(screen.queryByLabelText(t('weeklyUpdate.loading'))).toBeNull();
     expect(screen.getByText(t('checkIn.question.training'))).toBeOnTheScreen();
   });
 
   test('before the first week has ended (404): no check-in yet, said as that, with nothing to retry', async () => {
     mockCheckIn = async () => refused(404, 'NOT_FOUND');
     await show();
-    expect(screen.getByText(t('checkIn.screen.notYet'))).toBeOnTheScreen();
-    expect(screen.queryByText(t('checkIn.screen.failed'))).toBeNull();
-    expect(screen.queryByRole('button', { name: t('checkIn.screen.retry') })).toBeNull();
+    expect(screen.getByText(t('weeklyUpdate.notYet'))).toBeOnTheScreen();
+    expect(screen.queryByText(t('weeklyUpdate.failed'))).toBeNull();
+    expect(screen.queryByRole('button', { name: t('weeklyUpdate.retry') })).toBeNull();
   });
 
-  test('an answer it does not expect (403 ENTITLEMENT_REQUIRED) is not a blank page: it can be read again', async () => {
-    mockCheckIn = async () => refused(403, 'ENTITLEMENT_REQUIRED');
+  test('the questions could not be read, last week\'s update could: that one never stands in for this week\'s', async () => {
+    mockCheckIn = async () => refused(500, 'INTERNAL');
+    mockUpdate = async () => ok(CALL);
     await show();
-    expect(screen.getByText(t('checkIn.screen.failed'))).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: t('checkIn.screen.retry') })).toBeOnTheScreen();
+    expect(screen.queryByText(t('weeklyUpdate.keepPlan'))).toBeNull();
+    expect(screen.getByText(t('weeklyUpdate.failed'))).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: t('weeklyUpdate.retry') })).toBeOnTheScreen();
+  });
+
+  test('a subscription asked for (403 ENTITLEMENT_REQUIRED) is not a blank page: the way to the plans', async () => {
+    mockCheckIn = async () => refused(403, 'ENTITLEMENT_REQUIRED');
+    mockUpdate = mockCheckIn;
+    await show();
+    await press(t('subscription.seePlans'));
+    expect(mockPush).toHaveBeenCalledWith('/paywall');
   });
 
   test('while the call cannot be asked for, the line under the button counts the questions left', async () => {
@@ -495,7 +524,7 @@ describe('what the screen found, said as it is (K-1351)', () => {
     mockCheckIn = async () => ok({ weekOf: '2026-10-05', answered: false, questions: [] });
     await show();
     await fireEvent.changeText(screen.getByLabelText(t('checkIn.screen.waist.centimetres')), '84');
-    await press(t('checkIn.screen.send'));
+    await press(t('weeklyUpdate.see'));
     expect(screen.getByText(t('checkIn.screen.sendFailed'))).toBeOnTheScreen();
     expect(mockPOST).not.toHaveBeenCalled();
     expect(sendButton()).toBeEnabled();

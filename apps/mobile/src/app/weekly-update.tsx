@@ -62,6 +62,8 @@ export default function WeeklyUpdateScreen() {
       if (reads === 0) await syncHealth().catch((error: unknown) => report({ name: nameOf(error) }));
       const week = await loadCheckIn(api);
       if (week.state === 'ready' && !week.value.answered) return { ask: week.value };
+      // Not known whether there are questions: last week's update never stands in for this week's.
+      if (week.state === 'failed') return { update: week };
       return { update: readCall(await load(() => api.GET('/v1/decisions/current'))) };
     };
     void run().then((found) => {

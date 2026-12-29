@@ -117,6 +117,12 @@ async function show() {
   );
   await act(async () => {});
 }
+// The screen's first render loads and compiles what it draws. Paid once here, under its own budget, as today-screen.test.tsx does.
+beforeAll(async () => {
+  mockAnswers = { '/v1/check-ins/current': ok(week()), '/v1/decisions/current': ok(decision()), '/v1/decisions/{id}/basis': ok(BASIS) };
+  await show();
+  await screen.unmount();
+}, 30_000);
 const press = async (name: string) => {
   await fireEvent.press(screen.getByRole('button', { name }));
   await act(async () => {});

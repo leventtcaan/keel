@@ -74,7 +74,8 @@ export function Questions({ week, moved, onAnswered, onMoved }: { week: CheckIn;
   // Built outside the JSX children (the raw-text guard reads them).
   const none = week.questions.length > 0 ? null : <Text style={[styles.text, { color: color.textSecondary }]}>{t('weeklyUpdate.nothingToAsk')}</Text>;
   const said = problem === null ? null : <ProblemText style={[styles.text, { color: color.text }]}>{t(SAID[problem])}</ProblemText>;
-  const hint = left === 0 ? null : <Text style={[styles.hint, { color: color.textSecondary }]}>{tp('checkIn.screen.left', left)}</Text>;
+  // The line keeps its place once nothing is left, so the button under the finger does not move (K-1351).
+  const hint = <Text style={[styles.hint, { color: color.textSecondary }]}>{left === 0 ? t('checkIn.screen.ready') : tp('checkIn.screen.left', left)}</Text>;
   return (
     <>
       <FormScroll contentContainerStyle={styles.body}>
