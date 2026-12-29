@@ -163,8 +163,9 @@ export const tokens = {
    * ("kaldırıyorsun?", measured in the condensed face) still stands on one line of a 375 pt screen and the page starts in the first
    * view. A text of `largestPt` or more (the rest clock, a display number) keeps its size.
    * `lineRatio`: a line's height to its text size, for a box that must hold a grown line (a wheel's row).
+   * `lastLineRoom`: points under every text, less than a pixel, so its height is never rounded down and its last line never cut.
    */
-  textScale: { maxMultiplier: 2, titleMultiplier: 1.25, titlePt: 42, largestPt: 44, lineRatio: 1.25 },
+  textScale: { maxMultiplier: 2, titleMultiplier: 1.25, titlePt: 42, largestPt: 44, lineRatio: 1.25, lastLineRoom: 0.1 },
   /**
    * From this text size on (iOS's fontScale; Larger Text starts past 1.35) a row of side-by-side texts is laid out one under the other
    * (K-1341): three macros, a meal's name beside its calories and buttons, a food's name beside its calories.

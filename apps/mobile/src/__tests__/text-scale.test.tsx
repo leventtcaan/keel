@@ -6,7 +6,10 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-import { render, screen } from '@testing-library/react-native';
+import { createRef } from 'react';
+import { Dimensions, StyleSheet } from 'react-native';
+
+import { act, render, screen } from '@testing-library/react-native';
 
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { Text, TextInput, textScaleCap } from '@/components/Text';
@@ -14,6 +17,41 @@ import { ThemeProvider } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
 const { maxMultiplier, titleMultiplier, titlePt, largestPt } = tokens.textScale;
+
+describe('the phone\'s text size changed while the app is open', () => {
+  const window = Dimensions.get('window');
+  const larger = window.fontScale + 1; // (the test environment's own is 2)
+  const sized = (fontScale: number) => act(async () => Dimensions.set({ window: { ...window, fontScale }, screen: Dimensions.get('screen') }));
+  afterEach(() => sized(window.fontScale));
+
+  test('a text is drawn anew, so it is measured at the new size and not cut to its old box', async () => {
+    const ref = createRef<Text>();
+    await render(<Text ref={ref}>Workout</Text>);
+    const before = ref.current;
+    await sized(larger);
+    expect(ref.current).not.toBeNull();
+    expect(ref.current).not.toBe(before);
+    const after = ref.current;
+    await sized(larger); // the same size told again (a rotation): nothing is drawn anew
+    expect(ref.current).toBe(after);
+  });
+});
+
+describe('the room under the last line of a text', () => {
+  const bottom = () => (StyleSheet.flatten(screen.getByTestId('text').props.style) as { paddingBottom?: number }).paddingBottom;
+
+  test('a hair of it, less than a pixel of any phone, so the height is never rounded down and the last line never cut', async () => {
+    await render(<Text testID="text">Start any day of the week below.</Text>);
+    expect(bottom()).toBe(tokens.textScale.lastLineRoom);
+    expect(tokens.textScale.lastLineRoom).toBeGreaterThan(0);
+    expect(tokens.textScale.lastLineRoom).toBeLessThan(1 / 3);
+  });
+
+  test.each([[{ padding: 8 }], [{ paddingVertical: 8 }], [{ padding: 2, paddingBottom: 8 }]])('comes on top of the padding a text has of its own (%j)', async (style) => {
+    await render(<Text testID="text" style={style}>Upper</Text>);
+    expect(bottom()).toBeCloseTo(8 + tokens.textScale.lastLineRoom);
+  });
+});
 
 describe('textScaleCap', () => {
   test('a body line may grow to maxMultiplier times its size', () => {
