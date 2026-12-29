@@ -17,8 +17,6 @@ type ActivityDay = components['schemas']['ActivityDay'];
 
 const DAY_MS = 24 * 3600 * 1000;
 const SENT = 'health.activityDaysSent';
-/** The record of what was sent, shared with the phone counter's step days (phoneSteps.ts). */
-export const ACTIVITY_SENT_KEY = SENT;
 export const HEALTH_ACTIVITY_READ_DAYS = healthParams.activityReadDays;
 
 type Deps = {
@@ -28,12 +26,10 @@ type Deps = {
   /** Both consents given now: HEALTH_DATA and APPLE_HEALTH. */
   consented: () => Promise<boolean>;
   now: Date;
-  /** Filled with the days Apple Health read a row for, so the phone's counter leaves them alone. */
-  daysRead?: Set<string>;
 };
 
 /** Sends the window's activity days that changed; answers today's steps as Health counts them (null when not read). */
-export async function syncActivityDays({ health, api, kv, consented, now, daysRead }: Deps): Promise<{ stepsToday: number | null }> {
+export async function syncActivityDays({ health, api, kv, consented, now }: Deps): Promise<{ stepsToday: number | null }> {
   if (!health.available || !(await consented())) return { stepsToday: null };
   const back = new Date(now.getTime() - HEALTH_ACTIVITY_READ_DAYS * DAY_MS);
   const from = new Date(back.getFullYear(), back.getMonth(), back.getDate());
@@ -45,7 +41,6 @@ export async function syncActivityDays({ health, api, kv, consented, now, daysRe
     const day: ActivityDay = { day: total.day };
     if (total.steps !== undefined) day.steps = Math.round(total.steps);
     days.set(total.day, day);
-    daysRead?.add(total.day);
   }
 
   const sent = await readSent(kv);

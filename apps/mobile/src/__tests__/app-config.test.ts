@@ -6,6 +6,7 @@ import appConfig from '../../app.config';
 import base from '../../app.json';
 import { t } from '@/copy';
 import { palettes } from '@/theme/tokens';
+import en from '../../../../data/copy/en.json';
 import tr from '../../../../data/copy/tr.json';
 
 type Plugin = string | [string, Record<string, unknown>];
@@ -45,11 +46,13 @@ test('a meal photo (K-408): the picker’s permission texts are the copy file’
   expect((base.expo.plugins as Plugin[]).some((p) => (Array.isArray(p) ? p[0] : p) === 'expo-image-picker')).toBe(false);
 });
 
-test('the phone step counter asks for motion (K-1275): the one text comes from the copy file, and says only the step count is read', () => {
+// K1 (K-1591, Levent 29 Dec): was "the phone step counter asks for motion (K-1275)". The counter is gone, steps come from Apple Health alone.
+test('no motion permission: the level reads the accelerometer, which asks nothing, and no text names the motion sensor', () => {
   const sensors = (config.plugins as Plugin[]).filter((p) => (Array.isArray(p) ? p[0] : p) === 'expo-sensors');
-  // Left out, expo-sensors' plugin runs on its own and writes its own English text — none from the copy file (K2).
-  expect(sensors).toEqual([['expo-sensors', { motionPermission: t('permissions.motion') }]]);
-  expect(t('permissions.motion')).toMatch(/step count/);
+  // Left out, expo-sensors' plugin runs on its own and writes its own English text.
+  expect(sensors).toEqual([['expo-sensors', { motionPermission: false }]]);
+  expect(JSON.stringify(config)).not.toContain('NSMotionUsageDescription');
+  for (const texts of [en.permissions, tr.permissions]) expect(Object.keys(texts)).not.toContain('motion');
 });
 
 test('the permission prompts speak Turkish on a Turkish phone (K-1212): the Turkish texts go into tr.lproj/InfoPlist.strings, mixed localizations allowed', () => {
@@ -60,7 +63,6 @@ test('the permission prompts speak Turkish on a Turkish phone (K-1212): the Turk
       NSPhotoLibraryUsageDescription: tr.permissions.photos,
       NSHealthShareUsageDescription: tr.permissions.healthRead,
       NSHealthUpdateUsageDescription: tr.permissions.healthWrite,
-      NSMotionUsageDescription: tr.permissions.motion,
     },
   });
 });
