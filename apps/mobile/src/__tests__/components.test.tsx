@@ -11,7 +11,6 @@ import { Card } from '@/components/Card';
 import { Chip } from '@/components/Chip';
 import { DecisionBlock } from '@/components/DecisionBlock';
 import { ProgressBar } from '@/components/ProgressBar';
-import { RangeText } from '@/components/RangeText';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { TextField } from '@/components/TextField';
 import { ThemeProvider } from '@/theme/theme';
@@ -219,33 +218,6 @@ describe('Chip behaviour', () => {
     await renderIn('light', <Chip label="Easy" onPress={onPress} />);
     await userEvent.setup().press(screen.getByRole('button', { name: 'Easy' }));
     expect(onPress).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('RangeText — an estimate is always a range (U5)', () => {
-  test('shows low–high with the unit', async () => {
-    await renderIn('light', <RangeText low={1800} high={2100} unit="kcal" />);
-    expect(screen.getByText('1800-2100 kcal')).toBeOnTheScreen();
-  });
-
-  test('reads the range as words for VoiceOver', async () => {
-    await renderIn('light', <RangeText low={1800} high={2100} unit="kcal" />);
-    expect(screen.getByLabelText('between 1800 and 2100 kcal')).toBeOnTheScreen();
-  });
-
-  test('a reversed pair is the same range', async () => {
-    await renderIn('light', <RangeText low={2100} high={1800} unit="kcal" />);
-    expect(screen.getByText('1800-2100 kcal')).toBeOnTheScreen();
-  });
-
-  test('without a unit shows only the numbers', async () => {
-    await renderIn('light', <RangeText low={3} high={5} />);
-    expect(screen.getByText('3-5')).toBeOnTheScreen();
-  });
-
-  test('numbers use the display face', async () => {
-    await renderIn('light', <RangeText low={3} high={5} />);
-    expect(screen.getByText('3-5')).toHaveStyle({ fontFamily: tokens.font.displayBold });
   });
 });
 

@@ -523,13 +523,6 @@
       "cardioDone": "Kardiyo bitti",
       "cardioOptional": "Kardiyo isteğe bağlı"
     },
-    "stepsCall": {
-      "health": "Haftalık güncellemen adımları okur. Apple Health onları sayabilir.",
-      "motion": "Haftalık güncellemen adımları okur. Bu iPhone onları sayabilir.",
-      "motionOff": "Hareket ve Fitness kapalı, adımlar sayılmıyor.",
-      "continue": "Devam",
-      "settings": "iOS Ayarlar'ı aç"
-    },
     "numbers": {
       "protein": "{eaten} / {target} g",
       "steps": "{steps} / {target}",
@@ -1218,9 +1211,6 @@
     "next": "Sıradaki: {name}",
     "upNext": "Sıradaki",
     "head": {
-      "set": "#",
-      "today": "Bugün",
-      "last": "Geçen sefer",
       "setName": "Set",
       "added": "+{unit}"
     },
@@ -1289,7 +1279,6 @@
     "setOf": "Set {number} / {count}",
     "setNumber": "Set {number}",
     "setSideNumber": "{number} · {side}",
-    "setDone": "Set {number}, bitti",
     "setToDo": "Set {number}, yapılacak",
     "doneMark": "✓",
     "allDone": "Tüm setler bitti",
@@ -4781,8 +4770,7 @@
     }
   },
   "format": {
-    "range": "{low}-{high}",
-    "rangeSpoken": "{low} ile {high} arasında"
+    "range": "{low}-{high}"
   },
   "coach": {
     "answer": {

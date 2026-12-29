@@ -3,7 +3,7 @@
  * day's midnight to now; and ONE source for today's steps — Apple Health's when it gave a count, the phone's only when it
  * did not. Never added together: Apple Health already holds the iPhone's own counts.
  */
-import { type PedometerModule, choosePhoneSteps, phoneStepDaysFor, phoneStepsFor, stepsOfToday, syncPhoneStepDays } from '@/health/phoneSteps';
+import { type PedometerModule, choosePhoneSteps, motionAccessFor, phoneStepDaysFor, phoneStepsFor, stepsOfToday, syncPhoneStepDays } from '@/health/phoneSteps';
 import { localDay } from '@/today/today';
 
 type Pedometer = PedometerModule;
@@ -151,4 +151,32 @@ describe('the phone counter reaches the engine (K-1275 follow-up)', () => {
 test('the phone counter keeps the same sent record as Apple Health, so a day goes once', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   expect(require('@/health/phoneSteps').PHONE_SENT_KEY).toBe(require('@/health/activitySync').ACTIVITY_SENT_KEY);
+});
+
+describe('the counter permission is read and asked, never asked by a read', () => {
+  const pedometer = (status: 'granted' | 'denied' | 'undetermined', available = true): PedometerModule => ({
+    isAvailableAsync: jest.fn(async () => available),
+    getPermissionsAsync: jest.fn(async () => ({ status, granted: status === 'granted', canAskAgain: status === 'undetermined' })),
+    requestPermissionsAsync: jest.fn(async () => ({ status: 'granted' as const, granted: true, canAskAgain: false })),
+    getStepCountAsync: jest.fn(async () => ({ steps: 0 })),
+  });
+
+  test('state reads without asking; ask asks', async () => {
+    const p = pedometer('undetermined');
+    const access = motionAccessFor(() => p);
+    expect(await access.state()).toBe('undetermined');
+    expect(p.requestPermissionsAsync).not.toHaveBeenCalled();
+    expect(await access.ask()).toBe('granted');
+    expect(p.requestPermissionsAsync).toHaveBeenCalledTimes(1);
+  });
+
+  test('refused, and no counter (or no native module) is unavailable, never a crash', async () => {
+    expect(await motionAccessFor(() => pedometer('denied')).state()).toBe('denied');
+    expect(await motionAccessFor(() => pedometer('granted', false)).state()).toBe('unavailable');
+    expect(
+      await motionAccessFor(() => {
+        throw new Error('ExponentPedometer is not in this binary');
+      }).state(),
+    ).toBe('unavailable');
+  });
 });

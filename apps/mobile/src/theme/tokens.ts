@@ -353,9 +353,8 @@ export const tokens = {
     revealRise: 24,
     /** The undo banner coming in (UndoBanner), in milliseconds. */
     bannerMs: 200,
-    /** Progress follows its data (K-1065): a bar filling, a number counting up, the muscle map taking its colour, in milliseconds. */
+    /** Progress follows its data (K-1065): a bar filling, the muscle map taking its colour, in milliseconds. */
     fillMs: 600,
-    countMs: 700,
     mapMs: 500,
     /** A nod at a line of the wall (K-1551): the card dips and comes back, each way, in milliseconds. */
     nodMs: 130,

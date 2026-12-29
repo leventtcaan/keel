@@ -24,7 +24,6 @@ import { tokens } from '@/theme/tokens';
 import { useReduceMotion } from '@/theme/useReduceMotion';
 import { EditSet } from '@/train/EditSet';
 import { EndSheet } from '@/train/EndSheet';
-import { handedRow, takeHandedSets } from '@/train/handedSets';
 import { FormCheck } from '@/train/FormCheck';
 import { haptics } from '@/train/haptics';
 import { CardioStep } from '@/train/CardioStep';
@@ -132,9 +131,7 @@ function Session() {
   const [data, setData] = useState<TrainData | null>(null);
   const [own, setOwn] = useState<Move[]>([]);
   const [records, setRecords] = useState<LocalRecord[] | null>(null);
-  // Sets the person told the coach they lifted (K-1481): the session opens on that move, its rows filled in from them.
-  const [handed] = useState(takeHandedSets);
-  const [picked, setPicked] = useState<string | null>(handed?.exerciseId ?? null);
+  const [picked, setPicked] = useState<string | null>(null);
   const [rest, setRest] = useState<number | null>(null);
   // The move the set that started the rest was of (K-1207): the rest screen names the next move only where it is another one.
   const [restMove, setRestMove] = useState<string | null>(null);
@@ -384,8 +381,7 @@ function Session() {
   // The session's moves (K-416): the day's plan as the week has it today (the short version, today's swaps: the server's
   // list, K-964), then the moves done in this session outside it (a swap, an extra; read back from the sets), then the
   // ones added on this screen in the order they were added — a first set does not move one ahead of the others.
-  // Sets the coach was told of (K-1481) for a move today's session does not have: that move added for today, as "Add a move" does.
-  const [added, setAdded] = useState<string[]>(() => (handed === null ? [] : [handed.exerciseId]));
+  const [added, setAdded] = useState<string[]>([]);
   // The session's own day: its start's when begun on an earlier day (one begun at 23:30 stays that day's after midnight,
   // K-961); else today as the Train card reads it (the server's Program.today, the phone's day for a kept copy: todayFor),
   // so the short version and today's swaps the card shows are the session's too, travelling as well (K-995).
@@ -522,9 +518,7 @@ function Session() {
   const rowKey = keyOf(plan?.current ?? null);
   const [typed, setTyped] = useState<Record<string, Entry>>({});
   const suggestedEntry = (id: string | undefined, at: number): Entry => {
-    // A row of the move the coach was told of starts from what the person said (K-1481); any other from its suggestion.
-    const told = handed !== null && id === handed.exerciseId ? handedRow(handed, at) : undefined;
-    const from = told === undefined ? plans[entries.findIndex((e) => e.exerciseId === id)]?.rows[at]?.suggested : { loadKg: told.loadKg, reps: told.reps };
+    const from = plans[entries.findIndex((e) => e.exerciseId === id)]?.rows[at]?.suggested;
     return {
       load: from === undefined || from.loadKg === null ? '' : loadText(from.loadKg, units),
       loadKg: from?.loadKg ?? null,
