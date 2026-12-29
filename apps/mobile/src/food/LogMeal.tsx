@@ -361,7 +361,9 @@ export function LogMeal({ day, slotParam, scan = false }: Props) {
             {leftText}
           </View>
         </View>
-        <FormScroll contentContainerStyle={styles.body}>
+        {/* The frame above gives the keyboard its room, so the scroll makes none: the search box takes the focus while the sheet still slides
+            up, and the scroll took it for one under the keyboard and moved it behind the title for good (small phones). */}
+        <FormScroll testID="meal-log-scroll" automaticallyAdjustKeyboardInsets={false} contentContainerStyle={styles.body}>
           <FoodPicker
             full={false}
             autoFocus={!scanFirst}
