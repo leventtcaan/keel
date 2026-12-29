@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -19,16 +19,16 @@ export default function SettingsSectionScreen() {
   const { section } = useLocalSearchParams<{ section?: string }>();
   const { color } = useTheme();
   const granted = useHealthConsent();
+  // A link to a chapter that is not one: Settings, as for a page that is not one (settings-detail), never a blank screen.
+  if (!isSection(section)) return <Redirect href="/settings" />;
   return (
     <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['bottom']}>
-      {isSection(section) && (
-        <ScrollView contentContainerStyle={styles.body}>
-          <ScreenTitle>{sectionTitle(section)}</ScreenTitle>
-          <OnPaper.Provider value>
-            <SettingsSection section={section} granted={granted} />
-          </OnPaper.Provider>
-        </ScrollView>
-      )}
+      <ScrollView contentContainerStyle={styles.body}>
+        <ScreenTitle>{sectionTitle(section)}</ScreenTitle>
+        <OnPaper.Provider value>
+          <SettingsSection section={section} granted={granted} />
+        </OnPaper.Provider>
+      </ScrollView>
     </SafeAreaView>
   );
 }
