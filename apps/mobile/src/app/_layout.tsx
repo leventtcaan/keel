@@ -94,7 +94,6 @@ function AppStack() {
         {/* Full screen (K-1055): the camera and its controls are the whole screen; Close is a button, not a swipe down. */}
         <Stack.Screen name="photo-capture" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
         <Stack.Screen name="compare" />
-        <Stack.Screen name="share" options={pushed} />
         <Stack.Screen name="import" options={pushed} />
         <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
       </Stack.Protected>

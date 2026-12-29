@@ -1,32 +1,32 @@
 /**
- * Share (K-975, ADR-076; prototype `#share`): started by the user from the end of a workout (or from Progress), never
- * offered on its own. The cards are made on this phone from what the server says (the workout's summary, the weeks, the
- * lifts) and swiped through one at a time; the user may add their own photo behind the card (else a dark ground), and the
- * card as shown goes to the share sheet as an image, Instagram's Story there among the rest (ADR-094 Ek 2 › Uygulama #10,
- * Levent 26 Nov: one Share, no Story or "In Instagram" buttons, a photo only, free). Nothing goes to the server: the screen
- * only reads (GET), and the image is never sent by the app.
+ * The cards to share (K-975, ADR-076; on a workout's end since K-1590, ADR-288): made on this phone from what the server says (the
+ * workout's summary, the weeks, the lifts) and swiped through one at a time; the user may add their own photo behind the card (else a dark
+ * ground), and the card as shown goes to the share sheet as an image, Instagram's Story there among the rest (ADR-094 Ek 2 › Uygulama #10,
+ * Levent 26 Nov: one Share, no Story or "In Instagram" buttons, a photo only, free). Nothing goes to the server: the cards only read
+ * (GET), and the image is never sent by the app. Moved here from the share screen's test when that screen went (K-1591); the workout's
+ * end itself is workout-end-screen.test.tsx.
  */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { useEffect, useState } from 'react';
 
-import ShareScreen from '@/app/share';
+import type { components } from '@/api/schema';
+import { Button } from '@/components/Button';
 import { t } from '@/copy';
 import { discardBackground, pickBackground } from '@/share/background';
-import type { Sticker } from '@/share/stickers';
+import { readCardFacts, useShareCards } from '@/share/ShareCards';
+import { type Sticker, type StickerFacts, stickersFor } from '@/share/stickers';
 import { ThemeProvider } from '@/theme/theme';
-import type { WorkoutSummaryRead } from '@/train/workoutEnd';
+import type { UnitSystem } from '@/units/units';
 
 import { answerSheet } from './support/systemChoices';
 
 type Answer = { data?: unknown; error?: { code: string; message: string }; response: Response };
 const ok = (data: unknown): Answer => ({ data, response: new Response(null, { status: 200 }) });
 const none: Answer = { error: { code: 'NOT_FOUND', message: 'x' }, response: new Response(null, { status: 404 }) };
-const broken: Answer = { error: { code: 'INTERNAL', message: 'x' }, response: new Response(null, { status: 500 }) };
 
 let mockAnswers: Record<string, Answer> = {};
-let mockEnd: WorkoutSummaryRead = { kind: 'pending' };
-const PROGRAM = { days: [{ id: 'day-a', nameKey: 'programDays.full_body_a.name', exercises: [] }] };
-let mockUnits = 'METRIC';
-let mockParams: Record<string, string> = { workout: 'w1' };
+const PROGRAM = { days: [{ id: 'day-a', nameKey: 'programDays.full_body_a.name', exercises: [] }] } as unknown as components['schemas']['Program'];
+let units: UnitSystem = 'METRIC';
 const mockServices = {
   api: {
     GET: jest.fn(async (path: string, _init?: unknown) => mockAnswers[path] ?? none),
@@ -35,20 +35,9 @@ const mockServices = {
     PATCH: jest.fn(),
     DELETE: jest.fn(),
   },
-  training: {
-    read: jest.fn(async () => ({ program: { state: 'ready', value: PROGRAM }, exercises: { state: 'ready', value: [] }, kept: false })),
-    own: jest.fn(async () => []),
-  },
   shareImage: jest.fn(async (_base64: string) => {}),
   shareStory: jest.fn(async (_input: unknown): Promise<string> => 'opened'),
-  // What the end screen also reads (the week and the program): the stickers use none of it, so none may be touched.
-  queue: { drain: jest.fn(async () => undefined) },
-  workoutRecords: jest.fn(async () => [
-    { seq: 1, clientId: 'w1', kind: 'workout', parentClientId: null, body: { clientId: 'w1', startedAt: '2026-10-13T08:00:00Z', programDayId: 'day-a' }, state: 'SYNCED', serverId: 'srv-w1', serverBody: null, errorCode: null },
-    { seq: 2, clientId: 'f1', kind: 'finish', parentClientId: 'w1', body: { endedAt: '2026-10-13T08:52:00Z' }, state: 'SYNCED', serverId: null, serverBody: null, errorCode: null },
-  ]),
-  consents: { granted: jest.fn(async () => true) },
-  // The app's own progress photos (K-614): the picker has no way to reach them, and this screen never asks.
+  // The app's own progress photos (K-614): the picker has no way to reach them, and the cards never ask.
   photos: { list: jest.fn(), read: jest.fn() },
   report: jest.fn(),
 };
@@ -57,13 +46,7 @@ const mockTrack = jest.fn();
 jest.mock('@/telemetry/track', () => ({ ...jest.requireActual('@/telemetry/track'), track: (...args: unknown[]) => mockTrack(...args) }));
 const mockPick = pickBackground as jest.Mock;
 const mockDiscard = discardBackground as jest.Mock;
-jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices, useUnits: () => mockUnits }));
-jest.mock('@/train/workoutEnd', () => ({ loadWorkoutSummary: jest.fn(async () => mockEnd) }));
-jest.mock('expo-router', () => ({
-  router: { back: jest.fn() },
-  useLocalSearchParams: () => mockParams,
-  useFocusEffect: (effect: () => void) => jest.requireActual<typeof import('react')>('react').useEffect(effect, []),
-}));
+jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices }));
 // The card as text, with the image a capture of its view would make: the real drawing is share-sticker-view.test.tsx.
 let mockDataUrl: string | undefined = 'iVBORw0KGgo=';
 // react-native-view-shot turns a view into the PNG: here it answers with the image of the card it is handed (none: empty).
@@ -87,8 +70,7 @@ jest.mock('@/share/Sticker', () => {
   };
 });
 
-const READY: WorkoutSummaryRead = {
-  kind: 'ready',
+const WORKOUT: NonNullable<StickerFacts['workout']> = {
   summary: {
     workoutId: 'w1',
     liftedKg: 4280,
@@ -99,6 +81,7 @@ const READY: WorkoutSummaryRead = {
     weekOf: '2026-10-12',
     muscles: [],
   },
+  program: PROGRAM,
   programDayId: 'day-a',
   endedAt: '2026-10-13T08:52:00Z',
 };
@@ -120,9 +103,7 @@ const fetchSpy = jest.fn();
 beforeEach(() => {
   jest.clearAllMocks();
   global.fetch = fetchSpy;
-  mockEnd = READY;
-  mockUnits = 'METRIC';
-  mockParams = { workout: 'w1' };
+  units = 'METRIC';
   mockDataUrl = 'iVBORw0KGgo=';
   mockPick.mockResolvedValue(null);
   mockAnswers = { '/v1/consistency': ok(CONSISTENCY), '/v1/training-progress': ok(PROGRESS) };
@@ -137,10 +118,25 @@ afterEach(() => {
   expect(mockServices.shareStory).not.toHaveBeenCalled();
 });
 
+/** The cards and a Share button, as a screen places them: what is read, made into cards. */
+function Cards() {
+  const [facts, setFacts] = useState<StickerFacts | null>(null);
+  useEffect(() => {
+    void readCardFacts(mockServices.api as never).then((read) => setFacts({ ...read, workout: WORKOUT, moves: new Map() }));
+  }, []);
+  const { cards, share, busy } = useShareCards(facts === null ? [] : stickersFor(facts, units));
+  return (
+    <>
+      {cards}
+      <Button label={t(busy ? 'share.preparing' : 'share.share')} disabled={busy} busy={busy} onPress={share} />
+    </>
+  );
+}
+
 async function show() {
   await render(
     <ThemeProvider scheme="light">
-      <ShareScreen />
+      <Cards />
     </ThemeProvider>,
   );
   await act(async () => {});
@@ -173,7 +169,6 @@ test('from a workout: the four cards, the workout first, its words shown; one Sh
   for (const k of ['workout', 'pr', 'streak', 'progress']) expect(screen.getByTestId(`sticker-${k}`)).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: t('share.share') })).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: /story|instagram/i })).toBeNull();
-  expect(screen.getByText(t('share.note'))).toBeOnTheScreen();
 });
 
 // ADR-076 Ek 2: this week's call, when it is one share.json lists, is a card after the PR; a locked call is none.
@@ -240,16 +235,6 @@ test('the dots under the cards: one per card, the one shown marked, none read ou
   expect(dots.map((d) => d.props.testID)).toEqual(['dot-off', 'dot-on', 'dot-off', 'dot-off']);
 });
 
-test('from Progress (no workout): the weeks and the lifts only; no workout, no PR', async () => {
-  mockParams = {};
-  await show();
-
-  expect(current()).toBe(t('share.page', { kind: t('share.kind.streak'), n: 1, count: 2 }));
-  expect(screen.queryByTestId('sticker-workout')).toBeNull();
-  expect(screen.queryByTestId('sticker-pr')).toBeNull();
-  expect(screen.getByTestId('sticker-progress')).toBeOnTheScreen();
-});
-
 test('Share makes the PNG on the phone from the card shown, and hands it to the sheet once; the button waits for the sheet', async () => {
   let close: () => void = () => {};
   mockServices.shareImage.mockImplementationOnce(() => new Promise<void>((resolve) => (close = resolve)));
@@ -271,19 +256,6 @@ test('Share makes the PNG on the phone from the card shown, and hands it to the 
   await act(async () => close());
   expect(screen.getByRole('button', { name: t('share.share') }).props.accessibilityState?.disabled).toBe(false);
   expect(screen.queryByText(t('share.preparing'))).toBeNull();
-});
-
-test('the way out is the system header\'s back at the top (B25, ADR-070 Ek 2 #4): the screen draws none of its own', async () => {
-  await show();
-  expect(screen.queryByRole('button', { name: /^(‹ )?(Back|This week)$/ })).toBeNull();
-  expect(jest.requireMock('expo-router').router.back).not.toHaveBeenCalled();
-});
-
-test('a failed read leaves the screen without a back of its own too: the header has the way out', async () => {
-  mockAnswers = {};
-  mockServices.training.read.mockRejectedValueOnce(new Error('x'));
-  await show();
-  expect(screen.queryByRole('button', { name: /^(‹ )?(Back|This week)$/ })).toBeNull();
 });
 
 test('a card handed to the sheet is counted by its kind, never what it showed; a failed one is not (ADR-280 #2)', async () => {
@@ -329,69 +301,11 @@ test('an image the drawing could not make (empty): said, nothing handed to the s
   expect(screen.getByRole('button', { name: t('share.share') }).props.accessibilityState?.disabled).toBe(false);
 });
 
-test("the workout's numbers are not yet on the server: said calmly, the weeks and lifts still offered", async () => {
-  mockEnd = { kind: 'pending' };
-  await show();
-
-  expect(screen.getByText(t('workoutEnd.pending'))).toBeOnTheScreen();
-  expect(screen.queryByTestId('sticker-workout')).toBeNull();
-  expect(kindOf(current())).toBe('streak');
-});
-
-test('a part the server could not give (offline): said, the rest offered', async () => {
-  mockAnswers = { '/v1/consistency': broken, '/v1/training-progress': ok(PROGRESS) };
-  await show();
-
-  expect(screen.getByText(t('share.partial'))).toBeOnTheScreen();
-  expect(kindOf(current())).toBe('workout');
-  expect(screen.queryByTestId('sticker-streak')).toBeNull();
-});
-
-test('a workout read that throws: said as a part missing, the rest still offered, nothing blank', async () => {
-  const { loadWorkoutSummary } = jest.requireMock('@/train/workoutEnd') as { loadWorkoutSummary: jest.Mock };
-  loadWorkoutSummary.mockRejectedValueOnce(Object.assign(new Error('boom'), { name: 'DbError' }));
-  await show();
-
-  expect(screen.getByText(t('share.partial'))).toBeOnTheScreen();
-  expect(screen.queryByTestId('sticker-workout')).toBeNull();
-  expect(screen.getByTestId('sticker-streak')).toBeOnTheScreen();
-});
-
-test('nothing yet to share: said, and no Share button', async () => {
-  mockParams = {};
-  mockAnswers = {};
-  await show();
-
-  expect(screen.getByText(t('share.nothing'))).toBeOnTheScreen();
-  expect(screen.queryByRole('button', { name: t('share.share') })).toBeNull();
-});
-
 test("in pounds when that is the user's unit", async () => {
-  mockUnits = 'IMPERIAL';
+  units = 'IMPERIAL';
   await show();
 
   expect(sticker()).toContain(t('workoutEnd.liftedLb'));
-});
-
-test('the workout is read by the id it came with; the weeks and lifts from the server; the moves from the program', async () => {
-  const { loadWorkoutSummary } = jest.requireMock('@/train/workoutEnd') as { loadWorkoutSummary: jest.Mock };
-  await show();
-
-  expect(loadWorkoutSummary).toHaveBeenCalledWith(mockServices, 'w1');
-  expect(mockServices.api.GET.mock.calls.map(([path]) => path).sort()).toEqual(['/v1/consistency', '/v1/decisions/current', '/v1/training-progress']);
-  expect(mockServices.training.read).toHaveBeenCalled();
-});
-
-test("the stickers read no health data: with the real reading, the consents are never touched, and only what is needed is asked", async () => {
-  const { loadWorkoutSummary } = jest.requireMock('@/train/workoutEnd') as { loadWorkoutSummary: jest.Mock };
-  loadWorkoutSummary.mockImplementationOnce(jest.requireActual<typeof import('@/train/workoutEnd')>('@/train/workoutEnd').loadWorkoutSummary);
-  mockAnswers['/v1/workouts/{id}/summary'] = ok((READY as { summary: unknown }).summary);
-  await show();
-
-  expect(sticker()).toContain(t('programDays.full_body_a.name'));
-  expect(mockServices.consents.granted).not.toHaveBeenCalled();
-  // The summary once, the weeks once, the lifts once: nothing twice.
-  expect(mockServices.api.GET.mock.calls.map(([path]) => path).sort()).toEqual(['/v1/consistency', '/v1/decisions/current', '/v1/training-progress', '/v1/workouts/{id}/summary']);
 });
 
 // K-1590: what is behind the card, one tap each, for every card.
@@ -514,7 +428,7 @@ describe('a photo of your own', () => {
     mockPick.mockResolvedValueOnce({ uri: 'file:///cache/ImagePicker/a.jpg' }).mockResolvedValueOnce({ uri: 'file:///cache/ImagePicker/b.jpg' });
     const { unmount } = await render(
       <ThemeProvider scheme="light">
-        <ShareScreen />
+        <Cards />
       </ThemeProvider>,
     );
     await act(async () => {});
@@ -529,4 +443,9 @@ describe('a photo of your own', () => {
     expect(mockDiscard).toHaveBeenLastCalledWith('file:///cache/ImagePicker/b.jpg');
     expect(mockDiscard).toHaveBeenCalledTimes(2);
   });
+});
+
+test('the cards ask the server for the weeks, the lifts and the weekly update, once each, and for nothing else', async () => {
+  await show();
+  expect(mockServices.api.GET.mock.calls.map(([path]) => path).sort()).toEqual(['/v1/consistency', '/v1/decisions/current', '/v1/training-progress']);
 });

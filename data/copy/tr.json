@@ -2065,7 +2065,6 @@
   "share": {
     "open": "Gelişimini paylaş",
     "openNote": "Haftalarının ve kaldırdıklarının çıkartmaları. Bu telefonda yapılır, nereye gideceğini sen seçersin.",
-    "title": "Paylaş",
     "kind": {
       "workout": "Antrenman",
       "pr": "PR",
@@ -2089,10 +2088,7 @@
     "photoFailed": "Fotoğraf açılamadı. Başka birini dene.",
     "share": "Paylaş",
     "preparing": "Çıkartman hazırlanıyor",
-    "note": "Bu telefonda yapılır. Vücut ağırlığı yok. Fotoğrafın senin kalır. Instagram, TikTok, Kaydet ve diğerleri paylaşım sayfasında.",
-    "nothing": "Henüz paylaşacak bir şey yok. Bir antrenman, hedefte geçen bir hafta ya da daha güçlü bir kaldırış sana çıkartma verir.",
     "failed": "Çıkartma yapılamadı. Tekrar dene.",
-    "partial": "Bir kısmı okunamadı (bağlantı mı yok?). Çıkartmalar okunabilenleri gösterir.",
     "spoken": "Paylaşım çıkartman",
     "message": "App Store'da {app}: {url}",
     "sticker": {
