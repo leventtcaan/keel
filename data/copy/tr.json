@@ -728,8 +728,8 @@
       "backAfterBreak": "Birkaç haftalık aradan sonra dönüş: bugünkü ağırlıklar bir adım hafif, aralığın alt ucundan başlar."
     },
     "busy": {
-      "withLoad": "Yoğun hafta: alıştığın ağırlıklarla {sessions}, egzersiz başına {sets}, kazandıklarını korur. Fazlası bonus.",
-      "dose": "Yoğun hafta: {sessions}, egzersiz başına {sets}, kazandıklarını korur. Fazlası bonus.",
+      "withLoad": "Yoğun hafta: alıştığın ağırlıklarla {sessions}, hareket başına {sets}, kazandıklarını korur. Fazlası bonus.",
+      "dose": "Yoğun hafta: {sessions}, hareket başına {sets}, kazandıklarını korur. Fazlası bonus.",
       "sessions": {
         "one": "bir antrenman",
         "other": "{count} antrenman"
@@ -1502,7 +1502,7 @@
   },
   "summary": {
     "title": "Antrenman bitti",
-    "reached": "Hedef eforuna ulaşan egzersiz: {reached} / {judged}",
+    "reached": "Hedef eforuna ulaşan hareket: {reached} / {judged}",
     "noneJudged": "Eforunu burada görmek için yedek tekrarı kaydet.",
     "moreReps": {
       "one": "Aynı ağırlık, RIR {rir} ile 1 tekrar fazla",
@@ -1524,7 +1524,7 @@
       "one": "{set} · 1 tekrar kaldı",
       "other": "{set} · {count} tekrar kaldı"
     },
-    "reachedOne": "Hedef eforuna ulaşan egzersiz: {reached} / 1"
+    "reachedOne": "Hedef eforuna ulaşan hareket: {reached} / 1"
   },
   "food": {
     "eatenLine": {
@@ -5825,13 +5825,13 @@
     "mostReps": "En çok tekrar · {reps}",
     "sessions": "Geçmiş",
     "warmUp": "{set} · ısınma",
-    "empty": "Bu egzersiz için henüz kayıt yok.",
+    "empty": "Bu hareket için henüz kayıt yok.",
     "phoneOnly": "Bu telefondakiler gösteriliyor. Gerisi çevrimiçi olunca görünür.",
     "phoneOnlyFailed": "Bu telefondakiler gösteriliyor. Gerisi şu an okunamadı. Birazdan tekrar dene.",
     "done": "Bitti",
     "open": "Geçmiş",
     "openLabel": "{exercise}: geçmiş",
-    "loadFailed": "Bu egzersizin geçmişi yüklenemedi. Çevrimiçi olunca tekrar dene."
+    "loadFailed": "Bu hareketin geçmişi yüklenemedi. Çevrimiçi olunca tekrar dene."
   },
   "photos": {
     "title": "Fotoğraflar",

@@ -471,7 +471,7 @@ test("today's card is the session the server put on today, by its day's name: ea
   await show();
   const card = await screen.findByTestId('today-card');
   expect(card).toHaveTextContent(/Today · Tue/);
-  expect(card).toHaveTextContent(/2 moves/);
+  expect(card).toHaveTextContent(/2 exercises/);
   expect(screen.getByText('Upper A')).toBeTruthy();
   expect(screen.getByText('Bench press')).toBeTruthy();
   expect(screen.getAllByText('3 × 6-10')).toHaveLength(2);
