@@ -74,14 +74,14 @@ export default function WeeklyUpdateScreen() {
     };
   }, [api, id, reads, report, syncHealth]);
 
-  // Back from the plans: one shown locked is read again. A ref, so the first focus reads nothing extra.
-  const locked = useRef(false);
+  // Back from the plans or the profile's questions: one shown locked, or waiting for them (K-1591), is read again. A ref, so the first focus reads nothing extra.
+  const stale = useRef(false);
   useEffect(() => {
-    locked.current = read !== null && 'update' in read && read.update.state === 'locked';
+    stale.current = read !== null && 'update' in read && (read.update.state === 'locked' || needsProfile(read.update));
   }, [read]);
   useFocusEffect(
     useCallback(() => {
-      if (locked.current) again();
+      if (stale.current) again();
     }, [again]),
   );
 

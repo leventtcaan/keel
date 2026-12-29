@@ -40,6 +40,8 @@ const mockGET = jest.fn(async (path: string, _init?: unknown) => {
 const mockPush = jest.fn();
 const mockBack = jest.fn();
 const mockRedirect = jest.fn();
+/** What the screen shown runs each time it is come back to. */
+let mockFocus: (() => void)[] = [];
 jest.mock('expo-router', () => ({
   router: { push: (to: unknown) => mockPush(to), navigate: (to: unknown) => mockPush(to), back: () => mockBack() },
   Redirect: ({ href }: { href: string }) => {
@@ -49,7 +51,10 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({}),
   useFocusEffect: (effect: () => void) => {
     const React = jest.requireActual<typeof import('react')>('react');
-    React.useEffect(effect, [effect]);
+    React.useEffect(() => {
+      mockFocus.push(effect);
+      effect();
+    }, [effect]);
   },
 }));
 let mockGranted = true;
@@ -73,6 +78,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockServices.profile.save.mockImplementation(async () => {});
   mockGranted = true;
+  mockFocus = [];
   mockAnswers = {
     '/v1/profile/basics': ok(BASICS),
     '/v1/consistency': NO_PROFILE,
@@ -152,6 +158,15 @@ test('the weekly update says what it needs and opens the questions', async () =>
   expect(screen.queryByText(t('weeklyUpdate.failed'))).toBeNull();
   await press(t('finishProfile.row'));
   expect(mockPush).toHaveBeenCalledWith('/finish-profile');
+});
+
+test('back from the questions, the weekly update is read again: it asks for nothing already given', async () => {
+  await show(<WeeklyUpdateScreen />);
+  expect(screen.getByText(t('finishProfile.update'))).toBeOnTheScreen();
+  mockAnswers['/v1/check-ins/current'] = refused(404, 'NOT_FOUND');
+  await act(async () => mockFocus.at(-1)!());
+  expect(await screen.findByText(t('weeklyUpdate.notYet'))).toBeOnTheScreen();
+  expect(row()).toBeNull();
 });
 
 describe('the questions', () => {
