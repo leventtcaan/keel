@@ -248,14 +248,21 @@
     "decrease": "{label} azalt"
   },
   "tabs": {
-    "today": "Bu hafta",
+    "today": "Bugün",
     "train": "Antrenman",
     "food": "Beslenme",
-    "progress": "Gelişim"
+    "progress": "Gelişim",
+    "add": "Ekle"
+  },
+  "plus": {
+    "food": "Yemek ekle",
+    "barcode": "Barkod tara",
+    "workout": "Antrenmana başla",
+    "weight": "Kilo ekle"
   },
   "screens": {
     "today": {
-      "title": "Bu hafta"
+      "title": "Bugün"
     },
     "train": {
       "title": "Antrenman"

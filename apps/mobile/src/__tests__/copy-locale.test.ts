@@ -45,7 +45,7 @@ test('a key the active language lacks falls back to English, key by key', () => 
     const copy = jest.requireActual<typeof import('@/copy')>('@/copy');
     const locales = jest.requireActual<typeof import('@/copy/locales')>('@/copy/locales');
     locales.setActiveLocale('tr');
-    expect(copy.t('tabs.today')).toBe('This week');
+    expect(copy.t('tabs.today')).toBe('Today');
     expect(copy.t('does.not.exist')).toBe('[missing: does.not.exist]');
   });
 });
@@ -57,7 +57,7 @@ test('a key the language has wins over English', () => {
     const locales = jest.requireActual<typeof import('@/copy/locales')>('@/copy/locales');
     locales.setActiveLocale('tr');
     expect(copy.t('tabs.food')).toBe('Yemek');
-    expect(copy.t('tabs.today')).toBe('This week');
+    expect(copy.t('tabs.today')).toBe('Today');
   });
 });
 
