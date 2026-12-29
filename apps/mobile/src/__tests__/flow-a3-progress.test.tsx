@@ -7,8 +7,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import { useEffect, useState } from 'react';
 
 import WeighInsScreen from '@/app/weigh-ins';
-// K1 (K-1589): was the tab; these parts left it and are drawn from here until K-1591. The tab's own tests: progress-tab.test.tsx.
-import ProgressScreen from './support/OlderProgress';
+import ProgressScreen from '@/app/(tabs)/progress';
 import { t } from '@/copy';
 import { ThemeProvider } from '@/theme/theme';
 
@@ -56,7 +55,6 @@ const mockServices = {
   },
   training: { read: async () => ({ program: { state: 'none' }, exercises: { state: 'ready', value: [] }, kept: false }), own: async () => [] },
   syncHealth: async () => ({ weighIns: 0, stepsToday: 3240 }),
-  bodyFigure: async () => 'male',
   photos: { checks: async () => [], forget: async () => {} },
   reminders: { current: () => mockRemindersOff, subscribe: () => () => {}, keepPhotoLast: async () => {} }, // the photo gap (ADR-220)
   // drain: what waits on the phone is sent before Progress reads (K-1051); nothing waits here.
@@ -67,7 +65,6 @@ const mockServices = {
   report: jest.fn(),
 };
 jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices, useUnits: () => 'METRIC' }));
-jest.mock('@/components/MuscleMap', () => ({ MuscleMap: () => null }));
 
 beforeAll(() => {
   jest.useFakeTimers({
@@ -96,7 +93,7 @@ test('first-day Progress, Your weigh-ins from the weight card, the list opens, b
     </ThemeProvider>,
   );
   await act(async () => {});
-  expect(screen.getByText(t('progress.hero.early'))).toBeOnTheScreen();
+  expect(screen.getByText(t('progress.strength.locked'))).toBeOnTheScreen();
   expect(screen.queryAllByTestId(/^target-/)).toHaveLength(0);
 
   const card = screen.getByTestId('section-weight');
@@ -108,6 +105,6 @@ test('first-day Progress, Your weigh-ins from the weight card, the list opens, b
     (jest.requireMock('expo-router') as { router: { back: () => void } }).router.back();
   });
   expect(mockStack).toEqual(['/progress']);
-  expect(screen.getByText(t('progress.hero.early'))).toBeOnTheScreen();
+  expect(screen.getByText(t('progress.strength.locked'))).toBeOnTheScreen();
   expect(screen.getByTestId('section-weight')).toBeOnTheScreen();
 });

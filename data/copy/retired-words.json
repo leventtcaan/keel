@@ -288,9 +288,6 @@
       "photos.deleteBody",
       "capture.ask.body",
       "capture.off.body",
-      "progress.signals.title",
-      "progress.signals.titleOf",
-      "progress.signals.none",
       "progress.calls.title",
       "progress.calls.rowLabelLocked",
       "progress.calls.ledger",
@@ -298,9 +295,7 @@
       "progress.calls.summary.listed.one",
       "progress.calls.summary.listed.other",
       "progress.calls.ledgerEmpty",
-      "progress.calls.ledgerFailed",
-      "strength.band",
-      "strength.callNote"
+      "progress.calls.ledgerFailed"
     ],
     "tr": [
       "return.recap.training.why",
@@ -457,9 +452,6 @@
       "settings.goalChange.turnsBack.CUT",
       "settings.goalChange.turnsBack.BULK",
       "permissions.healthRead",
-      "progress.signals.title",
-      "progress.signals.titleOf",
-      "progress.signals.none",
       "progress.calls.title",
       "progress.calls.rowLabelLocked",
       "progress.calls.more",
@@ -468,10 +460,7 @@
       "progress.calls.summary.listed.one",
       "progress.calls.summary.listed.other",
       "progress.calls.ledgerEmpty",
-      "progress.calls.ledgerFailed",
-      "strength.band",
-      "strength.callEyebrow",
-      "strength.callNote"
+      "progress.calls.ledgerFailed"
     ]
   }
 }

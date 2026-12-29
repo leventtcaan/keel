@@ -8,7 +8,6 @@
  */
 import type { ApiClient } from '@/api/client';
 import type { components } from '@/api/schema';
-import { t } from '@/copy';
 
 import { type Loaded, type LockedCall, type TodayData, load, localDay } from './today';
 
@@ -80,15 +79,6 @@ export function weekHead(consistency: Loaded<Schemas['Consistency']>, firstWeeks
   // Without the consent the record is not there to explain (ADR-072 Ek 1: no consent, no line).
   const countedByWeek = record === null && (consistency.state === 'ready' || consistency.state === 'none');
   return { week, record, countedByWeek };
-}
-
-/**
- * The record of weeks on track as one line, for This week and Progress alike (K-1045, T-8): the server's two numbers
- * (Consistency.record: the weeks counted, the weeks on track among them) in one wording, so the two screens never say
- * the same thing two ways. Not the week's number (WeekHead.week), which is where the user stands in the first eight weeks.
- */
-export function weekRecordText(record: { onTrack: number; counted: number }): string {
-  return t(record.counted === 1 ? 'thisWeek.onTrackOne' : 'thisWeek.onTrack', record);
 }
 
 /**
