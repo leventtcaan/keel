@@ -5,7 +5,7 @@
 import type { EventFields, EventName, StepName, StepOutcome, Telemetry } from './telemetry';
 
 /** The steps before sign-in and the source question are optional: a stand-in (a test's) may leave them out. */
-type Service = Pick<Telemetry, 'track' | 'reportError' | 'callQuestion' | 'sharing'> & Partial<Pick<Telemetry, 'step' | 'source'>>;
+type Service = Pick<Telemetry, 'track' | 'reportError' | 'sharing'> & Partial<Pick<Telemetry, 'step' | 'source'>>;
 
 let current: Service | null = null;
 let screen: string | null = null;
@@ -23,8 +23,6 @@ export const countStep = (name: StepName, outcome?: StepOutcome): void => curren
 /** "How did you hear about Next Call?" (telemetry.source); none where nothing is counted. */
 export const sourceQuestion = (): Telemetry['source'] | null => current?.source ?? null;
 
-/** The weekly call's one question (telemetry.callQuestion); none where nothing is counted (tests, before the services). */
-export const callQuestion = (): Telemetry['callQuestion'] | null => current?.callQuestion ?? null;
 
 const ON_WITHOUT_SERVICE: Telemetry['sharing'] = { current: () => true, subscribe: () => () => undefined, set: async () => undefined };
 

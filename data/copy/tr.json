@@ -659,8 +659,6 @@
   "lockedCall": {
     "title": "Kararın hazır",
     "line": "{date} haftası. Abonelikle birlikte gelir.",
-    "ledger": "Hazır. Abonelikle birlikte gelir.",
-    "lineTrial": "{date} haftası. Ücretsiz deneme onu hemen açar.",
     "tryFree": "{trial} ücretsiz dene"
   },
   "weeklyUpdate": {
@@ -703,65 +701,17 @@
     }
   },
   "callScreen": {
-    "inPlan": "Bu haftanın planında",
     "addWaist": "Belini ekle",
-    "applied": "Uygulandı",
-    "subscription": "Haftalık kararın abonelikle birlikte gelir.",
-    "none": "Henüz karar yok. İlk kararın ilk haftalık kontrolden sonra gelir.",
-    "notApplied": "Uygulanmadı. Kayıtta tutuldu.",
-    "notAppliedYet": "Henüz uygulanmadı.",
-    "undone": "Geri alındı. Planın eskisi gibi.",
-    "confidence": "Güven {level}",
     "level": {
       "LOW": "Düşük",
       "MEDIUM": "Orta",
       "HIGH": "Yüksek"
-    },
-    "confidenceMeans": {
-      "LOW": "Karar için henüz veri az.",
-      "MEDIUM": "Karar için yeterli veri var; fazlası onu kesinleştirir.",
-      "HIGH": "Az şüpheyle uygulanacak kadar veri var."
-    },
-    "weeksAxis": "{first} ile {latest} arasındaki haftalar",
-    "nextCall": "Sonraki karar {date}",
-    "ahead": {
-      "one": "1 hafta sonra",
-      "other": "{count} hafta sonra"
-    },
-    "weeksSpoken": "{weeks} hafta önce {first}, şimdi {latest}",
-    "section": {
-      "why": "Neden",
-      "change": "Ne değişiyor"
-    },
-    "gotIt": "Anladım",
-    "help": {
-      "question": "Bu karar işe yaradı mı?",
-      "helped": "İşe yaradı",
-      "notSure": "Emin değilim",
-      "didNotHelp": "Yaramadı",
-      "thanks": "Teşekkürler, not aldık."
-    },
-    "practice": {
-      "title": "Şuraya git",
-      "food": "Beslenme",
-      "train": "Antrenman",
-      "walk": "Yürüyüş",
-      "foodLabel": "Beslenme sayfasını aç",
-      "trainLabel": "Antrenman sekmesini aç",
-      "walkLabel": "Ana sayfadaki yürüyüşü aç"
     },
     "weighIn": "Tartıl",
     "weighInsLeft": {
       "one": "1 tartı daha gerekli",
       "other": "{count} tartı daha gerekli"
     },
-    "keep": "Geçen haftanın planını koru",
-    "use": "Bu kararı uygula",
-    "keepFailed": "Değişmedi: bağlantı yok. Biraz sonra tekrar dene.",
-    "keepRefused": "Bu karar artık değiştirilemez.",
-    "keepError": "Değişmedi: bizim tarafta bir sorun oldu. Biraz sonra tekrar dene.",
-    "failed": "Karar yüklenemedi. Bağlantını kontrol et.",
-    "retry": "Tekrar dene",
     "evidence": {
       "sessions": { "one": "{done}/{planned} antrenman", "other": "{done}/{planned} antrenman" },
       "weighIns": { "one": "{count} tartı", "other": "{count} tartı" },
@@ -826,11 +776,6 @@
       "failed": "Değiştirilemedi. Bağlantını kontrol edip tekrar dene."
     },
     "call": {
-      "source": {
-        "EXPERIENCE": "Koçluk deneyiminden",
-        "LITERATURE": "Araştırmadan",
-        "PRODUCT": "Uygulamanın bir kuralı"
-      },
       "nextCall": "Sonraki karar {date}",
       "data": "Arkasındaki veriyi gör",
       "undone": "Geri alındı: planın eskisi gibi.",
@@ -5094,7 +5039,6 @@
         "log": "Kaydet"
       }
     },
-    "askAbout": "Bu kararı sor",
     "starter": {
       "why": "Bu kararı açıkla",
       "week": "Bu hafta ne yapmalıyım?",
@@ -6521,59 +6465,9 @@
       "chartSpoken": "Kilo, 7 günlük ortalama: {firstDate} tarihinde {first}, {lastDate} tarihinde {last}. En düşük {low}, en yüksek {high}."
     },
     "calls": {
-      "title": "Kararlar",
-      "notApplied": "Uygulanmadı",
-      "change": "{label} {from} → {to}",
       "noChange": "Değişiklik yok",
-      "moved": "{label}: {to}",
-      "rowLabel": "{title}, {date}",
-      "rowLabelNotApplied": "{title}, {date}, uygulanmadı",
-      "rowLabelLocked": "{date} kararı, hazır",
       "more": "ve {count} karar daha",
-      "ledger": "Karar defteri",
-      "pending": "Henüz kullanılmadı",
-      "undone": "Geri alındı",
-      "ledgerOpen": "Karar defterini aç",
-      "summary": {
-        "title": "Bir bakışta",
-        "listed": {
-          "one": "karar",
-          "other": "karar"
-        },
-        "changed": {
-          "one": "planı değiştirdi",
-          "other": "planı değiştirdi"
-        },
-        "notApplied": {
-          "one": "uygulanmadı",
-          "other": "uygulanmadı"
-        }
-      },
-      "ledgerEmpty": "İlk kararın ve ardından olanlar burada görünür.",
-      "ledgerFailed": "Defter yüklenemedi. Yeniden dene.",
-      "outcome": {
-        "early": {
-          "one": "Söylemek için erken: {count} gün oldu",
-          "other": "Söylemek için erken: {count} gün oldu"
-        },
-        "after": {
-          "one": "{count} gün sonra",
-          "other": "{count} gün sonra"
-        },
-        "soFar": {
-          "one": "Şimdiye dek {count} gün",
-          "other": "Şimdiye dek {count} gün"
-        },
-        "line": "{lead}: {parts}",
-        "nothing": "{lead}: iki ucu ölçülen yok",
-        "weight": "kilo {from} → {to}",
-        "steps": "adım günde {from} → {to}",
-        "training": {
-          "IMPROVING": "kaldırışlar artıyor",
-          "STABLE": "kaldırışlar yerinde",
-          "DECLINING": "kaldırışlar düşüyor"
-        }
-      }
+      "ledger": "Karar defteri"
     }
   },
   "addMove": {

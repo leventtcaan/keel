@@ -552,8 +552,6 @@
   "lockedCall": {
     "title": "Your call is ready",
     "line": "Week of {date}. It comes with a subscription.",
-    "ledger": "Ready. It comes with a subscription.",
-    "lineTrial": "Week of {date}. A free trial opens it now.",
     "tryFree": "Try {trial} free"
   },
   "weeklyUpdate": {
@@ -596,58 +594,10 @@
     }
   },
   "callScreen": {
-    "inPlan": "This week's plan",
     "addWaist": "Add your waist",
-    "applied": "Applied",
-    "subscription": "Your weekly call comes with a subscription.",
-    "none": "No call yet. Your first one comes after your first check-in.",
-    "notApplied": "Not applied. Kept on record.",
-    "notAppliedYet": "Not applied yet.",
-    "undone": "Undone. Your plan is back as it was.",
-    "confidence": "Confidence {level}",
     "level": { "LOW": "Low", "MEDIUM": "Medium", "HIGH": "High" },
-    "confidenceMeans": {
-      "LOW": "Too little data to decide yet.",
-      "MEDIUM": "Enough data to decide; more makes it surer.",
-      "HIGH": "Enough data to act on with little doubt."
-    },
-    "weeksAxis": "Weeks from {first} to {latest}",
-    "nextCall": "Next call {date}",
-    "ahead": {
-      "one": "In 1 week",
-      "other": "In {count} weeks"
-    },
-    "weeksSpoken": "{weeks} weeks ago {first}, now {latest}",
-    "section": {
-      "why": "Why",
-      "change": "What changes"
-    },
-    "gotIt": "Got it",
-    "help": {
-      "question": "Did this call help?",
-      "helped": "Helped",
-      "notSure": "Not sure",
-      "didNotHelp": "Didn't help",
-      "thanks": "Thanks, noted."
-    },
-    "practice": {
-      "title": "Go to",
-      "food": "Food",
-      "train": "Train",
-      "walk": "Walk",
-      "foodLabel": "Open the food page",
-      "trainLabel": "Open Train",
-      "walkLabel": "Open the walk on Home"
-    },
     "weighIn": "Weigh in",
     "weighInsLeft": { "one": "1 more weigh-in needed", "other": "{count} more weigh-ins needed" },
-    "keep": "Keep last week's plan",
-    "use": "Use this call",
-    "keepFailed": "Not changed: no connection. Try again in a moment.",
-    "keepRefused": "This call can't be changed any more.",
-    "keepError": "Not changed: something went wrong on our side. Try again in a moment.",
-    "failed": "Couldn't load this call. Check your connection.",
-    "retry": "Try again",
     "evidence": {
       "sessions": { "one": "{done}/{planned} session", "other": "{done}/{planned} sessions" },
       "weighIns": { "one": "{count} weigh-in", "other": "{count} weigh-ins" },
@@ -705,11 +655,6 @@
       "failed": "Couldn't change this. Check your connection and try again."
     },
     "call": {
-      "source": {
-        "EXPERIENCE": "From coaching experience",
-        "LITERATURE": "From research",
-        "PRODUCT": "A rule of this app"
-      },
       "nextCall": "Next call {date}",
     "data": "See the data behind it",
     "undone": "Undone: your plan is back as it was.",
@@ -4886,7 +4831,6 @@
     },
     "input": "Message the coach",
     "send": "Send",
-    "askAbout": "Ask about this call",
     "starter": {
       "why": "Explain this call",
       "week": "What should I do this week?",
@@ -6266,59 +6210,9 @@
       "chartSpoken": "Weight, 7-day average: {first} on {firstDate}, {last} on {lastDate}. Lowest {low}, highest {high}."
     },
     "calls": {
-      "title": "Calls",
-      "notApplied": "Not applied",
-      "change": "{label} {from} → {to}",
       "noChange": "No change",
-      "moved": "{label}: {to}",
-      "rowLabel": "{title}, {date}",
-      "rowLabelNotApplied": "{title}, {date}, not applied",
-      "rowLabelLocked": "Call of {date}, ready",
       "more": "and {count} more",
-      "ledger": "Call ledger",
-      "pending": "Not used yet",
-      "undone": "Put back",
-      "ledgerOpen": "Open the call ledger",
-      "summary": {
-        "title": "At a glance",
-        "listed": {
-          "one": "call",
-          "other": "calls"
-        },
-        "changed": {
-          "one": "changed the plan",
-          "other": "changed the plan"
-        },
-        "notApplied": {
-          "one": "not applied",
-          "other": "not applied"
-        }
-      },
-      "ledgerEmpty": "Your first call lands here, and what came after it.",
-      "ledgerFailed": "The ledger couldn't load. Try again.",
-      "outcome": {
-        "early": {
-          "one": "Too early to tell: {count} day in",
-          "other": "Too early to tell: {count} days in"
-        },
-        "after": {
-          "one": "{count} day after",
-          "other": "{count} days after"
-        },
-        "soFar": {
-          "one": "{count} day so far",
-          "other": "{count} days so far"
-        },
-        "line": "{lead}: {parts}",
-        "nothing": "{lead}: nothing measured on both ends",
-        "weight": "weight {from} → {to}",
-        "steps": "steps {from} → {to} a day",
-        "training": {
-          "IMPROVING": "lifts going up",
-          "STABLE": "lifts holding",
-          "DECLINING": "lifts slipping"
-        }
-      }
+      "ledger": "Call ledger"
     }
   },
   "addMove": {

@@ -89,8 +89,6 @@ function AppStack() {
         <Stack.Screen name="weekly-update" options={pushed} />
         <Stack.Screen name="strength" options={pushed} />
         <Stack.Screen name="check-in" options={pushed} />
-        <Stack.Screen name="call" options={pushed} />
-        <Stack.Screen name="ledger" options={pushed} />
         {/* Everyone's lines (ADR-284): only past onboarding, as the rest of the app. */}
         <Stack.Screen name="floor" options={pushed} />
         <Stack.Screen name="state" options={pushed} />

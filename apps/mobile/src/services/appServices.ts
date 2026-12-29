@@ -59,7 +59,7 @@ import { type KeyValue, type UnitsPreference, createUnitsPreference } from '@/un
 import { type Walks, createWalks } from '@/walks/store';
 
 /** What features that are gone kept on the phone (K-1591): an earlier version may have left it, so each start takes it away. The guide's mark, the recap card set aside. */
-const GONE = ['guide.seen', 'return.recap.dismissed'] as const;
+const GONE = ['guide.seen', 'return.recap.dismissed', 'telemetry.askedCalls'] as const;
 // The cardio done with a workout (K-973) is read with it: the session finds it again, and does not offer the step twice.
 const WORKOUT_KINDS = ['workout', 'set', 'finish', 'cardio'];
 /** The profile's sex, kept for the muscle map's figure (ADR-037 › 49): it belongs to the account. */

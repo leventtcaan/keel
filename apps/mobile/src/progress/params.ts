@@ -18,8 +18,6 @@ export const progressParams = {
   /** The weeks of the calorie bars, this one included (K-1589). */
   calorieWeeksShown: param<number>('calorie_weeks_shown'),
   callsFolded: param<number>('calls_folded'),
-  ledgerShown: param<number>('ledger_calls_shown'),
-  ledgerTooEarlyDays: param<number>('ledger_too_early_days'),
   strengthLiftsShown: param<number>('strength_lifts_shown'),
   weightRanges: param<ChartRange[]>('weight_chart_ranges'),
   strengthRanges: param<ChartRange[]>('strength_chart_ranges'),

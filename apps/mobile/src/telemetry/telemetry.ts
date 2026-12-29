@@ -34,7 +34,6 @@ export type FatalFile = { write(text: string): void; read(): string | null; clea
 export const noFatalFile: FatalFile = { write: () => undefined, read: () => null, clear: () => undefined };
 
 const SHARE_KEY = 'telemetry.share';
-const ASKED_KEY = 'telemetry.askedCalls';
 /** The steps before sign-in already counted on this install (ADR-280 #3): a flag that never leaves the phone. */
 const STEPS_KEY = 'telemetry.countedSteps';
 /** The answer to "How did you hear about Next Call?" (ADR-280 #1), for the store's attribute when that is on. */
@@ -141,16 +140,6 @@ export async function createTelemetry({ db, kv, api, signedIn, build = () => nul
 
   function errorBody(error: unknown, fatal: boolean): CleanError {
     return cleanError(error, { fatal, screen: screen(), at: now() }, params);
-  }
-
-  /** The ids of the calls the question was put for, newest last. */
-  async function asked(): Promise<string[]> {
-    try {
-      const parsed: unknown = JSON.parse((await kv.getItemAsync(ASKED_KEY)) ?? '[]');
-      return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [];
-    } catch {
-      return [];
-    }
   }
 
   const emit = () => listeners.forEach((listener) => listener());
@@ -294,31 +283,12 @@ export async function createTelemetry({ db, kv, api, signedIn, build = () => nul
     },
 
     /**
-     * The weekly call's one question (ADR-230 #6): asked once for a call, never again, never with sharing off. The ids of
-     * the calls it was shown for are kept (a short list) on the phone.
-     */
-    callQuestion: {
-      /** Whether to show it for this call now. */
-      async due(callId: string): Promise<boolean> {
-        if (!sharing) return false;
-        return !(await asked()).includes(callId);
-      },
-      /** The question was put to the person for this call: it is never put again, answered or not. */
-      async shown(callId: string): Promise<void> {
-        const kept = await asked();
-        if (kept.includes(callId)) return;
-        await kv.setItemAsync(ASKED_KEY, JSON.stringify([...kept, callId].slice(-params.callFeedbackRemembered)));
-      },
-    },
-
-    /**
-     * At sign-out: what waits belongs to the account that left, and so do the calls asked about and the sharing choice (every
+     * At sign-out: what waits belongs to the account that left, and so does the sharing choice (every
      * phone setting but the projection's gate goes at sign-out, kv-keys.test.ts): the next person starts on the default, on.
      */
     forget: async (): Promise<void> => {
       await queue.clear();
       fatalFile.clear();
-      await kv.removeItemAsync(ASKED_KEY);
       await kv.removeItemAsync(SHARE_KEY);
       await kv.removeItemAsync(STEPS_KEY);
       await kv.removeItemAsync(CHANNEL_KEY);

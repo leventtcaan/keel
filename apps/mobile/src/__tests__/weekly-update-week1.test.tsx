@@ -1,5 +1,5 @@
 /**
- * The call that closes the first week, on the call screen (K-978, ADR-077 #4 and Ek 1, prototype #week1 and #w1change):
+ * The update that closes the first week (K-978, K-1589, ADR-077 #4 and Ek 1, prototype #week1 and #w1change):
  * "Sounds right" takes the days the server suggested, "Change it" lets the user pick others, "Done" once they have; the
  * save is the program's days edited by their ids. One more day: for a program of two days the server adds the suggested
  * weekday (POST /v1/program/days, K-1012), otherwise it is picked in the training days. Nothing here works out a day: the suggestion and the training weekdays are the server's.
@@ -7,7 +7,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
 
-import CallScreen from '@/app/call';
+import WeeklyUpdateScreen from '@/app/weekly-update';
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
 import { ThemeProvider } from '@/theme/theme';
@@ -75,8 +75,7 @@ jest.mock('expo-router', () => ({
 }));
 let mockParams: { id?: string } = {};
 const said = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
-// The projection is off (its default, ADR-050): the call screen asks nothing of it.
-const mockServices = { api: { GET: mockGET, POST: mockPOST, PATCH: mockPATCH }, report: jest.fn(), projectionSwitch: { on: () => false } };
+const mockServices = { api: { GET: mockGET, POST: mockPOST, PATCH: mockPATCH }, report: jest.fn(), syncHealth: async () => ({ weighIns: 0, stepsToday: null }) };
 jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices, useUnits: () => 'METRIC' }));
 
 beforeEach(() => {
@@ -90,7 +89,7 @@ beforeEach(() => {
 async function show() {
   await render(
     <ThemeProvider scheme="light">
-      <CallScreen />
+      <WeeklyUpdateScreen />
     </ThemeProvider>,
   );
   await act(async () => {});
@@ -113,8 +112,8 @@ describe('missed sessions: the suggestion comes filled', () => {
     expect(screen.getByText(t('callScreen.observation', { days: 14 }))).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: w('soundsRight') })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: w('changeIt') })).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: t('callScreen.gotIt') })).toBeNull();
-    expect(screen.queryByRole('button', { name: t('callScreen.keep') })).toBeNull();
+    expect(screen.queryByRole('button', { name: t('weeklyUpdate.done') })).toBeNull();
+    expect(screen.queryByRole('button', { name: t('weeklyUpdate.keep') })).toBeNull();
   });
 
   test('"Sounds right": the suggested day saved on the program by its ids, then back to the week', async () => {
@@ -156,7 +155,7 @@ describe('"Change it" (prototype #w1change)', () => {
     for (const day of ['MONDAY', 'WEDNESDAY', 'FRIDAY']) expect(screen.queryByRole('button', { name: t(`programEditor.weekdayName.${day}`) })).toBeNull();
     expect(screen.getByRole('button', { name: w('keepSuggestion') })).toBeOnTheScreen();
     // The first week's call has no "Keep last week's plan" (ADR-077 Ek 1: the days are the user's to pick, nothing to keep).
-    expect(screen.queryByRole('button', { name: t('callScreen.keep') })).toBeNull();
+    expect(screen.queryByRole('button', { name: t('weeklyUpdate.keep') })).toBeNull();
   });
 
   test('a day picked: the call shows it, its button reads "Done", and that day is the one saved', async () => {
@@ -183,12 +182,12 @@ describe('"Change it" (prototype #w1change)', () => {
 
   test('the way out of the call is the system header\'s back (none drawn here): nothing is saved; "Keep last week\'s plan" is nowhere on the first week\'s call', async () => {
     await show();
-    expect(screen.queryByRole('button', { name: t('callScreen.keep') })).toBeNull();
+    expect(screen.queryByRole('button', { name: t('weeklyUpdate.keep') })).toBeNull();
     expect(screen.queryByRole('button', { name: /^(‹ )?(Back|This week)$/ })).toBeNull();
     expect(mockPATCH).not.toHaveBeenCalled();
     // "Change it" and back to the suggestion: still no way to keep the old plan, and still nothing saved.
     await press(w('changeIt'));
-    expect(screen.queryByRole('button', { name: t('callScreen.keep') })).toBeNull();
+    expect(screen.queryByRole('button', { name: t('weeklyUpdate.keep') })).toBeNull();
     await press(w('keepSuggestion'));
     expect(mockPATCH).not.toHaveBeenCalled();
     expect(mockBack).not.toHaveBeenCalled();
@@ -231,7 +230,7 @@ describe('when it does not save', () => {
     expect(screen.queryByText(w('failed'))).toBeNull();
   });
 
-  test('after the 409 the program is read again; if the missed day is no training day now, the note stays with "Got it"', async () => {
+  test('after the 409 the program is read again; if the missed day is no training day now, the note stays with "Done"', async () => {
     mockPatch = refused(409, 'CONFLICT');
     await show();
     const moved = program();
@@ -240,7 +239,7 @@ describe('when it does not save', () => {
     await press(w('soundsRight'));
     expect(screen.getByText(w('stale'))).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: w('soundsRight') })).toBeNull();
-    expect(screen.getByRole('button', { name: t('callScreen.gotIt') })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: t('weeklyUpdate.done') })).toBeOnTheScreen();
   });
 
   test('no connection: said, and the button still there to try again', async () => {
@@ -281,14 +280,14 @@ describe('edge cases', () => {
     expect(screen.getByLabelText(t('callScreen.changes.spokenPick', { what: t('callScreen.week1.session', { day: 'Wed' }), from: 'Wed', change: w('changeIt') }))).toBeOnTheScreen();
   });
 
-  test('the days were moved already (the missed day is no training day any more): nothing left to pick, only "Got it"', async () => {
+  test('the days were moved already (the missed day is no training day any more): nothing left to pick, only "Done"', async () => {
     const moved = program();
     moved.days[1].weekday = 'THURSDAY';
     mockAnswers['/v1/program'] = ok(moved);
     await show();
     expect(screen.queryByRole('button', { name: w('soundsRight') })).toBeNull();
     expect(screen.queryByText(w('noDay'))).toBeNull();
-    expect(screen.getByRole('button', { name: t('callScreen.gotIt') })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: t('weeklyUpdate.done') })).toBeOnTheScreen();
   });
 
   test('one of two missed days moved elsewhere already: only the other is offered and saved, "Sounds right" is not dead', async () => {
@@ -380,7 +379,7 @@ describe('one more day (K-1012): the suggestion comes filled, like the move', ()
     expect(screen.getByRole('button', { name: w('changeIt') })).toBeOnTheScreen();
     expect(JSON.stringify(screen.toJSON())).not.toContain('Pick the day');
     // Two buttons, not three: "Got it" only left the call (the back link does), and said nothing of the day (user test 10 Oct).
-    expect(screen.queryByRole('button', { name: t('callScreen.gotIt') })).toBeNull();
+    expect(screen.queryByRole('button', { name: t('weeklyUpdate.done') })).toBeNull();
     expect(screen.queryByText(w('addInEdit').replace('{day}', 'Saturday'))).toBeNull();
   });
 
@@ -536,7 +535,7 @@ describe('one more day (K-1012): the suggestion comes filled, like the move', ()
 
   test('no "Got it" under the day: the call is left by the system back, nothing is added', async () => {
     await show();
-    expect(screen.queryByRole('button', { name: t('callScreen.gotIt') })).toBeNull();
+    expect(screen.queryByRole('button', { name: t('weeklyUpdate.done') })).toBeNull();
     expect(screen.queryByRole('button', { name: /^(‹ )?(Back|This week)$/ })).toBeNull();
     expect(mockPOST).not.toHaveBeenCalled();
   });
