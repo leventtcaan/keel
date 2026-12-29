@@ -1,6 +1,7 @@
 import { StyleSheet, type TextInputProps, View } from 'react-native';
 
 import { Text, TextInput } from '@/components/Text';
+import { heldWords } from '@/components/heldWords';
 import { isNumberPad, useDoneBar } from '@/components/KeyboardDone';
 import { ProblemText } from '@/components/ProblemText';
 import { useTheme } from '@/theme/theme';
@@ -30,7 +31,7 @@ type Props = {
   maxLength?: number;
   /** A few sentences rather than a short answer (a note). */
   multiline?: boolean;
-  /** Words to look up rather than to write (a search): taken as typed, no capital, no autocorrect; the key searches. */
+  /** Words to look up rather than to write (a search): taken as typed, no capital, no autocorrect; the key searches; the words are the field's own (heldWords). */
   onSearch?: () => void;
   /** Opened to be typed in at once (a search panel the person just asked for): the keyboard comes up with it. */
   autoFocus?: boolean;
@@ -51,7 +52,7 @@ export function TextField({ label, value, onChangeText, suffix, hint, problem, p
         <TextInput
           accessibilityLabel={label}
           accessibilityHint={note ?? undefined}
-          value={value}
+          {...(onSearch === undefined ? { value } : heldWords(value))}
           onChangeText={onChangeText}
           keyboardType={keyboardType}
           maxLength={maxLength}

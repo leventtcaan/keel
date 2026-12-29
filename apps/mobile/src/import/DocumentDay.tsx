@@ -70,7 +70,7 @@ export function DocumentDay({ program, day, catalog, byId, onChange, newId }: Pr
       <Button label={t('programEditor.addMove')} variant="secondary" size="touch" onPress={() => setQuery('')} />
     ) : (
       <View style={styles.group}>
-        <TextField label={t('programEditor.search')} value={query} onChangeText={setQuery} autoFocus />
+        <TextField label={t('programEditor.search')} value={query} onChangeText={setQuery} onSearch={() => undefined} /* live search: the key only closes the keyboard */ autoFocus />
         {found.map((move) => {
           const label = exerciseName(move.id, byId);
           return (

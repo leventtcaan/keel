@@ -98,6 +98,12 @@ export function DailyTargetsEditor({ open: first }: { open?: What } = {}) {
   const save = (what: What) => {
     const value = whole(text);
     if (value === null) return;
+    // The number as it was: nothing to save, and the suggestion does not become the person's own by a tap on Save.
+    if (value === daily?.[what]?.value) {
+      setOpen(null);
+      setProblem(null);
+      return;
+    }
     // Under the resting estimate: the user's to keep, said first (ADR-110 #4).
     if (what === 'calories' && daily?.bmrKcal !== undefined && value < daily.bmrKcal) setAsking(value);
     else void send(what, value);

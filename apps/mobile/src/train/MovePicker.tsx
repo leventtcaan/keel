@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text, TextInput } from '@/components/Text';
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
+import { heldWords } from '@/components/heldWords';
 import { Icon } from '@/components/Icon';
 import { ModalClose } from '@/components/ModalClose';
 import { t } from '@/copy';
@@ -245,7 +246,7 @@ export function MovePicker({ day, moves, byId, makeOwn, program = [], session = 
             accessibilityLabel={t('programEditor.search')}
             placeholder={t('programEditor.search')}
             placeholderTextColor={color.muted}
-            value={query}
+            {...heldWords(query)}
             onChangeText={setQuery}
             autoCapitalize="none"
             autoCorrect={false}

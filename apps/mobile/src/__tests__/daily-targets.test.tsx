@@ -125,6 +125,15 @@ describe('setting a number', () => {
     expect(screen.getAllByText(t('dailyTargets.yours'))).toHaveLength(2);
   });
 
+  test('Save with the number as it was changes nothing: not sent, not "Yours", the row closes', async () => {
+    await show();
+    const before = screen.getAllByText(t('dailyTargets.yours')).length;
+    await setTo('protein', String(DAILY.protein.value));
+    expect(sent('PUT')).toHaveLength(0);
+    expect(screen.getAllByText(t('dailyTargets.yours'))).toHaveLength(before);
+    expect(screen.queryByLabelText(t('dailyTargets.inputLabel', { what: t('dailyTargets.protein') }))).toBeNull();
+  });
+
   test('the page says what an own calorie number does: the coach goes on from it', async () => {
     await show();
     await fireEvent.press(row('calories'));
