@@ -21,7 +21,7 @@ import { stepsNumber, weightNumber } from '@/today/numbers';
 import { TodayCard } from '@/today/TodayCard';
 import { TodayFood } from '@/today/TodayFood';
 import { TodayWeight } from '@/today/TodayWeight';
-import { UpdateCard, updateDoor } from '@/today/UpdateCard';
+import { UpdateCard, updateWaits } from '@/today/UpdateCard';
 import { todayCardOf } from '@/today/todayWorkout';
 import { useToday } from '@/today/useToday';
 import { useUnits } from '@/services/ServicesProvider';
@@ -127,12 +127,11 @@ export default function TodayScreen() {
         // The program could not be read and the phone keeps none: a workout still starts.
         <Card testID="empty-workout-card">{emptyWorkout}</Card>
       ) : null;
-    const door = updateDoor(hero);
     // Held in a view for the guide only where there is something to see: an empty one would still add a gap.
     const update =
-      door === null ? null : (
+      !updateWaits(hero) ? null : (
         <View ref={callRef} collapsable={false}>
-          <UpdateCard onOpen={door} />
+          <UpdateCard />
         </View>
       );
     const workout =

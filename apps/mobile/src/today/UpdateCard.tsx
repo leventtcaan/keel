@@ -11,17 +11,14 @@ import { useTheme } from '@/theme/theme';
 import type { Hero } from './week';
 
 /**
- * Where the week's update waits, or none (ADR-286): its questions are open, it changes the plan and is not in it yet, or it is ready and
+ * Whether the week's update waits for the person (ADR-286): its questions are open, it changes the plan and is not in it yet, or it is ready and
  * comes with Pro. One already in the plan, turned down, or still to come is no card on Today; Progress has it.
  */
-export function updateDoor(hero: Hero): (() => void) | null {
-  if (hero.kind === 'monday') return () => router.push('/check-in');
-  if (hero.kind === 'call' && hero.decision.application.state === 'PENDING') return () => router.navigate('/call');
-  if (hero.kind === 'locked') return () => router.push({ pathname: '/paywall', params: { week: hero.call.weekOf } });
-  return null;
-}
+export const updateWaits = (hero: Hero) =>
+  hero.kind === 'monday' || hero.kind === 'locked' || (hero.kind === 'call' && hero.decision.application.state === 'PENDING');
 
-export function UpdateCard({ onOpen }: { onOpen: () => void }) {
+/** Whatever it waits on, it opens on the update's one screen (K-1589), which asks, answers or offers Pro. */
+export function UpdateCard() {
   const { color } = useTheme();
   return (
     <Card testID="update-card">
@@ -29,7 +26,7 @@ export function UpdateCard({ onOpen }: { onOpen: () => void }) {
         <Text accessibilityRole="header" style={[styles.title, { color: color.text }]}>
           {t('thisWeek.update.title')}
         </Text>
-        <Button label={t('thisWeek.update.see')} variant="text" onPress={onOpen} />
+        <Button label={t('thisWeek.update.see')} variant="text" onPress={() => router.navigate('/weekly-update')} />
       </View>
     </Card>
   );

@@ -166,13 +166,14 @@ test('the program could not be read and none is kept: a workout still starts, an
 
 describe('the weekly update: a card only when there is one to open', () => {
   test.each([
-    ['its questions are open', { '/v1/check-ins/current': ok({ weekOf: '2026-12-21', questions: [{ kind: 'ADHERENCE' }], answered: false }) }, ['push', '/check-in']],
-    ['a change not in the plan yet', { '/v1/decisions/current': ok(call('PENDING')) }, ['navigate', '/call']],
-  ])('%s', async (_name, answers, to) => {
+    ['its questions are open', { '/v1/check-ins/current': ok({ weekOf: '2026-12-21', questions: [{ kind: 'ADHERENCE' }], answered: false }) }],
+    ['a change not in the plan yet', { '/v1/decisions/current': ok(call('PENDING')) }],
+    ['one that comes with Pro', { '/v1/decisions/current': ok({ id: 'd1', madeOn: '2026-12-21', weekOf: '2026-12-21', nextCallOn: '2026-12-28', locked: true }) }],
+  ])('%s: the card opens the update, on its one screen (K-1589)', async (_name, answers) => {
     Object.assign(mockAnswers, answers);
     await show();
     await fireEvent.press(within(screen.getByTestId('update-card')).getByRole('button', { name: t('thisWeek.update.see') }));
-    expect(mockGo).toHaveBeenLastCalledWith(...to);
+    expect(mockGo).toHaveBeenLastCalledWith('navigate', '/weekly-update');
   });
 
   test.each(['APPLIED', 'NOT_NEEDED', 'DECLINED'])('%s: no card', async (state) => {
