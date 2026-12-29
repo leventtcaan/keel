@@ -1020,6 +1020,8 @@
       },
       "same": "Same as last time. One more rep is the next step.",
       "sameFixed": "Same as last time.",
+      "sameAtTop": "Same as last time. Top of the range: {load} next time.",
+      "sameTop": "Same as last time, at the top of the range.",
       "heavier": "Heavier than last time.",
       "held": "{reps} again, as planned. The weekly update reads it.",
       "logged": "Logged. Next time starts from here.",
@@ -2131,6 +2133,9 @@
       "toward_goal": "Your weight is moving toward your goal, so nothing changes.",
       "wait_one_more_week": "One flat week is usually water; real change tends to show the week after.",
       "window_not_full": "Your plan is judged over its full window, not before."
+    },
+    "ruleShortFlat": {
+      "not_toward_goal": "Your weight has not changed in {weeks} weeks."
     },
     "ruleShort": {
       "first_week_on_track": "{done} of {planned} sessions happened. The plan stays.",

@@ -43,7 +43,10 @@ function figures(facts: Schemas['ReasonFacts'] | undefined, units: UnitSystem): 
 
 /** The rule's short line filled with the call's own numbers; none without a template, or when a number it needs was not kept. */
 export function shortLine(reason: Schemas['Reason'], units: UnitSystem): string | null {
-  const short = `decision.ruleShort.${reason.rule}`;
+  // A pace the screen would round to 0.0 did not move: the rule's flat line, where it has one, says so without the number.
+  const flat = `decision.ruleShortFlat.${reason.rule}`;
+  const still = reason.facts?.kgPerWeek !== undefined && pace(reason.facts.kgPerWeek, units) === formatWeight(0, units);
+  const short = still && has(flat) ? flat : `decision.ruleShort.${reason.rule}`;
   if (!has(short)) return null;
   const text = t(short, figures(reason.facts, units));
   return /\{\w+\}/.test(text) ? null : text;

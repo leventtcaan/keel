@@ -210,6 +210,16 @@ describe('the reasons, one line each', () => {
     expect(JSON.stringify(pace('not_toward_goal', 'IMPERIAL', -0.3))).not.toMatch(/kg/);
   });
 
+  test('a weight that did not move, as the screen rounds it, is said so: no "moved 0.0 lb"', () => {
+    const flat = (units: 'METRIC' | 'IMPERIAL', kgPerWeek: number, weeks?: number) =>
+      callReasons(call({ reasons: [{ rule: 'not_toward_goal', source: { tag: 'EXPERIENCE' }, facts: { kgPerWeek, weeks } }] }), units)[0].text;
+    expect(flat('IMPERIAL', 0)).toBe(t('decision.rule.not_toward_goal')); // weeks missing: no number made up
+    expect(flat('IMPERIAL', 0, 3)).toBe('Your weight has not changed in 3 weeks.');
+    expect(flat('METRIC', -0.04, 3)).toBe('Your weight has not changed in 3 weeks.');
+    expect(flat('IMPERIAL', 0.02, 3)).toBe('Your weight has not changed in 3 weeks.');
+    expect(flat('IMPERIAL', -0.04, 3)).toBe('Weight moved -0.1 lb a week over 3 weeks. Your goal needs more.'); // 0.09 lb shows
+  });
+
   test('no pace template writes a unit of its own: the unit comes with the number', () => {
     const short = (en as { decision: { ruleShort: Record<string, string> } }).decision.ruleShort;
     const paced = Object.entries(short).filter(([, line]) => line.includes('{kgPerWeek}'));
