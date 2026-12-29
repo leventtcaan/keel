@@ -1,6 +1,6 @@
 import { type Href, router } from 'expo-router';
 import { useEffect } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
@@ -24,6 +24,7 @@ import { tokens } from '@/theme/tokens';
 export default function WelcomeScreen() {
   const { keptAnswers } = useAppServices();
   const { color } = useTheme();
+  const largeText = useWindowDimensions().fontScale >= tokens.stackFromScale;
   const [refused, setRefused, occurrence] = useProblem();
 
   // Seen: counted now, sent once the person is signed in (ADR-230 #2); and with no account, once per install (ADR-280 #3).
@@ -59,9 +60,10 @@ export default function WelcomeScreen() {
     );
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
-      <ScrollView contentContainerStyle={styles.body}>
-        {/* The picture takes the room the words leave and is cut by them; it never pushes them down. */}
-        <View style={[styles.picture, { borderBottomColor: color.line }]}>
+      <ScrollView testID="welcome-scroll" contentContainerStyle={styles.body}>
+        {/* The picture takes the room the words leave and is cut by them; it never pushes them down. With
+            large text the words may take all of it. */}
+        <View style={[styles.picture, largeText && styles.pictureSpare, { borderBottomColor: color.line }]}>
           <View style={styles.phone}>
             <SampleDay />
           </View>
@@ -69,12 +71,15 @@ export default function WelcomeScreen() {
         <View style={styles.words}>
           <ScreenTitle>{t('start.title')}</ScreenTitle>
           <Text style={[styles.lead, { color: color.muted }]}>{t('start.lead')}</Text>
-          {note}
-          <Button label={t('start.go')} onPress={() => on('/onboarding')} />
-          <Button label={t('start.account')} variant="secondary" onPress={() => on('/account')} />
-          <LegalLine />
         </View>
       </ScrollView>
+      {/* The two ways on stay in sight at every text size; the words above scroll. */}
+      <View style={styles.ways}>
+        {note}
+        <Button label={t('start.go')} onPress={() => on('/onboarding')} />
+        <Button label={t('start.account')} variant="secondary" onPress={() => on('/account')} />
+        <LegalLine />
+      </View>
     </SafeAreaView>
   );
 }
@@ -85,7 +90,9 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   body: { flexGrow: 1 },
   picture: { flexGrow: 1, minHeight: LEAST_PICTURE, overflow: 'hidden', borderBottomWidth: tokens.border.hairline },
+  pictureSpare: { minHeight: 0 },
   phone: { position: 'absolute', top: tokens.space.md, left: tokens.space.xl, right: tokens.space.xl },
   words: { paddingHorizontal: tokens.space.lg, paddingTop: tokens.space.lg, gap: tokens.space.md },
+  ways: { paddingHorizontal: tokens.space.lg, paddingTop: tokens.space.md, gap: tokens.space.md },
   lead: { fontSize: tokens.type.body },
 });

@@ -10014,7 +10014,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: [K-1586]
     why: "Kararın yeni yeri"
     acceptance:

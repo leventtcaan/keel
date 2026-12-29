@@ -1,5 +1,5 @@
 import { Redirect } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { Text } from '@/components/Text';
 import { Chip } from '@/components/Chip';
@@ -46,6 +46,7 @@ function AboutStep() {
   const { units } = useAppServices();
   const system = useUnits();
   const { color } = useTheme();
+  const largeText = useWindowDimensions().fontScale >= tokens.stackFromScale;
   const metric = system === 'METRIC';
   const thisYear = new Date().getFullYear();
 
@@ -73,6 +74,37 @@ function AboutStep() {
         onChange={(value) => update({ weight: String(value) })}
       />
     ) : null;
+
+  const heightWheel = (
+    <Wheel
+      label={t('onboarding.about.height')}
+      unit={metric ? t('units.cmUnit') : undefined}
+      values={heightValues(system)}
+      value={heightOnWheel(draft.height, system)}
+      unset={heightCm(draft.height, system) === null}
+      format={height}
+      onChange={(value) => update({ height: heightFromWheel(value, system, draft.height) })}
+    />
+  );
+  const bornWheel = (
+    <Wheel
+      label={t('onboarding.about.born')}
+      unit={t('onboarding.about.year')}
+      values={yearValues(thisYear)}
+      value={yearOnWheel(draft.birthYear, thisYear)}
+      unset={!yearValues(thisYear).includes(Number(draft.birthYear))}
+      format={String}
+      onChange={(value) => update({ birthYear: String(value) })}
+    />
+  );
+  // With large text two at most side by side, so no digit is cut; the empty half beside the last is where a finger moves the page.
+  const ownRow = largeText && weight !== null;
+  const bornRow = ownRow ? (
+    <View testID="about-wheels" style={styles.wheels}>
+      {bornWheel}
+      <View style={styles.spare} />
+    </View>
+  ) : null;
 
   // Optional: empty is fine, a typed one must be a length the server keeps (the step's own check, `stepComplete`).
   // Not asked before the account (K-1588): one question less on the way to the plan, and Settings takes it.
@@ -103,27 +135,12 @@ function AboutStep() {
         value={system}
         onChange={choose}
       />
-      <View style={styles.wheels}>
-        <Wheel
-          label={t('onboarding.about.height')}
-          unit={metric ? t('units.cmUnit') : undefined}
-          values={heightValues(system)}
-          value={heightOnWheel(draft.height, system)}
-          unset={heightCm(draft.height, system) === null}
-          format={height}
-          onChange={(value) => update({ height: heightFromWheel(value, system, draft.height) })}
-        />
+      <View testID="about-wheels" style={styles.wheels}>
+        {heightWheel}
         {weight}
-        <Wheel
-          label={t('onboarding.about.born')}
-          unit={t('onboarding.about.year')}
-          values={yearValues(thisYear)}
-          value={yearOnWheel(draft.birthYear, thisYear)}
-          unset={!yearValues(thisYear).includes(Number(draft.birthYear))}
-          format={String}
-          onChange={(value) => update({ birthYear: String(value) })}
-        />
+        {!ownRow && bornWheel}
       </View>
+      {bornRow}
       <Text style={[styles.label, { color: color.muted }]}>{t('onboarding.about.sex')}</Text>
       <View style={styles.row}>
         <Chip label={t('onboarding.about.male')} selected={draft.sex === 'MALE'} needed={needSex} touch onPress={() => update({ sex: 'MALE' })} />
@@ -137,5 +154,6 @@ function AboutStep() {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
   wheels: { flexDirection: 'row', gap: tokens.space.sm },
+  spare: { flex: 1 },
   label: { fontSize: tokens.type.label, fontWeight: tokens.weight.semibold },
 });

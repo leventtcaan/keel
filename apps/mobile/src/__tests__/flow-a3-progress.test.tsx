@@ -7,7 +7,8 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import { useEffect, useState } from 'react';
 
 import WeighInsScreen from '@/app/weigh-ins';
-import ProgressScreen from '@/app/(tabs)/progress';
+// K1 (K-1589): was the tab; these parts left it and are drawn from here until K-1591. The tab's own tests: progress-tab.test.tsx.
+import ProgressScreen from './support/OlderProgress';
 import { t } from '@/copy';
 import { ThemeProvider } from '@/theme/theme';
 

@@ -319,7 +319,6 @@ describe('a chapter page', () => {
       'settings.healthWrite.title',
       'settings.import.title',
       'settings.sources.food',
-      'settings.guide.row',
       'settings.export.title',
       'settings.signOut.title',
       'settings.delete.title',

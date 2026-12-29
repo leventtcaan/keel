@@ -1,15 +1,10 @@
-/** The walk line under today's numbers and the "My walks" page (K-1216). */
+/** The "My walks" page (K-1216). */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { router } from 'expo-router';
 
-import type { components } from '@/api/schema';
 import { WalksEditor } from '@/settings/WalksEditor';
 import { ThemeProvider } from '@/theme/theme';
-import { TodayBlock } from '@/today/TodayBlock';
-import type { Loaded } from '@/today/today';
 import { createWalks } from '@/walks/store';
 
-type Schemas = components['schemas'];
 let mockSystem: 'METRIC' | 'IMPERIAL' = 'METRIC';
 let mockWalks: Awaited<ReturnType<typeof createWalks>>;
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), navigate: jest.fn() } }));
@@ -17,16 +12,6 @@ jest.mock('@/services/ServicesProvider', () => ({
   useAppServices: () => ({ report: () => {}, walks: mockWalks }),
   useUnits: () => mockSystem,
 }));
-
-const ready = <T,>(value: T): Loaded<T> => ({ state: 'ready', value });
-const BUDGET: Schemas['DayBudget'] = {
-  day: '2026-12-25',
-  targetKcal: 2300,
-  targetProteinG: 140,
-  eaten: { kcal: { low: 900, high: 1100 }, proteinG: { low: 60, high: 80 }, carbsG: { low: 0, high: 0 }, fatG: { low: 0, high: 0 } },
-  left: { kcal: { low: 1240, high: 1480 }, proteinG: { low: 60, high: 80 } },
-};
-const TARGETS: Schemas['Targets'] = { stepsPerDay: 10000, trainingSessionsPerWeek: 3 };
 
 function memoryKv() {
   const items = new Map<string, string>();
@@ -39,44 +24,6 @@ function memoryKv() {
 beforeEach(async () => {
   mockSystem = 'METRIC';
   mockWalks = await createWalks({ kv: memoryKv() });
-});
-
-const block = (props: Partial<React.ComponentProps<typeof TodayBlock>>) => (
-  <ThemeProvider scheme="light">
-    <TodayBlock budget={ready(BUDGET)} targets={ready(TARGETS)} stepsToday={6000} units="METRIC" {...props} />
-  </ThemeProvider>
-);
-
-describe('the line under the numbers, on the first screen (home budget 74, K-1216)', () => {
-  test('the route and back, said as an offer, with a whole sentence for a screen reader', async () => {
-    await render(block({ walk: { remaining: 4000, suggestion: { kind: 'route', route: { id: '1', name: 'Gym', km: 1.8 }, roundTripSteps: 5040, minutes: 36 } } }));
-    expect(screen.getByTestId('walk-line')).toHaveTextContent('4,000 left: Gym and back');
-    expect(screen.getByTestId('walk-line').props.accessibilityLabel).toContain('about 36 minutes of walking');
-  });
-
-  test('or the minutes', async () => {
-    await render(block({ walk: { remaining: 3500, suggestion: { kind: 'minutes', minutes: 32 } } }));
-    expect(screen.getByTestId('walk-line')).toHaveTextContent('3,500 left, about 32 min');
-  });
-
-  test('nothing without a walk (nothing left, or Health not read)', async () => {
-    await render(block({ walk: null }));
-    expect(screen.queryByTestId('walk-line')).toBeNull();
-  });
-
-  test('never without the count from Health, whatever walk it was handed', async () => {
-    await render(block({ stepsToday: null, walk: { remaining: 4000, suggestion: { kind: 'minutes', minutes: 36 } } }));
-    expect(screen.queryByTestId('walk-line')).toBeNull();
-  });
-});
-
-describe("the line opens today's walk (K-1251, ADR-094 Ek 6)", () => {
-  test("a tap opens Today's walk, not Apple Health, and says so", async () => {
-    await render(block({ walk: { remaining: 4000, suggestion: { kind: 'minutes', minutes: 36 } } }));
-    expect(screen.getByTestId('walk-line').props.accessibilityHint).toBe("Opens today's walk");
-    await fireEvent.press(screen.getByTestId('walk-line'));
-    expect(router.push).toHaveBeenCalledWith('/walk');
-  });
 });
 
 describe('My walks', () => {

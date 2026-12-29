@@ -17,15 +17,12 @@ import * as path from 'path';
 import type { ReactElement } from 'react';
 import { AccessibilityInfo, Text } from 'react-native';
 
-import type { components } from '@/api/schema';
-import { t } from '@/copy';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { DecisionBlock } from '@/components/DecisionBlock';
 import { FitText } from '@/components/FitText';
 import { ListRow } from '@/components/ListGroup';
 import { OptionCard } from '@/components/OptionCard';
-import { CallCard } from '@/today/CallCard';
 import { ThemeProvider } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { useBoldText } from '@/theme/useBoldText';
@@ -189,23 +186,4 @@ describe('texts in a row take the room the row has', () => {
     expect(screen.getByText('Mon, Wed, Fri')).toHaveStyle({ flexShrink: 1 });
   });
 
-  test('the call card line: its eyebrow and its confidence, the confidence still at the end', async () => {
-    const decision = {
-      id: 'd1',
-      madeOn: '2026-12-28',
-      action: { type: 'STOP_LOAD_INCREASE' },
-      reasons: [],
-      confidence: 'MEDIUM',
-      nextReview: '2027-01-11',
-      nextCallOn: '2027-01-04',
-      copyKey: 'decision.stop_load_increase.plateau',
-      application: { state: 'APPLIED' },
-      declinable: true,
-      changes: [],
-    } as unknown as components['schemas']['Decision'];
-    await renderIt(<CallCard decision={decision} onChanged={() => {}} />);
-    expect(screen.getByText("This week's call")).toHaveStyle({ flexGrow: 1, flexShrink: 1 });
-    const confidence = screen.getByText(t('today.call.confidence.MEDIUM'));
-    expect(confidence).toHaveStyle({ flexGrow: 1, flexShrink: 1, textAlign: 'right' });
-  });
 });

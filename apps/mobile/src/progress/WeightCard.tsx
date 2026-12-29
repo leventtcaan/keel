@@ -4,7 +4,6 @@ import { StyleSheet, View } from 'react-native';
 
 import { announce } from '@/components/ProblemText';
 import { Text } from '@/components/Text';
-import { Section } from '@/components/Section';
 import { t } from '@/copy';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -21,6 +20,7 @@ import { type ChartRange, progressParams } from './params';
 import { useChartRange, usePaidPart } from './useChartRange';
 import type { ChartPoint } from './lineScale';
 import { WeighInDots } from './Parts';
+import { ProgressPart } from './ProgressPart';
 import type { WeightPart } from './sections';
 
 /**
@@ -146,7 +146,7 @@ export function WeightCard({ part, units }: { part: WeightPart; units: UnitSyste
     </>
   );
   return (
-    <Section card testID="section-weight" title={t('progress.weight.chartTitle')} aside={t('progress.weight.average')}>
+    <ProgressPart testID="section-weight" title={t('progress.weight.chartTitle')} aside={t('progress.weight.average')}>
       <Text testID="weight-latest" style={[styles.big, { color: color.text }]}>
         {last.label}
       </Text>
@@ -165,7 +165,7 @@ export function WeightCard({ part, units }: { part: WeightPart; units: UnitSyste
       <RangeNoteLine note={range.note} />
       {compare}
       {listLink}
-    </Section>
+    </ProgressPart>
   );
 }
 

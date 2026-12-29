@@ -1,18 +1,16 @@
 /**
- * "How did the days go?" (K-1502, ADR-278): after unlogged days an optional recap comes before the return flow's training choice,
- * and a short gap gets a card on This week. The server cuts the gap into blocks and says which questions to ask; the phone shows
+ * "How did the days go?" (K-1502, ADR-278): after unlogged days an optional recap comes before the return flow's training choice.
+ * The server cuts the gap into blocks and says which questions to ask; the phone shows
  * them with nothing chosen, keeps what is tapped, sends only what was said, and "Start from today" sends nothing at all.
  */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import en from '../../../../data/copy/en.json';
 import type { components } from '@/api/schema';
-import RecapScreen from '@/app/recap';
 import ReturnScreen from '@/app/return';
 import { t } from '@/copy';
 import { RecapFlow } from '@/return/RecapFlow';
 import { answerOf, pagesOf } from '@/return/recap';
-import { RecapCard } from '@/today/RecapCard';
 import { ThemeProvider } from '@/theme/theme';
 
 type Schemas = components['schemas'];
@@ -35,30 +33,21 @@ const CARD: Plan = {
 };
 
 let mockPlan: Plan | null;
-let mockDismissed: string | null;
 const mockGet = jest.fn(async (path: string) => {
   if (path === '/v1/return/recap') return mockPlan === null ? missing() : ok(mockPlan);
   if (path === '/v1/return') return ok({ awayDays: 9, shouldPrompt: true, suggested: 'PICK_UP' });
   return missing();
 });
 const mockPost = jest.fn(async (path: string, _init?: unknown) => (path === '/v1/return/recap' ? ok({ ...mockPlan, answered: true }) : ok({ awayDays: 9, shouldPrompt: false, suggested: 'PICK_UP' })));
-const mockBack = jest.fn();
 const mockReplace = jest.fn();
-const mockPush = jest.fn();
 const mockServices = {
   api: { GET: mockGet, POST: mockPost },
   training: { read: async () => ({ program: { state: 'none' }, exercises: { state: 'ready', value: [] }, kept: false }) },
   report: jest.fn(),
-  recapCards: {
-    dismissed: async (plan: Plan) => mockDismissed === plan.lastLogOn,
-    dismiss: jest.fn(async (plan: Plan) => {
-      mockDismissed = plan.lastLogOn;
-    }),
-  },
 };
 jest.mock('@/services/ServicesProvider', () => ({ useUnits: () => 'METRIC', useAppServices: () => mockServices }));
 jest.mock('expo-router', () => ({
-  router: { back: () => mockBack(), replace: (...args: unknown[]) => mockReplace(...args), push: (...args: unknown[]) => mockPush(...args) },
+  router: { replace: (...args: unknown[]) => mockReplace(...args) },
 }));
 
 // The first render of a run loads the screens' modules: more than the default five seconds on a busy machine.
@@ -67,7 +56,6 @@ jest.setTimeout(30_000);
 beforeEach(() => {
   jest.clearAllMocks();
   mockPlan = CARD;
-  mockDismissed = null;
 });
 
 async function shown(node: React.ReactElement) {
@@ -190,48 +178,6 @@ describe('in the return flow', () => {
 
     await press(t('return.continue'));
     expect(mockReplace).toHaveBeenCalledWith('/weigh-in');
-  });
-});
-
-describe("This week's card", () => {
-  test('a short gap shows it; "Add context" opens the recap', async () => {
-    await shown(<RecapCard readAt={0} />);
-
-    expect(screen.getByText(t('return.recap.card.away.other', { days: 2 }))).toBeOnTheScreen();
-    await press(t('return.recap.add'));
-    expect(mockPush).toHaveBeenCalledWith('/recap');
-  });
-
-  test('"Start from today" sets it aside for this gap on this phone and sends nothing', async () => {
-    await shown(<RecapCard readAt={0} />);
-    await press(t('return.recap.today'));
-
-    expect(screen.queryByTestId('recap-card')).toBeNull();
-    expect(mockServices.recapCards.dismiss).toHaveBeenCalledWith(CARD);
-    expect(mockPost).not.toHaveBeenCalled();
-  });
-
-  test('a card set aside for this gap is not shown again', async () => {
-    mockDismissed = CARD.lastLogOn;
-    await shown(<RecapCard readAt={0} />);
-    expect(screen.queryByTestId('recap-card')).toBeNull();
-  });
-
-  test.each([
-    ['the return flow\'s gap', { ...CARD, offer: 'RETURN' as const }],
-    ['an answered one', { ...CARD, answered: true }],
-    ['nothing to recap', null],
-  ])('no card for %s', async (_name, plan) => {
-    mockPlan = plan;
-    await shown(<RecapCard readAt={0} />);
-    expect(screen.queryByTestId('recap-card')).toBeNull();
-  });
-
-  test('the recap from the card leaves for the weigh-in when asked, and "Start from today" sets the card aside', async () => {
-    await shown(<RecapScreen />);
-    await press(t('return.recap.today'));
-    expect(mockServices.recapCards.dismiss).toHaveBeenCalledWith(CARD);
-    expect(mockBack).toHaveBeenCalled();
   });
 });
 

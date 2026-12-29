@@ -79,8 +79,7 @@ const mockServices = {
   opens: { previous: async () => null }, // Today counts its open (K-521)
   // The gate screen (K-706): it asks the gate when not known; the store is not in this build. Its account section counts.
   gate: { refresh: async () => {} },
-  // The first-use guide (K-1065): shown already, so it never opens over these tabs.
-  guide: { seen: async () => true, markSeen: async () => {}, forget: async () => {} },
+
   planPreviews: createPlanPreviews(), // the plan just shown at the end of onboarding, once (ADR-072 #7, K-967); none on a new launch
   purchases: { available: false },
   pendingCount: async () => 0,

@@ -14,7 +14,7 @@ import { appliedSave, applyCall } from '@/today/call';
 
 type Decision = components['schemas']['Decision'];
 
-// No connection is the user's to fix; a call that is past (409) is said so; anything else is ours (as CallCard).
+// No connection is the user's to fix; a call that is past (409) is said so; anything else is ours.
 const SAID: Record<string, string> = { NoConnection: 'today.call.applyFailed', ApplyRefused: 'today.call.applyRefused' };
 const nameOf = (error: unknown) => (error instanceof Error ? error.name : 'Unknown');
 

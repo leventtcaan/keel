@@ -44,7 +44,6 @@ import { type RestSound, createRestSound } from '@/train/restSound';
 import type { Figure } from '@/train/demo';
 import { type TrainingCache, createTrainingCache } from '@/train/trainData';
 import { programFollower } from '@/api/programFollower';
-import { type GuideMark, createGuideMark } from '@/guide/guide';
 import { type MealStart, readMealStart, readRecentFoods } from '@/food/mealStart';
 import { noPhotoCache, type PhotoCache } from '@/food/photo';
 import type { AppleReauth } from '@/session/appleSignIn';
@@ -58,9 +57,9 @@ import { type AppearancePreference, createAppearance } from '@/theme/appearance'
 import { type RestPreference, createRestPreference } from '@/train/restBand';
 import { type KeyValue, type UnitsPreference, createUnitsPreference } from '@/units/preference';
 import { type Walks, createWalks } from '@/walks/store';
-import { type RecapCards, createRecapCards } from '@/return/recap';
 
-
+/** What features that are gone kept on the phone (K-1591): an earlier version may have left it, so each start takes it away. The guide's mark, the recap card set aside. */
+const GONE = ['guide.seen', 'return.recap.dismissed'] as const;
 // The cardio done with a workout (K-973) is read with it: the session finds it again, and does not offer the step twice.
 const WORKOUT_KINDS = ['workout', 'set', 'finish', 'cardio'];
 /** The profile's sex, kept for the muscle map's figure (ADR-037 › 49): it belongs to the account. */
@@ -195,7 +194,6 @@ export type AppServices = {
   /** The open session's swapped moves, kept with its workout (K-972). */
   sessionSwaps: SessionSwaps;
   /** Which gap's recap card was set aside on This week, on this phone (K-1502, ADR-278 #1). */
-  recapCards: RecapCards;
   /** The two switches that write to Apple Health: finished sessions, weigh-ins typed in (K-412). */
   healthWriting: HealthWriting;
   /** What the user declared (K-518): kept on the phone for the reminders. */
@@ -221,8 +219,6 @@ export type AppServices = {
   telemetry: Telemetry;
   /** The plan just shown at the end of onboarding, for the paywall after it (K-967): in memory only. */
   planPreviews: PlanPreviews;
-  /** Whether the first-use guide was shown on this phone (K-1065). */
-  guide: GuideMark;
   /** The user's named walks, one-way distances typed by them, on this phone only (K-1216). */
   walks: Walks;
   /** One line another member left, shown while a rest runs, and one's own (K-1551, ADR-282). */
@@ -276,7 +272,8 @@ export async function createAppServices({
   const sessionPause = createSessionPause(kv);
   const cardioClock = createCardioClock({ kv, access: alerts, report });
   const sessionSkips = createSessionSkips(kv);
-  const recapCards = createRecapCards(kv);
+  // Nothing waits on it: one that could not be taken away is tried again at the next start.
+  await Promise.all(GONE.map((key) => kv.removeItemAsync(key).catch(() => undefined)));
   const sessionSwaps = createSessionSwaps(kv);
   const healthWriting = await createHealthWriting({ kv, access: healthWrite, report });
   const healthAsk = createHealthAsk({ kv });
@@ -308,7 +305,6 @@ export async function createAppServices({
   const trialReminder = createTrialReminder({ kv, alerts, ask: () => notifications.request(), now });
   const reviewPrompt = await createReviewPrompt({ kv, now, ask: storeReview });
   const planPreviews = createPlanPreviews();
-  const guide = createGuideMark({ kv });
   const wall = await createWall({ api, kv, now, newId: newClientId });
   const floor = createFloor({ api, now, newId: newClientId, wall });
   const walks = await createWalks({ kv });
@@ -326,7 +322,6 @@ export async function createAppServices({
     await reminders.forget(); // and reminders turned on, with someone's own sentence (K-410)
     await kv.removeItemAsync(FIGURE); // and the profile's sex (ADR-037 › 49)
     await kv.removeItemAsync(MUSCLES_ASKED); // and the own moves asked where they are felt (K-1384)
-    await guide.forget(); // and the first-use guide's mark (K-1065)
     await walks.forget(); // and the walks (K-1216)
     await wall.forget(); // and the wall's switch and the lines shown (K-1551)
     await projectionSwitch.forget(); // and the projection's switch and what it showed (K-606)
@@ -398,14 +393,12 @@ export async function createAppServices({
     sessionPause.forget().catch(reportError); // and the open session's pause (K-972)
     sessionSkips.forget().catch(reportError); // and what was skipped in it
     sessionSwaps.forget().catch(reportError); // and what was swapped in it
-    recapCards.forget().catch(reportError); // and the recap card set aside (ADR-278 #1): the next person's gaps are their own
     healthAsk.forget().catch(reportError); // and whether Apple Health was asked about: the next person is asked afresh (K-980)
     reviewPrompt.forget().catch(reportError); // and the rating prompt's counts and days (K-1254)
     telemetry.forget().catch(reportError); // and what waited to be counted: the account's, not the next person's (ADR-230 #10)
     healthWriting.forget().catch(reportError); // and the Apple Health switches (K-412); what was written stays the user's
     trialReminder.forget().catch(reportError); // and the trial reminder: the account's, not the next person's (K-707)
     planPreviews.forget(); // and the plan just shown, kept in memory for the paywall (K-967)
-    guide.forget().catch(reportError); // and the first-use guide's mark: the next person has not seen it (K-1065)
     wall.forget().catch(reportError); // and the wall's switch and the lines shown (K-1551)
     floor.forget(); // and the floor as this person read it, kept in memory (K-1563)
     walks.forget().catch(reportError); // and the user's walks: personal, the next person starts with none (K-1216)
@@ -443,7 +436,6 @@ export async function createAppServices({
     reviewPrompt,
     telemetry,
     planPreviews,
-    guide,
     walks,
     wall,
     floor,
@@ -474,7 +466,6 @@ export async function createAppServices({
     cardioClock,
     sessionSkips,
     sessionSwaps,
-    recapCards,
     healthWriting,
     healthAsk,
     takeBack: createTakeBack({ store, queue }),

@@ -322,6 +322,8 @@ export const tokens = {
     valueTick: 18,
     /** The weight's small trend line on This week (9c-3): its box, and the latest point's dot. */
     trendWidth: 120,
+    /** A lift's small line in Progress's list (K-1589): narrow, so the name beside it keeps its line. */
+    liftTrendWidth: 48,
     trendHeight: 36,
     trendDot: 6,
     /** The call screen's chart of the weeks the call read (9c-4a): full width, this tall. */
@@ -342,8 +344,6 @@ export const tokens = {
     scrim: 0.45,
     /** The photo guide's outline while the phone is not straight, over the live picture (K-1055): present, not shouting. */
     silhouette: 0.55,
-    /** The first-use guide's dim over the screen (K-1065): the part it points at stays clear. */
-    guideDim: 0.62,
   },
   /** The app's few movements of its own, each skipped under Reduce Motion (K-807). */
   motion: {
@@ -359,11 +359,6 @@ export const tokens = {
     mapMs: 500,
     /** A nod at a line of the wall (K-1551): the card dips and comes back, each way, in milliseconds. */
     nodMs: 130,
-    /** The first-use guide moving from one step to the next, in milliseconds. */
-    guideMs: 260,
-    /** The guide waits for a part to stop moving (a screen sliding away over it) before it points at it: the gap between two reads, and how many at most. */
-    guideSettleMs: 80,
-    guideSettleTries: 12,
   },
 } as const;
 
