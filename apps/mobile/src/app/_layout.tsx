@@ -119,11 +119,6 @@ function AppStack() {
       <Stack.Protected guard={signedIn && onboarding === 'unknown'}>
         <Stack.Screen name="checking" />
       </Stack.Protected>
-      {/* The welcome before K-1588 and its example calls: nothing opens them, a link neither, until K-1591 deletes them. */}
-      <Stack.Protected guard={false}>
-        <Stack.Screen name="sign-in" />
-        <Stack.Screen name="demo-call" options={{ presentation: 'modal' }} />
-      </Stack.Protected>
     </Stack>
   );
 }

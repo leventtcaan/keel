@@ -2,20 +2,6 @@
   "app": {
     "name": "Next Call"
   },
-  "demoCall": {
-    "title": "Karar nasıl verilir",
-    "pick": "Bir hafta seç",
-    "case": {
-      "flatWeek": "Dört hafta kayıp, sonra bir durağan hafta",
-      "planHalf": "Kilo durağan, planın yarısından azı yapıldı",
-      "twoFlat": "Plana uyuldu, iki durağan hafta"
-    },
-    "weeks": "Haftalık ortalama",
-    "week": "{n}. hafta",
-    "weekSaid": "{week}, {weight}",
-    "kcalStep": "Günde {kcal} kcal",
-    "why": "Kural"
-  },
   "start": {
     "title": "Antrenman ve kalori takibi",
     "lead": "Setlerini ve yemeğini yaz. Sıradaki ağırlıkların kendiliğinden güncellenir.",
@@ -40,17 +26,6 @@
     }
   },
   "welcome": {
-    "headline": "Salonda tahmin yürütmeyi bırak.",
-    "lead": "Planın her hafta ayarlanır ve nedenini söyler.",
-    "examplesLabel": "Örnek kararlar",
-    "examplesHint": "Aynı kuralların örnek haftalarda verdiği kararları gösterir",
-    "examplesSaid": "{label}, {call}",
-    "examples": {
-      "hold": "Ağırlığı koru",
-      "rep": "Bir tekrar ekle",
-      "lighter": "Hafif hafta",
-      "eat": "Biraz daha ye"
-    },
     "legal": {
       "age": "18+",
       "dot": "·",
@@ -2593,7 +2568,6 @@
   "whatIf": {
     "title": "Kararı ne değiştirir",
     "intro": "Gelecek hafta bunlardan biri gibi geçerse kurallar şu kararı verir.",
-    "example": "Bu, aynı kuralları senin değil örnek verilerle çalıştırır. Yapay zeka yok.",
     "open": "Ne değiştirir",
     "failed": "Örnekler yüklenemedi.",
     "latestOnly": "Örnekler son kararın için: bir sonrakini ne değiştirir.",
