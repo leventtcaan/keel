@@ -56,6 +56,14 @@ const onlyLog = () => {
   expect(screen.getByRole('button', { name: t('thisWeek.weight.logLabel') })).toBeOnTheScreen();
 };
 
+/** Not read: the row's name and the way to log, and nothing that says there is no weight (K-1591). */
+const nameAndLog = () => {
+  expect(screen.getByText(t('thisWeek.weight.title'))).toBeOnTheScreen();
+  expect(screen.queryByText(t('thisWeek.weight.none'))).toBeNull();
+  expect(within(screen.getByTestId('weight-row')).queryByText(/\d/)).toBeNull();
+  expect(screen.getByRole('button', { name: t('thisWeek.weight.logLabel') })).toBeOnTheScreen();
+};
+
 beforeEach(() => jest.clearAllMocks());
 
 describe('the weight', () => {
@@ -129,11 +137,11 @@ describe('the trend is hidden until the server says it is ready (U8)', () => {
 
   test('ready but no day in the window: only the way to log, not "7 of 7"', async () => {
     await show({ weight: { summary: ready(SUMMARY(9, true)), trend: ready([]) } });
-    onlyLog();
+    nameAndLog();
   });
 
-  test('the summary not read (offline, no consent, none): only the way to log, and no complaint', async () => {
-    for (const summary of [{ state: 'none' }, { state: 'consent' }, { state: 'failed', problem: 'NoConnection' }] as Loaded<Schemas['WeighInSummary']>[]) {
+  test('no summary (no consent, none): only the way to log, and no complaint', async () => {
+    for (const summary of [{ state: 'none' }, { state: 'consent' }] as Loaded<Schemas['WeighInSummary']>[]) {
       await show({ weight: { summary, trend: null } });
       onlyLog();
       await screen.unmount();
@@ -141,9 +149,14 @@ describe('the trend is hidden until the server says it is ready (U8)', () => {
     expect(weightNumber(undefined, 'METRIC')).toBeNull();
   });
 
+  test('the summary not read (offline): the way to log, never "No weight yet" to someone who has weighed', async () => {
+    await show({ weight: { summary: { state: 'failed', problem: 'NoConnection' }, trend: null } });
+    nameAndLog();
+  });
+
   test('a trend that could not be read says nothing of the user: only the way to log, not "7 of 7"', async () => {
     await show({ weight: { summary: ready(SUMMARY(9, true)), trend: { state: 'failed', problem: 'ServerError' } } });
-    onlyLog();
+    nameAndLog();
   });
 });
 
