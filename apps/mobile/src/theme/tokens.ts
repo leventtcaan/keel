@@ -159,10 +159,12 @@ export const tokens = {
   /**
    * How far iOS's text size (Dynamic Type) may take a text (`components/Text.tsx`): every reading text up to `maxMultiplier` times
    * its size (Apple's Larger Text asks at least 200 %), so the largest accessibility sizes (AX5, about 3.1 times) no longer burst
-   * a screen; a text of `largestPt` or more (the rest clock, a display number) is already large and keeps its size.
+   * a screen. A screen's title is large already (`titlePt`, type.screenTitle): it grows to `titleMultiplier`, so its longest word
+   * ("kaldırıyorsun?", measured in the condensed face) still stands on one line of a 375 pt screen and the page starts in the first
+   * view. A text of `largestPt` or more (the rest clock, a display number) keeps its size.
    * `lineRatio`: a line's height to its text size, for a box that must hold a grown line (a wheel's row).
    */
-  textScale: { maxMultiplier: 2, largestPt: 44, lineRatio: 1.25 },
+  textScale: { maxMultiplier: 2, titleMultiplier: 1.25, titlePt: 42, largestPt: 44, lineRatio: 1.25 },
   /**
    * From this text size on (iOS's fontScale; Larger Text starts past 1.35) a row of side-by-side texts is laid out one under the other
    * (K-1341): three macros, a meal's name beside its calories and buttons, a food's name beside its calories.
