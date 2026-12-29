@@ -21,7 +21,7 @@ import { load, localDay } from '@/today/today';
 
 import { formatNumber } from '@/copy/format';
 
-import { budgetLine } from './budget';
+import { budgetLine, kcalShown } from './budget';
 import { amountPhrase } from './amountText';
 import { addDays, dayLabel, eatenAtFor } from './dayLabel';
 import { type DraftItem, type KnownFoods, type KnownRecipes, PORTION, QUICK, RECIPE, addFood, addQuick, recipeItemId, requestsOf, withChange } from './draft';
@@ -296,7 +296,7 @@ export function LogMeal({ day, slotParam, scan = false }: Props) {
   const leftWords =
     line === null || line.kind === 'around'
       ? null
-      : t(line.kind === 'over' ? 'food.totals.past.over' : past ? 'food.totals.past.under' : 'food.totals.left', { value: formatNumber(mid(line)), unit: t('food.budget.kcalUnit') });
+      : t(line.kind === 'over' ? 'food.totals.past.over' : past ? 'food.totals.past.under' : 'food.totals.left', { value: formatNumber(kcalShown(line)), unit: t('food.budget.kcalUnit') });
   // Built outside the JSX children (the raw-text guard reads them).
   const leftText =
     leftWords === null ? null : (

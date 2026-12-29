@@ -8,7 +8,7 @@ import { ProgressBar } from '@/components/ProgressBar';
 import { Text } from '@/components/Text';
 import { t } from '@/copy';
 import { formatNumber } from '@/copy/format';
-import { budgetLine } from '@/food/budget';
+import { budgetLine, kcalShown } from '@/food/budget';
 import { mid } from '@/food/single';
 import { AnimatedFill } from '@/motion/AnimatedFill';
 import { useTheme } from '@/theme/theme';
@@ -33,7 +33,7 @@ export function TodayFood({ budget, targets }: { budget: Loaded<Schemas['DayBudg
 
   const { left, eaten, targetKcal, targetProteinG } = budget.value;
   const { kcal } = budgetLine(left);
-  const amount = kcal.kind === 'around' ? null : formatNumber(mid(kcal));
+  const amount = kcal.kind === 'around' ? null : formatNumber(kcalShown(kcal));
   const words = kcal.kind === 'around' ? t('thisWeek.food.around') : t(kcal.kind === 'left' ? 'thisWeek.food.kcalLeft' : 'thisWeek.food.kcalOver');
   const number = amount === null ? null : <Text style={[styles.amount, { color: color.text }]}>{amount}</Text>;
   const unit = t('food.budget.kcalUnit');
