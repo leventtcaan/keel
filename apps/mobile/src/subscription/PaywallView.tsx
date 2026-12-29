@@ -92,8 +92,6 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
   const [manageFailed, setManageFailed] = useState(false);
   const held = useHeldPlan(purchases, step.at === 'active' ? (step.subscription ?? null) : null, report);
   const [account, setAccount] = useState(false);
-  // How tall the sticky bottom is: the page ends with that much room, so the last plan and the terms are never behind it.
-  const [dockHeight, setDockHeight] = useState(0);
   const [links] = useState(configuredLegalLinks);
   // One purchase or restore at a time: a second tap while Apple's sheet is up does nothing (a ref both taps share).
   const running = useRef(false);
@@ -275,7 +273,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
     // A store in the build can still restore; the terms and the privacy policy are always a tap away.
     const restoreLink = purchases.available ? <QuietLink label={t('subscription.restore')} disabled={closedRestore.busy} onPress={() => void restoreClosed()} /> : null;
     dock = (
-      <View testID="paywall-dock" onLayout={(event) => setDockHeight(event.nativeEvent.layout.height)} style={dockStyle}>
+      <View testID="paywall-dock" style={dockStyle}>
         {closedRestore.note !== null && text(t(`subscription.${closedRestore.note}`))}
         {closedRestore.busy && text(t('subscription.restoring'), 'muted')}
         <View style={styles.links}>
@@ -419,7 +417,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
       </View>
     );
     dock = (
-      <View testID="paywall-dock" onLayout={(event) => setDockHeight(event.nativeEvent.layout.height)} style={dockStyle}>
+      <View testID="paywall-dock" style={dockStyle}>
         {step.note !== null && text(t(`subscription.${step.note}`))}
         {progress ?? <Button label={words.action} disabled={step.busy !== null} onPress={() => void buy(chosen.id)} />}
         {/* The billed amount is as prominent as the trial claim (Apple 3.1.2): bold, in the text colour, not the muted one. */}
@@ -443,7 +441,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
           the page stops under the clock instead of passing under it. A sheet starts below the clock already, so it has none
           (ADR-094 Ek 8 #1). The paper's colour: no band, no card (ADR-094 §1). */}
       {statusBand}
-      <ScrollView testID="paywall-scroll" contentContainerStyle={[styles.scroll, dockHeight > 0 && { paddingBottom: dockHeight }]}>
+      <ScrollView testID="paywall-scroll" contentContainerStyle={styles.scroll}>
         <View style={styles.top}>
           <View style={[styles.head, offer !== null && styles.headOffer]}>
             {offer !== null && corner}
@@ -457,6 +455,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
         </View>
         <View style={styles.body}>{body}</View>
       </ScrollView>
+      {/* Under the page in the column, never laid over it: nothing is behind it, so the page keeps no room for it. */}
       {dock}
       {required && <AccountSheet visible={account} onClose={() => setAccount(false)} />}
     </View>

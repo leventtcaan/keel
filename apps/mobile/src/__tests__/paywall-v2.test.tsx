@@ -281,12 +281,14 @@ describe('the plans are above the fold, and nothing hides behind the dock (evre 
     expect(benefit).toBeLessThan(terms);
   });
 
-  test('the page ends with room as tall as the dock, so the chosen Monthly is never behind it', async () => {
+  test('the dock stands under the page, not over it: the chosen Monthly is never behind it, and the page ends without empty room', async () => {
     await show();
-    const scroll = screen.getByTestId('paywall-scroll');
-    expect(StyleSheet.flatten(scroll.props.contentContainerStyle).paddingBottom ?? 0).toBe(0); // not measured yet
+    const column = screen.getByTestId('paywall').children.map((child) => (typeof child === 'string' ? '' : child.props.testID));
+    expect(column.indexOf('paywall-dock')).toBe(column.indexOf('paywall-scroll') + 1);
+    expect(StyleSheet.flatten(screen.getByTestId('paywall-dock').props.style).position).toBeUndefined();
+    // Its height is not kept a second time at the end of the page, not even once it is laid out.
     await act(async () => fireEvent(screen.getByTestId('paywall-dock'), 'layout', { nativeEvent: { layout: { x: 0, y: 700, width: 440, height: 188 } } }));
-    expect(StyleSheet.flatten(screen.getByTestId('paywall-scroll').props.contentContainerStyle).paddingBottom).toBe(188);
+    expect(StyleSheet.flatten(screen.getByTestId('paywall-scroll').props.contentContainerStyle).paddingBottom ?? 0).toBe(0);
   });
 });
 
