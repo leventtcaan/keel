@@ -36,9 +36,10 @@ refresh tokens as above, and all of them when you delete your account.
 
 ### Your plan before you have an account {#data-plan-preview}
 
-So that you can see your plan before you create an account, your height, weight, birth year, sex and training answers are sent
-to our server if you give permission. They are used only to work out the plan and are not stored. If you create an account,
-your answers are saved to it.
+So that you can see your plan before you create an account, the app sends our server your training days, what you train with and
+your time zone. If you give the health data consent, it also sends your height, weight, birth year, sex and, if you answered it,
+your activity level. They are used only to work out the plan and are not stored. If you create an account, the app sends your
+answers again and they are saved to it; the health answers only with your consent.
 
 ### Your consents {#data-consents}
 
