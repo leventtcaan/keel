@@ -416,13 +416,6 @@
       "cardioDone": "Cardio done",
       "cardioOptional": "Cardio optional"
     },
-    "stepsCall": {
-      "health": "Your weekly update reads steps. Apple Health can count them.",
-      "motion": "Your weekly update reads steps. This iPhone can count them.",
-      "motionOff": "Motion & Fitness is off, so steps go uncounted.",
-      "continue": "Continue",
-      "settings": "Open iOS Settings"
-    },
     "numbers": {
       "protein": "{eaten} / {target} g",
       "steps": "{steps} / {target}",
@@ -1036,9 +1029,6 @@
     "next": "Next: {name}",
     "upNext": "Up next",
     "head": {
-      "set": "#",
-      "today": "Today",
-      "last": "Last time",
       "setName": "Set",
       "added": "+{unit}"
     },
@@ -1107,7 +1097,6 @@
     "setOf": "Set {number} of {count}",
     "setNumber": "Set {number}",
     "setSideNumber": "{number} · {side}",
-    "setDone": "Set {number}, done",
     "setToDo": "Set {number}, to do",
     "doneMark": "✓",
     "allDone": "All sets done",
@@ -4553,8 +4542,7 @@
     }
   },
   "format": {
-    "range": "{low}-{high}",
-    "rangeSpoken": "between {low} and {high}"
+    "range": "{low}-{high}"
   },
   "coach": {
     "answer": {

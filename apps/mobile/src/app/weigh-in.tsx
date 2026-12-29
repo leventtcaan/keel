@@ -29,7 +29,6 @@ import { tokens } from '@/theme/tokens';
 import { type DayPlan, planLine, readDayPlan } from '@/today/dayPlan';
 import { type Loaded, load, localDay } from '@/today/today';
 import { formatWeight, parseWeightKg, weightDecimals, weightInput, weightStep } from '@/units/units';
-import { takeWeight } from '@/weighIn/handoff';
 import { keptWeighInKg } from '@/weighIn/kept';
 import { lastWeighInDate, prefillKg } from '@/weighIn/last';
 import { TrendCount } from '@/weighIn/TrendCount';
@@ -57,8 +56,7 @@ export default function WeighInScreen() {
   const { color } = useTheme();
   const [step, setStep] = useState<Step>('checking');
   // The number in the Stepper, in the user's unit; null: nothing filled in and nothing typed.
-  // The weight the person told the coach (K-1481, Edit on its card; in the app's unit, in memory: V3) is filled in over the last weigh-in.
-  const [value, setValue] = useState<number | null>(takeWeight);
+  const [value, setValue] = useState<number | null>(null);
   const [problem, setProblem, occurrence] = useProblem();
   const [busy, setBusy] = useState(false);
   const [summary, setSummary] = useState<Loaded<Schemas['WeighInSummary']> | null>(null);
