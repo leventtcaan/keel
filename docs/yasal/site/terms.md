@@ -24,8 +24,12 @@ before you start. You decide whether to apply a call; you are responsible for ho
 
 ## Subscription, trial and cancellation {#subscription}
 
-- Coaching needs a subscription, billed by Apple to your Apple Account. Plans, prices and any free trial are shown in the app
-  before you buy, in your currency, as the App Store gives them.
+- Logging, your program, food search and barcode scanning, progress photos and your first weekly call are free. Each weekly
+  call after that comes with a subscription, and so do the AI coach, longer charts, any two photo days side by side and the
+  ledger's outcomes for those calls. Without a subscription the coach answers ready questions from your own data, in the
+  app's own words. Calls that lighten your training or keep you safe are never held back.
+- A subscription is billed by Apple to your Apple Account. Plans, prices and any free trial are shown in the app before you
+  buy, in your currency, as the App Store gives them.
 - **It renews automatically** at the end of each period, at the same price, unless you cancel at least 24 hours before the
   period ends. Your Apple Account is charged within the 24 hours before renewal.
 - **Free trial:** if a plan offers one and you are eligible, you are charged when the trial ends unless you cancel at least
@@ -35,7 +39,10 @@ before you start. You decide whether to apply a call; you are responsible for ho
 - **Refunds** are handled by Apple under its own rules: request one at reportaproblem.apple.com. We can't issue refunds
   ourselves.
 - Deleting your account doesn't cancel your subscription — cancel it with Apple too.
-- If your subscription ends, your logs, history and the weekly calls stay available; the coach's answers, and reading meals you describe or photograph, stop. Some features have a fair daily limit, shown in the app.
+- If your subscription ends, logging stays free, and your logs, your history and the weekly calls you already opened stay
+  available. New weekly calls are still made and kept, but they stay locked and don't change your plan until you subscribe
+  again. The AI coach stops, and the coach answers from the rules again. Some features have a fair daily limit, shown in the
+  app.
 
 ## Your data {#data}
 
