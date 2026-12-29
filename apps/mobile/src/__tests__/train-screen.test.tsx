@@ -5,7 +5,7 @@
  * so; no program, one line; a failed read, one line and a way to try again.
  */
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { AccessibilityInfo, StyleSheet } from 'react-native';
+import { AccessibilityInfo, Dimensions, StyleSheet } from 'react-native';
 
 import TrainScreen from '@/app/(tabs)/train';
 import type { components } from '@/api/schema';
@@ -1443,6 +1443,14 @@ describe('on the system (K-1045, T-7, T-18, ADR-070 Ek 2 #1, #8)', () => {
     const content = StyleSheet.flatten(find(screen.toJSON() as unknown as Node)?.props.contentContainerStyle as never) as { paddingBottom?: number };
     expect(content.paddingBottom).toBeUndefined();
     expect(screen.queryByTestId('plus')).toBeNull();
+  });
+
+  test.each([[1, 'row'], [2, 'column']] as const)('the title and Edit at text size %s: in a %s, so the word is never broken to make room', async (fontScale, flexDirection) => {
+    const sizes = jest.spyOn(Dimensions, 'get').mockReturnValue({ width: 375, height: 667, scale: 2, fontScale });
+    await show();
+    await screen.findByTestId('today-card');
+    sizes.mockRestore();
+    expect(screen.getByTestId('train-title-row')).toHaveStyle({ flexDirection });
   });
 
   test('the card has one primary button (Start); Change is the quieter one', async () => {

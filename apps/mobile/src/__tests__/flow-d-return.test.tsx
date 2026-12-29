@@ -49,6 +49,7 @@ const mockServices = {
     }),
   },
   state: {
+    current: async () => null, // the phone knows of no state in force
     declare: jest.fn(async (kind: string, days?: number) => {
       told.push({ method: 'PUT', path: '/v1/state', body: { kind, days } });
       return { kind, since: '2027-01-04' };

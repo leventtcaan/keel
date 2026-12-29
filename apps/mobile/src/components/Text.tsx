@@ -15,12 +15,15 @@ import { tokens } from '@/theme/tokens';
 const SYSTEM_BODY = tokens.type.body;
 
 /**
- * The most iOS's text size may multiply a text of `fontSize` by (tokens.textScale): `maxMultiplier` for a reading text, 1 (no
- * growth) for one of `largestPt` or more. (0 would mean no ceiling at all.)
+ * The most iOS's text size may multiply a text of `fontSize` by (tokens.textScale): `maxMultiplier` for a reading text,
+ * `titleMultiplier` for a screen's title (`titlePt` or more), 1 (no growth) for one of `largestPt` or more. (0 would mean no
+ * ceiling at all.)
  */
 export function textScaleCap(fontSize: number | undefined): number {
-  const { maxMultiplier, largestPt } = tokens.textScale;
-  return (fontSize ?? SYSTEM_BODY) >= largestPt ? 1 : maxMultiplier;
+  const { maxMultiplier, titleMultiplier, titlePt, largestPt } = tokens.textScale;
+  const size = fontSize ?? SYSTEM_BODY;
+  if (size >= largestPt) return 1;
+  return size >= titlePt ? titleMultiplier : maxMultiplier;
 }
 
 const capOf = (style: StyleProp<TextStyle>) => textScaleCap(StyleSheet.flatten(style)?.fontSize);

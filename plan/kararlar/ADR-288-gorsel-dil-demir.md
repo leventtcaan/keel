@@ -124,3 +124,5 @@ Açılış sayfası ve yasal sayfalar şimdilik eski dilde kalır.
 - Koddaki adlar eski kaldı, roller yeni: `ground` → `background`, `field` → `raise`, `ink` → `text`, `inkSecondary` → `muted`, `hairline` → `line`,
   `action` → `cta`, `actionText` → `accent` ve `progressText`, `progressTrack` → `track`.
 - ADR-094'ün üç yumuşak zemini (`tintTime`, `tintDay`, `tintSuggest`) o ekranlar yeniden çizilene kadar kutu, kart ve açık turuncu rengine iner.
+- **Büyük yazıda ekran başlığı (Levent onayı, 29 Ara, 5. tur).** 42 pt'lik ekran başlığı iOS'un yazı boyutuyla en çok 1,25 kat büyür (`tokens.textScale`,
+  tek yer `components/Text.tsx`); gövde ve ara başlıklar 2 kata kadar büyümeye devam eder. En uzun başlık sözcüğü 375 pt ekranda yaklaşık 1,3 kata sığıyor.

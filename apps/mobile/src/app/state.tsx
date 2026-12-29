@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
 import { Chip } from '@/components/Chip';
 import { ProblemText } from '@/components/ProblemText';
 import { ScreenTitle } from '@/components/ScreenTitle';
@@ -14,7 +15,8 @@ import { t } from '@/copy';
 import { useChangesOnClose } from '@/saved/saved';
 import { useAppServices } from '@/services/ServicesProvider';
 import { stateParams } from '@/state/params';
-import type { StateKind } from '@/state/stateService';
+import { pausedLine } from '@/state/pausedLine';
+import type { DeclaredState, StateKind } from '@/state/stateService';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
@@ -44,6 +46,20 @@ export default function StateScreen() {
   const [step, setStep] = useState<'choose' | 'consent'>('choose');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // The state in force as the phone last knew it (Today reads it from the server): said here too, with the way back.
+  const [inForce, setInForce] = useState<DeclaredState | null>(null);
+  useEffect(() => {
+    let live = true;
+    state
+      .current()
+      .then((known) => live && setInForce(known))
+      .catch((error: unknown) => report({ name: nameOf(error) }));
+    return () => {
+      live = false;
+    };
+    // Read once, when the page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // A ref, not state: two taps in the same moment both see state from before either ran, a ref they share.
   const sending = useRef(false);
 
@@ -78,6 +94,17 @@ export default function StateScreen() {
     }
   }
 
+  const back = () =>
+    send(async () => {
+      try {
+        await state.back();
+        router.back();
+      } catch (error) {
+        report({ name: nameOf(error) });
+        setProblem(SAID[nameOf(error)] ?? 'state.screen.refused');
+      }
+    });
+
   const pause = () =>
     send(async () => {
       if (kind === null) return;
@@ -100,6 +127,14 @@ export default function StateScreen() {
     });
 
   const said = problem === null ? null : <ProblemText style={[styles.text, { color: color.text }]}>{t(problem)}</ProblemText>;
+
+  const paused =
+    inForce === null ? null : (
+      <Card>
+        <Text style={[styles.text, { color: color.text }]}>{pausedLine(inForce)}</Text>
+        <Button label={t('today.state.back')} variant="text" size="sm" onPress={() => void back()} disabled={busy} />
+      </Card>
+    );
 
   if (step === 'consent') {
     return (
@@ -125,6 +160,7 @@ export default function StateScreen() {
     <SafeAreaView style={[styles.safe, { backgroundColor: color.background }]} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.body}>
         <ScreenTitle>{t('state.screen.title')}</ScreenTitle>
+        {paused}
         <Text style={[styles.text, { color: color.textSecondary }]}>{t('state.screen.intro')}</Text>
         <View style={styles.tiles}>
           {KINDS.map((option) => {
