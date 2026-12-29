@@ -1378,7 +1378,7 @@
       "budget": 50,
       "source": "ADR-078 #5",
       "task": "K-979",
-      "note": "The first view is Progress as of K-1589 (ADR-286), on the first day: the week, the weigh-ins toward the trend, strength and calories before anything is written. The photos and the past updates are below the fold. The keys of the parts that left the tab stay listed until K-1591 takes their code out.",
+      "note": "The first view is Progress as of K-1589 (ADR-286), on the first day: the week, the weigh-ins toward the trend, strength and calories before anything is written. The photos and the past updates are below the fold.",
       "file": "src/app/(tabs)/progress.tsx",
       "parts": [
         "src/progress/sections.ts",
@@ -1387,7 +1387,6 @@
         "src/photos/PhotoCard.tsx",
         "src/progress/effort.ts",
         "src/progress/WeightCard.tsx",
-        "src/progress/CallsCard.tsx",
         "src/progress/LiftRows.tsx",
         "src/progress/CaloriesPart.tsx",
         "src/progress/PastUpdates.tsx",
@@ -1423,18 +1422,8 @@
         "photos.guide",
         "photos.next",
         "photos.open",
-        "progress.calls.change",
-        "progress.calls.ledgerOpen",
         "progress.calls.more",
-        "progress.calls.moved",
         "progress.calls.noChange",
-        "progress.calls.notApplied",
-        "progress.calls.pending",
-        "progress.calls.rowLabel",
-        "progress.calls.rowLabelLocked",
-        "progress.calls.rowLabelNotApplied",
-        "progress.calls.title",
-        "progress.calls.undone",
         "progress.calories.average",
         "progress.calories.kcal",
         "progress.calories.target",
@@ -1856,163 +1845,146 @@
       "budget": 65,
       "source": "ADR-077 #3, then to 50 by K-1231 (Levent, 25 Nov: the headings 'What changes' and 'Why', 9c-4a, prototype y5-e2), then to 53 by 9c-4b (Levent, 25 Nov: 'In 8 weeks' with the share of planned days its range follows, ADR-052), then to 65 by ADR-273 (what the confidence means, one line under the date, and the chart's time axis, its first and latest week)",
       "task": "K-978",
-      "note": "The budget is 53 (ADR-094 Ek 1, Levent 25 Nov: the headings 'What changes' and 'Why', and 'In 8 weeks' with its share). The kind of source of a reason (EXPERIENCE, LITERATURE, PRODUCT) is a symbol on the screen with its full words as the VoiceOver label (today.call.source.<tag>), so it is not a line of words and U14 stays said for everyone; with no sentence to read (the safety call) the words themselves show, and are counted in that face. The back label is counted. K-1278: the one line under a call that changes nothing (sessions, weigh-ins, pace: 4 words) stands where the change block (heading and rows: 4 words) would be, since it shows only with no change; it adds no word to the budget. Reason lines that ran over were shortened (decision.ruleShort.cut_step, adherence_low), not the budget raised.",
-      "file": "src/app/call.tsx",
-      "parts": ["src/today/callEvidence.ts"],
-      "keys": [
-        ["callScreen.confidenceMeans.LOW", "callScreen.confidenceMeans.MEDIUM", "callScreen.confidenceMeans.HIGH"],
-        ["callScreen.ahead.one", "callScreen.ahead.other"],
-        "projection.view.scenario",
-        "callScreen.section.why",
-        ["callScreen.section.change", "callScreen.evidence.pace"],
-        "callScreen.inPlan",
-        "decision.adjust_calories.label",
-        "decision.adjust_calories.not_toward_goal.title",
-        ["callScreen.changes.label.CALORIES", "callScreen.evidence.sessions.other"],
-        ["callScreen.changes.kcal", "callScreen.evidence.weighIns.other"],
-        "callScreen.evidence.line",
-        "callScreen.evidence.lineCounts",
-        "decision.ruleShort.cut_step",
-        "decision.ruleShort.toward_goal",
-        "callScreen.practice.title",
-        [
-          "callScreen.practice.food",
-          "callScreen.practice.train",
-          "callScreen.practice.walk"
-        ],
-        "callScreen.confidence",
-        ["callScreen.level.LOW", "callScreen.level.MEDIUM", "callScreen.level.HIGH"],
-        "callScreen.nextCall",
-        "callScreen.gotIt",
-        "callScreen.keep",
-    "coach.askAbout"
+      "note": "The first view is the weekly update since K-1589 (ADR-286), held to the call screen's budget: the number that moves, where the plan stands, one reason and the weeks it rests on, how sure it is, two ways on. Its own words are the page's title and the change's name; the numbers are not words.",
+      "file": "src/app/weekly-update.tsx",
+      "parts": [
+        "src/weeklyUpdate/LockedUpdate.tsx",
+        "src/weeklyUpdate/UpdateNumber.tsx",
+        "src/weeklyUpdate/WeeksChart.tsx",
+        "src/weeklyUpdate/update.ts",
+        "src/today/callChanges.ts",
+        "src/today/callReasons.ts",
+        "src/today/callEvidence.ts",
+        "src/today/ChangeRows.tsx"
       ],
-      "dynamic": [{"what": "the day the call was made (Mon, Dec 28)", "words": 2}, {"what": "the chart's first and latest week (Nov 2, Dec 7)", "words": 4}, {"what": "the next call's date (Mon, Jan 4)", "words": 2}],
-      "notFirstView": ["progress.calls.ledgerOpen", 
+      "keys": [
+        "weeklyUpdate.title",
+        "callScreen.changes.label.CALORIES",
+        "callScreen.changes.kcal",
+        "callScreen.changes.kcal",
+        "weeklyUpdate.standing.inPlan",
+        "weeklyUpdate.until",
+        "weeklyUpdate.why",
+        "decision.ruleShort.not_toward_goal",
+        "weeklyUpdate.foot",
+        [
+          "callScreen.level.LOW",
+          "callScreen.level.MEDIUM",
+          "callScreen.level.HIGH"
+        ],
+        "weeklyUpdate.keep",
+        "weeklyUpdate.done"
+      ],
+      "dynamic": [
+        {"what": "the day it can be changed until (Mon, Jan 4)", "words": 2},
+        {"what": "the chart's first and latest week (Nov 2, Dec 7)", "words": 2},
+        {"what": "the next update's date (Mon, Jan 4)", "words": 2}
+      ],
+      "notFirstView": [
         "callScreen.addWaist",
-        "lockedCall.lineTrial",
-        "lockedCall.tryFree",
-        "callScreen.weeksSpoken",
-        "callScreen.weeksAxis",
-        "lockedCall.title",
-        "lockedCall.line",
-        "subscription.seePlans",
-        "callScreen.applied",
-        "callScreen.undone",
-        "callScreen.notAppliedYet",
-        "callScreen.subscription",
-        "callScreen.none",
-        "callScreen.failed",
-        "callScreen.retry",
-        "callScreen.keepFailed",
-        "callScreen.keepRefused",
-        "callScreen.keepError",
-        "callScreen.practice.foodLabel",
-        "callScreen.practice.trainLabel",
-        "callScreen.practice.walkLabel",
-        "callScreen.changes.noneInForce",
+        "callScreen.changes.held",
+        "callScreen.changes.inForce",
+        "callScreen.changes.moveTarget",
         "callScreen.changes.new",
+        "callScreen.changes.noneInForce",
         "callScreen.changes.spoken",
         "callScreen.changes.spokenValue",
         "callScreen.changes.steps",
-        "today.call.applyFailed",
-        "today.call.applyRefused",
-        "today.call.applyError",
+        "callScreen.evidence.lineCounts",
+        "callScreen.observation",
         "today.call.appliedJoin",
-        "today.consent.body",
         "today.consent.open",
-        "subscription.seePlans",
-        "settings.backMark"
+        "weeklyUpdate.also",
+        "weeklyUpdate.inUse",
+        "weeklyUpdate.loading",
+        "weeklyUpdate.retry",
+        "weeklyUpdate.standing.kept",
+        "weeklyUpdate.standing.pending",
+        "weeklyUpdate.standing.undone",
+        "weeklyUpdate.suggested",
+        "weeklyUpdate.weeksSpoken"
       ],
-      "parts": ["src/today/LockedCallView.tsx", "src/today/callChanges.ts", "src/today/callReasons.ts", "src/today/ChangeRows.tsx", "src/today/SourceMark.tsx", "src/today/PracticeRow.tsx"],
       "faces": [
         {
           "face": "kept off the plan",
           "keys": [
-            "callScreen.notApplied",
-            "decision.adjust_calories.label",
-            "decision.adjust_calories.not_toward_goal.title",
+            "weeklyUpdate.title",
             "callScreen.changes.label.CALORIES",
-            "callScreen.changes.inForce",
             "callScreen.changes.kcal",
-            "decision.ruleShort.cut_step",
-            "decision.ruleShort.adherence_low",
-            "callScreen.confidence",
-            ["callScreen.level.LOW", "callScreen.level.MEDIUM", "callScreen.level.HIGH"],
-            "callScreen.nextCall",
-            "callScreen.gotIt",
-            "callScreen.use"
-          ],
-          "dynamic": [{"what": "the day the call was made (Mon, Dec 28)", "words": 2}, {"what": "the next call's date (Mon, Jan 4)", "words": 2}]
-        },
-        {
-          "face": "the call that closes the first week",
-          "keys": [
-            "decision.continue.label",
-            "decision.continue.first_week_on_track.title",
-            "decision.ruleShort.first_week_on_track",
-            "callScreen.observation",
-            "callScreen.confidence",
-            ["callScreen.level.LOW", "callScreen.level.MEDIUM", "callScreen.level.HIGH"],
-            "callScreen.nextCall",
-            "callScreen.gotIt"
-          ],
-          "dynamic": [{"what": "the day the call was made (Mon, Dec 28)", "words": 2}, {"what": "the next call's date (Mon, Jan 4)", "words": 2}]
-        },
-        {
-          "face": "a hold of the load on a move",
-          "keys": [
-            "decision.stop_load_increase.label",
-            "decision.stop_load_increase.plateau.title",
-            "callScreen.inPlan",
-            "callScreen.changes.held",
-            "callScreen.changes.moveTarget",
-            "units.kg",
-            "decision.ruleShort.plateau",
-            "callScreen.practice.title",
-            "callScreen.practice.train",
-            "callScreen.confidence",
-            ["callScreen.level.LOW", "callScreen.level.MEDIUM", "callScreen.level.HIGH"],
-            "callScreen.nextCall",
-            "callScreen.gotIt",
-            "callScreen.keep"
+            "callScreen.changes.kcal",
+            "weeklyUpdate.standing.keptAt",
+            "weeklyUpdate.until",
+            "weeklyUpdate.why",
+            "decision.ruleShort.not_toward_goal",
+            "weeklyUpdate.foot",
+            [
+              "callScreen.level.LOW",
+              "callScreen.level.MEDIUM",
+              "callScreen.level.HIGH"
+            ],
+            "weeklyUpdate.use",
+            "weeklyUpdate.done"
           ],
           "dynamic": [
-            {"what": "the day the call was made (Mon, Dec 28)", "words": 2},
-            {"what": "the next call's date (Mon, Jan 4)", "words": 2},
-            {"what": "the move's name from the copy, the longest at three words (Dumbbell bench press)", "words": 3}
+            {"what": "the day it can be changed until (Mon, Jan 4)", "words": 2},
+            {"what": "the chart's first and latest week (Nov 2, Dec 7)", "words": 2},
+            {"what": "the next update's date (Mon, Jan 4)", "words": 2}
           ]
         },
         {
-          "face": "the safety call",
+          "face": "the plan stays",
           "keys": [
-            "decision.change_phase.label",
-            "decision.change_phase.low_energy_safety.title",
-            "callScreen.inPlan",
-            "callScreen.changes.label.PHASE",
-            ["callScreen.changes.phase.CUT", "callScreen.changes.phase.BULK"],
-            ["callScreen.changes.phase.CUT", "callScreen.changes.phase.BULK"],
-            ["today.call.source.EXPERIENCE", "today.call.source.LITERATURE", "today.call.source.PRODUCT"],
-            "callScreen.confidence",
-            ["callScreen.level.LOW", "callScreen.level.MEDIUM", "callScreen.level.HIGH"],
-            "callScreen.nextCall",
-            "callScreen.gotIt"
+            "weeklyUpdate.title",
+            "weeklyUpdate.keepPlan",
+            "weeklyUpdate.why",
+            "decision.ruleShort.toward_goal",
+            "callScreen.evidence.line",
+            "callScreen.evidence.sessions.other",
+            "callScreen.evidence.weighIns.other",
+            "callScreen.evidence.pace",
+            "weeklyUpdate.foot",
+            [
+              "callScreen.level.LOW",
+              "callScreen.level.MEDIUM",
+              "callScreen.level.HIGH"
+            ],
+            "weeklyUpdate.done"
           ],
-          "dynamic": [{"what": "the day the call was made (Mon, Dec 28)", "words": 2}, {"what": "the next call's date (Mon, Jan 4)", "words": 2}]
+          "dynamic": [
+            {"what": "the chart's first and latest week (Nov 2, Dec 7)", "words": 2},
+            {"what": "the next update's date (Mon, Jan 4)", "words": 2}
+          ]
         },
         {
           "face": "wait for weigh-ins",
           "keys": [
-            "decision.no_decision_yet.label",
+            "weeklyUpdate.title",
             "decision.no_decision_yet.data_insufficient.title",
+            [
+              "callScreen.weighInsLeft.one",
+              "callScreen.weighInsLeft.other"
+            ],
+            "weeklyUpdate.why",
             "decision.ruleShort.data_insufficient",
-            ["callScreen.weighInsLeft.one", "callScreen.weighInsLeft.other"],
-            "weighIn.trendCount",
-            "callScreen.nextCall",
+            "weeklyUpdate.footWaiting",
             "callScreen.weighIn",
-            "callScreen.gotIt"
+            "weeklyUpdate.done"
           ],
-          "dynamic": [{"what": "the day the call was made (Mon, Dec 28)", "words": 2}, {"what": "the next call's date (Mon, Jan 4)", "words": 2}]
+          "dynamic": [
+            {"what": "the next update's date (Mon, Jan 4)", "words": 2}
+          ]
+        },
+        {
+          "face": "with a subscription",
+          "keys": [
+            "weeklyUpdate.title",
+            "weeklyUpdate.locked.title",
+            "weeklyUpdate.locked.line",
+            [
+              "subscription.seePlans",
+              "lockedCall.tryFree"
+            ]
+          ]
         }
       ]
     },
@@ -2028,9 +2000,7 @@
         "callScreen.week1.session",
         "decision.ruleShort.first_week_move_missed",
         "callScreen.observation",
-        "callScreen.confidence",
         ["callScreen.level.LOW", "callScreen.level.MEDIUM", "callScreen.level.HIGH"],
-        "callScreen.nextCall",
         "callScreen.week1.soundsRight",
         "callScreen.week1.changeIt"
       ],
@@ -2041,8 +2011,6 @@
         "callScreen.changes.spokenProposed",
         "callScreen.changes.spokenPick",
         "callScreen.changes.spokenValue",
-        "callScreen.keep",
-        "callScreen.gotIt",
         "callScreen.week1.noDay",
         "callScreen.week1.saved",
         "callScreen.week1.join",
@@ -2067,9 +2035,7 @@
             "callScreen.week1.newDay",
             "decision.ruleShort.first_week_add_day",
             "callScreen.observation",
-            "callScreen.confidence",
             ["callScreen.level.LOW", "callScreen.level.MEDIUM", "callScreen.level.HIGH"],
-            "callScreen.nextCall",
             "callScreen.week1.soundsRight",
             "callScreen.week1.changeIt"
           ],

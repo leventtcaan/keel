@@ -8,7 +8,7 @@ import { type CheckIn, loadCheckIn } from '@/checkIn/checkIn';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Panel } from '@/components/Panel';
-import { ProblemText } from '@/components/ProblemText';
+import { ProblemText, announce } from '@/components/ProblemText';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { Text } from '@/components/Text';
 import { t, tp } from '@/copy';
@@ -188,6 +188,14 @@ function Update({ decision, readOnly, onChanged }: { decision: Decision; readOnl
 
   const { main, also } = numbersOf(decision, units);
 
+  // The plan kept: where it stands now is read again and said aloud too (VoiceOver, K-815); the banner says the other way.
+  const toSay = useRef(false);
+  useEffect(() => {
+    if (!toSay.current) return;
+    toSay.current = false;
+    announce(standingOf(decision, units, false) ?? '');
+  }, [decision, units]);
+
   async function change(how: 'use' | 'keep') {
     if (sending.current) return;
     sending.current = true;
@@ -196,6 +204,7 @@ function Update({ decision, readOnly, onChanged }: { decision: Decision; readOnl
     try {
       if (how === 'keep') {
         await declineCall(api, decision.id);
+        toSay.current = true;
         onChanged();
       } else {
         await applyCall(api, decision.id);

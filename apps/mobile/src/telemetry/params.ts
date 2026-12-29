@@ -19,7 +19,6 @@ export type TelemetryParams = {
   frameMaxChars: number;
   maxFrames: number;
   screenMaxChars: number;
-  callFeedbackRemembered: number;
   feedbackMaxChars: number;
   feedbackCountFromChars: number;
   /** ADR-280 #6: the source answer and the AdServices token to RevenueCat; off until the owner decides. */
@@ -37,7 +36,6 @@ export const telemetryParams: TelemetryParams = {
   frameMaxChars: param<number>('telemetry_error_frame_max_chars'),
   maxFrames: param<number>('telemetry_error_max_frames'),
   screenMaxChars: param<number>('telemetry_screen_max_chars'),
-  callFeedbackRemembered: param<number>('telemetry_call_feedback_remembered'),
   feedbackMaxChars: param<number>('telemetry_feedback_max_chars'),
   feedbackCountFromChars: param<number>('telemetry_feedback_count_from_chars'),
   storeAttribution: param<boolean>('telemetry_store_attribution'),

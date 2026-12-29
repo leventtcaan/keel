@@ -220,7 +220,7 @@ test("the call's card leads to the decision screen — and never applies the cal
   await inBox();
   await press(t('today.chips.why'));
   await press(t('today.call.data'));
-  expect(mockPush).toHaveBeenCalledWith({ pathname: '/call', params: { id: 'd1' } });
+  expect(mockPush).toHaveBeenCalledWith({ pathname: '/weekly-update', params: { id: 'd1' } });
   expect(screen.queryByRole('button', { name: t('today.call.apply') })).toBeNull();
 });
 

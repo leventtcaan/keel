@@ -527,7 +527,7 @@ function CallSaid({ call }: { call: Schemas['CoachCall'] }) {
         {t(`${call.copyKey}.title`)}
       </Text>
       <Text style={[styles.small, { color: color.textSecondary }]}>{t('coach.call.nextReview', { date: weekdayDate(call.nextReview) })}</Text>
-      <Button label={t('today.call.data')} variant="text" size="sm" onPress={() => router.push({ pathname: '/call', params: { id: call.decisionId } })} />
+      <Button label={t('today.call.data')} variant="text" size="sm" onPress={() => router.push({ pathname: '/weekly-update', params: { id: call.decisionId } })} />
     </View>
   );
 }

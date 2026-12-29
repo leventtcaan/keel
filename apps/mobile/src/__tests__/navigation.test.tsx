@@ -357,29 +357,29 @@ test('Settings opens from Today, over the tabs (K-309, prototype 5.2); its way b
   expect(router.getPathname()).toBe('/');
 });
 
-// K-1557 (the walk of 24 Dec): the call and the ledger opened from the coach come as sheets, whose header has no back button of the system's.
+// K-1557 (the walk of 24 Dec): a past update opened from the coach comes as a sheet, and so does what it opens, whose header has no back button of the system's.
 test('a pushed screen opened over a sheet has Close, which goes back to the one under it; opened over the tabs it has none', async () => {
   const router = renderRouter(APP, { initialUrl: '/' });
   await router;
   const close = () => screen.queryAllByRole('button', { name: t('modal.close'), includeHiddenElements: true });
-  await act(async () => appRouter.push('/call'));
+  await act(async () => appRouter.push('/weekly-update'));
   expect(close()).toHaveLength(0);
   await act(async () => appRouter.push('/coach'));
   const own = close().length; // the coach's own
-  await act(async () => appRouter.push({ pathname: '/call', params: { id: 'd1' } }));
+  await act(async () => appRouter.push({ pathname: '/weekly-update', params: { id: 'd1' } }));
   expect(close()).toHaveLength(own + 1);
-  await act(async () => appRouter.push('/ledger'));
+  await act(async () => appRouter.push('/strength'));
   expect(close()).toHaveLength(own + 2);
-  expect(router.getPathname()).toBe('/ledger');
+  expect(router.getPathname()).toBe('/strength');
   await fireEvent.press(close()[own + 1]);
-  expect(router.getPathname()).toBe('/call');
+  expect(router.getPathname()).toBe('/weekly-update');
   await fireEvent.press(close()[own]);
   expect(router.getPathname()).toBe('/coach');
 });
 
 // One back pattern for the screens pushed onto the stack: the system header with a back button naming the screen before it; no "Back" in the
 // screen. Each is opened cold from a link, so the tabs (This week) sit underneath, and each can be left.
-test.each(['/settings', '/settings-detail?part=sources', '/edit-program', '/build-program', '/import', '/call', '/check-in', '/share', '/state', '/workout-edit?workout=w1'])(
+test.each(['/settings', '/settings-detail?part=sources', '/edit-program', '/build-program', '/import', '/weekly-update', '/strength', '/check-in', '/share', '/state', '/workout-edit?workout=w1'])(
   'a pushed screen (%s) has the system back, named for the screen before it, and none of its own',
   async (url) => {
     const router = renderRouter(APP, { initialUrl: url });
