@@ -20,8 +20,6 @@ const OTHER_STATES: Record<string, string[]> = {
   "!signedIn || onboarding === 'needed' || onboarding === 'resume'": ['onboarding'],
   "signedIn && onboarding === 'unknown'": ['checking'],
   '!signedIn': ['welcome', 'account'],
-  // The welcome before K-1588 and its example calls (ADR-281): nothing opens them, a link neither, until K-1591 deletes them.
-  false: ['sign-in', 'demo-call'],
 };
 
 type Screens = { byGuard: Record<string, string[]>; open: string[] };

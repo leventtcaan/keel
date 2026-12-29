@@ -109,12 +109,8 @@
   "waiting": {
     "en": [
       "app.name",
-      "demoCall.title",
       "start.adult.body",
       "start.adult.refused",
-      "welcome.examplesLabel",
-      "welcome.examplesHint",
-      "welcome.examplesSaid",
       "wall.settings.note",
       "wall.settings.label",
       "floor.title",
@@ -336,9 +332,6 @@
       "strength.callNote"
     ],
     "tr": [
-      "demoCall.title",
-      "welcome.examplesLabel",
-      "welcome.examplesHint",
       "guide.call.title",
       "guide.call.body",
       "return.recap.training.why",
