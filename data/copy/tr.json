@@ -751,6 +751,43 @@
     "lineTrial": "{date} haftası. Ücretsiz deneme onu hemen açar.",
     "tryFree": "{trial} ücretsiz dene"
   },
+  "weeklyUpdate": {
+    "title": "Haftalık güncelleme",
+    "loading": "Haftan okunuyor",
+    "nothingToAsk": "Kayıtların yetiyor. Cevaplayacak bir şey yok.",
+    "see": "Güncellememi göster",
+    "notYet": "İlk güncellemen ilk haftan bitince gelir.",
+    "failed": "Güncellemen yüklenemedi. Bağlantını kontrol et.",
+    "retry": "Yeniden dene",
+    "moved": "Haftan değişti. Yeni hâli burada.",
+    "keepPlan": "Planın aynı kalsın",
+    "why": "Neden",
+    "also": "Bu hafta ayrıca",
+    "use": "Yeni planı kullan",
+    "keep": "Şimdiki planım kalsın",
+    "done": "Tamam",
+    "inUse": "Yeni plan kullanımda",
+    "standing": {
+      "inPlan": "Şu an planında.",
+      "used": "Kullanıldı.",
+      "keptAt": "Planını değiştirmedin: {value}.",
+      "kept": "Planını değiştirmedin.",
+      "pending": "Henüz planında değil.",
+      "undone": "Geri alındı. Planın eskisi gibi."
+    },
+    "until": "Bunu şu güne kadar değiştirebilirsin: {date}.",
+    "foot": "Güven: {level}. Sonraki güncelleme: {date}.",
+    "footWaiting": "Sonraki güncelleme: {date}.",
+    "problem": {
+      "offline": "Değişmedi: bağlantı yok. Birazdan yeniden dene.",
+      "past": "Bu güncelleme artık değiştirilemez.",
+      "failed": "Değişmedi: bizde bir sorun oldu. Birazdan yeniden dene."
+    },
+    "locked": {
+      "title": "Güncellemen hazır",
+      "line": "Yeni sayılar ve nedeni abonelikle gelir."
+    }
+  },
   "callScreen": {
     "inPlan": "Bu haftanın planında",
     "addWaist": "Belini ekle",
@@ -2804,7 +2841,7 @@
         "body": "Kilon henüz hareket etmiyor. Bunun yeni bir plan gerektirip gerektirmediği, bu planın ne kadarının yapıldığına bağlı. Haftayı kaydet, karar gelsin."
       },
       "no_training_this_week": {
-        "title": "Bu hafta karar yok.",
+        "title": "Bu hafta değişiklik yok.",
         "body": "Antrenmansız bir haftada değerlendirilecek ağırlık kalmaz, beslenme değişiklikleri de ağırlıkları izler. Planın olduğu gibi kalır; bir sonraki haftalık kontrol yeniden bakar."
       },
       "calorie_change_too_soon": {
@@ -5090,7 +5127,7 @@
       "training": "Neyin değişeceğini belirler: beslenme mi, antrenman mı.",
       "cycle_stopped": "Adetin kesilmesi planının fazla düşük olduğunun en net işaretidir. Cevabın kaydedilmez; planındaki değişiklik kaydedilir.",
       "appetite": "Uzun bir bulk'tan sonra yemeği zorla yemek, bulk'ın artık işe yaramadığının işaretidir.",
-      "state_still": "Haftaların bir süredir durdurulmuş durumda. Bittiyse haftalık kararların yeniden başlar; bitmediyse durmaya devam eder. İkisi de olur.",
+      "state_still": "Haftaların bir süredir durdurulmuş durumda. Bittiyse haftalık güncellemelerin yeniden başlar; bitmediyse durmaya devam eder. İkisi de olur.",
       "week1_feel": "Bütün antrenmanlar yapıldı. Cevabın gelecek haftayı şekillendirir."
     },
     "choice": {
