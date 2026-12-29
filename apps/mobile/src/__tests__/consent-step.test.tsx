@@ -8,6 +8,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { ConsentStep } from '@/consent/ConsentStep';
 import { t } from '@/copy';
 import { ThemeProvider } from '@/theme/theme';
+import en from '../../../../data/copy/en.json';
+import tr from '../../../../data/copy/tr.json';
 
 async function show(props: Partial<React.ComponentProps<typeof ConsentStep>> = {}) {
   const onAllow = jest.fn();
@@ -66,4 +68,13 @@ test('busy: both buttons disabled; a problem is said', async () => {
 test('a title, when the screen gives one, is a header', async () => {
   await show({ title: 'A title' });
   expect(screen.getByRole('header', { name: 'A title' })).toBeOnTheScreen();
+});
+
+// K-1591 (walk of 29 Dec): the line said "you can still train and log", but food and weight are health data and wait for the same consent.
+test.each([
+  ['en', en.onboarding.first.consent.without, /only workouts/i, /food, weight and a calorie target need it/i],
+  ['tr', tr.onboarding.first.consent.without, /yalnız antrenman/i, /yemek, kilo ve kalori hedefi/i],
+])('without the consent (%s): only workouts can be logged, and what needs it is named', (_, said, can, needs) => {
+  expect(said).toMatch(can);
+  expect(said).toMatch(needs);
 });

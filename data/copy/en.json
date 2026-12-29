@@ -4700,7 +4700,7 @@
       },
       "consent": {
         "why": "Your weight, height, age and meals count as health data.",
-        "without": "Without it you can still train and log. There is no calorie target."
+        "without": "Without it you can log only workouts. Food, weight and a calorie target need it."
       },
       "ready": {
         "title": "Your plan is ready",
