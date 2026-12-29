@@ -455,12 +455,12 @@ class OperationsMatchTheServer(unittest.TestCase):
         self.assertEqual(counts["policy"], "data-technical")
         section = " ".join(_section(self.policy, "data-technical").split())
         self.assertIn("They are never listed per person, a group of fewer than five people shows no figure, and the counts are stored nowhere", section)
-        self.assertIn("when something was logged and how it arrived, and whether a weekly call changed your plan, never what you logged", section)
+        self.assertIn("when something was logged and how it arrived, and whether a weekly update changed your plan, never what you logged", section)
         self.assertIn("no analytics service and no tracking in the app", section)
-        # The health data section and the consent text (data/copy/en.json) say the same count (Levent 15 Oct). Text 9 calls it the weekly
-        # updates (K-1591, 29 Dec); the policy keeps its own word until it is revised with the release.
+        # The health data section and the consent text (data/copy/en.json) say the same count (Levent 15 Oct), in the same
+        # words since the policy was revised for the version without the coach (K-1591; text 9 of the consent said it first).
         health = " ".join(_section(self.policy, "data-health").split())
-        self.assertIn("in totals across all users and never per person or by value, whether the coaching works", health)
+        self.assertIn("in totals across all users and never per person or by value, whether the weekly updates work", health)
         purpose = json.loads(COPY.read_text(encoding="utf-8"))["consent"]["health_data"]["points"]["purpose"]
         self.assertIn("in totals across all users and never per person or by value, whether the weekly updates work", purpose)
         # ADR-230: the app's own counts are the telemetry module's tables, each in the inventory and said in the policy; no other

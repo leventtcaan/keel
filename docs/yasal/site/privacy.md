@@ -6,11 +6,13 @@ permalink: /privacy/
 
 *Last updated: {{ site.last_updated }}*
 
-This app is a coach that makes weekly calls about your training and eating from what you log. This policy says, in plain
+This app is a gym log and calorie tracker. From what you log it makes a weekly update: by fixed rules, it keeps your plan or
+changes it. Versions up to 1.0.4 name it the weekly call; they also have an AI coach, and 1.0.3 and 1.0.4 a wall where members
+leave lines. Newer versions have neither. This policy covers all of them and says where they differ. It says, in plain
 words, what data the app keeps, why, where it goes, how long it stays, and what you can do about it. It is written from
 the app's code: every table our server keeps is listed in a data inventory that is checked against the code on every change.
 
-**The short version.** We keep only what the coaching needs. Your progress photos never leave your phone. We don't ask Apple
+**The short version.** We keep only what the app needs. Your progress photos never leave your phone. We don't ask Apple
 for your name or email. We never sell your data, never use it for ads, and don't track you across other apps or websites.
 You can export your data or delete your account in Settings at any time.
 
@@ -49,10 +51,12 @@ you agreed to (GDPR Art. 7(1)). *How long:* until you delete your account.
 ### Your profile {#data-profile}
 
 Your goal, sex, height, birth year, activity level, training experience, program choice, units, training days and usual time,
-check-in day, time zone and an optional budget note. The weekly calls are computed from these. The app no longer asks for
-foods you avoid; lists kept before were deleted.
+the day of your weekly update, time zone and, from an earlier version, a budget note. Your plan and the weekly updates are
+computed from these. Versions after 1.0.4 ask for your sex, height, birth year and activity level only if you give the health
+data consent, during setup or later. If you withdraw that consent, these four stay in your profile until you delete your
+account. The app no longer asks for foods you avoid; lists kept before were deleted.
 
-*Why:* to coach you (contract). *How long:* until you delete your account.
+*Why:* to work out your plan (contract). *How long:* until you delete your account.
 
 ### Your health data {#data-health}
 
@@ -60,33 +64,36 @@ Health data is a special category under the GDPR (Art. 9). The app keeps it only
 "health data" consent in onboarding and Settings):
 
 - weigh-ins (typed by you, from Apple Health, or imported from another app), waist measurements;
-- what you concluded from comparing your progress photos (better, same or worse) — never the photo itself;
-- the reference look you picked as closest to yours (a level, never a percentage);
-- a day's steps, from Apple Health if you connect it, or else from the phone's own motion sensor if you allow Motion & Fitness
-  (the app no longer reads sleep or active energy, and we no longer keep them: any sleep minutes or active energy an
+- if an earlier version sent them: what you concluded from comparing your progress photos (better, same or worse), never the
+  photo itself, and the reference look you picked as closest to yours (a level, never a percentage). The app no longer sends
+  either;
+- a day's steps, from Apple Health if you connect it; versions up to 1.0.4 can also take them from the phone's own motion
+  sensor, if you allow Motion & Fitness (the app no longer reads sleep or active energy, and we no longer keep them: any sleep minutes or active energy an
   earlier version of the app sent, with a day's steps or a cardio session, were deleted for good on 3 December 2026);
 - your meals and saved recipes, with the calorie and macro ranges estimated when you logged them;
-- your plan (phase, daily calorie and step targets), and every weekly call with the data it was made from, so you can see
-  why it was made and undo it. Each call also keeps an internal estimate the rules computed from your waist and the look you
-  picked — an input of the rules, not a measurement. The app never shows it as a number; your data export includes it, as
-  each call kept it;
+- your plan (phase, daily calorie and step targets), and every weekly update with the data it was made from, so you can see
+  why it was made and go back to your plan. Each update also keeps an internal estimate the rules computed from your waist and,
+  in earlier versions, the look you picked — an input of the rules, not a measurement. The app never shows it as a number; your
+  data export includes it, as each update kept it;
 - when you told the app you were sick or in pain, with dates;
-- your answers to the coach's questions (for example about hunger or missed sessions).
-<!-- DRAFT for the owner's review (ADR-278, K-1501), not yet part of the policy:
-- the short recap you can add when you come back after a few days without logging (how eating, steps and training compared
-  with usual, and whether those days followed your usual plan). It is never sent to the AI coach or used for analytics, and
-  it is deleted when you withdraw this consent or delete your account;
--->
+- your answers to the questions the app asks about your week (for example about training, appetite or missed sessions);
+- the short recap you can add when you come back after a few days without logging: how eating, steps and training compared
+  with usual, and whether those days followed your usual plan. What you answer is never sent to an AI provider and never
+  counted (see Technical records).
 
 When energy intake looks too low, the app may ask whether your period has stopped. The answer is used for that week's
-call only and is **never kept**.
+update only and is **never kept**.
 
-*Why:* to make your weekly calls and show your progress, and to count, in totals across all users and never per person or by
-value, whether the coaching works (see Technical records) — nothing else. *How long:* until you withdraw the consent or delete
+*Why:* to make your weekly updates and show your progress, and to count, in totals across all users and never per person or by
+value, whether the weekly updates work (see Technical records) — nothing else. *How long:* until you withdraw the consent or delete
 your account, whichever comes first. Withdrawing deletes all of the above for good (a second pass a few minutes later
-catches anything that was being saved at that moment); the weekly calls stop until you allow it again.
+catches anything that was being saved at that moment); the weekly updates stop until you allow it again.
 
 ### Your conversation with the coach {#data-coach}
+
+Only versions up to 1.0.4 have a coach. Newer versions can't write to it, but what you gave it stays on our server as this
+section says, and you can delete it and withdraw the AI consent in any version (in newer ones in Settings › Health and
+data › AI consent and chat).
 
 What you write to the coach and what it answers (the words it said, or which of the app's own sentences it was), and the
 short sentences you asked it to remember about you, in your own words. The coach never remembers anything unless you tell
@@ -100,14 +107,14 @@ once if you withdraw the health data consent or the AI consent, or delete your a
 ### Your training log {#data-training}
 
 Your workouts and sets (move, set type, load, reps, reps in reserve, side, supersets, your notes), your program and its
-history, lighter weeks and weeks off applied by a call, your gyms and their equipment, moves you added yourself, your own
+history, lighter weeks and weeks off applied by a weekly update, your gyms and their equipment, moves you added yourself, your own
 cardio if you changed the default (days, minutes, after the weights or on a day off), and the cardio sessions you did
 (the day, how long, typed or from Apple Health). It also holds what you told the app about your life that isn't about
 your health (travelling, a busy week, a new gym), with dates, and what you picked when you came back after a break (ease
 back in, pick up where you left off, or rebuild) with the day of your last log it was for. If you withdraw the health data
 consent, it stays; it goes with your account.
 
-*Why:* to coach your training (contract). The training log doesn't count as health data and doesn't need the health data
+*Why:* to keep your training log and work out your next sessions (contract). The training log doesn't count as health data and doesn't need the health data
 consent, so withdrawing that consent leaves it in place. Importing past sessions from another app does need it, because
 the import can carry body weight; imported sessions then stay in the training log like the rest. *How long:* until you delete your account.
 
@@ -116,10 +123,13 @@ the import can carry body weight; imported sessions then stay in the training lo
 - **Subscription state:** status (trial, active, cancelled…), until when you have access, when it last changed, and which
   RevenueCat events were applied (id, type, time), so none is applied twice; an event's record is deleted 30 days after
   the event, by the nightly cleanup (at most about 31 days). No price, country or payment data.
-- **Free coach questions:** how many of the few free introductory questions to the coach you have asked (a count, no content),
-  so the allowance can't be spent twice; kept until you delete your account.
-- **AI coach cost:** what the AI coach's model has cost for your account this month and last (money only, no text), so one account cannot use the whole month's budget; older months are removed as a new one starts, and all of it with your account.
-- **Daily use:** how many coach messages and meal photo analyses you used each day — a count, no content. A day's count
+- **Free weekly updates:** how many of your free weekly updates you have used, and since when you have used a version of the app
+  that can show one waiting for a subscription (a count and a date, no content), so the free one can't be used twice, even after
+  you delete your health data; kept until you delete your account.
+- **Free coach questions:** how many of the few free introductory questions to the coach you asked in an earlier version (a count,
+  no content). It is no longer added to; kept until you delete your account.
+- **AI coach cost** (versions up to 1.0.4): what the AI coach's model has cost for your account this month and last (money only, no text), so one account cannot use the whole month's budget; older months are removed as a new one starts, and all of it with your account.
+- **Daily use** (versions up to 1.0.4): how many coach messages and meal photo analyses you used each day — a count, no content. A day's count
   is kept through the following day, then deleted by a nightly cleanup (at most about three days).
 
 *Why:* to give you what you paid for and keep the daily limits fair (contract). *How long:* the state until you delete your account; event records and daily counts as above.
@@ -137,23 +147,23 @@ the import can carry body weight; imported sessions then stay in the training lo
   health data. The web server in front of it keeps no access log; its error messages can include an IP address. Logs are
   deleted after 14 days.
 - From time to time the controller counts, for all users together, how many people started, how soon they got their first
-  weekly call, how many were still using the app in their second week and how many saw their plan change. The counts are
+  weekly update, how many were still using the app in their second week and how many saw their plan change. The counts are
   worked out on our own server from the records above: when something was logged and how it arrived, and whether a weekly
-  call changed your plan, never what you logged. They are never listed per person, a group of fewer than five people shows
+  update changed your plan, never what you logged. They are never listed per person, a group of fewer than five people shows
   no figure, and the counts are stored nowhere. There is no analytics service and no tracking in the app: what the app counts goes only to our own server, as the next two points say.
 - **What you do in the app** (from app version 1.0.2). The app counts, on our own server, what you do from a fixed list: a setup screen opened, the
   plans shown and from where, a purchase started or finished, a workout started or finished, a weigh-in or meal logged and
-  how (search, barcode, photo, words), a food search answered (found, nothing found, failed) and how long it took, a barcode
-  found or not, a program read from a document, the walk map opened, a coach message sent, a weekly call seen, and your
-  answer if you tap one under "Did this call help?". Each count carries only its name, a choice from a fixed list, a yes or
+  how (for example by search or barcode), a food search answered (found, nothing found, failed) and how long it took, a barcode
+  found or not, a program read from a document, feedback sent, and a weekly update seen. Versions up to 1.0.4 also count a coach
+  message sent and your answer if you tap one under "Did this call help?". Each count carries only its name, a choice from a fixed list, a yes or
   no, a duration, and the app and iOS version. It never carries a weight, a calorie, a food, an exercise, what you searched
   for or anything you typed. Counts are kept with your account for 90 days and deleted with it.
-- **How you heard about us, and the steps before sign-in** (from app version 1.0.3). While your plan is being prepared the
-  app may ask how you heard about it, with fixed choices (TikTok, Instagram, YouTube, Reddit, X, App Store search,
+- **How you heard about us, and the steps before sign-in** (from app version 1.0.3). The app may ask how you heard about it, with fixed choices (TikTok, Instagram, YouTube, Reddit, X, App Store search,
   a friend, other); answering is up to you, and the choice is counted as above, with your account, for 90 days. The app also
   counts when you hand a share card to the share sheet (which card, not where it went) and when you send the recap after
-  days away (never your answers), and that the wall showed you a line, that you nodded or left one, opened the floor or shared a finish note (never which). Before you sign in there is no account: the welcome screen seen, the first tap on Sign in
-  with Apple and each sign-in's result are only added to a daily total for all users, with the app version. No account, no
+  days away (never your answers). Versions 1.0.3 and 1.0.4 also count that the wall showed you a line, that you nodded or left
+  one, opened the floor or shared a finish note (never which). Before you sign in there is no account: the welcome screen seen,
+  the first tap on Sign in with Apple, each sign-in's result and, in versions up to 1.0.4, the example call opened are only added to a daily total for all users, with the app version. No account, no
   device identifier, no IP address and no time of yours is kept with them, so a total can't be tied to anyone; totals are
   deleted after 90 days.
 - **Errors the app catches** (from app version 1.0.2). When something in the app goes wrong, the app sends the error's type, its message and a few
@@ -179,7 +189,11 @@ anything you'd rather keep private, such as health details.
 
 ### The wall {#data-wall}
 
-From app version 1.0.3, while you rest between sets the app can show you one line another member left, and you can leave one of your own. A line
+Only versions 1.0.3 and 1.0.4 have the wall. Newer versions show you nobody's lines, and you can't leave a line or nod in them. What
+you left stays, as this section says, and members on those two versions still see it; you can take it down in newer versions too,
+in Settings › Your week › Rest.
+
+In those two versions, while you rest between sets the app can show you one line another member left, and you can leave one of your own. A line
 is a sentence and a word chosen from the app's own list: nobody types anything. After a workout you can also share a finish
 note, one sentence from the app's list. It goes up only when you tap Share, never by itself. One screen, the floor, lists every
 member's line and finish notes.
@@ -199,7 +213,7 @@ line or note that three different people hid is shown to nobody. It can't be und
 {{ site.contact_email }} if you need it to be.
 
 We keep the line and the finish notes you left and when, what you nodded at and when, and what and whom you hid and when. You can
-take your line or a note down at any time, and turn all of it off in Settings; while it is off the app asks our server for none
+take your line or a note down at any time and, in those two versions, turn all of it off in Settings; while it is off the app asks our server for none
 of it, and what you left stays until you take it down or its time is up.
 
 *Why:* the wall is a part of the app you use, and a line or a note stands only because you left it (contract). *How long:* a line until you
@@ -222,7 +236,8 @@ processing, Art. 32). *How long:* 7 days on the server, 14 days on the controlle
 
 ### Data that isn't about you {#data-reference}
 
-The food database comes from USDA FoodData Central (public domain). It holds no data about you.
+The food database comes from USDA FoodData Central (public domain) and Open Food Facts (Open Database License). It is a copy on our
+own server: what you search for or scan is not sent to either. It holds no data about you.
 
 ## On your phone {#on-your-phone}
 
@@ -233,15 +248,15 @@ on in Settings, it writes your logged workouts and weigh-ins to Apple Health. Wi
 reading; what was already sent to our server stays under the health data consent above, and what was written to Apple
 Health stays in Apple Health (you can delete it in the Health app).
 
-Without Apple Health, the app can count your steps with the phone's own motion sensor (iOS asks you for Motion & Fitness). It
-reads only each day's step total, never your movements, routes or location; the totals of the last 7 days go to our server with
+Versions after 1.0.4 take steps only from Apple Health. Up to 1.0.4, without Apple Health, the app can count your steps with the
+phone's own motion sensor (iOS asks you for Motion & Fitness). It reads only each day's step total, never your movements, routes or location; the totals of the last 7 days go to our server with
 your other health data, under the health data consent above. You can turn it off in iOS Settings › Privacy & Security ›
 Motion & Fitness.
 
 ### Photos and the camera {#data-photos}
 
-- **Progress photos stay on your phone.** They are stored in the app's own folder, never uploaded, and only what you
-  conclude from them (better, same or worse) is sent. They are left out of your phone's iCloud and computer backups too, so a new phone starts without them.
+- **Progress photos stay on your phone.** They are stored in the app's own folder, never uploaded, and nothing
+  about them is sent to us. They are left out of your phone's iCloud and computer backups too, so a new phone starts without them.
   Signing out or deleting your account deletes them from the phone, so save the ones you want first. To know whose they
   are, the phone keeps a one-way fingerprint (SHA-256) of your Apple user id for this app.
 - The camera is used for barcodes, progress photos and a photo behind a share sticker; the photo library to pick a progress
@@ -255,9 +270,14 @@ Motion & Fitness.
 
 ### What else stays on the phone {#data-on-phone}
 
+Before the first question, versions after 1.0.4 ask you to say you are 18 or older. That, and your answers to the setup questions,
+wait on the phone while you have no account; the health answers only if you gave the health data consent. They are removed from
+there once your account has them, and when you sign out. That you said you are 18 or older is never sent.
+
 To work offline, the app keeps a copy of what you log until it is sent, and keeps your settings and reminders on the
-phone: units, consents, reminders (including the sentence you wrote for them), your declared state, the result of the
-eating-pattern check (your answers are never stored), progress projections and a trial reminder if you asked for one. It
+phone: units, consents, reminders (including the sentence you wrote for them), your declared state, walks you
+named (a name and a distance you typed, never sent), what the app's widgets show, a trial reminder if you asked for one and,
+from an earlier version, progress projections and the result of the eating-pattern check (your answers were never stored). It
 also keeps a copy of your program, exercises, your own moves and their setups, gym and training history for training
 offline; your Apple Health switches, and the steps of the recent days it sent (up to 28 days),
 so a day isn't sent twice; whether you finished setting up and whether your account has met the subscription screen; the
@@ -274,20 +294,23 @@ said projections aren't available, that result stays on the phone, so signing ou
   phone is.
 - **RevenueCat** (RevenueCat, Inc., United States) — handles subscriptions for us. It receives your account's random id (no
   name, no email, no health data) and, from its software in the app, your App Store purchase record, store country and
-  currency, device and iOS version, and IP address. It is set up when the plans are shown (every new account sees them after onboarding) and when you restore or
-  manage a subscription.
+  currency, device and iOS version, and IP address. It is set up when the plans are shown (after setup, if you gave the health data consent, or when you open them; in versions up to
+  1.0.4 every new account sees them after setup), when a weekly update waits for a subscription, and when you restore or manage
+  a subscription or redeem a code.
   Transfers from the EU rely on the EU Standard Contractual Clauses in RevenueCat's data processing terms.
 - **Contabo** (Contabo GmbH, Germany) — our hosting provider: the server and database run on its hardware. Server
   location: {{ site.server_region }}.
 - **OpenAI** (OpenAI Ireland Limited for the European Economic Area and Switzerland; OpenAI, United States) — the AI coach's
-  language model, only with your separate AI consent — see The AI coach below.
+  language model, only in versions up to 1.0.4 and only with your separate AI consent — see The AI coach below. Newer versions
+  send it nothing.
 
 Nobody else receives your data. We don't use analytics, advertising or crash-reporting services: the app's own counts and
 error reports go only to our server (see Technical records).
 
 ## The AI coach {#ai}
 
-Weekly calls are made by fixed rules, not by AI. The AI coach uses a language model from **OpenAI** to answer, in words, what
+Weekly updates are made by fixed rules, not by AI. Only versions up to 1.0.4 have the AI coach; newer ones have none and send
+nothing to an AI provider. The rest of this section is about those earlier versions. The AI coach uses a language model from **OpenAI** to answer, in words, what
 you write to it, and to prepare entries you can save.
 
 **What it is for.** To answer your questions about your calls, your plan, your training and your food, and to turn what you
@@ -331,10 +354,12 @@ remember until you delete it (see Your conversation with the coach).
 **Withdrawing.** You can withdraw the AI consent at any time in Settings. Nothing more is sent to OpenAI, and your conversation
 and what you asked the coach to remember are deleted. A change of provider, or a new kind of data, needs your consent again.
 
-## How the weekly call is made {#automated-calls}
+## How the weekly update is made {#automated-calls}
 
-Once a week the app computes a call — keep going, adjust calories or steps, lighten training, and so on — from your logs by
-fixed, published rules. Every call shows "Why this call": the data it used and the rules behind it. You decide whether to apply it, and you can undo most calls (a safety stop can't be undone). The app can also say it has no call yet when the data isn't enough.
+Once a week the app makes a weekly update — keep your plan, change calories or steps, lighten training, and so on — from your logs by
+fixed rules. An update says why: the reason and what it read from your week (versions up to 1.0.4 show it under "Why this call").
+Until the next update you can use the new plan or keep your current one; a change made for your safety can't be turned down. The
+app can also say it has no update yet when the data isn't enough.
 
 ## Your rights {#rights}
 
@@ -350,7 +375,8 @@ fixed, published rules. Every call shows "Why this call": the data it used and t
 
 ## Age {#age}
 
-The app is for adults: you must be 18 or older to use it.
+The app is for adults: you must be 18 or older to use it. Versions after 1.0.4 ask you to say so before the first question, and in
+every version setup doesn't go on with a birth year that may be under 18.
 
 ## Security {#security}
 
