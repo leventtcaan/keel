@@ -10,6 +10,7 @@ import { ProblemText } from '@/components/ProblemText';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
 import { type Source, discardBackground, pickBackground } from '@/share/background';
+import { type Ground, Grounds } from '@/share/Grounds';
 import { Preview } from '@/share/Preview';
 import type { Backdrop } from '@/share/Sticker';
 import { type StickerFacts, type StickerKind, stickersFor } from '@/share/stickers';
@@ -32,8 +33,8 @@ type Facts = StickerFacts & { partial: boolean; waiting: boolean };
 /**
  * Share (K-975, ADR-076; ADR-094 Ek 2 › Uygulama #10, 26 Nov): started by the user, from the end of a workout
  * (`?workout=`) or from Progress, never offered on its own. The cards (Workout, PR, Weeks on track, Progress) are made on this
- * phone from what the server says and swiped through one at a time, as a row of pictures; the user may add a photo of
- * their own behind them (the gallery or the camera; else a dark ground). The card shown, captured as a PNG on the phone
+ * phone from what the server says and swiped through one at a time, as a row of pictures; behind them
+ * a dark or a light ground, nothing (clear), or a photo of the user's own (the gallery or the camera). The card shown, captured as a PNG on the phone
  * (react-native-view-shot), goes to the system share sheet, where Instagram's Story is with the rest: one Share, no
  * separate Story or "In Instagram" way. The photo is the user's own and stays on the phone; the progress photos are not
  * offered. The screen only reads; the app sends the image nowhere. This week's call is a card only as ADR-076 Ek 2 allows:
@@ -51,6 +52,7 @@ export default function ShareScreen() {
   const { workout } = useLocalSearchParams<{ workout?: string }>();
   const [facts, setFacts] = useState<Facts | null>(null);
   const [index, setIndex] = useState(0);
+  const [ground, setGround] = useState<Ground>('dark');
   const [photo, setPhoto] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -103,7 +105,7 @@ export default function ShareScreen() {
   const stickers = facts === null ? [] : stickersFor(facts, units);
   const shown = Math.min(index, Math.max(stickers.length - 1, 0));
   const sticker = stickers[shown];
-  const backdrop: Backdrop = photo !== null ? { kind: 'photo', uri: photo } : { kind: 'dark' };
+  const backdrop: Backdrop = photo !== null ? { kind: 'photo', uri: photo } : { kind: ground };
   const preview = Math.min(width - 2 * PEEK - 2 * tokens.space.md, PREVIEW_MAX);
   const step = preview + tokens.space.md;
 
@@ -137,10 +139,12 @@ export default function ShareScreen() {
       if (picked === 1) void choose('camera');
     });
   };
-  const removePhoto = () => {
+  /** Another ground takes the photo's place; taking the photo away leaves the ground there was. */
+  const showGround = (next: Ground) => {
     setProblem(null);
     forget();
     setPhoto(null);
+    setGround(next);
   };
   /** The card shown as a PNG in base64; null when it is not there or came out empty. One hand-over at a time; a failure is said by name only. */
   const share = async () => {
@@ -165,12 +169,6 @@ export default function ShareScreen() {
   const page = sticker === undefined ? '' : t('share.page', { kind: t(`share.kind.${sticker.kind}`), n: shown + 1, count: stickers.length });
   const actions = [{ name: 'increment' }, { name: 'decrement' }];
   const dots = stickers.map((s, i) => <View key={s.kind} testID={i === shown ? 'dot-on' : 'dot-off'} style={[styles.dot, { backgroundColor: i === shown ? color.text : color.edge }]} />);
-  const photoButton =
-    photo === null ? (
-      <Button label={t('share.photo.add')} variant="secondary" disabled={busy} onPress={addPhoto} />
-    ) : (
-      <Button label={t('share.photo.remove')} variant="secondary" disabled={busy} onPress={removePhoto} />
-    );
   const choice =
     sticker === undefined ? (
       facts !== null && <Text style={[styles.text, { color: color.textSecondary }]}>{t('share.nothing')}</Text>
@@ -200,7 +198,7 @@ export default function ShareScreen() {
           onAccessibilityAction={(event) => go(shown + (event.nativeEvent.actionName === 'increment' ? 1 : -1), true)}>
           {dots}
         </View>
-        {photoButton}
+        <Grounds ground={photo === null ? ground : null} disabled={busy} onGround={showGround} onPhoto={photo === null ? addPhoto : () => showGround(ground)} />
         {problem !== null && <Failed problem={problem} />}
         <Button label={busy ? t('share.preparing') : t('share.share')} disabled={busy} busy={busy} onPress={() => void share()} />
         <Text style={[styles.small, { color: color.muted }]}>{t('share.note')}</Text>

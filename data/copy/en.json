@@ -2102,6 +2102,7 @@
       "gallery": "Gallery",
       "camera": "Camera"
     },
+    "ground": { "label": "Behind the card", "dark": "Dark", "light": "Light", "clear": "Clear" },
     "photo": {
       "add": "Add a photo",
       "remove": "Remove the photo",

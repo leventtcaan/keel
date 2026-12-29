@@ -394,6 +394,38 @@ test("the stickers read no health data: with the real reading, the consents are 
   expect(mockServices.api.GET.mock.calls.map(([path]) => path).sort()).toEqual(['/v1/consistency', '/v1/decisions/current', '/v1/training-progress', '/v1/workouts/{id}/summary']);
 });
 
+// K-1590: what is behind the card, one tap each, for every card.
+describe('the ground', () => {
+  const choice = (key: string) => screen.getByRole('radio', { name: t(`share.ground.${key}`) });
+
+  test('dark, light or clear: dark to begin with, one chosen at a time, the same for every card', async () => {
+    await show();
+    expect(choice('dark').props.accessibilityState).toMatchObject({ checked: true });
+
+    for (const key of ['light', 'clear', 'dark']) {
+      await fireEvent.press(choice(key));
+      expect(backdrop()).toBe(key);
+      expect(['dark', 'light', 'clear'].filter((k) => choice(k).props.accessibilityState?.checked)).toEqual([key]);
+    }
+    await fireEvent.press(choice('light'));
+    await next();
+    expect(backdrop()).toBe('light');
+  });
+
+  test("another ground takes the photo's place, and the picker's copy of it is removed", async () => {
+    mockPick.mockResolvedValueOnce({ uri: 'file:///cache/ImagePicker/a.jpg' });
+    await show();
+    await addPhoto('gallery');
+    expect(choice('dark').props.accessibilityState).toMatchObject({ checked: false });
+
+    await fireEvent.press(choice('light'));
+
+    expect(backdrop()).toBe('light');
+    expect(mockDiscard).toHaveBeenCalledWith('file:///cache/ImagePicker/a.jpg');
+    expect(screen.getByRole('button', { name: t('share.photo.add') })).toBeOnTheScreen();
+  });
+});
+
 describe('a photo of your own', () => {
   test('none to begin with: a dark ground; one way to add one, the gallery or the camera asked in a sheet', async () => {
     const sheet = answerSheet(t('share.photo.cancel'));

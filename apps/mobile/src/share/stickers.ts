@@ -22,8 +22,8 @@ export type StickerKind = 'workout' | 'pr' | 'call' | 'streak' | 'progress';
 export type WeekCell = Schemas['ConsistencyWeek']['state'];
 /** A number and what it counts. */
 export type Stat = { value: string; label: string };
-/** The workout's record (or its baseline) as a line of its own under the numbers: the move as the app names it, and the set. */
-export type Mark = { kind: 'record' | 'baseline'; label: string; text: string };
+/** The workout's record (or its baseline): the move as the app names it and the set, drawn one over the other, and both as one line to be read out. */
+export type Mark = { kind: 'record' | 'baseline'; label: string; text: string; move: string; set: string };
 export type Sticker = { kind: StickerKind; kicker: string; title: string; stats: Stat[]; mark?: Mark; lines: string[]; weeks: WeekCell[] };
 
 export type StickerFacts = {
@@ -62,15 +62,14 @@ function workout({ workout: end, moves }: StickerFacts, units: UnitSystem): Stic
   stats.push({ value: String(summary.workingSets), label: plural('workoutEnd.sets', summary.workingSets) });
   // A record before a baseline; the move as the app names it, the set beside it (ADR-094 Ek 2 › Uygulama #10).
   const marked = summary.marks.find((m) => m.kind === 'RECORD') ?? summary.marks.find((m) => m.kind === 'BASELINE');
-  const mark: Mark | undefined =
-    marked === undefined
-      ? undefined
-      : {
-          kind: marked.kind === 'RECORD' ? 'record' : 'baseline',
-          label: t(marked.kind === 'RECORD' ? 'workoutEnd.recordKicker' : 'workoutEnd.baseline'),
-          // The set held together with no-break spaces: a line that wraps breaks in the move's name, never in "28 kg × 6".
-          text: t('share.sticker.mark', { move: exerciseName(marked.exerciseId, moves), set: setText(moves.get(marked.exerciseId), marked.loadKg, marked.reps, units).replace(/ /g, NO_BREAK) }),
-        };
+  let mark: Mark | undefined;
+  if (marked !== undefined) {
+    const move = exerciseName(marked.exerciseId, moves);
+    // Held together with no-break spaces: "28 kg × 6" never breaks.
+    const set = setText(moves.get(marked.exerciseId), marked.loadKg, marked.reps, units).replace(/ /g, NO_BREAK);
+    const record = marked.kind === 'RECORD';
+    mark = { kind: record ? 'record' : 'baseline', label: t(record ? 'workoutEnd.recordKicker' : 'workoutEnd.baseline'), text: t('share.sticker.mark', { move, set }), move, set };
+  }
   const kicker = end.endedAt === undefined ? t('workoutEnd.title') : t('share.sticker.workout.kicker', { date: endDay(end.endedAt) });
   return { kind: 'workout', kicker, title: day === undefined ? t('share.sticker.workout.plain') : dayName(day), stats, mark, lines: [], weeks: [] };
 }

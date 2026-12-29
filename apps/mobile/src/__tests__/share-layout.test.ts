@@ -20,7 +20,7 @@ const WORKOUT: Sticker = {
     { value: '4,280', label: 'kg lifted' },
     { value: '14', label: 'sets' },
   ],
-  mark: { kind: 'record', label: 'New best', text: 'Squat · 100 kg × 8' },
+  mark: { kind: 'record', label: 'New best', text: 'Squat · 100 kg × 8', move: 'Squat', set: '100 kg × 8' },
   lines: [],
   weeks: [],
 };
@@ -39,7 +39,7 @@ const LONG: Sticker = {
     { value: '1,000.5 lb × 12', label: 'best set ever' },
     { value: '+20 kg', label: 'since Jul 13' },
   ],
-  mark: { kind: 'record', label: 'New best', text: 'Seated cable row with a very long own name · 1,000.5 lb × 12' },
+  mark: { kind: 'record', label: 'New best', text: 'Seated cable row with a very long own name · 1,000.5 lb × 12', move: 'Seated cable row with a very long own name', set: '1,000.5 lb × 12' },
 };
 /** A text's estimated width at its size (the same estimate layout.ts sizes by). */
 const width = (text: string, size: number, font: keyof typeof EM) => text.length * size * EM[font];
@@ -64,6 +64,13 @@ test('the words at their full sizes when they fit', () => {
   expect(sizes.title).toBe(tokens.type.shareTitle);
   expect(sizes.value).toBe(tokens.type.shareValue);
   expect(sizes.mark).toBe(tokens.type.shareMark);
+});
+
+test("the record's set is one line at its full size when it fits, a step smaller when it does not (K-1590)", () => {
+  expect(layout({ ...WORKOUT, mark: { ...WORKOUT.mark!, set: '60 kg × 8' } }).set).toBe(tokens.type.shareSet);
+  const long = layout(LONG);
+  expect(long.set).toBeLessThan(tokens.type.shareSet);
+  expect(width(LONG.mark!.set, long.set, 'number')).toBeLessThanOrEqual(INNER);
 });
 
 test('the numbers share one row: each its column, the columns filling the inner width', () => {
@@ -100,7 +107,7 @@ test('a long number shrinks to its column; the record line shrinks to the card',
 // Seen on the simulator (K-1244): at full size the record's line broke before "× 6". A line that fits a step smaller
 // stays one line; two lines only for a long name, and the set is never broken (stickers.ts joins it with no-break spaces).
 test("the record's line keeps to one line when a step smaller fits it; a long name may take two", () => {
-  const short = layout({ ...WORKOUT, mark: { kind: 'record', label: 'New best', text: 'Incline dumbbell press · 28\u00a0kg\u00a0×\u00a06' } });
+  const short = layout({ ...WORKOUT, mark: { kind: 'record', label: 'New best', text: 'Incline dumbbell press · 28\u00a0kg\u00a0×\u00a06', move: 'Incline dumbbell press', set: '28\u00a0kg\u00a0×\u00a06' } });
   expect(lines('Incline dumbbell press · 28\u00a0kg\u00a0×\u00a06', short.mark, 'display', INNER - 2 * CARD.highlight)).toHaveLength(1);
   expect(short.mark).toBeGreaterThanOrEqual(Math.round(tokens.type.shareMark * 0.8));
 
@@ -124,7 +131,7 @@ describe('the longest real words fit', () => {
   const SET = '1,000.5 lb × 12';
 
   test.each(names.map((name) => [name]))('%s', (name) => {
-    const sizes = layout({ ...WORKOUT, title: name, mark: { kind: 'record', label: 'New best', text: `${name} · ${SET}` }, stats: [{ value: '12,345', label: 'lb lifted' }, { value: '120', label: 'minutes' }, { value: '40', label: 'sets' }] });
+    const sizes = layout({ ...WORKOUT, title: name, mark: { kind: 'record', label: 'New best', text: `${name} · ${SET}`, move: name, set: SET }, stats: [{ value: '12,345', label: 'lb lifted' }, { value: '120', label: 'minutes' }, { value: '40', label: 'sets' }] });
     for (const [text, size, room] of [
       [name, sizes.title, INNER],
       [`${name} · ${SET}`, sizes.mark, INNER - 2 * CARD.highlight],
@@ -133,6 +140,8 @@ describe('the longest real words fit', () => {
       expect(drawn.length).toBeLessThanOrEqual(2);
       expect(drawn.filter((line) => width(line, size, 'display') > room)).toEqual([]);
     }
+    // The record's set (K-1590) is one line of its own, the longest in pounds too.
+    expect(width(SET, sizes.set, 'number')).toBeLessThanOrEqual(INNER);
     expect(['12,345', '120', '40'].filter((v) => width(v, sizes.value, 'number') > sizes.column)).toEqual([]);
   });
 
