@@ -221,7 +221,7 @@
           "one": "Your plan: {count} session a week. How many did you do?",
           "other": "Your plan: {count} sessions a week. How many did you do?"
         },
-        "why": "So the next check-in does not ask again."
+        "why": "So the next weekly update does not ask again."
       },
       "usual": {
         "title": "Did those days look like your usual plan?",
@@ -235,7 +235,7 @@
       },
       "weighIn": {
         "title": "Weigh in today?",
-        "why": "One weigh-in gives the next call a fresh start.",
+        "why": "One weigh-in gives the next update a fresh start.",
         "yes": "Weigh in after this",
         "no": "Skip"
       }
@@ -255,9 +255,9 @@
     "rebuild": { "title": "Rebuild my plan", "body": "New days or a new program." },
     "move": "{name} {load}",
     "moveJoin": ", ",
-    "nextCall": "Next call: {date}",
-    "nextCallToday": "Next call: today",
-    "nextCallTomorrow": "Next call: tomorrow",
+    "nextCall": "Next update: {date}",
+    "nextCallToday": "Next update: today",
+    "nextCallTomorrow": "Next update: tomorrow",
     "continue": "Continue",
     "retry": "Try again",
     "later": "Not now",
@@ -316,7 +316,7 @@
   },
   "dailyTargets": {
     "title": "Daily targets",
-    "intro": "The coach suggests these from your weight and your plan. If another number suits you better, set your own: the coach goes on from it.",
+    "intro": "These come from your weight and your plan. If another number suits you better, set your own: the next update starts from it.",
     "calories": "Calories",
     "protein": "Protein",
     "steps": "Steps",
@@ -326,12 +326,12 @@
     "suggested": "Suggested {value}",
     "yours": "Yours",
     "caloriesLater": "Set after your first weigh-in",
-    "caloriesNote": "Your number is in force from today. The coach watches your weight from here and makes its next call from your number.",
+    "caloriesNote": "Your number is in force from today. The next update starts from it and reads your weight from here.",
     "inputLabel": "{what}, your number",
     "save": "Save",
     "back": "Back to suggested",
     "backLabel": "Back to the suggested {what}",
-    "underRest": "{value} kcal is under what your body uses at rest (about {rest}). You can keep it; the coach's own calls do not go under {rest}, and it may raise it after a check-in.",
+    "underRest": "{value} kcal is under what your body uses at rest (about {rest}). You can keep it; the weekly update never goes under {rest} by itself, and it may raise it.",
     "keepOwn": "Keep {value}",
     "useRest": "Use {value}",
     "failed": "That number was not saved. Check it and try again.",
@@ -362,15 +362,15 @@
       "of": "{count} of {needed}",
       "label": "{count} of {needed} weigh-ins this week",
       "labelReached": "{count} of {needed} weigh-ins this week, enough",
-      "enough": "Enough for {day}. More mornings make the call surer.",
-      "behind": "{count} more before {day}'s call, and it can read your week.",
+      "enough": "Enough for {day}. More mornings make the update surer.",
+      "behind": "{count} more before {day}'s update, and it can read your week.",
       "last": {
-        "today": "Weigh in today, and {day}'s call can read your week.",
-        "todayTomorrow": "Weigh in today and tomorrow, and {day}'s call can read your week.",
-        "tomorrow": "Weigh in tomorrow, and {day}'s call can read your week.",
-        "every": "Weigh in every morning until {day}, and {day}'s call can read your week."
+        "today": "Weigh in today, and {day}'s update can read your week.",
+        "todayTomorrow": "Weigh in today and tomorrow, and {day}'s update can read your week.",
+        "tomorrow": "Weigh in tomorrow, and {day}'s update can read your week.",
+        "every": "Weigh in every morning until {day}, and {day}'s update can read your week."
       },
-      "short": "A short week happens. {day}'s call can't read it. Weigh in most mornings and calls start {date} at the earliest.",
+      "short": "A short week happens. {day}'s update can't read it. Weigh in most mornings and updates start {date} at the earliest.",
       "shortFoot": "Training goes on as planned",
       "weighIn": "Weigh in"
     },
@@ -397,7 +397,7 @@
       "next": "Next session: {session}, {weekday}",
       "restWeek": "Week off training",
       "movedTo": "Moved to {day}.",
-      "skipped": "Skipped. No catch-up, {day}'s call reads the week.",
+      "skipped": "Skipped. No catch-up, {day}'s update reads the week.",
       "skippedNoDay": "Skipped. Nothing to make up.",
       "done": "Today · done",
       "doneLabel": "Done",
@@ -417,8 +417,8 @@
       "cardioOptional": "Cardio optional"
     },
     "stepsCall": {
-      "health": "Your call reads steps. Apple Health can count them.",
-      "motion": "Your call reads steps. This iPhone can count them.",
+      "health": "Your weekly update reads steps. Apple Health can count them.",
+      "motion": "Your weekly update reads steps. This iPhone can count them.",
       "motionOff": "Motion & Fitness is off, so steps go uncounted.",
       "continue": "Continue",
       "settings": "Open iOS Settings"
@@ -469,7 +469,7 @@
     }
   },
   "lockedCall": {
-    "title": "Your call is ready",
+    "title": "Your update is ready",
     "line": "Week of {date}. It comes with a subscription.",
     "tryFree": "Try {trial} free"
   },
@@ -574,18 +574,18 @@
       "failed": "Couldn't change this. Check your connection and try again."
     },
     "call": {
-      "nextCall": "Next call {date}",
+      "nextCall": "Next update {date}",
     "undone": "Undone: your plan is back as it was.",
-    "appliedLead": "Call applied",
+    "appliedLead": "Update applied",
     "appliedJoin": " \u00b7 ",
-    "undoRefused": "This call can't be taken back any more.",
+    "undoRefused": "This update can't be taken back any more.",
     "undoOffline": "Not undone: no connection. Try again in a moment.",
     "applyFailed": "Not applied: no connection. Try again in a moment.",
-    "applyRefused": "This call can't be applied any more. Your next check-in makes a new one.",
+    "applyRefused": "This update can't be applied any more. The next one takes its place.",
     "applyError": "Not applied: something went wrong on our side. Try again in a moment."
     },
     "consent": {
-      "body": "Your number and this week's call need the health data consent.",
+      "body": "Your number and this week's update need the health data consent.",
       "open": "Open Settings"
     },
     "failed": "Couldn't load today. Check your connection.",
@@ -638,7 +638,7 @@
     "rackEnds": "No heavier weight for this move at your gym yet.",
     "startDay": "Start {day}",
     "split": { "own": "Your own program", "join": " + " },
-    "call": { "notApplied": "Not applied: last week's plan, kept", "use": "Use this call" },
+    "call": { "notApplied": "Not applied: last week's plan, kept", "use": "Use this update" },
     "head": "{split} · {days}",
     "days": { "one": "1 day", "other": "{count} days" },
     "todayOn": "Today · {weekday}",
@@ -657,7 +657,7 @@
     "notUndone": "Nothing to undo now: the day has changed since. This is your week as it is.",
     "full": "Full workout",
     "fullBack": "Every move is back for today.",
-    "skipped": "Skipped. No catch-up, {day}'s call reads the week.",
+    "skipped": "Skipped. No catch-up, {day}'s update reads the week.",
     "skippedNoDay": "Skipped. Nothing to make up.",
     "setsReps": "{sets} × {reps}",
     "held": "held",
@@ -669,7 +669,7 @@
     "cardioOffDay": "Easy day",
     "cardioDone": "Log it",
     "cardioDoneLabel": "Log it: cardio, {minutes} min",
-    "cardioGoes": "Counts in this week's cardio. The week's call reads your weight trend, so cardio isn't added to your food.",
+    "cardioGoes": "Counts in this week's cardio. The weekly update reads your weight trend, so cardio isn't added to your food.",
     "change": "Change",
     "changeLabel": "Change today's session",
     "continueWorkout": "Continue workout",
@@ -851,7 +851,7 @@
       "PAST_SUNDAY": "No free day left this week: a session would pass Sunday.",
       "STARTED": "Today's workout has started, so it stays today."
     },
-    "skip": { "title": "Skip today", "body": "No catch-up, {day}'s call reads the week.", "bodyNoDay": "No catch-up." },
+    "skip": { "title": "Skip today", "body": "No catch-up, {day}'s update reads the week.", "bodyNoDay": "No catch-up." },
     "started": "Today's workout has started. Change it in the workout.",
     "none": "No session today to change.",
     "offline": "Couldn't change today. Check your connection and try again.",
@@ -1027,7 +1027,7 @@
       "same": "Same as last time. One more rep is the next step.",
       "sameFixed": "Same as last time.",
       "heavier": "Heavier than last time.",
-      "held": "{reps} again, as called. The weekly call reads it.",
+      "held": "{reps} again, as planned. The weekly update reads it.",
       "logged": "Logged. Next time starts from here.",
       "below": "Below the range."
     },
@@ -1808,17 +1808,17 @@
   },
   "widget": {
     "call": {
-      "none": "No call this week yet.",
-      "ready": "This week's call is ready."
+      "none": "No update this week yet.",
+      "ready": "This week's update is ready."
     },
     "gallery": {
       "name": "This week",
-      "description": "Today's training, the food left today and the week's call."
+      "description": "Today's training, the food left today and the weekly update."
     },
     "heading": {
       "train": "Training",
       "food": "Food left",
-      "call": "This week's call",
+      "call": "This week's update",
       "weighIns": "Weigh-ins"
     },
     "train": {
@@ -1858,7 +1858,7 @@
     "kind": {
       "workout": "Workout",
       "pr": "PR",
-      "call": "This week's call",
+      "call": "This week's update",
       "streak": "Weeks on track",
       "progress": "Progress"
     },
@@ -1891,7 +1891,7 @@
       },
       "mark": "{move} · {set}",
       "find": "App Store",
-      "call": { "kicker": "This week's call" },
+      "call": { "kicker": "This week's update" },
       "pr": {
         "kicker": "New best",
         "best": "best set ever",
@@ -1916,7 +1916,7 @@
     "title": "Import workouts",
     "step1": "Export from Strong or Hevy.",
     "step2": "Choose the file.",
-    "privacy": "Stays on this phone. Only sets you match are sent, and they never change a call.",
+    "privacy": "Stays on this phone. Only sets you match are sent, and they never change a weekly update.",
     "needsConsent": "Importing workouts needs your OK for health data.",
     "choose": "Choose a file",
     "chooseAnother": "Choose another file",
@@ -2002,7 +2002,7 @@
   },
   "waist": {
     "title": "Your waist",
-    "why": "A waist reading helps lower your calories safely. It counts from your next call.",
+    "why": "A waist reading helps lower your calories safely. It counts from your next update.",
     "centimetres": "Waist (cm)",
     "inches": "Waist (in)",
     "save": "Save",
@@ -2054,7 +2054,7 @@
     "delete": "Delete",
     "keep": "Keep it",
     "deleteAsk": "Delete this weigh-in?",
-    "deleteBody": "{weight} on {date}. It leaves your trend and your weekly call.",
+    "deleteBody": "{weight} on {date}. It leaves your trend and your weekly update.",
     "failed": "Couldn't change it. Check your connection and try again.",
     "editHint": "Opens it to put the weight right",
     "deleteHint": "Asks before deleting it",
@@ -2062,83 +2062,6 @@
       "APPLE_HEALTH": "From Apple Health",
       "IMPORT": "Brought in from Apple Health",
       "MANUAL": "Typed"
-    }
-  },
-  "ledger": {
-    "title": "Your calls",
-    "intro": "Every weekly call so far, newest first, with what your trend did after it.",
-    "after": "After this call: trend {from} → {to} by {date}.",
-    "state": {
-      "applied": "Applied",
-      "undone": "Undone",
-      "pending": "Not applied yet"
-    },
-    "open": "All your calls",
-    "none": "No calls yet: your first comes with your first weekly check-in.",
-    "failed": "Couldn't load your calls.",
-    "more": "Show older calls"
-  },
-  "whatIf": {
-    "title": "What would change the call",
-    "intro": "If next week goes one of these ways, this is what the rules would call.",
-    "open": "What would change it",
-    "failed": "Couldn't load the examples.",
-    "latestOnly": "Examples are for your latest call: what would change the next one.",
-    "trend": {
-      "TOWARD_GOAL": "Trend toward your goal",
-      "FLAT": "Trend flat"
-    },
-    "adherence": {
-      "ON_TRACK": "plan mostly kept",
-      "UNDER": "plan not kept"
-    },
-    "training": {
-      "HOLDING": "training holds",
-      "DROPPING": "training drops"
-    }
-  },
-  "why": {
-    "subscription": "The reasons come with a subscription.",
-    "title": "Why this call",
-    "back": "Back",
-    "made": "{date} · {phase}",
-    "phase": { "CUT": "Cut phase", "BULK": "Building phase" },
-    "data": "The data",
-    "rules": "Rules applied",
-    "signals": "Also in your data",
-    "noData": "This call stopped before reading your weeks: there is no trend to show yet.",
-    "boundary": "The call comes from the rules above. The coach can explain it; it doesn't make it.",
-    "failed": "Couldn't load the reasons for this call.",
-    "retry": "Try again",
-    "row": {
-      "trend": "Trend weight",
-      "rate": "Rate",
-      "adherence": "Plan followed",
-      "look": "Looks",
-      "training": "Training",
-      "recovery": "Recovery",
-      "waist": "Waist",
-      "appetite": "Appetite",
-      "stalled": "Sessions without progress",
-      "loadHeld": "Weeks at the same load",
-      "monthsStalled": "Months without progress",
-      "planMissed": "Weeks the plan was missed",
-      "rested": "Rested last week",
-      "loadsBelow": "Loads below last week",
-      "paused": "Week paused"
-    },
-    "value": {
-      "trend": "{from} → {to}",
-      "rateDown": "Down {weight} a week",
-      "rateUp": "Up {weight} a week",
-      "rateFlat": "Steady",
-      "adherence": "{percent}% of planned actions",
-      "adherenceCount": "{done} of {planned} planned actions",
-      "yes": "Yes"
-    },
-    "answer": {
-      "look": { "better": "Better", "same": "The same", "worse": "Worse" },
-      "waist": { "down": "Going down", "flat": "Holding", "up": "Going up" }
     }
   },
   "decision": {
@@ -2163,12 +2086,12 @@
       "calorie_change_too_soon": "A new calorie target needs a couple of weeks before the scale can judge it.",
       "carb_squeeze": "A lower target would crowd out the protein and carbs your training runs on, so movement goes up instead.",
       "cardio_after_lift": "Cardio comes after the weights, never before, so your lifting gets your full strength.",
-      "cardio_after_lift_over_line": "Cardio after the weights works best kept short; a longer session is your call.",
+      "cardio_after_lift_over_line": "Cardio after the weights works best kept short; a longer session is up to you.",
       "cardio_build_dose": "While building muscle, cardio stays light: short, easy sessions after lifting, so the food goes to your training.",
       "cardio_cut_dose": "While losing fat, a short cardio session follows your training days, so the week burns a little more without taking from your lifting.",
       "cardio_off_day_low_intensity": "With few training days, the extra cardio goes on a rest day at an easy pace, so the day still lets you recover.",
-      "check_in_needed_adherence": "Before a new plan, the coach needs to know how much of this one happened.",
-      "check_in_needed_training": "Before food changes, the coach checks that your lifts are holding up.",
+      "check_in_needed_adherence": "Before a new plan, it has to be clear how much of this one happened.",
+      "check_in_needed_training": "Food changes only once it's clear your lifts are holding up.",
       "closer_to_failure": "Work sets count most when they end close to failure; sets left far from it get a nudge closer.",
       "cut_step": "Calories change by one clear step: big enough to show on the scale, small enough to keep up.",
       "below_target_pace": "Losing slower than a steady pace for your body weight, with the plan followed, calls for a calorie step.",
@@ -2186,10 +2109,10 @@
       "hunger_first_days": "Hunger in the first days of eating less is common, and it usually settles.",
       "isolation_not_tracked": "Small single-joint lifts don't judge your progress; the big lifts do.",
       "load_held_still_stalled": "Holding the weight didn't move the stall, so a lighter week comes next.",
-      "loads_dropped": "Your weights came in under last week's, so the coach asks how things are.",
+      "loads_dropped": "Your weights came in under last week's, so you're asked how things are.",
       "loads_regressed": "When lifts slip, food and sleep are checked before training changes.",
       "logging_dropped": "Fewer days logged than usual is often the first sign a routine is slipping.",
-      "long_stagnation": "Months without progress call for a lighter week to reset.",
+      "long_stagnation": "Months without progress ask for a lighter week to reset.",
       "loss_rate_cap": "Losing faster than a steady pace costs muscle, so calories go up a step.",
       "loss_rate_cap_bodyweight": "A steady pace depends on your body weight: a lighter body has a lower one.",
       "low_energy_availability": "After what training burns, the plan left too little for your body to run well.",
@@ -2213,9 +2136,9 @@
       "profile_needed": "Your age and height show what your body needs at rest, and a lower target stays above it.",
       "rapid_loss": "A lot lost in a short time means calories go up a step.",
       "return_after_break": "After a few weeks away, the first session back starts a step lighter, so the strength you kept isn't spent in a week.",
-      "sessions_missed": "Planned sessions didn't happen, so the coach asks what got in the way.",
+      "sessions_missed": "Planned sessions didn't happen, so you're asked what got in the way.",
       "stall_window": "In a cut, weight that hasn't moved toward your goal over the whole window means the plan changes.",
-      "steps_dropped": "Your daily steps dropped, so the coach asks what changed.",
+      "steps_dropped": "Your daily steps dropped, so you're asked what changed.",
       "surplus_zone": "Lean enough that cutting further costs more than it gives: building is next.",
       "technique_gate": "When form wasn't clean, weight and reps hold until it is.",
       "toward_goal": "Your weight is moving toward your goal, so nothing changes.",
@@ -2268,7 +2191,7 @@
       "loads_dropped": "Your weights came in under last week's.",
       "loads_regressed": "When lifts slip, food and sleep come first.",
       "logging_dropped": "Fewer days logged than usual.",
-      "long_stagnation": "Months without progress call for a lighter week.",
+      "long_stagnation": "Months without progress ask for a lighter week.",
       "loss_rate_cap": "Calories up {kcal} kcal a day to keep the loss steady.",
       "loss_rate_cap_bodyweight": "A steady pace depends on body weight.",
       "low_energy_availability": "Too little was left after what training burns.",
@@ -2293,7 +2216,7 @@
       "profile_needed": "Age and height show what your body needs at rest.",
       "rapid_loss": "Calories up {kcal} kcal a day after a fast drop.",
       "return_after_break": "After weeks away, the first session starts a step lighter.",
-      "sessions_missed": "Planned sessions didn't happen, so the coach asks why.",
+      "sessions_missed": "Planned sessions didn't happen, so you're asked why.",
       "stall_window": "{kgPerWeek} a week over {weeks} weeks: too slow for a cut.",
       "steps_dropped": "Your daily steps dropped.",
       "surplus_zone": "Lean enough that cutting further costs more than it gives.",
@@ -2306,11 +2229,11 @@
       "label": "Wait",
       "data_insufficient": {
         "title": "Not yet. More weigh-ins first.",
-        "body": "One morning is mostly water. A few regular mornings show the trend, and the trend is what the call is made on."
+        "body": "One morning is mostly water. A few regular mornings show the trend, and the trend is what the update is made on."
       },
       "declared_context": {
         "title": "This week is paused.",
-        "body": "You told us life got in the way. A week like this moves the scale with water and salt, so nothing is read into it, and nothing is held against you. The call comes once a regular week is back."
+        "body": "You told us life got in the way. A week like this moves the scale with water and salt, so nothing is read into it, and nothing is held against you. The update comes once a regular week is back."
       },
       "window_not_full": {
         "title": "Not yet. Your plan needs its full window.",
@@ -2322,7 +2245,7 @@
       },
       "check_in_needed_training": {
         "title": "How is training going?",
-        "body": "Before any change to food, the coach needs to know whether your lifts are holding up. Log this week's sessions or answer the training question, and the call follows."
+        "body": "Before any change to food, it has to be clear whether your lifts are holding up. Log this week's sessions or answer the training question, and the update follows."
       },
       "check_in_needed_recovery": {
         "title": "How are you recovering?",
@@ -2330,11 +2253,11 @@
       },
       "check_in_needed_adherence": {
         "title": "How much of the plan happened?",
-        "body": "Your weight isn't moving yet. Whether that calls for a new plan depends on how much of this one happened. Log the week and the call follows."
+        "body": "Your weight isn't moving yet. Whether that calls for a new plan depends on how much of this one happened. Log the week and the update follows."
       },
       "no_training_this_week": {
         "title": "No change this week.",
-        "body": "A week without training leaves no lifts to judge, and food changes follow the lifts. Your plan stays as it is; the next check-in looks again."
+        "body": "A week without training leaves no lifts to judge, and food changes follow the lifts. Your plan stays as it is; the next update looks again."
       },
       "calorie_change_too_soon": {
         "title": "Give the new target time to work.",
@@ -2346,15 +2269,15 @@
       },
       "plan_target_needed": {
         "title": "Your plan needs a calorie target first.",
-        "body": "The coach can see a change is due, but it needs your current daily target to say how much. Set your plan and the call follows."
+        "body": "A change is due, but your current daily target is needed to say how much. Set your plan and the update follows."
       },
       "profile_needed": {
         "title": "Your age and height, please.",
-        "body": "Before lowering calories, the coach checks you won't go under what your body needs at rest. That needs your age and height."
+        "body": "Before calories go down, a check makes sure you won't go under what your body needs at rest. That needs your age and height."
       },
       "fat_estimate_needed": {
         "title": "A lower target needs one more check first.",
-        "body": "Before calories go down, the coach needs a rough read of your body shape. That read keeps a lower target from leaving your body short of energy. Add it and the call follows; nothing else waits."
+        "body": "Before calories go down, a rough read of your body shape is needed. That read keeps a lower target from leaving your body short of energy. Add it and the update follows; nothing else waits."
       },
       "cycle_check_needed": {
         "title": "One question before any cut.",
@@ -2535,16 +2458,6 @@
         "body": "Part of week 1's plan didn't happen. The number of days stays; the days themselves can move to ones that work for you. Nothing to make up.",
         "missed": "{days} didn't happen. Pick a day that works."
       }
-    }
-  },
-  "calibration": {
-    "logs_run_low": {
-      "title": "Your logs and your weight, side by side.",
-      "body": "Over the last few weeks your weight points to more food than your logs add up to, or to you burning more than our estimate. We can't tell those two apart, and we don't need to: your weight is what the calls are made from, so nothing here needs fixing."
-    },
-    "logs_run_high": {
-      "title": "Your logs and your weight, side by side.",
-      "body": "Over the last few weeks your weight points to less food than your logs add up to, or to you burning less than our estimate. We can't tell those two apart, and we don't need to: your weight is what the calls are made from, so nothing here needs fixing."
     }
   },
   "consent": {
@@ -4943,9 +4856,9 @@
         "other": "A good base. {count} tweaks."
       },
       "apply": "Apply",
-      "rule": "Coaching rule",
+      "rule": "The rule",
       "notReviewed": "Your own moves aren't reviewed: {count}",
-      "note": "Your call. Monday's calls work either way.",
+      "note": "Up to you. Monday's updates work either way.",
       "useOne": "Use mine with 1 change",
       "use": "Use mine with {count} changes",
       "keep": "Keep mine as is",
@@ -4985,7 +4898,7 @@
     },
     "consent": {
       "title": "Your health data",
-      "why": "Weight, meals and check-ins count as health data.",
+      "why": "Weight, meals and answers count as health data.",
       "kept": "Kept only with your OK",
       "sold": "Never sold",
       "deleted": "Deleted when you ask",
@@ -4997,7 +4910,7 @@
       "allow": "Continue",
       "notNow": "Not now",
       "allowed": "Allowed. You can withdraw this in Settings at any time.",
-      "declinedNote": "Without it there are no weekly calls. You can allow it later in Settings.",
+      "declinedNote": "Without it there are no weekly updates. You can allow it later in Settings.",
       "failed": "Couldn't record your choice. Check your connection and try again.",
       "withdraw": "Withdraw"
     },
@@ -5052,7 +4965,7 @@
       "noCardio": "Cardio, only if you want it",
       "foodAndCardio": "Your food and cardio",
       "food": "Your food to start",
-      "firstCall": "Your first call: {day}",
+      "firstCall": "Your first update: {day}",
       "firstWorkout": "Your first workout",
       "done": "{line}, done",
       "see": "See my plan",
@@ -5076,7 +4989,7 @@
     "plan": {
       "title": "Your plan",
       "reflectLabel": "Built from your answers",
-      "callTitle": "Your starting call",
+      "callTitle": "Your starting plan",
       "goal": "Goal: {goal}",
       "goalAtFirstCall": "Picks your goal.",
       "goalName": {
@@ -5099,7 +5012,7 @@
       "foodNote": "Your scale corrects it in {days} days.",
       "protein": "Protein",
       "proteinG": "{grams} g a day",
-      "firstCall": "First call",
+      "firstCall": "First update",
       "inDays": "in {count} days",
       "callNote": "{when}, then every {day}",
       "more": "and {count} more",
@@ -5122,8 +5035,8 @@
       "title": "Training in {minutes} minutes",
       "body": "Your session is coming up.",
       "weighIns": {
-        "one": "{count} more weigh-in before {day}'s call.",
-        "other": "{count} more weigh-ins before {day}'s call."
+        "one": "{count} more weigh-in before {day}'s update.",
+        "other": "{count} more weigh-ins before {day}'s update."
       }
     },
     "checkIn": {
@@ -5186,7 +5099,7 @@
       "heading": "What happens, and when",
       "today": "Today",
       "free": "No charge.",
-      "firstCall": "Your first call.",
+      "firstCall": "Your first update.",
       "reminder": "A reminder, if you want.",
       "charge": {
         "annual": "{price} a year starts, unless you cancel.",
@@ -5196,20 +5109,20 @@
         "annual": "{price} a year, charged today.",
         "monthly": "{price} a month, charged today."
       },
-      "callOpensFree": "Your call opens. No charge.",
+      "callOpensFree": "Your update opens. No charge.",
       "callOpensCharged": {
-        "annual": "Your call opens. {price} a year, charged today.",
-        "monthly": "Your call opens. {price} a month, charged today."
+        "annual": "Your update opens. {price} a year, charged today.",
+        "monthly": "Your update opens. {price} a month, charged today."
       }
     },
     "values": {
-        "ledger": "The call ledger",
+        "ledger": "Every past update",
         "trends": "Strength charts past 3 months",
       "built": "Program built for your days",
       "own": "Your program, tuned",
-      "call": "A call every {day} after your first one, with the reason",
-      "weeklyCall": "A call every week after your first one, with the reason",
-      "after": "Every call after your first one",
+      "call": "An update every {day} after your first one, with the reason",
+      "weeklyCall": "An update every week after your first one, with the reason",
+      "after": "Every update after your first one",
       "adjust": "Cardio and food that adjust to your week",
       "cardio": "Cardio planned around your lifting",
       "swap": "Swap any move, any time"
@@ -5225,7 +5138,7 @@
     },
     "ready": {
       "week": "Week of {date}",
-      "label": "Your call for the week of {date} is ready",
+      "label": "Your update for the week of {date} is ready",
       "line": "Made from your own week. What it changes is inside.",
       "change": "{change} in {span}"
     },
@@ -5233,11 +5146,11 @@
       "tag": "Example",
       "arrow": "→",
       "weight": {
-        "label": "Example, not your data: weight held for 3 weeks, so the call is 250 kcal less a day",
+        "label": "Example, not your data: weight held for 3 weeks, so the update is 250 kcal less a day",
         "eyebrow": "A sample week",
         "title": "Weight held for 3 weeks",
         "change": "{change} in 3 weeks",
-        "call": "The call",
+        "call": "The update",
         "step": "250 kcal less a day"
       },
       "set": {
@@ -5291,20 +5204,20 @@
     "buying": "Waiting for the App Store…",
     "confirming": "Confirming your subscription…",
     "subscribed": {
-      "meals": "You're subscribed. Your weekly calls and meal reading are on.",
-      "calls": "You're subscribed. Your weekly calls are on."
+      "meals": "You're subscribed. Your weekly updates and meal reading are on.",
+      "calls": "You're subscribed. Your weekly updates are on."
     },
     "trialOn": {
-      "meals": "Free trial until {date}. Your weekly calls and meal reading are on.",
-      "calls": "Free trial until {date}. Your weekly calls are on."
+      "meals": "Free trial until {date}. Your weekly updates and meal reading are on.",
+      "calls": "Free trial until {date}. Your weekly updates are on."
     },
     "trialThen": {
       "annual": "Then {price} a year from {date}, unless you cancel.",
       "monthly": "Then {price} a month from {date}, unless you cancel."
     },
     "trialRenews": "It renews on {date} unless you cancel.",
-    "callOpen": "Your call for the week of {date} is open.",
-    "seeCall": "See your call",
+    "callOpen": "Your update for the week of {date} is open.",
+    "seeCall": "See your update",
     "waiting": "The App Store confirmed it. It can take a minute to reach us.",
     "lookAgain": "Check again",
     "pending": "Waiting for approval. Access starts once the purchase is approved.",
@@ -5318,8 +5231,8 @@
       "you": "You",
       "app": "App",
       "about": "About",
-      "reads": "Your call reads these",
-      "checkIn": "check-in {day}",
+      "reads": "Your weekly update reads these",
+      "checkIn": "update on {day}",
       "on": "On",
       "off": "Off",
       "healthLine": "Health data, Apple Health, imports",
@@ -5355,7 +5268,7 @@
     },
     "subscription": {
       "title": "Subscription",
-      "none": "Not subscribed. Your log and your first full call work without one. Each call after that comes with a subscription.",
+      "none": "Not subscribed. Your log and your first full update work without one. Each update after that comes with a subscription.",
       "status": {
         "TRIAL": "Free trial until {date}",
         "ACTIVE": "Renews on {date}",
@@ -5378,11 +5291,11 @@
       "opens": {
         "titleActive": "Your subscription keeps these open",
         "titleNone": "A subscription opens",
-        "weeklyCall": "Each week's call after your first, with its reasons",
-        "ledger": "The call ledger: what came after each call past your first",
+        "weeklyCall": "Each week's update after your first, with its reasons",
+        "ledger": "Every past update, not only your first",
         "charts": "Weight past a year, strength past 3 months, two periods side by side",
         "photos": "Any two photo days side by side, and the timeline",
-        "footer": "Calls also need your consent to use your health data."
+        "footer": "Weekly updates also need your consent to use your health data."
       }
     },
     "title": "Settings",
@@ -5434,8 +5347,8 @@
     },
     "reminders": {
       "title": "Reminders",
-      "kinds": "Training, weigh-ins, the check-in morning, meals, photo days, a quiet week.",
-      "offLine": "Turn on for training, weigh-ins, check-ins, meals, photos and quiet weeks.",
+      "kinds": "Training, weigh-ins, the weekly update, meals, photo days, a quiet week.",
+      "offLine": "Turn on for training, weigh-ins, weekly updates, meals, photos and quiet weeks.",
       "routine": "Your routine",
       "time": {
         "label": "Usual training time",
@@ -5453,8 +5366,8 @@
       "meals": "Meal reminders",
       "photos": "Photo mornings",
       "walk": "Evening walk idea",
-      "onlyCheckIn": "Only the check-in morning reminder is on.",
-    "noCalls": "No weekly calls without your OK for health data, so the check-in morning reminder waits.",
+      "onlyCheckIn": "Only the weekly update reminder is on.",
+    "noCalls": "No weekly updates without your OK for health data, so their reminder waits.",
     "turnOnAll": "Turn on all of them",
       "quiet": "They arrive quietly, in Notification Center.",
       "showOnLockScreen": "Show them on the lock screen",
@@ -5526,7 +5439,7 @@
     "withdrawConfirm": {
       "HEALTH_DATA": {
         "title": "Withdraw the health data consent?",
-        "body": "Deleted for good: weigh-ins, waist, photo checks, steps, meals, calls, plan and foods. Your training stays. This can't be undone."
+        "body": "Deleted for good: weigh-ins, waist, photo checks, steps, meals, weekly updates, plan and foods. Your training stays. This can't be undone."
       },
       "APPLE_HEALTH": {
         "title": "Stop reading Apple Health?",
@@ -5545,7 +5458,7 @@
       "title": "Delete account",
       "note": "Removes everything, on every device.",
       "confirmTitle": "Delete your account and all data?",
-      "confirmBody": "Your logs, calls, consents and profile are deleted on every device. This can't be undone. Export first if you want a copy.",
+      "confirmBody": "Your logs, weekly updates, consents and profile are deleted on every device. This can't be undone. Export first if you want a copy.",
       "subscription": "A subscription keeps billing through Apple until you cancel it, in this app's Settings › Subscription or in your iPhone's Settings under your name.",
       "confirm": "Delete everything",
       "keep": "Keep my account",
@@ -5601,14 +5514,14 @@
     "profile": {
       "title": "About you",
       "goal": "Goal",
-      "checkIn": "Check-in day",
+      "checkIn": "Weekly update day",
       "checkInNote": "This day closes your week and plans the next.",
-      "checkInMeans": "Your call comes {day} morning.",
+      "checkInMeans": "Your update comes {day} morning.",
       "height": "Height",
       "activity": "Activity",
       "born": "Born",
       "sex": "Sex",
-      "sexNote": "For the energy math. Your next weekly call counts with it.",
+      "sexNote": "For the energy math. Your next weekly update counts with it.",
       "notSet": "Not set",
       "save": "Save",
       "failed": "Couldn't save that. Try again in a moment.",
@@ -5616,7 +5529,7 @@
       "unread": "Couldn't load",
       "loading": "Reading your profile",
       "readAgain": "Try again",
-      "activityNote": "This sets the maintenance estimate a new goal starts from. While a plan runs, your weekly call moves the calories by your weight."
+      "activityNote": "This sets the maintenance estimate a new goal starts from. While a plan runs, your weekly update moves the calories by your weight."
     },
     "goalChange": {
       "planNow": "Your plan now: {phase}",
@@ -5625,11 +5538,11 @@
       "grams": "{g} g",
       "cardio": "{sessions} × {minutes} min a week",
       "cardioNone": "None",
-      "watch": "Calories start at your maintenance estimate. Your weekly call takes the first step after {days} days of weigh-ins.",
-      "callPassed": "This week's call was made for your old goal, so it no longer applies.",
+      "watch": "Calories start at your maintenance estimate. Your weekly update takes the first step after {days} days of weigh-ins.",
+      "callPassed": "This week's update was made for your old goal, so it no longer applies.",
       "turnsBack": {
-        "CUT": "Your waist and photos put you above where building starts, so a weekly call will likely turn this back to cutting.",
-        "BULK": "Your waist and photos put you below where cutting stops, so a weekly call will likely turn this back to building."
+        "CUT": "Your waist and photos put you above where building starts, so a weekly update will likely turn this back to cutting.",
+        "BULK": "Your waist and photos put you below where cutting stops, so a weekly update will likely turn this back to building."
       },
       "phaseWord": { "CUT": "losing fat", "BULK": "building muscle" },
       "confirm": "Switch to {phase}",
@@ -5668,7 +5581,7 @@
     }
   },
   "permissions": {
-    "healthRead": "Next Call reads your steps, weight and cardio workouts to make your weekly calls and log your cardio. It never reads heart data, cycle data, medications, health records or location.",
+    "healthRead": "Next Call reads your steps, weight and cardio workouts to make your weekly updates and log your cardio. It never reads heart data, cycle data, medications, health records or location.",
     "healthWrite": "Next Call adds to Apple Health only what you turn on in Settings: the workouts you finish, the weigh-ins you type. It writes nothing else.",
     "camera": "To read the barcode on a food pack, to take your progress photos, or to take a photo to put behind a share sticker. Progress photos and share sticker photos stay on this phone. No video or sound is recorded.",
     "motion": "Next Call reads the steps your phone has counted over the last seven days, from its motion sensor, to show today's steps against your goal and to judge your step days when Apple Health isn't connected. It reads only the step count, never your movements, routes or location. The daily totals are kept with your other health data.",
@@ -5982,8 +5895,7 @@
     },
     "calls": {
       "noChange": "No change",
-      "more": "and {count} more",
-      "ledger": "Call ledger"
+      "more": "and {count} more"
     }
   },
   "addMove": {

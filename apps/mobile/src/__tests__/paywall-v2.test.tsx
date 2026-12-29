@@ -156,7 +156,7 @@ describe('the hero right after onboarding: the user\'s own plan, tagged Yours (K
     mockPreview = { ...PREVIEW, checkInDay: 'THURSDAY' };
     await show();
     expect(screen.getByText(t('subscription.values.call', { day: t('onboarding.schedule.dayName.THURSDAY') }))).toBeOnTheScreen();
-    expect(t('subscription.values.call', { day: 'Thursday' })).toBe('A call every Thursday after your first one, with the reason');
+    expect(t('subscription.values.call', { day: 'Thursday' })).toBe('An update every Thursday after your first one, with the reason');
   });
 
   test('two concrete benefits, in this order: the call every week after the first, then the ledger (ADR-254 #3; ADR-094 Ek 8 #5)', async () => {

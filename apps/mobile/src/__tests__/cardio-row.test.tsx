@@ -212,7 +212,7 @@ describe('where it goes (U1): said as the code does it', () => {
     const line = t('train.cardioGoes');
     expect(line).toMatch(/this week's cardio/i);
     expect(line).toMatch(/food/i);
-    expect(line).toMatch(/call/i);
+    expect(line).toMatch(/weekly update/i); // K1 (K-1591, ADR-286 #1): was /call/i
     expect(line).not.toMatch(/burn|calorie|kcal|budget|earn|extra/i);
   });
 });
