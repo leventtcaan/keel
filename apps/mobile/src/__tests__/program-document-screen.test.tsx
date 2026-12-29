@@ -85,6 +85,7 @@ const mockKv: KeyValue = {
 };
 const mockCache = createTrainingCache(mockKv);
 const mockServices = {
+  keptAnswers: { current: () => null, keep: async () => {}, forget: async () => {} },
   profile: mockProfile,
   signOut: jest.fn(),
   api: mockApi,

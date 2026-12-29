@@ -62,6 +62,7 @@ const mockProfile = { save: jest.fn(async (_profile: unknown) => {}), refresh: j
 const mockSaved = jest.fn(async (_move: unknown) => {});
 // One object, as the real provider gives: a screen that reads on its services' change reads once.
 const mockServices = {
+  keptAnswers: { current: () => null, keep: async () => {}, forget: async () => {} },
   profile: mockProfile,
   signOut: jest.fn(),
   api: mockApi,
