@@ -22,6 +22,7 @@ import type { Figure } from '@/train/demo';
 import { haptics } from '@/train/haptics';
 import { dayName, exerciseName } from '@/train/program';
 import { MovedCard } from '@/train/MovedCard';
+import { NextTimeCard } from '@/train/NextTimeCard';
 import { SessionNote } from '@/train/SessionNote';
 import { setText } from '@/train/session';
 import type { Move } from '@/train/trainData';
@@ -232,8 +233,15 @@ function Facts({ end, day, units }: { end: Ready; day: Schemas['ProgramDay'] | n
       {end.week !== null && end.week.planned > 0 && <Week done={end.week.done} planned={end.week.planned} />}
       {end.protein !== undefined && <Protein eaten={end.protein.eaten} target={end.protein.target} />}
       <MovedCard moves={summary.moves} units={units} known={end.moves} />
+      <NextTimeCard day={day} summary={summary} known={end.moves} setOf={(id, loadKg, reps) => setOf(end.moves, units, id, loadKg, reps)} />
     </View>
   );
+}
+
+/** As every other screen writes a set of the move (a pull-up's added load is "+2.5 kg"); a move not known here, as a plain load. */
+function setOf(known: ReadonlyMap<string, Move>, units: UnitSystem, id: string, loadKg: number, reps: number): string {
+  const move = known.get(id);
+  return move === undefined ? t('workoutEnd.set', { load: formatLoad(loadKg, units), reps }) : setText({ loadKg, reps }, move, units);
 }
 
 /**
@@ -243,11 +251,7 @@ function Facts({ end, day, units }: { end: Ready; day: Schemas['ProgramDay'] | n
  */
 function Mark({ marks, day, units, known }: { marks: Schemas['SetMark'][]; day: Schemas['ProgramDay'] | null; units: UnitSystem; known: ReadonlyMap<string, Move> }) {
   const { color } = useTheme();
-  // As every other screen writes a set of the move (a pull-up's added load is "+2.5 kg"); a move not known here, as a plain load.
-  const set = (id: string, loadKg: number, reps: number) => {
-    const move = known.get(id);
-    return move === undefined ? t('workoutEnd.set', { load: formatLoad(loadKg, units), reps }) : setText({ loadKg, reps }, move, units);
-  };
+  const set = (id: string, loadKg: number, reps: number) => setOf(known, units, id, loadKg, reps);
   const bests = marks.filter((m) => m.kind === 'RECORD');
   if (bests.length > 0) {
     return (
@@ -338,7 +342,7 @@ const styles = StyleSheet.create({
   segments: { flexDirection: 'row', gap: tokens.space.xs },
   segment: { flex: 1, height: tokens.size.track, borderRadius: tokens.radius.track, borderWidth: tokens.border.hairline, overflow: 'hidden' },
   fill: { flex: 1 },
-  number: { fontSize: tokens.type.number, fontWeight: tokens.weight.bold },
+  number: { ...tokens.face.display, fontSize: tokens.type.number },
   heading: { ...tokens.face.display, fontSize: tokens.type.heading },
   text: { fontSize: tokens.type.body },
   bold: { fontWeight: tokens.weight.semibold },

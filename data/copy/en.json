@@ -1541,6 +1541,8 @@
     "join": " · "
   },
   "workoutEnd": {
+    "nextTime": "Next time",
+    "nextLabel": "{move}, next time {set}",
     "saveNote": "Save note",
     "editNote": "Edit note",
     "noteSaved": "Note saved.",

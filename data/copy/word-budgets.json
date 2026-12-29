@@ -1307,6 +1307,8 @@
         "workoutEnd.liftedLb",
         "workoutEnd.weekLabel",
         "workoutEnd.worked",
+        "workoutEnd.nextTime",
+        "workoutEnd.nextLabel",
         "workoutEnd.proteinLabel",
         "workoutEnd.pending",
         "workoutEnd.failed",

@@ -368,6 +368,50 @@ test('what moved: no moves, no card', async () => {
 
 // Evre 7 final pass (#684, 30 Oct walk): Apple Health is a permission ask, and the end of a workout is the achievement, not the
 // place for it. It is asked at the first weigh-in (weigh-in-screen.test.tsx) and lives in Settings; nothing of it is here.
+// K-1590 (ADR-288, the chosen frame): what goes up next time, from the program's own targets; green is only a weight that goes up.
+describe('next time', () => {
+  const planned = (exerciseId: string, nextLoadKg?: number, nextReps?: number) => ({ exerciseId, baseSets: 3, sets: 3, reps: { min: 6, max: 10 }, targetRir: 1, nextLoadKg, nextReps });
+  const done = (exerciseId: string, loadKg: number) => ({ exerciseId, best: { loadKg, reps: 8 }, change: 'SAME' as const });
+  const withDay = (exercises: Schemas['PlannedExercise'][], summary: Partial<Schemas['WorkoutSummary']>) => {
+    mockEnd = { ...READY, program: { ...PROGRAM, days: [{ ...DAY, exercises }] }, summary: { ...SUMMARY, marks: [], ...summary } };
+  };
+
+  test('each move whose next weight is over the one just lifted: its name, a green arrow and the set to come', async () => {
+    withDay([planned('squat', 102.5, 6), planned('bench_press', 80, 9), planned('seated_row')], { moves: [done('squat', 100), done('bench_press', 80), done('seated_row', 55)] });
+    await show();
+    expect(await screen.findByText(t('workoutEnd.nextTime'))).toBeOnTheScreen();
+    expect(screen.getAllByTestId('next-row')).toHaveLength(1);
+    expect(screen.getByLabelText(t('workoutEnd.nextLabel', { move: 'Squat', set: '102.5 kg × 6' }))).toBeOnTheScreen();
+    expect(screen.getByText('102.5 kg × 6')).toHaveStyle({ color: palettes.light.up });
+  });
+
+  test("a move not lifted today is not in it, nor a record whose next set its own card says", async () => {
+    withDay([planned('squat', 102.5, 6), planned('bench_press', 80, 9)], { moves: [done('squat', 100)], marks: [{ exerciseId: 'squat', kind: 'RECORD', loadKg: 100, reps: 8 }] });
+    await show();
+    expect(await screen.findByText(t('workoutEnd.recordNext', { set: '102.5 kg × 6' }))).toBeOnTheScreen();
+    expect(screen.queryByText(t('workoutEnd.nextTime'))).toBeNull();
+  });
+
+  test('nothing goes up, or the program is not read: no card', async () => {
+    withDay([planned('squat', 97.5, 10)], { moves: [done('squat', 100)] });
+    await show();
+    expect(await screen.findByText(t('workoutEnd.title'))).toBeOnTheScreen();
+    expect(screen.queryByText(t('workoutEnd.nextTime'))).toBeNull();
+    mockEnd = { ...READY, program: null, summary: { ...SUMMARY, moves: [done('squat', 100)] } };
+    await screen.unmount();
+    await show();
+    expect(await screen.findByText(t('workoutEnd.title'))).toBeOnTheScreen();
+    expect(screen.queryByText(t('workoutEnd.nextTime'))).toBeNull();
+  });
+});
+
+test('the numbers are condensed, and what went up is green (ADR-288, K-1590)', async () => {
+  mockEnd = { ...READY, summary: { ...SUMMARY, moves: [{ exerciseId: 'squat', best: { loadKg: 100, reps: 8 }, change: 'LOAD', by: 2.5 }] } };
+  await show();
+  expect(await screen.findByText('4,200')).toHaveStyle({ fontFamily: tokens.face.display.fontFamily });
+  expect(screen.getByText(t('workoutEnd.move.loadUp', { amount: '2.5 kg' }))).toHaveStyle({ color: palettes.light.up });
+});
+
 describe('no Apple Health ask at the end of a workout', () => {
   const original = { ...mockServices };
   afterEach(() => {
