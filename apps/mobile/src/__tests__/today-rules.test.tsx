@@ -109,6 +109,7 @@ jest.mock('expo-router', () => ({
   },
 }));
 const mockServices = {
+  legalNotice: { waits: () => false, settle: async () => {}, forget: async () => {} }, // the texts' change (legal-notice.test.tsx)
   api: { GET: mockGET, POST: mockPOST, DELETE: mockDELETE },
   adoptWorkout: (workout: Schemas['Workout']) => mockAdopt(workout),
   syncHealth: jest.fn(async () => 0),

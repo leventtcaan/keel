@@ -157,8 +157,14 @@ async function build(): Promise<PhoneServices> {
   const health = healthKitAccess(); // not available in Expo Go (no native module)
   return {
     ...services,
-    signInWithApple: () =>
-      signInWithApple({ apple: AppleAuthentication, nonce: deviceNonce, api: services.api, session: services.session, claimPhotos: services.claimPhotos }),
+    signInWithApple: async () => {
+      const done = await signInWithApple({ apple: AppleAuthentication, nonce: deviceNonce, api: services.api, session: services.session, claimPhotos: services.claimPhotos });
+      // An account made now was shown the Terms and the Privacy Policy as they are (LegalLine): no change to tell it of (K-1591).
+      if (done.kind === 'signedIn' && done.newAccount) {
+        await services.legalNotice.settle().catch((error: unknown) => reportProblem({ name: error instanceof Error ? error.name : 'Unknown' }));
+      }
+      return done;
+    },
     appleAvailable: () => AppleAuthentication.isAvailableAsync(),
     health,
     syncHealth: async () => {

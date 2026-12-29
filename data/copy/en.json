@@ -41,6 +41,10 @@
     "close": "Close",
     "dismiss": "Dismiss"
   },
+  "legalNotice": {
+    "line": "We updated our Terms and Privacy Policy.",
+    "close": "Dismiss the update to our terms"
+  },
   "signIn": {
     "note": "One tap with your Apple ID. We keep no name and no email.",
     "failed": "Sign-in didn't go through. Try again.",

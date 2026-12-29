@@ -115,6 +115,7 @@ const mockPOST = jest.fn(async (_path: string, _init?: unknown) => {
   return mockPost;
 });
 const mockServices = {
+  legalNotice: { waits: () => false, settle: async () => {}, forget: async () => {} }, // the texts' change (legal-notice.test.tsx)
   api: { GET: mockGET, POST: mockPOST },
   syncHealth: mockSyncHealth,
   queue: { drain: mockDrain },
