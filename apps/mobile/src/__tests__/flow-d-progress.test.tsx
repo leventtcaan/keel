@@ -1,21 +1,20 @@
 /**
- * Flow test D, the Progress leg (prototip/akis-testi.md: "Progress, pick a lift"; K-979). Walked through the real screens with a
- * small stack for the navigator: pick the second lift (its set shows), open a past call that was not applied from Calls (the real
- * call screen, read only: no button to change it), and come back to Progress, which still shows the lift picked.
+ * Flow test D, the Progress leg (prototip/akis-testi.md: "Progress, pick a lift"; K-979, K-1589). Walked through the real screens with a
+ * small stack for the navigator: a lift's own page and back, then a past update that was not used (the real weekly update, read only: no
+ * button to change it) and back to Progress as it was.
  */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useEffect, useState } from 'react';
 
-// K1 (K-1589): was the tab; these parts left it and are drawn from here until K-1591. The tab's own tests: progress-tab.test.tsx.
-import ProgressScreen from './support/OlderProgress';
-import CallScreen from '@/app/call';
+import ProgressScreen from '@/app/(tabs)/progress';
+import StrengthScreen from '@/app/strength';
+import WeeklyUpdateScreen from '@/app/weekly-update';
 import { t } from '@/copy';
 import { ThemeProvider } from '@/theme/theme';
 
-import { answerSheet } from './support/systemChoices';
 import { budget, consistency, decision, decisionPage, lift, liftWeeks, muscle, program, summary, training, trendPoints, weeks } from './support/progressFixtures';
 
-type Route = { pathname: string; params?: { id?: string; from?: string } };
+type Route = { pathname: string; params?: { id?: string; exercise?: string } };
 let mockStack: Route[] = [{ pathname: '/progress' }];
 let mockRedraw: () => void = () => {};
 const go = (to: string | Route) => {
@@ -39,7 +38,6 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockStack[mockStack.length - 1].params ?? {},
   useRouter: () => ({ push: (to: string | Route) => go(to) }),
 }));
-jest.mock('@/components/MuscleMap', () => ({ MuscleMap: () => null }));
 
 const DECLINED = decision('c1', '2026-10-05', { application: { state: 'DECLINED' }, declinable: false });
 const answers: Record<string, unknown> = {
@@ -64,13 +62,11 @@ const mockServices = {
   },
   training: { read: async () => ({ program: { state: 'none' }, exercises: { state: 'ready', value: [] }, kept: false }), own: async () => [] },
   syncHealth: async () => ({ weighIns: 0, stepsToday: null }),
-  bodyFigure: async () => 'male',
   // What waits on the phone is sent before the read (K-1051); nothing waits here.
   queue: { drain: async () => {} },
   photos: { checks: async () => [], forget: async () => {} },
   reminders: { current: () => mockRemindersOff, subscribe: () => () => {}, keepPhotoLast: async () => {} }, // the photo gap (ADR-220)
-  // The projection is off (its default, ADR-050): the call screen asks nothing of it.
-  projectionSwitch: { on: () => false },
+  paidAccess: async () => 'locked' as const,
   report: jest.fn(),
 };
 jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices, useUnits: () => 'METRIC' }));
@@ -83,7 +79,7 @@ beforeAll(() => {
 });
 afterAll(() => jest.useRealTimers());
 
-// Progress stays mounted under the call, as a tab does under a pushed screen.
+// Progress stays mounted under the other, as a tab does under a pushed screen.
 function Stack() {
   const [, redraw] = useState(0);
   useEffect(() => {
@@ -93,12 +89,13 @@ function Stack() {
   return (
     <>
       <ProgressScreen />
-      {top.pathname === '/call' ? <CallScreen /> : null}
+      {top.pathname === '/strength' ? <StrengthScreen /> : null}
+      {top.pathname === '/weekly-update' ? <WeeklyUpdateScreen /> : null}
     </>
   );
 }
 
-test('pick a lift, open a call that was not applied (read only), come back to Progress (D)', async () => {
+test('a lift and back, then an update that was not used (read only) and back to Progress (D)', async () => {
   mockStack = [{ pathname: '/progress' }];
   await render(
     <ThemeProvider scheme="light">
@@ -106,23 +103,23 @@ test('pick a lift, open a call that was not applied (read only), come back to Pr
     </ThemeProvider>,
   );
   await act(async () => {});
+  const back = () => act(async () => jest.requireMock('expo-router').router.back());
 
-  // The lift is picked from the system's list its name opens (ADR-094 Ek 3 #4).
-  const sheet = answerSheet(t('exercises.bench_press.name'));
-  await fireEvent.press(screen.getByTestId('strength-pick'));
-  sheet.mockRestore();
+  await act(async () => fireEvent.press(screen.getByTestId('lift-row-bench_press')));
+  expect(mockStack[mockStack.length - 1]).toEqual({ pathname: '/strength', params: { exercise: 'bench_press' } });
   expect(screen.getByTestId('strength-best')).toHaveTextContent('60 kg × 10');
+  await back();
+  expect(screen.queryByTestId('strength-best')).toBeNull();
 
-  await act(async () => fireEvent.press(screen.getByTestId('call-c1')));
-  expect(mockStack[mockStack.length - 1]).toEqual({ pathname: '/call', params: { id: 'c1', from: 'progress' } });
-  expect(screen.getByText(t('callScreen.notApplied'))).toBeOnTheScreen();
-  expect(screen.queryByRole('button', { name: t('callScreen.use') })).toBeNull();
-  expect(screen.queryByRole('button', { name: t('callScreen.keep') })).toBeNull();
+  await act(async () => fireEvent.press(screen.getByTestId('update-row-c1')));
+  expect(mockStack[mockStack.length - 1]).toEqual({ pathname: '/weekly-update', params: { id: 'c1' } });
+  expect(screen.getByTestId('update-block')).toBeOnTheScreen();
+  for (const name of ['weeklyUpdate.use', 'weeklyUpdate.keep', 'weeklyUpdate.done']) expect(screen.queryByRole('button', { name: t(name) })).toBeNull();
 
   // The way back is the system header's (none drawn in the screen); the stack pops as the header's button would.
   expect(screen.queryByRole('button', { name: /^(‹ )?(Back|Progress)$/ })).toBeNull();
-  await act(async () => jest.requireMock('expo-router').router.back());
+  await back();
   expect(mockStack).toEqual([{ pathname: '/progress' }]);
-  expect(screen.queryByText(t('callScreen.notApplied'))).toBeNull();
-  expect(screen.getByTestId('strength-best')).toHaveTextContent('60 kg × 10');
+  expect(screen.queryByTestId('update-block')).toBeNull();
+  expect(screen.getByTestId('lift-row-bench_press')).toBeOnTheScreen();
 });

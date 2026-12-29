@@ -421,8 +421,6 @@
   "thisWeek": {
     "targets": {"label": "Targets", "kcal": "{kcal} kcal", "protein": "{protein} g", "steps": "{steps} steps", "join": " · ", "edit": "Edit", "editLabel": "Edit your daily targets"},
     "settings": "Settings",
-    "onTrack": "{onTrack}/{counted} weeks on track",
-    "onTrackOne": "{onTrack}/{counted} week on track",
     "countedByWeek": "Counted by week",
     "day": {
       "title": "{weekday} \u00b7 {session}",
@@ -6225,47 +6223,20 @@
     },
     "failed": "Some of this didn't load.",
     "retry": "Try again",
-    "hero": {
-      "firstWorkout": "First workout in. Your baseline is set.",
-      "early": "Your numbers build week by week."
-    },
-    "result": {
-      "stronger": "Stronger on {stronger} of {tracked} lifts.",
-      "strongerOne": "Stronger on your lift.",
-      "down": "-{amount} since {since}.",
-      "up": "+{amount} since {since}.",
-      "steady": "Weight steady."
-    },
     "targets": {
       "hint": {
         "health": "Opens Apple Health",
         "connect": "Opens Settings to connect Apple Health"
       }
     },
-    "muscles": {
-      "title": "This week's muscles",
-      "planned": "planned",
-      "thisWeek": "this week",
-      "legendPlanned": "Planned",
-      "legendDone": "Done",
-      "barLabel": "{muscle}, {done} of {target} sets",
-      "pickedSets": "{done}/{target} sets"
-    },
     "strength": {
       "title": "Strength",
-      "baseline": "your baseline",
-      "bestSet": "best set",
-      "next": "Next time every set has a target to beat.",
       "locked": "After your first workout",
       "set": "{load} × {reps}",
-      "rowLabel": "{move}, {load} for {reps} reps",
-      "rowLabelBodyweight": "{move}, bodyweight for {reps} reps",
       "started": "Started at {set}",
       "legendHeld": "Ring: the load was held",
       "spoken": "{move}, best set by week: {first} in the week of {firstDate}, {last} in the week of {lastDate}. Lowest {low}, highest {high}.",
       "spokenHeld": "The load was held in the weeks of {weeks}.",
-      "pickLabel": "{move}, choose another lift",
-      "count": "{count} lifts",
       "pickCancel": "Cancel",
       "best": "Best set",
       "all": "See all exercises",
@@ -6293,37 +6264,6 @@
       "up": "+{delta} since {date}",
       "steady": "Steady since {date}",
       "chartSpoken": "Weight, 7-day average: {first} on {firstDate}, {last} on {lastDate}. Lowest {low}, highest {high}."
-    },
-    "signals": {
-      "title": "{onTrack} of {counted} signals on track",
-      "titleOf": "{onTrack} of {counted} signals on track ({all} watched)",
-      "none": "Signals start once there is data to read",
-      "details": "Strength and muscles",
-      "hide": "Hide strength and muscles",
-      "weight": {
-        "name": "Weight",
-        "ON_TRACK": "Moving the way your goal asks",
-        "NOT_YET": "Not moving that way yet",
-        "UNKNOWN": "Not enough weigh-ins to tell"
-      },
-      "strength": {
-        "name": "Strength",
-        "ON_TRACK": "Lifts going up or holding",
-        "NOT_YET": "Lifts slipping",
-        "UNKNOWN": "Log lifts with reps in reserve to read it"
-      },
-      "training": {
-        "name": "Training",
-        "ON_TRACK": "Last week's sessions on plan",
-        "NOT_YET": "Last week's sessions short of the plan",
-        "UNKNOWN": "Last week not read"
-      },
-      "nutrition": {
-        "name": "Protein and steps",
-        "ON_TRACK": "Last week's days on track",
-        "NOT_YET": "Short of target on too many days last week",
-        "UNKNOWN": "Last week not read"
-      }
     },
     "calls": {
       "title": "Calls",
@@ -6380,24 +6320,6 @@
         }
       }
     }
-  },
-  "strength": {
-    "title": "Strength",
-    "subtitle": "Estimated 1RM, week by week",
-    "since": "{load} in the week of {date}",
-    "empty": "Log a compound lift with its reps in reserve, and its estimated 1RM shows here week by week.",
-    "legendLine": "Best estimated 1RM of the week",
-    "legendEasier": "Same weight and reps, more reps in reserve",
-    "band": "Call",
-    "spokenEasier": "Same weight and reps with more reps in reserve in the week of {weeks}.",
-    "loadFailed": "Strength couldn't load. Try again when you're online.",
-    "spoken": "{move}, estimated 1RM by week: {first} in the week of {firstDate}, {last} in the week of {lastDate}. Lowest {low}, highest {high}.",
-    "callEyebrow": "Decisions",
-    "callTitle": "The last {weeks} weeks",
-    "callNote": "The shaded band. Weekly calls read short windows like this one.",
-    "judgeEyebrow": "Progress",
-    "judgeTitle": "Judged over {days} days",
-    "judgeNote": "The whole line. Flat weeks inside it are normal."
   },
   "addMove": {
     "why": {

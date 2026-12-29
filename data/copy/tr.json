@@ -517,8 +517,6 @@
   "thisWeek": {
     "targets": {"label": "Hedefler", "kcal": "{kcal} kcal", "protein": "{protein} g", "steps": "{steps} adım", "join": " · ", "edit": "Düzenle", "editLabel": "Günlük hedeflerini düzenle"},
     "settings": "Ayarlar",
-    "onTrack": "{onTrack}/{counted} hafta hedefte",
-    "onTrackOne": "{onTrack}/{counted} hafta hedefte",
     "countedByWeek": "Hafta hafta sayılır",
     "day": {
       "title": "{weekday} · {session}",
@@ -6480,41 +6478,16 @@
     },
     "failed": "Bir kısmı yüklenmedi.",
     "retry": "Tekrar dene",
-    "hero": {
-      "firstWorkout": "İlk antrenman tamam. Başlangıç noktan belli.",
-      "early": "Sayıların hafta hafta birikir."
-    },
-    "result": {
-      "stronger": "{tracked} hareketin {stronger} tanesinde daha güçlüsün.",
-      "strongerOne": "Hareketinde daha güçlüsün.",
-      "down": "-{amount}, {since} tarihinden beri.",
-      "up": "+{amount}, {since} tarihinden beri.",
-      "steady": "Kilo sabit."
-    },
     "targets": {
       "hint": {
         "health": "Apple Health'i açar",
         "connect": "Apple Health'i bağlamak için Ayarlar'ı açar"
       }
     },
-    "muscles": {
-      "title": "Bu haftanın kasları",
-      "planned": "planlanan",
-      "thisWeek": "bu hafta",
-      "legendPlanned": "Planlanan",
-      "legendDone": "Yapılan",
-      "barLabel": "{muscle}, {done} / {target} set",
-      "pickedSets": "{done}/{target} set"
-    },
     "strength": {
       "title": "Güç",
-      "baseline": "başlangıcın",
-      "bestSet": "en iyi set",
-      "next": "Bir dahaki sefere her setin aşılacak bir hedefi olur.",
       "locked": "İlk antrenmanından sonra",
       "set": "{load} × {reps}",
-      "rowLabel": "{move}, {load} ile {reps} tekrar",
-      "rowLabelBodyweight": "{move}, vücut ağırlığıyla {reps} tekrar",
       "started": "Başlangıç: {set}",
       "legendHeld": "Halka: yük korundu",
       "spoken": "{move}, haftalara göre en iyi set: {firstDate} haftasında {first}, {lastDate} haftasında {last}. En düşük {low}, en yüksek {high}.",
@@ -6528,8 +6501,6 @@
         "repOne": "1 tekrar",
         "repMany": "{count} tekrar"
       },
-      "pickLabel": "{move}, başka bir hareket seç",
-      "count": "{count} hareket",
       "pickCancel": "Vazgeç",
       "best": "En iyi set",
       "all": "Tüm hareketler",
@@ -6548,37 +6519,6 @@
       "up": "+{delta}, {date} tarihinden beri",
       "steady": "{date} tarihinden beri sabit",
       "chartSpoken": "Kilo, 7 günlük ortalama: {firstDate} tarihinde {first}, {lastDate} tarihinde {last}. En düşük {low}, en yüksek {high}."
-    },
-    "signals": {
-      "title": "{counted} sinyalden {onTrack} tanesi yolunda",
-      "titleOf": "{counted} sinyalden {onTrack} tanesi yolunda ({all} izleniyor)",
-      "none": "Okunacak veri gelince sinyaller başlar",
-      "details": "Güç ve kaslar",
-      "hide": "Güç ve kasları gizle",
-      "weight": {
-        "name": "Kilo",
-        "ON_TRACK": "Hedefinin istediği yönde",
-        "NOT_YET": "Henüz o yönde değil",
-        "UNKNOWN": "Söylemek için tartı yetmiyor"
-      },
-      "strength": {
-        "name": "Güç",
-        "ON_TRACK": "Kaldırışlar artıyor ya da yerinde",
-        "NOT_YET": "Kaldırışlar düşüyor",
-        "UNKNOWN": "Okumak için yedek tekrarla set kaydet"
-      },
-      "training": {
-        "name": "Antrenman",
-        "ON_TRACK": "Geçen haftanın seansları plana uygun",
-        "NOT_YET": "Geçen haftanın seansları planın gerisinde",
-        "UNKNOWN": "Geçen hafta okunmadı"
-      },
-      "nutrition": {
-        "name": "Protein ve adım",
-        "ON_TRACK": "Geçen haftanın günleri yolunda",
-        "NOT_YET": "Geçen hafta hedefin gerisinde kalan gün çok",
-        "UNKNOWN": "Geçen hafta okunmadı"
-      }
     },
     "calls": {
       "title": "Kararlar",
@@ -6635,24 +6575,6 @@
         }
       }
     }
-  },
-  "strength": {
-    "title": "Güç",
-    "subtitle": "Tahmini 1RM, hafta hafta",
-    "since": "{date} haftasında {load}",
-    "empty": "Bir bileşik hareketi yedek tekrar (RIR) bilgisiyle kaydet, tahmini 1RM değeri burada hafta hafta görünür.",
-    "legendLine": "Haftanın en iyi tahmini 1RM değeri",
-    "legendEasier": "Aynı ağırlık ve tekrar, daha çok yedek tekrar",
-    "band": "Karar",
-    "spokenEasier": "{weeks} haftasında aynı ağırlık ve tekrar, daha çok yedek tekrarla.",
-    "loadFailed": "Güç yüklenemedi. Çevrimiçi olunca tekrar dene.",
-    "spoken": "{move}, haftalara göre tahmini 1RM: {firstDate} haftasında {first}, {lastDate} haftasında {last}. En düşük {low}, en yüksek {high}.",
-    "callEyebrow": "Kararlar",
-    "callTitle": "Son {weeks} hafta",
-    "callNote": "Gölgeli bant. Haftalık kararlar böyle kısa pencerelere bakar.",
-    "judgeEyebrow": "Gelişim",
-    "judgeTitle": "{days} gün üzerinden değerlendirilir",
-    "judgeNote": "Çizginin tamamı. İçindeki düz haftalar normaldir."
   },
   "addMove": {
     "why": {

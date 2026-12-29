@@ -62,7 +62,7 @@ export default function StrengthScreen() {
       title = exerciseName(one.exerciseId, data.moves);
       body = (
         <>
-          <LiftsCard lifts={lifts} moves={data.moves} units={units} only={one.exerciseId} />
+          <LiftsCard lifts={lifts} moves={data.moves} units={units} only={one} />
           <Button label={t('progress.strength.history')} variant="secondary" onPress={() => router.push({ pathname: '/exercise-history', params: { exercise: one.exerciseId } })} />
         </>
       );
