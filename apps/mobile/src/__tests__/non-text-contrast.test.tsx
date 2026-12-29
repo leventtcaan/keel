@@ -31,11 +31,11 @@ describe.each(schemes)('%s theme', (scheme) => {
       </ThemeProvider>,
     );
     const dot = (name: string) => screen.getByRole('button', { name: new RegExp(name) }).children[0];
-    // K1 (K-1238, ADR-094 Ek 2): the strip's move under way is coral, "you are here" (never petrol, the thing to do), a move done ink,
-    // one to come the control edge.
+    // K1 (K-1238, ADR-094 Ek 2): the strip's move under way is coral, "you are here" (never petrol, the thing to do),
+    // one to come the control edge. K1 (ADR-288): a move done is the done green, as a set's tick and the finish are; it was ink.
     expect(dot('Bench')).toHaveStyle({ backgroundColor: p.progress });
     expect(dot('Row')).toHaveStyle({ backgroundColor: p.edge });
-    expect(dot('Squat')).toHaveStyle({ backgroundColor: p.text });
+    expect(dot('Squat')).toHaveStyle({ backgroundColor: p.doneMark });
   });
 
   test('a weigh-in not yet made is an outlined dot in the control edge', async () => {
