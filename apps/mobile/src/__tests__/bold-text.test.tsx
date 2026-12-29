@@ -15,7 +15,7 @@ import { act, render, renderHook, screen } from '@testing-library/react-native';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { ReactElement } from 'react';
-import { AccessibilityInfo, Text } from 'react-native';
+import { AccessibilityInfo, Dimensions, Text } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
@@ -181,7 +181,10 @@ describe('texts in a row take the room the row has', () => {
   });
 
   test('a Settings row (a list row, K-1043): the label takes the room, the value shrinks and wraps before it', async () => {
+    // At an ordinary text size; at a large one the value goes under the label (large-text-rows.test.tsx).
+    const size = jest.spyOn(Dimensions, 'get').mockReturnValue({ width: 375, height: 667, scale: 2, fontScale: 1 });
     await renderIt(<ListRow label="Training days" value="Mon, Wed, Fri" onPress={() => {}} />);
+    size.mockRestore();
     expect(screen.getByText('Training days')).toHaveStyle({ flex: 1, minWidth: 0 });
     expect(screen.getByText('Mon, Wed, Fri')).toHaveStyle({ flexShrink: 1 });
   });

@@ -4,6 +4,7 @@ import type { SFSymbol } from 'expo-symbols';
 
 import { Text } from '@/components/Text';
 import { Icon } from '@/components/Icon';
+import { useStacked } from '@/food/useStacked';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
@@ -97,6 +98,7 @@ export function ListRow({ label, icon: givenIcon, value: given, detail, trailing
   const { color } = useTheme();
   const first = useContext(FirstRow);
   const paper = useContext(OnPaper);
+  const stacked = useStacked();
   // On the paper a row has no icon: the label says it (ADR-094 Ek 9).
   const icon = paper ? undefined : givenIcon;
   // A value still being read is no value: the row is named by its label alone.
@@ -115,13 +117,17 @@ export function ListRow({ label, icon: givenIcon, value: given, detail, trailing
   const end = trailing === undefined || chevron !== null ? null : <Icon name={trailing} tone="accent" testID={testID === undefined ? undefined : `${testID}-trailing`} />;
   // The row read as one: "Label, value" or "Label, detail" (a row has either on its second part, rarely both).
   const spokenSecond = value ?? detail;
+  // Large text leaves the label no room beside a value ("Your pro/gra/m"): the value goes under it.
+  const under = stacked && toggle === undefined ? value : undefined;
+  const valueUnder = under === undefined ? null : <Text style={[styles.under, { color: color.muted }]}>{under}</Text>;
   const text =
-    detail === undefined ? (
+    detail === undefined && under === undefined ? (
       <Text style={[styles.label, { color: ink }]}>{label}</Text>
     ) : (
       <View style={styles.texts}>
         <Text style={{ fontSize: tokens.type.body, color: ink }}>{label}</Text>
-        <Text style={[styles.detail, { color: color.muted }]}>{detail}</Text>
+        {valueUnder}
+        {detail === undefined ? null : <Text style={[styles.detail, { color: color.muted }]}>{detail}</Text>}
       </View>
     );
   const body = (
@@ -129,7 +135,7 @@ export function ListRow({ label, icon: givenIcon, value: given, detail, trailing
       {separator}
       {icon !== undefined && <Icon name={icon} tone={tone} />}
       {text}
-      {value !== undefined && (
+      {value !== undefined && under === undefined && (
         <Text style={[styles.value, { color: color.muted }]}>{value}</Text>
       )}
       {toggle !== undefined && (
@@ -194,6 +200,7 @@ const styles = StyleSheet.create({
   // Label over detail in the room the label alone would take.
   texts: { flex: 1, minWidth: 0, gap: tokens.space.xs },
   detail: { fontSize: tokens.type.bodySmall, fontVariant: ['tabular-nums'] },
+  under: { fontSize: tokens.type.bodySmall },
   // A long value (a list of foods, the user's own sentence) wraps in its share of the row, never cut (Larger Text) and never taking the label's room.
   value: { flexShrink: 1, maxWidth: '60%', textAlign: 'right', fontSize: tokens.type.bodySmall },
   dim: { opacity: tokens.opacity.dim },
