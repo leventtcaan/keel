@@ -6704,9 +6704,9 @@
       "rowLabel": "{move}, {load} ile {reps} tekrar",
       "rowLabelBodyweight": "{move}, vücut ağırlığıyla {reps} tekrar",
       "started": "Başlangıç: {set}",
-      "legendHeld": "Halka: karar yükü korudu",
+      "legendHeld": "Halka: yük korundu",
       "spoken": "{move}, haftalara göre en iyi set: {firstDate} haftasında {first}, {lastDate} haftasında {last}. En düşük {low}, en yüksek {high}.",
-      "spokenHeld": "Karar yükü şu haftalarda korudu: {weeks}.",
+      "spokenHeld": "Yük şu haftalarda korundu: {weeks}.",
       "effort": {
         "stuck": "{load} ile {sessions} antrenmandır aynı yerdesin.",
         "stuckHeld": "{load} ile {sessions} antrenmandır aynı yerdesin. Bu hafta korundu.",
