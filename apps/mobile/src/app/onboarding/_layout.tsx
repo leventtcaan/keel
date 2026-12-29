@@ -45,6 +45,7 @@ export default function OnboardingLayout() {
           <Stack.Screen name="review" />
           <Stack.Screen name="weights" />
           <Stack.Screen name="saving" />
+          <Stack.Screen name="offer" />
         </Stack.Protected>
       </Stack>
     </OnboardingProvider>

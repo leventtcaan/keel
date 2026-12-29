@@ -5206,6 +5206,22 @@
         "change": "Change my answers"
       },
       "saving": { "title": "Saving your plan…", "stuck": "Your plan isn't saved yet" },
+      "offer": {
+        "freeTitle": "Free",
+        "free": {
+          "log": "Every set, and any program you like",
+          "weights": "Your next weight for each exercise",
+          "food": "Food log with a barcode scanner"
+        },
+        "proTitle": "With a subscription",
+        "pro": {
+          "weekly": "A weekly update after your first one, with the reason",
+          "charts": "Longer strength charts and your whole weight history"
+        },
+        "ends": "Start today and the trial is free until {date}.",
+        "later": "Continue free",
+        "active": "Your weekly updates, longer strength charts and whole weight history are on."
+      },
       "ownLater": "Add it later"
     },
     "progress": "Step {step} of {total}",
