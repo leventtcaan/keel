@@ -1,13 +1,15 @@
 /**
- * A meal the coach drafted (ADR-277 #3, #8; K-1480): the server's draft of the database's foods, their energy and protein the
- * database's ranges. Save logs it the way the meal form does (the offline queue, POST /v1/meals, a clientId and the time made then);
- * Edit hands it to the meal screen. Nothing is written before Save, and nothing of it is kept on the phone.
+ * A meal read from words (ADR-277 #3, #8; K-1480): the server's draft of the database's foods, their energy and protein the database's
+ * ranges. Saving logs it the way the meal form does (the offline queue, POST /v1/meals, a clientId and the time made then); it can be
+ * handed to the meal screen to change. Nothing is written before the person saves, and nothing of it is kept on the phone.
+ * No screen draws it since the coach is gone (K-1591); a meal from words or a photo (K-1592) does.
  */
 import type { components } from '@/api/schema';
-import { eatenAtFor } from '@/food/dayLabel';
-import type { HandedMeal } from '@/food/handoff';
 import { newClientId } from '@/sync/send';
 import { localDay } from '@/today/today';
+
+import { eatenAtFor } from './dayLabel';
+import type { HandedMeal } from './handoff';
 
 type Schemas = components['schemas'];
 

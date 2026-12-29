@@ -66,9 +66,6 @@ test('both say the provider does not train on it and keeps it 30 days at most, t
   expect(turkish()).toMatch(/anlatır, karar vermez/);
   expect(english()).toMatch(/never saves anything itself: an entry is saved only when you tap Save/);
   expect(turkish()).toMatch(/kendisi hiçbir şeyi kaydetmez: bir giriş yalnız sen Kaydet'e dokununca kaydedilir/);
-  // The button the text names is the card's own (coach.draft.save).
-  expect(t('coach.draft.save')).toBe('Save');
-  expect(tr.coach.draft.save).toBe('Kaydet');
   expect(english()).toMatch(/30 days at most[^.]*until you delete it\. You can withdraw this in Settings at any time; withdrawing deletes both\./);
   expect(turkish()).toMatch(/en fazla 30 gün kalır[^.]*sen silene kadar\. Bunu Ayarlar'dan istediğin zaman geri çekebilirsin; geri çekmek ikisini de siler\./);
 });

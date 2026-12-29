@@ -14,7 +14,6 @@ export const SHEETS: ReadonlySet<string> = new Set([
   'meal',
   'photo-capture',
   'paywall',
-  'coach',
 ]);
 
 /** Whether the screen `key` was opened over a sheet: a sheet is anywhere under it in the stack. */
@@ -24,7 +23,7 @@ export function isOverSheet(state: { routes: { key: string; name: string }[] }, 
 }
 
 /**
- * The way out of a pushed screen opened over a sheet (K-1557: the call and the ledger from the coach). iOS draws such a screen as a
+ * The way out of a pushed screen opened over a sheet (K-1557). iOS draws such a screen as a
  * sheet of its own, whose header has no system back button, so it has the sheets' "Close" at its top right (ModalClose's word and
  * place); it closes that one screen, back to the one under it. Elsewhere nothing is added: the system back button is there.
  */

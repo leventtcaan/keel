@@ -10,11 +10,9 @@ export const clientFeatures = {
   lockedCalls: subscriptionParams.lockedCallsToken,
   /** The 1.0.2 catalog additions' names are in this build (K-1447, ADR-180 Ek 1): they may be offered as swaps. */
   moves102: subscriptionParams.moves102Token,
-  /** The rule-based coach's answer (CoachAnswer.free) is shown by this build (ADR-279 #7): without a subscription the coach answers from it. */
-  freeCoach: subscriptionParams.freeCoachToken,
   /** The names of the moves done with nothing but the body (K-1593), which a bodyweight program has. */
   movesBodyweight: subscriptionParams.movesBodyweightToken,
 };
 
 /** The header's value: every feature this phone shows, comma separated. */
-export const clientFeaturesValue = [clientFeatures.lockedCalls, clientFeatures.moves102, clientFeatures.freeCoach, clientFeatures.movesBodyweight].join(',');
+export const clientFeaturesValue = [clientFeatures.lockedCalls, clientFeatures.moves102, clientFeatures.movesBodyweight].join(',');

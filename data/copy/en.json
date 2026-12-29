@@ -143,9 +143,6 @@
     },
     "progress": {
       "title": "Progress"
-    },
-    "coach": {
-      "title": "Coach"
     }
   },
   "state": {
@@ -578,7 +575,6 @@
     },
     "call": {
       "nextCall": "Next call {date}",
-    "data": "See the data behind it",
     "undone": "Undone: your plan is back as it was.",
     "appliedLead": "Call applied",
     "appliedJoin": " \u00b7 ",
@@ -587,12 +583,6 @@
     "applyFailed": "Not applied: no connection. Try again in a moment.",
     "applyRefused": "This call can't be applied any more. Your next check-in makes a new one.",
     "applyError": "Not applied: something went wrong on our side. Try again in a moment."
-    },
-    "chips": {
-      "why": "Why this call?",
-      "swap": "Swap an exercise",
-      "weighIn": "Why weigh in every morning?",
-      "start": "How does this work?"
     },
     "consent": {
       "body": "Your number and this week's call need the health data consent.",
@@ -4654,67 +4644,6 @@
     "rangeSpoken": "between {low} and {high}"
   },
   "coach": {
-    "draft": {
-      "pick": {
-        "title": "{slot}: choose the amount",
-        "open": "Choose the amount"
-      },
-      "meal": {
-        "title": "{slot}, ready to save",
-        "numbers": "{kcal} kcal · {protein} g protein",
-        "saved": "Saved to {slot}."
-      },
-      "weighIn": {
-        "title": "Weigh-in, ready to save",
-        "saved": "Weigh-in saved.",
-        "invalid": "That weight can't be saved here. Edit it on the weigh-in screen."
-      },
-      "cardio": {
-        "title": "Cardio, ready to save",
-        "minutes": "{minutes} min",
-        "kindMinutes": "{kind} · {minutes} min",
-        "saved": "Cardio saved."
-      },
-      "sets": {
-        "title": "{move}, ready to save",
-        "line": "{count} × {reps} at {load}",
-        "lineBody": "{count} × {reps}",
-        "saved": "Saved to today's workout.",
-        "open": "Open today's workout",
-        "start": "No workout is open yet. Open today's: these sets are filled in there.",
-        "pick": "Which move was it?"
-      },
-      "swap": {
-        "title": "A swap for today",
-        "line": "{to} in place of {from}",
-        "saved": "Swapped for today. Your program stays as it is."
-      },
-      "memory": {
-        "title": "Keep this in mind?",
-        "field": "Words to keep in mind"
-      },
-      "failed": "That didn't save. Try again.",
-      "save": "Save",
-      "edit": "Edit"
-    },
-    "action": {
-      "walk": {
-        "title": "Evening walk",
-        "add": "Add to plan",
-        "set": "Reminder set for {time} today.",
-        "off": "Reminders are off. Turn them on in Settings.",
-        "settings": "Open Settings",
-        "late": "It's past {time}, so no reminder today.",
-        "failed": "Couldn't set the reminder. Try again.",
-        "quiet": "Reminders are paused today."
-      },
-      "meal": {
-        "title": "Fits what's left today",
-        "log": "Log"
-      }
-    },
-    "subscription": "The AI coach comes with a subscription. Your log, your first full call and the coach's ready answers work without one.",
-    "mealSubscription": "Reading a meal from your words comes with a subscription. You can still log it by name.",
     "answer": {
       "call": "This week's call stands as it is. What changes it is new data, not a different answer.",
       "no_call": "There's no call yet. The first one comes with your first weekly check-in.",
@@ -4738,73 +4667,14 @@
       "remember": "Save it below and the coach keeps it in mind when it answers you.",
       "off_topic": "I can only talk about your call and your plan."
     },
-    "call": {
-      "nextReview": "Looked at again on {date}, with the week's weigh-ins and logs."
-    },
-    "input": "Message the coach",
-    "send": "Send",
-    "starter": {
-      "why": "Explain this call",
-      "week": "What should I do this week?",
-      "whatif": "What if…",
-      "whatifStart": "What if "
-    },
-    "remember": "Remember this",
-    "remembered": "Remembered. You can see and delete it in Settings.",
-    "rememberFull": "The coach's memory is full. Delete one in Settings first.",
-    "rememberRefused": "That can't be kept as it is. Say it as a short, plain preference.",
-    "rememberFailed": "That didn't save. Try again.",
-    "dictate": "To dictate, tap the microphone on your keyboard.",
-    "thinking": "Reading your message…",
-    "standard": "In the plan's own words",
-    "consent": "The coach reads your messages only with the AI consent. You can give it in Settings.",
-    "failed": "Your message didn't go through.",
-    "retry": "Try again",
     "chip": {
-      "weighIn": "One morning on the scale is mostly water and salt. Weighing in every morning shows the trend underneath, and the trend is what the weekly call reads.",
-      "start": "Each week the plan reads your weigh-ins, food and training, and makes one call: keep going, or change one thing. Ask about the call any time; new data is what changes it.",
-      "swap": "A different move today is done in the session: open it and add the move you'd rather do.",
-      "openWorkout": "Open today's session",
-      "unread": "This week's call couldn't be read just now. Try again in a moment."
-    },
-    "note": {
-      "title": "This week's note",
-      "focus": {
-        "no_decision_yet": "This week's one focus: keep logging as you are. The call comes when the data is enough.",
-        "continue": "This week's one focus: the same plan, done the same way.",
-        "adjust_calories": {
-          "less": "This week's one focus: your daily target goes down by {kcal} kcal.",
-          "more": "This week's one focus: your daily target goes up by {kcal} kcal."
-        },
-        "increase_calories": "This week's one focus: your daily target goes up by {kcal} kcal.",
-        "undone": "This week's change was taken back: the plan stays as it was until the next check-in.",
-        "change_movement": "This week's one focus: your new daily step goal.",
-        "fix_training": "This week's one focus: your sessions, as planned.",
-        "fix_recovery": "This week's one focus: sleep and recovery.",
-        "fix_adherence": "This week's one focus: the plan as it is, one day at a time.",
-        "hard_stop": "This week's one focus: eating to your needs.",
-        "stop_load_increase": "This week's one focus: the same weights on the lifts that stalled.",
-        "deload": "This week's one focus: {percent}% of your usual sets.",
-        "full_rest_week": "This week's one focus: rest. No gym this week.",
-        "mini_cut": "This week's one focus: the short cut, {min} to {max} weeks.",
-        "change_phase": {
-          "cut": "This week's one focus: the switch to a cut.",
-          "bulk": "This week's one focus: the switch to building."
-        },
-        "add_training_day": "This week's one focus: one more training day.",
-        "move_missed_sessions": "This week's one focus: your sessions, on days that fit."
-      }
+      "weighIn": "One morning on the scale is mostly water and salt. Weighing in every morning shows the trend underneath, and the trend is what the weekly call reads."
     },
     "meal": {
-      "chip": "Log a meal in words",
-      "prompt": "Tell me what you ate, in your own words. I'll match it to the food database.",
-      "input": "What did you eat?",
       "item": "{food} · {quantity} {unit}",
       "pick": "Which one is it?",
       "noMatch": "Nothing in the food database matches “{food}”. Add it by name on the meal screen.",
-      "log": "Log these",
-      "unread": "I couldn't read that as a meal. You can log it by name instead.",
-      "byName": "Log by name"
+      "log": "Log these"
     },
     "free": {
       "limit": "That's today's answers from the coach. They're back tomorrow; your log and this week's call work as always.",

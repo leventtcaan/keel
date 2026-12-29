@@ -16,7 +16,6 @@ jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => ({ planP
 beforeEach(() => mockTrack.mockClear());
 
 test.each([
-  [{ from: 'coach' }, 'COACH'],
   [{ from: 'settings' }, 'SETTINGS'],
   [{ week: '2026-12-07' }, 'LOCKED_CALL'],
   [{}, 'FEATURE'],
