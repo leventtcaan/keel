@@ -23,6 +23,7 @@ import { WeightCard } from '@/progress/WeightCard';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
+import { broken } from '@/today/today';
 import { useReadOnFocus } from '@/today/useReadOnFocus';
 import { movesOf } from '@/train/trainData';
 
@@ -61,7 +62,7 @@ export default function ProgressScreen() {
     const updates = callsOf(progress);
     const lifts = progress.training.state === 'ready' ? byWeeksDone(progress.training.value.lifts) : null;
     const read = [progress.training, progress.consistency, progress.summary, progress.calls, progress.trend, week.workouts, week.days, week.targets];
-    const problem = !read.some((part) => part?.state === 'failed') ? null : (
+    const problem = !read.some((part) => part != null && broken(part)) ? null : (
       <View style={styles.note}>
         <Text style={[styles.text, { color: color.textSecondary }]}>{t('progress.failed')}</Text>
         <Button label={t('progress.retry')} variant="secondary" size="sm" onPress={reload} />

@@ -479,7 +479,7 @@
       "weighIn": "Tartıl"
     },
     "update": { "title": "Haftalık güncelleme", "see": "Güncellemeyi gör" },
-    "weight": { "log": "Ekle", "logLabel": "Kilo ekle", "none": "Henüz kilo yok", "first": "{min} tartımdan {count} tamam", "stepsOf": "{target} adımdan {steps}" },
+    "weight": { "title": "Kilo", "log": "Ekle", "logLabel": "Kilo ekle", "none": "Henüz kilo yok", "first": "{min} tartımdan {count} tamam", "stepsOf": "{target} adımdan {steps}" },
     "foot": {
       "weighIn": "Tartı kaydet"
     },
@@ -522,13 +522,6 @@
       "cardio": "Kardiyo, {minutes} dk",
       "cardioDone": "Kardiyo bitti",
       "cardioOptional": "Kardiyo isteğe bağlı"
-    },
-    "stepsCall": {
-      "health": "Haftalık güncellemen adımları okur. Apple Health onları sayabilir.",
-      "motion": "Haftalık güncellemen adımları okur. Bu iPhone onları sayabilir.",
-      "motionOff": "Hareket ve Fitness kapalı, adımlar sayılmıyor.",
-      "continue": "Devam",
-      "settings": "iOS Ayarlar'ı aç"
     },
     "numbers": {
       "protein": "{eaten} / {target} g",
@@ -716,6 +709,7 @@
     "minutes": "yaklaşık {minutes} dk",
     "metaMinutes": "{minutes} · {moves}",
     "lastToday": "Son {last} → {today}",
+    "lastBest": "Geçen seferin en iyisi {last}. Bugün her set {today}",
     "lastOnly": "Son {last}",
     "lastAgain": "Son {last}, bugün aynısı",
     "addDay": "Gün ekle",
@@ -1218,9 +1212,6 @@
     "next": "Sıradaki: {name}",
     "upNext": "Sıradaki",
     "head": {
-      "set": "#",
-      "today": "Bugün",
-      "last": "Geçen sefer",
       "setName": "Set",
       "added": "+{unit}"
     },
@@ -1289,7 +1280,6 @@
     "setOf": "Set {number} / {count}",
     "setNumber": "Set {number}",
     "setSideNumber": "{number} · {side}",
-    "setDone": "Set {number}, bitti",
     "setToDo": "Set {number}, yapılacak",
     "doneMark": "✓",
     "allDone": "Tüm setler bitti",
@@ -1770,6 +1760,7 @@
     "home": {
       "favorites": "Favoriler",
       "favoritesEmpty": "Burada tutmak için bir yiyeceğin kalbine dokun.",
+      "favoritesKept": "Eklendi. Bir dahaki sefere burada olacak.",
       "empty": "Bir yiyecek ara ya da barkod tara.",
       "recent": "Son kullanılanlar",
       "showAll": "{count} tanesini göster",
@@ -2076,7 +2067,6 @@
   "share": {
     "open": "Gelişimini paylaş",
     "openNote": "Haftalarının ve kaldırdıklarının çıkartmaları. Bu telefonda yapılır, nereye gideceğini sen seçersin.",
-    "title": "Paylaş",
     "kind": {
       "workout": "Antrenman",
       "pr": "PR",
@@ -2100,10 +2090,7 @@
     "photoFailed": "Fotoğraf açılamadı. Başka birini dene.",
     "share": "Paylaş",
     "preparing": "Çıkartman hazırlanıyor",
-    "note": "Bu telefonda yapılır. Vücut ağırlığı yok. Fotoğrafın senin kalır. Instagram, TikTok, Kaydet ve diğerleri paylaşım sayfasında.",
-    "nothing": "Henüz paylaşacak bir şey yok. Bir antrenman, hedefte geçen bir hafta ya da daha güçlü bir kaldırış sana çıkartma verir.",
     "failed": "Çıkartma yapılamadı. Tekrar dene.",
-    "partial": "Bir kısmı okunamadı (bağlantı mı yok?). Çıkartmalar okunabilenleri gösterir.",
     "spoken": "Paylaşım çıkartman",
     "message": "App Store'da {app}: {url}",
     "sticker": {
@@ -2693,9 +2680,9 @@
       "fullText": "Tam metni oku"
     },
     "health_data": {
-      "version": "8",
-      "covers": "5, 6, 7",
-      "title": "Sağlık verin, koçluğun için",
+      "version": "9",
+      "covers": "5, 6, 7, 8",
+      "title": "Sağlık verin, planın için",
       "headings": {
         "collected": "Ne tutuyoruz",
         "purpose": "Ne için",
@@ -2703,9 +2690,9 @@
         "scope": "Neleri kapsar"
       },
       "points": {
-        "collected": "Kilon, belin ve adımların; öğünlerin ve tariflerin; planın ve haftalık kontrol cevapların; uygulamaya hasta ya da ağrılı olduğunu söylemen sağlık verisidir.",
-        "purpose": "Sağlık verini haftalık kararlarını vermek ve gelişimini göstermek için kullanırız. Ayrıca koçluğun işe yarayıp yaramadığını yalnızca tüm kullanıcılar üzerinden toplamlar halinde sayarız; kişi ya da değer bazında asla. Verini satmayız, reklam için kullanmayız. İstediğin zaman dışa aktarabilir ya da silebilirsin.",
-        "withdraw": "Bu onayı Ayarlar'dan geri çekebilirsin: sağlık verin geçmiş kararlarınla birlikte kalıcı olarak silinir. Sağlık verisi olmayan antrenman kaydın kalır. Yeniden izin verene kadar kararlar durur.",
+        "collected": "Kilon, belin ve adımların; öğünlerin ve tariflerin; planın ve haftalık güncelleme cevapların; uygulamaya hasta ya da ağrılı olduğunu söylemen sağlık verisidir.",
+        "purpose": "Sağlık verini haftalık güncellemelerini hazırlamak ve gelişimini göstermek için kullanırız. Ayrıca haftalık güncellemelerin işe yarayıp yaramadığını yalnızca tüm kullanıcılar üzerinden toplamlar halinde sayarız; kişi ya da değer bazında asla. Verini satmayız, reklam için kullanmayız. İstediğin zaman dışa aktarabilir ya da silebilirsin.",
+        "withdraw": "Bu onayı Ayarlar'dan geri çekebilirsin: sağlık verin geçmiş güncellemelerinle birlikte kalıcı olarak silinir. Sağlık verisi olmayan antrenman kaydın kalır. Yeniden izin verene kadar güncellemeler durur.",
         "scope": "Başka bir uygulamadan geçmiş antrenmanları aktarmak da bu onayı gerektirir, çünkü bunlar kilonu içerebilir. Uygulamaya seyahatte, yoğun bir haftada ya da yeni bir salonda olduğunu söylemek sağlık verisi değildir ve onay gerektirmez: onayı geri çekersen kalır, yalnızca hesabınla birlikte silinir."
       }
     },
@@ -4781,8 +4768,7 @@
     }
   },
   "format": {
-    "range": "{low}-{high}",
-    "rangeSpoken": "{low} ile {high} arasında"
+    "range": "{low}-{high}"
   },
   "coach": {
     "answer": {
@@ -4944,7 +4930,7 @@
       },
       "consent": {
         "why": "Kilon, boyun, yaşın ve öğünlerin sağlık verisi sayılır.",
-        "without": "İzin vermesen de antrenman yapıp kayıt tutabilirsin. Kalori hedefi olmaz."
+        "without": "İzin vermezsen yalnız antrenman kaydedebilirsin. Yemek, kilo ve kalori hedefi için izin gerekir."
       },
       "ready": {
         "title": "Planın hazır",
@@ -5466,6 +5452,10 @@
     "restoreWaiting": "Bu Apple ID için henüz geri yüklenen bir şey yok. Onunla abone olduysan bize ulaşması bir dakika sürebilir.",
     "restoreFailed": "Satın alımlar geri yüklenemedi. Birazdan tekrar dene."
   },
+  "finishProfile": {
+    "row": "Boyunu ve yaşını ekle",
+    "update": "Haftalık güncellemen için boyun ve yaşın gerekli."
+  },
   "settings": {
     "section": {
       "week": "Haftan",
@@ -5825,7 +5815,6 @@
     "healthRead": "Next Call, haftalık güncellemelerini hazırlamak ve kardiyonu kaydetmek için adımlarını, kilonu ve kardiyo egzersizlerini okur. Kalp verisini, döngü verisini, kullandığın ilaç bilgisini, sağlık kayıtlarını ve konumu asla okumaz.",
     "healthWrite": "Next Call, Apple Health'e yalnızca Ayarlar'da açtığın verileri ekler: bitirdiğin antrenmanlar ve yazdığın tartılar. Başka hiçbir şey yazmaz.",
     "camera": "Yiyecek paketindeki barkodu okumak, gelişim fotoğraflarını çekmek ya da paylaşım çıkartmasının arkasına koyacağın fotoğrafı çekmek için. Gelişim fotoğrafları ve paylaşım çıkartması fotoğrafları bu telefonda kalır. Video ya da ses kaydedilmez.",
-    "motion": "Next Call, Apple Health bağlı değilken bugünkü adımlarını hedefinle yan yana göstermek ve adım günlerini değerlendirmek için telefonunun son yedi günde saydığı adımları hareket sensöründen okur. Yalnızca adım sayısını okur; hareketlerini, rotalarını ya da konumunu asla okumaz. Günlük toplamlar diğer sağlık verilerinle birlikte saklanır.",
     "photos": "Bir gelişim fotoğrafını, antrenman programının ekran görüntüsünü ya da paylaşım çıkartmasının arkasına koyacağın fotoğraf veya videoyu seçmek için. Yalnızca seçtiğin fotoğraf ya da video kullanılır."
   },
   "history": {

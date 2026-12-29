@@ -136,6 +136,16 @@ function colouredIn(tree: unknown, colours: string[]): number {
   }, 0);
 }
 
+test('the search box stays under the title when the keyboard comes up with the sheet: the frame makes the room, the scroll does not move for it too', async () => {
+  // The box is focused while the sheet is still sliding up: a scroll that also makes room takes it for one under the keyboard,
+  // moves up and never comes back, and on a small phone the title covers the box (seen on an iPhone SE).
+  await show();
+  const page = screen.getByTestId('meal-log-scroll');
+  expect(within(page).getByLabelText(t('meal.search.label'))).toBeOnTheScreen();
+  expect(page.props.automaticallyAdjustKeyboardInsets).toBe(false);
+  expect(screen.getByTestId('keyboard-frame')).toBeOnTheScreen();
+});
+
 describe('the title is the meal', () => {
   test('a new meal: the meal\'s name is the title, in the serif, with the day and "nothing yet" under it; no four pills, no "Log a meal"', async () => {
     await show();

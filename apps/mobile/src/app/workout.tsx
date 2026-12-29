@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, type LayoutChangeEvent, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext, SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
 import { ProblemText, announce } from '@/components/ProblemText';
@@ -24,7 +24,6 @@ import { tokens } from '@/theme/tokens';
 import { useReduceMotion } from '@/theme/useReduceMotion';
 import { EditSet } from '@/train/EditSet';
 import { EndSheet } from '@/train/EndSheet';
-import { handedRow, takeHandedSets } from '@/train/handedSets';
 import { FormCheck } from '@/train/FormCheck';
 import { haptics } from '@/train/haptics';
 import { CardioStep } from '@/train/CardioStep';
@@ -76,6 +75,7 @@ import { dayName, exerciseName } from '@/train/program';
 import { browseMoves, findMoves } from '@/train/moves';
 import { NOT_PAUSED, type Pause, pausedFor, toggle } from '@/train/pause';
 import type { Skips } from '@/train/skips';
+import { type SessionExtras, beforeFirstSet } from '@/train/sessionExtras';
 import { type Swaps, applySwaps, swapChoices, validSwaps } from '@/train/sessionSwaps';
 import { SwapSheet } from '@/train/SwapSheet';
 import { TakenSheet } from '@/train/TakenSheet';
@@ -117,7 +117,7 @@ export default function WorkoutScreen() {
 function Session() {
   const reduceMotion = useReduceMotion();
   const services = useAppServices();
-  const { api, training, workoutRecords, workoutEdits, queue, report, restAlert, healthWriting, sessionPause, sessionSkips, sessionSwaps, reminders, cardioClock } = services;
+  const { api, training, workoutRecords, workoutEdits, queue, report, restAlert, healthWriting, sessionPause, sessionSkips, sessionSwaps, sessionExtras, reminders, cardioClock } = services;
   // The own moves without muscles already asked where they are felt (K-1384): asked once, on the phone.
   const [musclesAsked, setMusclesAsked] = useState<string[] | null>(null);
   useEffect(() => {
@@ -132,9 +132,7 @@ function Session() {
   const [data, setData] = useState<TrainData | null>(null);
   const [own, setOwn] = useState<Move[]>([]);
   const [records, setRecords] = useState<LocalRecord[] | null>(null);
-  // Sets the person told the coach they lifted (K-1481): the session opens on that move, its rows filled in from them.
-  const [handed] = useState(takeHandedSets);
-  const [picked, setPicked] = useState<string | null>(handed?.exerciseId ?? null);
+  const [picked, setPicked] = useState<string | null>(null);
   const [rest, setRest] = useState<number | null>(null);
   // The move the set that started the rest was of (K-1207): the rest screen names the next move only where it is another one.
   const [restMove, setRestMove] = useState<string | null>(null);
@@ -207,6 +205,9 @@ function Session() {
     },
     onDecline: () => void services.restSound.offered(),
   };
+  // When the pad last saved a set: Skip, or the next move, comes up where its Next was, and a second tap meant for it changes nothing.
+  const padSavedAt = useRef<number | null>(null);
+  const secondTap = () => isSecondTap(padSavedAt.current);
   const readyRest = () => {
     const taken = readySpan(restSpan.current, new Date().getTime());
     endRest();
@@ -267,6 +268,7 @@ function Session() {
   // The last skip, swap or delete, said, and how to take it back (K-972).
   const [undo, setUndo] = useState<{ said: string; run: () => void } | null>(null);
   // The room the page gives the bars that stand over its foot: the rest timer in the dock and the Undo overlay, as measured.
+  const safeBelow = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const [restHeight, setRestHeight] = useState(0);
   const [undoHeight, setUndoHeight] = useState(0);
   // A set done being corrected (K-972): the set and its number as shown.
@@ -311,6 +313,8 @@ function Session() {
   const scroller = useRef<ScrollView>(null);
   const frame = useRef<{ viewport: number; scrolled: number; cardBottom: number | null }>({ viewport: 0, scrolled: 0, cardBottom: null });
   const [failed, setFailed] = useState(false);
+  // The moves added on this screen, in the order they were added.
+  const [added, setAdded] = useState<string[]>([]);
   // The "Add a move" search: null while closed, what is typed while open.
   const [adding, setAdding] = useState<string | null>(null);
   // The page has been taken to the open "Add a move" panel: once per opening.
@@ -353,6 +357,13 @@ function Session() {
         setLeft(open === null ? [] : await sessionSwaps.readLeft(open.clientId));
         setBehind(open === null ? [] : await sessionSwaps.readBehind(open.clientId));
         setTaken(open === null ? [] : await sessionSwaps.readTaken(open.clientId));
+        const extras = await sessionExtras.read(open?.clientId ?? beforeFirstSet(localDay(new Date(openedAt)), opened));
+        setAdded(extras.added);
+        setAddedAfter(extras.after);
+        setAddedReps(extras.reps);
+        setMoreSets(extras.sets);
+        setFormed(new Map(extras.formed));
+        setUnlinked(extras.unlinked);
         setData(read);
         setOwn(mine);
         pauseRef.current = paused;
@@ -363,7 +374,7 @@ function Session() {
         named(error);
         setFailed(true);
       });
-  }, [api, training, workoutRecords, named, sessionPause, sessionSkips, sessionSwaps, underWay]);
+  }, [api, training, workoutRecords, named, sessionPause, sessionSkips, sessionSwaps, sessionExtras, underWay, openedAt, opened]);
 
   const active = records === null ? null : underWay(records);
   const startedAt = active === null ? null : Date.parse(active.startedAt);
@@ -384,8 +395,21 @@ function Session() {
   // The session's moves (K-416): the day's plan as the week has it today (the short version, today's swaps: the server's
   // list, K-964), then the moves done in this session outside it (a swap, an extra; read back from the sets), then the
   // ones added on this screen in the order they were added — a first set does not move one ahead of the others.
-  // Sets the coach was told of (K-1481) for a move today's session does not have: that move added for today, as "Add a move" does.
-  const [added, setAdded] = useState<string[]>(() => (handed === null ? [] : [handed.exerciseId]));
+  // What was put on top of the plan is kept as it changes, from before the first set (K-1591): leaving the screen loses none of it.
+  const extrasOf = active?.clientId ?? beforeFirstSet(localDay(new Date(openedAt)), opened);
+  const extrasOver = records === null || discarded !== null;
+  useEffect(() => {
+    if (extrasOver || (added.length === 0 && formed.size === 0 && unlinked.length === 0)) return;
+    const extras: SessionExtras = {
+      added,
+      after: addedAfter,
+      reps: addedReps,
+      sets: Object.fromEntries(Object.entries(moreSets).filter(([id]) => added.includes(id))),
+      formed: [...formed],
+      unlinked,
+    };
+    void sessionExtras.keep(extrasOf, extras).catch(named);
+  }, [extrasOver, extrasOf, added, addedAfter, addedReps, moreSets, formed, unlinked, sessionExtras, named]);
   // The session's own day: its start's when begun on an earlier day (one begun at 23:30 stays that day's after midnight,
   // K-961); else today as the Train card reads it (the server's Program.today, the phone's day for a kept copy: todayFor),
   // so the short version and today's swaps the card shows are the session's too, travelling as well (K-995).
@@ -522,9 +546,7 @@ function Session() {
   const rowKey = keyOf(plan?.current ?? null);
   const [typed, setTyped] = useState<Record<string, Entry>>({});
   const suggestedEntry = (id: string | undefined, at: number): Entry => {
-    // A row of the move the coach was told of starts from what the person said (K-1481); any other from its suggestion.
-    const told = handed !== null && id === handed.exerciseId ? handedRow(handed, at) : undefined;
-    const from = told === undefined ? plans[entries.findIndex((e) => e.exerciseId === id)]?.rows[at]?.suggested : { loadKg: told.loadKg, reps: told.reps };
+    const from = plans[entries.findIndex((e) => e.exerciseId === id)]?.rows[at]?.suggested;
     return {
       load: from === undefined || from.loadKg === null ? '' : loadText(from.loadKg, units),
       loadKg: from?.loadKg ?? null,
@@ -704,6 +726,7 @@ function Session() {
 
   /** Finish with no set logged at all: the person goes back to the week, and is told that nothing was kept, not left to wonder. */
   const leaveEmpty = () => {
+    void sessionExtras.forget().catch(named);
     saved({ lead: t('workout.nothingSaved') });
     router.back();
   };
@@ -723,6 +746,7 @@ function Session() {
       void cardioClock.stop();
       void sessionSkips.forget().catch(named);
       void sessionSwaps.forget().catch(named);
+      void sessionExtras.forget().catch(named);
       // What was done, against last time (K-406); a workout without a work set has nothing to show.
       if (worked.length > 0) {
         track('WORKOUT_FINISHED');
@@ -900,7 +924,12 @@ function Session() {
     else void finish();
   };
   // The header's Finish with nothing kept yet: there is nothing to finish or to say.
-  const onEnd = () => (active === null ? router.back() : onFinish());
+  const onEnd = () => {
+    if (active !== null) return onFinish();
+    // Finished with nothing logged: the moves put in it go too.
+    void sessionExtras.forget().catch(named);
+    router.back();
+  };
   /**
    * Left open (ADR-075 #5, K-961): it counts for its week, Continue opens it again, the server closes it after
    * unfinished_session_close_hours. Left, it is paused: the hours away are not training time, whether the next set goes
@@ -946,6 +975,7 @@ function Session() {
       setCardioStartedAt(null);
       void sessionSkips.forget().catch(named);
       void sessionSwaps.forget().catch(named);
+      void sessionExtras.forget().catch(named);
       endRest();
       setHeld([]);
       setEnding(false);
@@ -1341,13 +1371,15 @@ function Session() {
    * again work as for Swap). Either way the move is kept as taken, sent with the finish for later suggestions. Opened on the
    * next move (`taking.back`), what is done leaves the person where they were.
    */
+  // A move done with nothing but the body has no equipment somebody else could be on.
+  const needsPlace = (id: string) => moves.get(id)?.load !== 'BODYWEIGHT';
   const takenOptions =
     base === undefined || moveId === undefined || plan === null || plan.current === null
       ? []
       : takenChoices({ base, current: moveId, inSession, known: (id) => moves.has(id), equipmentOf: (id) => moves.get(id)?.equipment, max: workoutParams.takenAlternativesMax, taken });
   // Later needs a move left to put it behind, and one of the plan (a move added here has no place in it to move).
   const canLater = base !== undefined && moveId !== undefined && plan !== null && plan.current !== null && nextAt >= 0;
-  const canTake = moveId !== undefined && (takenOptions.length > 0 || canLater);
+  const canTake = moveId !== undefined && needsPlace(moveId) && (takenOptions.length > 0 || canLater);
   const doLater = () => {
     if (base === undefined || moveId === undefined) return;
     const behindBefore = behind;
@@ -1571,7 +1603,11 @@ function Session() {
     if (group !== undefined) setUnlinked((before) => [...before, group[0]]);
   };
   const partners = (group?.[1] ?? []).filter((id) => id !== moveId).map(name);
-  const candidates = entries.filter((e) => e.exerciseId !== moveId && groupOf(e.exerciseId) === undefined).map((e) => ({ id: e.exerciseId, name: name(e.exerciseId) }));
+  // Sets are done in turn, so both need one left: a move with none is no partner, and begins no superset.
+  const candidates =
+    plan === null || plan.current === null
+      ? []
+      : entries.filter((e, at) => e.exerciseId !== moveId && groupOf(e.exerciseId) === undefined && (plans[at]?.current ?? null) !== null).map((e) => ({ id: e.exerciseId, name: name(e.exerciseId) }));
   const supersetBlock =
     moveId === undefined ? null : (
       <SupersetLink
@@ -1730,7 +1766,7 @@ function Session() {
         name={name(upNextId)}
         equipment={moves.get(upNextId)?.equipment}
         onTaken={
-          moveId === undefined || upNextId === moveId
+          moveId === undefined || upNextId === moveId || !needsPlace(upNextId)
             ? undefined
             : () => {
                 // The sheet is the next move's; closing it, or choosing, comes back to the move under way.
@@ -1872,7 +1908,10 @@ function Session() {
         nextDisabled={saves && (busy || needsWeight)}
         onNext={() => {
           if (isLoad) setBox({ ...openBox, field: 'reps', fresh: true });
-          else if (saves) void log();
+          else if (saves) {
+            padSavedAt.current = new Date().getTime();
+            void log();
+          }
           else closeBox();
         }}
         onClose={closeBox}
@@ -1925,25 +1964,11 @@ function Session() {
       // The set is saved by its own tick, in its row (K-1585).
       null
     ) : nextId !== undefined ? (
-      <Button label={t('workout.next', { name: name(nextId) })} onPress={() => goNext(nextId)} />
+      <Button label={t('workout.next', { name: name(nextId) })} onPress={() => !secondTap() && goNext(nextId)} />
     ) : active === null && (!ready || entries.length === 0) ? null : cardioDue ? (
       <Button label={t('workout.cardio.next')} onPress={openCardio} />
     ) : (
       <Button label={t(closing ? 'workout.saving' : 'workout.finish')} onPress={() => onFinish()} disabled={busy} busy={closing} />
-    );
-  // The last skip, said, with its Undo (K-972): over the foot of the page, above the dock, so it takes no height and nothing under
-  // the finger moves when it comes (final walk of phase 7).
-  const undoBar =
-    undo === null || discarded !== null ? null : (
-      <View
-        testID="undo-bar"
-        onLayout={(event: LayoutChangeEvent) => setUndoHeight(event.nativeEvent.layout.height)}
-        style={[styles.undo, styles.overlay, { backgroundColor: color.surface, borderColor: color.line }]}>
-        <Text style={[styles.text, styles.grow, { color: color.text }]}>{undo.said}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('workout.undoLabel')} onPress={undoLast} style={styles.link}>
-          <Text style={[styles.text, styles.linkText, { color: color.text }]}>{t('workout.undo')}</Text>
-        </Pressable>
-      </View>
     );
   // Paused (K-972, prototype `.pausebar`): said in the rest's place, with the way back.
   // Only what it is: the one Resume is the header's (a full touch target, one label).
@@ -2004,7 +2029,7 @@ function Session() {
         shift={restShift}
         warn={restWarn}
         between={betweenMoves && restBefore !== null ? t('workout.rest.between', { name: name(restBefore) }) : undefined}
-        skip={betweenMoves ? undefined : { label: t('workout.rest.readyLabel', { number: nextNumber }), onPress: readyRest }}
+        skip={betweenMoves ? undefined : { label: t('workout.rest.readyLabel', { number: nextNumber }), onPress: () => !secondTap() && readyRest() }}
         onAdjust={shiftRest}
         sound={restSoundControl}
       />
@@ -2232,16 +2257,33 @@ function Session() {
 
   // The foot of the page leaves room for what stands over it: the rest timer when the dock carries it (it takes height from the
   // page), and the Undo bar (an overlay), each as measured, so the last rows are never left under them.
-  const roomBelow = tokens.space.lg + (dock !== null && restSlot !== null ? restHeight : 0) + (undoBar === null ? 0 : undoHeight);
+  // With nothing docked the page runs to the phone's edge, and it is the page that clears the home indicator.
+  const foot = pad ?? dock;
+  const belowPage = foot === null ? safeBelow : 0;
+  // The last skip, said, with its Undo (K-972): over the foot of the page, above the dock, so it takes no height and nothing under
+  // the finger moves when it comes (final walk of phase 7).
+  const undoBar =
+    undo === null || discarded !== null ? null : (
+      <View
+        testID="undo-bar"
+        onLayout={(event: LayoutChangeEvent) => setUndoHeight(event.nativeEvent.layout.height)}
+        style={[styles.undo, styles.overlay, { bottom: tokens.space.sm + belowPage }, { backgroundColor: color.surface, borderColor: color.line }]}>
+        <Text style={[styles.text, styles.grow, { color: color.text }]}>{undo.said}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('workout.undoLabel')} onPress={undoLast} style={styles.link}>
+          <Text style={[styles.text, styles.linkText, { color: color.text }]}>{t('workout.undo')}</Text>
+        </Pressable>
+      </View>
+    );
+  const roomBelow = tokens.space.lg + belowPage + (dock !== null && restSlot !== null ? restHeight : 0) + (undoBar === null ? 0 : undoHeight);
 
   return (
-    <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
+    <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={foot === null ? ['top'] : ['top', 'bottom']}>
       <SessionLive now={liveNow} onAction={onLiveAction} />
       {/* The page and the dock rise above the keyboard (a number pad has no return key): Log set stays in reach. */}
       <KeyboardAvoidingView testID="keyboard-avoiding" style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.top}>
           {/* A workout discarded stands at its time (K-1493): no workout is under way, and the screen's opening is not its start. */}
-          <SessionHeader since={stale ? null : discarded !== null ? Date.parse(discarded.startedAt) : (startedAt ?? openedAt)} stoppedAt={discarded?.at ?? null} onEnd={onEnd} ending={closing} onLeave={active === null ? () => router.back() : stale || discarded !== null ? null : later} pause={discarded === null ? pause : { pausedAt: null, pausedMs: discarded.pausedMs }} onPause={discarded === null ? togglePause : null} />
+          <SessionHeader since={stale ? null : discarded !== null ? Date.parse(discarded.startedAt) : (startedAt ?? openedAt)} stoppedAt={discarded?.at ?? null} onEnd={discarded === null ? onEnd : null} ending={closing} onLeave={active === null ? () => router.back() : stale || discarded !== null ? null : later} pause={discarded === null ? pause : { pausedAt: null, pausedMs: discarded.pausedMs }} onPause={discarded === null ? togglePause : null} />
           {/* The session's whole progress picture, always there over the page: a tap goes to that move. */}
           {discarded !== null || entries.length === 0 ? null : dots}
         </View>
@@ -2268,12 +2310,17 @@ function Session() {
           </ScrollView>
           {undoBar}
         </View>
-        {pad ?? dock}
+        {foot}
         {/* End, Swap, Taken and the finish question rise over the session as sheets of short rows (Evre 7 C4); the page stays behind them. */}
         {sheet}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
+}
+
+/** Whether a tap now is the second of a double tap on the pad's Next, which saved a set at `savedAt`. */
+function isSecondTap(savedAt: number | null): boolean {
+  return savedAt !== null && Date.now() - savedAt < workoutParams.padSecondTapMs;
 }
 
 /** The finish's own key for a problem: not a row of any move. */

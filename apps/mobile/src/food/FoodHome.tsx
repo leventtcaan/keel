@@ -141,13 +141,15 @@ export function FoodHome({ slot, favorites, favoriteIds, recipes, usual, recent,
     favorites.length > foodParams.browseFavoritesMax && !allFavorites
       ? { action: { label: t('meal.home.showAll', { count: favorites.length }), onPress: () => setAllFavorites(true) } }
       : {};
+  // A heart tapped here never moves a row (K-1524): the food joins the group the next time the page opens, and the group says so.
+  const emptyFavorites = t(favoriteIds.size > 0 ? 'meal.home.favoritesKept' : 'meal.home.favoritesEmpty');
   const favoritesBody =
     favoriteRows.length > 0 ? (
       <FoodList rows={favoriteRows} testID="browse-favorites" />
     ) : (
       <View style={[styles.hint, { backgroundColor: color.surface }]} testID="favorites-empty">
-        <Icon name="heart" size="small" tone="muted" />
-        <Text style={[styles.hintText, { color: color.muted }]}>{t('meal.home.favoritesEmpty')}</Text>
+        <Icon name={favoriteIds.size > 0 ? 'heart.fill' : 'heart'} size="small" tone="muted" />
+        <Text style={[styles.hintText, { color: color.muted }]}>{emptyFavorites}</Text>
       </View>
     );
   const allRecipesAction = recipes.length > recipesShown.length ? { action: { label: t('meal.home.showAll', { count: recipes.length }), onPress: () => setAllRecipes(true) } } : {};

@@ -29,8 +29,12 @@ testleriyle silinir (K-1591); hâlâ geçerli testler önce yeni ekrana taşın�
 **K1 ve ürün ONAYLANDI (Levent, 29 Ara, 5. tur):** #1321 (ikon; `brand-mark`, `app-config`) · kullanılmayan parçalar testleriyle silinir: `SetTable` 2, `CountUp` 1,
 `weighIn/step` 3 test; `RangeText`, `StepsCall`, `stepsAccess`; koçun günlük yürüyüş hatırlatması, `handedSets`, `weighIn/handoff` (akşam yürüyüşü hatırlatması kalır) ·
 eski `share` ekranı iki test dosyasıyla silinir · çok büyük yazı boyutunda ekran başlıklarının büyüme sınırı düşer · teklif sayfasının altındaki boşluk kalkar ·
-`consent.health_data` yeni sözcüklere geçer (başlık "Your health data, for your plan", düğme "I agree"; kapsam aynı, eski izin geçerli, yeniden sorulmaz) ·
+`consent.health_data` yeni sözcüklere geçer (başlık "Your health data, for your plan", düğme 6. turda "Continue" kaldı; kapsam aynı, eski izin geçerli, yeniden sorulmaz) ·
 iPhone adım sayacının ayrı izni kalkar, adım yalnız Apple Health üzerinden gelir.
+**K1 ve ürün ONAYLANDI (Levent, 29 Ara, 6. tur):** #1337 (`text-scale` 2 test; ekran başlığı en çok 1,25 kat büyür) ve #1339 (`paywall-v2` 1 test; alttaki boşluk kalkar), kareleri
+görülünce birleşir · izin düğmesi "Continue" kalır (5. turdaki "I agree" geri alındı: ADR-083, ADR-150 #1) · `consent.health_data` amaç cümlesi "whether the weekly updates work" /
+"haftalık güncellemelerin işe yarayıp yaramadığını" · kaldırılan ağırlık her yerde aynı yuvarlanır (#1349; lb beklentisi 9.435 yerine 9.436) · internetsizken okunamayan kilo için "No weight yet" denmez
+(`today-numbers`, `today-rules`).
 **K1 (gevşetmeyen):** #1275 (yeni ad ve sürüm numarası; ad Levent onaylı).
 
 ## ▶ ORTAMLAR VE SUNUCU (25 Ara — ADR-285; Levent: "dev, qa, prod var mı?")

@@ -34,6 +34,7 @@ import { type SessionPause, createSessionPause } from '@/train/pause';
 import { createAdopt } from '@/train/openSession';
 import { type SetEdits, createSetEdits } from '@/train/setEdits';
 import { type SessionSkips, createSessionSkips } from '@/train/skips';
+import { type SessionExtrasStore, createSessionExtras } from '@/train/sessionExtras';
 import { type SessionSwaps, createSessionSwaps } from '@/train/sessionSwaps';
 import { liveSession } from '@/train/liveSession';
 import { homeWidgets } from '@/widgets/homeWidgets';
@@ -192,6 +193,8 @@ export type AppServices = {
   sessionSkips: SessionSkips;
   /** The open session's swapped moves, kept with its workout (K-972). */
   sessionSwaps: SessionSwaps;
+  /** The moves added and the supersets linked in the open session, kept from before its first set (K-1591). */
+  sessionExtras: SessionExtrasStore;
   /** Which gap's recap card was set aside on This week, on this phone (K-1502, ADR-278 #1). */
   /** The two switches that write to Apple Health: finished sessions, weigh-ins typed in (K-412). */
   healthWriting: HealthWriting;
@@ -272,6 +275,7 @@ export async function createAppServices({
   // Nothing waits on it: one that could not be taken away is tried again at the next start.
   await Promise.all(GONE.map((key) => kv.removeItemAsync(key).catch(() => undefined)));
   const sessionSwaps = createSessionSwaps(kv);
+  const sessionExtras = createSessionExtras(kv);
   const healthWriting = await createHealthWriting({ kv, access: healthWrite, report });
   const healthAsk = createHealthAsk({ kv });
   const keptAnswers = await createKeptAnswers({ kv, report });
@@ -389,6 +393,7 @@ export async function createAppServices({
     sessionPause.forget().catch(reportError); // and the open session's pause (K-972)
     sessionSkips.forget().catch(reportError); // and what was skipped in it
     sessionSwaps.forget().catch(reportError); // and what was swapped in it
+    sessionExtras.forget().catch(reportError); // and what was added to it (K-1591)
     healthAsk.forget().catch(reportError); // and whether Apple Health was asked about: the next person is asked afresh (K-980)
     reviewPrompt.forget().catch(reportError); // and the rating prompt's counts and days (K-1254)
     telemetry.forget().catch(reportError); // and what waited to be counted: the account's, not the next person's (ADR-230 #10)
@@ -460,6 +465,7 @@ export async function createAppServices({
     cardioClock,
     sessionSkips,
     sessionSwaps,
+    sessionExtras,
     healthWriting,
     healthAsk,
     takeBack: createTakeBack({ store, queue }),

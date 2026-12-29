@@ -1,6 +1,6 @@
 /**
  * The app starts in a build without react-native-share (an older development build, K-976): the library is asked for
- * lazily, so loading the share code, the services and the share screen never touches it. The guard is behavioural, not a
+ * lazily, so loading the share code, the services and the screen with the cards never touches it. The guard is behavioural, not a
  * reading of the source: here the package is one whose loading throws, as the native module does when it is missing, and
  * the whole chain is loaded. If any file under src/share (or anything else the services pull in) loads the package at the
  * top, in whatever import form, this fails. `virtual` so the guard holds wherever the package is installed or not.
@@ -62,11 +62,11 @@ afterEach(() => {
   else process.env.EXPO_PUBLIC_FACEBOOK_APP_ID = before;
 });
 
-test('loading the share code, the services and the share screen does not load the native package', () => {
+test('loading the share code, the services and the screen with the cards does not load the native package', () => {
   // Loaded here, not at the top of the file, so a package loaded at import fails this test by name, not the whole suite.
   expect(() => jest.requireActual('@/share/deviceStory')).not.toThrow();
   expect(() => jest.requireActual('@/services/ServicesProvider')).not.toThrow();
-  expect(() => jest.requireActual('@/app/share')).not.toThrow();
+  expect(() => jest.requireActual('@/app/workout-end')).not.toThrow();
 
   expect(mockLoaded).not.toHaveBeenCalled();
 });

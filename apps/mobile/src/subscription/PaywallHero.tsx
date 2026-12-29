@@ -51,7 +51,7 @@ export async function callOpened(api: ApiClient, callId: string): Promise<boolea
 }
 
 /** The weight, its change in words and its line: the server's trend, or the example's points. */
-function WeightLine({ shown, change, points }: { shown: string; change: string | null; points: number[] }) {
+function WeightLine({ shown, change, points, spanAtLeast }: { shown: string; change: string | null; points: number[]; spanAtLeast?: number }) {
   const { color } = useTheme();
   const changeText = change === null ? null : <Text style={[styles.change, { color: color.textSecondary }]}>{change}</Text>;
   return (
@@ -60,7 +60,7 @@ function WeightLine({ shown, change, points }: { shown: string; change: string |
         <Text style={[styles.kilos, { color: color.text }]}>{shown}</Text>
         {changeText}
       </View>
-      <TrendLine points={points} width={tokens.size.heroTrendWidth} height={tokens.size.heroTrendHeight} />
+      <TrendLine points={points} width={tokens.size.heroTrendWidth} height={tokens.size.heroTrendHeight} spanAtLeast={spanAtLeast} />
     </View>
   );
 }
@@ -87,17 +87,14 @@ export function ReadyCallHero({ ready }: { ready: ReadyCall }) {
   );
 }
 
-/** Three weeks of weekly points, and the one they are measured from. */
-const HELD_POINTS = 4;
-
-/** The example call, told in weight: a trend that has held, then the one step the call takes (ADR-094 Ek 8 #2). */
+/** The example call, told in weight: three weeks that held, then the one step the call takes (ADR-094 Ek 8 #2). */
 export function WeightExample() {
   const { color } = useTheme();
   const units = useUnits();
-  // Weekly points: the change said is over the last three weeks (four points), the part that has held.
+  // Weekly points: three weeks and the one they are measured from. The change said is the line drawn.
   const points = param<number[]>('paywall_example_weight_kg');
   const last = points[points.length - 1];
-  const { delta, size } = weightChange(points[Math.max(0, points.length - HELD_POINTS)], last, units);
+  const { delta, size } = weightChange(points[0], last, units);
   const direction = delta === 0 ? 'steady' : delta < 0 ? 'down' : 'up';
   const change = t('subscription.example.weight.change', { change: t(`thisWeek.numbers.${direction}`, { size }) });
   return (
@@ -107,7 +104,7 @@ export function WeightExample() {
         <FramedTag label={t('subscription.example.tag')} />
       </View>
       <Text style={[styles.title, { color: color.text }]}>{t('subscription.example.weight.title')}</Text>
-      <WeightLine shown={formatWeight(last, units)} change={change} points={points} />
+      <WeightLine shown={formatWeight(last, units)} change={change} points={points} spanAtLeast={param<number>('paywall_example_span_kg')} />
       <View style={[styles.call, { borderTopColor: color.line }]}>
         <Text style={[styles.callLabel, { color: color.textSecondary }]}>{t('subscription.example.weight.call')}</Text>
         <Text style={[styles.step, { color: color.accent }]}>{t('subscription.example.weight.step')}</Text>

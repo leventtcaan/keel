@@ -22,7 +22,6 @@ import { ThemeProvider } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { onboardingParams } from '@/onboarding/params';
 import { localDay } from '@/today/today';
-import { handOffWeight, takeWeight } from '@/weighIn/handoff';
 
 import { nodeSqlite } from './support/nodeSqlite';
 import { WithSaved, banner, undoButton } from './support/saved';
@@ -225,16 +224,6 @@ describe('the last weight filled in, and a tenth at a time (K-980, ADR-018 Ek 1:
     await show();
     expect(field()).toBe('80.4');
     expect(screen.getByText(lastLine())).toBeOnTheScreen();
-  });
-
-  test('a weight the coach was told (Edit on its card, K-1481) is filled in over the last weigh-in, once', async () => {
-    mockAnswers = { '/v1/weigh-ins/summary': summary() };
-    handOffWeight(82.4);
-    await show();
-    expect(field()).toBe('82.4');
-    await press(t('weighIn.save'));
-    expect(mockServices.queue.record).toHaveBeenCalledWith({ kind: 'weighIn', body: expect.objectContaining({ kg: 82.4, source: 'MANUAL' }) });
-    expect(takeWeight()).toBeNull();
   });
 
   test('today\'s weigh-in is "Last" without a date', async () => {

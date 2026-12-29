@@ -101,7 +101,8 @@ describe('tr.json against en.json', () => {
 
   test('the iOS permission texts hold no quote or line break (the .strings file is written without escaping)', () => {
     const permissions = [...turkish].filter(([key]) => key.startsWith('permissions.'));
-    expect(permissions).toHaveLength(5);
+    // K1 (K-1591, Levent 29 Dec): was 5; the motion sentence is gone with the phone's own step counter.
+    expect(permissions).toHaveLength(4);
     expect(permissions.filter(([, text]) => /["\\\n]/.test(text)).map(([key]) => key)).toEqual([]);
   });
 

@@ -70,7 +70,7 @@ export async function loadWorkoutSummary(deps: Pick<EndDeps, 'api' | 'queue' | '
   const found = await findWorkout(deps, clientId);
   if (found.kind !== 'found') return found;
   const summary = await load(() => deps.api.GET('/v1/workouts/{id}/summary', { params: { path: { id: found.id } } }));
-  if (summary.state !== 'ready') return { kind: 'failed', problem: summary.state === 'failed' ? summary.problem : 'ServerError' };
+  if (summary.state !== 'ready') return { kind: 'failed', problem: summary.state === 'failed' && summary.problem === 'NoConnection' ? 'NoConnection' : 'ServerError' };
   return { kind: 'ready', summary: summary.value, programDayId: found.body.programDayId ?? null, endedAt: found.ended };
 }
 
@@ -88,7 +88,7 @@ export async function loadWorkoutEnd(deps: EndDeps, clientId: string): Promise<W
     // The day goes on (K-1217): today's budget, the server's numbers. No consent, no budget, no line.
     load(() => deps.api.GET('/v1/days/{day}/budget', { params: { path: { day: localDay(new Date()) } } })),
   ]);
-  if (summary.state !== 'ready') return { kind: 'failed', problem: summary.state === 'failed' ? summary.problem : 'ServerError' };
+  if (summary.state !== 'ready') return { kind: 'failed', problem: summary.state === 'failed' && summary.problem === 'NoConnection' ? 'NoConnection' : 'ServerError' };
   return {
     kind: 'ready',
     summary: summary.value,

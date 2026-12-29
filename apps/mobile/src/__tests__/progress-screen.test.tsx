@@ -5,6 +5,7 @@
  */
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { Linking, StyleSheet } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import ProgressScreen from '@/app/(tabs)/progress';
 import StrengthScreen from '@/app/strength';
@@ -476,6 +477,19 @@ describe('strength: the lifts, the best set, the effort (ADR-078 #2, Ek 3)', () 
     expect(screen.getAllByTestId(/^lift-row-/).map((row) => row.props.testID)).toEqual(['lift-row-squat']);
   });
 
+});
+
+test("a lift's page runs to the phone's edge, not cut above an empty strip, and its last row still clears it", async () => {
+  mockParams = { exercise: 'bench_press' };
+  await render(
+    <SafeAreaInsetsContext.Provider value={{ top: 59, bottom: 34, left: 0, right: 0 }}>
+      <ThemeProvider scheme="light">
+        <StrengthScreen />
+      </ThemeProvider>
+    </SafeAreaInsetsContext.Provider>,
+  );
+  await act(async () => {});
+  expect(StyleSheet.flatten(screen.getByTestId('strength-scroll').props.contentContainerStyle).paddingBottom).toBe(tokens.space.lg + 34);
 });
 
 describe('weight: the 7-day average (ADR-078 #2, Ek 3)', () => {

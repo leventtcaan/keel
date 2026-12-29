@@ -214,6 +214,7 @@
       "source": "ADR-069 #4",
       "task": "K-966",
       "file": "src/app/onboarding/about.tsx",
+      "parts": ["src/onboarding/AboutQuestions.tsx"],
       "keys": [
         "onboarding.about.title",
         "onboarding.about.why",
@@ -1690,6 +1691,7 @@
         "meal.fromCoach.notChecked",
         "meal.full",
         "meal.home.favoritesEmpty",
+        "meal.home.favoritesKept",
         "meal.home.showAll",
         "meal.item.amount",
         "meal.item.detailRange",
@@ -1893,6 +1895,8 @@
         {"what": "the next update's date (Mon, Jan 4)", "words": 2}
       ],
       "notFirstView": [
+        "finishProfile.row",
+        "finishProfile.update",
         "callScreen.addWaist",
         "callScreen.changes.held",
         "callScreen.changes.inForce",
@@ -2074,7 +2078,7 @@
       "budget": 25,
       "source": "prototip/yeni-yuz.html",
       "task": "K-975",
-      "file": "src/app/share.tsx",
+      "file": "src/share/ShareCards.tsx",
       "keys": [
         "workoutEnd.title",
         "workoutEnd.minutes.other",
@@ -2129,13 +2133,10 @@
       ],
       "notFirstView": [
         "share.message",
-        "share.title",
         "share.share",
         "share.preparing",
         "share.back",
         "settings.backMark",
-        "share.note",
-        "share.nothing",
         "share.failed",
         "share.denied",
         "share.photoFailed",
@@ -2147,7 +2148,6 @@
         "share.photo.cancel",
         "share.cards",
         "share.page",
-        "share.partial",
         "share.spoken",
         "workoutEnd.pending",
         "workoutEnd.liftedLb",
@@ -2189,7 +2189,7 @@
       "budget": 30,
       "source": "prototip/yeni-yuz.html",
       "task": "K-981",
-      "note": "The five tiles carry their label only (the earlier line under each state left the first view to stay in the prototype's budget). The consent step, shown for Sick and In pain without the health data consent, is its own view and not the first.",
+      "note": "The five tiles carry their label only (the earlier line under each state left the first view to stay in the prototype's budget). The consent step, shown for Sick and In pain without the health data consent, is its own view and not the first. The way back is there only on a week already paused, with the line Today says (K-1591).",
       "file": "src/app/state.tsx",
       "keys": [
         "state.screen.title",
@@ -2206,7 +2206,7 @@
         "state.screen.pause"
       ],
       "uncounted": ["settings.backMark"],
-      "notFirstView": ["consent.step.fullText", "state.consent.why", "state.consent.allow", "state.consent.notNow", "consent.health_data.title", "consent.health_data.points.collected", "consent.health_data.points.purpose", "consent.health_data.points.withdraw", "consent.health_data.points.scope"]
+      "notFirstView": ["today.state.back", "consent.step.fullText", "state.consent.why", "state.consent.allow", "state.consent.notNow", "consent.health_data.title", "consent.health_data.points.collected", "consent.health_data.points.purpose", "consent.health_data.points.withdraw", "consent.health_data.points.scope"]
     }
   ]
 }

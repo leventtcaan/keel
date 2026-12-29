@@ -93,3 +93,16 @@ test('on: replaced by the next read, gone when nothing is left; follows the remi
   await reminders.forget();
   expect([...kv.items.keys()]).toEqual([]);
 });
+
+// K-1591: "Add to plan" is gone with the coach; a phone may still hold the day it was asked for.
+test('what an earlier version kept for one day plans nothing with the switch off, and goes with the account', async () => {
+  const kv = memoryKv();
+  kv.items.set('reminders.walkToday', facts.day);
+  const { state, access } = device();
+  const reminders = await createReminders({ kv, access, now: () => noon, report: () => {} });
+  await reminders.turnOn();
+  await reminders.keepWalkNudge(facts);
+  expect(walkOf(state.scheduled)).toEqual([]);
+  await reminders.forget();
+  expect([...kv.items.keys()]).toEqual([]);
+});

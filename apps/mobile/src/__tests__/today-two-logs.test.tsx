@@ -156,6 +156,26 @@ test('an account with nothing yet still has the ways in: an empty workout, Log f
   expect(screen.queryByTestId('today-steps')).toBeNull();
 });
 
+describe('no program: the first button is what the person said they came for', () => {
+  const profile = (programChoice: string) => ok({ programChoice, schedule: { checkInDay: 'MONDAY' } });
+  const names = () =>
+    within(screen.getByTestId('build-program-card'))
+      .getAllByRole('button')
+      .map((b) => b.props.accessibilityLabel);
+
+  test('"Just log": an empty workout first, building a program after it', async () => {
+    mockAnswers = { '/v1/profile': profile('BRING_MY_OWN') };
+    await show();
+    expect(names()).toEqual([t('workout.empty.start'), t('buildProgram.action')]);
+  });
+
+  test('a program wanted and not there: building it stays first', async () => {
+    mockAnswers = { '/v1/profile': profile('BUILD_ONE_FOR_ME') };
+    await show();
+    expect(names()).toEqual([t('buildProgram.action'), t('workout.empty.start')]);
+  });
+});
+
 test('the program could not be read and none is kept: a workout still starts, and nothing says to build a program', async () => {
   mockAnswers['/v1/program'] = refused(500, 'INTERNAL');
   await show();

@@ -1,5 +1,5 @@
 /**
- * Progress moves with its data (K-1065): a bar fills to its share, a number counts up to the server's, the muscle map takes its new
+ * Progress moves with its data (K-1065): a bar fills to its share, the muscle map takes its new
  * colours; all of them simply there under Reduce Motion (K-807). Under Jest the library is the stand-in in
  * src/__tests__/support/reanimatedShim.tsx, which reaches a target at once: these test where each ends and whether it was asked to move.
  */
@@ -9,7 +9,6 @@ import { AccessibilityInfo, StyleSheet } from 'react-native';
 import type { components } from '@/api/schema';
 import { MuscleMap } from '@/components/MuscleMap';
 import { ProgressBar } from '@/components/ProgressBar';
-import { CountUp } from '@/motion/CountUp';
 import * as library from '@/motion/reanimated';
 import { useTween } from '@/motion/useTween';
 import { ThemeProvider } from '@/theme/theme';
@@ -43,16 +42,6 @@ describe('a bar fills to its share', () => {
     expect(StyleSheet.flatten(screen.getByTestId('progress-fill').props.style).width).toBe('40%');
     await view.rerender(inTheme(<ProgressBar value={0.75} label="Protein" />));
     expect(StyleSheet.flatten(screen.getByTestId('progress-fill').props.style).width).toBe('75%');
-  });
-});
-
-describe('a number counts up to the data', () => {
-  test('it ends on the number, written as the caller writes it; a new number is followed', async () => {
-    const format = (n: number) => n.toLocaleString('en-US');
-    const view = await render(inTheme(<CountUp value={1450} format={format} />));
-    expect(screen.getByText('1,450')).toBeOnTheScreen();
-    await view.rerender(inTheme(<CountUp value={1820} format={format} />));
-    expect(screen.getByText('1,820')).toBeOnTheScreen();
   });
 });
 

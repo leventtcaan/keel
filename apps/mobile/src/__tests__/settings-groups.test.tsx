@@ -670,6 +670,17 @@ describe('about you (K-1062)', () => {
     expect(mockRedirect).toHaveBeenCalledWith('/settings');
   });
 
+  test('a link to a chapter that is not one opens Settings too, never a blank page', async () => {
+    mockParams = { section: 'nothing-here' };
+    await render(
+      <ThemeProvider scheme="light">
+        <SettingsSectionScreen />
+      </ThemeProvider>,
+    );
+    await act(async () => {});
+    expect(mockRedirect).toHaveBeenCalledWith('/settings');
+  });
+
   test.each(['goal', 'checkin', 'height', 'activity', 'born', 'sex'])('the %s page is titled by its row', async (part) => {
     await showDetail(part);
     const key = { goal: 'goal', checkin: 'checkIn', height: 'height', activity: 'activity', born: 'born', sex: 'sex' }[part];

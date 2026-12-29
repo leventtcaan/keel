@@ -10,10 +10,11 @@ import { ActionTile, useTileWidth } from './ActionTile';
 import { Card } from '@/components/Card';
 import { t } from '@/copy';
 import { useAppServices } from '@/services/ServicesProvider';
+import { pausedLine } from '@/state/pausedLine';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
-import { type Loaded, weekdayDate } from './today';
+import type { Loaded } from './today';
 
 type Props = {
   state: Loaded<components['schemas']['DeclaredState']> | undefined;
@@ -62,15 +63,9 @@ export function StateCard({ state, onChanged, entry = true }: Props) {
   const note =
     said === null || said.identity !== identity ? null : <ProblemText style={[styles.text, { color: color.textSecondary }]}>{t(said.key)}</ProblemText>;
   if (state?.state === 'ready') {
-    const kind = t(`state.kind.${state.value.kind.toLowerCase()}.name`);
-    // The end, when the user gave one (the server's `until`, a day on their calendar); else since when, until they are back.
-    const pausedLine =
-      state.value.until === undefined
-        ? t('today.state.paused', { state: kind, since: weekdayDate(state.value.since) })
-        : t('today.state.pausedUntil', { state: kind, until: weekdayDate(state.value.until) });
     return (
       <Card>
-        <Text style={[styles.text, { color: color.text }]}>{pausedLine}</Text>
+        <Text style={[styles.text, { color: color.text }]}>{pausedLine(state.value)}</Text>
         <Button label={t('today.state.back')} variant="text" size="sm" onPress={() => void back()} disabled={busy} />
         {note}
       </Card>

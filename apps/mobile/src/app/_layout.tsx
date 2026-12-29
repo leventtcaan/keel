@@ -73,6 +73,7 @@ function AppStack() {
         <Stack.Screen name="program-import" options={pushed} />
         <Stack.Screen name="weigh-ins" options={pushed} />
         <Stack.Screen name="build-program" options={pushed} />
+        <Stack.Screen name="finish-profile" options={pushed} />
         <Stack.Screen name="settings" options={pushed} />
         <Stack.Screen name="settings-detail" options={pushed} />
         <Stack.Screen name="settings-section" options={pushed} />
@@ -94,7 +95,6 @@ function AppStack() {
         {/* Full screen (K-1055): the camera and its controls are the whole screen; Close is a button, not a swipe down. */}
         <Stack.Screen name="photo-capture" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
         <Stack.Screen name="compare" />
-        <Stack.Screen name="share" options={pushed} />
         <Stack.Screen name="import" options={pushed} />
         <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
       </Stack.Protected>

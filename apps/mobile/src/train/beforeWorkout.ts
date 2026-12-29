@@ -44,5 +44,8 @@ export function lastTodayLine(planned: Schemas['PlannedExercise'], move: Schemas
   if (planned.nextLoadKg === undefined || planned.nextReps === undefined) return t('train.lastOnly', { last });
   const today = setText({ loadKg: planned.nextLoadKg, reps: planned.nextReps }, move, units);
   // The same set again reads as an arrow to nowhere (ADR-260 #4): said as the same today, so today's exact target is not lost.
-  return today === last ? t('train.lastAgain', { last }) : t('train.lastToday', { last, today });
+  if (today === last) return t('train.lastAgain', { last });
+  // The last is that time's best set, and the sets after it had fewer reps: today's ask, for every set, is no step back from it.
+  if (planned.nextLoadKg === planned.lastBestSet?.loadKg && planned.nextReps < planned.lastBestSet.reps) return t('train.lastBest', { last, today });
+  return t('train.lastToday', { last, today });
 }

@@ -378,7 +378,7 @@
       "weighIn": "Log a weigh-in"
     },
     "update": { "title": "Weekly update", "see": "See update" },
-    "weight": { "log": "Log", "logLabel": "Log weight", "none": "No weight yet", "first": "{count} of {min} weigh-ins", "stepsOf": "{steps} of {target} steps" },
+    "weight": { "title": "Weight", "log": "Log", "logLabel": "Log weight", "none": "No weight yet", "first": "{count} of {min} weigh-ins", "stepsOf": "{steps} of {target} steps" },
     "today": {
       "label": "Today's workout",
       "today": "Today",
@@ -415,13 +415,6 @@
       "cardio": "Cardio, {minutes} min",
       "cardioDone": "Cardio done",
       "cardioOptional": "Cardio optional"
-    },
-    "stepsCall": {
-      "health": "Your weekly update reads steps. Apple Health can count them.",
-      "motion": "Your weekly update reads steps. This iPhone can count them.",
-      "motionOff": "Motion & Fitness is off, so steps go uncounted.",
-      "continue": "Continue",
-      "settings": "Open iOS Settings"
     },
     "numbers": {
       "protein": "{eaten} / {target} g",
@@ -595,6 +588,7 @@
     "minutes": "about {minutes} min",
     "metaMinutes": "{minutes} · {moves}",
     "lastToday": "Last {last} \u2192 {today}",
+    "lastBest": "Best last time {last}. Today every set {today}",
     "lastOnly": "Last {last}",
     "lastAgain": "Last {last}, same today",
     "addDay": "Add a day",
@@ -1036,9 +1030,6 @@
     "next": "Next: {name}",
     "upNext": "Up next",
     "head": {
-      "set": "#",
-      "today": "Today",
-      "last": "Last time",
       "setName": "Set",
       "added": "+{unit}"
     },
@@ -1107,7 +1098,6 @@
     "setOf": "Set {number} of {count}",
     "setNumber": "Set {number}",
     "setSideNumber": "{number} · {side}",
-    "setDone": "Set {number}, done",
     "setToDo": "Set {number}, to do",
     "doneMark": "✓",
     "allDone": "All sets done",
@@ -1548,6 +1538,7 @@
     "home": {
       "favorites": "Favorites",
       "favoritesEmpty": "Tap the heart on a food to keep it here.",
+      "favoritesKept": "Kept. It will be here next time.",
       "empty": "Search for a food, or scan a barcode.",
       "recent": "Recent",
       "showAll": "Show all {count}",
@@ -1854,7 +1845,6 @@
   "share": {
     "open": "Share your progress",
     "openNote": "Stickers with your weeks and your lifts. Made on this phone; you choose where they go.",
-    "title": "Share",
     "kind": {
       "workout": "Workout",
       "pr": "PR",
@@ -1878,10 +1868,7 @@
     "photoFailed": "That photo couldn't be opened. Try another.",
     "share": "Share",
     "preparing": "Getting your sticker ready",
-    "note": "Made on this phone. No body weight. Your photo stays yours. Instagram, TikTok, Save and more are in the share sheet.",
-    "nothing": "Nothing to share yet. A workout, a week on track or a stronger lift gives you a sticker.",
     "failed": "Couldn't make the sticker. Try again.",
-    "partial": "Some of it couldn't be read (no connection?). The stickers show what could.",
     "spoken": "Your share sticker",
     "message": "{app} on the App Store: {url}",
     "sticker": {
@@ -2465,9 +2452,9 @@
       "fullText": "Read the full text"
     },
     "health_data": {
-      "version": "8",
-      "covers": "5, 6, 7",
-      "title": "Your health data, for your coaching",
+      "version": "9",
+      "covers": "5, 6, 7, 8",
+      "title": "Your health data, for your plan",
       "headings": {
         "collected": "What we keep",
         "purpose": "What it is for",
@@ -2475,9 +2462,9 @@
         "scope": "What it covers"
       },
       "points": {
-        "collected": "Your weight, waist and steps, your meals and recipes, your plan and check-in answers, and what you tell the app about being sick or in pain are health data.",
-        "purpose": "We use your health data to make your weekly calls and show your progress. We also count, in totals across all users and never per person or by value, whether the coaching works. We never sell it or use it for ads. You can export or delete it at any time.",
-        "withdraw": "You can withdraw this consent in Settings: your health data is then deleted for good, with your past calls, except your training log, which isn't health data and stays. The calls stop until you allow it again.",
+        "collected": "Your weight, waist and steps, your meals and recipes, your plan and weekly update answers, and what you tell the app about being sick or in pain are health data.",
+        "purpose": "We use your health data to make your weekly updates and show your progress. We also count, in totals across all users and never per person or by value, whether the weekly updates work. We never sell it or use it for ads. You can export or delete it at any time.",
+        "withdraw": "You can withdraw this consent in Settings: your health data is then deleted for good, with your past updates, except your training log, which isn't health data and stays. The updates stop until you allow it again.",
         "scope": "Importing past workouts from another app also needs this consent, as they can carry your weight. Telling the app you are traveling, in a busy week or at a new gym isn't health data and needs no consent: if you withdraw, it stays, and it goes only with your account."
       }
     },
@@ -4553,8 +4540,7 @@
     }
   },
   "format": {
-    "range": "{low}-{high}",
-    "rangeSpoken": "between {low} and {high}"
+    "range": "{low}-{high}"
   },
   "coach": {
     "answer": {
@@ -4716,7 +4702,7 @@
       },
       "consent": {
         "why": "Your weight, height, age and meals count as health data.",
-        "without": "Without it you can still train and log. There is no calorie target."
+        "without": "Without it you can log only workouts. Food, weight and a calorie target need it."
       },
       "ready": {
         "title": "Your plan is ready",
@@ -5225,6 +5211,10 @@
     "restoreWaiting": "Nothing restored for this Apple ID yet. If you subscribed with it, it can take a minute to reach us.",
     "restoreFailed": "Couldn't restore purchases. Try again in a moment."
   },
+  "finishProfile": {
+    "row": "Add your height and age",
+    "update": "Your weekly update needs your height and age."
+  },
   "settings": {
     "section": {
       "week": "Your week",
@@ -5584,7 +5574,6 @@
     "healthRead": "Next Call reads your steps, weight and cardio workouts to make your weekly updates and log your cardio. It never reads heart data, cycle data, medications, health records or location.",
     "healthWrite": "Next Call adds to Apple Health only what you turn on in Settings: the workouts you finish, the weigh-ins you type. It writes nothing else.",
     "camera": "To read the barcode on a food pack, to take your progress photos, or to take a photo to put behind a share sticker. Progress photos and share sticker photos stay on this phone. No video or sound is recorded.",
-    "motion": "Next Call reads the steps your phone has counted over the last seven days, from its motion sensor, to show today's steps against your goal and to judge your step days when Apple Health isn't connected. It reads only the step count, never your movements, routes or location. The daily totals are kept with your other health data.",
     "photos": "To choose a progress photo, a screenshot of your training program, or a photo or video to put behind a share sticker. Only the photo or video you pick is used."
   },
   "history": {

@@ -122,6 +122,8 @@ describe('Add a move: a picker, not a flat list', () => {
     await fireEvent.changeText(screen.getByLabelText(t('programEditor.search')), 'curl');
     expect(screen.getByRole('button', { name: new RegExp('^Dumbbell curl, ') })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: new RegExp('^Incline dumbbell press, ') })).toBeNull();
+    // The box holds its own words (K-1052): sent back on every key, letters typed fast were lost.
+    expect(screen.getByLabelText(t('programEditor.search')).props.value).toBeUndefined();
     await fireEvent.changeText(screen.getByLabelText(t('programEditor.search')), 'zzzz');
     expect(screen.getByText(t('programEditor.none'))).toBeOnTheScreen();
   });

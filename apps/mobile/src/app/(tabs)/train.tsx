@@ -367,7 +367,7 @@ const styles = StyleSheet.create({
   bold: { fontWeight: tokens.weight.semibold },
   dim: { opacity: tokens.opacity.dim },
   hidden: { display: 'none' },
-  heading: { fontSize: tokens.type.heading, fontWeight: tokens.weight.bold },
+  heading: { ...tokens.face.display, fontSize: tokens.type.heading },
   text: { fontSize: tokens.type.body },
   small: { fontSize: tokens.type.bodySmall },
   frame: { flex: 1 },

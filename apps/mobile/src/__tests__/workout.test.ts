@@ -306,6 +306,24 @@ test('a finish with a note carries it, without its outer spaces; only spaces is 
   expect(without.kind === 'finish' && without.body).not.toHaveProperty('note');
 });
 
+describe('last time on a phone that kept none of it (a new phone, the app installed again)', () => {
+  const served = { ...bench, lastBestSet: { loadKg: 47.5, reps: 8 } };
+  const lasts = (plan: ReturnType<typeof planExercise>) => plan.rows.map((row) => (row.last === null ? null : [row.last.loadKg, row.last.reps]));
+
+  test('the one set the server knows stands beside the first set; the others say nothing, for nothing is known of them', () => {
+    expect(lasts(planExercise(served, benchMove, [], []))).toEqual([[47.5, 8], null, null]);
+  });
+
+  test('a one-sided move: beside the first set of each side', () => {
+    expect(lasts(planExercise({ ...served, sets: 2 }, { ...benchMove, unilateral: true }, [], []))).toEqual([[47.5, 8], [47.5, 8], null, null]);
+  });
+
+  test("the phone's own sets win: a row it has none for stays empty", () => {
+    const own = [{ clientId: 's1', exerciseId: 'bench_press', setType: 'WORKING', loadKg: 50, reps: 6 }] as Parameters<typeof planExercise>[2];
+    expect(lasts(planExercise(served, benchMove, own, []))).toEqual([[50, 6], null, null]);
+  });
+});
+
 describe('a move added to the session, outside the plan (K-416)', () => {
   const done = (exerciseId: string, loadKg: number, reps: number, side?: Schemas['Side']) =>
     ({

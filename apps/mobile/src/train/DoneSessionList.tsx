@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
   row: { minHeight: tokens.size.touch, flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, paddingVertical: tokens.space.sm },
   grow: { flex: 1, gap: tokens.space.xs },
   name: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
-  heading: { fontSize: tokens.type.heading, fontWeight: tokens.weight.bold },
+  heading: { ...tokens.face.display, fontSize: tokens.type.heading },
   small: { fontSize: tokens.type.bodySmall },
   dim: { opacity: tokens.opacity.dim },
 });

@@ -434,16 +434,17 @@ keel:
   # THIRD_PARTY_AI 3: 4 Dec 2026, K-1487, ADR-277 Ek 10; the AI consent is never covered, ConsentProperties.holds).
   consent:
     versions:
-      HEALTH_DATA: 8
+      HEALTH_DATA: 9
       APPLE_HEALTH: 2
       THIRD_PARTY_AI: 3
     # Earlier texts a grant still stands for: they asked for more than the current one (the product owner, 29 Nov; Apple Health 2 reads
     # steps and weight only, 1-draft also sleep, active energy and workouts; health data 6 no longer keeps the foods to avoid, 5 did,
     # ADR-130; health data 7 no longer names the photo conclusion and the look, 6 did, ADR-275; health data 8 no longer names
-    # sleep and active energy, 7 did, ADR-276). The phone reads the same list (en.json › covers). A grant to a covered text is
+    # sleep and active energy, 7 did, ADR-276; health data 9 asks for the same as 8 and only says it in the app's new words, a weekly
+    # update for a call, the product owner, 29 Dec, K-1591). The phone reads the same list (en.json › covers). A grant to a covered text is
     # taken too: an app still showing it asks for more, never less (ADR-275).
     covers:
-      HEALTH_DATA: [5, 6, 7]
+      HEALTH_DATA: [5, 6, 7, 8]
       APPLE_HEALTH: [1-draft]
     # What the AI consent (text 3, data/copy/en.json › consent.third_party_ai) is to (V2, Apple 5.1.2(i); K-1483, ADR-277 #9): the data
     # the coach's purposes carry (keel.coach.data-types: a question, a meal in words; never the retired meal photo, #971) and every type

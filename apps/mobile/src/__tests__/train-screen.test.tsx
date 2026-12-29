@@ -1456,13 +1456,21 @@ describe('on the system (K-1045, T-7, T-18, ADR-070 Ek 2 #1, #8)', () => {
   test('the card has one primary button (Start); Change is the quieter one', async () => {
     await show();
     const card = within(await screen.findByTestId('today-card'));
-    // The card is the inverse surface, so its primary is that palette's own cta: whatever Start is filled with, nothing else is.
+    // Whatever Start is filled with, nothing else on the card is.
     const fill = (node: { props: { style?: unknown } }) => (StyleSheet.flatten(node.props.style as never) as { backgroundColor?: string } | undefined)?.backgroundColor;
     const start = card.getByLabelText(t('train.startDay', { day: 'Upper A' }));
     expect(fill(start)).toBeDefined();
     const sameFill = card.getAllByRole('button').filter((b) => fill(b) === fill(start));
     expect(sameFill).toEqual([start]);
     expect(fill(card.getByLabelText(t('train.changeLabel')))).not.toBe(fill(start));
+  });
+
+  test("today's card is a card of the page, as on Today (ADR-288): on the card's ground, Start in the page's own fill", async () => {
+    await show();
+    const card = await screen.findByTestId('today-card');
+    const fill = (node: { props: { style?: unknown } }) => (StyleSheet.flatten(node.props.style as never) as { backgroundColor?: string } | undefined)?.backgroundColor;
+    expect(fill(card)).toBe(palettes.light.surface);
+    expect(fill(within(card).getByLabelText(t('train.startDay', { day: 'Upper A' })))).toBe(palettes.light.cta);
   });
 
   describe('the rest of the week', () => {
@@ -1581,6 +1589,12 @@ describe('the sessions done this week and the last (K-1488): when, how long, wha
     expect(mockRecent).toHaveBeenCalledWith('2026-09-21', '2026-09-29');
     expect(screen.getAllByTestId(/^done-/).map((row) => row.props.testID)).toEqual(['done-tue', 'done-mon', 'done-last']);
     expect(screen.getByRole('header', { name: t('doneSessions.lastWeek') })).toBeOnTheScreen();
+    // The page's section titles speak in the app's own face, as its other titles do (ADR-288 §2).
+    for (const key of ['train.thisWeek', 'doneSessions.thisWeek', 'doneSessions.lastWeek'] as const) {
+      const all = screen.getAllByRole('header', { name: t(key) });
+      expect(all.length).toBeGreaterThan(0);
+      for (const title of all) expect(title).toHaveStyle(tokens.face.display);
+    }
     const monday = within(screen.getByTestId('done-mon'));
     // 50 minutes long, 5 of them paused: 45 active.
     expect(monday.getByText(/· 45 min · 2 sets$/)).toBeOnTheScreen();

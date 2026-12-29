@@ -11,7 +11,6 @@ import { Card } from '@/components/Card';
 import { Chip } from '@/components/Chip';
 import { DecisionBlock } from '@/components/DecisionBlock';
 import { ProgressBar } from '@/components/ProgressBar';
-import { RangeText } from '@/components/RangeText';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { TextField } from '@/components/TextField';
 import { ThemeProvider } from '@/theme/theme';
@@ -222,33 +221,6 @@ describe('Chip behaviour', () => {
   });
 });
 
-describe('RangeText — an estimate is always a range (U5)', () => {
-  test('shows low–high with the unit', async () => {
-    await renderIn('light', <RangeText low={1800} high={2100} unit="kcal" />);
-    expect(screen.getByText('1800-2100 kcal')).toBeOnTheScreen();
-  });
-
-  test('reads the range as words for VoiceOver', async () => {
-    await renderIn('light', <RangeText low={1800} high={2100} unit="kcal" />);
-    expect(screen.getByLabelText('between 1800 and 2100 kcal')).toBeOnTheScreen();
-  });
-
-  test('a reversed pair is the same range', async () => {
-    await renderIn('light', <RangeText low={2100} high={1800} unit="kcal" />);
-    expect(screen.getByText('1800-2100 kcal')).toBeOnTheScreen();
-  });
-
-  test('without a unit shows only the numbers', async () => {
-    await renderIn('light', <RangeText low={3} high={5} />);
-    expect(screen.getByText('3-5')).toBeOnTheScreen();
-  });
-
-  test('numbers use the display face', async () => {
-    await renderIn('light', <RangeText low={3} high={5} />);
-    expect(screen.getByText('3-5')).toHaveStyle({ fontFamily: tokens.font.displayBold });
-  });
-});
-
 describe('ProgressBar value', () => {
   test.each([
     [0.4, 40],
@@ -281,6 +253,23 @@ describe.each(schemes)('TextField box in the %s theme (K-816)', (scheme) => {
 });
 
 describe('TextField (K-416)', () => {
+  // K-1052, again: the words sent back on every key raced fast typing and dropped the last letters ("bench press" became "bench pr").
+  test('a search holds its own words while it has any; the screen can only empty it. A field to fill keeps the screen\'s value', async () => {
+    const field = (value: string, onSearch?: () => void) => (
+      <ThemeProvider scheme="light">
+        <TextField label="Find" value={value} onChangeText={() => {}} onSearch={onSearch} />
+      </ThemeProvider>
+    );
+    const view = await render(field('', () => {}));
+    expect(screen.getByLabelText('Find').props.value).toBe('');
+    await view.rerender(field('bench', () => {}));
+    expect(screen.getByLabelText('Find').props.value).toBeUndefined();
+    await view.rerender(field('', () => {}));
+    expect(screen.getByLabelText('Find').props.value).toBe('');
+    await view.rerender(field('80'));
+    expect(screen.getByLabelText('Find').props.value).toBe('80');
+  });
+
   test('an empty number field shows a faint dash, as an empty table cell does: on a card it would not show at all (simulator)', async () => {
     await render(
       <ThemeProvider scheme="light">

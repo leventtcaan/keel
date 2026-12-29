@@ -1,5 +1,6 @@
 # ADR-097 · Uygulama ikonu: defter harfi (Sıcak defter)
-- **Durum:** KABUL (Levent, 28 Kas 2026: "A · Defter harfi")
+- **Durum:** YERİNİ ALDI → ADR-288 §4 (Levent, 29 Ara 2026: "A · Harf"); önce KABUL (Levent, 28 Kas 2026: "A · Defter harfi"). Çizimleri
+  (`docs/magaza/icon/v2-defter/`) depodan kalktı, git geçmişinde
 - **Tarih:** 2026-11-28 · **Karar veren:** Levent (öneren: agent; çizim: Codex gpt-6.2-sol, görsel brif `docs/magaza/icon/v2-defter/`)
 
 ## Bağlam

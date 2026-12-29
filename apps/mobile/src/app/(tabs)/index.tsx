@@ -12,8 +12,9 @@ import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
+import { FinishProfileRow } from '@/settings/FinishProfileRow';
 import { StateCard } from '@/today/StateCard';
-import type { TodayData } from '@/today/today';
+import { type TodayData, broken, needsProfile } from '@/today/today';
 import { stepsNumber, weightNumber } from '@/today/numbers';
 import { TodayCard } from '@/today/TodayCard';
 import { TodayFood } from '@/today/TodayFood';
@@ -53,7 +54,9 @@ export default function TodayScreen() {
   const [answered, setAnswered] = useState<{ read: TodayData; program: Program } | null>(null);
 
   const parts = data === null ? [] : [data.consistency, data.decision, data.program, data.budget, ...(data.checkIn ? [data.checkIn] : [])];
-  const failed = parts.some((part) => part.state === 'failed');
+  const failed = parts.some(broken);
+  // The consent came after onboarding went on without it: the server has no height or age to count with (K-1591).
+  const unfinished = parts.some(needsProfile) ? <FinishProfileRow /> : null;
   const problem = failed ? (
     <View style={styles.note}>
       <Text style={[styles.text, { color: color.textSecondary }]}>{t('today.failed')}</Text>
@@ -78,13 +81,15 @@ export default function TodayScreen() {
     const today = todayFor(read?.program ?? null, kept, now);
     const card = todayCardOf({ program: read?.program ?? null, kept, records: data.records ?? [], now });
     // A workout with no program (ADR-286); one under way has its own card here, with its Continue.
-    const emptyWorkout = card.kind === 'open' ? null : <EmptyWorkout underWay={false} />;
+    const logsOnly = data.todayParts?.logsOnly === true && card.kind !== 'open';
+    const emptyWorkout = card.kind === 'open' ? null : <EmptyWorkout underWay={false} main={logsOnly} />;
     // No program on the server (not one that could not be read): the training card's place is the way to build one (K-1037).
     const noProgram =
       data.program.state === 'none' ? (
         <Card testID="build-program-card">
-          <BuildProgramPrompt />
-          {emptyWorkout}
+          {logsOnly ? emptyWorkout : null}
+          <BuildProgramPrompt main={!logsOnly} />
+          {logsOnly ? null : emptyWorkout}
         </Card>
       ) : card.kind === 'none' ? (
         // The program could not be read and the phone keeps none: a workout still starts.
@@ -117,6 +122,7 @@ export default function TodayScreen() {
       <>
         <DayStrip days={stripDays(monday, today, sessions, trainedDays(data.week?.workouts), loggedDays(data.week?.weighIns))} onDay={(d) => setOpenDay(d.date)} />
         {stateCard}
+        {unfinished}
         {update}
         {noProgram}
         {workout}
