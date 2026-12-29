@@ -5887,7 +5887,7 @@
     },
     "values": {
         "ledger": "Karar defteri",
-        "trends": "Yıllık eğilimler",
+        "trends": "3 ayı aşan güç grafikleri",
       "built": "Günlerine göre kurulan program",
       "own": "Programın, ince ayarlı",
       "call": "İlk kararından sonra her {day} bir karar, gerekçesiyle",
