@@ -53,6 +53,9 @@ const OWN = new Map([['custom-1', { id: 'custom-1', name: 'Zercher squat' } as M
 let mockEnd: WorkoutEnd = READY;
 const mockLoad = jest.fn(async () => mockEnd);
 jest.mock('@/train/workoutEnd', () => ({ loadWorkoutEnd: () => mockLoad() }));
+const FINISH = { endedAt: '2026-09-29T18:00:00.000Z', uncleanExerciseIds: ['squat'], pausedSeconds: 60 };
+const mockWorkoutRecords = jest.fn(async (): Promise<unknown[]> => [{ kind: 'finish', parentClientId: 'w1', state: 'SYNCED', seq: 2, body: FINISH }]);
+const mockQueue = { record: jest.fn(async (_o: unknown) => {}) };
 const mockHaptic = jest.fn();
 jest.mock('@/train/haptics', () => ({ haptics: { record: () => mockHaptic(), setDone: () => undefined } }));
 let mockReduce = false;
@@ -61,10 +64,11 @@ const mockMap = jest.fn((_props: unknown) => null);
 jest.mock('@/components/MuscleMap', () => ({ MuscleMap: (props: unknown) => mockMap(props) }));
 const mockReview = { noteFinish: jest.fn(async () => {}), notePaywall: jest.fn(async () => {}), maybeAsk: jest.fn(async () => true) };
 // The lock screen offer (ADR-120 #7) is not offered here: the reminders are not quiet.
-const mockServices = { bodyFigure: async () => 'female', reviewPrompt: mockReview, reminders: { lockScreenOffer: async () => false }, report: jest.fn() };
+const mockServices = { queue: mockQueue, workoutRecords: () => mockWorkoutRecords(), bodyFigure: async () => 'female', reviewPrompt: mockReview, reminders: { lockScreenOffer: async () => false }, report: jest.fn() };
 jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices, useUnits: () => 'METRIC' }));
 const mockPush = jest.fn();
 const mockDismiss = jest.fn();
+jest.mock('expo-crypto', () => ({ randomUUID: () => 'note-1' }));
 jest.mock('expo-router', () => ({
   router: { push: (...a: unknown[]) => mockPush(...a), dismissTo: (...a: unknown[]) => mockDismiss(...a) },
   useLocalSearchParams: () => ({ workout: 'w1' }),
@@ -418,10 +422,10 @@ describe('one primary (ADR-070 Ek 2 #1)', () => {
 
   // 9c-7 (ADR-094 Ek 2 › Uygulama #9): the Sıcak defter roles on the celebration: the title in the serif, the mark and the week coral
   // (how far you came), the record on a sand card with its coral kicker, never a dark petrol block.
-  test('the serif title, the coral mark and week, the record on sand with a coral kicker', async () => {
+  test('the display title, the green mark, the week in the progress colour, the record on sand with a coral kicker', async () => {
     await show();
     expect(await screen.findByText(t('workoutEnd.title'))).toHaveStyle({ fontFamily: tokens.face.display.fontFamily });
-    expect(screen.getByTestId('hero-mark')).toHaveStyle({ backgroundColor: palettes.light.progress });
+    expect(screen.getByTestId('hero-mark')).toHaveStyle({ backgroundColor: palettes.light.doneMark }); // K1 (K-1585): green is done (ADR-288)
     for (const seg of screen.getAllByTestId('segment-done')) expect(seg).toHaveStyle({ backgroundColor: palettes.light.progress });
     const record = screen.getAllByTestId('record')[0];
     expect(screen.getByText(t('workoutEnd.recordKicker'))).toHaveStyle({ color: palettes.light.progressText });
@@ -518,5 +522,47 @@ describe('the finish note (K-1563, ADR-284 #4)', () => {
     await show();
     expect(await screen.findByText(t('workoutEnd.pending'))).toBeTruthy();
     expect(screen.queryByTestId('finish-note')).toBeNull();
+  });
+});
+
+// K-422, moved here from the sheet before the finish (K-1585): the server takes a later finish with a note as the same finish and its note.
+describe("the session's note", () => {
+  const add = async () => fireEvent.press(await screen.findByRole('button', { name: t('workout.note.sessionAdd') }));
+  const write = async (words: string) => {
+    await add();
+    await fireEvent.changeText(screen.getByLabelText(t('workout.note.session')), words);
+    await fireEvent.press(screen.getByRole('button', { name: t('workoutEnd.saveNote') }));
+  };
+
+  test('one tap away, not a field that waits; saved, it goes as the same finish with the note, and is shown', async () => {
+    await show();
+    await screen.findByRole('button', { name: t('workout.note.sessionAdd') });
+    expect(screen.queryByLabelText(t('workout.note.session'))).toBeNull();
+    await write(' Slept 5 hours ');
+    expect(mockQueue.record).toHaveBeenCalledTimes(1);
+    expect(mockQueue.record.mock.calls[0][0]).toEqual({ kind: 'finish', clientId: expect.any(String), workoutClientId: 'w1', body: { ...FINISH, note: 'Slept 5 hours' } });
+    expect(await screen.findByText('Slept 5 hours')).toBeOnTheScreen();
+    expect(screen.queryByLabelText(t('workout.note.session'))).toBeNull();
+  });
+
+  test('only spaces is no note: nothing is sent', async () => {
+    await show();
+    await write('   ');
+    expect(mockQueue.record).not.toHaveBeenCalled();
+  });
+
+  test('offline too: the finish is on the phone, so its note can be', async () => {
+    mockEnd = { kind: 'pending' };
+    await show();
+    await write('Slept 5 hours');
+    expect(mockQueue.record).toHaveBeenCalledTimes(1);
+  });
+
+  test('one the phone could not keep is said, and what was written stays', async () => {
+    mockQueue.record.mockRejectedValueOnce(new Error('disk'));
+    await show();
+    await write('Slept 5 hours');
+    expect(await screen.findByText(t('workoutEnd.noteFailed'))).toBeOnTheScreen();
+    expect(screen.getByLabelText(t('workout.note.session')).props.value).toBe('Slept 5 hours');
   });
 });

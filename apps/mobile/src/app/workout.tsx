@@ -24,7 +24,6 @@ import { tokens } from '@/theme/tokens';
 import { useReduceMotion } from '@/theme/useReduceMotion';
 import { EditSet } from '@/train/EditSet';
 import { EndSheet } from '@/train/EndSheet';
-import { FinishForm } from '@/train/FinishForm';
 import { handedRow, takeHandedSets } from '@/train/handedSets';
 import { FormCheck } from '@/train/FormCheck';
 import { haptics } from '@/train/haptics';
@@ -50,7 +49,6 @@ import { editProgram } from '@/train/changes';
 import { editedDays, programEditOf } from '@/train/programEdit';
 import { SupersetLink } from '@/train/SupersetLink';
 import { nextInGroup, supersetsInForce } from '@/train/superset';
-import { askFirst } from '@/settings/askFirst';
 import { RestTimer } from '@/train/RestTimer';
 import { RestLine } from '@/wall/RestLine';
 import { theWall } from '@/wall/current';
@@ -279,7 +277,6 @@ function Session() {
   const [editing, setEditing] = useState<{ set: components['schemas']['NewSet']; number: string } | null>(null);
   // A session open longer than the server keeps one open (unfinished_session_close_hours, K-961) shows no time: a day-old
   // clock tells nothing. It can only be finished or discarded (K-972): the server closed it, nothing is left to fill in later.
-  const [finishing, setFinishing] = useState(false);
   // End's three ways out (K-972); a workout just discarded, kept on the screen for Undo.
   const [ending, setEnding] = useState(false);
   const [discarded, setDiscarded] = useState<{
@@ -308,7 +305,6 @@ function Session() {
       else next.add(id);
       return next;
     });
-  const [sessionNote, setSessionNote] = useState('');
   const [busy, setBusy] = useState(false);
   // The finish being kept (it can take seconds): said on its button, so the screen is never blank while it works.
   const [closing, setClosing] = useState(false);
@@ -725,7 +721,7 @@ function Session() {
       // The time paused (K-998), within the session's length: the summary's minutes and Health's are the active time.
       const lengthMs = Math.max(0, end.getTime() - Date.parse(active.startedAt));
       const pausedMs = Math.min(lengthMs, pausedFor(pauseRef.current, end.getTime()));
-      await queue.record(finishRecord(active.clientId, newClientId(), end, [...unclean], sessionNote, Math.floor(pausedMs / 1000), taken));
+      await queue.record(finishRecord(active.clientId, newClientId(), end, [...unclean], undefined, Math.floor(pausedMs / 1000), taken));
       // Finished, its pause, skips and swaps are done with (the time paused went with the finish, K-998), and a cardio clock left running.
       void sessionPause.forget().catch(named);
       void cardioClock.stop();
@@ -899,30 +895,16 @@ function Session() {
   const cardioProblem = problem !== null && problem.row === CARDIO ? <ProblemText style={[styles.text, { color: color.text }]} occurrence={problem}>{problem.text}</ProblemText> : null;
   const todaySession = program?.week?.find((s) => s.programDayId === dayId && s.date === sessionDay);
 
-  // Nothing kept yet: close and send nothing. A workout kept without a working set: finish it, there is nothing to ask.
-  // Moves with sets still to do (a skipped move is done with); finishing early asks once (Evre 7 C2).
-  const movesLeft = entries.filter((_, i) => plans[i] != null && plans[i]?.current !== null && plans[i]?.skippedMove !== true).length;
-  // From End (fromEnd) the sheet has said the sets not done yet (9c-7): Finish and save asks nothing more about them.
-  const onFinish = (fromEnd = false) => {
-    setEnding(false);
-    if (active === null) leaveEmpty();
-    else if (worked.length === 0) void finish();
-    else if (movesLeft > 0 && !fromEnd)
-      askFirst({
-        title: t(movesLeft === 1 ? 'workout.finishEarly.one' : 'workout.finishEarly.other', { count: movesLeft }),
-        body: t('workout.finishEarly.body'),
-        confirmLabel: t('workout.finishEarly.finish'),
-        keepLabel: t('workout.keepGoing'),
-        onConfirm: () => setFinishing(true),
-      });
-    else setFinishing(true);
-  };
-  // End (K-972): with nothing kept there is nothing to choose; else the three ways out.
-  const onEnd = () => {
+  // Finish, from anywhere (K-1585): with every set done it is the finish, one tap; with sets left, or a cardio clock running, one sheet asks
+  // and has the other ways out. A finish the phone could not keep leaves what was on the screen, and says why.
+  const onFinish = () => {
     setSwapping(false);
-    if (active === null) router.back();
-    else setEnding(true);
+    if (active === null) leaveEmpty();
+    else if (setsLeft(plans) > 0 || (cardioStartedAt !== null && cardioPending)) setEnding(true);
+    else void finish();
   };
+  // The header's Finish with nothing kept yet: there is nothing to finish or to say.
+  const onEnd = () => (active === null ? router.back() : onFinish());
   /**
    * Left open (ADR-075 #5, K-961): it counts for its week, Continue opens it again, the server closes it after
    * unfinished_session_close_hours. Left, it is paused: the hours away are not training time, whether the next set goes
@@ -1504,7 +1486,7 @@ function Session() {
   const noteField =
     entry.note === null ? null : <TextField label={t('workout.note.label')} value={entry.note} onChangeText={(note) => setEntry({ note })} onFocus={() => setBox(null)} maxLength={workoutParams.noteMaxChars} multiline />;
   const pickLine = !needsWeight ? null : (
-    <Text testID="pick-weight" style={[styles.small, { color: color.muted }]}>
+    <Text testID="pick-weight" style={[styles.small, styles.pick, { color: color.muted }]}>
       {planned === undefined ? t('workout.pick.why') : t('workout.pickFirst', { reps: repCount(planned.reps) })}
     </Text>
   );
@@ -1633,7 +1615,7 @@ function Session() {
   const canNote = move !== undefined && row !== null && entry.note === null;
   // Finish is offered whenever something is logged, not only under End: the dock shows the set or Next, and a session that goes on and
   // on (a move that is never done) would have no way out (Evre 7, issue 684).
-  const dockOffersFinish = !finishing && !cardioShown && ((move !== undefined && row !== null) || nextId !== undefined);
+  const dockOffersFinish = !cardioShown && ((move !== undefined && row !== null) || nextId !== undefined);
   const canFinish = active !== null && worked.length > 0 && dockOffersFinish;
   const moreRows: MoreRow[] =
     moveId === undefined
@@ -1650,6 +1632,8 @@ function Session() {
           ...(!canLink ? [] : [partners.length > 0 ? { key: 'unlink', label: t('superset.unlink') } : { key: 'superset', label: t('superset.link') }]),
           ...(!ready || adding !== null || creating !== null ? [] : [{ key: 'add', label: t('workout.add.open') }]),
           ...(!canFinish ? [] : [{ key: 'finish', label: t('workout.finish') }]),
+          // With every set done Finish asks nothing, so the end sheet's other ways out are reached from here (K-1585).
+          ...(active === null || setsLeft(plans) > 0 ? [] : [{ key: 'discard', label: t('workout.ending.discard') }]),
         ];
   const pickMore = (key: string) => {
     setMoreOpen(false);
@@ -1666,6 +1650,7 @@ function Session() {
     else if (key === 'unlink') unlink();
     else if (key === 'add') setAdding('');
     else if (key === 'finish') onFinish();
+    else if (key === 'discard') setEnding(true);
   };
   // A move skipped, opened again: it says so, and it can be brought back.
   const skippedMove = (
@@ -1841,7 +1826,7 @@ function Session() {
             since: resting && rest !== null ? rest : 0,
             endsAt: resting ? restEnds : 0,
             // "Set done" logs what the screen would (the load typed, else the target); a set whose load is still to pick waits for the app.
-            canDone: !resting && !finishing && pause.pausedAt === null && row !== null && !needsWeight && liveEntry !== null,
+            canDone: !resting && pause.pausedAt === null && row !== null && !needsWeight && liveEntry !== null,
             canRest: resting,
             doneKey: rowKey,
           };
@@ -1941,7 +1926,7 @@ function Session() {
     </View>
   );
   const dockButton =
-    finishing ? null : cardioShown ? (
+    cardioShown ? (
       cardioDock
     ) : move !== undefined && row !== null ? (
       // The set is saved by its own tick, in its row (K-1585).
@@ -1974,15 +1959,25 @@ function Session() {
       <Text style={[styles.text, styles.grow, { color: color.text }]}>{t('workout.paused')}</Text>
     </View>
   );
+  // The moves whose form the finish still asks: those left before their last set (a move done was asked on its card, 9b).
+  const unasked = worked.filter((id) => {
+    const at = entries.findIndex((e) => e.exerciseId === id);
+    return at < 0 || (plans[at]?.current ?? null) !== null;
+  });
   const endSheet = (
     <EndSheet
-      onFinish={() => onFinish(true)}
+      onFinish={() => void finish()}
+      saving={closing}
+      moves={unasked}
+      named={moves}
+      unclean={unclean}
+      onMark={markForm}
       setsLeft={setsLeft(plans)}
       onLater={stale ? null : later}
       onDiscard={() => void discard()}
       onBack={() => setEnding(false)}
       cardioKept={cardioLogged}
-      problem={problem !== null && problem.row === DISCARD ? problem.text : null}
+      problem={problem !== null && (problem.row === DISCARD || problem.row === FINISH) ? problem.text : null}
       problemOccurrence={problem}
       busy={busy}
     />
@@ -2062,28 +2057,6 @@ function Session() {
       <Text style={[styles.text, { color: color.muted }]}>{t('workout.dayGone')}</Text>
     ) : null;
   const loadFailed = failed ? <Text style={[styles.text, { color: color.muted }]}>{t('workout.loadFailed')}</Text> : null;
-  // The moves whose form the finish still asks: those left before their last set (a move done was asked on its card, 9b).
-  const unasked = worked.filter((id) => {
-    const at = entries.findIndex((e) => e.exerciseId === id);
-    return at < 0 || (plans[at]?.current ?? null) !== null;
-  });
-  const form = (
-    <>
-      <FinishForm
-        moves={unasked}
-        named={moves}
-        unclean={unclean}
-        busy={busy}
-        onMark={markForm}
-        note={sessionNote}
-        onNote={setSessionNote}
-        onFinish={() => void finish()}
-        onBack={() => setFinishing(false)}
-        saving={closing}
-      />
-      {finishProblem}
-    </>
-  );
   // Apple Health at the cardio's Done (K-1443): the reason with Continue, once; or the watch's workout, to use or not. Built outside
   // the JSX (the raw-text guard reads what is inside it).
   const asking = cardioHealth?.phase === 'ask';
@@ -2147,12 +2120,11 @@ function Session() {
       />
     );
   const sheetBody =
-    discarded !== null ? null : ending ? endSheet : swapping ? swapSheet : takingNow ? takenSheet : finishing ? form : moreOpen ? moreSheet : null;
+    discarded !== null ? null : ending ? endSheet : swapping ? swapSheet : takingNow ? takenSheet : moreOpen ? moreSheet : null;
   const closeSheet = () => {
     if (ending) setEnding(false);
     else if (swapping) setSwapping(false);
     else if (takingNow) closeTaken();
-    else if (finishing) setFinishing(false);
     else setMoreOpen(false);
   };
   const sheet = sheetBody === null ? null : <BottomSheet onClose={closeSheet}>{sheetBody}</BottomSheet>;
@@ -2262,7 +2234,7 @@ function Session() {
       {addCard}
       {everyFailed && <ProblemText style={[styles.small, { color: color.text }]}>{t('addMove.everyFailed')}</ProblemText>}
       {dayGone}
-      {finishProblem}
+      {ending ? null : finishProblem}
     </>
   );
 
@@ -2277,7 +2249,7 @@ function Session() {
       <KeyboardAvoidingView testID="keyboard-avoiding" style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.top}>
           {/* A workout discarded stands at its time (K-1493): no workout is under way, and the screen's opening is not its start. */}
-          <SessionHeader since={stale ? null : discarded !== null ? Date.parse(discarded.startedAt) : (startedAt ?? openedAt)} stoppedAt={discarded?.at ?? null} onEnd={onEnd} onLeave={active === null ? () => router.back() : stale || discarded !== null ? null : later} pause={discarded === null ? pause : { pausedAt: null, pausedMs: discarded.pausedMs }} onPause={discarded === null ? togglePause : null} />
+          <SessionHeader since={stale ? null : discarded !== null ? Date.parse(discarded.startedAt) : (startedAt ?? openedAt)} stoppedAt={discarded?.at ?? null} onEnd={onEnd} ending={closing} onLeave={active === null ? () => router.back() : stale || discarded !== null ? null : later} pause={discarded === null ? pause : { pausedAt: null, pausedMs: discarded.pausedMs }} onPause={discarded === null ? togglePause : null} />
           {/* The session's whole progress picture, always there over the page: a tap goes to that move. */}
           {discarded !== null || entries.length === 0 ? null : dots}
         </View>
@@ -2324,6 +2296,8 @@ const DISCARD = 'discard';
 const UNDO = 'undo';
 
 const styles = StyleSheet.create({
+  // Off the row it is about, by the table's own space.
+  pick: { paddingVertical: tokens.space.xs },
   safe: { flex: 1 },
   sheet: { flex: 1 },
   sheetBody: { padding: tokens.space.lg },

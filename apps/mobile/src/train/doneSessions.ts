@@ -70,7 +70,7 @@ export function recentRange(today: string): { from: string; to: string } {
 }
 
 /** The phone's last finish of a workout that was not refused; none: undefined. */
-function phoneFinish(records: LocalRecord[], clientId: string): LocalRecord | undefined {
+export function phoneFinish(records: LocalRecord[], clientId: string): LocalRecord | undefined {
   return records.filter((r) => r.kind === 'finish' && r.parentClientId === clientId && r.state !== 'REJECTED').sort((a, b) => a.seq - b.seq).at(-1);
 }
 
