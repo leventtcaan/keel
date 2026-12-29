@@ -545,6 +545,14 @@ describe("the session's note", () => {
     expect(screen.queryByLabelText(t('workout.note.session'))).toBeNull();
   });
 
+  // Seen on the simulator (29 Dec): the keyboard covered the whole field.
+  test('the page moves up for the keyboard, and Save note takes the first tap with the keyboard open', async () => {
+    await show();
+    const page = screen.getByTestId('end-scroll').props;
+    expect(page.automaticallyAdjustKeyboardInsets).toBe(true);
+    expect(page.keyboardShouldPersistTaps).toBe('handled');
+  });
+
   test('only spaces is no note: nothing is sent', async () => {
     await show();
     await write('   ');
