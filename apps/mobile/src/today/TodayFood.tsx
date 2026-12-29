@@ -45,7 +45,7 @@ export function TodayFood({ budget, targets }: { budget: Loaded<Schemas['DayBudg
   const grams = t('food.totals.gramsShort');
   const macro = (key: 'protein' | 'carbs' | 'fat', value: number, goal: number | undefined) => {
     const known = goal !== undefined && goal > 0;
-    const said = known ? t('food.totals.ofTarget', { eaten: value, target: goal, unit: grams }) : t('food.totals.of', { eaten: value, unit: grams });
+    const phrase = known ? t('food.totals.ofTarget', { eaten: value, target: goal, unit: grams }) : t('food.totals.of', { eaten: value, unit: grams });
     const fill = known ? (
       <View style={[styles.track, { backgroundColor: color.track }]}>
         <AnimatedFill testID={`today-fill-${key}`} percent={(value / goal) * 100} style={[styles.fill, { backgroundColor: color.progress }]} />
@@ -53,7 +53,7 @@ export function TodayFood({ budget, targets }: { budget: Loaded<Schemas['DayBudg
     ) : null;
     return (
       <View key={key} testID={`today-${key}`} style={stacked ? null : styles.macro}>
-        <Text style={[styles.grams, { color: color.text }]}>{said}</Text>
+        <Text style={[styles.grams, { color: color.text }]}>{phrase}</Text>
         <Text style={[styles.name, { color: color.muted }]}>{t(`food.totals.${key}`)}</Text>
         {fill}
       </View>
@@ -71,7 +71,7 @@ export function TodayFood({ budget, targets }: { budget: Loaded<Schemas['DayBudg
           {number}
           <Text style={[styles.words, { color: color.text }]}>{words}</Text>
         </Pressable>
-        {log}
+        <View>{log}</View>
       </View>
       {bar}
       <View style={stacked ? styles.column : styles.row}>

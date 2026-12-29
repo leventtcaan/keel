@@ -198,8 +198,8 @@ export function TodayCard({ card, program, today, parts, onChanged }: Props) {
     }
     case 'done': {
       const tick = (
-        <View accessibilityLabel={t('thisWeek.today.doneLabel')} style={[styles.tick, { backgroundColor: color.accent }]}>
-          <SymbolView name="checkmark" size={tokens.type.body} tintColor={color.onAccent} weight="bold" />
+        <View accessibilityLabel={t('thisWeek.today.doneLabel')} style={[styles.tick, { backgroundColor: color.doneMark }]}>
+          <SymbolView name="checkmark" size={tokens.type.body} tintColor={color.onDoneMark} weight="bold" />
         </View>
       );
       const summary = parts?.summary?.state === 'ready' ? parts.summary.value : null;

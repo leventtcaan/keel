@@ -62,7 +62,7 @@ export function TodayWeight({ weight, steps, units }: { weight: WeightNumber | n
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
-  words: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: tokens.space.sm, minHeight: tokens.size.touch },
+  words: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', justifyContent: 'space-between', gap: tokens.space.sm, minHeight: tokens.size.touch },
   text: { flexShrink: 1 },
   number: { ...tokens.face.displaySemiBold, fontSize: tokens.type.number, fontVariant: ['tabular-nums'] },
   none: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
