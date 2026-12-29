@@ -16,6 +16,7 @@ import ProgressScreen from '@/app/(tabs)/progress';
 import TrainScreen from '@/app/(tabs)/train';
 import { t } from '@/copy';
 import { ADD, RETIRED, TABS, type TabRoute } from '@/navigation/tabs';
+import { destinationOf } from '@/notifications/openOnTap';
 import { createPlanPreviews } from '@/subscription/planPreview';
 import { ThemeProvider } from '@/theme/theme';
 
@@ -305,6 +306,20 @@ test.each(['/', '/train', '/coach'])('signed out, the app opens on welcome, even
   });
   expect(router.getPathname()).toBe('/welcome');
   expect(screen.queryByRole('button', { name: t('coach.entry') })).toBeNull();
+});
+
+// ADR-286 #4 (K-1591): the walk page is gone; a reminder an earlier version scheduled still carries its place.
+test('a walk reminder already waiting opens Today', async () => {
+  const router = renderRouter(APP, { initialUrl: '/train' });
+  await router;
+  await act(async () => {
+    appRouter.push(destinationOf({ pathname: '/walk' }) as Parameters<typeof appRouter.push>[0]);
+    jest.runAllTimers();
+  });
+  await act(async () => {
+    jest.runAllTimers();
+  });
+  expect(router.getPathname()).toBe('/');
 });
 
 test('signed in, sign-in is not reachable', async () => {

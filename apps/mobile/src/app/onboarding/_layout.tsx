@@ -24,12 +24,6 @@ export default function OnboardingLayout() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.background } }}>
         {/* Named first: the router puts the screens named here before the others, and the walk opens on the first of them. */}
         <Stack.Screen name="index" />
-        {/* Off the walk (ADR-069 #3, ADR-072 #8; flow.ts RETIRED_STEPS): the code stays, nothing opens them, a link neither. */}
-        <Stack.Protected guard={false}>
-          <Stack.Screen name="photos" />
-          <Stack.Screen name="expectations" />
-          <Stack.Screen name="apple-health" />
-        </Stack.Protected>
         {/* The older walk's end saves the profile as it opens: never with answers given before an account, which the plan and the
             saving take (K-1588). A link there lands on the first screen. */}
         <Stack.Protected guard={!waiting}>

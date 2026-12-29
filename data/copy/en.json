@@ -2,20 +2,6 @@
   "app": {
     "name": "Next Call"
   },
-  "demoCall": {
-    "title": "How a call is made",
-    "pick": "Pick a week",
-    "case": {
-      "flatWeek": "Four weeks of losing, then one flat week",
-      "planHalf": "Weight flat, under half of the plan done",
-      "twoFlat": "Two flat weeks, plan followed"
-    },
-    "weeks": "Weekly average",
-    "week": "Week {n}",
-    "weekSaid": "{week}, {weight}",
-    "kcalStep": "{kcal} kcal a day",
-    "why": "The rule"
-  },
   "start": {
     "title": "Gym log and calorie tracker",
     "lead": "Log your sets and food. Your next weights update themselves.",
@@ -40,17 +26,6 @@
     }
   },
   "welcome": {
-    "headline": "Stop guessing in the gym.",
-    "lead": "Your plan adjusts every week, and tells you why.",
-    "examplesLabel": "Example calls",
-    "examplesHint": "Shows calls made by the same rules on example weeks",
-    "examplesSaid": "{label}, {call}",
-    "examples": {
-      "hold": "Hold the weight",
-      "rep": "Add one rep",
-      "lighter": "Lighter week",
-      "eat": "Eat a little more"
-    },
     "legal": {
       "age": "18+",
       "dot": "·",
@@ -2366,7 +2341,6 @@
   "whatIf": {
     "title": "What would change the call",
     "intro": "If next week goes one of these ways, this is what the rules would call.",
-    "example": "This runs the same rules on example data, not yours. No AI involved.",
     "open": "What would change it",
     "failed": "Couldn't load the examples.",
     "latestOnly": "Examples are for your latest call: what would change the next one.",
@@ -5186,23 +5160,7 @@
       "minutes": "{steps} steps left today. That is about {minutes} minutes of walking."
     },
     "today": {
-      "title": "Today's walk",
-      "hint": "Opens today's walk",
-      "left": "{steps} steps left",
-      "of": "{steps} of {target} · about {minutes} min of walking",
-      "progress": "{steps} of {target} steps",
-      "done": "Today's steps are in",
-      "doneOf": "{steps} of {target}",
-      "target": "{target} steps a day",
-      "noCount": "With Apple Health on, this shows what is left.",
-      "unread": "Couldn't load your step target. Try again later.",
-      "covers": "Which walk covers it",
-      "row": "{steps} steps there and back · {minutes} min",
-      "coversIt": "Covers it",
-      "rowLabel": "{name}: {steps} steps there and back, about {minutes} minutes.",
-      "coversLabel": "{name} covers today’s steps: {steps} steps there and back, about {minutes} minutes.",
-      "none": "No walks yet. Add the ones you really take.",
-      "edit": "Add or change walks"
+      "hint": "Opens today's walk"
     }
   },
   "units": {
@@ -5472,43 +5430,8 @@
       "ACTIVE": "On my feet a lot",
       "VERY_ACTIVE": "Physical work"
     },
-    "photos": {
-      "title": "Your photos stay on your phone",
-      "local": {
-        "title": "Processed on this device.",
-        "body": "Progress photos are never uploaded. Not to us, not to anyone."
-      },
-      "cadence": {
-        "title": "One photo every {weeks} weeks.",
-        "body": "Weekly changes are too small to see. After your first photo the next comes in {weeks} weeks, or 2 or 3 if you choose."
-      },
-      "purpose": {
-        "title": "Used for one thing.",
-        "body": "Comparing you with you. Delete them here and they're gone."
-      },
-      "note": "Your first photo is your starting point: take it on day one, from Progress. The camera is asked for then."
-    },
-    "expectations": {
-      "title": "What to expect",
-      "weigh": {
-        "title": "Weigh in most mornings.",
-        "body": "For the first {days} days you'll see your trend, but we read nothing into it: one morning is mostly water."
-      },
-      "monday": {
-        "title": "Your call comes each {day}.",
-        "body": "Each week closes with one call and the reasons for it. Early on, the call may be to wait for more data."
-      },
-      "change": {
-        "title": "Visible change takes 4 to 8 weeks.",
-        "body": "Until then, your consistency and your lifts show that it's working."
-      },
-      "action": "Sounds good"
-    },
     "reminders": {
-      "title": "Reminders, if you want them",
-      "on": "Reminders are on. You can change them in Settings at any time.",
-      "refused": "Notifications are off for Next Call in iOS. Only iOS Settings can turn them on now.",
-      "cueKeptOnlyOn": "Kept only if you turn reminders on."
+      "refused": "Notifications are off for Next Call in iOS. Only iOS Settings can turn them on now."
     },
     "weights": {
       "title": "Your working weights",
@@ -5582,15 +5505,6 @@
       "remind": "Reminders: training, meals, {day}",
       "remindNoCalls": "Reminders: training and meals",
       "finishFailed": "Couldn't finish on this phone. Try again."
-    },
-    "appleHealth": {
-      "connect": "Continue",
-      "notNow": "Not now, I'll type it",
-      "unavailable": "Apple Health isn't available on this device. You can connect it later in Settings.",
-      "finish": "Start",
-      "failed": "Couldn't connect. Check your connection and try again.",
-      "needsConsent": "Apple Health brings in health data, so it needs the health data consent first. You can allow both later in Settings.",
-      "sheetFailed": "Apple Health didn't open. Try again, or go on without it."
     },
     "signOut": "Sign out",
     "tryAgain": "Try again",
@@ -5954,12 +5868,10 @@
         },
         "learn": "Learn it from my sessions"
       },
-      "what": "Reminders: training ({minutes} minutes before), weigh-in mornings, the check-in morning, your usual meal times, the morning a progress photo is due, and a note after a quiet week. All stay on this phone.",
       "meals": "Meal reminders",
       "photos": "Photo mornings",
       "walk": "Evening walk idea",
-      "turnOn": "Turn on reminders",
-    "onlyCheckIn": "Only the check-in morning reminder is on.",
+      "onlyCheckIn": "Only the check-in morning reminder is on.",
     "noCalls": "No weekly calls without your OK for health data, so the check-in morning reminder waits.",
     "turnOnAll": "Turn on all of them",
       "quiet": "They arrive quietly, in Notification Center.",
@@ -6450,9 +6362,9 @@
       "rowLabel": "{move}, {load} for {reps} reps",
       "rowLabelBodyweight": "{move}, bodyweight for {reps} reps",
       "started": "Started at {set}",
-      "legendHeld": "Ring: the call held the load",
+      "legendHeld": "Ring: the load was held",
       "spoken": "{move}, best set by week: {first} in the week of {firstDate}, {last} in the week of {lastDate}. Lowest {low}, highest {high}.",
-      "spokenHeld": "The call held the load in the weeks of {weeks}.",
+      "spokenHeld": "The load was held in the weeks of {weeks}.",
       "pickLabel": "{move}, choose another lift",
       "count": "{count} lifts",
       "pickCancel": "Cancel",

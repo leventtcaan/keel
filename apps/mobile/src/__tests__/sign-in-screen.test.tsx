@@ -1,22 +1,21 @@
 /**
- * The sign-in screen, #welcome (K-305, ADR-072 #1-#2): the promise, example calls, the Apple button, and what the user sees
- * when it does not go through. Leaving the Apple sheet is not an error. Navigation after sign-in is the root layout's
+ * The sign-in, on "I have an account" (K-305, K-1588): the Apple button, the legal line, and what the user sees when it does not go
+ * through; and the welcome before it, counted. Leaving the Apple sheet is not an error. Navigation after sign-in is the root layout's
  * (Stack.Protected), not this screen's.
  */
-import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { AccessibilityInfo, Linking } from 'react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Linking } from 'react-native';
 
-import SignInScreen from '@/app/sign-in';
+import AccountScreen from '@/app/account';
+import WelcomeScreen from '@/app/welcome';
 import { t } from '@/copy';
-import { EXAMPLE_CALLS } from '@/onboarding/ExampleCalls';
-import { onboardingParams } from '@/onboarding/params';
 import { ThemeProvider } from '@/theme/theme';
-import { palettes } from '@/theme/tokens';
 
 const mockServices = {
   signInWithApple: jest.fn(),
   appleAvailable: jest.fn(async () => true),
   report: jest.fn(),
+  keptAnswers: { current: () => ({ adult: true }) },
 };
 const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
 // The build's legal addresses (subscription/links.ts): both set, or none, as a build without them leaves them out.
@@ -29,9 +28,8 @@ jest.mock('@/subscription/links', () => ({ ...jest.requireActual('@/subscription
 
 let mockApplePress: () => void = () => {};
 
-jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices }));
-const mockPush = jest.fn();
-jest.mock('expo-router', () => ({ router: { push: (...args: unknown[]) => mockPush(...args) } }));
+jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices, useUnits: () => 'METRIC' }));
+jest.mock('expo-router', () => ({ Redirect: () => null, router: { push: jest.fn() } }));
 const mockCountStep = jest.fn();
 jest.mock('@/telemetry/track', () => ({ ...jest.requireActual('@/telemetry/track'), countStep: (...args: unknown[]) => mockCountStep(...args) }));
 jest.mock('expo-apple-authentication', () => {
@@ -46,10 +44,10 @@ jest.mock('expo-apple-authentication', () => {
   };
 });
 
-async function show() {
+async function show(Screen = AccountScreen) {
   await render(
     <ThemeProvider scheme="light">
-      <SignInScreen />
+      <Screen />
     </ThemeProvider>,
   );
   await act(async () => {});
@@ -67,9 +65,10 @@ beforeEach(() => {
 describe('the steps before sign-in are counted with no account (ADR-280 #3)', () => {
   test('the welcome when it opens, the tap when the button is pressed', async () => {
     mockServices.signInWithApple.mockResolvedValue({ kind: 'canceled' });
-    await show();
+    await show(WelcomeScreen);
     // By name, not by position: an earlier test's attempt may still end after the mock was cleared.
     expect(mockCountStep).toHaveBeenCalledWith('WELCOME_VIEWED');
+    await show();
     expect(mockCountStep).not.toHaveBeenCalledWith('SIGN_IN_STARTED');
     await fireEvent.press(screen.getByTestId('apple-button'));
     expect(mockCountStep).toHaveBeenCalledWith('SIGN_IN_STARTED');
@@ -90,37 +89,12 @@ describe('the steps before sign-in are counted with no account (ADR-280 #3)', ()
     expect(mockCountStep).toHaveBeenLastCalledWith('SIGN_IN_FINISHED', outcome);
   });
 
-  test('the example calls are a button that opens them, said with their words and what the tap does (ADR-281)', async () => {
-    await show();
-    const block = screen.getByRole('button', { name: t('welcome.examplesSaid', { label: t('welcome.examplesLabel'), call: t('welcome.examples.hold') }) });
-    expect(block.props.accessibilityHint).toBe(t('welcome.examplesHint'));
-    await fireEvent.press(block);
-    expect(mockPush).toHaveBeenCalledWith('/demo-call');
-  });
-
-  test("the example has the shape of This week's own call, and the promise sits in the middle of the room left (K-1558)", async () => {
-    await show();
-    const middle = screen.getByTestId('welcome-middle');
-    expect(middle).toHaveStyle({ flexGrow: 1, justifyContent: 'center' });
-    const block = within(middle).getByRole('button', { name: t('welcome.examplesSaid', { label: t('welcome.examplesLabel'), call: t('welcome.examples.hold') }) });
-    expect(block.parent).toHaveStyle({ backgroundColor: palettes.light.accentSoft, borderColor: palettes.light.accent });
-  });
-
   test('too many at once says the sign-in did not go through', async () => {
     mockServices.signInWithApple.mockResolvedValue({ kind: 'failed', reason: 'LIMITED' });
     await show();
     await fireEvent.press(screen.getByTestId('apple-button'));
     expect(screen.getByText(t('signIn.failed'))).toBeOnTheScreen();
   });
-});
-
-test('says the promise, with the product name and the Apple button (ADR-072 #1)', async () => {
-  await show();
-  expect(screen.getByRole('header', { name: t('welcome.headline') })).toBeOnTheScreen();
-  expect(t('welcome.headline')).toBe('Stop guessing in the gym.');
-  expect(screen.getByText(t('welcome.lead'))).toBeOnTheScreen();
-  expect(screen.getByText(t('app.name'))).toBeOnTheScreen();
-  expect(screen.getByTestId('apple-button')).toBeOnTheScreen();
 });
 
 describe('the legal line under the button (prototype #welcome, audit C9)', () => {
@@ -154,47 +128,6 @@ describe('the legal line under the button (prototype #welcome, audit C9)', () =>
     await fireEvent.press(screen.getByRole('link', { name: t('welcome.legal.terms') }));
     await act(async () => {});
     expect(mockServices.report).toHaveBeenCalledWith({ name: 'NoBrowser' });
-  });
-});
-
-describe('example calls', () => {
-  const shown = () => EXAMPLE_CALLS.filter((key) => screen.queryByText(t(key)) !== null);
-
-  afterEach(() => jest.useRealTimers());
-
-  test('one at a time, each in turn, then the first again and they rest: no endless motion', async () => {
-    jest.useFakeTimers();
-    await show();
-    expect(screen.getByText(t('welcome.examplesLabel'))).toBeOnTheScreen();
-    expect(shown()).toEqual([EXAMPLE_CALLS[0]]);
-    for (const key of [...EXAMPLE_CALLS.slice(1), EXAMPLE_CALLS[0]]) {
-      await act(async () => {
-        jest.advanceTimersByTime(onboardingParams.welcomeExampleMs);
-      });
-      expect(shown()).toEqual([key]);
-    }
-    // Not a whole number of rounds: an endless rotation would be showing another one now.
-    await act(async () => {
-      jest.advanceTimersByTime(onboardingParams.welcomeExampleMs * (EXAMPLE_CALLS.length + 1));
-    });
-    expect(shown()).toEqual([EXAMPLE_CALLS[0]]);
-  });
-
-  test('with Reduce Motion on, the first stays and nothing turns', async () => {
-    jest.useFakeTimers();
-    jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValueOnce(true);
-    await show();
-    for (let turn = 0; turn < EXAMPLE_CALLS.length; turn++) {
-      await act(async () => {
-        jest.advanceTimersByTime(onboardingParams.welcomeExampleMs);
-      });
-      expect(shown()).toEqual([EXAMPLE_CALLS[0]]);
-    }
-  });
-
-  test('never "2 days, not 3": the engine does not propose fewer than three days (ADR-071 #8)', () => {
-    expect(EXAMPLE_CALLS.length).toBeGreaterThan(1);
-    for (const key of EXAMPLE_CALLS) expect(t(key)).not.toMatch(/\b2 days|not 3|fewer days/i);
   });
 });
 

@@ -7,7 +7,6 @@ import { t } from '@/copy';
 
 const BEFORE_A_PERMISSION = [
   'onboarding.healthData.allow', // health data consent, before Apple Health
-  'onboarding.appleHealth.connect', // Apple Health's read sheet
   'health.jit.continue', // Apple Health, asked when first used
   'weighIn.consent.allow',
   'meal.consent.allow',

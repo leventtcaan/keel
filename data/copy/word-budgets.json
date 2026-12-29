@@ -14,19 +14,18 @@
       "budget": 25,
       "source": "ADR-069 #4",
       "task": "K-966",
-      "file": "src/app/sign-in.tsx",
+      "file": "src/app/welcome.tsx",
       "keys": [
-        "app.name",
-        "welcome.examplesLabel",
-        ["welcome.examples.hold", "welcome.examples.rep", "welcome.examples.lighter", "welcome.examples.eat"],
-        "welcome.headline",
-        "welcome.lead",
+        "start.title",
+        "start.lead",
+        "start.go",
+        "start.account",
         "welcome.legal.age",
         "welcome.legal.dot",
         "welcome.legal.terms",
         "welcome.legal.privacy"
       ],
-      "notFirstView": ["welcome.examplesHint", "welcome.examplesSaid", "signIn.failed", "signIn.offline", "signIn.unavailable"]
+      "notFirstView": ["start.adult.title", "start.adult.body", "start.adult.yes", "start.adult.no", "start.adult.refused"]
     },
     {
       "screen": "ob-goal",

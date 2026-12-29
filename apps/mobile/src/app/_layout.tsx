@@ -78,7 +78,6 @@ function AppStack() {
         <Stack.Screen name="settings-detail" options={pushed} />
         <Stack.Screen name="settings-section" options={pushed} />
         <Stack.Screen name="feedback" options={pushed} />
-        <Stack.Screen name="walk" options={pushed} />
         <Stack.Screen name="weigh-in" options={{ presentation: 'modal' }} />
         <Stack.Screen name="waist" options={pushed} />
         <Stack.Screen name="meal" options={{ presentation: 'modal' }} />
@@ -119,11 +118,6 @@ function AppStack() {
       </Stack.Protected>
       <Stack.Protected guard={signedIn && onboarding === 'unknown'}>
         <Stack.Screen name="checking" />
-      </Stack.Protected>
-      {/* The welcome before K-1588 and its example calls: nothing opens them, a link neither, until K-1591 deletes them. */}
-      <Stack.Protected guard={false}>
-        <Stack.Screen name="sign-in" />
-        <Stack.Screen name="demo-call" options={{ presentation: 'modal' }} />
       </Stack.Protected>
     </Stack>
   );

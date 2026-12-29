@@ -29,7 +29,7 @@ import { lockScreenCall } from './lockScreen';
 type Schemas = components['schemas'];
 
 /** Where a tap on each part opens (expo-router paths under the app's scheme). */
-export const WIDGET_LINKS = { today: 'keel:///', train: 'keel:///train', food: 'keel:///food', weighIn: 'keel:///weigh-in', call: 'keel:///call' } as const;
+export const WIDGET_LINKS = { today: 'keel:///', train: 'keel:///train', food: 'keel:///food', weighIn: 'keel:///weigh-in', call: 'keel:///weekly-update' } as const;
 
 export type WidgetLines = {
   /** Today's training: "Upper A", "Rest day", "Done today". */
