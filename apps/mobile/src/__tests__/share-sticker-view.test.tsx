@@ -13,7 +13,7 @@ import { createRef } from 'react';
 import { StyleSheet, type View } from 'react-native';
 
 import { t } from '@/copy';
-import { CARD, FRAME } from '@/share/layout';
+import { CARD, FRAME, INNER } from '@/share/layout';
 import { shareParams } from '@/share/params';
 import { type Backdrop, StickerImage } from '@/share/Sticker';
 import type { Sticker } from '@/share/stickers';
@@ -103,9 +103,15 @@ test("the record's set is the largest thing on the card; a record's label is ora
   expect(style(screen.getByText('Baseline set')).color).toBe(palettes.dark.muted);
 });
 
-test('a long set stays on one line, smaller, never with its reps on the next', async () => {
-  await show({ ...WORKOUT, mark: { ...WORKOUT.mark!, set: '102.5 kg × 10' } });
-  expect(screen.getByText('102.5 kg × 10').props).toMatchObject({ numberOfLines: 1, adjustsFontSizeToFit: true });
+test('a long set steps down in size to stay on one line, never with its reps on the next', async () => {
+  // The face's own widths as shares of the size (SF, condensed, heavy, digits of one width), read from the font: a set is the sum of its parts.
+  const WIDTHS: Record<string, number> = { ' ': 0.18, '.': 0.24, k: 0.51, g: 0.55, l: 0.24, b: 0.55, '×': 0.59, '+': 0.59 };
+  const wide = (set: string) => [...set].reduce((sum, c) => sum + (WIDTHS[c] ?? 0.6), 0);
+  for (const set of ['60 kg × 8', '100 kg × 8', '100 kg × 10', '102.5 kg × 10', '225.5 lb × 12', '+102.5 kg × 10', '1000 kg × 100']) {
+    await show({ ...WORKOUT, mark: { ...WORKOUT.mark!, set } }, shareParams.storyWidth);
+    expect(wide(set) * (style(screen.getByText(set)).fontSize as number)).toBeLessThanOrEqual(INNER);
+    await screen.unmount();
+  }
 });
 
 test('sizes in image units scaled to the width asked: the title at 1080 wide is the token, at 360 a third of it', async () => {

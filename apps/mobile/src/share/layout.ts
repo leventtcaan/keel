@@ -16,8 +16,13 @@ export const FRAME = { side: 40, foot: 60 };
 export const CARD = { padding: 70, radius: 20, highlight: 14, gap: 44, statGap: 24, cellGap: 12, cellMax: 72, cellRadius: 10, mark: 72, markRadius: 13 };
 /** The width the card's words have. */
 export const INNER = shareParams.storyWidth - 2 * FRAME.side - 2 * CARD.padding;
-/** The width of an average character as a share of the text's size: the condensed face is narrow (a set measured 0.44 on the simulator, K-1590). */
-export const EM = { display: 0.5, number: 0.5, set: 0.45, body: 0.6 };
+/** The width of an average character as a share of the text's size: the condensed face is narrow. */
+export const EM = { display: 0.5, number: 0.5, body: 0.6 };
+/**
+ * A set's characters, as shares of its size: a space and a point are narrow, a digit (all of one width), a unit's letter and a sign wide
+ * (read from the face, K-1590). Counted by kind, not as an average: "62.5 kg × 6" has room at its full size, "100 kg × 10" does not.
+ */
+const SET_EM = { narrow: 0.23, wide: 0.58 };
 /** Each step a text may shrink to when it does not fit. */
 const STEPS = [1, 0.8, 0.64, 0.5, 0.4];
 
@@ -63,6 +68,13 @@ const fit = (texts: string[], width: number, base: number, font: keyof typeof EM
 const fitMark = (text: string, width: number) =>
   largest([text], width, tokens.type.shareMark, 'display', 1, ONE_LINE_FLOOR) ?? fit([text], width, tokens.type.shareMark, 'display', 2);
 
+/** The record's set on one line: its full size where it fits, else smaller by the wider of the two estimates. */
+const fitSet = (set: string) => {
+  const ems = [...set].reduce((sum, c) => sum + (/[\s.,]/.test(c) ? SET_EM.narrow : SET_EM.wide), 0);
+  if (ems * tokens.type.shareSet <= INNER) return tokens.type.shareSet;
+  return Math.floor(INNER / Math.max(ems, set.length * EM.number));
+};
+
 export type Sizes = {
   /** The title's size. */
   title: number;
@@ -94,7 +106,7 @@ export function layout(sticker: Sticker): Sizes {
     column,
     gap: CARD.statGap,
     mark: sticker.mark === undefined ? tokens.type.shareMark : fitMark(sticker.mark.text, INNER - 2 * CARD.highlight),
-    set: sticker.mark === undefined ? tokens.type.shareSet : fit([sticker.mark.set], INNER, tokens.type.shareSet, 'set', 1),
+    set: sticker.mark === undefined ? tokens.type.shareSet : fitSet(sticker.mark.set),
     cell: weeks === 0 ? 0 : Math.min(CARD.cellMax, Math.floor((INNER - CARD.cellGap * (weeks - 1)) / weeks)),
   };
 }
