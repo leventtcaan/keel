@@ -119,29 +119,6 @@
       "failed": "Paylaşılamadı. Birazdan yeniden dene."
     }
   },
-  "guide": {
-    "skip": "Atla",
-    "skipLabel": "Tanıtımı atla",
-    "next": "İleri",
-    "done": "Anladım",
-    "step": "Adım {step} / {total}",
-    "call": {
-      "title": "Haftalık kararın",
-      "body": "Haftada bir karar: sıradaki beslenme ve antrenman."
-    },
-    "workout": {
-      "title": "Bugünün antrenmanı",
-      "body": "Başlat'a dokun. Setlerin ve yüklerin hazır.",
-      "first": "Başlat'a dokun. İlk antrenman ağırlıklarını bulur.",
-      "done": "Bugünlük bitti. Sıradaki: {session}, {weekday}.",
-      "doneLast": "Bugünlük bitti. Güzel iş.",
-      "other": "Antrenman günlerinde seansın burada görünür."
-    },
-    "tabs": {
-      "title": "Antrenman, beslenme ve gelişim",
-      "body": "Antrenman senin haftan. Beslenme bugünün. Gelişim neyin değiştiğini gösterir."
-    }
-  },
   "signIn": {
     "note": "Apple ID ile tek dokunuş. Ad ve e-posta saklamıyoruz.",
     "failed": "Giriş yapılamadı. Tekrar dene.",
@@ -5978,7 +5955,7 @@
       "off": "Kapalı",
       "healthLine": "Sağlık verisi, Apple Health, içe aktarma",
       "coachLine": "Yapay zekâ izni, ne hatırladığı",
-      "aboutLine": "Nasıl çalışır, uygulamayı puanla, yasal",
+      "aboutLine": "Uygulamayı puanla, geri bildirim, yasal",
       "accountLine": "Dışa aktar, çıkış, hesabı sil"
     },
     "coach": {
@@ -6006,9 +5983,6 @@
         "log": "Ne yediğini, kaç kilo geldiğini ya da ne kaldırdığını söyle, tek dokunuşla kaydet.",
         "memory": "Koç, hatırlamasını istediklerini aklında tutar."
       }
-    },
-    "guide": {
-      "row": "Nasıl çalışır"
     },
     "rate": {
       "row": "Uygulamayı puanla",

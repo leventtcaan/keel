@@ -119,29 +119,6 @@
       "failed": "Couldn't share it. Try again in a moment."
     }
   },
-  "guide": {
-    "skip": "Skip",
-    "skipLabel": "Skip the guide",
-    "next": "Next",
-    "done": "Got it",
-    "step": "Step {step} of {total}",
-    "call": {
-      "title": "Your weekly call",
-      "body": "One call a week: what to eat and lift next."
-    },
-    "workout": {
-      "title": "Today's workout",
-      "body": "Tap Start. Your sets and loads are ready.",
-      "first": "Tap Start. Session 1 finds your weights.",
-      "done": "Today's done. Next: {session}, {weekday}.",
-      "doneLast": "Today's done. Nice work.",
-      "other": "On training days, your session shows here."
-    },
-    "tabs": {
-      "title": "Workout, Food and Progress",
-      "body": "Workout is your week. Food is today. Progress shows what moved."
-    }
-  },
   "signIn": {
     "note": "One tap with your Apple ID. We keep no name and no email.",
     "failed": "Sign-in didn't go through. Try again.",
@@ -5726,7 +5703,7 @@
       "off": "Off",
       "healthLine": "Health data, Apple Health, imports",
       "coachLine": "The AI consent, what it remembers",
-      "aboutLine": "How it works, rate the app, legal",
+      "aboutLine": "Rate the app, feedback, legal",
       "accountLine": "Export, sign out, delete account"
     },
     "coach": {
@@ -5754,9 +5731,6 @@
         "log": "Say what you ate, weighed or lifted, and save it with one tap.",
         "memory": "The coach keeps in mind what you ask it to."
       }
-    },
-    "guide": {
-      "row": "How it works"
     },
     "rate": {
       "row": "Rate the app",

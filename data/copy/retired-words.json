@@ -122,8 +122,6 @@
       "floor.finish.share",
       "floor.finish.up",
       "floor.finish.open",
-      "guide.call.title",
-      "guide.call.body",
       "return.recap.training.why",
       "return.recap.weighIn.why",
       "return.nextCall",
@@ -332,8 +330,6 @@
       "strength.callNote"
     ],
     "tr": [
-      "guide.call.title",
-      "guide.call.body",
       "return.recap.training.why",
       "return.recap.weighIn.why",
       "return.nextCall",

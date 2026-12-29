@@ -1,5 +1,5 @@
 /**
- * No paragraphs outside Settings (K-1065, ADR-090): the texts the Evre 6 audit named, and the first-use guide's, stay short rows
+ * No paragraphs outside Settings (K-1065, ADR-090): the texts the Evre 6 audit named stay short rows
  * and one-liners. The word counts are the audit's ceiling (about 25 words for a line, a few more for a confirmation).
  */
 import * as fs from 'fs';
@@ -34,9 +34,6 @@ test.each([
   ['demo.tip.backRange', 10],
   ['demo.tip.tempo', 10],
   ['demo.tip.lastRep', 10],
-  ['guide.call.body', 12],
-  ['guide.workout.body', 12],
-  ['guide.tabs.body', 12],
 ])('%s is at most %i words', (key, most) => {
   expect(words(key)).toBeLessThanOrEqual(most);
 });
