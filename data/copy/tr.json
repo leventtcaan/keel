@@ -345,13 +345,6 @@
         "why": "Tek bir tartı sonraki karara taze bir başlangıç verir.",
         "yes": "Bundan sonra tartıl",
         "no": "Atla"
-      },
-      "card": {
-        "title": "Tekrar hoş geldin",
-        "away": {
-          "one": "{days} gün kayıt yok. Biraz bağlam ekle ya da bugünden başla.",
-          "other": "{days} gün kayıt yok. Biraz bağlam ekle ya da bugünden başla."
-        }
       }
     },
     "title": "Tekrar hoş geldin",
