@@ -1810,9 +1810,7 @@
       "serverError": "Couldn't search just now. Try again in a moment.",
       "retry": "Try again",
       "searching": "Searching...",
-      "empty": "Try rice.",
-      "per100g": "{kcal} per 100 g",
-      "per100gSpoken": "{kcal} per 100 grams"
+      "empty": "Try rice."
     },
     "recipes": {
       "heading": "Your recipes",

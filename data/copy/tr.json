@@ -2032,9 +2032,7 @@
       "serverError": "Şu an arama yapılamadı. Biraz sonra tekrar dene.",
       "retry": "Tekrar dene",
       "searching": "Aranıyor...",
-      "empty": "Pirinç dene.",
-      "per100g": "100 g başına {kcal}",
-      "per100gSpoken": "100 gram başına {kcal}"
+      "empty": "Pirinç dene."
     },
     "recipes": {
       "heading": "Tariflerin",
