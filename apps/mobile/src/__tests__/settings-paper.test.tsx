@@ -21,7 +21,7 @@ import { palettes } from '@/theme/tokens';
 
 type Schemas = components['schemas'];
 
-// The App Store's page is in the build, so About has its Rate the app row (K-1363 tests it sits with How it works).
+// The App Store's page is in the build, so About has its Rate the app row.
 jest.mock('expo-store-review', () => ({ storeUrl: () => 'https://apps.apple.com/app/id6819852276', requestReview: async () => {}, isAvailableAsync: async () => true }));
 
 jest.mock('expo-symbols', () => {
@@ -80,6 +80,7 @@ let mockReminders: { enabled: boolean; cue: string } = { enabled: false, cue: ''
 let mockPermission = { granted: false, canAskAgain: true };
 const mockNoWalks: never[] = [];
 const mockServices = {
+  left: { read: async () => [] },
   restSound: { current: () => false, subscribe: () => () => undefined, set: jest.fn(async () => undefined), turnOn: jest.fn(async () => ({ granted: true, canAskAgain: false })), permission: async () => ({ granted: true, canAskAgain: false }) },
   walks: { current: () => mockNoWalks, subscribe: () => () => {} },
   api,
@@ -273,13 +274,10 @@ describe('one group where the rows belong together (K-1363)', () => {
     expect(t('settings.reminders.trialAsk')).toMatch(/trial/);
   });
 
-  test('About: How it works and Rate the app are one group', async () => {
+  test('About: Rate the app has its group', async () => {
     await showSection('about');
-    const group = screen.getByTestId('group-about');
-    expect(within(group).getByText(t('settings.guide.row'))).toBeTruthy();
+    const group = screen.getByTestId('group-rate');
     expect(within(group).getByText(t('settings.rate.row'))).toBeTruthy();
-    expect(screen.queryByTestId('group-guide')).toBeNull();
-    expect(screen.queryByTestId('group-rate')).toBeNull();
   });
 
   test("Subscription: the status, then its actions (Restore), then what it opens, in that order", async () => {

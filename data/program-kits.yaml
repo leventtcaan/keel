@@ -46,7 +46,7 @@ program_kits:
     obliques: [side_bend, russian_twist, bicycle_crunch]
   # Nothing but the body, the floor, a stair and a towel (the hamstring slide). A program of its own (data/programs/bodyweight-<n>-days.yaml);
   # this list says what a swap and the review may use. No bar is assumed, so the back and the biceps have no move; nor have the front, side and
-  # rear shoulders, which the catalog's source has none for. DRAFT until the product owner approves it.
+  # rear shoulders, which the catalog's source has none for. Approved by the product owner on 29 December 2026.
   bodyweight:
     chest: [push_up]
     triceps: [diamond_push_up]

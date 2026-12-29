@@ -22,6 +22,11 @@ export type Field = 'load' | 'reps';
 export type OpenBox = { row: number; field: Field };
 
 type Props = {
+  /**
+   * The move's name when it is not the one under way: its table stands on the same page (ADR-288 §3), its cells say whose they are, and
+   * none of its rows is lit. Its first set to do can be ticked all the same.
+   */
+  of?: string;
   plan: ExercisePlan;
   move: Schemas['Exercise'];
   /** What the boxes of a row still to do hold: its suggestion, or what the person typed. */
@@ -51,7 +56,7 @@ export function boxText(entry: Entry, field: Field, units: UnitSystem): string {
 }
 
 /** The set of last time in its narrow cell: "60 × 10" (the unit is the column's), a bodyweight set its reps alone. */
-function previousText(last: Schemas['NewSet'], move: Schemas['Exercise'], units: UnitSystem): string {
+function previousText(last: NonNullable<SetRow['last']>, move: Schemas['Exercise'], units: UnitSystem): string {
   if (move.load === 'BODYWEIGHT') return String(last.reps);
   return t('workout.set', { load: formatDecimal(loadValue(last.loadKg, units), loadInputDecimals), reps: last.reps });
 }
@@ -66,10 +71,11 @@ const ACTIONS = [{ name: 'increment' }, { name: 'decrement' }];
  * inverted and an orange tick; one to come has an empty box, never a grey tick that reads as done. The boxes are text fields with the
  * phone's own keyboard kept down: the workout's pad types into them (Keypad), and a screen reader or a hardware keyboard still can.
  */
-export function SetGrid({ plan, move, entryOf, onChange, onStep, onLog, onEdit, onAddSet, box, onBox, busy, onRowLayout, children }: Props) {
+export function SetGrid({ of, plan, move, entryOf, onChange, onStep, onLog, onEdit, onAddSet, box, onBox, busy, onRowLayout, children }: Props) {
   const { color } = useTheme();
   const units = useUnits();
   // Larger Text: past this size five cells no longer fit one line, so the weight and the reps go under the set, each half as wide.
+  const whose = (said: string) => (of === undefined ? said : t('workout.ofMove', { said, name: of }));
   const stacked = useWindowDimensions().fontScale > tokens.size.setStackedFrom;
   const inputs = useRef(new Map<string, TextInput | null>());
   // The pad's Next moves the box: the field it moves to takes the cursor.
@@ -171,9 +177,9 @@ export function SetGrid({ plan, move, entryOf, onChange, onStep, onLog, onEdit, 
     return (
       <Pressable
         key={key}
-        testID="set-done"
+        testID={of === undefined ? 'set-done' : 'other-set-done'}
         accessibilityRole="button"
-        accessibilityLabel={rested === null ? said : `${said}, ${t('workout.rest.takenLabel', { time: rested })}`}
+        accessibilityLabel={whose(rested === null ? said : `${said}, ${t('workout.rest.takenLabel', { time: rested })}`)}
         accessibilityHint={t('workout.editHint')}
         onPress={() => onEdit(done, number)}
         style={({ pressed }) => pressed && styles.dim}>
@@ -185,6 +191,7 @@ export function SetGrid({ plan, move, entryOf, onChange, onStep, onLog, onEdit, 
 
   const field = (index: number, which: Field, now: boolean, number: string) => {
     const key = `${index}-${which}`;
+    const lit = now && of === undefined;
     const text = boxText(entryOf(index), which, units);
     const name = which === 'load' ? loadLabel : t('workout.repsLabel');
     const picking = which === 'load' && move.load === 'EXTERNAL' && text.trim() === '';
@@ -197,7 +204,7 @@ export function SetGrid({ plan, move, entryOf, onChange, onStep, onLog, onEdit, 
         ref={(input) => {
           inputs.current.set(key, input);
         }}
-        accessibilityLabel={now ? name : t('workout.boxOf', { number, name })}
+        accessibilityLabel={now && of === undefined ? name : whose(t('workout.boxOf', { number, name }))}
         // One adjustable control: a swipe up or down steps it, a double tap opens it (VoiceOver).
         accessibilityRole="adjustable"
         accessibilityValue={{ text: said }}
@@ -206,8 +213,8 @@ export function SetGrid({ plan, move, entryOf, onChange, onStep, onLog, onEdit, 
           if (actionName === 'increment' || actionName === 'decrement') onStep({ row: index, field: which }, actionName === 'increment' ? 1 : -1);
         }}
         value={text}
-        placeholder={which === 'load' && !added ? t('workout.pick.placeholder') : '0'}
-        placeholderTextColor={now ? color.background : color.muted}
+        placeholder={which === 'load' && !added ? (lit ? t('workout.pick.placeholder') : '-') : '0'}
+        placeholderTextColor={lit ? color.background : color.muted}
         onChangeText={(typed) => {
           if (NUMBER.test(typed)) onChange(index, which === 'load' ? { load: typed, loadKg: null } : { reps: typed });
         }}
@@ -225,7 +232,7 @@ export function SetGrid({ plan, move, entryOf, onChange, onStep, onLog, onEdit, 
           stacked ? styles.half : which === 'load' ? styles.loadCell : styles.repsCell,
           long && styles.numberLong,
           styles.field,
-          now ? { backgroundColor: color.text, color: color.background } : [styles.empty, { backgroundColor: color.raise, borderColor: color.edge, color: color.text }],
+          lit ? { backgroundColor: color.text, color: color.background } : [styles.empty, { backgroundColor: color.raise, borderColor: color.edge, color: color.text }],
           open && [styles.open, { borderColor: color.cta }],
         ]}
       />
@@ -240,20 +247,21 @@ export function SetGrid({ plan, move, entryOf, onChange, onStep, onLog, onEdit, 
     const quiet = { backgroundColor: color.raise };
     const at = Math.floor(index / sides) + 1;
     const off = busy || waits;
-    const mark = waits ? null : <Icon name="checkmark" tone="onCta" />;
+    const lit = now && of === undefined;
+    const mark = waits || !lit ? null : <Icon name="checkmark" tone="onCta" />;
     const tick = now ? (
       <Pressable
-        testID="set-tick"
+        testID={of === undefined ? 'set-tick' : 'other-set-tick'}
         accessibilityRole="button"
-        accessibilityLabel={row.side === 'BOTH' ? t('workout.log', { number: at }) : t('workout.logSide', { number: at, side: t(`workout.sideName.${row.side}`) })}
+        accessibilityLabel={whose(row.side === 'BOTH' ? t('workout.log', { number: at }) : t('workout.logSide', { number: at, side: t(`workout.sideName.${row.side}`) }))}
         accessibilityState={{ disabled: off }}
         disabled={off}
         onPress={onLog}
-        style={({ pressed }) => [styles.cell, styles.tickCell, waits ? [styles.empty, { borderColor: color.edge }] : { backgroundColor: color.cta }, (pressed || busy) && styles.dim]}>
+        style={({ pressed }) => [styles.cell, styles.tickCell, waits || !lit ? [styles.empty, { borderColor: color.edge }] : { backgroundColor: color.cta }, (pressed || busy) && styles.dim]}>
         {mark}
       </Pressable>
     ) : (
-      <View accessible accessibilityLabel={t('workout.setToDo', { number })} style={[styles.cell, styles.tickCell, styles.empty, { borderColor: color.edge }]} />
+      <View accessible accessibilityLabel={whose(t('workout.setToDo', { number }))} style={[styles.cell, styles.tickCell, styles.empty, { borderColor: color.edge }]} />
     );
     const lead = (
       <>
@@ -262,7 +270,7 @@ export function SetGrid({ plan, move, entryOf, onChange, onStep, onLog, onEdit, 
         </View>
         <View
           accessible
-          accessibilityLabel={row.last === null ? t('workout.previousNone') : t('workout.previousLabel', { set: setText(row.last, move, units) })}
+          accessibilityLabel={whose(row.last === null ? t('workout.previousNone') : t('workout.previousLabel', { set: setText(row.last, move, units) }))}
           style={[styles.cell, styles.previousCell, quiet]}>
           <Text style={[styles.small, { color: color.muted }]}>{previous(row)}</Text>
         </View>
@@ -276,7 +284,7 @@ export function SetGrid({ plan, move, entryOf, onChange, onStep, onLog, onEdit, 
       </>
     );
     return (
-      <View key={key} testID={now ? 'set-now' : 'set-to-do'} onLayout={(event) => onRowLayout?.(index, event)}>
+      <View key={key} testID={of !== undefined ? 'other-set-to-do' : now ? 'set-now' : 'set-to-do'} onLayout={(event) => onRowLayout?.(index, event)}>
         {line(lead, numbers, tick)}
         {now ? children : null}
       </View>
@@ -292,7 +300,7 @@ export function SetGrid({ plan, move, entryOf, onChange, onStep, onLog, onEdit, 
     if (plan.skippedMove === true) return null;
     if (row.skipped === true)
       return (
-        <View key={key} accessible accessibilityLabel={t('workout.skippedSet', { number })} style={styles.row}>
+        <View key={key} accessible accessibilityLabel={whose(t('workout.skippedSet', { number }))} style={styles.row}>
           <View style={[styles.cell, setWidth, { backgroundColor: color.raise }]}>
             <Text style={[styles.small, { color: color.muted }]}>{number}</Text>
           </View>
@@ -305,13 +313,13 @@ export function SetGrid({ plan, move, entryOf, onChange, onStep, onLog, onEdit, 
   });
   const add =
     onAddSet === null ? null : (
-      <Pressable accessibilityRole="button" accessibilityLabel={t('workout.addSet')} onPress={onAddSet} style={({ pressed }) => [styles.add, pressed && styles.dim]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={whose(t('workout.addSet'))} onPress={onAddSet} style={({ pressed }) => [styles.add, pressed && styles.dim]}>
         <Icon name="plus" size="small" />
         <Text style={[styles.addText, { color: color.text }]}>{t('workout.addSet')}</Text>
       </Pressable>
     );
   return (
-    <View testID="set-rows" style={styles.grid}>
+    <View testID={of === undefined ? 'set-rows' : 'other-set-rows'} style={styles.grid}>
       {head}
       {rows}
       {add}

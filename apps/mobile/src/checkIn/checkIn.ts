@@ -59,6 +59,11 @@ export function answersOf(checkIn: CheckIn, picks: Picks, units: UnitSystem): An
   return answers.every((answer): answer is Answer => answer !== null) ? answers : null;
 }
 
+/** The questions shown that have no answer yet: what keeps the week's answer from being asked for. */
+export function questionsLeft(current: CheckIn, picks: Picks): number {
+  return shownQuestions(current, picks).filter((question) => (picks[question.kind] ?? '').trim() === '').length;
+}
+
 /**
  * The optional waist typed on the check-in (K-1272, ADR-098 #4): nothing typed is no waist (`null`, the call goes as before),
  * a length the server keeps is its cm, and anything else is not a waist (`'invalid'`: held back, never guessed).

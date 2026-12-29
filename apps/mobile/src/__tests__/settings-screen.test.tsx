@@ -80,8 +80,8 @@ jest.mock('@/settings/SubscriptionSection', () => ({ SubscriptionSection: () => 
 // behaviour is settings-groups.test.tsx. Here they would take this file's consent answers out of their order too.
 jest.mock('@/settings/WeekSection', () => ({ WeekSection: () => null }));
 jest.mock('@/settings/YouSection', () => ({ YouSection: () => null }));
-// The coach's chapter (K-1257) reads its consent on its own; its behaviour is coach-settings.test.tsx.
-jest.mock('@/settings/CoachSettings', () => ({ CoachSettings: () => null }));
+// What an earlier version's coach was given (K-1591) is read on its own; its row and page are ai-data.test.tsx. Here nothing of it stands.
+jest.mock('@/settings/aiData', () => ({ readAiData: async () => null, standing: () => false }));
 // The trial's reminder row reads the subscription on its own (subscription-section and trial-reminder-offer tests).
 jest.mock('@/settings/TrialReminderRow', () => ({ TrialReminderRow: () => null, TrialReminderGroup: () => null }));
 

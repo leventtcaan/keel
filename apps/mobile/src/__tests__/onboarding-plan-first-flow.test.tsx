@@ -5,7 +5,7 @@
  */
 import { mockApi, mockBecome, mockKept, mockProfile, mockQueue, mockSignIn, mockSignOut, mockSignedInAs, mockState, choose, confirmSuggestions, open, press, settle, turn } from './support/onboardingFlow';
 
-import { cleanup, fireEvent, screen } from 'expo-router/testing-library';
+import { cleanup, fireEvent, screen, within } from 'expo-router/testing-library';
 import { Alert } from 'react-native';
 
 import { t, tp } from '@/copy';
@@ -95,6 +95,16 @@ describe('welcome', () => {
     expect(screen.getByRole('header', { name: t('start.title') })).toBeOnTheScreen();
   });
 
+  test('the two ways on are not in what scrolls: a large text never pushes them out of sight', async () => {
+    await open('/');
+    const scrolled = within(screen.getByTestId('welcome-scroll'));
+    expect(scrolled.getByRole('header', { name: t('start.title') })).toBeOnTheScreen();
+    for (const key of ['start.go', 'start.account'] as const) {
+      expect(screen.getByRole('button', { name: t(key) })).toBeOnTheScreen();
+      expect(scrolled.queryByRole('button', { name: t(key) })).toBeNull();
+    }
+  });
+
   test('no question is asked before the person says they are 18 or older (ADR-286 Ek 1 #3)', async () => {
     const router = await open('/');
     await press(t('start.go'));
@@ -168,9 +178,24 @@ describe('the four paths, with no account until the plan is on the screen', () =
     await row('equipment.home');
     expect(router.getPathname()).toBe('/onboarding/equipment');
     expect(screen.getByText(t('onboarding.first.equipment.bench'))).toBeOnTheScreen();
-    await row(`equipment.${answer}`);
+    // The whole name: "No" is the start of "No equipment" too.
+    await fireEvent.press(screen.getByRole('radio', { name: t(`onboarding.first.equipment.${answer}`) }));
+    await settle();
     expect(router.getPathname()).toBe('/onboarding/days');
     expect(mockKept.draft?.equipment).toBe(equipment);
+  });
+
+  test('nothing but the body (K-1593): what it leaves out is said on the row, and the plan and the program are for it', async () => {
+    const router = await toProgram();
+    await row('program.build.title');
+    expect(screen.getByText(t('onboarding.first.equipment.bodyNote'))).toBeOnTheScreen();
+    await row('equipment.body');
+    expect(router.getPathname()).toBe('/onboarding/days');
+    await choose(t('onboarding.days.label', { count: 3 }));
+    await press(t('onboarding.healthData.notNow'));
+    expect(posts('/v1/auth/plan-preview')).toEqual([expect.objectContaining({ equipment: 'BODYWEIGHT' })]);
+    await signIn();
+    expect(posts('/v1/program/generate')).toEqual([expect.objectContaining({ equipment: 'BODYWEIGHT' })]);
   });
 
   test('only logging: no question about a program, and none is built', async () => {

@@ -17,8 +17,6 @@ const NAMED: Record<string, string> = {
   'settings-detail': 'settings.title',
   'settings-section': 'settings.title',
   'edit-program': 'editProgram.title',
-  ledger: 'progress.calls.ledger',
-  floor: 'floor.title',
 };
 
 /**

@@ -1,0 +1,144 @@
+{
+  "_about": "The app's own words that leave its text (ADR-286 #1, K-1591), read by apps/mobile/src/__tests__/retired-words.test.ts. words: a pattern (case-insensitive JavaScript regular expression) for each, with what it must catch and what it must let through. leftOut: trees where the word means something else. waiting: the texts that still say one; the list only gets shorter. What is left are consent texts, which change only with the product owner's approval. Turkish has no pattern for the floor (Salon): the word is the everyday one for a gym, and its texts leave with the feature.",
+  "words": {
+    "en": [
+      {
+        "id": "call",
+        "pattern": "\\b(?:call|calls(?! for\\b))\\b",
+        "examples": [
+          "Your first call comes Monday.",
+          "Calls start then.",
+          "Your call for the week of {date} is ready"
+        ],
+        "nonExamples": [
+          "This calls for a lighter week.",
+          "A week you called disrupted"
+        ]
+      },
+      {
+        "id": "check-in",
+        "pattern": "\\bcheck-?ins?\\b",
+        "examples": [
+          "This week's check-in",
+          "Your check-ins"
+        ],
+        "nonExamples": [
+          "Check your connection."
+        ]
+      },
+      {
+        "id": "ledger",
+        "pattern": "\\bledger\\b",
+        "examples": [
+          "The call ledger"
+        ],
+        "nonExamples": [
+          "Past updates"
+        ]
+      },
+      {
+        "id": "the floor",
+        "pattern": "\\bthe floor\\b",
+        "examples": [
+          "Share on the floor"
+        ],
+        "nonExamples": [
+          "The scale is flooring."
+        ]
+      },
+      {
+        "id": "signals",
+        "pattern": "\\bsignals\\b",
+        "examples": [
+          "3 of 4 signals on track"
+        ],
+        "nonExamples": [
+          "A session's growth signal fades."
+        ]
+      },
+      {
+        "id": "coach",
+        "pattern": "\\bcoach",
+        "examples": [
+          "The coach suggests these.",
+          "Coaching rule"
+        ],
+        "nonExamples": [
+          "Your weekly update suggests these."
+        ]
+      }
+    ],
+    "tr": [
+      {
+        "id": "karar",
+        "pattern": "\\bkarar(?!l[ıi]| ver| senin)",
+        "examples": [
+          "İlk kararın pazartesi gelir.",
+          "Karar uygulandı"
+        ],
+        "nonExamples": [
+          "Benim yerime karar ver",
+          "Karar senin.",
+          "Kararlı bir tempo"
+        ]
+      },
+      {
+        "id": "haftalık kontrol",
+        "pattern": "haftalık kontrol|haftanın kontrol|kontrol günü|sonraki kontrol|[iİ]lk kontrol",
+        "examples": [
+          "Haftalık kontrol sabahı",
+          "Bu haftanın kontrolü"
+        ],
+        "nonExamples": [
+          "Bağlantını kontrol et."
+        ]
+      },
+      {
+        "id": "defter",
+        "pattern": "\\bdefter",
+        "examples": [
+          "Karar defteri"
+        ],
+        "nonExamples": [
+          "Geçmiş güncellemeler"
+        ]
+      },
+      {
+        "id": "sinyaller",
+        "pattern": "\\bsinyal(ler|den)",
+        "examples": [
+          "4 sinyalden 3 tanesi yolunda"
+        ],
+        "nonExamples": [
+          "Büyüme sinyali iki günde söner."
+        ]
+      },
+      {
+        "id": "koç",
+        "pattern": "\\bkoç",
+        "examples": [
+          "Koç bunları önerir.",
+          "Koçluk kuralı"
+        ],
+        "nonExamples": [
+          "Bunlar planına göre önerilir."
+        ]
+      }
+    ]
+  },
+  "leftOut": [
+    "exercises.",
+    "coach.",
+    "settings.coach."
+  ],
+  "waiting": {
+    "en": [
+      "consent.third_party_ai.body",
+      "consent.third_party_ai.title"
+    ],
+    "tr": [
+      "consent.third_party_ai.body",
+      "consent.third_party_ai.title"
+    ]
+  }
+}

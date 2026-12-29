@@ -14,19 +14,20 @@ const base: PlanInput = { schedule, cue: null, lastOpened: monday, now: monday, 
 const training = (input: PlanInput) => planReminders(input).filter((r) => r.kind === 'training');
 
 describe('every reminder opens its own place (ADR-120 #1)', () => {
-  test('training the Train tab, the check-in morning the check-in, the quiet week Today, the walk the walk', () => {
+  test('training the Train tab, the check-in morning the check-in, the quiet week and the walk Today', () => {
     const plan = planReminders({ ...base, walkNudge: { day: '2026-10-05', remaining: 5000, body: 'Gym and back' } });
     const opens = (kind: string) => plan.filter((r) => r.kind === kind).map((r) => r.opens);
     expect(new Set(opens('training').map((o) => JSON.stringify(o)))).toEqual(new Set([JSON.stringify({ pathname: '/train' })]));
     expect(opens('check_in')).toEqual([{ pathname: '/check-in' }]);
     expect(opens('quiet')).toEqual([{ pathname: '/' }]);
-    expect(opens('walk')).toEqual([{ pathname: '/walk' }]);
+    expect(opens('walk')).toEqual([{ pathname: '/' }]); // K1 (K-1591): was '/walk', the page is gone (ADR-286 #4)
   });
 
   test('a tap follows only a place of ours; a place without a slot goes there with no params', () => {
     for (const pathname of ['/train', '/check-in', '/', '/walk', '/weigh-in'] as const) {
       expect(opensOf({ opens: { pathname } })).toEqual({ pathname });
-      expect(destinationOf({ pathname })).toEqual({ pathname });
+      // K1 (K-1589, ADR-286): the check-in's reminder went to /check-in; the questions and the answer are one screen now.
+      expect(destinationOf({ pathname })).toEqual({ pathname: pathname === '/check-in' ? '/weekly-update' : pathname });
     }
     for (const data of [{ opens: { pathname: '/settings' } }, { opens: { pathname: '/train', slot: 'LUNCH' } }, { opens: { pathname: '/meal' } }]) expect(opensOf(data)).toBeNull();
   });

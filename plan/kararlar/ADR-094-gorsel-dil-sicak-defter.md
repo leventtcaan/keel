@@ -223,6 +223,7 @@ süresi bir yere bağlanır ya da kalkar (bu son ikisi ayrıca görselle sorulur
 9. **Bitiş ekranı: sakin akış** (K-1243, Levent; `9c7/bitis-ekrani.jpg`, sonra `9c7/bitis-sonra.jpg`): serif başlıklar, mercan işaret ve
    hafta çubuğu, rekor kum kartta mercan "Yeni rekor" ile (koyu petrol blok yok); Bitti altta sabit, Paylaş onun altında yazı. Rekor başta
    ve kartsız defter seçilmedi.
+   **Değişti (Levent, 29 Ara 2026; ADR-076 Ek 3, ADR-288):** kartlar bu ekranda, Paylaş büyük düğme, Bitti yanında ikincil.
 10. **Paylaş kartı: C · kâğıt kart** (K-1244, Levent; `9c7/paylas-karti.jpg`, tam boy `9c7/paylas-c.jpg`): kırık beyaz kâğıt panel, koyu
    mürekkep, mercan üst yazı, rekora fosforlu vurgu; serif yazı için kart uygulamanın yazı tipleriyle çizilip görüntüye çevrilir
    (react-native-view-shot): yeni yerel modül, **yeni derleme ve mağaza sürümü** (Levent onayı). O derlemeye kadar eski kart kalır.

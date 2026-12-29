@@ -6,6 +6,7 @@ import appConfig from '../../app.config';
 import base from '../../app.json';
 import { t } from '@/copy';
 import { palettes } from '@/theme/tokens';
+import en from '../../../../data/copy/en.json';
 import tr from '../../../../data/copy/tr.json';
 
 type Plugin = string | [string, Record<string, unknown>];
@@ -45,11 +46,13 @@ test('a meal photo (K-408): the picker’s permission texts are the copy file’
   expect((base.expo.plugins as Plugin[]).some((p) => (Array.isArray(p) ? p[0] : p) === 'expo-image-picker')).toBe(false);
 });
 
-test('the phone step counter asks for motion (K-1275): the one text comes from the copy file, and says only the step count is read', () => {
+// K1 (K-1591, Levent 29 Dec): was "the phone step counter asks for motion (K-1275)". The counter is gone, steps come from Apple Health alone.
+test('no motion permission: the level reads the accelerometer, which asks nothing, and no text names the motion sensor', () => {
   const sensors = (config.plugins as Plugin[]).filter((p) => (Array.isArray(p) ? p[0] : p) === 'expo-sensors');
-  // Left out, expo-sensors' plugin runs on its own and writes its own English text — none from the copy file (K2).
-  expect(sensors).toEqual([['expo-sensors', { motionPermission: t('permissions.motion') }]]);
-  expect(t('permissions.motion')).toMatch(/step count/);
+  // Left out, expo-sensors' plugin runs on its own and writes its own English text.
+  expect(sensors).toEqual([['expo-sensors', { motionPermission: false }]]);
+  expect(JSON.stringify(config)).not.toContain('NSMotionUsageDescription');
+  for (const texts of [en.permissions, tr.permissions]) expect(Object.keys(texts)).not.toContain('motion');
 });
 
 test('the permission prompts speak Turkish on a Turkish phone (K-1212): the Turkish texts go into tr.lproj/InfoPlist.strings, mixed localizations allowed', () => {
@@ -60,7 +63,6 @@ test('the permission prompts speak Turkish on a Turkish phone (K-1212): the Turk
       NSPhotoLibraryUsageDescription: tr.permissions.photos,
       NSHealthShareUsageDescription: tr.permissions.healthRead,
       NSHealthUpdateUsageDescription: tr.permissions.healthWrite,
-      NSMotionUsageDescription: tr.permissions.motion,
     },
   });
 });
@@ -168,25 +170,65 @@ describe('eas.json (K-308)', () => {
   });
 });
 
-describe('the icon and the splash in the warm notebook (ADR-097, ADR-094)', () => {
+describe('the icon and the splash (ADR-288 §4)', () => {
   // A PNG's width, height and colour type sit in its IHDR chunk: type 6 (RGBA) or 4 (grey + alpha) carry transparency.
   const png = (path: string) => {
     const bytes: Buffer = jest.requireActual<typeof import('fs')>('fs').readFileSync(jest.requireActual<typeof import('path')>('path').join(__dirname, '../..', path));
     return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20), alpha: [4, 6].includes(bytes[25]) };
   };
 
-  test('iOS has a light, a dark and a tinted icon, each 1024 square with no transparency (the system masks it)', () => {
-    const icon = config.ios?.icon as { light: string; dark: string; tinted: string };
-    for (const path of [icon.light, icon.dark, icon.tinted]) expect(png(path)).toEqual({ width: 1024, height: 1024, alpha: false });
+  // K1 (ADR-288 §4, K-1580): was three flat pictures, light, dark and tinted (1024 square, no transparency). iOS 26 laid its own glass
+  // light on a flat picture and turned the black letter brown; one Icon Composer file holds the three looks and says "no glass".
+  describe("iOS's icon is one Icon Composer file", () => {
+    const { readFileSync } = jest.requireActual<typeof import('fs')>('fs');
+    const { join } = jest.requireActual<typeof import('path')>('path');
+    const read = (path: string) => readFileSync(join(__dirname, '../..', path), 'utf8');
+    const file = config.ios?.icon as string;
+    type Look = { appearance?: string; value: { solid: string } };
+    const looks = (list: Look[]) =>
+      Object.fromEntries(
+        list.map((look) => {
+          const parts = look.value.solid.replace('srgb:', '').split(',').slice(0, 3);
+          return [look.appearance ?? 'light', `#${parts.map((p) => Math.round(Number(p) * 255).toString(16).padStart(2, '0')).join('')}`.toUpperCase()];
+        }),
+      );
+
+    test('a light, a dark and a tinted look, in the palette\'s colours', () => {
+      expect(file).toMatch(/\.icon$/);
+      const icon = JSON.parse(read(`${file}/icon.json`));
+      expect(looks(icon['fill-specializations'])).toEqual({ light: palettes.dark.cta, dark: palettes.dark.surface, tinted: '#000000' });
+      expect(looks(icon.groups[0].layers[0]['fill-specializations'])).toEqual({ light: palettes.light.text, dark: palettes.dark.cta, tinted: '#FFFFFF' });
+    });
+
+    test('its one layer is the approved letter, with no glass, no shadow and no see-through', () => {
+      const icon = JSON.parse(read(`${file}/icon.json`));
+      expect(icon.groups).toHaveLength(1);
+      const [group] = icon.groups;
+      expect(group).toMatchObject({ specular: false, shadow: { kind: 'none' }, translucency: { enabled: false } });
+      expect(group.layers).toHaveLength(1);
+      expect(group.layers[0].glass).toBe(false);
+      const path = (svg: string) => (svg.match(/<path[^>]* d="([^"]+)"/) ?? [])[1];
+      expect(path(read(`${file}/Assets/${group.layers[0]['image-name']}`))).toBe(path(read('../../docs/magaza/icon/v3-demir/icon.svg')));
+    });
+
+    test('the picture the app itself shows (share card) is 1024 square with no transparency', () => {
+      expect(png('assets/images/icon.png')).toEqual({ width: 1024, height: 1024, alpha: false });
+    });
   });
 
-  test("the splash sits on the app's own paper, light and dark, with its mark drawn for each", () => {
+  test("the splash sits on the app's own page, light and dark, with its mark drawn for each", () => {
     const splash = (config.plugins as Plugin[]).find((p) => Array.isArray(p) && p[0] === 'expo-splash-screen') as [string, Record<string, unknown>];
     const options = splash[1] as { backgroundColor: string; image: string; dark: { backgroundColor: string; image: string } };
     expect(options.backgroundColor).toBe(palettes.light.background);
     expect(options.dark.backgroundColor).toBe(palettes.dark.background);
     expect(options.dark.image).not.toBe(options.image);
     for (const path of [options.image, options.dark.image]) expect(png(path).alpha).toBe(true);
+  });
+
+  test("Android's icon is the same mark on the same orange, not the template's", () => {
+    const icon = config.android?.adaptiveIcon as { backgroundColor: string; foregroundImage: string; monochromeImage: string };
+    expect(icon.backgroundColor).toBe(palettes.dark.cta);
+    for (const path of [icon.foregroundImage, icon.monochromeImage]) expect(png(path).alpha).toBe(true);
   });
 });
 

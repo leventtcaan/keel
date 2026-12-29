@@ -21,7 +21,7 @@ import { load, localDay } from '@/today/today';
 
 import { formatNumber } from '@/copy/format';
 
-import { budgetLine } from './budget';
+import { budgetLine, kcalShown } from './budget';
 import { amountPhrase } from './amountText';
 import { addDays, dayLabel, eatenAtFor } from './dayLabel';
 import { type DraftItem, type KnownFoods, type KnownRecipes, PORTION, QUICK, RECIPE, addFood, addQuick, recipeItemId, requestsOf, withChange } from './draft';
@@ -120,6 +120,8 @@ export function LogMeal({ day, slotParam, scan = false }: Props) {
   const [making, setMaking] = useState(false);
   // Only the first time: coming back from a recipe is not another ask to scan.
   const [scanFirst, setScanFirst] = useState(scan);
+  // A food of the user's own is being typed: Done would leave the screen and lose it, so it waits.
+  const [typing, setTyping] = useState(false);
   const requests = requestsOf(items, known, knownRecipes);
   const { estimate: shownEstimate, waiting } = useEstimate(requests);
 
@@ -237,8 +239,9 @@ export function LogMeal({ day, slotParam, scan = false }: Props) {
   const submit = async () => {
     if (item === undefined || requests === null) return;
     const numbers = numbersOf(item, shownEstimate?.items[0], undefined, waiting);
+    // A quick add's calories are the ones typed: known with no answer from the server, so offline too.
     const amount = item.quick === undefined ? (requests[0]?.amount === undefined ? null : amountPhrase(requests[0].amount)) : null;
-    const kept = await keep(`item:${JSON.stringify(requests)}`, [{ body: { items: requests }, shown: [{ name: item.name, amount, kcal: numbers?.kcal ?? null }] }], [item.foodId], 'SEARCH');
+    const kept = await keep(`item:${JSON.stringify(requests)}`, [{ body: { items: requests }, shown: [{ name: item.name, amount, kcal: requests[0]?.quick?.kcal ?? numbers?.kcal ?? null }] }], [item.foodId], 'SEARCH');
     if (kept) setItems([]);
   };
 
@@ -294,7 +297,7 @@ export function LogMeal({ day, slotParam, scan = false }: Props) {
   const leftWords =
     line === null || line.kind === 'around'
       ? null
-      : t(line.kind === 'over' ? 'food.totals.past.over' : past ? 'food.totals.past.under' : 'food.totals.left', { value: formatNumber(mid(line)), unit: t('food.budget.kcalUnit') });
+      : t(line.kind === 'over' ? 'food.totals.past.over' : past ? 'food.totals.past.under' : 'food.totals.left', { value: formatNumber(kcalShown(line)), unit: t('food.budget.kcalUnit') });
   // Built outside the JSX children (the raw-text guard reads them).
   const leftText =
     leftWords === null ? null : (
@@ -359,11 +362,14 @@ export function LogMeal({ day, slotParam, scan = false }: Props) {
             {leftText}
           </View>
         </View>
-        <FormScroll contentContainerStyle={styles.body}>
+        {/* The frame above gives the keyboard its room, so the scroll makes none: the search box takes the focus while the sheet still slides
+            up, and the scroll took it for one under the keyboard and moved it behind the title for good (small phones). */}
+        <FormScroll testID="meal-log-scroll" automaticallyAdjustKeyboardInsets={false} contentContainerStyle={styles.body}>
           <FoodPicker
             full={false}
             autoFocus={!scanFirst}
             scanFirst={scanFirst}
+            onForm={setTyping}
             onFood={(food) => open(food)}
             onLogNow={(food) => void logFood(food)}
             onQuickAdd={() => setItems(addQuick([], { kcal: '', protein: '', carbs: '', fat: '' }))}
@@ -420,7 +426,7 @@ export function LogMeal({ day, slotParam, scan = false }: Props) {
             onDismiss={() => setToast((now) => (now !== null && now.id === toast.id ? null : now))}
           />
         )}
-        {total === undefined || total <= 0 ? null : (
+        {total === undefined || total <= 0 || typing ? null : (
           <View style={styles.dock}>
             <Button label={t('meal.doneKcal', { kcal: kcalText(total) })} onPress={() => router.back()} />
           </View>

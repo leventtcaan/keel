@@ -18,7 +18,6 @@ function serve(due: boolean) {
     track: jest.fn(),
     reportError: jest.fn(),
     step: jest.fn(),
-    callQuestion: { due: async () => false, shown: async () => undefined },
     sharing: { current: () => due, subscribe: () => () => undefined, set: async () => undefined },
     source: { due: () => due, current: async () => mockKept as never, answer },
   });

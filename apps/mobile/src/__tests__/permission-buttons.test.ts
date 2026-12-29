@@ -7,13 +7,11 @@ import { t } from '@/copy';
 
 const BEFORE_A_PERMISSION = [
   'onboarding.healthData.allow', // health data consent, before Apple Health
-  'onboarding.appleHealth.connect', // Apple Health's read sheet
   'health.jit.continue', // Apple Health, asked when first used
   'weighIn.consent.allow',
   'meal.consent.allow',
   'state.consent.allow',
   'capture.allow', // the camera's sheet
-  'thisWeek.stepsCall.continue', // Apple Health's sheet or Motion & Fitness (ADR-271)
 ];
 
 test.each(BEFORE_A_PERMISSION)('%s says Continue', (key) => {

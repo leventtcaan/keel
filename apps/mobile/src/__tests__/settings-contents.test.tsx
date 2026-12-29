@@ -146,7 +146,6 @@ const TITLES = {
   you: t('settings.section.you'),
   reminders: t('settings.reminders.title'),
   health: t('settings.health.title'),
-  coach: t('settings.coach.title'),
   subscription: t('settings.subscription.title'),
   app: t('settings.section.app'),
   about: t('settings.section.about'),
@@ -170,26 +169,15 @@ function grounds(): string[] {
 }
 
 describe('the contents page', () => {
-  test('nine chapters, in this order, each a button that opens its page', async () => {
+  test('eight chapters, in this order, each a button that opens its page', async () => {
     await show(<SettingsScreen />);
-    expect(SECTIONS).toEqual(['week', 'you', 'reminders', 'health', 'coach', 'subscription', 'app', 'about', 'account']);
+    expect(SECTIONS).toEqual(['week', 'you', 'reminders', 'health', 'subscription', 'app', 'about', 'account']);
     const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string);
     const order = SECTIONS.map((id) => names.findIndex((name) => new RegExp(`^${escape(TITLES[id])}(,|$)`).test(name)));
     expect(order.every((at) => at >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     await fireEvent.press(chapter('week'));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/settings-section', params: { section: 'week' } });
-  });
-
-  test('without the coach\'s model (ai-offer 404) there is no Coach chapter; the other eight keep their order (K-1325)', async () => {
-    mockCoachOn = false;
-    await show(<SettingsScreen />);
-    const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string);
-    const at = (id: keyof typeof TITLES) => names.findIndex((name) => new RegExp(`^${escape(TITLES[id])}(,|$)`).test(name));
-    expect(at('coach')).toBe(-1);
-    const others = SECTIONS.filter((id) => id !== 'coach').map(at);
-    expect(others.every((index) => index >= 0)).toBe(true);
-    expect([...others].sort((a, b) => a - b)).toEqual(others);
   });
 
   test('each chapter says what it holds today', async () => {
@@ -201,7 +189,6 @@ describe('the contents page', () => {
     expect(said('you')).toBe(`${TITLES.you}, ${goalName('LOSE_FAT')}, 180 cm, 1994`);
     expect(said('reminders')).toBe(`${TITLES.reminders}, ${t('settings.section.on')}`);
     expect(said('health')).toBe(`${TITLES.health}, ${t('settings.section.healthLine')}`);
-    expect(said('coach')).toBe(`${TITLES.coach}, ${t('settings.section.coachLine')}`);
     expect(said('subscription')).toBe(`${TITLES.subscription}, ${stateWords(SUBSCRIPTION)}`);
     expect(said('app')).toBe(`${TITLES.app}, ${t('settings.appearance.light')}, ${t('settings.language.system')}, ${t('settings.units.metricShort')}`);
     expect(said('about')).toBe(`${TITLES.about}, ${t('settings.section.aboutLine')}`);
@@ -319,7 +306,6 @@ describe('a chapter page', () => {
       'settings.healthWrite.title',
       'settings.import.title',
       'settings.sources.food',
-      'settings.guide.row',
       'settings.export.title',
       'settings.signOut.title',
       'settings.delete.title',

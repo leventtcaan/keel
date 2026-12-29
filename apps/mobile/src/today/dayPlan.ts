@@ -8,8 +8,7 @@ import type { ApiClient } from '@/api/client';
 import type { components } from '@/api/schema';
 import { formatNumber } from '@/copy/format';
 import { t } from '@/copy';
-import { budgetLine } from '@/food/budget';
-import { mid } from '@/food/single';
+import { budgetLine, kcalShown } from '@/food/budget';
 import type { LocalRecord } from '@/sync/store';
 import { dayName } from '@/train/program';
 
@@ -43,7 +42,7 @@ export async function readDayPlan(deps: Deps, now: Date): Promise<DayPlan> {
     load(() => deps.api.GET('/v1/days/{day}/budget', { params: { path: { day: localDay(now) } } })),
   ]);
   const left = budget.state === 'ready' ? budgetLine(budget.value.left).kcal : null;
-  return { training: day === null ? null : dayName(day), kcalLeft: left !== null && left.kind === 'left' ? mid(left) : null };
+  return { training: day === null ? null : dayName(day), kcalLeft: left !== null && left.kind === 'left' ? kcalShown(left) : null };
 }
 
 /** "Today: Lower A · 1,136 kcal left"; null when there is nothing to say (a rest day with no budget read). */

@@ -1,7 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 
-import { COACH_SOURCE } from '@/coach/offer';
 import { useAppServices } from '@/services/ServicesProvider';
 import { lockedWeekOf } from '@/subscription/PaywallHero';
 import { Paywall } from '@/subscription/PaywallView';
@@ -16,10 +15,10 @@ import { track } from '@/telemetry/track';
 export default function PaywallScreen() {
   const { week, from } = useLocalSearchParams<{ week?: string; from?: string }>();
   const { planPreviews } = useAppServices();
-  // Where the plans were opened from (ADR-230): a locked call names its week, Settings and the coach say so (ADR-279 #9), any other
+  // Where the plans were opened from (ADR-230): a locked call names its week, Settings says so, any other
   // feature just asked.
   useEffect(() => {
-    track('PAYWALL_VIEWED', { source: week !== undefined ? 'LOCKED_CALL' : from === 'settings' ? 'SETTINGS' : from === COACH_SOURCE ? 'COACH' : 'FEATURE' });
+    track('PAYWALL_VIEWED', { source: week !== undefined ? 'LOCKED_CALL' : from === 'settings' ? 'SETTINGS' : 'FEATURE' });
     // once, as the screen opens
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

@@ -159,10 +159,13 @@ export const tokens = {
   /**
    * How far iOS's text size (Dynamic Type) may take a text (`components/Text.tsx`): every reading text up to `maxMultiplier` times
    * its size (Apple's Larger Text asks at least 200 %), so the largest accessibility sizes (AX5, about 3.1 times) no longer burst
-   * a screen; a text of `largestPt` or more (the rest clock, a display number) is already large and keeps its size.
+   * a screen. A screen's title is large already (`titlePt`, type.screenTitle): it grows to `titleMultiplier`, so its longest word
+   * ("kaldırıyorsun?", measured in the condensed face) still stands on one line of a 375 pt screen and the page starts in the first
+   * view. A text of `largestPt` or more (the rest clock, a display number) keeps its size.
    * `lineRatio`: a line's height to its text size, for a box that must hold a grown line (a wheel's row).
+   * `lastLineRoom`: points under every text, less than a pixel, so its height is never rounded down and its last line never cut.
    */
-  textScale: { maxMultiplier: 2, largestPt: 44, lineRatio: 1.25 },
+  textScale: { maxMultiplier: 2, titleMultiplier: 1.25, titlePt: 42, largestPt: 44, lineRatio: 1.25, lastLineRoom: 0.1 },
   /**
    * From this text size on (iOS's fontScale; Larger Text starts past 1.35) a row of side-by-side texts is laid out one under the other
    * (K-1341): three macros, a meal's name beside its calories and buttons, a food's name beside its calories.
@@ -208,9 +211,9 @@ export const tokens = {
     /** Nothing below 11 pt (ADR-016, kept by ADR-070). */
     min: 11,
     /**
-     * The share card's text, in its image units (1080 wide, K-975; the paper card, ADR-094 Ek 2 › Uygulama #10): an image,
+     * The share card's text, in its image units (1080 wide, K-975; ADR-288): an image,
      * scaled to the screen to preview and kept at full size in the PNG, large enough to read in a feed; a long text steps
-     * down from these (layout.ts). The record's line is `shareMark`, the word mark under it `shareSign`.
+     * down from these (layout.ts). The record's line is `shareMark`, the app's name `shareSign`.
      */
     shareKicker: 40,
     shareTitle: 132,
@@ -218,6 +221,8 @@ export const tokens = {
     shareLabel: 36,
     shareLine: 48,
     shareMark: 56,
+    /** The record's set, the card's one big number (ADR-288, K-1590). */
+    shareSet: 170,
     shareSign: 48,
   },
   weight: {
@@ -302,7 +307,7 @@ export const tokens = {
     /** Progress (ADR-078, prototype `.tgt`): a target box's least height; a weigh-in dot; a legend swatch. */
     targetBox: 104,
     dot: 14,
-    /** The share screen's page dots under the cards (one per card, the one shown filled). */
+    /** The page dots under the share cards (one per card, the one shown filled). */
     pageDot: 8,
     swatch: 10,
     /** An onboarding answer's or point's icon tile (prototype `.opt .oi`, `.bullets .bi`). */
@@ -320,6 +325,8 @@ export const tokens = {
     valueTick: 18,
     /** The weight's small trend line on This week (9c-3): its box, and the latest point's dot. */
     trendWidth: 120,
+    /** A lift's small line in Progress's list (K-1589): narrow, so the name beside it keeps its line. */
+    liftTrendWidth: 48,
     trendHeight: 36,
     trendDot: 6,
     /** The call screen's chart of the weeks the call read (9c-4a): full width, this tall. */
@@ -340,8 +347,6 @@ export const tokens = {
     scrim: 0.45,
     /** The photo guide's outline while the phone is not straight, over the live picture (K-1055): present, not shouting. */
     silhouette: 0.55,
-    /** The first-use guide's dim over the screen (K-1065): the part it points at stays clear. */
-    guideDim: 0.62,
   },
   /** The app's few movements of its own, each skipped under Reduce Motion (K-807). */
   motion: {
@@ -351,17 +356,11 @@ export const tokens = {
     revealRise: 24,
     /** The undo banner coming in (UndoBanner), in milliseconds. */
     bannerMs: 200,
-    /** Progress follows its data (K-1065): a bar filling, a number counting up, the muscle map taking its colour, in milliseconds. */
+    /** Progress follows its data (K-1065): a bar filling, the muscle map taking its colour, in milliseconds. */
     fillMs: 600,
-    countMs: 700,
     mapMs: 500,
     /** A nod at a line of the wall (K-1551): the card dips and comes back, each way, in milliseconds. */
     nodMs: 130,
-    /** The first-use guide moving from one step to the next, in milliseconds. */
-    guideMs: 260,
-    /** The guide waits for a part to stop moving (a screen sliding away over it) before it points at it: the gap between two reads, and how many at most. */
-    guideSettleMs: 80,
-    guideSettleTries: 12,
   },
 } as const;
 

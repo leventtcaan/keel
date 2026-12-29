@@ -17,7 +17,7 @@ describe('who sees onboarding', () => {
   test.each(['/', '/train', '/coach'])('signed in without a profile: onboarding opens, even from %s', async (url) => {
     const router = await open(url);
     expect(router.getPathname()).toBe('/onboarding');
-    expect(screen.queryByRole('button', { name: t('coach.entry') })).toBeNull();
+    expect(screen.queryByRole('button', { name: /coach/i })).toBeNull();
   });
 
   test('signed in with a profile: the tabs, and onboarding is not reachable', async () => {
@@ -255,7 +255,23 @@ describe('the walk through', () => {
   });
 });
 
-describe('steps off the walk (ADR-069 #3, ADR-072 #8)', () => {
+describe('a link to a screen that is not there never opens an empty page (K-1591)', () => {
+  test.each([
+    ['needed', true, '/onboarding'],
+    ['resume', true, '/onboarding'],
+    ['unknown', true, '/checking'],
+    ['done', true, '/'],
+    ['needed', false, '/welcome'],
+  ] as const)('onboarding %s, signed in %s: %s', async (onboarding, signedIn, lands) => {
+    mockState.onboarding = onboarding;
+    mockState.signedIn = signedIn;
+    if (onboarding === 'unknown') mockProfile.refresh.mockRejectedValue(new Error('offline'));
+    const router = await open('/not-a-screen');
+    expect(router.getPathname()).toBe(lands);
+  });
+});
+
+describe('the steps that are gone (ADR-286 #4)', () => {
   test.each(['/onboarding/photos', '/onboarding/expectations', '/onboarding/apple-health'])(
     'nothing leads to %s, a link neither: it lands on the first question',
     async (url) => {
@@ -264,15 +280,6 @@ describe('steps off the walk (ADR-069 #3, ADR-072 #8)', () => {
       expect(screen.getByRole('header', { name: t('onboarding.goal.title') })).toBeOnTheScreen();
     },
   );
-});
-
-describe('what the words promise is what the parameters say', () => {
-  test('the photo gap, the quiet days and the check-in day are filled in, not written out', async () => {
-    const en = jest.requireActual<Record<string, Record<string, Record<string, unknown>>>>('../../../../data/copy/en.json');
-    const onboarding = en.onboarding as Record<string, Record<string, unknown>>;
-    expect(JSON.stringify(onboarding.photos)).not.toMatch(/\b4\b|[Ff]our/);
-    expect(JSON.stringify(onboarding.expectations)).not.toMatch(/two weeks|Monday/);
-  });
 });
 
 describe('experience (ADR-072 #3)', () => {

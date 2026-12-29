@@ -1,30 +1,13 @@
 import { Redirect } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Text } from '@/components/Text';
-import { Chip } from '@/components/Chip';
 import { TextField } from '@/components/TextField';
-import { WordChoice } from '@/components/WordChoice';
 import { t } from '@/copy';
-import { formatPlain } from '@/copy/format';
-import { heightCm, missingAbout, startingWaistCm } from '@/onboarding/draft';
+import { AboutQuestions } from '@/onboarding/AboutQuestions';
+import { missingAbout, startingWaistCm } from '@/onboarding/draft';
 import { useDraft } from '@/onboarding/OnboardingContext';
 import { StepFrame } from '@/onboarding/StepFrame';
-import { Wheel } from '@/onboarding/Wheel';
-import {
-  heightForUnits,
-  heightFromWheel,
-  heightOnWheel,
-  heightValues,
-  weightOnWheel,
-  weightValues,
-  yearOnWheel,
-  yearValues,
-} from '@/onboarding/wheels';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
-import { useTheme } from '@/theme/theme';
-import { tokens } from '@/theme/tokens';
-import { INCHES_PER_FOOT, type UnitSystem, weightNumber } from '@/units/units';
 
 /**
  * #ob-about (ADR-072 #2): height, weight and year of birth on scroll wheels, sex in two options "for the energy math".
@@ -45,34 +28,8 @@ function AboutStep() {
   const { draft, update } = useDraft();
   const { units } = useAppServices();
   const system = useUnits();
-  const { color } = useTheme();
   const metric = system === 'METRIC';
   const thisYear = new Date().getFullYear();
-
-  // A weight already set is cleared: 84 picked as kg must not quietly become 84 lb. A height answered is the same height in
-  // the other units, still answered.
-  const choose = (next: UnitSystem) => {
-    if (next !== system) update({ weight: '', waist: '', height: heightForUnits(draft.height, system) });
-    void units.keepOnPhone(next);
-  };
-
-  const height = (value: number) =>
-    metric
-      ? String(value)
-      : t('units.feetInches', { feet: Math.floor(value / INCHES_PER_FOOT), inches: value % INCHES_PER_FOOT });
-  // With the health consent only (ADR-030 #25). Built outside the JSX below (the raw-text guard reads JSX children).
-  const weight =
-    draft.healthConsent === 'granted' ? (
-      <Wheel
-        label={t('onboarding.about.weight')}
-        unit={t(metric ? 'units.kgUnit' : 'units.lbUnit')}
-        values={weightValues(system)}
-        value={weightOnWheel(draft.weight, system)}
-        unset={draft.weight === ''}
-        format={(value) => (metric ? weightNumber(value, 'METRIC') : formatPlain(value))}
-        onChange={(value) => update({ weight: String(value) })}
-      />
-    ) : null;
 
   // Optional: empty is fine, a typed one must be a length the server keeps (the step's own check, `stepComplete`).
   // Not asked before the account (K-1588): one question less on the way to the plan, and Settings takes it.
@@ -92,50 +49,17 @@ function AboutStep() {
 
   // Continue is grey for a reason the user cannot see: the first thing missing is said; a missing sex outlines its choices.
   const missing = missingAbout(draft, system, thisYear);
-  const needSex = missing === 'sex';
   return (
     <StepFrame step="about" title={t('onboarding.about.title')} why={t('onboarding.about.why')} hint={missing === null ? undefined : t(`onboarding.about.need.${missing}`)}>
-      <WordChoice
-        options={[
-          { value: 'METRIC', label: t('onboarding.about.metric'), spoken: t('settings.units.metric') },
-          { value: 'IMPERIAL', label: t('onboarding.about.imperial'), spoken: t('settings.units.imperial') },
-        ]}
-        value={system}
-        onChange={choose}
+      <AboutQuestions
+        draft={draft}
+        update={update}
+        system={system}
+        onSystem={(next) => void units.keepOnPhone(next)}
+        asksWeight={draft.healthConsent === 'granted'}
+        needSex={missing === 'sex'}
       />
-      <View style={styles.wheels}>
-        <Wheel
-          label={t('onboarding.about.height')}
-          unit={metric ? t('units.cmUnit') : undefined}
-          values={heightValues(system)}
-          value={heightOnWheel(draft.height, system)}
-          unset={heightCm(draft.height, system) === null}
-          format={height}
-          onChange={(value) => update({ height: heightFromWheel(value, system, draft.height) })}
-        />
-        {weight}
-        <Wheel
-          label={t('onboarding.about.born')}
-          unit={t('onboarding.about.year')}
-          values={yearValues(thisYear)}
-          value={yearOnWheel(draft.birthYear, thisYear)}
-          unset={!yearValues(thisYear).includes(Number(draft.birthYear))}
-          format={String}
-          onChange={(value) => update({ birthYear: String(value) })}
-        />
-      </View>
-      <Text style={[styles.label, { color: color.muted }]}>{t('onboarding.about.sex')}</Text>
-      <View style={styles.row}>
-        <Chip label={t('onboarding.about.male')} selected={draft.sex === 'MALE'} needed={needSex} touch onPress={() => update({ sex: 'MALE' })} />
-        <Chip label={t('onboarding.about.female')} selected={draft.sex === 'FEMALE'} needed={needSex} touch onPress={() => update({ sex: 'FEMALE' })} />
-      </View>
       {waist}
     </StepFrame>
   );
 }
-
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
-  wheels: { flexDirection: 'row', gap: tokens.space.sm },
-  label: { fontSize: tokens.type.label, fontWeight: tokens.weight.semibold },
-});

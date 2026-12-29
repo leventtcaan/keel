@@ -324,3 +324,22 @@ test('nothing can be changed while it is being saved', async () => {
   await act(async () => answer(refused(400)));
   expect(screen.getByTestId('recipe-body').props.pointerEvents).toBe('auto');
 });
+
+// Walk of 29 Dec 2026 on the simulator: the stepper stood there as a bare "1", and one portion of a recipe read "1 portions" under a
+// chooser with a single choice.
+test('how many portions it makes is written over its number, not only spoken', async () => {
+  await start();
+  expect(within(screen.getByTestId('recipe-portions')).getByText(t('recipe.portions'))).toBeOnTheScreen();
+});
+
+test('one portion is "1 portion", two are "2 portions", and a recipe has no units to choose from', async () => {
+  await start();
+  await addRice();
+  await press(t('recipe.save'));
+  const sheet = within(screen.getByTestId('portion-sheet'));
+  expect(sheet.queryByTestId('units-0')).toBeNull();
+  expect(sheet.getByText('portion')).toBeOnTheScreen();
+  await press(t('stepper.increase', { label: t('meal.item.amount', { name: 'Pilaf' }) }));
+  expect(sheet.queryByText('portion')).toBeNull();
+  expect(sheet.getByText('portions')).toBeOnTheScreen();
+});

@@ -19,14 +19,19 @@ type Schemas = components['schemas'];
 
 /**
  * ready · none yet (404) · the health data consent is needed (403 CONSENT_REQUIRED) · a subscription is needed (403
- * ENTITLEMENT_REQUIRED, K-703: the way to the plans, K-702) · failed, by name only (V3).
+ * ENTITLEMENT_REQUIRED, K-703: the way to the plans, K-702) · failed, by name only (V3). `NoProfile` is the server's CONFLICT to a
+ * read: the health data consent is there, the height, the birth year, the sex and the activity are not (K-1591). Nothing broke.
  */
 export type Loaded<T> =
   | { state: 'ready'; value: T }
   | { state: 'none' }
   | { state: 'consent' }
   | { state: 'subscription' }
-  | { state: 'failed'; problem: 'NoConnection' | 'ServerError' };
+  | { state: 'failed'; problem: 'NoConnection' | 'ServerError' | 'NoProfile' };
+
+/** The read broke, and trying again may help; an account that lacks its answers is asked for them instead (`needsProfile`). */
+export const broken = (read: Loaded<unknown> | CallRead): boolean => read.state === 'failed' && read.problem !== 'NoProfile';
+export const needsProfile = (read: Loaded<unknown> | CallRead): boolean => read.state === 'failed' && read.problem === 'NoProfile';
 
 /**
  * A call as the server answered (CallView, ADR-091 Ek 1): the full Decision, or the locked one of an account that has not
@@ -99,6 +104,7 @@ export async function load<T>(request: () => Promise<Answer<T>>): Promise<Loaded
   if (answer.response.status === 404) return { state: 'none' };
   if (answer.response.status === 403 && answer.error?.code === 'CONSENT_REQUIRED') return { state: 'consent' };
   if (answer.response.status === 403 && answer.error?.code === 'ENTITLEMENT_REQUIRED') return { state: 'subscription' };
+  if (answer.response.status === 409 && answer.error?.code === 'CONFLICT') return { state: 'failed', problem: 'NoProfile' };
   return { state: 'failed', problem: 'ServerError' };
 }
 
@@ -162,16 +168,4 @@ export function reasonLines(decision: Schemas['Decision']): ReasonLine[] {
     const key = `decision.rule.${reason.rule}`;
     return { sentenceKey: decision.safety !== true && has(key) ? key : null, tag: reason.source.tag };
   });
-}
-
-/**
- * The coach's chips, from the day's data (prototype 2.1): about the call when there is one, about the session when
- * there is one today, about the scale when today has no weigh-in yet. Never empty: the coach always has a way in.
- */
-export function chips(today: TodayData, day: string): string[] {
-  const found: string[] = [];
-  if (today.decision.state === 'ready') found.push('today.chips.why');
-  if (today.program.state === 'ready' && programToday(today.program.value, day).kind === 'session') found.push('today.chips.swap');
-  if (today.weighIns.state === 'ready' && today.weighIns.value.length === 0) found.push('today.chips.weighIn');
-  return found.length === 0 ? ['today.chips.start'] : found;
 }

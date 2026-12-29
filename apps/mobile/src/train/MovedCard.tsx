@@ -12,7 +12,7 @@ import { whatMoved } from './whatMoved';
 
 /**
  * "What moved" (K-974, ADR-075 #7; prototype `#summary`): the session's moves, each with its best set and what changed
- * against last time, as the server says it (`WorkoutSummary.moves`). Up is the accent, the rest plain: a lighter day is
+ * against last time, as the server says it (`WorkoutSummary.moves`). Up is green (ADR-288), the rest plain: a lighter day is
  * not coloured or flagged (U7). Nothing to show, no card.
  */
 export function MovedCard({ moves, units, known }: { moves: components['schemas']['MoveChange'][]; units: UnitSystem; known?: ReadonlyMap<string, Move> }) {
@@ -25,7 +25,7 @@ export function MovedCard({ moves, units, known }: { moves: components['schemas'
         {t('workoutEnd.moved')}
       </Text>
       {rows.map((row) => {
-        const changeColor = row.tone === 'up' ? color.accent : color.textSecondary;
+        const changeColor = row.tone === 'up' ? color.up : color.textSecondary;
         return (
           <View key={row.key} testID="moved-row" accessible accessibilityLabel={row.label} style={styles.row}>
             <Text style={[styles.name, { color: color.text }]}>{row.name}</Text>

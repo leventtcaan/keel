@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, type LayoutChangeEvent, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext, SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
 import { ProblemText, announce } from '@/components/ProblemText';
@@ -24,8 +24,6 @@ import { tokens } from '@/theme/tokens';
 import { useReduceMotion } from '@/theme/useReduceMotion';
 import { EditSet } from '@/train/EditSet';
 import { EndSheet } from '@/train/EndSheet';
-import { FinishForm } from '@/train/FinishForm';
-import { handedRow, takeHandedSets } from '@/train/handedSets';
 import { FormCheck } from '@/train/FormCheck';
 import { haptics } from '@/train/haptics';
 import { CardioStep } from '@/train/CardioStep';
@@ -50,10 +48,7 @@ import { editProgram } from '@/train/changes';
 import { editedDays, programEditOf } from '@/train/programEdit';
 import { SupersetLink } from '@/train/SupersetLink';
 import { nextInGroup, supersetsInForce } from '@/train/superset';
-import { askFirst } from '@/settings/askFirst';
 import { RestTimer } from '@/train/RestTimer';
-import { RestLine } from '@/wall/RestLine';
-import { theWall } from '@/wall/current';
 import { CardioDone } from '@/train/CardioDone';
 import { minutesSince, runKey } from '@/train/cardioClock';
 import { type HealthCardio, healthSuggestion, healthWindow } from '@/train/cardioFromHealth';
@@ -68,6 +63,7 @@ import { type RestSpan, readySpan, restSecondsOf, startSpan } from '@/train/rest
 import { SessionHeader } from '@/train/SessionHeader';
 import type { Entry } from '@/train/boxEntry';
 import { Keypad } from '@/train/Keypad';
+import { MoreDots } from '@/train/MoreDots';
 import { MoveFacts } from '@/train/MoveFacts';
 import { pressKey } from '@/train/padKeys';
 import { RepsLeft } from '@/train/RepsLeft';
@@ -79,6 +75,7 @@ import { dayName, exerciseName } from '@/train/program';
 import { browseMoves, findMoves } from '@/train/moves';
 import { NOT_PAUSED, type Pause, pausedFor, toggle } from '@/train/pause';
 import type { Skips } from '@/train/skips';
+import { type SessionExtras, beforeFirstSet } from '@/train/sessionExtras';
 import { type Swaps, applySwaps, swapChoices, validSwaps } from '@/train/sessionSwaps';
 import { SwapSheet } from '@/train/SwapSheet';
 import { TakenSheet } from '@/train/TakenSheet';
@@ -120,22 +117,22 @@ export default function WorkoutScreen() {
 function Session() {
   const reduceMotion = useReduceMotion();
   const services = useAppServices();
-  const { api, training, workoutRecords, workoutEdits, queue, report, restAlert, healthWriting, sessionPause, sessionSkips, sessionSwaps, reminders, cardioClock } = services;
+  const { api, training, workoutRecords, workoutEdits, queue, report, restAlert, healthWriting, sessionPause, sessionSkips, sessionSwaps, sessionExtras, reminders, cardioClock } = services;
   // The own moves without muscles already asked where they are felt (K-1384): asked once, on the phone.
   const [musclesAsked, setMusclesAsked] = useState<string[] | null>(null);
   useEffect(() => {
     void services.musclesAsked?.read().then(setMusclesAsked).catch(() => setMusclesAsked([]));
   }, [services.musclesAsked]);
-  const { day: opened } = useLocalSearchParams<{ day?: string }>();
+  // `empty`: a workout with no program day (ADR-286), its moves the ones added in it.
+  const { day: opened, empty } = useLocalSearchParams<{ day?: string; empty?: string }>();
+  const begun = opened !== undefined || empty !== undefined;
   const units = useUnits();
   const { color } = useTheme();
   const saved = useSaved();
   const [data, setData] = useState<TrainData | null>(null);
   const [own, setOwn] = useState<Move[]>([]);
   const [records, setRecords] = useState<LocalRecord[] | null>(null);
-  // Sets the person told the coach they lifted (K-1481): the session opens on that move, its rows filled in from them.
-  const [handed] = useState(takeHandedSets);
-  const [picked, setPicked] = useState<string | null>(handed?.exerciseId ?? null);
+  const [picked, setPicked] = useState<string | null>(null);
   const [rest, setRest] = useState<number | null>(null);
   // The move the set that started the rest was of (K-1207): the rest screen names the next move only where it is another one.
   const [restMove, setRestMove] = useState<string | null>(null);
@@ -157,8 +154,6 @@ function Session() {
     if (rest !== null) void restAlert.start(rest, restBand.low);
   }, [rest, restBand, restAlert]);
   useEffect(() => () => void restAlert.stop(), [restAlert]);
-  // The wall's lines are read as the workout opens, so a rest never waits for the network (K-1551).
-  useEffect(() => void theWall()?.open(), []);
   // The rest as taken (K-1214), for the next set's restSeconds: it begins with the rest, ends with Ready (or Next, before a move:
   // K-1370), and any other end (a pause, a skip, a swap, leaving) voids it, so nothing but a rest before a set is ever sent.
   const restSpan = useRef<RestSpan | null>(null);
@@ -210,6 +205,9 @@ function Session() {
     },
     onDecline: () => void services.restSound.offered(),
   };
+  // When the pad last saved a set: Skip, or the next move, comes up where its Next was, and a second tap meant for it changes nothing.
+  const padSavedAt = useRef<number | null>(null);
+  const secondTap = () => isSecondTap(padSavedAt.current);
   const readyRest = () => {
     const taken = readySpan(restSpan.current, new Date().getTime());
     endRest();
@@ -270,13 +268,13 @@ function Session() {
   // The last skip, swap or delete, said, and how to take it back (K-972).
   const [undo, setUndo] = useState<{ said: string; run: () => void } | null>(null);
   // The room the page gives the bars that stand over its foot: the rest timer in the dock and the Undo overlay, as measured.
+  const safeBelow = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const [restHeight, setRestHeight] = useState(0);
   const [undoHeight, setUndoHeight] = useState(0);
   // A set done being corrected (K-972): the set and its number as shown.
   const [editing, setEditing] = useState<{ set: components['schemas']['NewSet']; number: string } | null>(null);
   // A session open longer than the server keeps one open (unfinished_session_close_hours, K-961) shows no time: a day-old
   // clock tells nothing. It can only be finished or discarded (K-972): the server closed it, nothing is left to fill in later.
-  const [finishing, setFinishing] = useState(false);
   // End's three ways out (K-972); a workout just discarded, kept on the screen for Undo.
   const [ending, setEnding] = useState(false);
   const [discarded, setDiscarded] = useState<{
@@ -305,7 +303,6 @@ function Session() {
       else next.add(id);
       return next;
     });
-  const [sessionNote, setSessionNote] = useState('');
   const [busy, setBusy] = useState(false);
   // The finish being kept (it can take seconds): said on its button, so the screen is never blank while it works.
   const [closing, setClosing] = useState(false);
@@ -316,6 +313,8 @@ function Session() {
   const scroller = useRef<ScrollView>(null);
   const frame = useRef<{ viewport: number; scrolled: number; cardBottom: number | null }>({ viewport: 0, scrolled: 0, cardBottom: null });
   const [failed, setFailed] = useState(false);
+  // The moves added on this screen, in the order they were added.
+  const [added, setAdded] = useState<string[]>([]);
   // The "Add a move" search: null while closed, what is typed while open.
   const [adding, setAdding] = useState<string | null>(null);
   // The page has been taken to the open "Add a move" panel: once per opening.
@@ -346,7 +345,7 @@ function Session() {
   const refresh = useCallback(() => workoutRecords().then(setRecords).catch(named), [workoutRecords, named]);
   // The workout under way. Opened on a day to start it, one left open past the server's close is not under way: it is
   // closed there, and would hold the screen on a day gone (K-972); opened to continue, it is shown so it can be ended.
-  const underWay = useCallback((kept: LocalRecord[]) => activeWorkout(kept, opened === undefined ? undefined : openedAt), [opened, openedAt]);
+  const underWay = useCallback((kept: LocalRecord[]) => activeWorkout(kept, begun ? openedAt : undefined), [begun, openedAt]);
   useEffect(() => {
     void Promise.all([training.read(api), training.own(api), workoutRecords()])
       .then(async ([read, mine, kept]) => {
@@ -358,6 +357,13 @@ function Session() {
         setLeft(open === null ? [] : await sessionSwaps.readLeft(open.clientId));
         setBehind(open === null ? [] : await sessionSwaps.readBehind(open.clientId));
         setTaken(open === null ? [] : await sessionSwaps.readTaken(open.clientId));
+        const extras = await sessionExtras.read(open?.clientId ?? beforeFirstSet(localDay(new Date(openedAt)), opened));
+        setAdded(extras.added);
+        setAddedAfter(extras.after);
+        setAddedReps(extras.reps);
+        setMoreSets(extras.sets);
+        setFormed(new Map(extras.formed));
+        setUnlinked(extras.unlinked);
         setData(read);
         setOwn(mine);
         pauseRef.current = paused;
@@ -368,7 +374,7 @@ function Session() {
         named(error);
         setFailed(true);
       });
-  }, [api, training, workoutRecords, named, sessionPause, sessionSkips, sessionSwaps, underWay]);
+  }, [api, training, workoutRecords, named, sessionPause, sessionSkips, sessionSwaps, sessionExtras, underWay, openedAt, opened]);
 
   const active = records === null ? null : underWay(records);
   const startedAt = active === null ? null : Date.parse(active.startedAt);
@@ -377,6 +383,9 @@ function Session() {
   // The workout under way decides the day; otherwise the day the session was opened on, not kept until a set is logged.
   const dayId = active === null ? (opened ?? null) : active.programDayId;
   const day = program?.days.find((d) => d.id === dayId) ?? null;
+  // Without a program day: opened so, or the one under way was started so. `ready`: there is a session to log in.
+  const free = active === null ? empty !== undefined && opened === undefined : active.programDayId === null;
+  const ready = day !== null || free;
   const done = active?.sets ?? [];
   // Warm-ups done before the workout is kept wait here, ids and all, and go with its first work set: a workout with
   // warm-ups alone is no session (K-220). Leaving before a work set leaves nothing behind.
@@ -386,8 +395,21 @@ function Session() {
   // The session's moves (K-416): the day's plan as the week has it today (the short version, today's swaps: the server's
   // list, K-964), then the moves done in this session outside it (a swap, an extra; read back from the sets), then the
   // ones added on this screen in the order they were added — a first set does not move one ahead of the others.
-  // Sets the coach was told of (K-1481) for a move today's session does not have: that move added for today, as "Add a move" does.
-  const [added, setAdded] = useState<string[]>(() => (handed === null ? [] : [handed.exerciseId]));
+  // What was put on top of the plan is kept as it changes, from before the first set (K-1591): leaving the screen loses none of it.
+  const extrasOf = active?.clientId ?? beforeFirstSet(localDay(new Date(openedAt)), opened);
+  const extrasOver = records === null || discarded !== null;
+  useEffect(() => {
+    if (extrasOver || (added.length === 0 && formed.size === 0 && unlinked.length === 0)) return;
+    const extras: SessionExtras = {
+      added,
+      after: addedAfter,
+      reps: addedReps,
+      sets: Object.fromEntries(Object.entries(moreSets).filter(([id]) => added.includes(id))),
+      formed: [...formed],
+      unlinked,
+    };
+    void sessionExtras.keep(extrasOf, extras).catch(named);
+  }, [extrasOver, extrasOf, added, addedAfter, addedReps, moreSets, formed, unlinked, sessionExtras, named]);
   // The session's own day: its start's when begun on an earlier day (one begun at 23:30 stays that day's after midnight,
   // K-961); else today as the Train card reads it (the server's Program.today, the phone's day for a kept copy: todayFor),
   // so the short version and today's swaps the card shows are the session's too, travelling as well (K-995).
@@ -425,7 +447,7 @@ function Session() {
   );
   // A move added for today after a move picked stands right after it (K-1382); the others at the end, in the order added.
   const entries: { exerciseId: string; planned?: components['schemas']['PlannedExercise']; base?: components['schemas']['PlannedExercise'] }[] =
-    day === null
+    !ready
       ? []
       : extraIds.reduce<{ exerciseId: string; planned?: components['schemas']['PlannedExercise']; base?: components['schemas']['PlannedExercise'] }[]>(
           (list, exerciseId) => placed(list, { exerciseId }, { after: addedAfter[exerciseId] ?? null }),
@@ -467,15 +489,24 @@ function Session() {
     frame.current.scrolled = to;
     scroller.current?.scrollTo({ y: to, animated: false });
   };
-  // Another move is another page: from its top, and its card brought into view again (its frame may not change, and then no
-  // layout event comes to say so).
+  // Every move stands on the one page (ADR-288 §3): where each one's block begins. Another move is gone to at its block's top (its dot,
+  // Next, a partner's turn), then its set brought into view; one taken up by a touch inside its block stays under the finger.
+  const blockTops = useRef(new Map<string, number>());
+  const touched = useRef<string | null>(null);
+  const following = useRef<string | null>(null);
+  const goToBlock = (id: string) => {
+    const top = Math.max(0, (blockTops.current.get(id) ?? 0) - tokens.space.sm);
+    if (frame.current.scrolled === top) return;
+    frame.current.scrolled = top;
+    scroller.current?.scrollTo({ y: top, animated: false });
+  };
   useEffect(() => {
-    if (frame.current.scrolled !== 0) {
-      frame.current.scrolled = 0;
-      scroller.current?.scrollTo({ y: 0, animated: false });
-    }
+    const here = touched.current === moveId;
+    touched.current = null;
+    following.current = here || moveId === undefined ? null : moveId;
+    if (!here && moveId !== undefined) goToBlock(moveId);
     reveal();
-  }, [moveId]); // `reveal` reads refs only: the move is what this follows.
+  }, [moveId]); // `reveal` and `goToBlock` read refs only: the move is what this follows.
   const choosing = menu !== null && menu.move === moveId && menu.choosing;
   const move = moveId === undefined ? undefined : moves.get(moveId);
   const row = plan === null || plan.current === null ? null : plan.rows[plan.current];
@@ -510,13 +541,12 @@ function Session() {
 
   // The boxes hold each row's suggestion until the user changes it. What was typed belongs to its row, so a new row starts from its own
   // suggestion, and a problem said about one row is gone at the next.
-  const keyOf = (at: number | null) => `${moveId ?? ''}-${at ?? 'done'}`;
+  const keyFor = (id: string | undefined, at: number | null) => `${id ?? ''}-${at ?? 'done'}`;
+  const keyOf = (at: number | null) => keyFor(moveId, at);
   const rowKey = keyOf(plan?.current ?? null);
   const [typed, setTyped] = useState<Record<string, Entry>>({});
-  const suggestedEntry = (at: number): Entry => {
-    // A row of the move the coach was told of starts from what the person said (K-1481); any other from its suggestion.
-    const told = handed !== null && moveId === handed.exerciseId ? handedRow(handed, at) : undefined;
-    const from = told === undefined ? plan?.rows[at]?.suggested : { loadKg: told.loadKg, reps: told.reps };
+  const suggestedEntry = (id: string | undefined, at: number): Entry => {
+    const from = plans[entries.findIndex((e) => e.exerciseId === id)]?.rows[at]?.suggested;
     return {
       load: from === undefined || from.loadKg === null ? '' : loadText(from.loadKg, units),
       loadKg: from?.loadKg ?? null,
@@ -526,8 +556,11 @@ function Session() {
       note: null,
     };
   };
-  const entryOf = (at: number): Entry => typed[keyOf(at)] ?? suggestedEntry(at);
-  const changeRow = (at: number, change: Partial<Entry>) => setTyped((before) => ({ ...before, [keyOf(at)]: { ...(before[keyOf(at)] ?? suggestedEntry(at)), ...change } }));
+  const entryIn = (id: string | undefined, at: number): Entry => typed[keyFor(id, at)] ?? suggestedEntry(id, at);
+  const changeIn = (id: string | undefined, at: number, change: Partial<Entry>) =>
+    setTyped((before) => ({ ...before, [keyFor(id, at)]: { ...(before[keyFor(id, at)] ?? suggestedEntry(id, at)), ...change } }));
+  const entryOf = (at: number): Entry => entryIn(moveId, at);
+  const changeRow = (at: number, change: Partial<Entry>) => changeIn(moveId, at, change);
   const entry = entryOf(plan?.current ?? -1);
   const setEntry = (change: Partial<Entry>) => {
     if (plan !== null && plan.current !== null) changeRow(plan.current, change);
@@ -553,9 +586,9 @@ function Session() {
   const [wentLighter, setWentLighter] = useState<string | null>(null);
 
   /** Keeps the workout on the phone with its first set, started when the session was opened (its time runs on). */
-  const start = async (programDayId: string): Promise<string> => {
+  const start = async (programDayId: string | null): Promise<string> => {
     const clientId = newClientId();
-    await queue.record({ kind: 'workout', body: { clientId, startedAt: new Date(openedAt).toISOString(), programDayId } });
+    await queue.record({ kind: 'workout', body: { clientId, startedAt: new Date(openedAt).toISOString(), ...(programDayId === null ? {} : { programDayId }) } });
     track('WORKOUT_STARTED');
     // Today's training reminder is not for a day already trained (ADR-120 #2); a failure here never holds the session up.
     void reminders.sessionBegun().catch(named);
@@ -591,7 +624,7 @@ function Session() {
   };
 
   const log = async () => {
-    if (saving.current || day === null || move === undefined || row === null || plan === null) return;
+    if (saving.current || !ready || move === undefined || row === null || plan === null) return;
     const parsed = parseEntry(entry.load, entry.reps, move, units, entry.loadKg);
     if (parsed === null) {
       setProblem({ row: rowKey, text: t('workout.invalid') });
@@ -604,7 +637,7 @@ function Session() {
     try {
       // The workout this set belongs to: the one under way as last read, or — read again, as a set that failed after its
       // workout was kept, or another screen, may have started one since — none yet, and this set starts it.
-      const workoutClientId = active?.clientId ?? underWay(await workoutRecords())?.clientId ?? (await start(day.id));
+      const workoutClientId = active?.clientId ?? underWay(await workoutRecords())?.clientId ?? (await start(day?.id ?? null));
       // The warm-ups waiting go first, under their own ids: one already saved before a failure is not saved twice.
       for (const warmup of held) await queue.record({ kind: 'set', workoutClientId, body: warmup });
       setHeld([]);
@@ -670,7 +703,7 @@ function Session() {
   // A warm-up's problem is its move's: picking another move does not carry it.
   const warmupKey = `warmup-${move?.id ?? ''}`;
   const logWarmup = async () => {
-    if (saving.current || day === null || move === undefined) return;
+    if (saving.current || !ready || move === undefined) return;
     const warmup = warming[warmupsDone(warmedUp, move)];
     if (warmup === undefined) return;
     saving.current = true;
@@ -693,6 +726,7 @@ function Session() {
 
   /** Finish with no set logged at all: the person goes back to the week, and is told that nothing was kept, not left to wonder. */
   const leaveEmpty = () => {
+    void sessionExtras.forget().catch(named);
     saved({ lead: t('workout.nothingSaved') });
     router.back();
   };
@@ -706,12 +740,13 @@ function Session() {
       // The time paused (K-998), within the session's length: the summary's minutes and Health's are the active time.
       const lengthMs = Math.max(0, end.getTime() - Date.parse(active.startedAt));
       const pausedMs = Math.min(lengthMs, pausedFor(pauseRef.current, end.getTime()));
-      await queue.record(finishRecord(active.clientId, newClientId(), end, [...unclean], sessionNote, Math.floor(pausedMs / 1000), taken));
+      await queue.record(finishRecord(active.clientId, newClientId(), end, [...unclean], undefined, Math.floor(pausedMs / 1000), taken));
       // Finished, its pause, skips and swaps are done with (the time paused went with the finish, K-998), and a cardio clock left running.
       void sessionPause.forget().catch(named);
       void cardioClock.stop();
       void sessionSkips.forget().catch(named);
       void sessionSwaps.forget().catch(named);
+      void sessionExtras.forget().catch(named);
       // What was done, against last time (K-406); a workout without a work set has nothing to show.
       if (worked.length > 0) {
         track('WORKOUT_FINISHED');
@@ -880,29 +915,20 @@ function Session() {
   const cardioProblem = problem !== null && problem.row === CARDIO ? <ProblemText style={[styles.text, { color: color.text }]} occurrence={problem}>{problem.text}</ProblemText> : null;
   const todaySession = program?.week?.find((s) => s.programDayId === dayId && s.date === sessionDay);
 
-  // Nothing kept yet: close and send nothing. A workout kept without a working set: finish it, there is nothing to ask.
-  // Moves with sets still to do (a skipped move is done with); finishing early asks once (Evre 7 C2).
-  const movesLeft = entries.filter((_, i) => plans[i] != null && plans[i]?.current !== null && plans[i]?.skippedMove !== true).length;
-  // From End (fromEnd) the sheet has said the sets not done yet (9c-7): Finish and save asks nothing more about them.
-  const onFinish = (fromEnd = false) => {
-    setEnding(false);
-    if (active === null) leaveEmpty();
-    else if (worked.length === 0) void finish();
-    else if (movesLeft > 0 && !fromEnd)
-      askFirst({
-        title: t(movesLeft === 1 ? 'workout.finishEarly.one' : 'workout.finishEarly.other', { count: movesLeft }),
-        body: t('workout.finishEarly.body'),
-        confirmLabel: t('workout.finishEarly.finish'),
-        keepLabel: t('workout.keepGoing'),
-        onConfirm: () => setFinishing(true),
-      });
-    else setFinishing(true);
-  };
-  // End (K-972): with nothing kept there is nothing to choose; else the three ways out.
-  const onEnd = () => {
+  // Finish, from anywhere (K-1585): with every set done it is the finish, one tap; with sets left, or a cardio clock running, one sheet asks
+  // and has the other ways out. A finish the phone could not keep leaves what was on the screen, and says why.
+  const onFinish = () => {
     setSwapping(false);
-    if (active === null) router.back();
-    else setEnding(true);
+    if (active === null) leaveEmpty();
+    else if (setsLeft(plans) > 0 || (cardioStartedAt !== null && cardioPending)) setEnding(true);
+    else void finish();
+  };
+  // The header's Finish with nothing kept yet: there is nothing to finish or to say.
+  const onEnd = () => {
+    if (active !== null) return onFinish();
+    // Finished with nothing logged: the moves put in it go too.
+    void sessionExtras.forget().catch(named);
+    router.back();
   };
   /**
    * Left open (ADR-075 #5, K-961): it counts for its week, Continue opens it again, the server closes it after
@@ -949,6 +975,7 @@ function Session() {
       setCardioStartedAt(null);
       void sessionSkips.forget().catch(named);
       void sessionSwaps.forget().catch(named);
+      void sessionExtras.forget().catch(named);
       endRest();
       setHeld([]);
       setEnding(false);
@@ -1046,7 +1073,8 @@ function Session() {
       setOwn(mine.some((m) => m.id === kept.id) ? mine : [...mine, ownMove(kept)]);
       // On to its card (K-1382): its numbers, its place and the scope, as a catalog move's.
       setCreating(null);
-      setCarding(kept.id);
+      if (free) addMove(kept.id);
+      else setCarding(kept.id);
       return 'saved';
     } catch (error) {
       named(error);
@@ -1064,7 +1092,7 @@ function Session() {
   const createButton =
     typedName === '' ? null : <Button label={t('workout.add.create', { name: typedName })} variant="secondary" size="sm" onPress={() => setCreating(typedName)} />;
   const addPanel =
-    day === null ? null : creating !== null ? (
+    !ready ? null : creating !== null ? (
       <OwnMoveQuestions
         name={creating}
         catalog={[...moves.values()].filter((m) => !inSession.has(m.id))}
@@ -1100,7 +1128,7 @@ function Session() {
             key={m.id}
             accessibilityRole="button"
             accessibilityLabel={t('workout.add.pick', { name: exerciseName(m.id, moves) })}
-            onPress={() => setCarding(m.id)}
+            onPress={() => (free ? addMove(m.id) : setCarding(m.id))}
             style={({ pressed }) => [styles.move, { backgroundColor: color.surface }, pressed && styles.dim]}>
             <MoveThumb equipment={m.equipment} />
             <Text style={[styles.text, styles.grow, { color: color.text }]}>{exerciseName(m.id, moves)}</Text>
@@ -1343,13 +1371,15 @@ function Session() {
    * again work as for Swap). Either way the move is kept as taken, sent with the finish for later suggestions. Opened on the
    * next move (`taking.back`), what is done leaves the person where they were.
    */
+  // A move done with nothing but the body has no equipment somebody else could be on.
+  const needsPlace = (id: string) => moves.get(id)?.load !== 'BODYWEIGHT';
   const takenOptions =
     base === undefined || moveId === undefined || plan === null || plan.current === null
       ? []
       : takenChoices({ base, current: moveId, inSession, known: (id) => moves.has(id), equipmentOf: (id) => moves.get(id)?.equipment, max: workoutParams.takenAlternativesMax, taken });
   // Later needs a move left to put it behind, and one of the plan (a move added here has no place in it to move).
   const canLater = base !== undefined && moveId !== undefined && plan !== null && plan.current !== null && nextAt >= 0;
-  const canTake = moveId !== undefined && (takenOptions.length > 0 || canLater);
+  const canTake = moveId !== undefined && needsPlace(moveId) && (takenOptions.length > 0 || canLater);
   const doLater = () => {
     if (base === undefined || moveId === undefined) return;
     const behindBefore = behind;
@@ -1465,16 +1495,17 @@ function Session() {
       />
     );
   /** One step of a box (the pad's minus and plus, VoiceOver's swipe); null where it would not move. The kg it lands on is kept (setEntry). */
-  const stepBox = (at: OpenBox, direction: 1 | -1): (() => void) | null => {
-    if (move === undefined) return null;
-    const open = entryOf(at.row);
+  const stepIn = (id: string | undefined, of: Move | undefined, at: OpenBox, direction: 1 | -1): (() => void) | null => {
+    if (of === undefined) return null;
+    const open = entryIn(id, at.row);
     if (at.field === 'reps') {
       const reps = stepReps(open.reps, direction);
-      return reps === null ? null : () => changeRow(at.row, { reps: String(reps) });
+      return reps === null ? null : () => changeIn(id, at.row, { reps: String(reps) });
     }
-    const kg = stepLoad(parseLoad(open.load, units, open.loadKg), direction, move, data?.gym, units);
-    return kg === null ? null : () => changeRow(at.row, { load: loadText(kg, units), loadKg: kg });
+    const kg = stepLoad(parseLoad(open.load, units, open.loadKg), direction, of, data?.gym, units);
+    return kg === null ? null : () => changeIn(id, at.row, { load: loadText(kg, units), loadKg: kg });
   };
+  const stepBox = (at: OpenBox, direction: 1 | -1) => stepIn(moveId, move, at, direction);
   // Under the set to do now: how many more reps were possible, on the sets that ask (repsLeftAsk.ts); a note asked for; what went wrong.
   const weightUnknown =
     planned !== undefined && move !== undefined && records !== null && move.load !== 'BODYWEIGHT' && planned.nextLoadKg === undefined && calibration?.kind !== 'found' && !hasHistory(planned, lastTime(records, move.id, active?.clientId ?? ''));
@@ -1483,7 +1514,7 @@ function Session() {
   const noteField =
     entry.note === null ? null : <TextField label={t('workout.note.label')} value={entry.note} onChangeText={(note) => setEntry({ note })} onFocus={() => setBox(null)} maxLength={workoutParams.noteMaxChars} multiline />;
   const pickLine = !needsWeight ? null : (
-    <Text testID="pick-weight" style={[styles.small, { color: color.muted }]}>
+    <Text testID="pick-weight" style={[styles.small, styles.pick, { color: color.muted }]}>
       {planned === undefined ? t('workout.pick.why') : t('workout.pickFirst', { reps: repCount(planned.reps) })}
     </Text>
   );
@@ -1500,15 +1531,28 @@ function Session() {
   const gridHeight = useRef(0);
   const rowInUse = keyOf(openBox?.row ?? plan?.current ?? null);
   const gridPlaced = () => {
+    const blockTop = moveId === undefined ? 0 : (blockTops.current.get(moveId) ?? 0);
     // Until the row itself is measured, the end of the table stands for it.
-    frame.current.cardBottom = gridTop.current + (rowBottoms.current.get(rowInUse) ?? gridHeight.current);
+    frame.current.cardBottom = blockTop + gridTop.current + (rowBottoms.current.get(rowInUse) ?? gridHeight.current);
     reveal();
   };
-  const addSet = () => {
-    if (moveId === undefined) return;
-    setMoreSets((before) => ({ ...before, [moveId]: (before[moveId] ?? 0) + 1 }));
-    setPicked(moveId);
+  /** A touch in a move's own block makes it the one under way, and the page stays where the finger is. */
+  const takeUp = (id: string) => {
+    if (id !== moveId) touched.current = id;
+    setPicked(id);
+    if (id !== moveId) setEditing(null);
   };
+  const addSetTo = (id: string) => {
+    setMoreSets((before) => ({ ...before, [id]: (before[id] ?? 0) + 1 }));
+    takeUp(id);
+  };
+  // The tick of another move's set: that move is taken up, then its set logged as Log set logs it, once the page is that move's.
+  const toLog = useRef<string | null>(null);
+  useEffect(() => {
+    if (toLog.current === null || toLog.current !== moveId) return;
+    toLog.current = null;
+    void log();
+  }); // `log` reads this render's move: it runs in the first one the move is under way in.
   const placeRow = useRef(gridPlaced);
   useEffect(() => {
     placeRow.current = gridPlaced;
@@ -1535,7 +1579,7 @@ function Session() {
           onStep={(at, direction) => stepBox(at, direction)?.()}
           onLog={() => void log()}
           onEdit={(set, number) => setEditing({ set, number })}
-          onAddSet={plan.skippedMove === true || left.includes(move.id) ? null : addSet}
+          onAddSet={plan.skippedMove === true || left.includes(move.id) ? null : () => addSetTo(move.id)}
           box={openBox}
           onBox={(next) => setBox({ ...next, move: move.id, fresh: true })}
           busy={busy}
@@ -1559,7 +1603,11 @@ function Session() {
     if (group !== undefined) setUnlinked((before) => [...before, group[0]]);
   };
   const partners = (group?.[1] ?? []).filter((id) => id !== moveId).map(name);
-  const candidates = entries.filter((e) => e.exerciseId !== moveId && groupOf(e.exerciseId) === undefined).map((e) => ({ id: e.exerciseId, name: name(e.exerciseId) }));
+  // Sets are done in turn, so both need one left: a move with none is no partner, and begins no superset.
+  const candidates =
+    plan === null || plan.current === null
+      ? []
+      : entries.filter((e, at) => e.exerciseId !== moveId && groupOf(e.exerciseId) === undefined && (plans[at]?.current ?? null) !== null).map((e) => ({ id: e.exerciseId, name: name(e.exerciseId) }));
   const supersetBlock =
     moveId === undefined ? null : (
       <SupersetLink
@@ -1599,7 +1647,7 @@ function Session() {
   const canNote = move !== undefined && row !== null && entry.note === null;
   // Finish is offered whenever something is logged, not only under End: the dock shows the set or Next, and a session that goes on and
   // on (a move that is never done) would have no way out (Evre 7, issue 684).
-  const dockOffersFinish = !finishing && !cardioShown && ((move !== undefined && row !== null) || nextId !== undefined);
+  const dockOffersFinish = !cardioShown && ((move !== undefined && row !== null) || nextId !== undefined);
   const canFinish = active !== null && worked.length > 0 && dockOffersFinish;
   const moreRows: MoreRow[] =
     moveId === undefined
@@ -1614,8 +1662,10 @@ function Session() {
           ...(!canSkipSet ? [] : [{ key: 'skipSet', label: t('workout.skipSet'), accessibilityLabel: t('workout.skipSetLabel') }]),
           ...(!canSkipMove ? [] : [{ key: 'skipMove', label: t('workout.skipMove'), accessibilityLabel: t('workout.skipMoveLabel', { name: name(moveId) }) }]),
           ...(!canLink ? [] : [partners.length > 0 ? { key: 'unlink', label: t('superset.unlink') } : { key: 'superset', label: t('superset.link') }]),
-          ...(day === null || adding !== null || creating !== null ? [] : [{ key: 'add', label: t('workout.add.open') }]),
+          ...(!ready || adding !== null || creating !== null ? [] : [{ key: 'add', label: t('workout.add.open') }]),
           ...(!canFinish ? [] : [{ key: 'finish', label: t('workout.finish') }]),
+          // With every set done Finish asks nothing, so the end sheet's other ways out are reached from here (K-1585).
+          ...(active === null || setsLeft(plans) > 0 ? [] : [{ key: 'discard', label: t('workout.ending.discard') }]),
         ];
   const pickMore = (key: string) => {
     setMoreOpen(false);
@@ -1632,6 +1682,7 @@ function Session() {
     else if (key === 'unlink') unlink();
     else if (key === 'add') setAdding('');
     else if (key === 'finish') onFinish();
+    else if (key === 'discard') setEnding(true);
   };
   // A move skipped, opened again: it says so, and it can be brought back.
   const skippedMove = (
@@ -1663,7 +1714,7 @@ function Session() {
               {name(moveId)}
             </Text>
           </View>
-          <Button label={t('workout.more')} variant="secondary" size="touch" onPress={() => setMoreOpen(true)} />
+          <MoreDots label={t('workout.more')} onPress={() => setMoreOpen(true)} />
         </View>
         {facts}
         {supersetBlock}
@@ -1715,7 +1766,7 @@ function Session() {
         name={name(upNextId)}
         equipment={moves.get(upNextId)?.equipment}
         onTaken={
-          moveId === undefined || upNextId === moveId
+          moveId === undefined || upNextId === moveId || !needsPlace(upNextId)
             ? undefined
             : () => {
                 // The sheet is the next move's; closing it, or choosing, comes back to the move under way.
@@ -1807,7 +1858,7 @@ function Session() {
             since: resting && rest !== null ? rest : 0,
             endsAt: resting ? restEnds : 0,
             // "Set done" logs what the screen would (the load typed, else the target); a set whose load is still to pick waits for the app.
-            canDone: !resting && !finishing && pause.pausedAt === null && row !== null && !needsWeight && liveEntry !== null,
+            canDone: !resting && pause.pausedAt === null && row !== null && !needsWeight && liveEntry !== null,
             canRest: resting,
             doneKey: rowKey,
           };
@@ -1820,9 +1871,6 @@ function Session() {
     else if (action === 'skip' && resting) readyRest();
     else if (action === 'skip' && betweenMoves && nextId !== undefined) goNext(nextId);
   };
-  // One line another member left, under the sets for as long as this rest (K-1551, ADR-282). Not beside the one-time offer of the
-  // rest's sound: one thing is asked at a time.
-  const wallLine = rest === null || soundOffer || !(resting || betweenMoves) ? null : <RestLine since={rest} />;
 
   /**
    * The number pad (K-1585), in the dock's place while a box is open. Minus and plus are the steppers' (the gym's own loads; the kg one
@@ -1860,7 +1908,10 @@ function Session() {
         nextDisabled={saves && (busy || needsWeight)}
         onNext={() => {
           if (isLoad) setBox({ ...openBox, field: 'reps', fresh: true });
-          else if (saves) void log();
+          else if (saves) {
+            padSavedAt.current = new Date().getTime();
+            void log();
+          }
           else closeBox();
         }}
         onClose={closeBox}
@@ -1907,31 +1958,17 @@ function Session() {
     </View>
   );
   const dockButton =
-    finishing ? null : cardioShown ? (
+    cardioShown ? (
       cardioDock
     ) : move !== undefined && row !== null ? (
       // The set is saved by its own tick, in its row (K-1585).
       null
     ) : nextId !== undefined ? (
-      <Button label={t('workout.next', { name: name(nextId) })} onPress={() => goNext(nextId)} />
-    ) : day === null && active === null ? null : cardioDue ? (
+      <Button label={t('workout.next', { name: name(nextId) })} onPress={() => !secondTap() && goNext(nextId)} />
+    ) : active === null && (!ready || entries.length === 0) ? null : cardioDue ? (
       <Button label={t('workout.cardio.next')} onPress={openCardio} />
     ) : (
       <Button label={t(closing ? 'workout.saving' : 'workout.finish')} onPress={() => onFinish()} disabled={busy} busy={closing} />
-    );
-  // The last skip, said, with its Undo (K-972): over the foot of the page, above the dock, so it takes no height and nothing under
-  // the finger moves when it comes (final walk of phase 7).
-  const undoBar =
-    undo === null || discarded !== null ? null : (
-      <View
-        testID="undo-bar"
-        onLayout={(event: LayoutChangeEvent) => setUndoHeight(event.nativeEvent.layout.height)}
-        style={[styles.undo, styles.overlay, { backgroundColor: color.surface, borderColor: color.line }]}>
-        <Text style={[styles.text, styles.grow, { color: color.text }]}>{undo.said}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('workout.undoLabel')} onPress={undoLast} style={styles.link}>
-          <Text style={[styles.text, styles.linkText, { color: color.text }]}>{t('workout.undo')}</Text>
-        </Pressable>
-      </View>
     );
   // Paused (K-972, prototype `.pausebar`): said in the rest's place, with the way back.
   // Only what it is: the one Resume is the header's (a full touch target, one label).
@@ -1940,15 +1977,25 @@ function Session() {
       <Text style={[styles.text, styles.grow, { color: color.text }]}>{t('workout.paused')}</Text>
     </View>
   );
+  // The moves whose form the finish still asks: those left before their last set (a move done was asked on its card, 9b).
+  const unasked = worked.filter((id) => {
+    const at = entries.findIndex((e) => e.exerciseId === id);
+    return at < 0 || (plans[at]?.current ?? null) !== null;
+  });
   const endSheet = (
     <EndSheet
-      onFinish={() => onFinish(true)}
+      onFinish={() => void finish()}
+      saving={closing}
+      moves={unasked}
+      named={moves}
+      unclean={unclean}
+      onMark={markForm}
       setsLeft={setsLeft(plans)}
       onLater={stale ? null : later}
       onDiscard={() => void discard()}
       onBack={() => setEnding(false)}
       cardioKept={cardioLogged}
-      problem={problem !== null && problem.row === DISCARD ? problem.text : null}
+      problem={problem !== null && (problem.row === DISCARD || problem.row === FINISH) ? problem.text : null}
       problemOccurrence={problem}
       busy={busy}
     />
@@ -1982,7 +2029,7 @@ function Session() {
         shift={restShift}
         warn={restWarn}
         between={betweenMoves && restBefore !== null ? t('workout.rest.between', { name: name(restBefore) }) : undefined}
-        skip={betweenMoves ? undefined : { label: t('workout.rest.readyLabel', { number: nextNumber }), onPress: readyRest }}
+        skip={betweenMoves ? undefined : { label: t('workout.rest.readyLabel', { number: nextNumber }), onPress: () => !secondTap() && readyRest() }}
         onAdjust={shiftRest}
         sound={restSoundControl}
       />
@@ -2024,32 +2071,10 @@ function Session() {
     );
   // The program was made again (new days) or cannot be read: the workout under way can still be finished.
   const dayGone =
-    active !== null && day === null && data !== null ? (
+    active !== null && day === null && !free && data !== null ? (
       <Text style={[styles.text, { color: color.muted }]}>{t('workout.dayGone')}</Text>
     ) : null;
   const loadFailed = failed ? <Text style={[styles.text, { color: color.muted }]}>{t('workout.loadFailed')}</Text> : null;
-  // The moves whose form the finish still asks: those left before their last set (a move done was asked on its card, 9b).
-  const unasked = worked.filter((id) => {
-    const at = entries.findIndex((e) => e.exerciseId === id);
-    return at < 0 || (plans[at]?.current ?? null) !== null;
-  });
-  const form = (
-    <>
-      <FinishForm
-        moves={unasked}
-        named={moves}
-        unclean={unclean}
-        busy={busy}
-        onMark={markForm}
-        note={sessionNote}
-        onNote={setSessionNote}
-        onFinish={() => void finish()}
-        onBack={() => setFinishing(false)}
-        saving={closing}
-      />
-      {finishProblem}
-    </>
-  );
   // Apple Health at the cardio's Done (K-1443): the reason with Continue, once; or the watch's workout, to use or not. Built outside
   // the JSX (the raw-text guard reads what is inside it).
   const asking = cardioHealth?.phase === 'ask';
@@ -2086,7 +2111,6 @@ function Session() {
   const cardioPage =
     cardioMinutes === null ? null : (
       <>
-        {entries.length > 0 && dots}
         <CardioStep
           pick={cardioPick}
           onPick={(next) => {
@@ -2114,46 +2138,154 @@ function Session() {
       />
     );
   const sheetBody =
-    discarded !== null ? null : ending ? endSheet : swapping ? swapSheet : takingNow ? takenSheet : finishing ? form : moreOpen ? moreSheet : null;
+    discarded !== null ? null : ending ? endSheet : swapping ? swapSheet : takingNow ? takenSheet : moreOpen ? moreSheet : null;
   const closeSheet = () => {
     if (ending) setEnding(false);
     else if (swapping) setSwapping(false);
     else if (takingNow) closeTaken();
-    else if (finishing) setFinishing(false);
     else setMoreOpen(false);
   };
   const sheet = sheetBody === null ? null : <BottomSheet onClose={closeSheet}>{sheetBody}</BottomSheet>;
-  const session = (
+  /** Another move of the session on the same page: its name, its facts and its sets; a touch in it takes it up. */
+  const otherBlock = (id: string, its: components['schemas']['PlannedExercise'] | undefined, itsPlan: ExercisePlan | null) => {
+    const of = moves.get(id);
+    const openMenu = () => {
+      takeUp(id);
+      setMoreOpen(true);
+    };
+    const picture = of?.equipment === undefined ? null : <MoveThumb equipment={of.equipment} />;
+    const table =
+      of === undefined || itsPlan === null ? (
+        <Text style={[styles.text, { color: color.muted }]}>{t('workout.unknownMove')}</Text>
+      ) : itsPlan.skippedMove === true ? (
+        <Text style={[styles.text, { color: color.muted }]}>{t('workout.skipped')}</Text>
+      ) : (
+        <SetGrid
+          of={name(id)}
+          plan={itsPlan}
+          move={of}
+          entryOf={(at) => entryIn(id, at)}
+          onChange={(at, change) => changeIn(id, at, change)}
+          onStep={(at, direction) => stepIn(id, of, at, direction)?.()}
+          onLog={() => {
+            toLog.current = id;
+            takeUp(id);
+          }}
+          onEdit={(set, number) => {
+            takeUp(id);
+            setEditing({ set, number });
+          }}
+          onAddSet={left.includes(id) ? null : () => addSetTo(id)}
+          box={null}
+          onBox={(next) => {
+            takeUp(id);
+            setBox({ ...next, move: id, fresh: true });
+          }}
+          busy={busy}
+        />
+      );
+    const its_ = of === undefined ? null : <MoveFacts under={false} planned={its} move={of} restSeconds={bandFor(of.kind, restChoice).low} />;
+    return (
+      <>
+        <View style={styles.head}>
+          <View style={styles.nameRow}>
+            {picture}
+            <View style={styles.grow}>
+              <Text accessibilityRole="header" style={[styles.name, { color: color.text }]}>
+                {name(id)}
+              </Text>
+            </View>
+            <MoreDots label={t('workout.moreOf', { name: name(id) })} onPress={openMenu} />
+          </View>
+          {its_}
+        </View>
+        {table}
+      </>
+    );
+  };
+  const placeBlock = (id: string, top: number) => {
+    blockTops.current.set(id, top);
+    if (id !== moveId) return;
+    // The blocks above it changed height as it was gone to: its top is where the page goes, until the person scrolls.
+    if (following.current === id) goToBlock(id);
+    gridPlaced();
+  };
+  const underWay_ = (
     <>
-      {entries.length > 0 && dots}
       {head}
       {card}
-      {/* Up next is for the move done, whose Next is in the dock, and for the rest where the move changes; not for the set (K-1207). */}
       {row === null ? upNext : null}
-      {wallLine}
+    </>
+  );
+  const blocks =
+    entries.length === 0
+      ? underWay_
+      : entries.map((e, index) => (
+          <View
+            key={e.exerciseId}
+            testID={index === selected ? 'block-now' : 'block'}
+            onLayout={(event: LayoutChangeEvent) => placeBlock(e.exerciseId, event.nativeEvent.layout.y)}
+            style={[styles.block, { backgroundColor: color.surface }]}>
+            {index === selected ? underWay_ : otherBlock(e.exerciseId, e.planned, plans[index] ?? null)}
+          </View>
+        ));
+  // Nothing in it yet: what to do first, over the one button.
+  const emptyNote =
+    !ready || entries.length > 0 || adding !== null || creating !== null || data === null ? null : (
+      <Text style={[styles.text, { color: color.muted }]}>{t('workout.empty.line')}</Text>
+    );
+  // Not while it rests: the eye goes to the clock and the next set, and nothing else is offered.
+  const addMoveButton =
+    !ready || resting || betweenMoves || adding !== null || creating !== null || data === null ? null : (
+      <Button label={t('workout.add.exercise')} variant={entries.length === 0 ? 'primary' : 'secondary'} onPress={() => setAdding('')} />
+    );
+  const session = (
+    <>
+      {blocks}
       {moveId !== undefined && move !== undefined && move.name !== undefined && move.muscles.length === 0 && musclesAsked !== null && !musclesAsked.includes(moveId) ? (
         <OwnMoveMusclesAsk name={move.name} onAnswer={(region) => askMuscles(moveId, region)} onDismiss={() => askMuscles(moveId, null)} />
       ) : null}
+      {emptyNote}
       {addPanel}
+      {addMoveButton}
       {addCard}
       {everyFailed && <ProblemText style={[styles.small, { color: color.text }]}>{t('addMove.everyFailed')}</ProblemText>}
       {dayGone}
-      {finishProblem}
+      {ending ? null : finishProblem}
     </>
   );
 
   // The foot of the page leaves room for what stands over it: the rest timer when the dock carries it (it takes height from the
   // page), and the Undo bar (an overlay), each as measured, so the last rows are never left under them.
-  const roomBelow = tokens.space.lg + (dock !== null && restSlot !== null ? restHeight : 0) + (undoBar === null ? 0 : undoHeight);
+  // With nothing docked the page runs to the phone's edge, and it is the page that clears the home indicator.
+  const foot = pad ?? dock;
+  const belowPage = foot === null ? safeBelow : 0;
+  // The last skip, said, with its Undo (K-972): over the foot of the page, above the dock, so it takes no height and nothing under
+  // the finger moves when it comes (final walk of phase 7).
+  const undoBar =
+    undo === null || discarded !== null ? null : (
+      <View
+        testID="undo-bar"
+        onLayout={(event: LayoutChangeEvent) => setUndoHeight(event.nativeEvent.layout.height)}
+        style={[styles.undo, styles.overlay, { bottom: tokens.space.sm + belowPage }, { backgroundColor: color.surface, borderColor: color.line }]}>
+        <Text style={[styles.text, styles.grow, { color: color.text }]}>{undo.said}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('workout.undoLabel')} onPress={undoLast} style={styles.link}>
+          <Text style={[styles.text, styles.linkText, { color: color.text }]}>{t('workout.undo')}</Text>
+        </Pressable>
+      </View>
+    );
+  const roomBelow = tokens.space.lg + belowPage + (dock !== null && restSlot !== null ? restHeight : 0) + (undoBar === null ? 0 : undoHeight);
 
   return (
-    <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
+    <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={foot === null ? ['top'] : ['top', 'bottom']}>
       <SessionLive now={liveNow} onAction={onLiveAction} />
       {/* The page and the dock rise above the keyboard (a number pad has no return key): Log set stays in reach. */}
       <KeyboardAvoidingView testID="keyboard-avoiding" style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.top}>
           {/* A workout discarded stands at its time (K-1493): no workout is under way, and the screen's opening is not its start. */}
-          <SessionHeader since={stale ? null : discarded !== null ? Date.parse(discarded.startedAt) : (startedAt ?? openedAt)} stoppedAt={discarded?.at ?? null} onEnd={onEnd} pause={discarded === null ? pause : { pausedAt: null, pausedMs: discarded.pausedMs }} onPause={discarded === null ? togglePause : null} />
+          <SessionHeader since={stale ? null : discarded !== null ? Date.parse(discarded.startedAt) : (startedAt ?? openedAt)} stoppedAt={discarded?.at ?? null} onEnd={discarded === null ? onEnd : null} ending={closing} onLeave={active === null ? () => router.back() : stale || discarded !== null ? null : later} pause={discarded === null ? pause : { pausedAt: null, pausedMs: discarded.pausedMs }} onPause={discarded === null ? togglePause : null} />
+          {/* The session's whole progress picture, always there over the page: a tap goes to that move. */}
+          {discarded !== null || entries.length === 0 ? null : dots}
         </View>
         <View style={styles.page}>
           <ScrollView
@@ -2162,6 +2294,9 @@ function Session() {
             contentContainerStyle={[styles.body, { paddingBottom: roomBelow }]}
             keyboardShouldPersistTaps="handled"
             scrollEventThrottle={16}
+            onScrollBeginDrag={() => {
+              following.current = null;
+            }}
             onScroll={(event) => {
               frame.current.scrolled = event.nativeEvent.contentOffset.y;
             }}
@@ -2175,12 +2310,17 @@ function Session() {
           </ScrollView>
           {undoBar}
         </View>
-        {pad ?? dock}
+        {foot}
         {/* End, Swap, Taken and the finish question rise over the session as sheets of short rows (Evre 7 C4); the page stays behind them. */}
         {sheet}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
+}
+
+/** Whether a tap now is the second of a double tap on the pad's Next, which saved a set at `savedAt`. */
+function isSecondTap(savedAt: number | null): boolean {
+  return savedAt !== null && Date.now() - savedAt < workoutParams.padSecondTapMs;
 }
 
 /** The finish's own key for a problem: not a row of any move. */
@@ -2195,12 +2335,16 @@ const DISCARD = 'discard';
 const UNDO = 'undo';
 
 const styles = StyleSheet.create({
+  // Off the row it is about, by the table's own space.
+  pick: { paddingVertical: tokens.space.xs },
   safe: { flex: 1 },
   sheet: { flex: 1 },
   sheetBody: { padding: tokens.space.lg },
   top: { paddingHorizontal: tokens.space.lg, gap: tokens.space.xs },
   pausedBar: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, padding: tokens.space.sm, borderRadius: tokens.radius.card },
   body: { padding: tokens.space.lg, gap: tokens.space.sm },
+  // A move's block runs edge to edge (ADR-288 §3): the page's own sides are taken back.
+  block: { marginHorizontal: -tokens.space.lg, paddingHorizontal: tokens.space.md, paddingVertical: tokens.space.md, gap: tokens.space.sm },
   cardioDock: { gap: tokens.space.sm },
   pair: { flexDirection: 'row', gap: tokens.space.sm },
   dock: { paddingHorizontal: tokens.space.lg, paddingVertical: tokens.space.sm, gap: tokens.space.sm, borderTopWidth: tokens.border.hairline, alignItems: 'stretch' },

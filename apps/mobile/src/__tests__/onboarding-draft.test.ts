@@ -4,7 +4,7 @@
  */
 import type { components } from '@/api/schema';
 import { birthYearProblem, broughtProgram, emptyDraft, heightCm, startingAnswers, stepComplete, toProfile, type Draft } from '@/onboarding/draft';
-import { RETIRED_STEPS, SCREENS } from '@/onboarding/flow';
+import { SCREENS } from '@/onboarding/flow';
 import { defaultTrainingDays, onboardingParams } from '@/onboarding/params';
 
 const THIS_YEAR = 2026;
@@ -47,10 +47,6 @@ describe('steps', () => {
   test('an empty draft can leave no step of the walk: every one asks something', () => {
     const open = SCREENS.filter((step) => stepComplete(step, emptyDraft, 'METRIC', THIS_YEAR));
     expect(open).toEqual([]);
-  });
-
-  test('the steps off the walk ask nothing (ADR-069 #3: their code stays)', () => {
-    expect(RETIRED_STEPS.filter((step) => !stepComplete(step, emptyDraft, 'METRIC', THIS_YEAR))).toEqual([]);
   });
 
   test('the consent step is answered either way, but answered', () => {

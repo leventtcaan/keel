@@ -17,13 +17,13 @@ test('the sheets are the ones the root layout presents so', () => {
 });
 
 test('over a sheet: any sheet under it in the stack, not only the one right before', () => {
-  expect(isOverSheet(routes('(tabs)', 'call', 'coach', 'call'), '3')).toBe(true);
-  expect(isOverSheet(routes('(tabs)', 'coach', 'call', 'ledger'), '3')).toBe(true);
-  expect(isOverSheet(routes('(tabs)', 'call', 'coach'), '1')).toBe(false);
-  expect(isOverSheet(routes('(tabs)', 'call', 'ledger'), '2')).toBe(false);
-  expect(isOverSheet(routes('(tabs)', 'coach'), 'gone')).toBe(false);
+  expect(isOverSheet(routes('(tabs)', 'strength', 'meal', 'strength'), '3')).toBe(true);
+  expect(isOverSheet(routes('(tabs)', 'meal', 'weekly-update', 'strength'), '3')).toBe(true);
+  expect(isOverSheet(routes('(tabs)', 'strength', 'meal'), '1')).toBe(false);
+  expect(isOverSheet(routes('(tabs)', 'weekly-update', 'strength'), '2')).toBe(false);
+  expect(isOverSheet(routes('(tabs)', 'meal'), 'gone')).toBe(false);
 });
 
 test('nothing is added where the system back button is', () => {
-  expect(overSheetHeader(routes('(tabs)', 'call'), '1')).toEqual({});
+  expect(overSheetHeader(routes('(tabs)', 'strength'), '1')).toEqual({});
 });

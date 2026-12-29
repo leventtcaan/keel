@@ -164,6 +164,7 @@ const mockServices = {
   // A session begun marks today trained for the reminders (ADR-120 #2).
   reminders: { sessionBegun: jest.fn(async () => undefined), lockScreenOffer: async () => false },
   // The moves swapped in the open session, kept with its workout (K-972).
+  sessionExtras: { read: async () => ({ added: [], after: {}, reps: {}, sets: {}, formed: [], unlinked: [] }), keep: async () => {}, forget: async () => {} },
   sessionSwaps: {
     read: jest.fn(async (workout: string) => (mockSwaps?.workout === workout ? mockSwaps.swaps : {})),
     // The moves swapped away from, kept beside the swaps (K-973).
@@ -243,6 +244,9 @@ beforeAll(async () => {
  * End, then "Finish and save" (K-972: End offers three ways out; a session with nothing kept closes at once, with no
  * choice to make).
  */
+/** End, with sets left: its one sheet (K1, K-1585: Finish and save on it is the finish, there is no second sheet). */
+const openEnd = async () => fireEvent.press(await screen.findByRole('button', { name: t('workout.endLabel') }));
+const saveFromEnd = async () => fireEvent.press(within(await screen.findByTestId('end-sheet')).getByRole('button', { name: new RegExp(`^${t('workout.ending.finish')}`) }));
 const endAndFinish = async () => {
   await fireEvent.press(await screen.findByRole('button', { name: t('workout.endLabel') }));
   const finish = screen.queryByRole('button', { name: new RegExp(`^${t('workout.ending.finish')}`) });
@@ -298,7 +302,7 @@ const finishedRecords = () => mockRecord.mock.calls.map(([o]) => o).filter((o) =
 describe('a full session, to the end', () => {
   beforeEach(threeMoves);
 
-  test('every set of every move, Next each time, then Finish: the form, the finish, the summary', async () => {
+  test('every set of every move, Next each time, then Finish: the finish at once, the summary', async () => {
     await show();
     for (const name of ['Squat', 'Bench press', 'Barbell row']) {
       await screen.findAllByText(name);
@@ -308,17 +312,32 @@ describe('a full session, to the end', () => {
       if (next !== null) await fireEvent.press(next);
     }
     const finish = await screen.findByRole('button', { name: t('workout.finish') });
+    // K1 (K-1585): every set done, Finish is the finish; the sheet that came after it is gone.
     await fireEvent.press(finish);
-    await fireEvent.press(await screen.findByText('Finish'));
+    expect(screen.queryByTestId('end-sheet')).toBeNull();
     expect(finishedRecords()).toHaveLength(1);
     expect(mockReplace).toHaveBeenCalledWith({ pathname: '/workout-end', params: { workout: expect.any(String) } });
   });
 
-  test('finishing early with moves left: End, Finish and save, the form, the finish', async () => {
+  test("the header's Finish with every set done is one tap: no question", async () => {
+    await show();
+    for (const name of ['Squat', 'Bench press', 'Barbell row']) {
+      await screen.findAllByText(name);
+      await logNext(1);
+      await logNext(2);
+      const next = screen.queryByRole('button', { name: /^Next: / });
+      if (next !== null) await fireEvent.press(next);
+    }
+    await openEnd();
+    expect(screen.queryByTestId('end-sheet')).toBeNull();
+    expect(finishedRecords()).toHaveLength(1);
+  });
+
+  test('finishing early with moves left: End, Finish and save, the finish', async () => {
     await show();
     await logNext(1);
-    await endAndFinish();
-    await fireEvent.press(await screen.findByText('Finish'));
+    await openEnd();
+    await saveFromEnd();
     expect(finishedRecords()).toHaveLength(1);
     expect(mockReplace).toHaveBeenCalledWith({ pathname: '/workout-end', params: { workout: expect.any(String) } });
   });

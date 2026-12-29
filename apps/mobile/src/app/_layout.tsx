@@ -6,7 +6,6 @@ import { type ComponentProps, Fragment, type ReactNode, useEffect, useSyncExtern
 import { Appearance, StyleSheet, View } from 'react-native';
 
 import { activeLocale, subscribeLocale } from '@/copy/locales';
-import { GuideProvider } from '@/guide/GuideProvider';
 import { useOpenOnTap } from '@/notifications/useOpenOnTap';
 import { overSheetHeader } from '@/navigation/overSheet';
 import { previousScreenName, pushedScreen } from '@/navigation/pushed';
@@ -14,7 +13,7 @@ import { SavedBanner, SavedProvider } from '@/saved/saved';
 import { ProgramChangesListener } from '@/train/ProgramChangesListener';
 import { reportCaught } from '@/telemetry/track';
 import { useScreenTemplate } from '@/telemetry/useScreenTemplate';
-import { ServicesProvider, useAppServices, useAppearance, useOnboarding, useSignedIn } from '@/services/ServicesProvider';
+import { ServicesProvider, useAppearance, useOnboarding, useSignedIn } from '@/services/ServicesProvider';
 import { fontAssets } from '@/theme/fonts';
 import { ThemeProvider, useTheme } from '@/theme/theme';
 
@@ -47,7 +46,7 @@ function AppStack() {
   const signedIn = useSignedIn();
   const onboarding = useOnboarding();
   // A pushed screen has the system header with its back button, named for the screen before it (ADR-070 Ek 2 #4).
-  // Over a sheet (the call and the ledger from the coach) iOS shows it as a sheet with no back button: it has Close (K-1557).
+  // Over a sheet iOS shows it as a sheet with no back button: it has Close (K-1557).
   const pushed: PushedOptions = ({ route, navigation }) => {
     const state = navigation.getState();
     return { ...pushedScreen(color, previousScreenName(state, route.key)), ...overSheetHeader(state, route.key) };
@@ -74,11 +73,11 @@ function AppStack() {
         <Stack.Screen name="program-import" options={pushed} />
         <Stack.Screen name="weigh-ins" options={pushed} />
         <Stack.Screen name="build-program" options={pushed} />
+        <Stack.Screen name="finish-profile" options={pushed} />
         <Stack.Screen name="settings" options={pushed} />
         <Stack.Screen name="settings-detail" options={pushed} />
         <Stack.Screen name="settings-section" options={pushed} />
         <Stack.Screen name="feedback" options={pushed} />
-        <Stack.Screen name="walk" options={pushed} />
         <Stack.Screen name="weigh-in" options={{ presentation: 'modal' }} />
         <Stack.Screen name="waist" options={pushed} />
         <Stack.Screen name="meal" options={{ presentation: 'modal' }} />
@@ -88,24 +87,16 @@ function AppStack() {
         <Stack.Screen name="exercise" options={pushed} />
         <Stack.Screen name="workout-edit" options={pushed} />
         <Stack.Screen name="session-summary" options={pushed} />
-        <Stack.Screen name="check-in" options={pushed} />
-        <Stack.Screen name="call" options={pushed} />
-        <Stack.Screen name="ledger" options={pushed} />
-        {/* Everyone's lines (ADR-284): only past onboarding, as the rest of the app. */}
-        <Stack.Screen name="floor" options={pushed} />
+        <Stack.Screen name="weekly-update" options={pushed} />
+        <Stack.Screen name="strength" options={pushed} />
         <Stack.Screen name="state" options={pushed} />
         {/* Coming back after a gap (K-981): over the tabs, answered rather than swiped away. */}
         <Stack.Screen name="return" options={{ gestureEnabled: false }} />
-        {/* The recap from This week's short-gap card (K-1502, ADR-278 #1): a swipe leaves it, as "Start from today" does. */}
-        <Stack.Screen name="recap" />
         {/* Full screen (K-1055): the camera and its controls are the whole screen; Close is a button, not a swipe down. */}
         <Stack.Screen name="photo-capture" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
         <Stack.Screen name="compare" />
-        <Stack.Screen name="share" options={pushed} />
         <Stack.Screen name="import" options={pushed} />
         <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
-        {/* The conversational coach (ADR-092): opened from a call's starter questions. */}
-        <Stack.Screen name="coach" options={{ presentation: 'modal' }} />
       </Stack.Protected>
       {/* Signed out (K-1588): welcome is the first, then the questions (they come before the account) or the sign-in alone. */}
       <Stack.Protected guard={!signedIn}>
@@ -118,11 +109,6 @@ function AppStack() {
       </Stack.Protected>
       <Stack.Protected guard={signedIn && onboarding === 'unknown'}>
         <Stack.Screen name="checking" />
-      </Stack.Protected>
-      {/* The welcome before K-1588 and its example calls: nothing opens them, a link neither, until K-1591 deletes them. */}
-      <Stack.Protected guard={false}>
-        <Stack.Screen name="sign-in" />
-        <Stack.Screen name="demo-call" options={{ presentation: 'modal' }} />
       </Stack.Protected>
     </Stack>
   );
@@ -146,12 +132,6 @@ function ChosenTheme({ children }: { children: ReactNode }) {
   );
 }
 
-/** The first-use guide (K-1065) is held above the stack, so Settings can ask for it and This week, under it, draws it. */
-function GuideHost({ children }: { children: ReactNode }) {
-  const { guide } = useAppServices();
-  return <GuideProvider mark={guide}>{children}</GuideProvider>;
-}
-
 export default function RootLayout() {
   const [loaded, error] = useFonts(fontAssets);
   const ready = loaded || error !== null;
@@ -169,13 +149,11 @@ export default function RootLayout() {
         <ChosenTheme>
           {/* The one confirmation of a save (weigh-in, cardio, meal) lives over the whole app, so it is on any tab. */}
           <SavedProvider>
-            <GuideHost>
-              <View style={styles.root}>
-                <AppStack />
-                <ProgramChangesListener />
-                <SavedBanner />
-              </View>
-            </GuideHost>
+            <View style={styles.root}>
+              <AppStack />
+              <ProgramChangesListener />
+              <SavedBanner />
+            </View>
           </SavedProvider>
         </ChosenTheme>
       </ServicesProvider>

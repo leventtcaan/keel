@@ -3,7 +3,7 @@
  * lifter, the experienced one and the one who brings a program walk different questions. Pure, so every branch is
  * checked here; the onboarding-flow-*.test.tsx files walk the screens themselves.
  */
-import { type Answers, RETIRED_STEPS, SCREENS, SEGMENTS, branchOf, filledSegments, nextStep, questionsOf, walk } from '@/onboarding/flow';
+import { type Answers, SCREENS, SEGMENTS, branchOf, filledSegments, nextStep, questionsOf, walk } from '@/onboarding/flow';
 
 const answers = (overrides: Partial<Answers> = {}): Answers => ({ experience: null, programChoice: null, ...overrides });
 
@@ -120,11 +120,6 @@ describe('the walk: the screens a user goes through today', () => {
     );
     expect([...walked].sort()).toEqual([...SCREENS].sort());
   });
-
-  test('photos, what to expect and Apple Health are off every walk (ADR-069 #3, ADR-072 #8); the foods to avoid went (ADR-130)', () => {
-    expect(RETIRED_STEPS).toEqual(['photos', 'expectations', 'appleHealth']);
-    for (const step of RETIRED_STEPS) expect(SCREENS as readonly string[]).not.toContain(step);
-  });
 });
 
 describe('the next step', () => {
@@ -142,10 +137,10 @@ describe('the next step', () => {
     expect(nextStep('activity', answers({ experience: 'NEW', programChoice: 'BUILD_ONE_FOR_ME' }))).toBeNull();
   });
 
-  test('none after the last step, and none from a step off the walk', () => {
+  test('none after the last step, and none from a step this walk does not have', () => {
     expect(nextStep('activity', answers())).toBeNull();
     expect(nextStep('weights', answers({ experience: 'Y3_PLUS', programChoice: 'BUILD_ONE_FOR_ME' }))).toBeNull();
-    for (const step of RETIRED_STEPS) expect(nextStep(step, answers())).toBeNull();
+    expect(nextStep('ownProgram', answers({ programChoice: 'BUILD_ONE_FOR_ME' }))).toBeNull();
   });
 });
 

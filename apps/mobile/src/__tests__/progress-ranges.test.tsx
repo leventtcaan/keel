@@ -108,7 +108,7 @@ describe('strength', () => {
   const show = () =>
     render(
       <ThemeProvider scheme="light">
-        <LiftsCard lifts={[lift]} moves={new Map()} units="METRIC" />
+        <LiftsCard lifts={[lift]} moves={new Map()} units="METRIC" only={lift} />
       </ThemeProvider>,
     );
 
@@ -195,7 +195,7 @@ describe('side by side (K-1267, ADR-096: with a subscription)', () => {
       }) as Schemas['LiftProgress'];
     await render(
       <ThemeProvider scheme="light">
-        <LiftsCard lifts={[lift('squat', [4, 1]), lift('bench_press', [1])]} moves={new Map()} units="METRIC" />
+        <LiftsCard lifts={[lift('squat', [4, 1]), lift('bench_press', [1])]} moves={new Map()} units="METRIC" only={lift('squat', [4, 1])} />
       </ThemeProvider>,
     );
     expect(screen.queryByRole('button', { name: t('progress.compare.lift') })).toBeNull();
@@ -234,7 +234,7 @@ describe('side by side (K-1267, ADR-096: with a subscription)', () => {
     const sheet = jest.spyOn(require('react-native').ActionSheetIOS, 'showActionSheetWithOptions').mockImplementation((...args: unknown[]) => (args[1] as (i: number) => void)(0));
     await render(
       <ThemeProvider scheme="light">
-        <LiftsCard lifts={[lift('squat', 100), lift('bench_press', 60)]} moves={new Map()} units="METRIC" />
+        <LiftsCard lifts={[lift('squat', 100), lift('bench_press', 60)]} moves={new Map()} units="METRIC" only={lift('squat', 100)} />
       </ThemeProvider>,
     );
     await word(t('progress.compare.lift'));

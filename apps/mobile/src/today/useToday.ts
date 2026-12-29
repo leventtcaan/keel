@@ -67,7 +67,7 @@ export function useToday(): { day: string; data: TodayData | null; reload: () =>
         // What the card will show decides what it needs: a done workout's summary (the server's id), a skipped day's line.
         const card = todayCardOf({ program: cardProgram?.program ?? null, kept: cardProgram?.kept === true, records, now: readAt });
         const done = card.kind === 'done' ? { workoutId: card.workoutId, programDayId: card.day?.id ?? null } : null;
-        const todayParts = await loadTodayParts(api, { done, withMoves: cardProgram !== null, skipped: card.kind === 'skipped' });
+        const todayParts = await loadTodayParts(api, { done, withMoves: cardProgram !== null, skipped: card.kind === 'skipped', noProgram: today.program.state === 'none' });
         // The program's week off, for the reminders (ADR-037 › 51b); an unread program says nothing new.
         const { program } = today;
         if (program.state === 'ready' || program.state === 'none') void remind.keepRestUntil(program.state === 'ready' ? (program.value.restUntil ?? null) : null, era);

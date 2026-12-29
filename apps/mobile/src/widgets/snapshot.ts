@@ -16,7 +16,7 @@
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
 import { formatNumber } from '@/copy/format';
-import { budgetLine } from '@/food/budget';
+import { budgetLine, kcalShown } from '@/food/budget';
 import { mid } from '@/food/single';
 import type { Loaded } from '@/today/today';
 import { type TodayCard } from '@/today/todayWorkout';
@@ -29,7 +29,7 @@ import { lockScreenCall } from './lockScreen';
 type Schemas = components['schemas'];
 
 /** Where a tap on each part opens (expo-router paths under the app's scheme). */
-export const WIDGET_LINKS = { today: 'keel:///', train: 'keel:///train', food: 'keel:///food', weighIn: 'keel:///weigh-in', call: 'keel:///call' } as const;
+export const WIDGET_LINKS = { today: 'keel:///', train: 'keel:///train', food: 'keel:///food', weighIn: 'keel:///weigh-in', call: 'keel:///weekly-update' } as const;
 
 export type WidgetLines = {
   /** Today's training: "Upper A", "Rest day", "Done today". */
@@ -106,7 +106,7 @@ function foodOf(budget: SnapshotInput['budget']): WidgetFood | null {
   const amount = (value: number, unit: string) => t('food.budget.single', { value: formatNumber(value), unit });
   return {
     lead: t(kcal.kind === 'left' ? 'thisWeek.food.left' : kcal.kind === 'over' ? 'thisWeek.food.over' : 'thisWeek.food.around'),
-    kcal: kcal.kind === 'around' ? null : amount(mid(kcal), t('food.budget.kcalUnit')),
+    kcal: kcal.kind === 'around' ? null : amount(kcalShown(kcal), t('food.budget.kcalUnit')),
     protein: protein.kind === 'done' ? t('food.budget.proteinDone') : amount(mid(protein), t('food.budget.proteinUnit')),
   };
 }

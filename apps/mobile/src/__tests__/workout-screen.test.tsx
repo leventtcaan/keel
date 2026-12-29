@@ -6,6 +6,7 @@
  */
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { AccessibilityInfo, AppState, Keyboard, ScrollView, StyleSheet } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import type { components } from '@/api/schema';
 import { t, tp } from '@/copy';
@@ -16,18 +17,16 @@ import { type LocalRecord, openRecordStore } from '@/sync/store';
 import { ThemeProvider } from '@/theme/theme';
 import { palettes, tokens } from '@/theme/tokens';
 import { workoutParams } from '@/train/params';
+import type { SessionExtras } from '@/train/sessionExtras';
 import { createSetEdits } from '@/train/setEdits';
 import { type Move, type TrainData, ownMove } from '@/train/trainData';
 import { formatLoad } from '@/units/units';
 
-import { handOffSets } from '@/train/handedSets';
 import { SessionHeader } from '@/train/SessionHeader';
 import { haptics } from '@/train/haptics';
 import { countElements } from './support/elementCount';
 import { nodeSqlite } from './support/nodeSqlite';
 import { WithSaved } from './support/saved';
-import { setWall } from '@/wall/current';
-import type { Wall } from '@/wall/wall';
 import { answerAlert } from './support/systemChoices';
 
 type Schemas = components['schemas'];
@@ -36,7 +35,7 @@ jest.mock('expo-crypto', () => ({ randomUUID: () => jest.requireActual<typeof im
 const mockBack = jest.fn();
 const mockReplace = jest.fn();
 const mockPush = jest.fn();
-let mockParams: { day?: string } = {};
+let mockParams: { day?: string; empty?: string } = {};
 jest.mock('expo-router', () => ({
   router: { back: () => mockBack(), push: (...args: unknown[]) => mockPush(...args), replace: (...args: unknown[]) => mockReplace(...args) },
   useRouter: () => ({ back: mockBack }),
@@ -120,6 +119,7 @@ let mockRestChoice: RestChoice = { mode: 'RECOMMENDED', custom: { COMPOUND: 120,
 let mockRestSound = false;
 let mockRestSoundOffer = false;
 let mockPause: { workout: string; pause: { pausedAt: number | null; pausedMs: number } } | null = null;
+let mockExtras: { session: string; extras: SessionExtras } | null = null;
 let mockSkips: { workout: string; skips: Record<string, unknown> } | null = null;
 let mockSwaps: { workout: string; swaps: Record<string, string> } | null = null;
 let mockLeft: { workout: string; left: string[] } | null = null;
@@ -212,6 +212,16 @@ const mockServices = {
       mockMore = null;
     }),
   },
+  // What was added to the open session, kept from before its first set (K-1591).
+  sessionExtras: {
+    read: jest.fn(async (session: string) => (mockExtras?.session === session ? mockExtras.extras : jest.requireActual<typeof import('@/train/sessionExtras')>('@/train/sessionExtras').NO_EXTRAS)),
+    keep: jest.fn(async (session: string, extras: SessionExtras) => {
+      mockExtras = { session, extras };
+    }),
+    forget: jest.fn(async () => {
+      mockExtras = null;
+    }),
+  },
   // The open session's pause, kept with its workout (K-972).
   sessionPause: {
     read: jest.fn(async (workout: string) => (mockPause?.workout === workout ? mockPause.pause : { pausedAt: null, pausedMs: 0 })),
@@ -273,6 +283,7 @@ function reset() {
   mockRestSound = false;
   mockRestSoundOffer = false;
   mockSkips = null;
+  mockExtras = null;
   mockSwaps = null;
   mockMore = null;
   mockLeft = null;
@@ -307,6 +318,9 @@ const sets = () => mockRecord.mock.calls.map(([outbound]) => outbound).filter((o
  * End, then "Finish and save" (K-972: End offers three ways out; a session with nothing kept closes at once, with no
  * choice to make).
  */
+/** End, with sets left: its one sheet (K1, K-1585: Finish and save on it is the finish, there is no second sheet). */
+const openEnd = async () => fireEvent.press(await screen.findByRole('button', { name: t('workout.endLabel') }));
+const saveFromEnd = async () => fireEvent.press(within(await screen.findByTestId('end-sheet')).getByRole('button', { name: new RegExp(`^${t('workout.ending.finish')}`) }));
 const endAndFinish = async () => {
   await fireEvent.press(await screen.findByRole('button', { name: t('workout.endLabel') }));
   const finish = screen.queryByRole('button', { name: new RegExp(`^${t('workout.ending.finish')}`) });
@@ -316,12 +330,6 @@ const endAndFinish = async () => {
 const pickMove = async (name: string) =>
   fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, `) }));
 
-/** Another member's line for every rest of this test (K-1556); taken away after it. */
-const withWallLine = () => {
-  const card = { kind: 'line', id: 'a', text: 'Same song, third time.', daysAgo: 2, nodded: false } as const;
-  setWall({ current: () => card, subscribe: () => () => undefined, own: () => null, choices: () => null, isOn: () => true, lineUp: () => false, open: async () => undefined, rest: () => undefined } as unknown as Wall);
-};
-afterEach(() => setWall(null));
 /** The test ids given, in the order they stand on the page. */
 const order = (...ids: string[]) => {
   const drawn = JSON.stringify(screen.toJSON());
@@ -488,17 +496,15 @@ test('a note goes with the set it was written for, and the next set starts witho
   expect(sets()[1].body).not.toHaveProperty('note');
 });
 
-// K1 (K-1445, ADR-244): the note's field was open at every finish; it opens on "Add a note" (nothing typed is asked).
-test('the session note is one tap away at the finish, and goes with it (K-422)', async () => {
+// K1 (K-1585): the note was asked on a second sheet before the finish; it is on the workout's end now (workout-end-screen, "the session's note").
+test('the finish asks for no note: it is written on the end screen (K-422)', async () => {
   await show();
   await fireEvent.press(await screen.findByLabelText('Log set 1'));
-  await endAndFinish();
-  expect(screen.queryByLabelText('Note on this workout (optional)')).toBeNull();
-  await fireEvent.press(screen.getByRole('button', { name: t('workout.note.sessionAdd') }));
-  await fireEvent.changeText(await screen.findByLabelText('Note on this workout (optional)'), 'Slept 5 hours');
-  await fireEvent.press(screen.getByText('Finish'));
+  await openEnd();
+  expect(within(screen.getByTestId('end-sheet')).queryByRole('button', { name: t('workout.note.sessionAdd') })).toBeNull();
+  await saveFromEnd();
   const finish = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'finish');
-  expect(finish?.kind === 'finish' && finish.body).toMatchObject({ note: 'Slept 5 hours' });
+  expect(finish?.kind === 'finish' && finish.body).not.toHaveProperty('note');
 });
 
 test('a set the server would refuse is not logged, and the screen says what to check', async () => {
@@ -522,10 +528,10 @@ test('another move can be picked; a one-sided move is logged side by side', asyn
 test("finishing asks about each move's form; a move marked not clean is sent, and the summary opens", async () => {
   await show();
   await fireEvent.press(await screen.findByLabelText('Log set 1'));
-  await endAndFinish();
+  await openEnd();
   // K1 (K-1445): was a "How was your form?" heading with two chips per move; one line per move now.
   await fireEvent.press(screen.getByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` }));
-  await fireEvent.press(screen.getByText('Finish'));
+  await saveFromEnd();
   const finish = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'finish');
   expect(finish).toMatchObject({ kind: 'finish', workoutClientId: 'w1', body: { uncleanExerciseIds: ['bench_press'] } });
   // The summary of what was done takes the session's place (K-406).
@@ -549,39 +555,6 @@ test('a workout opened from a day is kept on the phone only once its first set i
   expect(workout).toEqual({ kind: 'workout', body: { clientId: expect.any(String), startedAt: expect.any(String), programDayId: 'day-a' } });
   expect(set).toMatchObject({ kind: 'set', workoutClientId: workout.kind === 'workout' ? workout.body.clientId : '' });
   expect(await toSet('Log set 2')).toBeTruthy();
-});
-
-// K-1481 (ADR-277 #3, #8): sets the person told the coach, with no workout open, open the session on that move with its rows filled in;
-// nothing is kept until the person logs a set, and the workout then starts the way it always does.
-test('sets handed from the coach fill the move under way; the first one logged starts the workout, then the set', async () => {
-  mockRecords = lastWeek();
-  mockParams = { day: 'day-a' };
-  handOffSets({ exerciseId: 'bench_press', sets: [{ loadKg: 80, reps: 8 }] });
-  await show();
-  expect(await screen.findByLabelText('Log set 1')).toBeTruthy();
-  expect(screen.getByLabelText('Weight (kg)').props.value).toBe('80');
-  expect(screen.getByLabelText('Reps').props.value).toBe('8');
-  expect(mockRecord).not.toHaveBeenCalled();
-  await fireEvent.press(screen.getByLabelText('Log set 1'));
-  const [workout, set] = mockRecord.mock.calls.map(([o]) => o);
-  expect(workout).toEqual({ kind: 'workout', body: { clientId: expect.any(String), startedAt: expect.any(String), programDayId: 'day-a' } });
-  expect(set).toMatchObject({ kind: 'set', body: { exerciseId: 'bench_press', loadKg: 80, reps: 8 } });
-});
-
-test('sets handed for a move the session does not have add that move for today, filled in, as "Add a move" would', async () => {
-  EXERCISES.push({ id: 'squat', load: 'EXTERNAL', unilateral: false } as Schemas['Exercise']);
-  try {
-    mockRecords = lastWeek();
-    mockParams = { day: 'day-a' };
-    handOffSets({ exerciseId: 'squat', sets: [{ loadKg: 100, reps: 5 }] });
-    await show();
-    expect(await screen.findByLabelText('Log set 1')).toBeTruthy();
-    expect(screen.getAllByText(t('exercises.squat.name')).length).toBeGreaterThan(0);
-    expect(screen.getByLabelText('Weight (kg)').props.value).toBe('100');
-    expect(screen.getByLabelText('Reps').props.value).toBe('5');
-  } finally {
-    EXERCISES.pop();
-  }
 });
 
 test('finishing before any set closes the screen and sends nothing: an empty workout is no session', async () => {
@@ -713,11 +686,11 @@ describe('the form question at the end of the move', () => {
     await doBench();
     await fireEvent.press(screen.getByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` }));
     expect(screen.getByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` })).toBeChecked();
-    await endAndFinish();
-    const sheet = within(await screen.findByTestId('finish-form'));
+    await openEnd();
+    const sheet = within(await screen.findByTestId('end-sheet'));
     expect(sheet.queryByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` })).toBeNull(); // the card's answer stands
     expect(sheet.queryByText(t('workout.form.title'))).toBeNull();
-    await fireEvent.press(screen.getByText('Finish'));
+    await saveFromEnd();
     const finish = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'finish');
     expect(finish).toMatchObject({ body: { uncleanExerciseIds: ['bench_press'] } });
   });
@@ -726,12 +699,10 @@ describe('the form question at the end of the move', () => {
 test('a move marked not clean and then clean again is sent as clean', async () => {
   await show();
   await fireEvent.press(await screen.findByLabelText('Log set 1'));
-  await endAndFinish();
-  // The second sheet says what it is (K-1558).
-  expect(within(screen.getByTestId('finish-form')).getByRole('header', { name: t('workout.beforeFinish') })).toBeOnTheScreen();
+  await openEnd();
   await fireEvent.press(screen.getByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` }));
   await fireEvent.press(screen.getByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` })); // the same tap takes it back
-  await fireEvent.press(screen.getByText('Finish'));
+  await saveFromEnd();
   const finish = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'finish');
   expect(finish).toMatchObject({ body: { uncleanExerciseIds: [] } });
 });
@@ -1123,16 +1094,18 @@ describe('a move added to the session, outside the plan (K-416)', () => {
     expect(await screen.findByRole('checkbox', { name: `Bench press: ${t('workout.form.notClean')}` })).toBeOnTheScreen();
   });
 
-  // Evre 7 C2 and C4 (interruptions): finishing with moves left asks once, with the system alert, and keeping going changes nothing.
-  test('Finish with moves left asks once ("N moves left"); "Keep going" leaves the session as it was', async () => {
+  // K1 (K-1585): asked by a system alert ("N moves left") and then a sheet; one sheet now, the same from everywhere, with the sets left.
+  test('Finish with moves left asks once, on the end sheet; Back to the workout leaves the session as it was', async () => {
     const alert = answerAlert('keep');
     await show();
     await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await backToCard(); // the rest has the screen after a set (K-1207); the sheet is on the card
     await more(t('workout.finish'));
-    expect(alert).toHaveBeenCalledTimes(1);
-    expect(String(alert.mock.calls[0][0])).toMatch(/moves? left/);
-    expect(screen.queryByTestId('finish-form')).toBeNull();
+    expect(alert).not.toHaveBeenCalled();
+    expect(within(screen.getByTestId('end-sheet')).getByText(/sets? not done yet/)).toBeOnTheScreen();
+    await fireEvent.press(within(screen.getByTestId('end-sheet')).getByRole('button', { name: t('workout.ending.back') }));
+    expect(screen.queryByTestId('end-sheet')).toBeNull();
+    expect(mockRecord.mock.calls.map(([o]) => o).filter((o) => o.kind === 'finish')).toEqual([]);
     expect(screen.getByLabelText(t('workout.log', { number: 2 }))).toBeOnTheScreen();
     expect(sets()).toHaveLength(1);
   });
@@ -1469,6 +1442,19 @@ describe('supersets (K-416, ADR-035): an id on the sets, the partner next, the r
     expect(screen.queryByRole('button', { name: t('superset.unlink') })).toBeNull(); // and it is in none
   });
 
+  test('a move with every set done is not offered as a partner, nor offers one: it has no set left to take in turn', async () => {
+    await show();
+    for (const number of [1, 2, 3]) await fireEvent.press(await toSet(t('workout.log', { number })));
+    await screen.findByRole('button', { name: /^Next: / });
+    // On the bench, done: no superset to begin.
+    await openMore();
+    expect(within(screen.getByTestId('more-sheet')).queryByRole('button', { name: t('superset.link') })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: /^Next: / }));
+    // On the row, with only the finished bench beside it: nothing to pair it with.
+    await openMore();
+    expect(within(screen.getByTestId('more-sheet')).queryByRole('button', { name: t('superset.link') })).toBeNull();
+  });
+
   test('picking a partner says what it is for, and can be left without linking', async () => {
     await show();
     await more(t('superset.link'));
@@ -1491,7 +1477,7 @@ describe('supersets (K-416, ADR-035): an id on the sets, the partner next, the r
   test("the round is the order it was started in, not linked in: the row first, the rest after the bench", async () => {
     await show();
     await link(); // linked on the bench's card
-    await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${rowName}`) }));
+    await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${rowName}, `) })); // K1 (K-1585): its dot; its own sets are on the page too
     await typeAndLog(rowSide('LEFT'));
     await typeAndLog(rowSide('RIGHT'));
     expect(await screen.findByLabelText(t('workout.log', { number: 1 }))).toBeOnTheScreen(); // the bench
@@ -1738,11 +1724,10 @@ describe('the rest between two moves (K-1370)', () => {
     expect(within(screen.getByTestId('up-next')).getByText(rowName)).toBeOnTheScreen();
   });
 
-  test("the next move comes before someone's line (K-1556)", async () => {
-    withWallLine();
+  test('what was done, then the next move, then the rest (K-1556)', async () => {
     await doBench();
-    // K1 (K-1585): the move done and what comes next are the page's, someone's line after them; the bar is at the foot.
-    expect(order('set-rows', 'form-check', 'up-next', 'wall-card', 'rest-between')).toEqual(['set-rows', 'form-check', 'up-next', 'wall-card', 'rest-between']);
+    // K-1585: the move done and what comes next are the page's; the bar is at the foot.
+    expect(order('set-rows', 'form-check', 'up-next', 'rest-between')).toEqual(['set-rows', 'form-check', 'up-next', 'rest-between']);
   });
 
   test("the move done's dot shows its sets, with the rest over Next", async () => {
@@ -1966,9 +1951,9 @@ describe('the finished session to Apple Health (K-412)', () => {
   test('finished with work in it: one workout, from its start to the finish, under its own id', async () => {
     await show();
     await fireEvent.press(await screen.findByLabelText('Log set 1'));
-    await endAndFinish();
+    await openEnd();
     const before = Date.now();
-    await fireEvent.press(screen.getByText('Finish'));
+    await saveFromEnd();
     expect(mockServices.healthWriting.workoutFinished).toHaveBeenCalledTimes(1);
     const [workout] = mockServices.healthWriting.workoutFinished.mock.calls[0] as unknown as [{ id: string; start: Date; end: Date }];
     expect(workout.id).toBe('w1');
@@ -1981,12 +1966,12 @@ describe('the finished session to Apple Health (K-412)', () => {
   test('a finish the phone could not keep: nothing to write', async () => {
     await show();
     await fireEvent.press(await screen.findByLabelText('Log set 1'));
-    await endAndFinish();
+    await openEnd();
     mockRecord.mockImplementation(async (outbound: Outbound) => {
       if (outbound.kind === 'finish') throw Object.assign(new Error('disk'), { name: 'StoreFailed' });
       return keep(outbound);
     });
-    await fireEvent.press(screen.getByText('Finish'));
+    await saveFromEnd();
     expect(mockServices.healthWriting.workoutFinished).not.toHaveBeenCalled();
   });
 
@@ -2873,8 +2858,8 @@ describe('Skip set and Skip move (K-972, ADR-075 #5): nothing is sent, no catch-
     await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await toSet(t('workout.log', { number: 2 }));
     await skipSet();
-    await endAndFinish();
-    await fireEvent.press(screen.getByText('Finish'));
+    await openEnd();
+    await saveFromEnd();
     expect(mockServices.sessionSkips.forget).toHaveBeenCalled();
   });
 
@@ -3081,14 +3066,15 @@ describe('End: finish and save, fill in the rest later, or discard (K-972, ADR-0
     }
   });
 
-  test('Finish and save from End goes straight on to the finish: no second "moves left" question', async () => {
+  test('Finish and save from End is the finish: no second question or sheet', async () => {
     const alert = answerAlert('keep');
     started(20);
     await show();
     await end();
     await choose('workout.ending.finish');
     expect(alert).not.toHaveBeenCalled();
-    expect(await screen.findByTestId('finish-form')).toBeOnTheScreen();
+    expect(mockRecord.mock.calls.map(([o]) => o).filter((o) => o.kind === 'finish')).toHaveLength(1);
+    expect(mockReplace).toHaveBeenCalledWith({ pathname: '/workout-end', params: { workout: 'w2' } });
   });
 
   test('fill in the rest later: nothing is finished, the session is left open and counts; it says so', async () => {
@@ -3170,6 +3156,19 @@ describe('End: finish and save, fill in the rest later, or discard (K-972, ADR-0
     jest.useRealTimers();
   });
 
+  test('discarded, the header offers no Finish: there is nothing left to finish', async () => {
+    started(20);
+    mockRecords = mockRecords.map((r) => (r.clientId === 'w2' || r.clientId === 'b1' ? { ...r, state: 'PENDING' } : r));
+    await show();
+    await end();
+    await choose('workout.ending.discard');
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.ending.confirm') }));
+    await screen.findByText(t('workout.ending.discarded'));
+    expect(screen.queryByRole('button', { name: t('workout.endLabel') })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.undoLabel') }));
+    expect(await screen.findByRole('button', { name: t('workout.endLabel') })).toBeOnTheScreen();
+  });
+
   test('discarded once the server has it: deleted there too; Close leaves', async () => {
     started(20);
     mockRecords = mockRecords.map((r) => (r.clientId === 'w2' ? { ...r, serverId: 'srv-w2' } : r));
@@ -3199,8 +3198,8 @@ describe('End: finish and save, fill in the rest later, or discard (K-972, ADR-0
     const startedAt = started(30);
     mockPause = { workout: 'w2', pause: { pausedAt: null, pausedMs: 10 * 60_000 } };
     await show();
-    await endAndFinish();
-    await fireEvent.press(await screen.findByText('Finish'));
+    await openEnd();
+    await saveFromEnd();
     const finish = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'finish');
     expect(finish?.kind === 'finish' && finish.body.pausedSeconds).toBe(600);
     const [workout] = mockServices.healthWriting.workoutFinished.mock.calls[0] as unknown as [{ start: Date; end: Date }];
@@ -3214,8 +3213,8 @@ describe('End: finish and save, fill in the rest later, or discard (K-972, ADR-0
     const startedAt = started(20);
     mockPause = { workout: 'w2', pause: { pausedAt: null, pausedMs: 60 * 60_000 } };
     await show();
-    await endAndFinish();
-    await fireEvent.press(await screen.findByText('Finish'));
+    await openEnd();
+    await saveFromEnd();
     const finish = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'finish');
     const length = Date.now() - startedAt;
     const sent = finish?.kind === 'finish' ? (finish.body.pausedSeconds ?? -1) : -1;
@@ -3249,8 +3248,8 @@ describe('End: finish and save, fill in the rest later, or discard (K-972, ADR-0
         await show();
         // Paused as it was left: Resume is offered.
         expect(await screen.findByRole('button', { name: t('workout.resumeLabel') })).toBeOnTheScreen();
-        await endAndFinish();
-        await fireEvent.press(await screen.findByText('Finish'));
+        await openEnd();
+        await saveFromEnd();
         const finish = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'finish');
         const sent = finish?.kind === 'finish' ? (finish.body.pausedSeconds ?? 0) : 0;
         expect(sent).toBeGreaterThanOrEqual(3.5 * 3600);
@@ -3777,8 +3776,8 @@ describe('a move swapped inside the session (K-972, ADR-073 #6, ADR-075 #5): thi
     await fireEvent.changeText(screen.getByLabelText('Weight (kg)'), '30');
     await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
     await toSet(t('workout.log', { number: 2 }));
-    await endAndFinish();
-    await fireEvent.press(screen.getByText('Finish'));
+    await openEnd();
+    await saveFromEnd();
     expect(mockServices.sessionSwaps.forget).toHaveBeenCalled();
   });
 
@@ -4001,6 +4000,14 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
     await fireEvent.press(logButton());
     expect(sets()).toEqual([]);
     expect(screen.queryByText(t('workout.invalid'))).toBeNull();
+  });
+
+  test('only the set being done says "Pick": the sets after it wait with a dash (K-1585)', async () => {
+    await show();
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    expect(load().props.placeholder).toBe(t('workout.pick.placeholder'));
+    const name = t('workout.loadLabel', { unit: t('units.kgUnit') });
+    expect(screen.getByLabelText(t('workout.boxOf', { number: '2', name })).props.placeholder).toBe('-');
   });
 
   test('a weight picked turns Log set on, and the reason goes', async () => {
@@ -5180,12 +5187,13 @@ describe('the last step: cardio (K-973, ADR-074 #3, ADR-075 #6)', () => {
   });
 
   // K1 (K-1442, ADR-242): the one primary was Done; it is Start now (Done, the minutes chosen, stays one tap away).
-  test('one primary button at a time: Start until a choice is made, then Finish workout', async () => {
+  // K1 (K-1585, ADR-288 §3): beside the header's Finish, filled on every page.
+  test('one primary button at a time under the header: Start until a choice is made, then Finish workout', async () => {
     await show();
     await toCardio();
-    expect(filled()).toEqual([t('workout.cardio.startLabel', { minutes: 30 })]);
+    expect(filled()).toEqual([t('workout.endLabel'), t('workout.cardio.startLabel', { minutes: 30 })]);
     await fireEvent.press(dock().getByRole('button', { name: t('workout.cardio.later') }));
-    expect(filled()).toEqual([t('workout.finish')]);
+    expect(filled()).toEqual([t('workout.endLabel'), t('workout.finish')]);
   });
 
   test('a choice made, Next: cardio does not come back; the moves are one tap away on their dots', async () => {
@@ -5199,14 +5207,14 @@ describe('the last step: cardio (K-973, ADR-074 #3, ADR-075 #6)', () => {
   });
 
   // K1 (9b; ADR-094 Ek 2 › Uygulama #5, the founder chose to ask on the move's card): every move is done here, so its form was asked on
-  // its card; the finish sheet opens without the question, with the note and Finish.
-  test('Finish from the step finishes the workout: the finish sheet, without the form question of moves already asked', async () => {
+  // its card. K1 (K-1585): with nothing left to do no sheet opens at all, Finish is the finish.
+  test('Finish from the step finishes the workout at once: no sheet, no form question of moves already asked', async () => {
     await show();
     await toCardio();
     await fireEvent.press(dock().getByRole('button', { name: t('workout.finish') }));
-    const sheet = within(await screen.findByTestId('finish-form'));
-    expect(sheet.queryByText(t('workout.form.title'))).toBeNull();
-    expect(sheet.getByRole('button', { name: t('workout.finishNow') })).toBeOnTheScreen();
+    expect(screen.queryByTestId('end-sheet')).toBeNull();
+    expect(screen.queryByText(t('workout.form.title'))).toBeNull();
+    expect(mockRecord.mock.calls.map(([o]) => o).filter((o) => o.kind === 'finish')).toHaveLength(1);
   });
 
   test('a cardio that cannot be kept is said, and the step stays', async () => {
@@ -5330,7 +5338,7 @@ describe('the last step: cardio (K-973, ADR-074 #3, ADR-075 #6)', () => {
         record('cardio', 'c1', { clientId: 'c1', day: '2026-09-28', minutes: 30, source: 'MANUAL' }),
       ];
       await show();
-      await end();
+      await more(t('workout.ending.discard')); // K1 (K-1585): every set is done, so Finish opens no sheet; the way to delete is in More
       expect(screen.getByText(t('workout.ending.discardNoteCardio'))).toBeOnTheScreen();
       expect(screen.queryByText(t('workout.ending.discardNote'))).toBeNull();
       await choose('workout.ending.discard');
@@ -5746,13 +5754,14 @@ describe('the workout screen on the system (K-1047)', () => {
       expect(loadField().props.value).toBe('52.5');
     });
 
-    test('reps left stays 0, 1 and 2+ under the steppers, and the one primary is Log set', async () => {
+    // K1 (K-1585, ADR-288 §3): the header's Finish is filled too, on every page.
+    test('reps left stays 0, 1 and 2+ under the sets, and the page\'s one primary is Log set', async () => {
       await show();
       await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
       await toSet(t('workout.log', { number: 2 })); // K1 (K-1585): the first set of three that asks
       for (const choice of ['0', '1', '2+']) expect(screen.getByRole('button', { name: choice })).toBeOnTheScreen();
       const filled = screen.getAllByRole('button').filter((b) => StyleSheet.flatten(b.props.style)?.backgroundColor === palettes.light.cta);
-      expect(filled.map((b) => b.props.accessibilityLabel)).toEqual([t('workout.log', { number: 2 })]);
+      expect(filled.map((b) => b.props.accessibilityLabel)).toEqual([t('workout.endLabel'), t('workout.log', { number: 2 })]);
     });
   });
 
@@ -5960,6 +5969,15 @@ describe('Taken: a move whose equipment is busy', () => {
   const takenOptions = () => screen.getAllByTestId('taken-option').map((o) => String(o.props.accessibilityLabel));
   const openTaken = async () => more(t('taken.openLabel', { move: PULLDOWN }));
 
+  test('a move done with nothing but the body is never taken: the row is not there', async () => {
+    mockData = { ...mockData, exercises: { state: 'ready', value: CATALOG.map((e) => (e.id === 'lat_pulldown' ? { ...e, load: 'BODYWEIGHT' as const, equipment: 'BODYWEIGHT' as const } : e)) } };
+    await show();
+    await openMore();
+    const sheet = within(screen.getByTestId('more-sheet'));
+    expect(sheet.getByText(t('workout.skipMove'))).toBeOnTheScreen();
+    expect(sheet.queryByText(t('taken.open'))).toBeNull();
+  });
+
   beforeEach(() => {
     mockData = {
       program: { state: 'ready', value: { ...PROGRAM, days: [PULLDOWN_DAY] } },
@@ -6051,8 +6069,8 @@ describe('Taken: a move whose equipment is busy', () => {
     await openTaken();
     await fireEvent.press(screen.getByTestId('taken-later'));
     await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
-    await endAndFinish();
-    await fireEvent.press(await screen.findByText('Finish'));
+    await openEnd();
+    await saveFromEnd();
     const finish = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'finish');
     expect(finish?.kind === 'finish' && finish.body).toMatchObject({ takenExerciseIds: ['lat_pulldown'] });
   });
@@ -6062,8 +6080,8 @@ describe('Taken: a move whose equipment is busy', () => {
     await fireEvent.changeText(await screen.findByLabelText('Weight (kg)'), '50');
     await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
     await toSet(t('workout.log', { number: 2 }));
-    await endAndFinish();
-    await fireEvent.press(await screen.findByText('Finish'));
+    await openEnd();
+    await saveFromEnd();
     const finish = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'finish');
     expect(finish?.kind).toBe('finish');
     expect(finish?.kind === 'finish' && finish.body).not.toHaveProperty('takenExerciseIds');
@@ -6145,7 +6163,7 @@ describe('finishing says what it is doing (final pass 3)', () => {
   test('while the finish is being kept the button says Saving… and cannot be pressed again', async () => {
     await show();
     await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
-    await endAndFinish();
+    await openEnd();
     let release: () => void = () => {};
     const gate = new Promise<void>((resolve) => {
       release = resolve;
@@ -6154,10 +6172,10 @@ describe('finishing says what it is doing (final pass 3)', () => {
       if (outbound.kind === 'finish') await gate;
       return keep(outbound);
     });
-    await fireEvent.press(await screen.findByRole('button', { name: t('workout.finishNow') }));
-    const saving = await screen.findByRole('button', { name: t('workout.saving') });
+    await saveFromEnd();
+    const saving = await within(screen.getByTestId('end-sheet')).findByRole('button', { name: t('workout.saving') });
     expect(saving).toBeDisabled();
-    expect(screen.queryByRole('button', { name: t('workout.finishNow') })).toBeNull();
+    expect(screen.queryByRole('button', { name: new RegExp(`^${t('workout.ending.finish')}`) })).toBeNull();
     await act(async () => release());
     await waitFor(() => expect(mockReplace).toHaveBeenCalled());
   });
@@ -6179,6 +6197,36 @@ describe('finishing says what it is doing (final pass 3)', () => {
     expect(mockBack).toHaveBeenCalled();
     expect(within(screen.getByTestId('undo-banner')).getByText(t('workout.nothingSaved'))).toBeOnTheScreen();
     expect(mockReplace).not.toHaveBeenCalled();
+  });
+});
+
+describe('the foot of the page', () => {
+  const HOME_INDICATOR = 34;
+  const under = () =>
+    render(
+      <SafeAreaInsetsContext.Provider value={{ top: 59, bottom: HOME_INDICATOR, left: 0, right: 0 }}>
+        <ThemeProvider>
+          <WorkoutScreen />
+        </ThemeProvider>
+      </SafeAreaInsetsContext.Provider>,
+    );
+  const strip = () => screen.getByTestId('screen').props.edges.bottom;
+  const room = () => StyleSheet.flatten(screen.getByTestId('session-scroll').props.contentContainerStyle).paddingBottom as number;
+
+  test('nothing docked: the page runs to the phone\'s edge, not cut above an empty strip, and its last row still clears the edge', async () => {
+    await under();
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    expect(screen.queryByTestId('dock')).toBeNull();
+    expect(strip()).toBe('off');
+    expect(room()).toBe(tokens.space.lg + HOME_INDICATOR);
+  });
+
+  test('a rest docked: the dock keeps clear of the edge, and the page gives it no room twice', async () => {
+    await under();
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
+    await screen.findByTestId('dock');
+    expect(strip()).toBe('additive');
+    expect(room()).toBe(tokens.space.lg);
   });
 });
 
@@ -6240,7 +6288,7 @@ describe('the set screen shows one thing (K-1207)', () => {
     const { count, labels } = countElements(screen.toJSON(), true);
     // The budget is the card's "about ten": the bar, the dots, the name (its set count is said by it), More, the plan's reps, the rest and
     // the move's sets, one table (K1, K-1585: the target, two boxes, reps left and Log set stood beside it; they are in it now).
-    expect(labels).toEqual(['[session-header]', '[move-dots]', 'Bench press', '[button More]', '6-10 reps', '2:00 rest', '+2.5 kg', '[set-rows]']);
+    expect(labels).toEqual(['[session-header]', '[move-dots]', 'Bench press', '[button More]', '6-10 reps', '2:00 rest', '+2.5 kg', '[set-rows]', '[block]', '[button Add exercise]']);
     expect(labels.filter((l) => l.includes(t('workout.upNext')))).toEqual([]);
     expect(count).toBeLessThanOrEqual(workoutParams.setScreenMaxElements);
     // The looser second guard: with no unit, every dot, stepper button and chip counted on its own.
@@ -6288,7 +6336,7 @@ describe('the set screen shows one thing (K-1207)', () => {
     ]);
   });
 
-  test('the set card has no outline and no near-white frame; the one filled button is Log set', async () => {
+  test('the set card has no outline and no near-white frame; the page\'s one filled button is Log set', async () => {
     withTarget();
     midMove();
     await show();
@@ -6297,7 +6345,7 @@ describe('the set screen shows one thing (K-1207)', () => {
     expect(card.borderWidth ?? 0).toBe(0);
     expect(card.borderColor).toBeUndefined();
     const filled = screen.getAllByRole('button').filter((b) => StyleSheet.flatten(b.props.style)?.backgroundColor === palettes.light.cta);
-    expect(filled.map((b) => b.props.accessibilityLabel)).toEqual([t('workout.log', { number: 2 })]);
+    expect(filled.map((b) => b.props.accessibilityLabel)).toEqual([t('workout.endLabel'), t('workout.log', { number: 2 })]);
   });
 
   test('the counter itself: a unit is one, a hidden thing is none', () => {
@@ -6381,7 +6429,7 @@ describe('the rest is its own state (K-1207)', () => {
     await logFirst();
     const { count, labels } = countElements(screen.toJSON(), true);
     // K1 (K-1585): the page stays, where the dial, the set done and the next set were. Counted as before: the clock and each button of the bar.
-    expect(labels).toEqual(['[session-header]', '[move-dots]', 'Bench press', '[button More]', '+1 rep vs last time.', '[set-rows]', '[button Rest 15 seconds shorter]', '2:00', '[button Rest 15 seconds longer]', '[button Skip rest, ready for set 2]']);
+    expect(labels).toEqual(['[session-header]', '[move-dots]', 'Bench press', '[button More]', '+1 rep vs last time.', '[set-rows]', '[block]', '[button Rest 15 seconds shorter]', '2:00', '[button Rest 15 seconds longer]', '[button Skip rest, ready for set 2]']);
     expect(count).toBeLessThanOrEqual(workoutParams.restScreenMaxElements);
     expect(countElements(screen.toJSON(), false).count).toBeLessThanOrEqual(workoutParams.restScreenMaxRawElements);
     // Every control of the bar is a full touch target.
@@ -6391,13 +6439,12 @@ describe('the rest is its own state (K-1207)', () => {
     expect(within(screen.getByTestId('rest-clock')).queryByRole('button')).toBeNull();
   });
 
-  // K-1556: the wall's card stood between the clock and the next set, and pushed the weight to load under the dock.
-  test("the sets come before someone's line", async () => {
-    withWallLine();
+  // K-1556: nothing stands between the sets and the clock, so the weight to load is never pushed under the dock.
+  test('the sets come before the rest', async () => {
     withBest();
     await show();
     await logFirst();
-    expect(order('insight', 'set-rows', 'wall-card', 'rest')).toEqual(['insight', 'set-rows', 'wall-card', 'rest']);
+    expect(order('insight', 'set-rows', 'rest')).toEqual(['insight', 'set-rows', 'rest']);
   });
 
   test('Skip takes the timer and its alert away', async () => {
@@ -6685,6 +6732,22 @@ describe('the set table and its number pad on the workout (K-1585)', () => {
     expect(screen.queryByTestId('keypad')).toBeNull();
   });
 
+  test('a second tap where the pad\'s Next was does not skip the rest that comes up under it; a tap a moment later does', async () => {
+    await show();
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    await openBox('reps');
+    await next();
+    await screen.findByTestId('rest');
+    const skip = () => fireEvent.press(screen.getByRole('button', { name: t('workout.rest.readyLabel', { number: 2 }) }));
+    await skip();
+    expect(screen.getByTestId('rest')).toBeOnTheScreen();
+    const later = Date.now() + workoutParams.padSecondTapMs + 1;
+    const clock = jest.spyOn(Date, 'now').mockReturnValue(later);
+    await skip();
+    clock.mockRestore();
+    expect(screen.queryByTestId('rest')).toBeNull();
+  });
+
   test('a set that asks for reps left is saved by its tick alone, unanswered; the question stands under the row and never moves the tick', async () => {
     await show();
     await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
@@ -6729,5 +6792,157 @@ describe('the set table and its number pad on the workout (K-1585)', () => {
     expect(screen.getByTestId('keypad')).toBeOnTheScreen();
     await fireEvent(screen.getByLabelText('Note on this set'), 'focus');
     expect(screen.queryByTestId('keypad')).toBeNull();
+  });
+});
+
+describe('every move on one page (K-1585, ADR-288 §3)', () => {
+  const rowName = t('exercises.one_arm_dumbbell_row.name');
+  const logFirst = async () => {
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
+    await screen.findByTestId('rest');
+  };
+  const others = () => screen.getAllByTestId('block');
+  const rowLog = () => screen.getByLabelText(t('workout.ofMove', { said: t('workout.logSide', { number: 1, side: t('workout.sideName.LEFT') }), name: rowName }));
+
+  test('the moves of the day stand under one another, the one under way lit, the others with their own sets', async () => {
+    await show();
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    expect(within(screen.getByTestId('block-now')).getByText('Bench press')).toBeOnTheScreen();
+    expect(others()).toHaveLength(DAY.exercises.length - 1);
+    expect(within(others()[0]).getByText(rowName)).toBeOnTheScreen();
+    expect(within(others()[0]).getByTestId('other-set-rows')).toBeOnTheScreen();
+    expect(screen.getAllByTestId('set-now')).toHaveLength(1);
+  });
+
+  test("another move's set is saved with one tap, on that move, and the page is then on it", async () => {
+    await show();
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    const box = within(others()[0]).getAllByLabelText(new RegExp(t('workout.repsLabel')))[0];
+    await fireEvent.changeText(box, '8');
+    const load = within(others()[0]).getAllByLabelText(/Weight/)[0];
+    await fireEvent.changeText(load, '20');
+    await fireEvent.press(rowLog());
+    await waitFor(() => expect(sets()).toHaveLength(1));
+    expect(sets()[0].body).toMatchObject({ exerciseId: 'one_arm_dumbbell_row', loadKg: 20, reps: 8, side: 'LEFT' });
+    expect(within(screen.getByTestId('block-now')).getByText(rowName)).toBeOnTheScreen();
+  });
+
+  test("a touch in another move's box opens the pad on that move, and the keys type there", async () => {
+    await show();
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    await fireEvent(within(others()[0]).getAllByLabelText(new RegExp(t('workout.repsLabel')))[0], 'focus');
+    expect(within(screen.getByTestId('block-now')).getByText(rowName)).toBeOnTheScreen();
+    await fireEvent.press(within(screen.getByTestId('keypad')).getByLabelText('9'));
+    expect(screen.getByLabelText('Reps').props.value).toBe('9');
+    expect(sets()).toEqual([]);
+  });
+
+  test("another move's menu opens on that move", async () => {
+    await show();
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.moreOf', { name: rowName }) }));
+    expect(within(screen.getByTestId('more-sheet')).getByText(rowName)).toBeOnTheScreen();
+    expect(within(screen.getByTestId('block-now')).getByText(rowName)).toBeOnTheScreen();
+  });
+
+  test('the way down leaves the workout open, and Finish is always in reach', async () => {
+    mockParams = { day: 'day-a' };
+    mockRecords = lastWeek();
+    await show();
+    await logFirst();
+    expect(screen.getByRole('button', { name: t('workout.endLabel') })).toHaveTextContent(t('workout.end'));
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.leaveLabel') }));
+    expect(mockRecord.mock.calls.map(([o]) => o.kind)).not.toContain('finish');
+    expect(mockPause?.pause.pausedAt).not.toBeNull();
+  });
+});
+
+describe('a workout without a program (K-1585, ADR-286)', () => {
+  const rowName = t('exercises.one_arm_dumbbell_row.name');
+  const benchPick = () => screen.getByRole('button', { name: t('workout.add.pick', { name: 'Bench press' }) });
+  const openEmpty = async () => {
+    mockParams = { empty: '1' };
+    mockRecords = [];
+    mockData = { ...mockData, program: { state: 'none' }, exercises: { state: 'ready', value: EXERCISES.map((m) => ({ ...m, nameKey: `exercises.${m.id}.name` })) } };
+    await show();
+    await fireEvent.press(await screen.findByRole('button', { name: t('workout.add.exercise') }));
+  };
+
+  test('it opens with nothing in it: what to do, one button, and nothing kept', async () => {
+    mockParams = { empty: '1' };
+    mockRecords = [];
+    mockData = { ...mockData, program: { state: 'none' }, exercises: { state: 'ready', value: EXERCISES.map((m) => ({ ...m, nameKey: `exercises.${m.id}.name` })) } };
+    await show();
+    expect(await screen.findByText(t('workout.empty.line'))).toBeOnTheScreen();
+    expect(screen.queryByTestId('set-rows')).toBeNull();
+    expect(screen.queryByText(t('workout.dayGone'))).toBeNull();
+    expect(mockRecord).not.toHaveBeenCalled();
+  });
+
+  test('a move picked is in it at once, with no question about a program; its first set starts a workout of no program day', async () => {
+    await openEmpty();
+    await fireEvent.press(benchPick());
+    expect(screen.queryByTestId('add-move-card')).toBeNull();
+    expect(await screen.findByTestId('set-rows')).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByLabelText('Weight (kg)'), '60');
+    await fireEvent.changeText(screen.getByLabelText('Reps'), '8');
+    await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
+    await waitFor(() => expect(sets()).toHaveLength(1));
+    const workout = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'workout');
+    expect(workout?.body).not.toHaveProperty('programDayId');
+    expect(sets()[0].body).toMatchObject({ exerciseId: 'bench_press', loadKg: 60, reps: 8 });
+    expect(await screen.findByLabelText(t('workout.log', { number: 2 }))).toBeOnTheScreen();
+  });
+
+  test('left before the first set and opened again, the moves added and their superset are still there; Finish drops them', async () => {
+    await openEmpty();
+    await fireEvent.press(benchPick());
+    await more(t('workout.add.open'));
+    await fireEvent.press(await screen.findByRole('button', { name: t('workout.add.pick', { name: rowName }) }));
+    await more(t('superset.link'));
+    await fireEvent.press(await screen.findByRole('button', { name: t('superset.pick', { name: 'Bench press' }) }));
+    expect(await screen.findByText(t('superset.with', { names: 'Bench press' }))).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.leaveLabel') }));
+    expect(mockRecord).not.toHaveBeenCalled(); // still no workout: nothing was logged
+    await screen.unmount();
+
+    await show();
+    expect(await screen.findByText(t('superset.with', { names: rowName }))).toBeOnTheScreen();
+    expect(screen.queryByText(t('workout.empty.line'))).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.endLabel') }));
+    await screen.unmount();
+
+    await show();
+    expect(await screen.findByText(t('workout.empty.line'))).toBeOnTheScreen();
+  });
+
+  test('a move added and not yet done is still in a workout under way when it is opened again', async () => {
+    await openEmpty();
+    await fireEvent.press(benchPick());
+    await fireEvent.changeText(await screen.findByLabelText('Weight (kg)'), '60');
+    await fireEvent.changeText(screen.getByLabelText('Reps'), '8');
+    await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
+    await waitFor(() => expect(sets()).toHaveLength(1));
+    await more(t('workout.add.open'));
+    await fireEvent.press(await screen.findByRole('button', { name: t('workout.add.pick', { name: rowName }) }));
+    await act(async () => undefined);
+    await screen.unmount();
+
+    mockParams = {};
+    await show();
+    expect(await screen.findAllByText(rowName)).not.toHaveLength(0);
+  });
+
+  test('opened again it goes on with its sets, beside a program too, and never says its day is gone', async () => {
+    mockParams = {};
+    mockRecords = [
+      record('workout', 'w9', { clientId: 'w9', startedAt: new Date(Date.now() - 5 * 60_000).toISOString() }),
+      record('set', 's9', { clientId: 's9', exerciseId: 'bench_press', setType: 'WORKING', loadKg: 60, reps: 8, side: 'BOTH' }, 'w9'),
+    ];
+    await show();
+    expect(await screen.findByLabelText(t('workout.log', { number: 2 }))).toBeOnTheScreen();
+    expect(screen.queryByText(t('workout.dayGone'))).toBeNull();
+    expect(screen.queryByText(rowName)).toBeNull();
+    expect(screen.getByRole('button', { name: t('workout.add.exercise') })).toBeOnTheScreen();
   });
 });

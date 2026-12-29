@@ -8,7 +8,6 @@
  */
 import type { ApiClient } from '@/api/client';
 import type { components } from '@/api/schema';
-import { t } from '@/copy';
 
 import { type Loaded, type LockedCall, type TodayData, load, localDay } from './today';
 
@@ -83,15 +82,6 @@ export function weekHead(consistency: Loaded<Schemas['Consistency']>, firstWeeks
 }
 
 /**
- * The record of weeks on track as one line, for This week and Progress alike (K-1045, T-8): the server's two numbers
- * (Consistency.record: the weeks counted, the weeks on track among them) in one wording, so the two screens never say
- * the same thing two ways. Not the week's number (WeekHead.week), which is where the user stands in the first eight weeks.
- */
-export function weekRecordText(record: { onTrack: number; counted: number }): string {
-  return t(record.counted === 1 ? 'thisWeek.onTrackOne' : 'thisWeek.onTrack', record);
-}
-
-/**
  * The first session still to come after today in the server's week (not skipped), for a day with none: its program day
  * and its date. With none left this week, the program's first training day of next week (by its weekday, Monday first),
  * so a rest day at the week's end still names what comes (K-1521, O09). None when the days carry no weekday.
@@ -152,12 +142,6 @@ export function heroOf(data: TodayData): Hero {
   }
   return { kind: 'none' };
 }
-
-/**
- * Whether the hero is the weekly call itself, the part the first-use guide's "Your weekly call" step points at. "Calls are off", a paused
- * week and a week with nothing to show have a hero (or none) that is not a call: the guide leaves that step out (Evre 7).
- */
-export const guideCallStep = (hero: Hero): boolean => hero.kind === 'monday' || hero.kind === 'call' || hero.kind === 'locked' || hero.kind === 'firstWeek';
 
 export type WeekLogs = { workouts: Loaded<Schemas['Workout'][]>; weighIns: Loaded<Schemas['WeighIn'][]> };
 

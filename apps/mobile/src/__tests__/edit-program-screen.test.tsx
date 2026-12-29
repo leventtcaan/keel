@@ -225,7 +225,7 @@ describe('the page', () => {
     await show();
     expect(await screen.findByText(t('editProgram.title'))).toBeTruthy();
     expect(screen.getByText('Mon · Wed · Fri')).toBeTruthy();
-    expect(screen.getByText('4 moves · 1 flag')).toBeTruthy();
+    expect(screen.getByText('4 exercises · 1 flag')).toBeTruthy();
     expect(screen.getByText('Upper / Lower + Push / Pull / Legs · 3 days')).toBeTruthy();
     expect(screen.getByText('1 change applied')).toBeTruthy();
     expect(screen.queryByText(t('editProgram.rebuildRow'))).toBeTruthy();
@@ -322,11 +322,11 @@ describe('training days and moves: edited here (ADR-073 #4)', () => {
     mockParams = { part: 'days' };
     await show();
     expect(await screen.findByText('Upper')).toBeTruthy();
-    expect(screen.getByText('Monday · 2 moves')).toBeTruthy();
+    expect(screen.getByText('Monday · 2 exercises')).toBeTruthy();
     expect(screen.getByText('Lower')).toBeTruthy();
-    expect(screen.getByText('Wednesday · 1 move')).toBeTruthy();
+    expect(screen.getByText('Wednesday · 1 exercise')).toBeTruthy();
     expect(screen.getByText('Push')).toBeTruthy();
-    expect(screen.getByText('Friday · 1 move')).toBeTruthy();
+    expect(screen.getByText('Friday · 1 exercise')).toBeTruthy();
   });
 
   test('nothing changed: Save is off and nothing is sent', async () => {
@@ -821,9 +821,9 @@ describe('moves', () => {
     await screen.findByText('Bench press');
     expect(read('Bench press')).toEqual(['3', '6', '10']);
     expect(read('Lat pulldown')).toEqual(['3', '6', '10']);
-    await fireEvent.press(screen.getByLabelText('Lower, Wednesday, 1 move'));
+    await fireEvent.press(screen.getByLabelText('Lower, Wednesday, 1 exercise'));
     expect(read('Squat')).toEqual(['3', '6', '10']);
-    await fireEvent.press(screen.getByLabelText('Push, Friday, 1 move'));
+    await fireEvent.press(screen.getByLabelText('Push, Friday, 1 exercise'));
     expect(read('Dumbbell shoulder press')).toEqual(['3', '6', '10']);
   });
 
@@ -1163,7 +1163,7 @@ describe('rebuild for me', () => {
     await fireEvent.press(await screen.findByText(t('editProgram.rebuildConfirm')));
     expect(mockDismissTo).toHaveBeenCalledWith('/train');
     expect(screen.getByText(t('editProgram.rebuilt'))).toBeTruthy();
-    expect(screen.getByText(t('editProgram.rebuiltDetail', { days: '3 days', moves: '4 moves' }))).toBeTruthy();
+    expect(screen.getByText(t('editProgram.rebuiltDetail', { days: '3 days', moves: '4 exercises' }))).toBeTruthy();
     expect(screen.queryByRole('button', { name: t('undoBanner.undo') })).toBeNull();
   });
 

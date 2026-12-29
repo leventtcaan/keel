@@ -75,23 +75,26 @@ export type TodayParts = {
   moves: Map<string, Move>;
   /** The user's check-in day, for a skipped session's line ("Sunday reads what happened"); read only then. */
   checkInDay: Schemas['Weekday'] | null;
+  /** No program, and the user did not ask for one to be built ("Just log", or their own later): logging comes first. */
+  logsOnly?: boolean;
 };
 
-type Needs = { done: Done | null; withMoves: boolean; skipped: boolean };
+type Needs = { done: Done | null; withMoves: boolean; skipped: boolean; noProgram: boolean };
 
 /** What today's card needs beyond the week, each read only when it shows. */
-export async function loadTodayParts(api: ApiClient, { done, withMoves, skipped }: Needs): Promise<TodayParts> {
+export async function loadTodayParts(api: ApiClient, { done, withMoves, skipped, noProgram }: Needs): Promise<TodayParts> {
   const id = done?.workoutId ?? null;
   const [summary, exercises, own, profile] = await Promise.all([
     id === null ? null : load(() => api.GET('/v1/workouts/{id}/summary', { params: { path: { id } } })),
     withMoves ? load(() => api.GET('/v1/exercises')) : null,
     withMoves ? load(() => api.GET('/v1/custom-exercises')) : null,
-    skipped ? load(() => api.GET('/v1/profile')) : null,
+    skipped || noProgram ? load(() => api.GET('/v1/profile')) : null,
   ]);
   const catalog: Move[] = exercises?.state === 'ready' ? exercises.value : [];
   const mine: Move[] = own?.state === 'ready' ? own.value.map(ownMove) : [];
   const checkInDay = profile?.state === 'ready' ? profile.value.schedule.checkInDay : null;
-  return { summary, moves: new Map([...catalog, ...mine].map((m) => [m.id, m])), checkInDay };
+  const logsOnly = noProgram && profile?.state === 'ready' && profile.value.programChoice === 'BRING_MY_OWN';
+  return { summary, moves: new Map([...catalog, ...mine].map((m) => [m.id, m])), checkInDay, logsOnly };
 }
 
 /** Today's cardio minutes, when the program plans a session today (ADR-074); none when turned off or not today. */

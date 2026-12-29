@@ -13,6 +13,9 @@ import { ThemeProvider } from '@/theme/theme';
 
 const mockDeclare = jest.fn(async (_kind: string, _days?: number) => ({ kind: 'SICK', since: '2026-10-07' }));
 const mockBack = jest.fn();
+/** The state in force as the phone last knew it, and its end ("I'm back"). */
+let mockInForce: { kind: string; since: string; until?: string } | null = null;
+const mockEnd = jest.fn(async () => {});
 const mockReport = jest.fn();
 let mockConsented = true;
 let mockGrantFails = false;
@@ -26,7 +29,7 @@ const mockPut = jest.fn(async (_path: string, _init: unknown) =>
 jest.mock('expo-router', () => ({ router: { back: () => mockBack() } }));
 jest.mock('@/services/ServicesProvider', () => ({
   useAppServices: () => ({
-    state: { declare: mockDeclare },
+    state: { declare: mockDeclare, current: async () => mockInForce, back: mockEnd },
     consents: { granted: mockGranted, remember: mockRemember },
     api: { PUT: mockPut },
     report: mockReport,
@@ -39,6 +42,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockConsented = true;
   mockGrantFails = false;
+  mockInForce = null;
   mockDeclare.mockImplementation(async () => ({ kind: 'SICK', since: '2026-10-07' }));
 });
 
@@ -68,6 +72,39 @@ test('five states as tiles; nothing is pre-chosen; nothing counts against the us
     expect(screen.getByRole('radio', { name: t(`state.tile.${kind}`) }).props.accessibilityState).toMatchObject({ checked: false });
   }
   expect(pause()).toBeDisabled();
+});
+
+describe('a week already paused', () => {
+  test('is said first, in Today\'s words, with the way back; choosing another state is still there', async () => {
+    mockInForce = { kind: 'BUSY', since: '2026-10-05' };
+    await show();
+    expect(screen.getByText(/^Paused: a busy week, since /)).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: t('state.tile.sick') })).toBeOnTheScreen();
+    await press(t('today.state.back'));
+    expect(mockEnd).toHaveBeenCalledTimes(1);
+    expect(mockBack).toHaveBeenCalledTimes(1);
+  });
+
+  test('with a last day, says until when', async () => {
+    mockInForce = { kind: 'TRAVELING', since: '2026-10-05', until: '2026-10-09' };
+    await show();
+    expect(screen.getByText(/^Paused: traveling, until /)).toBeOnTheScreen();
+  });
+
+  test('the way back that did not go through is said, and the page stays', async () => {
+    mockInForce = { kind: 'BUSY', since: '2026-10-05' };
+    mockEnd.mockRejectedValueOnce(Object.assign(new Error('x'), { name: 'NoConnection' }));
+    await show();
+    await press(t('today.state.back'));
+    expect(screen.getByText(t('state.screen.noConnection'))).toBeOnTheScreen();
+    expect(mockBack).not.toHaveBeenCalled();
+  });
+
+  test('not paused: nothing says so', async () => {
+    await show();
+    expect(screen.queryByText(/^Paused/)).toBeNull();
+    expect(screen.queryByRole('button', { name: t('today.state.back') })).toBeNull();
+  });
 });
 
 test('a chosen tile is the one checked', async () => {

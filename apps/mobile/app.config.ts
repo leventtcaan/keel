@@ -9,8 +9,8 @@
  * - K-1212: the permission prompts follow the phone's language, not the in-app choice (iOS reads the prompt text from the app
  *   bundle before the app runs): the Turkish texts go into tr.lproj/InfoPlist.strings by Expo's own `locales` field, no
  *   dependency. English stays the base text above.
- * - K-601: the level reads the accelerometer, which needs no permission. K-1275: the phone's step counter (Pedometer) does; its one
- *   text comes from the copy file, and says only that the step count is read.
+ * - K-601: the level reads the accelerometer, which needs no permission. The phone's step counter, which did (K-1275), is gone
+ *   (K-1591): steps come from Apple Health alone.
  * - K-1390: the session as a Live Activity (`expo-widgets`): a widget extension target `<bundle id>.ExpoWidgetsTarget` and the App
  *   Group `group.<bundle id>`, both registered on the Apple Developer side for the app and the extension (ADR-190).
  * - K-308: the bundle id is configuration — the temporary dev.leventtcaan.keel until the product has its name
@@ -59,7 +59,6 @@ export default ({ config }: ConfigContext): ExpoConfig =>
         NSPhotoLibraryUsageDescription: tr.permissions.photos,
         NSHealthShareUsageDescription: tr.permissions.healthRead,
         NSHealthUpdateUsageDescription: tr.permissions.healthWrite,
-        NSMotionUsageDescription: tr.permissions.motion,
       },
     },
     plugins: [
@@ -76,9 +75,9 @@ export default ({ config }: ConfigContext): ExpoConfig =>
       // The system's camera and photo picker (progress photos, a program screenshot, a share sticker's photo; the meal photo is retired, K-1282). Here, not in app.json: a plugin there would run after
       // these and put its own text on the camera.
       ['expo-image-picker', { photosPermission: en.permissions.photos, cameraPermission: en.permissions.camera, microphonePermission: false }],
-      // The phone's step counter (K-1275) asks for motion; its one text is the copy file's (K2). The capture screen's level (K-601)
-      // reads the accelerometer, which asks nothing. Left out, the plugin would write its own text.
-      ['expo-sensors', { motionPermission: en.permissions.motion }],
+      // The capture screen's level (K-601) reads the accelerometer, which asks nothing: no motion permission, and the library is built
+      // without the parts that would need one. Left out, the plugin would write its own text.
+      ['expo-sensors', { motionPermission: false }],
       // The rest's two tones (K-1371, ADR-170 #2), our own short WAVs: bundled for iOS to play with a rest's notifications. Local
       // notifications only, as before: no push token is asked for and nothing reaches a server.
       ['expo-notifications', { sounds: ['./assets/sounds/rest_soon.wav', './assets/sounds/rest_end.wav'] }],

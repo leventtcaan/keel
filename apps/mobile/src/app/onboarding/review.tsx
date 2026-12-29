@@ -176,7 +176,7 @@ export default function ReviewStep() {
 
 type CardProps = { suggestion: Suggestion; on: boolean; opened: boolean; disabled: boolean; onToggle: (on: boolean) => void; onOpen: () => void };
 
-/** One suggestion (prototype `.revc`): the change, its switch, and "Coaching rule" that opens into the rule's words. */
+/** One suggestion (prototype `.revc`): the change, its switch, and "The rule" that opens into the rule's words. */
 function Card({ suggestion, on, opened, disabled, onToggle, onOpen }: CardProps) {
   const { color } = useTheme();
   const title = suggestionWords(suggestion, 'title');

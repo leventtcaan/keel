@@ -40,7 +40,8 @@ function everySetAtTop(planned: Planned, sets: NewSet[], sides: 1 | 2): boolean 
 /**
  * What to say of the move after its sets, from the sets of today and the planned move the server sent: below the range;
  * a load the weekly call holds ("again, as called": the weight called and the weight of last time); then against the best
- * set of last time at the same weight (reps up, the same, or fewer), a heavier weight said so, anything else logged. The
+ * set of last time at the same weight (reps up, the same, or fewer), a heavier weight said so, anything else logged. "One
+ * more rep" is said only while the range has one left. The
  * weight of the next session ("Top of the range: 105 kg next time") only when every set of the plan reached the top
  * (`everySetAtTop`); before that, the reps alone. A move with no target is the calibration's to say (calibrationRead),
  * not this line's. Null with no set.
@@ -57,8 +58,11 @@ export function moveInsight({ planned, sets, sides, held, units }: { planned: Pl
   if (best.loadKg > last.loadKg) return t('workout.insight.heavier');
   const up = best.reps - last.reps;
   if (up < 0) return t('workout.insight.logged');
-  if (up === 0) return t(planned.reps.min === planned.reps.max ? 'workout.insight.sameFixed' : 'workout.insight.same');
   const top = planned.nextLoadAtTopKg;
-  if (top === undefined || !everySetAtTop(planned, sets, sides)) return plural('workout.insight.up', up, {});
-  return plural('workout.insight.upAtTop', up, { load: formatLoad(top, units) });
+  const next = top !== undefined && everySetAtTop(planned, sets, sides) ? formatLoad(top, units) : null;
+  if (up > 0) return next === null ? plural('workout.insight.up', up, {}) : plural('workout.insight.upAtTop', up, { load: next });
+  if (next !== null) return t('workout.insight.sameAtTop', { load: next });
+  if (planned.reps.min === planned.reps.max) return t('workout.insight.sameFixed');
+  // At the top there is no rep left to ask for.
+  return t(best.reps >= planned.reps.max ? 'workout.insight.sameTop' : 'workout.insight.same');
 }

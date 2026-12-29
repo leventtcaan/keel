@@ -9872,7 +9872,7 @@ tasks:
     module: shared
     type: chore
     size: S
-    status: doing
+    status: done
     depends_on: []
     why: "Mağazada günde ~8 gösterim; ad ve alt başlık insanların aradığı sözcükleri taşımıyor"
     acceptance:
@@ -9958,7 +9958,7 @@ tasks:
     module: mobile
     type: feature
     size: L
-    status: doing
+    status: done
     depends_on: [K-1580, K-1584]
     why: "Uygulamanın ana işi"
     acceptance:
@@ -9973,7 +9973,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: [K-1585]
     why: "İlk ekran iki kayda götürür"
     acceptance:
@@ -9986,7 +9986,7 @@ tasks:
     module: mobile
     type: feature
     size: L
-    status: todo
+    status: done
     depends_on: [K-1580, K-1581]
     why: "İkinci ana iş"
     acceptance:
@@ -10000,7 +10000,7 @@ tasks:
     module: mobile
     type: feature
     size: L
-    status: todo
+    status: done
     depends_on: [K-1580, K-1582, K-1583]
     why: "İlk 2 dakika"
     acceptance:
@@ -10014,7 +10014,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: [K-1586]
     why: "Kararın yeni yeri"
     acceptance:
@@ -10027,7 +10027,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: [K-1585]
     why: "Uygulamanın kendi kendine yayılan tek yeri"
     acceptance:
@@ -10040,13 +10040,31 @@ tasks:
     module: mobile
     type: chore
     size: L
-    status: todo
+    status: done
     depends_on: [K-1586, K-1587, K-1588, K-1589, K-1590]
     why: "Levent 28 Ara: testleriyle silinsin"
     acceptance:
       - "ADR-286 #4 listesi ve testleri depoda yok; kullanıcı verisi duruyor"
       - "Çıkan sözcükler EN ve TR metinde yok (test)"
+      - "Hiçbir ekranın kullanmadığı ortak parçalar, eski share ekranı ve iPhone adım sayacının izni yok (Levent 29 Ara, 5. tur; #1338, #1343, #1344)"
+      - "consent.health_data metninde eski sözcük yok (sürüm 9); 5-8 sürümlerine verilen izin geçerli, kimseye yeniden sorulmaz (test; Levent 29 Ara, 6. tur)"
+      - "Bu kartta değil: kardiyo ekranı K-1595'te, consent.third_party_ai metni K-1592'de"
     tests: ["npm run check", "tools/anayasa-denetimi.sh"]
+    refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]
+  - id: K-1595
+    title: "Kardiyo set tablosunda bir hareket olur; kardiyo ekranı o zaman silinir"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1585]
+    why: "ADR-286 #4 kardiyo ekranını siler, ama antrenmansız günde kardiyonun bugün başka kayıt yolu yok (K-1591 envanteri, nokta 1)"
+    acceptance:
+      - "Kardiyo antrenmana hareket olarak eklenir, sütunu dakika; antrenmansız günde de boş antrenmanla kaydedilir (test)"
+      - "Eski kardiyo kayıtları durur ve görünür; sunucu ucu değişmez"
+      - "Yeni yol çalıştıktan sonra app/cardio-log ve train/CardioRow testleriyle silinir; /cardio-log yeni yerine açılır (test)"
+    tests: ["npm run check"]
     refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]
   - id: K-1592
     title: "Foto ve yazıyla yemek kaydı, yalnız abonede"
@@ -10068,13 +10086,13 @@ tasks:
     module: training
     type: feature
     size: M
-    status: doing
+    status: done
     depends_on: []
     why: "Katalogda ön bacak, kalça, baldır, sırt ve omuz için aletsiz hareket yok; bugün kurulacak program bacaksız olurdu (ADR-289 #6)"
     acceptance:
-      - "[durum 29 Ara] Kod bitti (#1290, #1291): 6 hareket, kit, 1-7 günlük program, tekrar aralığı (ADR-180 Ek 2, ADR-289 #8-#9). Bekleyen: Levent'in liste onayı, barfiks demiri ve eksik sırt/biceps metni soruları"
+      - "[durum 29 Ara] Kod bitti (#1290, #1291): 6 hareket, kit, 1-7 günlük program, tekrar aralığı (ADR-180 Ek 2, ADR-289 #8-#9). Levent listeyi ve programı onayladı; barfiks demiri sorulmaz"
       - "Eksik hareketler kaynağıyla kataloğa girer (ADR-180 yolu); adlarını bilmeyen eski uygulamaya gösterilmez"
-      - "Barfiks demiri sorusu ve kitin hareket listesi Levent'in onayında; şınavın tekrar aralığı kaynağa bağlı"
+      - "Barfiks demiri sorusu ve kitin hareket listesi Levent'e soruldu; şınavın tekrar aralığı kaynağa bağlı"
       - "ProgramEquipment BODYWEIGHT; bütün gün sayılarında yalnız kitin hareketleri (ProgramKitTests)"
     tests: ["./gradlew test (CI)"]
     refs: ["plan/kararlar/ADR-289-program-ekipmana-gore.md"]

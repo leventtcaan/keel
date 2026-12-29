@@ -9,7 +9,6 @@ import { Button } from '@/components/Button';
 import { Panel } from '@/components/Panel';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
-import { coachSold, readCoachOffered } from '@/food/aiLogging';
 import { useAppServices } from '@/services/ServicesProvider';
 import { stateWords } from '@/settings/SubscriptionSection';
 import { hasStoreSubscription } from '@/subscription/status';
@@ -138,20 +137,6 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
       live = false;
     };
   }, [api, openingCall]);
-
-  // The coach is named only while the server's model is on (K-1268): off until it answers, never as a promise.
-  const [coachOffered, setCoachOffered] = useState(false);
-  useEffect(() => {
-    let live = true;
-    void readCoachOffered(api)
-      .catch(() => false)
-      .then((offered) => {
-        if (live) setCoachOffered(offered);
-      });
-    return () => {
-      live = false;
-    };
-  }, [api]);
 
   // A day the plans were on screen asks for no rating (K-1254, ADR-095): money and a rating prompt never meet.
   useEffect(() => {
@@ -342,7 +327,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
         <ScreenTitle>{t(trial === null ? 'subscription.activeTitle' : 'subscription.trialTitle')}</ScreenTitle>
         {/* The state's facts in one card: what is open, the plan, the day it renews or ends (what the server says, as Settings says it). */}
         <Panel>
-          {text(offer !== null ? offerOn() : trial === null ? subscribedLine(coachOffered) : trialLine(coachOffered, trial))}
+          {text(offer !== null ? offerOn() : trial === null ? subscribedLine() : trialLine(trial))}
           {callIsOpen && text(t('subscription.callOpen', { date: weekdayDate(readyCall.weekOf) }))}
           {trial !== null
             ? text(trialNext(trial, trialPlan), 'textSecondary')
@@ -393,8 +378,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
     else if (plan !== null && plan.firstCall !== null) hero = <YourPlanCard preview={{ ...plan, firstCall: plan.firstCall }} />;
     else hero = calls ? <WeightExample /> : <ExampleCard />;
     // Concrete lines (ADR-094 Ek 8 #5). With calls: the call every week after the first, on the profile's own day (met later,
-    // with no plan just shown, without a day), and the coach once the server's model is on (aiLogging.ts › coachSold, K-1268; never as a promise) or the cardio and
-    // food that adjust. Without calls (no health data consent): the program, the weights, and the cardio only when the program
+    // with no plan just shown, without a day), and what opens past the free part. Without calls (no health data consent): the program, the weights, and the cardio only when the program
     // sets some. Logging, programs and weights are free, so they are not sold here (ADR-091 #1).
     let values: ValueRow[];
     if (plan !== null && plan.firstCall === null) {
@@ -404,12 +388,18 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
       values = [program, { words: t('subscription.values.after') }, other, { words: t('subscription.values.trends') }];
     } else {
       const call = plan === null ? t('subscription.values.weeklyCall') : t('subscription.values.call', { day: t(`onboarding.schedule.dayName.${plan.checkInDay}`) });
-      // Each week's call, the call ledger and the long trends (ADR-254 #3); the coach only once the server's model is on.
+      // Each week's call, the call ledger and the long trends (ADR-254 #3).
       values = [{ words: call }, { words: t('subscription.values.ledger') }, { words: t('subscription.values.trends') }];
-      if (coachSold(coachOffered)) values.push({ words: t('subscription.values.coach') });
     }
     const later = offer === null ? null : <OfferLater disabled={step.busy !== null} onPress={offer.onClose} />;
     const dates = <TimelineCard rows={timeline} title={words.title} lead={words.lead} accent={words.accent} />;
+    // With large text they end the page: kept at the bottom, they and the buttons took most of a small phone (K-1589).
+    const quietLinks = (
+      <View style={styles.links}>
+        <QuietLink label={t('subscription.restore')} disabled={step.busy !== null} onPress={() => void restore()} />
+        {legal}
+      </View>
+    );
     const choose = (id: string) => setStep((now) => (now.at === 'plans' && now.busy === null ? { ...now, chosen: id, note: null } : now));
     body = (
       <View style={styles.part}>
@@ -425,6 +415,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
         {offer !== null && dates}
         {/* The full terms (Apple 3.1.2): the line at the bottom says them in short. */}
         <View style={styles.terms}>{words.terms.map((line) => <Text key={line} style={[styles.fine, { color: color.muted }]}>{line}</Text>)}</View>
+        {stacked && quietLinks}
       </View>
     );
     dock = (
@@ -440,10 +431,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
           {words.dock.tail}
         </Text>
         {later}
-        <View style={styles.links}>
-          <QuietLink label={t('subscription.restore')} disabled={step.busy !== null} onPress={() => void restore()} />
-          {legal}
-        </View>
+        {!stacked && quietLinks}
       </View>
     );
   }

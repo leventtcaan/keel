@@ -5,7 +5,7 @@
  * so; no program, one line; a failed read, one line and a way to try again.
  */
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { AccessibilityInfo, StyleSheet } from 'react-native';
+import { AccessibilityInfo, Dimensions, StyleSheet } from 'react-native';
 
 import TrainScreen from '@/app/(tabs)/train';
 import type { components } from '@/api/schema';
@@ -91,7 +91,6 @@ const mockAdopt = jest.fn(async (_workout: Schemas['Workout']) => {});
 const mockWorkoutCalls = jest.fn();
 // The workouts of this week and the last (K-1488), as the server lists them; none by default.
 const mockRecent = jest.fn((_from: string, _to: string): unknown => ({ read: { state: 'ready', value: [] }, kept: false }));
-let mockCoachOn = false;
 const mockServices = {
   adoptWorkout: (workout: Schemas['Workout']) => mockAdopt(workout),
   api: {
@@ -105,8 +104,6 @@ const mockServices = {
         return mockWorkout();
       }
       if (path === '/v1/decisions/current' && mockDecision !== null) return { data: mockDecision, response: { status: 200 } };
-      // The coach's model on (K-1282): the AI offer answers.
-      if (path === '/v1/consents/ai-offer' && mockCoachOn) return { data: { provider: 'OpenAI' }, response: { status: 200 } };
       // The user's check-in day: the day "reads what happened" after a skip (user test 10 Oct).
       if (path === '/v1/profile' && mockCheckInDay !== null) return { data: { schedule: { checkInDay: mockCheckInDay } }, response: { status: 200 } };
       return { response: { status: 404 } };
@@ -150,6 +147,13 @@ beforeAll(() => {
   });
 });
 afterAll(() => jest.useRealTimers());
+// The screen's first render loads and compiles what it draws: past Jest's 5 s on CI's runner (two runs, 29 Dec). Paid once here, under its
+// own budget, as today-screen.test.tsx does; each test still has 5 s.
+beforeAll(async () => {
+  mockData = { program: { state: 'ready', value: PROGRAM }, exercises: { state: 'ready', value: EXERCISES }, kept: false };
+  await show();
+  await screen.unmount();
+}, 30_000);
 beforeEach(() => {
   jest.clearAllMocks();
   mockData = { program: { state: 'ready', value: PROGRAM }, exercises: { state: 'ready', value: EXERCISES }, kept: false };
@@ -163,7 +167,6 @@ beforeEach(() => {
   mockWorkout = () => ({ data: OPEN_ELSEWHERE, response: { status: 200 } });
   mockDelete = () => ({ response: { status: 204, ok: true } });
   mockRecent.mockImplementation(() => ({ read: { state: 'ready', value: [] }, kept: false }));
-  mockCoachOn = false;
 });
 
 const DECISION = {
@@ -468,7 +471,7 @@ test("today's card is the session the server put on today, by its day's name: ea
   await show();
   const card = await screen.findByTestId('today-card');
   expect(card).toHaveTextContent(/Today · Tue/);
-  expect(card).toHaveTextContent(/2 moves/);
+  expect(card).toHaveTextContent(/2 exercises/);
   expect(screen.getByText('Upper A')).toBeTruthy();
   expect(screen.getByText('Bench press')).toBeTruthy();
   expect(screen.getAllByText('3 × 6-10')).toHaveLength(2);
@@ -638,7 +641,7 @@ test('a session moved again, and two moves in one week: no chain is told on the 
 test('skipped: no catch-up, nothing to start or change', async () => {
   mockData = withProgram({ week: [{ programDayId: 'a', date: '2026-09-29', skipped: true, exerciseIds: ['bench_press', 'dip'] }, THURSDAY] });
   await show();
-  expect(await screen.findByText("Skipped. No catch-up, Monday's call reads the week.")).toBeTruthy();
+  expect(await screen.findByText("Skipped. No catch-up, Monday's update reads the week.")).toBeTruthy();
   expect(screen.queryByText('Start workout')).toBeNull();
   expect(screen.queryByText('Change')).toBeNull();
 });
@@ -647,7 +650,7 @@ test("skipped: the day that reads what happened is the user's check-in day, not 
   mockCheckInDay = 'SUNDAY';
   mockData = withProgram({ week: [{ programDayId: 'a', date: '2026-09-29', skipped: true, exerciseIds: ['bench_press', 'dip'] }, THURSDAY] });
   await show();
-  expect(await screen.findByText("Skipped. No catch-up, Sunday's call reads the week.")).toBeTruthy();
+  expect(await screen.findByText("Skipped. No catch-up, Sunday's update reads the week.")).toBeTruthy();
   expect(screen.queryByText(/Monday/)).toBeNull();
 });
 
@@ -904,6 +907,34 @@ test('no program yet: the line, what to do about it, and the way out: Build my p
   expect(screen.getByText(t('buildProgram.line'))).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: t('buildProgram.action') }));
   expect(mockPush).toHaveBeenCalledWith('/build-program');
+});
+
+describe('a workout without a program (K-1585, ADR-286)', () => {
+  const start = () => screen.findByRole('button', { name: t('workout.empty.start') });
+
+  test('with no program it is one tap away', async () => {
+    mockData = { program: { state: 'none' }, exercises: { state: 'ready', value: EXERCISES }, kept: false };
+    await show();
+    await fireEvent.press(await start());
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/workout', params: { empty: '1' } });
+  });
+
+  test('with a program too', async () => {
+    await show();
+    await fireEvent.press(await start());
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/workout', params: { empty: '1' } });
+  });
+
+  test('one workout at a time: with one under way and no program, the way back to it', async () => {
+    mockData = { program: { state: 'none' }, exercises: { state: 'ready', value: EXERCISES }, kept: false };
+    mockRecords = [
+      { clientId: 'w-free', kind: 'workout', body: { clientId: 'w-free', startedAt: new Date(Date.now() - 60_000).toISOString() }, parentClientId: null, state: 'PENDING', serverId: null },
+    ] as never;
+    await show();
+    await fireEvent.press(await screen.findByRole('button', { name: t('workout.empty.goOn') }));
+    expect(mockPush).toHaveBeenCalledWith('/workout');
+    expect(screen.queryByRole('button', { name: t('workout.empty.start') })).toBeNull();
+  });
 });
 
 test('Build my program is only for a program that is not there: not while loading, not after a failed read, not with a program', async () => {
@@ -1251,7 +1282,7 @@ test("offline with the copy kept yesterday: the phone's day is today, yesterday'
 test("offline with a kept copy, the kept Undo is not offered (the server's word was for then)", async () => {
   mockData = { ...withProgram({ week: [{ ...PROGRAM.week![0], skipped: true, undoable: true }, THURSDAY] }), kept: true };
   await show();
-  expect(await screen.findByText("Skipped. No catch-up, Monday's call reads the week.")).toBeTruthy();
+  expect(await screen.findByText("Skipped. No catch-up, Monday's update reads the week.")).toBeTruthy();
   expect(screen.queryByLabelText(t('train.undoLabel'))).toBeNull();
 });
 
@@ -1339,7 +1370,7 @@ describe("today's change undone (UNDO) and the full workout back (FULL)", () => 
   test('no Undo where the server does not offer it', async () => {
     mockData = withProgram({ week: [{ ...PROGRAM.week![0], skipped: true }, THURSDAY] });
     await show();
-    expect(await screen.findByText("Skipped. No catch-up, Monday's call reads the week.")).toBeTruthy();
+    expect(await screen.findByText("Skipped. No catch-up, Monday's update reads the week.")).toBeTruthy();
     expect(screen.queryByLabelText(t('train.undoLabel'))).toBeNull();
   });
 
@@ -1414,16 +1445,32 @@ describe('on the system (K-1045, T-7, T-18, ADR-070 Ek 2 #1, #8)', () => {
     expect(screen.queryByTestId('plus')).toBeNull();
   });
 
+  test.each([[1, 'row'], [2, 'column']] as const)('the title and Edit at text size %s: in a %s, so the word is never broken to make room', async (fontScale, flexDirection) => {
+    const sizes = jest.spyOn(Dimensions, 'get').mockReturnValue({ width: 375, height: 667, scale: 2, fontScale });
+    await show();
+    await screen.findByTestId('today-card');
+    sizes.mockRestore();
+    expect(screen.getByTestId('train-title-row')).toHaveStyle({ flexDirection });
+  });
+
   test('the card has one primary button (Start); Change is the quieter one', async () => {
     await show();
     const card = within(await screen.findByTestId('today-card'));
-    // The card is the inverse surface, so its primary is that palette's own cta: whatever Start is filled with, nothing else is.
+    // Whatever Start is filled with, nothing else on the card is.
     const fill = (node: { props: { style?: unknown } }) => (StyleSheet.flatten(node.props.style as never) as { backgroundColor?: string } | undefined)?.backgroundColor;
     const start = card.getByLabelText(t('train.startDay', { day: 'Upper A' }));
     expect(fill(start)).toBeDefined();
     const sameFill = card.getAllByRole('button').filter((b) => fill(b) === fill(start));
     expect(sameFill).toEqual([start]);
     expect(fill(card.getByLabelText(t('train.changeLabel')))).not.toBe(fill(start));
+  });
+
+  test("today's card is a card of the page, as on Today (ADR-288): on the card's ground, Start in the page's own fill", async () => {
+    await show();
+    const card = await screen.findByTestId('today-card');
+    const fill = (node: { props: { style?: unknown } }) => (StyleSheet.flatten(node.props.style as never) as { backgroundColor?: string } | undefined)?.backgroundColor;
+    expect(fill(card)).toBe(palettes.light.surface);
+    expect(fill(within(card).getByLabelText(t('train.startDay', { day: 'Upper A' })))).toBe(palettes.light.cta);
   });
 
   describe('the rest of the week', () => {
@@ -1542,6 +1589,12 @@ describe('the sessions done this week and the last (K-1488): when, how long, wha
     expect(mockRecent).toHaveBeenCalledWith('2026-09-21', '2026-09-29');
     expect(screen.getAllByTestId(/^done-/).map((row) => row.props.testID)).toEqual(['done-tue', 'done-mon', 'done-last']);
     expect(screen.getByRole('header', { name: t('doneSessions.lastWeek') })).toBeOnTheScreen();
+    // The page's section titles speak in the app's own face, as its other titles do (ADR-288 §2).
+    for (const key of ['train.thisWeek', 'doneSessions.thisWeek', 'doneSessions.lastWeek'] as const) {
+      const all = screen.getAllByRole('header', { name: t(key) });
+      expect(all.length).toBeGreaterThan(0);
+      for (const title of all) expect(title).toHaveStyle(tokens.face.display);
+    }
     const monday = within(screen.getByTestId('done-mon'));
     // 50 minutes long, 5 of them paused: 45 active.
     expect(monday.getByText(/· 45 min · 2 sets$/)).toBeOnTheScreen();
@@ -1576,20 +1629,5 @@ describe('the sessions done this week and the last (K-1488): when, how long, wha
     await show();
     expect(await screen.findByTestId('done-tue')).toBeOnTheScreen();
     expect(screen.getByText(t('doneSessions.kept'))).toBeOnTheScreen();
-  });
-});
-
-describe('the coach on Train (K-1488, ADR-277: it prepares sets, cardio and swaps)', () => {
-  test("the coach's model on: its row", async () => {
-    mockCoachOn = true;
-    await show();
-    expect(await screen.findByTestId('coach-row')).toBeOnTheScreen();
-  });
-
-  test('the model off (production until switched on): no row', async () => {
-    await show();
-    await screen.findByLabelText(t('editProgram.editLabel'));
-    await act(async () => {});
-    expect(screen.queryByTestId('coach-row')).toBeNull();
   });
 });

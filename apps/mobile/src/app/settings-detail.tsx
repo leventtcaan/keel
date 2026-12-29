@@ -7,7 +7,7 @@ import { Text } from '@/components/Text';
 import { OnPaper } from '@/components/ListGroup';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
-import { CoachSettings } from '@/settings/CoachSettings';
+import { AiDataPage } from '@/settings/AiDataPage';
 import { ConsentsSection } from '@/settings/ConsentsSection';
 import { DailyTargetsEditor } from '@/settings/DailyTargets';
 import { DataSourcesPage } from '@/settings/DataSources';
@@ -45,7 +45,6 @@ export default function SettingsDetailScreen() {
     checkin: <CheckInEditor />,
     height: <HeightEditor />,
     activity: <ActivityEditor />,
-    // Not a Settings row any more (K-1251, ADR-094 Ek 6): Today's walk opens this page.
     walks: <WalksEditor />,
     born: <BornEditor />,
     sex: <SexEditor />,
@@ -65,7 +64,7 @@ export default function SettingsDetailScreen() {
       ) : null,
     rest: <RestSection />,
     sources: <DataSourcesPage />,
-    coach: <CoachSettings />,
+    coach: <AiDataPage />,
     photos: <PhotoCadence />,
   };
   return (

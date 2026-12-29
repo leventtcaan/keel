@@ -1,5 +1,5 @@
 /**
- * The numbers on This week besides the food (K-1206, ADR-069 #1, ADR-078 Ek 2): protein against its target, today's steps
+ * The numbers on This week besides the food (K-1206, ADR-069 #1, ADR-078 Ek 2): today's steps
  * against the step target, and the weight's 7-day trend. Every figure is the server's (the day's budget, the targets, the
  * trend points) or Apple Health's count read on the phone; nothing is worked out here but the difference of two numbers
  * the server gave, as the Progress weight card shows it. One morning's weigh-in is never a number here (U1, U8): before
@@ -7,7 +7,6 @@
  */
 import type { ApiClient } from '@/api/client';
 import type { components } from '@/api/schema';
-import { mid } from '@/food/single';
 import { progressParams } from '@/progress/params';
 import { t } from '@/copy';
 import { type UnitSystem, weightChange } from '@/units/units';
@@ -37,7 +36,9 @@ export type WeightNumber =
       /** The server's trend points over the same window, oldest first, as kilograms: the small line on This week draws them. */
       points: number[];
     }
-  | { kind: 'waiting'; count: number; min: number };
+  | { kind: 'waiting'; count: number; min: number }
+  /** There may be a weight, and the server did not say it: never worded as none (K-1591). */
+  | { kind: 'unread' };
 
 /**
  * The period the change covers ("12 weeks", "11 days"). Never rounded up (ADR-274 #3: 11 days read "2 weeks"): whole weeks when it is
@@ -53,14 +54,17 @@ export function spanText(from: string, to: string): string {
 
 /**
  * The weight tile: the latest trend value and its change over the window the chart shows (the first day drawn to the latest);
- * the weigh-ins toward the trend while it is not ready, or ready with no day in the window; nothing when the server did not say.
+ * the weigh-ins toward the trend while it is not ready, or ready with no day in the window; `unread` where a read failed; nothing
+ * when the server did not say.
  */
 export function weightNumber(read: WeightRead | undefined, units: UnitSystem): WeightNumber | null {
-  if (read === undefined || read.summary.state !== 'ready') return null;
+  if (read === undefined) return null;
+  if (read.summary.state !== 'ready') return read.summary.state === 'failed' ? { kind: 'unread' } : null;
   const { weighInCount, trendMinWeighIns } = read.summary.value;
   const waiting: WeightNumber = { kind: 'waiting', count: Math.min(weighInCount, trendMinWeighIns), min: trendMinWeighIns };
-  // Ready by the server's word: the trend or nothing. A trend that failed or has no day in the window is no tile (never "7 of 7").
+  // Ready by the server's word: the trend or nothing. A trend that failed or has no day in the window has no number (never "7 of 7").
   if (read.summary.value.trendReady) {
+    if (read.trend?.state === 'failed') return { kind: 'unread' };
     if (read.trend?.state !== 'ready' || read.trend.value.length === 0) return null;
   } else return waiting;
   const points = read.trend.value;
@@ -74,11 +78,6 @@ export function weightNumber(read: WeightRead | undefined, units: UnitSystem): W
     change: { direction: delta === 0 ? 'steady' : delta < 0 ? 'down' : 'up', size, span: spanText(from.day, to.day), since: from.day },
     points: line,
   };
-}
-
-/** Protein eaten (the middle of the server's range, as the food line shows its number, ADR-090 #5) against the day's target. */
-export function proteinNumber(budget: Loaded<Schemas['DayBudget']>): { eaten: number; target: number } | null {
-  return budget.state === 'ready' && budget.value.targetProteinG > 0 ? { eaten: mid(budget.value.eaten.proteinG), target: budget.value.targetProteinG } : null;
 }
 
 /**

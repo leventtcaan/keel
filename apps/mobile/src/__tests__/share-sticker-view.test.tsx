@@ -1,7 +1,7 @@
 /**
- * A sticker as drawn (K-975; the paper card, ADR-094 Ek 2 › Uygulama #10): an off-white card in dark ink, the coral kicker,
- * the serif title, the numbers in the rounded face, the record on a highlighter mark, the word mark at its foot. Drawn as
- * views in the app's own faces (react-native-view-shot turns the view into the PNG), on the user's photo, a dark ground or
+ * A sticker as drawn (K-975; in Demir, ADR-288, K-1590): the app's name at its head, the orange kicker, the condensed title, the record's
+ * set as the largest number, the numbers in one row, where the app is at its foot. Drawn as
+ * views in the app's own faces (react-native-view-shot turns the view into the PNG), on the user's photo, a dark or a light ground or
  * nothing; no other picture, no figure (U12, V1). The share code stays on the phone and away from the progress photos (a
  * scan of src/share and the screen).
  */
@@ -13,13 +13,12 @@ import { createRef } from 'react';
 import { StyleSheet, type View } from 'react-native';
 
 import { t } from '@/copy';
-import { CARD, FRAME } from '@/share/layout';
+import { CARD, FRAME, INNER } from '@/share/layout';
 import { shareParams } from '@/share/params';
 import { type Backdrop, StickerImage } from '@/share/Sticker';
 import type { Sticker } from '@/share/stickers';
 import { palettes, tokens } from '@/theme/tokens';
 
-const paper = palettes.light;
 const WORKOUT: Sticker = {
   kind: 'workout',
   kicker: 'Workout complete · Oct 13',
@@ -29,7 +28,7 @@ const WORKOUT: Sticker = {
     { value: '4,280', label: 'kg lifted' },
     { value: '14', label: 'sets' },
   ],
-  mark: { kind: 'record', label: 'New best', text: 'Squat · 100 kg × 8' },
+  mark: { kind: 'record', label: 'New best', text: 'Squat · 100 kg × 8', move: 'Squat', set: '100 kg × 8' },
   lines: [],
   weeks: [],
 };
@@ -63,81 +62,125 @@ const photos = () => images().filter((n) => typeof (n.props.source as { uri?: un
 /** The view right round a text: the record's mark is the one round its line. */
 const holder = (words: string) => tree.find((n) => n.type === 'View' && (n.children ?? []).some((c) => typeof c !== 'string' && c.type === 'Text' && (c.children ?? []).join('') === words))!;
 
-test.each(KINDS.map((s) => [s.kind, s] as const))('%s: every piece of its words is drawn, in order, with the word mark last', async (_, sticker) => {
+// K1 (K-1590, ADR-288): the app's name leads the card (it was the last line), and the record's move and its set are two pieces.
+test.each(KINDS.map((s) => [s.kind, s] as const))("%s: every piece of its words is drawn, in order, the app's name first and where it is last", async (_, sticker) => {
   await show(sticker);
 
-  const expected = [sticker.kicker, sticker.title, ...sticker.stats.flatMap((s) => [s.value, s.label]), ...(sticker.mark ? [sticker.mark.label, sticker.mark.text] : []), ...sticker.lines, t('app.name'), t('share.sticker.find')];
-  expect(texts()).toEqual(expected);
+  const mark = sticker.mark ? [sticker.mark.label, sticker.mark.move, sticker.mark.set] : [];
+  expect(texts()).toEqual([t('app.name'), sticker.kicker, sticker.title, ...mark, ...sticker.stats.flatMap((s) => [s.value, s.label]), ...sticker.lines, t('share.sticker.find')]);
 });
 
-test('the paper card: off-white, dark ink, a coral kicker, rounded at its corners', async () => {
-  await show(WORKOUT);
+// K1 (K-1590, ADR-288): the card is Demir's, dark unless the light ground is chosen (it was always the paper card).
+test.each([
+  ['dark', { kind: 'dark' }, palettes.dark],
+  ['photo', PHOTO, palettes.dark],
+  ['light', { kind: 'light' }, palettes.light],
+] as [string, Backdrop, typeof palettes.dark][])('on %s: a flat card, its words, an orange kicker', async (_, backdrop, ink) => {
+  await show(WORKOUT, 360, backdrop);
 
-  const card = screen.getByTestId('card');
-  expect(style(card)).toMatchObject({ backgroundColor: paper.background, borderRadius: expect.any(Number) });
-  expect(style(screen.getByText(WORKOUT.kicker)).color).toBe(paper.progressText);
-  expect(style(screen.getByText(WORKOUT.title)).color).toBe(paper.text);
-  expect(style(screen.getByText('4,280')).color).toBe(paper.text);
-  expect(style(screen.getByText('kg lifted')).color).toBe(paper.muted);
+  expect(style(screen.getByTestId('card'))).toMatchObject({ backgroundColor: ink.surface, borderRadius: expect.any(Number) });
+  expect(style(screen.getByText(WORKOUT.kicker)).color).toBe(ink.progressText);
+  expect(style(screen.getByText(WORKOUT.title)).color).toBe(ink.text);
+  expect(style(screen.getByText('4,280')).color).toBe(ink.text);
+  expect(style(screen.getByText('kg lifted')).color).toBe(ink.muted);
 });
 
-test("the app's faces: the serif title, record line and word mark; the numbers rounded", async () => {
+test("the app's faces: the title, the record's move and set, the numbers and the app's name are condensed", async () => {
   await show(WORKOUT);
 
-  for (const words of [WORKOUT.title, WORKOUT.mark!.text, t('app.name')]) expect(style(screen.getByText(words))).toMatchObject(tokens.face.display);
+  for (const words of [WORKOUT.title, WORKOUT.mark!.move, WORKOUT.mark!.set, t('app.name')]) expect(style(screen.getByText(words))).toMatchObject(tokens.face.display);
   for (const value of ['52', '4,280', '14']) expect(style(screen.getByText(value)).fontFamily).toBe(tokens.face.displaySemiBold.fontFamily);
 });
 
-test('a record is on a highlighter mark, its label coral; a baseline is plain', async () => {
+// K1 (K-1590, ADR-288): no highlighter; the record is told by its size and its orange label.
+test("the record's set is the largest thing on the card; a record's label is orange, a baseline's is quiet", async () => {
   await show(WORKOUT);
-  expect(style(holder(WORKOUT.mark!.text)).backgroundColor).toBe(paper.tintSuggest);
-  expect(style(screen.getByText(WORKOUT.mark!.label)).color).toBe(paper.progressText);
+  const size = (words: string) => style(screen.getByText(words)).fontSize as number;
+  for (const words of [WORKOUT.title, WORKOUT.mark!.move, '4,280', t('app.name')]) expect(size(WORKOUT.mark!.set)).toBeGreaterThan(size(words));
+  expect(style(screen.getByText(WORKOUT.mark!.label)).color).toBe(palettes.dark.progressText);
 
-  await show({ ...WORKOUT, mark: { kind: 'baseline', label: 'Baseline set', text: 'Squat · 60 kg × 8' } });
-  expect(style(holder('Squat · 60 kg × 8')).backgroundColor).toBeUndefined();
+  await show({ ...WORKOUT, mark: { kind: 'baseline', label: 'Baseline set', text: 'Squat · 60 kg × 8', move: 'Squat', set: '60 kg × 8' } });
+  expect(style(screen.getByText('Baseline set')).color).toBe(palettes.dark.muted);
+});
+
+test('a long set steps down in size to stay on one line, never with its reps on the next', async () => {
+  // The face's own widths as shares of the size (SF, condensed, heavy, digits of one width), read from the font: a set is the sum of its parts.
+  const WIDTHS: Record<string, number> = { ' ': 0.18, '.': 0.24, k: 0.51, g: 0.55, l: 0.24, b: 0.55, '×': 0.59, '+': 0.59 };
+  const wide = (set: string) => [...set].reduce((sum, c) => sum + (WIDTHS[c] ?? 0.6), 0);
+  for (const set of ['60 kg × 8', '100 kg × 8', '100 kg × 10', '102.5 kg × 10', '225.5 lb × 12', '+102.5 kg × 10', '1000 kg × 100']) {
+    await show({ ...WORKOUT, mark: { ...WORKOUT.mark!, set } }, shareParams.storyWidth);
+    expect(wide(set) * (style(screen.getByText(set)).fontSize as number)).toBeLessThanOrEqual(INNER);
+    await screen.unmount();
+  }
 });
 
 test('sizes in image units scaled to the width asked: the title at 1080 wide is the token, at 360 a third of it', async () => {
-  await show(WORKOUT, shareParams.storyWidth);
-  expect(style(screen.getByText(WORKOUT.title)).fontSize).toBe(tokens.type.shareTitle);
+  await show(STREAK, shareParams.storyWidth);
+  expect(style(screen.getByText(STREAK.title)).fontSize).toBe(tokens.type.shareTitle);
 
-  await show(WORKOUT, shareParams.storyWidth / 3);
-  expect(style(screen.getByText(WORKOUT.title)).fontSize).toBeCloseTo(tokens.type.shareTitle / 3, 5);
+  await show(STREAK, shareParams.storyWidth / 3);
+  expect(style(screen.getByText(STREAK.title)).fontSize).toBeCloseTo(tokens.type.shareTitle / 3, 5);
 });
 
-// Levent 26 Nov: the app's mark, small, at the card's foot on the right, beside the word mark (ADR-094 Ek 2 › Uygulama #10).
-test("the app's mark, small, beside the word mark at the card's foot: a picture the card's own label covers", async () => {
-  await show(WORKOUT, shareParams.storyWidth);
-
-  const mark = screen.getByTestId('app-mark');
-  expect(mark.props.accessible).toBe(false);
-  expect(style(mark).width).toBe(CARD.mark);
-  expect(style(mark).height).toBe(CARD.mark);
-  expect(CARD.mark).toBeLessThanOrEqual(tokens.type.shareSign * 1.5);
-  // The mark and the word mark are the card's last row, at its right edge.
-  expect(style(holder(t('app.name')))).toMatchObject({ flexDirection: 'row', alignSelf: 'flex-end' });
-});
-
-// K-1544: a way back to the app on every sticker, quiet under the word mark: someone who sees it in a Story can find it.
-test('every sticker says where the app is, under the word mark, small and muted, at the right', async () => {
+// K1 (K-1590, ADR-288): the mark and the name are the card's first row, at the left (they were its last, at the right): whoever sees it knows the app.
+test("the app's mark beside its name, the card's first row: a picture the card's own label covers", async () => {
   for (const sticker of KINDS) {
     await show(sticker, shareParams.storyWidth);
-    const find = screen.getByText(t('share.sticker.find'));
-    expect(style(find)).toMatchObject({ color: paper.muted, fontSize: tokens.type.shareLabel });
-    const foot = tree.find((n) => n.type === 'View' && n.props.testID === 'card-foot')!;
-    expect(style(foot)).toMatchObject({ alignSelf: 'flex-end', alignItems: 'flex-end' });
+
+    const mark = screen.getByTestId('app-mark');
+    expect(mark.props.accessible).toBe(false);
+    expect(style(mark)).toMatchObject({ width: CARD.mark, height: CARD.mark });
+    expect(CARD.mark).toBeLessThanOrEqual(tokens.type.shareSign * 1.5);
+    expect(style(holder(t('app.name')))).toMatchObject({ flexDirection: 'row', alignSelf: 'flex-start' });
+  }
+});
+
+// K-1544: a way back to the app on every sticker, quiet at its foot: someone who sees it in a Story can find it.
+test('every sticker says where the app is, its last line, small and muted', async () => {
+  for (const sticker of KINDS) {
+    await show(sticker, shareParams.storyWidth);
+    expect(style(screen.getByText(t('share.sticker.find')))).toMatchObject({ color: palettes.dark.muted, fontSize: tokens.type.shareLabel });
+    expect(texts().at(-1)).toBe(t('share.sticker.find'));
   }
 });
 
 describe('behind the card', () => {
-  test('dark: a Story-sized image (9:16 from share.json), a solid dark ground, the card low in it inside its margins', async () => {
-    await show(WORKOUT, 360, { kind: 'dark' });
+  // K1 (K-1590, ADR-076 Ek 3): was a Story-sized image (9:16) with the card in its middle. The card is the whole image, as in the chosen frame.
+  test.each([
+    ['dark', palettes.dark],
+    ['light', palettes.light],
+  ] as const)('%s: the card is the whole image, edge to edge, at least 4:5 (share.json) and as tall as its words need', async (kind, ink) => {
+    await show(WORKOUT, 360, { kind });
 
     const k = 360 / shareParams.storyWidth;
-    expect(style(screen.getByTestId('image'))).toMatchObject({ width: 360, backgroundColor: palettes.dark.background, justifyContent: 'flex-end' });
-    expect(style(screen.getByTestId('image')).height).toBeCloseTo(360 * (shareParams.storyHeight / shareParams.storyWidth), 5);
-    expect(style(screen.getByTestId('image')).paddingHorizontal).toBeCloseTo(FRAME.side * k, 5);
-    expect(style(screen.getByTestId('image')).paddingBottom).toBeCloseTo(FRAME.foot * k, 5);
+    const image = style(screen.getByTestId('image'));
+    expect(image).toMatchObject({ width: 360, backgroundColor: ink.surface });
+    expect(image.minHeight).toBeCloseTo(360 * (shareParams.cardHeight / shareParams.storyWidth), 5);
+    expect(shareParams.cardHeight / shareParams.storyWidth).toBeCloseTo(5 / 4, 5);
+    expect(image.height).toBeUndefined();
+    expect(image.paddingHorizontal).toBeCloseTo(FRAME.side * k, 5);
+    expect(photos()).toEqual([]);
+  });
+
+  test("a photo: a Story-sized image (9:16 from share.json), the card low inside its margins", async () => {
+    await show(WORKOUT, 360, PHOTO);
+
+    const k = 360 / shareParams.storyWidth;
+    const image = style(screen.getByTestId('image'));
+    expect(image).toMatchObject({ width: 360, justifyContent: 'flex-end' });
+    expect(image.height).toBeCloseTo(360 * (shareParams.storyHeight / shareParams.storyWidth), 5);
+    expect(image.paddingHorizontal).toBeCloseTo(FRAME.side * k, 5);
+    expect(image.paddingBottom).toBeCloseTo(FRAME.foot * k, 5);
+  });
+
+  test('clear: the words alone, no ground and no card behind them, in the light ink a photo needs', async () => {
+    await show(WORKOUT, 360, { kind: 'clear' });
+    const frame = style(screen.getByTestId('image'));
+    expect(frame.height).toBeUndefined();
+    expect(frame.backgroundColor).toBeUndefined();
+    expect(style(screen.getByTestId('card')).backgroundColor).toBeUndefined();
+    // Every word in the full ink: a muted one is lost on a picture.
+    for (const words of [WORKOUT.title, 'kg lifted', t('share.sticker.find')]) expect(style(screen.getByText(words)).color).toBe(palettes.dark.text);
     expect(photos()).toEqual([]);
   });
 
@@ -147,6 +190,7 @@ describe('behind the card', () => {
     const [photo] = photos();
     expect(photo.props.source).toEqual({ uri: PHOTO.uri });
     expect(photo.props.resizeMode).toBe('cover');
+    expect(style(screen.getByTestId('image')).justifyContent).toBe('flex-end');
     expect(style(photo)).toMatchObject({ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 });
   });
 
@@ -185,7 +229,7 @@ test('the image says what is on it (the user checks before it leaves the phone);
 describe('the share code stays on the phone and away from the photos', () => {
   const uncommented = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
   const SHARE = path.resolve(__dirname, '../share');
-  const FILES = [...fs.readdirSync(SHARE).map((name) => path.join(SHARE, name)), path.resolve(__dirname, '../app/share.tsx')];
+  const FILES = [...fs.readdirSync(SHARE).map((name) => path.join(SHARE, name)), path.resolve(__dirname, '../app/workout-end.tsx')];
   /** A write to the server, a request of its own, an upload — the progress photos (K-614) or the camera roll: none may be named. */
   const FORBIDDEN = /\.(POST|PUT|PATCH|DELETE)\b|\bfetch\b|XMLHttpRequest|upload|sendBeacon|WebSocket|@\/photos|services\.photos|\bphotos\b|MediaLibrary|CameraRoll/;
 
@@ -205,12 +249,11 @@ describe('the share code stays on the phone and away from the photos', () => {
   });
 });
 
-// ADR-094 Ek 2 › Uygulama #10: the card is paper whatever the person's theme (an image that leaves the phone), so it is
-// drawn in the light palette: its ink, its muted words and its coral reach 4.5:1 on the card and on the highlighter.
-// (Before, ADR-094 §4: light words on a see-through dark panel.)
-test('the card is drawn in the light palette, its words reading on the paper and on the highlighter', () => {
+// K1 (K-1590, ADR-288): the card is an image that leaves the phone, so its colours follow the ground chosen, never the phone's theme. Every ink
+// it writes with reaches 4.5:1 on its card, in both looks. (Before: always the light palette, on paper and on a highlighter.)
+test("the card's words read on it in both looks, whatever the phone's theme", () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'share', 'Sticker.tsx'), 'utf8');
-  expect(source).toMatch(/const ink = palettes\.light;/);
+  expect(source).not.toMatch(/useTheme/);
   const lum = (hex: string) => {
     const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
     return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
@@ -219,6 +262,5 @@ test('the card is drawn in the light palette, its words reading on the paper and
     const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
     return (hi + 0.05) / (lo + 0.05);
   };
-  for (const ink of [paper.text, paper.muted, paper.progressText]) expect(ratio(ink, paper.background)).toBeGreaterThanOrEqual(4.5);
-  expect(ratio(paper.text, paper.tintSuggest)).toBeGreaterThanOrEqual(4.5);
+  for (const look of [palettes.dark, palettes.light]) for (const ink of [look.text, look.muted, look.progressText]) expect(ratio(ink, look.surface)).toBeGreaterThanOrEqual(4.5);
 });

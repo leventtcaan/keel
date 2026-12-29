@@ -3,7 +3,8 @@
  * plain states — left, about at the target (the range spans zero), or past it — never blame, never a make-up for
  * tomorrow (U7), always a range where it is an estimate (U5).
  */
-import { budgetLine } from '@/food/budget';
+import { budgetLine, kcalShown } from '@/food/budget';
+import { mid } from '@/food/single';
 
 const left = (kcal: [number, number], protein: [number, number]) => ({
   kcal: { low: kcal[0], high: kcal[1] },
@@ -29,4 +30,20 @@ test('past the target: by how much, as a positive range', () => {
 test('protein reached once even the low end has nothing left', () => {
   expect(budgetLine(left([500, 700], [-10, 0])).protein).toEqual({ kind: 'done' });
   expect(budgetLine(left([500, 700], [-10, 5])).protein).toEqual({ kind: 'left', low: 0, high: 5 });
+});
+
+// K-1591: 1,000 to 1,001 eaten of 2,000 read "1,001 eaten" and "1,000 left": both halves were rounded up.
+test('the one number of what is left and the one of what was eaten add up to the target, whatever the range', () => {
+  for (const target of [1500, 1999, 2000]) {
+    for (let low = target - 40; low <= target + 40; low += 1) {
+      for (const width of [0, 1, 2, 3, 24, 25]) {
+        const eaten = { low, high: low + width };
+        const { kcal } = budgetLine(left([target - eaten.high, target - eaten.low], [0, 0]));
+        if (kcal.kind === 'around') continue;
+        const shown = kcalShown(kcal);
+        expect(Number.isInteger(shown) && shown > 0).toBe(true);
+        expect(kcal.kind === 'left' ? mid(eaten) + shown : mid(eaten) - shown).toBe(target);
+      }
+    }
+  }
 });

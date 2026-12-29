@@ -79,6 +79,7 @@ const KEY = {
   mealsOff: 'reminders.mealsOff',
   walkNudge: 'reminders.walkNudge',
   walkOn: 'reminders.walkOn',
+  // What an earlier version kept for one day's walk (K-1236, gone with K-1591): never read, still cleared with the account.
   walkToday: 'reminders.walkToday',
   training: 'reminders.training',
   trainingTime: 'reminders.trainingTime',
@@ -255,16 +256,6 @@ export async function createReminders({ kv, access, now, report, muted = async (
   }
   const quietly = (scheduling: Promise<void>) => scheduling.catch(reportError);
 
-  /** The coach's "Add to plan" (K-1236): the walk nudge for this one day, kept as the day it was asked for. */
-  const walkPlannedToday = async () => (await kv.getItemAsync(KEY.walkToday)) === dayOf(now());
-
-  /** The facts Today kept for the walk nudge, when they are today's; none while the kind is removed (the flag). */
-  async function todaysWalk(): Promise<WalkNudgeFacts | null> {
-    if (!walkNudge) return null;
-    const facts = walkNudgeOf(await kv.getItemAsync(KEY.walkNudge));
-    return facts !== null && facts.day === dayOf(now()) ? facts : null;
-  }
-
   /** The plan as it stands now, or none when nothing may be planned (off, not allowed, a state with no last day). */
   async function planNow(): Promise<Reminder[] | null> {
     const silenced = settings.enabled && (await muted());
@@ -287,7 +278,7 @@ export async function createReminders({ kv, access, now, report, muted = async (
       training: trainingOf(await kv.getItemAsync(KEY.training)),
       ownTime: ownTimeOf(await kv.getItemAsync(KEY.trainingTime)),
       weighIns: weighInRhythmOf(await kv.getItemAsync(KEY.weighInRhythm)),
-      walkNudge: walkNudge && (settings.walkOn === true || (await walkPlannedToday())) ? walkNudgeOf(await kv.getItemAsync(KEY.walkNudge)) : null,
+      walkNudge: walkNudge && settings.walkOn === true ? walkNudgeOf(await kv.getItemAsync(KEY.walkNudge)) : null,
       photo: photoOf(photoDayOf(await kv.getItemAsync(KEY.photoLast)), settings.photoWeeks),
       photosOff: settings.photosOff === true,
     });
@@ -306,9 +297,6 @@ export async function createReminders({ kv, access, now, report, muted = async (
     const photo = plan?.find((reminder) => reminder.kind === 'photo');
     if (photo !== undefined && 'at' in photo.when) await kv.setItemAsync(KEY.photoPlanned, JSON.stringify({ id: photo.id, at: photo.when.at.getTime() }));
   }
-
-  /** Whether today's walk is in what the phone will ring: what "set" and "planned" say (K-1236 review), never only what was asked. */
-  const walkRings = async () => ((await planNow()) ?? []).some((reminder) => reminder.kind === 'walk');
 
   return {
     /** Synchronous, for rendering (useSyncExternalStore). */
@@ -570,52 +558,6 @@ export async function createReminders({ kv, access, now, report, muted = async (
         else await kv.setItemAsync(KEY.walkNudge, kept);
         await reschedule();
       }),
-
-    /**
-     * Today's walk as the coach offers it (K-1236, ADR-092 Ek 2 #2): the steps left and the line Today last read (the engine's target
-     * less Health's count, against the user's routes, K-1216), the nudge's time, and whether it will ring today (the user's switch or
-     * "Add to plan" earlier today, with the reminders on, allowed, not quieted, and the time still ahead). None when Today has read nothing today.
-     */
-    walkToday: async (): Promise<(WalkNudgeFacts & { at: string; planned: boolean }) | null> => {
-      const facts = await todaysWalk();
-      if (facts === null) return null;
-      return { ...facts, at: P.walkNudgeTime, planned: await walkRings() };
-    },
-
-    /**
-     * "Add to plan" (K-1236): today's evening walk reminder alone, by date; the user's own switch, the plan, the targets and the call
-     * stay as they are. What it says back: `set`; `off` while the reminders are off or not allowed (the way is Settings); `late` once
-     * the time has passed; `quiet` when a declared state (or the check-in-only switch) keeps it from ringing; `none` when nothing is left to walk (too few steps, or nothing read today).
-     */
-    planWalkToday: async (): Promise<'set' | 'off' | 'late' | 'quiet' | 'none'> => {
-      let said: 'set' | 'off' | 'late' | 'quiet' | 'none' = 'none';
-      await inTurn(
-        async () => {
-          const facts = await todaysWalk();
-          if (facts === null || facts.remaining < P.walkNudgeMinRemaining) return;
-          const moment = now();
-          const at = new Date(moment.getFullYear(), moment.getMonth(), moment.getDate(), 0, minutesOf(P.walkNudgeTime));
-          if (moment >= at) {
-            said = 'late';
-            return;
-          }
-          if (!settings.enabled || !(await access.permission()).granted) {
-            said = 'off';
-            return;
-          }
-          await kv.setItemAsync(KEY.walkToday, facts.day);
-          await reschedule();
-          // Asked, but a declared state (or the check-in-only switch) keeps it from ringing: said so, and not kept as asked.
-          if (await walkRings()) said = 'set';
-          else {
-            await kv.removeItemAsync(KEY.walkToday);
-            said = 'quiet';
-          }
-        },
-        { rethrow: true },
-      );
-      return said;
-    },
 
     /** The evening walk nudge on or off on its own (Settings > Reminders); off by default (ADR-090 Ek 10). */
     setWalk: (on: boolean): Promise<void> =>

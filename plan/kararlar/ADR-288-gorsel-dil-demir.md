@@ -80,7 +80,19 @@ Hesaplanan kontrast (WCAG formülü):
 - İkonlar SF Symbols, kalın çizgi. Hareket çizimleri uygulamanın kendi çizimleri; çalışan kas turuncu.
 
 ### 4 · İkon
-Mağaza ikonu bu kararın dışında; yeni görünümün sürümünde ayrıca Levent'e gösterilir.
+**Levent seçti (29 Ara 2026): A · Harf** (K-1580). Dört seçenek, bugünkü ikonun ve kategorideki ikonların yanında, açık ve koyu ana ekranda
+gösterildi: A · Harf, B · Sıradaki ağırlık (yukarı giden halter), C · Dambıl, D · Setler. ADR-097'nin yerini alır.
+- **İşaret:** `#FF6B2C` zeminde `#0D0D0E` dar ve kalın küçük "n" ile kare nokta. Elle çizilmiş tek yol; font yok (Apple'ın sistem yazısı ikonda
+  kullanılmaz). Kaynak `docs/magaza/icon/v3-demir/icon.svg`; bütün görseller ondan `uret.py` ile çıkar.
+- **iOS:** açık (turuncu zemin), koyu (`#18191B` zeminde turuncu harf), renklendirilmiş (siyahta beyaz harf, rengi iOS verir). Üçü tek Icon Composer
+  dosyasında, `apps/mobile/assets/AppIcon.icon`; cam, gölge ve saydamlık kapalı. Düz PNG'de iOS 26 kendi cam ışığını ekliyor, siyah harf altta
+  kahverengiye dönüyordu (29 Ara, simülatör).
+- **Açılış ekranı:** her temada kendi ikonu; açıkta turuncu kutu, koyuda turuncu harf. Teklif ekranı ve paylaşım kartı açık ikonu gösterir.
+- **Android:** Expo şablonunun görselleri kalktı, aynı işaret (Android yayında değil).
+- **Neden A:** iki ana ekranda da seçiliyor. Siyah zeminli B ve C koyu ana ekranda kenarını kaybediyor, C kategorideki dambıllara yakın, D borsa
+  uygulaması sanılabilir. Bedeli: harf tek başına spor uygulaması demiyor; bunu ad söylüyor.
+- **Ne zaman:** ikon derlemeye gömülü. 1.0.4 eski ikonla incelemede, dokunulmaz; yenisi sonraki sürümle çıkar. Site, yasal sayfalar ve sosyal
+  hesapların görselleri o sürüme kadar eski işarette kalır, sonra birlikte değişir.
 
 ## Alternatifler ve neden o değil
 | Alternatif | Neden değil |
@@ -112,3 +124,5 @@ Açılış sayfası ve yasal sayfalar şimdilik eski dilde kalır.
 - Koddaki adlar eski kaldı, roller yeni: `ground` → `background`, `field` → `raise`, `ink` → `text`, `inkSecondary` → `muted`, `hairline` → `line`,
   `action` → `cta`, `actionText` → `accent` ve `progressText`, `progressTrack` → `track`.
 - ADR-094'ün üç yumuşak zemini (`tintTime`, `tintDay`, `tintSuggest`) o ekranlar yeniden çizilene kadar kutu, kart ve açık turuncu rengine iner.
+- **Büyük yazıda ekran başlığı (Levent onayı, 29 Ara, 5. tur).** 42 pt'lik ekran başlığı iOS'un yazı boyutuyla en çok 1,25 kat büyür (`tokens.textScale`,
+  tek yer `components/Text.tsx`); gövde ve ara başlıklar 2 kata kadar büyümeye devam eder. En uzun başlık sözcüğü 375 pt ekranda yaklaşık 1,3 kata sığıyor.

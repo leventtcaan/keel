@@ -5,10 +5,10 @@ guncelleme: 2026-12-29
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
 
-## ▶ 1.0.4 İNCELEMEDE + YÖN DEĞİŞİKLİĞİ (28 Ara — Levent: "piyasa ne istiyorsa onu yapmamız lazım")
-**1.0.4 (derleme 40) WAITING_FOR_REVIEW, 28 Ara 22:20; onaylanınca kendiliğinden yayınlanır** (Levent'in "Gönder" onayı). Yalnız mağaza metni: ad
-"Next Call: Gym Log & Macros", TR "Next Call: Antrenman Programı" (ADR-080 Ek 3, K-1579, #1275, #1276). Yayından 21 gün sonra arama sırası tabanla karşılaştırılır.
-**1.0.3 mağazada** (26 Ara). #1255 (duvar web sayfası) bekletiliyor: Duvar kalkıyor (ADR-286 #4), bu PR kapanacak.
+## ▶ 1.0.4 YAYINDA + YÖN DEĞİŞİKLİĞİ (28 Ara — Levent: "piyasa ne istiyorsa onu yapmamız lazım")
+**1.0.4 (derleme 40) MAĞAZADA, 29 Ara 08:17** (etiket `app/1.0.4-40`). Yalnız mağaza metni: ad
+"Next Call: Gym Log & Macros", TR "Next Call: Antrenman Programı" (ADR-080 Ek 3, K-1579, #1275, #1276). Arama sırası 19 Ocak 2027 günü tabanla karşılaştırılır.
+#1255 (duvar web sayfası) bekletiliyor: Duvar kalkıyor (ADR-286 #4), bu PR kapanacak.
 **Reklam geri (Levent, 29 Ara; ADR-286 Ek 1):** AdMob hesabı açıldı, Google doğruluyor; #1253 şartlar tamamlanana kadar kapalı ve taslak. 1.0.4 yayınlanınca
 AdMob'da uygulama doğrulanır (kayıt `donus/ADMOB.md`). **18+ onayı** herkese (K-1588).
 **Yön:** rakip ürün, tutan video, mağaza ve kendi envanterimiz incelendi; çıktı depo dışında (`side-session-notes/local_db405007…/donus/`: URUN, BIZIM, VIDEO,
@@ -21,7 +21,23 @@ gönderilmeden önce yayınlanır; PR o güne kadar taslak kalır.
 **K1 ONAYLANDI (Levent, 29 Ara):** #1283, #1284 (yeni ekran) ve #1279 (`FoodRegionTests` 2, `test_deploy.py` 1; onaydan önce birleşmişti).
 **K1 ONAYLANDI (Levent, 29 Ara, 2. tur):** #1285, #1286, #1289 (öğe sınırlarının yükselmesi dahil), #1300, birleşmiş #1290, #1291, #1294-#1302 gövdelerindeki listeler. Ayrıca:
 benchli kitin 8 hareketi · aletsiz kit, barfiks demiri sorulmaz · gizlilik cümlesinin düzeltilmişi (#1292; yeni sürüm gönderilmeden önce birleşir, şimdi değil).
-**Onay bekleyen:** #1307 (bitirme en çok iki dokunuş) ve #1303 (Today, 34 test).
+**K1 ONAYLANDI (Levent, 29 Ara, 3. tur):** #1307, #1303 (27 test yeni beklentiye; 7'si kalkan bloklarla K-1591'de silinir), #1314, #1315 (Progress; simülatörde
+gezilip kareleri görülmeden birleşmez).
+**İkon seçildi (Levent, 29 Ara):** A · Harf, turuncu zeminde siyah "n."; sonraki sürümle çıkar.
+**K1 ONAYLANDI (Levent, 29 Ara, 4. tur):** #1316 (bitiş ekranı, 6 beklenti; tekrar eden eski kutular kalkar) · yerini yenisi alan eski Today, Progress, `app/call`, `app/check-in`
+testleriyle silinir (K-1591); hâlâ geçerli testler önce yeni ekrana taşınır.
+**K1 ve ürün ONAYLANDI (Levent, 29 Ara, 5. tur):** #1321 (ikon; `brand-mark`, `app-config`) · kullanılmayan parçalar testleriyle silinir: `SetTable` 2, `CountUp` 1,
+`weighIn/step` 3 test; `RangeText`, `StepsCall`, `stepsAccess`; koçun günlük yürüyüş hatırlatması, `handedSets`, `weighIn/handoff` (akşam yürüyüşü hatırlatması kalır) ·
+eski `share` ekranı iki test dosyasıyla silinir · çok büyük yazı boyutunda ekran başlıklarının büyüme sınırı düşer · teklif sayfasının altındaki boşluk kalkar ·
+`consent.health_data` yeni sözcüklere geçer (başlık "Your health data, for your plan", düğme 6. turda "Continue" kaldı; kapsam aynı, eski izin geçerli, yeniden sorulmaz) ·
+iPhone adım sayacının ayrı izni kalkar, adım yalnız Apple Health üzerinden gelir.
+**K1 ve ürün ONAYLANDI (Levent, 29 Ara, 6. tur):** #1337 (`text-scale` 2 test; ekran başlığı en çok 1,25 kat büyür) ve #1339 (`paywall-v2` 1 test; alttaki boşluk kalkar), kareleri
+görülünce birleşir · izin düğmesi "Continue" kalır (5. turdaki "I agree" geri alındı: ADR-083, ADR-150 #1) · `consent.health_data` amaç cümlesi "whether the weekly updates work" /
+"haftalık güncellemelerin işe yarayıp yaramadığını" · kaldırılan ağırlık her yerde aynı yuvarlanır (#1349; lb beklentisi 9.435 yerine 9.436) · internetsizken okunamayan kilo için "No weight yet" denmez
+(`today-numbers`, `today-rules`).
+**K1 ONAYLANDI (Levent, 29 Ara, 7. tur):** #1353 (`non-text-contrast` 1 test; biten hareket yeşil) · #1359 (`edit-program-screen` 4, `train-screen` 1 test; "moves" yerine "exercises").
+**ONAYLANDI (Levent, 30 Ara, 8. tur):** mağaza kareleri (EN lb, EN kg, TR; yeni sürümle yüklenir, şimdi değil) · #1363 (`bold-text` 1 testin yazı boyutu ayarı, beklenti aynı) ·
+`stall_window` sıfır değişimde "Your weight has not changed in 3 weeks" der (`call-changes` 1 beklenti) · #1339 kareleri için yerel `.env`'e örnek fiyat ayarı (yalnız simülatör).
 **K1 (gevşetmeyen):** #1275 (yeni ad ve sürüm numarası; ad Levent onaylı).
 
 ## ▶ ORTAMLAR VE SUNUCU (25 Ara — ADR-285; Levent: "dev, qa, prod var mı?")

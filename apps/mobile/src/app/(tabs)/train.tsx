@@ -1,14 +1,13 @@
 import { router, useFocusEffect } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { type ReactNode, useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
 import type { components } from '@/api/schema';
 
 import { Button } from '@/components/Button';
-import { useCoachOffered } from '@/coach/useCoachOffered';
 import { ProblemText, announce, useProblem } from '@/components/ProblemText';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
@@ -16,11 +15,11 @@ import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import type { LocalRecord } from '@/sync/store';
-import { CoachRow } from '@/today/CoachRow';
 import { load, readCall } from '@/today/today';
 import { useReadOnFocus } from '@/today/useReadOnFocus';
 import { AnyDayRows } from '@/train/AnyDayRows';
 import { BuildProgramPrompt } from '@/train/BuildProgramPrompt';
+import { EmptyWorkout } from '@/train/EmptyWorkout';
 import { CallRow } from '@/train/CallRow';
 import { changeToday } from '@/train/changes';
 import { DoneSessions } from '@/train/DoneSessionList';
@@ -29,8 +28,8 @@ import { programNotes, restNote } from '@/train/program';
 import { TodayCard } from '@/train/TodayCard';
 import { movesOf } from '@/train/trainData';
 import { WeekRow } from '@/train/WeekRow';
-import { FloorCard } from '@/wall/FloorCard';
 import { type WeekRow as WeekSessionRow, anyDayRows, finishedDay, movedOffToday, sessionDone, sessionState, splitName, todayKind, weekRows } from '@/train/week';
+import { activeWorkout } from '@/train/workout';
 
 type Schemas = components['schemas'];
 
@@ -70,9 +69,6 @@ export default function TrainScreen() {
     }, [api, training, workoutRecords, state]),
     { afterSaves: true },
   );
-  // The coach beside what the user looks at (ADR-092 Ek 2 #1): it prepares sets, cardio and swaps (ADR-277). Free text, so only
-  // while the server's model is on (K-1282), read once the tab's first read is on screen, as This week does.
-  const coachOffered = useCoachOffered(data !== null);
 
   // The row of the week opened in place (ADR-110 #1): closed again when the week is read again, so a day the program no
   // longer has (or one put back later) never opens by itself.
@@ -153,6 +149,7 @@ export default function TrainScreen() {
       <Screen>
         {loading}
         {problem}
+        {data === null ? null : <EmptyWorkout underWay={activeWorkout(data.records) !== null} />}
         {none}
       </Screen>
     );
@@ -229,6 +226,7 @@ export default function TrainScreen() {
     );
   return (
     <Screen editable head={t('train.head', { split: splitName(program), days })}>
+      {active === null ? <EmptyWorkout underWay={false} /> : null}
       {applied}
       {decision !== null && <CallRow decision={decision} onChanged={reload} />}
       {kept}
@@ -265,7 +263,6 @@ export default function TrainScreen() {
           )
         }
       />
-      {coachOffered && <CoachRow />}
       <View style={styles.week}>
         {weekHeading}
         {/* One card, a row per session (K-1053): the date on a badge, the session, its state; as the app's grouped lists. */}
@@ -323,6 +320,7 @@ const SAID = { conflict: 'todayChange.conflict', offline: 'todayChange.offline',
 /** The tab's frame; with a program, "Edit" beside the title (prototype `#train` › `.tlink`) and `head`, the program, right under it. */
 function Screen({ children, editable = false, head }: { children: ReactNode; editable?: boolean; head?: string }) {
   const { color } = useTheme();
+  const largeText = useWindowDimensions().fontScale >= tokens.stackFromScale;
   const edit = editable ? (
     <Pressable
       accessibilityRole="button"
@@ -332,21 +330,19 @@ function Screen({ children, editable = false, head }: { children: ReactNode; edi
       <Text style={[styles.text, styles.bold, { color: color.accent }]}>{t('editProgram.edit')}</Text>
     </Pressable>
   ) : null;
-  // The program's line belongs to the title: the floor's card comes under both, not between them (K-1564).
   const under = head === undefined ? null : <Text style={[styles.text, { color: color.textSecondary }]}>{head}</Text>;
   return (
     // Bottom edge too: inside native tabs the bottom inset includes the tab bar, so the "+" floats above it (K-1050).
     <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
       <View style={styles.frame}>
         <ScrollView contentContainerStyle={styles.body}>
-          <View style={styles.top}>
-            <View style={styles.grow}>
+          <View testID="train-title-row" style={[styles.top, largeText && styles.topLarge]}>
+            <View style={!largeText && styles.grow}>
               <ScreenTitle>{t('screens.train.title')}</ScreenTitle>
             </View>
             {edit}
           </View>
           {under}
-          <FloorCard />
           {children}
         </ScrollView>
       </View>
@@ -363,13 +359,15 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   loading: { alignSelf: 'flex-start', minHeight: tokens.size.touch },
   top: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
+  // Large text leaves no room beside the title: Edit goes under it.
+  topLarge: { flexDirection: 'column', alignItems: 'flex-start', gap: 0 },
   edit: { minHeight: tokens.size.touch, minWidth: tokens.size.touch, alignItems: 'center', justifyContent: 'center' },
   restNote: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, borderRadius: tokens.radius.card, padding: tokens.space.md },
   applied: { minHeight: tokens.size.touch, borderRadius: tokens.radius.card, borderWidth: tokens.border.outline, padding: tokens.space.md, flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
   bold: { fontWeight: tokens.weight.semibold },
   dim: { opacity: tokens.opacity.dim },
   hidden: { display: 'none' },
-  heading: { fontSize: tokens.type.heading, fontWeight: tokens.weight.bold },
+  heading: { ...tokens.face.display, fontSize: tokens.type.heading },
   text: { fontSize: tokens.type.body },
   small: { fontSize: tokens.type.bodySmall },
   frame: { flex: 1 },

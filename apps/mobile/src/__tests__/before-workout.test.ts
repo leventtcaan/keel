@@ -49,6 +49,17 @@ describe('last time beside today', () => {
     expect(lastTodayLine(planned({ lastBestSet: { loadKg: 26, reps: 10 }, nextLoadKg: 26, nextReps: 10 }), bench, 'METRIC')).toBe('Last 26 kg × 10, same today');
   });
 
+  // The last time is its best set; the sets after it had fewer reps, so today's ask for every set is no step back (walk of 29 Dec).
+  test('the same weight for fewer reps than the best set of last time: the best is named the best, today is every set, no arrow down', () => {
+    const line = lastTodayLine(planned({ lastBestSet: { loadKg: 60, reps: 8 }, nextLoadKg: 60, nextReps: 7 }), bench, 'METRIC');
+    expect(line).toBe('Best last time 60 kg × 8. Today every set 60 kg × 7');
+  });
+
+  test('a lighter weight is a real step down and keeps its arrow', () => {
+    const line = lastTodayLine(planned({ lastBestSet: { loadKg: 60, reps: 8 }, nextLoadKg: 55, nextReps: 7 }), bench, 'METRIC');
+    expect(line).toBe('Last 60 kg × 8 → 55 kg × 7');
+  });
+
   test('no target yet: only what was done last time', () => {
     expect(lastTodayLine(planned({ lastBestSet: { loadKg: 80, reps: 8 } }), bench, 'METRIC')).toBe('Last 80 kg × 8');
   });

@@ -15,7 +15,7 @@ import { tokens } from '@/theme/tokens';
 import { targetsValues } from '@/today/TargetsLine';
 import type { Loaded } from '@/today/today';
 
-import { budgetLine } from './budget';
+import { budgetLine, kcalShown } from './budget';
 import { mid, rangeText } from './single';
 import { useStacked } from './useStacked';
 
@@ -41,8 +41,8 @@ function around(phrase: string, value: string): [string, string] {
 }
 
 /**
- * What the day came to (ADR-286, ADR-288; K-1587): the calories left as the page's one big number over its bar, what was eaten and the
- * goal beside it, then protein, carbs and fat alike, each eaten over target with its bar. The goal is the one way to change a target
+ * What the day came to (ADR-286, ADR-288; K-1587): the calories left as the page's one big number with the goal beside it, over its bar,
+ * what was eaten under the bar, then protein, carbs and fat alike, each eaten over target with its bar. The goal is the one way to change a target
  * here (ADR-270). Single numbers (ADR-090 #5); "Details" opens the ranges they are the middle of (U5), and says that the weekly update
  * does not read the calories logged (ADR-250, still true). A day with no target shows what was eaten.
  */
@@ -78,7 +78,7 @@ export function DayTotals({ budget, targets, summary, hint, proteinTargetG = nul
       number = null;
       headline = t(past ? 'food.budget.pastAround' : 'food.budget.around');
     } else {
-      number = formatNumber(mid(kcal));
+      number = formatNumber(kcalShown(kcal));
       if (kcal.kind === 'left') headline = t(past ? 'food.totals.past.under' : 'food.totals.left', { value: number, unit });
       else if (past) headline = t('food.totals.past.over', { value: number, unit });
       else {
@@ -181,18 +181,16 @@ export function DayTotals({ budget, targets, summary, hint, proteinTargetG = nul
   return (
     <Card testID="totals" key={stacked ? 'stacked' : 'row'}>
       {caption !== null && <Text style={[styles.small, { color: color.muted }]}>{caption}</Text>}
-      <View style={styles.top}>
+      <View style={styles.top} testID="totals-top">
         <Text testID="headline" accessibilityRole="header" style={[number === null ? styles.words : styles.unit, { color: color.text }]}>
           {before}
           {big}
           {after}
         </Text>
-        <View style={styles.beside}>
-          {eatenLine}
-          {goal}
-        </View>
+        <View style={styles.beside}>{goal}</View>
       </View>
       {kcalBar}
+      {eatenLine}
       <View testID="macros" style={[styles.macros, stacked && styles.stacked]}>
         {macro('protein', proteinShown, proteinTarget ?? undefined, proteinReached)}
         {macro('carbs', eaten === undefined ? 0 : mid(eaten.carbsG), split?.carbsG)}
@@ -208,7 +206,7 @@ export function DayTotals({ budget, targets, summary, hint, proteinTargetG = nul
 
 const styles = StyleSheet.create({
   // The number and what is beside it share a line while they fit; a longer language or larger text puts the goal under it.
-  top: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', columnGap: tokens.space.md },
+  top: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', columnGap: tokens.space.xs },
   big: { ...tokens.face.displayBold, fontSize: tokens.type.dayNumber, fontVariant: ['tabular-nums'] },
   unit: { flexShrink: 1, fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
   words: { ...tokens.face.display, flexShrink: 1, fontSize: tokens.type.heading },

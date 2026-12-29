@@ -2,20 +2,6 @@
   "app": {
     "name": "Next Call"
   },
-  "demoCall": {
-    "title": "Karar nasıl verilir",
-    "pick": "Bir hafta seç",
-    "case": {
-      "flatWeek": "Dört hafta kayıp, sonra bir durağan hafta",
-      "planHalf": "Kilo durağan, planın yarısından azı yapıldı",
-      "twoFlat": "Plana uyuldu, iki durağan hafta"
-    },
-    "weeks": "Haftalık ortalama",
-    "week": "{n}. hafta",
-    "weekSaid": "{week}, {weight}",
-    "kcalStep": "Günde {kcal} kcal",
-    "why": "Kural"
-  },
   "start": {
     "title": "Antrenman ve kalori takibi",
     "lead": "Setlerini ve yemeğini yaz. Sıradaki ağırlıkların kendiliğinden güncellenir.",
@@ -40,17 +26,6 @@
     }
   },
   "welcome": {
-    "headline": "Salonda tahmin yürütmeyi bırak.",
-    "lead": "Planın her hafta ayarlanır ve nedenini söyler.",
-    "examplesLabel": "Örnek kararlar",
-    "examplesHint": "Aynı kuralların örnek haftalarda verdiği kararları gösterir",
-    "examplesSaid": "{label}, {call}",
-    "examples": {
-      "hold": "Ağırlığı koru",
-      "rep": "Bir tekrar ekle",
-      "lighter": "Hafif hafta",
-      "eat": "Biraz daha ye"
-    },
     "legal": {
       "age": "18+",
       "dot": "·",
@@ -65,107 +40,6 @@
   "modal": {
     "close": "Kapat",
     "dismiss": "Kapat"
-  },
-  "wall": {
-    "today": "Biri bugün bıraktı",
-    "daysAgo": { "one": "Biri dün bıraktı", "other": "Biri {count} gün önce bıraktı" },
-    "nod": "Selam ver",
-    "nodLabel": "Bu satıra selam ver",
-    "nodded": "Selam verdin",
-    "more": "Bu satır için seçenekler",
-    "leave": "Bir satır bırak",
-    "leaveNext": "Sıradakine bir satır bırak",
-    "left": "Duvarda. Kim uğrarsa onun.",
-    "nods": { "one": "Biri satırına selam verdi", "other": "{count} kişi satırına selam verdi" },
-    "nodCount": { "one": "{count} selam", "other": "{count} selam" },
-    "first": {
-      "title": "Bu dinlenmede satır yok",
-      "body": "Sıradakine sen bir tane bırakır mısın?"
-    },
-    "sheet": {
-      "title": "Bir satır bırak",
-      "titleOwn": "Satırın",
-      "another": "Başka",
-      "leave": "Duvara bırak",
-      "note": "Herkesin tek satırı var, üstünde ad yok. Yenisi eskisinin yerine geçer.",
-      "choose": "Sözcükleri kendin seç",
-      "failed": "Duvara ulaşılamadı. Birazdan yeniden dene.",
-      "takeDown": "Satırımı kaldır",
-      "hide": "Bu kişiyi gösterme",
-      "hideBody": "Bıraktığı hiçbir şey bir daha karşına çıkmaz, haberi de olmaz. Üç ayrı kişi aynısını yaparsa bu satır herkesten kalkar. Geri dönüşü yok.",
-      "hidden": "Tamam. Ondan bir şey görmeyeceksin artık.",
-      "gone": "Bu satır çoktan kalkmış, kimse gizlenmedi."
-    },
-    "settings": {
-      "title": "Başka üyelerin satırları",
-      "note": "Dinlenirken bir tane, salonda hepsi, antrenman sonunda bitiş notu. Kapalıyken hiçbiri okunmaz ve görünmez; bıraktıkların durur.",
-      "label": "Başka üyelerin satırları: dinlenirken, salonda ve antrenman sonunda",
-      "takenDown": "Satırın kaldırıldı"
-    }
-  },
-  "floor": {
-    "title": "Salon",
-    "intro": "Üyelerin bıraktıkları. Hazır cümleler, isim yok.",
-    "week": "Haftanın satırları",
-    "rest": "Geri kalanımız",
-    "today": "Bugün",
-    "daysAgo": { "one": "Dün", "other": "{count} gün önce" },
-    "mine": "Senin",
-    "nodLabel": "Selam ver: {line}",
-    "moreLabel": "Seçenekler: {line}",
-    "end": "Hepimiz bu kadarız.",
-    "endMore": "Bugünlük bu kadar.",
-    "empty": "Henüz kimse bir şey bırakmadı. Salon bekler.",
-    "onlyMine": "Şimdilik bir tek sen varsın. Salonu birinin açması lazım.",
-    "loading": "Salon açılıyor…",
-    "failed": "Salon yüklenemedi. Bağlantına bakıp yeniden dene.",
-    "stale": "Yenilenemedi. Gördüklerin biraz eski olabilir.",
-    "retry": "Yeniden dene",
-    "off": "Başka üyelerin satırları kapalı.",
-    "toSettings": "Ayarlar'dan aç",
-    "card": {
-      "label": "Salon. {line}",
-      "waiting": "Başka üyelerin bıraktıkları",
-      "empty": "Henüz kimse bir şey bırakmadı. İlk sen bırakır mısın?",
-      "onlyMine": "Şimdilik yalnız seninki duruyor."
-    },
-    "own": {
-      "takeDown": "Kaldır",
-      "change": "Değiştir",
-      "week": "Bitiş notu bir hafta sonra kendiliğinden kalkar."
-    },
-    "finish": {
-      "title": "Salona bir not?",
-      "titleUp": "Notun",
-      "note": "Diğer üyeler yalnız cümleyi ve gününü görür. Günde bir not: yenisi bugünkünün yerine geçer.",
-      "share": "Salonda paylaş",
-      "up": "Bir hafta salonda.",
-      "open": "Salona bak",
-      "failed": "Paylaşılamadı. Birazdan yeniden dene."
-    }
-  },
-  "guide": {
-    "skip": "Atla",
-    "skipLabel": "Tanıtımı atla",
-    "next": "İleri",
-    "done": "Anladım",
-    "step": "Adım {step} / {total}",
-    "call": {
-      "title": "Haftalık kararın",
-      "body": "Haftada bir karar: sıradaki beslenme ve antrenman."
-    },
-    "workout": {
-      "title": "Bugünün antrenmanı",
-      "body": "Başlat'a dokun. Setlerin ve yüklerin hazır.",
-      "first": "Başlat'a dokun. İlk antrenman ağırlıklarını bulur.",
-      "done": "Bugünlük bitti. Sıradaki: {session}, {weekday}.",
-      "doneLast": "Bugünlük bitti. Güzel iş.",
-      "other": "Antrenman günlerinde seansın burada görünür."
-    },
-    "tabs": {
-      "title": "Antrenman, beslenme ve gelişim",
-      "body": "Antrenman senin haftan. Beslenme bugünün. Gelişim neyin değiştiğini gösterir."
-    }
   },
   "signIn": {
     "note": "Apple ID ile tek dokunuş. Ad ve e-posta saklamıyoruz.",
@@ -269,9 +143,6 @@
     },
     "progress": {
       "title": "Gelişim"
-    },
-    "coach": {
-      "title": "Koç"
     }
   },
   "state": {
@@ -376,7 +247,7 @@
           "one": "Planın: haftada {count} seans. Kaç tane yaptın?",
           "other": "Planın: haftada {count} seans. Kaç tane yaptın?"
         },
-        "why": "Sonraki kararda yeniden sorulmasın diye."
+        "why": "Sonraki haftalık güncellemede yeniden sorulmasın diye."
       },
       "usual": {
         "title": "O günler olağan planına benziyor muydu?",
@@ -390,16 +261,9 @@
       },
       "weighIn": {
         "title": "Bugün tartılmak ister misin?",
-        "why": "Tek bir tartı sonraki karara taze bir başlangıç verir.",
+        "why": "Tek bir tartı sonraki güncellemeye taze bir başlangıç verir.",
         "yes": "Bundan sonra tartıl",
         "no": "Atla"
-      },
-      "card": {
-        "title": "Tekrar hoş geldin",
-        "away": {
-          "one": "{days} gün kayıt yok. Biraz bağlam ekle ya da bugünden başla.",
-          "other": "{days} gün kayıt yok. Biraz bağlam ekle ya da bugünden başla."
-        }
       }
     },
     "title": "Tekrar hoş geldin",
@@ -427,9 +291,9 @@
     },
     "move": "{name} {load}",
     "moveJoin": ", ",
-    "nextCall": "Sonraki karar: {date}",
-    "nextCallToday": "Sonraki karar: bugün",
-    "nextCallTomorrow": "Sonraki karar: yarın",
+    "nextCall": "Sonraki güncelleme: {date}",
+    "nextCallToday": "Sonraki güncelleme: bugün",
+    "nextCallTomorrow": "Sonraki güncelleme: yarın",
     "continue": "Devam",
     "retry": "Tekrar dene",
     "later": "Şimdi değil",
@@ -548,7 +412,7 @@
   },
   "dailyTargets": {
     "title": "Günlük hedefler",
-    "intro": "Koç bunları kilona ve planına göre önerir. Sana başka bir sayı daha uygun geliyorsa kendininkini koy: koç oradan devam eder.",
+    "intro": "Bunlar kilona ve planına göre önerilir. Sana başka bir sayı daha uygun geliyorsa kendininkini koy: sonraki güncelleme oradan başlar.",
     "calories": "Kalori",
     "protein": "Protein",
     "steps": "Adım",
@@ -558,12 +422,12 @@
     "suggested": "Önerilen {value}",
     "yours": "Senin",
     "caloriesLater": "İlk tartından sonra ayarlanır",
-    "caloriesNote": "Sayın bugünden itibaren geçerli. Koç kilonu buradan izler ve sonraki kararını senin sayından verir.",
+    "caloriesNote": "Sayın bugünden itibaren geçerli. Sonraki güncelleme ondan başlar ve kilonu buradan okur.",
     "inputLabel": "{what}, senin sayın",
     "save": "Kaydet",
     "back": "Önerilene dön",
     "backLabel": "Önerilen {what} değerine dön",
-    "underRest": "{value} kcal, vücudunun dinlenirken harcadığının altında (yaklaşık {rest}). Bunu tutabilirsin; koçun kendi kararları {rest} altına inmez ve bir kontrolden sonra artırabilir.",
+    "underRest": "{value} kcal, vücudunun dinlenirken harcadığının altında (yaklaşık {rest}). Bunu tutabilirsin; haftalık güncelleme kendiliğinden {rest} altına inmez ve sayını artırabilir.",
     "keepOwn": "{value} kalsın",
     "useRest": "{value} kullan",
     "failed": "Bu sayı kaydedilmedi. Kontrol edip yeniden dene.",
@@ -572,9 +436,6 @@
   "thisWeek": {
     "targets": {"label": "Hedefler", "kcal": "{kcal} kcal", "protein": "{protein} g", "steps": "{steps} adım", "join": " · ", "edit": "Düzenle", "editLabel": "Günlük hedeflerini düzenle"},
     "settings": "Ayarlar",
-    "week": "{week}. hafta",
-    "onTrack": "{onTrack}/{counted} hafta hedefte",
-    "onTrackOne": "{onTrack}/{counted} hafta hedefte",
     "countedByWeek": "Hafta hafta sayılır",
     "day": {
       "title": "{weekday} · {session}",
@@ -600,63 +461,25 @@
         "SUNDAY": "Pz"
       }
     },
-    "hero": {
-      "openCall": "Kararı aç",
-      "start": "Başlangıcın",
-      "firstWeek": "İlk hafta",
-      "weighIn": "Çoğu sabah tartıl.",
-      "weighIns": "Kilo trendine doğru",
-      "firstCall": "İlk karar {day}",
-      "nextCall": "Sonraki karar {day}",
-      "inDays": "{count} gün",
-      "tomorrow": "Yarın",
-      "today": "Bugün",
-      "notApplied": "Geçen haftanın planı sürüyor.",
-      "notAppliedShort": "Uygulanmadı",
-      "pending": "Henüz uygulanmadı",
-      "useCall": "Bu kararı uygula",
-      "yourWeek": "Haftan",
-      "train": "Antrenman yap, nasıl hissettiğine bak.",
-      "callsOff": "Haftalık kararlar kapalı",
-      "settings": "Ayarlar",
-      "settingsLabel": "Haftalık kararları Ayarlar'dan aç",
-      "monday": {
-        "open": "Kararını",
-        "yourCall": "aç",
-        "openLabel": "Kararını aç",
-        "ready": "{week}. hafta kararın hazır.",
-        "readyNoWeek": "Kararın hazır.",
-        "one": "Önce bir soru.",
-        "other": "Önce {count} soru."
-      }
-    },
-    "readiness": {
-      "weighIns": "{day} kararı önce biraz daha tartı bekliyor.",
-      "weeks": "{day} kararı önceki haftaları da okur ve biri eksik kaldı: kararlar {date} itibarıyla.",
-      "ready": "{day} kararının okuduğu her şey tamam.",
-      "observing": "{date} tarihine dek gerçek bakım kalorin izleniyor. Yemek kararları o gün başlar.",
-      "window": "{day} kararı planın tam penceresini bekliyor: kararlar {date} itibarıyla.",
-      "waist": "Bir bel ölçümü, {day} kararının kaloriyi düşürebilmesini sağlar.",
-      "profile": "{day} kararı yaşını ve boyunu bekliyor (Ayarlar).",
-      "waiting": "{day} kararı bekleyecek: {what}"
-    },
     "counter": {
-      "title": "{day} kararından önce tartı",
+      "title": "{day} güncellemesinden önce tartı",
       "of": "{count} / {needed}",
       "label": "Bu haftaki tartılar: {count} / {needed}",
       "labelReached": "Bu haftaki tartılar: {count} / {needed}, yeterli",
-      "enough": "{day} kararı için yeterli. Daha fazla sabah kararı daha sağlam yapar.",
-      "behind": "{day} kararına kadar {count} tartı daha gerekli; böylece karar haftanı okuyabilir.",
+      "enough": "{day} güncellemesi için yeterli. Daha fazla sabah onu daha sağlam yapar.",
+      "behind": "{day} güncellemesine kadar {count} tartı daha gerekli; böylece haftanı okuyabilir.",
       "last": {
-        "today": "Bugün tartıl; {day} kararı haftanı okuyabilsin.",
-        "todayTomorrow": "Bugün ve yarın tartıl; {day} kararı haftanı okuyabilsin.",
-        "tomorrow": "Yarın tartıl; {day} kararı haftanı okuyabilsin.",
-        "every": "{day} kararına kadar her sabah tartıl; {day} kararı haftanı okuyabilsin."
+        "today": "Bugün tartıl; {day} güncellemesi haftanı okuyabilsin.",
+        "todayTomorrow": "Bugün ve yarın tartıl; {day} güncellemesi haftanı okuyabilsin.",
+        "tomorrow": "Yarın tartıl; {day} güncellemesi haftanı okuyabilsin.",
+        "every": "{day} gününe kadar her sabah tartıl; {day} güncellemesi haftanı okuyabilsin."
       },
-      "short": "Kısa hafta olur. {day} kararı bu haftayı okuyamaz. Çoğu sabah tartıl; kararlar en erken {date} tarihinde başlar.",
+      "short": "Kısa hafta olur. {day} güncellemesi bu haftayı okuyamaz. Çoğu sabah tartıl; güncellemeler en erken {date} tarihinde başlar.",
       "shortFoot": "Antrenman plana göre sürüyor",
       "weighIn": "Tartıl"
     },
+    "update": { "title": "Haftalık güncelleme", "see": "Güncellemeyi gör" },
+    "weight": { "title": "Kilo", "log": "Ekle", "logLabel": "Kilo ekle", "none": "Henüz kilo yok", "first": "{min} tartımdan {count} tamam", "stepsOf": "{target} adımdan {steps}" },
     "foot": {
       "weighIn": "Tartı kaydet"
     },
@@ -667,13 +490,18 @@
       "full": "Tam antrenman",
       "undo": "Geri al",
       "start": "Başlat",
+      "startWorkout": "Antrenmana başla",
+      "startAnother": "Başka antrenman başlat",
+      "size": { "one": "1 hareket", "other": "{count} hareket" },
+      "sizeTime": "{size} · {minutes} dk",
+      "moreMoves": { "one": "1 hareket daha", "other": "{count} hareket daha" },
       "startLabel": "Başlat: {session}",
       "changeLabel": "Bugünkü antrenmanı değiştir",
       "rest": "Dinlenme günü",
       "next": "Sıradaki antrenman: {session}, {weekday}",
       "restWeek": "Antrenmandan izinli hafta",
       "movedTo": "Taşındı: {day}.",
-      "skipped": "Atlandı. Yetişme yok, {day} kararı haftayı okur.",
+      "skipped": "Atlandı. Yetişme yok, {day} güncellemesi haftayı okur.",
       "skippedNoDay": "Atlandı. Yetişmen gereken bir şey yok.",
       "done": "Bugün · bitti",
       "doneLabel": "Bitti",
@@ -694,13 +522,6 @@
       "cardio": "Kardiyo, {minutes} dk",
       "cardioDone": "Kardiyo bitti",
       "cardioOptional": "Kardiyo isteğe bağlı"
-    },
-    "stepsCall": {
-      "health": "Kararın adımları okur. Apple Health onları sayabilir.",
-      "motion": "Kararın adımları okur. Bu iPhone onları sayabilir.",
-      "motionOff": "Hareket ve Fitness kapalı, adımlar sayılmıyor.",
-      "continue": "Devam",
-      "settings": "iOS Ayarlar'ı aç"
     },
     "numbers": {
       "protein": "{eaten} / {target} g",
@@ -733,6 +554,9 @@
       "over": "Fazla",
       "around": "Hedef civarı",
       "log": "Ekle",
+      "kcalLeft": "kcal kaldı",
+      "kcalOver": "kcal fazla",
+      "logFood": "Yemek ekle",
       "lineLabel": "Bugünün beslenmesi. {lead} {amount}",
       "lineLabelAround": "Bugünün beslenmesi. {lead}",
       "showRange": "Aralığı göster",
@@ -745,72 +569,61 @@
     }
   },
   "lockedCall": {
-    "title": "Kararın hazır",
+    "title": "Güncellemen hazır",
     "line": "{date} haftası. Abonelikle birlikte gelir.",
-    "ledger": "Hazır. Abonelikle birlikte gelir.",
-    "lineTrial": "{date} haftası. Ücretsiz deneme onu hemen açar.",
     "tryFree": "{trial} ücretsiz dene"
   },
+  "weeklyUpdate": {
+    "title": "Haftalık güncelleme",
+    "loading": "Haftan okunuyor",
+    "nothingToAsk": "Kayıtların yetiyor. Cevaplayacak bir şey yok.",
+    "see": "Güncellememi göster",
+    "notYet": "İlk güncellemen ilk haftan bitince gelir.",
+    "failed": "Güncellemen yüklenemedi. Bağlantını kontrol et.",
+    "retry": "Yeniden dene",
+    "moved": "Haftan değişti. Yeni hâli burada.",
+    "keepPlan": "Planın aynı kalsın",
+    "why": "Neden",
+    "also": "Bu hafta ayrıca",
+    "use": "Yeni planı kullan",
+    "keep": "Şimdiki planım kalsın",
+    "done": "Tamam",
+    "inUse": "Yeni plan kullanımda",
+    "standing": {
+      "inPlan": "Şu an planında.",
+      "used": "Kullanıldı.",
+      "keptAt": "Planını değiştirmedin: {value}.",
+      "kept": "Planını değiştirmedin.",
+      "pending": "Henüz planında değil.",
+      "undone": "Geri alındı. Planın eskisi gibi."
+    },
+    "until": "Bunu şu güne kadar değiştirebilirsin: {date}.",
+    "suggested": "{what}: {value} öneriliyor, planında değil",
+    "weeksSpoken": "Kilo: {firstDate} {first}, {latestDate} {latest}",
+    "foot": "Güven: {level}. Sonraki güncelleme: {date}.",
+    "footWaiting": "Sonraki güncelleme: {date}.",
+    "problem": {
+      "offline": "Değişmedi: bağlantı yok. Birazdan yeniden dene.",
+      "past": "Bu güncelleme artık değiştirilemez.",
+      "failed": "Değişmedi: bizde bir sorun oldu. Birazdan yeniden dene."
+    },
+    "locked": {
+      "title": "Güncellemen hazır",
+      "line": "Yeni sayılar ve nedeni abonelikle gelir."
+    }
+  },
   "callScreen": {
-    "inPlan": "Bu haftanın planında",
     "addWaist": "Belini ekle",
-    "applied": "Uygulandı",
-    "subscription": "Haftalık kararın abonelikle birlikte gelir.",
-    "none": "Henüz karar yok. İlk kararın ilk haftalık kontrolden sonra gelir.",
-    "notApplied": "Uygulanmadı. Kayıtta tutuldu.",
-    "notAppliedYet": "Henüz uygulanmadı.",
-    "undone": "Geri alındı. Planın eskisi gibi.",
-    "confidence": "Güven {level}",
     "level": {
       "LOW": "Düşük",
       "MEDIUM": "Orta",
       "HIGH": "Yüksek"
-    },
-    "confidenceMeans": {
-      "LOW": "Karar için henüz veri az.",
-      "MEDIUM": "Karar için yeterli veri var; fazlası onu kesinleştirir.",
-      "HIGH": "Az şüpheyle uygulanacak kadar veri var."
-    },
-    "weeksAxis": "{first} ile {latest} arasındaki haftalar",
-    "nextCall": "Sonraki karar {date}",
-    "ahead": {
-      "one": "1 hafta sonra",
-      "other": "{count} hafta sonra"
-    },
-    "weeksSpoken": "{weeks} hafta önce {first}, şimdi {latest}",
-    "section": {
-      "why": "Neden",
-      "change": "Ne değişiyor"
-    },
-    "gotIt": "Anladım",
-    "help": {
-      "question": "Bu karar işe yaradı mı?",
-      "helped": "İşe yaradı",
-      "notSure": "Emin değilim",
-      "didNotHelp": "Yaramadı",
-      "thanks": "Teşekkürler, not aldık."
-    },
-    "practice": {
-      "title": "Şuraya git",
-      "food": "Beslenme",
-      "train": "Antrenman",
-      "walk": "Yürüyüş",
-      "foodLabel": "Beslenme sayfasını aç",
-      "trainLabel": "Antrenman sekmesini aç",
-      "walkLabel": "Ana sayfadaki yürüyüşü aç"
     },
     "weighIn": "Tartıl",
     "weighInsLeft": {
       "one": "1 tartı daha gerekli",
       "other": "{count} tartı daha gerekli"
     },
-    "keep": "Geçen haftanın planını koru",
-    "use": "Bu kararı uygula",
-    "keepFailed": "Değişmedi: bağlantı yok. Biraz sonra tekrar dene.",
-    "keepRefused": "Bu karar artık değiştirilemez.",
-    "keepError": "Değişmedi: bizim tarafta bir sorun oldu. Biraz sonra tekrar dene.",
-    "failed": "Karar yüklenemedi. Bağlantını kontrol et.",
-    "retry": "Tekrar dene",
     "evidence": {
       "sessions": { "one": "{done}/{planned} antrenman", "other": "{done}/{planned} antrenman" },
       "weighIns": { "one": "{count} tartı", "other": "{count} tartı" },
@@ -866,36 +679,6 @@
     }
   },
   "today": {
-    "prompt": {
-      "failed": "Gönderilemedi. Bağlantını kontrol edip tekrar dene.",
-      "refused": "Bizim tarafta bir sorun oldu. Biraz sonra tekrar dene."
-    },
-    "checkIn": {
-      "title": "Bu haftanın kontrolü",
-      "questions": "{count} kısa soru, sonra kararın.",
-      "one": "Bir kısa soru, sonra kararın.",
-      "none": "Bu hafta sorulacak bir şey yok: kararın verilmeye hazır.",
-      "open": "Kontrol"
-    },
-    "consistency": {
-      "title": "Bu haftanın düzeni",
-      "percent": "{percent} %",
-      "of": "Planlanan {planned} eylemden {done} tamamlandı",
-      "training": "Antrenman",
-      "protein": "Protein",
-      "steps": "Adım",
-      "weighIns": "Tartılar",
-      "part": "{done}/{planned}",
-      "partSpoken": "{part}: {planned} üzerinden {done}",
-      "record": "{counted} haftadan {onTrack} hafta hedefte",
-      "forgiven": {
-        "one": "1 aksak hafta sorun olmadı",
-        "other": "{count} aksak hafta sorun olmadı"
-      },
-      "recordWithForgiven": "{record} · {forgiven}",
-      "firstWeek": "Sayın ilk haftalık kontrolünle başlar.",
-      "paused": "Bu hafta duraklatıldı: iki yönde de sayılmaz."
-    },
     "state": {
       "paused": "Duraklatıldı: {state}, {since} tarihinden beri.",
       "pausedUntil": "Duraklatıldı: {state}, {until} tarihine kadar.",
@@ -905,43 +688,18 @@
       "failed": "Değiştirilemedi. Bağlantını kontrol edip tekrar dene."
     },
     "call": {
-      "eyebrow": "Bu haftanın kararı",
-      "confidence": {
-        "LOW": "Düşük güven",
-        "MEDIUM": "Orta güven",
-        "HIGH": "Yüksek güven"
-      },
-      "why": "Bu karar neden",
-      "hide": "Nedenleri gizle",
-      "source": {
-        "EXPERIENCE": "Koçluk deneyiminden",
-        "LITERATURE": "Araştırmadan",
-        "PRODUCT": "Uygulamanın bir kuralı"
-      },
-      "nextCall": "Sonraki karar {date}",
-      "data": "Arkasındaki veriyi gör",
-      "hold": "Farklı yapılacak bir şey yok.",
-      "waitNote": "Aynı şekilde kayıt tutmaya devam et. Sonraki kararı net yapan bu.",
-      "oneThing": "Aynı anda tek değişiklik, neyin işe yaradığını bilelim diye. Geri kalan her şey olduğu gibi kalır.",
-      "apply": "Bugünden itibaren uygula",
+      "nextCall": "Sonraki güncelleme {date}",
       "undone": "Geri alındı: planın eskisi gibi.",
-      "appliedLead": "Karar uygulandı",
+      "appliedLead": "Güncelleme uygulandı",
       "appliedJoin": " · ",
-      "undoRefused": "Bu karar artık geri alınamaz.",
+      "undoRefused": "Bu güncelleme artık geri alınamaz.",
       "undoOffline": "Geri alınmadı: bağlantı yok. Biraz sonra tekrar dene.",
       "applyFailed": "Uygulanmadı: bağlantı yok. Biraz sonra tekrar dene.",
-      "applyRefused": "Bu karar artık uygulanamaz. Sonraki kontrolün yenisini oluşturur.",
-      "applyError": "Uygulanmadı: bizim tarafta bir sorun oldu. Biraz sonra tekrar dene.",
-      "none": "İlk kararın ilk haftalık kontrolden sonra gelir."
-    },
-    "chips": {
-      "why": "Bu karar neden?",
-      "swap": "Egzersiz değiştir",
-      "weighIn": "Neden her sabah tartılmalı?",
-      "start": "Bu nasıl işliyor?"
+      "applyRefused": "Bu güncelleme artık uygulanamaz. Yerini sonraki alır.",
+      "applyError": "Uygulanmadı: bizim tarafta bir sorun oldu. Biraz sonra tekrar dene."
     },
     "consent": {
-      "body": "Sayın ve bu haftanın kararı için sağlık verisi onayı gerekli.",
+      "body": "Sayın ve bu haftanın güncellemesi için sağlık verisi onayı gerekli.",
       "open": "Ayarlar'ı aç"
     },
     "failed": "Bugün yüklenemedi. Bağlantını kontrol et.",
@@ -951,6 +709,7 @@
     "minutes": "yaklaşık {minutes} dk",
     "metaMinutes": "{minutes} · {moves}",
     "lastToday": "Son {last} → {today}",
+    "lastBest": "Geçen seferin en iyisi {last}. Bugün her set {today}",
     "lastOnly": "Son {last}",
     "lastAgain": "Son {last}, bugün aynısı",
     "addDay": "Gün ekle",
@@ -969,8 +728,8 @@
       "backAfterBreak": "Birkaç haftalık aradan sonra dönüş: bugünkü ağırlıklar bir adım hafif, aralığın alt ucundan başlar."
     },
     "busy": {
-      "withLoad": "Yoğun hafta: alıştığın ağırlıklarla {sessions}, egzersiz başına {sets}, kazandıklarını korur. Fazlası bonus.",
-      "dose": "Yoğun hafta: {sessions}, egzersiz başına {sets}, kazandıklarını korur. Fazlası bonus.",
+      "withLoad": "Yoğun hafta: alıştığın ağırlıklarla {sessions}, hareket başına {sets}, kazandıklarını korur. Fazlası bonus.",
+      "dose": "Yoğun hafta: {sessions}, hareket başına {sets}, kazandıklarını korur. Fazlası bonus.",
       "sessions": {
         "one": "bir antrenman",
         "other": "{count} antrenman"
@@ -1005,7 +764,7 @@
     },
     "call": {
       "notApplied": "Uygulanmadı: geçen haftanın planı korundu",
-      "use": "Bu kararı uygula"
+      "use": "Bu güncellemeyi uygula"
     },
     "head": "{split} · {days}",
     "days": {
@@ -1031,7 +790,7 @@
     "notUndone": "Geri alınacak bir şey yok: gün o zamandan beri değişti. Bu, haftanın şu anki hali.",
     "full": "Tam antrenman",
     "fullBack": "Her hareket bugün için geri geldi.",
-    "skipped": "Atlandı. Yetişme yok, {day} kararı haftayı okur.",
+    "skipped": "Atlandı. Yetişme yok, {day} güncellemesi haftayı okur.",
     "skippedNoDay": "Atlandı. Yetişmen gereken bir şey yok.",
     "setsReps": "{sets} × {reps}",
     "held": "korundu",
@@ -1043,7 +802,7 @@
     "cardioOffDay": "Hafif gün",
     "cardioDone": "Kaydet",
     "cardioDoneLabel": "Kaydet: kardiyo, {minutes} dk",
-    "cardioGoes": "Bu haftanın kardiyosuna sayılır. Haftanın kararı tartı eğilimini okur; kardiyo yemeğine eklenmez.",
+    "cardioGoes": "Bu haftanın kardiyosuna sayılır. Haftalık güncelleme tartı eğilimini okur; kardiyo yemeğine eklenmez.",
     "change": "Değiştir",
     "changeLabel": "Bugünkü antrenmanı değiştir",
     "continueWorkout": "Antrenmana devam et",
@@ -1263,7 +1022,7 @@
     },
     "skip": {
       "title": "Bugünü atla",
-      "body": "Sonradan yapmak yok, {day} kararı haftayı okur.",
+      "body": "Sonradan yapmak yok, {day} güncellemesi haftayı okur.",
       "bodyNoDay": "Sonradan yapmak yok."
     },
     "started": "Bugünkü antrenman başladı. Antrenmanın içinden değiştir.",
@@ -1304,6 +1063,9 @@
     "targetRir": "Hedef: 0-{max}",
     "end": "Bitir",
     "endLabel": "Antrenmanı bitir",
+    "leaveLabel": "Çık, antrenman açık kalsın",
+    "ofMove": "{name}. {said}",
+    "moreOf": "Diğer, {name}",
     "ending": {
       "title": "Antrenman bitsin mi?",
       "setsLeft": {
@@ -1440,8 +1202,10 @@
       },
       "same": "Geçen seferle aynı. Bir tekrar daha sonraki adım.",
       "sameFixed": "Geçen seferle aynı.",
+      "sameAtTop": "Geçen seferle aynı. Aralığın üstü: bir dahaki sefere {load}.",
+      "sameTop": "Geçen seferle aynı, aralığın en üstünde.",
       "heavier": "Geçen seferden ağır.",
-      "held": "Yine {reps}, karardaki gibi. Haftalık karar bunu okur.",
+      "held": "Yine {reps}, plandaki gibi. Haftalık güncelleme bunu okur.",
       "logged": "Kaydedildi. Bir dahaki sefer buradan başlar.",
       "below": "Aralığın altında."
     },
@@ -1450,9 +1214,6 @@
     "next": "Sıradaki: {name}",
     "upNext": "Sıradaki",
     "head": {
-      "set": "#",
-      "today": "Bugün",
-      "last": "Geçen sefer",
       "setName": "Set",
       "added": "+{unit}"
     },
@@ -1521,7 +1282,6 @@
     "setOf": "Set {number} / {count}",
     "setNumber": "Set {number}",
     "setSideNumber": "{number} · {side}",
-    "setDone": "Set {number}, bitti",
     "setToDo": "Set {number}, yapılacak",
     "doneMark": "✓",
     "allDone": "Tüm setler bitti",
@@ -1542,24 +1302,15 @@
     "restFor": "{time} dinlenme",
     "raised": "+{load}",
     "raisedLabel": "Geçen seferden {load} fazla",
-    "pickFirst": "{reps} tekrar kaldırabileceğin bir ağırlık seç. Sonrakini biz ayarlarız.",
+    "pickFirst": "{reps} tekrar kaldırabileceğin bir ağırlık seç.",
     "pad": {
       "delete": "Sil",
       "close": "Sayı klavyesini kapat",
       "next": "Sonraki",
       "save": "Seti kaydet"
     },
-    "finishEarly": {
-      "one": "1 hareket kaldı",
-      "other": "{count} hareket kaldı",
-      "body": "Şimdi bitirilsin mi? Kaydettiklerin saklanır.",
-      "finish": "Bitir"
-    },
-    "beforeFinish": "Bitirmeden önce",
-    "finishNow": "Bitir",
     "saving": "Kaydediliyor…",
     "nothingSaved": "Kayıt yok, saklanan yok.",
-    "keepGoing": "Devam et",
     "kept": "Çevrimdışısın. Kaydettiklerin telefonda saklanır, sonra gönderilir.",
     "unknownMove": "Bu hareketi uygulamanın bu sürümü tanımıyor.",
     "finishFailed": "Antrenman telefonda bitirilemedi. Tekrar dene.",
@@ -1582,7 +1333,13 @@
       "session": "Bu antrenmana not (isteğe bağlı)",
       "sessionAdd": "Not ekle"
     },
+    "empty": {
+      "line": "Başlamak için ilk hareketini ekle.",
+      "start": "Boş antrenman başlat",
+      "goOn": "Antrenmana devam et"
+    },
     "add": {
+      "exercise": "Hareket ekle",
       "open": "Hareket ekle",
       "search": "Hareket bul",
       "pick": "Ekle: {name}",
@@ -1686,6 +1443,12 @@
     "join": " · "
   },
   "workoutEnd": {
+    "nextTime": "Bir dahaki sefere",
+    "nextLabel": "{move}, bir dahaki sefere {set}",
+    "saveNote": "Notu kaydet",
+    "editNote": "Notu düzenle",
+    "noteSaved": "Not kaydedildi.",
+    "noteFailed": "Not kaydedilemedi. Yeniden dene.",
     "lockScreen": {"body": "Hatırlatıcıların sessizce Bildirim Merkezi'ne geliyor. Kilit ekranında da gösterilsin mi?", "yes": "Göster", "no": "Sessiz kalsın"},
     "title": "Antrenman tamam",
     "minutes": {
@@ -1694,14 +1457,13 @@
     },
     "liftedKg": "kg kaldırıldı",
     "liftedLb": "lb kaldırıldı",
-    "change": "Geçen sefere göre %{percent}",
+    "change": "Toplam ağırlık: geçen sefere göre %{percent}",
     "sets": {
       "one": "set",
       "other": "set"
     },
     "record": "{move} {set}",
     "recordKicker": "Yeni rekor",
-    "recordNext": "Sıradaki: {set}",
     "moved": "Neler değişti",
     "move": {
       "repsUp": {
@@ -1730,7 +1492,6 @@
     "proteinLabel": "Bugüne kadar protein: {eaten} gram, hedef {target} gram",
     "logMeal": "Öğün ekle",
     "weekLabel": "Bu hafta: {done} / {planned} antrenman",
-    "share": "Antrenmanını paylaş",
     "done": "Bitti",
     "pending": "Sayıların, bu antrenman sunucuya ulaşınca görünür. Telefonda kayıtlı.",
     "failed": "Sayıların yüklenemedi.",
@@ -1743,7 +1504,7 @@
   },
   "summary": {
     "title": "Antrenman bitti",
-    "reached": "Hedef eforuna ulaşan egzersiz: {reached} / {judged}",
+    "reached": "Hedef eforuna ulaşan hareket: {reached} / {judged}",
     "noneJudged": "Eforunu burada görmek için yedek tekrarı kaydet.",
     "moreReps": {
       "one": "Aynı ağırlık, RIR {rir} ile 1 tekrar fazla",
@@ -1765,7 +1526,7 @@
       "one": "{set} · 1 tekrar kaldı",
       "other": "{set} · {count} tekrar kaldı"
     },
-    "reachedOne": "Hedef eforuna ulaşan egzersiz: {reached} / 1"
+    "reachedOne": "Hedef eforuna ulaşan hareket: {reached} / 1"
   },
   "food": {
     "eatenLine": {
@@ -2001,6 +1762,7 @@
     "home": {
       "favorites": "Favoriler",
       "favoritesEmpty": "Burada tutmak için bir yiyeceğin kalbine dokun.",
+      "favoritesKept": "Eklendi. Bir dahaki sefere burada olacak.",
       "empty": "Bir yiyecek ara ya da barkod tara.",
       "recent": "Son kullanılanlar",
       "showAll": "{count} tanesini göster",
@@ -2118,9 +1880,7 @@
       "serverError": "Şu an arama yapılamadı. Biraz sonra tekrar dene.",
       "retry": "Tekrar dene",
       "searching": "Aranıyor...",
-      "empty": "Pirinç dene.",
-      "per100g": "100 g başına {kcal}",
-      "per100gSpoken": "100 gram başına {kcal}"
+      "empty": "Pirinç dene."
     },
     "recipes": {
       "heading": "Tariflerin",
@@ -2212,6 +1972,7 @@
         "other": "En fazla tarifin tamamı: {portions} porsiyon."
       },
       "recipeGone": "Bu tarif silinmiş ya da artık tahmin edilemiyor. Öğünü kaydetmek için çıkar.",
+      "portion": "porsiyon",
       "portions": "porsiyon"
     },
     "estimate": {
@@ -2262,17 +2023,17 @@
   },
   "widget": {
     "call": {
-      "none": "Bu hafta için henüz karar yok.",
-      "ready": "Bu haftanın kararı hazır."
+      "none": "Bu hafta için henüz güncelleme yok.",
+      "ready": "Bu haftanın güncellemesi hazır."
     },
     "gallery": {
       "name": "Bu hafta",
-      "description": "Bugünün antrenmanı, bugün kalan yemek ve haftanın kararı."
+      "description": "Bugünün antrenmanı, bugün kalan yemek ve haftalık güncelleme."
     },
     "heading": {
       "train": "Antrenman",
       "food": "Kalan yemek",
-      "call": "Haftanın kararı",
+      "call": "Haftanın güncellemesi",
       "weighIns": "Tartılar"
     },
     "train": {
@@ -2308,11 +2069,10 @@
   "share": {
     "open": "Gelişimini paylaş",
     "openNote": "Haftalarının ve kaldırdıklarının çıkartmaları. Bu telefonda yapılır, nereye gideceğini sen seçersin.",
-    "title": "Paylaş",
     "kind": {
       "workout": "Antrenman",
       "pr": "PR",
-      "call": "Bu haftanın kararı",
+      "call": "Bu haftanın güncellemesi",
       "streak": "Hedefte geçen haftalar",
       "progress": "Gelişim"
     },
@@ -2320,6 +2080,7 @@
       "gallery": "Galeri",
       "camera": "Kamera"
     },
+    "ground": { "label": "Kartın arkası", "dark": "Koyu", "light": "Açık", "clear": "Saydam" },
     "photo": {
       "add": "Fotoğraf ekle",
       "remove": "Fotoğrafı kaldır",
@@ -2331,10 +2092,7 @@
     "photoFailed": "Fotoğraf açılamadı. Başka birini dene.",
     "share": "Paylaş",
     "preparing": "Çıkartman hazırlanıyor",
-    "note": "Bu telefonda yapılır. Vücut ağırlığı yok. Fotoğrafın senin kalır. Instagram, TikTok, Kaydet ve diğerleri paylaşım sayfasında.",
-    "nothing": "Henüz paylaşacak bir şey yok. Bir antrenman, hedefte geçen bir hafta ya da daha güçlü bir kaldırış sana çıkartma verir.",
     "failed": "Çıkartma yapılamadı. Tekrar dene.",
-    "partial": "Bir kısmı okunamadı (bağlantı mı yok?). Çıkartmalar okunabilenleri gösterir.",
     "spoken": "Paylaşım çıkartman",
     "message": "App Store'da {app}: {url}",
     "sticker": {
@@ -2344,7 +2102,7 @@
       },
       "mark": "{move} · {set}",
       "find": "App Store'da",
-      "call": { "kicker": "Bu haftanın kararı" },
+      "call": { "kicker": "Bu haftanın güncellemesi" },
       "pr": {
         "kicker": "Yeni rekor",
         "best": "şimdiye kadarki en iyi set",
@@ -2375,7 +2133,7 @@
     "title": "Antrenmanları içe aktar",
     "step1": "Strong veya Hevy'den dışa aktar.",
     "step2": "Dosyayı seç.",
-    "privacy": "Bu telefonda kalır. Yalnızca eşleştirdiğin setler gönderilir ve kararı hiç değiştirmez.",
+    "privacy": "Bu telefonda kalır. Yalnızca eşleştirdiğin setler gönderilir ve haftalık güncellemeyi hiç değiştirmez.",
     "needsConsent": "Antrenmanları içe aktarmak için sağlık verisi onayın gerekir.",
     "choose": "Dosya seç",
     "chooseAnother": "Başka dosya seç",
@@ -2461,7 +2219,7 @@
   },
   "waist": {
     "title": "Belin",
-    "why": "Bel ölçüsü, koçunun kalorileri güvenle düşürmesine yardım eder. Bir sonraki çağrından itibaren sayılır.",
+    "why": "Bel ölçüsü, kalorilerini güvenle düşürmeye yardım eder. Sonraki güncellemenden itibaren sayılır.",
     "centimetres": "Bel (cm)",
     "inches": "Bel (inç)",
     "save": "Kaydet",
@@ -2513,7 +2271,7 @@
     "delete": "Sil",
     "keep": "Kalsın",
     "deleteAsk": "Bu tartı silinsin mi?",
-    "deleteBody": "{date} günü {weight}. Trendinden ve haftalık kararından çıkar.",
+    "deleteBody": "{date} günü {weight}. Trendinden ve haftalık güncellemenden çıkar.",
     "failed": "Değiştirilemedi. Bağlantını kontrol edip tekrar dene.",
     "editHint": "Kiloyu düzeltmek için açar",
     "deleteHint": "Silmeden önce sorar",
@@ -2521,95 +2279,6 @@
       "APPLE_HEALTH": "Apple Health'ten",
       "IMPORT": "Apple Health'ten aktarıldı",
       "MANUAL": "Yazıldı"
-    }
-  },
-  "ledger": {
-    "title": "Kararların",
-    "intro": "Şimdiye kadarki her haftalık karar, en yeni başta, ardından trendinin ne yaptığıyla.",
-    "after": "Bu karardan sonra: trend {from} → {to}, {date} itibarıyla.",
-    "state": {
-      "applied": "Uygulandı",
-      "undone": "Geri alındı",
-      "pending": "Henüz uygulanmadı"
-    },
-    "open": "Tüm kararların",
-    "none": "Henüz karar yok: ilk kararın ilk haftalık kontrolünle gelir.",
-    "failed": "Kararların yüklenemedi.",
-    "more": "Eski kararları göster"
-  },
-  "whatIf": {
-    "title": "Kararı ne değiştirir",
-    "intro": "Gelecek hafta bunlardan biri gibi geçerse kurallar şu kararı verir.",
-    "example": "Bu, aynı kuralları senin değil örnek verilerle çalıştırır. Yapay zeka yok.",
-    "open": "Ne değiştirir",
-    "failed": "Örnekler yüklenemedi.",
-    "latestOnly": "Örnekler son kararın için: bir sonrakini ne değiştirir.",
-    "trend": {
-      "TOWARD_GOAL": "Trend hedefe doğru",
-      "FLAT": "Trend yatay"
-    },
-    "adherence": {
-      "ON_TRACK": "plan çoğunlukla uygulandı",
-      "UNDER": "plan uygulanmadı"
-    },
-    "training": {
-      "HOLDING": "antrenman sürüyor",
-      "DROPPING": "antrenman düşüyor"
-    }
-  },
-  "why": {
-    "subscription": "Gerekçeler abonelikle gelir.",
-    "title": "Bu karar neden",
-    "back": "Geri",
-    "made": "{date} · {phase}",
-    "phase": {
-      "CUT": "Definasyon dönemi",
-      "BULK": "Bulk dönemi"
-    },
-    "data": "Veriler",
-    "rules": "Uygulanan kurallar",
-    "signals": "Verilerinde ayrıca",
-    "noData": "Bu karar haftalarını okumadan durdu: gösterilecek trend henüz yok.",
-    "boundary": "Karar yukarıdaki kurallardan gelir. Koç açıklayabilir, vermez.",
-    "failed": "Bu kararın gerekçeleri yüklenemedi.",
-    "retry": "Tekrar dene",
-    "row": {
-      "trend": "Trend kilo",
-      "rate": "Hız",
-      "adherence": "Uygulanan plan",
-      "look": "Görünüm",
-      "training": "Antrenman",
-      "recovery": "Toparlanma",
-      "waist": "Bel",
-      "appetite": "İştah",
-      "stalled": "İlerlemesiz antrenman",
-      "loadHeld": "Aynı yükte geçen hafta",
-      "monthsStalled": "İlerlemesiz ay",
-      "planMissed": "Planın aksadığı hafta",
-      "rested": "Geçen hafta dinlenildi",
-      "loadsBelow": "Geçen haftanın altındaki yükler",
-      "paused": "Hafta durduruldu"
-    },
-    "value": {
-      "trend": "{from} → {to}",
-      "rateDown": "Haftada {weight} düşüş",
-      "rateUp": "Haftada {weight} artış",
-      "rateFlat": "Sabit",
-      "adherence": "Planlanan işlerin %{percent}'i",
-      "adherenceCount": "{planned} planlı işten {done} tanesi",
-      "yes": "Evet"
-    },
-    "answer": {
-      "look": {
-        "better": "Daha iyi",
-        "same": "Aynı",
-        "worse": "Daha kötü"
-      },
-      "waist": {
-        "down": "Azalıyor",
-        "flat": "Sabit",
-        "up": "Artıyor"
-      }
     }
   },
   "decision": {
@@ -2634,7 +2303,7 @@
       "calorie_change_too_soon": "Yeni kalori hedefi, tartı onu değerlendirebilsin diye birkaç hafta ister.",
       "carb_squeeze": "Daha düşük hedef, antrenmanının dayandığı protein ve karbonhidratı sıkıştırır, o yüzden hareket artar.",
       "cardio_after_lift": "Kardiyo ağırlıklardan sonra gelir, asla önce değil; böylece kaldırışların tam gücünü alır.",
-      "cardio_after_lift_over_line": "Ağırlıklardan sonra kardiyo kısa tutulunca en iyi çalışır; daha uzun seans senin kararın.",
+      "cardio_after_lift_over_line": "Ağırlıklardan sonra kardiyo kısa tutulunca en iyi çalışır; daha uzun seans sana kalmış.",
       "cardio_build_dose": "Kas yaparken kardiyo hafif kalır: kaldırıştan sonra kısa, rahat seanslar; yemek antrenmanına gider.",
       "cardio_cut_dose": "Yağ yakarken antrenman günlerinin ardına kısa bir kardiyo gelir; hafta biraz daha fazla yakar, kaldırışından almaz.",
       "cardio_off_day_low_intensity": "Antrenman günü azsa ek kardiyo dinlenme gününe, rahat tempoda konur; gün yine toparlanmana izin verir.",
@@ -2693,6 +2362,9 @@
       "wait_one_more_week": "Tek bir durağan hafta çoğunlukla sudur; gerçek değişim genelde sonraki hafta görünür.",
       "window_not_full": "Planın tam penceresi boyunca değerlendirilir, öncesinde değil."
     },
+    "ruleShortFlat": {
+      "not_toward_goal": "Kilon {weeks} haftadır değişmedi."
+    },
     "ruleShort": {
       "first_week_on_track": "{planned} antrenmanın {done} tanesi yapıldı. Plan sürer.",
       "first_week_add_day": "{planned} antrenmanın {done} tanesi tamam: bir gün daha eklenebilir.",
@@ -2749,7 +2421,7 @@
       "mini_cut_running": "Kısa definasyon önce planlanan haftalarını doldurur.",
       "no_session_last_week": "Erken dönemde geçen hafta antrenmansız kalmak, üzerinde durulmaya değer.",
       "below_target_pace": "{weeks} hafta boyunca haftada {kgPerWeek}, temponun altında.",
-      "not_toward_goal": "{weeks} hafta boyunca haftada {kgPerWeek}, hedefine doğru yeterli değil.",
+      "not_toward_goal": "Kilon {weeks} hafta boyunca haftada {kgPerWeek} değişti. Hedefin için bu yeterli değil.",
       "observing": "Başlangıç kalorisi, gerçek koruma görünene kadar tahmindir.",
       "performance_red_flag": "Durgun antrenman: {sessions}. Kaldırışlar tutana kadar yemek düşmez.",
       "program_arm_weekly_sets_min": "Kollar kendi haftalık setlerini ister, iki antrenmana bölünür.",
@@ -2777,11 +2449,11 @@
       "label": "Bekle",
       "data_insufficient": {
         "title": "Henüz değil. Önce daha çok tartı.",
-        "body": "Tek bir sabah çoğunlukla sudur. Birkaç düzenli sabah trendi gösterir, karar da trende göre verilir."
+        "body": "Tek bir sabah çoğunlukla sudur. Birkaç düzenli sabah trendi gösterir, güncelleme de trende göre yapılır."
       },
       "declared_context": {
         "title": "Bu hafta duraklatıldı.",
-        "body": "Hayatın araya girdiğini söyledin. Böyle bir hafta tartıyı su ve tuzla oynatır, bu yüzden ondan bir sonuç çıkarılmaz ve sana karşı kullanılmaz. Düzenli bir hafta gelince karar da gelir."
+        "body": "Hayatın araya girdiğini söyledin. Böyle bir hafta tartıyı su ve tuzla oynatır, bu yüzden ondan bir sonuç çıkarılmaz ve sana karşı kullanılmaz. Düzenli bir hafta gelince güncelleme de gelir."
       },
       "window_not_full": {
         "title": "Henüz değil. Planın tam penceresi gerekiyor.",
@@ -2793,7 +2465,7 @@
       },
       "check_in_needed_training": {
         "title": "Antrenman nasıl gidiyor?",
-        "body": "Beslenmede herhangi bir değişiklikten önce, kaldırışlarının sürüp sürmediğini bilmek gerekir. Bu haftanın antrenmanlarını kaydet ya da antrenman sorusunu yanıtla, karar gelsin."
+        "body": "Beslenmede herhangi bir değişiklikten önce, kaldırışlarının sürüp sürmediğini bilmek gerekir. Bu haftanın antrenmanlarını kaydet ya da antrenman sorusunu yanıtla, güncelleme gelsin."
       },
       "check_in_needed_recovery": {
         "title": "Nasıl toparlanıyorsun?",
@@ -2801,11 +2473,11 @@
       },
       "check_in_needed_adherence": {
         "title": "Planın ne kadarı yapıldı?",
-        "body": "Kilon henüz hareket etmiyor. Bunun yeni bir plan gerektirip gerektirmediği, bu planın ne kadarının yapıldığına bağlı. Haftayı kaydet, karar gelsin."
+        "body": "Kilon henüz hareket etmiyor. Bunun yeni bir plan gerektirip gerektirmediği, bu planın ne kadarının yapıldığına bağlı. Haftayı kaydet, güncelleme gelsin."
       },
       "no_training_this_week": {
-        "title": "Bu hafta karar yok.",
-        "body": "Antrenmansız bir haftada değerlendirilecek ağırlık kalmaz, beslenme değişiklikleri de ağırlıkları izler. Planın olduğu gibi kalır; bir sonraki haftalık kontrol yeniden bakar."
+        "title": "Bu hafta değişiklik yok.",
+        "body": "Antrenmansız bir haftada değerlendirilecek ağırlık kalmaz, beslenme değişiklikleri de ağırlıkları izler. Planın olduğu gibi kalır; sonraki güncelleme yeniden bakar."
       },
       "calorie_change_too_soon": {
         "title": "Yeni hedefe çalışması için zaman ver.",
@@ -2817,7 +2489,7 @@
       },
       "plan_target_needed": {
         "title": "Planın için önce bir kalori hedefi gerek.",
-        "body": "Bir değişikliğin zamanı geldiği görülüyor, ama ne kadar olacağını söylemek için mevcut günlük hedefin gerekiyor. Planını kur, karar gelsin."
+        "body": "Bir değişikliğin zamanı geldiği görülüyor, ama ne kadar olacağını söylemek için mevcut günlük hedefin gerekiyor. Planını kur, güncelleme gelsin."
       },
       "profile_needed": {
         "title": "Yaşın ve boyun, lütfen.",
@@ -2825,7 +2497,7 @@
       },
       "fat_estimate_needed": {
         "title": "Daha düşük hedef için önce bir kontrol daha gerek.",
-        "body": "Kalori düşmeden önce vücut şekline dair kaba bir okuma gerekir. Bu okuma, daha düşük bir hedefin vücudunu enerjisiz bırakmasını engeller. Ekle, karar gelsin; başka hiçbir şey beklemiyor."
+        "body": "Kalori düşmeden önce vücut şekline dair kaba bir okuma gerekir. Bu okuma, daha düşük bir hedefin vücudunu enerjisiz bırakmasını engeller. Ekle, güncelleme gelsin; başka hiçbir şey beklemiyor."
       },
       "cycle_check_needed": {
         "title": "Her definasyondan önce bir soru.",
@@ -3008,24 +2680,14 @@
       }
     }
   },
-  "calibration": {
-    "logs_run_low": {
-      "title": "Kayıtların ve kilon, yan yana.",
-      "body": "Son haftalarda kilon, kayıtlarının topladığından daha fazla yemeye ya da tahminimizden daha fazla yakmana işaret ediyor. İkisini birbirinden ayıramayız, ayırmamıza da gerek yok: kararlar kilonun üzerinden verilir, yani burada düzeltilecek bir şey yok."
-    },
-    "logs_run_high": {
-      "title": "Kayıtların ve kilon, yan yana.",
-      "body": "Son haftalarda kilon, kayıtlarının topladığından daha az yemeye ya da tahminimizden daha az yakmana işaret ediyor. İkisini birbirinden ayıramayız, ayırmamıza da gerek yok: kararlar kilonun üzerinden verilir, yani burada düzeltilecek bir şey yok."
-    }
-  },
   "consent": {
     "step": {
       "fullText": "Tam metni oku"
     },
     "health_data": {
-      "version": "8",
-      "covers": "5, 6, 7",
-      "title": "Sağlık verin, koçluğun için",
+      "version": "9",
+      "covers": "5, 6, 7, 8",
+      "title": "Sağlık verin, planın için",
       "headings": {
         "collected": "Ne tutuyoruz",
         "purpose": "Ne için",
@@ -3033,9 +2695,9 @@
         "scope": "Neleri kapsar"
       },
       "points": {
-        "collected": "Kilon, belin ve adımların; öğünlerin ve tariflerin; planın ve haftalık kontrol cevapların; uygulamaya hasta ya da ağrılı olduğunu söylemen sağlık verisidir.",
-        "purpose": "Sağlık verini haftalık kararlarını vermek ve gelişimini göstermek için kullanırız. Ayrıca koçluğun işe yarayıp yaramadığını yalnızca tüm kullanıcılar üzerinden toplamlar halinde sayarız; kişi ya da değer bazında asla. Verini satmayız, reklam için kullanmayız. İstediğin zaman dışa aktarabilir ya da silebilirsin.",
-        "withdraw": "Bu onayı Ayarlar'dan geri çekebilirsin: sağlık verin geçmiş kararlarınla birlikte kalıcı olarak silinir. Sağlık verisi olmayan antrenman kaydın kalır. Yeniden izin verene kadar kararlar durur.",
+        "collected": "Kilon, belin ve adımların; öğünlerin ve tariflerin; planın ve haftalık güncelleme cevapların; uygulamaya hasta ya da ağrılı olduğunu söylemen sağlık verisidir.",
+        "purpose": "Sağlık verini haftalık güncellemelerini hazırlamak ve gelişimini göstermek için kullanırız. Ayrıca haftalık güncellemelerin işe yarayıp yaramadığını yalnızca tüm kullanıcılar üzerinden toplamlar halinde sayarız; kişi ya da değer bazında asla. Verini satmayız, reklam için kullanmayız. İstediğin zaman dışa aktarabilir ya da silebilirsin.",
+        "withdraw": "Bu onayı Ayarlar'dan geri çekebilirsin: sağlık verin geçmiş güncellemelerinle birlikte kalıcı olarak silinir. Sağlık verisi olmayan antrenman kaydın kalır. Yeniden izin verene kadar güncellemeler durur.",
         "scope": "Başka bir uygulamadan geçmiş antrenmanları aktarmak da bu onayı gerektirir, çünkü bunlar kilonu içerebilir. Uygulamaya seyahatte, yoğun bir haftada ya da yeni bir salonda olduğunu söylemek sağlık verisi değildir ve onay gerektirmez: onayı geri çekersen kalır, yalnızca hesabınla birlikte silinir."
       }
     },
@@ -5056,25 +4718,16 @@
   },
   "checkIn": {
     "screen": {
-      "title": "Bu haftanın kontrolü",
-      "loading": "Bu haftanın kontrolü okunuyor",
-      "none": "Bu hafta sorulacak bir şey yok: kayıtların yeterli.",
-      "notYet": "İlk kontrolün, ilk haftan bittiğinde gelir.",
-      "answered": "Bu haftanın kararı hazır. Bugün sayfasında.",
-      "send": "Bu haftanın kararını al",
       "left": { "one": "1 soru kaldı", "other": "{count} soru kaldı" },
       "ready": "Hepsi cevaplandı.",
       "sendFailed": "Cevapların gönderilemedi. Bağlantını kontrol edip tekrar dene.",
       "serverError": "Bizim tarafta bir sorun oldu. Biraz sonra tekrar dene.",
-      "moved": "Kontrol haftan değişti. İşte yeniden.",
-      "failed": "Bu haftanın kontrolü yüklenemedi. Bağlantını kontrol et.",
-      "retry": "Tekrar dene",
       "scaleSpoken": "10 üzerinden {n}",
       "centimetres": "Santimetre",
       "inches": "İnç",
       "waist": {
         "question": "İstersen bel ölçünü ekle.",
-        "why": "Güncel bir bel ölçüsü, koçunun kalori değişikliklerini güvenli tutmasına yardım eder. İstemezsen atla.",
+        "why": "Güncel bir bel ölçüsü, kalori değişikliklerini güvenli tutmaya yardım eder. İstemezsen atla.",
         "centimetres": "Bel, cm (isteğe bağlı)",
         "inches": "Bel, inç (isteğe bağlı)"
       }
@@ -5090,7 +4743,7 @@
       "training": "Neyin değişeceğini belirler: beslenme mi, antrenman mı.",
       "cycle_stopped": "Adetin kesilmesi planının fazla düşük olduğunun en net işaretidir. Cevabın kaydedilmez; planındaki değişiklik kaydedilir.",
       "appetite": "Uzun bir bulk'tan sonra yemeği zorla yemek, bulk'ın artık işe yaramadığının işaretidir.",
-      "state_still": "Haftaların bir süredir durdurulmuş durumda. Bittiyse haftalık kararların yeniden başlar; bitmediyse durmaya devam eder. İkisi de olur.",
+      "state_still": "Haftaların bir süredir durdurulmuş durumda. Bittiyse haftalık güncellemelerin yeniden başlar; bitmediyse durmaya devam eder. İkisi de olur.",
       "week1_feel": "Bütün antrenmanlar yapıldı. Cevabın gelecek haftayı şekillendirir."
     },
     "choice": {
@@ -5120,85 +4773,9 @@
     }
   },
   "format": {
-    "range": "{low}-{high}",
-    "rangeSpoken": "{low} ile {high} arasında"
+    "range": "{low}-{high}"
   },
   "coach": {
-    "draft": {
-      "pick": {
-        "title": "{slot}: miktarı seç",
-        "open": "Miktarı seç"
-      },
-      "meal": {
-        "title": "{slot}, kaydetmeye hazır",
-        "numbers": "{kcal} kcal ve {protein} g protein",
-        "saved": "{slot} kaydedildi."
-      },
-      "weighIn": {
-        "title": "Tartı, kaydetmeye hazır",
-        "saved": "Tartı kaydedildi.",
-        "invalid": "Bu tartı buradan kaydedilemiyor. Tartı ekranında düzenle."
-      },
-      "cardio": {
-        "title": "Kardiyo, kaydetmeye hazır",
-        "minutes": "{minutes} dk",
-        "kindMinutes": "{kind} · {minutes} dk",
-        "saved": "Kardiyo kaydedildi."
-      },
-      "sets": {
-        "title": "{move}, kaydetmeye hazır",
-        "line": "{count} × {reps}, {load}",
-        "lineBody": "{count} × {reps}",
-        "saved": "Bugünkü antrenmana kaydedildi.",
-        "open": "Bugünkü antrenmanı aç",
-        "start": "Henüz açık bir antrenman yok. Bugünkünü aç: bu setler orada dolu gelir.",
-        "pick": "Hangi hareketti?"
-      },
-      "swap": {
-        "title": "Bugün için değişim",
-        "line": "{from} yerine {to}",
-        "saved": "Bugün için değiştirildi. Programın olduğu gibi kalır."
-      },
-      "memory": {
-        "title": "Koç bunu aklında tutsun mu?",
-        "field": "Akılda tutulacak sözler"
-      },
-      "failed": "Kaydedilemedi. Yeniden dene.",
-      "save": "Kaydet",
-      "edit": "Düzenle"
-    },
-    "action": {
-      "walk": {
-        "title": "Akşam yürüyüşü",
-        "add": "Plana ekle",
-        "set": "Bugün {time} için hatırlatma kuruldu.",
-        "off": "Hatırlatmalar kapalı. Ayarlar'dan açabilirsin.",
-        "settings": "Ayarları aç",
-        "late": "Saat {time} geçti, bugün hatırlatma yok.",
-        "failed": "Hatırlatma kurulamadı. Tekrar dene.",
-        "quiet": "Hatırlatmalar bugün duraklatıldı."
-      },
-      "meal": {
-        "title": "Bugün kalana uyar",
-        "log": "Kaydet"
-      }
-    },
-    "askAbout": "Bu kararı sor",
-    "starter": {
-      "why": "Bu kararı açıkla",
-      "week": "Bu hafta ne yapmalıyım?",
-      "whatif": "Ya şunu yaparsam…",
-      "whatifStart": "Ya şunu yaparsam "
-    },
-    "remember": "Bunu hatırla",
-    "remembered": "Hatırlayacağım. Ayarlar'dan görebilir ve silebilirsin.",
-    "rememberFull": "Koçun hafızası dolu. Önce Ayarlar'dan birini sil.",
-    "rememberRefused": "Bu böyle saklanamaz. Kısa ve sade bir tercih olarak söyle.",
-    "rememberFailed": "Kaydedilmedi. Tekrar dene.",
-    "dictate": "Yazmak yerine konuşmak için klavyedeki mikrofona dokun.",
-    "subscription": "AI koç abonelikle gelir. Kaydın, ilk tam kararın ve koçun hazır cevapları abonelik olmadan çalışır.",
-    "mealSubscription": "Öğünü yazdığın kelimelerden okumak abonelikle gelir. Yine de adıyla kaydedebilirsin.",
-    "entry": "Koça sor",
     "answer": {
       "call": "Bu haftanın kararı olduğu gibi duruyor. Onu değiştiren yeni veridir, farklı bir cevap değil.",
       "no_call": "Henüz karar yok. İlki ilk haftalık kontrolünle gelir.",
@@ -5222,61 +4799,14 @@
       "remember": "Aşağıdan kaydedersen koç sana cevap verirken bunu göz önünde tutar.",
       "off_topic": "Yalnızca kararın ve planın hakkında konuşabilirim."
     },
-    "call": {
-      "nextReview": "{date} tarihinde, haftanın tartıları ve kayıtlarıyla yeniden bakılır."
-    },
-    "input": "Koça mesaj yaz",
-    "send": "Gönder",
-    "thinking": "Mesajın okunuyor…",
-    "standard": "Planın kendi sözleriyle",
-    "consent": "Koç mesajlarını yalnızca yapay zeka onayıyla okur. Onayı Ayarlar'dan verebilirsin.",
-    "failed": "Mesajın gitmedi.",
-    "retry": "Tekrar dene",
     "chip": {
-      "weighIn": "Tartıdaki tek bir sabah çoğunlukla su ve tuzdur. Her sabah tartılmak altındaki trendi gösterir, haftalık karar da trendi okur.",
-      "start": "Plan her hafta tartılarını, beslenmeni ve antrenmanını okur ve tek bir karar verir: devam et ya da tek bir şeyi değiştir. Karar hakkında istediğin zaman sorabilirsin; onu değiştiren yeni veridir.",
-      "swap": "Bugün farklı bir hareket antrenmanın içinde yapılır: antrenmanı aç ve yapmayı tercih ettiğin hareketi ekle.",
-      "openWorkout": "Bugünkü antrenmanı aç",
-      "unread": "Bu haftanın kararı şu an okunamadı. Biraz sonra tekrar dene."
-    },
-    "note": {
-      "title": "Bu haftanın notu",
-      "focus": {
-        "no_decision_yet": "Bu haftanın tek odağı: kayda devam et. Veri yeterli olunca karar gelir.",
-        "continue": "Bu haftanın tek odağı: aynı plan, aynı şekilde.",
-        "adjust_calories": {
-          "less": "Bu haftanın tek odağı: günlük hedefin {kcal} kcal düşüyor.",
-          "more": "Bu haftanın tek odağı: günlük hedefin {kcal} kcal artıyor."
-        },
-        "increase_calories": "Bu haftanın tek odağı: günlük hedefin {kcal} kcal artıyor.",
-        "undone": "Bu haftaki değişiklik geri alındı: plan, bir sonraki kontrole kadar eskisi gibi kalıyor.",
-        "change_movement": "Bu haftanın tek odağı: yeni günlük adım hedefin.",
-        "fix_training": "Bu haftanın tek odağı: antrenmanların, planlandığı gibi.",
-        "fix_recovery": "Bu haftanın tek odağı: uyku ve toparlanma.",
-        "fix_adherence": "Bu haftanın tek odağı: plan olduğu gibi, gün gün.",
-        "hard_stop": "Bu haftanın tek odağı: ihtiyacın kadar yemek.",
-        "stop_load_increase": "Bu haftanın tek odağı: takılan hareketlerde aynı ağırlıklar.",
-        "deload": "Bu haftanın tek odağı: her zamanki setler, %{percent} düzeyinde.",
-        "full_rest_week": "Bu haftanın tek odağı: dinlenme. Bu hafta salon yok.",
-        "mini_cut": "Bu haftanın tek odağı: kısa definasyon, {min} ile {max} hafta.",
-        "change_phase": {
-          "cut": "Bu haftanın tek odağı: definasyona geçiş.",
-          "bulk": "Bu haftanın tek odağı: bulk'a geçiş."
-        },
-        "add_training_day": "Bu haftanın tek odağı: bir antrenman günü daha.",
-        "move_missed_sessions": "Bu haftanın tek odağı: antrenmanların, sana uyan günlerde."
-      }
+      "weighIn": "Tartıdaki tek bir sabah çoğunlukla su ve tuzdur. Her sabah tartılmak altındaki trendi gösterir, haftalık karar da trendi okur."
     },
     "meal": {
-      "chip": "Öğünü yazıyla kaydet",
-      "prompt": "Ne yediğini kendi sözlerinle anlat. Yiyecek veritabanıyla eşleştireceğim.",
-      "input": "Ne yedin?",
       "item": "{food} · {quantity} {unit}",
       "pick": "Hangisi?",
       "noMatch": "Yiyecek veritabanında “{food}” ile eşleşen bir şey yok. Öğün ekranından adıyla ekle.",
-      "log": "Bunları kaydet",
-      "unread": "Bunu öğün olarak okuyamadım. Onun yerine adıyla kaydedebilirsin.",
-      "byName": "Adıyla kaydet"
+      "log": "Bunları kaydet"
     },
     "free": {
       "limit": "Koçun bugünlük cevapları bu kadar. Yarın yine burada; kaydın ve bu haftanın kararı her zamanki gibi çalışır.",
@@ -5362,32 +4892,9 @@
   "walks": {
     "km": "{value} km",
     "mi": "{value} mi",
-    "line": {
-      "route": "{steps} adım kaldı: {name} gidiş dönüş",
-      "minutes": "{steps} adım kaldı, yaklaşık {minutes} dk"
-    },
     "label": {
       "route": "Bugün {steps} adım kaldı. {name} gidiş dönüş yaklaşık {minutes} dakikalık yürüyüş.",
       "minutes": "Bugün {steps} adım kaldı. Bu yaklaşık {minutes} dakikalık yürüyüş."
-    },
-    "today": {
-      "title": "Bugünün yürüyüşü",
-      "hint": "Bugünün yürüyüşünü açar",
-      "left": "{steps} adım kaldı",
-      "of": "{steps} / {target} · yaklaşık {minutes} dk yürüyüş",
-      "progress": "{steps} / {target} adım",
-      "done": "Bugünün adımı tamam",
-      "doneOf": "{steps} / {target}",
-      "target": "Günde {target} adım",
-      "noCount": "Apple Health açıkken kalanı burada görürsün.",
-      "unread": "Adım hedefin yüklenemedi. Sonra tekrar dene.",
-      "covers": "Hangisi kapatır",
-      "row": "Gidiş dönüş {steps} adım · {minutes} dk",
-      "coversIt": "Kapatır",
-      "rowLabel": "{name}: gidiş dönüş {steps} adım, yaklaşık {minutes} dakika.",
-      "coversLabel": "{name} bugünün adımını kapatır: gidiş dönüş {steps} adım, yaklaşık {minutes} dakika.",
-      "none": "Henüz yürüyüş yok. Gerçekten yaptıklarını ekle.",
-      "edit": "Yürüyüş ekle ya da değiştir"
     }
   },
   "units": {
@@ -5420,13 +4927,15 @@
         "title": "Nerede çalışıyorsun?",
         "gym": "Tam donanımlı salon",
         "home": "Evde, dambılla",
+        "body": "Aletsiz",
+        "bodyNote": "Sırt, omuz ve biceps hareketi yok. Onlar için bar ya da ağırlık gerekir.",
         "bench": "Bench'in var mı?",
         "yes": "Evet",
         "no": "Hayır"
       },
       "consent": {
         "why": "Kilon, boyun, yaşın ve öğünlerin sağlık verisi sayılır.",
-        "without": "İzin vermesen de antrenman yapıp kayıt tutabilirsin. Kalori hedefi olmaz."
+        "without": "İzin vermezsen yalnız antrenman kaydedebilirsin. Yemek, kilo ve kalori hedefi için izin gerekir."
       },
       "ready": {
         "title": "Planın hazır",
@@ -5573,9 +5082,9 @@
         "other": "İyi bir temel. {count} ince ayar."
       },
       "apply": "Uygula",
-      "rule": "Koçluk kuralı",
+      "rule": "Kural",
       "notReviewed": "Kendi hareketlerin incelenmez: {count}",
-      "note": "Karar senin. Pazartesi kararları iki durumda da işler.",
+      "note": "Karar senin. Pazartesi güncellemeleri iki durumda da işler.",
       "useOne": "Benimkini 1 değişiklikle kullan",
       "use": "Benimkini {count} değişiklikle kullan",
       "keep": "Benimkini olduğu gibi tut",
@@ -5615,7 +5124,7 @@
     },
     "consent": {
       "title": "Sağlık verin",
-      "why": "Kilo, öğünler ve haftalık kontroller sağlık verisi sayılır.",
+      "why": "Kilo, öğünler ve cevapların sağlık verisi sayılır.",
       "kept": "Yalnız izninle saklanır",
       "sold": "Asla satılmaz",
       "deleted": "İstediğinde silinir",
@@ -5627,7 +5136,7 @@
       "allow": "Devam",
       "notNow": "Şimdi değil",
       "allowed": "İzin verildi. Bunu Ayarlar'dan istediğin zaman geri çekebilirsin.",
-      "declinedNote": "Bu izin olmadan haftalık karar yok. Sonra Ayarlar'dan izin verebilirsin.",
+      "declinedNote": "Bu izin olmadan haftalık güncelleme yok. Sonra Ayarlar'dan izin verebilirsin.",
       "failed": "Tercihin kaydedilemedi. Bağlantını kontrol edip tekrar dene.",
       "withdraw": "Geri çek"
     },
@@ -5647,7 +5156,7 @@
       "waist": {
         "centimetres": "Bel, cm (isteğe bağlı)",
         "inches": "Bel, inç (isteğe bağlı)",
-        "why": "Koçunun kalori değişikliklerini güvenli tutmasına yardım eder. İstemezsen atla."
+        "why": "Kalori değişikliklerini güvenli tutmaya yardım eder. İstemezsen atla."
       }
     },
     "wheel": {
@@ -5662,43 +5171,8 @@
       "ACTIVE": "Çok ayaktayım",
       "VERY_ACTIVE": "Fiziksel iş"
     },
-    "photos": {
-      "title": "Fotoğrafların telefonunda kalır",
-      "local": {
-        "title": "Bu cihazda işlenir.",
-        "body": "Gelişim fotoğrafları asla yüklenmez. Bize de, kimseye de."
-      },
-      "cadence": {
-        "title": "{weeks} haftada bir fotoğraf.",
-        "body": "Haftalık değişim görülemeyecek kadar küçük. İlk fotoğraftan sonra sıradaki {weeks} hafta sonra gelir; istersen 2 ya da 3."
-      },
-      "purpose": {
-        "title": "Tek iş için kullanılır.",
-        "body": "Seni yalnız kendinle karşılaştırır. Buradan silersen tamamen gider."
-      },
-      "note": "İlk fotoğrafın başlangıç noktan: ilk gün Gelişim'den çek. Kamera izni o an istenir."
-    },
-    "expectations": {
-      "title": "Neler olacak",
-      "weigh": {
-        "title": "Çoğu sabah tartıl.",
-        "body": "İlk {days} gün trendini görürsün ama ona anlam yüklemeyiz: tek bir sabah çoğunlukla sudur."
-      },
-      "monday": {
-        "title": "Kararın her {day} gelir.",
-        "body": "Her hafta bir karar ve gerekçeleriyle kapanır. Başlarda karar, daha fazla veri beklemek olabilir."
-      },
-      "change": {
-        "title": "Görünür değişim 4-8 hafta sürer.",
-        "body": "O zamana kadar düzenin ve kaldırdıkların işe yaradığını gösterir."
-      },
-      "action": "Olur"
-    },
     "reminders": {
-      "title": "Hatırlatıcılar, istersen",
-      "on": "Hatırlatıcılar açık. Ayarlar'dan istediğin zaman değiştirebilirsin.",
-      "refused": "Next Call için iOS'ta bildirimler kapalı. Şimdi yalnız iOS Ayarlar açabilir.",
-      "cueKeptOnlyOn": "Yalnız hatırlatıcıları açarsan saklanır."
+      "refused": "Next Call için iOS'ta bildirimler kapalı. Şimdi yalnız iOS Ayarlar açabilir."
     },
     "weights": {
       "title": "Çalışma ağırlıkların",
@@ -5720,7 +5194,7 @@
       "noCardio": "Kardiyo, yalnız istersen",
       "foodAndCardio": "Beslenmen ve kardiyon",
       "food": "Başlangıç beslenmen",
-      "firstCall": "İlk kararın: {day}",
+      "firstCall": "İlk güncellemen: {day}",
       "firstWorkout": "İlk antrenmanın",
       "done": "{line}, tamam",
       "see": "Planımı gör",
@@ -5744,9 +5218,9 @@
     "plan": {
       "title": "Planın",
       "reflectLabel": "Cevaplarından oluşturuldu",
-      "callTitle": "Başlangıç kararın",
+      "callTitle": "Başlangıç planın",
       "goal": "Hedef: {goal}",
-      "goalAtFirstCall": "Hedefini bu karar seçer.",
+      "goalAtFirstCall": "Hedefini bu güncelleme seçer.",
       "goalName": {
         "LOSE_FAT": "Yağ yak",
         "BUILD_MUSCLE": "Kas kazan",
@@ -5770,7 +5244,7 @@
       "foodNote": "{days} gün sonra tartı bunu düzeltir.",
       "protein": "Protein",
       "proteinG": "Günde {grams} g",
-      "firstCall": "İlk karar",
+      "firstCall": "İlk güncelleme",
       "inDays": "{count} gün sonra",
       "callNote": "{when}, sonra her {day}",
       "more": "ve {count} tane daha",
@@ -5778,15 +5252,6 @@
       "remind": "Hatırlatıcılar: antrenman, öğün, {day}",
       "remindNoCalls": "Hatırlatıcılar: antrenman ve öğün",
       "finishFailed": "Bu telefonda tamamlanamadı. Tekrar dene."
-    },
-    "appleHealth": {
-      "connect": "Devam",
-      "notNow": "Şimdi değil, kendim gireceğim",
-      "unavailable": "Apple Health bu cihazda kullanılamıyor. Sonra Ayarlar'dan bağlayabilirsin.",
-      "finish": "Başla",
-      "failed": "Bağlanılamadı. Bağlantını kontrol edip tekrar dene.",
-      "needsConsent": "Apple Health sağlık verisi getirir, bu yüzden önce sağlık verisi izni gerekir. İkisine de sonra Ayarlar'dan izin verebilirsin.",
-      "sheetFailed": "Apple Health açılmadı. Tekrar dene ya da onsuz devam et."
     },
     "signOut": "Çıkış yap",
     "tryAgain": "Tekrar dene",
@@ -5802,8 +5267,8 @@
       "title": "{minutes} dakika sonra antrenman",
       "body": "Antrenmanın yaklaşıyor.",
       "weighIns": {
-        "one": "{day} kararından önce {count} tartı daha.",
-        "other": "{day} kararından önce {count} tartı daha."
+        "one": "{day} güncellemesinden önce {count} tartı daha.",
+        "other": "{day} güncellemesinden önce {count} tartı daha."
       }
     },
     "checkIn": {
@@ -5866,7 +5331,7 @@
       "heading": "Ne olur, ne zaman",
       "today": "Bugün",
       "free": "Ücret yok.",
-      "firstCall": "İlk kararın.",
+      "firstCall": "İlk güncellemen.",
       "reminder": "İstersen bir hatırlatma.",
       "charge": {
         "annual": "İptal etmezsen yıllık {price} ödeme başlar.",
@@ -5876,21 +5341,20 @@
         "annual": "Yılda {price}, bugün tahsil edilir.",
         "monthly": "Ayda {price}, bugün tahsil edilir."
       },
-      "callOpensFree": "Kararın açılır. Ücret yok.",
+      "callOpensFree": "Güncellemen açılır. Ücret yok.",
       "callOpensCharged": {
-        "annual": "Kararın açılır. Yılda {price}, bugün tahsil edilir.",
-        "monthly": "Kararın açılır. Ayda {price}, bugün tahsil edilir."
+        "annual": "Güncellemen açılır. Yılda {price}, bugün tahsil edilir.",
+        "monthly": "Güncellemen açılır. Ayda {price}, bugün tahsil edilir."
       }
     },
     "values": {
-        "ledger": "Karar defteri",
+        "ledger": "Bütün geçmiş güncellemeler",
         "trends": "3 ayı aşan güç grafikleri",
       "built": "Günlerine göre kurulan program",
       "own": "Programın, ince ayarlı",
-      "call": "İlk kararından sonra her {day} bir karar, gerekçesiyle",
-      "weeklyCall": "İlk kararından sonra her hafta bir karar, gerekçesiyle",
-      "after": "İlk kararından sonraki her karar",
-      "coach": "Kendi sözlerinle AI koç",
+      "call": "İlk güncellemenden sonra her {day} bir güncelleme, gerekçesiyle",
+      "weeklyCall": "İlk güncellemenden sonra her hafta bir güncelleme, gerekçesiyle",
+      "after": "İlk güncellemenden sonraki her güncelleme",
       "adjust": "Haftana göre ayarlanan kardiyo ve beslenme",
       "cardio": "Ağırlık antrenmanına göre planlanan kardiyo",
       "swap": "Her hareketi istediğin zaman değiştir"
@@ -5906,7 +5370,7 @@
     },
     "ready": {
       "week": "{date} haftası",
-      "label": "{date} haftası için kararın hazır",
+      "label": "{date} haftası için güncellemen hazır",
       "line": "Senin haftandan çıktı. Neyin değiştiği içinde.",
       "change": "{span} içinde {change}"
     },
@@ -5914,11 +5378,11 @@
       "tag": "Örnek",
       "arrow": "→",
       "weight": {
-        "label": "Örnek, senin verin değil: kilo 3 haftadır yerinde, karar günde 250 kcal daha az",
+        "label": "Örnek, senin verin değil: kilo 3 haftadır yerinde, güncelleme günde 250 kcal daha az",
         "eyebrow": "Örnek bir hafta",
         "title": "Kilo 3 haftadır yerinde",
         "change": "3 haftada {change}",
-        "call": "Karar",
+        "call": "Güncelleme",
         "step": "Günde 250 kcal daha az"
       },
       "set": {
@@ -5972,24 +5436,20 @@
     "buying": "App Store bekleniyor…",
     "confirming": "Aboneliğin onaylanıyor…",
     "subscribed": {
-      "all": "Abonesin. Haftalık kararların, koç ve öğün okuma açık.",
-      "coach": "Abonesin. Haftalık kararların ve koç açık.",
-      "meals": "Abonesin. Haftalık kararların ve öğün okuma açık.",
-      "calls": "Abonesin. Haftalık kararların açık."
+      "meals": "Abonesin. Haftalık güncellemelerin ve öğün okuma açık.",
+      "calls": "Abonesin. Haftalık güncellemelerin açık."
     },
     "trialOn": {
-      "all": "{date} tarihine kadar ücretsiz deneme. Haftalık kararların, koç ve öğün okuma açık.",
-      "coach": "{date} tarihine kadar ücretsiz deneme. Haftalık kararların ve koç açık.",
-      "meals": "{date} tarihine kadar ücretsiz deneme. Haftalık kararların ve öğün okuma açık.",
-      "calls": "{date} tarihine kadar ücretsiz deneme. Haftalık kararların açık."
+      "meals": "{date} tarihine kadar ücretsiz deneme. Haftalık güncellemelerin ve öğün okuma açık.",
+      "calls": "{date} tarihine kadar ücretsiz deneme. Haftalık güncellemelerin açık."
     },
     "trialThen": {
       "annual": "İptal etmezsen {date} tarihinden itibaren yıllık {price}.",
       "monthly": "İptal etmezsen {date} tarihinden itibaren aylık {price}."
     },
     "trialRenews": "İptal etmezsen {date} tarihinde yenilenir.",
-    "callOpen": "{date} haftasının kararı açıldı.",
-    "seeCall": "Kararını gör",
+    "callOpen": "{date} haftasının güncellemesi açıldı.",
+    "seeCall": "Güncellemeni gör",
     "waiting": "App Store onayladı. Bize ulaşması bir dakika sürebilir.",
     "lookAgain": "Tekrar bak",
     "pending": "Onay bekleniyor. Erişim, satın alma onaylanınca başlar.",
@@ -5997,30 +5457,31 @@
     "restoreWaiting": "Bu Apple ID için henüz geri yüklenen bir şey yok. Onunla abone olduysan bize ulaşması bir dakika sürebilir.",
     "restoreFailed": "Satın alımlar geri yüklenemedi. Birazdan tekrar dene."
   },
+  "finishProfile": {
+    "row": "Boyunu ve yaşını ekle",
+    "update": "Haftalık güncellemen için boyun ve yaşın gerekli."
+  },
   "settings": {
     "section": {
       "week": "Haftan",
       "you": "Sen",
       "app": "Uygulama",
       "about": "Hakkında",
-      "reads": "Kararın bunlara bakar",
-      "checkIn": "kontrol günü {day}",
+      "reads": "Haftalık güncellemen bunlara bakar",
+      "checkIn": "güncelleme günü {day}",
       "on": "Açık",
       "off": "Kapalı",
       "healthLine": "Sağlık verisi, Apple Health, içe aktarma",
-      "coachLine": "Yapay zekâ izni, ne hatırladığı",
-      "aboutLine": "Nasıl çalışır, uygulamayı puanla, yasal",
+      "aboutLine": "Uygulamayı puanla, geri bildirim, yasal",
       "accountLine": "Dışa aktar, çıkış, hesabı sil"
     },
     "coach": {
-      "title": "Koç",
-      "row": "Koç ve yapay zekâ",
+      "row": "Yapay zekâ izni ve sohbet",
+      "intro": "Bu sürümde koç yok. Önceki sürümde verdiklerin burada, istediğini geri alabilirsin.",
+      "nothing": "Koçtan kalan bir şey yok.",
       "consent": "Yapay zekâ izni",
-      "allow": "Yapay zekâ koçuna izin ver",
       "withdraw": "İzni geri çek",
-      "unavailable": "Yapay zekâ koçu henüz açık değil.",
       "memory": "Koçun hatırladıkları",
-      "memoryNone": "Henüz hiçbir şey yok. Yazdığın bir mesajın altında Bunu hatırla'ya dokun.",
       "forget": "Unut",
       "forgot": "Unutuldu.",
       "conversation": "Konuşma",
@@ -6028,18 +5489,7 @@
       "clear": "Konuşmayı temizle",
       "cleared": "Konuşma silindi.",
       "failed": "Olmadı. Bağlantını kontrol edip tekrar dene.",
-      "allowed": "İzin verildi. Burada istediğin zaman geri çekebilirsin.",
-      "free": {
-        "title": "Aboneliksiz koç",
-        "body": "Abonelik olmadan koç, hazır soruları kendi verinden cevaplar: kararın, bu hafta, protein, adımlar, antrenman, kilo ve yemek kaydı. Hiçbir şey bir AI sağlayıcısına gitmez ve hiçbir şey saklanmaz.",
-        "paid": "Abonelikle",
-        "ask": "Haftanla ilgili her şeyi kendi sözlerinle sor.",
-        "log": "Ne yediğini, kaç kilo geldiğini ya da ne kaldırdığını söyle, tek dokunuşla kaydet.",
-        "memory": "Koç, hatırlamasını istediklerini aklında tutar."
-      }
-    },
-    "guide": {
-      "row": "Nasıl çalışır"
+      "allowed": "İzin verildi. Burada istediğin zaman geri çekebilirsin."
     },
     "rate": {
       "row": "Uygulamayı puanla",
@@ -6054,7 +5504,7 @@
     },
     "subscription": {
       "title": "Abonelik",
-      "none": "Abone değilsin. Kaydın ve ilk tam kararın aboneliksiz çalışır. Sonraki her karar abonelikle gelir.",
+      "none": "Abone değilsin. Kaydın ve ilk tam güncellemen aboneliksiz çalışır. Sonraki her güncelleme abonelikle gelir.",
       "status": {
         "TRIAL": "{date} tarihine kadar ücretsiz deneme",
         "ACTIVE": "{date} tarihinde yenilenir",
@@ -6077,12 +5527,11 @@
       "opens": {
         "titleActive": "Aboneliğin bunları açık tutuyor",
         "titleNone": "Abonelik bunları açar",
-        "weeklyCall": "İlkinden sonra her haftanın kararı, gerekçesiyle",
-        "ledger": "Karar defteri: ilk kararından sonraki her kararın ardından olanlar",
+        "weeklyCall": "İlkinden sonra her haftanın güncellemesi, gerekçesiyle",
+        "ledger": "Yalnız ilki değil, bütün geçmiş güncellemelerin",
         "charts": "Bir yılı aşan kilo ve 3 ayı aşan güç geçmişi, iki dönem yan yana",
         "photos": "İstediğin iki fotoğraf günü yan yana ve zaman şeridi",
-        "coach": "AI koç: kendi soruların, bir cümleden kayıt",
-        "footer": "Kararlar için sağlık verini kullanma onayın da gerekir."
+        "footer": "Haftalık güncellemeler için sağlık verini kullanma onayın da gerekir."
       }
     },
     "title": "Ayarlar",
@@ -6134,8 +5583,8 @@
     },
     "reminders": {
       "title": "Hatırlatıcılar",
-      "kinds": "Antrenman, tartı, haftalık kontrol sabahı, öğünler, fotoğraf günleri, sessiz bir hafta.",
-      "offLine": "Açınca antrenman, tartı, kontrol, öğün, fotoğraf ve sessiz haftalar için.",
+      "kinds": "Antrenman, tartı, haftalık güncelleme, öğünler, fotoğraf günleri, sessiz bir hafta.",
+      "offLine": "Açınca antrenman, tartı, haftalık güncelleme, öğün, fotoğraf ve sessiz haftalar için.",
       "routine": "Rutinin",
       "time": {
         "label": "Olağan antrenman saati",
@@ -6150,13 +5599,11 @@
         },
         "learn": "Seanslarımdan öğren"
       },
-      "what": "Hatırlatıcılar: antrenman ({minutes} dakika önce), tartı sabahları, haftalık kontrol sabahı, alışılmış öğün saatlerin, gelişim fotoğrafının zamanı gelen sabah ve sessiz bir haftadan sonra bir not. Hepsi bu telefonda kalır.",
       "meals": "Öğün hatırlatıcıları",
       "photos": "Fotoğraf sabahları",
       "walk": "Akşam yürüyüşü önerisi",
-      "turnOn": "Hatırlatıcıları aç",
-      "onlyCheckIn": "Yalnız haftalık kontrol sabahı hatırlatıcısı açık.",
-      "noCalls": "Sağlık verisi iznin olmadan haftalık karar yok, bu yüzden haftalık kontrol sabahı hatırlatıcısı bekler.",
+      "onlyCheckIn": "Yalnız haftalık güncelleme hatırlatıcısı açık.",
+      "noCalls": "Sağlık verisi iznin olmadan haftalık güncelleme yok, bu yüzden hatırlatıcısı bekler.",
       "turnOnAll": "Hepsini aç",
       "quiet": "Sessizce, Bildirim Merkezi'ne gelir.",
       "showOnLockScreen": "Kilit ekranında da göster",
@@ -6228,7 +5675,7 @@
     "withdrawConfirm": {
       "HEALTH_DATA": {
         "title": "Sağlık verisi izni geri çekilsin mi?",
-        "body": "Kalıcı olarak silinir: tartılar, bel, fotoğraf kontrolleri, adımlar, öğünler, kararlar, plan ve yiyecekler. Antrenmanların kalır. Bu geri alınamaz."
+        "body": "Kalıcı olarak silinir: tartılar, bel, fotoğraf kontrolleri, adımlar, öğünler, haftalık güncellemeler, plan ve yiyecekler. Antrenmanların kalır. Bu geri alınamaz."
       },
       "APPLE_HEALTH": {
         "title": "Apple Health okunmasın mı?",
@@ -6247,7 +5694,7 @@
       "title": "Hesabı sil",
       "note": "Her şeyi, tüm cihazlarda kaldırır.",
       "confirmTitle": "Hesabın ve tüm verilerin silinsin mi?",
-      "confirmBody": "Kayıtların, kararların, izinlerin ve profilin tüm cihazlarda silinir. Bu geri alınamaz. Kopya istiyorsan önce dışa aktar.",
+      "confirmBody": "Kayıtların, haftalık güncellemelerin, izinlerin ve profilin tüm cihazlarda silinir. Bu geri alınamaz. Kopya istiyorsan önce dışa aktar.",
       "subscription": "Abonelik, sen bu uygulamanın Ayarlar › Abonelik bölümünden ya da iPhone Ayarları'nda adının altından iptal edene kadar Apple üzerinden faturalanmaya devam eder.",
       "confirm": "Her şeyi sil",
       "keep": "Hesabımı koru",
@@ -6272,9 +5719,16 @@
       "title": "Antrenman",
       "days": "Antrenman günleri",
       "import": "Antrenmanları içe aktar",
+      "pause": "Planı duraklat",
       "importFrom": "Strong, Hevy",
       "none": "Henüz yok",
       "unread": "Yüklenemedi"
+    },
+    "left": {
+      "takeDown": "Kaldır",
+      "note": "Bunu başka üyeler için bırakmıştın. Eski sürümü kullananlar onu hâlâ görüyor.",
+      "takenDown": "Kaldırıldı.",
+      "failed": "Kaldırılamadı. Bağlantını kontrol edip tekrar dene."
     },
     "rest": {
       "title": "Dinlenme",
@@ -6296,14 +5750,14 @@
     "profile": {
       "title": "Senin hakkında",
       "goal": "Hedef",
-      "checkIn": "Kontrol günü",
+      "checkIn": "Haftalık güncelleme günü",
       "checkInNote": "Bu gün haftanı kapatır ve sonrakini planlar.",
-      "checkInMeans": "Kararın {day} sabahı gelir.",
+      "checkInMeans": "Güncellemen {day} sabahı gelir.",
       "height": "Boy",
       "activity": "Aktivite",
       "born": "Doğum yılı",
       "sex": "Cinsiyet",
-      "sexNote": "Enerji hesabı için. Bir sonraki haftalık kararın bununla hesaplar.",
+      "sexNote": "Enerji hesabı için. Bir sonraki haftalık güncellemen bununla hesaplar.",
       "notSet": "Ayarlanmadı",
       "save": "Kaydet",
       "failed": "Kaydedilemedi. Birazdan tekrar dene.",
@@ -6311,7 +5765,7 @@
       "unread": "Yüklenemedi",
       "loading": "Profilin okunuyor",
       "readAgain": "Tekrar dene",
-      "activityNote": "Yeni bir hedefin başladığı koruma kalorisi tahminini bu belirler. Plan sürerken haftalık kararın kaloriyi kilona göre değiştirir."
+      "activityNote": "Yeni bir hedefin başladığı koruma kalorisi tahminini bu belirler. Plan sürerken haftalık güncellemen kaloriyi kilona göre değiştirir."
     },
     "goalChange": {
       "planNow": "Planın şu an: {phase}",
@@ -6320,11 +5774,11 @@
       "grams": "{g} g",
       "cardio": "Haftada {sessions} × {minutes} dk",
       "cardioNone": "Yok",
-      "watch": "Kalori, koruma kalorisi tahmininden başlar. Haftalık karar ilk adımı {days} günlük tartıdan sonra atar.",
-      "callPassed": "Bu haftanın kararı eski hedefin için verildi, artık geçerli değil.",
+      "watch": "Kalori, koruma kalorisi tahmininden başlar. Haftalık güncelleme ilk adımı {days} günlük tartıdan sonra atar.",
+      "callPassed": "Bu haftanın güncellemesi eski hedefin için yapıldı, artık geçerli değil.",
       "turnsBack": {
-        "CUT": "Belin ve fotoğrafların seni kas kazanmanın başladığı yerin üstünde gösteriyor; haftalık karar bunu büyük ihtimalle yağ yakmaya geri çevirir.",
-        "BULK": "Belin ve fotoğrafların seni yağ yakmanın durduğu yerin altında gösteriyor; haftalık karar bunu büyük ihtimalle kas kazanmaya geri çevirir."
+        "CUT": "Belin ve fotoğrafların seni kas kazanmanın başladığı yerin üstünde gösteriyor; haftalık güncelleme bunu büyük ihtimalle yağ yakmaya geri çevirir.",
+        "BULK": "Belin ve fotoğrafların seni yağ yakmanın durduğu yerin altında gösteriyor; haftalık güncelleme bunu büyük ihtimalle kas kazanmaya geri çevirir."
       },
       "phaseWord": { "CUT": "Yağ yakmaya", "BULK": "Kas kazanmaya" },
       "confirm": "{phase} geç",
@@ -6363,10 +5817,9 @@
     }
   },
   "permissions": {
-    "healthRead": "Next Call, haftalık kararlarını vermek ve kardiyonu kaydetmek için adımlarını, kilonu ve kardiyo egzersizlerini okur. Kalp verisini, döngü verisini, kullandığın ilaç bilgisini, sağlık kayıtlarını ve konumu asla okumaz.",
+    "healthRead": "Next Call, haftalık güncellemelerini hazırlamak ve kardiyonu kaydetmek için adımlarını, kilonu ve kardiyo egzersizlerini okur. Kalp verisini, döngü verisini, kullandığın ilaç bilgisini, sağlık kayıtlarını ve konumu asla okumaz.",
     "healthWrite": "Next Call, Apple Health'e yalnızca Ayarlar'da açtığın verileri ekler: bitirdiğin antrenmanlar ve yazdığın tartılar. Başka hiçbir şey yazmaz.",
     "camera": "Yiyecek paketindeki barkodu okumak, gelişim fotoğraflarını çekmek ya da paylaşım çıkartmasının arkasına koyacağın fotoğrafı çekmek için. Gelişim fotoğrafları ve paylaşım çıkartması fotoğrafları bu telefonda kalır. Video ya da ses kaydedilmez.",
-    "motion": "Next Call, Apple Health bağlı değilken bugünkü adımlarını hedefinle yan yana göstermek ve adım günlerini değerlendirmek için telefonunun son yedi günde saydığı adımları hareket sensöründen okur. Yalnızca adım sayısını okur; hareketlerini, rotalarını ya da konumunu asla okumaz. Günlük toplamlar diğer sağlık verilerinle birlikte saklanır.",
     "photos": "Bir gelişim fotoğrafını, antrenman programının ekran görüntüsünü ya da paylaşım çıkartmasının arkasına koyacağın fotoğraf veya videoyu seçmek için. Yalnızca seçtiğin fotoğraf ya da video kullanılır."
   },
   "history": {
@@ -6377,13 +5830,13 @@
     "mostReps": "En çok tekrar · {reps}",
     "sessions": "Geçmiş",
     "warmUp": "{set} · ısınma",
-    "empty": "Bu egzersiz için henüz kayıt yok.",
+    "empty": "Bu hareket için henüz kayıt yok.",
     "phoneOnly": "Bu telefondakiler gösteriliyor. Gerisi çevrimiçi olunca görünür.",
     "phoneOnlyFailed": "Bu telefondakiler gösteriliyor. Gerisi şu an okunamadı. Birazdan tekrar dene.",
     "done": "Bitti",
     "open": "Geçmiş",
     "openLabel": "{exercise}: geçmiş",
-    "loadFailed": "Bu egzersizin geçmişi yüklenemedi. Çevrimiçi olunca tekrar dene."
+    "loadFailed": "Bu hareketin geçmişi yüklenemedi. Çevrimiçi olunca tekrar dene."
   },
   "photos": {
     "title": "Fotoğraflar",
@@ -6586,6 +6039,36 @@
     }
   },
   "progress": {
+    "week": {
+      "title": "Bu hafta",
+      "workouts": {
+        "one": "antrenman",
+        "other": "antrenman"
+      },
+      "sets": {
+        "one": "set",
+        "other": "set"
+      },
+      "calories": "günlük kcal"
+    },
+    "calories": {
+      "title": "Kalori",
+      "average": "Yazdığın günlerin ortalaması",
+      "target": "Şimdiki hedef: {kcal} kcal",
+      "kcal": "{kcal} kcal",
+      "empty": "Bir öğün yaz, haftan burada görünsün.",
+      "thisWeek": "Bu hafta",
+      "week": "{date} haftası: {kcal} kcal"
+    },
+    "updates": {
+      "title": "Geçmiş güncellemeler",
+      "change": "{from} → {to}",
+      "same": "Plan aynı",
+      "waited": "Daha çok veri beklendi",
+      "ready": "Hazır, abonelikle",
+      "notUsed": "{what}, kullanılmadı",
+      "row": "{date}. {what}"
+    },
     "compare": {
       "period": "Önceki dönemle karşılaştır",
       "lift": "Başka bir hareketle karşılaştır",
@@ -6606,51 +6089,20 @@
     },
     "failed": "Bir kısmı yüklenmedi.",
     "retry": "Tekrar dene",
-    "hero": {
-      "firstWorkout": "İlk antrenman tamam. Başlangıç noktan belli.",
-      "early": "Sayıların hafta hafta birikir."
-    },
-    "result": {
-      "stronger": "{tracked} hareketin {stronger} tanesinde daha güçlüsün.",
-      "strongerOne": "Hareketinde daha güçlüsün.",
-      "down": "-{amount}, {since} tarihinden beri.",
-      "up": "+{amount}, {since} tarihinden beri.",
-      "steady": "Kilo sabit."
-    },
     "targets": {
-      "label": {
-        "protein": "Protein, {eaten}, hedef {target} gram",
-        "steps": "Bugünkü adım {steps}, hedef {target}",
-        "stepsOff": "Adım, bugün sayılmış adım yok, hedef {target}"
-      },
       "hint": {
-        "meal": "Öğün kaydını açar",
         "health": "Apple Health'i açar",
         "connect": "Apple Health'i bağlamak için Ayarlar'ı açar"
       }
     },
-    "muscles": {
-      "title": "Bu haftanın kasları",
-      "planned": "planlanan",
-      "thisWeek": "bu hafta",
-      "legendPlanned": "Planlanan",
-      "legendDone": "Yapılan",
-      "barLabel": "{muscle}, {done} / {target} set",
-      "pickedSets": "{done}/{target} set"
-    },
     "strength": {
       "title": "Güç",
-      "baseline": "başlangıcın",
-      "bestSet": "en iyi set",
-      "next": "Bir dahaki sefere her setin aşılacak bir hedefi olur.",
       "locked": "İlk antrenmanından sonra",
       "set": "{load} × {reps}",
-      "rowLabel": "{move}, {load} ile {reps} tekrar",
-      "rowLabelBodyweight": "{move}, vücut ağırlığıyla {reps} tekrar",
       "started": "Başlangıç: {set}",
-      "legendHeld": "Halka: karar yükü korudu",
+      "legendHeld": "Halka: yük korundu",
       "spoken": "{move}, haftalara göre en iyi set: {firstDate} haftasında {first}, {lastDate} haftasında {last}. En düşük {low}, en yüksek {high}.",
-      "spokenHeld": "Karar yükü şu haftalarda korudu: {weeks}.",
+      "spokenHeld": "Yük şu haftalarda korundu: {weeks}.",
       "effort": {
         "stuck": "{load} ile {sessions} antrenmandır aynı yerdesin.",
         "stuckHeld": "{load} ile {sessions} antrenmandır aynı yerdesin. Bu hafta korundu.",
@@ -6660,9 +6112,11 @@
         "repOne": "1 tekrar",
         "repMany": "{count} tekrar"
       },
-      "pickLabel": "{move}, başka bir hareket seç",
-      "count": "{count} hareket",
-      "pickCancel": "Vazgeç"
+      "pickCancel": "Vazgeç",
+      "best": "En iyi set",
+      "all": "Tüm hareketler",
+      "history": "Setler ve rekorlar",
+      "record": "En iyisi {date}"
     },
     "weight": {
       "title": "Kilo trendi",
@@ -6677,110 +6131,10 @@
       "steady": "{date} tarihinden beri sabit",
       "chartSpoken": "Kilo, 7 günlük ortalama: {firstDate} tarihinde {first}, {lastDate} tarihinde {last}. En düşük {low}, en yüksek {high}."
     },
-    "signals": {
-      "title": "{counted} sinyalden {onTrack} tanesi yolunda",
-      "titleOf": "{counted} sinyalden {onTrack} tanesi yolunda ({all} izleniyor)",
-      "none": "Okunacak veri gelince sinyaller başlar",
-      "details": "Güç ve kaslar",
-      "hide": "Güç ve kasları gizle",
-      "weight": {
-        "name": "Kilo",
-        "ON_TRACK": "Hedefinin istediği yönde",
-        "NOT_YET": "Henüz o yönde değil",
-        "UNKNOWN": "Söylemek için tartı yetmiyor"
-      },
-      "strength": {
-        "name": "Güç",
-        "ON_TRACK": "Kaldırışlar artıyor ya da yerinde",
-        "NOT_YET": "Kaldırışlar düşüyor",
-        "UNKNOWN": "Okumak için yedek tekrarla set kaydet"
-      },
-      "training": {
-        "name": "Antrenman",
-        "ON_TRACK": "Geçen haftanın seansları plana uygun",
-        "NOT_YET": "Geçen haftanın seansları planın gerisinde",
-        "UNKNOWN": "Geçen hafta okunmadı"
-      },
-      "nutrition": {
-        "name": "Protein ve adım",
-        "ON_TRACK": "Geçen haftanın günleri yolunda",
-        "NOT_YET": "Geçen hafta hedefin gerisinde kalan gün çok",
-        "UNKNOWN": "Geçen hafta okunmadı"
-      }
-    },
     "calls": {
-      "title": "Kararlar",
-      "notApplied": "Uygulanmadı",
-      "change": "{label} {from} → {to}",
       "noChange": "Değişiklik yok",
-      "moved": "{label}: {to}",
-      "rowLabel": "{title}, {date}",
-      "rowLabelNotApplied": "{title}, {date}, uygulanmadı",
-      "rowLabelLocked": "{date} kararı, hazır",
-      "more": "ve {count} karar daha",
-      "ledger": "Karar defteri",
-      "pending": "Henüz kullanılmadı",
-      "undone": "Geri alındı",
-      "ledgerOpen": "Karar defterini aç",
-      "summary": {
-        "title": "Bir bakışta",
-        "listed": {
-          "one": "karar",
-          "other": "karar"
-        },
-        "changed": {
-          "one": "planı değiştirdi",
-          "other": "planı değiştirdi"
-        },
-        "notApplied": {
-          "one": "uygulanmadı",
-          "other": "uygulanmadı"
-        }
-      },
-      "ledgerEmpty": "İlk kararın ve ardından olanlar burada görünür.",
-      "ledgerFailed": "Defter yüklenemedi. Yeniden dene.",
-      "outcome": {
-        "early": {
-          "one": "Söylemek için erken: {count} gün oldu",
-          "other": "Söylemek için erken: {count} gün oldu"
-        },
-        "after": {
-          "one": "{count} gün sonra",
-          "other": "{count} gün sonra"
-        },
-        "soFar": {
-          "one": "Şimdiye dek {count} gün",
-          "other": "Şimdiye dek {count} gün"
-        },
-        "line": "{lead}: {parts}",
-        "nothing": "{lead}: iki ucu ölçülen yok",
-        "weight": "kilo {from} → {to}",
-        "steps": "adım günde {from} → {to}",
-        "training": {
-          "IMPROVING": "kaldırışlar artıyor",
-          "STABLE": "kaldırışlar yerinde",
-          "DECLINING": "kaldırışlar düşüyor"
-        }
-      }
+      "more": "ve {count} güncelleme daha"
     }
-  },
-  "strength": {
-    "title": "Güç",
-    "subtitle": "Tahmini 1RM, hafta hafta",
-    "since": "{date} haftasında {load}",
-    "empty": "Bir bileşik hareketi yedek tekrar (RIR) bilgisiyle kaydet, tahmini 1RM değeri burada hafta hafta görünür.",
-    "legendLine": "Haftanın en iyi tahmini 1RM değeri",
-    "legendEasier": "Aynı ağırlık ve tekrar, daha çok yedek tekrar",
-    "band": "Karar",
-    "spokenEasier": "{weeks} haftasında aynı ağırlık ve tekrar, daha çok yedek tekrarla.",
-    "loadFailed": "Güç yüklenemedi. Çevrimiçi olunca tekrar dene.",
-    "spoken": "{move}, haftalara göre tahmini 1RM: {firstDate} haftasında {first}, {lastDate} haftasında {last}. En düşük {low}, en yüksek {high}.",
-    "callEyebrow": "Kararlar",
-    "callTitle": "Son {weeks} hafta",
-    "callNote": "Gölgeli bant. Haftalık kararlar böyle kısa pencerelere bakar.",
-    "judgeEyebrow": "Gelişim",
-    "judgeTitle": "{days} gün üzerinden değerlendirilir",
-    "judgeNote": "Çizginin tamamı. İçindeki düz haftalar normaldir."
   },
   "addMove": {
     "why": {

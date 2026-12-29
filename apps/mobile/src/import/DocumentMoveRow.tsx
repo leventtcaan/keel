@@ -117,7 +117,7 @@ export function DocumentMoveRow({ row, program, day, catalog, byId, onChange }: 
   const search =
     query === null ? null : (
       <View style={styles.group}>
-        <TextField label={t('programEditor.search')} value={query} onChangeText={setQuery} autoFocus />
+        <TextField label={t('programEditor.search')} value={query} onChangeText={setQuery} onSearch={() => undefined} /* live search: the key only closes the keyboard */ autoFocus />
         {findMoves(query, catalog).map((move) => {
           const label = exerciseName(move.id, byId);
           return (

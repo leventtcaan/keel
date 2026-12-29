@@ -23,7 +23,7 @@ export type MovedRow = {
   set: string;
   /** What changed against last time, or none (a change the server sent without its amount is not guessed). */
   change: string | null;
-  /** Up is felt in the accent; everything else, a lighter day included, is plain text. */
+  /** Up is green (ADR-288); everything else, a lighter day included, is plain text. */
   tone: 'up' | 'flat';
   /** The row as one line to VoiceOver, the set with its unit. */
   label: string;
