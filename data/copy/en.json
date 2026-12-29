@@ -748,32 +748,6 @@
       "failed": "Couldn't send that. Check your connection and try again.",
       "refused": "Something went wrong on our side. Try again in a moment."
     },
-    "checkIn": {
-      "title": "This week's check-in",
-      "questions": "{count} short questions, then your call.",
-      "one": "One short question, then your call.",
-      "none": "Nothing to ask this week: your call is ready to make.",
-      "open": "Check in"
-    },
-    "consistency": {
-      "title": "Consistency this week",
-      "percent": "{percent} %",
-      "of": "{done} of {planned} planned actions",
-      "training": "Training",
-      "protein": "Protein",
-      "steps": "Steps",
-      "weighIns": "Weigh-ins",
-      "part": "{done}/{planned}",
-      "partSpoken": "{part}: {done} of {planned}",
-      "record": "{onTrack} of {counted} weeks on track",
-      "forgiven": {
-        "one": "1 off week taken in stride",
-        "other": "{count} off weeks taken in stride"
-      },
-      "recordWithForgiven": "{record} · {forgiven}",
-      "firstWeek": "Your number starts with your first weekly check-in.",
-      "paused": "This week is paused: it counts neither way."
-    },
     "state": {
       "paused": "Paused: {state}, since {since}.",
       "pausedUntil": "Paused: {state}, until {until}.",
@@ -784,13 +758,6 @@
     },
     "call": {
       "eyebrow": "This week's call",
-      "confidence": {
-        "LOW": "Low confidence",
-        "MEDIUM": "Medium confidence",
-        "HIGH": "High confidence"
-      },
-      "why": "Why this call",
-      "hide": "Hide the reasons",
       "source": {
         "EXPERIENCE": "From coaching experience",
         "LITERATURE": "From research",
@@ -798,10 +765,6 @@
       },
       "nextCall": "Next call {date}",
     "data": "See the data behind it",
-    "hold": "Nothing to do differently.",
-    "waitNote": "Keep logging the same way. That's what makes the next call clear.",
-    "oneThing": "Only one change at a time, so we know what worked. Everything else stays as it is.",
-    "apply": "Apply from today",
     "undone": "Undone: your plan is back as it was.",
     "appliedLead": "Call applied",
     "appliedJoin": " \u00b7 ",
@@ -809,8 +772,7 @@
     "undoOffline": "Not undone: no connection. Try again in a moment.",
     "applyFailed": "Not applied: no connection. Try again in a moment.",
     "applyRefused": "This call can't be applied any more. Your next check-in makes a new one.",
-    "applyError": "Not applied: something went wrong on our side. Try again in a moment.",
-      "none": "Your first call comes after your first weekly check-in."
+    "applyError": "Not applied: something went wrong on our side. Try again in a moment."
     },
     "chips": {
       "why": "Why this call?",

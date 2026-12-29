@@ -869,32 +869,6 @@
       "failed": "Gönderilemedi. Bağlantını kontrol edip tekrar dene.",
       "refused": "Bizim tarafta bir sorun oldu. Biraz sonra tekrar dene."
     },
-    "checkIn": {
-      "title": "Bu haftanın kontrolü",
-      "questions": "{count} kısa soru, sonra kararın.",
-      "one": "Bir kısa soru, sonra kararın.",
-      "none": "Bu hafta sorulacak bir şey yok: kararın verilmeye hazır.",
-      "open": "Kontrol"
-    },
-    "consistency": {
-      "title": "Bu haftanın düzeni",
-      "percent": "{percent} %",
-      "of": "Planlanan {planned} eylemden {done} tamamlandı",
-      "training": "Antrenman",
-      "protein": "Protein",
-      "steps": "Adım",
-      "weighIns": "Tartılar",
-      "part": "{done}/{planned}",
-      "partSpoken": "{part}: {planned} üzerinden {done}",
-      "record": "{counted} haftadan {onTrack} hafta hedefte",
-      "forgiven": {
-        "one": "1 aksak hafta sorun olmadı",
-        "other": "{count} aksak hafta sorun olmadı"
-      },
-      "recordWithForgiven": "{record} · {forgiven}",
-      "firstWeek": "Sayın ilk haftalık kontrolünle başlar.",
-      "paused": "Bu hafta duraklatıldı: iki yönde de sayılmaz."
-    },
     "state": {
       "paused": "Duraklatıldı: {state}, {since} tarihinden beri.",
       "pausedUntil": "Duraklatıldı: {state}, {until} tarihine kadar.",
@@ -905,13 +879,6 @@
     },
     "call": {
       "eyebrow": "Bu haftanın kararı",
-      "confidence": {
-        "LOW": "Düşük güven",
-        "MEDIUM": "Orta güven",
-        "HIGH": "Yüksek güven"
-      },
-      "why": "Bu karar neden",
-      "hide": "Nedenleri gizle",
       "source": {
         "EXPERIENCE": "Koçluk deneyiminden",
         "LITERATURE": "Araştırmadan",
@@ -919,10 +886,6 @@
       },
       "nextCall": "Sonraki karar {date}",
       "data": "Arkasındaki veriyi gör",
-      "hold": "Farklı yapılacak bir şey yok.",
-      "waitNote": "Aynı şekilde kayıt tutmaya devam et. Sonraki kararı net yapan bu.",
-      "oneThing": "Aynı anda tek değişiklik, neyin işe yaradığını bilelim diye. Geri kalan her şey olduğu gibi kalır.",
-      "apply": "Bugünden itibaren uygula",
       "undone": "Geri alındı: planın eskisi gibi.",
       "appliedLead": "Karar uygulandı",
       "appliedJoin": " · ",
@@ -930,8 +893,7 @@
       "undoOffline": "Geri alınmadı: bağlantı yok. Biraz sonra tekrar dene.",
       "applyFailed": "Uygulanmadı: bağlantı yok. Biraz sonra tekrar dene.",
       "applyRefused": "Bu karar artık uygulanamaz. Sonraki kontrolün yenisini oluşturur.",
-      "applyError": "Uygulanmadı: bizim tarafta bir sorun oldu. Biraz sonra tekrar dene.",
-      "none": "İlk kararın ilk haftalık kontrolden sonra gelir."
+      "applyError": "Uygulanmadı: bizim tarafta bir sorun oldu. Biraz sonra tekrar dene."
     },
     "chips": {
       "why": "Bu karar neden?",
