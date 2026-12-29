@@ -75,6 +75,7 @@ import { dayName, exerciseName } from '@/train/program';
 import { browseMoves, findMoves } from '@/train/moves';
 import { NOT_PAUSED, type Pause, pausedFor, toggle } from '@/train/pause';
 import type { Skips } from '@/train/skips';
+import { type SessionExtras, beforeFirstSet } from '@/train/sessionExtras';
 import { type Swaps, applySwaps, swapChoices, validSwaps } from '@/train/sessionSwaps';
 import { SwapSheet } from '@/train/SwapSheet';
 import { TakenSheet } from '@/train/TakenSheet';
@@ -116,7 +117,7 @@ export default function WorkoutScreen() {
 function Session() {
   const reduceMotion = useReduceMotion();
   const services = useAppServices();
-  const { api, training, workoutRecords, workoutEdits, queue, report, restAlert, healthWriting, sessionPause, sessionSkips, sessionSwaps, reminders, cardioClock } = services;
+  const { api, training, workoutRecords, workoutEdits, queue, report, restAlert, healthWriting, sessionPause, sessionSkips, sessionSwaps, sessionExtras, reminders, cardioClock } = services;
   // The own moves without muscles already asked where they are felt (K-1384): asked once, on the phone.
   const [musclesAsked, setMusclesAsked] = useState<string[] | null>(null);
   useEffect(() => {
@@ -308,6 +309,8 @@ function Session() {
   const scroller = useRef<ScrollView>(null);
   const frame = useRef<{ viewport: number; scrolled: number; cardBottom: number | null }>({ viewport: 0, scrolled: 0, cardBottom: null });
   const [failed, setFailed] = useState(false);
+  // The moves added on this screen, in the order they were added.
+  const [added, setAdded] = useState<string[]>([]);
   // The "Add a move" search: null while closed, what is typed while open.
   const [adding, setAdding] = useState<string | null>(null);
   // The page has been taken to the open "Add a move" panel: once per opening.
@@ -350,6 +353,13 @@ function Session() {
         setLeft(open === null ? [] : await sessionSwaps.readLeft(open.clientId));
         setBehind(open === null ? [] : await sessionSwaps.readBehind(open.clientId));
         setTaken(open === null ? [] : await sessionSwaps.readTaken(open.clientId));
+        const extras = await sessionExtras.read(open?.clientId ?? beforeFirstSet(localDay(new Date(openedAt)), opened));
+        setAdded(extras.added);
+        setAddedAfter(extras.after);
+        setAddedReps(extras.reps);
+        setMoreSets(extras.sets);
+        setFormed(new Map(extras.formed));
+        setUnlinked(extras.unlinked);
         setData(read);
         setOwn(mine);
         pauseRef.current = paused;
@@ -360,7 +370,7 @@ function Session() {
         named(error);
         setFailed(true);
       });
-  }, [api, training, workoutRecords, named, sessionPause, sessionSkips, sessionSwaps, underWay]);
+  }, [api, training, workoutRecords, named, sessionPause, sessionSkips, sessionSwaps, sessionExtras, underWay, openedAt, opened]);
 
   const active = records === null ? null : underWay(records);
   const startedAt = active === null ? null : Date.parse(active.startedAt);
@@ -381,7 +391,21 @@ function Session() {
   // The session's moves (K-416): the day's plan as the week has it today (the short version, today's swaps: the server's
   // list, K-964), then the moves done in this session outside it (a swap, an extra; read back from the sets), then the
   // ones added on this screen in the order they were added — a first set does not move one ahead of the others.
-  const [added, setAdded] = useState<string[]>([]);
+  // What was put on top of the plan is kept as it changes, from before the first set (K-1591): leaving the screen loses none of it.
+  const extrasOf = active?.clientId ?? beforeFirstSet(localDay(new Date(openedAt)), opened);
+  const extrasOver = records === null || discarded !== null;
+  useEffect(() => {
+    if (extrasOver || (added.length === 0 && formed.size === 0 && unlinked.length === 0)) return;
+    const extras: SessionExtras = {
+      added,
+      after: addedAfter,
+      reps: addedReps,
+      sets: Object.fromEntries(Object.entries(moreSets).filter(([id]) => added.includes(id))),
+      formed: [...formed],
+      unlinked,
+    };
+    void sessionExtras.keep(extrasOf, extras).catch(named);
+  }, [extrasOver, extrasOf, added, addedAfter, addedReps, moreSets, formed, unlinked, sessionExtras, named]);
   // The session's own day: its start's when begun on an earlier day (one begun at 23:30 stays that day's after midnight,
   // K-961); else today as the Train card reads it (the server's Program.today, the phone's day for a kept copy: todayFor),
   // so the short version and today's swaps the card shows are the session's too, travelling as well (K-995).
@@ -698,6 +722,7 @@ function Session() {
 
   /** Finish with no set logged at all: the person goes back to the week, and is told that nothing was kept, not left to wonder. */
   const leaveEmpty = () => {
+    void sessionExtras.forget().catch(named);
     saved({ lead: t('workout.nothingSaved') });
     router.back();
   };
@@ -717,6 +742,7 @@ function Session() {
       void cardioClock.stop();
       void sessionSkips.forget().catch(named);
       void sessionSwaps.forget().catch(named);
+      void sessionExtras.forget().catch(named);
       // What was done, against last time (K-406); a workout without a work set has nothing to show.
       if (worked.length > 0) {
         track('WORKOUT_FINISHED');
@@ -894,7 +920,12 @@ function Session() {
     else void finish();
   };
   // The header's Finish with nothing kept yet: there is nothing to finish or to say.
-  const onEnd = () => (active === null ? router.back() : onFinish());
+  const onEnd = () => {
+    if (active !== null) return onFinish();
+    // Finished with nothing logged: the moves put in it go too.
+    void sessionExtras.forget().catch(named);
+    router.back();
+  };
   /**
    * Left open (ADR-075 #5, K-961): it counts for its week, Continue opens it again, the server closes it after
    * unfinished_session_close_hours. Left, it is paused: the hours away are not training time, whether the next set goes
@@ -940,6 +971,7 @@ function Session() {
       setCardioStartedAt(null);
       void sessionSkips.forget().catch(named);
       void sessionSwaps.forget().catch(named);
+      void sessionExtras.forget().catch(named);
       endRest();
       setHeld([]);
       setEnding(false);
