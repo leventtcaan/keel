@@ -13,12 +13,12 @@ import { type Practice, practiceOf } from './practice';
 const OPEN: Record<Practice, () => void> = {
   food: () => router.dismissTo('/food'),
   train: () => router.dismissTo('/train'),
-  walk: () => router.push('/walk'),
+  walk: () => router.dismissTo('/'),
 };
 
 /**
  * "In practice" (K-1217): under the call, one row of up to three ways to the daily places it changed (the food page,
- * Train, the walk page). Nothing for a call that moved none of them, one that is not in the plan, or a past call (it is not this week).
+ * Train, Today for the steps). Nothing for a call that moved none of them, one that is not in the plan, or a past call (it is not this week).
  */
 export function PracticeRow({ decision }: { decision: components['schemas']['Decision'] }) {
   const { color } = useTheme();

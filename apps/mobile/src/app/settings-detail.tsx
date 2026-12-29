@@ -45,7 +45,6 @@ export default function SettingsDetailScreen() {
     checkin: <CheckInEditor />,
     height: <HeightEditor />,
     activity: <ActivityEditor />,
-    // Not a Settings row any more (K-1251, ADR-094 Ek 6): Today's walk opens this page.
     walks: <WalksEditor />,
     born: <BornEditor />,
     sex: <SexEditor />,

@@ -31,8 +31,9 @@ export const remindersOn = (settings: ReminderSettings, permission: Notification
  * it too: never a switch that does nothing.
  */
 export function RemindersSection() {
-  const { reminders } = useAppServices();
+  const { reminders, walks } = useAppServices();
   const settings = useSyncExternalStore(reminders.subscribe, reminders.current);
+  const kept = useSyncExternalStore(walks.subscribe, walks.current).length;
   const { color } = useTheme();
   const { busy, problem, run } = useAction();
   const [permission, setPermission] = useState<NotificationPermission | null>(null);
@@ -133,6 +134,17 @@ export function RemindersSection() {
       disabled={busy}
     />
   ) : null;
+  // My walks (K-1216), the walks the evening idea can name: with the idea on, or while some are kept, so a person can always see and
+  // remove what they typed. The walk page was its only way in, until it left (ADR-286 #4, K-1591).
+  const walksRow = kept > 0 || (on && settings.walkOn === true) ? (
+    <ListRow
+      icon="map"
+      label={t('settings.walks.title')}
+      value={kept === 0 ? t('settings.walks.none') : t('settings.walks.count', { count: kept })}
+      navigates
+      onPress={() => openDetail('walks')}
+    />
+  ) : null;
   // The photo morning (ADR-220 #3): on with the rest, off on its own, like the meal reminder. Not while the check-in morning is on
   // alone: it would not ring, and "Turn on all of them" is the step shown then.
   const photoRow = on && settings.only === undefined ? (
@@ -156,6 +168,7 @@ export function RemindersSection() {
         {mealRow}
         {photoRow}
         {walkRow}
+        {walksRow}
         {/* The gap between progress photos (ADR-220 #2): a photo setting the reminder follows, there whether reminders are on or not. */}
         <ListRow
           icon="photo.on.rectangle"
