@@ -16,6 +16,7 @@ import { type LocalRecord, openRecordStore } from '@/sync/store';
 import { ThemeProvider } from '@/theme/theme';
 import { palettes, tokens } from '@/theme/tokens';
 import { workoutParams } from '@/train/params';
+import type { SessionExtras } from '@/train/sessionExtras';
 import { createSetEdits } from '@/train/setEdits';
 import { type Move, type TrainData, ownMove } from '@/train/trainData';
 import { formatLoad } from '@/units/units';
@@ -117,6 +118,7 @@ let mockRestChoice: RestChoice = { mode: 'RECOMMENDED', custom: { COMPOUND: 120,
 let mockRestSound = false;
 let mockRestSoundOffer = false;
 let mockPause: { workout: string; pause: { pausedAt: number | null; pausedMs: number } } | null = null;
+let mockExtras: { session: string; extras: SessionExtras } | null = null;
 let mockSkips: { workout: string; skips: Record<string, unknown> } | null = null;
 let mockSwaps: { workout: string; swaps: Record<string, string> } | null = null;
 let mockLeft: { workout: string; left: string[] } | null = null;
@@ -209,6 +211,16 @@ const mockServices = {
       mockMore = null;
     }),
   },
+  // What was added to the open session, kept from before its first set (K-1591).
+  sessionExtras: {
+    read: jest.fn(async (session: string) => (mockExtras?.session === session ? mockExtras.extras : jest.requireActual<typeof import('@/train/sessionExtras')>('@/train/sessionExtras').NO_EXTRAS)),
+    keep: jest.fn(async (session: string, extras: SessionExtras) => {
+      mockExtras = { session, extras };
+    }),
+    forget: jest.fn(async () => {
+      mockExtras = null;
+    }),
+  },
   // The open session's pause, kept with its workout (K-972).
   sessionPause: {
     read: jest.fn(async (workout: string) => (mockPause?.workout === workout ? mockPause.pause : { pausedAt: null, pausedMs: 0 })),
@@ -270,6 +282,7 @@ function reset() {
   mockRestSound = false;
   mockRestSoundOffer = false;
   mockSkips = null;
+  mockExtras = null;
   mockSwaps = null;
   mockMore = null;
   mockLeft = null;
@@ -6797,6 +6810,45 @@ describe('a workout without a program (K-1585, ADR-286)', () => {
     expect(workout?.body).not.toHaveProperty('programDayId');
     expect(sets()[0].body).toMatchObject({ exerciseId: 'bench_press', loadKg: 60, reps: 8 });
     expect(await screen.findByLabelText(t('workout.log', { number: 2 }))).toBeOnTheScreen();
+  });
+
+  test('left before the first set and opened again, the moves added and their superset are still there; Finish drops them', async () => {
+    await openEmpty();
+    await fireEvent.press(benchPick());
+    await more(t('workout.add.open'));
+    await fireEvent.press(await screen.findByRole('button', { name: t('workout.add.pick', { name: rowName }) }));
+    await more(t('superset.link'));
+    await fireEvent.press(await screen.findByRole('button', { name: t('superset.pick', { name: 'Bench press' }) }));
+    expect(await screen.findByText(t('superset.with', { names: 'Bench press' }))).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.leaveLabel') }));
+    expect(mockRecord).not.toHaveBeenCalled(); // still no workout: nothing was logged
+    await screen.unmount();
+
+    await show();
+    expect(await screen.findByText(t('superset.with', { names: rowName }))).toBeOnTheScreen();
+    expect(screen.queryByText(t('workout.empty.line'))).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.endLabel') }));
+    await screen.unmount();
+
+    await show();
+    expect(await screen.findByText(t('workout.empty.line'))).toBeOnTheScreen();
+  });
+
+  test('a move added and not yet done is still in a workout under way when it is opened again', async () => {
+    await openEmpty();
+    await fireEvent.press(benchPick());
+    await fireEvent.changeText(await screen.findByLabelText('Weight (kg)'), '60');
+    await fireEvent.changeText(screen.getByLabelText('Reps'), '8');
+    await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
+    await waitFor(() => expect(sets()).toHaveLength(1));
+    await more(t('workout.add.open'));
+    await fireEvent.press(await screen.findByRole('button', { name: t('workout.add.pick', { name: rowName }) }));
+    await act(async () => undefined);
+    await screen.unmount();
+
+    mockParams = {};
+    await show();
+    expect(await screen.findAllByText(rowName)).not.toHaveLength(0);
   });
 
   test('opened again it goes on with its sets, beside a program too, and never says its day is gone', async () => {
