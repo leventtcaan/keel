@@ -5176,6 +5176,8 @@
         "title": "Where do you train?",
         "gym": "Full gym",
         "home": "At home with dumbbells",
+        "body": "Bodyweight only",
+        "bodyNote": "No back, shoulder or biceps exercises. Those need a bar or weights.",
         "bench": "Do you have a bench?",
         "yes": "Yes",
         "no": "No"

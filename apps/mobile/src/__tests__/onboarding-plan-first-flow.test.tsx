@@ -173,6 +173,19 @@ describe('the four paths, with no account until the plan is on the screen', () =
     expect(mockKept.draft?.equipment).toBe(equipment);
   });
 
+  test('nothing but the body (K-1593): what it leaves out is said on the row, and the plan and the program are for it', async () => {
+    const router = await toProgram();
+    await row('program.build.title');
+    expect(screen.getByText(t('onboarding.first.equipment.bodyNote'))).toBeOnTheScreen();
+    await row('equipment.body');
+    expect(router.getPathname()).toBe('/onboarding/days');
+    await choose(t('onboarding.days.label', { count: 3 }));
+    await press(t('onboarding.healthData.notNow'));
+    expect(posts('/v1/auth/plan-preview')).toEqual([expect.objectContaining({ equipment: 'BODYWEIGHT' })]);
+    await signIn();
+    expect(posts('/v1/program/generate')).toEqual([expect.objectContaining({ equipment: 'BODYWEIGHT' })]);
+  });
+
   test('only logging: no question about a program, and none is built', async () => {
     mockState.preview = { startingTarget: PLAN.startingTarget };
     const router = await toProgram();
