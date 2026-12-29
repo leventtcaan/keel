@@ -67,7 +67,8 @@ test('the words at their full sizes when they fit', () => {
 });
 
 test("the record's set is one line at its full size when it fits, a step smaller when it does not (K-1590)", () => {
-  expect(layout({ ...WORKOUT, mark: { ...WORKOUT.mark!, set: '60 kg × 8' } }).set).toBe(tokens.type.shareSet);
+  // Seen on the simulator: "62.5 kg × 6" has room at its full size.
+  for (const set of ['60 kg × 8', '62.5 kg × 6']) expect(layout({ ...WORKOUT, mark: { ...WORKOUT.mark!, set } }).set).toBe(tokens.type.shareSet);
   const long = layout(LONG);
   expect(long.set).toBeLessThan(tokens.type.shareSet);
   expect(width(LONG.mark!.set, long.set, 'number')).toBeLessThanOrEqual(INNER);
