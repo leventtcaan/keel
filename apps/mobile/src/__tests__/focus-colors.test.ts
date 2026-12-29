@@ -14,9 +14,11 @@ const rolesIn = (file: string) => new Set([...read(file).matchAll(/\bcolor\.(\w+
 /** The screens the set and the rest are made of. */
 const FOCUS = [
   'app/workout.tsx',
-  'train/ActiveSet.tsx',
-  'train/SetRows.tsx',
-  'train/GoalLine.tsx',
+  // K1 (K-1585): were ActiveSet, SetRows and GoalLine, which the set table takes the place of; the same rules hold for its parts.
+  'train/SetGrid.tsx',
+  'train/Keypad.tsx',
+  'train/RepsLeft.tsx',
+  'train/MoveFacts.tsx',
   'train/MoveDots.tsx',
   'train/SessionHeader.tsx',
   'train/MoreSheet.tsx',

@@ -64,14 +64,16 @@ const mockPOST = jest.fn(async (path: string, _init?: unknown) => {
   if (path === '/v1/foods/barcode-lookup') return mockLookup();
   return refused(404, 'NOT_FOUND');
 });
+let mockGranted = true;
+let mockParams: Record<string, string> = {};
 jest.mock('expo-crypto', () => ({ randomUUID: () => jest.requireActual<typeof import('node:crypto')>('node:crypto').randomUUID() }));
-jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn(), dismissTo: jest.fn() }, useLocalSearchParams: () => ({}) }));
+jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn(), dismissTo: jest.fn() }, useLocalSearchParams: () => mockParams }));
 const mockServices = {
   api: { POST: mockPOST, PUT: jest.fn(), GET: jest.fn(), DELETE: jest.fn() },
   queue: { record: jest.fn(), drain: jest.fn(async () => {}) },
   mealRecords: async () => [],
   recentFoods: async () => [],
-  consents: { granted: async () => true, remember: jest.fn() },
+  consents: { granted: async () => mockGranted, remember: jest.fn() },
   forgetRecord: jest.fn(),
   report: jest.fn(),
 };
@@ -90,13 +92,16 @@ beforeEach(() => {
   });
 });
 
-async function openScanner() {
+async function show() {
   await render(
     <ThemeProvider scheme="light">
       <MealScreen />
     </ThemeProvider>,
   );
   await act(async () => {});
+}
+async function openScanner() {
+  await show();
   await act(async () => fireEvent.press(screen.getByRole('button', { name: t('meal.barcode.scan') })));
 }
 async function scan(data: string, type = 'ean13') {
@@ -348,5 +353,30 @@ describe('review', () => {
       </ThemeProvider>,
     );
     expect(screen.queryByRole('button', { name: t('meal.barcode.scan') })).toBeNull();
+  });
+});
+
+describe('opened to scan (?scan=1, the plus menu)', () => {
+  beforeEach(() => {
+    mockParams = { scan: '1' };
+  });
+  afterEach(() => {
+    mockParams = {};
+    mockGranted = true;
+  });
+
+  test('the reader is open at once; closed, the search is there and the reader stays closed', async () => {
+    await show();
+    expect(screen.getByLabelText(t('meal.barcode.type'))).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: t('meal.barcode.close') }));
+    expect(screen.queryByLabelText(t('meal.barcode.type'))).toBeNull();
+    expect(screen.getByLabelText(t('meal.search.label'))).toBeOnTheScreen();
+  });
+
+  test('the health data consent comes first', async () => {
+    mockGranted = false;
+    await show();
+    expect(screen.queryByLabelText(t('meal.barcode.type'))).toBeNull();
+    expect(screen.getByText(t('meal.consent.why'))).toBeOnTheScreen();
   });
 });

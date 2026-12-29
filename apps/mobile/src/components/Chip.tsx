@@ -20,8 +20,8 @@ type Props = {
 };
 
 /**
- * A choice among a few. The selected one is petrol, the colour of a selection (ADR-094 §1), on its soft ground with a petrol
- * ring and label: a solid petrol fill is the screen's one primary button, so a chosen answer never looks like a second one.
+ * A choice among a few. The selected one is in the accent, the colour of a selection, on its soft ground with an accent
+ * ring and label: a solid orange fill is the screen's one primary button, so a chosen answer never looks like a second one.
  */
 export function Chip({ label, selected = false, disabled = false, accessibilityLabel, touch = false, needed = false, onPress }: Props) {
   const { color } = useTheme();

@@ -1,13 +1,13 @@
 /**
- * The appearance choice (ADR-070 #3): Light, Dark or System, Light until the person picks. A phone setting, so it lives
- * on the phone only; it goes at sign-out like every other setting kept for the account (the next person starts on Light).
+ * The appearance choice (ADR-070 #3): Light, Dark or System, System until the person picks (ADR-288). A phone setting, so it lives
+ * on the phone only; it goes at sign-out like every other setting kept for the account (the next person starts on System).
  */
 import type { KeyValue } from '@/units/preference';
 
 export type Appearance = 'light' | 'dark' | 'system';
 
 const KEY = 'appearance';
-const DEFAULT: Appearance = 'light';
+const DEFAULT: Appearance = 'system';
 const isAppearance = (value: string | null): value is Appearance => value === 'light' || value === 'dark' || value === 'system';
 
 export type AppearancePreference = Awaited<ReturnType<typeof createAppearance>>;

@@ -5,8 +5,10 @@ import app.keel.shared.ApiException;
 import app.keel.shared.ErrorCode;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.DayOfWeek;
+import java.time.ZoneId;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Pattern;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.beans.factory.ObjectProvider;
@@ -50,6 +52,11 @@ class ProfileController {
             ProgramChoice programChoice, Schedule schedule, Food food, Units units) {
     }
 
+    /** Contract ProfileBasics: the profile without a health answer, so it can't carry one (ADR-287 Ek 1). */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record ProfileBasics(Goal goal, Experience experience, ProgramChoice programChoice, Schedule schedule, Units units) {
+    }
+
     private static final Pattern CLOCK_TIME = Pattern.compile("([01][0-9]|2[0-3]):[0-5][0-9]");
 
     private final ProfileStore store;
@@ -75,6 +82,25 @@ class ProfileController {
         }
         store.save(account, withoutFoodsToAvoid(profile));
         return store.find(account).orElseThrow(); // what was stored, so the answer is what a GET returns
+    }
+
+    /** What the account has without the health answers (ADR-287 Ek 1): of a whole profile too, so the app asks one question for both. */
+    @GetMapping("/basics")
+    ProfileBasics basics(AccountId account) {
+        return store.basics(account).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+    }
+
+    /**
+     * Onboarding finished without the health data consent (ADR-287 Ek 1). Nobody is checked to be an adult here: there is no birth
+     * year to go by, and the profile of such an account stays NOT_FOUND to the rest of the server.
+     */
+    @PutMapping("/basics")
+    ProfileBasics putBasics(AccountId account, @RequestBody ProfileBasics basics) {
+        if (basics.goal() == null || basics.programChoice() == null || basics.units() == null || zoneOfAValid(basics.schedule()).isEmpty()) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED);
+        }
+        store.saveBasics(account, basics);
+        return store.basics(account).orElseThrow(); // what was stored, so the answer is what a GET returns
     }
 
     /**
@@ -105,15 +131,17 @@ class ProfileController {
 
     // The contract's limits (openapi.yaml › Profile, Schedule); enum values are checked by the JSON reader already.
     private boolean valid(Profile profile) {
-        Schedule schedule = profile.schedule();
-        if (profile.goal() == null || profile.sex() == null || profile.heightCm() == null || profile.birthYear() == null
-                || profile.programChoice() == null || profile.units() == null || schedule == null
-                || schedule.trainingDays() == null || schedule.checkInDay() == null || schedule.timeZone() == null) {
-            return false;
+        return profile.goal() != null && profile.sex() != null && profile.programChoice() != null && profile.units() != null
+                && zoneOfAValid(profile.schedule()).filter(zone -> bodies.accepts(profile.heightCm(), profile.birthYear(), zone)).isPresent();
+    }
+
+    /** The time zone of a schedule within the contract's limits; empty for any other. */
+    private static Optional<ZoneId> zoneOfAValid(Schedule schedule) {
+        if (schedule == null || schedule.trainingDays() == null || schedule.checkInDay() == null || schedule.timeZone() == null) {
+            return Optional.empty();
         }
         boolean days = !schedule.trainingDays().contains(null) && new HashSet<>(schedule.trainingDays()).size() == schedule.trainingDays().size();
         boolean time = schedule.usualTrainingTime() == null || CLOCK_TIME.matcher(schedule.usualTrainingTime()).matches();
-        return days && time && BodyRules.zone(schedule.timeZone())
-                .filter(zone -> bodies.accepts(profile.heightCm(), profile.birthYear(), zone)).isPresent();
+        return days && time ? BodyRules.zone(schedule.timeZone()) : Optional.empty();
     }
 }

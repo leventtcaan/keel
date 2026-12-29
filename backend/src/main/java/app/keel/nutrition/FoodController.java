@@ -3,7 +3,6 @@ package app.keel.nutrition;
 import app.keel.consent.ConsentGate;
 import app.keel.consent.ConsentKind;
 import app.keel.engine.Parameters;
-import app.keel.profile.ProfileFacts;
 import app.keel.profile.Profiles;
 import app.keel.shared.AccountId;
 import app.keel.shared.ApiException;
@@ -217,7 +216,7 @@ class FoodController {
 
     /** The region whose foods come first for this request: the device's language, else the profile's time zone. */
     private Optional<String> regionOf(AccountId account, String acceptLanguage) {
-        return FoodRegion.of(acceptLanguage, profiles.of(account).map(ProfileFacts::timeZone));
+        return FoodRegion.of(acceptLanguage, profiles.timeZone(account));
     }
 
     @PostMapping("/v1/food-estimates")

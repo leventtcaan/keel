@@ -99,10 +99,8 @@ test("today's day is asked for, on the phone's calendar", async () => {
 test('what is left is one number, the middle of the server range; protein, carbs and fat are eaten over target (U5 as amended)', async () => {
   await show();
   expect(screen.getByText(t('food.totals.left', { value: '865', unit: t('food.budget.kcalUnit') }))).toBeOnTheScreen();
-  // Protein leads (ADR-250): 52 g left, what was eaten under its bar; the target once, in the Targets line (ADR-270).
-  expect(screen.getByText(t('food.totals.proteinLeft', { value: '52', unit: 'g' }))).toBeOnTheScreen();
-  expect(screen.getByTestId('protein-eaten')).toHaveTextContent(t('food.eatenLine.text', { value: '88', unit: 'g' }));
-  expect(screen.queryByText('88 / 140 g')).toBeNull();
+  // K1 (ADR-286): was "52 g protein left" as the lead; protein is one of three macros again, eaten over the budget's own target.
+  expect(screen.getByText('88 / 140 g')).toBeOnTheScreen();
   // The carbs and fat targets are the plan's (Targets): 250 and 70.
   expect(screen.getByText('115 / 250 g')).toBeOnTheScreen();
   expect(screen.getByText('48 / 70 g')).toBeOnTheScreen();
@@ -126,10 +124,8 @@ test('nothing logged yet: what is left is the target itself, one number (K-409 r
   });
   await show();
   expect(screen.getByText(t('food.totals.left', { value: '2,300', unit: t('food.budget.kcalUnit') }))).toBeOnTheScreen();
-  // Nothing eaten: no "Eaten 0" and no "0 / 140 g" beside "140 g protein left" (ADR-270); the target is in the Targets line.
-  expect(screen.getByText(t('food.totals.proteinLeft', { value: '140', unit: 'g' }))).toBeOnTheScreen();
-  expect(screen.queryByText('0 / 140 g')).toBeNull();
-  expect(screen.queryByTestId('protein-eaten')).toBeNull();
+  // Nothing eaten: no "Eaten 0" (ADR-270). K1 (ADR-286): was "140 g protein left"; protein reads as the other macros, 0 of its target.
+  expect(screen.getByText('0 / 140 g')).toBeOnTheScreen();
   expect(screen.queryByTestId('kcal-eaten')).toBeNull();
 });
 
@@ -165,12 +161,12 @@ test('no calorie target yet: the budget comes with the first one, and no targets
   expect(screen.queryByTestId('targets')).toBeNull();
 });
 
-test('no calorie target yet, but a protein one from Daily targets (K-1459): protein leads the day', async () => {
+test('no calorie target yet, but a protein one from Daily targets (K-1459): protein is measured against it', async () => {
   mockAnswers['/v1/targets'] = ok({ stepsPerDay: 8000, trainingSessionsPerWeek: 3 });
   mockAnswers['/v1/days/{day}/budget'] = refused(404, 'NOT_FOUND');
   mockAnswers['/v1/targets/daily'] = ok({ protein: { value: 160, suggested: 160, own: false }, steps: { value: 8000, suggested: 8000, own: false }, bmrKcal: 1800 });
   await show();
-  expect(screen.getByText(t('food.totals.proteinLeft', { value: '160', unit: t('food.totals.gramsShort') }))).toBeOnTheScreen();
+  expect(screen.getByText('0 / 160 g')).toBeOnTheScreen(); // K1 (ADR-286): was "160 g protein left"
   expect(screen.getByText(t('food.budget.none'))).toBeOnTheScreen();
 });
 
@@ -183,7 +179,7 @@ test('a day with a budget reads no Daily targets; without one, a Daily targets r
   mockAnswers['/v1/targets/daily'] = refused(500, 'INTERNAL');
   await show();
   expect(mockGET.mock.calls.some(([path]) => path === '/v1/targets/daily')).toBe(true);
-  expect(screen.queryByTestId('protein-lead')).toBeNull();
+  expect(screen.getByTestId('macro-protein')).not.toHaveTextContent(/\//); // no target made up
   expect(screen.getByText(t('food.budget.none'))).toBeOnTheScreen();
 });
 
@@ -199,8 +195,9 @@ test("today's food: the title, the day's budget and the way to log a meal into t
   // K1 (K-1250, ADR-094 Ek 5 #1): the title is the day itself ("Today"), not "Today's food".
   expect(screen.getByRole('header', { name: t('food.day.today') })).toBeOnTheScreen();
   expect(screen.getByText(t('food.totals.left', { value: '865', unit: t('food.budget.kcalUnit') }))).toBeOnTheScreen();
-  await act(async () => fireEvent.press(screen.getByRole('button', { name: t('food.log') })));
-  expect(jest.mocked(router.push)).toHaveBeenCalledWith({ pathname: '/meal', params: { day: '2026-09-29' } });
+  // K1 (ADR-286): was one "Log a meal" button at the foot; each meal has its own plus.
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: t('food.meals.addTo', { slot: t('food.slot.LUNCH') }) })));
+  expect(jest.mocked(router.push)).toHaveBeenCalledWith({ pathname: '/meal', params: { day: '2026-09-29', slot: 'LUNCH' } });
 });
 
 test('the way back is the system header\'s, as on the other screens opened from a screen: the screen draws no Back of its own', async () => {
@@ -234,7 +231,7 @@ describe("the coach's line (K-1237)", () => {
     mockAnswers = { ...mockAnswers, '/v1/consents/ai-offer': offer as never };
     await show();
     expect(line()).toBeNull();
-    expect(screen.getByRole('button', { name: t('food.log') })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: t('food.meals.addTo', { slot: t('food.slot.LUNCH') }) })).toBeOnTheScreen();
   });
 
   test("today: one line under what is left, opening the coach with its box ready; no ready questions here", async () => {
@@ -263,6 +260,7 @@ test('without the health data consent there is nothing to log: one line and the 
   mockAnswers = { '/v1/days/{day}/budget': refused(403, 'CONSENT_REQUIRED'), '/v1/targets': refused(403, 'CONSENT_REQUIRED') };
   await show();
   expect(screen.queryByRole('button', { name: t('food.log') })).toBeNull();
+  expect(screen.queryByTestId(/^add-/)).toBeNull();
   expect(screen.queryByRole('button', { name: t('food.photo') })).toBeNull();
 });
 

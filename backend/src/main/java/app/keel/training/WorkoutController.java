@@ -1,6 +1,5 @@
 package app.keel.training;
 
-import app.keel.profile.ProfileFacts;
 import app.keel.profile.Profiles;
 import app.keel.shared.AccountId;
 import app.keel.shared.ApiLimits;
@@ -173,7 +172,7 @@ class WorkoutController {
     @GetMapping("/v1/workouts")
     List<Workout> list(AccountId account, @RequestParam LocalDate from, @RequestParam LocalDate to) {
         require(api.range(from, to));
-        ZoneId zone = profiles.of(account).map(ProfileFacts::timeZone).orElse(ZoneOffset.UTC);
+        ZoneId zone = profiles.timeZone(account).orElse(ZoneOffset.UTC);
         Map<UUID, List<Optional<Instant>>> targetSources = programs.targetSources(account);
         return store.between(account, from.atStartOfDay(zone).toInstant(), to.plusDays(1).atStartOfDay(zone).toInstant())
                 .stream().map(workout -> read(workout, targetSources)).toList();

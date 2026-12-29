@@ -179,6 +179,35 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/profile/basics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The profile without the health answers
+         * @description What an account has that finished onboarding without the health data consent (K-1588, ADR-287). A whole profile has these too, so
+         *     an app that knows this path asks here whether onboarding is done. `GET /v1/profile` stays NOT_FOUND while there is only this:
+         *     an app that does not know the path sees an account that has not finished onboarding, never a profile with a field missing.
+         */
+        get: operations["getProfileBasics"];
+        /**
+         * Finish onboarding without the health data consent
+         * @description Training, the program and the log work from here. The engine has no profile: no calories, no protein, no weight call, the same
+         *     answers as for an account without one, until `PUT /v1/profile` sends the whole profile; the first week counts from that day.
+         *     Sex, height, birth year and activity are not part of the request and are never kept from it. Where a whole profile is there
+         *     already they stay, and only these fields change. The user's age is not known from this, so it says nothing about being an adult.
+         */
+        put: operations["putProfileBasics"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/profile/plan-seen": {
         parameters: {
             query?: never;
@@ -2890,6 +2919,17 @@ export interface components {
             /** @enum {string} */
             units: "METRIC" | "IMPERIAL";
         };
+        /** @description A Profile without the health answers; each field as there. */
+        ProfileBasics: {
+            /** @enum {string} */
+            goal: "LOSE_FAT" | "BUILD_MUSCLE" | "DECIDE_FOR_ME";
+            experience?: components["schemas"]["Experience"];
+            /** @enum {string} */
+            programChoice: "BUILD_ONE_FOR_ME" | "BRING_MY_OWN";
+            schedule: components["schemas"]["Schedule"];
+            /** @enum {string} */
+            units: "METRIC" | "IMPERIAL";
+        };
         /** @enum {string} */
         Sex: "MALE" | "FEMALE";
         /**
@@ -3821,11 +3861,12 @@ export interface components {
         };
         /**
          * @description What the person trains with (K-1583); a full gym when absent. DUMBBELLS: dumbbells, the floor, a chair and a stair, no
-         *     bench or bar. The program, a day added to it, its swapOptions and its review's suggestions then hold no move that needs
+         *     bench or bar. DUMBBELLS_AND_BENCH: the same with a flat bench, so presses, flies and rows on it too, none that needs the bench
+         *     tilted. The program, a day added to it, its swapOptions and its review's suggestions then hold no move that needs
          *     anything else. There is no such move for the lats (a row takes a pulldown's place) or for the glutes first.
          * @enum {string}
          */
-        ProgramEquipment: "FULL_GYM" | "DUMBBELLS";
+        ProgramEquipment: "FULL_GYM" | "DUMBBELLS" | "DUMBBELLS_AND_BENCH";
         NewWorkout: {
             clientId: components["schemas"]["ClientId"];
             /** Format: date-time */
@@ -5954,6 +5995,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Profile"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getProfileBasics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The basics */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileBasics"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    putProfileBasics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileBasics"];
+            };
+        };
+        responses: {
+            /** @description The stored basics */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileBasics"];
                 };
             };
             default: components["responses"]["Error"];

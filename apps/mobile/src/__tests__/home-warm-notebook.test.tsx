@@ -10,7 +10,7 @@ import type { components } from '@/api/schema';
 import { DecisionBlock } from '@/components/DecisionBlock';
 import { TrendLine } from '@/components/TrendLine';
 import { ThemeProvider } from '@/theme/theme';
-import { type ColorScheme, palettes } from '@/theme/tokens';
+import { type ColorScheme, palettes, tokens } from '@/theme/tokens';
 import { TodayBlock } from '@/today/TodayBlock';
 import type { Loaded } from '@/today/today';
 import { WeekStrip } from '@/today/WeekStrip';
@@ -164,7 +164,7 @@ describe.each(['light', 'dark'] as ColorScheme[])('%s theme, 9c-3', (scheme) => 
       const weight = screen.getByTestId('number-weight');
       expect(within(weight).queryByTestId('number-steps')).toBeNull();
       expect(StyleSheet.flatten(weight.props.style)).toMatchObject({ flexDirection: 'row' });
-      expect(StyleSheet.flatten(within(weight).getByText('87.4 kg').props.style)).toMatchObject({ fontFamily: 'ui-serif' });
+      expect(StyleSheet.flatten(within(weight).getByText('87.4 kg').props.style)).toMatchObject({ fontFamily: tokens.face.display.fontFamily });
     });
 
     test("draws the trend from the server's points in petrol, the latest point marked", async () => {

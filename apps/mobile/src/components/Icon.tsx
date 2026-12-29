@@ -18,7 +18,7 @@ type Props = {
   testID?: string;
 };
 
-/** An SF Symbol at the app's one weight (medium) and one of its two sizes, coloured from the theme. */
+/** An SF Symbol at the app's one weight (bold) and one of its two sizes, coloured from the theme. */
 export function Icon({ name, size = 'regular', tone = 'text', label, testID }: Props) {
   const { color } = useTheme();
   return (

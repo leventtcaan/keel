@@ -1571,7 +1571,7 @@
       "budget": 50,
       "source": "prototip/yeni-yuz.html",
       "task": "K-980",
-      "note": "The first view is the first day's: the title, the four meals with their calories, the search (it searches as you type, ADR-085) with its barcode icon, Quick add and Create food, and the tray of the chosen meal with its way to the day; nothing else is offered when there is no past meal and no recent food. Evre 7 A (ADR-090 Ek 6) rebuilt the screen: the four lists (Recent, Frequent, Favorites, Log again) became one list with sections, shown in the face below, and the food rows carry the macros as marks (P, C, F) and a single calorie number; food names, brands and the portion of a row are the database's and the person's own words, listed as dynamic. The plus on a row, the heart and the barcode icon are spoken, not read. The budget is unchanged. K1 (openly): Evre 7 A raised the budget from 40 to 50, and the prototype's target with it (prototip/yeni-yuz.html, meal t: 50): the ordinary day's face now offers a past meal, Favorites, the foods usually had at this meal and the recent ones in one list, each row with its macros, which the four hidden tabs of K-1063 did not show at once.",
+      "note": "The first view is the first day's: the title, the four meals with their calories, what is left of the day, the search (it searches as you type, ADR-085), Barcode and Quick add under it, Create food and New recipe (K-1587), and the tray of the chosen meal with its way to the day; nothing else is offered when there is no past meal and no recent food. Evre 7 A (ADR-090 Ek 6) rebuilt the screen: the four lists (Recent, Frequent, Favorites, Log again) became one list with sections, shown in the face below, and the food rows carry the macros as marks (P, C, F) and a single calorie number; food names, brands and the portion of a row are the database's and the person's own words, listed as dynamic. The plus on a row, the heart and the barcode icon are spoken, not read. The budget is unchanged. K1 (openly): Evre 7 A raised the budget from 40 to 50, and the prototype's target with it (prototip/yeni-yuz.html, meal t: 50): the ordinary day's face now offers a past meal, Favorites, the foods usually had at this meal and the recent ones in one list, each row with its macros, which the four hidden tabs of K-1063 did not show at once.",
       "file": "src/app/meal.tsx",
       "parts": [
         "src/food/LogMeal.tsx",
@@ -1591,17 +1591,20 @@
         "src/food/ItemRows.tsx",
         "src/food/foodRows.ts",
         "src/food/useFoodExtras.ts",
-        "src/food/tray.ts"
+        "src/food/tray.ts", "src/food/RecipeForm.tsx", "src/food/useRecipes.ts"
       ],
       "keys": [
         ["food.slot.BREAKFAST", "food.slot.LUNCH", "food.slot.DINNER", "food.slot.SNACK"],
         "meal.picker.dayEmpty",
         "meal.search.placeholder",
+        "meal.barcode.scanShort",
+        ["food.totals.left", "food.totals.past.under", "food.totals.past.over"],
         "meal.quickAdd.open",
-        "meal.own.short",
+        "meal.own.short", "recipes.new",
         "meal.home.empty"
       ],
-      "notFirstView": [
+      "notFirstView": ["meal.own.cancel", "recipe.title", "recipe.name", "recipe.portions", "recipe.ingredients", "recipe.each", "recipe.addIngredient", "recipe.full", "recipe.save", "recipe.needsConnection", "recipe.refused", "recipe.missing.name", "recipe.missing.items", "recipe.discard.title", "recipe.discard.body", "recipe.discard.confirm", "recipe.discard.keep", "recipes.unavailable", "recipes.delete", "recipes.deleteSpoken", "recipes.deleteFailed", "recipes.confirmTitle", "recipes.confirmBody", "recipes.confirm", "recipes.keep", 
+        "modal.close",
         "consent.health_data.title",
         "food.budget.kcalUnit",
         "food.budget.proteinUnit",
@@ -1719,8 +1722,10 @@
             ["food.slot.BREAKFAST", "food.slot.LUNCH", "food.slot.DINNER", "food.slot.SNACK"],
             "meal.picker.dayEmpty",
             "meal.search.placeholder",
-            "meal.quickAdd.open",
-            "meal.own.short",
+            "meal.barcode.scanShort",
+        ["food.totals.left", "food.totals.past.under", "food.totals.past.over"],
+        "meal.quickAdd.open",
+            "meal.own.short", "recipes.new", "meal.recipes.heading",
             ["meal.forSlot.BREAKFAST.yesterday", "meal.forSlot.LUNCH.yesterday", "meal.forSlot.DINNER.yesterday", "meal.forSlot.SNACK.yesterday"],
             "meal.home.favorites",
             ["meal.forSlot.BREAKFAST.usual", "meal.forSlot.LUNCH.usual", "meal.forSlot.DINNER.usual", "meal.forSlot.SNACK.usual"],

@@ -100,6 +100,11 @@ class ProgramApiTests {
         assertThat(added).containsEntry("equipment", "DUMBBELLS");
         assertThat(added.toString()).doesNotContain("bench_press", "pulldown", "barbell", "cable", "machine");
 
+        Map<String, Object> onABench = map(send(account, "POST", "/v1/program/generate",
+                Map.of("trainingDays", FOUR_DAYS, "equipment", "DUMBBELLS_AND_BENCH")));
+        assertThat(onABench).containsEntry("equipment", "DUMBBELLS_AND_BENCH");
+        assertThat(onABench.toString()).contains("dumbbell_bench_press", "one_arm_dumbbell_row").doesNotContain("pulldown", "barbell", "cable", "machine");
+
         assertThat(map(send(account, "POST", "/v1/program/generate", Map.of("trainingDays", FOUR_DAYS)))).doesNotContainKey("equipment");
         assertThat(send(account, "POST", "/v1/program/generate", Map.of("trainingDays", FOUR_DAYS, "equipment", "KETTLEBELLS"))).hasStatus(400);
     }

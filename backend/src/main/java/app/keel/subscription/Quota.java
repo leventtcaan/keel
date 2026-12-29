@@ -1,6 +1,5 @@
 package app.keel.subscription;
 
-import app.keel.profile.ProfileFacts;
 import app.keel.profile.Profiles;
 import app.keel.shared.AccountId;
 import java.time.Clock;
@@ -69,7 +68,7 @@ public class Quota {
     }
 
     private LocalDate today(AccountId account) {
-        ZoneId zone = profiles.of(account).map(ProfileFacts::timeZone).orElse(ZoneOffset.UTC);
+        ZoneId zone = profiles.timeZone(account).orElse(ZoneOffset.UTC);
         return LocalDate.now(clock.withZone(zone));
     }
 }

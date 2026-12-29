@@ -204,3 +204,22 @@ describe.each(Object.entries({ light: palettes.light, dark: palettes.dark }))('%
     expect(contrast(p.progressText, p.surface)).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+// ADR-288 §1: a set done is green, the set to do now has its cells inverted and an orange tick, a set to come an outlined empty box.
+describe.each(Object.entries({ light: palettes.light, dark: palettes.dark }))('%s palette: the set table', (_, p) => {
+  test('words on a set done, its tick and the arrow of a weight going up reach their ratios', () => {
+    expect(contrast(p.onDone, p.done)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(p.onDoneMark, p.doneMark)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(p.doneMark, p.done)).toBeGreaterThanOrEqual(3);
+    for (const ground of ['background', 'surface'] as const) expect(contrast(p.up, p[ground])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test('the cells of the set to do now, and the previous set beside them, are read', () => {
+    expect(contrast(p.background, p.text)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(p.muted, p.raise)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test('the tick of the set to do now stands out from the block (3:1)', () => {
+    expect(contrast(p.cta, p.surface)).toBeGreaterThanOrEqual(3);
+  });
+});

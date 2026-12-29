@@ -7,7 +7,7 @@ import { type Palette, tokens } from '@/theme/tokens';
 
 /**
  * The four roles of ADR-070 Ek 2 #1; the look comes from the role.
- * - primary: the screen's one main action, the `cta` fill (black on light, turquoise on dark and in the workout's focus mode).
+ * - primary: the screen's one main action, the `cta` fill (orange, near-black words; ADR-288).
  * - secondary: the alternative beside it, a surface fill, no outline, ink words.
  * - text: an action inside a line ("Edit", "Undo"), the accent as words, no fill, no outline.
  * - destructive: starts a destructive action, the warning colour as words, no fill (the confirmation is a system alert, ADR-087).
@@ -136,6 +136,6 @@ const styles = StyleSheet.create({
    */
   words: { minHeight: tokens.size.touch, justifyContent: 'center', paddingVertical: 0, paddingHorizontal: 0 },
   dim: { opacity: tokens.opacity.dim },
-  label: { fontSize: tokens.type.button, fontWeight: tokens.weight.semibold, textAlign: 'center' },
+  label: { fontSize: tokens.type.button, fontWeight: tokens.weight.bold, textAlign: 'center' },
   labelSmall: { fontSize: tokens.type.buttonSmall },
 });
