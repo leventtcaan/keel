@@ -168,7 +168,9 @@ describe('the four paths, with no account until the plan is on the screen', () =
     await row('equipment.home');
     expect(router.getPathname()).toBe('/onboarding/equipment');
     expect(screen.getByText(t('onboarding.first.equipment.bench'))).toBeOnTheScreen();
-    await row(`equipment.${answer}`);
+    // The whole name: "No" is the start of "No equipment" too.
+    await fireEvent.press(screen.getByRole('radio', { name: t(`onboarding.first.equipment.${answer}`) }));
+    await settle();
     expect(router.getPathname()).toBe('/onboarding/days');
     expect(mockKept.draft?.equipment).toBe(equipment);
   });
