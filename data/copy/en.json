@@ -2195,7 +2195,7 @@
   },
   "waist": {
     "title": "Your waist",
-    "why": "A waist reading helps your coach lower calories safely. It counts from your next call.",
+    "why": "A waist reading helps lower your calories safely. It counts from your next call.",
     "centimetres": "Waist (cm)",
     "inches": "Waist (in)",
     "save": "Save",
@@ -2471,7 +2471,7 @@
       "mini_cut_running": "The short cut runs its planned weeks first.",
       "no_session_last_week": "No session last week, early on, is worth a word.",
       "below_target_pace": "{kgPerWeek} a week over {weeks} weeks, under your pace.",
-      "not_toward_goal": "{kgPerWeek} a week over {weeks} weeks, not enough toward your goal.",
+      "not_toward_goal": "Your weight moved {kgPerWeek} a week over {weeks} weeks. That is not enough for your goal.",
       "observing": "Starting calories are an estimate until real maintenance shows.",
       "performance_red_flag": "Sessions stalled: {sessions}. Food doesn't drop until lifts hold.",
       "program_arm_weekly_sets_min": "Arms need their own weekly sets, split over two sessions.",
@@ -4796,7 +4796,7 @@
       "inches": "Inches",
       "waist": {
         "question": "Add your waist, if you'd like.",
-        "why": "A fresh waist reading helps your coach keep calorie changes safe. Skip it if you'd rather.",
+        "why": "A fresh waist reading helps keep calorie changes safe. Skip it if you'd rather.",
         "centimetres": "Waist, cm (optional)",
         "inches": "Waist, in (optional)"
       }
@@ -5341,7 +5341,7 @@
       "waist": {
         "centimetres": "Waist, cm (optional)",
         "inches": "Waist, in (optional)",
-        "why": "Helps your coach keep calorie changes safe. Skip it if you'd rather."
+        "why": "Helps keep calorie changes safe. Skip it if you'd rather."
       }
     },
     "wheel": {

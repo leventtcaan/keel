@@ -42,8 +42,8 @@ const nameOf = (error: unknown) => (error instanceof Error ? error.name : 'Unkno
 /**
  * The weekly update (K-1589, ADR-286): what the engine still has to ask, then its answer, on one screen. The old number and the new
  * one, one sentence of why with the weights it rests on, what else moved, and two ways on: "Use new plan" and "Keep my current plan",
- * each of which can be changed until the next update. The server puts a new plan in as it makes it (ADR-077 #3), so right after the
- * questions "Use new plan" only closes the screen. `?id=` opens a past one, read only.
+ * each of which can be changed until the next update. The server puts a new plan in as it makes it (ADR-077 #3), so one already in
+ * the plan is closed with "Done". `?id=` opens a past one, read only.
  */
 export default function WeeklyUpdateScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -52,8 +52,6 @@ export default function WeeklyUpdateScreen() {
   const [read, setRead] = useState<Read | null>(null);
   const [reads, setReads] = useState(0);
   const again = useCallback(() => setReads((n) => n + 1), []);
-  // Answered on this visit: its number has not been seen before, so it is still to be accepted.
-  const [fresh, setFresh] = useState(false);
   const [moved, setMoved] = useState(false);
 
   useEffect(() => {
@@ -97,13 +95,10 @@ export default function WeeklyUpdateScreen() {
           setMoved(true);
           again();
         }}
-        onAnswered={() => {
-          setFresh(true);
-          again();
-        }}
+        onAnswered={again}
       />
     );
-  } else if (read.update.state === 'ready') content = <Update decision={read.update.value} readOnly={id !== undefined} fresh={fresh} onChanged={again} />;
+  } else if (read.update.state === 'ready') content = <Update decision={read.update.value} readOnly={id !== undefined} onChanged={again} />;
   else content = <NoUpdate read={read.update} onRetry={again} />;
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: color.background }]} edges={['bottom']}>
@@ -167,7 +162,7 @@ function useWeighInsLeft(asks: boolean): number | null {
   return asks && left !== null && left > 0 ? left : null;
 }
 
-function Update({ decision, readOnly, fresh, onChanged }: { decision: Decision; readOnly: boolean; fresh: boolean; onChanged: () => void }) {
+function Update({ decision, readOnly, onChanged }: { decision: Decision; readOnly: boolean; onChanged: () => void }) {
   const { api, report } = useAppServices();
   const units = useUnits();
   const saved = useSaved();
@@ -275,7 +270,6 @@ function Update({ decision, readOnly, fresh, onChanged }: { decision: Decision; 
     second = <Button label={t('weeklyUpdate.use')} variant="secondary" disabled={busy} onPress={() => void change('use')} />;
   } else {
     if (ways.use) first = <Button label={t('weeklyUpdate.use')} disabled={busy} onPress={() => void change('use')} />;
-    else if (fresh && decision.application.state === 'APPLIED') first = <Button label={t('weeklyUpdate.use')} onPress={() => router.back()} />;
     if (ways.keep) second = <Button label={t('weeklyUpdate.keep')} variant="secondary" disabled={busy} onPress={() => void change('keep')} />;
   }
   const dock = readOnly

@@ -2423,7 +2423,7 @@
   },
   "waist": {
     "title": "Belin",
-    "why": "Bel ölçüsü, koçunun kalorileri güvenle düşürmesine yardım eder. Bir sonraki çağrından itibaren sayılır.",
+    "why": "Bel ölçüsü, kalorilerini güvenle düşürmeye yardım eder. Bir sonraki çağrından itibaren sayılır.",
     "centimetres": "Bel (cm)",
     "inches": "Bel (inç)",
     "save": "Kaydet",
@@ -2710,7 +2710,7 @@
       "mini_cut_running": "Kısa definasyon önce planlanan haftalarını doldurur.",
       "no_session_last_week": "Erken dönemde geçen hafta antrenmansız kalmak, üzerinde durulmaya değer.",
       "below_target_pace": "{weeks} hafta boyunca haftada {kgPerWeek}, temponun altında.",
-      "not_toward_goal": "{weeks} hafta boyunca haftada {kgPerWeek}, hedefine doğru yeterli değil.",
+      "not_toward_goal": "Kilon {weeks} hafta boyunca haftada {kgPerWeek} değişti. Hedefin için bu yeterli değil.",
       "observing": "Başlangıç kalorisi, gerçek koruma görünene kadar tahmindir.",
       "performance_red_flag": "Durgun antrenman: {sessions}. Kaldırışlar tutana kadar yemek düşmez.",
       "program_arm_weekly_sets_min": "Kollar kendi haftalık setlerini ister, iki antrenmana bölünür.",
@@ -5035,7 +5035,7 @@
       "inches": "İnç",
       "waist": {
         "question": "İstersen bel ölçünü ekle.",
-        "why": "Güncel bir bel ölçüsü, koçunun kalori değişikliklerini güvenli tutmasına yardım eder. İstemezsen atla.",
+        "why": "Güncel bir bel ölçüsü, kalori değişikliklerini güvenli tutmaya yardım eder. İstemezsen atla.",
         "centimetres": "Bel, cm (isteğe bağlı)",
         "inches": "Bel, inç (isteğe bağlı)"
       }
@@ -5587,7 +5587,7 @@
       "waist": {
         "centimetres": "Bel, cm (isteğe bağlı)",
         "inches": "Bel, inç (isteğe bağlı)",
-        "why": "Koçunun kalori değişikliklerini güvenli tutmasına yardım eder. İstemezsen atla."
+        "why": "Kalori değişikliklerini güvenli tutmaya yardım eder. İstemezsen atla."
       }
     },
     "wheel": {

@@ -430,8 +430,8 @@ describe('what the call changes, and why in a line (K-978 part 2)', () => {
   test("the two reasons in a line each, with the server's numbers, and their kind of source", async () => {
     mockAnswers['/v1/decisions/current'] = ok(calories());
     await show();
-    // K1 (K-1511): was "... not toward your goal.". O26 copy: the rule also covers a flat trend, so "not enough toward".
-    expect(screen.getByText('-0.1 kg a week over 3 weeks, not enough toward your goal.')).toBeOnTheScreen();
+    // K1 (K-1511): was "... not toward your goal.". The rule also covers a flat trend, so "not enough"; K-1589: two plain sentences.
+    expect(screen.getByText('Your weight moved -0.1 kg a week over 3 weeks. That is not enough for your goal.')).toBeOnTheScreen();
     expect(screen.getByText('250 kcal a day less.')).toBeOnTheScreen();
     expect(screen.queryByText(t('decision.ruleShort.energy_floor'))).toBeNull(); // two, no more
     expect(screen.getByLabelText(t('today.call.source.EXPERIENCE'))).toBeOnTheScreen();
@@ -443,8 +443,8 @@ describe('what the call changes, and why in a line (K-978 part 2)', () => {
     mockUnits = 'IMPERIAL';
     mockAnswers['/v1/decisions/current'] = ok(calories());
     await show();
-    // K1 (K-1511): was "... not toward your goal.". O26 copy: the rule also covers a flat trend, so "not enough toward".
-    expect(screen.getByText('-0.2 lb a week over 3 weeks, not enough toward your goal.')).toBeOnTheScreen();
+    // K1 (K-1511): was "... not toward your goal.". The rule also covers a flat trend, so "not enough"; K-1589: two plain sentences.
+    expect(screen.getByText('Your weight moved -0.2 lb a week over 3 weeks. That is not enough for your goal.')).toBeOnTheScreen();
     expect(JSON.stringify(screen.toJSON())).not.toMatch(/ kg a week/);
   });
 

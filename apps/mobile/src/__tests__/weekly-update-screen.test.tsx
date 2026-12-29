@@ -291,7 +291,7 @@ describe('the questions, on the same screen', () => {
     mockAnswers['/v1/decisions/current'] = ok(decision());
   };
 
-  test('answered, the same screen shows the number; "Use new plan" closes it and sends nothing more', async () => {
+  test('answered, the same screen shows the number; it is in the plan already, so "Done" closes it and nothing more is sent', async () => {
     asking();
     await show();
     expect(screen.getByText(t('checkIn.question.training'))).toBeOnTheScreen();
@@ -302,7 +302,11 @@ describe('the questions, on the same screen', () => {
     expect(mockPOST).toHaveBeenCalledWith('/v1/check-ins/current/answers', { body: expect.objectContaining({ weekOf: '2026-12-28', answers: [{ kind: 'TRAINING', choice: 'STABLE' }] }) });
     expect(within(number()).getByText('1,900 kcal')).toBeOnTheScreen();
     mockPOST.mockClear();
-    await press(t('weeklyUpdate.use')); // the server put it in the plan with the answers (ADR-077 #3)
+    // K1 (K-1589): was "Use new plan". The server put it in the plan with the answers (ADR-077 #3), and the screen says so.
+    expect(screen.getByText(t('weeklyUpdate.standing.inPlan'))).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: t('weeklyUpdate.use') })).toBeNull();
+    expect(screen.getByRole('button', { name: t('weeklyUpdate.keep') })).toBeOnTheScreen();
+    await press(t('weeklyUpdate.done'));
     expect(mockPOST).not.toHaveBeenCalled();
     expect(mockBack).toHaveBeenCalledTimes(1);
   });
