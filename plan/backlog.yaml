@@ -10000,7 +10000,7 @@ tasks:
     module: mobile
     type: feature
     size: L
-    status: todo
+    status: done
     depends_on: [K-1580, K-1582, K-1583]
     why: "İlk 2 dakika"
     acceptance:
