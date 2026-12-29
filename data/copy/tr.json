@@ -1304,6 +1304,9 @@
     "targetRir": "Hedef: 0-{max}",
     "end": "Bitir",
     "endLabel": "Antrenmanı bitir",
+    "leaveLabel": "Çık, antrenman açık kalsın",
+    "ofMove": "{name}. {said}",
+    "moreOf": "Diğer, {name}",
     "ending": {
       "title": "Antrenman bitsin mi?",
       "setsLeft": {

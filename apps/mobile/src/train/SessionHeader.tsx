@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { AppState, Pressable, StyleSheet, View } from 'react-native';
 
+import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { Text } from '@/components/Text';
 import { t } from '@/copy';
 import { useTheme } from '@/theme/theme';
@@ -15,21 +17,24 @@ type Props = {
    * shows no time (a session left open past the server's close).
    */
   since: number | null;
+  /** Finish: the finish itself, or its question while sets are left (the screen's). */
   onEnd: () => void;
+  /** Down: out of the session with the workout left open (the screen's `later`). Null where there is none to leave open. */
+  onLeave?: (() => void) | null;
   /** The session's pause (K-972): its time is not the session's, and while paused the time stands still. */
   pause: Pause;
-  /** Pause, or Resume while paused: on the right, opposite End. Null where there is nothing to pause (a workout just discarded). */
+  /** Pause, or Resume while paused: beside the time it stops. Null where there is nothing to pause (a workout just discarded). */
   onPause: (() => void) | null;
   /** The moment the time stands at, not paused: a workout just discarded (K-1493). Null while it runs. */
   stoppedAt?: number | null;
 };
 
 /**
- * The session's top bar (ADR-075 #1, prototype `.wtop`): End on the left, the session's time in the middle, counting
- * every second from its real start, so it begins at 0:00, belongs to this session only and runs on after a restart;
- * Pause on the right (K-972), which stops it until Resume. Nothing under the time (K-1207: the day's name and "x of y exercises" are gone).
+ * The session's top bar (ADR-288 §3): the way down on the left (the workout stays open), the session's time in the middle, counting
+ * every second from its real start, so it begins at 0:00, belongs to this session only and runs on after a restart, with
+ * Pause beside it (K-972), which stops it until Resume; Finish on the right, always in reach. Nothing under the time (K-1207: the day's name and "x of y exercises" are gone).
  */
-export function SessionHeader({ since, onEnd, pause, onPause, stoppedAt = null }: Props) {
+export function SessionHeader({ since, onEnd, onLeave = null, pause, onPause, stoppedAt = null }: Props) {
   const { color } = useTheme();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -69,27 +74,24 @@ export function SessionHeader({ since, onEnd, pause, onPause, stoppedAt = null }
         onPress={onPause}
         hitSlop={tokens.space.sm}
         style={({ pressed }) => [styles.control, pressed && styles.dim]}>
-        <Text style={[styles.end, { color: color.text }]}>{t(paused ? 'workout.resume' : 'workout.pause')}</Text>
+        <Icon name={paused ? 'play.fill' : 'pause.fill'} size="small" />
+      </Pressable>
+    );
+  const leave =
+    onLeave === null ? null : (
+      <Pressable accessibilityRole="button" accessibilityLabel={t('workout.leaveLabel')} onPress={onLeave} hitSlop={tokens.space.sm} style={({ pressed }) => [styles.control, pressed && styles.dim]}>
+        <Icon name="chevron.down" />
       </Pressable>
     );
   return (
     <View testID="session-header" style={styles.bar}>
-      <View style={styles.side}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('workout.endLabel')}
-          onPress={onEnd}
-          hitSlop={tokens.space.sm}
-          style={({ pressed }) => [styles.control, pressed && styles.dim]}>
-          {/* Read, not faint (ADR-094 Ek 2): the way out of a session is a control like Pause, in the same ink. */}
-          <Text style={[styles.end, { color: color.text }]}>{t('workout.end')}</Text>
-        </Pressable>
-      </View>
+      <View style={styles.side}>{leave}</View>
       <View style={styles.middle}>
         {clock}
+        {pauseButton}
       </View>
       <View style={[styles.side, styles.right]}>
-        {pauseButton}
+        <Button label={t('workout.end')} accessibilityLabel={t('workout.endLabel')} size="touch" onPress={onEnd} />
       </View>
     </View>
   );
@@ -99,9 +101,8 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
   side: { flex: 1, alignItems: 'flex-start' },
   right: { alignItems: 'flex-end' },
-  middle: { flexShrink: 1, alignItems: 'center' },
-  control: { minHeight: tokens.size.touch, justifyContent: 'center' },
-  end: { fontSize: tokens.type.body, fontWeight: tokens.weight.bold },
+  middle: { flexShrink: 1, flexDirection: 'row', alignItems: 'center' },
+  control: { minHeight: tokens.size.touch, minWidth: tokens.size.touch, alignItems: 'center', justifyContent: 'center' },
   clock: { ...tokens.face.display, fontSize: tokens.type.decisionTitle, fontVariant: ['tabular-nums'] },
   dim: { opacity: tokens.opacity.dim },
 });
