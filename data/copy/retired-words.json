@@ -133,12 +133,10 @@
   ],
   "waiting": {
     "en": [
-      "consent.health_data.points.purpose",
       "consent.third_party_ai.body",
       "consent.third_party_ai.title"
     ],
     "tr": [
-      "consent.health_data.points.purpose",
       "consent.third_party_ai.body",
       "consent.third_party_ai.title"
     ]
