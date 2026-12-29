@@ -26,7 +26,8 @@ describe('every reminder opens its own place (ADR-120 #1)', () => {
   test('a tap follows only a place of ours; a place without a slot goes there with no params', () => {
     for (const pathname of ['/train', '/check-in', '/', '/walk', '/weigh-in'] as const) {
       expect(opensOf({ opens: { pathname } })).toEqual({ pathname });
-      expect(destinationOf({ pathname })).toEqual({ pathname });
+      // K1 (K-1589, ADR-286): the check-in's reminder went to /check-in; the questions and the answer are one screen now.
+      expect(destinationOf({ pathname })).toEqual({ pathname: pathname === '/check-in' ? '/weekly-update' : pathname });
     }
     for (const data of [{ opens: { pathname: '/settings' } }, { opens: { pathname: '/train', slot: 'LUNCH' } }, { opens: { pathname: '/meal' } }]) expect(opensOf(data)).toBeNull();
   });

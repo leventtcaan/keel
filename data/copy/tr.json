@@ -690,6 +690,8 @@
       "undone": "Geri alındı. Planın eskisi gibi."
     },
     "until": "Bunu şu güne kadar değiştirebilirsin: {date}.",
+    "suggested": "{what}: {value} öneriliyor, planında değil",
+    "weeksSpoken": "Kilo: {firstDate} {first}, {latestDate} {latest}",
     "foot": "Güven: {level}. Sonraki güncelleme: {date}.",
     "footWaiting": "Sonraki güncelleme: {date}.",
     "problem": {
@@ -2375,7 +2377,7 @@
   },
   "waist": {
     "title": "Belin",
-    "why": "Bel ölçüsü, koçunun kalorileri güvenle düşürmesine yardım eder. Bir sonraki çağrından itibaren sayılır.",
+    "why": "Bel ölçüsü, kalorilerini güvenle düşürmeye yardım eder. Bir sonraki çağrından itibaren sayılır.",
     "centimetres": "Bel (cm)",
     "inches": "Bel (inç)",
     "save": "Kaydet",
@@ -2662,7 +2664,7 @@
       "mini_cut_running": "Kısa definasyon önce planlanan haftalarını doldurur.",
       "no_session_last_week": "Erken dönemde geçen hafta antrenmansız kalmak, üzerinde durulmaya değer.",
       "below_target_pace": "{weeks} hafta boyunca haftada {kgPerWeek}, temponun altında.",
-      "not_toward_goal": "{weeks} hafta boyunca haftada {kgPerWeek}, hedefine doğru yeterli değil.",
+      "not_toward_goal": "Kilon {weeks} hafta boyunca haftada {kgPerWeek} değişti. Hedefin için bu yeterli değil.",
       "observing": "Başlangıç kalorisi, gerçek koruma görünene kadar tahmindir.",
       "performance_red_flag": "Durgun antrenman: {sessions}. Kaldırışlar tutana kadar yemek düşmez.",
       "program_arm_weekly_sets_min": "Kollar kendi haftalık setlerini ister, iki antrenmana bölünür.",
@@ -4987,7 +4989,7 @@
       "inches": "İnç",
       "waist": {
         "question": "İstersen bel ölçünü ekle.",
-        "why": "Güncel bir bel ölçüsü, koçunun kalori değişikliklerini güvenli tutmasına yardım eder. İstemezsen atla.",
+        "why": "Güncel bir bel ölçüsü, kalori değişikliklerini güvenli tutmaya yardım eder. İstemezsen atla.",
         "centimetres": "Bel, cm (isteğe bağlı)",
         "inches": "Bel, inç (isteğe bağlı)"
       }
@@ -5539,7 +5541,7 @@
       "waist": {
         "centimetres": "Bel, cm (isteğe bağlı)",
         "inches": "Bel, inç (isteğe bağlı)",
-        "why": "Koçunun kalori değişikliklerini güvenli tutmasına yardım eder. İstemezsen atla."
+        "why": "Kalori değişikliklerini güvenli tutmaya yardım eder. İstemezsen atla."
       }
     },
     "wheel": {
@@ -6430,6 +6432,36 @@
     }
   },
   "progress": {
+    "week": {
+      "title": "Bu hafta",
+      "workouts": {
+        "one": "antrenman",
+        "other": "antrenman"
+      },
+      "sets": {
+        "one": "set",
+        "other": "set"
+      },
+      "calories": "günlük kcal"
+    },
+    "calories": {
+      "title": "Kalori",
+      "average": "Yazdığın günlerin ortalaması",
+      "target": "Şimdiki hedef: {kcal} kcal",
+      "kcal": "{kcal} kcal",
+      "empty": "Bir öğün yaz, haftan burada görünsün.",
+      "thisWeek": "Bu hafta",
+      "week": "{date} haftası: {kcal} kcal"
+    },
+    "updates": {
+      "title": "Geçmiş güncellemeler",
+      "change": "{from} → {to}",
+      "same": "Plan aynı",
+      "waited": "Daha çok veri beklendi",
+      "ready": "Hazır, abonelikle",
+      "notUsed": "{what}, kullanılmadı",
+      "row": "{date}. {what}"
+    },
     "compare": {
       "period": "Önceki dönemle karşılaştır",
       "lift": "Başka bir hareketle karşılaştır",
@@ -6500,7 +6532,11 @@
       },
       "pickLabel": "{move}, başka bir hareket seç",
       "count": "{count} hareket",
-      "pickCancel": "Vazgeç"
+      "pickCancel": "Vazgeç",
+      "best": "En iyi set",
+      "all": "Tüm hareketler",
+      "history": "Setler ve rekorlar",
+      "record": "En iyisi {date}"
     },
     "weight": {
       "title": "Kilo trendi",

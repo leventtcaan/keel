@@ -5,7 +5,7 @@
  */
 import { mockApi, mockBecome, mockKept, mockProfile, mockQueue, mockSignIn, mockSignOut, mockSignedInAs, mockState, choose, confirmSuggestions, open, press, settle, turn } from './support/onboardingFlow';
 
-import { cleanup, fireEvent, screen } from 'expo-router/testing-library';
+import { cleanup, fireEvent, screen, within } from 'expo-router/testing-library';
 import { Alert } from 'react-native';
 
 import { t, tp } from '@/copy';
@@ -93,6 +93,16 @@ describe('welcome', () => {
     const router = await open(url);
     expect(router.getPathname()).toBe('/welcome');
     expect(screen.getByRole('header', { name: t('start.title') })).toBeOnTheScreen();
+  });
+
+  test('the two ways on are not in what scrolls: a large text never pushes them out of sight', async () => {
+    await open('/');
+    const scrolled = within(screen.getByTestId('welcome-scroll'));
+    expect(scrolled.getByRole('header', { name: t('start.title') })).toBeOnTheScreen();
+    for (const key of ['start.go', 'start.account'] as const) {
+      expect(screen.getByRole('button', { name: t(key) })).toBeOnTheScreen();
+      expect(scrolled.queryByRole('button', { name: t(key) })).toBeNull();
+    }
   });
 
   test('no question is asked before the person says they are 18 or older (ADR-286 Ek 1 #3)', async () => {

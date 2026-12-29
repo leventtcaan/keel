@@ -7,7 +7,8 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { Linking, StyleSheet } from 'react-native';
 
-import ProgressScreen from '@/app/(tabs)/progress';
+// K1 (K-1589): was the tab; these parts left it and are drawn from here until K-1591. The tab's own tests: progress-tab.test.tsx.
+import ProgressScreen from './support/OlderProgress';
 import { progressParams } from '@/progress/params';
 import { t } from '@/copy';
 import { ThemeProvider } from '@/theme/theme';
@@ -1077,7 +1078,9 @@ describe('on the system (K-1045, T-8, ADR-070 Ek 2 #7, #8)', () => {
     const first = heading('section-strength');
     // Inside the card, the target boxes' title (ADR-070 Ek 4, K-1054).
     expect(first).toMatchObject({ fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.bold, color: palettes.light.muted });
-    for (const id of ['section-weight', 'section-muscles', 'section-calls']) expect(heading(id)).toEqual(first);
+    for (const id of ['section-muscles', 'section-calls']) expect(heading(id)).toEqual(first);
+    // K1 (K-1589, ADR-288): the weight stays on the tab, so its heading is the tab's condensed one now; it was the same as the others.
+    expect(heading('section-weight')).toMatchObject({ ...tokens.face.display, fontSize: tokens.type.heading, color: palettes.light.text });
   });
 
   test('the decision block and the calls list keep their surfaces; they have a role (Ek 2 #8)', async () => {

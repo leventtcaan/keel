@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import type { components } from '@/api/schema';
 import { Text } from '@/components/Text';
@@ -15,6 +15,8 @@ const SHOWN = 3;
 /** The two blocks of the plan (K-1588): the first workout and the day's food, each only when the server worked it out. */
 export function PlanBlocks({ plan }: { plan: components['schemas']['PlanPreview'] }) {
   const { color } = useTheme();
+  // With large text the sets go under the move's name, so the name never breaks inside a word.
+  const largeText = useWindowDimensions().fontScale >= tokens.stackFromScale;
   const { firstWorkout, startingTarget } = plan;
   const label = (words: string) => <Text style={[styles.label, { color: color.muted }]}>{words}</Text>;
   const figure = (value: number, unit: string) => (
@@ -32,7 +34,7 @@ export function PlanBlocks({ plan }: { plan: components['schemas']['PlanPreview'
           {t(firstWorkout.nameKey)}
         </Text>
         {firstWorkout.exercises.slice(0, SHOWN).map(({ exerciseId, sets, reps }) => (
-          <View key={exerciseId} style={[styles.move, { borderTopColor: color.line }]}>
+          <View key={exerciseId} testID="plan-move" style={[styles.move, largeText && styles.moveStacked, { borderTopColor: color.line }]}>
             <Text style={[styles.moveName, { color: color.text }]}>{exerciseName(exerciseId)}</Text>
             <Text style={[styles.sets, { color: color.text }]}>{t('onboarding.first.ready.sets', { sets, reps: repCount(reps) })}</Text>
           </View>
@@ -63,6 +65,7 @@ const styles = StyleSheet.create({
   label: { fontSize: tokens.type.label, fontWeight: tokens.weight.semibold },
   name: { ...tokens.face.display, fontSize: tokens.type.heading },
   move: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: tokens.space.md, borderTopWidth: tokens.border.hairline, paddingTop: tokens.space.sm },
+  moveStacked: { flexDirection: 'column', alignItems: 'flex-start', gap: tokens.space.xs },
   moveName: { flexShrink: 1, fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
   sets: { ...tokens.face.displaySemiBold, fontSize: tokens.type.displaySmall },
   more: { fontSize: tokens.type.bodySmall },

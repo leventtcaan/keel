@@ -583,7 +583,9 @@
       "undone": "Taken back. Your plan is as it was."
     },
     "until": "You can change this until {date}.",
-    "foot": "Confidence {level}. Next update {date}.",
+    "suggested": "{what}: {value} suggested, not in your plan",
+    "weeksSpoken": "Weight {first} on {firstDate}, {latest} on {latestDate}",
+    "foot": "Confidence: {level}. Next update: {date}.",
     "footWaiting": "Next update {date}.",
     "problem": {
       "offline": "Not changed: no connection. Try again in a moment.",
@@ -2147,7 +2149,7 @@
   },
   "waist": {
     "title": "Your waist",
-    "why": "A waist reading helps your coach lower calories safely. It counts from your next call.",
+    "why": "A waist reading helps lower your calories safely. It counts from your next call.",
     "centimetres": "Waist (cm)",
     "inches": "Waist (in)",
     "save": "Save",
@@ -2423,7 +2425,7 @@
       "mini_cut_running": "The short cut runs its planned weeks first.",
       "no_session_last_week": "No session last week, early on, is worth a word.",
       "below_target_pace": "{kgPerWeek} a week over {weeks} weeks, under your pace.",
-      "not_toward_goal": "{kgPerWeek} a week over {weeks} weeks, not enough toward your goal.",
+      "not_toward_goal": "Weight moved {kgPerWeek} a week over {weeks} weeks. Your goal needs more.",
       "observing": "Starting calories are an estimate until real maintenance shows.",
       "performance_red_flag": "Sessions stalled: {sessions}. Food doesn't drop until lifts hold.",
       "program_arm_weekly_sets_min": "Arms need their own weekly sets, split over two sessions.",
@@ -4748,7 +4750,7 @@
       "inches": "Inches",
       "waist": {
         "question": "Add your waist, if you'd like.",
-        "why": "A fresh waist reading helps your coach keep calorie changes safe. Skip it if you'd rather.",
+        "why": "A fresh waist reading helps keep calorie changes safe. Skip it if you'd rather.",
         "centimetres": "Waist, cm (optional)",
         "inches": "Waist, in (optional)"
       }
@@ -5293,7 +5295,7 @@
       "waist": {
         "centimetres": "Waist, cm (optional)",
         "inches": "Waist, in (optional)",
-        "why": "Helps your coach keep calorie changes safe. Skip it if you'd rather."
+        "why": "Helps keep calorie changes safe. Skip it if you'd rather."
       }
     },
     "wheel": {
@@ -6175,6 +6177,36 @@
     }
   },
   "progress": {
+    "week": {
+      "title": "This week",
+      "workouts": {
+        "one": "workout",
+        "other": "workouts"
+      },
+      "sets": {
+        "one": "set",
+        "other": "sets"
+      },
+      "calories": "kcal a day"
+    },
+    "calories": {
+      "title": "Calories",
+      "average": "Daily average, logged days",
+      "target": "Target now: {kcal} kcal",
+      "kcal": "{kcal} kcal",
+      "empty": "Log a meal and your week shows here.",
+      "thisWeek": "This week",
+      "week": "Week of {date}: {kcal} kcal"
+    },
+    "updates": {
+      "title": "Past updates",
+      "change": "{from} → {to}",
+      "same": "Same plan",
+      "waited": "Waited for more data",
+      "ready": "Ready, with a subscription",
+      "notUsed": "{what}, not used",
+      "row": "{date}. {what}"
+    },
     "compare": {
       "period": "Compare with the period before",
       "lift": "Compare with another lift",
@@ -6237,6 +6269,10 @@
       "pickLabel": "{move}, choose another lift",
       "count": "{count} lifts",
       "pickCancel": "Cancel",
+      "best": "Best set",
+      "all": "See all exercises",
+      "history": "Sets and records",
+      "record": "Best on {date}",
       "effort": {
         "stuck": "Stuck at {load} for {sessions} sessions.",
         "stuckHeld": "Stuck at {load} for {sessions} sessions. Held this week.",

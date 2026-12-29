@@ -13,7 +13,7 @@ type Place = (typeof PLACES)[number];
 
 /** Where a reminder opens when it is tapped: meal logging on its slot, or one of the places. */
 export type Opens = { pathname: '/meal'; slot: MealSlot } | { pathname: Place };
-export type Destination = { pathname: '/meal'; params: { slot: MealSlot } } | { pathname: Place };
+export type Destination = { pathname: '/meal'; params: { slot: MealSlot } } | { pathname: Exclude<Place, '/check-in'> | '/weekly-update' };
 
 const SLOTS: readonly MealSlot[] = ['BREAKFAST', 'LUNCH', 'DINNER', 'SNACK'];
 
@@ -28,7 +28,11 @@ export function opensOf(data: unknown): Opens | null {
   return slot === undefined && PLACES.includes(pathname as Place) ? { pathname: pathname as Place } : null;
 }
 
-export const destinationOf = (opens: Opens): Destination => (opens.pathname === '/meal' ? { pathname: opens.pathname, params: { slot: opens.slot } } : { pathname: opens.pathname });
+/** The check-in's reminder opens the weekly update (K-1589): turned here, so a reminder an earlier version scheduled goes there too. */
+export function destinationOf(opens: Opens): Destination {
+  if (opens.pathname === '/meal') return { pathname: opens.pathname, params: { slot: opens.slot } };
+  return { pathname: opens.pathname === '/check-in' ? '/weekly-update' : opens.pathname };
+}
 
 /** The phone's taps on notifications: the one that started the app, the ones while it runs, and clearing the first once it is used. */
 export type TapSource = {

@@ -49,6 +49,14 @@
       "note": "How many of the program's lifts Progress's strength part offers (K-1454, ADR-253): the first three, in the program's order, the main compound lifts the strength signal reads."
     },
     {
+      "key": "calorie_weeks_shown",
+      "value": 8,
+      "unit": "weeks",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-286-antrenman-kaydi-once.md#Uygulama notu 2",
+      "note": "How many weeks Progress's calorie bars show, this one the last (K-1589): eight whole weeks fit in one read of GET /v1/days (at most 62 days)."
+    },
+    {
       "key": "calls_folded",
       "value": 3,
       "unit": "count",

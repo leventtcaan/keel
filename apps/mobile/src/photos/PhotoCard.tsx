@@ -149,5 +149,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.md },
   start: { alignItems: 'flex-start' },
   words: { flex: 1, gap: tokens.space.xs },
-  title: { ...tokens.face.display, fontSize: tokens.type.body },
+  title: { ...tokens.face.display, fontSize: tokens.type.heading },
 });

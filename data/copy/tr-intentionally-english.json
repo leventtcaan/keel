@@ -58,6 +58,7 @@
     "settings.sources.off.licenseUrl",
     "projection.support.GB",
     "dailyTargets.protein",
-    "thisWeek.numbers.proteinName"
+    "thisWeek.numbers.proteinName",
+    "progress.week.sets.one"
   ]
 }

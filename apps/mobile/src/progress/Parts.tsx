@@ -20,6 +20,8 @@ import { type UnitSystem, formatLoad } from '@/units/units';
 import type { DotsNote } from './sections';
 import { openDetail } from '@/settings/detail';
 
+import { ProgressPart } from './ProgressPart';
+
 type Schemas = components['schemas'];
 
 /** "Needs your OK for health data · Allow" (ADR-072 Ek 1): in place of what needs the consent; Allow leads to Settings. */
@@ -154,13 +156,13 @@ export function WeighInDots({ count, min, note, action }: { count: number; min: 
     <View key={i} testID={i < count ? 'weight-dot-filled' : 'weight-dot-empty'} style={[styles.dot, i < count ? { backgroundColor: color.accent } : { backgroundColor: color.track, borderColor: color.edge, borderWidth: tokens.border.hairline }]} />
   ));
   return (
-    <Section card testID="section-weight" title={t('progress.weight.title')} aside={t('progress.weight.count', { count, min })}>
+    <ProgressPart testID="section-weight" title={t('progress.weight.title')} aside={t('progress.weight.count', { count, min })}>
       <View testID="weight-dots" accessible accessibilityLabel={t('progress.weight.spoken', { count, min })} style={styles.dots}>
         {dots}
       </View>
       {line === null ? null : <Text style={[styles.fine, { color: color.muted }]}>{line}</Text>}
       {action}
-    </Section>
+    </ProgressPart>
   );
 }
 

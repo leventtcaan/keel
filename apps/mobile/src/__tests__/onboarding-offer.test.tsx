@@ -4,7 +4,8 @@
  */
 import { mockApi, mockKept, mockOk, mockProfile, mockPurchases, mockReport, mockState, open, press, settle } from './support/onboardingFlow';
 
-import { act, cleanup, screen } from 'expo-router/testing-library';
+import { act, cleanup, screen, within } from 'expo-router/testing-library';
+import { Dimensions } from 'react-native';
 
 import { t } from '@/copy';
 import { type Draft, emptyDraft, withoutHealth } from '@/onboarding/draft';
@@ -139,4 +140,32 @@ test('a link to the offer before anything is saved: the answers are saved first'
   const router = await open('/onboarding/offer');
   expect(mockProfile.store).toHaveBeenCalledTimes(1);
   expect(router.getPathname()).toBe('/onboarding/offer');
+});
+
+/** The offer at a text size: jest's own is 2, the usual one is 1. */
+const openAt = async (fontScale: number) => {
+  const sizes = jest.spyOn(Dimensions, 'get').mockReturnValue({ width: 375, height: 667, scale: 2, fontScale });
+  await open('/');
+  sizes.mockRestore();
+  return { dock: within(screen.getByTestId('paywall-dock')), page: within(screen.getByTestId('paywall-scroll')) };
+};
+const LINKS = ['subscription.restore', 'subscription.terms', 'subscription.privacy'] as const;
+
+test('large text: restoring and the legal links end the page, so the bottom leaves room for the plans', async () => {
+  const { dock, page } = await openAt(2);
+  for (const key of LINKS) {
+    expect(page.getByRole('button', { name: t(key) })).toBeOnTheScreen();
+    expect(dock.queryByRole('button', { name: t(key) })).toBeNull();
+  }
+  // What it costs and both ways on stay in sight.
+  expect(dock.getByText('$59.99', { exact: false })).toBeOnTheScreen();
+  expect(dock.getByRole('button', { name: t('onboarding.first.offer.later') })).toBeOnTheScreen();
+});
+
+test('the usual text size: restoring and the legal links stay at the bottom', async () => {
+  const { dock, page } = await openAt(1);
+  for (const key of LINKS) {
+    expect(dock.getByRole('button', { name: t(key) })).toBeOnTheScreen();
+    expect(page.queryByRole('button', { name: t(key) })).toBeNull();
+  }
 });
