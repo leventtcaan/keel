@@ -81,13 +81,13 @@ test('the three changes, each saying what it does: no catch-up for a skip', asyn
   expect(await screen.findByText('Short on time')).toBeTruthy();
   expect(screen.getByText('Move it')).toBeTruthy();
   expect(screen.getByText('Skip today')).toBeTruthy();
-  expect(await screen.findByText("No catch-up, Monday's call reads the week.")).toBeTruthy();
+  expect(await screen.findByText("No catch-up, Monday's update reads the week.")).toBeTruthy();
 });
 
 test("skip: the day that reads what happened is the user's check-in day (user test 10 Oct)", async () => {
   mockCheckInDay = 'SUNDAY';
   await show();
-  expect(await screen.findByText("No catch-up, Sunday's call reads the week.")).toBeTruthy();
+  expect(await screen.findByText("No catch-up, Sunday's update reads the week.")).toBeTruthy();
   expect(screen.queryByText(/Monday/)).toBeNull();
 });
 

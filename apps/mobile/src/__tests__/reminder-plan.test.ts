@@ -270,8 +270,8 @@ describe('the weigh-in morning (ADR-120 #5, K-1322; was a line on the training r
     expect(weighIn()).toEqual([
       { id: 'weigh-in-2026-10-08', kind: 'weigh_in', when: { at: new Date(2026, 9, 8, 8, 0) }, title: t('reminders.weighIn.title'), body: line(2), opens: { pathname: '/weigh-in' } },
     ]);
-    expect(line(2)).toBe("2 more weigh-ins before Monday's call.");
-    expect(line(1)).toBe("1 more weigh-in before Monday's call.");
+    expect(line(2)).toBe("2 more weigh-ins before Monday's update.");
+    expect(line(1)).toBe("1 more weigh-in before Monday's update.");
   });
 
   test('one at a time: only the next morning is planned; the next open plans again from what the scale says', () => {

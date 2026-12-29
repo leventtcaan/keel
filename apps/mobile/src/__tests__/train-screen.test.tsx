@@ -641,7 +641,7 @@ test('a session moved again, and two moves in one week: no chain is told on the 
 test('skipped: no catch-up, nothing to start or change', async () => {
   mockData = withProgram({ week: [{ programDayId: 'a', date: '2026-09-29', skipped: true, exerciseIds: ['bench_press', 'dip'] }, THURSDAY] });
   await show();
-  expect(await screen.findByText("Skipped. No catch-up, Monday's call reads the week.")).toBeTruthy();
+  expect(await screen.findByText("Skipped. No catch-up, Monday's update reads the week.")).toBeTruthy();
   expect(screen.queryByText('Start workout')).toBeNull();
   expect(screen.queryByText('Change')).toBeNull();
 });
@@ -650,7 +650,7 @@ test("skipped: the day that reads what happened is the user's check-in day, not 
   mockCheckInDay = 'SUNDAY';
   mockData = withProgram({ week: [{ programDayId: 'a', date: '2026-09-29', skipped: true, exerciseIds: ['bench_press', 'dip'] }, THURSDAY] });
   await show();
-  expect(await screen.findByText("Skipped. No catch-up, Sunday's call reads the week.")).toBeTruthy();
+  expect(await screen.findByText("Skipped. No catch-up, Sunday's update reads the week.")).toBeTruthy();
   expect(screen.queryByText(/Monday/)).toBeNull();
 });
 
@@ -1282,7 +1282,7 @@ test("offline with the copy kept yesterday: the phone's day is today, yesterday'
 test("offline with a kept copy, the kept Undo is not offered (the server's word was for then)", async () => {
   mockData = { ...withProgram({ week: [{ ...PROGRAM.week![0], skipped: true, undoable: true }, THURSDAY] }), kept: true };
   await show();
-  expect(await screen.findByText("Skipped. No catch-up, Monday's call reads the week.")).toBeTruthy();
+  expect(await screen.findByText("Skipped. No catch-up, Monday's update reads the week.")).toBeTruthy();
   expect(screen.queryByLabelText(t('train.undoLabel'))).toBeNull();
 });
 
@@ -1370,7 +1370,7 @@ describe("today's change undone (UNDO) and the full workout back (FULL)", () => 
   test('no Undo where the server does not offer it', async () => {
     mockData = withProgram({ week: [{ ...PROGRAM.week![0], skipped: true }, THURSDAY] });
     await show();
-    expect(await screen.findByText("Skipped. No catch-up, Monday's call reads the week.")).toBeTruthy();
+    expect(await screen.findByText("Skipped. No catch-up, Monday's update reads the week.")).toBeTruthy();
     expect(screen.queryByLabelText(t('train.undoLabel'))).toBeNull();
   });
 

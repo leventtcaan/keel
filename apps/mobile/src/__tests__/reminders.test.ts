@@ -543,7 +543,7 @@ describe("the week's weigh-ins: the weigh-in morning (ADR-120 #5; was the traini
     expect(training(device).map((r) => r.when)).toEqual([{ weekday: 7, hour: 17, minute: 30 }]);
 
     await reminders.keepWeighInWeek(behind);
-    expect(weighIn(device).map((r) => [r.when, r.body])).toEqual([[{ at: new Date(2026, 9, 3, 8, 0) }, "2 more weigh-ins before Monday's call."]]);
+    expect(weighIn(device).map((r) => [r.when, r.body])).toEqual([[{ at: new Date(2026, 9, 3, 8, 0) }, "2 more weigh-ins before Monday's update."]]);
     expect(training(device).map((r) => r.when)).toEqual([{ weekday: 7, hour: 17, minute: 30 }]);
     expect(training(device)[0].body).not.toContain('weigh-in');
 

@@ -125,7 +125,7 @@ describe('the other cases', () => {
 // "again" only where that is so; otherwise the set is read as any other.
 describe('a load the weekly call holds', () => {
   test('the weight called, the weight of last time: said again, as called, with the reps done', () => {
-    expect(say(BENCH, [set(100, 8)], { held: true })).toBe('8 again, as called. The weekly call reads it.');
+    expect(say(BENCH, [set(100, 8)], { held: true })).toBe('8 again, as planned. The weekly update reads it.');
   });
 
   test('heavier than last time is not "again"', () => {
