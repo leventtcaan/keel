@@ -4729,6 +4729,14 @@
       "name": "Lower B",
       "split": "Upper / Lower"
     },
+    "upper_c": {
+      "name": "Upper C",
+      "split": "Upper / Lower"
+    },
+    "lower_c": {
+      "name": "Lower C",
+      "split": "Upper / Lower"
+    },
     "push": {
       "name": "Push",
       "split": "Push / Pull / Legs"

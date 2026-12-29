@@ -1394,7 +1394,8 @@ paths:
         that day, which must be on today and not started (CONFLICT otherwise: a workout of that day started today, under way
         or finished, swaps in the session itself); `to` is checked against the session's moves after today's earlier swaps,
         and the planned move again undoes the swap. FROM_NOW_ON: the
-        program changes: the move's row gets the new move with the same sets and rep range, and no target (the new move
+        program changes: the move's row gets the new move with the same sets and rep range (in a program for less than a full gym, a generated range
+        becomes the new move's own: a bodyweight move's goes higher), and no target (the new move
         has its own history and target, double progression per move); every other move keeps its row and target, the
         program its source and days. This week's swap for today of that move, or to the new move, ends (the plan is the
         swap now). The review's change log is cleared (the edit is the program now: "N changes applied · Undo" goes). VALIDATION_FAILED: `to` is not among the move's swap options (the user's own move has none).
@@ -5320,12 +5321,15 @@ components:
           $ref: "#/components/schemas/ProgramEquipment"
     ProgramEquipment:
       type: string
-      enum: [FULL_GYM, DUMBBELLS, DUMBBELLS_AND_BENCH]
+      enum: [FULL_GYM, DUMBBELLS, DUMBBELLS_AND_BENCH, BODYWEIGHT]
       description: |
         What the person trains with (K-1583); a full gym when absent. DUMBBELLS: dumbbells, the floor, a chair and a stair, no
         bench or bar. DUMBBELLS_AND_BENCH: the same with a flat bench, so presses, flies and rows on it too, none that needs the bench
         tilted. The program, a day added to it, its swapOptions and its review's suggestions then hold no move that needs
         anything else. There is no such move for the lats (a row takes a pulldown's place) or for the glutes first.
+        BODYWEIGHT (K-1593): the floor, a stair and a towel; the program has no move for the back, the biceps or the shoulders first, as
+        none can be done without a bar. A phone that offers it lists `moves-bodyweight` in X-Keel-Features: the
+        program has moves an earlier one has no name for.
     NewWorkout:
       type: object
       required: [clientId, startedAt]
