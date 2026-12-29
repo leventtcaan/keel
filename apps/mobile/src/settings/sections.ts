@@ -6,7 +6,7 @@ import { t } from '@/copy';
  * The chapters of Settings (K-1257, ADR-094 Ek 9): Settings is their contents, one row each, and each is a page of its own
  * (`settings-section`). The order is the screen's: what the call reads first, the app and the account last.
  */
-export const SECTIONS = ['week', 'you', 'reminders', 'health', 'coach', 'subscription', 'app', 'about', 'account'] as const;
+export const SECTIONS = ['week', 'you', 'reminders', 'health', 'subscription', 'app', 'about', 'account'] as const;
 
 export type SectionId = (typeof SECTIONS)[number];
 
@@ -16,7 +16,6 @@ const TITLES: Record<SectionId, string> = {
   you: 'settings.section.you',
   reminders: 'settings.reminders.title',
   health: 'settings.health.title',
-  coach: 'settings.coach.title',
   subscription: 'settings.subscription.title',
   app: 'settings.section.app',
   about: 'settings.section.about',

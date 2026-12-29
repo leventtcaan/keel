@@ -4715,7 +4715,6 @@
     },
     "subscription": "The AI coach comes with a subscription. Your log, your first full call and the coach's ready answers work without one.",
     "mealSubscription": "Reading a meal from your words comes with a subscription. You can still log it by name.",
-    "entry": "Ask the coach",
     "answer": {
       "call": "This week's call stands as it is. What changes it is new data, not a different answer.",
       "no_call": "There's no call yet. The first one comes with your first weekly check-in.",
@@ -5341,7 +5340,6 @@
       "call": "A call every {day} after your first one, with the reason",
       "weeklyCall": "A call every week after your first one, with the reason",
       "after": "Every call after your first one",
-      "coach": "The AI coach, in your own words",
       "adjust": "Cardio and food that adjust to your week",
       "cardio": "Cardio planned around your lifting",
       "swap": "Swap any move, any time"
@@ -5423,14 +5421,10 @@
     "buying": "Waiting for the App Store…",
     "confirming": "Confirming your subscription…",
     "subscribed": {
-      "all": "You're subscribed. Your weekly calls, the coach and meal reading are on.",
-      "coach": "You're subscribed. Your weekly calls and the coach are on.",
       "meals": "You're subscribed. Your weekly calls and meal reading are on.",
       "calls": "You're subscribed. Your weekly calls are on."
     },
     "trialOn": {
-      "all": "Free trial until {date}. Your weekly calls, the coach and meal reading are on.",
-      "coach": "Free trial until {date}. Your weekly calls and the coach are on.",
       "meals": "Free trial until {date}. Your weekly calls and meal reading are on.",
       "calls": "Free trial until {date}. Your weekly calls are on."
     },
@@ -5459,19 +5453,16 @@
       "on": "On",
       "off": "Off",
       "healthLine": "Health data, Apple Health, imports",
-      "coachLine": "The AI consent, what it remembers",
       "aboutLine": "Rate the app, feedback, legal",
       "accountLine": "Export, sign out, delete account"
     },
     "coach": {
-      "title": "Coach",
-      "row": "Coach and AI",
+      "row": "AI consent and chat",
+      "intro": "This version has no coach. What you gave an earlier one is here, and you can take it back.",
+      "nothing": "Nothing is kept from the coach.",
       "consent": "AI consent",
-      "allow": "Allow the AI coach",
       "withdraw": "Withdraw",
-      "unavailable": "The AI coach isn't switched on yet.",
       "memory": "What the coach remembers",
-      "memoryNone": "Nothing yet. After a message you send, tap Remember this.",
       "forget": "Forget",
       "forgot": "Forgotten.",
       "conversation": "The conversation",
@@ -5479,15 +5470,7 @@
       "clear": "Clear the conversation",
       "cleared": "The conversation is deleted.",
       "failed": "That didn't go through. Check your connection and try again.",
-      "allowed": "Allowed. You can withdraw it here any time.",
-      "free": {
-        "title": "The coach without a subscription",
-        "body": "Without a subscription, the coach answers ready questions from your own data: your call, this week, protein, steps, training, weight and logging food. Nothing goes to an AI provider, and nothing is kept.",
-        "paid": "With a subscription",
-        "ask": "Ask anything about your week, in your own words.",
-        "log": "Say what you ate, weighed or lifted, and save it with one tap.",
-        "memory": "The coach keeps in mind what you ask it to."
-      }
+      "allowed": "Allowed. You can withdraw it here any time."
     },
     "rate": {
       "row": "Rate the app",
@@ -5529,7 +5512,6 @@
         "ledger": "The call ledger: what came after each call past your first",
         "charts": "Weight past a year, strength past 3 months, two periods side by side",
         "photos": "Any two photo days side by side, and the timeline",
-        "coach": "The AI coach: your own questions, entries from a sentence",
         "footer": "Calls also need your consent to use your health data."
       }
     },

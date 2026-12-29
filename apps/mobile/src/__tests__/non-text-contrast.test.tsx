@@ -51,7 +51,6 @@ describe.each(schemes)('%s theme', (scheme) => {
 
 // Controls drawn by an outline have no fill to tell them apart: their outline is the control edge (3:1), never the divider.
 const OUTLINED = [
-  'components/CoachEntry.tsx',
   'components/Chip.tsx',
   'components/TextField.tsx',
   'components/ProgressBar.tsx',

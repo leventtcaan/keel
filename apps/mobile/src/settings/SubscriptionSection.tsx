@@ -7,9 +7,7 @@ import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
 import { ListGroup, ListRow } from '@/components/ListGroup';
 import { ProblemText } from '@/components/ProblemText';
-import { useCoachOffered } from '@/coach/useCoachOffered';
 import { t } from '@/copy';
-import { coachSold } from '@/food/aiLogging';
 import { useAppServices } from '@/services/ServicesProvider';
 import { heldPlanWords, useHeldPlan } from '@/subscription/held';
 import { restorePurchases, wait } from '@/subscription/paywall';
@@ -25,21 +23,18 @@ import { useAction } from './useAction';
 type Subscription = components['schemas']['Subscription'];
 
 /**
- * What a subscription opens, by name (ADR-101 #6, K-1291): ADR-096's map, only what works today. The coach only when the server's
- * model is on (K-1268, as the paywall); a meal from a photo is not listed (its screen is retired, K-1282). Calls also need the health
- * data consent (ADR-074), said under the list.
+ * What a subscription opens, by name (ADR-101 #6, K-1291): ADR-096's map, only what works today. A meal from a photo is not listed (its screen
+ * is retired, K-1282). Calls also need the health data consent (ADR-074), said under the list.
  */
 // The walk map left the product (ADR-254 #1); the call ledger opens each call's outcome past the first (ADR-251, ADR-254 #3).
 const OPENS = ['weeklyCall', 'ledger', 'charts', 'photos'] as const;
 
 /** The list under the status: "keeps these open" while access lasts, "opens" without it; the same things either way. */
 function Opens({ active }: { active: boolean }) {
-  const coach = coachSold(useCoachOffered());
   const title = t(active ? 'settings.subscription.opens.titleActive' : 'settings.subscription.opens.titleNone');
-  const keys = coach ? [...OPENS, 'coach' as const] : OPENS;
   return (
     <ListGroup title={title} footer={t('settings.subscription.opens.footer')} testID="group-subscription-opens">
-      {keys.map((key) => (
+      {OPENS.map((key) => (
         <ListRow key={key} label={t(`settings.subscription.opens.${key}`)} />
       ))}
     </ListGroup>

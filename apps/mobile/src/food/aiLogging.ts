@@ -11,11 +11,6 @@ export function aiLoggingAvailable(retired: readonly string[] = RETIRED): boolea
   return !retired.includes('meal-photo');
 }
 
-/** The coach is as available as its screen is on the surface (back since ADR-092; retired before, K-909): the paywall names it only then, never as a promise. */
-export function coachAvailable(retired: readonly string[] = RETIRED): boolean {
-  return !retired.includes('coach');
-}
-
 /**
  * Whether the server's coach model is on (K-1268): its AI offer (GET /v1/consents/ai-offer), 404 while it has no provider
  * (production until the coach is switched on, ADR-064 #5, ADR-092 #4). Unread is off: what is sold is never guessed (Apple 3.1.2).
@@ -23,9 +18,4 @@ export function coachAvailable(retired: readonly string[] = RETIRED): boolean {
 export async function readCoachOffered(api: ApiClient): Promise<boolean> {
   const offer = await load(() => api.GET('/v1/consents/ai-offer'));
   return offer.state === 'ready';
-}
-
-/** The coach is sold (the paywall's line, the subscribed line) only with its screen on the surface and the server's model on (K-1268). */
-export function coachSold(offered: boolean, retired: readonly string[] = RETIRED): boolean {
-  return offered && coachAvailable(retired);
 }

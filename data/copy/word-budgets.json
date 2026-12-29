@@ -425,7 +425,7 @@
         "subscription.titleLead",
         "subscription.titleFor",
         "subscription.trialSpan.week",
-        ["subscription.values.built", "subscription.values.own", "subscription.values.ledger", "subscription.values.coach"],
+        ["subscription.values.built", "subscription.values.own", "subscription.values.ledger"],
         ["subscription.values.after", "subscription.values.trends"],
         [
           "subscription.values.call",
@@ -472,7 +472,7 @@
             "subscription.titleLead",
             "subscription.titleFor",
             "subscription.trialSpan.week",
-            ["subscription.values.built", "subscription.values.own", "subscription.values.adjust", "subscription.values.coach"],
+            ["subscription.values.built", "subscription.values.own", "subscription.values.adjust"],
             "subscription.values.after",
             ["subscription.values.call", "subscription.values.weeklyCall", "subscription.values.cardio", "subscription.values.swap"],
                 "onboarding.schedule.dayName.MONDAY",
@@ -522,7 +522,7 @@
             "subscription.plan.monthly",
             "subscription.plan.monthlyBilled",
             ["subscription.values.call", "subscription.values.weeklyCall"],
-            ["subscription.values.coach", "subscription.values.ledger"], "subscription.values.trends",
+            "subscription.values.ledger", "subscription.values.trends",
             "subscription.startTrial",
             "subscription.trial.week"
           ],
@@ -563,8 +563,6 @@
         "subscription.close",
         "subscription.loading",
         "subscription.continue",
-        "subscription.subscribed.all",
-        "subscription.subscribed.coach",
         "subscription.subscribed.meals",
         "subscription.subscribed.calls",
         "settings.subscription.manage",
@@ -593,7 +591,6 @@
         "settings.section.you",
         "settings.reminders.title",
         "settings.health.title",
-        "settings.coach.title",
         "settings.subscription.title",
         "settings.section.app",
         "settings.section.about",
@@ -608,7 +605,6 @@
           "settings.section.off"
         ],
         "settings.section.healthLine",
-        "settings.section.coachLine",
         "settings.section.aboutLine",
         "settings.section.accountLine",
         [

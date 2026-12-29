@@ -297,7 +297,8 @@ test.each([
   expect(screen.getByRole('button', { name: t('subscription.seePlans') })).toBeOnTheScreen();
 });
 
-test('the list never names the coach or a meal from a photo while the model is off', async () => {
+test.each([true, false])('the list never names the coach or a meal from a photo (the server\'s model on: %s)', async (on) => {
+  mockCoachOn = on;
   await show(sub('ACTIVE', true));
   const group = screen.getByTestId('group-subscription-opens');
   expect(within(group).queryByText(/coach|photo of a meal|from a photo/i)).toBeNull();
@@ -311,12 +312,6 @@ test('the subscription cannot be read: no list (nothing is claimed)', async () =
 test('every list says that calls need the health data consent (the subscription alone does not make them)', async () => {
   await show(sub('ACTIVE', true));
   expect(within(screen.getByTestId('group-subscription-opens')).getByText(t('settings.subscription.opens.footer'))).toBeOnTheScreen();
-});
-
-test("the server's coach model on: the coach is named too", async () => {
-  mockCoachOn = true;
-  await show(sub('ACTIVE', true));
-  expect(within(screen.getByTestId('group-subscription-opens')).getByText(t('settings.subscription.opens.coach'))).toBeOnTheScreen();
 });
 
 describe('the plan by name and price (ADR-272)', () => {

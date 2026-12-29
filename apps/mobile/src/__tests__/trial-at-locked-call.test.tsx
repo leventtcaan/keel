@@ -59,7 +59,7 @@ const mockStore: SubscriptionStore = {
   manage: jest.fn(async () => {}),
 };
 const mockGet = jest.fn(async (path: string) => {
-  // The server has a coach model (its AI offer, K-1268), so the subscribed line names the coach as before.
+  // The server has a coach model (its AI offer, K-1268), which no line names any more (K-1591).
   if (path === '/v1/consents/ai-offer') return ok({ provider: 'OpenAI', dataTypes: ['messages'] });
   if (path === '/v1/subscription') return mockSubscription === null ? failed() : ok(mockSubscription);
   if (path === '/v1/decisions/current') return mockCall === null ? failed() : ok(mockCall);
@@ -196,7 +196,7 @@ describe('the paywall opened from the locked call (ADR-091 Ek 7 #3, #4)', () => 
     await show(<PaywallScreen />);
     await fireEvent.press(screen.getByRole('button', { name: t('subscription.startTrial', { trial: t('subscription.trial.week', { count: '2' }) }) }));
     await act(async () => {});
-    expect(await screen.findByText(t('subscription.trialOn.coach', { date: 'Dec 12, 2026' }))).toBeOnTheScreen(); // K1 (ADR-101 Ek 2): a trial is said as one
+    expect(await screen.findByText(t('subscription.trialOn.calls', { date: 'Dec 12, 2026' }))).toBeOnTheScreen(); // K1 (ADR-101 Ek 2): a trial is said as one
     expect(screen.queryByText(t('subscription.callOpen', { date: weekdayDate(WEEK) }))).toBeNull();
   });
 
@@ -214,7 +214,7 @@ describe('the paywall opened from the locked call (ADR-091 Ek 7 #3, #4)', () => 
     await show(<PaywallScreen />);
     await fireEvent.press(screen.getByRole('button', { name: t('subscription.startTrial', { trial: t('subscription.trial.week', { count: '2' }) }) }));
     await act(async () => {});
-    expect(await screen.findByText(t('subscription.trialOn.coach', { date: 'Dec 12, 2026' }))).toBeOnTheScreen(); // K1 (ADR-101 Ek 2): a trial is said as one
+    expect(await screen.findByText(t('subscription.trialOn.calls', { date: 'Dec 12, 2026' }))).toBeOnTheScreen(); // K1 (ADR-101 Ek 2): a trial is said as one
     expect(screen.queryByText(t('subscription.callOpen', { date: weekdayDate(WEEK) }))).toBeNull();
     expect(screen.queryByRole('button', { name: t('subscription.seeCall') })).toBeNull();
   });
