@@ -165,7 +165,11 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
       if (!live) return;
       if (offer === null) return setStep(opened);
       // Nothing to offer (no plans, no connection, subscribed already): not a page that says so, straight on.
-      if (opened.at !== 'plans') return offer.onClose();
+      if (opened.at !== 'plans') {
+        // Nobody sees this page, so what stopped it is said to the developer; being subscribed is no fault.
+        if (opened.at === 'closed') report({ name: `OfferSkipped_${opened.why}` });
+        return offer.onClose();
+      }
       offer.onShown();
       setStep(opened);
     });

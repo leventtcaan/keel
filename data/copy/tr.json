@@ -5453,11 +5453,11 @@
         "proTitle": "Abonelikle",
         "pro": {
           "weekly": "İlk güncellemeden sonra her hafta yeni bir güncelleme, gerekçesiyle",
-          "charts": "Yıllık grafikler"
+          "charts": "Daha uzun güç grafikleri ve kilo geçmişinin tamamı"
         },
-        "ends": "{date} tarihine kadar ücretsiz.",
+        "ends": "Bugün başlarsan deneme {date} tarihine kadar ücretsiz.",
         "later": "Ücretsiz devam et",
-        "active": "Haftalık güncellemelerin ve yıllık grafiklerin açık."
+        "active": "Haftalık güncellemelerin, uzun güç grafiklerin ve bütün kilo geçmişin açık."
       },
       "ownLater": "Sonra ekle"
     },

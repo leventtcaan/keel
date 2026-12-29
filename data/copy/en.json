@@ -5209,11 +5209,11 @@
         "proTitle": "With a subscription",
         "pro": {
           "weekly": "A weekly update after your first one, with the reason",
-          "charts": "Year-long charts"
+          "charts": "Longer strength charts and your whole weight history"
         },
-        "ends": "Free until {date}.",
+        "ends": "Start today and the trial is free until {date}.",
         "later": "Continue free",
-        "active": "Your weekly updates and year-long charts are on."
+        "active": "Your weekly updates, longer strength charts and whole weight history are on."
       },
       "ownLater": "Add it later"
     },

@@ -1,6 +1,6 @@
 import { Redirect, router } from 'expo-router';
 import { Stack } from 'expo-router/stack';
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 
 import { useDraft } from '@/onboarding/OnboardingContext';
 import { useAppServices, useSignedIn } from '@/services/ServicesProvider';
@@ -17,9 +17,6 @@ export default function OfferScreen() {
   const signedIn = useSignedIn();
   const leaving = useRef(false);
   const open = signedIn && draft.planFirst && progress.planSeen === true;
-  useEffect(() => {
-    if (open) track('PAYWALL_VIEWED', { source: 'OTHER' });
-  }, [open]);
   if (!open) return <Redirect href="/onboarding" />;
   const close = () => {
     if (leaving.current) return;
@@ -31,10 +28,15 @@ export default function OfferScreen() {
       router.replace('/onboarding/saving');
     });
   };
+  // The plans opened: only then is it seen, and counted.
+  const shown = () => {
+    track('PAYWALL_VIEWED', { source: 'OTHER' });
+    update({ offered: true });
+  };
   return (
     <>
       <Stack.Screen options={{ gestureEnabled: false }} />
-      <Paywall offer={{ onShown: () => update({ offered: true }), onClose: close }} />
+      <Paywall offer={{ onShown: shown, onClose: close }} />
     </>
   );
 }
