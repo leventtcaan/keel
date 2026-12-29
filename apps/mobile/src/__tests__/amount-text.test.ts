@@ -2,7 +2,7 @@
  * How an amount reads beside a food's name (K-1029, Tour 4 B10): the server's `unit` is grams, millilitres or the name of a
  * serving, and a serving's name may begin with its own count ("1 medium", "2 tbsp"), so quantity and name are not run together.
  */
-import { amountLine } from '@/food/amountText';
+import { amountLine, amountPhrase } from '@/food/amountText';
 
 const amount = (quantity: number, unit: string) => ({ quantity, unit });
 
@@ -30,5 +30,13 @@ describe('amountLine', () => {
   test('a fraction counts as a count', () => {
     expect(amountLine('Pizza', amount(1, '1/2 pie'))).toBe('Pizza · 1/2 pie');
     expect(amountLine('Cheese', amount(1, '½ cup'))).toBe('Cheese · ½ cup');
+  });
+
+  test("a recipe's portions agree with their number", () => {
+    expect(amountPhrase({ quantity: 1, unit: 'portion' })).toBe('1 portion');
+    expect(amountPhrase({ quantity: 0.5, unit: 'portion' })).toBe('0.5 portions');
+    expect(amountPhrase({ quantity: 2, unit: 'portion' })).toBe('2 portions');
+    expect(amountLine('Pilaf', amount(1, 'portion'))).toBe('Pilaf · 1 portion');
+    expect(amountLine('Pilaf', amount(2, 'portion'))).toBe('Pilaf · 2 portions');
   });
 });

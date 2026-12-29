@@ -579,3 +579,34 @@ describe('where it is not shown', () => {
     expect(screen.getByRole('button', { name: t('meal.search.add', { name: 'Rice, white, cooked' }) })).toBeOnTheScreen();
   });
 });
+
+describe('the room over the keyboard (walk of 29 Dec 2026)', () => {
+  test('while searching, what the meal already holds steps aside for the results, and comes back with an empty box', async () => {
+    mockHistory = [eatenAtLunch(YOGURT)];
+    await show();
+    await press(logName('Greek yogurt'));
+    expect(screen.getByTestId('tray')).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByLabelText(t('meal.search.label')), 'ban');
+    expect(screen.queryByTestId('tray')).toBeNull();
+    await fireEvent.changeText(screen.getByLabelText(t('meal.search.label')), '');
+    expect(screen.getByTestId('tray')).toBeOnTheScreen();
+  });
+
+  test('while a food of your own is typed, Done is not there to throw it away; it comes back on Cancel', async () => {
+    mockHistory = [eatenAtLunch(YOGURT)];
+    await show();
+    await press(logName('Greek yogurt'));
+    expect(screen.getByRole('button', { name: /^Done/ })).toBeOnTheScreen();
+    await press(t('meal.own.open'));
+    expect(screen.getByTestId('own-food')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^Done/ })).toBeNull();
+    await press(t('meal.own.cancel'));
+    expect(screen.getByRole('button', { name: /^Done/ })).toBeOnTheScreen();
+  });
+
+  test('Quick add opens ready to type its calories', async () => {
+    await show();
+    await press(t('meal.quickAdd.open'));
+    expect(screen.getByLabelText(t('meal.quickAdd.kcal')).props.autoFocus).toBe(true);
+  });
+});
