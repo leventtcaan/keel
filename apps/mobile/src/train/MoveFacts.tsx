@@ -20,8 +20,10 @@ type Schemas = components['schemas'];
  * heavier it is than last time, where the server raised it (nextLoadKg over lastBestSet). The reps carry the target's words for a screen
  * reader (goalWords.ts); the set to make itself is in the boxes. With a last time but no target, last time is written (K-1556). Nothing is said of a weight held or lowered: the boxes have
  * it, and it is no failure (U7).
+ * During a rest the line is one thing (`saidInRest`): what the last set said against last time, or with nothing to say the plan's reps; the
+ * rest's length is the bar's clock then. Undefined: no rest.
  */
-export function MoveFacts({ planned, move, restSeconds }: { planned: Schemas['PlannedExercise'] | undefined; move: Schemas['Exercise']; restSeconds: number }) {
+export function MoveFacts({ planned, move, restSeconds, saidInRest }: { planned: Schemas['PlannedExercise'] | undefined; move: Schemas['Exercise']; restSeconds: number; saidInRest?: string | null }) {
   const { color } = useTheme();
   const units = useUnits();
   const next = planned?.nextLoadKg;
@@ -47,6 +49,19 @@ export function MoveFacts({ planned, move, restSeconds }: { planned: Schemas['Pl
         {words.lastTime}
       </Text>
     );
+  if (saidInRest !== undefined) {
+    const said =
+      saidInRest === null ? goal : (
+        <Text testID="insight" accessibilityLabel={saidInRest} style={[styles.text, styles.strong, { color: color.text }]}>
+          {saidInRest}
+        </Text>
+      );
+    return (
+      <View testID="move-facts" style={styles.line}>
+        {said}
+      </View>
+    );
+  }
   return (
     <View testID="move-facts" style={styles.line}>
       {goal}
