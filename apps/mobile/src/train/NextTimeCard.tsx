@@ -22,15 +22,14 @@ type Props = {
 
 /**
  * "Next time" on the workout's end (ADR-288, K-1590): the moves whose next weight, the program's, is over the best set just done, the
- * first few in the day's order. A record says its next set on its own card, so it is not said twice. Nothing goes up: no card.
+ * first few in the day's order. Nothing goes up: no card.
  */
 export function NextTimeCard({ day, summary, known, setOf }: Props) {
   const { color } = useTheme();
-  const records = new Set(summary.marks.filter((m) => m.kind === 'RECORD').map((m) => m.exerciseId));
   const lifted = new Map(summary.moves.map((m) => [m.exerciseId, m.best.loadKg]));
   const rows = (day?.exercises ?? []).flatMap(({ exerciseId: id, nextLoadKg, nextReps }) => {
     const best = lifted.get(id);
-    if (nextLoadKg === undefined || nextReps === undefined || best === undefined || nextLoadKg <= best || records.has(id)) return [];
+    if (nextLoadKg === undefined || nextReps === undefined || best === undefined || nextLoadKg <= best) return [];
     return [{ id, name: exerciseName(id, known), set: setOf(id, nextLoadKg, nextReps) }];
   });
   if (rows.length === 0) return null;

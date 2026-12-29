@@ -1,5 +1,4 @@
 import { Text } from '@/components/Text';
-import { formatNumber } from '@/copy/format';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -30,20 +29,18 @@ import { SessionNote } from '@/train/SessionNote';
 import { setText } from '@/train/session';
 import type { Move } from '@/train/trainData';
 import { type WorkoutEnd, loadWorkoutEnd } from '@/train/workoutEnd';
-import { type UnitSystem, formatLoad, volumeValue } from '@/units/units';
+import { type UnitSystem, formatLoad } from '@/units/units';
 import { FinishNote } from '@/wall/FinishNote';
 
 type Schemas = components['schemas'];
 
-const NUMBER = (n: number) => formatNumber(n, { maximumFractionDigits: 0 });
-
 /**
  * The workout's end (K-974, ADR-075 #7; prototype `#summary`), in the person's own theme (K-1510, ADR-094 Ek 10). "Workout complete"
- * with its mark (still under Reduce Motion), the session's day; the cards to share (K-1590, ADR-288), swiped through; the server's numbers (the minutes of active time, kg
- * lifted over the working sets with the change against the same day last time, the working sets) in three boxes in one
- * row (no energy: it is not read from Apple Health, K-1271); the record (the heaviest of the session's, the real
- * set, its next target from the program) or the baseline; what moved per move against last time (the server's words for
- * it, a lighter day said calmly); the muscles worked, on the one muscle map; this week's
+ * with its mark (still under Reduce Motion), the session's day; the cards to share (K-1590, ADR-288), swiped through,
+ * which say the server's numbers (the minutes of active time, kg lifted over the working sets, the working sets; no energy: it is not read
+ * from Apple Health, K-1271) and the record or the baseline; what goes up next time; the records the card has no room for; the change
+ * against the same day last time, only when it is up; what moved per move (the server's words for it, a lighter day said calmly); the
+ * muscles worked, on the one muscle map; this week's
  * sessions as segments; at the foot Done and Share, which hands over the card shown. A record is felt (haptics, Ek 5); nothing else is. No e1RM, no badge, no points.
  * Route `/workout-end?workout=<clientId>`. Until the workout reaches the server, the hero and a way to try again: the
  * phone counts nothing.
@@ -241,35 +238,14 @@ function Worked({ muscles, figure }: { muscles: Schemas['MuscleSets'][]; figure:
 function Facts({ end, day, units }: { end: Ready; day: Schemas['ProgramDay'] | null; units: UnitSystem }) {
   const { color } = useTheme();
   const { summary } = end;
-  const plural = (key: string, n: number) => t(`${key}.${n === 1 ? 'one' : 'other'}`);
   // Only a better session is compared (U7, Evre 7 C3): a short one, or one cut short, never shows "-94% vs last time".
-  const change =
-    summary.liftedChangePercent === undefined || summary.liftedChangePercent <= 0
-      ? undefined
-      : t('workoutEnd.change', { percent: `+${summary.liftedChangePercent}` });
-  const stats: { key: string; value: string; label: string; note?: string }[] = [];
-  if (summary.minutes !== undefined) stats.push({ key: 'min', value: String(summary.minutes), label: plural('workoutEnd.minutes', summary.minutes) });
-  stats.push({
-    key: 'kg',
-    value: NUMBER(volumeValue(summary.liftedKg, units)),
-    label: t(units === 'METRIC' ? 'workoutEnd.liftedKg' : 'workoutEnd.liftedLb'),
-    note: change,
-  });
-  stats.push({ key: 'sets', value: String(summary.workingSets), label: plural('workoutEnd.sets', summary.workingSets) });
+  const better = summary.liftedChangePercent !== undefined && summary.liftedChangePercent > 0 ? t('workoutEnd.change', { percent: `+${summary.liftedChangePercent}` }) : null;
 
   return (
     <View style={styles.rows}>
       <NextTimeCard day={day} summary={summary} known={end.moves} setOf={(id, loadKg, reps) => setOf(end.moves, units, id, loadKg, reps)} />
-      <View testID="stats" style={styles.stats}>
-        {stats.map((s) => (
-          <View key={s.key} testID="stat" accessible accessibilityLabel={[s.value, s.label, s.note].filter(Boolean).join(' ')} style={[styles.stat, { backgroundColor: color.surface }]}>
-            <Text style={[styles.number, { color: color.text }]}>{s.value}</Text>
-            <Text style={[styles.small, { color: color.textSecondary }]}>{s.label}</Text>
-            {s.note !== undefined && <Text style={[styles.small, { color: color.muted }]}>{s.note}</Text>}
-          </View>
-        ))}
-      </View>
-      <Mark marks={summary.marks} day={day} units={units} known={end.moves} />
+      <MoreBests marks={summary.marks} units={units} known={end.moves} />
+      {better !== null && <Text style={[styles.text, { color: color.textSecondary }]}>{better}</Text>}
       {end.week !== null && end.week.planned > 0 && <Week done={end.week.done} planned={end.week.planned} />}
       {end.protein !== undefined && <Protein eaten={end.protein.eaten} target={end.protein.target} />}
       <MovedCard moves={summary.moves} units={units} known={end.moves} />
@@ -284,39 +260,25 @@ function setOf(known: ReadonlyMap<string, Move>, units: UnitSystem, id: string, 
 }
 
 /**
- * The session's new bests (Evre 7 C3: a finish is an achievement): every record the server lists, in the order done, each the real
- * set ("New best" over "Squat 100 kg × 8") with its next target from the program when it has one; or the baseline of a first
- * session. Kilos across moves are not compared here.
+ * Every record is named (Evre 7 C3): the workout's card says the first the server lists, so the others stand here, in the order done, each
+ * the real set ("Bench press 120 kg × 3"). One record or none, a baseline included, is on the card, and nothing says it again (K-1590).
  */
-function Mark({ marks, day, units, known }: { marks: Schemas['SetMark'][]; day: Schemas['ProgramDay'] | null; units: UnitSystem; known: ReadonlyMap<string, Move> }) {
+function MoreBests({ marks, units, known }: { marks: Schemas['SetMark'][]; units: UnitSystem; known: ReadonlyMap<string, Move> }) {
   const { color } = useTheme();
-  const set = (id: string, loadKg: number, reps: number) => setOf(known, units, id, loadKg, reps);
-  const bests = marks.filter((m) => m.kind === 'RECORD');
-  if (bests.length > 0) {
-    return (
-      // The record on the sand card, its kicker in coral (ADR-094 Ek 2 › Uygulama #9): no dark petrol block.
-      <View style={[styles.card, { backgroundColor: color.surface }]}>
-        <Text accessibilityRole="header" style={[styles.small, styles.bold, { color: color.progressText }]}>
-          {t('workoutEnd.recordKicker')}
-        </Text>
-        {bests.map((best) => {
-          const next = day?.exercises.find((e) => e.exerciseId === best.exerciseId);
-          const nextLine = next?.nextLoadKg !== undefined && next.nextReps !== undefined ? t('workoutEnd.recordNext', { set: set(best.exerciseId, next.nextLoadKg, next.nextReps) }) : null;
-          return (
-            <View key={best.exerciseId} testID="record" style={styles.record}>
-              <Text style={[styles.recordSet, { color: color.text }]}>{t('workoutEnd.record', { move: exerciseName(best.exerciseId, known), set: set(best.exerciseId, best.loadKg, best.reps) })}</Text>
-              {nextLine !== null && <Text style={[styles.small, { color: color.textSecondary }]}>{nextLine}</Text>}
-            </View>
-          );
-        })}
-      </View>
-    );
-  }
-  if (!marks.some((m) => m.kind === 'BASELINE')) return null;
+  const others = marks.filter((m) => m.kind === 'RECORD').slice(1);
+  if (others.length === 0) return null;
   return (
     <View style={[styles.card, { backgroundColor: color.surface }]}>
-      <Text style={[styles.heading, { color: color.text }]}>{t('workoutEnd.baseline')}</Text>
-      <Text style={[styles.small, { color: color.textSecondary }]}>{t('workoutEnd.baselineBody')}</Text>
+      <Text accessibilityRole="header" style={[styles.small, styles.bold, { color: color.progressText }]}>
+        {t('workoutEnd.recordKicker')}
+      </Text>
+      {others.map((best) => (
+        <View key={best.exerciseId} testID="record">
+          <Text style={[styles.recordSet, { color: color.text }]}>
+            {t('workoutEnd.record', { move: exerciseName(best.exerciseId, known), set: setOf(known, units, best.exerciseId, best.loadKg, best.reps) })}
+          </Text>
+        </View>
+      ))}
     </View>
   );
 }
@@ -377,14 +339,10 @@ const styles = StyleSheet.create({
   dockDone: { flex: 1 },
   dockShare: { flex: 2 },
   rows: { gap: tokens.space.sm },
-  stats: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
-  stat: { flexGrow: 1, flexBasis: 0, minWidth: tokens.size.primaryButton, borderRadius: tokens.radius.card, padding: tokens.space.sm, gap: tokens.space.xs },
   card: { borderRadius: tokens.radius.card, padding: tokens.space.md, gap: tokens.space.sm },
-  record: { gap: tokens.space.xs },
   segments: { flexDirection: 'row', gap: tokens.space.xs },
   segment: { flex: 1, height: tokens.size.track, borderRadius: tokens.radius.track, borderWidth: tokens.border.hairline, overflow: 'hidden' },
   fill: { flex: 1 },
-  number: { ...tokens.face.display, fontSize: tokens.type.number },
   heading: { ...tokens.face.display, fontSize: tokens.type.heading },
   text: { fontSize: tokens.type.body },
   bold: { fontWeight: tokens.weight.semibold },
