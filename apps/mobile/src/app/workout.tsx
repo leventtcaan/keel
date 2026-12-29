@@ -205,6 +205,9 @@ function Session() {
     },
     onDecline: () => void services.restSound.offered(),
   };
+  // When the pad last saved a set: Skip, or the next move, comes up where its Next was, and a second tap meant for it changes nothing.
+  const padSavedAt = useRef<number | null>(null);
+  const secondTap = () => isSecondTap(padSavedAt.current);
   const readyRest = () => {
     const taken = readySpan(restSpan.current, new Date().getTime());
     endRest();
@@ -1368,13 +1371,15 @@ function Session() {
    * again work as for Swap). Either way the move is kept as taken, sent with the finish for later suggestions. Opened on the
    * next move (`taking.back`), what is done leaves the person where they were.
    */
+  // A move done with nothing but the body has no equipment somebody else could be on.
+  const needsPlace = (id: string) => moves.get(id)?.load !== 'BODYWEIGHT';
   const takenOptions =
     base === undefined || moveId === undefined || plan === null || plan.current === null
       ? []
       : takenChoices({ base, current: moveId, inSession, known: (id) => moves.has(id), equipmentOf: (id) => moves.get(id)?.equipment, max: workoutParams.takenAlternativesMax, taken });
   // Later needs a move left to put it behind, and one of the plan (a move added here has no place in it to move).
   const canLater = base !== undefined && moveId !== undefined && plan !== null && plan.current !== null && nextAt >= 0;
-  const canTake = moveId !== undefined && (takenOptions.length > 0 || canLater);
+  const canTake = moveId !== undefined && needsPlace(moveId) && (takenOptions.length > 0 || canLater);
   const doLater = () => {
     if (base === undefined || moveId === undefined) return;
     const behindBefore = behind;
@@ -1598,7 +1603,11 @@ function Session() {
     if (group !== undefined) setUnlinked((before) => [...before, group[0]]);
   };
   const partners = (group?.[1] ?? []).filter((id) => id !== moveId).map(name);
-  const candidates = entries.filter((e) => e.exerciseId !== moveId && groupOf(e.exerciseId) === undefined).map((e) => ({ id: e.exerciseId, name: name(e.exerciseId) }));
+  // Sets are done in turn, so both need one left: a move with none is no partner, and begins no superset.
+  const candidates =
+    plan === null || plan.current === null
+      ? []
+      : entries.filter((e, at) => e.exerciseId !== moveId && groupOf(e.exerciseId) === undefined && (plans[at]?.current ?? null) !== null).map((e) => ({ id: e.exerciseId, name: name(e.exerciseId) }));
   const supersetBlock =
     moveId === undefined ? null : (
       <SupersetLink
@@ -1757,7 +1766,7 @@ function Session() {
         name={name(upNextId)}
         equipment={moves.get(upNextId)?.equipment}
         onTaken={
-          moveId === undefined || upNextId === moveId
+          moveId === undefined || upNextId === moveId || !needsPlace(upNextId)
             ? undefined
             : () => {
                 // The sheet is the next move's; closing it, or choosing, comes back to the move under way.
@@ -1899,7 +1908,10 @@ function Session() {
         nextDisabled={saves && (busy || needsWeight)}
         onNext={() => {
           if (isLoad) setBox({ ...openBox, field: 'reps', fresh: true });
-          else if (saves) void log();
+          else if (saves) {
+            padSavedAt.current = new Date().getTime();
+            void log();
+          }
           else closeBox();
         }}
         onClose={closeBox}
@@ -1952,7 +1964,7 @@ function Session() {
       // The set is saved by its own tick, in its row (K-1585).
       null
     ) : nextId !== undefined ? (
-      <Button label={t('workout.next', { name: name(nextId) })} onPress={() => goNext(nextId)} />
+      <Button label={t('workout.next', { name: name(nextId) })} onPress={() => !secondTap() && goNext(nextId)} />
     ) : active === null && (!ready || entries.length === 0) ? null : cardioDue ? (
       <Button label={t('workout.cardio.next')} onPress={openCardio} />
     ) : (
@@ -2017,7 +2029,7 @@ function Session() {
         shift={restShift}
         warn={restWarn}
         between={betweenMoves && restBefore !== null ? t('workout.rest.between', { name: name(restBefore) }) : undefined}
-        skip={betweenMoves ? undefined : { label: t('workout.rest.readyLabel', { number: nextNumber }), onPress: readyRest }}
+        skip={betweenMoves ? undefined : { label: t('workout.rest.readyLabel', { number: nextNumber }), onPress: () => !secondTap() && readyRest() }}
         onAdjust={shiftRest}
         sound={restSoundControl}
       />
@@ -2271,7 +2283,7 @@ function Session() {
       <KeyboardAvoidingView testID="keyboard-avoiding" style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.top}>
           {/* A workout discarded stands at its time (K-1493): no workout is under way, and the screen's opening is not its start. */}
-          <SessionHeader since={stale ? null : discarded !== null ? Date.parse(discarded.startedAt) : (startedAt ?? openedAt)} stoppedAt={discarded?.at ?? null} onEnd={onEnd} ending={closing} onLeave={active === null ? () => router.back() : stale || discarded !== null ? null : later} pause={discarded === null ? pause : { pausedAt: null, pausedMs: discarded.pausedMs }} onPause={discarded === null ? togglePause : null} />
+          <SessionHeader since={stale ? null : discarded !== null ? Date.parse(discarded.startedAt) : (startedAt ?? openedAt)} stoppedAt={discarded?.at ?? null} onEnd={discarded === null ? onEnd : null} ending={closing} onLeave={active === null ? () => router.back() : stale || discarded !== null ? null : later} pause={discarded === null ? pause : { pausedAt: null, pausedMs: discarded.pausedMs }} onPause={discarded === null ? togglePause : null} />
           {/* The session's whole progress picture, always there over the page: a tap goes to that move. */}
           {discarded !== null || entries.length === 0 ? null : dots}
         </View>
@@ -2304,6 +2316,11 @@ function Session() {
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
+}
+
+/** Whether a tap now is the second of a double tap on the pad's Next, which saved a set at `savedAt`. */
+function isSecondTap(savedAt: number | null): boolean {
+  return savedAt !== null && Date.now() - savedAt < workoutParams.padSecondTapMs;
 }
 
 /** The finish's own key for a problem: not a row of any move. */

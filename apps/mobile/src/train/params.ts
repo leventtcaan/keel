@@ -17,6 +17,8 @@ export const workoutParams = {
   headlineMovesShown: param<number>('headline_moves_shown'),
   /** One tap of the rest timer's minus and plus (Evre 7 C2). */
   restAdjustSeconds: param<number>('rest_adjust_seconds'),
+  /** How long after the number pad saved a set a tap where its Next was is taken for a second tap on it. */
+  padSecondTapMs: param<number>('pad_second_tap_ms'),
   /** How long the session's Live Activity vouches for itself after a set or a rest's end (K-1390). */
   liveActivityStaleMinutes: param<number>('live_activity_stale_minutes'),
   /** The most discrete things the set screen shows during a set (K-1207): a test counts them. */

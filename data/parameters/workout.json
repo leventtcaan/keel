@@ -610,6 +610,14 @@
       "note": "Evre 7 C2: one tap of the rest timer's minus and plus (Hevy's 15 s, arastirma/ham/evre7-rakip-kaliplari.md section 2). The rest counts DOWN from rest_seconds_min (the low end of G1 K-49's band), longer or shorter by these steps; the timer in the background is moved with it."
     },
     {
+      "key": "pad_second_tap_ms",
+      "value": 700,
+      "unit": "milliseconds",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-288-gorsel-dil-demir.md#3",
+      "note": "K-1591: the pad's Next saves the set and goes; the rest's Skip (or the next exercise's button) comes up in its place. A tap there within this time is a second tap on Next, not a wish to skip the rest. A hand's double tap is well under half a second; the rest is a minute and more, so nobody skips it this soon on purpose."
+    },
+    {
       "key": "live_activity_stale_minutes",
       "value": 30,
       "unit": "minutes",

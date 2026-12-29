@@ -1442,6 +1442,19 @@ describe('supersets (K-416, ADR-035): an id on the sets, the partner next, the r
     expect(screen.queryByRole('button', { name: t('superset.unlink') })).toBeNull(); // and it is in none
   });
 
+  test('a move with every set done is not offered as a partner, nor offers one: it has no set left to take in turn', async () => {
+    await show();
+    for (const number of [1, 2, 3]) await fireEvent.press(await toSet(t('workout.log', { number })));
+    await screen.findByRole('button', { name: /^Next: / });
+    // On the bench, done: no superset to begin.
+    await openMore();
+    expect(within(screen.getByTestId('more-sheet')).queryByRole('button', { name: t('superset.link') })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: /^Next: / }));
+    // On the row, with only the finished bench beside it: nothing to pair it with.
+    await openMore();
+    expect(within(screen.getByTestId('more-sheet')).queryByRole('button', { name: t('superset.link') })).toBeNull();
+  });
+
   test('picking a partner says what it is for, and can be left without linking', async () => {
     await show();
     await more(t('superset.link'));
@@ -3141,6 +3154,19 @@ describe('End: finish and save, fill in the rest later, or discard (K-972, ADR-0
     await act(async () => jest.advanceTimersByTime(65_000));
     expect(screen.getByTestId('session-clock').props.children).toBe('20:00');
     jest.useRealTimers();
+  });
+
+  test('discarded, the header offers no Finish: there is nothing left to finish', async () => {
+    started(20);
+    mockRecords = mockRecords.map((r) => (r.clientId === 'w2' || r.clientId === 'b1' ? { ...r, state: 'PENDING' } : r));
+    await show();
+    await end();
+    await choose('workout.ending.discard');
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.ending.confirm') }));
+    await screen.findByText(t('workout.ending.discarded'));
+    expect(screen.queryByRole('button', { name: t('workout.endLabel') })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: t('workout.undoLabel') }));
+    expect(await screen.findByRole('button', { name: t('workout.endLabel') })).toBeOnTheScreen();
   });
 
   test('discarded once the server has it: deleted there too; Close leaves', async () => {
@@ -5943,6 +5969,15 @@ describe('Taken: a move whose equipment is busy', () => {
   const takenOptions = () => screen.getAllByTestId('taken-option').map((o) => String(o.props.accessibilityLabel));
   const openTaken = async () => more(t('taken.openLabel', { move: PULLDOWN }));
 
+  test('a move done with nothing but the body is never taken: the row is not there', async () => {
+    mockData = { ...mockData, exercises: { state: 'ready', value: CATALOG.map((e) => (e.id === 'lat_pulldown' ? { ...e, load: 'BODYWEIGHT' as const, equipment: 'BODYWEIGHT' as const } : e)) } };
+    await show();
+    await openMore();
+    const sheet = within(screen.getByTestId('more-sheet'));
+    expect(sheet.getByText(t('workout.skipMove'))).toBeOnTheScreen();
+    expect(sheet.queryByText(t('taken.open'))).toBeNull();
+  });
+
   beforeEach(() => {
     mockData = {
       program: { state: 'ready', value: { ...PROGRAM, days: [PULLDOWN_DAY] } },
@@ -6695,6 +6730,22 @@ describe('the set table and its number pad on the workout (K-1585)', () => {
     expect(sets()[0].body).toMatchObject({ loadKg: 70.5, reps: 9 });
     await toSet(t('workout.log', { number: 2 }));
     expect(screen.queryByTestId('keypad')).toBeNull();
+  });
+
+  test('a second tap where the pad\'s Next was does not skip the rest that comes up under it; a tap a moment later does', async () => {
+    await show();
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    await openBox('reps');
+    await next();
+    await screen.findByTestId('rest');
+    const skip = () => fireEvent.press(screen.getByRole('button', { name: t('workout.rest.readyLabel', { number: 2 }) }));
+    await skip();
+    expect(screen.getByTestId('rest')).toBeOnTheScreen();
+    const later = Date.now() + workoutParams.padSecondTapMs + 1;
+    const clock = jest.spyOn(Date, 'now').mockReturnValue(later);
+    await skip();
+    clock.mockRestore();
+    expect(screen.queryByTestId('rest')).toBeNull();
   });
 
   test('a set that asks for reps left is saved by its tick alone, unanswered; the question stands under the row and never moves the tick', async () => {
