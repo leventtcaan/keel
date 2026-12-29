@@ -1,7 +1,7 @@
 Pod::Spec.new do |s|
   s.name           = 'AdPrivacy'
   s.version        = '1.0.0'
-  s.summary        = 'Turns off what Google's ads SDK collects beyond the ad (K-1554).'
+  s.summary        = 'Turns off what the ads SDK collects beyond the ad (K-1554).'
   s.description    = 'Coarse location and the publisher first-party id off, before the SDK starts. Does not link the SDK.'
   s.license        = 'UNLICENSED'
   s.author         = 'keel'
