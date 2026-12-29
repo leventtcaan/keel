@@ -5,10 +5,10 @@ guncelleme: 2026-12-29
 
 > Oturum başında ilk okunan dosya (skill `oturum-baslat`). Oturum sonunda güncellenir (skill `oturum-kapat`).
 
-## ▶ 1.0.4 İNCELEMEDE + YÖN DEĞİŞİKLİĞİ (28 Ara — Levent: "piyasa ne istiyorsa onu yapmamız lazım")
-**1.0.4 (derleme 40) WAITING_FOR_REVIEW, 28 Ara 22:20; onaylanınca kendiliğinden yayınlanır** (Levent'in "Gönder" onayı). Yalnız mağaza metni: ad
-"Next Call: Gym Log & Macros", TR "Next Call: Antrenman Programı" (ADR-080 Ek 3, K-1579, #1275, #1276). Yayından 21 gün sonra arama sırası tabanla karşılaştırılır.
-**1.0.3 mağazada** (26 Ara). #1255 (duvar web sayfası) bekletiliyor: Duvar kalkıyor (ADR-286 #4), bu PR kapanacak.
+## ▶ 1.0.4 YAYINDA + YÖN DEĞİŞİKLİĞİ (28 Ara — Levent: "piyasa ne istiyorsa onu yapmamız lazım")
+**1.0.4 (derleme 40) MAĞAZADA, 29 Ara 08:17** (etiket `app/1.0.4-40`). Yalnız mağaza metni: ad
+"Next Call: Gym Log & Macros", TR "Next Call: Antrenman Programı" (ADR-080 Ek 3, K-1579, #1275, #1276). Arama sırası 19 Ocak 2027 günü tabanla karşılaştırılır.
+#1255 (duvar web sayfası) bekletiliyor: Duvar kalkıyor (ADR-286 #4), bu PR kapanacak.
 **Reklam geri (Levent, 29 Ara; ADR-286 Ek 1):** AdMob hesabı açıldı, Google doğruluyor; #1253 şartlar tamamlanana kadar kapalı ve taslak. 1.0.4 yayınlanınca
 AdMob'da uygulama doğrulanır (kayıt `donus/ADMOB.md`). **18+ onayı** herkese (K-1588).
 **Yön:** rakip ürün, tutan video, mağaza ve kendi envanterimiz incelendi; çıktı depo dışında (`side-session-notes/local_db405007…/donus/`: URUN, BIZIM, VIDEO,

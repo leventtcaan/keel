@@ -9872,7 +9872,7 @@ tasks:
     module: shared
     type: chore
     size: S
-    status: doing
+    status: done
     depends_on: []
     why: "Mağazada günde ~8 gösterim; ad ve alt başlık insanların aradığı sözcükleri taşımıyor"
     acceptance:
