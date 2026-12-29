@@ -1,14 +1,10 @@
 /**
  * Which parts of the Progress tab are open, and what they say (K-979, ADR-078 #1-#3, Ek 1, Ek 2, ADR-160). Each part opens when its
- * own data arrives; a part without data stays in its first-day form (the weigh-ins toward the trend, a lock), and no chart is drawn empty.
+ * own data arrives; a part without data stays in its first-day form (the weigh-ins toward the trend), and no chart is drawn empty.
  * Every condition is a field the server sent: the first call (the consistency answers), the first workout (a lift), the
  * trend (`trendReady`). The phone keeps no counter and works out no week (ADR-078 Ek 2).
  */
 import type { components } from '@/api/schema';
-import { t } from '@/copy';
-import { weekRecordText } from '@/today/week';
-import { shortDate } from '@/train/program';
-import { type UnitSystem, formatWeight } from '@/units/units';
 
 import type { ProgressRead } from './read';
 
@@ -31,59 +27,6 @@ export function phaseOf(read: ProgressRead): Phase {
     default:
       return 'unknown';
   }
-}
-
-/** The sentence of results (ADR-078 #2): the lifts, then the weight; a part the server did not give is left out, not guessed. */
-function resultSentence(read: ProgressRead, units: UnitSystem): string {
-  const parts: string[] = [];
-  if (read.training.state === 'ready') {
-    const { strongerLifts, trackedLifts } = read.training.value;
-    // "Stronger on 0 of 5 lifts" would read as a verdict; until there is a record to name, the sentence is silent on it.
-    if (strongerLifts > 0) {
-      parts.push(trackedLifts === 1 ? t('progress.result.strongerOne') : t('progress.result.stronger', { stronger: strongerLifts, tracked: trackedLifts }));
-    }
-  }
-  const change = read.consistency.state === 'ready' ? read.consistency.value.weightChange : undefined;
-  if (change !== undefined) {
-    const amount = formatWeight(Math.abs(change.kg), units);
-    // The hero names its start, the server's `since` (the first call's day): the Weight card's own start is the window's (K-1526).
-    const since = shortDate(change.since);
-    parts.push(
-      change.direction === 'STEADY' ? t('progress.result.steady') : t(change.direction === 'DOWN' ? 'progress.result.down' : 'progress.result.up', { amount, since }),
-    );
-  }
-  return parts.length === 0 ? t('progress.hero.early') : parts.join(' ');
-}
-
-/** The block at the top; null when the phase is not known (no first day is shown to someone who may be past it). */
-export function heroOf(read: ProgressRead, units: UnitSystem): { title: string; sub: string | null } | null {
-  const phase = phaseOf(read);
-  if (phase === 'unknown') return null;
-  if (phase === 'running') {
-    const record = read.consistency.state === 'ready' ? read.consistency.value.record : null;
-    const { countedWeeks, onTrackWeeks } = record ?? { countedWeeks: 0, onTrackWeeks: 0 };
-    // The line This week's header shows, from the same Consistency.record (K-1045, T-8): one wording, one source.
-    const sub = countedWeeks === 0 ? null : weekRecordText({ onTrack: onTrackWeeks, counted: countedWeeks });
-    return { title: resultSentence(read, units), sub };
-  }
-  // The first days open on progress, not on today's targets (those are This week's, ADR-160 #1-#2). Without the consent the
-  // lifts and the calls are not read together: no first workout line there.
-  const worked = phase === 'first' && read.training.state === 'ready' && read.training.value.lifts.length > 0;
-  return { title: t(worked ? 'progress.hero.firstWorkout' : 'progress.hero.early'), sub: null };
-}
-
-/**
- * 'baseline': the first workout's form (each lift's best set, the target to beat); 'lifts': the chips, the chart and the effort
- * line, once a lift has two weeks to draw or an effort to tell (ADR-078 Ek 2, Ek 3: no chart of one point).
- */
-export type StrengthPart = 'locked' | 'baseline' | 'lifts' | null;
-
-/** Strength opens with the first workout (ADR-078 Ek 2): a lock before, then its baseline, then the lifts; nothing when it is not read. */
-export function strengthOf(read: ProgressRead): StrengthPart {
-  if (read.training.state !== 'ready') return null;
-  const { lifts } = read.training.value;
-  if (lifts.length === 0) return 'locked';
-  return lifts.some((lift) => lift.weeks.length >= 2 || lift.effort !== undefined) ? 'lifts' : 'baseline';
 }
 
 /** The weigh-ins so far, while the trend is not ready; null once it is, or when it is not known. */

@@ -8,7 +8,7 @@ import { type CheckIn, loadCheckIn } from '@/checkIn/checkIn';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Panel } from '@/components/Panel';
-import { ProblemText } from '@/components/ProblemText';
+import { ProblemText, announce } from '@/components/ProblemText';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { Text } from '@/components/Text';
 import { t, tp } from '@/copy';
@@ -42,8 +42,8 @@ const nameOf = (error: unknown) => (error instanceof Error ? error.name : 'Unkno
 /**
  * The weekly update (K-1589, ADR-286): what the engine still has to ask, then its answer, on one screen. The old number and the new
  * one, one sentence of why with the weights it rests on, what else moved, and two ways on: "Use new plan" and "Keep my current plan",
- * each of which can be changed until the next update. The server puts a new plan in as it makes it (ADR-077 #3), so right after the
- * questions "Use new plan" only closes the screen. `?id=` opens a past one, read only.
+ * each of which can be changed until the next update. The server puts a new plan in as it makes it (ADR-077 #3), so one already in
+ * the plan is closed with "Done". `?id=` opens a past one, read only.
  */
 export default function WeeklyUpdateScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -52,8 +52,6 @@ export default function WeeklyUpdateScreen() {
   const [read, setRead] = useState<Read | null>(null);
   const [reads, setReads] = useState(0);
   const again = useCallback(() => setReads((n) => n + 1), []);
-  // Answered on this visit: its number has not been seen before, so it is still to be accepted.
-  const [fresh, setFresh] = useState(false);
   const [moved, setMoved] = useState(false);
 
   useEffect(() => {
@@ -64,6 +62,8 @@ export default function WeeklyUpdateScreen() {
       if (reads === 0) await syncHealth().catch((error: unknown) => report({ name: nameOf(error) }));
       const week = await loadCheckIn(api);
       if (week.state === 'ready' && !week.value.answered) return { ask: week.value };
+      // Not known whether there are questions: last week's update never stands in for this week's.
+      if (week.state === 'failed') return { update: week };
       return { update: readCall(await load(() => api.GET('/v1/decisions/current'))) };
     };
     void run().then((found) => {
@@ -97,13 +97,10 @@ export default function WeeklyUpdateScreen() {
           setMoved(true);
           again();
         }}
-        onAnswered={() => {
-          setFresh(true);
-          again();
-        }}
+        onAnswered={again}
       />
     );
-  } else if (read.update.state === 'ready') content = <Update decision={read.update.value} readOnly={id !== undefined} fresh={fresh} onChanged={again} />;
+  } else if (read.update.state === 'ready') content = <Update decision={read.update.value} readOnly={id !== undefined} onChanged={again} />;
   else content = <NoUpdate read={read.update} onRetry={again} />;
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: color.background }]} edges={['bottom']}>
@@ -167,7 +164,7 @@ function useWeighInsLeft(asks: boolean): number | null {
   return asks && left !== null && left > 0 ? left : null;
 }
 
-function Update({ decision, readOnly, fresh, onChanged }: { decision: Decision; readOnly: boolean; fresh: boolean; onChanged: () => void }) {
+function Update({ decision, readOnly, onChanged }: { decision: Decision; readOnly: boolean; onChanged: () => void }) {
   const { api, report } = useAppServices();
   const units = useUnits();
   const saved = useSaved();
@@ -193,6 +190,14 @@ function Update({ decision, readOnly, fresh, onChanged }: { decision: Decision; 
 
   const { main, also } = numbersOf(decision, units);
 
+  // The plan kept: where it stands now is read again and said aloud too (VoiceOver, K-815); the banner says the other way.
+  const toSay = useRef(false);
+  useEffect(() => {
+    if (!toSay.current) return;
+    toSay.current = false;
+    announce(standingOf(decision, units, false) ?? '');
+  }, [decision, units]);
+
   async function change(how: 'use' | 'keep') {
     if (sending.current) return;
     sending.current = true;
@@ -201,6 +206,7 @@ function Update({ decision, readOnly, fresh, onChanged }: { decision: Decision; 
     try {
       if (how === 'keep') {
         await declineCall(api, decision.id);
+        toSay.current = true;
         onChanged();
       } else {
         await applyCall(api, decision.id);
@@ -228,7 +234,7 @@ function Update({ decision, readOnly, fresh, onChanged }: { decision: Decision; 
         {headlineOf(decision)}
       </Text>
     ) : (
-      <UpdateNumber row={main} />
+      <UpdateNumber row={main} inPlan={decision.application.state === 'APPLIED'} />
     );
   const standingText = standingOf(decision, units, readOnly);
   const standing = standingText === null ? null : <Text style={[styles.text, { color: color.textSecondary }]}>{standingText}</Text>;
@@ -275,7 +281,6 @@ function Update({ decision, readOnly, fresh, onChanged }: { decision: Decision; 
     second = <Button label={t('weeklyUpdate.use')} variant="secondary" disabled={busy} onPress={() => void change('use')} />;
   } else {
     if (ways.use) first = <Button label={t('weeklyUpdate.use')} disabled={busy} onPress={() => void change('use')} />;
-    else if (fresh && decision.application.state === 'APPLIED') first = <Button label={t('weeklyUpdate.use')} onPress={() => router.back()} />;
     if (ways.keep) second = <Button label={t('weeklyUpdate.keep')} variant="secondary" disabled={busy} onPress={() => void change('keep')} />;
   }
   const dock = readOnly

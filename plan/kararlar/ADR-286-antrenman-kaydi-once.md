@@ -51,6 +51,11 @@ Ana (bileşik) harekette son iki sette sorulur; izolasyonda sorulmaz; ağırlı�
 harekette iki taraf ayrı sayılır. Atlanabilir, atlanan cevap boş gider. Şıklar 0 · 1 · 2+ (`rir_choices`, G6 K-40). Yalnız son set sorulsaydı, tek tek
 atlanan cevaplarda gerçek kuvvet düşüşü çoğu zaman görülmüyordu (`LastSetRirTests`).
 
+## Uygulama notu 2 · Progress'in altı parçası (K-1589)
+Sırasıyla: bu hafta, kilo, en çok yapılan üç hareket, haftalık kalori, fotoğraf, geçmiş güncellemeler. Kalori çubukları bu hafta dahil sekiz tam haftadır:
+`GET /v1/days` tek okumada en çok 62 gün verir. Yemek yazılmayan gün ortalamaya girmez. Hedef çizgisi bugünün hedefidir ve ekranda böyle yazar.
+Toplam ve ortalama yalnız gösterim içindir, karar okumaz (U1).
+
 ## Ek 1 · 29 Ara 2026: reklam geri, herkese 18+ onayı (Levent)
 1. **Reklam:** ücretsiz üyeye reklam olacak; aynı AdMob hesabı sonraki uygulama ve oyunlarda da kullanılacak. Yeri ve sınırları taslak ADR-283'teki gibi:
    yalnız biten antrenmanın ekranının en altında tek banner; kayıt, dinlenme, yemek, onboarding ve teklif ekranında yok; abonede ve denemede yok.

@@ -1,24 +1,21 @@
 /**
- * The workout's end (K-974, ADR-075 #7; prototype `#summary`), always dark: "Workout complete" (still under Reduce
- * Motion), the server's minutes, kg lifted (+% against the same day last time) and working sets in three boxes in one row
- * (no energy: Apple Health's is not read, K-1271); the record card with its next target, or the baseline; the
- * muscle map; this week's sessions as segments; Share and Done. No e1RM, no badge. Not on the server yet: the hero and
- * a way to try again, no number made up.
+ * The workout's end (K-974, ADR-075 #7; the cards K-1590, ADR-288): "Workout complete" (still under Reduce Motion), the cards to share
+ * with the server's minutes, kg lifted, working sets and the record or the baseline (no energy: Apple Health's is not read, K-1271),
+ * what goes up next time, the records the card has no room for, what moved, the muscle map, this week's sessions as segments; Done and
+ * Share. No e1RM, no badge. Not on the server yet: the hero and a way to try again, no number made up.
  */
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
 
 import WorkoutEndScreen from '@/app/workout-end';
 import type { components } from '@/api/schema';
+import type { Sticker } from '@/share/stickers';
 import { t } from '@/copy';
 import { reviewParams } from '@/review/reviewPrompt';
 import { ThemeProvider } from '@/theme/theme';
 import { palettes, tokens } from '@/theme/tokens';
 import type { Move } from '@/train/trainData';
 import type { WorkoutEnd } from '@/train/workoutEnd';
-import { setFloor, setWall } from '@/wall/current';
-import type { Floor } from '@/wall/floor';
-import type { Wall } from '@/wall/wall';
 
 type Schemas = components['schemas'];
 
@@ -66,6 +63,26 @@ const mockReview = { noteFinish: jest.fn(async () => {}), notePaywall: jest.fn(a
 // The lock screen offer (ADR-120 #7) is not offered here: the reminders are not quiet.
 const mockServices = { queue: mockQueue, workoutRecords: () => mockWorkoutRecords(), bodyFigure: async () => 'female', reviewPrompt: mockReview, reminders: { lockScreenOffer: async () => false }, report: jest.fn() };
 jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices, useUnits: () => 'METRIC' }));
+// The cards on the end (K-1590): the picture itself is share-sticker-view's; here a card is its kind, its title and its ground.
+const mockShareImage = jest.fn(async (_base64: string) => {});
+const mockGET = jest.fn(async (path: string): Promise<unknown> => mockReads[path] ?? { error: { code: 'NOT_FOUND', message: 'x' }, response: new Response(null, { status: 404 }) });
+let mockReads: Record<string, unknown> = {};
+Object.assign(mockServices, { api: { GET: mockGET }, shareImage: mockShareImage });
+jest.mock('@/share/background', () => ({ pickBackground: jest.fn(async () => null), discardBackground: jest.fn() }));
+jest.mock('react-native-view-shot', () => ({ captureRef: jest.fn(async (ref: { current: { kind: string } | null }) => (ref.current === null ? '' : `png-${ref.current.kind}`)) }));
+const mockTrack = jest.fn();
+jest.mock('@/telemetry/track', () => ({ ...jest.requireActual('@/telemetry/track'), track: (...args: unknown[]) => mockTrack(...args) }));
+jest.mock('@/share/Sticker', () => {
+  const React = jest.requireActual<typeof import('react')>('react');
+  const { View: MockView } = jest.requireActual<typeof import('react-native')>('react-native');
+  return {
+    StickerImage: React.forwardRef(function MockSticker({ sticker, backdrop }: { sticker: Sticker; backdrop: { kind: string } }, ref) {
+      React.useImperativeHandle(ref, () => ({ kind: sticker.kind }));
+      const words = [...sticker.stats.map((s) => `${s.value} ${s.label}`), ...(sticker.mark ? [`${sticker.mark.label}: ${sticker.mark.text}`] : []), ...sticker.lines];
+      return <MockView testID={`card-${sticker.kind}`} accessibilityLabel={`${sticker.kicker} / ${sticker.title} / ${backdrop.kind}`} accessibilityHint={words.join(' | ')} />;
+    }),
+  };
+});
 const mockPush = jest.fn();
 const mockDismiss = jest.fn();
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'note-1' }));
@@ -108,37 +125,51 @@ const show = () =>
     </ThemeProvider>,
   );
 
-test("the hero, the day's name, and the server's numbers: minutes, kg lifted with its change, sets, in three boxes", async () => {
+/** What a card says under its title, its no-break spaces as plain ones: the numbers, the record or the baseline, its lines. */
+const onCard = async (kind: string) => String((await screen.findByTestId(`card-${kind}`)).props.accessibilityHint).replace(/\u00a0/g, ' ');
+
+// K1 (K-1590, Levent 29 Dec): was three boxes under the title. The workout's card says the same three numbers, so the boxes are gone.
+test("the hero, the day's name, and the server's numbers on the workout's card: minutes, kg lifted, sets; the change against last time in one line", async () => {
   await show();
   expect(await screen.findByText(t('workoutEnd.title'))).toBeTruthy();
   expect(screen.getByText('Full body A')).toBeTruthy();
-  expect(screen.getByText('52')).toBeTruthy();
-  expect(screen.getByText('4,200')).toBeTruthy();
+  // Three numbers, no energy (K-1271, ADR-098 #4).
+  expect((await onCard('workout')).split(' | ').slice(0, 3)).toEqual([`52 ${t('workoutEnd.minutes.other')}`, `4,200 ${t('workoutEnd.liftedKg')}`, `15 ${t('workoutEnd.sets.other')}`]);
   expect(screen.getByText(t('workoutEnd.change', { percent: '+6' }))).toBeTruthy();
-  expect(screen.getByText('15')).toBeTruthy();
-  // Three boxes, no energy box (K-1271, ADR-098 #4).
-  expect(screen.getAllByTestId('stat')).toHaveLength(3);
   expect(screen.queryByText('Apple Watch')).toBeNull();
 });
 
-test('closed by itself (no minutes known): no minutes box, none made up', async () => {
+test('closed by itself (no minutes known): no minutes on the card, none made up', async () => {
   mockEnd = { ...READY, summary: { ...SUMMARY, minutes: undefined } };
   await show();
-  expect(await screen.findByText('4,200')).toBeTruthy();
-  expect(screen.getAllByTestId('stat')).toHaveLength(2);
-  expect(screen.queryByText(t('workoutEnd.minutes.other'))).toBeNull();
+  expect(await onCard('workout')).toContain('4,200');
+  expect(await onCard('workout')).not.toContain(t('workoutEnd.minutes.other'));
 });
 
 // K1 (Evre 7 C3): the card named only the first record ("Record", "Best ever. Next: ..."); a finish is an achievement, so every record of the session is
 // named, each the real set, in the server's order, under "New best".
-test("every record of the session: 'New best', the real sets in the server's order, and the next target from the program where it has one", async () => {
+// K1 (K-1590, Levent 29 Dec): the first is on the workout's card, so only the ones the card has no room for are listed under it.
+test("every record of the session: the first on the card, the others under 'New best', the real sets in the server's order", async () => {
   await show();
-  expect(await screen.findByText(t('workoutEnd.recordKicker'))).toBeTruthy();
-  expect(screen.getAllByTestId('record')).toHaveLength(2);
-  expect(screen.getByText(t('workoutEnd.record', { move: 'Squat', set: '100 kg × 8' }))).toBeTruthy();
+  expect(await onCard('workout')).toContain(`${t('workoutEnd.recordKicker')}: ${t('share.sticker.mark', { move: 'Squat', set: '100 kg × 8' })}`);
+  expect(screen.getByText(t('workoutEnd.recordKicker'))).toBeTruthy();
+  expect(screen.getAllByTestId('record')).toHaveLength(1);
   expect(screen.getByText(t('workoutEnd.record', { move: 'Bench press', set: '120 kg × 3' }))).toBeTruthy();
-  expect(screen.getByText(t('workoutEnd.recordNext', { set: '100 kg × 9' }))).toBeTruthy();
   expect(screen.queryByText(/e1RM|estimated/i)).toBeNull();
+});
+
+test("a record's set is not broken in two: a long name takes the next line, the set goes with it whole", async () => {
+  await show();
+  const [row] = await screen.findAllByTestId('record');
+  expect(within(row).getByText(t('workoutEnd.record', { move: 'Bench press', set: '120 kg × 3' })).props.children).toBe('Bench press 120\u00a0kg\u00a0×\u00a03');
+});
+
+test('one record: it is on the card, and nothing under it says it again', async () => {
+  mockEnd = { ...READY, summary: { ...SUMMARY, marks: SUMMARY.marks.slice(0, 1) } };
+  await show();
+  expect(await onCard('workout')).toContain('100 kg × 8');
+  expect(screen.queryByTestId('record')).toBeNull();
+  expect(screen.queryByText(t('workoutEnd.recordKicker'))).toBeNull();
 });
 
 test('a record: the haptic once (ADR-075 #7, Ek 5); none without a record', async () => {
@@ -165,7 +196,7 @@ describe('asking for a rating (K-1254, ADR-095)', () => {
     jest.useFakeTimers({ advanceTimers: true });
     mockEnd = { ...READY, summary: { ...SUMMARY, marks: [{ exerciseId: 'squat', kind: 'BASELINE', loadKg: 60, reps: 8 }] } };
     await show();
-    expect(await screen.findByText(t('workoutEnd.baseline'))).toBeTruthy();
+    expect(await onCard('workout')).toContain(t('workoutEnd.baseline'));
     await act(async () => jest.advanceTimersByTime(reviewParams.promptDelayMs * 2));
     expect(mockReview.noteFinish).toHaveBeenCalledTimes(1);
     expect(mockReview.maybeAsk).not.toHaveBeenCalled();
@@ -192,15 +223,15 @@ describe('asking for a rating (K-1254, ADR-095)', () => {
 test('no record (a baseline only): no haptic', async () => {
   mockEnd = { ...READY, summary: { ...SUMMARY, marks: [{ exerciseId: 'squat', kind: 'BASELINE', loadKg: 60, reps: 8 }] } };
   await show();
-  expect(await screen.findByText(t('workoutEnd.baseline'))).toBeTruthy();
+  expect(await onCard('workout')).toContain(t('workoutEnd.baseline'));
   expect(mockHaptic).not.toHaveBeenCalled();
 });
 
 test("the first session: Baseline set, and what it's for", async () => {
   mockEnd = { ...READY, summary: { ...SUMMARY, liftedChangePercent: undefined, marks: [{ exerciseId: 'squat', kind: 'BASELINE', loadKg: 60, reps: 8 }] } };
   await show();
-  expect(await screen.findByText(t('workoutEnd.baseline'))).toBeTruthy();
-  expect(screen.getByText(t('workoutEnd.baselineBody'))).toBeTruthy();
+  expect(await onCard('workout')).toContain(t('workoutEnd.baseline'));
+  expect(await onCard('pr')).toContain(t('workoutEnd.baselineBody'));
   expect(screen.queryByText(t('workoutEnd.change', { percent: '+6' }))).toBeNull();
 });
 
@@ -228,22 +259,76 @@ test("the muscle map from the server's muscles, in the user's figure; this week 
   expect(mockMap).toHaveBeenLastCalledWith({ muscles: MUSCLES, figure: 'female' });
 });
 
-test('Share opens the stickers of this workout; Done goes back to the tabs', async () => {
+// K1 (K-1590): was "Share opens the stickers of this workout". The cards are here, and Share hands over the one shown.
+test('Share hands the card shown to the share sheet, once, and counts its kind; Done goes back to the tabs', async () => {
   await show();
-  await fireEvent.press(await screen.findByText(t('workoutEnd.share')));
-  expect(mockPush).toHaveBeenCalledWith({ pathname: '/share', params: { workout: 'w1' } });
-  await fireEvent.press(screen.getByText(t('workoutEnd.done')));
+  await screen.findByTestId('card-workout');
+  await fireEvent.press(screen.getByRole('button', { name: t('share.share') }));
+  await act(async () => {});
+  expect(mockShareImage.mock.calls).toEqual([['png-workout']]);
+  expect(mockTrack).toHaveBeenCalledWith('STICKER_SHARED', { kind: 'WORKOUT' });
+  expect(mockPush).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('button', { name: t('workoutEnd.done') }));
   expect(mockDismiss).toHaveBeenCalledWith('/train');
+});
+
+// K-1590 (ADR-286, ADR-288): the cards of the workout just done, on its end.
+describe('the cards', () => {
+  afterEach(() => {
+    mockReads = {};
+  });
+  const ground = (key: string) => screen.getByRole('radio', { name: t(`share.ground.${key}`) });
+
+  test("the workout's card first, with the day it ended, then the record's; dark until another ground is chosen", async () => {
+    await show();
+    expect((await screen.findByTestId('card-workout')).props.accessibilityLabel).toMatch(/Sep 29 \/ Full body A \/ dark$/);
+    expect(screen.getByTestId('card-pr').props.accessibilityLabel).toMatch(/Squat \/ dark$/);
+    await fireEvent.press(ground('light'));
+    for (const kind of ['workout', 'pr']) expect(screen.getByTestId(`card-${kind}`).props.accessibilityLabel).toMatch(/light$/);
+  });
+
+  test('the weeks and the lifts join when the server gives them', async () => {
+    const record = { onTrackWeeks: 11, countedWeeks: 12, currentRun: 4, forgivenWeeks: 1 };
+    mockReads = { '/v1/consistency': { data: { record, weeks: [] }, response: new Response(null, { status: 200 }) } };
+    await show();
+    expect(await screen.findByTestId('card-streak')).toBeTruthy();
+  });
+
+  test('above what the workout says: the cards come before the numbers', async () => {
+    await show();
+    await screen.findByTestId('card-workout');
+    const tree = JSON.stringify(screen.toJSON());
+    expect(tree.indexOf('card-workout')).toBeLessThan(tree.indexOf(t('workoutEnd.week', { done: 2, planned: 3 })));
+  });
+
+  test('a share that fails says so, and Done still works', async () => {
+    mockShareImage.mockRejectedValueOnce(new Error('sheet'));
+    await show();
+    await screen.findByTestId('card-workout');
+    await fireEvent.press(screen.getByRole('button', { name: t('share.share') }));
+    await act(async () => {});
+    expect(screen.getByText(t('share.failed'))).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: t('workoutEnd.done') }));
+    expect(mockDismiss).toHaveBeenCalledWith('/train');
+  });
+
+  test('not on the server yet: no card and no Share', async () => {
+    mockEnd = { kind: 'pending' } as WorkoutEnd;
+    await show();
+    expect(await screen.findByText(t('workoutEnd.retry'))).toBeOnTheScreen();
+    expect(screen.queryByTestId('card-workout')).toBeNull();
+    expect(screen.queryByRole('button', { name: t('share.share') })).toBeNull();
+  });
 });
 
 test('not on the server yet: the hero, why the numbers wait, and a way to try again', async () => {
   mockEnd = { kind: 'pending' };
   await show();
   expect(await screen.findByText(t('workoutEnd.pending'))).toBeTruthy();
-  expect(screen.queryByTestId('stats')).toBeNull();
+  expect(screen.queryByTestId('card-workout')).toBeNull();
   mockEnd = READY;
   await fireEvent.press(screen.getByText(t('workoutEnd.retry')));
-  expect(await screen.findByText('4,200')).toBeTruthy();
+  expect(await onCard('workout')).toContain('4,200');
 });
 
 test('Reduce Motion: the hero is still, nothing animates', async () => {
@@ -256,8 +341,8 @@ test('Reduce Motion: the hero is still, nothing animates', async () => {
 test("the record's move not on the program's day (or the program not read): the set alone, no next target made up", async () => {
   mockEnd = { ...READY, program: null };
   await show();
-  expect(await screen.findByText(t('workoutEnd.record', { move: 'Squat', set: '100 kg × 8' }))).toBeTruthy();
-  expect(screen.queryByText(/^Next:/)).toBeNull();
+  expect(await onCard('workout')).toContain(t('share.sticker.mark', { move: 'Squat', set: '100 kg × 8' }));
+  expect(screen.queryByText(t('workoutEnd.nextTime'))).toBeNull();
 });
 
 // K1 (K-1510, ADR-094 Ek 10): was "the status bar is light while this screen is in front, and back once it leaves". The celebration
@@ -280,7 +365,7 @@ test('the summary not read: said, and Try again reads once however often it is t
   await fireEvent.press(retry);
   expect(mockLoad).toHaveBeenCalledTimes(2);
   await act(async () => answer(READY));
-  expect(await screen.findByText('4,200')).toBeTruthy();
+  expect(await onCard('workout')).toContain('4,200');
 });
 
 test('a read that throws is failed, not a blank screen', async () => {
@@ -299,7 +384,7 @@ test('pending, failed and ready are said to VoiceOver as they come', async () =>
   expect(said).toHaveBeenCalledWith(t('workoutEnd.pending'));
   mockEnd = READY;
   await fireEvent.press(screen.getByText(t('workoutEnd.retry')));
-  expect(await screen.findByText('4,200')).toBeTruthy();
+  expect(await onCard('workout')).toContain('4,200');
   expect(said).toHaveBeenCalledWith(t('workoutEnd.ready'));
 });
 
@@ -338,7 +423,7 @@ test("what moved: the user's own move (not in the catalog) is named in the row a
 test("a record on the user's own move names it as they called it", async () => {
   mockEnd = { ...READY, summary: { ...SUMMARY, marks: [{ exerciseId: 'custom-1', kind: 'RECORD', loadKg: 80, reps: 6 }] }, moves: OWN };
   await show();
-  expect(await screen.findByText(t('workoutEnd.record', { move: 'Zercher squat', set: '80 kg × 6' }))).toBeTruthy();
+  expect(await onCard('workout')).toContain(t('share.sticker.mark', { move: 'Zercher squat', set: '80 kg × 6' }));
   expect(screen.queryByText(/custom-1/)).toBeNull();
 });
 
@@ -355,7 +440,7 @@ test('what moved: the first session (every move first time) has no list, only th
   const first: Schemas['MoveChange'] = { exerciseId: 'squat', best: { loadKg: 60, reps: 8 }, change: 'FIRST' };
   mockEnd = { ...READY, summary: { ...SUMMARY, marks: [{ exerciseId: 'squat', kind: 'BASELINE', loadKg: 60, reps: 8 }], moves: [first] } };
   await show();
-  expect(await screen.findByText(t('workoutEnd.baseline'))).toBeTruthy();
+  expect(await onCard('workout')).toContain(t('workoutEnd.baseline'));
   expect(screen.queryByText(t('workoutEnd.moved'))).toBeNull();
   expect(screen.queryAllByTestId('moved-row')).toHaveLength(0);
 });
@@ -368,6 +453,49 @@ test('what moved: no moves, no card', async () => {
 
 // Evre 7 final pass (#684, 30 Oct walk): Apple Health is a permission ask, and the end of a workout is the achievement, not the
 // place for it. It is asked at the first weigh-in (weigh-in-screen.test.tsx) and lives in Settings; nothing of it is here.
+// K-1590 (ADR-288, the chosen frame): what goes up next time, from the program's own targets; green is only a weight that goes up.
+describe('next time', () => {
+  const planned = (exerciseId: string, nextLoadKg?: number, nextReps?: number) => ({ exerciseId, baseSets: 3, sets: 3, reps: { min: 6, max: 10 }, targetRir: 1, nextLoadKg, nextReps });
+  const done = (exerciseId: string, loadKg: number) => ({ exerciseId, best: { loadKg, reps: 8 }, change: 'SAME' as const });
+  const withDay = (exercises: Schemas['PlannedExercise'][], summary: Partial<Schemas['WorkoutSummary']>) => {
+    mockEnd = { ...READY, program: { ...PROGRAM, days: [{ ...DAY, exercises }] }, summary: { ...SUMMARY, marks: [], ...summary } };
+  };
+
+  test('each move whose next weight is over the one just lifted: its name, a green arrow and the set to come', async () => {
+    withDay([planned('squat', 102.5, 6), planned('bench_press', 80, 9), planned('seated_row')], { moves: [done('squat', 100), done('bench_press', 80), done('seated_row', 55)] });
+    await show();
+    expect(await screen.findByText(t('workoutEnd.nextTime'))).toBeOnTheScreen();
+    expect(screen.getAllByTestId('next-row')).toHaveLength(1);
+    expect(screen.getByLabelText(t('workoutEnd.nextLabel', { move: 'Squat', set: '102.5 kg × 6' }))).toBeOnTheScreen();
+    expect(screen.getByText('102.5 kg × 6')).toHaveStyle({ color: palettes.light.up });
+  });
+
+  test("a move not lifted today is not in it; a record that goes up is", async () => {
+    withDay([planned('squat', 102.5, 6), planned('bench_press', 80, 9)], { moves: [done('squat', 100)], marks: [{ exerciseId: 'squat', kind: 'RECORD', loadKg: 100, reps: 8 }] });
+    await show();
+    expect(await screen.findByLabelText(t('workoutEnd.nextLabel', { move: 'Squat', set: '102.5 kg × 6' }))).toBeOnTheScreen();
+    expect(screen.getAllByTestId('next-row')).toHaveLength(1);
+  });
+
+  test('nothing goes up, or the program is not read: no card', async () => {
+    withDay([planned('squat', 97.5, 10)], { moves: [done('squat', 100)] });
+    await show();
+    expect(await screen.findByText(t('workoutEnd.title'))).toBeOnTheScreen();
+    expect(screen.queryByText(t('workoutEnd.nextTime'))).toBeNull();
+    mockEnd = { ...READY, program: null, summary: { ...SUMMARY, moves: [done('squat', 100)] } };
+    await screen.unmount();
+    await show();
+    expect(await screen.findByText(t('workoutEnd.title'))).toBeOnTheScreen();
+    expect(screen.queryByText(t('workoutEnd.nextTime'))).toBeNull();
+  });
+});
+
+test('what went up is green (ADR-288, K-1590)', async () => {
+  mockEnd = { ...READY, summary: { ...SUMMARY, moves: [{ exerciseId: 'squat', best: { loadKg: 100, reps: 8 }, change: 'LOAD', by: 2.5 }] } };
+  await show();
+  expect(await screen.findByText(t('workoutEnd.move.loadUp', { amount: '2.5 kg' }))).toHaveStyle({ color: palettes.light.up });
+});
+
 describe('no Apple Health ask at the end of a workout', () => {
   const original = { ...mockServices };
   afterEach(() => {
@@ -400,12 +528,13 @@ describe('one primary (ADR-070 Ek 2 #1)', () => {
   const primaries = () => screen.getAllByRole('button').filter((b) => StyleSheet.flatten(b.props.style)?.backgroundColor === palettes.light.cta);
 
   // K1 (K-1243; ADR-094 Ek 2 › Uygulama #9, the founder chose "the calm flow"): Share is words under Done, not a filled secondary.
-  test('Done is the only primary, in the orange of the theme in force; Share your workout is words, no fill', async () => {
+  // K1 (K-1590, ADR-288, the chosen frame): was Done filled and Share as words. The cards are on this screen, so Share is its action; Done stands beside it.
+  test('with the cards, Share is the only primary, in the orange of the theme in force; Done is the secondary beside it', async () => {
     await show();
     await screen.findByText(t('workoutEnd.title'));
-    expect(primaries().map((b) => b.props.accessibilityLabel)).toEqual([t('workoutEnd.done')]);
-    expect(fill(t('workoutEnd.share'))).toBeUndefined();
-    expect(fill(t('workoutEnd.done'))).toBe(palettes.light.cta);
+    expect(primaries().map((b) => b.props.accessibilityLabel)).toEqual([t('share.share')]);
+    expect(fill(t('workoutEnd.done'))).toBe(palettes.light.surface);
+    expect(fill(t('share.share'))).toBe(palettes.light.cta);
     // K1 (K-1585, ADR-288 §1): was "the fill is the accent". The action's fill and the action as words are two oranges now.
     expect(palettes.light.cta).toBe('#E9510F');
   });
@@ -416,7 +545,7 @@ describe('one primary (ADR-070 Ek 2 #1)', () => {
     await screen.findByText(t('workoutEnd.title'));
     const dock = within(screen.getByTestId('end-dock'));
     const names = dock.getAllByRole('button').map((b) => b.props.accessibilityLabel);
-    expect(names).toEqual([t('workoutEnd.done'), t('workoutEnd.share')]);
+    expect(names).toEqual([t('workoutEnd.done'), t('share.share')]);
     expect(within(screen.getByTestId('end-scroll')).queryByRole('button', { name: t('workoutEnd.done') })).toBeNull();
   });
 
@@ -489,40 +618,7 @@ test("a new best with an added load says it is added, as every other screen does
   const pullUp = { id: 'pull_up', load: 'BODYWEIGHT_PLUS_EXTERNAL', muscles: [], unilateral: false } as unknown as Move;
   mockEnd = { ...READY, summary: { ...SUMMARY, marks: [{ exerciseId: 'pull_up', kind: 'RECORD', loadKg: 2.5, reps: 8 }] }, moves: new Map([['pull_up', pullUp]]) };
   await show();
-  expect(within(await screen.findByTestId('record')).getByText(/\+2\.5 kg/)).toBeTruthy();
-});
-
-describe('the finish note (K-1563, ADR-284 #4)', () => {
-  const floorWith = (share: () => Promise<boolean> = async () => true) => {
-    const view = { week: [], items: [], whole: true, notes: [{ id: 'door', text: 'Pushed the door. It said pull.' }] };
-    const subscribe = () => () => undefined;
-    setFloor({ subscribe, current: () => view, failed: () => false, read: async () => true, share } as unknown as Floor);
-    setWall({ subscribe, isOn: () => true } as unknown as Wall);
-  };
-  afterEach(() => {
-    setFloor(null);
-    setWall(null);
-  });
-
-  test('is last, under what the person did, and Done works while it is being shared', async () => {
-    floorWith(() => new Promise(() => undefined));
-    await show();
-    const page = within(await screen.findByTestId('end-scroll'));
-    expect(page.getByTestId('finish-note')).toBeTruthy();
-    const words = page.getAllByText(/./).map((node) => String(node.props.children));
-    expect(words.indexOf(t('floor.finish.title'))).toBeGreaterThan(words.indexOf(t('workoutEnd.worked')));
-    await fireEvent.press(screen.getByRole('button', { name: t('floor.finish.share') }));
-    await fireEvent.press(screen.getByRole('button', { name: t('workoutEnd.done') }));
-    expect(mockDismiss).toHaveBeenCalledWith('/train');
-  });
-
-  test('is not there while the finish has not reached the server', async () => {
-    floorWith();
-    mockEnd = { kind: 'pending' } as WorkoutEnd;
-    await show();
-    expect(await screen.findByText(t('workoutEnd.pending'))).toBeTruthy();
-    expect(screen.queryByTestId('finish-note')).toBeNull();
-  });
+  expect(await onCard('workout')).toMatch(/\+2\.5 kg/);
 });
 
 // K-422, moved here from the sheet before the finish (K-1585): the server takes a later finish with a note as the same finish and its note.

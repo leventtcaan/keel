@@ -9872,7 +9872,7 @@ tasks:
     module: shared
     type: chore
     size: S
-    status: doing
+    status: done
     depends_on: []
     why: "Mağazada günde ~8 gösterim; ad ve alt başlık insanların aradığı sözcükleri taşımıyor"
     acceptance:
@@ -9958,7 +9958,7 @@ tasks:
     module: mobile
     type: feature
     size: L
-    status: doing
+    status: done
     depends_on: [K-1580, K-1584]
     why: "Uygulamanın ana işi"
     acceptance:
@@ -9973,7 +9973,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: [K-1585]
     why: "İlk ekran iki kayda götürür"
     acceptance:
@@ -10014,7 +10014,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: [K-1586]
     why: "Kararın yeni yeri"
     acceptance:
@@ -10027,7 +10027,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: [K-1585]
     why: "Uygulamanın kendi kendine yayılan tek yeri"
     acceptance:
@@ -10040,12 +10040,15 @@ tasks:
     module: mobile
     type: chore
     size: L
-    status: todo
+    status: doing
     depends_on: [K-1586, K-1587, K-1588, K-1589, K-1590]
     why: "Levent 28 Ara: testleriyle silinsin"
     acceptance:
       - "ADR-286 #4 listesi ve testleri depoda yok; kullanıcı verisi duruyor"
       - "Çıkan sözcükler EN ve TR metinde yok (test)"
+      - "Kalan 1 (Levent'in cevabı bekleniyor): hiçbir ekranın kullanmadığı ortak parçalar testleriyle silinir ya da durur: reminders walkToday/planWalkToday, train/handedSets, weighIn/handoff, SetTable, CountUp, weighIn/step, RangeText, StepsCall ve health/stepsAccess"
+      - "Kalan 2 (Levent'in onayı bekleniyor): consent.health_data metninde eski sözcük yok; yeni metin yeni sürümdür"
+      - "Bu kartta değil: kardiyo ekranı K-1595'te, consent.third_party_ai metni K-1592'de"
     tests: ["npm run check", "tools/anayasa-denetimi.sh"]
     refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]
   - id: K-1595

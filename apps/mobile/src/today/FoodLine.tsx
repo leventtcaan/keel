@@ -9,7 +9,7 @@ import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
 import { ProgressBar } from '@/components/ProgressBar';
 import { t } from '@/copy';
-import { budgetLine } from '@/food/budget';
+import { budgetLine, kcalShown } from '@/food/budget';
 import { EatenLine } from '@/food/EatenLine';
 import { mid, rangeText } from '@/food/single';
 import { useTheme } from '@/theme/theme';
@@ -50,9 +50,9 @@ export function FoodLine({ budget, footer = null }: { budget: Loaded<Schemas['Da
     const { kcal } = budgetLine(budget.value.left);
     [lead, amount] =
       kcal.kind === 'left'
-        ? [t('thisWeek.food.left'), single(mid(kcal))]
+        ? [t('thisWeek.food.left'), single(kcalShown(kcal))]
         : kcal.kind === 'over'
-          ? [t('thisWeek.food.over'), single(mid(kcal))]
+          ? [t('thisWeek.food.over'), single(kcalShown(kcal))]
           : [t('thisWeek.food.around'), null];
     // A range only where the number is an estimate: nothing eaten yet, the target itself is exact (K-409 review).
     if (kcal.kind !== 'around' && kcal.low !== kcal.high) detailLine = t('thisWeek.food.range', { range: rangeText(kcal, unit) });

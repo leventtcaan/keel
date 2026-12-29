@@ -8,7 +8,6 @@ import { Text } from '@/components/Text';
 import type { components } from '@/api/schema';
 
 import { Button } from '@/components/Button';
-import { useCoachOffered } from '@/coach/useCoachOffered';
 import { ProblemText, announce, useProblem } from '@/components/ProblemText';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
@@ -16,7 +15,6 @@ import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import type { LocalRecord } from '@/sync/store';
-import { CoachRow } from '@/today/CoachRow';
 import { load, readCall } from '@/today/today';
 import { useReadOnFocus } from '@/today/useReadOnFocus';
 import { AnyDayRows } from '@/train/AnyDayRows';
@@ -30,7 +28,6 @@ import { programNotes, restNote } from '@/train/program';
 import { TodayCard } from '@/train/TodayCard';
 import { movesOf } from '@/train/trainData';
 import { WeekRow } from '@/train/WeekRow';
-import { FloorCard } from '@/wall/FloorCard';
 import { type WeekRow as WeekSessionRow, anyDayRows, finishedDay, movedOffToday, sessionDone, sessionState, splitName, todayKind, weekRows } from '@/train/week';
 import { activeWorkout } from '@/train/workout';
 
@@ -72,9 +69,6 @@ export default function TrainScreen() {
     }, [api, training, workoutRecords, state]),
     { afterSaves: true },
   );
-  // The coach beside what the user looks at (ADR-092 Ek 2 #1): it prepares sets, cardio and swaps (ADR-277). Free text, so only
-  // while the server's model is on (K-1282), read once the tab's first read is on screen, as This week does.
-  const coachOffered = useCoachOffered(data !== null);
 
   // The row of the week opened in place (ADR-110 #1): closed again when the week is read again, so a day the program no
   // longer has (or one put back later) never opens by itself.
@@ -269,7 +263,6 @@ export default function TrainScreen() {
           )
         }
       />
-      {coachOffered && <CoachRow />}
       <View style={styles.week}>
         {weekHeading}
         {/* One card, a row per session (K-1053): the date on a badge, the session, its state; as the app's grouped lists. */}
@@ -336,7 +329,6 @@ function Screen({ children, editable = false, head }: { children: ReactNode; edi
       <Text style={[styles.text, styles.bold, { color: color.accent }]}>{t('editProgram.edit')}</Text>
     </Pressable>
   ) : null;
-  // The program's line belongs to the title: the floor's card comes under both, not between them (K-1564).
   const under = head === undefined ? null : <Text style={[styles.text, { color: color.textSecondary }]}>{head}</Text>;
   return (
     // Bottom edge too: inside native tabs the bottom inset includes the tab bar, so the "+" floats above it (K-1050).
@@ -350,7 +342,6 @@ function Screen({ children, editable = false, head }: { children: ReactNode; edi
             {edit}
           </View>
           {under}
-          <FloorCard />
           {children}
         </ScrollView>
       </View>

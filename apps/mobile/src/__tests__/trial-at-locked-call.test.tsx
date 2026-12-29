@@ -13,8 +13,8 @@ import { t } from '@/copy';
 import type { PlanPreview } from '@/subscription/planPreview';
 import type { Plan, SubscriptionStore } from '@/subscription/store';
 import { ThemeProvider } from '@/theme/theme';
-import { LockedCallView } from '@/today/LockedCallView';
 import { weekdayDate } from '@/today/today';
+import { LockedUpdate } from '@/weeklyUpdate/LockedUpdate';
 
 type Subscription = components['schemas']['Subscription'];
 const ok = (data: unknown) => ({ data, response: new Response(null, { status: 200 }) });
@@ -59,7 +59,7 @@ const mockStore: SubscriptionStore = {
   manage: jest.fn(async () => {}),
 };
 const mockGet = jest.fn(async (path: string) => {
-  // The server has a coach model (its AI offer, K-1268), so the subscribed line names the coach as before.
+  // The server has a coach model (its AI offer, K-1268), which no line names any more (K-1591).
   if (path === '/v1/consents/ai-offer') return ok({ provider: 'OpenAI', dataTypes: ['messages'] });
   if (path === '/v1/subscription') return mockSubscription === null ? failed() : ok(mockSubscription);
   if (path === '/v1/decisions/current') return mockCall === null ? failed() : ok(mockCall);
@@ -121,10 +121,10 @@ async function show(node: React.ReactNode) {
 const TRY = t('lockedCall.tryFree', { trial: t('subscription.trialSpan.week', { count: '2' }) });
 
 describe('the locked call says the trial (ADR-091 Ek 7 #2)', () => {
-  test('the store says this person can have a trial: its length on the button, and that it opens the call now', async () => {
-    await show(<LockedCallView call={LOCKED} />);
-    expect(screen.getByText(t('lockedCall.title'))).toBeOnTheScreen();
-    expect(screen.getByText(t('lockedCall.lineTrial', { date: weekdayDate(WEEK) }))).toBeOnTheScreen();
+  test('the store says this person can have a trial: its length on the button', async () => {
+    await show(<LockedUpdate update={LOCKED} />);
+    expect(screen.getByText(t('weeklyUpdate.locked.title'))).toBeOnTheScreen();
+    expect(screen.getByText(t('weeklyUpdate.locked.line'))).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: t('subscription.seePlans') })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: TRY }));
     // The purchase and its terms are the paywall's (Apple 3.1.2): the button opens it on this call's week.
@@ -133,12 +133,12 @@ describe('the locked call says the trial (ADR-091 Ek 7 #2)', () => {
 
   test('a one-week trial is said as one week: the length is the store\'s, never the code\'s', async () => {
     mockPlans = [{ ...ANNUAL, trial: { count: 1, unit: 'week' } }, MONTHLY];
-    await show(<LockedCallView call={LOCKED} />);
+    await show(<LockedUpdate update={LOCKED} />);
     expect(screen.getByRole('button', { name: t('lockedCall.tryFree', { trial: t('subscription.trialSpanOne.week') }) })).toBeOnTheScreen();
   });
 
   test('back on the screen, the store is asked again: a trial used meanwhile is no longer promised (Apple 3.1.2)', async () => {
-    await show(<LockedCallView call={LOCKED} />);
+    await show(<LockedUpdate update={LOCKED} />);
     expect(screen.getByRole('button', { name: TRY })).toBeOnTheScreen();
     mockPlans = [{ ...ANNUAL, trial: null }, MONTHLY];
     await act(async () => mockRefocus[mockRefocus.length - 1]());
@@ -153,8 +153,8 @@ describe('the locked call says the trial (ADR-091 Ek 7 #2)', () => {
     ['the store cannot show its plans', () => (mockPlans = [])],
   ])('%s: the line and "See plans" as before, no trial promised', async (_case, arrange) => {
     arrange();
-    await show(<LockedCallView call={LOCKED} />);
-    expect(screen.getByText(t('lockedCall.line', { date: weekdayDate(WEEK) }))).toBeOnTheScreen();
+    await show(<LockedUpdate update={LOCKED} />);
+    expect(screen.getByText(t('weeklyUpdate.locked.line'))).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: t('subscription.seePlans') })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: TRY })).toBeNull();
   });
@@ -196,7 +196,7 @@ describe('the paywall opened from the locked call (ADR-091 Ek 7 #3, #4)', () => 
     await show(<PaywallScreen />);
     await fireEvent.press(screen.getByRole('button', { name: t('subscription.startTrial', { trial: t('subscription.trial.week', { count: '2' }) }) }));
     await act(async () => {});
-    expect(await screen.findByText(t('subscription.trialOn.coach', { date: 'Dec 12, 2026' }))).toBeOnTheScreen(); // K1 (ADR-101 Ek 2): a trial is said as one
+    expect(await screen.findByText(t('subscription.trialOn.calls', { date: 'Dec 12, 2026' }))).toBeOnTheScreen(); // K1 (ADR-101 Ek 2): a trial is said as one
     expect(screen.queryByText(t('subscription.callOpen', { date: weekdayDate(WEEK) }))).toBeNull();
   });
 
@@ -214,7 +214,7 @@ describe('the paywall opened from the locked call (ADR-091 Ek 7 #3, #4)', () => 
     await show(<PaywallScreen />);
     await fireEvent.press(screen.getByRole('button', { name: t('subscription.startTrial', { trial: t('subscription.trial.week', { count: '2' }) }) }));
     await act(async () => {});
-    expect(await screen.findByText(t('subscription.trialOn.coach', { date: 'Dec 12, 2026' }))).toBeOnTheScreen(); // K1 (ADR-101 Ek 2): a trial is said as one
+    expect(await screen.findByText(t('subscription.trialOn.calls', { date: 'Dec 12, 2026' }))).toBeOnTheScreen(); // K1 (ADR-101 Ek 2): a trial is said as one
     expect(screen.queryByText(t('subscription.callOpen', { date: weekdayDate(WEEK) }))).toBeNull();
     expect(screen.queryByRole('button', { name: t('subscription.seeCall') })).toBeNull();
   });

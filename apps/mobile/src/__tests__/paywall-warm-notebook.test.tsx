@@ -267,9 +267,9 @@ describe('the order: the call, then what happens when, then the prices', () => {
     expect(within(heading).getByText(t('subscription.titleFor', { trial: t('subscription.trialSpan.week', { count: '2' }) }))).toHaveStyle({ color: palettes.light.accent });
   });
 
-  test('two benefits with calls: every week after the first, and the coach (ADR-094 Ek 8 #5)', async () => {
+  test('two benefits with updates: every week after the first, and the past ones (ADR-094 Ek 8 #5)', async () => {
     await show();
-    expect(t('subscription.values.weeklyCall')).toBe('A call every week after your first one, with the reason');
+    expect(t('subscription.values.weeklyCall')).toBe('An update every week after your first one, with the reason');
     expect(screen.getByText(t('subscription.values.weeklyCall'))).toBeOnTheScreen();
     expect(screen.queryByText(t('subscription.values.after'))).toBeNull();
   });

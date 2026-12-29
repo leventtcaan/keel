@@ -107,3 +107,18 @@ planla bir paylaşım (Levent).
 - **Durum:** KABUL, 2026-12-24. Levent sohbette: "görünmezlik problem dedin bunu optimize etmek adına ne gerekli ise yap tüm aksiyonları al
   ve uygulamayı görünür kıl". Koordinatör bunu bu eki bekleyen PR'ın (#1246) onayı olarak okudu. #1'in "karar paylaşılmaz"ı bu listeyle
   daralır. Sunucu (CALL enum'u) telefon sürümünden önce dağıtılır.
+
+## Ek 3 · Kartlar antrenman sonunda, düz zeminde kart görüntünün kendisi (K-1590, 2026-12-29, öneren: agent) — **KABUL (Levent, 2026-12-29)**
+- **Bağlam:** Levent'in seçtiği kare (`prototip/gorsel-yon/demir/bitis-*.webp`, ADR-288) kartları "Workout complete" ekranının içinde, kart boyunda
+  gösteriyor; Share büyük düğme. ADR-286: burası uygulamanın kendi kendine yayılan tek yeri. #8 her görüntüyü 9:16 istiyordu; düz zeminde
+  görüntünün yarısı boş kalıyordu.
+- **Karar:**
+  1. Kartlar ve zemin seçimi bitiş ekranında, başlığın altında. Share gösterilen kartı paylaşım sayfasına verir; Done yanında ikincil
+     (ADR-070 Ek 2 #1 "tek birincil" sürer, birincil Share olur; ADR-094 Ek 2 › Uygulama #9'un "Paylaş yazı" kısmı değişir). Kart yoksa Done birincil.
+     `/share` ekranı İlerleme'den açılmaya devam eder.
+  2. Koyu ya da açık zeminde görüntü kartın kendisidir, kenardan kenara: 1080 × en az 1350 (4:5, `share.json › card_height_px`), kelimesi çoksa daha
+     uzun. Fotoğrafta 9:16 kalır (#8). Saydam kart kelimeleri kadardır, değişmedi.
+  3. Kartın söylediğini ekran bir daha söylemez: üç sayı kutusu ve rekor kartı kalkar (Levent, aynı onay). Kartta yeri olmayan kalır: ikinci ve
+     sonraki rekorlar, geçen sefere göre toplam ağırlık (yalnız arttıysa).
+- **Kabul edilen bedel:** düz zeminli kart Story'de ekranı doldurmaz; Instagram onu kenar rengiyle yerleştirir. Sohbet ve akışta daha büyük görünür.
+- **Doğrulama:** `share-sticker-view` (iki boy), `share-preview`, `workout-end-screen › the cards`.

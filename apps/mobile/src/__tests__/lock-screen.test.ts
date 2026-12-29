@@ -44,7 +44,7 @@ test('every call the app can make says no number on the lock screen (V3)', () =>
   const withNumbers = EVERY_CALL.map((key) => [key, lockScreenCall(call(key)).line] as const).filter(([, line]) => /[\d{}%]/.test(line));
   expect(withNumbers).toEqual([]);
   // The date is the only figure, and only in its own line.
-  for (const key of EVERY_CALL) expect(lockScreenCall(call(key)).next).toMatch(/^Next call [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}$/);
+  for (const key of EVERY_CALL) expect(lockScreenCall(call(key)).next).toMatch(/^Next update [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}$/);
 });
 
 test('never the title: on a screen anyone can see, the action only — not why', () => {

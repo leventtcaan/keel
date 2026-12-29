@@ -1,14 +1,13 @@
 /**
- * Which parts of Progress are open and what the hero says (K-979, ADR-078 #1-#3, Ek 1, Ek 2). Every condition is a field
+ * Which parts of Progress are open (K-979, ADR-078 #1-#3, Ek 1, Ek 2). Every condition is a field
  * the server sent: the first call (Consistency answers), the first workout (a lift), the trend (trendReady). Nothing is
  * counted on the phone.
  */
 import type { ProgressRead } from '@/progress/read';
-import { callsOf, heroOf, phaseOf, strengthOf, weighInDots, weightOf } from '@/progress/sections';
+import { callsOf, phaseOf, weighInDots, weightOf } from '@/progress/sections';
 import type { Loaded } from '@/today/today';
-import { weekHead, weekRecordText } from '@/today/week';
 
-import { consistency, decision, decisionPage, lift, liftWeeks, summary, trendPoints, training } from './support/progressFixtures';
+import { consistency, decision, decisionPage, summary, trendPoints, training } from './support/progressFixtures';
 
 const none = { state: 'none' } as const;
 const consent = { state: 'consent' } as const;
@@ -54,85 +53,6 @@ describe('the phase', () => {
   });
 });
 
-describe('the hero', () => {
-  // K1 (ADR-160 #1-#2): the first days said "Today's targets. Tap one to log it." over four boxes; the boxes are This week's now.
-  test('the first days: the sentence of progress, no line to tap', () => {
-    expect(heroOf(FIRST_DAY, 'METRIC')).toEqual({ title: 'Your numbers build week by week.', sub: null });
-  });
-
-  test('after the first workout: it says so, the baseline set', () => {
-    expect(heroOf(with_(FIRST_DAY, { training: ready(TRAINING(0, 3)) }), 'METRIC')).toEqual({ title: 'First workout in. Your baseline is set.', sub: null });
-  });
-
-  test('without the consent there is no first workout line (the calls and the lifts are not read together)', () => {
-    const locked = with_(FIRST_DAY, { consistency: consent, training: ready(TRAINING(0, 3)) });
-    expect(heroOf(locked, 'METRIC')).toEqual({ title: 'Your numbers build week by week.', sub: null });
-  });
-
-  test('the first call made: one sentence of results and the record', () => {
-    // K1 (K-1526): was "the first call made: one sentence of results and the record: ...Down 3.8 kg.". The hero now says where its weight change starts (the server's `since`, Jul 20); same strictness, one more clause.
-    expect(heroOf(WEEK_12, 'METRIC')).toEqual({ title: 'Stronger on 4 of 5 lifts. -3.8 kg since Jul 20.', sub: '11/12 weeks on track' });
-  });
-
-  test('the change in the user\'s unit', () => {
-    // K1 (K-1526): was "the change in the user's unit: ...Down 8.4 lb.". The hero now says where its weight change starts (the server's `since`, Jul 20); same strictness, one more clause.
-    expect(heroOf(WEEK_12, 'IMPERIAL')?.title).toBe('Stronger on 4 of 5 lifts. -8.4 lb since Jul 20.');
-  });
-
-  test.each([
-    // K1 (K-1526): was 'Up 0.6 kg.'. The hero is signed like the Weight card and names its start, Jul 20 (the server's `since`).
-    ['UP', 0.6, '+0.6 kg since Jul 20.'],
-    ['STEADY', 0.1, 'Weight steady.'],
-  ] as const)('a %s change is said plainly, no alarm', (direction, kg, line) => {
-    const consistency = ready(CONSISTENCY({ weightChange: { kg, direction, since: '2026-07-20' } }));
-    expect(heroOf(with_(WEEK_12, { consistency, training: ready(TRAINING(0, 0)) }), 'METRIC')?.title).toBe(line);
-  });
-
-  test('no change sent (too few weigh-ins): the lifts alone', () => {
-    const consistency = ready(CONSISTENCY());
-    expect(heroOf(with_(WEEK_12, { consistency }), 'METRIC')?.title).toBe('Stronger on 4 of 5 lifts.');
-  });
-
-  test('stronger on none yet: that is not said (no 0 of 5); a single lift is "your lift"', () => {
-    // K1 (K-1526): was "stronger on none yet ...: Down 3.8 kg. (both lines)". The hero now says where its weight change starts (the server's `since`, Jul 20); same strictness, one more clause.
-    expect(heroOf(with_(WEEK_12, { training: ready(TRAINING(0, 5)) }), 'METRIC')?.title).toBe('-3.8 kg since Jul 20.');
-    expect(heroOf(with_(WEEK_12, { training: ready(TRAINING(1, 1)) }), 'METRIC')?.title).toBe('Stronger on your lift. -3.8 kg since Jul 20.');
-  });
-
-  test('the training not read: the weight alone, the lifts are not guessed', () => {
-    // K1 (K-1526): was "the training not read: Down 3.8 kg.". The hero now says where its weight change starts (the server's `since`, Jul 20); same strictness, one more clause.
-    expect(heroOf(with_(WEEK_12, { training: failed }), 'METRIC')?.title).toBe('-3.8 kg since Jul 20.');
-  });
-
-  test('nothing to say yet after the first call: a plain line, and the record only once a week is over', () => {
-    const early = with_(WEEK_12, { training: ready(TRAINING(0, 0)), consistency: ready(CONSISTENCY({ record: { onTrackWeeks: 0, countedWeeks: 0, currentRun: 0, forgivenWeeks: 0 } })) });
-    expect(heroOf(early, 'METRIC')).toEqual({ title: 'Your numbers build week by week.', sub: null });
-  });
-
-  test('one week counted is "1 week"', () => {
-    const one = with_(WEEK_12, { consistency: ready(CONSISTENCY({ record: { onTrackWeeks: 1, countedWeeks: 1, currentRun: 1, forgivenWeeks: 0 } })) });
-    expect(heroOf(one, 'METRIC')?.sub).toBe('1/1 week on track');
-  });
-
-  test('the consistency not read: no hero (no first day shown to someone who is past it)', () => {
-    expect(heroOf(with_(WEEK_12, { consistency: failed }), 'METRIC')).toBeNull();
-  });
-});
-
-describe('strength', () => {
-  test('no lift yet: locked, with a line saying what opens it', () => {
-    expect(strengthOf(FIRST_DAY)).toBe('locked');
-  });
-
-  test('a lift with a working set: its baseline', () => {
-    expect(strengthOf(with_(FIRST_DAY, { training: ready(TRAINING(0, 3)) }))).toBe('baseline');
-  });
-
-  test('not read: neither a lock nor a list', () => {
-    expect(strengthOf(with_(FIRST_DAY, { training: failed }))).toBeNull();
-  });
-});
-
 describe('the weigh-ins toward the trend', () => {
   test('3 of 7 so far', () => {
     expect(weighInDots(FIRST_DAY)).toEqual({ count: 3, min: 7 });
@@ -150,23 +70,6 @@ describe('the weigh-ins toward the trend', () => {
   test('no consent or not read: no card', () => {
     expect(weighInDots(with_(FIRST_DAY, { summary: consent }))).toBeNull();
     expect(weighInDots(with_(FIRST_DAY, { summary: failed }))).toBeNull();
-  });
-});
-
-const withLifts = (lifts: ReturnType<typeof lift>[]) => with_(FIRST_DAY, { training: ready({ ...TRAINING(0, lifts.length), lifts }) });
-
-describe('strength once there are weeks to draw', () => {
-  test('every lift has one week and no effort: the baseline list, as on the first workout', () => {
-    expect(strengthOf(withLifts([lift('squat', false, { weeks: liftWeeks([100]) })]))).toBe('baseline');
-  });
-
-  test('a lift with two weeks: the lifts with their chart', () => {
-    expect(strengthOf(withLifts([lift('squat', true, { weeks: liftWeeks([100, 105]) }), lift('bench_press', false, { weeks: liftWeeks([60]) })]))).toBe('lifts');
-  });
-
-  test('an effort line alone opens it too (two sessions can be one week)', () => {
-    const effort = { kind: 'EASIER', loadKg: 100, reps: 8, repsLeft: 1, repsLeftBefore: 0 } as const;
-    expect(strengthOf(withLifts([lift('squat', false, { weeks: liftWeeks([100]), effort })]))).toBe('lifts');
   });
 });
 
@@ -207,36 +110,5 @@ describe('the calls', () => {
     expect(callsOf(with_(WEEK_12, { calls: none }))).toBeNull();
     expect(callsOf(with_(WEEK_12, { calls: consent }))).toBeNull();
     expect(callsOf(with_(WEEK_12, { calls: failed }))).toBeNull();
-  });
-});
-
-describe('the week count is This week\'s, from the same source (K-1045, T-8)', () => {
-  // The envanter's case: This week said "Week 4 · 0/2 weeks on track", Progress "2 weeks · 0 on track". One Consistency, one line.
-  const record = { onTrackWeeks: 0, countedWeeks: 2, currentRun: 0, forgivenWeeks: 0 };
-  const loaded = ready(CONSISTENCY({ record }));
-
-  test('Progress says what the This week header says for the same Consistency', () => {
-    const head = weekHead(loaded, ready({ week: 4, risk: [], readsRisk: false, training: true }));
-    expect(head.record).not.toBeNull();
-    const thisWeek = weekRecordText({ onTrack: head.record?.onTrack ?? -1, counted: head.record?.counted ?? -1 });
-    expect(thisWeek).toBe('0/2 weeks on track');
-    expect(heroOf(with_(WEEK_12, { consistency: loaded }), 'METRIC')?.sub).toBe(thisWeek);
-  });
-
-  test.each([
-    [{ onTrackWeeks: 11, countedWeeks: 12 }, '11/12 weeks on track'],
-    [{ onTrackWeeks: 1, countedWeeks: 1 }, '1/1 week on track'],
-    [{ onTrackWeeks: 0, countedWeeks: 1 }, '0/1 week on track'],
-  ])('%j reads %s on both', (counts, line) => {
-    const consistency = ready(CONSISTENCY({ record: { ...record, ...counts } }));
-    const head = weekHead(consistency);
-    expect(weekRecordText({ onTrack: head.record?.onTrack ?? -1, counted: head.record?.counted ?? -1 })).toBe(line);
-    expect(heroOf(with_(WEEK_12, { consistency }), 'METRIC')?.sub).toBe(line);
-  });
-
-  test('no week counted yet: neither screen has a line', () => {
-    const consistency = ready(CONSISTENCY({ record: { ...record, onTrackWeeks: 0, countedWeeks: 0 } }));
-    expect(weekHead(consistency).record).toBeNull();
-    expect(heroOf(with_(WEEK_12, { consistency }), 'METRIC')?.sub).toBeNull();
   });
 });

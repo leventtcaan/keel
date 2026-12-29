@@ -15,7 +15,7 @@ import { tokens } from '@/theme/tokens';
 import { targetsValues } from '@/today/TargetsLine';
 import type { Loaded } from '@/today/today';
 
-import { budgetLine } from './budget';
+import { budgetLine, kcalShown } from './budget';
 import { mid, rangeText } from './single';
 import { useStacked } from './useStacked';
 
@@ -78,7 +78,7 @@ export function DayTotals({ budget, targets, summary, hint, proteinTargetG = nul
       number = null;
       headline = t(past ? 'food.budget.pastAround' : 'food.budget.around');
     } else {
-      number = formatNumber(mid(kcal));
+      number = formatNumber(kcalShown(kcal));
       if (kcal.kind === 'left') headline = t(past ? 'food.totals.past.under' : 'food.totals.left', { value: number, unit });
       else if (past) headline = t('food.totals.past.over', { value: number, unit });
       else {

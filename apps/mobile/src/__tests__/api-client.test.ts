@@ -112,7 +112,7 @@ describe('the features the phone shows (ADR-091 Ek 1, K-1202)', () => {
     const signedIn = createApiClient({ baseUrl: 'https://api.example.test', accessToken: async () => 'tok-1', fetch });
     await signedOut.GET('/health');
     await signedIn.GET('/health');
-    expect(fetch.mock.calls.map(([request]) => request.headers.get('X-Keel-Features'))).toEqual(['locked-calls,moves-1-0-2,free-coach,moves-bodyweight', 'locked-calls,moves-1-0-2,free-coach,moves-bodyweight']); // K1 (K-1588, ADR-289): was without the bodyweight moves' token. K1 (K-1447, ADR-279 #7): the additions' token, the rule-based coach's
+    expect(fetch.mock.calls.map(([request]) => request.headers.get('X-Keel-Features'))).toEqual(['locked-calls,moves-1-0-2,moves-bodyweight', 'locked-calls,moves-1-0-2,moves-bodyweight']); // K1 (K-1588, ADR-289): was without the bodyweight moves' token. K1 (K-1447, ADR-279 #7): the additions' token, the rule-based coach's
   });
 
   test('a request retried after a refresh says it again', async () => {
@@ -122,7 +122,7 @@ describe('the features the phone shows (ADR-091 Ek 1, K-1202)', () => {
       .mockResolvedValueOnce(new Response('{"status":"UP"}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
     const api = createApiClient({ baseUrl: 'https://api.example.test', accessToken: async () => 'old', refresh: async () => 'new', fetch });
     await api.GET('/health');
-    expect(fetch.mock.calls.map(([request]) => request.headers.get('X-Keel-Features'))).toEqual(['locked-calls,moves-1-0-2,free-coach,moves-bodyweight', 'locked-calls,moves-1-0-2,free-coach,moves-bodyweight']); // K1 (K-1588, ADR-289): was without the bodyweight moves' token. K1 (K-1447, ADR-279 #7): the additions' token, the rule-based coach's
+    expect(fetch.mock.calls.map(([request]) => request.headers.get('X-Keel-Features'))).toEqual(['locked-calls,moves-1-0-2,moves-bodyweight', 'locked-calls,moves-1-0-2,moves-bodyweight']); // K1 (K-1588, ADR-289): was without the bodyweight moves' token. K1 (K-1447, ADR-279 #7): the additions' token, the rule-based coach's
   });
 
   test('the header name and its token are the ones the server reads (data/parameters/quota.yaml): one source, no drift', () => {
@@ -131,7 +131,6 @@ describe('the features the phone shows (ADR-091 Ek 1, K-1202)', () => {
     expect(clientFeatures.header).toBe(valueOf('client_features_header'));
     expect(clientFeatures.lockedCalls).toBe(valueOf('locked_calls_feature_token'));
     expect(clientFeatures.moves102).toBe(valueOf('moves_102_feature_token'));
-    expect(clientFeatures.freeCoach).toBe(valueOf('free_coach_feature_token'));
     expect(clientFeatures.movesBodyweight).toBe(valueOf('moves_bodyweight_feature_token'));
   });
 });

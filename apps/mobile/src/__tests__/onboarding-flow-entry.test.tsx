@@ -17,7 +17,7 @@ describe('who sees onboarding', () => {
   test.each(['/', '/train', '/coach'])('signed in without a profile: onboarding opens, even from %s', async (url) => {
     const router = await open(url);
     expect(router.getPathname()).toBe('/onboarding');
-    expect(screen.queryByRole('button', { name: t('coach.entry') })).toBeNull();
+    expect(screen.queryByRole('button', { name: /coach/i })).toBeNull();
   });
 
   test('signed in with a profile: the tabs, and onboarding is not reachable', async () => {

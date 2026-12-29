@@ -13,7 +13,7 @@ import { tonesAllowed } from '@/train/restSound';
 import { workoutParams } from '@/train/params';
 import { bandText, restText } from '@/train/session';
 
-import { WallRows } from './WallRows';
+import { LeftLines } from './LeftLines';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
@@ -116,8 +116,7 @@ export function RestSection() {
         />
       </ListGroup>
       {blocked}
-      {/* What a rest can show under its clock (K-1551, ADR-282). */}
-      <WallRows />
+      <LeftLines />
     </View>
   );
 }

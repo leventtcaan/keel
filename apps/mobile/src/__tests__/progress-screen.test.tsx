@@ -1,26 +1,27 @@
 /**
- * The Progress tab (K-979, ADR-078 + Ek 1 + Ek 2, prototype `#progress`): the first days are four tappable targets, this
- * week's planned muscles, a locked strength and the weigh-ins toward the trend; after the first call, one sentence of results
- * and the 12 weeks. Each part opens when its own data comes (first workout, 7 weigh-ins, first call); no chart is drawn
- * empty. Every number is the server's; the screen counts nothing.
+ * What each part of Progress says and does (K-979, K-1589): the weigh-ins toward the trend and the average after them, the lifts and a
+ * lift's own page, the past updates, the photos. Each part opens when its own data comes and no chart is drawn empty. Every number is the
+ * server's. The parts and their order: progress-tab.test.tsx.
  */
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { Linking, StyleSheet } from 'react-native';
 
 import ProgressScreen from '@/app/(tabs)/progress';
+import StrengthScreen from '@/app/strength';
 import { progressParams } from '@/progress/params';
 import { t } from '@/copy';
 import { ThemeProvider } from '@/theme/theme';
 import { palettes, tokens } from '@/theme/tokens';
 
-import { answerSheet } from './support/systemChoices';
 import { budget, consistency, decision, decisionPage, lift, liftWeeks, muscle, program, starting, summary, trendPoints, training, weeks } from './support/progressFixtures';
 
 const mockPush = jest.fn();
 const mockNavigate = jest.fn();
 const mockFocusEffects = new Set<() => void>();
 const mockFocus = () => mockFocusEffects.forEach((effect) => effect());
+let mockParams: { exercise?: string } = {};
 jest.mock('expo-router', () => ({
+  useLocalSearchParams: () => mockParams,
   router: { push: (to: unknown) => mockPush(to), navigate: (to: unknown) => mockNavigate(to) },
   useRouter: () => ({ push: (to: unknown) => mockPush(to) }),
   useFocusEffect: (effect: () => void) => {
@@ -32,8 +33,6 @@ jest.mock('expo-router', () => ({
     }, [effect]);
   },
 }));
-const mockMap = jest.fn((_props: unknown) => null);
-jest.mock('@/components/MuscleMap', () => ({ MuscleMap: (props: unknown) => mockMap(props) }));
 
 /** What each endpoint answers: data, or a status with an error code. */
 type Answer = { data: unknown } | { status: number; code?: string } | 'offline';
@@ -115,6 +114,7 @@ const weekTwelve = (): Record<string, Answer> => ({
 beforeEach(() => {
   jest.clearAllMocks();
   mockUnits = 'METRIC';
+  mockParams = {};
   mockApiCalls.length = 0;
   mockPhotoChecks = [];
   mockExercises = [];
@@ -126,6 +126,16 @@ async function show(scheme: 'light' | 'dark' = 'light') {
   await render(
     <ThemeProvider scheme={scheme}>
       <ProgressScreen />
+    </ThemeProvider>,
+  );
+  await act(async () => {});
+}
+/** A lift's own page, as its row on Progress opens it. */
+async function showLift(exercise: string, scheme: 'light' | 'dark' = 'light') {
+  mockParams = { exercise };
+  await render(
+    <ThemeProvider scheme={scheme}>
+      <StrengthScreen />
     </ThemeProvider>,
   );
   await act(async () => {});
@@ -146,50 +156,11 @@ test('what waits on the phone is sent before the server is asked', async () => {
 });
 
 describe('the first days (ADR-078 #1)', () => {
-  // K1 (ADR-160 #1-#2, tightened): the first days opened on four boxes of today's targets, the numbers This week and Food show.
-  // Progress opens on progress: its sentence, the photos, the weigh-ins, the muscles, the strength lock; no box of today.
-  test("the title and the sentence of progress; no box of today's targets", async () => {
-    await show();
-    expect(screen.getByRole('header', { name: t('screens.progress.title') })).toBeOnTheScreen();
-    expect(within(screen.getByTestId('progress-hero')).getByRole('header', { name: t('progress.hero.early') })).toBeOnTheScreen();
-    expect(screen.queryAllByTestId(/^target-/)).toHaveLength(0);
-    expect(screen.queryByText(/Today's targets/)).toBeNull();
-    expect(screen.queryByText(/Tap one/)).toBeNull();
-  });
-
-  test("the sentence sits on the page's edge as the cards do, with no block of its own (ADR-160 #2)", async () => {
-    await show();
-    const flat = StyleSheet.flatten(screen.getByTestId('progress-hero').props.style) as { padding?: number; backgroundColor?: string };
-    expect(flat.padding).toBeUndefined();
-    expect(flat.backgroundColor).toBeUndefined();
-  });
-
-  test("this week's planned muscles, drawn by the one map from the server's sets", async () => {
-    await show();
-    expect(screen.getByText(t('progress.muscles.title'))).toBeOnTheScreen();
-    expect(screen.getByText(t('progress.muscles.planned'))).toBeOnTheScreen();
-    expect(mockMap).toHaveBeenLastCalledWith(expect.objectContaining({ muscles: [muscle('quads', 10, 0), muscle('chest', 8, 0)], figure: 'female', small: true }));
-  });
-
-  test('under the map, the first muscle the server lists with its sets this week (ADR-094 Ek 3 #5)', async () => {
-    await show();
-    const row = screen.getByTestId('muscle-picked-quads');
-    expect(within(row).getByText(t('demo.muscle.quads'))).toBeOnTheScreen();
-    expect(within(row).getByText(t('progress.muscles.pickedSets', { done: 0, target: 10 }))).toBeOnTheScreen();
-    expect(row.props.accessibilityLabel).toBe(t('progress.muscles.barLabel', { muscle: t('demo.muscle.quads'), done: 0, target: 10 }));
-    expect(screen.queryByTestId('muscle-picked-chest')).toBeNull();
-  });
-
-  test('no muscles planned (no program): no map, nothing empty', async () => {
-    answers['/v1/training-progress'] = ok(training(0, 0));
-    await show();
-    expect(screen.queryByText(t('progress.muscles.title'))).toBeNull();
-  });
 
   test('strength is locked until the first workout, and there is no chart', async () => {
     await show();
-    expect(screen.getByTestId('strength-locked')).toBeOnTheScreen();
-    expect(screen.getByText('After your first workout')).toBeOnTheScreen();
+    expect(within(screen.getByTestId('section-strength')).getByText('After your first workout')).toBeOnTheScreen();
+    expect(screen.queryAllByTestId(/^lift-row-/)).toHaveLength(0);
     expect(screen.queryByTestId('strength-chart')).toBeNull();
   });
 
@@ -222,24 +193,15 @@ describe('after the first workout (ADR-078 Ek 2: strength opens by itself)', () 
     answers['/v1/training-progress'] = ok(training(0, 3, [muscle('quads', 10, 4)]));
   });
 
-  test("the hero says so and strength lists the baseline instead of the lock", async () => {
-    await show();
-    expect(screen.getByText(t('progress.hero.firstWorkout'))).toBeOnTheScreen();
-    expect(screen.queryAllByTestId(/^target-/)).toHaveLength(0);
-    expect(screen.queryByTestId('strength-locked')).toBeNull();
-    expect(screen.getAllByTestId(/^strength-row-/).map((r) => r.props.testID)).toEqual(['strength-row-squat', 'strength-row-bench_press', 'strength-row-romanian_deadlift']);
-    expect(screen.getByText(t('progress.strength.next'))).toBeOnTheScreen();
-  });
-
   test("each lift with its best set in the user's unit", async () => {
     await show();
-    expect(within(screen.getByTestId('strength-row-squat')).getByText('100 kg × 8')).toBeOnTheScreen();
+    expect(within(screen.getByTestId('lift-row-squat')).getByText('100 kg × 8')).toBeOnTheScreen();
   });
 
   test('in pounds', async () => {
     mockUnits = 'IMPERIAL';
     await show();
-    expect(within(screen.getByTestId('strength-row-squat')).getByText('220 lb × 8')).toBeOnTheScreen();
+    expect(within(screen.getByTestId('lift-row-squat')).getByText('220 lb × 8')).toBeOnTheScreen();
   });
 
   describe('a bodyweight move (K-1028, B4)', () => {
@@ -251,13 +213,13 @@ describe('after the first workout (ADR-078 Ek 2: strength opens by itself)', () 
       mockExercises = [pullUp];
       answers['/v1/training-progress'] = ok({ ...training(0, 2), lifts: [lift('pull_up', false, { baseline: set, best: set }), lift('squat', false)] });
       await show();
-      const row = screen.getByTestId('strength-row-pull_up');
+      const row = screen.getByTestId('lift-row-pull_up');
       expect(within(row).getByText(t('workout.bodyweight', { reps: 6 }))).toBeOnTheScreen();
       expect(within(row).queryByText(/0 kg/)).toBeNull();
-      expect(row.props.accessibilityLabel).toBe(t('progress.strength.rowLabelBodyweight', { move: t('exercises.pull_up.name'), reps: 6 }));
+      expect(row.props.accessibilityLabel).toBe([t('exercises.pull_up.name'), t('workout.bodyweight', { reps: 6 }), t('progress.strength.record', { date: 'Oct 5' })].join(', '));
       expect(row.props.accessibilityLabel).not.toMatch(/0 kg/);
       // An outside-load lift beside it keeps its load.
-      expect(within(screen.getByTestId('strength-row-squat')).getByText('100 kg × 8')).toBeOnTheScreen();
+      expect(within(screen.getByTestId('lift-row-squat')).getByText('100 kg × 8')).toBeOnTheScreen();
     });
 
     test('a weighted move with nothing added reads as bodyweight, with a load as "+ load"', async () => {
@@ -265,10 +227,10 @@ describe('after the first workout (ADR-078 Ek 2: strength opens by itself)', () 
       const added = { loadKg: 10, reps: 6, day: '2026-10-05' };
       answers['/v1/training-progress'] = ok({ ...training(0, 1), lifts: [lift('dip', false, { baseline: set, best: set })] });
       await show();
-      expect(within(screen.getByTestId('strength-row-dip')).getByText(t('workout.bodyweight', { reps: 6 }))).toBeOnTheScreen();
+      expect(within(screen.getByTestId('lift-row-dip')).getByText(t('workout.bodyweight', { reps: 6 }))).toBeOnTheScreen();
       answers['/v1/training-progress'] = ok({ ...training(0, 1), lifts: [lift('dip', false, { baseline: added, best: added })] });
       await act(async () => mockFocus());
-      expect(within(screen.getByTestId('strength-row-dip')).getByText('+10 kg × 6')).toBeOnTheScreen();
+      expect(within(screen.getByTestId('lift-row-dip')).getByText('+10 kg × 6')).toBeOnTheScreen();
     });
 
     test('the chart card says it the same way (best set and where it started)', async () => {
@@ -276,7 +238,7 @@ describe('after the first workout (ADR-078 Ek 2: strength opens by itself)', () 
       const start = { loadKg: 0, reps: 5, day: '2026-09-07' };
       answers = weekTwelve();
       answers['/v1/training-progress'] = ok({ ...training(1, 1), lifts: [lift('pull_up', true, { baseline: start, best: set, weeks: liftWeeks([0, 0]) })] });
-      await show();
+      await showLift('pull_up');
       expect(screen.getByTestId('strength-best')).toHaveTextContent(t('workout.bodyweight', { reps: 6 }));
       expect(screen.getByText(t('progress.strength.started', { set: t('workout.bodyweight', { reps: 5 }) }))).toBeOnTheScreen();
     });
@@ -289,10 +251,6 @@ describe('after the first workout (ADR-078 Ek 2: strength opens by itself)', () 
     expect(screen.queryByTestId('weight-chart')).toBeNull();
   });
 
-  test('the muscle map fills with what was trained (the label says so)', async () => {
-    await show();
-    expect(screen.getByText(t('progress.muscles.thisWeek'))).toBeOnTheScreen();
-  });
 });
 
 describe('the 12th week (ADR-078 #2)', () => {
@@ -300,25 +258,9 @@ describe('the 12th week (ADR-078 #2)', () => {
     answers = weekTwelve();
   });
 
-  test('one sentence of results and the record', async () => {
-    await show();
-    // K1 (K-1526): was "Stronger on 4 of 5 lifts. Down 3.8 kg.". The hero now says where its weight change starts (the server's `since`, Jul 20).
-    expect(screen.getByText('Stronger on 4 of 5 lifts. -3.8 kg since Jul 20.')).toBeOnTheScreen();
-    expect(screen.getByText('11/12 weeks on track')).toBeOnTheScreen();
-    expect(screen.queryAllByTestId(/^target-/)).toHaveLength(0);
-    expect(screen.queryByText(t('progress.hero.early'))).toBeNull();
-  });
-
   test('the starting targets are not asked once there is a first call', async () => {
     await show();
     expect(mockApiCalls.some((c) => c.includes('/v1/targets/starting'))).toBe(false);
-  });
-
-  test("the weight change in the user's unit", async () => {
-    mockUnits = 'IMPERIAL';
-    await show();
-    // K1 (K-1526): was "Stronger on 4 of 5 lifts. Down 8.4 lb.". The hero now says where its weight change starts (the server's `since`, Jul 20).
-    expect(screen.getByText('Stronger on 4 of 5 lifts. -8.4 lb since Jul 20.')).toBeOnTheScreen();
   });
 
   test('the trend not ready yet: the weigh-ins toward it stay after the first call too', async () => {
@@ -328,40 +270,12 @@ describe('the 12th week (ADR-078 #2)', () => {
     expect(screen.getByText('Shows after 7 weigh-ins.')).toBeOnTheScreen();
   });
 
-  test('no 12 weeks card (ADR-094 Ek 3 #6): the record stays under the decision', async () => {
-    await show();
-    expect(screen.queryByTestId('consistency-grid')).toBeNull();
-    expect(screen.queryByText(t('progress.consistency.title'))).toBeNull();
-    expect(screen.getByText('11/12 weeks on track')).toBeOnTheScreen();
-  });
-
-  test('no sets per muscle card (ADR-094 Ek 3 #5): the sets are under the map that stays (K-1065)', async () => {
-    await show();
-    expect(screen.queryByText(t('progress.muscles.setsTitle'))).toBeNull();
-    expect(screen.queryAllByTestId(/^muscle-bar-/)).toHaveLength(0);
-    expect(screen.getByText(t('progress.muscles.title'))).toBeOnTheScreen();
-    expect(within(screen.getByTestId('muscle-picked-quads')).getByText(t('progress.muscles.pickedSets', { done: 6, target: 10 }))).toBeOnTheScreen();
-  });
-
   test('the trend ready: the 3 of 7 card is gone', async () => {
     await show();
     expect(screen.queryByText('Shows after 7 weigh-ins.')).toBeNull();
     expect(screen.queryByTestId('weight-dots')).toBeNull();
   });
 
-  test('strength is not locked; its baseline lists the lifts', async () => {
-    await show();
-    expect(screen.queryByTestId('strength-locked')).toBeNull();
-    // At most strength_lifts_shown of them (K-1454, ADR-253): the program's first three.
-    expect(screen.getAllByTestId(/^strength-row-/)).toHaveLength(progressParams.strengthLiftsShown);
-  });
-
-  test('after the first call but before anything to say: one plain line', async () => {
-    answers['/v1/training-progress'] = ok(training(0, 0));
-    answers['/v1/consistency'] = ok(consistency({ weeks: [], record: { onTrackWeeks: 0, countedWeeks: 0, currentRun: 0, forgivenWeeks: 0 } }));
-    await show();
-    expect(screen.getByText(t('progress.hero.early'))).toBeOnTheScreen();
-  });
 });
 
 describe('without the health data consent', () => {
@@ -386,38 +300,24 @@ describe('without the health data consent', () => {
     expect(screen.queryByText('Shows after 7 weigh-ins.')).toBeNull();
   });
 
-  test('the muscles and the strength lock are training, not health data: they stay', async () => {
-    await show();
-    expect(screen.getByText(t('progress.muscles.title'))).toBeOnTheScreen();
-    expect(screen.getByTestId('strength-locked')).toBeOnTheScreen();
-  });
-
-  test('no first workout claimed: the hero is the plain one, with no line under it', async () => {
-    await show();
-    const hero = screen.getByTestId('progress-hero');
-    expect(within(hero).getByText(t('progress.hero.early'))).toBeOnTheScreen();
-    expect(within(hero).queryByText(t('progress.hero.firstWorkout'))).toBeNull();
-    expect(screen.queryAllByTestId(/^target-/)).toHaveLength(0);
-  });
 });
 
 describe('a part that did not load', () => {
-  test('the consistency offline: no first day is shown to someone who may be past it, and it says so with a retry', async () => {
+  test('the consistency offline: no lock is shown to someone who gave the consent, and it says so with a retry', async () => {
     answers['/v1/consistency'] = 'offline';
     await show();
-    expect(screen.queryByTestId('progress-hero')).toBeNull();
+    expect(screen.queryByTestId('progress-locked')).toBeNull(); // not read is not refused
     expect(screen.getByText(t('progress.failed'))).toBeOnTheScreen();
     answers['/v1/consistency'] = { status: 404 };
     await fireEvent.press(screen.getByRole('button', { name: t('progress.retry') }));
     await act(async () => {});
-    expect(screen.getByText(t('progress.hero.early'))).toBeOnTheScreen();
+    expect(screen.queryByText(t('progress.failed'))).toBeNull();
   });
 
-  test('the training progress failing leaves no strength claim and no map, the rest stays', async () => {
+  test('the training progress failing leaves no strength claim, the rest stays', async () => {
     answers['/v1/training-progress'] = { status: 500, code: 'INTERNAL' };
     await show();
-    expect(screen.queryByTestId('strength-locked')).toBeNull();
-    expect(screen.queryByText(t('progress.muscles.title'))).toBeNull();
+    expect(screen.queryByTestId('section-strength')).toBeNull();
     expect(screen.getByTestId('section-weight')).toBeOnTheScreen();
     expect(screen.getByText(t('progress.failed'))).toBeOnTheScreen();
   });
@@ -429,35 +329,34 @@ describe('a part that did not load', () => {
     expect(screen.getByTestId('section-weight')).toBeOnTheScreen();
   });
 
-  test('read again whenever the tab comes into view: the first call just made shows at once', async () => {
+  test('read again whenever the tab comes into view: the first update just made shows at once', async () => {
     await show();
-    expect(screen.getByText(t('progress.hero.early'))).toBeOnTheScreen();
+    expect(screen.queryByTestId('section-updates')).toBeNull();
     answers = weekTwelve();
     await act(async () => mockFocus());
-// K1 (K-1526): was "Stronger on 4 of 5 lifts. Down 3.8 kg.". The hero now says where its weight change starts (the server's `since`, Jul 20).
-    expect(screen.getByText('Stronger on 4 of 5 lifts. -3.8 kg since Jul 20.')).toBeOnTheScreen();
+    expect(screen.getByTestId('update-row-c2')).toBeOnTheScreen();
   });
 });
 
 describe.each(['light', 'dark'] as const)('in the %s theme', (scheme) => {
   const flat = (el: Node) => Object.assign({}, ...[el.props.style].flat(2).filter(Boolean)) as { backgroundColor?: string };
 
-  test("the cards are the theme's surface, the sentence its text on the page", async () => {
+  test("the cards are the theme's surface", async () => {
     await show(scheme);
     expect(flat(screen.getByTestId('section-weight')).backgroundColor).toBe(palettes[scheme].surface);
-    const title = within(screen.getByTestId('progress-hero')).getByRole('header');
-    expect(StyleSheet.flatten(title.props.style).color).toBe(palettes[scheme].text);
   });
 
   test("the charts draw on the theme (ADR-094 §3, Ek 3 #3): the line in petrol, the latest point in coral (you are here), the held ring in petrol", async () => {
     withLifts();
-    await show(scheme);
+    await showLift('squat', scheme);
     // react-native-svg keeps a colour as its processed value: opaque ARGB of the hex.
     const colour = (hex: string) => ({ payload: 0xff000000 + parseInt(hex.slice(1), 16), type: 0 });
     const props = (id: string) => screen.getByTestId(id).props as { fill?: unknown; stroke?: unknown };
     expect(props('strength-point-2026-09-21').fill).toEqual(colour(palettes[scheme].progress));
     expect(props('strength-held-2026-09-14').stroke).toEqual(colour(palettes[scheme].accent));
     expect(props('strength-line').stroke).toEqual(colour(palettes[scheme].accent));
+    await screen.unmount();
+    await show(scheme);
     expect(props('weight-line').stroke).toEqual(colour(palettes[scheme].accent));
     expect(props('weight-point-2026-10-15').fill).toEqual(colour(palettes[scheme].progress));
   });
@@ -471,24 +370,10 @@ describe('the tab keeps its other ways in', () => {
     expect(screen.queryByTestId('plus')).toBeNull();
   });
 
-  test('share your progress: nothing to share yet, no entry (the Share page would be a dead end)', async () => {
-    answers = firstDay();
-    await show();
-    expect(screen.queryByRole('button', { name: t('share.open') })).toBeNull();
-    expect(screen.queryByText(t('share.openNote'))).toBeNull();
-  });
-
-  test('share your progress: the user starts it, from here (K-612), once a sticker can be made', async () => {
-    answers = weekTwelve();
-    await show();
-    await fireEvent.press(screen.getByRole('button', { name: t('share.open') }));
-    expect(mockPush).toHaveBeenCalledWith('/share');
-  });
-
   test('the projection and the coach are off the tab (ADR-069 #3)', async () => {
     await show();
     expect(screen.queryByRole('button', { name: t('projection.view.title') })).toBeNull();
-    expect(screen.queryByRole('button', { name: t('coach.entry') })).toBeNull();
+    expect(screen.queryByRole('button', { name: /coach/i })).toBeNull();
   });
 });
 
@@ -509,46 +394,20 @@ const withLifts = () => {
   answers['/v1/training-progress'] = ok({ ...training(1, 2, [muscle('quads', 10, 6)]), lifts: [squat, bench] });
 };
 const chart = () => screen.getByTestId('strength-chart');
-/** The lift's name opens the system's list (ADR-094 Ek 3 #4); the list is answered with this lift. */
-const pick = async (name: string) => {
-  const sheet = answerSheet(name);
-  await fireEvent.press(screen.getByTestId('strength-pick'));
-  // What the list was opened with, read before the spy is put back (restoring clears it).
-  const asked = sheet.mock.calls.map(([options]) => options);
-  sheet.mockRestore();
-  return asked;
-};
 const svgText = (el: Node): string => el.children.map((child) => (typeof child === 'string' ? child : ((child.props.content as string | undefined) ?? svgText(child)))).join('');
 
 describe('strength: the lifts, the best set, the effort (ADR-078 #2, Ek 3)', () => {
   beforeEach(withLifts);
 
-  test("no chips (ADR-094 Ek 3 #4): the lift shown is a name to tap, the list it opens is the system's, every lift in the program's order", async () => {
-    await show();
-    expect(screen.queryByTestId('strength-chips')).toBeNull();
-    const name = screen.getByTestId('strength-pick');
-    expect(name.props.accessibilityRole).toBe('button');
-    expect(name.props.accessibilityLabel).toBe(t('progress.strength.pickLabel', { move: t('exercises.squat.name') }));
-    expect(within(name).getByText(t('exercises.squat.name'))).toBeOnTheScreen();
-    expect(screen.getByText(t('progress.strength.count', { count: 2 }))).toBeOnTheScreen();
-    const [options] = await pick(t('progress.strength.pickCancel'));
-    expect(options.options).toEqual([t('exercises.squat.name'), t('exercises.bench_press.name'), t('progress.strength.pickCancel')]);
-    expect(options.cancelButtonIndex).toBe(2);
-    // The system's list in petrol, as every system question (ADR-094 §3).
-    expect(options.tintColor).toBe(palettes.light.accent);
-    // Cancel keeps the lift shown.
-    expect(screen.getByTestId('strength-best')).toHaveTextContent('105 kg × 8');
-  });
-
   test('the real best set large, where it started (nothing worked out), and no estimated max', async () => {
-    await show();
+    await showLift('squat');
     expect(screen.getByTestId('strength-best')).toHaveTextContent('105 kg × 8');
     expect(screen.getByText('Started at 100 kg × 8')).toBeOnTheScreen();
     expect(screen.queryByText(/estimated|1RM/i)).toBeNull();
   });
 
   test('the chart: the line joins each week in order, only the latest is a dot; labelled with the lowest and highest week', async () => {
-    await show();
+    await showLift('squat');
     const xs = vertices('strength-line').map((v) => v.x);
     expect(xs).toHaveLength(3);
     expect(xs[0]).toBeLessThan(xs[1]);
@@ -558,14 +417,14 @@ describe('strength: the lifts, the best set, the effort (ADR-078 #2, Ek 3)', () 
   });
 
   test('the weeks the call held the load are ringed, and said', async () => {
-    await show();
+    await showLift('squat');
     expect(within(chart()).getAllByTestId(/^strength-held-/).map((r) => r.props.testID)).toEqual(['strength-held-2026-09-14']);
     expect(screen.getByText(t('progress.strength.legendHeld'))).toBeOnTheScreen();
     expect(chart().props.accessibilityLabel).toContain(t('progress.strength.spokenHeld', { weeks: 'Sep 14' }));
   });
 
   test('VoiceOver gets the chart as one image, with its first and last week and its extremes', async () => {
-    await show();
+    await showLift('squat');
     expect(chart().props.accessibilityRole).toBe('image');
     expect(chart().props.accessibilityLabel).toContain(
       t('progress.strength.spoken', { move: t('exercises.squat.name'), first: '100 kg', firstDate: 'Sep 7', last: '105 kg', lastDate: 'Sep 21', low: '100 kg', high: '105 kg' }),
@@ -573,84 +432,50 @@ describe('strength: the lifts, the best set, the effort (ADR-078 #2, Ek 3)', () 
   });
 
   test("the effort line, from the server's facts", async () => {
-    await show();
+    await showLift('squat');
     expect(screen.getByTestId('strength-effort')).toHaveTextContent('Stuck at 105 kg for 3 sessions. Held this week.');
   });
 
   test("a lift with no effort has no line (the prototype's extra sentences are not here)", async () => {
-    await show();
-    await pick(t('exercises.bench_press.name'));
+    await showLift('bench_press');
     expect(screen.queryByTestId('strength-effort')).toBeNull();
   });
 
-  test('picking another lift from the list changes the set and the name (flow D)', async () => {
-    await show();
-    await pick(t('exercises.bench_press.name'));
-    expect(screen.getByTestId('strength-best')).toHaveTextContent('60 kg × 10');
-    expect(within(screen.getByTestId('strength-pick')).getByText(t('exercises.bench_press.name'))).toBeOnTheScreen();
-    expect(screen.getByTestId('strength-pick').props.accessibilityLabel).toBe(t('progress.strength.pickLabel', { move: t('exercises.bench_press.name') }));
-  });
-
   test('a lift with one week is not drawn as a chart (a point is not a line)', async () => {
-    await show();
-    await pick(t('exercises.bench_press.name'));
+    await showLift('bench_press');
     expect(screen.queryByTestId('strength-chart')).toBeNull();
     expect(screen.getByTestId('strength-best')).toBeOnTheScreen();
   });
 
   test('in pounds', async () => {
     mockUnits = 'IMPERIAL';
-    await show();
+    await showLift('squat');
     expect(screen.getByTestId('strength-best')).toHaveTextContent('230 lb × 8');
     expect(within(chart()).getAllByTestId('strength-tick').map(svgText)).toEqual(['220 lb', '230 lb']);
   });
 
-  test('opens on the first lift that has a chart, the first lift when none has', async () => {
-    const squat = lift('squat', false, { weeks: liftWeeks([100]) });
-    const bench = lift('bench_press', true, { weeks: liftWeeks([60, 62.5]) });
-    answers['/v1/training-progress'] = ok({ ...training(1, 2), lifts: [squat, bench] });
-    await show();
-    expect(within(screen.getByTestId('strength-pick')).getByText(t('exercises.bench_press.name'))).toBeOnTheScreen();
-    expect(screen.getByTestId('strength-chart')).toBeOnTheScreen();
-  });
-
-  test('25 lifts: the program first three (K-1454, ADR-253), one name to tap, the chart is still there (K-1028, B1)', async () => {
-    const ids = Array.from({ length: 25 }, (_, i) => `lift_${i}`);
-    const lifts = ids.map((id, i) => lift(id, i === 0, { weeks: liftWeeks([100, 102.5, 105]) }));
+  test('25 lifts: the first three on Progress (K-1454, ADR-253), every one on the list, and the chart is still there (K-1028, B1)', async () => {
+    const lifts = Array.from({ length: 25 }, (_, n) => lift(`lift_${n}`, n === 0, { weeks: liftWeeks([100, 102.5, 105]) }));
     answers['/v1/training-progress'] = ok({ ...training(1, 25), lifts });
     await show();
-    const shown = progressParams.strengthLiftsShown;
-    expect(screen.getByText(t('progress.strength.count', { count: shown }))).toBeOnTheScreen();
-    const [options] = await pick(t('progress.strength.pickCancel'));
-    expect(options.options).toHaveLength(shown + 1);
+    expect(screen.getAllByTestId(/^lift-row-/)).toHaveLength(progressParams.strengthLiftsShown);
+    await screen.unmount();
+    await showLift('');
+    expect(screen.getAllByTestId(/^lift-row-/)).toHaveLength(25);
+    await screen.unmount();
+    await showLift('lift_24');
     expect(chart()).toBeOnTheScreen();
+  });
+
+  test('a lift gone from the next read: the list in its place, no crash', async () => {
+    await showLift('bench_press');
     expect(screen.getByTestId('strength-best')).toBeOnTheScreen();
-  });
-
-  test('one lift: its name, nothing to pick from', async () => {
-    answers['/v1/training-progress'] = ok({ ...training(1, 1), lifts: [lift('squat', true, { weeks: liftWeeks([100, 105]) })] });
-    await show();
-    expect(screen.queryByTestId('strength-pick')).toBeNull();
-    expect(screen.getByText(t('exercises.squat.name'))).toBeOnTheScreen();
-    expect(screen.queryByText(t('progress.strength.count', { count: 1 }))).toBeNull();
-    expect(chart()).toBeOnTheScreen();
-  });
-
-  test('a picked lift gone from the next read: the first lift shown, no crash', async () => {
-    await show();
-    await pick(t('exercises.bench_press.name'));
     answers['/v1/training-progress'] = ok({ ...training(1, 1), lifts: [lift('squat', true, { weeks: liftWeeks([100, 105]) })] });
     await act(async () => mockFocus());
-    expect(chart()).toBeOnTheScreen();
+    expect(screen.queryByTestId('strength-best')).toBeNull();
+    expect(screen.getAllByTestId(/^lift-row-/).map((row) => row.props.testID)).toEqual(['lift-row-squat']);
   });
 
-  test("the first workout's form stays while no lift has two weeks and no effort: the baseline list, no chart", async () => {
-    answers['/v1/training-progress'] = ok({ ...training(0, 2), lifts: [lift('squat', false, { weeks: liftWeeks([100]) }), lift('bench_press', false, { weeks: liftWeeks([60]) })] });
-    await show();
-    expect(screen.getAllByTestId(/^strength-row-/)).toHaveLength(2);
-    expect(screen.queryByTestId('strength-chart')).toBeNull();
-    expect(screen.queryByTestId('strength-pick')).toBeNull();
-  });
 });
 
 describe('weight: the 7-day average (ADR-078 #2, Ek 3)', () => {
@@ -797,103 +622,16 @@ describe('weight: the 7-day average (ADR-078 #2, Ek 3)', () => {
   });
 });
 
-describe('the map takes a touch (ADR-094 Ek 3 #5)', () => {
-  const lastMap = () => mockMap.mock.calls.at(-1)?.[0] as { onPress: (muscles: string[]) => void };
-  beforeEach(() => {
-    answers = weekTwelve();
-    answers['/v1/training-progress'] = ok(training(4, 5, [muscle('quads', 10, 6), muscle('front_delts', 10, 2), muscle('side_delts', 10, 12)]));
-  });
-
-  test('a muscle touched shows its sets in place of the one before; an area of several shows each, in the order sent', async () => {
-    await show();
-    await act(async () => lastMap().onPress(['front_delts', 'side_delts']));
-    expect(screen.queryByTestId('muscle-picked-quads')).toBeNull();
-    expect(screen.getAllByTestId(/^muscle-picked-/).map((r) => r.props.testID)).toEqual(['muscle-picked-front_delts', 'muscle-picked-side_delts']);
-    expect(within(screen.getByTestId('muscle-picked-side_delts')).getByText(t('progress.muscles.pickedSets', { done: 12, target: 10 }))).toBeOnTheScreen();
-  });
-
-  test('the sets as a coral bar of the target, full past it', async () => {
-    await show();
-    await act(async () => lastMap().onPress(['side_delts']));
-    const bar = within(screen.getByTestId('muscle-picked-side_delts')).getByTestId('progress-fill');
-    expect(StyleSheet.flatten(bar.props.style).backgroundColor).toBe(palettes.light.progress);
-  });
-
-  test('a muscle with no target this week: its sets said, the bar empty (never full of nothing)', async () => {
-    answers['/v1/training-progress'] = ok(training(4, 5, [{ ...muscle('calves', 0, 4), targetSets: 0, plannedShare: 0, doneShare: 0 }]));
-    await show();
-    const row = screen.getByTestId('muscle-picked-calves');
-    expect(within(row).getByText(t('progress.muscles.pickedSets', { done: 4, target: 0 }))).toBeOnTheScreen();
-    expect(StyleSheet.flatten(within(row).getByTestId('progress-fill').props.style).width).toBe('0%');
-  });
-
-  test('a touched muscle gone from the next read: the first muscle shown, no crash', async () => {
-    await show();
-    await act(async () => lastMap().onPress(['front_delts']));
-    answers['/v1/training-progress'] = ok(training(4, 5, [muscle('quads', 10, 6)]));
-    await act(async () => mockFocus());
-    expect(screen.getByTestId('muscle-picked-quads')).toBeOnTheScreen();
-  });
-
-  test('the planned swatch of the legend is outlined in the control edge (WCAG 1.4.11)', async () => {
-    await show();
-    expect(StyleSheet.flatten(screen.getByTestId('legend-planned').props.style)).toMatchObject({ backgroundColor: palettes.light.mapPlanned, borderColor: palettes.light.edge });
-  });
-});
-
-describe('calls (ADR-078 #2, Ek 3)', () => {
+describe('past updates (ADR-078 #2, Ek 3; ADR-286)', () => {
   beforeEach(() => {
     answers = weekTwelve();
   });
 
-  test('the latest calls, each a button with its date and what the call was', async () => {
-    await show();
-    expect(screen.getByText(t('progress.calls.title'))).toBeOnTheScreen();
-    // K1 (K-1512): was "getByText(decision.continue.toward_goal.title)" in the row. The row carries the call's name (its label), not its sentence; the sentence is on the call screen and in the row's spoken label.
-    expect(within(screen.getByTestId('call-c2')).getByText(t('decision.continue.label'))).toBeOnTheScreen();
-    expect(screen.getByTestId('call-c2').props.accessibilityLabel).toContain(t('decision.continue.toward_goal.title'));
-    expect(within(screen.getByTestId('call-c2')).getByText('Oct 12')).toBeOnTheScreen();
-    expect(screen.getByTestId('call-c2').props.accessibilityRole).toBe('button');
-  });
-
-  // Evre 7 (the walk: three rows all headed "Keep going exactly as you are."): the date is what tells the rows apart; a call that moved a target says which.
-  test('a call that moved a target says what moved, old to new; the rows are told apart by their dates', async () => {
-    answers['/v1/decisions'] = ok(
-      decisionPage([
-        decision('c3', '2026-10-19', { changes: [{ what: 'STEPS', before: { stepsPerDay: 7000 }, after: { stepsPerDay: 10000 } }] }),
-        decision('c2', '2026-10-12'),
-      ]),
-    );
-    await show();
-    expect(within(screen.getByTestId('call-c3')).getByText(t('progress.calls.change', { label: 'Steps', from: '7,000', to: '10,000 steps' }))).toBeOnTheScreen();
-    expect(within(screen.getByTestId('call-c3')).getByText('Oct 19')).toBeOnTheScreen();
-    expect(within(screen.getByTestId('call-c2')).queryByText(/→/)).toBeNull();
-  });
-
-  test('each row names its call beside its date, so a hold and a change read apart at a glance (ADR-260 #3)', async () => {
-    answers['/v1/decisions'] = ok(
-      decisionPage([
-        decision('c3', '2026-10-19', {
-          copyKey: 'decision.change_movement.carb_squeeze',
-          action: { type: 'CHANGE_MOVEMENT' },
-          changes: [{ what: 'STEPS', before: { stepsPerDay: 7000 }, after: { stepsPerDay: 10000 } }],
-        }),
-        decision('c2', '2026-10-12'),
-      ]),
-    );
-    await show();
-    expect(within(screen.getByTestId('call-c2')).getByText(t('decision.continue.label'))).toBeOnTheScreen();
-    expect(within(screen.getByTestId('call-c3')).getByText(t('decision.change_movement.label'))).toBeOnTheScreen();
-    expect(within(screen.getByTestId('call-c3')).queryByText(t('decision.continue.label'))).toBeNull();
-  });
-
-  // K1 (K-1512): was "rows with the same words under their dates say the words once, then 'No change'". The call's sentence and "No change" are off the row altogether; the name beside the date says it.
-  test('a row never carries the call\'s sentence nor "No change"; a call that moved nothing is its date and name', async () => {
-    answers['/v1/decisions'] = ok(decisionPage([decision('c3', '2026-10-19'), decision('c2', '2026-10-12'), decision('c1', '2026-10-05')]));
+  test('a row never carries the update\'s sentence; one that moved nothing is its date and "Same plan"', async () => {
+    answers['/v1/decisions'] = ok(decisionPage(['2026-10-19', '2026-10-12', '2026-10-05'].map((day, i) => decision(`c${3 - i}`, day, { application: { state: 'NOT_NEEDED' } }))));
     await show();
     expect(screen.queryByText(t('decision.continue.toward_goal.title'))).toBeNull();
-    expect(screen.queryByText(t('progress.calls.noChange'))).toBeNull();
-    expect(screen.getAllByText(t('decision.continue.label'))).toHaveLength(3);
+    expect(screen.getAllByText(t('progress.updates.same'))).toHaveLength(3);
   });
 
   test('the latest 3, then "and N more" opens the rest in the same card (ADR-094 Ek 3 #7)', async () => {
@@ -901,20 +639,19 @@ describe('calls (ADR-078 #2, Ek 3)', () => {
       decisionPage(['2026-10-12', '2026-10-05', '2026-09-28', '2026-09-21', '2026-09-14'].map((day, i) => decision(`c${5 - i}`, day))),
     );
     await show();
-    expect(screen.getAllByTestId(/^call-c/).map((r) => r.props.testID)).toEqual(['call-c5', 'call-c4', 'call-c3']);
+    expect(screen.getAllByTestId(/^update-row-c/).map((r) => r.props.testID)).toEqual(['update-row-c5', 'update-row-c4', 'update-row-c3']);
     const more = screen.getByRole('button', { name: t('progress.calls.more', { count: 2 }) });
-    expect(more.props.accessibilityState).toEqual({ expanded: false });
-    expect(within(screen.getByTestId('section-calls')).getByText(t('progress.calls.more', { count: 2 }))).toBeOnTheScreen();
+    expect(within(screen.getByTestId('section-updates')).getByText(t('progress.calls.more', { count: 2 }))).toBeOnTheScreen();
     await fireEvent.press(more);
-    expect(screen.getAllByTestId(/^call-c/)).toHaveLength(5);
+    expect(screen.getAllByTestId(/^update-row-c/)).toHaveLength(5);
     expect(screen.queryByText(t('progress.calls.more', { count: 2 }))).toBeNull();
   });
 
-  test('three calls or fewer: all of them, no "more"', async () => {
+  test('three updates or fewer: all of them, no "more"', async () => {
     answers['/v1/decisions'] = ok(decisionPage([decision('c3', '2026-10-19'), decision('c2', '2026-10-12'), decision('c1', '2026-10-05')]));
     await show();
-    expect(screen.getAllByTestId(/^call-c/)).toHaveLength(3);
-    expect(screen.queryByTestId('calls-more')).toBeNull();
+    expect(screen.getAllByTestId(/^update-row-c/)).toHaveLength(3);
+    expect(screen.queryByRole('button', { name: /more/ })).toBeNull();
   });
 
   test('asked for as many as progress.json shows', async () => {
@@ -922,46 +659,22 @@ describe('calls (ADR-078 #2, Ek 3)', () => {
     expect(mockQueries['/v1/decisions']).toEqual({ limit: 12 });
   });
 
-  test('a call that was not applied says so, in words and for VoiceOver', async () => {
-    await show();
-    expect(within(screen.getByTestId('call-c1')).getByText(t('progress.calls.notApplied'))).toBeOnTheScreen();
-    expect(screen.getByTestId('call-c1').props.accessibilityLabel).toBe(
-      t('progress.calls.rowLabelNotApplied', { title: t('decision.continue.toward_goal.title'), date: 'Oct 5' }),
-    );
-    expect(within(screen.getByTestId('call-c2')).queryByText(t('progress.calls.notApplied'))).toBeNull();
-  });
-
-  test('a call opens the call screen, read only, coming back to Progress', async () => {
-    await show();
-    await fireEvent.press(screen.getByTestId('call-c1'));
-    expect(mockPush).toHaveBeenCalledWith({ pathname: '/call', params: { id: 'c1', from: 'progress' } });
-  });
-
   test('44 pt to touch', async () => {
     await show();
-    const flat = Object.assign({}, ...[screen.getByTestId('call-c2').props.style].flat(2).filter(Boolean)) as { minHeight?: number };
+    const flat = Object.assign({}, ...[screen.getByTestId('update-row-c2').props.style].flat(2).filter(Boolean)) as { minHeight?: number };
     expect(flat.minHeight).toBeGreaterThanOrEqual(tokens.size.touch);
   });
 
-  test('the call ledger is one tap from the card (K-1452, ADR-251; ADR-069 #3 took it off the surface, this brings it back)', async () => {
-    answers['/v1/decisions'] = ok(decisionPage([decision('c2', '2026-10-12')], 'cursor'));
-    await show();
-    // Its own words alone: without a label iOS adds the chevron's English name (K-1558).
-    expect(screen.getByTestId('calls-ledger').props.accessibilityLabel).toBe(t('progress.calls.ledgerOpen'));
-    await fireEvent.press(screen.getByTestId('calls-ledger'));
-    expect(mockPush).toHaveBeenCalledWith('/ledger');
-  });
-
-  test('no call yet: no card', async () => {
+  test('no update yet: no card', async () => {
     answers['/v1/decisions'] = ok(decisionPage([]));
     await show();
-    expect(screen.queryByText(t('progress.calls.title'))).toBeNull();
+    expect(screen.queryByText(t('progress.updates.title'))).toBeNull();
   });
 
-  test('before the first call there are none to list', async () => {
+  test('before the first update there are none to list', async () => {
     answers = firstDay();
     await show();
-    expect(screen.queryByText(t('progress.calls.title'))).toBeNull();
+    expect(screen.queryByText(t('progress.updates.title'))).toBeNull();
   });
 });
 
@@ -970,9 +683,9 @@ describe('privacy (V1): nothing written, nothing about a photo, leaves the phone
     'GET /v1/training-progress',
     'GET /v1/consistency',
     'GET /v1/weigh-ins/summary',
-    'GET /v1/days/{day}/budget 2026-10-15',
-    'GET /v1/program',
-    'GET /v1/targets/starting',
+    'GET /v1/workouts',
+    'GET /v1/days',
+    'GET /v1/targets/daily',
     'GET /v1/decisions',
     'GET /v1/weight-trend',
   ];
@@ -1023,22 +736,9 @@ describe('photos (K-614) stay on the tab', () => {
   });
 });
 
-describe('the order of the cards (Evre 7: the weight trend is the headline of a fat-loss user, not the fourth block)', () => {
+describe("the weight card's own way on", () => {
   beforeEach(() => {
     answers = weekTwelve();
-  });
-
-  test('after the first call (ADR-094 Ek 3 #1): the photos first, then weight, strength, the map, calls', async () => {
-    await show();
-    const order = screen.getAllByTestId(/^(section-|photo-card$)/).map((node) => node.props.testID as string);
-    expect(order).toEqual(['photo-card', 'section-weight', 'section-strength', 'section-muscles', 'section-calls']);
-  });
-
-  test('in the first days the sentence, then the photos, then the weight (ADR-160 #1: no target boxes between them)', async () => {
-    answers = firstDay();
-    await show();
-    const order = screen.getAllByTestId(/^(progress-hero|photo-card|section-weight)$/).map((node) => node.props.testID as string);
-    expect(order).toEqual(['progress-hero', 'photo-card', 'section-weight']);
   });
 
   // ADR-160 #4: "Your weigh-ins" stood alone between the cards; it is the weight card's own action, before the trend and after it.
@@ -1064,26 +764,11 @@ describe('on the system (K-1045, T-8, ADR-070 Ek 2 #7, #8)', () => {
     mockPhotoChecks = [{ takenOn: '2026-09-20', photos: { front: 'file:///docs/2026-09-20-front.jpg' } }];
   });
 
-  test('the sections are surface cards, as the target boxes above them (ADR-070 Ek 4, K-1054): strength, weight, muscles (photos have their own ground, ADR-094 Ek 3 #2)', async () => {
+  test('the sections are surface cards, as the target boxes above them (ADR-070 Ek 4, K-1054): strength, weight, updates (photos have their own ground, ADR-094 Ek 3 #2)', async () => {
     await show();
-    for (const id of ['section-strength', 'section-weight', 'section-muscles']) {
+    for (const id of ['section-strength', 'section-weight', 'section-updates']) {
       expect(flatten(screen.getByTestId(id)).backgroundColor).toBe(palettes.light.surface);
     }
-  });
-
-  test('every section heading is the same type (Photos is one serif row, ADR-094 Ek 3 #2)', async () => {
-    await show();
-    const heading = (id: string) => flatten(within(screen.getByTestId(id)).getAllByRole('header')[0]);
-    const first = heading('section-strength');
-    // Inside the card, the target boxes' title (ADR-070 Ek 4, K-1054).
-    expect(first).toMatchObject({ fontSize: tokens.type.bodySmall, fontWeight: tokens.weight.bold, color: palettes.light.muted });
-    for (const id of ['section-weight', 'section-muscles', 'section-calls']) expect(heading(id)).toEqual(first);
-  });
-
-  test('the decision block and the calls list keep their surfaces; they have a role (Ek 2 #8)', async () => {
-    await show();
-    expect(screen.getByTestId('progress-hero')).toBeOnTheScreen();
-    expect(flatten(screen.getByTestId('calls-list')).backgroundColor).toBe(palettes.light.surface);
   });
 
   test('Delete all photos is a destructive text button after the primary, not beside it', async () => {
@@ -1102,59 +787,4 @@ describe('on the system (K-1045, T-8, ADR-070 Ek 2 #7, #8)', () => {
     expect(flatten(screen.getByRole('button', { name: t('photos.take') })).backgroundColor).toBe(palettes.light.cta);
   });
 
-  test('the week count under the decision is the one This week shows: "11/12 weeks on track"', async () => {
-    await show();
-    expect(screen.getByText('11/12 weeks on track')).toBeOnTheScreen();
-    expect(screen.queryByText(/weeks · /)).toBeNull();
-  });
-});
-
-describe('the four signals (K-1454, ADR-253)', () => {
-  const signals = (states: string[]) => ({
-    onTrack: states.filter((state) => state === 'ON_TRACK').length,
-    counted: states.filter((state) => state !== 'UNKNOWN').length,
-    signals: (['weight', 'strength', 'training', 'nutrition'] as const).map((kind, i) => ({ kind, state: states[i] as 'ON_TRACK' | 'NOT_YET' | 'UNKNOWN' })),
-  });
-
-  beforeEach(() => {
-    answers = weekTwelve();
-  });
-
-  test('"3 of 4 signals on track" leads, each signal in its words; strength and the map wait behind one tap', async () => {
-    answers['/v1/consistency'] = ok(consistency({ signals: signals(['ON_TRACK', 'ON_TRACK', 'ON_TRACK', 'NOT_YET']) }));
-    await show();
-    expect(screen.getByText(t('progress.signals.title', { onTrack: 3, counted: 4, all: 4 }))).toBeOnTheScreen();
-    expect(screen.getByText(t('progress.signals.nutrition.NOT_YET'))).toBeOnTheScreen();
-    expect(screen.queryAllByTestId(/^strength-row-/)).toHaveLength(0);
-    expect(screen.getByTestId('signals-details').props.accessibilityLabel).toBe(t('progress.signals.details')); // never the chevron's "go down" (K-1558)
-    await fireEvent.press(screen.getByTestId('signals-details'));
-    expect(screen.getAllByTestId(/^strength-row-/).length).toBeGreaterThan(0);
-  });
-
-  // K-1526: opened under the toggle that opened them, before the photos card (they used to land below it).
-  test('the opened details sit right under the signals card, before the photos card', async () => {
-    answers['/v1/consistency'] = ok(consistency({ signals: signals(['ON_TRACK', 'ON_TRACK', 'ON_TRACK', 'NOT_YET']) }));
-    await show();
-    await fireEvent.press(screen.getByTestId('signals-details'));
-    const ids: string[] = [];
-    const walk = (node: unknown): void => {
-      if (node === null || typeof node !== 'object') return;
-      if (Array.isArray(node)) return node.forEach(walk);
-      const { props, children } = node as { props?: { testID?: string }; children?: unknown };
-      if (props?.testID !== undefined) ids.push(props.testID);
-      walk(children);
-    };
-    walk(screen.toJSON());
-    const at = (pattern: RegExp) => ids.findIndex((id) => pattern.test(id));
-    expect(at(/^signals-details$/)).toBeGreaterThanOrEqual(0);
-    expect(at(/^strength-row-/)).toBeGreaterThan(at(/^signals-details$/));
-    expect(at(/^photo-card$/)).toBeGreaterThan(at(/^strength-row-/));
-  });
-
-  test('a signal with nothing to read is not counted, and no score out of ten anywhere', async () => {
-    answers['/v1/consistency'] = ok(consistency({ signals: signals(['ON_TRACK', 'UNKNOWN', 'ON_TRACK', 'ON_TRACK']) }));
-    await show();
-    expect(screen.getByText(t('progress.signals.titleOf', { onTrack: 3, counted: 3, all: 4 }))).toBeOnTheScreen();
-    expect(screen.queryByText(/\/ ?10\b|out of 10/)).toBeNull();
-  });
 });
