@@ -168,7 +168,7 @@ describe('eas.json (K-308)', () => {
   });
 });
 
-describe('the icon and the splash in the warm notebook (ADR-097, ADR-094)', () => {
+describe('the icon and the splash (ADR-288 §4)', () => {
   // A PNG's width, height and colour type sit in its IHDR chunk: type 6 (RGBA) or 4 (grey + alpha) carry transparency.
   const png = (path: string) => {
     const bytes: Buffer = jest.requireActual<typeof import('fs')>('fs').readFileSync(jest.requireActual<typeof import('path')>('path').join(__dirname, '../..', path));
@@ -180,13 +180,19 @@ describe('the icon and the splash in the warm notebook (ADR-097, ADR-094)', () =
     for (const path of [icon.light, icon.dark, icon.tinted]) expect(png(path)).toEqual({ width: 1024, height: 1024, alpha: false });
   });
 
-  test("the splash sits on the app's own paper, light and dark, with its mark drawn for each", () => {
+  test("the splash sits on the app's own page, light and dark, with its mark drawn for each", () => {
     const splash = (config.plugins as Plugin[]).find((p) => Array.isArray(p) && p[0] === 'expo-splash-screen') as [string, Record<string, unknown>];
     const options = splash[1] as { backgroundColor: string; image: string; dark: { backgroundColor: string; image: string } };
     expect(options.backgroundColor).toBe(palettes.light.background);
     expect(options.dark.backgroundColor).toBe(palettes.dark.background);
     expect(options.dark.image).not.toBe(options.image);
     for (const path of [options.image, options.dark.image]) expect(png(path).alpha).toBe(true);
+  });
+
+  test("Android's icon is the same mark on the same orange, not the template's", () => {
+    const icon = config.android?.adaptiveIcon as { backgroundColor: string; foregroundImage: string; monochromeImage: string };
+    expect(icon.backgroundColor).toBe(palettes.dark.cta);
+    for (const path of [icon.foregroundImage, icon.monochromeImage]) expect(png(path).alpha).toBe(true);
   });
 });
 
