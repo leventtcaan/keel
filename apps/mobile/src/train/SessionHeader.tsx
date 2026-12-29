@@ -5,6 +5,7 @@ import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Text } from '@/components/Text';
 import { t } from '@/copy';
+import { useStacked } from '@/food/useStacked';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
@@ -38,6 +39,7 @@ type Props = {
  */
 export function SessionHeader({ since, onEnd, ending = false, onLeave = null, pause, onPause, stoppedAt = null }: Props) {
   const { color } = useTheme();
+  const stacked = useStacked();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const tick = setInterval(() => setNow(Date.now()), 1000);
@@ -96,7 +98,7 @@ export function SessionHeader({ since, onEnd, ending = false, onLeave = null, pa
         {clock}
         {pauseButton}
       </View>
-      <View style={[styles.side, styles.right]}>{finish}</View>
+      <View testID="session-finish" style={[styles.side, styles.right, stacked && styles.whole]}>{finish}</View>
     </View>
   );
 }
@@ -106,6 +108,8 @@ const styles = StyleSheet.create({
   side: { flex: 1, alignItems: 'flex-start' },
   // A row: a small button keeps to the start of a column (Button.tsx), so its end is the row's.
   right: { flexDirection: 'row', justifyContent: 'flex-end' },
+  // Large text: Finish takes the width of its word, not a third of the bar ("Fini/sh"); the time gives way.
+  whole: { flex: 0 },
   middle: { flexShrink: 1, flexDirection: 'row', alignItems: 'center' },
   control: { minHeight: tokens.size.touch, minWidth: tokens.size.touch, alignItems: 'center', justifyContent: 'center' },
   clock: { ...tokens.face.display, fontSize: tokens.type.decisionTitle, fontVariant: ['tabular-nums'] },

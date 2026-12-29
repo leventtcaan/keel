@@ -12,6 +12,7 @@ import { ScreenTitle } from '@/components/ScreenTitle';
 import { ConsentStep } from '@/consent/ConsentStep';
 import { grantConsent } from '@/consent/consents';
 import { t } from '@/copy';
+import { useStacked } from '@/food/useStacked';
 import { useChangesOnClose } from '@/saved/saved';
 import { useAppServices } from '@/services/ServicesProvider';
 import { stateParams } from '@/state/params';
@@ -41,6 +42,7 @@ export default function StateScreen() {
   const { state, report, api, consents } = useAppServices();
   useChangesOnClose(); // the tabs read again when this closes (K-1065)
   const { color } = useTheme();
+  const stacked = useStacked();
   const [kind, setKind] = useState<StateKind | null>(null);
   const [days, setDays] = useState<number | null>(null);
   const [step, setStep] = useState<'choose' | 'consent'>('choose');
@@ -174,6 +176,7 @@ export default function StateScreen() {
                 onPress={() => setKind(option)}
                 style={[
                   styles.tile,
+                  stacked && styles.wide,
                   { backgroundColor: color.surface, borderColor: chosen ? color.accent : color.surface },
                 ]}>
                 <Text style={[styles.tileLabel, { color: color.text }]}>{t(`state.tile.${option.toLowerCase()}`)}</Text>
@@ -212,6 +215,8 @@ const styles = StyleSheet.create({
     padding: tokens.space.md,
     justifyContent: 'center',
   },
+  // Large text: a tile a line, or a word breaks in two ("Travelin/g").
+  wide: { flexBasis: '100%' },
   tileLabel: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
   footer: { paddingHorizontal: tokens.space.lg, paddingBottom: tokens.space.lg, gap: tokens.space.sm },
