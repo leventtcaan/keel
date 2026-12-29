@@ -85,7 +85,7 @@
       "value": "moves-bodyweight",
       "unit": "token",
       "tag": "urun",
-      "source": "plan/kararlar/ADR-289-program-ekipmana-gore.md",
+      "source": "plan/kararlar/ADR-180-hareket-ekleme-ve-katalog.md#Ek 2",
       "note": "The token the phone sends in client_features_header to say it has the names of the moves done with nothing but the body (K-1593): only then are they offered, and only such a phone asks for a bodyweight program (K-1588). Equal to quota.yaml moves_bodyweight_feature_token."
     },
     {
