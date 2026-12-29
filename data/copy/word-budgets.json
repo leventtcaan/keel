@@ -2128,7 +2128,7 @@
         "workoutEnd.recordKicker",
         "share.sticker.mark",
         "app.name", "share.sticker.find",
-        "share.photo.add"
+        "share.ground.dark", "share.ground.light", "share.ground.clear"
       ],
       "dynamic": [
         { "what": "the session's day (Full body A)", "words": 3 },
@@ -2185,7 +2185,9 @@
         "share.photoFailed",
         "share.background.gallery",
         "share.background.camera",
+        "share.photo.add",
         "share.photo.remove",
+        "share.ground.label",
         "share.photo.cancel",
         "share.cards",
         "share.page",

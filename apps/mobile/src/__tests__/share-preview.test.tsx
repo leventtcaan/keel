@@ -19,11 +19,22 @@ const views = (node: Node | null, out: Node[] = []): Node[] => {
 };
 const style = (node: Node) => StyleSheet.flatten(node.props.style) as Record<string, any>;
 
-async function shown(backdrop: { kind: 'dark' } = { kind: 'dark' }) {
+async function shown(backdrop: { kind: 'dark' | 'clear' } = { kind: 'dark' }) {
   const { toJSON } = await render(<Preview sticker={STICKER} backdrop={backdrop} width={240} imageRef={{ current: null }} />);
   const [frame, image] = views(toJSON() as Node);
   return { frame: style(frame), image: style(image) };
 }
+
+test('a clear card, as tall as its words, stands at the foot of the frame, where the others stand', async () => {
+  const { image } = await shown({ kind: 'clear' });
+  expect(image).toMatchObject({ bottom: 0, transformOrigin: 'bottom left' });
+  expect(image.top).toBeUndefined();
+});
+
+test('the frame has an edge: a light image is told from a light page', async () => {
+  const { frame } = await shown();
+  expect(frame).toMatchObject({ borderWidth: expect.any(Number), borderColor: expect.any(String) });
+});
 
 test('the frame is 9:16 at the width asked', async () => {
   const { frame } = await shown({ kind: 'dark' });

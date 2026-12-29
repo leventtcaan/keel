@@ -2372,6 +2372,7 @@
       "gallery": "Galeri",
       "camera": "Kamera"
     },
+    "ground": { "label": "Kartın arkası", "dark": "Koyu", "light": "Açık", "clear": "Saydam" },
     "photo": {
       "add": "Fotoğraf ekle",
       "remove": "Fotoğrafı kaldır",
