@@ -461,6 +461,28 @@ class ProgramReviewTests {
         assertThat(of(review(high), Finding.REP_RANGE)).as("isolation max").hasSize(offset > 0 ? 1 : 0);
     }
 
+    /** H14 B2: the body cannot be made heavier, so its reps may climb to rep_range_bodyweight_max; the lower end stays the kind's. */
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 0, 1})
+    void aMoveWhoseLoadCannotGrowMayGoHigher(int offset) {
+        int most = P.wholeNumber(ParameterKey.REP_RANGE_BODYWEIGHT_MAX);
+        List<List<Move>> week = upperLower();
+        set(week, 0, 0, move -> new Move("push_up", move.muscle(), move.kind(), move.sets(), C_MIN, most + offset, true));
+        List<List<Move>> low = upperLower();
+        set(low, 0, 0, move -> new Move("push_up", move.muscle(), move.kind(), move.sets(), C_MIN + offset, most, true));
+
+        assertThat(of(review(low), Finding.REP_RANGE)).as("min").hasSize(offset < 0 ? 1 : 0);
+        List<Suggestion> found = of(review(week), Finding.REP_RANGE);
+        assertThat(found).hasSize(offset > 0 ? 1 : 0).allSatisfy(s -> {
+            assertThat(s.changes()).containsExactly(new SetRepRange(0, 0, "push_up", 6, 26, 6, 25));
+            assertThat(s.source()).isEqualTo(new Source("arastirma/ham/H14-vucut-agirligi-tekrar.md#B2", SourceTag.LITERATURE));
+        });
+        // The same range on a move that takes a load is outside its kind's.
+        List<List<Move>> loaded = upperLower();
+        set(loaded, 0, 0, move -> reps(move, C_MIN, most));
+        assertThat(of(review(loaded), Finding.REP_RANGE)).hasSize(1);
+    }
+
     @Test
     void aRepRangeOutsideIsSetToTheKindsRange() {
         List<List<Move>> week = upperLower();

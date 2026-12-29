@@ -1,0 +1,18 @@
+# Exercise catalog, moves with nothing but the body (K-1593, ADR-180 Ek 2). Muscles, main first, as the source lists them: https://github.com/yuhonas/free-exercise-db (exercises/Standing_Dumbbell_Calf_Raise)
+# (Unlicense), mapped to data/muscles.yaml. Name, search aliases, cues and steps: data/copy/en.json and tr.json › exercises.bodyweight_calf_raise.
+# The source has the raise with dumbbells only; this is that raise with none in hand, on one foot so that the body is load enough.
+# No clips or form image yet. needs_names: true: only a phone that says it has this move's name is given it (quota.yaml moves_bodyweight_feature_token).
+id: bodyweight_calf_raise
+kind: isolation
+muscles: [calves]
+alternatives: [single_leg_calf_raise]
+load: bodyweight
+equipment: bodyweight
+unilateral: true
+setup: []
+offered: false
+needs_names: true
+clips:
+  first_rep: clips/bodyweight_calf_raise/first-rep.mp4
+  last_rep: clips/bodyweight_calf_raise/last-rep.mp4
+review: pending

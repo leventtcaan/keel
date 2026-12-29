@@ -119,7 +119,7 @@ describe('with the whole catalog (data/exercises)', () => {
     ['Face Pull (Cable)', 'face_pull'],
     ['Hammer Curl (Dumbbell)', 'hammer_curl'],
   ])('%s is %s', (name, id) => {
-    expect(whole).toHaveLength(138); // ADR-180: 40 moves became 138
+    expect(whole).toHaveLength(144); // ADR-180: 40 moves became 138; Ek 2: 6 that need nothing but the body
     expect(one(name, whole).sure).toBe(id);
   });
 

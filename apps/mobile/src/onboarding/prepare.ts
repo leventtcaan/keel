@@ -14,7 +14,7 @@ import type { components } from '@/api/schema';
 import type { SyncQueue } from '@/sync/queue';
 import type { UnitSystem } from '@/units/units';
 
-import type { Draft } from './draft';
+import type { AnyProfile, Draft } from './draft';
 import { finishOnboarding } from './finish';
 import { type Move, ownMove } from '@/train/trainData';
 
@@ -106,7 +106,7 @@ export async function preparePlan(options: Options): Promise<Prepared> {
 
   if (progress.profile === undefined) {
     let stored: Schemas['Profile'] | undefined;
-    const keep = { save: async (finished: Schemas['Profile']) => void (stored = await profile.store(finished)) };
+    const keep = { save: async (finished: AnyProfile) => void (stored = await profile.store(finished as Schemas['Profile'])) };
     await finishOnboarding({ draft, units, queue, profile: keep, now, timeZone });
     advance({ profile: stored });
   }

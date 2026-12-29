@@ -444,7 +444,8 @@ class ProgramReviews {
                     if (kind == LiftKind.ISOLATION) {
                         own.putIfAbsent(muscle, planned.exerciseId());
                     }
-                    moves.add(new ProgramReview.Move(planned.exerciseId(), muscle, kind, planned.sets(), planned.repMin(), planned.repMax()));
+                    moves.add(new ProgramReview.Move(planned.exerciseId(), muscle, kind, planned.sets(), planned.repMin(), planned.repMax(),
+                            exercise.get().load() == ExerciseCatalog.Load.BODYWEIGHT));
                     at.add(i);
                 }
             }
@@ -456,7 +457,9 @@ class ProgramReviews {
         catalog.topUps(program.equipment()).stream().filter(exercise -> exercise.kind() == ExerciseCatalog.Kind.ISOLATION)
                 .forEach(exercise -> isolation.putIfAbsent(exercise.muscles().getFirst(), exercise.id()));
         isolation.putAll(own);
-        return new Engine(new ProgramReview.Program(days), List.copyOf(positions), new ProgramReview.Catalog(isolation, catalog.armMuscles()));
+        return new Engine(new ProgramReview.Program(days), List.copyOf(positions), new ProgramReview.Catalog(isolation, catalog.armMuscles(),
+                isolation.values().stream().filter(id -> catalog.find(id).orElseThrow().load() == ExerciseCatalog.Load.BODYWEIGHT)
+                        .collect(java.util.stream.Collectors.toSet())));
     }
 
     /**

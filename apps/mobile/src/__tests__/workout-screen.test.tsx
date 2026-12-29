@@ -4003,6 +4003,14 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
     expect(screen.queryByText(t('workout.invalid'))).toBeNull();
   });
 
+  test('only the set being done says "Pick": the sets after it wait with a dash (K-1585)', async () => {
+    await show();
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    expect(load().props.placeholder).toBe(t('workout.pick.placeholder'));
+    const name = t('workout.loadLabel', { unit: t('units.kgUnit') });
+    expect(screen.getByLabelText(t('workout.boxOf', { number: '2', name })).props.placeholder).toBe('-');
+  });
+
   test('a weight picked turns Log set on, and the reason goes', async () => {
     await show();
     await fireEvent.changeText(await screen.findByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') })), '40');

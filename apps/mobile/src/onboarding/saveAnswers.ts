@@ -11,7 +11,7 @@ import { grantConsent } from '@/consent/consents';
 import type { SyncQueue } from '@/sync/queue';
 import type { UnitSystem } from '@/units/units';
 
-import type { Draft, Profile } from './draft';
+import type { AnyProfile, Draft } from './draft';
 import { finishOnboarding } from './finish';
 import { sendPlanSeen } from './planSeen';
 import { NO_PROGRAM, answer } from './prepare';
@@ -24,7 +24,7 @@ export type SaveOptions = {
   now: Date;
   timeZone: string;
   /** Stored with onboarding still open: the offer comes before the tabs. */
-  profile: { store: (profile: Profile) => Promise<unknown> };
+  profile: { store: (profile: AnyProfile) => Promise<unknown> };
   queue: Pick<SyncQueue, 'record' | 'drain'>;
   consents: Pick<ConsentState, 'remember' | 'held'>;
   withdrawHealthData: () => Promise<void>;
@@ -45,7 +45,7 @@ export async function saveAnswers(options: SaveOptions): Promise<'saved' | 'ownP
     await withdrawHealthData(); // an earlier walk's grant: the last choice counts (GDPR Art. 7(3))
   }
 
-  const keep = { save: async (finished: Profile) => void (await profile.store(finished)) };
+  const keep = { save: async (finished: AnyProfile) => void (await profile.store(finished)) };
   await finishOnboarding({ draft, units, queue, profile: keep, now, timeZone });
 
   if (draft.programChoice === 'BUILD_ONE_FOR_ME') await buildProgram(draft, api);
@@ -57,9 +57,13 @@ export async function saveAnswers(options: SaveOptions): Promise<'saved' | 'ownP
 
   // The weigh-in goes now if it can; it waits in the queue otherwise, and nothing here waits for it.
   await queue.drain().catch((error: unknown) => report({ name: error instanceof Error ? error.name : 'Unknown' }));
+  if (!consented) {
+    await keepFirstCall('off'); // no weekly update without the consent, so nothing starts with the plan being seen
+    return 'saved';
+  }
   const seen = await sendPlanSeen(api, consented, report);
   const firstCall = seen.sent ? seen.firstCall : undefined;
-  await keepFirstCall(!consented ? 'off' : typeof firstCall === 'string' ? { on: firstCall } : 'weekly');
+  await keepFirstCall(typeof firstCall === 'string' ? { on: firstCall } : 'weekly');
   return 'saved';
 }
 

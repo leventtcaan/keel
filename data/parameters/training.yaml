@@ -45,6 +45,12 @@ parameters:
     unit: reps
     tag: tecrube
     source: "arastirma/ham/guray/G1-antrenman.md#K-21"
+  - key: rep_range_bodyweight_max
+    value: 25
+    unit: reps
+    tag: literatur
+    source: "arastirma/ham/H14-vucut-agirligi-tekrar.md#B2"
+    note: "K-1593 (ADR-289 #8). Yükü artırılamayan hareketin (load: bodyweight) üst ucu; alt uç türünün alt ucudur (rep_range_compound_min, rep_range_isolation_min). G1 K-21 ağırlık seçilebilen harekete dairdir; boşluğu literatür doldurur: 3 x 20-25RM ile 3 x 8-12RM arasında kas lifi büyümesinde fark yok (Morton 2016, Schoenfeld 2021 derlemesinde)."
   - key: arm_weekly_sets_min
     value: 6
     unit: sets_per_week

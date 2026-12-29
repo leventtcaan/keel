@@ -14,7 +14,10 @@ import { onboardingParams } from '@/onboarding/params';
 import { wheelRow } from '@/onboarding/Wheel';
 
 import { confirmAboutWheels, tapWheelRow } from './aboutWheels';
+import type { Draft } from '@/onboarding/draft';
 import type { OnboardingState } from '@/onboarding/profileStatus';
+import type { SignInResult } from '@/session/appleSignIn';
+import type { Plan } from '@/subscription/store';
 
 jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
 jest.mock('expo-symbols', () => {
@@ -30,6 +33,19 @@ export function mockBecome(state: OnboardingState) {
   mockOnboardingListeners.forEach((listener) => listener());
 }
 export const mockUnitsListeners = new Set<() => void>();
+/** The answers waiting on the phone (K-1588): null, someone signed in with none, walks the questions after the account. */
+export const mockKept = {
+  draft: null as Draft | null,
+  current: () => mockKept.draft,
+  keep: jest.fn(async (draft: Draft) => void (mockKept.draft = draft)),
+  forget: jest.fn(async () => void (mockKept.draft = null)),
+};
+/** Signs in when it goes through, as the real service: an account with no profile yet. */
+export const mockSignIn = jest.fn(async (): Promise<SignInResult> => ({ kind: 'canceled' }));
+export function mockSignedInAs(onboarding: OnboardingState) {
+  mockState.signedIn = true;
+  mockBecome(onboarding);
+}
 // The profile is stored when the plan is prepared, and onboarding is done once the plan is seen (K-967).
 export const mockProfile = {
   store: jest.fn(async (profile: unknown) => profile),
@@ -91,7 +107,11 @@ export const mockPut = async (path: string, init: unknown) => {
   const { weights } = (init as { body: { weights: { exerciseId: string; kg: number }[] } }).body;
   return mockOk(mockProgram(mockState.trainingDays, Object.fromEntries(weights.map((w) => [w.exerciseId, w.kg]))));
 };
-export const mockGenerate = async (_path: string, init: unknown) => {
+export const mockGenerate = async (path: string, init: unknown) => {
+  if (path === '/v1/auth/plan-preview') {
+    if (mockState.preview === 'offline') throw new TypeError('Network request failed');
+    return typeof mockState.preview === 'number' ? { error: { code: 'X' }, response: new Response(null, { status: mockState.preview }) } : mockOk(mockState.preview);
+  }
   mockState.trainingDays = (init as { body: { trainingDays: string[] } }).body.trainingDays;
   return mockOk(mockProgram(mockState.trainingDays));
 };
@@ -151,13 +171,27 @@ export const mockWithdrawHealthData = jest.fn(async () => {
   if (mockState.consentStatus !== 200) throw Object.assign(new Error('x'), { name: 'ConsentRefused' });
 });
 export const mockReport = jest.fn();
+/** The store: no plans unless a test gives some, so the offer after the plan (K-1588) is passed over. */
+export const mockPurchases = {
+  available: true,
+  identify: jest.fn(async () => {}),
+  forget: jest.fn(async () => {}),
+  plans: jest.fn(async (): Promise<Plan[]> => []),
+  buy: jest.fn(async () => 'cancelled' as const),
+  restore: jest.fn(async () => {}),
+  manage: jest.fn(async () => {}),
+};
 export const mockKeepOnPhone = jest.fn(async (system: 'METRIC' | 'IMPERIAL') => {
   mockState.units = system;
   mockUnitsListeners.forEach((listener) => listener());
 });
 jest.mock('@/services/ServicesProvider', () => ({
   ServicesProvider: ({ children }: { children: unknown }) => children,
-  useSignedIn: () => mockState.signedIn,
+  useSignedIn: () =>
+    jest.requireActual<typeof import('react')>('react').useSyncExternalStore(
+      (listener: () => void) => (mockOnboardingListeners.add(listener), () => mockOnboardingListeners.delete(listener)),
+      () => mockState.signedIn,
+    ),
   useSubscriptionGate: () => 'open', // the gate after onboarding (K-706) is navigation.test.tsx's
   useAppearance: () => 'light',
   useOnboarding: () =>
@@ -172,8 +206,12 @@ jest.mock('@/services/ServicesProvider', () => ({
       () => mockState.units,
     ),
   useAppServices: () => ({
-    signInWithApple: jest.fn(),
-    appleAvailable: async () => false,
+    signInWithApple: mockSignIn,
+    appleAvailable: async () => mockState.apple,
+    keptAnswers: mockKept,
+    purchases: mockPurchases,
+    reviewPrompt: { noteFinish: async () => {}, notePaywall: async () => {}, maybeAsk: async () => false },
+    trialReminder: { keep: async () => {}, when: async () => null, canRemind: () => true, remind: async () => 'set', forget: async () => {} },
     profile: mockProfile,
     signOut: mockSignOut,
     api: mockApi,
@@ -211,6 +249,9 @@ export const SUGGESTED_YEAR = THIS_YEAR - onboardingParams.wheelStart.age_years;
 /** What the fakes answer, changed by the tests (a `let` cannot be changed from another module). */
 export const mockState = {
   signedIn: true,
+  apple: false,
+  /** The plan worked out before the account (K-1588): the server's answer, a status, or 'offline'. */
+  preview: { startingTarget: undefined } as unknown,
   onboarding: 'needed' as OnboardingState,
   units: 'METRIC' as 'METRIC' | 'IMPERIAL',
   consentStatus: 200,
@@ -240,6 +281,10 @@ beforeAll(async () => {
 
 beforeEach(() => {
   mockState.signedIn = true;
+  mockState.apple = false;
+  mockState.preview = {};
+  mockKept.draft = null;
+  mockSignIn.mockReset().mockResolvedValue({ kind: 'canceled' });
   mockState.onboarding = 'needed';
   mockState.units = 'METRIC';
   // Like the real service: a store hands back the profile; the plan's Continue marks onboarding done.

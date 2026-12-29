@@ -56,17 +56,20 @@ public final class ExerciseCatalog {
     private final Set<String> unoffered;
     /** Moves never offered as a swap (`swap: false`): a load the gym's equipment cannot round yet (kettlebells, K-1447). */
     private final Set<String> noSwap;
+    /** Moves only a phone that says it has their names is given (`needs_names: true`, K-1593); an earlier one would show their raw ids. */
+    private final Set<String> needsNames;
     private final Map<String, Region> regions;
     private final Set<String> arms;
     private final List<Set<String>> swapGroups;
     /** Each kit's moves by their main muscle, in the program's order (data/program-kits.yaml); a full gym has every move and no entry. */
     private final Map<ProgramEquipment, Map<String, List<Exercise>>> kits;
 
-    private ExerciseCatalog(Map<String, Exercise> byId, Set<String> unoffered, Set<String> noSwap, Map<String, Region> regions, Set<String> arms,
-            List<Set<String>> swapGroups, Map<ProgramEquipment, Map<String, List<Exercise>>> kits) {
+    private ExerciseCatalog(Map<String, Exercise> byId, Set<String> unoffered, Set<String> noSwap, Set<String> needsNames, Map<String, Region> regions,
+            Set<String> arms, List<Set<String>> swapGroups, Map<ProgramEquipment, Map<String, List<Exercise>>> kits) {
         this.byId = byId;
         this.unoffered = unoffered;
         this.noSwap = noSwap;
+        this.needsNames = needsNames;
         this.regions = regions;
         this.arms = arms;
         this.swapGroups = swapGroups;
@@ -75,7 +78,7 @@ public final class ExerciseCatalog {
 
     /** The catalog from its files (file name → parsed YAML); IllegalArgumentException naming the first problem. */
     // Every field a move file may have; anything else is a typo that would silently drop data (K-210 review).
-    private static final Set<String> FIELDS = Set.of("id", "kind", "muscles", "alternatives", "load", "equipment", "unilateral", "setup", "clips", "review", "image", "image_review", "loop", "loop_review", "offered", "swap");
+    private static final Set<String> FIELDS = Set.of("id", "kind", "muscles", "alternatives", "load", "equipment", "unilateral", "setup", "clips", "review", "image", "image_review", "loop", "loop_review", "offered", "swap", "needs_names");
 
     /** Whether data/muscles.yaml names it: what a user's own move may name (ADR-180 #5). */
     public boolean isMuscle(String muscle) {
@@ -116,6 +119,7 @@ public final class ExerciseCatalog {
         List<Exercise> moves = new ArrayList<>();
         Set<String> unoffered = new java.util.HashSet<>();
         Set<String> noSwap = new java.util.HashSet<>();
+        Set<String> needsNames = new java.util.HashSet<>();
         filesByName.forEach((file, document) -> {
             Map<String, Object> move = (Map<String, Object>) document;
             Set<String> unknown = new java.util.TreeSet<>(move.keySet());
@@ -149,6 +153,12 @@ public final class ExerciseCatalog {
             require(move.get("unilateral") instanceof Boolean, file + ": unilateral is true or false");
             require(!move.containsKey("offered") || move.get("offered") instanceof Boolean, file + ": offered is true or false");
             require(!move.containsKey("swap") || move.get("swap") instanceof Boolean, file + ": swap is true or false");
+            require(!move.containsKey("needs_names") || move.get("needs_names") instanceof Boolean, file + ": needs_names is true or false");
+            if (Boolean.TRUE.equals(move.get("needs_names"))) {
+                // The full gym's program and the review's top-up go to every phone (offered()).
+                require(Boolean.FALSE.equals(move.get("offered")), file + ": a move that needs_names is offered: false");
+                needsNames.add(id);
+            }
             if (Boolean.FALSE.equals(move.get("swap"))) {
                 noSwap.add(id);
             }
@@ -170,7 +180,7 @@ public final class ExerciseCatalog {
                 require(byId.containsKey(alternative), move.id() + ": alternative " + alternative + " is not in the catalog");
             }
         }
-        return new ExerciseCatalog(byId, Set.copyOf(unoffered), Set.copyOf(noSwap), Map.copyOf(regions), arms, List.copyOf(swapGroups),
+        return new ExerciseCatalog(byId, Set.copyOf(unoffered), Set.copyOf(noSwap), Set.copyOf(needsNames), Map.copyOf(regions), arms, List.copyOf(swapGroups),
                 kits((Map<String, Object>) vocabulary.getOrDefault("program_kits", Map.of()), byId));
     }
 
@@ -229,6 +239,16 @@ public final class ExerciseCatalog {
 
     public List<Exercise> all() {
         return List.copyOf(byId.values());
+    }
+
+    /** {@link #all()} without the moves an earlier phone has no name for (K-1593). */
+    public List<Exercise> everyPhoneKnows() {
+        return byId.values().stream().filter(move -> !needsName(move)).toList();
+    }
+
+    /** Whether only a phone that says it has the move's name may be given it. */
+    boolean needsName(Exercise move) {
+        return needsNames.contains(move.id());
     }
 
     /**

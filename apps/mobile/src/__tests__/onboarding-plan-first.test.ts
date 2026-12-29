@@ -52,6 +52,13 @@ describe('the walk before the account', () => {
     expect(walkAfterAccount(log)).toEqual([]);
   });
 
+  test('18 or older is said once and the birth year still counts: a year under 18 goes no further (ADR-027 #13)', () => {
+    const young = { ...built, adult: true, birthYear: String(THIS_YEAR - 17) };
+    expect(answered(young, 'METRIC', THIS_YEAR)).toBe(false);
+    expect(profileReady(young, 'METRIC', THIS_YEAR)).toBe(false);
+    expect(() => toProfile(young, { units: 'METRIC', timeZone: ZONE, thisYear: THIS_YEAR })).toThrow();
+  });
+
   test('answered: every question of this walk, no more', () => {
     for (const draft of [built, own, log, declined(built), declined(log)]) expect(answered(draft, 'METRIC', THIS_YEAR)).toBe(true);
     expect(answered({ ...built, equipment: null }, 'METRIC', THIS_YEAR)).toBe(false);
@@ -140,6 +147,19 @@ describe('the answers kept on the phone until an account has them', () => {
     expect(kv.items.size).toBe(0);
   });
 
+  test.each([['an older text', '"0"'], ['no text named', 'null']])('a consent given to %s is asked again; the other answers stay', async (_, version) => {
+    const kv = phone();
+    await (await createKeptAnswers({ kv, report })).keep(built);
+    const kept = kv.items.get('onboarding.draft')!;
+    const older = kept.replace(`"consentText":"${consentVersion('HEALTH_DATA')}"`, `"consentText":${version}`);
+    expect(older).not.toBe(kept);
+    kv.items.set('onboarding.draft', older);
+    const current = (await createKeptAnswers({ kv, report })).current();
+    expect(current).toEqual({ ...built, healthConsent: null });
+    expect(answered(current!, 'METRIC', THIS_YEAR)).toBe(false);
+    expect(previewRequest(current!, 'METRIC', ZONE)).not.toHaveProperty('health');
+  });
+
   test('what cannot be read as answers is no answers', async () => {
     const kv = phone();
     for (const broken of ['{', '[]', 'null', '{"version":0,"draft":{}}']) {
@@ -216,6 +236,7 @@ describe('the answers written to the account, right after sign-in', () => {
     const at = server();
     await expect(run(declined(built), at)).resolves.toBe('saved');
     expect(paths(at.calls)).not.toContain('PUT /v1/consents/{kind}');
+    expect(paths(at.calls)).not.toContain('PUT /v1/profile/plan-seen'); // there is no weekly update to start
     expect(at.calls.filter(([method]) => method === 'RECORD')).toEqual([]);
     expect(JSON.stringify(at.calls)).not.toMatch(/heightCm|birthYear|"sex"|"kg"|weightKg|activityLevel/);
   });

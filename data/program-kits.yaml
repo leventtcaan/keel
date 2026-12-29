@@ -44,3 +44,15 @@ program_kits:
     calves: [single_leg_calf_raise]
     abs: [crunch, reverse_crunch, lying_leg_raise, v_up]
     obliques: [side_bend, russian_twist, bicycle_crunch]
+  # Nothing but the body, the floor, a stair and a towel (the hamstring slide). A program of its own (data/programs/bodyweight-<n>-days.yaml);
+  # this list says what a swap and the review may use. No bar is assumed, so the back and the biceps have no move; nor have the front, side and
+  # rear shoulders, which the catalog's source has none for. DRAFT until the product owner approves it.
+  bodyweight:
+    chest: [push_up]
+    triceps: [diamond_push_up]
+    quads: [bodyweight_squat, bodyweight_walking_lunge]
+    glutes: [bodyweight_glute_bridge, single_leg_glute_bridge]
+    hamstrings: [hamstring_slide]
+    calves: [bodyweight_calf_raise]
+    abs: [reverse_crunch, lying_leg_raise, v_up, crunch]
+    obliques: [bicycle_crunch, russian_twist]

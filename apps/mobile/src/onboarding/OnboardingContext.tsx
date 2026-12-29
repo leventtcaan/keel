@@ -1,16 +1,18 @@
 /**
  * The draft the onboarding screens share (K-306). It lives as long as the onboarding stack: going back and forth keeps
- * the answers; leaving the app before the end starts again (five minutes, ≤12 screens — not worth a stored draft). The
+ * the answers. Walked before the account (K-1588), it starts from the answers waiting on the phone and each answer joins them, so
+ * the app closed or a sign-in left loses none; someone signed in before there were any starts again. The
  * plan prepared after the last question lives here too (K-967): #ob-preparing fills it, #ob-plan shows it. Resumed after
  * a restart, it starts from the profile the server holds.
  */
-import { type ReactNode, createContext, useContext, useState } from 'react';
+import { type ReactNode, createContext, useContext, useRef, useState } from 'react';
 
 import type { components } from '@/api/schema';
 
-import { newClientId } from '@/sync/send';
+import { useAppServices } from '@/services/ServicesProvider';
 
-import { type Draft, emptyDraft, startingAnswers } from './draft';
+import type { Draft } from './draft';
+import { newDraft } from './newDraft';
 import type { Progress } from './prepare';
 
 type Value = {
@@ -31,15 +33,16 @@ type Props = {
 };
 
 export function OnboardingProvider({ children, resumed = null }: Props) {
-  // The records' ids are made once for the draft, so a retry sends the same records (ADR-024). The days start on their
-  // suggestion (draft.ts); height and year start unanswered: the wheels only show a suggestion (ADR-150 #2, wheels.ts).
-  const [draft, setDraft] = useState<Draft>(() => ({
-    ...emptyDraft,
-    ...startingAnswers(),
-    ids: { weighIn: newClientId(), waist: newClientId() },
-  }));
+  const { keptAnswers } = useAppServices();
+  const [draft, setDraft] = useState<Draft>(() => keptAnswers.current() ?? newDraft());
+  // The latest answers beside the state: two updates in one moment both join what is kept.
+  const latest = useRef(draft);
   const [progress, setProgress] = useState<Progress>(() => (resumed === null ? {} : { profile: resumed }));
-  const update = (patch: Partial<Draft>) => setDraft((current) => ({ ...current, ...patch }));
+  const update = (patch: Partial<Draft>) => {
+    latest.current = { ...latest.current, ...patch };
+    setDraft(latest.current);
+    if (latest.current.planFirst) void keptAnswers.keep(latest.current); // it reports its own failure
+  };
   return <Context.Provider value={{ draft, update, progress, setProgress, resumed: resumed !== null }}>{children}</Context.Provider>;
 }
 
