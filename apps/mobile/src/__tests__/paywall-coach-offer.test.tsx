@@ -117,6 +117,8 @@ describe('the second value line (K-1268)', () => {
     expect(screen.queryByText(t('subscription.values.coach'))).toBeNull();
     expect(screen.getByText(t('subscription.values.ledger'))).toBeOnTheScreen();
     expect(screen.getByText(t('subscription.values.trends'))).toBeOnTheScreen();
+    // The year of weight is free (progress.json, weight_chart_ranges): only the strength past 3 months is sold (ADR-254 #3).
+    expect(screen.getByText('Strength charts past 3 months')).toBeOnTheScreen();
   });
 
   test('met later from Settings (no plan just shown), with no provider: the weekly call and the adjusting, no coach', async () => {

@@ -13,6 +13,7 @@ class ClientMovesTests {
     void theHeaderAndTokenAreTheParametersOnes() {
         assertThat(moves.header()).isEqualTo("X-Keel-Features");
         assertThat(moves.token()).isEqualTo("moves-1-0-2");
+        assertThat(moves.bodyweightToken()).isEqualTo("moves-bodyweight");
     }
 
     @Test
@@ -22,5 +23,13 @@ class ClientMovesTests {
         assertThat(moves.knowsAdditions("locked-calls")).isFalse();
         assertThat(moves.knowsAdditions((String) null)).isFalse();
         assertThat(moves.knowsAdditions()).isFalse(); // outside a request
+    }
+
+    @Test
+    void theBodyweightMovesHaveATokenOfTheirOwn() {
+        assertThat(moves.knowsBodyweight("locked-calls,moves-1-0-2,free-coach")).as("the app in the stores").isFalse();
+        assertThat(moves.knowsBodyweight("moves-1-0-2, Moves-Bodyweight")).isTrue();
+        assertThat(moves.knowsAdditions("moves-bodyweight")).isFalse();
+        assertThat(moves.knowsBodyweight()).isFalse();
     }
 }

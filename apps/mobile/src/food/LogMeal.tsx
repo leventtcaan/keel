@@ -56,6 +56,8 @@ type Props = {
   day?: string;
   /** The meal the screen opens on; else the user's own pattern, else the clock. */
   slotParam?: string;
+  /** Open on the barcode reader. */
+  scan?: boolean;
 };
 
 /**
@@ -67,7 +69,7 @@ type Props = {
  * "Added · Undo" stands above the foot, and Done leaves. Saved on the phone first and sent when it can be (K-304). A correction is another
  * screen (MealItems).
  */
-export function LogMeal({ day, slotParam }: Props) {
+export function LogMeal({ day, slotParam, scan = false }: Props) {
   const { api, queue, takeBack, report } = useAppServices();
   const changed = useSavedSignal();
   const changes = useSavedChanges();
@@ -116,6 +118,8 @@ export function LogMeal({ day, slotParam }: Props) {
   const knownRecipes = recipesRead ? byItem : undefined;
   // A recipe being made stands in place of the log (RecipeForm); the meal, the tray and the picked slot wait behind it.
   const [making, setMaking] = useState(false);
+  // Only the first time: coming back from a recipe is not another ask to scan.
+  const [scanFirst, setScanFirst] = useState(scan);
   const requests = requestsOf(items, known, knownRecipes);
   const { estimate: shownEstimate, waiting } = useEstimate(requests);
 
@@ -358,11 +362,15 @@ export function LogMeal({ day, slotParam }: Props) {
         <FormScroll contentContainerStyle={styles.body}>
           <FoodPicker
             full={false}
-            autoFocus
+            autoFocus={!scanFirst}
+            scanFirst={scanFirst}
             onFood={(food) => open(food)}
             onLogNow={(food) => void logFood(food)}
             onQuickAdd={() => setItems(addQuick([], { kcal: '', protein: '', carbs: '', fat: '' }))}
-            onCreateRecipe={() => setMaking(true)}
+            onCreateRecipe={() => {
+              setScanFirst(false);
+              setMaking(true);
+            }}
             favorites={extras.favoriteIds}
             onFavorite={(foodId, on) => void extras.setFavorite(foodId, on)}
             added={marks}

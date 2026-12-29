@@ -57,8 +57,8 @@ export const SEGMENTS = Math.max(...Object.values(BRANCHES).map((questions) => q
  * The segments filled at a step (index in the walk, -1 off it) of a walk of this length: proportional, so the last
  * question of a short walk fills the bar as the last one of a long walk does. Integer maths: no rounding error at 3/9.
  */
-export function filledSegments(index: number, walkLength: number): number {
-  return Math.ceil(((index + 1) * SEGMENTS) / walkLength);
+export function filledSegments(index: number, walkLength: number, segments: number = SEGMENTS): number {
+  return Math.ceil(((index + 1) * segments) / walkLength);
 }
 
 /** Every question of a branch, in order, whether or not its screen is built yet. */

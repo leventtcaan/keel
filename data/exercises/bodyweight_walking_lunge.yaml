@@ -1,0 +1,17 @@
+# Exercise catalog, moves with nothing but the body (K-1593, ADR-180 Ek 2). Muscles, main first, as the source lists them: https://github.com/yuhonas/free-exercise-db (exercises/Bodyweight_Walking_Lunge)
+# (Unlicense), mapped to data/muscles.yaml. Name, search aliases, cues and steps: data/copy/en.json and tr.json › exercises.bodyweight_walking_lunge.
+# No clips or form image yet. needs_names: true: only a phone that says it has this move's name is given it (quota.yaml moves_bodyweight_feature_token).
+id: bodyweight_walking_lunge
+kind: compound
+muscles: [quads, glutes, hamstrings, calves]
+alternatives: [walking_lunge]
+load: bodyweight
+equipment: bodyweight
+unilateral: true
+setup: []
+offered: false
+needs_names: true
+clips:
+  first_rep: clips/bodyweight_walking_lunge/first-rep.mp4
+  last_rep: clips/bodyweight_walking_lunge/last-rep.mp4
+review: pending

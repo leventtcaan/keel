@@ -39,15 +39,21 @@ public final class ProgramReview {
     static final Source ARM_SOURCE = new Source("arastirma/ham/guray/G1-antrenman.md#K-61", SourceTag.EXPERIENCE);
     static final Source FREQUENCY_SOURCE = new Source("arastirma/ham/guray/G1-antrenman.md#K-22", SourceTag.EXPERIENCE);
     static final Source REP_RANGE_SOURCE = new Source("arastirma/ham/guray/G1-antrenman.md#K-21", SourceTag.EXPERIENCE);
+    static final Source BODYWEIGHT_REPS_SOURCE = new Source("arastirma/ham/H14-vucut-agirligi-tekrar.md#B2", SourceTag.LITERATURE);
 
     private ProgramReview() {
     }
 
     /**
      * One move of a day: its primary muscle (the catalog's first), sets and rep range. A move with no sets is refused: a
-     * caller whose program has one (a planned slot not filled in) leaves it out.
+     * caller whose program has one (a planned slot not filled in) leaves it out. {@code bodyweight}: its load is the body and
+     * cannot grow, so its reps may go higher (rep_range_bodyweight_max, H14 B2).
      */
-    public record Move(String exercise, String muscle, LiftKind kind, int sets, int repMin, int repMax) {
+    public record Move(String exercise, String muscle, LiftKind kind, int sets, int repMin, int repMax, boolean bodyweight) {
+        public Move(String exercise, String muscle, LiftKind kind, int sets, int repMin, int repMax) {
+            this(exercise, muscle, kind, sets, repMin, repMax, false);
+        }
+
         public Move {
             Objects.requireNonNull(exercise, "exercise");
             Objects.requireNonNull(muscle, "muscle");
@@ -58,11 +64,11 @@ public final class ProgramReview {
         }
 
         Move withSets(int newSets) {
-            return new Move(exercise, muscle, kind, newSets, repMin, repMax);
+            return new Move(exercise, muscle, kind, newSets, repMin, repMax, bodyweight);
         }
 
         Move withReps(int min, int max) {
-            return new Move(exercise, muscle, kind, sets, min, max);
+            return new Move(exercise, muscle, kind, sets, min, max, bodyweight);
         }
 
         boolean is(String otherExercise, String otherMuscle) {
@@ -105,11 +111,17 @@ public final class ProgramReview {
     /**
      * What the review needs from the exercise catalog: an isolation move per muscle to top a muscle up with, and the muscles
      * with their own weekly minimum (arm_weekly_sets_min, G1 K-61), both from data (data/exercises, data/muscles.yaml).
+     * {@code bodyweight}: which of those moves have the body as their load ({@link Move#bodyweight}).
      */
-    public record Catalog(Map<String, String> isolationByMuscle, Set<String> armMuscles) {
+    public record Catalog(Map<String, String> isolationByMuscle, Set<String> armMuscles, Set<String> bodyweight) {
         public Catalog {
             isolationByMuscle = Map.copyOf(isolationByMuscle);
             armMuscles = Set.copyOf(armMuscles);
+            bodyweight = Set.copyOf(bodyweight);
+        }
+
+        public Catalog(Map<String, String> isolationByMuscle, Set<String> armMuscles) {
+            this(isolationByMuscle, armMuscles, Set.of());
         }
     }
 
@@ -454,8 +466,9 @@ public final class ProgramReview {
             if (existing >= 0) {
                 changes.add(new SetSets(d, existing, isolation, moves.get(existing).sets(), moves.get(existing).sets() + add));
             } else {
-                changes.add(new AddExercise(d, new Move(isolation, muscle, LiftKind.ISOLATION, add,
-                        limits.get(ParameterKey.REP_RANGE_ISOLATION_MIN), limits.get(ParameterKey.REP_RANGE_ISOLATION_MAX))));
+                boolean bodyweight = catalog.bodyweight().contains(isolation);
+                changes.add(new AddExercise(d, new Move(isolation, muscle, LiftKind.ISOLATION, add, limits.get(ParameterKey.REP_RANGE_ISOLATION_MIN),
+                        limits.get(bodyweight ? ParameterKey.REP_RANGE_BODYWEIGHT_MAX : ParameterKey.REP_RANGE_ISOLATION_MAX), bodyweight)));
             }
             after += add;
         }
@@ -512,33 +525,34 @@ public final class ProgramReview {
                 FREQUENCY, FREQUENCY_SOURCE, new CopyKey("review.once_a_week"), changes));
     }
 
-    // ── 5 · rep range (G1 K-21) ──────────────────────────────────────────────────────────────────────────────────
+    // ── 5 · rep range (G1 K-21; H14 B2) ──────────────────────────────────────────────────────────────────────────────────
 
     // One suggestion per exercise, with a change for each day it is outside its kind's range; the numbers are its first.
     private static List<Suggestion> repRanges(Program program, Limits limits) {
         Map<String, List<SetRepRange>> byExercise = new LinkedHashMap<>();
-        Map<String, LiftKind> kinds = new LinkedHashMap<>();
+        Map<String, Move> moveOf = new LinkedHashMap<>();
         for (int d = 0; d < program.days().size(); d++) {
             List<Move> moves = program.days().get(d).moves();
             for (int i = 0; i < moves.size(); i++) {
                 Move move = moves.get(i);
                 boolean compound = move.kind() == LiftKind.COMPOUND;
                 int min = limits.get(compound ? ParameterKey.REP_RANGE_COMPOUND_MIN : ParameterKey.REP_RANGE_ISOLATION_MIN);
-                int max = limits.get(compound ? ParameterKey.REP_RANGE_COMPOUND_MAX : ParameterKey.REP_RANGE_ISOLATION_MAX);
+                int max = limits.get(move.bodyweight() ? ParameterKey.REP_RANGE_BODYWEIGHT_MAX
+                        : compound ? ParameterKey.REP_RANGE_COMPOUND_MAX : ParameterKey.REP_RANGE_ISOLATION_MAX);
                 if (move.repMin() < min || move.repMax() > max) {
                     byExercise.computeIfAbsent(move.exercise(), e -> new ArrayList<>())
                             .add(new SetRepRange(d, i, move.exercise(), move.repMin(), move.repMax(), min, max));
-                    kinds.putIfAbsent(move.exercise(), move.kind());
+                    moveOf.putIfAbsent(move.exercise(), move);
                 }
             }
         }
         List<Suggestion> found = new ArrayList<>();
         byExercise.forEach((exercise, ranges) -> {
             SetRepRange first = ranges.getFirst();
-            boolean compound = kinds.get(exercise) == LiftKind.COMPOUND;
+            boolean compound = moveOf.get(exercise).kind() == LiftKind.COMPOUND;
             found.add(new Suggestion(Finding.REP_RANGE, Optional.empty(), Optional.of(exercise),
                     Map.of("fromMin", first.fromMin(), "fromMax", first.fromMax(), "toMin", first.toMin(), "toMax", first.toMax()),
-                    REP_RANGE, REP_RANGE_SOURCE, new CopyKey(compound ? "review.rep_range_compound" : "review.rep_range_isolation"),
+                    REP_RANGE, moveOf.get(exercise).bodyweight() ? BODYWEIGHT_REPS_SOURCE : REP_RANGE_SOURCE, new CopyKey(compound ? "review.rep_range_compound" : "review.rep_range_isolation"),
                     List.copyOf(ranges)));
         });
         return found;
