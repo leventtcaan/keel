@@ -1824,11 +1824,6 @@
     "policy": "data-apple-health"
    },
    {
-    "copy_key": "motion",
-    "what": "Motion sensor, step count only: the phone's own steps for the last seven days, sent and kept like Apple Health's steps (the health data consent; a day Apple Health has is never sent from the phone)",
-    "policy": "data-health"
-   },
-   {
     "copy_key": "camera",
     "what": "Camera: barcodes, progress photos, a photo behind a share sticker",
     "policy": "data-photos"
