@@ -211,6 +211,8 @@ describe.each(Object.entries({ light: palettes.light, dark: palettes.dark }))('%
     expect(contrast(p.onDone, p.done)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(p.onDoneMark, p.doneMark)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(p.doneMark, p.done)).toBeGreaterThanOrEqual(3);
+    // The strip over a workout: an exercise done, straight on the page.
+    expect(contrast(p.doneMark, p.background)).toBeGreaterThanOrEqual(3);
     for (const ground of ['background', 'surface'] as const) expect(contrast(p.up, p[ground])).toBeGreaterThanOrEqual(4.5);
   });
 
