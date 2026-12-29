@@ -4966,7 +4966,6 @@
     "dictate": "Yazmak yerine konuşmak için klavyedeki mikrofona dokun.",
     "subscription": "AI koç abonelikle gelir. Kaydın, ilk tam kararın ve koçun hazır cevapları abonelik olmadan çalışır.",
     "mealSubscription": "Öğünü yazdığın kelimelerden okumak abonelikle gelir. Yine de adıyla kaydedebilirsin.",
-    "entry": "Koça sor",
     "answer": {
       "call": "Bu haftanın kararı olduğu gibi duruyor. Onu değiştiren yeni veridir, farklı bir cevap değil.",
       "no_call": "Henüz karar yok. İlki ilk haftalık kontrolünle gelir.",
@@ -5593,7 +5592,6 @@
       "call": "İlk kararından sonra her {day} bir karar, gerekçesiyle",
       "weeklyCall": "İlk kararından sonra her hafta bir karar, gerekçesiyle",
       "after": "İlk kararından sonraki her karar",
-      "coach": "Kendi sözlerinle AI koç",
       "adjust": "Haftana göre ayarlanan kardiyo ve beslenme",
       "cardio": "Ağırlık antrenmanına göre planlanan kardiyo",
       "swap": "Her hareketi istediğin zaman değiştir"
@@ -5675,14 +5673,10 @@
     "buying": "App Store bekleniyor…",
     "confirming": "Aboneliğin onaylanıyor…",
     "subscribed": {
-      "all": "Abonesin. Haftalık kararların, koç ve öğün okuma açık.",
-      "coach": "Abonesin. Haftalık kararların ve koç açık.",
       "meals": "Abonesin. Haftalık kararların ve öğün okuma açık.",
       "calls": "Abonesin. Haftalık kararların açık."
     },
     "trialOn": {
-      "all": "{date} tarihine kadar ücretsiz deneme. Haftalık kararların, koç ve öğün okuma açık.",
-      "coach": "{date} tarihine kadar ücretsiz deneme. Haftalık kararların ve koç açık.",
       "meals": "{date} tarihine kadar ücretsiz deneme. Haftalık kararların ve öğün okuma açık.",
       "calls": "{date} tarihine kadar ücretsiz deneme. Haftalık kararların açık."
     },
@@ -5711,19 +5705,16 @@
       "on": "Açık",
       "off": "Kapalı",
       "healthLine": "Sağlık verisi, Apple Health, içe aktarma",
-      "coachLine": "Yapay zekâ izni, ne hatırladığı",
       "aboutLine": "Uygulamayı puanla, geri bildirim, yasal",
       "accountLine": "Dışa aktar, çıkış, hesabı sil"
     },
     "coach": {
-      "title": "Koç",
-      "row": "Koç ve yapay zekâ",
+      "row": "Yapay zekâ izni ve sohbet",
+      "intro": "Bu sürümde koç yok. Önceki sürümde verdiklerin burada, istediğini geri alabilirsin.",
+      "nothing": "Koçtan kalan bir şey yok.",
       "consent": "Yapay zekâ izni",
-      "allow": "Yapay zekâ koçuna izin ver",
       "withdraw": "İzni geri çek",
-      "unavailable": "Yapay zekâ koçu henüz açık değil.",
       "memory": "Koçun hatırladıkları",
-      "memoryNone": "Henüz hiçbir şey yok. Yazdığın bir mesajın altında Bunu hatırla'ya dokun.",
       "forget": "Unut",
       "forgot": "Unutuldu.",
       "conversation": "Konuşma",
@@ -5731,15 +5722,7 @@
       "clear": "Konuşmayı temizle",
       "cleared": "Konuşma silindi.",
       "failed": "Olmadı. Bağlantını kontrol edip tekrar dene.",
-      "allowed": "İzin verildi. Burada istediğin zaman geri çekebilirsin.",
-      "free": {
-        "title": "Aboneliksiz koç",
-        "body": "Abonelik olmadan koç, hazır soruları kendi verinden cevaplar: kararın, bu hafta, protein, adımlar, antrenman, kilo ve yemek kaydı. Hiçbir şey bir AI sağlayıcısına gitmez ve hiçbir şey saklanmaz.",
-        "paid": "Abonelikle",
-        "ask": "Haftanla ilgili her şeyi kendi sözlerinle sor.",
-        "log": "Ne yediğini, kaç kilo geldiğini ya da ne kaldırdığını söyle, tek dokunuşla kaydet.",
-        "memory": "Koç, hatırlamasını istediklerini aklında tutar."
-      }
+      "allowed": "İzin verildi. Burada istediğin zaman geri çekebilirsin."
     },
     "rate": {
       "row": "Uygulamayı puanla",
@@ -5781,7 +5764,6 @@
         "ledger": "Karar defteri: ilk kararından sonraki her kararın ardından olanlar",
         "charts": "Bir yılı aşan kilo ve 3 ayı aşan güç geçmişi, iki dönem yan yana",
         "photos": "İstediğin iki fotoğraf günü yan yana ve zaman şeridi",
-        "coach": "AI koç: kendi soruların, bir cümleden kayıt",
         "footer": "Kararlar için sağlık verini kullanma onayın da gerekir."
       }
     },

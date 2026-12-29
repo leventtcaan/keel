@@ -3,7 +3,6 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { AppState, Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Text';
-import { useCoachOffered } from '@/coach/useCoachOffered';
 import { Icon } from '@/components/Icon';
 import type { NotificationPermission } from '@/notifications/reminders';
 import { useAppearance, useAppServices, useLanguage, useUnits } from '@/services/ServicesProvider';
@@ -44,7 +43,7 @@ function useNotificationPermission(): NotificationPermission | null {
 }
 
 /**
- * Settings as contents (K-1257, ADR-094 Ek 9): nine chapters on the paper, each a serif name over a muted line of what it holds
+ * Settings as contents (K-1257, ADR-094 Ek 9): eight chapters on the paper, each a serif name over a muted line of what it holds
  * today, split by a hairline, with a chevron; a press opens the chapter's page. The reads are the ones the groups made here
  * before (the program, the profile, the subscription), again whenever Settings comes into view, so a change made on a page shows
  * on return. The line wraps, never cut.
@@ -63,10 +62,6 @@ export function SettingsContents() {
   const { data } = useReadOnFocus(read);
   const settings = useSyncExternalStore(reminders.subscribe, reminders.current);
   const permission = useNotificationPermission();
-  // The Coach chapter (its AI consent, what it remembers) only while the server's model is on (K-1282, K-1325): off, it would
-  // open a consent nobody can give.
-  const coachOffered = useCoachOffered();
-  const sections = SECTIONS.filter((section) => section !== 'coach' || coachOffered);
   const lines = contentsLines({
     ...(data ?? {}),
     remindersOn: permission === null ? null : remindersOn(settings, permission),
@@ -76,7 +71,7 @@ export function SettingsContents() {
   });
   return (
     <View>
-      {sections.map((section, index) => {
+      {SECTIONS.map((section, index) => {
         const title = sectionTitle(section);
         const line = lines[section];
         return (

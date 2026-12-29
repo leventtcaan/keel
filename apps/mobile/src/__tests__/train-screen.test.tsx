@@ -91,7 +91,6 @@ const mockAdopt = jest.fn(async (_workout: Schemas['Workout']) => {});
 const mockWorkoutCalls = jest.fn();
 // The workouts of this week and the last (K-1488), as the server lists them; none by default.
 const mockRecent = jest.fn((_from: string, _to: string): unknown => ({ read: { state: 'ready', value: [] }, kept: false }));
-let mockCoachOn = false;
 const mockServices = {
   adoptWorkout: (workout: Schemas['Workout']) => mockAdopt(workout),
   api: {
@@ -105,8 +104,6 @@ const mockServices = {
         return mockWorkout();
       }
       if (path === '/v1/decisions/current' && mockDecision !== null) return { data: mockDecision, response: { status: 200 } };
-      // The coach's model on (K-1282): the AI offer answers.
-      if (path === '/v1/consents/ai-offer' && mockCoachOn) return { data: { provider: 'OpenAI' }, response: { status: 200 } };
       // The user's check-in day: the day "reads what happened" after a skip (user test 10 Oct).
       if (path === '/v1/profile' && mockCheckInDay !== null) return { data: { schedule: { checkInDay: mockCheckInDay } }, response: { status: 200 } };
       return { response: { status: 404 } };
@@ -170,7 +167,6 @@ beforeEach(() => {
   mockWorkout = () => ({ data: OPEN_ELSEWHERE, response: { status: 200 } });
   mockDelete = () => ({ response: { status: 204, ok: true } });
   mockRecent.mockImplementation(() => ({ read: { state: 'ready', value: [] }, kept: false }));
-  mockCoachOn = false;
 });
 
 const DECISION = {
@@ -1611,20 +1607,5 @@ describe('the sessions done this week and the last (K-1488): when, how long, wha
     await show();
     expect(await screen.findByTestId('done-tue')).toBeOnTheScreen();
     expect(screen.getByText(t('doneSessions.kept'))).toBeOnTheScreen();
-  });
-});
-
-describe('the coach on Train (K-1488, ADR-277: it prepares sets, cardio and swaps)', () => {
-  test("the coach's model on: its row", async () => {
-    mockCoachOn = true;
-    await show();
-    expect(await screen.findByTestId('coach-row')).toBeOnTheScreen();
-  });
-
-  test('the model off (production until switched on): no row', async () => {
-    await show();
-    await screen.findByLabelText(t('editProgram.editLabel'));
-    await act(async () => {});
-    expect(screen.queryByTestId('coach-row')).toBeNull();
   });
 });

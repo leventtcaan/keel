@@ -207,8 +207,8 @@ test('the way back is the system header\'s, as on the other screens opened from 
 
 test('the AI is off on this surface (ADR-069 #3, K-909): no coach bar, no meal from a photo, no recipes; each led to a retired screen', async () => {
   await show();
-  expect(screen.queryByRole('button', { name: t('coach.entry') })).toBeNull();
-  expect(screen.queryByText(t('coach.entry'))).toBeNull();
+  expect(screen.queryByRole('button', { name: /coach/i })).toBeNull();
+  expect(screen.queryByText(/coach/i)).toBeNull();
   expect(screen.queryByRole('button', { name: t('food.photo') })).toBeNull();
   expect(screen.queryByRole('button', { name: t('food.recipes') })).toBeNull();
 });

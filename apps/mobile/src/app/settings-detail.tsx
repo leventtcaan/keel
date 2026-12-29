@@ -7,7 +7,7 @@ import { Text } from '@/components/Text';
 import { OnPaper } from '@/components/ListGroup';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
-import { CoachSettings } from '@/settings/CoachSettings';
+import { AiDataPage } from '@/settings/AiDataPage';
 import { ConsentsSection } from '@/settings/ConsentsSection';
 import { DailyTargetsEditor } from '@/settings/DailyTargets';
 import { DataSourcesPage } from '@/settings/DataSources';
@@ -64,7 +64,7 @@ export default function SettingsDetailScreen() {
       ) : null,
     rest: <RestSection />,
     sources: <DataSourcesPage />,
-    coach: <CoachSettings />,
+    coach: <AiDataPage />,
     photos: <PhotoCadence />,
   };
   return (

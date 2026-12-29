@@ -5,7 +5,7 @@
  */
 import { formatDate } from '@/copy/format';
 import { t } from '@/copy';
-import { aiLoggingAvailable, coachSold } from '@/food/aiLogging';
+import { aiLoggingAvailable } from '@/food/aiLogging';
 import { RETIRED } from '@/navigation/tabs';
 import { weekdayDate } from '@/today/today';
 
@@ -150,27 +150,22 @@ export function paywallTimeline(
 }
 
 /**
- * The line once the server sees the subscription (K-1256): the weekly calls, and the coach and meal reading only while their screens
- * are on the surface (`retired`, navigation/tabs RETIRED), as the paywall names them (ADR-091 Ek 2 #6): never a feature that is not there.
- * The coach also needs the server's model on (`coachOffered`, K-1268).
+ * The line once the server sees the subscription (K-1256): the weekly calls, and meal reading only while its screen is on the surface
+ * (`retired`, navigation/tabs RETIRED), as the paywall names them (ADR-091 Ek 2 #6): never a feature that is not there.
  */
-export function subscribedLine(coachOffered: boolean, retired: readonly string[] = RETIRED): string {
-  return t(`subscription.subscribed.${opened(coachOffered, retired)}`);
+export function subscribedLine(retired: readonly string[] = RETIRED): string {
+  return t(`subscription.subscribed.${opened(retired)}`);
 }
 
 /** What the subscription has open, as the lines name it. */
-function opened(coachOffered: boolean, retired: readonly string[]): 'all' | 'coach' | 'meals' | 'calls' {
-  const coach = coachSold(coachOffered, retired);
-  const meals = aiLoggingAvailable(retired);
-  return coach ? (meals ? 'all' : 'coach') : meals ? 'meals' : 'calls';
-}
+const opened = (retired: readonly string[]): 'meals' | 'calls' => (aiLoggingAvailable(retired) ? 'meals' : 'calls');
 
 /**
  * The same line during the free trial (ADR-101 Ek 2): "Free trial until Oct 11", never "You're subscribed". The end is the server's
  * (`accessUntil`, from RevenueCat's `period_type` TRIAL).
  */
-export function trialLine(coachOffered: boolean, until: string, retired: readonly string[] = RETIRED): string {
-  return t(`subscription.trialOn.${opened(coachOffered, retired)}`, { date: dayWords(until) });
+export function trialLine(until: string, retired: readonly string[] = RETIRED): string {
+  return t(`subscription.trialOn.${opened(retired)}`, { date: dayWords(until) });
 }
 
 /**

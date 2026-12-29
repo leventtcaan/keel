@@ -219,7 +219,7 @@ test.each(TABS.map((tab) => tab.name))('the %s tab shows no "+" and no coach ent
   });
   expect(screen.queryByTestId('plus')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Log something' })).toBeNull();
-  expect(screen.queryByRole('button', { name: t('coach.entry') })).toBeNull();
+  expect(screen.queryByRole('button', { name: /coach/i })).toBeNull();
   // The native tab bar overlays the screen; the bottom safe area keeps the content above it.
   expect(screen.getByTestId('screen').props.edges).toMatchObject({ top: 'additive', bottom: 'additive' });
 });
@@ -304,7 +304,7 @@ test.each(['/', '/train', '/coach'])('signed out, the app opens on welcome, even
     jest.runAllTimers();
   });
   expect(router.getPathname()).toBe('/welcome');
-  expect(screen.queryByRole('button', { name: t('coach.entry') })).toBeNull();
+  expect(screen.queryByRole('button', { name: /coach/i })).toBeNull();
 });
 
 // ADR-286 #4 (K-1591): the walk page is gone; a reminder an earlier version scheduled still carries its place.

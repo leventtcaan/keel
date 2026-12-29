@@ -5,7 +5,7 @@ import { t } from '@/copy';
 /**
  * The pages one level under Settings (ADR-070 Ek 2 #2: a long explanation, an editor or a consent text goes to a page of its
  * own, never under a row): the profile's six answers (K-1062, the sex ADR-150 #3), the walks (K-1216), the routine, the consents, the Apple Health write
- * switches, the weigh-in import, the rest the timer aims for (K-1214), the data sources and the coach (the AI consent, what it remembers, the conversation; ADR-092). One route, `settings-detail`, shows the part named in its `part` parameter; the title of each
+ * switches, the weigh-in import, the rest the timer aims for (K-1214), the data sources and what the coach of an earlier version was given (the AI consent, what it remembers, the conversation; K-1591). One route, `settings-detail`, shows the part named in its `part` parameter; the title of each
  * is the label of the row that opens it.
  */
 export const DETAIL_PARTS = {

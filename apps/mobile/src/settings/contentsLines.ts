@@ -27,7 +27,7 @@ const joined = (parts: (string | undefined)[]) => parts.filter((part): part is s
 
 /**
  * The line under each chapter (K-1257, ADR-094 Ek 9): what it holds today, from what the page has already read; a chapter whose
- * values are not read here (consents, the coach, the about rows, the account's actions) names what it holds instead. A value
+ * values are not read here (consents, the about rows, the account's actions) names what it holds instead. A value
  * still on its way, or one that could not be read, is left out: the chapter's own page says why.
  */
 export function contentsLines(facts: ContentsFacts): Record<SectionId, string> {
@@ -43,7 +43,6 @@ export function contentsLines(facts: ContentsFacts): Record<SectionId, string> {
     you: joined([profile && goalName(profile.goal), profile && formatHeight(profile.heightCm, facts.units), profile && String(profile.birthYear)]),
     reminders: facts.remindersOn === null ? '' : t(facts.remindersOn ? 'settings.section.on' : 'settings.section.off'),
     health: t('settings.section.healthLine'),
-    coach: t('settings.section.coachLine'),
     subscription: subscription === undefined ? '' : stateWords(subscription),
     app: joined([
       t(`settings.appearance.${facts.appearance}`),

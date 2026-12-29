@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 
 import { AccountSection } from './AccountSection';
 import { AppearanceSection } from './AppearanceSection';
-import { CoachSettings } from './CoachSettings';
 import { DataSourcesGroup } from './DataSources';
 import { FeedbackGroup } from './FeedbackGroup';
 import { HealthGroup } from './HealthGroup';
@@ -19,7 +18,7 @@ import { YouSection } from './YouSection';
 
 /**
  * What each chapter of Settings holds (K-1257, ADR-094 Ek 9): the groups Settings had, each on the page of its chapter, none
- * dropped. The coach's chapter is the coach's settings themselves (ADR-092); the account's actions sit under the page's own title.
+ * dropped. The account's actions sit under the page's own title.
  * The health rows follow the health data consent (`granted`) as they did.
  */
 export function SettingsSection({ section, granted }: { section: SectionId; granted: boolean | null }): ReactNode {
@@ -32,8 +31,6 @@ export function SettingsSection({ section, granted }: { section: SectionId; gran
       return <RemindersSection />;
     case 'health':
       return <HealthGroup granted={granted} />;
-    case 'coach':
-      return <CoachSettings />;
     case 'subscription':
       return <SubscriptionSection />;
     case 'app':

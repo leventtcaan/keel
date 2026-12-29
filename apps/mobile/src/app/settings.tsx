@@ -9,7 +9,7 @@ import { tokens } from '@/theme/tokens';
 
 /**
  * Settings (K-309, K-982, K-1062; ADR-094 Ek 9, K-1257), opened from This week: the contents of nine chapters, each a page of
- * its own (`settings-section`): Your week, You, Reminders, Health and data, Coach, Subscription, App, About and Account. Each
+ * its own (`settings-section`): Your week, You, Reminders, Health and data, Subscription, App, About and Account. Each
  * row is the chapter's name over what it holds today. The way back is the system's, in the header.
  */
 export default function SettingsScreen() {

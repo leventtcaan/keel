@@ -1,7 +1,6 @@
 /**
- * The paywall names the coach only while the server's model is on (K-1268, Apple 3.1.2 / 2.3.1): its AI offer
- * (GET /v1/consents/ai-offer) is the server's word, 404 while it has no provider (production today, ADR-064 #5). The screen being on
- * the surface (aiLogging.coachAvailable) is not enough: a coach sold while it cannot answer is a feature that is not there.
+ * The plans never name the coach (K-1591, ADR-286 #4), though the server may still have a model for earlier versions (its AI offer,
+ * GET /v1/consents/ai-offer): what is sold is only what this version has (Apple 3.1.2 / 2.3.1).
  */
 import { act, render, screen } from '@testing-library/react-native';
 
@@ -97,34 +96,25 @@ async function show(scheme: 'light' | 'dark' = 'light') {
 }
 
 
-describe('the second value line (K-1268)', () => {
-  test('the server has a model: the coach, to ask about your week', async () => {
-    mockPreview = PREVIEW;
-    await show();
-    expect(screen.getByText(t('subscription.values.coach'))).toBeOnTheScreen();
-    // K1 (ADR-254 #3): the ledger and the long trends are the lines now, the coach added once sold; "adjust" is not sold any more.
-    expect(screen.getByText(t('subscription.values.ledger'))).toBeOnTheScreen();
-    expect(screen.queryByText(t('subscription.values.adjust'))).toBeNull();
-  });
-
+describe('the lines under the call (ADR-254 #3)', () => {
   test.each([
+    ['the server still has a model', 'on' as const],
     ['the server has no provider (its AI offer is 404)', 'none' as const],
     ['the offer cannot be read', 'offline' as const],
-  ])('%s: never the coach; the call ledger and the long trends (ADR-254 #3)', async (_case, offer) => {
+  ])('%s: the ledger and the long trends, never the coach', async (_case, offer) => {
     mockOffer = offer;
     mockPreview = PREVIEW;
     await show();
-    expect(screen.queryByText(t('subscription.values.coach'))).toBeNull();
+    expect(screen.queryByText(/coach/i)).toBeNull();
     expect(screen.getByText(t('subscription.values.ledger'))).toBeOnTheScreen();
     expect(screen.getByText(t('subscription.values.trends'))).toBeOnTheScreen();
     // The year of weight is free (progress.json, weight_chart_ranges): only the strength past 3 months is sold (ADR-254 #3).
     expect(screen.getByText('Strength charts past 3 months')).toBeOnTheScreen();
   });
 
-  test('met later from Settings (no plan just shown), with no provider: the weekly call and the adjusting, no coach', async () => {
-    mockOffer = 'none';
+  test('met later from Settings (no plan just shown): the weekly call, no coach', async () => {
     await show();
     expect(screen.getByText(t('subscription.values.weeklyCall'))).toBeOnTheScreen();
-    expect(screen.queryByText(t('subscription.values.coach'))).toBeNull();
+    expect(screen.queryByText(/coach/i)).toBeNull();
   });
 });

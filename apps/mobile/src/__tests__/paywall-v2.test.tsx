@@ -159,12 +159,11 @@ describe('the hero right after onboarding: the user\'s own plan, tagged Yours (K
     expect(t('subscription.values.call', { day: 'Thursday' })).toBe('A call every Thursday after your first one, with the reason');
   });
 
-  test('two concrete benefits, in this order: the call every week after the first, the coach to ask about the week (ADR-092; ADR-094 Ek 8 #5)', async () => {
+  test('two concrete benefits, in this order: the call every week after the first, then the ledger (ADR-254 #3; ADR-094 Ek 8 #5)', async () => {
     mockPreview = PREVIEW;
     await show();
-    expect(t('subscription.values.coach')).toBe('The AI coach, in your own words'); // K1 (ADR-279): without a subscription the coach answers too; the paid one is the AI's
     const texts = screen.getAllByText(/.*/).map((node) => String(node.props.children));
-    const at = [t('subscription.values.call', { day: 'Monday' }), t('subscription.values.coach')].map((line) => texts.indexOf(line));
+    const at = [t('subscription.values.call', { day: 'Monday' }), t('subscription.values.ledger')].map((line) => texts.indexOf(line));
     expect(at.every((i) => i >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
     expect(screen.queryByText(t('subscription.values.after'))).toBeNull();
@@ -274,7 +273,7 @@ describe('the plans are above the fold, and nothing hides behind the dock (evre 
     };
     [screen.toJSON()].flat().forEach(walk);
     const at = (match: string | RegExp) => words.findIndex((w) => (typeof match === 'string' ? w === match : match.test(w)));
-    const [timeline, yearly, monthly, benefit, terms] = [t('subscription.titleLead'), /^Yearly/, /^Monthly/, t('subscription.values.coach'), t('subscription.cancelNote')].map(at);
+    const [timeline, yearly, monthly, benefit, terms] = [t('subscription.titleLead'), /^Yearly/, /^Monthly/, t('subscription.values.ledger'), t('subscription.cancelNote')].map(at);
     expect([timeline, yearly, monthly, benefit, terms].every((i) => i >= 0)).toBe(true);
     expect(timeline).toBeLessThan(yearly);
     expect(yearly).toBeLessThan(monthly);

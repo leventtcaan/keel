@@ -373,7 +373,7 @@ describe('the tab keeps its other ways in', () => {
   test('the projection and the coach are off the tab (ADR-069 #3)', async () => {
     await show();
     expect(screen.queryByRole('button', { name: t('projection.view.title') })).toBeNull();
-    expect(screen.queryByRole('button', { name: t('coach.entry') })).toBeNull();
+    expect(screen.queryByRole('button', { name: /coach/i })).toBeNull();
   });
 });
 
