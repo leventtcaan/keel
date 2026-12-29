@@ -1,6 +1,6 @@
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -10,9 +10,6 @@ import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
-import { GuideOverlay } from '@/guide/GuideOverlay';
-import { useGuide } from '@/guide/GuideProvider';
-import { workoutLine } from '@/guide/workoutLine';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { StateCard } from '@/today/StateCard';
@@ -44,27 +41,6 @@ type Program = components['schemas']['Program'];
  */
 export default function TodayScreen() {
   const { color } = useTheme();
-  // The first-use guide (K-1065): opened the first time the week is on the screen, and when Settings asked for it and This week is
-  // back in view. The focus part comes first, so the week's own read on focus is the last to register.
-  const guide = useGuide();
-  const { arrive } = guide;
-  // Only while This week is the screen in view: the guide is a layer over everything, so with the Welcome back screen on top it
-  // would open over that one, pointing at parts nobody can see.
-  const loadedRef = useRef(false);
-  const focusedRef = useRef(false);
-  // The same as state, for the guide's layer: drawn only while This week is the screen in view (a link may open another over it).
-  const [focused, setFocused] = useState(false);
-  useFocusEffect(
-    useCallback(() => {
-      focusedRef.current = true;
-      setFocused(true);
-      if (loadedRef.current) arrive();
-      return () => {
-        focusedRef.current = false;
-        setFocused(false);
-      };
-    }, [arrive]),
-  );
   const { day, data, reload } = useToday();
   // The home and lock screen widgets (K-1391, ADR-191): what this read says, written for them; no call of their own to the server.
   useEffect(() => {
@@ -72,18 +48,6 @@ export default function TodayScreen() {
   }, [data]);
   const units = useUnits();
   const [openDay, setOpenDay] = useState<string | null>(null);
-  const loaded = data !== null;
-  useEffect(() => {
-    loadedRef.current = loaded;
-    if (loaded && focusedRef.current) arrive();
-  }, [loaded, arrive]);
-  // The parts the guide points at, and the scroll it may move to bring one into view.
-  const callRef = useRef<View>(null);
-  const workoutRef = useRef<View>(null);
-  const scrollRef = useRef<ScrollView>(null);
-  const scrollY = useRef(0);
-  const targets = useMemo(() => ({ call: callRef, workout: workoutRef }), []);
-  const scroll = useMemo(() => ({ ref: scrollRef, y: scrollY }), []);
   // A change to today answered with the program as changed: shown at once, for the read it answered, while the week is
   // read again (Health, the queue, every part); the next read is the server's word again.
   const [answered, setAnswered] = useState<{ read: TodayData; program: Program } | null>(null);
@@ -99,7 +63,6 @@ export default function TodayScreen() {
 
   let top = null;
   let daySheet = null;
-  let guideLines: { workout?: string } = {};
   if (data !== null) {
     const monday = data.monday ?? weekMonday(data.consistency, data.program, day);
     const program = answered !== null && answered.read === data ? answered.program : data.program.state === 'ready' ? data.program.value : null;
@@ -127,29 +90,20 @@ export default function TodayScreen() {
         // The program could not be read and the phone keeps none: a workout still starts.
         <Card testID="empty-workout-card">{emptyWorkout}</Card>
       ) : null;
-    // Held in a view for the guide only where there is something to see: an empty one would still add a gap.
-    const update =
-      !updateWaits(hero) ? null : (
-        <View ref={callRef} collapsable={false}>
-          <UpdateCard />
-        </View>
-      );
+    const update = updateWaits(hero) ? <UpdateCard /> : null;
     const workout =
       card.kind === 'none' ? null : (
-        <View ref={workoutRef} collapsable={false}>
-          <TodayCard
-            card={card}
-            program={read?.program ?? null}
-            today={today}
-            parts={data.todayParts}
-            onChanged={(changed) => {
-              if (changed !== null) setAnswered({ read: data, program: changed });
-              reload();
-            }}
-          />
-        </View>
+        <TodayCard
+          card={card}
+          program={read?.program ?? null}
+          today={today}
+          parts={data.todayParts}
+          onChanged={(changed) => {
+            if (changed !== null) setAnswered({ read: data, program: changed });
+            reload();
+          }}
+        />
       );
-    guideLines = { workout: workoutLine(card, read?.program ?? null, today) };
     const opened = openDay === null ? null : stripDays(monday, today, sessions, trainedDays(data.week?.workouts), loggedDays(data.week?.weighIns)).find((d) => d.date === openDay);
     if (opened !== undefined && opened !== null)
       daySheet = (
@@ -176,9 +130,7 @@ export default function TodayScreen() {
     // Bottom edge too: inside native tabs the bottom inset includes the tab bar, so the "+" floats above it (K-1050).
     <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
       <View style={styles.frame}>
-        <ScrollView testID="this-week-scroll" ref={scrollRef} contentContainerStyle={styles.body} scrollEventThrottle={16} onScroll={(e) => {
-            scrollY.current = e.nativeEvent.contentOffset.y;
-          }}>
+        <ScrollView testID="this-week-scroll" contentContainerStyle={styles.body}>
           <View style={styles.head}>
             <ScreenTitle>{t('screens.today.title')}</ScreenTitle>
             <Pressable
@@ -193,7 +145,6 @@ export default function TodayScreen() {
           {top}
         </ScrollView>
         {daySheet}
-        <GuideOverlay targets={targets} scroll={scroll} lines={guideLines} active={focused} />
       </View>
     </SafeAreaView>
   );

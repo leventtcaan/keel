@@ -6,7 +6,6 @@ import { type ComponentProps, Fragment, type ReactNode, useEffect, useSyncExtern
 import { Appearance, StyleSheet, View } from 'react-native';
 
 import { activeLocale, subscribeLocale } from '@/copy/locales';
-import { GuideProvider } from '@/guide/GuideProvider';
 import { useOpenOnTap } from '@/notifications/useOpenOnTap';
 import { overSheetHeader } from '@/navigation/overSheet';
 import { previousScreenName, pushedScreen } from '@/navigation/pushed';
@@ -14,7 +13,7 @@ import { SavedBanner, SavedProvider } from '@/saved/saved';
 import { ProgramChangesListener } from '@/train/ProgramChangesListener';
 import { reportCaught } from '@/telemetry/track';
 import { useScreenTemplate } from '@/telemetry/useScreenTemplate';
-import { ServicesProvider, useAppServices, useAppearance, useOnboarding, useSignedIn } from '@/services/ServicesProvider';
+import { ServicesProvider, useAppearance, useOnboarding, useSignedIn } from '@/services/ServicesProvider';
 import { fontAssets } from '@/theme/fonts';
 import { ThemeProvider, useTheme } from '@/theme/theme';
 
@@ -141,12 +140,6 @@ function ChosenTheme({ children }: { children: ReactNode }) {
   );
 }
 
-/** The first-use guide (K-1065) is held above the stack, so Settings can ask for it and This week, under it, draws it. */
-function GuideHost({ children }: { children: ReactNode }) {
-  const { guide } = useAppServices();
-  return <GuideProvider mark={guide}>{children}</GuideProvider>;
-}
-
 export default function RootLayout() {
   const [loaded, error] = useFonts(fontAssets);
   const ready = loaded || error !== null;
@@ -164,13 +157,11 @@ export default function RootLayout() {
         <ChosenTheme>
           {/* The one confirmation of a save (weigh-in, cardio, meal) lives over the whole app, so it is on any tab. */}
           <SavedProvider>
-            <GuideHost>
-              <View style={styles.root}>
-                <AppStack />
-                <ProgramChangesListener />
-                <SavedBanner />
-              </View>
-            </GuideHost>
+            <View style={styles.root}>
+              <AppStack />
+              <ProgramChangesListener />
+              <SavedBanner />
+            </View>
           </SavedProvider>
         </ChosenTheme>
       </ServicesProvider>
