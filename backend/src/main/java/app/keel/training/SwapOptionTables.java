@@ -20,10 +20,15 @@ final class SwapOptionTables {
     /** One entry for each of {@code options} (SwapOptions.of), in their order. */
     static List<ProgramController.SwapOptionTable> of(List<String> options, ProgramStore.PlannedExercise planned, ExerciseCatalog catalog,
             Map<String, List<TrainingLog.WorkSet>> lastSessions, Parameters parameters, Optional<GymStore.Gym> gym) {
+        return of(options, planned, catalog, lastSessions, parameters, gym, null);
+    }
+
+    /** As above, in a program made for {@code equipment} (ProgramGenerator.inPlaceOf). */
+    static List<ProgramController.SwapOptionTable> of(List<String> options, ProgramStore.PlannedExercise planned, ExerciseCatalog catalog,
+            Map<String, List<TrainingLog.WorkSet>> lastSessions, Parameters parameters, Optional<GymStore.Gym> gym, ProgramEquipment equipment) {
         return options.stream().map(option -> {
             Optional<TrainingLog.WorkSet> best = SessionTable.best(lastSessions.getOrDefault(option, List.of()));
-            ProgramStore.PlannedExercise swappedIn = new ProgramStore.PlannedExercise(option, planned.sets(), planned.repMin(), planned.repMax(),
-                    planned.targetRir());
+            ProgramStore.PlannedExercise swappedIn = ProgramGenerator.inPlaceOf(planned, option, equipment, catalog, parameters);
             SessionTable.Table table = SessionTable.table(TrainingMoves.of(catalog), swappedIn, Optional.empty(), best, false, planned.sets(), parameters, gym);
             return new ProgramController.SwapOptionTable(option, best.map(ProgramController.BestSet::of).orElse(null), table.lighterKg(),
                     table.heavierKg(), table.calibrationStepKg());

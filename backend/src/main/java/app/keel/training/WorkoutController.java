@@ -38,6 +38,8 @@ import org.springframework.web.bind.annotation.RestController;
 @EnableConfigurationProperties(WorkoutController.TrainingLimits.class)
 class WorkoutController {
 
+    private static final ClientMoves CLIENT_MOVES = ClientMoves.fromClasspath();
+
     /** What a set and a program can be (K-210, K-211, K-218, keel.training); load to 2 decimals, the column's. */
     @ConfigurationProperties("keel.training")
     record TrainingLimits(BigDecimal maxLoadKg, int maxReps, int maxRir, int maxPlannedSets, int maxDayExercises, int maxDayName,
@@ -152,7 +154,9 @@ class WorkoutController {
 
     @GetMapping("/v1/exercises")
     List<Exercise> exercises() {
-        return catalog.all().stream().map(move -> new Exercise(move.id(), move.nameKey(), move.kind(), move.muscles(),
+        // A phone without the bodyweight moves' names would list their raw ids (K-1593).
+        List<ExerciseCatalog.Exercise> moves = CLIENT_MOVES.knowsBodyweight() ? catalog.all() : catalog.everyPhoneKnows();
+        return moves.stream().map(move -> new Exercise(move.id(), move.nameKey(), move.kind(), move.muscles(),
                 move.alternatives(), move.load(), move.equipment(), move.unilateral(), move.setup(),
                 move.reviewed() ? new Clips(move.clips().firstRep(), move.clips().lastRep()) : null,
                 move.imageReviewed() ? move.image() : null, move.loopReviewed() ? move.loop() : null)).toList();

@@ -7,7 +7,7 @@ import { mockState, mockBecome, mockProfile, mockSignOut, mockReport, SUGGESTED_
 
 import { router as appRouter } from 'expo-router';
 import { StyleSheet } from 'react-native';
-import { act, fireEvent, screen } from 'expo-router/testing-library';
+import { act, fireEvent, screen, within } from 'expo-router/testing-library';
 
 import { t } from '@/copy';
 import { tokens } from '@/theme/tokens';
@@ -26,10 +26,10 @@ describe('who sees onboarding', () => {
     expect(router.getPathname()).toBe('/');
   });
 
-  test('signed out: sign-in, never onboarding', async () => {
+  test('signed out: welcome, never a question before the 18+ confirmation (K-1588)', async () => {
     mockState.signedIn = false;
     const router = await open('/onboarding');
-    expect(router.getPathname()).toBe('/sign-in');
+    expect(router.getPathname()).toBe('/welcome');
   });
 
   const named = (name: string) => Object.assign(new Error(name), { name });
@@ -191,7 +191,8 @@ describe('the walk through', () => {
     await press(t('onboarding.continue'));
     expect(mockProfile.finish).toHaveBeenCalledTimes(1);
     expect(router.getPathname()).toBe('/');
-    expect(screen.getByRole('header', { name: t('screens.today.title') })).toBeOnTheScreen();
+    // K1 (K-1586, ADR-286): the food page's day is the same word now, and the tabs are all mounted: looked for on Today's own page.
+    expect(within(screen.getByTestId('this-week-scroll')).getByRole('header', { name: t('screens.today.title') })).toBeOnTheScreen();
     expect(appRouter.canGoBack()).toBe(false);
   });
 

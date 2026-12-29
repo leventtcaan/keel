@@ -72,6 +72,13 @@ Once, on the Mac, after the first deploy:
   already applied stays (Flyway does not undo). The previous image runs on the newer schema only if that migration added
   without dropping or renaming; a release whose migration drops or renames needs a fix forward, not a rollback. So one that
   takes something away comes a release after the code that stopped using it, and says so (`tools/test_migrations.py`, in CI); the server refuses it until that code runs in production.
+  **Rows an older server cannot read** end the rollback too, even where the migration only added. Safe today, because no released
+  app writes such a row. From the day the app that does is in the store (K-1588), do not roll back past the release with:
+  - #1293 (V85): an account with only `/v1/profile/basics`. A server before it answers 500 to that account's profile, program, log and export.
+  - #1291 (V86), #1288 (V84), #1281 (V83): a program made for `BODYWEIGHT`, `DUMBBELLS_AND_BENCH` or `DUMBBELLS`. A server from V83 on that does
+    not know the value answers 500 when that program is read; a server before V83 ignores it.
+
+  The newest of these that is in use is the floor. Before `--rollback`, compare it with the image it would go back to; past it, fix forward.
 - **Logs:** `ssh keel-vps 'journalctl CONTAINER_NAME=keel-backend-1 --since today'`. They hold no account, no request
   body, no health data (V3, `LogWhitelistTests`; PostgreSQL logs terse, without rows or statements); only in journald
   (no rsyslog), kept 14 days (`retention.env`).

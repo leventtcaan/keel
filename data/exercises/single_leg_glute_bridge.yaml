@@ -1,0 +1,18 @@
+# Exercise catalog, moves with nothing but the body (K-1593, ADR-180 Ek 2). Muscles, main first, as the source lists them: https://github.com/yuhonas/free-exercise-db (exercises/Single_Leg_Glute_Bridge)
+# (Unlicense), mapped to data/muscles.yaml. Name, search aliases, cues and steps: data/copy/en.json and tr.json › exercises.single_leg_glute_bridge.
+# The source calls the bridge an isolation move without a bar and a compound one with it; here both are compound, as glute_bridge is.
+# No clips or form image yet. needs_names: true: only a phone that says it has this move's name is given it (quota.yaml moves_bodyweight_feature_token).
+id: single_leg_glute_bridge
+kind: compound
+muscles: [glutes, hamstrings]
+alternatives: [bodyweight_glute_bridge]
+load: bodyweight
+equipment: bodyweight
+unilateral: true
+setup: []
+offered: false
+needs_names: true
+clips:
+  first_rep: clips/single_leg_glute_bridge/first-rep.mp4
+  last_rep: clips/single_leg_glute_bridge/last-rep.mp4
+review: pending

@@ -17,7 +17,7 @@ import { FormScroll } from '@/components/FormScroll';
 import { KeyboardFrame } from '@/components/KeyboardFrame';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
-import { useUnits } from '@/services/ServicesProvider';
+import { useSignedIn, useUnits } from '@/services/ServicesProvider';
 import { track } from '@/telemetry/track';
 import type { components } from '@/api/schema';
 import { useTheme } from '@/theme/theme';
@@ -26,14 +26,16 @@ import { tokens } from '@/theme/tokens';
 import { type Draft, stepComplete } from './draft';
 import { type RetiredStep, SEGMENTS, type Step, filledSegments, nextStep, walk } from './flow';
 import { useDraft } from './OnboardingContext';
+import { type FirstStep, LONGEST_FIRST_WALK, afterStep, walkOf } from './planFirst';
 
 /** Each step's screen. Typed routes check every entry against src/app/onboarding, so a missing screen fails typecheck. */
-const ROUTES: Record<Step, Href> = {
+const ROUTES: Record<FirstStep, Href> = {
   goal: '/onboarding',
   experience: '/onboarding/experience',
   program: '/onboarding/program',
   ownProgram: '/onboarding/own-program',
   review: '/onboarding/review',
+  equipment: '/onboarding/equipment',
   days: '/onboarding/days',
   consent: '/onboarding/health-data',
   about: '/onboarding/about',
@@ -42,7 +44,7 @@ const ROUTES: Record<Step, Href> = {
 };
 
 /** What each step is called when the app counts where people leave (ADR-230 #3); a step off the walk is not counted. */
-const COUNTED: Partial<Record<Step | RetiredStep, components['schemas']['OnboardingStep']>> = {
+const COUNTED: Partial<Record<FirstStep | RetiredStep, components['schemas']['OnboardingStep']>> = {
   goal: 'GOAL',
   experience: 'EXPERIENCE',
   program: 'PROGRAM',
@@ -58,8 +60,15 @@ const COUNTED: Partial<Record<Step | RetiredStep, components['schemas']['Onboard
 /** After the walk's last step: the plan is prepared (K-967), then shown. */
 const PREPARING: Href = '/onboarding/preparing';
 
-/** The screen after a step: the walk's next, or after its last the plan being prepared. */
-export const routeAfter = (next: Step | null): Href => (next === null ? PREPARING : ROUTES[next]);
+/** The screen after a step: the walk's next, or after its last the plan being prepared; before the account, the plan or its saving. */
+export function routeAfter(step: FirstStep | RetiredStep, draft: Draft): Href {
+  if (draft.planFirst) {
+    const next = afterStep(step as FirstStep, draft);
+    return next === 'ready' || next === 'saving' ? `/onboarding/${next}` : ROUTES[next];
+  }
+  const next = nextStep(step as Step, draft);
+  return next === null ? PREPARING : ROUTES[next];
+}
 
 /**
  * For a step answered with one tap: keeps the answer and opens the next step of the walk those answers make (the program
@@ -67,7 +76,7 @@ export const routeAfter = (next: Step | null): Href => (next === null ? PREPARIN
  * the plan being prepared. A second tap while the next screen opens does nothing; coming back to the step, a tap moves on
  * again.
  */
-export function useChoose(step: Step): (answer: Partial<Draft>) => void {
+export function useChoose(step: FirstStep): (answer: Partial<Draft>) => void {
   const { draft, update } = useDraft();
   const leaving = useRef(false);
   useFocusEffect(
@@ -79,12 +88,12 @@ export function useChoose(step: Step): (answer: Partial<Draft>) => void {
     if (leaving.current) return;
     leaving.current = true;
     update(answer);
-    router.push(routeAfter(nextStep(step, { ...draft, ...answer })));
+    router.push(routeAfter(step, { ...draft, ...answer }));
   };
 }
 
 type Props = {
-  step: Step | RetiredStep;
+  step: FirstStep | RetiredStep;
   /** Already translated. */
   title: string;
   /** Why the question is asked, under it (prototype `.why`). Already translated. */
@@ -112,21 +121,23 @@ export function StepFrame({ step, title, why, children, chosen = false, continue
     if (counted !== undefined) track('ONBOARDING_STEP', { step: counted });
   }, [step]);
   // The steps this user walks: the branch follows the experience and program answers.
-  const steps = walk(draft);
+  const steps = draft.planFirst ? walkOf(step, draft) : walk(draft);
+  const segments = draft.planFirst ? LONGEST_FIRST_WALK : SEGMENTS;
   const index = (steps as readonly string[]).indexOf(step);
-  const filled = filledSegments(index, steps.length);
+  const filled = filledSegments(index, steps.length, segments);
   const ready = stepComplete(step, draft, units, new Date().getFullYear());
-  const next = nextStep(step, draft);
+  const signedIn = useSignedIn();
 
-  // The first step has no way back: before it is sign-in, which the session guard has closed.
+  // The first step has no way back once signed in: before it is sign-in, which the session guard has closed. Signed out it is welcome.
+  const leave = () => (router.canGoBack() ? router.back() : router.replace('/welcome'));
   const back =
-    index > 0 ? (
+    index > 0 || !signedIn ? (
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('onboarding.back')}
         accessibilityState={{ disabled: backDisabled }}
         disabled={backDisabled}
-        onPress={() => router.back()}
+        onPress={signedIn ? () => router.back() : leave}
         hitSlop={tokens.space.md}
         style={styles.backTarget}>
         <Text style={[styles.back, { color: color.text }]}>{t('onboarding.backMark')}</Text>
@@ -140,7 +151,7 @@ export function StepFrame({ step, title, why, children, chosen = false, continue
         <Button
           label={continueLabel ?? t('onboarding.continue')}
           // A step off the walk (index -1) leads nowhere: nothing opens it either.
-          onPress={() => index >= 0 && router.push(routeAfter(next))}
+          onPress={() => index >= 0 && router.push(routeAfter(step, draft))}
           disabled={!ready}
         />
         {!ready && hint !== undefined && <Text style={[styles.hint, { color: color.textSecondary }]}>{hint}</Text>}
@@ -158,7 +169,7 @@ export function StepFrame({ step, title, why, children, chosen = false, continue
           accessible
           accessibilityLabel={t('onboarding.progress', { step: index + 1, total: steps.length })}
           style={styles.steps}>
-          {Array.from({ length: SEGMENTS }, (_, i) => (
+          {Array.from({ length: segments }, (_, i) => (
             <View key={i} testID="onboarding-segment" style={[styles.segment, { backgroundColor: i < filled ? color.text : color.edge }]} />
           ))}
         </View>

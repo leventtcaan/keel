@@ -37,8 +37,10 @@ let mockReminderSettings = { enabled: false, cue: '' }; // one object per test: 
 const mockReport = jest.fn();
 jest.mock('@/services/ServicesProvider', () => ({
   useUnits: () => 'METRIC',
+  useSignedIn: () => true,
   useAppServices: () => ({
     profile: mockProfile,
+    keptAnswers: { current: () => null, keep: async () => {}, forget: async () => {} },
     api: mockApi,
     queue: mockQueue,
     health: mockHealth,

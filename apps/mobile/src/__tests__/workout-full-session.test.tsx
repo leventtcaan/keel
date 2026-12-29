@@ -284,7 +284,7 @@ function threeMoves() {
 /** After a set the rest has the screen (K-1207): Ready gives the set card back. Waits for either, taps Ready if it is the one there. */
 const toSet = async (name: string) => {
   const found = await waitFor(() => {
-    const ready = screen.queryByRole('button', { name: /^Ready for set/ });
+    const ready = screen.queryByRole('button', { name: /ready for set/ });
     const log = screen.queryByLabelText(name); // K1 (K-1585): a tick, found by its name
     if (ready === null && log === null) throw new Error(`neither Ready nor ${name}`);
     return { ready, log };
