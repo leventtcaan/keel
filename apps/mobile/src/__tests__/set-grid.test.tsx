@@ -4,7 +4,7 @@
  */
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import * as RN from 'react-native';
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
@@ -78,6 +78,14 @@ test.each(['light', 'dark'] as const)('in %s: done is green with a tick, now is 
   expect(within(waiting).queryByTestId(/symbol/)).toBeNull(); // no grey tick that reads as done
 });
 
+test('a set done has a tick, not only its colour (K-807); one to come has none', async () => {
+  await show();
+  const ticks = (node: ReturnType<typeof screen.getByTestId>): number =>
+    node.children.reduce((count, child) => (typeof child === 'string' ? count : count + (child.props.name === 'checkmark' ? 1 : 0) + ticks(child)), 0);
+  expect(ticks(screen.getByTestId('set-done'))).toBe(1);
+  expect(ticks(screen.getByTestId('set-to-do'))).toBe(0);
+});
+
 test('a set done is one button: what it was, with the reps left when they were said, and a tap corrects it', async () => {
   const said = set(62.5, 9, { rir: 1 });
   await show({ plan: { ...PLAN, rows: [row(said, null), ...PLAN.rows.slice(1)] } });
@@ -149,6 +157,19 @@ test('a one-sided move: a row for each side, the tick says which', async () => {
   expect(screen.getByRole('button', { name: t('workout.logSide', { number: 1, side: 'left' }) })).toBeTruthy();
   expect(screen.getByText('1L')).toBeTruthy();
   expect(screen.getByText('1R')).toBeTruthy();
+});
+
+test('a one-sided move: its set column is one width in the head, the side done and the side to do (K-1354)', async () => {
+  const size = jest.spyOn(Dimensions, 'get').mockReturnValue({ width: 375, height: 667, scale: 2, fontScale: 1 });
+  try {
+    const plan: ExercisePlan = { exerciseId: 'bench_press', rows: [row(set(20, 10, { side: 'LEFT' }), null, 'LEFT'), row(null, null, 'RIGHT')], current: 1 };
+    await show({ plan, move: { ...BENCH, unilateral: true } });
+    const head = flat(screen.getByText(t('workout.head.setName'), { includeHiddenElements: true })).width;
+    const cells = ['1L', '1R'].map((number) => flat(screen.getByText(number).parent!).width);
+    expect([head, ...cells]).toEqual(Array(3).fill(tokens.size.setNumberCellSided));
+  } finally {
+    size.mockRestore();
+  }
 });
 
 test('a long weight steps down a size, so it is not cut on a small phone', async () => {
