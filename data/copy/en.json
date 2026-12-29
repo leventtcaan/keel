@@ -316,7 +316,7 @@
   },
   "dailyTargets": {
     "title": "Daily targets",
-    "intro": "The coach suggests these from your weight and your plan. If another number suits you better, set your own: the coach goes on from it.",
+    "intro": "These come from your weight and your plan. If another number suits you better, set your own: the next update starts from it.",
     "calories": "Calories",
     "protein": "Protein",
     "steps": "Steps",
@@ -326,7 +326,7 @@
     "suggested": "Suggested {value}",
     "yours": "Yours",
     "caloriesLater": "Set after your first weigh-in",
-    "caloriesNote": "Your number is in force from today. The coach watches your weight from here, and the next update starts from your number.",
+    "caloriesNote": "Your number is in force from today. The next update starts from it and reads your weight from here.",
     "inputLabel": "{what}, your number",
     "save": "Save",
     "back": "Back to suggested",
@@ -2090,8 +2090,8 @@
       "cardio_build_dose": "While building muscle, cardio stays light: short, easy sessions after lifting, so the food goes to your training.",
       "cardio_cut_dose": "While losing fat, a short cardio session follows your training days, so the week burns a little more without taking from your lifting.",
       "cardio_off_day_low_intensity": "With few training days, the extra cardio goes on a rest day at an easy pace, so the day still lets you recover.",
-      "check_in_needed_adherence": "Before a new plan, the coach needs to know how much of this one happened.",
-      "check_in_needed_training": "Before food changes, the coach checks that your lifts are holding up.",
+      "check_in_needed_adherence": "Before a new plan, it has to be clear how much of this one happened.",
+      "check_in_needed_training": "Food changes only once it's clear your lifts are holding up.",
       "closer_to_failure": "Work sets count most when they end close to failure; sets left far from it get a nudge closer.",
       "cut_step": "Calories change by one clear step: big enough to show on the scale, small enough to keep up.",
       "below_target_pace": "Losing slower than a steady pace for your body weight, with the plan followed, calls for a calorie step.",
@@ -2109,10 +2109,10 @@
       "hunger_first_days": "Hunger in the first days of eating less is common, and it usually settles.",
       "isolation_not_tracked": "Small single-joint lifts don't judge your progress; the big lifts do.",
       "load_held_still_stalled": "Holding the weight didn't move the stall, so a lighter week comes next.",
-      "loads_dropped": "Your weights came in under last week's, so the coach asks how things are.",
+      "loads_dropped": "Your weights came in under last week's, so you're asked how things are.",
       "loads_regressed": "When lifts slip, food and sleep are checked before training changes.",
       "logging_dropped": "Fewer days logged than usual is often the first sign a routine is slipping.",
-      "long_stagnation": "Months without progress call for a lighter week to reset.",
+      "long_stagnation": "Months without progress ask for a lighter week to reset.",
       "loss_rate_cap": "Losing faster than a steady pace costs muscle, so calories go up a step.",
       "loss_rate_cap_bodyweight": "A steady pace depends on your body weight: a lighter body has a lower one.",
       "low_energy_availability": "After what training burns, the plan left too little for your body to run well.",
@@ -2136,9 +2136,9 @@
       "profile_needed": "Your age and height show what your body needs at rest, and a lower target stays above it.",
       "rapid_loss": "A lot lost in a short time means calories go up a step.",
       "return_after_break": "After a few weeks away, the first session back starts a step lighter, so the strength you kept isn't spent in a week.",
-      "sessions_missed": "Planned sessions didn't happen, so the coach asks what got in the way.",
+      "sessions_missed": "Planned sessions didn't happen, so you're asked what got in the way.",
       "stall_window": "In a cut, weight that hasn't moved toward your goal over the whole window means the plan changes.",
-      "steps_dropped": "Your daily steps dropped, so the coach asks what changed.",
+      "steps_dropped": "Your daily steps dropped, so you're asked what changed.",
       "surplus_zone": "Lean enough that cutting further costs more than it gives: building is next.",
       "technique_gate": "When form wasn't clean, weight and reps hold until it is.",
       "toward_goal": "Your weight is moving toward your goal, so nothing changes.",
@@ -2191,7 +2191,7 @@
       "loads_dropped": "Your weights came in under last week's.",
       "loads_regressed": "When lifts slip, food and sleep come first.",
       "logging_dropped": "Fewer days logged than usual.",
-      "long_stagnation": "Months without progress call for a lighter week.",
+      "long_stagnation": "Months without progress ask for a lighter week.",
       "loss_rate_cap": "Calories up {kcal} kcal a day to keep the loss steady.",
       "loss_rate_cap_bodyweight": "A steady pace depends on body weight.",
       "low_energy_availability": "Too little was left after what training burns.",
@@ -2216,7 +2216,7 @@
       "profile_needed": "Age and height show what your body needs at rest.",
       "rapid_loss": "Calories up {kcal} kcal a day after a fast drop.",
       "return_after_break": "After weeks away, the first session starts a step lighter.",
-      "sessions_missed": "Planned sessions didn't happen, so the coach asks why.",
+      "sessions_missed": "Planned sessions didn't happen, so you're asked why.",
       "stall_window": "{kgPerWeek} a week over {weeks} weeks: too slow for a cut.",
       "steps_dropped": "Your daily steps dropped.",
       "surplus_zone": "Lean enough that cutting further costs more than it gives.",
@@ -2245,7 +2245,7 @@
       },
       "check_in_needed_training": {
         "title": "How is training going?",
-        "body": "Before any change to food, the coach needs to know whether your lifts are holding up. Log this week's sessions or answer the training question, and the update follows."
+        "body": "Before any change to food, it has to be clear whether your lifts are holding up. Log this week's sessions or answer the training question, and the update follows."
       },
       "check_in_needed_recovery": {
         "title": "How are you recovering?",
@@ -2269,15 +2269,15 @@
       },
       "plan_target_needed": {
         "title": "Your plan needs a calorie target first.",
-        "body": "The coach can see a change is due, but it needs your current daily target to say how much. Set your plan and the update follows."
+        "body": "A change is due, but your current daily target is needed to say how much. Set your plan and the update follows."
       },
       "profile_needed": {
         "title": "Your age and height, please.",
-        "body": "Before lowering calories, the coach checks you won't go under what your body needs at rest. That needs your age and height."
+        "body": "Before calories go down, a check makes sure you won't go under what your body needs at rest. That needs your age and height."
       },
       "fat_estimate_needed": {
         "title": "A lower target needs one more check first.",
-        "body": "Before calories go down, the coach needs a rough read of your body shape. That read keeps a lower target from leaving your body short of energy. Add it and the update follows; nothing else waits."
+        "body": "Before calories go down, a rough read of your body shape is needed. That read keeps a lower target from leaving your body short of energy. Add it and the update follows; nothing else waits."
       },
       "cycle_check_needed": {
         "title": "One question before any cut.",
@@ -4856,7 +4856,7 @@
         "other": "A good base. {count} tweaks."
       },
       "apply": "Apply",
-      "rule": "Coaching rule",
+      "rule": "The rule",
       "notReviewed": "Your own moves aren't reviewed: {count}",
       "note": "Up to you. Monday's updates work either way.",
       "useOne": "Use mine with 1 change",
@@ -5138,7 +5138,7 @@
     },
     "ready": {
       "week": "Week of {date}",
-      "label": "Your call for the week of {date} is ready",
+      "label": "Your update for the week of {date} is ready",
       "line": "Made from your own week. What it changes is inside.",
       "change": "{change} in {span}"
     },

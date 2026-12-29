@@ -1,5 +1,6 @@
 /**
- * The app's own words that leave its text (ADR-286 #1, K-1591): call, check-in, ledger, the floor, signals, and the same in Turkish.
+ * The app's own words that leave its text (ADR-286 #1, K-1591): call, check-in, ledger, the floor, signals and the coach (#4), and
+ * the same in Turkish.
  * The list is data (data/copy/retired-words.json, K2). `waiting` names the texts that still say one: a new text may not, and one that is
  * rewritten or deleted leaves the list, so it only gets shorter. Only the consent texts are left: each is a version a person said yes to,
  * so it changes with the product owner's word alone.
@@ -23,7 +24,8 @@ const unnamed = (text: string) => text.replaceAll(en.app.name, '').replace(/\{\w
 const says = (language: Language, text: string) => retired.words[language].filter((word) => new RegExp(word.pattern, 'i').test(unnamed(text))).map((word) => word.id);
 
 /** The texts that say a retired word. Left out: the exercises' how-to, where "the floor" is the one under the feet, and the coach's
- * sentences, which only the server says, to the earlier versions that still have a coach. */
+ * sentences, which only the server says, to the earlier versions that still have a coach, and the
+ * Settings page where what that coach was given is taken back. */
 const found = (language: Language) =>
   strings(COPY[language])
     .filter(([key, text]) => !retired.leftOut.some((tree) => key.startsWith(tree)) && says(language, text).length > 0)

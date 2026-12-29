@@ -412,7 +412,7 @@
   },
   "dailyTargets": {
     "title": "Günlük hedefler",
-    "intro": "Koç bunları kilona ve planına göre önerir. Sana başka bir sayı daha uygun geliyorsa kendininkini koy: koç oradan devam eder.",
+    "intro": "Bunlar kilona ve planına göre önerilir. Sana başka bir sayı daha uygun geliyorsa kendininkini koy: sonraki güncelleme oradan başlar.",
     "calories": "Kalori",
     "protein": "Protein",
     "steps": "Adım",
@@ -422,7 +422,7 @@
     "suggested": "Önerilen {value}",
     "yours": "Senin",
     "caloriesLater": "İlk tartından sonra ayarlanır",
-    "caloriesNote": "Sayın bugünden itibaren geçerli. Koç kilonu buradan izler, sonraki güncelleme senin sayından başlar.",
+    "caloriesNote": "Sayın bugünden itibaren geçerli. Sonraki güncelleme ondan başlar ve kilonu buradan okur.",
     "inputLabel": "{what}, senin sayın",
     "save": "Kaydet",
     "back": "Önerilene dön",
@@ -5091,7 +5091,7 @@
         "other": "İyi bir temel. {count} ince ayar."
       },
       "apply": "Uygula",
-      "rule": "Koçluk kuralı",
+      "rule": "Kural",
       "notReviewed": "Kendi hareketlerin incelenmez: {count}",
       "note": "Karar senin. Pazartesi güncellemeleri iki durumda da işler.",
       "useOne": "Benimkini 1 değişiklikle kullan",

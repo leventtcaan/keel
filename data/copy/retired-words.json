@@ -4,10 +4,11 @@
     "en": [
       {
         "id": "call",
-        "pattern": "\\bcalls?\\b(?! for\\b)",
+        "pattern": "\\b(?:call|calls(?! for\\b))\\b",
         "examples": [
           "Your first call comes Monday.",
-          "Calls start then."
+          "Calls start then.",
+          "Your call for the week of {date} is ready"
         ],
         "nonExamples": [
           "This calls for a lighter week.",
@@ -53,6 +54,17 @@
         ],
         "nonExamples": [
           "A session's growth signal fades."
+        ]
+      },
+      {
+        "id": "coach",
+        "pattern": "\\bcoach",
+        "examples": [
+          "The coach suggests these.",
+          "Coaching rule"
+        ],
+        "nonExamples": [
+          "Your weekly update suggests these."
         ]
       }
     ],
@@ -100,25 +112,41 @@
         "nonExamples": [
           "Büyüme sinyali iki günde söner."
         ]
+      },
+      {
+        "id": "koç",
+        "pattern": "\\bkoç",
+        "examples": [
+          "Koç bunları önerir.",
+          "Koçluk kuralı"
+        ],
+        "nonExamples": [
+          "Bunlar planına göre önerilir."
+        ]
       }
     ]
   },
   "leftOut": [
     "exercises.",
-    "coach."
+    "coach.",
+    "settings.coach."
   ],
   "waiting": {
     "en": [
       "consent.health_data.points.collected",
       "consent.health_data.points.purpose",
       "consent.health_data.points.withdraw",
-      "consent.third_party_ai.body"
+      "consent.third_party_ai.body",
+      "consent.health_data.title",
+      "consent.third_party_ai.title"
     ],
     "tr": [
       "consent.health_data.points.collected",
       "consent.health_data.points.purpose",
       "consent.health_data.points.withdraw",
-      "consent.third_party_ai.body"
+      "consent.third_party_ai.body",
+      "consent.health_data.title",
+      "consent.third_party_ai.title"
     ]
   }
 }
