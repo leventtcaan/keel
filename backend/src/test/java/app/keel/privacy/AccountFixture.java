@@ -54,9 +54,11 @@ final class AccountFixture {
                 "schedule", Map.of("trainingDays", List.of("MONDAY"), "checkInDay", "MONDAY", "timeZone", "UTC"),
                 "food", Map.of("budgetNote", "student budget")));
         TestOnboarding.finishedTwoWeeksAgo(context, account);
-        send(account, "POST", "/v1/weigh-ins", Map.of("clientId", UUID.randomUUID(), "measuredAt", "2026-09-30T05:00:00Z", "kg", 82.4,
+        // Sixty days back: inside the engine's 90 days, before its decision window. A fixed date left the 90 days on 29 December 2026.
+        LocalDate measured = LocalDate.now(ZoneOffset.UTC).minusDays(60);
+        send(account, "POST", "/v1/weigh-ins", Map.of("clientId", UUID.randomUUID(), "measuredAt", measured + "T05:00:00Z", "kg", 82.4,
                 "source", "MANUAL"));
-        send(account, "POST", "/v1/waist-measurements", Map.of("clientId", UUID.randomUUID(), "measuredOn", "2026-09-30", "cm", 88));
+        send(account, "POST", "/v1/waist-measurements", Map.of("clientId", UUID.randomUUID(), "measuredOn", measured.toString(), "cm", 88));
         // A photo check and a look kept from before ADR-254: nothing writes them now, but export and erase must still cover the rows.
         jdbc.sql("insert into measurement.photo_check (id, account_id, client_id, taken_on, look) values (gen_random_uuid(), :account, gen_random_uuid(), date '2026-09-30', 'SAME')")
                 .param("account", account.value()).update();
