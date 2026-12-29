@@ -20,9 +20,12 @@ export function Preview({ sticker, backdrop, width, imageRef }: Props) {
   const drawn = drawnWidth();
   const scale = width / drawn;
   const frame = (width * shareParams.storyHeight) / shareParams.storyWidth;
+  // A clear card is as tall as its words: it stands at the frame's foot, where the others' cards stand, on a middle grey that shows its edge.
+  const clear = backdrop.kind === 'clear';
+  const place = clear ? ({ bottom: 0, transformOrigin: 'bottom left' } as const) : ({ top: 0, transformOrigin: 'top left' } as const);
   return (
-    <View style={[styles.frame, { width, height: frame, backgroundColor: palettes.dark.background }]}>
-      <View style={{ position: 'absolute', top: 0, left: 0, width: drawn, transformOrigin: 'top left', transform: [{ scale }] }}>
+    <View style={[styles.frame, { width, height: frame, backgroundColor: clear ? palettes.dark.line : palettes.dark.background }]}>
+      <View style={{ position: 'absolute', left: 0, width: drawn, transform: [{ scale }], ...place }}>
         <StickerImage ref={imageRef} sticker={sticker} width={drawn} backdrop={backdrop} />
       </View>
     </View>
@@ -30,5 +33,6 @@ export function Preview({ sticker, backdrop, width, imageRef }: Props) {
 }
 
 const styles = StyleSheet.create({
-  frame: { alignSelf: 'center', overflow: 'hidden', borderRadius: tokens.radius.card },
+  // An edge, so a light image is told from a light page and a dark one from a dark page.
+  frame: { alignSelf: 'center', overflow: 'hidden', borderRadius: tokens.radius.card, borderWidth: StyleSheet.hairlineWidth, borderColor: palettes.light.edge },
 });

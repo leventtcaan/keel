@@ -1,5 +1,5 @@
 /**
- * The paper card's measures (K-975, ADR-094 Ek 2 › Uygulama #10), in image units (share.json: 1080 wide): where the card
+ * The card's measures (K-975; Demir, ADR-288), in image units (share.json: 1080 wide): where the card
  * sits in a Story-sized image, its padding, and the size each text is set at so it stays inside the card. The drawing
  * (Sticker.tsx) lays the card out with flexbox and scales these to points; pure, so the tests can read it. A text steps
  * down in size before it runs past the card; a character's width is an estimate (a share of the size), not a measurement,
@@ -12,12 +12,12 @@ import type { Sticker } from './stickers';
 
 /** The card's margins in a Story-sized image: at the sides, and under it. */
 export const FRAME = { side: 40, foot: 60 };
-/** The card: its padding, corner, the room round the record's highlight, the gaps between its parts, a week's cell, the app's mark at its foot. */
-export const CARD = { padding: 70, radius: 56, highlight: 14, gap: 44, statGap: 24, cellGap: 12, cellMax: 72, cellRadius: 12, mark: 56, markRadius: 13 };
+/** The card: its padding, corner, the least room beside the record's move, the gaps between its parts, a week's cell, the app's mark at its head. */
+export const CARD = { padding: 70, radius: 20, highlight: 14, gap: 44, statGap: 24, cellGap: 12, cellMax: 72, cellRadius: 10, mark: 72, markRadius: 13 };
 /** The width the card's words have. */
 export const INNER = shareParams.storyWidth - 2 * FRAME.side - 2 * CARD.padding;
-/** The width of an average character as a share of the text's size: the serif is narrow, the rounded numbers are not. */
-export const EM = { display: 0.5, number: 0.62, body: 0.6 };
+/** The width of an average character as a share of the text's size: the condensed face is narrow (a set measured 0.44 on the simulator, K-1590). */
+export const EM = { display: 0.5, number: 0.5, set: 0.45, body: 0.6 };
 /** Each step a text may shrink to when it does not fit. */
 const STEPS = [1, 0.8, 0.64, 0.5, 0.4];
 
@@ -64,15 +64,16 @@ const fitMark = (text: string, width: number) =>
   largest([text], width, tokens.type.shareMark, 'display', 1, ONE_LINE_FLOOR) ?? fit([text], width, tokens.type.shareMark, 'display', 2);
 
 export type Sizes = {
-  /** The serif title's size. */
+  /** The title's size. */
   title: number;
   /** The numbers' size, the same for all of them (one row reads as one). */
   value: number;
   /** A number's column, and the gap between columns. */
   column: number;
   gap: number;
-  /** The record's line, in the serif. */
+  /** The record's move, sized so that it and its set would read as one line, and the set, the card's one big number. */
   mark: number;
+  set: number;
   /** A week's cell. */
   cell: number;
 };
@@ -93,6 +94,7 @@ export function layout(sticker: Sticker): Sizes {
     column,
     gap: CARD.statGap,
     mark: sticker.mark === undefined ? tokens.type.shareMark : fitMark(sticker.mark.text, INNER - 2 * CARD.highlight),
+    set: sticker.mark === undefined ? tokens.type.shareSet : fit([sticker.mark.set], INNER, tokens.type.shareSet, 'set', 1),
     cell: weeks === 0 ? 0 : Math.min(CARD.cellMax, Math.floor((INNER - CARD.cellGap * (weeks - 1)) / weeks)),
   };
 }
