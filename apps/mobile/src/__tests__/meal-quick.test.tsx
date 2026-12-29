@@ -416,6 +416,17 @@ describe('Favorites and the heart', () => {
     expect(screen.getByTestId('fav-fdc-yogurt')).toBeOnTheScreen();
   });
 
+  test('the first heart: the group no longer asks for one, it says the food is kept and will be here; nothing moves', async () => {
+    mockHistory = [eatenAtLunch(YOGURT)];
+    await show();
+    expect(screen.getByText(t('meal.home.favoritesEmpty'))).toBeOnTheScreen();
+    mockFavorites = [{ ...FAVORITE, id: 'fdc-yogurt', name: 'Greek yogurt' }]; // what the server answers after the heart
+    await press(t('meal.favorite.add', { name: 'Greek yogurt' }));
+    expect(within(screen.getByTestId('favorites-empty')).getByText(t('meal.home.favoritesKept'))).toBeOnTheScreen();
+    expect(screen.queryByText(t('meal.home.favoritesEmpty'))).toBeNull();
+    expect(screen.queryByTestId('fav-fdc-yogurt')).toBeNull();
+  });
+
   test('a plus after a heart logs the food it is on, not what moved under the finger (O65)', async () => {
     mockHistory = [eatenAtLunch(YOGURT, BANANA)];
     await show();

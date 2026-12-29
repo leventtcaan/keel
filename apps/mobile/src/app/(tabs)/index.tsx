@@ -81,13 +81,15 @@ export default function TodayScreen() {
     const today = todayFor(read?.program ?? null, kept, now);
     const card = todayCardOf({ program: read?.program ?? null, kept, records: data.records ?? [], now });
     // A workout with no program (ADR-286); one under way has its own card here, with its Continue.
-    const emptyWorkout = card.kind === 'open' ? null : <EmptyWorkout underWay={false} />;
+    const logsOnly = data.todayParts?.logsOnly === true && card.kind !== 'open';
+    const emptyWorkout = card.kind === 'open' ? null : <EmptyWorkout underWay={false} main={logsOnly} />;
     // No program on the server (not one that could not be read): the training card's place is the way to build one (K-1037).
     const noProgram =
       data.program.state === 'none' ? (
         <Card testID="build-program-card">
-          <BuildProgramPrompt />
-          {emptyWorkout}
+          {logsOnly ? emptyWorkout : null}
+          <BuildProgramPrompt main={!logsOnly} />
+          {logsOnly ? null : emptyWorkout}
         </Card>
       ) : card.kind === 'none' ? (
         // The program could not be read and the phone keeps none: a workout still starts.

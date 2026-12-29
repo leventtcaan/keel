@@ -10040,14 +10040,14 @@ tasks:
     module: mobile
     type: chore
     size: L
-    status: doing
+    status: done
     depends_on: [K-1586, K-1587, K-1588, K-1589, K-1590]
     why: "Levent 28 Ara: testleriyle silinsin"
     acceptance:
       - "ADR-286 #4 listesi ve testleri depoda yok; kullanıcı verisi duruyor"
       - "Çıkan sözcükler EN ve TR metinde yok (test)"
-      - "Kalan 1 (Levent'in cevabı bekleniyor): hiçbir ekranın kullanmadığı ortak parçalar testleriyle silinir ya da durur: reminders walkToday/planWalkToday, train/handedSets, weighIn/handoff, SetTable, CountUp, weighIn/step, RangeText, StepsCall ve health/stepsAccess"
-      - "Kalan 2 (Levent'in onayı bekleniyor): consent.health_data metninde eski sözcük yok; yeni metin yeni sürümdür"
+      - "Hiçbir ekranın kullanmadığı ortak parçalar, eski share ekranı ve iPhone adım sayacının izni yok (Levent 29 Ara, 5. tur; #1338, #1343, #1344)"
+      - "consent.health_data metninde eski sözcük yok (sürüm 9); 5-8 sürümlerine verilen izin geçerli, kimseye yeniden sorulmaz (test; Levent 29 Ara, 6. tur)"
       - "Bu kartta değil: kardiyo ekranı K-1595'te, consent.third_party_ai metni K-1592'de"
     tests: ["npm run check", "tools/anayasa-denetimi.sh"]
     refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]

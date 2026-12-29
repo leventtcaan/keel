@@ -7,14 +7,16 @@ import { tokens } from '@/theme/tokens';
  * A small line of a series, no axes (9c-3, prototype gorsel-yon/y5-e1): the shape of the weight's trend beside its number.
  * The points are the server's (U1), drawn oldest to newest across the box, the newest marked with a dot. It says nothing a
  * screen reader needs: the number and its change beside it are read, so the drawing is hidden from it.
+ * `spanAtLeast`: the smallest difference that fills the height, so a series that hardly moved is not drawn as a fall.
  */
-export function TrendLine({ points, width, height }: { points: number[]; width?: number; height?: number }) {
+export function TrendLine({ points, width, height, spanAtLeast = 0 }: { points: number[]; width?: number; height?: number; spanAtLeast?: number }) {
   const { color } = useTheme();
   if (points.length < 2) return null;
   const { trendDot: dot } = tokens.size;
   const [w, h] = [width ?? tokens.size.trendWidth, height ?? tokens.size.trendHeight];
-  const [low, high] = [Math.min(...points), Math.max(...points)];
-  const span = high - low;
+  const [least, most] = [Math.min(...points), Math.max(...points)];
+  const span = Math.max(most - least, spanAtLeast);
+  const high = (most + least + span) / 2;
   const at = (i: number): [number, number] => {
     const x = dot / 2 + (i * (w - dot)) / (points.length - 1);
     // A flat series sits in the middle; otherwise the highest point at the top, the lowest at the bottom, the dot inside.

@@ -378,7 +378,7 @@
       "weighIn": "Log a weigh-in"
     },
     "update": { "title": "Weekly update", "see": "See update" },
-    "weight": { "log": "Log", "logLabel": "Log weight", "none": "No weight yet", "first": "{count} of {min} weigh-ins", "stepsOf": "{steps} of {target} steps" },
+    "weight": { "title": "Weight", "log": "Log", "logLabel": "Log weight", "none": "No weight yet", "first": "{count} of {min} weigh-ins", "stepsOf": "{steps} of {target} steps" },
     "today": {
       "label": "Today's workout",
       "today": "Today",
@@ -588,6 +588,7 @@
     "minutes": "about {minutes} min",
     "metaMinutes": "{minutes} · {moves}",
     "lastToday": "Last {last} \u2192 {today}",
+    "lastBest": "Best last time {last}. Today every set {today}",
     "lastOnly": "Last {last}",
     "lastAgain": "Last {last}, same today",
     "addDay": "Add a day",
@@ -1537,6 +1538,7 @@
     "home": {
       "favorites": "Favorites",
       "favoritesEmpty": "Tap the heart on a food to keep it here.",
+      "favoritesKept": "Kept. It will be here next time.",
       "empty": "Search for a food, or scan a barcode.",
       "recent": "Recent",
       "showAll": "Show all {count}",
@@ -2450,9 +2452,9 @@
       "fullText": "Read the full text"
     },
     "health_data": {
-      "version": "8",
-      "covers": "5, 6, 7",
-      "title": "Your health data, for your coaching",
+      "version": "9",
+      "covers": "5, 6, 7, 8",
+      "title": "Your health data, for your plan",
       "headings": {
         "collected": "What we keep",
         "purpose": "What it is for",
@@ -2460,9 +2462,9 @@
         "scope": "What it covers"
       },
       "points": {
-        "collected": "Your weight, waist and steps, your meals and recipes, your plan and check-in answers, and what you tell the app about being sick or in pain are health data.",
-        "purpose": "We use your health data to make your weekly calls and show your progress. We also count, in totals across all users and never per person or by value, whether the coaching works. We never sell it or use it for ads. You can export or delete it at any time.",
-        "withdraw": "You can withdraw this consent in Settings: your health data is then deleted for good, with your past calls, except your training log, which isn't health data and stays. The calls stop until you allow it again.",
+        "collected": "Your weight, waist and steps, your meals and recipes, your plan and weekly update answers, and what you tell the app about being sick or in pain are health data.",
+        "purpose": "We use your health data to make your weekly updates and show your progress. We also count, in totals across all users and never per person or by value, whether the weekly updates work. We never sell it or use it for ads. You can export or delete it at any time.",
+        "withdraw": "You can withdraw this consent in Settings: your health data is then deleted for good, with your past updates, except your training log, which isn't health data and stays. The updates stop until you allow it again.",
         "scope": "Importing past workouts from another app also needs this consent, as they can carry your weight. Telling the app you are traveling, in a busy week or at a new gym isn't health data and needs no consent: if you withdraw, it stays, and it goes only with your account."
       }
     },

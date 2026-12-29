@@ -16,7 +16,8 @@ export function ScreenTitle({ children, accent, label }: { children: string; acc
       {accent !== undefined && (
         <>
           {'\n'}
-          <Text style={{ color: color.accent }}>{accent}</Text>
+          {/* Its own size too: without one it would grow as a reading text does, past the title it stands in. */}
+          <Text style={[styles.title, { color: color.accent }]}>{accent}</Text>
         </>
       )}
     </Text>

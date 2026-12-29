@@ -253,6 +253,23 @@ describe.each(schemes)('TextField box in the %s theme (K-816)', (scheme) => {
 });
 
 describe('TextField (K-416)', () => {
+  // K-1052, again: the words sent back on every key raced fast typing and dropped the last letters ("bench press" became "bench pr").
+  test('a search holds its own words while it has any; the screen can only empty it. A field to fill keeps the screen\'s value', async () => {
+    const field = (value: string, onSearch?: () => void) => (
+      <ThemeProvider scheme="light">
+        <TextField label="Find" value={value} onChangeText={() => {}} onSearch={onSearch} />
+      </ThemeProvider>
+    );
+    const view = await render(field('', () => {}));
+    expect(screen.getByLabelText('Find').props.value).toBe('');
+    await view.rerender(field('bench', () => {}));
+    expect(screen.getByLabelText('Find').props.value).toBeUndefined();
+    await view.rerender(field('', () => {}));
+    expect(screen.getByLabelText('Find').props.value).toBe('');
+    await view.rerender(field('80'));
+    expect(screen.getByLabelText('Find').props.value).toBe('80');
+  });
+
   test('an empty number field shows a faint dash, as an empty table cell does: on a card it would not show at all (simulator)', async () => {
     await render(
       <ThemeProvider scheme="light">
