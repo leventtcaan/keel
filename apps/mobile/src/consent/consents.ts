@@ -29,7 +29,8 @@ export function consentVersion(kind: ConsentKind): string {
 
 /**
  * The earlier texts a grant still stands for (en.json › consent.<kind>.covers, comma-separated; the server's
- * keel.consent.covers is the same list): texts that asked for more than the one shown now (the product owner, 29 Nov).
+ * keel.consent.covers is the same list): texts that asked for more than the one shown now, or for the same in other words (the product
+ * owner, 29 Nov and 29 Dec).
  */
 export function coveredVersions(kind: ConsentKind): string[] {
   const key = `${CONSENT_COPY[kind]}.covers`;

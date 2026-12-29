@@ -156,6 +156,21 @@ class ConsentTests {
     }
 
     @Test
+    void aYesToVersion8OfTheHealthTextStandsForVersion9AndNobodyIsAskedAgain() throws Exception {
+        // K-1591 (Levent, 29 Dec): 9 asks for the same as 8, in the app's new words. A yes to 8 stands, and the record keeps saying 8;
+        // the versions in the store still show 8, so a new yes to it is taken too.
+        AccountId given = TestSessions.newAccount();
+        insert(given, "HEALTH_DATA", "8", null, null);
+        assertThat(gate.granted(given, ConsentKind.HEALTH_DATA)).isTrue();
+        assertThat(list(given)).filteredOn(c -> "HEALTH_DATA".equals(c.get("kind"))).singleElement()
+                .satisfies(c -> assertThat(c).containsEntry("status", "GRANTED").containsEntry("textVersion", "8"));
+
+        AccountId store = TestSessions.newAccount();
+        assertThat(put(store, "HEALTH_DATA", Map.of("textVersion", "8"))).hasStatusOk();
+        assertThat(gate.granted(store, ConsentKind.HEALTH_DATA)).isTrue();
+    }
+
+    @Test
     void aNewYesFromAnAppStillShowingACoveredTextIsTakenAsGivenToThatText() throws Exception {
         // K1 (ADR-275): a yes to 6 was refused once 6 was not current, so the app in the store (showing 6) could not take a new
         // person's consent. It is taken now, kept as given to 6, and stands; a text that asked for less (4, 1-draft) still does not.

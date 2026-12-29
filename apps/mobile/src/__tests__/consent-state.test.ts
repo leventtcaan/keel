@@ -100,7 +100,7 @@ test('a grant to the text shown now is given, online and offline', async () => {
 });
 
 test('a yes the phone kept to a text the current one covers is taken offline, as the server reads it (ADR-275)', async () => {
-  for (const version of ['5', '6']) {
+  for (const version of ['5', '6', '7', '8']) {
     const kv = memoryKv();
     kv.items.set('consent.HEALTH_DATA', `GRANTED@${version}`);
     const offline = createConsentState({ api: { GET: async () => Promise.reject(new TypeError('offline')) } as never, kv });

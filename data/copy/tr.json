@@ -2678,9 +2678,9 @@
       "fullText": "Tam metni oku"
     },
     "health_data": {
-      "version": "8",
-      "covers": "5, 6, 7",
-      "title": "Sağlık verin, koçluğun için",
+      "version": "9",
+      "covers": "5, 6, 7, 8",
+      "title": "Sağlık verin, planın için",
       "headings": {
         "collected": "Ne tutuyoruz",
         "purpose": "Ne için",
@@ -2688,9 +2688,9 @@
         "scope": "Neleri kapsar"
       },
       "points": {
-        "collected": "Kilon, belin ve adımların; öğünlerin ve tariflerin; planın ve haftalık kontrol cevapların; uygulamaya hasta ya da ağrılı olduğunu söylemen sağlık verisidir.",
-        "purpose": "Sağlık verini haftalık kararlarını vermek ve gelişimini göstermek için kullanırız. Ayrıca koçluğun işe yarayıp yaramadığını yalnızca tüm kullanıcılar üzerinden toplamlar halinde sayarız; kişi ya da değer bazında asla. Verini satmayız, reklam için kullanmayız. İstediğin zaman dışa aktarabilir ya da silebilirsin.",
-        "withdraw": "Bu onayı Ayarlar'dan geri çekebilirsin: sağlık verin geçmiş kararlarınla birlikte kalıcı olarak silinir. Sağlık verisi olmayan antrenman kaydın kalır. Yeniden izin verene kadar kararlar durur.",
+        "collected": "Kilon, belin ve adımların; öğünlerin ve tariflerin; planın ve haftalık güncelleme cevapların; uygulamaya hasta ya da ağrılı olduğunu söylemen sağlık verisidir.",
+        "purpose": "Sağlık verini haftalık güncellemelerini hazırlamak ve gelişimini göstermek için kullanırız. Ayrıca haftalık güncellemelerin işe yarayıp yaramadığını yalnızca tüm kullanıcılar üzerinden toplamlar halinde sayarız; kişi ya da değer bazında asla. Verini satmayız, reklam için kullanmayız. İstediğin zaman dışa aktarabilir ya da silebilirsin.",
+        "withdraw": "Bu onayı Ayarlar'dan geri çekebilirsin: sağlık verin geçmiş güncellemelerinle birlikte kalıcı olarak silinir. Sağlık verisi olmayan antrenman kaydın kalır. Yeniden izin verene kadar güncellemeler durur.",
         "scope": "Başka bir uygulamadan geçmiş antrenmanları aktarmak da bu onayı gerektirir, çünkü bunlar kilonu içerebilir. Uygulamaya seyahatte, yoğun bir haftada ya da yeni bir salonda olduğunu söylemek sağlık verisi değildir ve onay gerektirmez: onayı geri çekersen kalır, yalnızca hesabınla birlikte silinir."
       }
     },
