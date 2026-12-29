@@ -1,0 +1,12 @@
+{
+  "parameters": [
+    {
+      "key": "legal_text_version",
+      "value": 1,
+      "unit": "count",
+      "tag": "urun",
+      "source": "docs/yasal/site/terms.md#Changes and availability",
+      "note": "The version of the Terms of Use and the Privacy Policy (K-1591). The terms promise: \"If these terms change in a way that matters, we'll tell you in the app\". Raise it by one, in the release that carries the change, only when either text changes in a way that matters; Today then says so once, on each phone. A corrected word does not raise it. 1: the texts of the release after 1.0.4 (what is deleted when the health consent is withdrawn, who handles the data)."
+    }
+  ]
+}

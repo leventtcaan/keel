@@ -59,6 +59,7 @@ jest.mock('expo-router', () => ({
 }));
 let mockGranted = true;
 const mockServices = {
+  legalNotice: { waits: () => false, settle: async () => {}, forget: async () => {} }, // the texts' change (legal-notice.test.tsx)
   api: { GET: mockGET },
   syncHealth: jest.fn(async () => ({ weighIns: 0, stepsToday: null })),
   queue: { record: jest.fn(async (_item: unknown) => {}), drain: jest.fn(async () => {}) },

@@ -119,6 +119,7 @@ jest.mock('expo-router', () => ({
   },
 }));
 const mockServices = {
+  legalNotice: { waits: () => false, settle: async () => {}, forget: async () => {} }, // the texts' change (legal-notice.test.tsx)
   api: { GET: mockGET, POST: mockPOST, DELETE: mockDELETE },
   adoptWorkout: (workout: Schemas['Workout']) => mockAdopt(workout),
   syncHealth: jest.fn(async () => 0),
@@ -1109,5 +1110,35 @@ describe('the doors the "+" held (K-1274)', () => {
     expect(mockPush).toHaveBeenCalledWith('/meal');
     await press(t('thisWeek.today.startLabel', { session: t('programDays.full_body_a.name') }));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/workout', params: { day: 'c' } });
+  });
+});
+
+describe('the Terms or the Privacy Policy changed (K-1591)', () => {
+  const terms = process.env.EXPO_PUBLIC_TERMS_URL ?? '';
+  const privacy = process.env.EXPO_PUBLIC_PRIVACY_URL ?? '';
+  beforeEach(() => {
+    process.env.EXPO_PUBLIC_TERMS_URL = 'https://example.test/terms';
+    process.env.EXPO_PUBLIC_PRIVACY_URL = 'https://example.test/privacy';
+    mockServices.legalNotice.waits = () => true;
+  });
+  afterEach(() => {
+    Object.assign(process.env, { EXPO_PUBLIC_TERMS_URL: terms, EXPO_PUBLIC_PRIVACY_URL: privacy });
+    mockServices.legalNotice.waits = () => false;
+  });
+
+  test('one line at the top of Today, over the week', async () => {
+    await show();
+    const tree = JSON.stringify(screen.toJSON());
+    expect(tree.indexOf('"legal-notice"')).toBeGreaterThan(0);
+    expect(tree.indexOf('"legal-notice"')).toBeLessThan(tree.indexOf('"week-strip"'));
+  });
+
+  test('not in the middle of a workout', async () => {
+    mockServices.workoutRecords.mockResolvedValueOnce([
+      record(1, 'workout', 'wo', null, { clientId: 'wo', startedAt: '2026-12-25T08:30:00Z', programDayId: 'c' }),
+      record(2, 'set', 's1', 'wo', { exerciseId: 'squat', setType: 'WORKING', loadKg: 80, reps: 8 }),
+    ]);
+    await show();
+    expect(screen.queryByTestId('legal-notice')).toBeNull();
   });
 });

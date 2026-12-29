@@ -30,6 +30,7 @@ let mockReturn: { awayDays: number; shouldPrompt: boolean; suggested: 'EASE_BACK
 const mockAnswers: unknown[] = [];
 const mockRemindersOff = { enabled: false, cue: '' };
 const mockServices = {
+  legalNotice: { waits: () => false, settle: async () => {}, forget: async () => {} }, // the texts' change (legal-notice.test.tsx)
   reviewPrompt: { noteFinish: async () => {}, notePaywall: async () => {}, maybeAsk: async () => false, forget: async () => {} },
   signInWithApple: jest.fn(),
   appleAvailable: async () => false,
