@@ -239,8 +239,9 @@ export function LogMeal({ day, slotParam, scan = false }: Props) {
   const submit = async () => {
     if (item === undefined || requests === null) return;
     const numbers = numbersOf(item, shownEstimate?.items[0], undefined, waiting);
+    // A quick add's calories are the ones typed: known with no answer from the server, so offline too.
     const amount = item.quick === undefined ? (requests[0]?.amount === undefined ? null : amountPhrase(requests[0].amount)) : null;
-    const kept = await keep(`item:${JSON.stringify(requests)}`, [{ body: { items: requests }, shown: [{ name: item.name, amount, kcal: numbers?.kcal ?? null }] }], [item.foodId], 'SEARCH');
+    const kept = await keep(`item:${JSON.stringify(requests)}`, [{ body: { items: requests }, shown: [{ name: item.name, amount, kcal: requests[0]?.quick?.kcal ?? numbers?.kcal ?? null }] }], [item.foodId], 'SEARCH');
     if (kept) setItems([]);
   };
 
