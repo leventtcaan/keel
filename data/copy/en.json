@@ -588,6 +588,7 @@
     "minutes": "about {minutes} min",
     "metaMinutes": "{minutes} · {moves}",
     "lastToday": "Last {last} \u2192 {today}",
+    "lastBest": "Best last time {last}. Today every set {today}",
     "lastOnly": "Last {last}",
     "lastAgain": "Last {last}, same today",
     "addDay": "Add a day",

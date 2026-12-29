@@ -709,6 +709,7 @@
     "minutes": "yaklaşık {minutes} dk",
     "metaMinutes": "{minutes} · {moves}",
     "lastToday": "Son {last} → {today}",
+    "lastBest": "Geçen seferin en iyisi {last}. Bugün her set {today}",
     "lastOnly": "Son {last}",
     "lastAgain": "Son {last}, bugün aynısı",
     "addDay": "Gün ekle",
