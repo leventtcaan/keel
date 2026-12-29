@@ -33,10 +33,10 @@ type Lift = components['schemas']['LiftProgress'];
  * the load ringed), and the effort line. A lift with one week shows its set and no
  * chart: a point is not a line.
  */
-export function LiftsCard({ lifts, moves, units }: { lifts: Lift[]; moves: ReadonlyMap<string, Move>; units: UnitSystem }) {
+export function LiftsCard({ lifts, moves, units, initial = null }: { lifts: Lift[]; moves: ReadonlyMap<string, Move>; units: UnitSystem; initial?: string | null }) {
   const { color } = useTheme();
-  const [picked, setPicked] = useState<string | null>(null);
-  // Opens on the first lift that has a chart to show, else the first.
+  const [picked, setPicked] = useState<string | null>(initial);
+  // Opens on the lift it was opened for (`initial`), else the first lift that has a chart to show, else the first.
   const lift = lifts.find((l) => l.exerciseId === picked) ?? lifts.find((l) => l.weeks.length >= 2) ?? lifts[0];
   const move = exerciseName(lift.exerciseId, moves);
   // A longer range (K-1260, ADR-096 Ek 1: with a subscription): the lift's weeks from its paged history, the server's weeks kept.

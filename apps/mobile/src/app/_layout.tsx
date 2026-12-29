@@ -89,6 +89,7 @@ function AppStack() {
         <Stack.Screen name="workout-edit" options={pushed} />
         <Stack.Screen name="session-summary" options={pushed} />
         <Stack.Screen name="weekly-update" options={pushed} />
+        <Stack.Screen name="strength" options={pushed} />
         <Stack.Screen name="check-in" options={pushed} />
         <Stack.Screen name="call" options={pushed} />
         <Stack.Screen name="ledger" options={pushed} />

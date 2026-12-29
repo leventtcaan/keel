@@ -6,7 +6,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useEffect, useState } from 'react';
 
-import ProgressScreen from '@/app/(tabs)/progress';
+// K1 (K-1589): was the tab; these parts left it and are drawn from here until K-1591. The tab's own tests: progress-tab.test.tsx.
+import ProgressScreen from './support/OlderProgress';
 import CallScreen from '@/app/call';
 import { t } from '@/copy';
 import { ThemeProvider } from '@/theme/theme';

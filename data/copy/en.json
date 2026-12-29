@@ -6375,6 +6375,36 @@
     }
   },
   "progress": {
+    "week": {
+      "title": "This week",
+      "workouts": {
+        "one": "workout",
+        "other": "workouts"
+      },
+      "sets": {
+        "one": "set",
+        "other": "sets"
+      },
+      "calories": "kcal a day"
+    },
+    "calories": {
+      "title": "Calories",
+      "average": "Daily average, logged days",
+      "target": "Target now: {kcal} kcal",
+      "kcal": "{kcal} kcal",
+      "empty": "Log a meal and your week shows here.",
+      "thisWeek": "This week",
+      "week": "Week of {date}: {kcal} kcal"
+    },
+    "updates": {
+      "title": "Past updates",
+      "change": "{from} → {to}",
+      "same": "Same plan",
+      "waited": "Waited for more data",
+      "ready": "Ready, with a subscription",
+      "notUsed": "{what}, not used",
+      "row": "{date}. {what}"
+    },
     "compare": {
       "period": "Compare with the period before",
       "lift": "Compare with another lift",
@@ -6437,12 +6467,15 @@
       "rowLabel": "{move}, {load} for {reps} reps",
       "rowLabelBodyweight": "{move}, bodyweight for {reps} reps",
       "started": "Started at {set}",
-      "legendHeld": "Ring: the call held the load",
+      "legendHeld": "Ring: the load was held",
       "spoken": "{move}, best set by week: {first} in the week of {firstDate}, {last} in the week of {lastDate}. Lowest {low}, highest {high}.",
-      "spokenHeld": "The call held the load in the weeks of {weeks}.",
+      "spokenHeld": "The load was held in the weeks of {weeks}.",
       "pickLabel": "{move}, choose another lift",
       "count": "{count} lifts",
       "pickCancel": "Cancel",
+      "all": "See all exercises",
+      "history": "Sets and records",
+      "record": "Best on {date}",
       "effort": {
         "stuck": "Stuck at {load} for {sessions} sessions.",
         "stuckHeld": "Stuck at {load} for {sessions} sessions. Held this week.",

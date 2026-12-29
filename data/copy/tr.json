@@ -6635,6 +6635,36 @@
     }
   },
   "progress": {
+    "week": {
+      "title": "Bu hafta",
+      "workouts": {
+        "one": "antrenman",
+        "other": "antrenman"
+      },
+      "sets": {
+        "one": "set",
+        "other": "set"
+      },
+      "calories": "günlük kcal"
+    },
+    "calories": {
+      "title": "Kalori",
+      "average": "Yazdığın günlerin ortalaması",
+      "target": "Şimdiki hedef: {kcal} kcal",
+      "kcal": "{kcal} kcal",
+      "empty": "Bir öğün yaz, haftan burada görünsün.",
+      "thisWeek": "Bu hafta",
+      "week": "{date} haftası: {kcal} kcal"
+    },
+    "updates": {
+      "title": "Geçmiş güncellemeler",
+      "change": "{from} → {to}",
+      "same": "Plan aynı",
+      "waited": "Daha çok veri beklendi",
+      "ready": "Hazır, abonelikle",
+      "notUsed": "{what}, kullanılmadı",
+      "row": "{date}. {what}"
+    },
     "compare": {
       "period": "Önceki dönemle karşılaştır",
       "lift": "Başka bir hareketle karşılaştır",
@@ -6697,9 +6727,9 @@
       "rowLabel": "{move}, {load} ile {reps} tekrar",
       "rowLabelBodyweight": "{move}, vücut ağırlığıyla {reps} tekrar",
       "started": "Başlangıç: {set}",
-      "legendHeld": "Halka: karar yükü korudu",
+      "legendHeld": "Halka: yük korundu",
       "spoken": "{move}, haftalara göre en iyi set: {firstDate} haftasında {first}, {lastDate} haftasında {last}. En düşük {low}, en yüksek {high}.",
-      "spokenHeld": "Karar yükü şu haftalarda korudu: {weeks}.",
+      "spokenHeld": "Yük şu haftalarda korundu: {weeks}.",
       "effort": {
         "stuck": "{load} ile {sessions} antrenmandır aynı yerdesin.",
         "stuckHeld": "{load} ile {sessions} antrenmandır aynı yerdesin. Bu hafta korundu.",
@@ -6711,7 +6741,10 @@
       },
       "pickLabel": "{move}, başka bir hareket seç",
       "count": "{count} hareket",
-      "pickCancel": "Vazgeç"
+      "pickCancel": "Vazgeç",
+      "all": "Tüm hareketler",
+      "history": "Setler ve rekorlar",
+      "record": "En iyisi {date}"
     },
     "weight": {
       "title": "Kilo trendi",
