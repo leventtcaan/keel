@@ -1,7 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { type ReactNode, useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
@@ -320,6 +320,7 @@ const SAID = { conflict: 'todayChange.conflict', offline: 'todayChange.offline',
 /** The tab's frame; with a program, "Edit" beside the title (prototype `#train` › `.tlink`) and `head`, the program, right under it. */
 function Screen({ children, editable = false, head }: { children: ReactNode; editable?: boolean; head?: string }) {
   const { color } = useTheme();
+  const largeText = useWindowDimensions().fontScale >= tokens.stackFromScale;
   const edit = editable ? (
     <Pressable
       accessibilityRole="button"
@@ -335,8 +336,8 @@ function Screen({ children, editable = false, head }: { children: ReactNode; edi
     <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
       <View style={styles.frame}>
         <ScrollView contentContainerStyle={styles.body}>
-          <View testID="train-title-row" style={styles.top}>
-            <View testID="train-title" style={styles.title}>
+          <View testID="train-title-row" style={[styles.top, largeText && styles.topLarge]}>
+            <View style={!largeText && styles.grow}>
               <ScreenTitle>{t('screens.train.title')}</ScreenTitle>
             </View>
             {edit}
@@ -357,9 +358,9 @@ const styles = StyleSheet.create({
   weekCard: { borderRadius: tokens.radius.card, paddingHorizontal: tokens.space.md },
   grow: { flex: 1 },
   loading: { alignSelf: 'flex-start', minHeight: tokens.size.touch },
-  // Edit goes under the title when large text leaves no room beside it.
-  top: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tokens.space.sm },
-  title: { flexGrow: 1, flexShrink: 1 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
+  // Large text leaves no room beside the title: Edit goes under it.
+  topLarge: { flexDirection: 'column', alignItems: 'flex-start', gap: 0 },
   edit: { minHeight: tokens.size.touch, minWidth: tokens.size.touch, alignItems: 'center', justifyContent: 'center' },
   restNote: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, borderRadius: tokens.radius.card, padding: tokens.space.md },
   applied: { minHeight: tokens.size.touch, borderRadius: tokens.radius.card, borderWidth: tokens.border.outline, padding: tokens.space.md, flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
