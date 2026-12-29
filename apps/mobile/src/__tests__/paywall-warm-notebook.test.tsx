@@ -16,7 +16,7 @@ import { t } from '@/copy';
 import type { Plan, SubscriptionStore } from '@/subscription/store';
 import { lockedWeekOf } from '@/subscription/PaywallHero';
 import { ThemeProvider } from '@/theme/theme';
-import { palettes } from '@/theme/tokens';
+import { palettes, tokens } from '@/theme/tokens';
 import { weekdayDate } from '@/today/today';
 import { formatWeight } from '@/units/units';
 
@@ -203,6 +203,16 @@ describe('the hero', () => {
     expect(within(hero).getByText(t('subscription.example.weight.step'))).toBeOnTheScreen();
     expect(screen.queryByText(t('lockedCall.title'))).toBeNull();
     expect(mockGet).not.toHaveBeenCalledWith('/v1/weigh-ins/summary');
+  });
+
+  test('the example\'s line looks as held as its words say: 0.1 kg over three weeks is no slope', async () => {
+    mockParams = {};
+    await show();
+    const hero = within(screen.getByLabelText(t('subscription.example.weight.label')));
+    const d = String(hero.getByTestId('trend-line', { includeHiddenElements: true }).props.d);
+    const heights = [...d.matchAll(/[ML][\d.]+ ([\d.]+)/g)].map((found) => Number(found[1]));
+    expect(heights).toHaveLength(4);
+    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(tokens.size.heroTrendHeight * 0.1);
   });
 
   test('the example is in the person\'s own units: pounds for imperial', async () => {
