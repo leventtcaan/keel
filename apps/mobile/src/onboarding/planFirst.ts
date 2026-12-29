@@ -25,6 +25,18 @@ export function walkAfterAccount(draft: Choices): Step[] {
   return ['ownProgram', 'review', ...(startingWeightGroups(draft).length > 0 ? (['weights'] as const) : [])];
 }
 
+/** The part of the walk a step is in: before the account, or after it. */
+export function walkOf(step: string, draft: Choices): FirstStep[] {
+  const after = walkAfterAccount(draft);
+  return (after as string[]).includes(step) ? after : walkBeforeAccount(draft);
+}
+
+/** What comes after a step: the next one, then the plan (`ready`) where the account comes in, or, past it, the saving. */
+export function afterStep(step: FirstStep, draft: Choices): FirstStep | 'ready' | 'saving' {
+  const steps = walkOf(step, draft);
+  return steps[steps.indexOf(step) + 1] ?? (walkBeforeAccount(draft).includes(step) ? 'ready' : 'saving');
+}
+
 /** How many segments the step indicator draws: a fixed number, so no answer makes the bar longer (K-1057 #10). */
 export const LONGEST_FIRST_WALK = walkBeforeAccount({ experience: null, programChoice: null, healthConsent: null }).length;
 

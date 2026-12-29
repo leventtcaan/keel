@@ -1,18 +1,31 @@
-import { Redirect } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { Text } from '@/components/Text';
 import { OptionCard } from '@/components/OptionCard';
 import { t } from '@/copy';
+import { GoalFirst } from '@/onboarding/first/GoalFirst';
 import { useDraft } from '@/onboarding/OnboardingContext';
+import { answered } from '@/onboarding/planFirst';
 import { StepFrame, useChoose } from '@/onboarding/StepFrame';
-import { useAppServices } from '@/services/ServicesProvider';
+import { useAppServices, useSignedIn, useUnits } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
-/** The walk's first screen; resumed after a restart with the plan still to be seen (K-967), the plan is prepared instead. */
+/**
+ * The walk's first screen. Resumed after a restart with the plan still to be seen (K-967), the plan is prepared instead; with every
+ * answer before the account already given (K-1588), the plan is shown, or, once signed in, saved.
+ */
 export default function GoalScreen() {
-  const { resumed } = useDraft();
+  const { draft, resumed } = useDraft();
+  const { change } = useLocalSearchParams<{ change?: string }>();
+  const signedIn = useSignedIn();
+  const units = useUnits();
+  // As it opened: the last answer given further on must not move this screen, still under the others.
+  const [complete] = useState(() => draft.planFirst && answered(draft, units, new Date().getFullYear()));
+  if (complete && change === undefined) return <Redirect href={signedIn ? '/onboarding/saving' : '/onboarding/ready'} />;
+  if (draft.planFirst) return <GoalFirst />;
   return resumed ? <Redirect href="/onboarding/preparing" /> : <GoalStep />;
 }
 

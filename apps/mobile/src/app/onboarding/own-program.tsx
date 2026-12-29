@@ -6,6 +6,7 @@ import { StyleSheet } from 'react-native';
 import { OptionCard } from '@/components/OptionCard';
 import { Text } from '@/components/Text';
 import { t, tp } from '@/copy';
+import { OwnLater } from '@/onboarding/first/OwnLater';
 import { useDraft } from '@/onboarding/OnboardingContext';
 import { StepFrame } from '@/onboarding/StepFrame';
 import { useTheme } from '@/theme/theme';
@@ -39,7 +40,7 @@ export default function OwnProgramStep() {
       </Text>
     );
   return (
-    <StepFrame step="ownProgram" title={t('onboarding.own.title')} why={t('onboarding.own.why')} chosen={draft.ownProgram === null}>
+    <StepFrame step="ownProgram" title={t('onboarding.own.title')} why={t('onboarding.own.why')} chosen={draft.ownProgram === null} actions={draft.planFirst && draft.ownProgram === null ? <OwnLater /> : undefined}>
       {kept}
       <OptionCard
         title={t('onboarding.own.import.title')}

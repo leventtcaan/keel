@@ -7,7 +7,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 import { router as appRouter } from 'expo-router';
-import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 import type { ComponentType } from 'react';
 
 import TodayScreen from '@/app/(tabs)/index';
@@ -15,7 +15,7 @@ import FoodScreen from '@/app/(tabs)/food';
 import ProgressScreen from '@/app/(tabs)/progress';
 import TrainScreen from '@/app/(tabs)/train';
 import { t } from '@/copy';
-import { RETIRED, TABS, type TabRoute } from '@/navigation/tabs';
+import { ADD, RETIRED, TABS, type TabRoute } from '@/navigation/tabs';
 import { createPlanPreviews } from '@/subscription/planPreview';
 import { ThemeProvider } from '@/theme/theme';
 
@@ -168,17 +168,27 @@ test('the gate screen is retired: a link to it does not open it', async () => {
 
 const APP = path.resolve(__dirname, '../app');
 
-// K1 (K-1273, ADR-098 #1): was 'This week, Train, Progress'; the food page is the third tab.
-test('the tabs are This week, Train, Food, Progress, in that order', () => {
-  expect(TABS.map((tab) => t(tab.titleKey))).toEqual(['This week', 'Train', 'Food', 'Progress']);
+// K1 (K-1586, ADR-286): Today's title and the food page's day are the same word, and the tabs are all mounted: each is looked for on its own page.
+const todayScreen = () => within(screen.getByTestId('this-week-scroll'));
+
+// K1 (K-1586, ADR-286): was 'This week, Train, Food, Progress'; the first is Today, the second Workout.
+test('the tabs are Today, Workout, Food, Progress, in that order', () => {
+  expect(TABS.map((tab) => t(tab.titleKey))).toEqual(['Today', 'Workout', 'Food', 'Progress']);
 });
 
-test('every tab has a screen file, and every screen file in the tab group is a tab', () => {
+// K1 (K-1586, ADR-286): the "+" has a file too, since the bar asks for one; a link to it opens Today.
+test('every tab has a screen file, and every screen file in the tab group is a tab or the "+"', () => {
   const files = fs
     .readdirSync(path.join(APP, '(tabs)'))
     .filter((file) => file !== '_layout.tsx')
     .map((file) => file.replace(/\.tsx$/, ''));
-  expect(files.sort()).toEqual(TABS.map((tab) => tab.name).sort());
+  expect(files.sort()).toEqual([...TABS.map((tab) => tab.name), ADD.name].sort());
+});
+
+test('a link to the "+" opens Today, not an empty page', async () => {
+  const router = renderRouter(APP, { initialUrl: '/add' });
+  await router;
+  expect(router.getPathname()).toBe('/');
 });
 
 test('the app opens on This week', async () => {
@@ -186,7 +196,7 @@ test('the app opens on This week', async () => {
   await router;
   expect(router.getPathname()).toBe('/');
   expect(router.getSegments()).toEqual(['(tabs)']);
-  expect(screen.getByRole('header', { name: t('screens.today.title') })).toBeOnTheScreen();
+  expect(todayScreen().getByRole('header', { name: t('screens.today.title') })).toBeOnTheScreen();
 });
 
 const tabScreens: Record<TabRoute['name'], ComponentType> = {
@@ -228,7 +238,7 @@ test.each(RETIRED.map((name) => `/${name}`))('a link straight to %s opens This w
     jest.runAllTimers();
   });
   expect(router.getPathname()).toBe('/');
-  expect(screen.getByRole('header', { name: t('screens.today.title') })).toBeOnTheScreen();
+  expect(todayScreen().getByRole('header', { name: t('screens.today.title') })).toBeOnTheScreen();
 });
 
 // K1 (K-1273, ADR-098 #1): was "a route, not a tab (ADR-086)", back landing on This week. A tab has no way back; a link to /food still opens it.
@@ -243,7 +253,9 @@ test("today's food is the Food tab (ADR-098): a link to /food opens it with no b
   expect(router.getPathname()).toBe('/food');
   expect(router.getSegments()).toEqual(['(tabs)', 'food']);
   // K1 (K-1250, ADR-094 Ek 5 #1): the food page's title is the day itself.
-  expect(screen.getByRole('header', { name: t('food.day.today') })).toBeOnTheScreen();
+  // K1 (K-1586): Today's own title is the same word now, so the food page's is counted off Today's page.
+  const others = screen.getAllByTestId('screen').filter((page) => within(page).queryByTestId('this-week-scroll') === null);
+  expect(others.flatMap((page) => within(page).queryAllByRole('header', { name: t('food.day.today') }))).toHaveLength(1);
   // A tab root: no stack header, so no back button of the stack's and none of the screen's own.
   expect(topHeader()).toMatchObject({ hidden: true });
   expect(inScreenBack()).toEqual([]);
@@ -300,14 +312,14 @@ test('"Life got in the way?" at the foot of This week opens the state sheet; bac
   expect(router.getPathname()).toBe('/');
 });
 
-test.each(['/', '/train', '/coach'])('signed out, the app opens on sign-in, even from %s', async (url) => {
+test.each(['/', '/train', '/coach'])('signed out, the app opens on welcome, even from %s', async (url) => {
   mockSignedIn = false;
   const router = renderRouter(APP, { initialUrl: url });
   await router;
   await act(async () => {
     jest.runAllTimers();
   });
-  expect(router.getPathname()).toBe('/sign-in');
+  expect(router.getPathname()).toBe('/welcome');
   expect(screen.queryByRole('button', { name: t('coach.entry') })).toBeNull();
 });
 
@@ -411,7 +423,7 @@ test.each(['/check-in', '/state'])('signed out, %s is not reachable (K-501, K-51
   await act(async () => {
     jest.runAllTimers();
   });
-  expect(router.getPathname()).toBe('/sign-in');
+  expect(router.getPathname()).toBe('/welcome');
 });
 
 test('signed out, Settings is not reachable', async () => {
@@ -421,7 +433,7 @@ test('signed out, Settings is not reachable', async () => {
   await act(async () => {
     jest.runAllTimers();
   });
-  expect(router.getPathname()).toBe('/sign-in');
+  expect(router.getPathname()).toBe('/welcome');
 });
 
 describe('coming back after a gap in the log (K-981, ADR-077 #5)', () => {
@@ -458,6 +470,6 @@ describe('coming back after a gap in the log (K-981, ADR-077 #5)', () => {
     await act(async () => {
       jest.runAllTimers();
     });
-    expect(router.getPathname()).toBe('/sign-in');
+    expect(router.getPathname()).toBe('/welcome');
   });
 });

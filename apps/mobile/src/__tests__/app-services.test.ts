@@ -441,7 +441,8 @@ test('progress photos go with the session: deleted from the phone at sign-out (K
   await settle();
   expect([...folder.names]).toEqual([]);
   // Nothing about a photo went to the server: the profile read at sign-in and the sign-out, no more.
-  expect(fake.seen.map((r) => `${r.method} ${r.path}`)).toEqual(['GET /v1/profile', 'POST /v1/auth/sign-out']);
+  // K1 (K-1588, ADR-286 #2): was without the basics read; a 404 on the profile now asks for what is kept without the health data consent.
+  expect(fake.seen.map((r) => `${r.method} ${r.path}`)).toEqual(['GET /v1/profile', 'GET /v1/profile/basics', 'POST /v1/auth/sign-out']);
   expect(fake.seen.filter((r) => /jpg|photo/.test(r.body))).toEqual([]);
 });
 
@@ -669,7 +670,8 @@ test('signing in asks, with the same single read, whether onboarding is done (K-
   await services.session.signIn(SESSION);
   await settle();
   expect(services.profile.current()).toBe('needed');
-  expect(fetch).toHaveBeenCalledTimes(1);
+  // K1 (K-1588, ADR-286 #2): was 1; no profile is not "needed" until there are no basics either (declined consent, K-1594).
+  expect(fetch).toHaveBeenCalledTimes(2);
 });
 
 test('signing out forgets whether onboarding was done: the next account is asked afresh', async () => {

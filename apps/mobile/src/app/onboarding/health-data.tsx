@@ -10,6 +10,7 @@ import { ProblemText, useProblem } from '@/components/ProblemText';
 import { ConsentText } from '@/consent/ConsentText';
 import { grantConsent } from '@/consent/consents';
 import { t } from '@/copy';
+import { ConsentFirst } from '@/onboarding/first/ConsentFirst';
 import { useDraft } from '@/onboarding/OnboardingContext';
 import { StepFrame } from '@/onboarding/StepFrame';
 import { useAppServices } from '@/services/ServicesProvider';
@@ -32,7 +33,11 @@ import { tokens } from '@/theme/tokens';
  * button tries again. Unknown (the server answered with an error): withdrawn anyway, as the server does nothing when
  * nothing was given. A "Continue" sent counts as held even if its answer never came: it may have been recorded.
  */
-export default function HealthDataStep() {
+export default function HealthDataScreen() {
+  return useDraft().draft.planFirst ? <ConsentFirst /> : <HealthDataStep />;
+}
+
+function HealthDataStep() {
   const { draft, update } = useDraft();
   const { api, report, withdrawHealthData, consents } = useAppServices();
   const { color } = useTheme();

@@ -377,7 +377,7 @@
    "table": "training.program",
    "module": "training",
    "class": "training",
-   "purpose": "Your current program, whether it was generated or your own, and what it was made for (a full gym, dumbbells, or dumbbells and a bench).",
+   "purpose": "Your current program, whether it was generated or your own, and what it was made for (a full gym, dumbbells, dumbbells and a bench, or nothing but the body).",
    "columns": [
     "id",
     "account_id",

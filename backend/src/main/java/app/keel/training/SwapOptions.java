@@ -21,9 +21,9 @@ final class SwapOptions {
     private SwapOptions() {
     }
 
-    /** Every swap the catalog has, the 1.0.2 additions with them: a swap's check (a phone that sends one knows its name). */
+    /** Every swap the catalog has, later additions with them: a swap's check (a phone that sends one knows its name). */
     static List<String> of(String exerciseId, Collection<String> onTheDay, ExerciseCatalog catalog, Optional<GymStore.Gym> gym) {
-        return of(exerciseId, onTheDay, catalog, gym, true, null);
+        return of(exerciseId, onTheDay, catalog, gym, true, true, null);
     }
 
     /**
@@ -37,6 +37,12 @@ final class SwapOptions {
     /** As above, only moves the program's {@code equipment} is enough for (K-1583); null is a full gym. */
     static List<String> of(String exerciseId, Collection<String> onTheDay, ExerciseCatalog catalog, Optional<GymStore.Gym> gym, boolean additions,
             ProgramEquipment equipment) {
+        return of(exerciseId, onTheDay, catalog, gym, additions, false, equipment);
+    }
+
+    /** As above; {@code bodyweight}: whether the phone has the names of the moves done with nothing but the body (K-1593). */
+    static List<String> of(String exerciseId, Collection<String> onTheDay, ExerciseCatalog catalog, Optional<GymStore.Gym> gym, boolean additions,
+            boolean bodyweight, ProgramEquipment equipment) {
         return catalog.find(exerciseId).map(move -> {
             String muscle = move.muscles().getFirst();
             List<String> swappable = catalog.swappable().stream().map(ExerciseCatalog.Exercise::id).toList();
@@ -56,6 +62,7 @@ final class SwapOptions {
             return Stream.of(alternatives, founding, added).flatMap(Function.identity())
                     .filter(other -> !onTheDay.contains(other.id()) && !other.id().equals(exerciseId))
                     .filter(other -> gym.map(inUse -> mayHave(inUse, other.equipment())).orElse(true))
+                    .filter(other -> bodyweight || !catalog.needsName(other))
                     .filter(other -> catalog.canDo(equipment, other)).map(ExerciseCatalog.Exercise::id).distinct()
                     .toList();
         }).orElse(List.of());
