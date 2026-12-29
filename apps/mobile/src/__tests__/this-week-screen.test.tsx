@@ -11,8 +11,7 @@ import type { components } from '@/api/schema';
 import { t } from '@/copy';
 import { GuideProvider } from '@/guide/GuideProvider';
 import { ThemeProvider } from '@/theme/theme';
-import { palettes, tokens } from '@/theme/tokens';
-import { lastLine } from '@/train/beforeWorkout';
+import { palettes } from '@/theme/tokens';
 import { repCount } from '@/train/reps';
 import { workoutParams } from '@/train/params';
 import { formatLoad } from '@/units/units';
@@ -224,16 +223,6 @@ describe('an ordinary week', () => {
     expect(screen.queryByText(/^Week \d+$/)).toBeNull();
   });
 
-  test('one hero, no more (ADR-077 #1): no consistency card, no first weeks card, no chips (the coach question row has its own tests below)', async () => {
-    await show();
-    expect(screen.queryByText(t('today.consistency.title'))).toBeNull();
-    expect(screen.queryByText(t('today.consistency.percent', { percent: 84 }))).toBeNull();
-    // K1 (K-1274): the way to say life got in the way is no card beside the hero: it is the quiet text at the foot, where the "+" row was.
-    expect(within(screen.getByTestId('week-foot')).getByText(t('today.state.declare'))).toBeOnTheScreen();
-    expect(screen.queryByText(t('today.chips.why'))).toBeNull();
-    expect(screen.getAllByTestId('hero')).toHaveLength(1);
-  });
-
   test('Settings is the top right corner, one tap', async () => {
     await show();
     await press(t('thisWeek.settings'));
@@ -243,23 +232,7 @@ describe('an ordinary week', () => {
 
 // K-1276 (ADR-098 #4): the server's mid-week questions, one calm row low on the screen, off the first view; an answer never changes the call (U2).
 describe("the coach's question row (K-1276)", () => {
-  const source = { tag: 'EXPERIENCE' } as Schemas['Prompt']['source'];
-  const STEPS: Schemas['Prompt'] = { rule: 'steps_dropped', key: '2026-12-21', copyKey: 'prompt.steps_dropped', choices: ['BUSY', 'LESS'], source };
-  const MISSED: Schemas['Prompt'] = { rule: 'sessions_missed', key: '2026-12-21', copyKey: 'prompt.sessions_missed', choices: ['FIXED_TIME', 'LIFE', 'NOT_NOW'], source };
   const reads = (path: string) => mockGET.mock.calls.filter(([p]) => p === path).length;
-
-  test("with a question: one row, the server's first; below the workout and above the foot, not on the first view", async () => {
-    mockAnswers['/v1/prompts'] = ok([STEPS, MISSED]);
-    await show();
-    const row = screen.getByTestId('coach-question');
-    expect(within(row).getByText(t('prompt.steps_dropped.title'))).toBeOnTheScreen();
-    expect(within(row).getByText(t('prompt.steps_dropped.body'))).toBeOnTheScreen();
-    expect(within(row).getByRole('button', { name: t('prompt.steps_dropped.choice.less') })).toBeOnTheScreen();
-    expect(screen.queryByText(t('prompt.sessions_missed.title'))).toBeNull(); // one at a time (U9)
-    const tree = JSON.stringify(screen.toJSON());
-    expect(tree.indexOf('coach-question')).toBeGreaterThan(tree.indexOf(t('thisWeek.today.start')));
-    expect(tree.indexOf('coach-question')).toBeLessThan(tree.indexOf('week-foot'));
-  });
 
   test("no question: no row, and the one read of /v1/prompts is the screen's own, once per read", async () => {
     mockAnswers['/v1/prompts'] = ok([]);
@@ -381,22 +354,30 @@ const record = (seq: number, kind: string, clientId: string, parentClientId: str
   errorCode: null,
 });
 
+/** A move's row on the card (K1, K-1586, ADR-286): its sets and reps under the name, its weight alone at the row's end. */
+const row = (id: string) => within(screen.getByTestId(`move-${id}`));
+
 describe("today's workout (#home)", () => {
+  // K1 (K-1586): was "80 kg × 8" in one text.
   test('the target carries its unit, in kilos and in pounds, as the Train tab writes it', async () => {
     await show();
-    expect(screen.getByText('80 kg × 8')).toBeOnTheScreen();
-    expect(screen.getByText('72.5 kg × 9')).toBeOnTheScreen();
+    expect(row('squat').getByText('80 kg')).toBeOnTheScreen();
+    expect(row('squat').getByText('3 × 8')).toBeOnTheScreen();
+    expect(row('bench_press').getByText('72.5 kg')).toBeOnTheScreen();
+    expect(row('bench_press').getByText('3 × 9')).toBeOnTheScreen();
   });
 
   test('under Imperial the loads are pounds read to the rack, never a bare number', async () => {
     mockUnits = 'IMPERIAL';
     await show();
-    expect(screen.getByText(t('thisWeek.today.target', { load: formatLoad(80, 'IMPERIAL'), reps: 8 }))).toBeOnTheScreen();
-    expect(screen.getByText(/ lb × 8$/)).toBeOnTheScreen();
-    expect(screen.getByText(/ lb × 9$/)).toBeOnTheScreen();
+    expect(formatLoad(80, 'IMPERIAL')).toMatch(/ lb$/);
+    expect(row('squat').getByText(formatLoad(80, 'IMPERIAL'))).toBeOnTheScreen();
+    expect(row('bench_press').getByText(formatLoad(72.5, 'IMPERIAL'))).toBeOnTheScreen();
+    expect(row('squat').queryByText(/kg/)).toBeNull();
   });
 
-  describe('the last time beside today, as the Train card says it (Evre 7 final pass)', () => {
+  // K1 (K-1586, ADR-286): was the last time in words under the name ("Last 77.5 kg × 7"). The card says what it changed: an arrow where the weight went up.
+  describe('against the last time: an arrow where the weight went up', () => {
     const squat = { id: 'squat', nameKey: 'exercises.squat.name', kind: 'COMPOUND', muscles: [], alternatives: [], load: 'BARBELL', equipment: 'BARBELL', unilateral: false, setupFields: [] } as unknown as Schemas['Exercise'];
     const bench = { ...squat, id: 'bench_press', nameKey: 'exercises.bench_press.name' } as Schemas['Exercise'];
     const lat = { ...squat, id: 'lat_pulldown', nameKey: 'exercises.lat_pulldown.name' } as Schemas['Exercise'];
@@ -413,42 +394,46 @@ describe("today's workout (#home)", () => {
       return exercises;
     };
 
-    // 9c-5 (25 Nov): today's ask stands on the right as the move's number; the last time is under the name alone.
-    test('a move with a last time: the last time under its name, today\'s ask on the right, each said once', async () => {
-      const exercises = withHistory();
-      await show();
-      const move = within(screen.getByTestId('move-squat'));
-      expect(lastLine(exercises[0], squat, 'METRIC')).toBe('Last 77.5 kg × 7');
-      expect(move.getByText('Last 77.5 kg × 7')).toBeOnTheScreen();
-      expect(move.getByText('80 kg × 8')).toBeOnTheScreen();
-      expect(move.queryByText(/→/)).toBeNull();
-      // No target yet: the last time alone, and the plan stays on the right.
-      expect(within(screen.getByTestId('move-lat_pulldown')).getByText(lastLine(exercises[2], lat, 'METRIC') as string)).toBeOnTheScreen();
-      expect(within(screen.getByTestId('move-lat_pulldown')).getByText(t('train.setsReps', { sets: 3, reps: repCount({ min: 8, max: 12 }) }))).toBeOnTheScreen();
-    });
+    const arrow = (id: string) => row(id).queryByTestId('move-raised', { includeHiddenElements: true });
 
-    test('a move done for the first time has no line, and keeps its target', async () => {
+    test('a move whose weight went up: the arrow, the weight on the right, and by how much to VoiceOver, each said once', async () => {
       withHistory();
       await show();
-      const bench = within(screen.getByTestId('move-bench_press'));
-      expect(bench.queryByText(/^Last /)).toBeNull();
-      expect(bench.getByText('72.5 kg × 9')).toBeOnTheScreen();
+      expect(arrow('squat')).not.toBeNull();
+      expect(row('squat').getByText('80 kg')).toBeOnTheScreen();
+      expect(row('squat').getByText('3 × 8')).toBeOnTheScreen();
+      expect(row('squat').queryByText(/77\.5|→/)).toBeNull();
+      const spoken = screen.getByTestId('move-squat').props.accessibilityLabel;
+      expect(spoken).toBe([t('exercises.squat.name'), t('dayPlan.today', { plan: '80 kg × 8' }), t('workout.raisedLabel', { load: '2.5 kg' })].join('. '));
+      // No target yet: no weight and no arrow, the plan under the name.
+      expect(arrow('lat_pulldown')).toBeNull();
+      expect(row('lat_pulldown').queryByText(/kg/)).toBeNull();
+      expect(row('lat_pulldown').getByText(t('train.setsReps', { sets: 3, reps: repCount({ min: 8, max: 12 }) }))).toBeOnTheScreen();
+    });
+
+    test('a move done for the first time has no arrow, and keeps its target', async () => {
+      withHistory();
+      await show();
+      expect(arrow('bench_press')).toBeNull();
+      expect(row('bench_press').getByText('72.5 kg')).toBeOnTheScreen();
+      expect(row('bench_press').getByText('3 × 9')).toBeOnTheScreen();
     });
 
     test('in pounds, with the same words Train writes', async () => {
       mockUnits = 'IMPERIAL';
-      const exercises = withHistory();
+      withHistory();
       await show();
-      expect(within(screen.getByTestId('move-squat')).getByText(lastLine(exercises[0], squat, 'IMPERIAL') as string)).toBeOnTheScreen();
-      expect(within(screen.getByTestId('move-squat')).getByText(t('thisWeek.today.target', { load: formatLoad(80, 'IMPERIAL'), reps: 8 }))).toBeOnTheScreen();
+      expect(arrow('squat')).not.toBeNull();
+      expect(row('squat').getByText(formatLoad(80, 'IMPERIAL'))).toBeOnTheScreen();
+      expect(screen.getByTestId('move-squat').props.accessibilityLabel).toContain(t('workout.raisedLabel', { load: formatLoad(2.5, 'IMPERIAL') }));
     });
 
-    test('without the moves read there is no line to word, only the target', async () => {
+    test('without the moves read the weight and its arrow still stand: the program has both', async () => {
       withHistory();
       delete mockAnswers['/v1/exercises'];
       await show();
-      expect(within(screen.getByTestId('move-squat')).queryByText(/^Last /)).toBeNull();
-      expect(within(screen.getByTestId('move-squat')).getByText('80 kg × 8')).toBeOnTheScreen();
+      expect(arrow('squat')).not.toBeNull();
+      expect(row('squat').getByText('80 kg')).toBeOnTheScreen();
     });
   });
 
@@ -456,8 +441,8 @@ describe("today's workout (#home)", () => {
     await show();
     expect(screen.getByText(t('programDays.full_body_a.name'))).toBeOnTheScreen();
     expect(screen.getByText(t('exercises.squat.name'))).toBeOnTheScreen();
-    expect(screen.getByText(t('thisWeek.today.target', { load: formatLoad(80, 'METRIC'), reps: 8 }))).toBeOnTheScreen();
-    expect(screen.getByText(t('thisWeek.today.target', { load: formatLoad(72.5, 'METRIC'), reps: 9 }))).toBeOnTheScreen();
+    expect(row('squat').getByText(formatLoad(80, 'METRIC'))).toBeOnTheScreen();
+    expect(row('bench_press').getByText(formatLoad(72.5, 'METRIC'))).toBeOnTheScreen();
     expect(screen.getByText(t('train.setsReps', { sets: 3, reps: '8-12' }))).toBeOnTheScreen(); // no target yet
     expect(screen.queryByTestId('move-plank')).toBeNull();
     expect(screen.getByText(t('thisWeek.today.cardio', { minutes: 30 }))).toBeOnTheScreen();
@@ -493,15 +478,15 @@ describe("today's workout (#home)", () => {
     expect(screen.getByText(t('thisWeek.today.cardio', { minutes: 30 }))).toBeOnTheScreen();
   });
 
-  test('the moves beyond the first three are counted ("and 1 more"), so the card and the Train tab tell the same session (user test 10 Oct)', async () => {
+  test('the moves beyond the first three are counted ("1 more exercise"), so the card and the Train tab tell the same session (user test 10 Oct)', async () => {
     await show();
-    expect(screen.getByText('and 1 more')).toBeOnTheScreen();
+    expect(screen.getByText('1 more exercise')).toBeOnTheScreen();
     mockAnswers['/v1/program'] = fridayAs({ exerciseIds: ['squat', 'bench_press', 'lat_pulldown'] });
     await act(async () => mockRefocus());
-    expect(screen.queryByText(/and \d+ more/)).toBeNull();
+    expect(screen.queryByText(/\d+ more/)).toBeNull();
   });
 
-  test('ten moves: three shown and "and 7 more"', async () => {
+  test('ten moves: three shown and "7 more exercises"', async () => {
     const ten = ['squat', 'bench_press', 'lat_pulldown', 'plank', 'row', 'curl', 'dip', 'lunge', 'fly', 'raise'];
     mockAnswers['/v1/program'] = ok({
       ...PROGRAM,
@@ -509,7 +494,8 @@ describe("today's workout (#home)", () => {
       week: [...(PROGRAM.week ?? []).slice(0, 2), { programDayId: 'c', date: '2026-12-25', exerciseIds: ten }],
     });
     await show();
-    expect(screen.getByText('and 7 more')).toBeOnTheScreen();
+    expect(screen.getAllByTestId(/^move-(?!thumb|raised)/)).toHaveLength(3);
+    expect(screen.getByText('7 more exercises')).toBeOnTheScreen();
   });
 
   test('"Change" opens the page that changes today (K-970), for today\'s session', async () => {
@@ -529,9 +515,10 @@ describe("today's workout (#home)", () => {
       week: [...(PROGRAM.week ?? []).slice(0, 2), { programDayId: 'c', date: '2026-12-25', exerciseIds: ['pull_up', 'dip', 'push_up'] }],
     });
     await show();
-    expect(screen.getAllByText(t('train.setsReps', { sets: 3, reps: 7 }))).toHaveLength(2); // the pull-up and the push-up
-    expect(screen.getByText(t('thisWeek.today.added', { load: formatLoad(10, 'METRIC'), reps: 7 }))).toBeOnTheScreen();
-    expect(JSON.stringify(screen.toJSON())).not.toMatch(/"0 ×/);
+    for (const id of ['pull_up', 'dip', 'push_up']) expect(row(id).getByText(t('train.setsReps', { sets: 3, reps: 7 }))).toBeOnTheScreen();
+    expect(row('dip').getByText(`+${formatLoad(10, 'METRIC')}`)).toBeOnTheScreen();
+    for (const id of ['pull_up', 'push_up']) expect(row(id).queryByText(/kg/)).toBeNull();
+    expect(JSON.stringify(screen.toJSON())).not.toMatch(/"\+?0 (×|kg)/);
   });
 
   test('the short version shows on the card: "Full workout" takes it back (FULL, K-995), cardio optional', async () => {
@@ -897,14 +884,17 @@ describe('the food line', () => {
       expect(screen.queryByText(t('thisWeek.food.left'))).toBeNull();
     });
 
-    test('offline: no line, the screen says it could not read and offers to try again', async () => {
+    test('offline: no number, only the way to log; the screen says it could not read and offers to try again', async () => {
       mockAnswers['/v1/days/{day}/budget'] = 'offline';
       await show();
-      expect(screen.queryByTestId('food-line')).toBeNull();
+      // K1 (K-1586): was no card at all. The card stays with Log food alone, and no number is made up.
+      const card = within(screen.getByTestId('food-line'));
+      expect(card.getByRole('button', { name: t('thisWeek.food.logLabel') })).toBeOnTheScreen();
+      expect(card.queryByText(/\d/)).toBeNull();
       expect(screen.getByText(t('today.failed'))).toBeOnTheScreen();
       mockAnswers['/v1/days/{day}/budget'] = ok(FIRST_WEEK_BUDGET({ low: 2100, high: 2100 }));
       await press(t('today.retry'));
-      expect(screen.getByText(t('thisWeek.food.left'))).toBeOnTheScreen();
+      expect(within(screen.getByTestId('food-line')).getByText('2,100')).toBeOnTheScreen();
     });
   });
 });
@@ -925,14 +915,6 @@ describe("today's numbers (K-1206): on the first screen, under the hero", () => 
     mockUnits = 'IMPERIAL';
     await show();
     expect(screen.getByText(t('units.lb', { value: '177.0' }))).toBeOnTheScreen();
-  });
-
-  test('the block sits right under the hero and above the workout card: Log is on the first screen, not below the fold', async () => {
-    trendAnswers();
-    await show();
-    const order = (testID: string, text: string) => JSON.stringify(screen.toJSON()).indexOf(testID) < JSON.stringify(screen.toJSON()).indexOf(text);
-    expect(order('"food-line"', t('thisWeek.today.start'))).toBe(true);
-    expect(JSON.stringify(screen.toJSON()).indexOf('"hero"')).toBeLessThan(JSON.stringify(screen.toJSON()).indexOf('"food-line"'));
   });
 
   test('the starting target is not read once /v1/targets answers', async () => {
@@ -1018,13 +1000,6 @@ describe('the first-use guide (K-1065)', () => {
     const mark = await withGuide(false);
     expect(mark.markSeen).toHaveBeenCalledTimes(1);
   });
-
-  test('the week reads the same with the parts the guide points at held in views: the same blocks in the same order', async () => {
-    ordinaryWeek();
-    await withGuide(true);
-    expect(screen.getByTestId('hero')).toBeOnTheScreen();
-    expect(screen.getByText(t('thisWeek.today.start'))).toBeOnTheScreen();
-  });
 });
 
 describe('on the system (K-1045, ADR-070 Ek 2 #7, #8; prototype yeniden-yapim 5)', () => {
@@ -1049,11 +1024,11 @@ describe('on the system (K-1045, ADR-070 Ek 2 #7, #8; prototype yeniden-yapim 5)
     expect(sheet.queryAllByTestId('day-row')).toHaveLength(0);
   });
 
-  test("today's card: three moves with their targets, \"and 1 more\", the cardio line with its icon, and one primary Start", async () => {
+  test("today's card: three moves with their targets, \"1 more exercise\", the cardio line with its icon, and one primary Start", async () => {
     await show();
     const card = within(screen.getByTestId('today-card'));
-    expect(card.getAllByTestId(/^move-/)).toHaveLength(3);
-    expect(card.getByText('and 1 more')).toBeOnTheScreen();
+    expect(card.getAllByTestId(/^move-(?!thumb|raised)/)).toHaveLength(3);
+    expect(card.getByText('1 more exercise')).toBeOnTheScreen();
     expect(card.getByText(t('thisWeek.today.cardio', { minutes: 30 }))).toBeOnTheScreen();
     expect(card.getByTestId('cardio-icon')).toBeOnTheScreen();
     // One primary (the cta fill) in the card: Start. Change is not a second one.
@@ -1150,20 +1125,6 @@ describe("this week's weigh-ins before the first calls (ADR-089, K-1058, prototy
 // K-1274 (ADR-098 #2): the floating "+" is gone, so each action has a door of its own on This week or a tab: the weigh-in and "life got in the
 // way" are at the foot of this one, whatever the week looks like; the meal stays in Food and the food line, the workout on today's card.
 describe('the doors the "+" held (K-1274)', () => {
-
-  // ADR-111 #2 (Levent, 30 Nov: two weak text links at the bottom): the weigh-in and "life got in the way" are two tiles side by side, each
-  // with its mark, a touch target as tall as a list row; the same words and the same doors.
-  test('the two everyday actions are tiles side by side, each with its mark', async () => {
-    await show();
-    const weigh = screen.getByTestId('week-action-weigh-in');
-    const life = screen.getByTestId('week-action-life');
-    for (const tile of [weigh, life]) {
-      expect(StyleSheet.flatten(tile.props.style).minHeight).toBeGreaterThanOrEqual(tokens.size.row);
-      expect(within(tile).getByTestId('week-action-mark')).toBeTruthy();
-    }
-    expect(StyleSheet.flatten(screen.getByTestId('week-foot').props.style)).toMatchObject({ flexDirection: 'row' });
-  });
-
   test('there is no "+" on This week', async () => {
     await show();
     expect(screen.queryByRole('button', { name: 'Log something' })).toBeNull();

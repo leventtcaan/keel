@@ -293,7 +293,7 @@ export function TodayCard({ card, program, today, parts, onChanged }: Props) {
           // What today asks, said once: the sets and reps under the name, the weight at the row's end, an arrow where it went up (ADR-286).
           const load = loadOf(planned, move, units);
           const raisedBy = load?.raisedBy ?? null;
-          const arrow = raisedBy !== null ? <Icon name="arrow.up.right" size="small" tone="up" /> : null;
+          const arrow = raisedBy !== null ? <Icon name="arrow.up.right" size="small" tone="up" testID="move-raised" /> : null;
           const target =
             load === null ? null : (
               <View style={styles.load}>
