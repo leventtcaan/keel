@@ -28,12 +28,12 @@
     "monthly": {
       "productId": "nextcall.premium.monthly",
       "name": "Next Call Aylık",
-      "description": "Haftalık kararlar, defter, eğilim, aylık"
+      "description": "Haftalık güncelleme, uzun grafikler, aylık"
     },
     "yearly": {
       "productId": "nextcall.premium.yearly",
       "name": "Next Call Yıllık",
-      "description": "Haftalık kararlar, defter, eğilim, yıllık"
+      "description": "Haftalık güncelleme, uzun grafikler, yıllık"
     }
   }
 }

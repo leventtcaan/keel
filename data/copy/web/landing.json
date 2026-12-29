@@ -13,8 +13,8 @@
     "trialWeeks": 2
   },
   "screenshots": {
-    "_source": "The App Store screenshots made for the store listing (Next-Call-Store-V2, simulator captures of the app with their frames and art made for that set), 01, 02 and 06, scaled to 660 px wide JPEG for the web. The English set is the U.S. one (lb), the Turkish set uses kg.",
-    "files": ["06.jpg", "01.jpg", "02.jpg"]
+    "_source": "The App Store screenshots of 1.1.0 (docs/magaza/screenshots/1.1.0), 01, 02 and 08, scaled to 660 px wide JPEG for the web. The English set is the U.S. one (lb), the Turkish set uses kg.",
+    "files": ["01.jpg", "02.jpg", "08.jpg"]
   },
   "en": {
     "lang": "en",
@@ -24,7 +24,7 @@
       "title": "Next Call: gym log and calorie tracker for iPhone",
       "description": "An iPhone app for people who lift and track food. Once a week it reads your logs and changes your plan or keeps it, and shows you why."
     },
-    "share": {"line": "A gym log and calorie tracker in one app. For iPhone.", "alt": "Next Call: everything else shows you the data, this one makes the call. Beside it, the app's weekly call screen."},
+    "share": {"alt": "Next Call is a gym log and calorie tracker in one app. Beside it, a set table and the calories left today."},
     "switchLanguage": "Türkçe",
     "brand": "Next Call",
     "cta": "Download on the App Store",
@@ -46,9 +46,9 @@
     "screens": {
       "heading": "Inside the app",
       "alt": {
-        "06.jpg": "The weekly call screen: a new calorie target, what changes, and why.",
-        "01.jpg": "This week: the week's path, the next call's day and the weigh-ins it still needs.",
-        "02.jpg": "A set in the gym: the weight and reps to aim for."
+        "01.jpg": "Gym log and calorie tracker: a bench press set table above the calories left today.",
+        "02.jpg": "Log sets, reps and weight: a workout under way, two sets done, and the rest timer.",
+        "08.jpg": "Weekly calorie plan update: the old calorie target, the new one, and why it changed."
       }
     },
     "features": {"heading": "What it does", "names": {"WORKOUT LOG": "Workout log", "CALORIE AND MACRO TRACKER": "Calorie and macro tracker", "WEIGHT AND STRENGTH": "Weight and strength", "WEEKLY UPDATE": "Weekly update"}},
@@ -79,7 +79,7 @@
       "title": "Next Call: iPhone için antrenman ve kalori takibi",
       "description": "Ağırlık çalışan ve yediğini kaydedenler için iPhone uygulaması. Haftada bir kayıtlarına bakar, planını değiştirir ya da aynı bırakır ve nedenini gösterir."
     },
-    "share": {"line": "Antrenman ve kalori takibi tek uygulamada, iPhone'da.", "alt": "Next Call: diğer her şey sana veriyi gösterir, bu uygulama kararı verir. Yanında uygulamanın haftalık karar ekranı."},
+    "share": {"alt": "Next Call, antrenman ve kalori takibini tek uygulamada toplar. Yanında set tablosu ve bugün kalan kalori."},
     "switchLanguage": "English",
     "brand": "Next Call",
     "cta": "App Store'dan indir",
@@ -101,9 +101,9 @@
     "screens": {
       "heading": "Uygulamanın içinden",
       "alt": {
-        "06.jpg": "Haftalık karar ekranı: yeni kalori hedefi, ne değişiyor ve neden.",
-        "01.jpg": "Bu hafta: haftanın yolu, sonraki kararın günü ve hâlâ gereken tartılar.",
-        "02.jpg": "Salonda bir set: hedeflenecek ağırlık ve tekrar."
+        "01.jpg": "Antrenman ve kalori takibi: bench press set tablosu, altında bugün kalan kalori.",
+        "02.jpg": "Set, tekrar ve ağırlık kaydı: süren antrenman, biten iki set ve dinlenme sayacı.",
+        "08.jpg": "Haftalık kalori planı güncellemesi: eski kalori hedefi, yenisi ve nedeni."
       }
     },
     "features": {"heading": "Ne yapar", "names": {"ANTRENMAN TAKİBİ": "Antrenman takibi", "KALORİ VE MAKRO TAKİBİ": "Kalori ve makro takibi", "KİLO VE GÜÇ": "Kilo ve güç", "HAFTALIK GÜNCELLEME": "Haftalık güncelleme"}},
