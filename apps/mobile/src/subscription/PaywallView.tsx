@@ -19,7 +19,7 @@ import { ExampleCard } from '@/subscription/ExampleCard';
 import { type ReadyCall, ReadyCallHero, WeightExample, callOpened, loadReadyCall } from '@/subscription/PaywallHero';
 import { YourPlanCard } from '@/subscription/YourPlanCard';
 import { configuredLegalLinks } from '@/subscription/links';
-import { OfferClose, OfferFree, OfferLater, OfferPro, offerOn } from '@/subscription/OfferParts';
+import { OfferClose, OfferEnds, OfferFree, OfferLater, OfferPro, offerOn } from '@/subscription/OfferParts';
 import { type Opened, confirmActive, openPaywall, restorePurchases, subscribe, wait } from '@/subscription/paywall';
 import { subscriptionParams } from '@/subscription/params';
 import { PlanOption, TimelineCard, type ValueRow, Values } from '@/subscription/PaywallParts';
@@ -380,7 +380,14 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
     // The hero (ADR-094 Ek 8 #2, ADR-091 Ek 7 #1): the person's own call waiting locked, once the server confirms it, with their
     // weight (nothing while it is asked); else, on the day onboarding ended and with calls, the plan they just saw, tagged Yours
     // (K-1058); else an example told in weight. Without calls, the set's example.
-    if (offer !== null) hero = <OfferFree />;
+    if (offer !== null) {
+      hero = (
+        <>
+          <OfferFree />
+          <OfferPro />
+        </>
+      );
+    }
     else if (readyCall !== null) hero = <ReadyCallHero ready={readyCall} />;
     else if (ready === 'asking') hero = null;
     else if (plan !== null && plan.firstCall !== null) hero = <YourPlanCard preview={{ ...plan, firstCall: plan.firstCall }} />;
@@ -402,17 +409,20 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
       if (coachSold(coachOffered)) values.push({ words: t('subscription.values.coach') });
     }
     const later = offer === null ? null : <OfferLater disabled={step.busy !== null} onPress={offer.onClose} />;
+    const dates = <TimelineCard rows={timeline} title={words.title} lead={words.lead} accent={words.accent} />;
     const choose = (id: string) => setStep((now) => (now.at === 'plans' && now.busy === null ? { ...now, chosen: id, note: null } : now));
     body = (
       <View style={styles.part}>
-        {/* What happens when, under the screen's heading, before the prices (ADR-094 Ek 8 #3; arastirma M2 › K3). */}
-        <TimelineCard rows={timeline} title={words.title} lead={words.lead} accent={words.accent} />
+        {/* What happens when, under the screen's heading, before the prices (ADR-094 Ek 8 #3; arastirma M2 › K3). The offer has the
+            free and the paid list there, so its dates come after the prices, which stay whole in the first view. */}
+        {offer === null && dates}
         <View testID="paywall-plans" accessibilityRole="radiogroup" style={[styles.plans, stacked && styles.plansStacked]}>
           {step.plans.map((plan) => (
             <PlanOption key={plan.id} line={planWords(plan, saving)} price={plan.price} selected={plan.id === chosen.id} disabled={step.busy !== null} onPress={() => choose(plan.id)} />
           ))}
         </View>
-        {offer === null ? <Values rows={values} /> : <OfferPro ends={trialEnds(chosen, today)} />}
+        {offer === null ? <Values rows={values} /> : <OfferEnds ends={trialEnds(chosen, today)} />}
+        {offer !== null && dates}
         {/* The full terms (Apple 3.1.2): the line at the bottom says them in short. */}
         <View style={styles.terms}>{words.terms.map((line) => <Text key={line} style={[styles.fine, { color: color.muted }]}>{line}</Text>)}</View>
       </View>
@@ -450,7 +460,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
           <View style={[styles.head, offer !== null && styles.headOffer]}>
             {offer !== null && corner}
             <View style={styles.brand}>
-              <BrandMark />
+              {offer === null && <BrandMark />}
               <Text style={[styles.brandName, { color: color.text }]}>{t('app.name')}</Text>
             </View>
             {offer === null && corner}
