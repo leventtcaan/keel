@@ -644,6 +644,43 @@
     "lineTrial": "Week of {date}. A free trial opens it now.",
     "tryFree": "Try {trial} free"
   },
+  "weeklyUpdate": {
+    "title": "Weekly update",
+    "loading": "Reading your week",
+    "nothingToAsk": "Your logs say enough. Nothing to answer.",
+    "see": "See my update",
+    "notYet": "Your first update comes when your first week ends.",
+    "failed": "Couldn't load your update. Check your connection.",
+    "retry": "Try again",
+    "moved": "Your week has changed. Here it is again.",
+    "keepPlan": "Keep your plan",
+    "why": "Why",
+    "also": "Also this week",
+    "use": "Use new plan",
+    "keep": "Keep my current plan",
+    "done": "Done",
+    "inUse": "New plan in use",
+    "standing": {
+      "inPlan": "In your plan now.",
+      "used": "Used.",
+      "keptAt": "You kept your current plan: {value}.",
+      "kept": "You kept your current plan.",
+      "pending": "Not in your plan yet.",
+      "undone": "Taken back. Your plan is as it was."
+    },
+    "until": "You can change this until {date}.",
+    "foot": "Confidence {level}. Next update {date}.",
+    "footWaiting": "Next update {date}.",
+    "problem": {
+      "offline": "Not changed: no connection. Try again in a moment.",
+      "past": "This update can't be changed any more.",
+      "failed": "Not changed: something went wrong on our side. Try again in a moment."
+    },
+    "locked": {
+      "title": "Your update is ready",
+      "line": "The new numbers and the reason come with a subscription."
+    }
+  },
   "callScreen": {
     "inPlan": "This week's plan",
     "addWaist": "Add your waist",
@@ -2564,7 +2601,7 @@
         "body": "Your weight isn't moving yet. Whether that calls for a new plan depends on how much of this one happened. Log the week and the call follows."
       },
       "no_training_this_week": {
-        "title": "No call this week.",
+        "title": "No change this week.",
         "body": "A week without training leaves no lifts to judge, and food changes follow the lifts. Your plan stays as it is; the next check-in looks again."
       },
       "calorie_change_too_soon": {
@@ -4850,7 +4887,7 @@
       "training": "It decides what changes: food or training.",
       "cycle_stopped": "A missed period is the clearest sign your plan is too low. Your answer isn't saved; a change to your plan is.",
       "appetite": "After a long bulk, forcing food down is a sign the bulk has stopped paying off.",
-      "state_still": "Your weeks have been paused for a while. If it's over, your weekly calls start again; if not, they stay paused. Either is fine.",
+      "state_still": "Your weeks have been paused for a while. If it's over, your weekly updates start again; if not, they stay paused. Either is fine.",
       "week1_feel": "Every session happened. Your answer shapes next week."
     },
     "choice": {
