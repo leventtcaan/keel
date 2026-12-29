@@ -95,7 +95,7 @@ export function Hero({ hero, today, weighIns = null, weighedToday = false, onCha
   const saved = useSaved();
   const { color } = useTheme();
   const [busy, setBusy] = useState(false);
-  // Not used, said for the read it happened on (as CallCard): the call read again is a new try.
+  // Not used, said for the read it happened on: the call read again is a new try.
   const [failed, setFailed] = useState<{ read: Schemas['Decision']; key: string } | null>(null);
   // A ref, not state: two taps in the same moment both see state from before either ran, a ref they share.
   const sending = useRef(false);
