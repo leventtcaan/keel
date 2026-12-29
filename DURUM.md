@@ -35,6 +35,7 @@ iPhone adım sayacının ayrı izni kalkar, adım yalnız Apple Health üzerinde
 görülünce birleşir · izin düğmesi "Continue" kalır (5. turdaki "I agree" geri alındı: ADR-083, ADR-150 #1) · `consent.health_data` amaç cümlesi "whether the weekly updates work" /
 "haftalık güncellemelerin işe yarayıp yaramadığını" · kaldırılan ağırlık her yerde aynı yuvarlanır (#1349; lb beklentisi 9.435 yerine 9.436) · internetsizken okunamayan kilo için "No weight yet" denmez
 (`today-numbers`, `today-rules`).
+**K1 ONAYLANDI (Levent, 29 Ara, 7. tur):** #1353 (`non-text-contrast` 1 test; biten hareket yeşil) · #1359 (`edit-program-screen` 4, `train-screen` 1 test; "moves" yerine "exercises").
 **K1 (gevşetmeyen):** #1275 (yeni ad ve sürüm numarası; ad Levent onaylı).
 
 ## ▶ ORTAMLAR VE SUNUCU (25 Ara — ADR-285; Levent: "dev, qa, prod var mı?")
