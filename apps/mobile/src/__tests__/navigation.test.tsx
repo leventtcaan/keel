@@ -357,15 +357,15 @@ test('Settings opens from Today, over the tabs (K-309, prototype 5.2); its way b
   expect(router.getPathname()).toBe('/');
 });
 
-// K-1557 (the walk of 24 Dec): a past update opened from the coach comes as a sheet, and so does what it opens, whose header has no back button of the system's.
+// K-1557 (the walk of 24 Dec): a pushed screen opened over a sheet comes as a sheet, and so does what it opens, whose header has no back button of the system's.
 test('a pushed screen opened over a sheet has Close, which goes back to the one under it; opened over the tabs it has none', async () => {
   const router = renderRouter(APP, { initialUrl: '/' });
   await router;
   const close = () => screen.queryAllByRole('button', { name: t('modal.close'), includeHiddenElements: true });
   await act(async () => appRouter.push('/weekly-update'));
   expect(close()).toHaveLength(0);
-  await act(async () => appRouter.push('/coach'));
-  const own = close().length; // the coach's own
+  await act(async () => appRouter.push('/paywall'));
+  const own = close().length; // the sheet's own
   await act(async () => appRouter.push({ pathname: '/weekly-update', params: { id: 'd1' } }));
   expect(close()).toHaveLength(own + 1);
   await act(async () => appRouter.push('/strength'));
@@ -374,7 +374,7 @@ test('a pushed screen opened over a sheet has Close, which goes back to the one 
   await fireEvent.press(close()[own + 1]);
   expect(router.getPathname()).toBe('/weekly-update');
   await fireEvent.press(close()[own]);
-  expect(router.getPathname()).toBe('/coach');
+  expect(router.getPathname()).toBe('/paywall');
 });
 
 // One back pattern for the screens pushed onto the stack: the system header with a back button naming the screen before it; no "Back" in the

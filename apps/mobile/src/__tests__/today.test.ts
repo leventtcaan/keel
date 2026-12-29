@@ -3,7 +3,7 @@
  * consent missing (403 CONSENT_REQUIRED) or failed — so one part missing never blanks the others. The client computes
  * nothing the server decides (K-420: the consistency; K-212: the call).
  */
-import { type TodayData, chips, labelKey, load, loadToday, programToday, reasonLines } from '@/today/today';
+import { labelKey, load, loadToday, programToday, reasonLines } from '@/today/today';
 import type { components } from '@/api/schema';
 
 type Schemas = components['schemas'];
@@ -165,37 +165,5 @@ describe('the call', () => {
     expect(reasonLines({ ...DECISION, safety: true, reasons: [{ rule: 'low_energy_safety', source: { tag: 'LITERATURE' } }] })).toEqual([
       { sentenceKey: null, tag: 'LITERATURE' },
     ]);
-  });
-});
-
-describe('chips', () => {
-  const nothing: TodayData = {
-    consistency: { state: 'none' },
-    decision: { state: 'none' },
-    program: { state: 'none' },
-    weighIns: { state: 'ready', value: [] },
-    targets: { state: 'none' },
-    budget: { state: 'none' },
-  };
-
-  test("they come from the day's data", () => {
-    const day: TodayData = {
-      ...nothing,
-      decision: { state: 'ready', value: DECISION },
-      program: { state: 'ready', value: PROGRAM },
-    };
-    expect(chips(day, '2026-09-29')).toEqual(['today.chips.why', 'today.chips.swap', 'today.chips.weighIn']);
-    const weighed: TodayData = {
-      ...day,
-      weighIns: {
-        state: 'ready',
-        value: [{ id: 'w', clientId: 'c', measuredAt: 'x', kg: 80, source: 'MANUAL' }],
-      },
-    };
-    expect(chips(weighed, '2026-09-30')).toEqual(['today.chips.why']);
-  });
-
-  test('the coach is never empty: with nothing known there is still a question to start from', () => {
-    expect(chips({ ...nothing, weighIns: { state: 'failed', problem: 'NoConnection' } }, '2026-09-29')).toEqual(['today.chips.start']);
   });
 });

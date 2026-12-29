@@ -46,7 +46,7 @@ function AppStack() {
   const signedIn = useSignedIn();
   const onboarding = useOnboarding();
   // A pushed screen has the system header with its back button, named for the screen before it (ADR-070 Ek 2 #4).
-  // Over a sheet (the call and the ledger from the coach) iOS shows it as a sheet with no back button: it has Close (K-1557).
+  // Over a sheet iOS shows it as a sheet with no back button: it has Close (K-1557).
   const pushed: PushedOptions = ({ route, navigation }) => {
     const state = navigation.getState();
     return { ...pushedScreen(color, previousScreenName(state, route.key)), ...overSheetHeader(state, route.key) };
@@ -97,8 +97,6 @@ function AppStack() {
         <Stack.Screen name="share" options={pushed} />
         <Stack.Screen name="import" options={pushed} />
         <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
-        {/* The conversational coach (ADR-092): opened from a call's starter questions. */}
-        <Stack.Screen name="coach" options={{ presentation: 'modal' }} />
       </Stack.Protected>
       {/* Signed out (K-1588): welcome is the first, then the questions (they come before the account) or the sign-in alone. */}
       <Stack.Protected guard={!signedIn}>

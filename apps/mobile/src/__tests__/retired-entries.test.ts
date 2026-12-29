@@ -29,7 +29,7 @@ const leads = files(SRC).filter((file) => !retiredScreens.has(file) && routeOf.t
 test('the scan sees a route named in each quote style', () => {
   for (const sample of [`'/meal-photo'`, `"/why"`, '`/projection?id=1`', `{ pathname: '/what-if', params }`]) expect(routeOf.test(sample)).toBe(true);
   expect(routeOf.test(`'/why-not'`)).toBe(false);
-  expect(routeOf.test(`'/coach'`)).toBe(false); // back on the surface (ADR-092)
+  expect(routeOf.test(`'/coach'`)).toBe(true); // K1 (K-1591): was false, back on the surface (ADR-092); gone with ADR-286 #4
   expect(routeOf.test(`'/weigh-in'`)).toBe(false);
 });
 

@@ -4,7 +4,7 @@
  * branch in front of it. The type-level proof is at the foot of this file: `tsc` (npm run typecheck) fails if it stops holding.
  */
 import type { components } from '@/api/schema';
-import { chips, isLocked, readCall, type TodayData } from '@/today/today';
+import { isLocked, readCall, type TodayData } from '@/today/today';
 import { heroOf } from '@/today/week';
 
 type Schemas = components['schemas'];
@@ -52,10 +52,6 @@ test("a locked call keeps the next call's standing (K-1458, ADR-252): about the 
   const readiness = { callOn: '2027-01-04', ready: false, waitingOn: 'observing', from: '2027-01-07' };
   const data = { ...today({ state: 'locked', value: LOCKED }), consistency: { state: 'ready', value: { readiness } } } as unknown as TodayData;
   expect(heroOf(data)).toEqual({ kind: 'locked', call: LOCKED, readiness });
-});
-
-test('the coach has nothing to say "why" about a locked call', () => {
-  expect(chips(today({ state: 'locked', value: LOCKED }), '2026-12-22')).not.toContain('today.chips.why');
 });
 
 // Type level: a reader that ignores `locked` does not compile. Each @ts-expect-error below is itself an error if the line under it compiles.

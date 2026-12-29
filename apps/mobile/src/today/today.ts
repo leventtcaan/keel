@@ -163,15 +163,3 @@ export function reasonLines(decision: Schemas['Decision']): ReasonLine[] {
     return { sentenceKey: decision.safety !== true && has(key) ? key : null, tag: reason.source.tag };
   });
 }
-
-/**
- * The coach's chips, from the day's data (prototype 2.1): about the call when there is one, about the session when
- * there is one today, about the scale when today has no weigh-in yet. Never empty: the coach always has a way in.
- */
-export function chips(today: TodayData, day: string): string[] {
-  const found: string[] = [];
-  if (today.decision.state === 'ready') found.push('today.chips.why');
-  if (today.program.state === 'ready' && programToday(today.program.value, day).kind === 'session') found.push('today.chips.swap');
-  if (today.weighIns.state === 'ready' && today.weighIns.value.length === 0) found.push('today.chips.weighIn');
-  return found.length === 0 ? ['today.chips.start'] : found;
-}
