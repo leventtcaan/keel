@@ -26,6 +26,11 @@ gezilip kareleri görülmeden birleşmez).
 **İkon seçildi (Levent, 29 Ara):** A · Harf, turuncu zeminde siyah "n."; sonraki sürümle çıkar.
 **K1 ONAYLANDI (Levent, 29 Ara, 4. tur):** #1316 (bitiş ekranı, 6 beklenti; tekrar eden eski kutular kalkar) · yerini yenisi alan eski Today, Progress, `app/call`, `app/check-in`
 testleriyle silinir (K-1591); hâlâ geçerli testler önce yeni ekrana taşınır.
+**K1 ve ürün ONAYLANDI (Levent, 29 Ara, 5. tur):** #1321 (ikon; `brand-mark`, `app-config`) · kullanılmayan parçalar testleriyle silinir: `SetTable` 2, `CountUp` 1,
+`weighIn/step` 3 test; `RangeText`, `StepsCall`, `stepsAccess`; koçun günlük yürüyüş hatırlatması, `handedSets`, `weighIn/handoff` (akşam yürüyüşü hatırlatması kalır) ·
+eski `share` ekranı iki test dosyasıyla silinir · çok büyük yazı boyutunda ekran başlıklarının büyüme sınırı düşer · teklif sayfasının altındaki boşluk kalkar ·
+`consent.health_data` yeni sözcüklere geçer (başlık "Your health data, for your plan", düğme "I agree"; kapsam aynı, eski izin geçerli, yeniden sorulmaz) ·
+iPhone adım sayacının ayrı izni kalkar, adım yalnız Apple Health üzerinden gelir.
 **K1 (gevşetmeyen):** #1275 (yeni ad ve sürüm numarası; ad Levent onaylı).
 
 ## ▶ ORTAMLAR VE SUNUCU (25 Ara — ADR-285; Levent: "dev, qa, prod var mı?")
