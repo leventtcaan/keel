@@ -69,6 +69,12 @@ parameters:
     tag: urun
     source: "plan/kararlar/ADR-180-hareket-ekleme-ve-katalog.md#Ek 1"
     note: "The token of client_features_header that says the phone has the names of the 1.0.2 catalog additions (K-1447). Only such a phone is offered them as swaps; an earlier one, which would show their raw ids, is served the founding moves as before."
+  - key: moves_bodyweight_feature_token
+    value: "moves-bodyweight"
+    unit: token
+    tag: urun
+    source: "plan/kararlar/ADR-180-hareket-ekleme-ve-katalog.md#Ek 2"
+    note: "The token of client_features_header that says the phone has the names of the moves done with nothing but the body (K-1593; needs_names in data/exercises). Only such a phone gets them in the exercise list and as swaps; an earlier one would show their raw ids."
   - key: legacy_clients_unlocked_until
     value: "2027-01-15"
     unit: date

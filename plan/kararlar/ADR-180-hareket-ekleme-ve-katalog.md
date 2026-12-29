@@ -95,3 +95,12 @@ A-Z sırası kimlikle değil görünen adla; `ExerciseCatalogTests` 30-40 sını
   `swap: false`: yükü salonun dambıl rafına yuvarlanırdı; kettlebell ayrı modellenene kadar öneri olmaz. (4) Sözleşmenin `swapOptions` sırası
   güncellendi, mobil tipler yeniden üretildi.
 
+## Ek 2 · Aletsiz altı hareket (29 Ara 2026, K-1593)
+- **Ne:** `bodyweight_squat`, `bodyweight_walking_lunge`, `bodyweight_glute_bridge`, `single_leg_glute_bridge`, `hamstring_slide`, `bodyweight_calf_raise`.
+  Kaslar yine free-exercise-db'den (Unlicense), her dosyada kaynak kimliği. Baldır kaynakta yalnız dambılla var; aynı kalkışın dambılsız, tek ayak hâli
+  alındı ve dosyada yazılı. Köprü kaynakta barsız "isolation", barlı "compound"; katalogdaki barlı köprüyle aynı tutuldu (compound).
+- **Eski telefon almaz:** `needs_names: true` olan hareket yalnız `X-Keel-Features` içinde `moves-bodyweight` diyen telefona gider (hareket listesi ve
+  değişim önerileri). Koç taslağı bu hareketleri hiçbir telefonda seçmez (`everyPhoneKnows()`): taslağın hangi telefona gideceği bilinmez. Mağazadaki
+  sürüm bu işareti göndermez; adları içeren sürüm gönderecek (mobil iş, K-1588).
+- **Kaynakta olmayan, bu yüzden eklenmeyen:** aletsiz omuz (pike push-up kaynakta yok, handstand push-up uzman işi), yan ve arka omuz, demirsiz sırt ve biceps.
+- **Form görseli:** altısının da yok.

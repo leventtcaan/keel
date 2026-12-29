@@ -4841,6 +4841,84 @@
       "step4": "Yan karın kaslarınla dik duruşa geri çık.",
       "mistake1": "Eğilirken öne ya da arkaya yaslanmak.",
       "mistake2": "Geri çıkarken ivmeyle sallanmak."
+    },
+    "bodyweight_squat": {
+      "name": "Bodyweight squat",
+      "aliases": "Air squat, Bodyweight squats, Ağırlıksız squat, Vücut ağırlığıyla squat",
+      "cue1": "Ayaklar omuz genişliğinde, göğüs dik.",
+      "cue2": "Kalça geriye, dizler dışa.",
+      "cue3": "Kontrol edebildiğin kadar derine in.",
+      "step1": "Ayakların omuz genişliğinde dur, ellerin başının arkasında ya da önünde.",
+      "step2": "Kalçanı geriye iterken dizlerini bük.",
+      "step3": "Topukların yerden kalkmadan inebildiğin kadar in.",
+      "step4": "Ayağının tamamıyla iterek göğsün dik kalk.",
+      "mistake1": "Dizlerin içe kapanması.",
+      "mistake2": "Tekrarlar kolay geliyor diye yüksekte bitirmek."
+    },
+    "bodyweight_walking_lunge": {
+      "name": "Bodyweight walking lunge",
+      "aliases": "Bodyweight lunge, Bodyweight lunges, Ağırlıksız lunge, Ağırlıksız yürüyen lunge",
+      "cue1": "Eller belde, dik dur.",
+      "cue2": "Arka diz neredeyse yere değsin.",
+      "cue3": "Ön topuktan iterek kalk.",
+      "step1": "Ayakların kalça genişliğinde dur, ellerin belinde.",
+      "step2": "Öne adım at, arka dizin neredeyse yere değene kadar iki dizini bük.",
+      "step3": "Ön topuğundan iterek adımdan yukarı kalk.",
+      "step4": "Arka bacağınla öne adım at, diğer tarafta tekrarla.",
+      "mistake1": "Ön dizin içe kapanması.",
+      "mistake2": "Ön topuk yerine arka ayaktan itmek."
+    },
+    "bodyweight_glute_bridge": {
+      "name": "Bodyweight glute bridge",
+      "aliases": "Butt lift, Ağırlıksız kalça köprüsü, Yerde kalça köprüsü, Ağırlıksız glute bridge",
+      "cue1": "Topuklar yakın, tabanlar yerde.",
+      "cue2": "Kalçanı kaldır, üstte sık.",
+      "cue3": "Yerde dinlenmeden in.",
+      "step1": "Sırtüstü yat, dizler bükük, ayaklar omuz genişliğinde, kollar yanda.",
+      "step2": "Topuklarından iterek kalçanı yerden kaldır.",
+      "step3": "Omuz, kalça ve diz tek çizgiye gelince dur, bir saniye tut.",
+      "step4": "Kalçan neredeyse yere değene kadar yavaşça in.",
+      "mistake1": "Daha yükseğe çıkmak için belini kavislemek.",
+      "mistake2": "Tekrarlar arasında kendini yere bırakmak."
+    },
+    "single_leg_glute_bridge": {
+      "name": "Single-leg glute bridge",
+      "aliases": "One-leg glute bridge, Tek bacak glute bridge, Tek bacak kalça köprüsü",
+      "cue1": "Bir ayak yerde, bir diz göğüste.",
+      "cue2": "Topuktan iterek kalk.",
+      "cue3": "Kalçanın iki yanı aynı hizada.",
+      "step1": "Sırtüstü yat, dizlerin bükük, iki tabanın yerde.",
+      "step2": "Bir ayağını kaldır, dizini göğsüne çek.",
+      "step3": "Diğer topuğundan iterek kalçanı sonuna kadar aç.",
+      "step4": "Bekle, kontrolle in; bacak değiştirmeden önce tekrarları bitir.",
+      "mistake1": "Kalçanın bir yanının düşmesi.",
+      "mistake2": "Çalışan bacak yerine belinle itmek."
+    },
+    "hamstring_slide": {
+      "name": "Hamstring slide",
+      "aliases": "Sliding leg curl, Towel leg curl, Havluyla bacak curl, Kaydırmalı leg curl",
+      "cue1": "Topuk havluda, zemin kaygan.",
+      "cue2": "Topuğu kendine çek.",
+      "cue3": "Yavaşça geri kaydır.",
+      "step1": "Kaygan zeminde sırtüstü yat, bacaklar düz, bir topuğunun altında havlu.",
+      "step2": "O topuğunu havluya bastır, diğer bacağını düz tut.",
+      "step3": "Dizini bük, topuğunu kalçana doğru kaydır.",
+      "step4": "Bacağın düzleşene kadar yavaşça geri kaydır.",
+      "mistake1": "Bacağı geri dönerken boş bırakmak.",
+      "mistake2": "Topuğu bastırmadan kaydırmak."
+    },
+    "bodyweight_calf_raise": {
+      "name": "Bodyweight calf raise",
+      "aliases": "Ağırlıksız calf raise, Ağırlıksız baldır, Tek bacak ağırlıksız baldır",
+      "cue1": "Ayağın ön kısmı basamakta.",
+      "cue2": "Yükseğe çık, bir saniye tut.",
+      "cue3": "İnerken topuk basamağın altına.",
+      "step1": "Basamakta tek ayağının ön kısmında dur, bir elin tırabzanda.",
+      "step2": "Dizini düz tut, topuğun basamağın altına sarksın.",
+      "step3": "Parmak uçlarında çıkabildiğin kadar yüksel, bir saniye tut.",
+      "step4": "Baldırının gerildiğini hissedene kadar yavaşça in.",
+      "mistake1": "En altta zıplayarak kalkmak.",
+      "mistake2": "Kendini elinle yukarı çekmek."
     }
   },
   "exerciseSetup": {
@@ -4916,6 +4994,14 @@
     },
     "lower_b": {
       "name": "Alt vücut B",
+      "split": "Üst / Alt vücut"
+    },
+    "upper_c": {
+      "name": "Üst vücut C",
+      "split": "Üst / Alt vücut"
+    },
+    "lower_c": {
+      "name": "Alt vücut C",
       "split": "Üst / Alt vücut"
     },
     "push": {
