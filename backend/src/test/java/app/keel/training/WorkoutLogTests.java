@@ -49,6 +49,17 @@ class WorkoutLogTests {
                 .containsEntry("load", "EXTERNAL").containsEntry("equipment", "CABLE").containsEntry("unilateral", false));
     }
 
+    /** K-1593: a phone that does not say it has their names, as the one in the stores, is not given the bodyweight moves. */
+    @Test
+    void theBodyweightMovesAreServedOnlyToAPhoneThatHasTheirNames() throws Exception {
+        AccountId account = TestSessions.newAccount();
+        assertThat(list(get(account, "/v1/exercises"))).noneSatisfy(move -> assertThat(move).containsEntry("id", "bodyweight_squat"));
+
+        MvcTestResult known = mvc.get().uri("/v1/exercises").header("Authorization", bearer(account))
+                .header("X-Keel-Features", "locked-calls,moves-1-0-2,moves-bodyweight").exchange();
+        assertThat(list(known)).anySatisfy(move -> assertThat(move).containsEntry("id", "bodyweight_squat").containsEntry("load", "BODYWEIGHT"));
+    }
+
     @Test
     void aMovesSetupIsServedAndItsClipsOnlyOnceReviewed() throws Exception {
         // ADR-017: a clip reaches the phone only after it passed the filming checklist; until then the phone shows none.
