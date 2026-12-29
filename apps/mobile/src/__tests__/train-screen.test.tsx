@@ -1581,6 +1581,12 @@ describe('the sessions done this week and the last (K-1488): when, how long, wha
     expect(mockRecent).toHaveBeenCalledWith('2026-09-21', '2026-09-29');
     expect(screen.getAllByTestId(/^done-/).map((row) => row.props.testID)).toEqual(['done-tue', 'done-mon', 'done-last']);
     expect(screen.getByRole('header', { name: t('doneSessions.lastWeek') })).toBeOnTheScreen();
+    // The page's section titles speak in the app's own face, as its other titles do (ADR-288 §2).
+    for (const key of ['train.thisWeek', 'doneSessions.thisWeek', 'doneSessions.lastWeek'] as const) {
+      const all = screen.getAllByRole('header', { name: t(key) });
+      expect(all.length).toBeGreaterThan(0);
+      for (const title of all) expect(title).toHaveStyle(tokens.face.display);
+    }
     const monday = within(screen.getByTestId('done-mon'));
     // 50 minutes long, 5 of them paused: 45 active.
     expect(monday.getByText(/· 45 min · 2 sets$/)).toBeOnTheScreen();
