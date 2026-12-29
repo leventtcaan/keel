@@ -88,8 +88,6 @@ function AppStack() {
         <Stack.Screen name="session-summary" options={pushed} />
         <Stack.Screen name="weekly-update" options={pushed} />
         <Stack.Screen name="strength" options={pushed} />
-        {/* Everyone's lines (ADR-284): only past onboarding, as the rest of the app. */}
-        <Stack.Screen name="floor" options={pushed} />
         <Stack.Screen name="state" options={pushed} />
         {/* Coming back after a gap (K-981): over the tabs, answered rather than swiped away. */}
         <Stack.Screen name="return" options={{ gestureEnabled: false }} />

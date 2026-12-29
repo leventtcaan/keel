@@ -316,13 +316,10 @@ class InventoryMatchesTheMigrations(unittest.TestCase):
         self.assertIn(f"A finish note for {days} days", " ".join(_section(PRIVACY.read_text(encoding="utf-8"), "data-wall").split()))
 
     def test_how_many_people_take_a_line_down_is_the_servers(self):
-        # ADR-284 #6: the policy and the app say the number before someone hides a person; it is keel.wall.hidden-at's.
+        # ADR-284 #6: the policy says the number; it is keel.wall.hidden-at's. The app that let you hide a person is 1.0.4 and before (K-1591).
         people = int(re.search(r"^    hidden-at:\s*(\d+)\s*$", SERVER_CONFIG.read_text(encoding="utf-8"), re.M).group(1))
-        english, turkish = {3: ("three", "Üç")}[people]
+        english = {3: "three"}[people]
         self.assertIn(f"{english} different people hid", " ".join(_section(PRIVACY.read_text(encoding="utf-8"), "data-wall").split()))
-        said = {name: json.loads((COPY.parent / name).read_text(encoding="utf-8"))["wall"]["sheet"]["hideBody"] for name in ("en.json", "tr.json")}
-        self.assertIn(f"{english} different people", said["en.json"])
-        self.assertIn(f"{turkish} ayrı kişi", said["tr.json"])
 
     def test_the_refresh_tokens_retention_is_the_servers(self):
         # K-810: how long a refresh token is kept, said in the inventory and the policy, from the server's own settings —

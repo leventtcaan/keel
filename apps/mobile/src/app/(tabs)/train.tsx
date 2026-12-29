@@ -30,7 +30,6 @@ import { programNotes, restNote } from '@/train/program';
 import { TodayCard } from '@/train/TodayCard';
 import { movesOf } from '@/train/trainData';
 import { WeekRow } from '@/train/WeekRow';
-import { FloorCard } from '@/wall/FloorCard';
 import { type WeekRow as WeekSessionRow, anyDayRows, finishedDay, movedOffToday, sessionDone, sessionState, splitName, todayKind, weekRows } from '@/train/week';
 import { activeWorkout } from '@/train/workout';
 
@@ -336,7 +335,6 @@ function Screen({ children, editable = false, head }: { children: ReactNode; edi
       <Text style={[styles.text, styles.bold, { color: color.accent }]}>{t('editProgram.edit')}</Text>
     </Pressable>
   ) : null;
-  // The program's line belongs to the title: the floor's card comes under both, not between them (K-1564).
   const under = head === undefined ? null : <Text style={[styles.text, { color: color.textSecondary }]}>{head}</Text>;
   return (
     // Bottom edge too: inside native tabs the bottom inset includes the tab bar, so the "+" floats above it (K-1050).
@@ -350,7 +348,6 @@ function Screen({ children, editable = false, head }: { children: ReactNode; edi
             {edit}
           </View>
           {under}
-          <FloorCard />
           {children}
         </ScrollView>
       </View>

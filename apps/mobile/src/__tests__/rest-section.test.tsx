@@ -13,6 +13,7 @@ const mockListeners = new Set<() => void>();
 let mockSoundOn = false;
 let mockAllowed = { granted: true, canAskAgain: false };
 const mockServices = {
+  left: { read: async () => [] },
   restSound: {
     current: () => mockSoundOn,
     subscribe: (listener: () => void) => {
