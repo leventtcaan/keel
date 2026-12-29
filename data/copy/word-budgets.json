@@ -2189,7 +2189,7 @@
       "budget": 30,
       "source": "prototip/yeni-yuz.html",
       "task": "K-981",
-      "note": "The five tiles carry their label only (the earlier line under each state left the first view to stay in the prototype's budget). The consent step, shown for Sick and In pain without the health data consent, is its own view and not the first.",
+      "note": "The five tiles carry their label only (the earlier line under each state left the first view to stay in the prototype's budget). The consent step, shown for Sick and In pain without the health data consent, is its own view and not the first. The way back is there only on a week already paused, with the line Today says (K-1591).",
       "file": "src/app/state.tsx",
       "keys": [
         "state.screen.title",
@@ -2206,7 +2206,7 @@
         "state.screen.pause"
       ],
       "uncounted": ["settings.backMark"],
-      "notFirstView": ["consent.step.fullText", "state.consent.why", "state.consent.allow", "state.consent.notNow", "consent.health_data.title", "consent.health_data.points.collected", "consent.health_data.points.purpose", "consent.health_data.points.withdraw", "consent.health_data.points.scope"]
+      "notFirstView": ["today.state.back", "consent.step.fullText", "state.consent.why", "state.consent.allow", "state.consent.notNow", "consent.health_data.title", "consent.health_data.points.collected", "consent.health_data.points.purpose", "consent.health_data.points.withdraw", "consent.health_data.points.scope"]
     }
   ]
 }
