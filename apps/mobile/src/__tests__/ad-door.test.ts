@@ -6,6 +6,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 import { type AdsSdk, adDoorFor, deviceAds } from '@/ads/adDoor';
+import { adParams } from '@/ads/params';
 
 const UNIT = 'ca-app-pub-0000000000000000/0000000000';
 const TEST_UNIT = 'test-unit';
@@ -113,9 +114,45 @@ describe('consent (EEA, UK, Switzerland)', () => {
 
   test("Settings › Ad choices: the form opens after Google's update, and starts no ads", async () => {
     const { sdk, order, initialize } = fakeSdk({ after: OBTAINED, purposes: '1' });
-    await doorOf(sdk).change();
+    await doorOf(sdk).change(here);
     expect(order).toEqual(['update', 'options']);
     expect(initialize).not.toHaveBeenCalled();
+  });
+
+  describe("Google's form is still on its way after the update", () => {
+    const loading = () => Object.assign(new Error('A privacy options form is being loaded. Please try again later.'), { code: 'privacy-options-form-error' });
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    test('asked for again until it opens, once', async () => {
+      const { sdk } = fakeSdk({ after: OBTAINED });
+      const form = jest.mocked(sdk.AdsConsent.showPrivacyOptionsForm).mockRejectedValueOnce(loading()).mockRejectedValueOnce(loading());
+      const changed = doorOf(sdk).change(here);
+      await jest.advanceTimersByTimeAsync(adParams.formWaitMs);
+      await changed;
+      expect(form).toHaveBeenCalledTimes(3);
+    });
+
+    test('never came: it fails, and is not asked for for ever', async () => {
+      const { sdk } = fakeSdk();
+      const form = jest.mocked(sdk.AdsConsent.showPrivacyOptionsForm).mockRejectedValue(loading());
+      const failed = expect(doorOf(sdk).change(here)).rejects.toThrow('being loaded');
+      await jest.advanceTimersByTimeAsync(adParams.formWaitMs * 2);
+      await failed;
+      expect(form.mock.calls.length).toBeLessThanOrEqual(adParams.formWaitMs / adParams.formRetryMs + 1);
+    });
+
+    test('the screen was left meanwhile: it is not put over another one, and nothing failed', async () => {
+      const { sdk } = fakeSdk();
+      let there = true;
+      const form = jest.mocked(sdk.AdsConsent.showPrivacyOptionsForm).mockRejectedValue(loading());
+      const changed = doorOf(sdk).change(() => there);
+      await jest.advanceTimersByTimeAsync(0);
+      there = false;
+      await jest.advanceTimersByTimeAsync(adParams.formWaitMs);
+      await changed;
+      expect(form).toHaveBeenCalledTimes(1);
+    });
   });
 
   test.each([
@@ -131,7 +168,7 @@ describe('consent (EEA, UK, Switzerland)', () => {
   test('a closed door has no answer and nothing to change', async () => {
     const { sdk, order } = fakeSdk({ purposes: '1' });
     expect(await doorOf(sdk, { on: false }).answer()).toBe('none');
-    await doorOf(sdk, { on: false }).change();
+    await doorOf(sdk, { on: false }).change(here);
     expect(order).toEqual([]);
   });
 });

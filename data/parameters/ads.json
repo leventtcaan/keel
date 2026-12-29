@@ -25,6 +25,22 @@
       "note": "The inline adaptive banner's ceiling. Without one Google allows an ad as tall as the screen; 250 is the medium rectangle's height."
     },
     {
+      "key": "ads_choices_form_wait_ms",
+      "value": 8000,
+      "unit": "ms",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-283-admob-antrenman-sonu.md#Karar",
+      "note": "How long Settings > Ad choices waits for Google's form. UMP 3.1.0 loads it by itself after the consent update and refuses to show it until then (about 1 s in the simulator, 30 Dec 2026)."
+    },
+    {
+      "key": "ads_choices_form_retry_ms",
+      "value": 500,
+      "unit": "ms",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-283-admob-antrenman-sonu.md#Karar",
+      "note": "The pause between two tries within ads_choices_form_wait_ms."
+    },
+    {
       "key": "ads_skadnetwork_ids",
       "value": ["cstr6suwn9.skadnetwork"],
       "unit": "ids",

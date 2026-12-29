@@ -11,4 +11,6 @@ export const adParams = {
   enabled: param<boolean>('ads_enabled'),
   maxContentRating: param<string>('ads_max_content_rating'),
   bannerMaxHeight: param<number>('ads_banner_max_height'),
+  formWaitMs: param<number>('ads_choices_form_wait_ms'),
+  formRetryMs: param<number>('ads_choices_form_retry_ms'),
 };

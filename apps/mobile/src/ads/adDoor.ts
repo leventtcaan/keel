@@ -119,12 +119,24 @@ export function adDoorFor({ on, dev, unitId, load = loadSdk, limit = async () =>
       return agreed(purposes) ? 'yes' : 'no';
     },
 
-    /** Google's form again, to change or take back the answer (Settings › Ad choices). It starts no ads; the next finish reads the answer. */
-    change: async (): Promise<void> => {
+    /**
+     * Google's form again, to change or take back the answer (Settings › Ad choices). It starts no ads; the next finish reads the
+     * answer. The form is only there once Google's SDK has loaded it, which it does by itself after the update and says nothing of,
+     * so it is asked for again for a while, and not once the screen was left (`here`).
+     */
+    change: async (here: () => boolean): Promise<void> => {
       const sdk = sdkOf();
       if (sdk === null) return;
-      await sdk.AdsConsent.requestInfoUpdate(); // the form is only there after this, once a launch
-      await sdk.AdsConsent.showPrivacyOptionsForm();
+      await sdk.AdsConsent.requestInfoUpdate();
+      for (let waited = 0; here(); waited += adParams.formRetryMs) {
+        try {
+          await sdk.AdsConsent.showPrivacyOptionsForm();
+          return;
+        } catch (error) {
+          if (waited >= adParams.formWaitMs) throw error;
+          await new Promise((again) => setTimeout(again, adParams.formRetryMs));
+        }
+      }
     },
   };
 }

@@ -51,6 +51,15 @@ test.each([
   expect(screen.queryByTestId('group-ads')).toBeNull();
 });
 
+test('the row knows whether its screen is still there, for a form that comes late', async () => {
+  let here = () => false;
+  await show(door({ change: async (still) => void (here = still) }));
+  await fireEvent.press(screen.getByRole('button', { name: t('ads.choices') }));
+  expect(here()).toBe(true);
+  await screen.unmount();
+  expect(here()).toBe(false);
+});
+
 test('the form did not open: said, and reported by name only', async () => {
   await show(door({ change: async () => Promise.reject(Object.assign(new Error('secret words'), { name: 'E' })) }));
   await fireEvent.press(screen.getByRole('button', { name: t('ads.choices') }));
