@@ -7,7 +7,7 @@ import { Text } from '@/components/Text';
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
 import { t } from '@/copy';
-import { InverseSurface, useTheme } from '@/theme/theme';
+import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { type UnitSystem, formatLoad } from '@/units/units';
 
@@ -71,17 +71,9 @@ const weekdayShort = (date: string) => t(`programEditor.weekdayShort.${weekdayOf
  * it says so (where it went is the date of the session moved and still undoable), with Undo while the server says it
  * can be (`undoable`, never from a copy kept offline); the short version offers the full workout back. A week off, or a
  * day without a session, is rest. Today is sessionState's (the server's, the phone's day for a kept copy). Every number
- * is the server's.
+ * is the server's. A card of the page as Today's is (ADR-288), no ground of its own.
  */
-export function TodayCard(props: Props) {
-  return (
-    <InverseSurface>
-      <Body {...props} />
-    </InverseSurface>
-  );
-}
-
-function Body({ program, today, date, kind, stale, finishedDay, movedAway, moves, units, underWay, canPick, checkInDay, onStart, openWorkoutId, onReload, onChange, notice, kept, records }: Props) {
+export function TodayCard({ program, today, date, kind, stale, finishedDay, movedAway, moves, units, underWay, canPick, checkInDay, onStart, openWorkoutId, onReload, onChange, notice, kept, records }: Props) {
   const { color } = useTheme();
   // The moves past the first ones, folded under "and N more" until tapped (ADR-094 Ek 2 › Uygulama #7, as This week's card).
   const [allShown, setAllShown] = useState(false);
@@ -164,7 +156,7 @@ function Body({ program, today, date, kind, stale, finishedDay, movedAway, moves
       </Pressable>
     );
   return (
-    <View testID="today-card" style={[styles.card, { backgroundColor: color.background }]}>
+    <View testID="today-card" style={[styles.card, { backgroundColor: color.surface }]}>
       <View style={styles.head}>
         <Text style={[styles.small, { color: color.muted }]}>{t('train.todayOn', { weekday: weekdayShort(date) })}</Text>
         <Text style={[styles.small, { color: color.muted }]}>
