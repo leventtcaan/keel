@@ -24,7 +24,7 @@ import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
 import { type Draft, stepComplete } from './draft';
-import { type RetiredStep, SEGMENTS, type Step, filledSegments, nextStep, walk } from './flow';
+import { SEGMENTS, type Step, filledSegments, nextStep, walk } from './flow';
 import { useDraft } from './OnboardingContext';
 import { type FirstStep, LONGEST_FIRST_WALK, afterStep, walkOf } from './planFirst';
 
@@ -44,7 +44,7 @@ const ROUTES: Record<FirstStep, Href> = {
 };
 
 /** What each step is called when the app counts where people leave (ADR-230 #3); a step off the walk is not counted. */
-const COUNTED: Partial<Record<FirstStep | RetiredStep, components['schemas']['OnboardingStep']>> = {
+const COUNTED: Partial<Record<FirstStep, components['schemas']['OnboardingStep']>> = {
   goal: 'GOAL',
   experience: 'EXPERIENCE',
   program: 'PROGRAM',
@@ -61,7 +61,7 @@ const COUNTED: Partial<Record<FirstStep | RetiredStep, components['schemas']['On
 const PREPARING: Href = '/onboarding/preparing';
 
 /** The screen after a step: the walk's next, or after its last the plan being prepared; before the account, the plan or its saving. */
-export function routeAfter(step: FirstStep | RetiredStep, draft: Draft): Href {
+export function routeAfter(step: FirstStep, draft: Draft): Href {
   if (draft.planFirst) {
     const next = afterStep(step as FirstStep, draft);
     return next === 'ready' || next === 'saving' ? `/onboarding/${next}` : ROUTES[next];
@@ -93,7 +93,7 @@ export function useChoose(step: FirstStep): (answer: Partial<Draft>) => void {
 }
 
 type Props = {
-  step: FirstStep | RetiredStep;
+  step: FirstStep;
   /** Already translated. */
   title: string;
   /** Why the question is asked, under it (prototype `.why`). Already translated. */

@@ -5717,43 +5717,8 @@
       "ACTIVE": "Çok ayaktayım",
       "VERY_ACTIVE": "Fiziksel iş"
     },
-    "photos": {
-      "title": "Fotoğrafların telefonunda kalır",
-      "local": {
-        "title": "Bu cihazda işlenir.",
-        "body": "Gelişim fotoğrafları asla yüklenmez. Bize de, kimseye de."
-      },
-      "cadence": {
-        "title": "{weeks} haftada bir fotoğraf.",
-        "body": "Haftalık değişim görülemeyecek kadar küçük. İlk fotoğraftan sonra sıradaki {weeks} hafta sonra gelir; istersen 2 ya da 3."
-      },
-      "purpose": {
-        "title": "Tek iş için kullanılır.",
-        "body": "Seni yalnız kendinle karşılaştırır. Buradan silersen tamamen gider."
-      },
-      "note": "İlk fotoğrafın başlangıç noktan: ilk gün Gelişim'den çek. Kamera izni o an istenir."
-    },
-    "expectations": {
-      "title": "Neler olacak",
-      "weigh": {
-        "title": "Çoğu sabah tartıl.",
-        "body": "İlk {days} gün trendini görürsün ama ona anlam yüklemeyiz: tek bir sabah çoğunlukla sudur."
-      },
-      "monday": {
-        "title": "Kararın her {day} gelir.",
-        "body": "Her hafta bir karar ve gerekçeleriyle kapanır. Başlarda karar, daha fazla veri beklemek olabilir."
-      },
-      "change": {
-        "title": "Görünür değişim 4-8 hafta sürer.",
-        "body": "O zamana kadar düzenin ve kaldırdıkların işe yaradığını gösterir."
-      },
-      "action": "Olur"
-    },
     "reminders": {
-      "title": "Hatırlatıcılar, istersen",
-      "on": "Hatırlatıcılar açık. Ayarlar'dan istediğin zaman değiştirebilirsin.",
-      "refused": "Next Call için iOS'ta bildirimler kapalı. Şimdi yalnız iOS Ayarlar açabilir.",
-      "cueKeptOnlyOn": "Yalnız hatırlatıcıları açarsan saklanır."
+      "refused": "Next Call için iOS'ta bildirimler kapalı. Şimdi yalnız iOS Ayarlar açabilir."
     },
     "weights": {
       "title": "Çalışma ağırlıkların",
@@ -5833,15 +5798,6 @@
       "remind": "Hatırlatıcılar: antrenman, öğün, {day}",
       "remindNoCalls": "Hatırlatıcılar: antrenman ve öğün",
       "finishFailed": "Bu telefonda tamamlanamadı. Tekrar dene."
-    },
-    "appleHealth": {
-      "connect": "Devam",
-      "notNow": "Şimdi değil, kendim gireceğim",
-      "unavailable": "Apple Health bu cihazda kullanılamıyor. Sonra Ayarlar'dan bağlayabilirsin.",
-      "finish": "Başla",
-      "failed": "Bağlanılamadı. Bağlantını kontrol edip tekrar dene.",
-      "needsConsent": "Apple Health sağlık verisi getirir, bu yüzden önce sağlık verisi izni gerekir. İkisine de sonra Ayarlar'dan izin verebilirsin.",
-      "sheetFailed": "Apple Health açılmadı. Tekrar dene ya da onsuz devam et."
     },
     "signOut": "Çıkış yap",
     "tryAgain": "Tekrar dene",
@@ -6205,11 +6161,9 @@
         },
         "learn": "Seanslarımdan öğren"
       },
-      "what": "Hatırlatıcılar: antrenman ({minutes} dakika önce), tartı sabahları, haftalık kontrol sabahı, alışılmış öğün saatlerin, gelişim fotoğrafının zamanı gelen sabah ve sessiz bir haftadan sonra bir not. Hepsi bu telefonda kalır.",
       "meals": "Öğün hatırlatıcıları",
       "photos": "Fotoğraf sabahları",
       "walk": "Akşam yürüyüşü önerisi",
-      "turnOn": "Hatırlatıcıları aç",
       "onlyCheckIn": "Yalnız haftalık kontrol sabahı hatırlatıcısı açık.",
       "noCalls": "Sağlık verisi iznin olmadan haftalık karar yok, bu yüzden haftalık kontrol sabahı hatırlatıcısı bekler.",
       "turnOnAll": "Hepsini aç",

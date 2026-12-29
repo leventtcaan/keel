@@ -111,7 +111,6 @@ test('off: the switch is off and one line says what turning it on brings; turnin
   // Off, one line says what turning it on brings (ADR-094 Ek 9, K-1258); on, the line names the kinds.
   expect(screen.getByText(t('settings.reminders.offLine'))).toBeTruthy();
   // The paragraph is on the routine page, not under the switch.
-  expect(screen.queryByText(t('settings.reminders.what', { minutes: P.trainingLeadMinutes }))).toBeNull();
   await flip(true);
   expect(mockServices.reminders.turnOn).toHaveBeenCalledTimes(1);
   expect(reminders()).toHaveProp('value', true);
@@ -332,7 +331,6 @@ describe('the meal reminder, the fourth kind', () => {
     expect(screen.getByText(t('settings.reminders.kinds'))).toBeTruthy();
     expect(t('settings.reminders.kinds')).toMatch(/meals/);
     expect(t('settings.reminders.kinds')).toMatch(/weigh-in/);
-    expect(t('settings.reminders.what', { minutes: P.trainingLeadMinutes })).toMatch(/^Reminders: .*weigh-in/);
     expect(meals()).toBeTruthy();
   });
 

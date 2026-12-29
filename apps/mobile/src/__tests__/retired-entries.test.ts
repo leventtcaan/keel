@@ -41,14 +41,14 @@ test('no file names a retired route: nothing leads to a screen that is not there
   expect(leads.map(relative)).toEqual([]);
 });
 
-describe('the onboarding steps taken off the walk (ADR-072 #8, flow.ts RETIRED_STEPS)', () => {
+describe('the onboarding steps taken off the walk (ADR-072 #8) and deleted (ADR-286 #4, K-1591)', () => {
   // The foods to avoid went for good (ADR-130): their screen with them.
   const ROUTES = ['photos', 'expectations', 'apple-health'];
   const own = new Set(ROUTES.map((name) => path.join(APP, 'onboarding', `${name}.tsx`)));
   const named = new RegExp(`['"\`]/onboarding/(${ROUTES.join('|')})(?=['"\`?/])`);
 
-  test('each is still a file: the code stays', () => {
-    for (const file of own) expect(fs.existsSync(file)).toBe(true);
+  test('each is gone: no file', () => {
+    for (const file of own) expect(fs.existsSync(file)).toBe(false);
   });
 
   test('no other file names their routes', () => {
