@@ -206,7 +206,8 @@ describe('the reasons, one line each', () => {
     // K1 (K-1511): was "... not toward your goal.". The rule also covers a flat trend, so "needs more"; K-1589: two plain sentences.
     expect(pace('not_toward_goal', 'METRIC', -0.3)).toBe('Weight moved -0.3 kg a week over 3 weeks. Your goal needs more.');
     expect(pace('toward_goal', 'METRIC', 0.5)).toBe('0.5 kg a week, 3 weeks, toward your goal.');
-    expect(pace('stall_window', 'IMPERIAL', 0)).toBe('0.0 lb a week over 3 weeks: too slow for a cut.'); // a flat pace has no sign
+    // K1 (K-1591, Levent, 30 Dec): was "0.0 lb a week over 3 weeks: too slow for a cut.". A weight that did not move is said so.
+    expect(pace('stall_window', 'IMPERIAL', 0)).toBe('Your weight has not changed in 3 weeks.');
     expect(JSON.stringify(pace('not_toward_goal', 'IMPERIAL', -0.3))).not.toMatch(/kg/);
   });
 

@@ -2363,7 +2363,8 @@
       "window_not_full": "Planın tam penceresi boyunca değerlendirilir, öncesinde değil."
     },
     "ruleShortFlat": {
-      "not_toward_goal": "Kilon {weeks} haftadır değişmedi."
+      "not_toward_goal": "Kilon {weeks} haftadır değişmedi.",
+      "stall_window": "Kilon {weeks} haftadır değişmedi."
     },
     "ruleShort": {
       "first_week_on_track": "{planned} antrenmanın {done} tanesi yapıldı. Plan sürer.",
