@@ -5636,7 +5636,7 @@
     },
     "values": {
         "ledger": "The call ledger",
-        "trends": "Year-long trends",
+        "trends": "Strength charts past 3 months",
       "built": "Program built for your days",
       "own": "Your program, tuned",
       "call": "A call every {day} after your first one, with the reason",
