@@ -379,7 +379,7 @@ test('a pushed screen opened over a sheet has Close, which goes back to the one 
 
 // One back pattern for the screens pushed onto the stack: the system header with a back button naming the screen before it; no "Back" in the
 // screen. Each is opened cold from a link, so the tabs (This week) sit underneath, and each can be left.
-test.each(['/settings', '/settings-detail?part=sources', '/edit-program', '/build-program', '/import', '/weekly-update', '/strength', '/check-in', '/share', '/state', '/workout-edit?workout=w1'])(
+test.each(['/settings', '/settings-detail?part=sources', '/edit-program', '/build-program', '/import', '/weekly-update', '/strength', '/share', '/state', '/workout-edit?workout=w1'])(
   'a pushed screen (%s) has the system back, named for the screen before it, and none of its own',
   async (url) => {
     const router = renderRouter(APP, { initialUrl: url });
@@ -414,7 +414,7 @@ test('a page under Settings names Settings on its back button; Settings opened f
   expect(topHeader().backTitle).toBe(t('settings.title'));
 });
 
-test.each(['/check-in', '/state'])('signed out, %s is not reachable (K-501, K-518)', async (url) => {
+test.each(['/weekly-update', '/state'])('signed out, %s is not reachable (K-501, K-518)', async (url) => {
   mockSignedIn = false;
   const router = renderRouter(APP, { initialUrl: url });
   await router;

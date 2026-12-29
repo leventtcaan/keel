@@ -1790,34 +1790,29 @@
       "budget": 30,
       "source": "prototip/yeni-yuz.html",
       "task": "K-978",
-      "file": "src/app/check-in.tsx",
+      "file": "src/weeklyUpdate/Questions.tsx",
       "keys": [
-        "checkIn.screen.title",
+        "weeklyUpdate.title",
         "checkIn.question.week1_feel",
         "checkIn.reason.week1_feel",
         "checkIn.choice.week1_feel.too_much",
         "checkIn.choice.week1_feel.about_right",
         "checkIn.choice.week1_feel.could_do_more",
-        "checkIn.screen.send",
+        "weeklyUpdate.see",
         "checkIn.screen.left.other"
       ],
       "notFirstView": [
         "settings.backMark",
         "checkIn.screen.ready",
-        "checkIn.screen.loading",
-        "checkIn.screen.notYet",
-        "checkIn.screen.none",
+        "weeklyUpdate.nothingToAsk",
         "checkIn.screen.waist.question",
         "checkIn.screen.waist.why",
         "checkIn.screen.waist.centimetres",
         "checkIn.screen.waist.inches",
         "waist.invalid",
-        "checkIn.screen.answered",
         "checkIn.screen.sendFailed",
         "checkIn.screen.serverError",
-        "checkIn.screen.moved",
-        "checkIn.screen.failed",
-        "checkIn.screen.retry",
+        "weeklyUpdate.moved",
         "checkIn.screen.scaleSpoken",
         "checkIn.screen.centimetres",
         "checkIn.screen.inches",
@@ -1828,14 +1823,14 @@
         {
           "face": "training",
           "keys": [
-            "checkIn.screen.title",
+            "weeklyUpdate.title",
             "checkIn.question.training",
             "checkIn.reason.training",
             "checkIn.choice.training.improving",
             "checkIn.choice.training.stable",
             "checkIn.choice.training.declining",
             "checkIn.choice.training.not_trained",
-            "checkIn.screen.send"
+            "weeklyUpdate.see"
           ]
         }
       ]
