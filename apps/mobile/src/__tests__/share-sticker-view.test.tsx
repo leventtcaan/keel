@@ -229,7 +229,7 @@ test('the image says what is on it (the user checks before it leaves the phone);
 describe('the share code stays on the phone and away from the photos', () => {
   const uncommented = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
   const SHARE = path.resolve(__dirname, '../share');
-  const FILES = [...fs.readdirSync(SHARE).map((name) => path.join(SHARE, name)), path.resolve(__dirname, '../app/share.tsx')];
+  const FILES = [...fs.readdirSync(SHARE).map((name) => path.join(SHARE, name)), path.resolve(__dirname, '../app/workout-end.tsx')];
   /** A write to the server, a request of its own, an upload — the progress photos (K-614) or the camera roll: none may be named. */
   const FORBIDDEN = /\.(POST|PUT|PATCH|DELETE)\b|\bfetch\b|XMLHttpRequest|upload|sendBeacon|WebSocket|@\/photos|services\.photos|\bphotos\b|MediaLibrary|CameraRoll/;
 

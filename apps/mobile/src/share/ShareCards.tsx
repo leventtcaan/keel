@@ -40,7 +40,7 @@ export async function readCardFacts(api: Pick<ApiClient, 'GET'>): Promise<Pick<S
 }
 
 /**
- * The share cards (K-975, ADR-076), on Share and on a workout's end (K-1590, ADR-288): swiped through one at a time, with what is behind
+ * The share cards (K-975, ADR-076), on a workout's end (K-1590, ADR-288): swiped through one at a time, with what is behind
  * them chosen under the row: a dark or a light ground, nothing (clear), or a photo of the user's own. The card shown, captured as a PNG on
  * the phone (react-native-view-shot), goes to the system share sheet, where Instagram's Story is with the rest. The photo is the user's own
  * and stays on the phone; the progress photos are not offered. The screen places `cards` and its own Share button, which calls `share`.
