@@ -393,7 +393,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
     if (plan !== null && plan.firstCall === null) {
       const program: ValueRow = { words: t(plan.own ? 'subscription.values.own' : 'subscription.values.built') };
       const other: ValueRow = { words: t(plan.hasCardio ? 'subscription.values.cardio' : 'subscription.values.swap') };
-      // The long trends are the subscription's without calls too (ADR-254 #3): the year of weight and the strength past 3 months.
+      // The long trends are the subscription's without calls too (ADR-254 #3): the strength past 3 months (a year of weight is free).
       values = [program, { words: t('subscription.values.after') }, other, { words: t('subscription.values.trends') }];
     } else {
       const call = plan === null ? t('subscription.values.weeklyCall') : t('subscription.values.call', { day: t(`onboarding.schedule.dayName.${plan.checkInDay}`) });
