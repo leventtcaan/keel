@@ -335,8 +335,8 @@ function Screen({ children, editable = false, head }: { children: ReactNode; edi
     <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
       <View style={styles.frame}>
         <ScrollView contentContainerStyle={styles.body}>
-          <View style={styles.top}>
-            <View style={styles.grow}>
+          <View testID="train-title-row" style={styles.top}>
+            <View testID="train-title" style={styles.title}>
               <ScreenTitle>{t('screens.train.title')}</ScreenTitle>
             </View>
             {edit}
@@ -357,7 +357,9 @@ const styles = StyleSheet.create({
   weekCard: { borderRadius: tokens.radius.card, paddingHorizontal: tokens.space.md },
   grow: { flex: 1 },
   loading: { alignSelf: 'flex-start', minHeight: tokens.size.touch },
-  top: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
+  // Edit goes under the title when large text leaves no room beside it.
+  top: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tokens.space.sm },
+  title: { flexGrow: 1, flexShrink: 1 },
   edit: { minHeight: tokens.size.touch, minWidth: tokens.size.touch, alignItems: 'center', justifyContent: 'center' },
   restNote: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, borderRadius: tokens.radius.card, padding: tokens.space.md },
   applied: { minHeight: tokens.size.touch, borderRadius: tokens.radius.card, borderWidth: tokens.border.outline, padding: tokens.space.md, flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },

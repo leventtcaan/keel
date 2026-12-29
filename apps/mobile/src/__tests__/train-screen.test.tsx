@@ -1445,6 +1445,16 @@ describe('on the system (K-1045, T-7, T-18, ADR-070 Ek 2 #1, #8)', () => {
     expect(screen.queryByTestId('plus')).toBeNull();
   });
 
+  test("the title keeps its own width: with large text Edit goes under it, the word is never broken to make room", async () => {
+    await show();
+    await screen.findByTestId('today-card');
+    expect(screen.getByTestId('train-title-row')).toHaveStyle({ flexWrap: 'wrap' });
+    // flex: 1 would start from no width at all, and the row would never wrap.
+    const title = StyleSheet.flatten(screen.getByTestId('train-title').props.style as never) as { flex?: number; flexBasis?: unknown };
+    expect(title.flex).toBeUndefined();
+    expect(title.flexBasis).toBeUndefined();
+  });
+
   test('the card has one primary button (Start); Change is the quieter one', async () => {
     await show();
     const card = within(await screen.findByTestId('today-card'));
