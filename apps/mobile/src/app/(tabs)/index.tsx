@@ -34,6 +34,7 @@ import { DaySheet } from '@/today/DaySheet';
 import { dayView } from '@/today/dayView';
 import { WeekStrip } from '@/today/WeekStrip';
 import { BuildProgramPrompt } from '@/train/BuildProgramPrompt';
+import { EmptyWorkout } from '@/train/EmptyWorkout';
 import { todayFor } from '@/train/week';
 import { todaySnapshot } from '@/widgets/fromToday';
 import { homeWidgets } from '@/widgets/homeWidgets';
@@ -135,11 +136,14 @@ export default function TodayScreen() {
       <ActionTile testID="week-action-weigh-in" icon="scalemass" label={t('thisWeek.foot.weighIn')} onPress={() => router.push('/weigh-in')} />
     );
     const card = todayCardOf({ program: read?.program ?? null, kept, records: data.records ?? [], now });
+    // A workout with no program (ADR-286); one under way has its own card here, with its Continue.
+    const emptyWorkout = card.kind === 'open' ? null : <EmptyWorkout underWay={false} />;
     // No program on the server (not one that could not be read): the training card's place is the way to build one (K-1037).
     const noProgram =
       data.program.state === 'none' ? (
         <Card testID="build-program-card">
           <BuildProgramPrompt />
+          {emptyWorkout}
         </Card>
       ) : null;
     // The parts the guide points at are held in a view only where there is something to see: an empty one would still add a gap.

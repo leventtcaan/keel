@@ -100,7 +100,8 @@ export function SessionHeader({ since, onEnd, onLeave = null, pause, onPause, st
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
   side: { flex: 1, alignItems: 'flex-start' },
-  right: { alignItems: 'flex-end' },
+  // A row: a small button keeps to the start of a column (Button.tsx), so its end is the row's.
+  right: { flexDirection: 'row', justifyContent: 'flex-end' },
   middle: { flexShrink: 1, flexDirection: 'row', alignItems: 'center' },
   control: { minHeight: tokens.size.touch, minWidth: tokens.size.touch, alignItems: 'center', justifyContent: 'center' },
   clock: { ...tokens.face.display, fontSize: tokens.type.decisionTitle, fontVariant: ['tabular-nums'] },

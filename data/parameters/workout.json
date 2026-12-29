@@ -41,11 +41,11 @@
     },
     {
       "key": "session_set_max_raw_elements",
-      "value": 25,
+      "value": 26,
       "unit": "elements",
       "tag": "urun",
       "source": "plan/evre-8-butun-urun.md#1.3",
-      "note": "K-1207: the looser second guard of the set screen, counting every dot, stepper button and chip on its own (the first guard counts the bar, the dots, a stepper, the reps-left row and the move's set rows as one each). The audit's 53 and the state before were 41 this way. 22 -> 24 (K-1238, the founder 26 Nov 2026, ADR-094 Ek 2): the A layout's quiet set rows (one line per set of the move). 24 -> 25 (K-1585, ADR-288 §3): the bar's way down, which leaves the workout open."
+      "note": "K-1207: the looser second guard of the set screen, counting every dot, stepper button and chip on its own (the first guard counts the bar, the dots, a stepper, the reps-left row and the move's set rows as one each). The audit's 53 and the state before were 41 this way. 22 -> 24 (K-1238, the founder 26 Nov 2026, ADR-094 Ek 2): the A layout's quiet set rows (one line per set of the move). 24 -> 25 (K-1585, ADR-288 §3): the bar's way down, which leaves the workout open; 25 -> 26 (ADR-286): Add exercise at the foot of the page."
     },
     {
       "key": "session_rest_max_elements",

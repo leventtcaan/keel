@@ -36,7 +36,7 @@ jest.mock('expo-crypto', () => ({ randomUUID: () => jest.requireActual<typeof im
 const mockBack = jest.fn();
 const mockReplace = jest.fn();
 const mockPush = jest.fn();
-let mockParams: { day?: string } = {};
+let mockParams: { day?: string; empty?: string } = {};
 jest.mock('expo-router', () => ({
   router: { back: () => mockBack(), push: (...args: unknown[]) => mockPush(...args), replace: (...args: unknown[]) => mockReplace(...args) },
   useRouter: () => ({ back: mockBack }),
@@ -4003,6 +4003,14 @@ describe('a move with no target: pick a weight, then the weight is found (K-973)
     expect(screen.queryByText(t('workout.invalid'))).toBeNull();
   });
 
+  test('only the set being done says "Pick": the sets after it wait with a dash (K-1585)', async () => {
+    await show();
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    expect(load().props.placeholder).toBe(t('workout.pick.placeholder'));
+    const name = t('workout.loadLabel', { unit: t('units.kgUnit') });
+    expect(screen.getByLabelText(t('workout.boxOf', { number: '2', name })).props.placeholder).toBe('-');
+  });
+
   test('a weight picked turns Log set on, and the reason goes', async () => {
     await show();
     await fireEvent.changeText(await screen.findByLabelText(t('workout.loadLabel', { unit: t('units.kgUnit') })), '40');
@@ -6242,7 +6250,7 @@ describe('the set screen shows one thing (K-1207)', () => {
     const { count, labels } = countElements(screen.toJSON(), true);
     // The budget is the card's "about ten": the bar, the dots, the name (its set count is said by it), More, the plan's reps, the rest and
     // the move's sets, one table (K1, K-1585: the target, two boxes, reps left and Log set stood beside it; they are in it now).
-    expect(labels).toEqual(['[session-header]', '[move-dots]', 'Bench press', '[button More]', '6-10 reps', '2:00 rest', '+2.5 kg', '[set-rows]', '[block]']);
+    expect(labels).toEqual(['[session-header]', '[move-dots]', 'Bench press', '[button More]', '6-10 reps', '2:00 rest', '+2.5 kg', '[set-rows]', '[block]', '[button Add exercise]']);
     expect(labels.filter((l) => l.includes(t('workout.upNext')))).toEqual([]);
     expect(count).toBeLessThanOrEqual(workoutParams.setScreenMaxElements);
     // The looser second guard: with no unit, every dot, stepper button and chip counted on its own.
@@ -6793,5 +6801,56 @@ describe('every move on one page (K-1585, ADR-288 §3)', () => {
     await fireEvent.press(screen.getByRole('button', { name: t('workout.leaveLabel') }));
     expect(mockRecord.mock.calls.map(([o]) => o.kind)).not.toContain('finish');
     expect(mockPause?.pause.pausedAt).not.toBeNull();
+  });
+});
+
+describe('a workout without a program (K-1585, ADR-286)', () => {
+  const rowName = t('exercises.one_arm_dumbbell_row.name');
+  const benchPick = () => screen.getByRole('button', { name: t('workout.add.pick', { name: 'Bench press' }) });
+  const openEmpty = async () => {
+    mockParams = { empty: '1' };
+    mockRecords = [];
+    mockData = { ...mockData, program: { state: 'none' }, exercises: { state: 'ready', value: EXERCISES.map((m) => ({ ...m, nameKey: `exercises.${m.id}.name` })) } };
+    await show();
+    await fireEvent.press(await screen.findByRole('button', { name: t('workout.add.exercise') }));
+  };
+
+  test('it opens with nothing in it: what to do, one button, and nothing kept', async () => {
+    mockParams = { empty: '1' };
+    mockRecords = [];
+    mockData = { ...mockData, program: { state: 'none' }, exercises: { state: 'ready', value: EXERCISES.map((m) => ({ ...m, nameKey: `exercises.${m.id}.name` })) } };
+    await show();
+    expect(await screen.findByText(t('workout.empty.line'))).toBeOnTheScreen();
+    expect(screen.queryByTestId('set-rows')).toBeNull();
+    expect(screen.queryByText(t('workout.dayGone'))).toBeNull();
+    expect(mockRecord).not.toHaveBeenCalled();
+  });
+
+  test('a move picked is in it at once, with no question about a program; its first set starts a workout of no program day', async () => {
+    await openEmpty();
+    await fireEvent.press(benchPick());
+    expect(screen.queryByTestId('add-move-card')).toBeNull();
+    expect(await screen.findByTestId('set-rows')).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByLabelText('Weight (kg)'), '60');
+    await fireEvent.changeText(screen.getByLabelText('Reps'), '8');
+    await fireEvent.press(screen.getByLabelText(t('workout.log', { number: 1 })));
+    await waitFor(() => expect(sets()).toHaveLength(1));
+    const workout = mockRecord.mock.calls.map(([o]) => o).find((o) => o.kind === 'workout');
+    expect(workout?.body).not.toHaveProperty('programDayId');
+    expect(sets()[0].body).toMatchObject({ exerciseId: 'bench_press', loadKg: 60, reps: 8 });
+    expect(await screen.findByLabelText(t('workout.log', { number: 2 }))).toBeOnTheScreen();
+  });
+
+  test('opened again it goes on with its sets, beside a program too, and never says its day is gone', async () => {
+    mockParams = {};
+    mockRecords = [
+      record('workout', 'w9', { clientId: 'w9', startedAt: new Date(Date.now() - 5 * 60_000).toISOString() }),
+      record('set', 's9', { clientId: 's9', exerciseId: 'bench_press', setType: 'WORKING', loadKg: 60, reps: 8, side: 'BOTH' }, 'w9'),
+    ];
+    await show();
+    expect(await screen.findByLabelText(t('workout.log', { number: 2 }))).toBeOnTheScreen();
+    expect(screen.queryByText(t('workout.dayGone'))).toBeNull();
+    expect(screen.queryByText(rowName)).toBeNull();
+    expect(screen.getByRole('button', { name: t('workout.add.exercise') })).toBeOnTheScreen();
   });
 });

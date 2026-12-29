@@ -1435,7 +1435,13 @@
       "session": "Note on this workout (optional)",
       "sessionAdd": "Add a note"
     },
+    "empty": {
+      "line": "Add your first exercise to start.",
+      "start": "Start empty workout",
+      "goOn": "Continue workout"
+    },
     "add": {
+      "exercise": "Add exercise",
       "open": "Add a move",
       "search": "Find a move",
       "pick": "Add {name}",

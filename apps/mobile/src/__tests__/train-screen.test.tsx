@@ -906,6 +906,34 @@ test('no program yet: the line, what to do about it, and the way out: Build my p
   expect(mockPush).toHaveBeenCalledWith('/build-program');
 });
 
+describe('a workout without a program (K-1585, ADR-286)', () => {
+  const start = () => screen.findByRole('button', { name: t('workout.empty.start') });
+
+  test('with no program it is one tap away', async () => {
+    mockData = { program: { state: 'none' }, exercises: { state: 'ready', value: EXERCISES }, kept: false };
+    await show();
+    await fireEvent.press(await start());
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/workout', params: { empty: '1' } });
+  });
+
+  test('with a program too', async () => {
+    await show();
+    await fireEvent.press(await start());
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/workout', params: { empty: '1' } });
+  });
+
+  test('one workout at a time: with one under way and no program, the way back to it', async () => {
+    mockData = { program: { state: 'none' }, exercises: { state: 'ready', value: EXERCISES }, kept: false };
+    mockRecords = [
+      { clientId: 'w-free', kind: 'workout', body: { clientId: 'w-free', startedAt: new Date(Date.now() - 60_000).toISOString() }, parentClientId: null, state: 'PENDING', serverId: null },
+    ] as never;
+    await show();
+    await fireEvent.press(await screen.findByRole('button', { name: t('workout.empty.goOn') }));
+    expect(mockPush).toHaveBeenCalledWith('/workout');
+    expect(screen.queryByRole('button', { name: t('workout.empty.start') })).toBeNull();
+  });
+});
+
 test('Build my program is only for a program that is not there: not while loading, not after a failed read, not with a program', async () => {
   let answer: (data: TrainData) => void = () => undefined;
   mockRead.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));

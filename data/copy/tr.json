@@ -1622,7 +1622,13 @@
       "session": "Bu antrenmana not (isteğe bağlı)",
       "sessionAdd": "Not ekle"
     },
+    "empty": {
+      "line": "Başlamak için ilk hareketini ekle.",
+      "start": "Boş antrenman başlat",
+      "goOn": "Antrenmana devam et"
+    },
     "add": {
+      "exercise": "Hareket ekle",
       "open": "Hareket ekle",
       "search": "Hareket bul",
       "pick": "Ekle: {name}",
