@@ -9,6 +9,7 @@ import MealScreen from '@/app/meal';
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
 import { foodParams } from '@/food/params';
+import { kcalText } from '@/food/single';
 import { ThemeProvider } from '@/theme/theme';
 
 import { chooseSlot, slotOptions, titleSlot } from './support/mealPicker';
@@ -304,6 +305,14 @@ describe('quick add', () => {
     await press(/^Add to /);
     expect(lastMeal()).toMatchObject({ items: [{ foodId: 'quick', amount: { quantity: 1, unit: 'serving' }, quick: { kcal: 350, proteinG: 25 } }] });
     expect(within(screen.getByTestId('tray')).getByText(t('meal.quickAdd.name'))).toBeOnTheScreen();
+  });
+
+  test('with no answer for it (offline) the meal still shows the calories typed, never 0', async () => {
+    await show();
+    await press(t('meal.quickAdd.open'));
+    await act(async () => fireEvent.changeText(screen.getByLabelText(t('meal.quickAdd.kcal')), '350'));
+    await press(/^Add to /);
+    expect(within(screen.getByTestId('meal-picker')).getByText(new RegExp(kcalText(350)))).toBeOnTheScreen();
   });
 
   test('without calories nothing can be logged: the button waits, and nothing else is locked', async () => {
