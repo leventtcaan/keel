@@ -1202,6 +1202,8 @@
       },
       "same": "Geçen seferle aynı. Bir tekrar daha sonraki adım.",
       "sameFixed": "Geçen seferle aynı.",
+      "sameAtTop": "Geçen seferle aynı. Aralığın üstü: bir dahaki sefere {load}.",
+      "sameTop": "Geçen seferle aynı, aralığın en üstünde.",
       "heavier": "Geçen seferden ağır.",
       "held": "Yine {reps}, plandaki gibi. Haftalık güncelleme bunu okur.",
       "logged": "Kaydedildi. Bir dahaki sefer buradan başlar.",
@@ -2359,6 +2361,9 @@
       "toward_goal": "Kilon hedefine doğru gidiyor, bu yüzden hiçbir şey değişmez.",
       "wait_one_more_week": "Tek bir durağan hafta çoğunlukla sudur; gerçek değişim genelde sonraki hafta görünür.",
       "window_not_full": "Planın tam penceresi boyunca değerlendirilir, öncesinde değil."
+    },
+    "ruleShortFlat": {
+      "not_toward_goal": "Kilon {weeks} haftadır değişmedi."
     },
     "ruleShort": {
       "first_week_on_track": "{planned} antrenmanın {done} tanesi yapıldı. Plan sürer.",

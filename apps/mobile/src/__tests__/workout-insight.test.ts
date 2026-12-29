@@ -74,6 +74,38 @@ describe('rep progress against last time at the same weight', () => {
     expect(say(BENCH, [set(100, 6)])).toBe('Same as last time. One more rep is the next step.');
   });
 
+  describe('the same reps as last time, at the top of the range', () => {
+    const topped = { ...BENCH, lastBestSet: { loadKg: 100, reps: 10, rir: 1 } };
+
+    test('every planned set at the top: the next weight, not one more rep', () => {
+      expect(say(topped, times(3, () => set(100, 10)))).toBe('Same as last time. Top of the range: 105 kg next time.');
+      expect(say(topped, times(6, () => set(100, 10)), { sides: 2 })).toBe('Same as last time. Top of the range: 105 kg next time.');
+    });
+
+    test('the plan not done, or a set short of the top or under the load called: no weight promised, no rep asked for', () => {
+      const short = 'Same as last time, at the top of the range.';
+      expect(say(topped, [set(100, 10)])).toBe(short);
+      expect(say(topped, [set(100, 10), set(100, 10), set(100, 9)])).toBe(short);
+      expect(say(topped, [set(100, 10), set(100, 10), set(95, 10)])).toBe(short);
+      expect(say(topped, times(3, () => set(100, 10)), { sides: 2 })).toBe(short);
+    });
+
+    test('no weight from the server: none said, whatever is done', () => {
+      const { nextLoadAtTopKg: _gone, ...noTop } = topped;
+      expect(say(noTop, times(3, () => set(100, 10)))).toBe('Same as last time, at the top of the range.');
+    });
+
+    test('one rep short of the top: one more is still the next step', () => {
+      const nine = { ...BENCH, lastBestSet: { loadKg: 100, reps: 9, rir: 1 } };
+      expect(say(nine, times(3, () => set(100, 9)))).toBe('Same as last time. One more rep is the next step.');
+    });
+
+    test('a fixed rep target, every set done: the next weight', () => {
+      const fixed = { ...BENCH, reps: { min: 5, max: 5 }, lastBestSet: { loadKg: 100, reps: 5, rir: 1 } };
+      expect(say(fixed, times(3, () => set(100, 5)))).toBe('Same as last time. Top of the range: 105 kg next time.');
+    });
+  });
+
   test('a fixed rep target has no rep to climb: same as last time, nothing more said', () => {
     const fixed = { ...BENCH, reps: { min: 5, max: 5 }, lastBestSet: { loadKg: 100, reps: 5, rir: 1 } };
     expect(say(fixed, [set(100, 5)])).toBe('Same as last time.');
