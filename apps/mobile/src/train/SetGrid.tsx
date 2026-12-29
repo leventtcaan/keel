@@ -213,7 +213,7 @@ export function SetGrid({ of, plan, move, entryOf, onChange, onStep, onLog, onEd
           if (actionName === 'increment' || actionName === 'decrement') onStep({ row: index, field: which }, actionName === 'increment' ? 1 : -1);
         }}
         value={text}
-        placeholder={which === 'load' && !added ? t('workout.pick.placeholder') : '0'}
+        placeholder={which === 'load' && !added ? (lit ? t('workout.pick.placeholder') : '-') : '0'}
         placeholderTextColor={lit ? color.background : color.muted}
         onChangeText={(typed) => {
           if (NUMBER.test(typed)) onChange(index, which === 'load' ? { load: typed, loadKg: null } : { reps: typed });
