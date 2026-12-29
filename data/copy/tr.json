@@ -1783,7 +1783,6 @@
     "proteinLabel": "Bugüne kadar protein: {eaten} gram, hedef {target} gram",
     "logMeal": "Öğün ekle",
     "weekLabel": "Bu hafta: {done} / {planned} antrenman",
-    "share": "Antrenmanını paylaş",
     "done": "Bitti",
     "pending": "Sayıların, bu antrenman sunucuya ulaşınca görünür. Telefonda kayıtlı.",
     "failed": "Sayıların yüklenemedi.",

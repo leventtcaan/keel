@@ -11,6 +11,7 @@ function param<T>(key: string): T {
 export const shareParams = {
   storyWidth: param<number>('story_width_px'),
   storyHeight: param<number>('story_height_px'),
+  cardHeight: param<number>('card_height_px'),
   storyVideoSeconds: param<number>('story_video_max_seconds'),
   progressLifts: param<number>('progress_lifts'),
   /** The weekly calls that may be a card, by copy key (ADR-076 Ek 2). */

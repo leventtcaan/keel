@@ -66,6 +66,25 @@ const mockReview = { noteFinish: jest.fn(async () => {}), notePaywall: jest.fn(a
 // The lock screen offer (ADR-120 #7) is not offered here: the reminders are not quiet.
 const mockServices = { queue: mockQueue, workoutRecords: () => mockWorkoutRecords(), bodyFigure: async () => 'female', reviewPrompt: mockReview, reminders: { lockScreenOffer: async () => false }, report: jest.fn() };
 jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices, useUnits: () => 'METRIC' }));
+// The cards on the end (K-1590): the picture itself is share-sticker-view's; here a card is its kind, its title and its ground.
+const mockShareImage = jest.fn(async (_base64: string) => {});
+const mockGET = jest.fn(async (path: string): Promise<unknown> => mockReads[path] ?? { error: { code: 'NOT_FOUND', message: 'x' }, response: new Response(null, { status: 404 }) });
+let mockReads: Record<string, unknown> = {};
+Object.assign(mockServices, { api: { GET: mockGET }, shareImage: mockShareImage });
+jest.mock('@/share/background', () => ({ pickBackground: jest.fn(async () => null), discardBackground: jest.fn() }));
+jest.mock('react-native-view-shot', () => ({ captureRef: jest.fn(async (ref: { current: { kind: string } | null }) => (ref.current === null ? '' : `png-${ref.current.kind}`)) }));
+const mockTrack = jest.fn();
+jest.mock('@/telemetry/track', () => ({ ...jest.requireActual('@/telemetry/track'), track: (...args: unknown[]) => mockTrack(...args) }));
+jest.mock('@/share/Sticker', () => {
+  const React = jest.requireActual<typeof import('react')>('react');
+  const { View: MockView } = jest.requireActual<typeof import('react-native')>('react-native');
+  return {
+    StickerImage: React.forwardRef(function MockSticker({ sticker, backdrop }: { sticker: { kind: string; kicker: string; title: string }; backdrop: { kind: string } }, ref) {
+      React.useImperativeHandle(ref, () => ({ kind: sticker.kind }));
+      return <MockView testID={`card-${sticker.kind}`} accessibilityLabel={`${sticker.kicker} / ${sticker.title} / ${backdrop.kind}`} />;
+    }),
+  };
+});
 const mockPush = jest.fn();
 const mockDismiss = jest.fn();
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'note-1' }));
@@ -228,12 +247,66 @@ test("the muscle map from the server's muscles, in the user's figure; this week 
   expect(mockMap).toHaveBeenLastCalledWith({ muscles: MUSCLES, figure: 'female' });
 });
 
-test('Share opens the stickers of this workout; Done goes back to the tabs', async () => {
+// K1 (K-1590): was "Share opens the stickers of this workout". The cards are here, and Share hands over the one shown.
+test('Share hands the card shown to the share sheet, once, and counts its kind; Done goes back to the tabs', async () => {
   await show();
-  await fireEvent.press(await screen.findByText(t('workoutEnd.share')));
-  expect(mockPush).toHaveBeenCalledWith({ pathname: '/share', params: { workout: 'w1' } });
-  await fireEvent.press(screen.getByText(t('workoutEnd.done')));
+  await screen.findByTestId('card-workout');
+  await fireEvent.press(screen.getByRole('button', { name: t('share.share') }));
+  await act(async () => {});
+  expect(mockShareImage.mock.calls).toEqual([['png-workout']]);
+  expect(mockTrack).toHaveBeenCalledWith('STICKER_SHARED', { kind: 'WORKOUT' });
+  expect(mockPush).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('button', { name: t('workoutEnd.done') }));
   expect(mockDismiss).toHaveBeenCalledWith('/train');
+});
+
+// K-1590 (ADR-286, ADR-288): the cards of the workout just done, on its end.
+describe('the cards', () => {
+  afterEach(() => {
+    mockReads = {};
+  });
+  const ground = (key: string) => screen.getByRole('radio', { name: t(`share.ground.${key}`) });
+
+  test("the workout's card first, with the day it ended, then the record's; dark until another ground is chosen", async () => {
+    await show();
+    expect((await screen.findByTestId('card-workout')).props.accessibilityLabel).toMatch(/Sep 29 \/ Full body A \/ dark$/);
+    expect(screen.getByTestId('card-pr').props.accessibilityLabel).toMatch(/Squat \/ dark$/);
+    await fireEvent.press(ground('light'));
+    for (const kind of ['workout', 'pr']) expect(screen.getByTestId(`card-${kind}`).props.accessibilityLabel).toMatch(/light$/);
+  });
+
+  test('the weeks and the lifts join when the server gives them', async () => {
+    const record = { onTrackWeeks: 11, countedWeeks: 12, currentRun: 4, forgivenWeeks: 1 };
+    mockReads = { '/v1/consistency': { data: { record, weeks: [] }, response: new Response(null, { status: 200 }) } };
+    await show();
+    expect(await screen.findByTestId('card-streak')).toBeTruthy();
+  });
+
+  test('above what the workout says: the cards come before the numbers', async () => {
+    await show();
+    await screen.findByTestId('card-workout');
+    const tree = JSON.stringify(screen.toJSON());
+    expect(tree.indexOf('card-workout')).toBeLessThan(tree.indexOf('"stats"'));
+  });
+
+  test('a share that fails says so, and Done still works', async () => {
+    mockShareImage.mockRejectedValueOnce(new Error('sheet'));
+    await show();
+    await screen.findByTestId('card-workout');
+    await fireEvent.press(screen.getByRole('button', { name: t('share.share') }));
+    await act(async () => {});
+    expect(screen.getByText(t('share.failed'))).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: t('workoutEnd.done') }));
+    expect(mockDismiss).toHaveBeenCalledWith('/train');
+  });
+
+  test('not on the server yet: no card and no Share', async () => {
+    mockEnd = { kind: 'pending' } as WorkoutEnd;
+    await show();
+    expect(await screen.findByText(t('workoutEnd.retry'))).toBeOnTheScreen();
+    expect(screen.queryByTestId('card-workout')).toBeNull();
+    expect(screen.queryByRole('button', { name: t('share.share') })).toBeNull();
+  });
 });
 
 test('not on the server yet: the hero, why the numbers wait, and a way to try again', async () => {
@@ -444,12 +517,13 @@ describe('one primary (ADR-070 Ek 2 #1)', () => {
   const primaries = () => screen.getAllByRole('button').filter((b) => StyleSheet.flatten(b.props.style)?.backgroundColor === palettes.light.cta);
 
   // K1 (K-1243; ADR-094 Ek 2 › Uygulama #9, the founder chose "the calm flow"): Share is words under Done, not a filled secondary.
-  test('Done is the only primary, in the orange of the theme in force; Share your workout is words, no fill', async () => {
+  // K1 (K-1590, ADR-288, the chosen frame): was Done filled and Share as words. The cards are on this screen, so Share is its action; Done stands beside it.
+  test('with the cards, Share is the only primary, in the orange of the theme in force; Done is the secondary beside it', async () => {
     await show();
     await screen.findByText(t('workoutEnd.title'));
-    expect(primaries().map((b) => b.props.accessibilityLabel)).toEqual([t('workoutEnd.done')]);
-    expect(fill(t('workoutEnd.share'))).toBeUndefined();
-    expect(fill(t('workoutEnd.done'))).toBe(palettes.light.cta);
+    expect(primaries().map((b) => b.props.accessibilityLabel)).toEqual([t('share.share')]);
+    expect(fill(t('workoutEnd.done'))).toBe(palettes.light.surface);
+    expect(fill(t('share.share'))).toBe(palettes.light.cta);
     // K1 (K-1585, ADR-288 §1): was "the fill is the accent". The action's fill and the action as words are two oranges now.
     expect(palettes.light.cta).toBe('#E9510F');
   });
@@ -460,7 +534,7 @@ describe('one primary (ADR-070 Ek 2 #1)', () => {
     await screen.findByText(t('workoutEnd.title'));
     const dock = within(screen.getByTestId('end-dock'));
     const names = dock.getAllByRole('button').map((b) => b.props.accessibilityLabel);
-    expect(names).toEqual([t('workoutEnd.done'), t('workoutEnd.share')]);
+    expect(names).toEqual([t('workoutEnd.done'), t('share.share')]);
     expect(within(screen.getByTestId('end-scroll')).queryByRole('button', { name: t('workoutEnd.done') })).toBeNull();
   });
 

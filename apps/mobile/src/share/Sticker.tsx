@@ -33,8 +33,8 @@ type Props = {
  * (SF Condensed), which an SVG cannot draw, and turned into the PNG on the phone by react-native-view-shot through the ref.
  * Every measure is in image units (layout.ts, 1080 wide) times `width` over that, so the view is `width` points wide and
  * its capture that times the screen's scale, which the screen picks to come out at share.json's width. With a backdrop
- * the image is the Story size (9:16, ADR-076 #8) with the card in it, low on the user's own photo, in the middle of a dark or a light ground;
- * clear or without, the card alone, as tall as its words, on nothing. Nothing is drawn by a server and no body or figure goes in
+ * the image is the card itself, edge to edge and at least 4:5, on a dark or a light ground (ADR-076 Ek 3); on the user's own photo it is the
+ * Story size (9:16, ADR-076 #8) with the card low in it; clear or without, the words alone, as tall as they are, on nothing. Nothing is drawn by a server and no body or figure goes in
  * (U12); the photo is the user's file, read here and nowhere else (V1).
  */
 export const StickerImage = forwardRef<View, Props>(function StickerImage({ sticker, width, backdrop, testID }, ref) {
@@ -44,10 +44,15 @@ export const StickerImage = forwardRef<View, Props>(function StickerImage({ stic
   const pieces = [t('app.name'), sticker.kicker, sticker.title, ...sticker.stats.map((s) => `${s.value} ${s.label}`), ...(sticker.mark ? [sticker.mark.text] : []), ...sticker.lines, t('share.sticker.find')];
   // Built before the JSX: a literal inside a JSX child is read as text by the copy guard (copy-literals.test.ts).
   const clear = backdrop?.kind === 'clear';
+  const plain = backdrop?.kind === 'dark' || backdrop?.kind === 'light';
   const frame =
     backdrop === undefined || clear
       ? { width, paddingHorizontal: u(FRAME.side) }
-      : { ...styles.story, justifyContent: backdrop.kind === 'photo' ? ('flex-end' as const) : ('center' as const), backgroundColor: ink.background, width, height: (width * shareParams.storyHeight) / shareParams.storyWidth, paddingHorizontal: u(FRAME.side), paddingBottom: u(FRAME.foot) };
+      : plain
+        ? { width, minHeight: (width * shareParams.cardHeight) / shareParams.storyWidth, backgroundColor: ink.surface, paddingHorizontal: u(FRAME.side), paddingVertical: u(FRAME.side) }
+        : { ...styles.story, backgroundColor: ink.background, width, height: (width * shareParams.storyHeight) / shareParams.storyWidth, paddingHorizontal: u(FRAME.side), paddingBottom: u(FRAME.foot) };
+  // The card as the whole image: its name at the top, what it says at the foot, the room between them.
+  const room = plain ? <View style={styles.grow} /> : null;
   const ground = clear ? null : { backgroundColor: ink.surface };
   const rule = <View style={[styles.rule, { backgroundColor: clear ? ink.text : ink.line }]} />;
   const photo = backdrop?.kind === 'photo' ? <Image source={{ uri: backdrop.uri }} resizeMode="cover" accessible={false} style={StyleSheet.absoluteFill} /> : null;
@@ -69,7 +74,7 @@ export const StickerImage = forwardRef<View, Props>(function StickerImage({ stic
       accessibilityLabel={[t('share.spoken'), ...pieces].join('. ')}>
       {photo}
       {/* The card's words are set at their image size whatever the phone's text size: the image is the same for whoever sees it. */}
-      <View testID="card" style={[ground, { borderRadius: u(CARD.radius), padding: u(CARD.padding), gap: u(CARD.gap) }]}>
+      <View testID="card" style={[ground, plain && styles.grow, { borderRadius: u(CARD.radius), padding: u(CARD.padding), gap: u(CARD.gap) }]}>
         {/* The app's name first (ADR-286, K-1590): whoever sees the image knows what made it. */}
         <View style={[styles.sign, { gap: u(CARD.statGap) }]}>
           <Image testID="app-mark" source={MARK} accessible={false} style={{ width: u(CARD.mark), height: u(CARD.mark), borderRadius: u(CARD.markRadius) }} />
@@ -77,6 +82,7 @@ export const StickerImage = forwardRef<View, Props>(function StickerImage({ stic
             {t('app.name')}
           </Text>
         </View>
+        {room}
         <View style={{ gap: u(CARD.cellGap) }}>
           <Text allowFontScaling={false} style={[body(u, tokens.type.shareKicker), kicker]}>
             {sticker.kicker}
@@ -162,7 +168,8 @@ function weekLook(state: WeekCell, ink: Palette): object {
 }
 
 const styles = StyleSheet.create({
-  story: { overflow: 'hidden' },
+  story: { overflow: 'hidden', justifyContent: 'flex-end' },
+  grow: { flexGrow: 1 },
   row: { flexDirection: 'row' },
   number: { fontVariant: ['tabular-nums'] },
   rule: { height: StyleSheet.hairlineWidth },

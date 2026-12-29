@@ -14,11 +14,14 @@ import { announce } from '@/components/ProblemText';
 import { t } from '@/copy';
 import { reviewParams } from '@/review/reviewPrompt';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
+import { readCardFacts, useShareCards } from '@/share/ShareCards';
+import { type StickerFacts, stickersFor } from '@/share/stickers';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { useReduceMotion } from '@/theme/useReduceMotion';
 import { LockScreenOffer } from '@/train/LockScreenOffer';
 import type { Figure } from '@/train/demo';
+import { phoneFinish } from '@/train/doneSessions';
 import { haptics } from '@/train/haptics';
 import { dayName, exerciseName } from '@/train/program';
 import { MovedCard } from '@/train/MovedCard';
@@ -36,12 +39,12 @@ const NUMBER = (n: number) => formatNumber(n, { maximumFractionDigits: 0 });
 
 /**
  * The workout's end (K-974, ADR-075 #7; prototype `#summary`), in the person's own theme (K-1510, ADR-094 Ek 10). "Workout complete"
- * with its mark (still under Reduce Motion), the session's day; the server's numbers (the minutes of active time, kg
+ * with its mark (still under Reduce Motion), the session's day; the cards to share (K-1590, ADR-288), swiped through; the server's numbers (the minutes of active time, kg
  * lifted over the working sets with the change against the same day last time, the working sets) in three boxes in one
  * row (no energy: it is not read from Apple Health, K-1271); the record (the heaviest of the session's, the real
  * set, its next target from the program) or the baseline; what moved per move against last time (the server's words for
  * it, a lighter day said calmly); the muscles worked, on the one muscle map; this week's
- * sessions as segments; Share (the stickers of this workout, K-975) and Done. A record is felt (haptics, Ek 5); nothing else is. No e1RM, no badge, no points.
+ * sessions as segments; at the foot Done and Share, which hands over the card shown. A record is felt (haptics, Ek 5); nothing else is. No e1RM, no badge, no points.
  * Route `/workout-end?workout=<clientId>`. Until the workout reaches the server, the hero and a way to try again: the
  * phone counts nothing.
  */
@@ -133,13 +136,25 @@ function Body({ end, units, figure, workout, onRetry }: { end: WorkoutEnd | null
   }
   // The finish is on the phone, sent or not, so its note can be too (K-422). A workout the server refused has none.
   const note = end === null || end.kind === 'failed' ? null : <SessionNote workout={workout} />;
-  // Words under Done (ADR-094 Ek 2 › Uygulama #9): sharing is offered, never pressed on the person.
-  const share =
-    ready === null ? null : <Button label={t('workoutEnd.share')} variant="text" onPress={() => router.push({ pathname: '/share', params: { workout } })} />;
+  const { cards, share, busy } = useShareCards(useWorkoutCards(ready, workout, units));
+  const done = <Button label={t('workoutEnd.done')} variant={cards === null ? 'primary' : 'secondary'} onPress={() => router.dismissTo('/train')} />;
+  // With the cards, Share is the screen's one primary and Done stands beside it (ADR-288, the chosen frame); without them, Done alone.
+  const dock =
+    cards === null ? (
+      done
+    ) : (
+      <View style={styles.dockRow}>
+        <View style={styles.dockDone}>{done}</View>
+        <View style={styles.dockShare}>
+          <Button label={t(busy ? 'share.preparing' : 'share.share')} disabled={busy} busy={busy} onPress={share} />
+        </View>
+      </View>
+    );
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
       <FormScroll testID="end-scroll" contentContainerStyle={styles.body}>
         <Hero dayName={day === null ? null : dayName(day)} />
+        {cards}
         {rest}
         {note}
         {ready !== null && <Worked muscles={ready.summary.muscles} figure={figure} />}
@@ -147,13 +162,37 @@ function Body({ end, units, figure, workout, onRetry }: { end: WorkoutEnd | null
         {/* Last, under all of what the person did, and only once the finish is saved (ADR-284 #4): it comes when it comes, Done never waits. */}
         {ready !== null && <FinishNote />}
       </FormScroll>
-      {/* The screen's one primary is Done (ADR-070 Ek 2 #1), at the foot where the thumb is, with Share under it; the page scrolls above. */}
+      {/* At the foot where the thumb is; the page scrolls above. */}
       <View testID="end-dock" style={styles.dock}>
-        <Button label={t('workoutEnd.done')} onPress={() => router.dismissTo('/train')} />
-        {share}
+        {dock}
       </View>
     </SafeAreaView>
   );
+}
+
+/**
+ * The workout's cards (K-1590): its own at once, from what the end has read; the weeks, the lifts and the call join when the server gives
+ * them, and are no card when it does not.
+ */
+function useWorkoutCards(end: Ready | null, workout: string, units: UnitSystem) {
+  const services = useAppServices();
+  const [read, setRead] = useState<Partial<StickerFacts> & { endedAt?: string }>({});
+  const ready = end !== null;
+  useEffect(() => {
+    if (!ready) return;
+    let live = true;
+    const run = async () => {
+      const [facts, records] = await Promise.all([readCardFacts(services.api), services.workoutRecords()]);
+      if (live) setRead({ ...facts, endedAt: (phoneFinish(records, workout)?.body as Schemas['WorkoutFinish'] | undefined)?.endedAt });
+    };
+    void run().catch((error: unknown) => services.report({ name: error instanceof Error ? error.name : 'Unknown' }));
+    return () => {
+      live = false;
+    };
+  }, [ready, services, workout]);
+  if (end === null) return [];
+  const { consistency = null, progress = null, call = null, endedAt } = read;
+  return stickersFor({ workout: { summary: end.summary, program: end.program, programDayId: end.programDayId, endedAt }, consistency, progress, call, moves: end.moves }, units);
 }
 
 /** "Workout complete" and its mark, growing in once; still under Reduce Motion. */
@@ -220,6 +259,7 @@ function Facts({ end, day, units }: { end: Ready; day: Schemas['ProgramDay'] | n
 
   return (
     <View style={styles.rows}>
+      <NextTimeCard day={day} summary={summary} known={end.moves} setOf={(id, loadKg, reps) => setOf(end.moves, units, id, loadKg, reps)} />
       <View testID="stats" style={styles.stats}>
         {stats.map((s) => (
           <View key={s.key} testID="stat" accessible accessibilityLabel={[s.value, s.label, s.note].filter(Boolean).join(' ')} style={[styles.stat, { backgroundColor: color.surface }]}>
@@ -233,7 +273,6 @@ function Facts({ end, day, units }: { end: Ready; day: Schemas['ProgramDay'] | n
       {end.week !== null && end.week.planned > 0 && <Week done={end.week.done} planned={end.week.planned} />}
       {end.protein !== undefined && <Protein eaten={end.protein.eaten} target={end.protein.target} />}
       <MovedCard moves={summary.moves} units={units} known={end.moves} />
-      <NextTimeCard day={day} summary={summary} known={end.moves} setOf={(id, loadKg, reps) => setOf(end.moves, units, id, loadKg, reps)} />
     </View>
   );
 }
@@ -334,6 +373,9 @@ const styles = StyleSheet.create({
   title: { ...tokens.face.display, fontSize: tokens.type.decisionTitle },
   recordSet: { ...tokens.face.display, fontSize: tokens.type.heading },
   dock: { paddingHorizontal: tokens.space.lg, paddingVertical: tokens.space.sm, gap: tokens.space.xs },
+  dockRow: { flexDirection: 'row', gap: tokens.space.sm },
+  dockDone: { flex: 1 },
+  dockShare: { flex: 2 },
   rows: { gap: tokens.space.sm },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
   stat: { flexGrow: 1, flexBasis: 0, minWidth: tokens.size.primaryButton, borderRadius: tokens.radius.card, padding: tokens.space.sm, gap: tokens.space.xs },

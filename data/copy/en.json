@@ -1589,7 +1589,6 @@
     "proteinLabel": "Protein so far today: {eaten} of {target} grams",
     "logMeal": "Log a meal",
     "weekLabel": "This week: {done} of {planned} sessions",
-    "share": "Share your workout",
     "done": "Done",
     "pending": "Your numbers show once this workout reaches the server. It's saved on this phone.",
     "failed": "Your numbers couldn't load.",
