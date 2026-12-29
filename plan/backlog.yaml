@@ -9958,7 +9958,7 @@ tasks:
     module: mobile
     type: feature
     size: L
-    status: doing
+    status: done
     depends_on: [K-1580, K-1584]
     why: "Uygulamanın ana işi"
     acceptance:
@@ -10027,7 +10027,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: todo
+    status: done
     depends_on: [K-1585]
     why: "Uygulamanın kendi kendine yayılan tek yeri"
     acceptance:
