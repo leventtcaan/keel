@@ -12,8 +12,9 @@ import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
+import { FinishProfileRow } from '@/settings/FinishProfileRow';
 import { StateCard } from '@/today/StateCard';
-import type { TodayData } from '@/today/today';
+import { type TodayData, broken, needsProfile } from '@/today/today';
 import { stepsNumber, weightNumber } from '@/today/numbers';
 import { TodayCard } from '@/today/TodayCard';
 import { TodayFood } from '@/today/TodayFood';
@@ -53,7 +54,9 @@ export default function TodayScreen() {
   const [answered, setAnswered] = useState<{ read: TodayData; program: Program } | null>(null);
 
   const parts = data === null ? [] : [data.consistency, data.decision, data.program, data.budget, ...(data.checkIn ? [data.checkIn] : [])];
-  const failed = parts.some((part) => part.state === 'failed');
+  const failed = parts.some(broken);
+  // The consent came after onboarding went on without it: the server has no height or age to count with (K-1591).
+  const unfinished = parts.some(needsProfile) ? <FinishProfileRow /> : null;
   const problem = failed ? (
     <View style={styles.note}>
       <Text style={[styles.text, { color: color.textSecondary }]}>{t('today.failed')}</Text>
@@ -117,6 +120,7 @@ export default function TodayScreen() {
       <>
         <DayStrip days={stripDays(monday, today, sessions, trainedDays(data.week?.workouts), loggedDays(data.week?.weighIns))} onDay={(d) => setOpenDay(d.date)} />
         {stateCard}
+        {unfinished}
         {update}
         {noProgram}
         {workout}

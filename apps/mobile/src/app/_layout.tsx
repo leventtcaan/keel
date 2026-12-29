@@ -73,6 +73,7 @@ function AppStack() {
         <Stack.Screen name="program-import" options={pushed} />
         <Stack.Screen name="weigh-ins" options={pushed} />
         <Stack.Screen name="build-program" options={pushed} />
+        <Stack.Screen name="finish-profile" options={pushed} />
         <Stack.Screen name="settings" options={pushed} />
         <Stack.Screen name="settings-detail" options={pushed} />
         <Stack.Screen name="settings-section" options={pushed} />

@@ -26,7 +26,7 @@ export function SettingsSection({ section, granted }: { section: SectionId; gran
     case 'week':
       return <WeekSection />;
     case 'you':
-      return <YouSection />;
+      return <YouSection granted={granted} />;
     case 'reminders':
       return <RemindersSection />;
     case 'health':

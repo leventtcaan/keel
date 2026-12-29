@@ -5209,6 +5209,10 @@
     "restoreWaiting": "Nothing restored for this Apple ID yet. If you subscribed with it, it can take a minute to reach us.",
     "restoreFailed": "Couldn't restore purchases. Try again in a moment."
   },
+  "finishProfile": {
+    "row": "Add your height and age",
+    "update": "Your weekly update needs your height and age."
+  },
   "settings": {
     "section": {
       "week": "Your week",
