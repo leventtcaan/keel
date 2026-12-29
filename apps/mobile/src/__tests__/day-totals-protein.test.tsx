@@ -3,7 +3,7 @@
  * the three macros, eaten over target. What did not change: the decision reads protein days and the scale, never the calories logged,
  * and the card says so (under Details); a day half a gram short is not done; no target is made up.
  */
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import { t } from '@/copy';
 import { DayTotals } from '@/food/DayTotals';
@@ -90,4 +90,10 @@ test('no budget yet, but a protein target (K-1459): protein is measured against 
   await openDetails();
   expect(screen.getByText(t('food.totals.eaten', { value: '450', unit: t('food.budget.kcalUnit') }))).toBeOnTheScreen();
   expect(screen.getByText(t('food.totals.reads'))).toBeOnTheScreen();
+});
+
+test('what was eaten stands under the bar, not beside the big number: the goal keeps its place there (walk of 29 Dec 2026)', async () => {
+  await show(budget([60, 80]));
+  expect(within(screen.getByTestId('totals-top')).queryByTestId('kcal-eaten')).toBeNull();
+  expect(within(screen.getByTestId('totals-top')).getByTestId('goal')).toBeOnTheScreen();
 });

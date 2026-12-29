@@ -189,7 +189,10 @@ export function RecipeForm({ slot, onSaved, onCancel }: Props) {
           <View style={styles.fill} pointerEvents={busy ? 'none' : 'auto'} testID="recipe-body">
             <FormScroll contentContainerStyle={styles.body}>
               <TextField label={t('recipe.name')} value={name} onChangeText={setName} maxLength={foodParams.recipeNameMaxChars} autoFocus />
-              <Stepper label={t('recipe.portions')} value={portions} onChange={setPortions} step={1} min={1} max={foodParams.recipePortionsMax} />
+              <View style={styles.field} testID="recipe-portions">
+                <Text style={[styles.label, { color: color.muted }]}>{t('recipe.portions')}</Text>
+                <Stepper label={t('recipe.portions')} value={portions} onChange={setPortions} step={1} min={1} max={foodParams.recipePortionsMax} />
+              </View>
               <View style={styles.group}>
                 <SectionHeader title={t('recipe.ingredients')} />
                 {list}
@@ -222,6 +225,8 @@ const styles = StyleSheet.create({
   title: { ...tokens.face.display, flexShrink: 1, fontSize: tokens.type.heading },
   body: { paddingHorizontal: tokens.space.lg, paddingVertical: tokens.space.sm, gap: tokens.space.lg },
   group: { gap: tokens.space.sm },
+  field: { gap: tokens.space.xs },
+  label: { fontSize: tokens.type.label, fontWeight: tokens.weight.semibold },
   each: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: tokens.space.sm },
   word: { fontSize: tokens.type.bodySmall, fontVariant: ['tabular-nums'] },
   kcal: { fontSize: tokens.type.body, fontWeight: tokens.weight.bold, fontVariant: ['tabular-nums'] },

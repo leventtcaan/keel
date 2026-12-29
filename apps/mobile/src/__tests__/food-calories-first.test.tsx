@@ -172,3 +172,9 @@ test('offline the four meals still take food, and an empty one does not claim it
   expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/meal', params: { day: '2026-09-29', slot: 'DINNER' } });
   expect(screen.queryByText(t('food.meals.emptySlot'))).toBeNull();
 });
+
+test('the page asks for no program and no suggestions: those blocks are gone', async () => {
+  await show();
+  expect(mockPaths).not.toContain('/v1/program');
+  expect(mockPaths).not.toContain('/v1/days/{day}/suggestions');
+});

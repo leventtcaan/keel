@@ -1,6 +1,6 @@
 # ADR-289 · Program ekipmana göre: aynı şablon, evde yapılabilen hareketler
 - **Durum:** KABUL (teknik; agent, ADR-019 ve ADR-286 kapsamında). **Dambıl listesi: Levent onayladı, 29 Aralık 2026** (benchsiz liste ve "bench var mı" sorusu).
-  Bench kitinin eklediği 8 hareketi Levent henüz görmedi (#7).
+  **Bench kitinin 8 hareketi (#7) ve aletsiz program ile listesi (#8): Levent onayladı, 29 Aralık 2026.** Barfiks demiri sorulmaz.
 - **Tarih:** 2026-12-29 · **Kart:** K-1583 · **Karar veren:** agent
 
 ## Bağlam
@@ -34,7 +34,7 @@ kurulmasını istiyor: tam salon, dambıl/ev, vücut ağırlığı.
    Sırtta bench destekli row önce gelir: ağırlık büyüyünce serbest row'u bel sınırlar (G1 K-58).
 8. **Vücut ağırlığının kendi programı var** (`BODYWEIGHT`, V86; `data/programs/bodyweight-<n>-days.yaml`, 1-7 gün). #1'deki kural burada işlemez: salonun çekiş
    gününde aletsiz tek hareket yok, gün boş kalırdı. Üst ve alt vücut dönüşümlüdür; set ve sıklık sınırları öteki şablonlarla aynı parametrelerden, testle
-   tutulur. **Şablonlar ve kitin listesi taslaktır, Levent'in onayını bekler.** Açık soru: barfiks demiri sorulsun mu; evet ise sırt ve biceps de programa girer.
+   tutulur. Şablonları ve kitin listesini Levent onayladı (29 Aralık 2026). Barfiks demiri sorulmaz (Levent, aynı gün); bu yüzden programda sırt ve biceps yok.
 9. **Yükü artmayan harekette tekrar 25'e kadar çıkar** (`rep_range_bodyweight_max`, [literatür], `arastirma/ham/H14-vucut-agirligi-tekrar.md` B2). Alt uç aynı kalır, yani
    şınav 6-25. Kural harekete bağlıdır (`load: bodyweight`), kite değil: dambıl programındaki şınav da böyle olur, program incelemesi 25'e kadar uyarmaz. Salon
    şablonlarında böyle hareket yok, salon programı aynen kalır.

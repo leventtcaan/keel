@@ -1,7 +1,7 @@
 # Program template, 2 training days, nothing but the body (K-1593, ADR-289 #8). Its own file, not the gym's with moves replaced: a gym's pull day has no move
 # here. Upper and lower take turns, and a full body day closes an odd week. The limits are the gym templates': ProgramKitTests
 # holds it to sets_per_session_per_muscle_max, weekly_sets_min, weekly_sets_per_muscle, arm_weekly_sets_min and frequency_per_muscle_per_week.
-# DRAFT until the product owner approves it, like the other templates: coaching content, not a technical choice.
+# Approved by the product owner on 29 December 2026: coaching content, not a technical choice.
 days:
   - day: full_body_a
     exercises:
