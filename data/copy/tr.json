@@ -1539,6 +1539,8 @@
     "join": " · "
   },
   "workoutEnd": {
+    "nextTime": "Bir dahaki sefere",
+    "nextLabel": "{move}, bir dahaki sefere {set}",
     "saveNote": "Notu kaydet",
     "editNote": "Notu düzenle",
     "noteSaved": "Not kaydedildi.",
@@ -1551,14 +1553,13 @@
     },
     "liftedKg": "kg kaldırıldı",
     "liftedLb": "lb kaldırıldı",
-    "change": "Geçen sefere göre %{percent}",
+    "change": "Toplam ağırlık: geçen sefere göre %{percent}",
     "sets": {
       "one": "set",
       "other": "set"
     },
     "record": "{move} {set}",
     "recordKicker": "Yeni rekor",
-    "recordNext": "Sıradaki: {set}",
     "moved": "Neler değişti",
     "move": {
       "repsUp": {
@@ -1587,7 +1588,6 @@
     "proteinLabel": "Bugüne kadar protein: {eaten} gram, hedef {target} gram",
     "logMeal": "Öğün ekle",
     "weekLabel": "Bu hafta: {done} / {planned} antrenman",
-    "share": "Antrenmanını paylaş",
     "done": "Bitti",
     "pending": "Sayıların, bu antrenman sunucuya ulaşınca görünür. Telefonda kayıtlı.",
     "failed": "Sayıların yüklenemedi.",

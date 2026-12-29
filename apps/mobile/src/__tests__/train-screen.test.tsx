@@ -150,6 +150,13 @@ beforeAll(() => {
   });
 });
 afterAll(() => jest.useRealTimers());
+// The screen's first render loads and compiles what it draws: past Jest's 5 s on CI's runner (two runs, 29 Dec). Paid once here, under its
+// own budget, as today-screen.test.tsx does; each test still has 5 s.
+beforeAll(async () => {
+  mockData = { program: { state: 'ready', value: PROGRAM }, exercises: { state: 'ready', value: EXERCISES }, kept: false };
+  await show();
+  await screen.unmount();
+}, 30_000);
 beforeEach(() => {
   jest.clearAllMocks();
   mockData = { program: { state: 'ready', value: PROGRAM }, exercises: { state: 'ready', value: EXERCISES }, kept: false };

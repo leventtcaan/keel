@@ -6,7 +6,7 @@
       "unit": "px",
       "tag": "urun",
       "source": "plan/kararlar/ADR-076-paylasim-cikartma.md#D1",
-      "note": "The width of the image made for a share, in pixels (9:16 with story_height_px). The sticker is drawn at this width over the phone's pixel ratio, so the PNG comes out at it."
+      "note": "The width of the image made for a share, in pixels (9:16 with story_height_px, 4:5 with card_height_px). The sticker is drawn at this width over the phone's pixel ratio, so the PNG comes out at it."
     },
     {
       "key": "story_height_px",
@@ -14,7 +14,15 @@
       "unit": "px",
       "tag": "urun",
       "source": "plan/kararlar/ADR-076-paylasim-cikartma.md#D1",
-      "note": "The height of a Story-sized image (a photo or dark background, K-975 part B); a sticker alone is as tall as its words."
+      "note": "The height of a Story-sized image (a photo behind the card); a card on a plain ground is its own image (card_height_px), and a clear one is as tall as its words."
+    },
+    {
+      "key": "card_height_px",
+      "value": 1350,
+      "unit": "px",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-076-paylasim-cikartma.md#Ek 3",
+      "note": "The least height of a card shared on a dark or a light ground, at story_width_px wide (4:5); a card with more words is taller."
     },
     {
       "key": "story_video_max_seconds",

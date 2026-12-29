@@ -13,7 +13,7 @@ import { createRef } from 'react';
 import { StyleSheet, type View } from 'react-native';
 
 import { t } from '@/copy';
-import { CARD, FRAME } from '@/share/layout';
+import { CARD, FRAME, INNER } from '@/share/layout';
 import { shareParams } from '@/share/params';
 import { type Backdrop, StickerImage } from '@/share/Sticker';
 import type { Sticker } from '@/share/stickers';
@@ -103,6 +103,17 @@ test("the record's set is the largest thing on the card; a record's label is ora
   expect(style(screen.getByText('Baseline set')).color).toBe(palettes.dark.muted);
 });
 
+test('a long set steps down in size to stay on one line, never with its reps on the next', async () => {
+  // The face's own widths as shares of the size (SF, condensed, heavy, digits of one width), read from the font: a set is the sum of its parts.
+  const WIDTHS: Record<string, number> = { ' ': 0.18, '.': 0.24, k: 0.51, g: 0.55, l: 0.24, b: 0.55, '×': 0.59, '+': 0.59 };
+  const wide = (set: string) => [...set].reduce((sum, c) => sum + (WIDTHS[c] ?? 0.6), 0);
+  for (const set of ['60 kg × 8', '100 kg × 8', '100 kg × 10', '102.5 kg × 10', '225.5 lb × 12', '+102.5 kg × 10', '1000 kg × 100']) {
+    await show({ ...WORKOUT, mark: { ...WORKOUT.mark!, set } }, shareParams.storyWidth);
+    expect(wide(set) * (style(screen.getByText(set)).fontSize as number)).toBeLessThanOrEqual(INNER);
+    await screen.unmount();
+  }
+});
+
 test('sizes in image units scaled to the width asked: the title at 1080 wide is the token, at 360 a third of it', async () => {
   await show(STREAK, shareParams.storyWidth);
   expect(style(screen.getByText(STREAK.title)).fontSize).toBe(tokens.type.shareTitle);
@@ -134,21 +145,32 @@ test('every sticker says where the app is, its last line, small and muted', asyn
 });
 
 describe('behind the card', () => {
-  // K1 (K-1590): on a plain ground the card stands in the middle (it was low, over half an empty image); on a photo it stays low, off the face.
-  test('dark: a Story-sized image (9:16 from share.json), a solid dark ground, the card in the middle inside its margins', async () => {
-    await show(WORKOUT, 360, { kind: 'dark' });
+  // K1 (K-1590, ADR-076 Ek 3): was a Story-sized image (9:16) with the card in its middle. The card is the whole image, as in the chosen frame.
+  test.each([
+    ['dark', palettes.dark],
+    ['light', palettes.light],
+  ] as const)('%s: the card is the whole image, edge to edge, at least 4:5 (share.json) and as tall as its words need', async (kind, ink) => {
+    await show(WORKOUT, 360, { kind });
 
     const k = 360 / shareParams.storyWidth;
-    expect(style(screen.getByTestId('image'))).toMatchObject({ width: 360, backgroundColor: palettes.dark.background, justifyContent: 'center' });
-    expect(style(screen.getByTestId('image')).height).toBeCloseTo(360 * (shareParams.storyHeight / shareParams.storyWidth), 5);
-    expect(style(screen.getByTestId('image')).paddingHorizontal).toBeCloseTo(FRAME.side * k, 5);
-    expect(style(screen.getByTestId('image')).paddingBottom).toBeCloseTo(FRAME.foot * k, 5);
+    const image = style(screen.getByTestId('image'));
+    expect(image).toMatchObject({ width: 360, backgroundColor: ink.surface });
+    expect(image.minHeight).toBeCloseTo(360 * (shareParams.cardHeight / shareParams.storyWidth), 5);
+    expect(shareParams.cardHeight / shareParams.storyWidth).toBeCloseTo(5 / 4, 5);
+    expect(image.height).toBeUndefined();
+    expect(image.paddingHorizontal).toBeCloseTo(FRAME.side * k, 5);
     expect(photos()).toEqual([]);
   });
 
-  test('light: the same image on the light page', async () => {
-    await show(WORKOUT, 360, { kind: 'light' });
-    expect(style(screen.getByTestId('image'))).toMatchObject({ width: 360, backgroundColor: palettes.light.background, justifyContent: 'center' });
+  test("a photo: a Story-sized image (9:16 from share.json), the card low inside its margins", async () => {
+    await show(WORKOUT, 360, PHOTO);
+
+    const k = 360 / shareParams.storyWidth;
+    const image = style(screen.getByTestId('image'));
+    expect(image).toMatchObject({ width: 360, justifyContent: 'flex-end' });
+    expect(image.height).toBeCloseTo(360 * (shareParams.storyHeight / shareParams.storyWidth), 5);
+    expect(image.paddingHorizontal).toBeCloseTo(FRAME.side * k, 5);
+    expect(image.paddingBottom).toBeCloseTo(FRAME.foot * k, 5);
   });
 
   test('clear: the words alone, no ground and no card behind them, in the light ink a photo needs', async () => {
