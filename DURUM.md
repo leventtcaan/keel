@@ -23,8 +23,9 @@ gönderilmeden önce yayınlanır; PR o güne kadar taslak kalır.
 benchli kitin 8 hareketi · aletsiz kit, barfiks demiri sorulmaz · gizlilik cümlesinin düzeltilmişi (#1292; yeni sürüm gönderilmeden önce birleşir, şimdi değil).
 **K1 ONAYLANDI (Levent, 29 Ara, 3. tur):** #1307, #1303 (27 test yeni beklentiye; 7'si kalkan bloklarla K-1591'de silinir), #1314, #1315 (Progress; simülatörde
 gezilip kareleri görülmeden birleşmez).
-**İkon seçildi (Levent, 29 Ara):** A · Harf, turuncu zeminde siyah "n."; sonraki sürümle çıkar. **Onay bekleyen:** #1316 (bitiş ekranı, 6 beklenti) · yerini yenisi alan eski Today, Progress,
-`app/call` ve `app/check-in` ekranlarının testleriyle silinmesi (K-1591).
+**İkon seçildi (Levent, 29 Ara):** A · Harf, turuncu zeminde siyah "n."; sonraki sürümle çıkar.
+**K1 ONAYLANDI (Levent, 29 Ara, 4. tur):** #1316 (bitiş ekranı, 6 beklenti; tekrar eden eski kutular kalkar) · yerini yenisi alan eski Today, Progress, `app/call`, `app/check-in`
+testleriyle silinir (K-1591); hâlâ geçerli testler önce yeni ekrana taşınır.
 **K1 (gevşetmeyen):** #1275 (yeni ad ve sürüm numarası; ad Levent onaylı).
 
 ## ▶ ORTAMLAR VE SUNUCU (25 Ara — ADR-285; Levent: "dev, qa, prod var mı?")
