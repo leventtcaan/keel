@@ -361,28 +361,15 @@ test('before anything is there: each part says what comes, and the others still 
   expect(screen.queryByText(t('today.consistency.percent', { percent: 84 }))).toBeNull();
 });
 
-test('without the health data consent: no number and no call, a way to Settings instead', async () => {
-  for (const path of ['/v1/consistency', '/v1/decisions/current', '/v1/weigh-ins', '/v1/targets']) {
-    mockAnswers[path] = refused(403, 'CONSENT_REQUIRED');
-  }
-  await show();
-  // K-969 (ADR-077 #1, ADR-072 Ek 1): the hero says the weekly calls are off, with the way to Settings.
-  expect(screen.getByText(t('thisWeek.hero.callsOff'))).toBeOnTheScreen();
-  expect(screen.queryByText(t('thisWeek.onTrack', { onTrack: 2, counted: 3 }))).toBeNull();
-  await press(t('thisWeek.hero.settingsLabel'));
-  expect(mockPush).toHaveBeenCalledWith({ pathname: '/settings-detail', params: { part: 'consent' } });
-  expect(screen.getByText(t('programDays.upper_a.name'))).toBeOnTheScreen(); // training is not health data (K-969: today's card)
-});
-
 test('offline: it says so, and trying again reads again', async () => {
   for (const path of Object.keys(mockAnswers)) mockAnswers[path] = 'offline';
   await show();
   expect(screen.getByText(t('today.failed'))).toBeOnTheScreen();
   const calls = mockGET.mock.calls.length;
-  mockAnswers['/v1/consistency'] = ok(CONSISTENCY);
+  mockAnswers['/v1/program'] = ok(PROGRAM);
   await press(t('today.retry'));
   expect(mockGET.mock.calls.length).toBeGreaterThan(calls);
-  expect(screen.getByText(t('thisWeek.onTrack', { onTrack: 2, counted: 3 }))).toBeOnTheScreen(); // K-969: the record is This week's sign of the number
+  expect(screen.getByText(t('programDays.upper_a.name'))).toBeOnTheScreen(); // K1 (K-1586): was the weeks on track, which left Today
 });
 
 test("the coach's chips are off This week (ADR-069 #3, K-953; were K-509)", async () => {
@@ -392,14 +379,23 @@ test("the coach's chips are off This week (ADR-069 #3, K-953; were K-509)", asyn
 });
 
 test('back on Today after giving the consent in Settings, it reads again and shows the number (K-401 review)', async () => {
-  mockAnswers['/v1/consistency'] = refused(403, 'CONSENT_REQUIRED');
+  // K1 (K-1586): was the weeks on track, which left Today; the food left is the number the consent opens here.
+  mockAnswers['/v1/days/{day}/budget'] = refused(403, 'CONSENT_REQUIRED');
   await show();
-  expect(screen.queryByText(t('thisWeek.onTrack', { onTrack: 2, counted: 3 }))).toBeNull(); // K-969: without the consent, no record (ADR-072 Ek 1)
-  mockAnswers['/v1/consistency'] = ok(CONSISTENCY);
+  expect(screen.getByText(t('thisWeek.food.locked'))).toBeOnTheScreen();
+  const range = (n: number) => ({ low: n, high: n });
+  mockAnswers['/v1/days/{day}/budget'] = ok({
+    day: '2026-09-29',
+    targetKcal: 2300,
+    targetProteinG: 160,
+    eaten: { kcal: range(500), proteinG: range(40), carbsG: range(50), fatG: range(10) },
+    left: { kcal: range(1800), proteinG: range(120) },
+  });
 
   await act(async () => mockRefocus());
 
-  expect(screen.getByText(t('thisWeek.onTrack', { onTrack: 2, counted: 3 }))).toBeOnTheScreen();
+  expect(screen.queryByText(t('thisWeek.food.locked'))).toBeNull();
+  expect(screen.getByText('1,800')).toBeOnTheScreen();
 });
 
 test('the app back in front reads again: a new day, new logs (K-401 review)', async () => {
@@ -424,7 +420,7 @@ test("Apple Health's new weigh-ins go in before Today reads; a failing Health re
 
   mockSyncHealth.mockRejectedValueOnce(new Error('HealthKit'));
   await act(async () => mockRefocus());
-  expect(screen.getByText(t('thisWeek.onTrack', { onTrack: 2, counted: 3 }))).toBeOnTheScreen(); // K-969: the record is This week's sign of the number
+  expect(screen.getByText(t('programDays.upper_a.name'))).toBeOnTheScreen(); // K1 (K-1586): was the weeks on track, which left Today
 });
 
 test('what waits on the phone is sent before Today reads: a weigh-in just saved shows as done (K-402 review)', async () => {

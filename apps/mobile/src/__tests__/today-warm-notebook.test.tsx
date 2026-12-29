@@ -1,8 +1,8 @@
 /**
- * Today's workout on This week in ADR-094's language (9c-5, prototype gorsel-yon/y5-e1): every kind of the card sits on
- * the sand ground, its "Today" is coral text (today's name, the week path's own coral), the session's name speaks in the
- * serif voice, Start is the one petrol fill, the last time is quiet secondary text (petrol is the decision and the
- * action), the targets are rounded numbers, a move's icon stands off the card's ground, and rows part by space, not a rule.
+ * Today's workout card in Demir (ADR-288; before it, ADR-094's language): every kind of the card sits on the surface, the session's name
+ * is its heading, with an orange line over it only where the day says more than its workout, Start is the one filled button, the sets
+ * and reps are quiet under the name, the weight is the condensed number at the row's end, green is done and a weight that went up, and
+ * rows part by space, not a rule.
  */
 import { render, screen, within } from '@testing-library/react-native';
 import { type StyleProp, StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
@@ -59,7 +59,8 @@ const KINDS: [string, Card][] = [
   ['rest', { kind: 'rest' }],
   ['restWeek', { kind: 'restWeek' }],
 ];
-const LABEL: Record<string, string> = { open: 'thisWeek.today.open', done: 'thisWeek.today.done' };
+// K1 (K-1586): was "Today" over the session and the rest day too; there the heading says it all.
+const LABEL: Record<string, string | null> = { open: 'thisWeek.today.open', done: 'thisWeek.today.done', session: null, rest: null };
 /** What the card's heading says, kind by kind. */
 const HEADING: Record<string, string> = {
   session: t('programDays.full_body_a.name'),
@@ -89,9 +90,11 @@ describe.each(['light', 'dark'] as ColorScheme[])('%s theme', (scheme) => {
       expect(flat(screen.getByTestId('today-card'))).toMatchObject({ backgroundColor: p.tintDay });
     });
 
-    test("its label is today's name in coral text", async () => {
+    test('the line over its heading is in the progress colour; a session and a rest day have none', async () => {
       await show(card);
-      expect(flat(screen.getByText(t(LABEL[kind] ?? 'thisWeek.today.today'))).color).toBe(p.progressText);
+      const label = LABEL[kind];
+      if (label === null) expect(screen.queryByText(t('thisWeek.today.today'))).toBeNull();
+      else expect(flat(screen.getByText(t(label ?? 'thisWeek.today.today'))).color).toBe(p.progressText);
     });
 
     test('its heading speaks in the serif voice, in ink', async () => {
@@ -112,23 +115,25 @@ describe.each(['light', 'dark'] as ColorScheme[])('%s theme', (scheme) => {
   });
 
   describe("the session's moves", () => {
-    test('the last time is quiet secondary text under the name, its numbers tabular, not the petrol of the decision', async () => {
+    // K1 (K-1586): was the last time ("Last 77.5 kg × 8") under the name.
+    test('the sets and reps are quiet text under the name, their numbers tabular', async () => {
       await show(KINDS[0][1]);
-      const last = within(screen.getByTestId('move-squat')).getByText('Last 77.5 kg × 8');
-      expect(flat(last)).toMatchObject({ color: p.textSecondary, fontVariant: ['tabular-nums'] });
+      const sets = within(screen.getByTestId('move-squat')).getByText('3 × 8');
+      expect(flat(sets)).toMatchObject({ color: p.muted, fontVariant: ['tabular-nums'] });
     });
 
-    test("today's ask stands on the right in the rounded numbers, beside a last time too", async () => {
+    test("today's weight stands on the right in the condensed numbers, with a green arrow where it went up", async () => {
       await show(KINDS[0][1]);
-      const ask = within(screen.getByTestId('move-squat')).getByText('80 kg × 8');
+      const ask = within(screen.getByTestId('move-squat')).getByText('80 kg');
       expect(flat(ask)).toMatchObject({ fontFamily: tokens.face.displaySemiBold.fontFamily, fontVariant: ['tabular-nums'], color: p.text, textAlign: 'right', flexShrink: 0 });
-      // Read apart from the last time, VoiceOver says whose number it is.
-      expect(ask.props.accessibilityLabel).toBe(t('dayPlan.today', { plan: '80 kg × 8' }));
+      expect(screen.getByTestId('move-raised', { includeHiddenElements: true }).props.tintColor).toBe(p.up);
+      // The row is one line to VoiceOver, and says whose number it is.
+      expect(screen.getByTestId('move-squat').props.accessibilityLabel).toContain(t('dayPlan.today', { plan: '80 kg × 8' }));
     });
 
-    test("a target is written in the rounded numbers, tabular, in ink", async () => {
+    test('a weight is written in the condensed numbers, tabular, in ink', async () => {
       await show(KINDS[0][1]);
-      const target = within(screen.getByTestId('move-bench_press')).getByText('72.5 kg × 9');
+      const target = within(screen.getByTestId('move-bench_press')).getByText('72.5 kg');
       expect(flat(target)).toMatchObject({ fontFamily: tokens.face.displaySemiBold.fontFamily, fontVariant: ['tabular-nums'], color: p.text });
     });
 
@@ -160,9 +165,9 @@ describe.each(['light', 'dark'] as ColorScheme[])('%s theme', (scheme) => {
     });
   });
 
-  test('the done mark is a petrol tick', async () => {
+  test('the done mark is a green tick (ADR-288)', async () => {
     await show(KINDS[2][1]);
-    expect(flat(screen.getByLabelText(t('thisWeek.today.doneLabel')))).toMatchObject({ backgroundColor: p.accent });
+    expect(flat(screen.getByLabelText(t('thisWeek.today.doneLabel')))).toMatchObject({ backgroundColor: p.doneMark });
   });
 
   test.each([
