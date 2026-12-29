@@ -4928,7 +4928,7 @@
       },
       "consent": {
         "why": "Kilon, boyun, yaşın ve öğünlerin sağlık verisi sayılır.",
-        "without": "İzin vermesen de antrenman yapıp kayıt tutabilirsin. Kalori hedefi olmaz."
+        "without": "İzin vermezsen yalnız antrenman kaydedebilirsin. Yemek, kilo ve kalori hedefi için izin gerekir."
       },
       "ready": {
         "title": "Planın hazır",
