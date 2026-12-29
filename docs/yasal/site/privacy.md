@@ -64,12 +64,10 @@ Health data is a special category under the GDPR (Art. 9). The app keeps it only
   picked — an input of the rules, not a measurement. The app never shows it as a number; your data export includes it, as
   each call kept it;
 - when you told the app you were sick or in pain, with dates;
-- your answers to the coach's questions (for example about hunger or missed sessions).
-<!-- DRAFT for the owner's review (ADR-278, K-1501), not yet part of the policy:
-- the short recap you can add when you come back after a few days without logging (how eating, steps and training compared
-  with usual, and whether those days followed your usual plan). It is never sent to the AI coach or used for analytics, and
-  it is deleted when you withdraw this consent or delete your account;
--->
+- your answers to the coach's questions (for example about hunger or missed sessions);
+- the short recap you can add when you come back after a few days without logging: how eating, steps and training compared
+  with usual, and whether those days followed your usual plan. What you answer is never sent to the AI coach and never
+  counted (see Technical records).
 
 When energy intake looks too low, the app may ask whether your period has stopped. The answer is used for that week's
 call only and is **never kept**.
@@ -109,6 +107,9 @@ the import can carry body weight; imported sessions then stay in the training lo
 - **Subscription state:** status (trial, active, cancelled…), until when you have access, when it last changed, and which
   RevenueCat events were applied (id, type, time), so none is applied twice; an event's record is deleted 30 days after
   the event, by the nightly cleanup (at most about 31 days). No price, country or payment data.
+- **Free weekly calls:** how many of your free weekly calls you have used, and since when you have used a version of the app that
+  can show one waiting for a subscription (a count and a date, no content), so the free one can't be used twice, even after you
+  delete your health data; kept until you delete your account.
 - **Free coach questions:** how many of the few free introductory questions to the coach you have asked (a count, no content),
   so the allowance can't be spent twice; kept until you delete your account.
 - **AI coach cost:** what the AI coach's model has cost for your account this month and last (money only, no text), so one account cannot use the whole month's budget; older months are removed as a new one starts, and all of it with your account.
@@ -215,7 +216,8 @@ processing, Art. 32). *How long:* 7 days on the server, 14 days on the controlle
 
 ### Data that isn't about you {#data-reference}
 
-The food database comes from USDA FoodData Central (public domain). It holds no data about you.
+The food database comes from USDA FoodData Central (public domain) and Open Food Facts (Open Database License). It is a copy on our
+own server: what you search for or scan is not sent to either. It holds no data about you.
 
 ## On your phone {#on-your-phone}
 
