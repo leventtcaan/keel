@@ -54,6 +54,12 @@ test('after the plan is saved the offer opens: what is free, the store\'s price,
   expect(router.getPathname()).toBe('/onboarding/offer');
   expect(mockProfile.store).toHaveBeenCalledTimes(1);
   expect(mockProfile.finish).not.toHaveBeenCalled();
+  // What a subscription adds comes right after what is free, then both prices in the first view, then the dates.
+  const order = JSON.stringify(screen.toJSON());
+  const at = (words: string) => order.indexOf(words);
+  expect(at(t('onboarding.first.offer.free.food'))).toBeLessThan(at(t('onboarding.first.offer.proTitle')));
+  expect(at(t('onboarding.first.offer.pro.charts'))).toBeLessThan(at('$59.99'));
+  expect(at('$12.99')).toBeLessThan(at(t('subscription.timeline.label')));
   for (const key of ['free.log', 'free.weights', 'free.food', 'pro.weekly', 'pro.charts']) expect(screen.getByText(t(`onboarding.first.offer.${key}`))).toBeOnTheScreen();
   expect(screen.getAllByText('$59.99').length).toBeGreaterThan(0);
   expect(views()).toEqual([['PAYWALL_VIEWED', { source: 'OTHER' }]]);

@@ -31,18 +31,22 @@ export function OfferFree() {
   );
 }
 
-/** The day the trial ends, as the store's offer makes it, and what a subscription adds: only what works today. */
-export function OfferPro({ ends }: { ends: string | null }) {
+/** The day the trial ends, as the store's offer makes it: under the prices, since it goes with the plan chosen. */
+export function OfferEnds({ ends }: { ends: string | null }) {
   const { color } = useTheme();
-  const last = ends === null ? null : <Text style={[styles.ends, { color: color.text }]}>{t('onboarding.first.offer.ends', { date: ends })}</Text>;
+  return ends === null ? null : <Text style={[styles.ends, { color: color.text }]}>{t('onboarding.first.offer.ends', { date: ends })}</Text>;
+}
+
+/** What a subscription adds, right after what is free: only what works today. */
+export function OfferPro() {
+  const { color } = useTheme();
   return (
-    <>
-      {last}
+    <View style={styles.pro}>
       <Text accessibilityRole="header" style={[styles.title, { color: color.text }]}>
         {t('onboarding.first.offer.proTitle')}
       </Text>
       <Values rows={[{ words: t('onboarding.first.offer.pro.weekly') }, { words: t('onboarding.first.offer.pro.charts') }]} />
-    </>
+    </View>
   );
 }
 
@@ -57,6 +61,7 @@ export const offerOn = () => t('onboarding.first.offer.active');
 const styles = StyleSheet.create({
   close: { width: tokens.size.touch, height: tokens.size.touch, alignItems: 'center', justifyContent: 'center' },
   free: { borderRadius: tokens.radius.card, padding: tokens.space.md, gap: tokens.space.sm },
+  pro: { gap: tokens.space.sm },
   ends: { fontSize: tokens.type.body, fontWeight: tokens.weight.bold },
   title: { ...tokens.face.display, fontSize: tokens.type.displaySmall },
 });
