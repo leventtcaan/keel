@@ -175,9 +175,43 @@ describe('the icon and the splash (ADR-288 §4)', () => {
     return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20), alpha: [4, 6].includes(bytes[25]) };
   };
 
-  test('iOS has a light, a dark and a tinted icon, each 1024 square with no transparency (the system masks it)', () => {
-    const icon = config.ios?.icon as { light: string; dark: string; tinted: string };
-    for (const path of [icon.light, icon.dark, icon.tinted]) expect(png(path)).toEqual({ width: 1024, height: 1024, alpha: false });
+  // K1 (ADR-288 §4, K-1580): was three flat pictures, light, dark and tinted (1024 square, no transparency). iOS 26 laid its own glass
+  // light on a flat picture and turned the black letter brown; one Icon Composer file holds the three looks and says "no glass".
+  describe("iOS's icon is one Icon Composer file", () => {
+    const { readFileSync } = jest.requireActual<typeof import('fs')>('fs');
+    const { join } = jest.requireActual<typeof import('path')>('path');
+    const read = (path: string) => readFileSync(join(__dirname, '../..', path), 'utf8');
+    const file = config.ios?.icon as string;
+    type Look = { appearance?: string; value: { solid: string } };
+    const looks = (list: Look[]) =>
+      Object.fromEntries(
+        list.map((look) => {
+          const parts = look.value.solid.replace('srgb:', '').split(',').slice(0, 3);
+          return [look.appearance ?? 'light', `#${parts.map((p) => Math.round(Number(p) * 255).toString(16).padStart(2, '0')).join('')}`.toUpperCase()];
+        }),
+      );
+
+    test('a light, a dark and a tinted look, in the palette\'s colours', () => {
+      expect(file).toMatch(/\.icon$/);
+      const icon = JSON.parse(read(`${file}/icon.json`));
+      expect(looks(icon['fill-specializations'])).toEqual({ light: palettes.dark.cta, dark: palettes.dark.surface, tinted: '#000000' });
+      expect(looks(icon.groups[0].layers[0]['fill-specializations'])).toEqual({ light: palettes.light.text, dark: palettes.dark.cta, tinted: '#FFFFFF' });
+    });
+
+    test('its one layer is the approved letter, with no glass, no shadow and no see-through', () => {
+      const icon = JSON.parse(read(`${file}/icon.json`));
+      expect(icon.groups).toHaveLength(1);
+      const [group] = icon.groups;
+      expect(group).toMatchObject({ specular: false, shadow: { kind: 'none' }, translucency: { enabled: false } });
+      expect(group.layers).toHaveLength(1);
+      expect(group.layers[0].glass).toBe(false);
+      const path = (svg: string) => (svg.match(/<path[^>]* d="([^"]+)"/) ?? [])[1];
+      expect(path(read(`${file}/Assets/${group.layers[0]['image-name']}`))).toBe(path(read('../../docs/magaza/icon/v3-demir/icon.svg')));
+    });
+
+    test('the picture the app itself shows (share card) is 1024 square with no transparency', () => {
+      expect(png('assets/images/icon.png')).toEqual({ width: 1024, height: 1024, alpha: false });
+    });
   });
 
   test("the splash sits on the app's own page, light and dark, with its mark drawn for each", () => {

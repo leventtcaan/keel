@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """Every picture of the app's mark, from icon.svg (ADR-288 §4): python3 docs/magaza/icon/v3-demir/uret.py (needs Pillow).
 
-The one path (straight lines and cubic curves, no font) and the two colours are read from icon.svg. The dark icon is the letter in
-orange on the dark theme's surface, the tinted one the letter in white on black (iOS colours it). No icon has transparency or round
-corners: the system cuts them. On the splash each theme shows its own icon: the orange tile, or the orange letter on the dark page.
+The one path (straight lines and cubic curves, no font) and the two colours are read from icon.svg. iOS's icon is an Icon Composer
+file, AppIcon.icon: the dark look is the letter in orange on the dark theme's surface, the tinted one the letter in white on black (iOS
+colours it). Its layer says "no glass": iOS 26 lays its own light on a flat picture, and the black letter turned brown. icon.png is the
+light look for the share card and the config's general icon. Neither has round corners: the system cuts them. On the splash each theme shows its own icon: the orange tile, or the orange letter on the dark page.
 """
+import json
 import re
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE.parents[3] / 'apps/mobile/assets/images'
+ASSETS = HERE.parents[3] / 'apps/mobile/assets'
+OUT = ASSETS / 'images'
 SVG = (HERE / 'icon.svg').read_text()
 ORANGE, INK = re.search(r'<rect[^>]*fill="(#\w+)"', SVG)[1], re.search(r'<path[^>]*fill="(#\w+)"', SVG)[1]
 DARK = '#18191B'
@@ -59,9 +62,27 @@ def draw(name, size, letter, ground=None, corner=0, scale=1.0, mode='RGB'):
     picture.convert(mode).save(OUT / name, optimize=True)
 
 
+def compose():
+    """AppIcon.icon: the ground and the letter, each with its three looks, flat."""
+    def looks(*colours):
+        solid = [{'solid': 'srgb:' + ','.join(f'{int(c[i:i + 2], 16) / 255:.5f}' for i in (1, 3, 5)) + ',1.00000'} for c in colours]
+        return [{'value': solid[0]}, {'appearance': 'dark', 'value': solid[1]}, {'appearance': 'tinted', 'value': solid[2]}]
+
+    letter = {'fill-specializations': looks(INK, ORANGE, '#FFFFFF'), 'glass': False, 'image-name': 'mark.svg', 'name': 'mark'}
+    icon = {
+        'fill-specializations': looks(ORANGE, DARK, '#000000'),
+        'groups': [{'layers': [letter], 'shadow': {'kind': 'none', 'opacity': 0}, 'specular': False, 'translucency': {'enabled': False, 'value': 0.5}}],
+        'supported-platforms': {'squares': ['iOS']},
+    }
+    folder = ASSETS / 'AppIcon.icon'
+    (folder / 'Assets').mkdir(parents=True, exist_ok=True)
+    (folder / 'icon.json').write_text(json.dumps(icon, indent=2) + '\n')
+    path = re.search(r' d="([^"]+)"', SVG)[1]
+    (folder / 'Assets/mark.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><path fill="#000000" d="{path}"/></svg>\n')
+
+
 draw('icon.png', 1024, INK, ORANGE)
-draw('icon-dark.png', 1024, ORANGE, DARK)
-draw('icon-tinted.png', 1024, '#FFFFFF', '#000000', mode='L')
+compose()
 draw('splash-icon.png', 456, INK, ORANGE, corner=230, mode='RGBA')
 draw('splash-icon-dark.png', 456, ORANGE, mode='RGBA')
 # Android cuts its own shape and keeps only the middle: the letter alone, inside the safe circle, over a flat orange.

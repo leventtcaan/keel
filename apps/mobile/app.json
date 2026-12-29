@@ -8,11 +8,7 @@
     "scheme": "keel",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": {
-        "light": "./assets/images/icon.png",
-        "dark": "./assets/images/icon-dark.png",
-        "tinted": "./assets/images/icon-tinted.png"
-      },
+      "icon": "./assets/AppIcon.icon",
       "usesAppleSignIn": true,
       "config": {
         "usesNonExemptEncryption": false

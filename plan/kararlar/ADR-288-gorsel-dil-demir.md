@@ -84,8 +84,9 @@ Hesaplanan kontrast (WCAG formülü):
 gösterildi: A · Harf, B · Sıradaki ağırlık (yukarı giden halter), C · Dambıl, D · Setler. ADR-097'nin yerini alır.
 - **İşaret:** `#FF6B2C` zeminde `#0D0D0E` dar ve kalın küçük "n" ile kare nokta. Elle çizilmiş tek yol; font yok (Apple'ın sistem yazısı ikonda
   kullanılmaz). Kaynak `docs/magaza/icon/v3-demir/icon.svg`; bütün görseller ondan `uret.py` ile çıkar.
-- **iOS:** açık (turuncu zemin), koyu (`#18191B` zeminde turuncu harf), renklendirilmiş (siyahta beyaz harf, rengi iOS verir). 1024 kare, saydamsız,
-  köşesiz.
+- **iOS:** açık (turuncu zemin), koyu (`#18191B` zeminde turuncu harf), renklendirilmiş (siyahta beyaz harf, rengi iOS verir). Üçü tek Icon Composer
+  dosyasında, `apps/mobile/assets/AppIcon.icon`; cam, gölge ve saydamlık kapalı. Düz PNG'de iOS 26 kendi cam ışığını ekliyor, siyah harf altta
+  kahverengiye dönüyordu (29 Ara, simülatör).
 - **Açılış ekranı:** her temada kendi ikonu; açıkta turuncu kutu, koyuda turuncu harf. Teklif ekranı ve paylaşım kartı açık ikonu gösterir.
 - **Android:** Expo şablonunun görselleri kalktı, aynı işaret (Android yayında değil).
 - **Neden A:** iki ana ekranda da seçiliyor. Siyah zeminli B ve C koyu ana ekranda kenarını kaybediyor, C kategorideki dambıllara yakın, D borsa
