@@ -10048,6 +10048,21 @@ tasks:
       - "Çıkan sözcükler EN ve TR metinde yok (test)"
     tests: ["npm run check", "tools/anayasa-denetimi.sh"]
     refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]
+  - id: K-1595
+    title: "Kardiyo set tablosunda bir hareket olur; kardiyo ekranı o zaman silinir"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: todo
+    depends_on: [K-1585]
+    why: "ADR-286 #4 kardiyo ekranını siler, ama antrenmansız günde kardiyonun bugün başka kayıt yolu yok (K-1591 envanteri, nokta 1)"
+    acceptance:
+      - "Kardiyo antrenmana hareket olarak eklenir, sütunu dakika; antrenmansız günde de boş antrenmanla kaydedilir (test)"
+      - "Eski kardiyo kayıtları durur ve görünür; sunucu ucu değişmez"
+      - "Yeni yol çalıştıktan sonra app/cardio-log ve train/CardioRow testleriyle silinir; /cardio-log yeni yerine açılır (test)"
+    tests: ["npm run check"]
+    refs: ["plan/kararlar/ADR-286-antrenman-kaydi-once.md"]
   - id: K-1592
     title: "Foto ve yazıyla yemek kaydı, yalnız abonede"
     milestone: M12
