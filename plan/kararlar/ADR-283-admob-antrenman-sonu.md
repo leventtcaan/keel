@@ -20,6 +20,8 @@ olmadığını söylüyor. Bu yüzden kod hazırlanır ama kapalı kalır: açma
      gelir ve yanlış dokunma toplar; AdMob kuralına aykırı. Bu yüzden **yalnız reklam görebilecek kişide** Done ve Share sayfanın sonuna iner, 56 pt boşluktan
      sonra reklam gelir. Abonede, denemede ve reklam kapalıyken ekran birebir aynı.
    - Bu yerleşim sayılar gelirken **bir kez** kararlaşır. Abonelik cevabı o ana yetişmediyse o ekranda reklam yok; sonradan hiçbir düğme kaymaz.
+     Google'ın formunu daha önce reddetmiş kişide de düğmeler yerinde kalır. Bilerek kabul edilen hal: form o an reddedilir ya da Google reklam vermezse düğmeler
+     o ekranda aşağıda kalır; geri sıçramaları yanlış dokunma demekti.
    - **Kayıt sürerken yok:** yalnız sunucu antrenmanı aldıktan sonra. "Bekliyor" ve "okunamadı" halinde ve reddedilen bitişte reklam yok.
    - **Yeni rekorda yok:** rekor kartı kutlamanın kendisidir ve Apple'ın puan penceresi yalnız rekorlu bitişte istenir (ADR-095). Pencerenin açılıp
      kapandığını Apple söylemez; o yüzden rekorlu bitişte hiç reklam yok.

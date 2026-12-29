@@ -19,8 +19,8 @@ import { useAction } from './useAction';
 export function AdChoicesRow({ ads = deviceAds }: { ads?: AdDoor }) {
   const { color } = useTheme();
   const { busy, problem, run } = useAction();
-  const { data: answered } = useReadOnFocus(useCallback(() => ads.answered().catch(() => false), [ads]));
-  if (answered !== true) return null;
+  const { data: answer } = useReadOnFocus(useCallback(() => ads.answer().catch(() => 'none' as const), [ads]));
+  if (answer === null || answer === 'none') return null;
   return (
     <View style={styles.stack}>
       <ListGroup footer={t('ads.choicesNote')} testID="group-ads">

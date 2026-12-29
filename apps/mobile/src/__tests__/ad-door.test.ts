@@ -119,18 +119,18 @@ describe('consent (EEA, UK, Switzerland)', () => {
   });
 
   test.each([
-    ['yes', '1111', true],
-    ['no', '0000', true],
-    ['never asked', '', false],
-  ])('answered %s: known from the phone, nothing asked over the network', async (_, purposes, answered) => {
+    ['yes', '1111'],
+    ['no', '0000'],
+    ['none', ''],
+  ])('the answer on file is %s: read from the phone, nothing asked over the network', async (answer, purposes) => {
     const { sdk, order } = fakeSdk({ purposes });
-    expect(await doorOf(sdk).answered()).toBe(answered);
+    expect(await doorOf(sdk).answer()).toBe(answer);
     expect(order).toEqual(['purposes']);
   });
 
   test('a closed door has no answer and nothing to change', async () => {
     const { sdk, order } = fakeSdk({ purposes: '1' });
-    expect(await doorOf(sdk, { on: false }).answered()).toBe(false);
+    expect(await doorOf(sdk, { on: false }).answer()).toBe('none');
     await doorOf(sdk, { on: false }).change();
     expect(order).toEqual([]);
   });

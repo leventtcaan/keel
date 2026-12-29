@@ -40,7 +40,7 @@ const door = (over: Partial<AdDoor> = {}) =>
   ({
     open: () => true,
     prepare: jest.fn(async () => ({ Banner, unitId: 'unit' })),
-    answered: jest.fn(async () => false),
+    answer: jest.fn(async () => 'none' as const),
     change: jest.fn(async () => {}),
     ...over,
   }) as AdDoor;
@@ -117,6 +117,13 @@ describe('no ad, and Google is not asked anything', () => {
     await show(ads);
     expect(ads.prepare).not.toHaveBeenCalled();
   });
+});
+
+test('refused before: Google is not asked anything again', async () => {
+  const ads = door({ answer: async () => 'no' });
+  await show(ads);
+  expect(screen.queryByTestId('workout-end-ad')).toBeNull();
+  expect(ads.prepare).not.toHaveBeenCalled();
 });
 
 test('a subscription that ended is a person without one', async () => {

@@ -46,6 +46,9 @@ export type Ad = { Banner: ComponentType<BannerProps>; unitId: string };
 
 const UNIT_ID = /^ca-app-pub-\d{16}\/\d{10}$/;
 
+/** TCF purpose 1, storing on the device: what even a non-personalised ad needs. */
+const agreed = (purposes: string) => purposes.startsWith('1');
+
 const loadSdk = (): AdsSdk => {
   if (TurboModuleRegistry.get('RNGoogleMobileAdsModule') === null) throw new Error('RNGoogleMobileAdsModule is not in this binary');
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -87,8 +90,8 @@ export function adDoorFor({ on, dev, unitId, load = loadSdk, limit = async () =>
   }
 
   async function adFor(sdk: AdsSdk, info: ConsentInfo): Promise<Ad | null> {
-    const agreed = info.status === 'NOT_REQUIRED' || (info.status === 'OBTAINED' && (await sdk.AdsConsent.getPurposeConsents()).startsWith('1'));
-    if (!info.canRequestAds || !agreed) return null;
+    const allowed = info.status === 'NOT_REQUIRED' || (info.status === 'OBTAINED' && agreed(await sdk.AdsConsent.getPurposeConsents()));
+    if (!info.canRequestAds || !allowed) return null;
     await start(sdk);
     return { Banner: sdk.BannerAd, unitId: dev ? sdk.TestIds.ADAPTIVE_BANNER : unit };
   }
@@ -109,10 +112,11 @@ export function adDoorFor({ on, dev, unitId, load = loadSdk, limit = async () =>
       return adFor(sdk, await sdk.AdsConsent.loadAndShowConsentFormIfRequired());
     },
 
-    /** Whether Google's form was ever answered on this phone, yes or no: read from the phone, nothing is asked over the network. */
-    answered: async (): Promise<boolean> => {
-      const sdk = sdkOf();
-      return sdk !== null && (await sdk.AdsConsent.getPurposeConsents()) !== '';
+    /** The answer to Google's form kept on this phone (TCF purpose 1), none if it was never asked: nothing goes over the network. */
+    answer: async (): Promise<'none' | 'yes' | 'no'> => {
+      const purposes = (await sdkOf()?.AdsConsent.getPurposeConsents()) ?? '';
+      if (purposes === '') return 'none';
+      return agreed(purposes) ? 'yes' : 'no';
     },
 
     /** Google's form again, to change or take back the answer (Settings › Ad choices). It starts no ads; the next finish reads the answer. */

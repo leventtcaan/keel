@@ -21,8 +21,9 @@ jest.mock('@/train/haptics', () => ({ haptics: { record: () => undefined } }));
 
 const mockPrepare = jest.fn();
 let mockOpen = true;
+let mockAnswer = 'none';
 jest.mock('@/ads/adDoor', () => ({
-  deviceAds: { open: () => mockOpen, prepare: () => mockPrepare() },
+  deviceAds: { open: () => mockOpen, answer: async () => mockAnswer, prepare: () => mockPrepare() },
 }));
 let mockSubscription: () => Promise<unknown>;
 // The cards' own reads find nothing; only the subscription is answered.
@@ -56,6 +57,7 @@ const later = (end: WorkoutEnd) => async () => {
 beforeEach(() => {
   jest.clearAllMocks();
   mockOpen = true;
+  mockAnswer = 'none';
   mockSubscription = answer(false);
   mockEnd = later(ready());
   mockPrepare.mockResolvedValue({ Banner: () => null, unitId: 'unit' });
@@ -114,6 +116,19 @@ test.each([
   mockEnd = later(end);
   await show();
   asBefore();
+});
+
+test('refused in Google\'s form before: no ad will come, so Done and Share stay at the foot', async () => {
+  mockAnswer = 'no';
+  await show();
+  asBefore();
+});
+
+test('refused just now, or nothing came: no ad, and Done does not jump back under the finger', async () => {
+  mockPrepare.mockResolvedValue(null);
+  await show();
+  expect(screen.queryByTestId('workout-end-ad')).toBeNull();
+  expect(within(screen.getByTestId('end-actions')).getByRole('button', { name: t('workoutEnd.done') })).toBeOnTheScreen();
 });
 
 test('a subscription: no ad, and Done stays at the foot', async () => {

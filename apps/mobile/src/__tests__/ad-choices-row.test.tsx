@@ -19,7 +19,7 @@ const mockServices = { report: jest.fn() };
 jest.mock('@/services/ServicesProvider', () => ({ useAppServices: () => mockServices }));
 
 const door = (over: Partial<AdDoor> = {}) =>
-  ({ open: () => true, prepare: jest.fn(async () => null), answered: jest.fn(async () => true), change: jest.fn(async () => {}), ...over }) as AdDoor;
+  ({ open: () => true, prepare: jest.fn(async () => null), answer: jest.fn(async () => 'yes' as const), change: jest.fn(async () => {}), ...over }) as AdDoor;
 
 async function show(ads?: AdDoor) {
   await render(
@@ -31,8 +31,8 @@ async function show(ads?: AdDoor) {
 }
 const row = () => screen.queryByRole('button', { name: t('ads.choices') });
 
-test("answered before: the row opens Google's form again, and says what a no does", async () => {
-  const ads = door();
+test.each(['yes', 'no'] as const)("answered %s before: the row opens Google's form again, and says what a no does", async (answer) => {
+  const ads = door({ answer: async () => answer });
   await show(ads);
   expect(screen.getByText(t('ads.choicesNote'))).toBeOnTheScreen();
   expect(ads.change).not.toHaveBeenCalled();
@@ -42,8 +42,8 @@ test("answered before: the row opens Google's form again, and says what a no doe
 });
 
 test.each([
-  ['never asked', door({ answered: async () => false })],
-  ['cannot be read', door({ answered: async () => Promise.reject(new Error('native')) })],
+  ['never asked', door({ answer: async () => 'none' })],
+  ['cannot be read', door({ answer: async () => Promise.reject(new Error('native')) })],
   ['as shipped, ads off', undefined],
 ])('%s: no row', async (_, ads) => {
   await show(ads);

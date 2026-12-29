@@ -31,6 +31,7 @@ const SIZE = 'INLINE_ADAPTIVE_BANNER';
 export async function mayHaveAd({ api, workoutRecords }: Pick<PhoneServices, 'api' | 'workoutRecords'>, ads: AdDoor = deviceAds): Promise<boolean> {
   if (!ads.open()) return false;
   if (activeWorkout(await workoutRecords(), Date.now()) !== null) return false;
+  if ((await ads.answer()) === 'no') return false; // no ad would come, so the finish screen keeps its buttons where they are
   const read = await load(() => api.GET('/v1/subscription'));
   return read.state === 'ready' && !hasStoreSubscription(read.value);
 }
