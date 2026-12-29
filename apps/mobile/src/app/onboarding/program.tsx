@@ -1,5 +1,6 @@
 import { OptionCard } from '@/components/OptionCard';
 import { t } from '@/copy';
+import { ProgramFirst } from '@/onboarding/first/ProgramFirst';
 import { useDraft } from '@/onboarding/OnboardingContext';
 import { StepFrame, useChoose } from '@/onboarding/StepFrame';
 import { askFirst } from '@/settings/askFirst';
@@ -9,7 +10,11 @@ import { askFirst } from '@/settings/askFirst';
  * where it is brought in and reviewed (ADR-073, flow.ts). Both are supported (K-205). A program already brought in, then
  * "Build it for me": asked first, since the one built takes its place on the server (prepare.ts), never silently (K-1350).
  */
-export default function ProgramStep() {
+export default function ProgramScreen() {
+  return useDraft().draft.planFirst ? <ProgramFirst /> : <ProgramStep />;
+}
+
+function ProgramStep() {
   const { draft } = useDraft();
   const choose = useChoose('program');
   const build = () => {

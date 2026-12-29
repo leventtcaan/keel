@@ -300,14 +300,14 @@ test('"Life got in the way?" at the foot of This week opens the state sheet; bac
   expect(router.getPathname()).toBe('/');
 });
 
-test.each(['/', '/train', '/coach'])('signed out, the app opens on sign-in, even from %s', async (url) => {
+test.each(['/', '/train', '/coach'])('signed out, the app opens on welcome, even from %s', async (url) => {
   mockSignedIn = false;
   const router = renderRouter(APP, { initialUrl: url });
   await router;
   await act(async () => {
     jest.runAllTimers();
   });
-  expect(router.getPathname()).toBe('/sign-in');
+  expect(router.getPathname()).toBe('/welcome');
   expect(screen.queryByRole('button', { name: t('coach.entry') })).toBeNull();
 });
 
@@ -411,7 +411,7 @@ test.each(['/check-in', '/state'])('signed out, %s is not reachable (K-501, K-51
   await act(async () => {
     jest.runAllTimers();
   });
-  expect(router.getPathname()).toBe('/sign-in');
+  expect(router.getPathname()).toBe('/welcome');
 });
 
 test('signed out, Settings is not reachable', async () => {
@@ -421,7 +421,7 @@ test('signed out, Settings is not reachable', async () => {
   await act(async () => {
     jest.runAllTimers();
   });
-  expect(router.getPathname()).toBe('/sign-in');
+  expect(router.getPathname()).toBe('/welcome');
 });
 
 describe('coming back after a gap in the log (K-981, ADR-077 #5)', () => {
@@ -458,6 +458,6 @@ describe('coming back after a gap in the log (K-981, ADR-077 #5)', () => {
     await act(async () => {
       jest.runAllTimers();
     });
-    expect(router.getPathname()).toBe('/sign-in');
+    expect(router.getPathname()).toBe('/welcome');
   });
 });
