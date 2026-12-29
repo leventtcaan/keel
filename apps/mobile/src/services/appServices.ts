@@ -14,6 +14,7 @@ import { type HealthAsk, createHealthAsk } from '@/health/justInTime';
 import { type HealthWriting, createHealthWriting } from '@/health/healthWrite';
 import { notificationsUnavailable } from '@/notifications/notificationAccess';
 import { type NotificationAccess, type Reminders, createReminders } from '@/notifications/reminders';
+import { type KeptAnswers, createKeptAnswers } from '@/onboarding/keptAnswers';
 import { type ProfileStatus, createProfileStatus } from '@/onboarding/profileStatus';
 import { type ProjectionSwitch, createProjectionSwitch } from '@/projection/projection';
 import { type ProjectionAccess, createProjectionAccess } from '@/projection/scoff';
@@ -132,6 +133,8 @@ export type AppServices = {
   projectionSwitch: ProjectionSwitch;
   /** Whether this account has finished onboarding (K-306). */
   profile: ProfileStatus;
+  /** The onboarding's answers waiting for an account (K-1588): gone once the account has a profile, and at a sign-out. */
+  keptAnswers: KeptAnswers;
   /** Records the server does not have yet; a sign-out drops them, so the screen warns first (K-309). */
   pendingCount(): Promise<number>;
   signOut(): Promise<void>;
@@ -277,12 +280,16 @@ export async function createAppServices({
   const sessionSwaps = createSessionSwaps(kv);
   const healthWriting = await createHealthWriting({ kv, access: healthWrite, report });
   const healthAsk = createHealthAsk({ kv });
+  const keptAnswers = await createKeptAnswers({ kv, report });
   const profile = await createProfileStatus({
     kv,
     api,
     units,
     onProfile: async (read) => {
-      await kv.setItemAsync(FIGURE, read.sex === 'FEMALE' ? 'female' : 'male').catch(reportName);
+      // The account has a profile, its own from before or the one these answers made: nothing here is written over it.
+      await keptAnswers.forget();
+      // Without the health data consent the sex is not known: the figure stays the default one.
+      if ('sex' in read) await kv.setItemAsync(FIGURE, read.sex === 'FEMALE' ? 'female' : 'male').catch(reportName);
       await reminders.keepSchedule(read.schedule);
     },
   });
@@ -373,6 +380,7 @@ export async function createAppServices({
     restPreference.forget().catch(reportError); // and their own rest: the next person starts on the recommended band (K-1214)
     restSound.forget().catch(reportError); // and the rest's sound: off for the next person (K-1371)
     profile.forget().catch(reportError); // and so does "onboarding done"
+    void keptAnswers.forget(); // and answers still waiting for an account (it reports its own failure)
     consents.forget().catch(reportError); // and what the phone knew of its consents
     forgetSentActivityDays(kv).catch(reportError); // and which Health days it sent (K-404)
     training.forget().catch(reportError); // and the program kept for offline training (K-405)
@@ -420,6 +428,7 @@ export async function createAppServices({
     projection,
     projectionSwitch,
     profile,
+    keptAnswers,
     consents,
     training,
     report,

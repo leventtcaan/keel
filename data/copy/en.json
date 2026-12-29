@@ -16,6 +16,29 @@
     "kcalStep": "{kcal} kcal a day",
     "why": "The rule"
   },
+  "start": {
+    "title": "Gym log and calorie tracker",
+    "lead": "Log your sets and food. Your next weights update themselves.",
+    "go": "Get started",
+    "account": "I have an account",
+    "adult": {
+      "title": "Are you 18 or older?",
+      "body": "Next Call is for adults.",
+      "yes": "I'm 18 or older",
+      "no": "No",
+      "refused": "You need to be 18 or older to use Next Call."
+    },
+    "sample": {
+      "label": "An example: two sets of {move} done, the third next, and {kcal} kcal left today.",
+      "kcalLeft": "kcal left",
+      "set": "{load} × {reps}",
+      "of": "/ {target} g"
+    },
+    "back": {
+      "title": "Welcome back",
+      "lead": "Sign in with the Apple Account you used before."
+    }
+  },
   "welcome": {
     "headline": "Stop guessing in the gym.",
     "lead": "Your plan adjusts every week, and tells you why.",
@@ -140,8 +163,8 @@
       "other": "On training days, your session shows here."
     },
     "tabs": {
-      "title": "Train, Food and Progress",
-      "body": "Train is your week. Food is today. Progress shows what moved."
+      "title": "Workout, Food and Progress",
+      "body": "Workout is your week. Food is today. Progress shows what moved."
     }
   },
   "signIn": {
@@ -225,17 +248,24 @@
     "decrease": "Decrease {label}"
   },
   "tabs": {
-    "today": "This week",
-    "train": "Train",
+    "today": "Today",
+    "train": "Workout",
     "food": "Food",
-    "progress": "Progress"
+    "progress": "Progress",
+    "add": "Add"
+  },
+  "plus": {
+    "food": "Log food",
+    "barcode": "Scan barcode",
+    "workout": "Start workout",
+    "weight": "Log weight"
   },
   "screens": {
     "today": {
-      "title": "This week"
+      "title": "Today"
     },
     "train": {
-      "title": "Train"
+      "title": "Workout"
     },
     "progress": {
       "title": "Progress"
@@ -1240,7 +1270,9 @@
     "head": {
       "set": "#",
       "today": "Today",
-      "last": "Last time"
+      "last": "Last time",
+      "setName": "Set",
+      "added": "+{unit}"
     },
     "side": {
       "LEFT": "L",
@@ -1278,16 +1310,14 @@
       "more": "+{seconds}",
       "lessLabel": "Rest {seconds} seconds shorter",
       "moreLabel": "Rest {seconds} seconds longer",
-      "end": "Ready",
+      "end": "Skip",
       "endLabel": "End the rest",
-      "readyLabel": "Ready for set {number}",
-      "nextLabel": "Next: set {number}, {set}",
-      "nextSideLabel": "Next: set {number}, {side}, {set}",
+      "readyLabel": "Skip rest, ready for set {number}",
       "justDone": "Set {number} · {set}",
       "taken": "{time} rest",
       "takenLabel": "rested {time}",
       "upNext": "Up next · Set {number} · {set}",
-      "adjustHint": "Press and hold to change the rest",
+      "adjustHint": "Tap to change the rest or its sound",
       "adjustTitle": "Rest",
       "between": "Rest before {name}",
       "soundToggle": "Rest sound",
@@ -1324,6 +1354,19 @@
     },
     "previous": "Previous",
     "previousLabel": "Previous set, {set}",
+    "previousNone": "No previous set",
+    "boxOf": "Set {number}, {name}",
+    "addSet": "Add set",
+    "restFor": "{time} rest",
+    "raised": "+{load}",
+    "raisedLabel": "{load} more than last time",
+    "pickFirst": "Pick a weight you can lift for {reps}. We'll set the next one.",
+    "pad": {
+      "delete": "Delete",
+      "close": "Hide the number pad",
+      "next": "Next",
+      "save": "Save set"
+    },
     "finishEarly": { "one": "1 move left", "other": "{count} moves left", "body": "Finish now? What you logged is saved.", "finish": "Finish" },
     "beforeFinish": "Before you finish",
     "finishNow": "Finish",
@@ -1334,7 +1377,7 @@
     "unknownMove": "This move isn't known to this version of the app.",
     "finishFailed": "The workout couldn't be finished on the phone. Try again.",
     "dayGone": "This workout's day is no longer in your program. Finish it to start a new one.",
-    "loadFailed": "This workout couldn't be opened. Try again from the Train tab.",
+    "loadFailed": "This workout couldn't be opened. Try again from the Workout tab.",
     "progressOne": "{done} of 1 move",
     "warmup": {
       "title": "Warm-up",
@@ -1354,7 +1397,6 @@
     },
     "add": {
       "open": "Add a move",
-      "oneMore": "One more set",
       "search": "Find a move",
       "pick": "Add {name}",
       "close": "Close",
@@ -1568,7 +1610,9 @@
       "proteinLeft": "{value} {unit} protein left",
       "proteinDone": "Protein target reached",
       "proteinBar": "{eaten} of {target} {unit} protein eaten",
-      "reads": "Your weekly call reads your scale and your protein days. Calories here are for you.",
+      "reads": "Your weekly update reads your scale and your protein days, not the calories logged here.",
+      "goal": "Goal {kcal}",
+      "goals": "Goals",
       "rangeProteinLeft": "Protein left: {protein}",
       "unread": "Couldn't read this day's totals.",
       "past": {
@@ -1641,7 +1685,7 @@
       "BREAKFAST": "Breakfast",
       "LUNCH": "Lunch",
       "DINNER": "Dinner",
-      "SNACK": "Snack"
+      "SNACK": "Snacks"
     },
     "repeat": {
       "titleDay": "Same as the day before",
@@ -1688,7 +1732,16 @@
     "save": "Save recipe",
     "needsConnection": "Saving a recipe needs a connection. Try again when you're online.",
     "refused": "That recipe couldn't be saved. Check the ingredients' amounts. If you keep many recipes, delete one you don't use.",
-    "savedEarlier": "An earlier save of this recipe went through, so your changes since weren't kept. Delete it from your recipes and enter it again."
+    "savedEarlier": "An earlier save of this recipe went through, so your changes since weren't kept. Delete it from your recipes and enter it again.",
+    "each": "Each portion",
+    "addIngredient": "Add to recipe",
+    "full": "A recipe holds up to {max} ingredients.",
+    "discard": {
+      "title": "Discard this recipe?",
+      "body": "What you entered won't be kept.",
+      "confirm": "Discard",
+      "keep": "Keep editing"
+    }
   },
   "meal": {
     "logNow": "Log now",
@@ -1706,7 +1759,7 @@
       "BREAKFAST": { "add": "Add to Breakfast", "addKcal": "Add to Breakfast · {kcal}", "usual": "Usually at breakfast", "yesterday": "Same as yesterday's breakfast", "other": "Your last breakfast, {day}" },
       "LUNCH": { "add": "Add to Lunch", "addKcal": "Add to Lunch · {kcal}", "usual": "Usually at lunch", "yesterday": "Same as yesterday's lunch", "other": "Your last lunch, {day}" },
       "DINNER": { "add": "Add to Dinner", "addKcal": "Add to Dinner · {kcal}", "usual": "Usually at dinner", "yesterday": "Same as yesterday's dinner", "other": "Your last dinner, {day}" },
-      "SNACK": { "add": "Add to Snack", "addKcal": "Add to Snack · {kcal}", "usual": "Usually at snack", "yesterday": "Same as yesterday's snack", "other": "Your last snack, {day}" }
+      "SNACK": { "add": "Add to Snacks", "addKcal": "Add to Snacks · {kcal}", "usual": "Usually at snack", "yesterday": "Same as yesterday's snack", "other": "Your last snack, {day}" }
     },
     "tray": {
       "title": "{slot} · {day}",
@@ -1962,10 +2015,10 @@
     },
     "barcode": {
       "missTitle": "That product isn't in the database yet. Add it from its label once: the next scan finds it.",
-      "addIt": "Add it",
+      "addIt": "Add it yourself",
       "searchInstead": "Search instead",
       "scan": "Scan a barcode",
-      "scanShort": "Scan",
+      "scanShort": "Barcode",
       "title": "Scan a barcode",
       "denied": "Camera access is off. Allow it in Settings, or type the number.",
       "type": "Or type the number",
@@ -4548,6 +4601,84 @@
       "step4": "Rise back up using your side abs until you are upright.",
       "mistake1": "Leaning forward or back as you bend.",
       "mistake2": "Using momentum to swing back up."
+    },
+    "bodyweight_squat": {
+      "name": "Bodyweight squat",
+      "aliases": "Air squat, Bodyweight squats, Squat without weight",
+      "cue1": "Feet shoulder-width, chest up.",
+      "cue2": "Hips back, knees out.",
+      "cue3": "Go as deep as you can control.",
+      "step1": "Stand with your feet shoulder-width apart, hands behind your head or in front.",
+      "step2": "Push your hips back and bend your knees at the same time.",
+      "step3": "Go down as far as you can with your heels on the floor.",
+      "step4": "Stand back up through your whole foot, chest up.",
+      "mistake1": "Letting your knees fall inward.",
+      "mistake2": "Stopping high because the reps are easy."
+    },
+    "bodyweight_walking_lunge": {
+      "name": "Bodyweight walking lunge",
+      "aliases": "Bodyweight lunge, Bodyweight lunges, Walking lunge without weight",
+      "cue1": "Hands on your hips, stand tall.",
+      "cue2": "Back knee almost to the floor.",
+      "cue3": "Push up through the front heel.",
+      "step1": "Stand with your feet hip-width apart, hands on your hips.",
+      "step2": "Step forward and bend both knees until the back one nearly touches the floor.",
+      "step3": "Push through your front heel and stand up out of the step.",
+      "step4": "Step forward with the back leg and lunge on the other side.",
+      "mistake1": "Letting the front knee cave in.",
+      "mistake2": "Pushing off the back foot instead of the front heel."
+    },
+    "bodyweight_glute_bridge": {
+      "name": "Bodyweight glute bridge",
+      "aliases": "Butt lift, Glute bridge without weight, Floor glute bridge",
+      "cue1": "Heels close, feet flat.",
+      "cue2": "Lift your hips, squeeze at the top.",
+      "cue3": "Lower without resting.",
+      "step1": "Lie on your back, knees bent, feet shoulder-width, arms by your sides.",
+      "step2": "Push through your heels and lift your hips off the floor.",
+      "step3": "Stop when shoulders, hips and knees make one line; hold a second.",
+      "step4": "Lower slowly until your hips almost touch the floor.",
+      "mistake1": "Arching your lower back to get higher.",
+      "mistake2": "Dropping back down between reps."
+    },
+    "single_leg_glute_bridge": {
+      "name": "Single-leg glute bridge",
+      "aliases": "One-leg glute bridge, Single leg bridge",
+      "cue1": "One foot down, one knee to chest.",
+      "cue2": "Drive up through the heel.",
+      "cue3": "Keep your hips level.",
+      "step1": "Lie on your back with your knees bent and both feet flat.",
+      "step2": "Lift one foot and pull that knee toward your chest.",
+      "step3": "Push through the other heel until your hips are fully extended.",
+      "step4": "Pause, lower with control, and finish the reps before you change legs.",
+      "mistake1": "Letting one side of your hips drop.",
+      "mistake2": "Pushing with your lower back instead of the working leg."
+    },
+    "hamstring_slide": {
+      "name": "Hamstring slide",
+      "aliases": "Sliding leg curl, Towel leg curl, Hamstring slides, Floor leg curl",
+      "cue1": "Heel on a towel, smooth floor.",
+      "cue2": "Pull the heel toward you.",
+      "cue3": "Slide back out slowly.",
+      "step1": "Lie on your back on a smooth floor, legs straight, a towel under one heel.",
+      "step2": "Press that heel into the towel and keep the other leg straight.",
+      "step3": "Bend the knee and slide the heel toward your hips.",
+      "step4": "Slide it back out slowly until the leg is straight.",
+      "mistake1": "Letting the leg shoot back out.",
+      "mistake2": "Sliding without pressing the heel down."
+    },
+    "bodyweight_calf_raise": {
+      "name": "Bodyweight calf raise",
+      "aliases": "Calf raise without weight, One-leg bodyweight calf raise",
+      "cue1": "Ball of the foot on a stair.",
+      "cue2": "Up high, hold a second.",
+      "cue3": "Heel below the stair on the way down.",
+      "step1": "Stand on a stair on the ball of one foot, a hand on the rail.",
+      "step2": "Keep the knee straight and let the heel hang below the stair.",
+      "step3": "Rise onto your toes as high as you can and hold a second.",
+      "step4": "Lower slowly until you feel the calf stretch.",
+      "mistake1": "Bouncing out of the bottom.",
+      "mistake2": "Pulling yourself up with your hand."
     }
   },
   "exerciseSetup": {
@@ -4623,6 +4754,14 @@
     },
     "lower_b": {
       "name": "Lower B",
+      "split": "Upper / Lower"
+    },
+    "upper_c": {
+      "name": "Upper C",
+      "split": "Upper / Lower"
+    },
+    "lower_c": {
+      "name": "Lower C",
       "split": "Upper / Lower"
     },
     "push": {
@@ -5025,6 +5164,63 @@
     "lbSpoken": "pounds"
   },
   "onboarding": {
+    "first": {
+      "goal": { "title": "What's your goal?", "both": "Both, or not sure" },
+      "program": {
+        "title": "How do you want to start?",
+        "build": { "title": "Build me a program", "body": "For your days and your equipment" },
+        "own": { "title": "I have a program", "body": "Import it or type it in" },
+        "log": { "title": "Just log", "body": "No program, no questions about one" }
+      },
+      "equipment": {
+        "title": "Where do you train?",
+        "gym": "Full gym",
+        "home": "At home with dumbbells",
+        "bench": "Do you have a bench?",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "consent": {
+        "why": "Your weight, height, age and meals count as health data.",
+        "without": "Without it you can still train and log. There is no calorie target."
+      },
+      "ready": {
+        "title": "Your plan is ready",
+        "plain": "You're all set",
+        "loading": "Working out your plan…",
+        "offline": "No connection, so the plan can't be shown yet. Your answers are kept.",
+        "failed": "The plan couldn't be worked out right now. Your answers are kept.",
+        "workout": "First workout",
+        "sets": "{sets} × {reps}",
+        "more": { "one": "and 1 more", "other": "and {count} more" },
+        "food": "Every day",
+        "kcal": "kcal",
+        "protein": "g protein",
+        "own": "Your program comes next, right after you sign in.",
+        "log": "No program for now. You can add one any time.",
+        "keep": "Sign in to keep it.",
+        "save": "Save my plan",
+        "change": "Change my answers"
+      },
+      "saving": { "title": "Saving your plan…", "stuck": "Your plan isn't saved yet" },
+      "offer": {
+        "freeTitle": "Free",
+        "free": {
+          "log": "Every set, and any program you like",
+          "weights": "Your next weight for each exercise",
+          "food": "Food log with a barcode scanner"
+        },
+        "proTitle": "With a subscription",
+        "pro": {
+          "weekly": "A weekly update after your first one, with the reason",
+          "charts": "Longer strength charts and your whole weight history"
+        },
+        "ends": "Start today and the trial is free until {date}.",
+        "later": "Continue free",
+        "active": "Your weekly updates, longer strength charts and whole weight history are on."
+      },
+      "ownLater": "Add it later"
+    },
     "progress": "Step {step} of {total}",
     "back": "Back",
     "backMark": "‹",
@@ -5431,7 +5627,7 @@
     },
     "values": {
         "ledger": "The call ledger",
-        "trends": "Year-long trends",
+        "trends": "Strength charts past 3 months",
       "built": "Program built for your days",
       "own": "Your program, tuned",
       "call": "A call every {day} after your first one, with the reason",

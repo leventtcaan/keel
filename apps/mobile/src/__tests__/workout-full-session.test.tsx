@@ -284,13 +284,13 @@ function threeMoves() {
 /** After a set the rest has the screen (K-1207): Ready gives the set card back. Waits for either, taps Ready if it is the one there. */
 const toSet = async (name: string) => {
   const found = await waitFor(() => {
-    const ready = screen.queryByRole('button', { name: /^Ready for set/ });
-    const log = screen.queryByText(name);
+    const ready = screen.queryByRole('button', { name: /ready for set/ });
+    const log = screen.queryByLabelText(name); // K1 (K-1585): a tick, found by its name
     if (ready === null && log === null) throw new Error(`neither Ready nor ${name}`);
     return { ready, log };
   });
   if (found.ready !== null) await fireEvent.press(found.ready);
-  return screen.findByText(name);
+  return screen.findByLabelText(name);
 };
 const logNext = async (n: number) => fireEvent.press(await toSet(t('workout.log', { number: n })));
 const finishedRecords = () => mockRecord.mock.calls.map(([o]) => o).filter((o) => o.kind === 'finish');
@@ -374,6 +374,6 @@ describe('a full session, to the end', () => {
     expect(mockBack).toHaveBeenCalled();
     mockParams = {};
     await show();
-    expect(await screen.findByText(t('workout.log', { number: 2 }))).toBeTruthy();
+    expect(await screen.findByLabelText(t('workout.log', { number: 2 }))).toBeTruthy();
   });
 });

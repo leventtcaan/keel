@@ -2,7 +2,6 @@ package app.keel.nutrition;
 
 import app.keel.consent.ConsentGate;
 import app.keel.consent.ConsentKind;
-import app.keel.profile.ProfileFacts;
 import app.keel.profile.Profiles;
 import app.keel.shared.AccountId;
 import app.keel.shared.ApiException;
@@ -270,7 +269,7 @@ class MealController {
     }
 
     private ZoneId zoneOf(AccountId account) {
-        return profiles.of(account).map(ProfileFacts::timeZone).orElse(ZoneOffset.UTC);
+        return profiles.timeZone(account).orElse(ZoneOffset.UTC);
     }
 
     /**

@@ -187,10 +187,11 @@ describe('less on the page', () => {
     expect(screen.queryByText(t('meal.tray.empty'))).toBeNull();
   });
 
-  test('Quick add and Create food are text buttons under the list, not pills above it', async () => {
+  // K1 (K-1587, ADR-286): Quick add stood here too; it is a block beside Barcode, under the search.
+  test('Create food is a text button under the list, Quick add a block under the search', async () => {
     await show();
     expect(screen.queryByTestId('food-tools')).toBeNull();
-    expect(within(screen.getByTestId('food-links')).getByRole('button', { name: t('meal.quickAdd.open') })).toBeOnTheScreen();
+    expect(within(screen.getByTestId('food-tiles')).getByRole('button', { name: t('meal.quickAdd.open') })).toBeOnTheScreen();
     expect(within(screen.getByTestId('food-links')).getByRole('button', { name: t('meal.own.open') })).toBeOnTheScreen();
   });
 

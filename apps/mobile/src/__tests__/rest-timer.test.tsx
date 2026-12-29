@@ -1,6 +1,6 @@
 /**
- * The rest timer counts DOWN from the low end of the band (K-405, G1 K-49: 2 minutes; Evre 7 C2), every second; it is the one big thing
- * on the rest screen (K-1207), felt in its last seconds and changed by a press and hold.
+ * The rest timer counts DOWN from the low end of the band (K-405, G1 K-49: 2 minutes; Evre 7 C2), every second; it is a bar at the foot
+ * of the workout (ADR-288 §3, K-1585), felt in its last seconds and changed by a press and hold.
  */
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 
@@ -29,7 +29,7 @@ test('it counts down from the band, second by second', async () => {
   expect(screen.getByText('0:36')).toBeTruthy();
   expect(screen.queryByText('Rest')).toBeNull();
   expect(screen.getByTestId('rest-clock').props.accessibilityLabel).toBe('Rest');
-  expect(screen.getByTestId('rest-clock').props.accessibilityValue).toEqual({ text: '0:36' });
+  expect(screen.getByTestId('rest-clock').props.accessibilityValue).toEqual({ text: `0:36, ${t('workout.rest.suggested', { band: '2-3 min' })}` }); // K1 (K-1585): the band is said with it
   await act(async () => jest.advanceTimersByTime(1000));
   expect(screen.getByText('0:35')).toBeTruthy();
 });
@@ -72,6 +72,18 @@ test('past its end it stops at 0:00 and says so calmly, in the accent, never a n
   expect(screen.getByText('0:00')).toBeTruthy();
   expect(screen.getByText('0:00')).toHaveStyle({ color: palettes.dark.accent });
   expect(screen.getByText('Go when you are ready')).toBeTruthy();
+});
+
+test('the line over it empties as it counts, and Skip ends it', async () => {
+  const onPress = jest.fn();
+  await render(
+    <ThemeProvider scheme="light">
+      <RestTimer since={Date.now() - 30_000} band={recommendedBand()} skip={{ label: t('workout.rest.readyLabel', { number: 2 }), onPress }} />
+    </ThemeProvider>,
+  );
+  expect(screen.getByTestId('rest-left', { includeHiddenElements: true })).toHaveStyle({ width: '75%', backgroundColor: palettes.light.progress });
+  await fireEvent.press(screen.getByRole('button', { name: t('workout.rest.readyLabel', { number: 2 }) }));
+  expect(onPress).toHaveBeenCalledTimes(1);
 });
 
 describe('felt in its last seconds (K-1207)', () => {
@@ -117,12 +129,12 @@ describe('felt in its last seconds (K-1207)', () => {
 });
 
 // K-1214: the band is said quietly under the clock while it counts; past its upper end the clock says so, with no word of blame.
-test('the band 2-3 min is under the clock while it counts; at the low end the line is "go when you are ready"; past the high end it names it', async () => {
+test('the band 2-3 min is on the clock\'s sheet; at the low end the line is "go when you are ready"; past the high end it names it', async () => {
   await show(Date.now() - 30_000);
+  await fireEvent.press(screen.getByTestId('rest-clock')); // K1 (K-1585): the band is on the clock's sheet, not under the clock
   // K1 (K-1238, ADR-094 Ek 2): "Suggested 2-3 min".
   expect(screen.getByTestId('rest-band')).toHaveTextContent(t('workout.rest.suggested', { band: '2-3 min' }));
   await act(async () => jest.advanceTimersByTime(95_000)); // 2:05 in
-  expect(screen.queryByTestId('rest-band')).toBeNull();
   expect(screen.getByText('Go when you are ready')).toBeTruthy();
   await act(async () => jest.advanceTimersByTime(60_000)); // 3:05 in
   expect(screen.getByText('Past 3:00. Go when you are ready')).toBeTruthy();
@@ -132,6 +144,7 @@ test('the band 2-3 min is under the clock while it counts; at the low end the li
 test("the user's own value counts down from it and shows no band, so there is no past", async () => {
   await show(Date.now() - 30_000, undefined, { low: 90, high: null });
   expect(screen.getByText('1:00')).toBeTruthy();
+  await fireEvent.press(screen.getByTestId('rest-clock'));
   expect(screen.queryByTestId('rest-band')).toBeNull();
   await act(async () => jest.advanceTimersByTime(400_000));
   expect(screen.getByText('Go when you are ready')).toBeTruthy();
@@ -142,8 +155,9 @@ test("the user's own value counts down from it and shows no band, so there is no
 // band, so it stays whatever the person adds; the change moves only the rest's own length.
 test('the 15 s change moves the clock, not the engine band it says is suggested', async () => {
   await show(Date.now(), undefined);
+  await fireEvent.press(screen.getByTestId('rest-clock')); // K1 (K-1585)
   expect(screen.getByTestId('rest-band')).toHaveTextContent(t('workout.rest.suggested', { band: '2-3 min' }));
-  await fireEvent.press(screen.getByRole('button', { name: 'Rest 15 seconds longer' }));
+  await fireEvent.press(within(screen.getByTestId('rest-adjust')).getByRole('button', { name: 'Rest 15 seconds longer' }));
   expect(screen.getByText('2:15')).toBeTruthy();
   expect(screen.getByTestId('rest-band')).toHaveTextContent(t('workout.rest.suggested', { band: '2-3 min' }));
 });
@@ -190,5 +204,6 @@ test.each([
       <RestTimer since={Date.now()} band={recommendedBand()} sound={{ ...sound, onToggle: () => undefined, onDecline: () => undefined }} />
     </ThemeProvider>,
   );
+  await fireEvent.press(screen.getByTestId('rest-clock')); // K1 (K-1585): the way to allow the sound is with its switch, on the sheet
   for (const label of labels) expect(screen.getByRole('button', { name: t(label) })).toHaveStyle({ backgroundColor: palettes.light.raise });
 });

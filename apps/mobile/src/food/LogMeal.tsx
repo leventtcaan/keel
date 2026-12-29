@@ -7,6 +7,7 @@ import { Button } from '@/components/Button';
 import { FormScroll } from '@/components/FormScroll';
 import { KeyboardFrame } from '@/components/KeyboardFrame';
 import { ProblemText, useProblem } from '@/components/ProblemText';
+import { Text } from '@/components/Text';
 import { UndoBanner } from '@/components/UndoBanner';
 import { has, t } from '@/copy';
 import { type Save, useSavedChanges, useSavedSignal } from '@/saved/saved';
@@ -18,9 +19,12 @@ import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { load, localDay } from '@/today/today';
 
+import { formatNumber } from '@/copy/format';
+
+import { budgetLine } from './budget';
 import { amountPhrase } from './amountText';
 import { addDays, dayLabel, eatenAtFor } from './dayLabel';
-import { type DraftItem, type KnownFoods, PORTION, QUICK, addFood, addQuick, requestsOf, withChange } from './draft';
+import { type DraftItem, type KnownFoods, type KnownRecipes, PORTION, QUICK, RECIPE, addFood, addQuick, recipeItemId, requestsOf, withChange } from './draft';
 import { FoodHome } from './FoodHome';
 import { FoodPicker } from './FoodPicker';
 import { foodRow, suggestionRow } from './foodRows';
@@ -30,11 +34,15 @@ import { MealTray } from './MealTray';
 import { defaultSlot } from './meals';
 import { foodParams } from './params';
 import { PortionSheet } from './PortionSheet';
+import { RecipeForm } from './RecipeForm';
+import { ONE_PORTION, isUnavailable, portionOfRecipe } from './recipe';
 import { addedFood } from './savedMeal';
 import { ALL_SLOTS, likelySlot, usedSlots, withinDay } from './slots';
 import { kcalText, mid } from './single';
 import { type Added, logsToRepeat, slotKcal, slotLogs, trayOf, type SlotLog, type TrayItem } from './tray';
 import { useDayMeals } from './useDayMeals';
+import { useEstimate } from './useEstimate';
+import { useRecipes } from './useRecipes';
 import { useFoodExtras, useUsualFoods } from './useFoodExtras';
 import { useRecentFoods } from './useMealStart';
 
@@ -48,18 +56,20 @@ type Props = {
   day?: string;
   /** The meal the screen opens on; else the user's own pattern, else the clock. */
   slotParam?: string;
+  /** Open on the barcode reader. */
+  scan?: boolean;
 };
 
 /**
- * Logging food (K-407, K-1063; Evre 7 A, ADR-090 Ek 6): which meal (four pills with their calories so far, the right one chosen from the
- * clock and the user's own pattern), a large search with the barcode in it, a small tray of what the meal already holds on the day with the
+ * Logging food (K-407, K-1063; Evre 7 A, ADR-090 Ek 6; ADR-286, K-1587): which meal (the right one chosen from the clock and the user's
+ * own pattern) with what is left of the day beside it, a large search, Barcode and Quick add under it, a small tray of what the meal already holds on the day with the
  * way to the whole day, and — until something is typed — one list of what the user eats: a past meal as one row, Favorites, the foods
- * usually had at this meal, Recent. Every row has a plus that logs the portion shown in one tap and a heart; a row opens the portion step,
+ * usually had at this meal, Recent, and the user's recipes; New recipe makes one in place (RecipeForm), then opens its portion step. Every row has a plus that logs the portion shown in one tap and a heart; a row opens the portion step,
  * a sheet with the numbers, the portions, the quantity and the one button. Logging does not close the screen: the tray grows, a light
  * "Added · Undo" stands above the foot, and Done leaves. Saved on the phone first and sent when it can be (K-304). A correction is another
  * screen (MealItems).
  */
-export function LogMeal({ day, slotParam }: Props) {
+export function LogMeal({ day, slotParam, scan = false }: Props) {
   const { api, queue, takeBack, report } = useAppServices();
   const changed = useSavedSignal();
   const changes = useSavedChanges();
@@ -86,28 +96,32 @@ export function LogMeal({ day, slotParam }: Props) {
   const [trayAdds, setTrayAdds] = useState<Added>(() => new Map());
 
   // The tray reads again after every save and every one taken back, and when a correction made over this screen is saved.
+  // What is left of the day is read after it, once what waited was sent, so the number is the one after this food (K-1587).
+  const [left, setLeft] = useState<Schemas['Left'] | null>(null);
   useEffect(() => {
-    void reload();
-  }, [changes, reload]);
+    let live = true;
+    void reload()
+      .then(() => load(() => api.GET('/v1/days/{day}/budget', { params: { path: { day: targetDay } } })))
+      .then((answer) => live && setLeft(answer.state === 'ready' ? answer.value.left : null))
+      .catch(() => live && setLeft(null));
+    return () => {
+      live = false;
+    };
+  }, [api, changes, reload, targetDay]);
 
   // The portion step: one item at a time. Its food is known (the portions), its estimate follows it (the range of Details).
   const [items, setItems] = useState<DraftItem[]>([]);
   const [known, setKnown] = useState<KnownFoods>(() => new Map());
-  const [estimate, setEstimate] = useState<{ key: string; value: Schemas['FoodEstimate'] | null } | null>(null);
-  const requests = requestsOf(items, known);
-  const key = requests === null ? null : JSON.stringify(requests);
-  useEffect(() => {
-    if (key === null) return;
-    let live = true;
-    void load(() => api.POST('/v1/food-estimates', { body: { items: JSON.parse(key) as Schemas['ItemRequest'][] } })).then((answer) => {
-      if (live) setEstimate({ key, value: answer.state === 'ready' ? answer.value : null });
-    });
-    return () => {
-      live = false;
-    };
-  }, [api, key]);
-  const shownEstimate = estimate !== null && estimate.key === key ? estimate.value : null;
-  const waiting = key !== null && (estimate === null || estimate.key !== key);
+  const { recipes, read: recipesRead, reload: rereadRecipes, add: addMade, askToDelete } = useRecipes();
+  const byItem: KnownRecipes = new Map(recipes.map((recipe) => [recipeItemId(recipe), recipe]));
+  // Before the whole list was read, a recipe not in it is not known to be gone: the server judges it.
+  const knownRecipes = recipesRead ? byItem : undefined;
+  // A recipe being made stands in place of the log (RecipeForm); the meal, the tray and the picked slot wait behind it.
+  const [making, setMaking] = useState(false);
+  // Only the first time: coming back from a recipe is not another ask to scan.
+  const [scanFirst, setScanFirst] = useState(scan);
+  const requests = requestsOf(items, known, knownRecipes);
+  const { estimate: shownEstimate, waiting } = useEstimate(requests);
 
   const open = (food: Schemas['Food'], amount?: Pick<Schemas['Amount'], 'quantity' | 'unit'>) => {
     setItems(addFood([], food, amount));
@@ -194,6 +208,18 @@ export function LogMeal({ day, slotParam }: Props) {
   };
   const logEaten = (eaten: Schemas['Suggestion']) =>
     keep(`food:${eaten.foodId}`, [{ body: { items: [{ foodId: eaten.foodId, amount: eaten.amount }] }, shown: [{ name: eaten.name, amount: amountPhrase(eaten.amount), kcal: suggestionRow(eaten).kcal }] }], [eaten.foodId], 'RECENT');
+  const logRecipe = (recipe: Schemas['Recipe']) =>
+    keep(
+      `food:${recipeItemId(recipe)}`,
+      [
+        {
+          body: { items: [{ foodId: recipeItemId(recipe), amount: { ...ONE_PORTION, certainty: 'ESTIMATED' } }] },
+          shown: [{ name: recipe.name, amount: amountPhrase(ONE_PORTION), kcal: recipe.perPortion === undefined ? null : mid(recipe.perPortion.kcal) }],
+        },
+      ],
+      [recipeItemId(recipe)],
+      'RECIPE',
+    );
   /** A whole past meal of this slot again: one record per log of it, kept together, taken back together. */
   const logAgain = (log: SlotLog) =>
     keep(
@@ -242,6 +268,13 @@ export function LogMeal({ day, slotParam }: Props) {
   const anyFoods = foodsOf(extras.history);
   const recent = ownRecent.length > 0 ? ownRecent : recentRead.filter((one) => anyFoods.has(one.foodId));
 
+  // A recipe eaten before and deleted since, or that can no longer be worked out: the server would refuse it, so it is not offered.
+  const stillThere = (one: Schemas['Suggestion']) => {
+    if (knownRecipes === undefined || one.amount.unit !== PORTION || !one.foodId.startsWith(RECIPE)) return true;
+    const recipe = knownRecipes.get(one.foodId);
+    return recipe !== undefined && !isUnavailable(recipe);
+  };
+
   const editItem = (one: TrayItem) => {
     if (one.meal === undefined || one.index === undefined) return;
     router.push({ pathname: '/meal', params: { edit: one.meal.id, day: targetDay, item: String(one.index) } });
@@ -253,14 +286,29 @@ export function LogMeal({ day, slotParam }: Props) {
   const question = item !== undefined && asked !== undefined && has(asked.copyKey) ? t(asked.copyKey) : null;
   const canFavorite = item !== undefined && item.quick === undefined && item.unit !== PORTION;
   const total = kcalBySlot[slot];
+  const openRecipe = item === undefined ? undefined : byItem.get(item.foodId);
 
+  const past = targetDay !== today;
+  const line = left === null ? null : budgetLine(left).kcal;
+  // Around the target, or no budget to read: nothing is said here (the Food tab says it).
+  const leftWords =
+    line === null || line.kind === 'around'
+      ? null
+      : t(line.kind === 'over' ? 'food.totals.past.over' : past ? 'food.totals.past.under' : 'food.totals.left', { value: formatNumber(mid(line)), unit: t('food.budget.kcalUnit') });
   // Built outside the JSX children (the raw-text guard reads them).
+  const leftText =
+    leftWords === null ? null : (
+      <Text testID="meal-left" style={[styles.left, { color: color.muted }]}>
+        {leftWords}
+      </Text>
+    );
   const sheet =
     item === undefined ? null : (
       <PortionSheet
         item={item}
         index={0}
         known={known}
+        {...(knownRecipes === undefined ? {} : { recipes: knownRecipes })}
         {...(shownEstimate?.items[0] === undefined ? {} : { estimate: shownEstimate.items[0] })}
         waiting={waiting}
         slot={slot}
@@ -269,6 +317,12 @@ export function LogMeal({ day, slotParam }: Props) {
         {...(canFavorite
           ? { favorite: { on: extras.favoriteIds.has(item.foodId), onToggle: () => void extras.setFavorite(item.foodId, !extras.favoriteIds.has(item.foodId)) } }
           : {})}
+        {...(openRecipe === undefined
+          ? {}
+          : {
+              onRemove: () => askToDelete(openRecipe, () => setItems([])),
+              removeWords: { label: t('recipes.delete'), spoken: t('recipes.deleteSpoken', { name: openRecipe.name }) },
+            })}
         busy={false}
         blocked={requests === null}
         onChange={(part) => setItems((before) => before.map((one, i) => (i === 0 ? withChange(one, part) : one)))}
@@ -276,18 +330,47 @@ export function LogMeal({ day, slotParam }: Props) {
         onClose={() => setItems([])}
       />
     );
+  if (making) {
+    return (
+      <RecipeForm
+        slot={slot}
+        onCancel={() => {
+          setMaking(false);
+          // A save whose answer was lost may have kept it all the same: then it is in the list, not hidden.
+          rereadRecipes();
+        }}
+        onSaved={(recipe) => {
+          addMade(recipe);
+          setMaking(false);
+          setItems(portionOfRecipe(recipe));
+        }}
+      />
+    );
+  }
   return (
     <>
       <KeyboardFrame>
       <View style={styles.fill}>
-        <FormScroll contentContainerStyle={styles.body}>
+        {/* Fixed over the scroll: which meal, the way out, what is left of the day. */}
+        <View style={styles.head}>
           <MealPicker value={slot} onChange={setPicked} kcal={kcalBySlot} day={dayLabel(targetDay, today)} />
+          <View style={styles.aside}>
+            <Button label={t('modal.close')} accessibilityLabel={t('meal.closeLabel')} variant="text" onPress={() => router.back()} />
+            {leftText}
+          </View>
+        </View>
+        <FormScroll contentContainerStyle={styles.body}>
           <FoodPicker
             full={false}
-            autoFocus
+            autoFocus={!scanFirst}
+            scanFirst={scanFirst}
             onFood={(food) => open(food)}
             onLogNow={(food) => void logFood(food)}
             onQuickAdd={() => setItems(addQuick([], { kcal: '', protein: '', carbs: '', fat: '' }))}
+            onCreateRecipe={() => {
+              setScanFirst(false);
+              setMaking(true);
+            }}
             favorites={extras.favoriteIds}
             onFavorite={(foodId, on) => void extras.setFavorite(foodId, on)}
             added={marks}
@@ -304,8 +387,9 @@ export function LogMeal({ day, slotParam }: Props) {
                 slot={slot}
                 favorites={extras.favorites}
                 favoriteIds={extras.favoriteIds}
-                usual={usual}
-                recent={recent}
+                recipes={recipes}
+                usual={usual.filter(stillThere)}
+                recent={recent.filter(stillThere)}
                 again={again}
                 today={today}
                 added={marks}
@@ -313,6 +397,8 @@ export function LogMeal({ day, slotParam }: Props) {
                 onLogSuggestion={(eaten) => void logEaten(eaten)}
                 onOpenFood={(food) => open(food)}
                 onLogFood={(food) => void logFood(food)}
+                onOpenRecipe={(recipe) => (isUnavailable(recipe) ? askToDelete(recipe) : setItems(portionOfRecipe(recipe)))}
+                onLogRecipe={(recipe) => void logRecipe(recipe)}
                 onLogAgain={(log) => void logAgain(log)}
                 onFavorite={(foodId, on) => void extras.setFavorite(foodId, on)}
               />
@@ -348,6 +434,9 @@ export function LogMeal({ day, slotParam }: Props) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  head: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', paddingHorizontal: tokens.space.lg, paddingBottom: tokens.space.sm },
+  aside: { marginLeft: 'auto', alignItems: 'flex-end' },
+  left: { fontSize: tokens.type.bodySmall, fontVariant: ['tabular-nums'] },
   body: { paddingHorizontal: tokens.space.lg, paddingVertical: tokens.space.sm, gap: tokens.space.md },
   dock: { paddingHorizontal: tokens.space.lg, paddingBottom: tokens.space.sm },
 });

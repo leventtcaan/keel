@@ -1,6 +1,5 @@
 package app.keel.training;
 
-import app.keel.profile.ProfileFacts;
 import app.keel.profile.Profiles;
 import app.keel.shared.AccountId;
 import app.keel.shared.ApiLimits;
@@ -38,6 +37,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @EnableConfigurationProperties(WorkoutController.TrainingLimits.class)
 class WorkoutController {
+
+    private static final ClientMoves CLIENT_MOVES = ClientMoves.fromClasspath();
 
     /** What a set and a program can be (K-210, K-211, K-218, keel.training); load to 2 decimals, the column's. */
     @ConfigurationProperties("keel.training")
@@ -153,7 +154,9 @@ class WorkoutController {
 
     @GetMapping("/v1/exercises")
     List<Exercise> exercises() {
-        return catalog.all().stream().map(move -> new Exercise(move.id(), move.nameKey(), move.kind(), move.muscles(),
+        // A phone without the bodyweight moves' names would list their raw ids (K-1593).
+        List<ExerciseCatalog.Exercise> moves = CLIENT_MOVES.knowsBodyweight() ? catalog.all() : catalog.everyPhoneKnows();
+        return moves.stream().map(move -> new Exercise(move.id(), move.nameKey(), move.kind(), move.muscles(),
                 move.alternatives(), move.load(), move.equipment(), move.unilateral(), move.setup(),
                 move.reviewed() ? new Clips(move.clips().firstRep(), move.clips().lastRep()) : null,
                 move.imageReviewed() ? move.image() : null, move.loopReviewed() ? move.loop() : null)).toList();
@@ -169,7 +172,7 @@ class WorkoutController {
     @GetMapping("/v1/workouts")
     List<Workout> list(AccountId account, @RequestParam LocalDate from, @RequestParam LocalDate to) {
         require(api.range(from, to));
-        ZoneId zone = profiles.of(account).map(ProfileFacts::timeZone).orElse(ZoneOffset.UTC);
+        ZoneId zone = profiles.timeZone(account).orElse(ZoneOffset.UTC);
         Map<UUID, List<Optional<Instant>>> targetSources = programs.targetSources(account);
         return store.between(account, from.atStartOfDay(zone).toInstant(), to.plusDays(1).atStartOfDay(zone).toInstant())
                 .stream().map(workout -> read(workout, targetSources)).toList();

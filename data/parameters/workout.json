@@ -57,11 +57,11 @@
     },
     {
       "key": "session_rest_max_raw_elements",
-      "value": 12,
+      "value": 26,
       "unit": "elements",
       "tag": "urun",
       "source": "plan/evre-8-butun-urun.md#1.3",
-      "note": "K-1207: the looser second guard of the rest screen, counting the bar's End, time and Pause on their own too (the first guard counts the bar as one)."
+      "note": "K-1207: the looser second guard of the rest screen, counting the bar's End, time and Pause on their own too (the first guard counts the bar as one). 12 -> 26 (K-1585, ADR-288 §3, the frame the founder chose): the rest is a bar at the foot and no page of its own, so the set screen stays under it, with one line of facts instead of two."
     },
     {
       "key": "rest_tick_last_seconds",
@@ -106,6 +106,14 @@
       "tag": "tecrube",
       "source": "arastirma/ham/guray/G6-eski-arsiv.md#K-40",
       "note": "The quick RIR picker (ADR-075 #2; B 6.5: one tap per set): 0, 1 and 2+. The last choice means 2 or more and is logged as 2: work sets aim at 0-1 (target_rir_max, G1 K-5) and a set with more than 2 left is no work set (G6 K-40), so 3+ told nothing the decision used. An older set logged as 3 shows as 2+. The last choice is calibration_rir_min (MobileParameterMirrorTests)."
+    },
+    {
+      "key": "rir_asked_last_sets",
+      "value": 2,
+      "unit": "sets",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-286-antrenman-kaydi-once.md#Uygulama notu",
+      "note": "K-1584, K-1585: a compound move asks how many more reps were possible on this many of its last sets (each side of a one-sided move counted on its own); an isolation move never, a move whose weight is not found yet on every set. Measured on synthetic lifters: with single answers skipped, the last two sets keep seeing a real strength drop where the last one alone does not (LastSetRirTests)."
     },
     {
       "key": "calibration_rir_min",

@@ -16,11 +16,12 @@ const APP = path.resolve(__dirname, '../app');
 const MAIN_GUARD = "signedIn && onboarding === 'done'";
 /** The screens of the other guards: what a signed-out or not-yet-onboarded user may open (an unsubscribed one has the tabs, ADR-091 #1). */
 const OTHER_STATES: Record<string, string[]> = {
-  // Not onboarded, or resumed on the plan after the app was closed (K-967).
-  "signedIn && (onboarding === 'needed' || onboarding === 'resume')": ['onboarding'],
+  // The questions come before the account (K-1588, ADR-286 #2); signed in, only while they are not finished (K-967).
+  "!signedIn || onboarding === 'needed' || onboarding === 'resume'": ['onboarding'],
   "signedIn && onboarding === 'unknown'": ['checking'],
-  // The example calls before sign-in (ADR-281): example weeks only, nothing of an account.
-  '!signedIn': ['sign-in', 'demo-call'],
+  '!signedIn': ['welcome', 'account'],
+  // The welcome before K-1588 and its example calls (ADR-281): nothing opens them, a link neither, until K-1591 deletes them.
+  false: ['sign-in', 'demo-call'],
 };
 
 type Screens = { byGuard: Record<string, string[]>; open: string[] };

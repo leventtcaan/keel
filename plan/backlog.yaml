@@ -9929,11 +9929,11 @@ tasks:
     module: training
     type: feature
     size: M
-    status: doing
+    status: done
     depends_on: []
     why: "Evde çalışana salon aleti yazan program ilk gün bırakılır"
     acceptance:
-      - "[durum 29 Ara] Tam salon ve dambıl bitti (ADR-289). Vücut ağırlığı bekliyor: katalogda bacak, sırt ve omuz için aletsiz hareket yok, K-1593"
+      - "[durum 29 Ara] Tam salon, dambıl, dambıl ve bench, vücut ağırlığı (K-1593) bitti (ADR-289)"
       - "Tam salon, dambıl ve vücut ağırlığı için program; seçilmeyen alet programda yok (test)"
       - "Kural kaynağı ve parametresi yazılı (U14, K2)"
     tests: ["./gradlew test (CI)"]
@@ -10072,8 +10072,23 @@ tasks:
     depends_on: []
     why: "Katalogda ön bacak, kalça, baldır, sırt ve omuz için aletsiz hareket yok; bugün kurulacak program bacaksız olurdu (ADR-289 #6)"
     acceptance:
+      - "[durum 29 Ara] Kod bitti (#1290, #1291): 6 hareket, kit, 1-7 günlük program, tekrar aralığı (ADR-180 Ek 2, ADR-289 #8-#9). Bekleyen: Levent'in liste onayı, barfiks demiri ve eksik sırt/biceps metni soruları"
       - "Eksik hareketler kaynağıyla kataloğa girer (ADR-180 yolu); adlarını bilmeyen eski uygulamaya gösterilmez"
       - "Barfiks demiri sorusu ve kitin hareket listesi Levent'in onayında; şınavın tekrar aralığı kaynağa bağlı"
       - "ProgramEquipment BODYWEIGHT; bütün gün sayılarında yalnız kitin hareketleri (ProgramKitTests)"
     tests: ["./gradlew test (CI)"]
     refs: ["plan/kararlar/ADR-289-program-ekipmana-gore.md"]
+  - id: K-1594
+    title: "Sağlık rızası vermeyen kişi hesabını tamamlar: profilin sağlıksız kısmı"
+    milestone: M12
+    module: profile
+    type: feature
+    size: S
+    status: done
+    depends_on: [K-1582]
+    why: "Yeni onboarding rıza yoksa boy, cinsiyet ve doğum yılını sormuyor; profil bugün üçünü zorunlu tutuyor (K-1588)"
+    acceptance:
+      - "Üçü birden ya da hiçbiri; üçü yoksa motor profil yokmuş gibi davranır, program ve kayıt çalışır (test)"
+      - "Yayındaki sürümler alanı eksik profil okumaz (test)"
+    tests: ["./gradlew test (CI)"]
+    refs: ["plan/kararlar/ADR-287-hesaptan-once-plan.md"]

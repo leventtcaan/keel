@@ -149,6 +149,23 @@ class SwapOptionsTests {
                 .allSatisfy(id -> assertThat(catalog.isOffered(catalog.find(id).orElseThrow())).as(id).isTrue());
     }
 
+    /** K-1593: the app in the stores has no name for them, so neither its swaps nor its exercise list has them. */
+    @Test
+    void aBodyweightMoveIsOfferedOnlyToAPhoneThatHasItsName() {
+        List<String> without = SwapOptions.of("squat", List.of("squat"), catalog, Optional.empty(), true, false, null);
+        List<String> with = SwapOptions.of("squat", List.of("squat"), catalog, Optional.empty(), true, true, null);
+
+        assertThat(without).contains("goblet_squat").doesNotContain("bodyweight_squat", "bodyweight_walking_lunge")
+                .isEqualTo(SwapOptions.of("squat", List.of("squat"), catalog, Optional.empty(), true, null));
+        assertThat(with).containsAll(without).contains("bodyweight_squat", "bodyweight_walking_lunge");
+        assertThat(catalog.all()).extracting(ExerciseCatalog.Exercise::id).containsAll(NEW_NAMES);
+        assertThat(catalog.everyPhoneKnows()).hasSize(catalog.all().size() - NEW_NAMES.size()).extracting(ExerciseCatalog.Exercise::id)
+                .doesNotContainAnyElementsOf(NEW_NAMES);
+    }
+
+    private static final List<String> NEW_NAMES = List.of("bodyweight_squat", "bodyweight_walking_lunge", "bodyweight_glute_bridge",
+            "single_leg_glute_bridge", "hamstring_slide", "bodyweight_calf_raise");
+
     @Test
     void aKettlebellIsNotOfferedAsASwap() {
         // Its load would be rounded on the gym's dumbbell rack (Codex review of K-1447): `swap: false`.

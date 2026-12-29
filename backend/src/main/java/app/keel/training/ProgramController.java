@@ -465,7 +465,7 @@ class ProgramController {
     Program swap(AccountId account, @RequestBody MoveSwap request) {
         require(request.programDayId() != null && request.exerciseId() != null && request.to() != null && request.scope() != null);
         return view(account, todays.swap(account, request.programDayId(), request.exerciseId(), request.to(), request.scope(), today(account),
-                zone(account), shortMoves(account)));
+                zone(account), shortMoves(account), parametersFor(account)));
     }
 
     private int shortMoves(AccountId account) {
@@ -478,7 +478,7 @@ class ProgramController {
     }
 
     private ZoneId zone(AccountId account) {
-        return profiles.of(account).map(ProfileFacts::timeZone).orElse(ZoneOffset.UTC);
+        return profiles.timeZone(account).orElse(ZoneOffset.UTC);
     }
 
     /**
@@ -492,7 +492,7 @@ class ProgramController {
     /** The program as it is this week: the calls in force today on the user's calendar (K-217). */
     private Program view(AccountId account, ProgramStore.Program program) {
         Optional<ProfileFacts> facts = profiles.of(account);
-        ZoneId zone = facts.map(ProfileFacts::timeZone).orElse(ZoneOffset.UTC);
+        ZoneId zone = profiles.timeZone(account).orElse(ZoneOffset.UTC);
         LocalDate today = LocalDate.now(clock.withZone(zone));
         List<TrainingChanges.Change> changes = calls.changes(account);
         Optional<TrainingChanges.Change> lighter = TrainingChanges.inForce(changes, TrainingChanges.Kind.LIGHTER_WEEK, today);
@@ -511,13 +511,15 @@ class ProgramController {
         TrainingMoves moves = customs.moves(account, catalog);
         // The 1.0.2 additions as swaps only for a phone that has their names (K-1447, ADR-180 Ek 1).
         boolean additions = CLIENT_MOVES.knowsAdditions();
+        boolean bodyweight = CLIENT_MOVES.knowsBodyweight();
         BiFunction<ProgramStore.PlannedExercise, List<String>, PlannedExercise> asShown = (planned, onTheDay) -> {
             Optional<NextTargets.Target> next = next(planned, held, back, moves);
             int thisWeeksSets = TrainingChanges.sets(planned.sets(), lighter);
             Optional<TrainingLog.WorkSet> best = SessionTable.best(lastSessions.getOrDefault(planned.exerciseId(), List.of()));
             SessionTable.Table table = SessionTable.table(moves, planned, next, best, held, thisWeeksSets, back.parameters(), back.gym());
-            List<String> swapOptions = SwapOptions.of(planned.exerciseId(), onTheDay, catalog, back.gym(), additions, program.equipment());
-            List<SwapOptionTable> swapTables = SwapOptionTables.of(swapOptions, planned, catalog, lastSessions, back.parameters(), back.gym());
+            List<String> swapOptions = SwapOptions.of(planned.exerciseId(), onTheDay, catalog, back.gym(), additions, bodyweight, program.equipment());
+            List<SwapOptionTable> swapTables = SwapOptionTables.of(swapOptions, planned, catalog, lastSessions, back.parameters(), back.gym(),
+                    program.equipment());
             return new PlannedExercise(planned.id(), planned.exerciseId(), planned.sets(), thisWeeksSets,
                     new Reps(planned.repMin(), planned.repMax()), planned.targetRir(), next.map(NextTargets.Target::loadKg).orElse(null),
                     next.map(NextTargets.Target::reps).orElse(null), next.filter(NextTargets.Target::rackEnds).map(target -> Boolean.TRUE).orElse(null),
@@ -534,9 +536,8 @@ class ProgramController {
         List<WeekSession> week = todays.week(account, program, today, zone, back.parameters().wholeNumber(ParameterKey.SHORT_SESSION_MOVES)).stream()
                 .map(shown -> WeekSession.of(shown, program.days().stream().filter(day -> day.id().equals(shown.session().programDayId())).findFirst()
                         .map(day -> day.exercises().stream().filter(planned -> shown.session().swaps().containsKey(planned.exerciseId()))
-                                .map(planned -> new TodaySwap(planned.exerciseId(), asShown.apply(new ProgramStore.PlannedExercise(
-                                        shown.session().swaps().get(planned.exerciseId()), planned.sets(), planned.repMin(), planned.repMax(),
-                                        planned.targetRir()), day.exercises().stream()
+                                .map(planned -> new TodaySwap(planned.exerciseId(), asShown.apply(ProgramGenerator.inPlaceOf(planned,
+                                        shown.session().swaps().get(planned.exerciseId()), program.equipment(), catalog, back.parameters()), day.exercises().stream()
                                         .map(move -> shown.session().swaps().getOrDefault(move.exerciseId(), move.exerciseId())).toList())))
                                 .toList())
                         .orElse(List.of())))

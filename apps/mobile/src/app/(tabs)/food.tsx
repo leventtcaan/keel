@@ -16,10 +16,10 @@ import { copiedAt, changeMeal, deleteMeal, deletedMeal, deletedMeals, logMealAga
 import { eatenAtFor } from '@/food/dayLabel';
 import { FoodList, type FoodRowData } from '@/food/FoodList';
 import { suggestionRow } from '@/food/foodRows';
-import { defaultSlot, dayBefore } from '@/food/meals';
-import { MealList, RepeatOffers } from '@/food/MealList';
+import { dayBefore, defaultSlot } from '@/food/meals';
+import { MealList } from '@/food/MealList';
 import { foodParams } from '@/food/params';
-import { emptySlotsOf, perMealKcal } from '@/food/slots';
+import { ALL_SLOTS, emptySlotsOf, perMealKcal } from '@/food/slots';
 import { savedMeal } from '@/food/savedMeal';
 import { useFoodDay } from '@/food/useFoodDay';
 import { useSaved } from '@/saved/saved';
@@ -37,11 +37,11 @@ import { dayName } from '@/train/program';
 type Schemas = components['schemas'];
 
 /**
- * The Food tab (ADR-098 #1; it was a page, ADR-086): the food of a day (K-409, K-407, K-1063): the day navigator on top — chevrons and a strip of the last month — then
- * what the day came to as single numbers (ADR-090 #5), the day's meals with each item's amount (tap to change it where it stands,
- * swipe to delete, Undo in the banner), and the way to log into the day shown, past ones too. "Same as yesterday" and "Copy a day's
- * meals" are one tap away. The AI is off on this surface (ADR-069 #3, K-909). Health data: without the consent, one line and the way
- * to Settings; nothing is logged and nothing kept on the phone without it (ADR-030 #25).
+ * The Food tab (ADR-286, ADR-288; K-1587): the days of the last month, then the calories left as the one big number with the three
+ * macros, then the four meals, each with its total and its plus (tap an item to change it where it stands, swipe to delete, Undo in the
+ * banner). An empty meal takes yesterday's in one tap; another day's meals can be copied from the foot. Any day shown can be logged
+ * into, past ones too. Health data: without the consent, one line and the way to Settings; nothing is logged and nothing kept on the
+ * phone without it (ADR-030 #25).
  */
 export default function FoodScreen() {
   const { color } = useTheme();
@@ -80,14 +80,19 @@ export default function FoodScreen() {
     }
   };
 
-  const repeat = (meal: Schemas['Meal']) =>
+  /** All of yesterday's logs of one meal again, taken back together by one Undo. */
+  const repeat = (meals: Schemas['Meal'][]) =>
     guarded(async () => {
       // The consent as the phone knows it: withdrawn in Settings since this list was read, nothing is kept.
       if (!(await consents.granted('HEALTH_DATA'))) return setProblem(t('food.repeat.noConsent'));
-      const clientId = newClientId();
-      await queue.record({ kind: 'meal', body: { clientId, eatenAt: eatenAtFor(day, meal.slot, new Date()), slot: meal.slot, repeatOf: meal.id } });
+      const ids: string[] = [];
+      for (const meal of meals) {
+        ids.push(await logMealAgain(services, meal, eatenAtFor(day, meal.slot, new Date())));
+        setRepeated((before) => ({ read: data, ids: new Set(before.read === data ? before.ids : []).add(meal.id) }));
+      }
       track('MEAL_LOGGED', { source: 'RECENT' });
-      setRepeated((before) => ({ read: data, ids: new Set(before.read === data ? before.ids : []).add(meal.id) }));
+      const count = meals.reduce((sum, meal) => sum + meal.items.length, 0);
+      saved({ detail: t(count === 1 ? 'meal.saved.one' : 'meal.saved.other', { slot: t(`food.slot.${meals[0].slot}`), count }), undo: undoAll(ids) });
     });
 
   /** A food that fits what is left, logged in its usual amount with one tap, into the meal the clock says (the plus of any food row). */
@@ -225,24 +230,24 @@ export default function FoodScreen() {
       />
     );
   const noBudget = noTarget ? <Text style={[styles.text, { color: color.textSecondary }]}>{t('food.budget.none')}</Text> : null;
+  const offered = data === null ? [] : data.offers.filter((meal) => !hidden.has(meal.id));
   const meals =
-    data !== null && data.meals !== null ? (
+    data !== null && data.meals !== null && !needsConsent ? (
       <MealList
         meals={data.meals}
         complete={data.mealsRead}
         isToday={isToday}
-        emptySlots={data.mealsRead ? emptySlotsOf(slots, loggedSlots) : []}
+        emptySlots={emptySlotsOf(ALL_SLOTS, loggedSlots)}
+        offers={offered}
+        repeatTitle={t(isToday ? 'food.repeat.title' : 'food.repeat.titleDay')}
+        onRepeat={(logs) => void repeat(logs)}
+        busy={working}
         onEditItem={(meal, index) => router.push({ pathname: '/meal', params: { edit: meal.id, day, item: String(index) } })}
         onDeleteItem={(meal, index) => void deleteItem(meal, index)}
         onDeleteSlot={(logs) => void deleteSlot(logs)}
         onAdd={(slot) => router.push({ pathname: '/meal', params: { day, slot } })}
         {...(isToday ? {} : { onLogToday: (logs: Schemas['Meal'][]) => void logToday(logs) })}
       />
-    ) : null;
-  const offered = data === null ? [] : data.offers.filter((meal) => !hidden.has(meal.id));
-  const offers =
-    offered.length > 0 ? (
-      <RepeatOffers title={t(isToday ? 'food.repeat.title' : 'food.repeat.titleDay')} offers={offered} busy={working} onRepeat={(meal) => void repeat(meal)} />
     ) : null;
   const copy =
     data === null || needsConsent ? null : copying ? (
@@ -275,13 +280,6 @@ export default function FoodScreen() {
   // Free text, so only while the server's model is on (K-1282).
   const coach = coachOffered && data !== null && isToday && !needsConsent ? <CoachRow /> : null;
   const fits = fitRows.length === 0 ? null : <FoodList title={t('food.suggestions.title')} rows={fitRows} testID="fits" />;
-  const dock =
-    !needsConsent && data !== null ? (
-      <View style={styles.dock}>
-        <Button label={t(isToday ? 'food.log' : 'food.logDay')} onPress={() => router.push({ pathname: '/meal', params: { day } })} />
-      </View>
-    ) : null;
-
   return (
     <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
       <View style={styles.frame}>
@@ -295,11 +293,9 @@ export default function FoodScreen() {
           {noBudget}
           {meals}
           {fits}
-          {offers}
           {copy}
           {problem !== null && <ProblemText style={[styles.text, { color: color.text }]}>{problem}</ProblemText>}
         </ScrollView>
-        {dock}
       </View>
     </SafeAreaView>
   );
@@ -309,7 +305,6 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   frame: { flex: 1 },
   body: { padding: tokens.space.lg, gap: tokens.space.lg },
-  dock: { paddingLeft: tokens.space.lg, paddingRight: tokens.space.lg, paddingBottom: tokens.space.sm },
   note: { gap: tokens.space.sm },
   text: { fontSize: tokens.type.body },
 });
