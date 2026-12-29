@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text, TextInput } from '@/components/Text';
+import { heldWords } from '@/components/heldWords';
 import { Icon } from '@/components/Icon';
 import { t } from '@/copy';
 import { useTheme } from '@/theme/theme';
@@ -28,10 +29,6 @@ type Props = {
  */
 export function SearchField({ label, placeholder, value, onChangeText, onSearch, hint, maxLength, autoFocus = false }: Props) {
   const { color } = useTheme();
-  // The words are the field's own while it holds any (K-1052): a value sent back on every key raced the keys and dropped
-  // letters typed fast (14 typed, 1 kept). Only an empty value is sent, so the screen can still empty the box (a food
-  // picked, the search cleared); the field reports each change as before.
-  const held = value === '' ? { value } : {};
   const end =
     value !== '' ? (
       <Pressable testID="search-clear" accessibilityRole="button" accessibilityLabel={t('meal.search.clear')} onPress={() => onChangeText('')} style={styles.end}>
@@ -46,7 +43,7 @@ export function SearchField({ label, placeholder, value, onChangeText, onSearch,
           testID="search-input"
           accessibilityLabel={label}
           accessibilityHint={hint}
-          {...held}
+          {...heldWords(value)}
           onChangeText={onChangeText}
           placeholder={placeholder}
           placeholderTextColor={color.muted}

@@ -1538,6 +1538,7 @@
     "home": {
       "favorites": "Favorites",
       "favoritesEmpty": "Tap the heart on a food to keep it here.",
+      "favoritesKept": "Kept. It will be here next time.",
       "empty": "Search for a food, or scan a barcode.",
       "recent": "Recent",
       "showAll": "Show all {count}",

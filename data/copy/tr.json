@@ -1760,6 +1760,7 @@
     "home": {
       "favorites": "Favoriler",
       "favoritesEmpty": "Burada tutmak için bir yiyeceğin kalbine dokun.",
+      "favoritesKept": "Eklendi. Bir dahaki sefere burada olacak.",
       "empty": "Bir yiyecek ara ya da barkod tara.",
       "recent": "Son kullanılanlar",
       "showAll": "{count} tanesini göster",
