@@ -100,7 +100,8 @@ export const StickerImage = forwardRef<View, Props>(function StickerImage({ stic
             <Text allowFontScaling={false} style={[tokens.face.display, main, line(u, sizes.mark)]}>
               {mark.move}
             </Text>
-            <Text allowFontScaling={false} style={[tokens.face.display, main, styles.number, line(u, sizes.set)]}>
+            {/* One line: a long set ("102.5 kg × 10") is drawn smaller, not broken before its reps. */}
+            <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit style={[tokens.face.display, main, styles.number, line(u, sizes.set)]}>
               {mark.set}
             </Text>
           </View>

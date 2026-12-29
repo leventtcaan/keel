@@ -161,6 +161,12 @@ test("every record of the session: the first on the card, the others under 'New 
   expect(screen.queryByText(/e1RM|estimated/i)).toBeNull();
 });
 
+test("a record's set is not broken in two: a long name takes the next line, the set goes with it whole", async () => {
+  await show();
+  const [row] = await screen.findAllByTestId('record');
+  expect(within(row).getByText(t('workoutEnd.record', { move: 'Bench press', set: '120 kg × 3' })).props.children).toBe('Bench press 120\u00a0kg\u00a0×\u00a03');
+});
+
 test('one record: it is on the card, and nothing under it says it again', async () => {
   mockEnd = { ...READY, summary: { ...SUMMARY, marks: SUMMARY.marks.slice(0, 1) } };
   await show();

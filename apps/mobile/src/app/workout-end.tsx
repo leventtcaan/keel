@@ -259,6 +259,9 @@ function setOf(known: ReadonlyMap<string, Move>, units: UnitSystem, id: string, 
   return move === undefined ? t('workoutEnd.set', { load: formatLoad(loadKg, units), reps }) : setText({ loadKg, reps }, move, units);
 }
 
+/** A set that never breaks over two lines: its spaces are no-break ones. */
+const whole = (set: string) => set.replaceAll(' ', '\u00a0');
+
 /**
  * Every record is named (Evre 7 C3): the workout's card says the first the server lists, so the others stand here, in the order done, each
  * the real set ("Bench press 120 kg × 3"). One record or none, a baseline included, is on the card, and nothing says it again (K-1590).
@@ -275,7 +278,7 @@ function MoreBests({ marks, units, known }: { marks: Schemas['SetMark'][]; units
       {others.map((best) => (
         <View key={best.exerciseId} testID="record">
           <Text style={[styles.recordSet, { color: color.text }]}>
-            {t('workoutEnd.record', { move: exerciseName(best.exerciseId, known), set: setOf(known, units, best.exerciseId, best.loadKg, best.reps) })}
+            {t('workoutEnd.record', { move: exerciseName(best.exerciseId, known), set: whole(setOf(known, units, best.exerciseId, best.loadKg, best.reps)) })}
           </Text>
         </View>
       ))}

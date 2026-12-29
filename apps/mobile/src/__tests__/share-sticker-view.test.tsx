@@ -103,6 +103,11 @@ test("the record's set is the largest thing on the card; a record's label is ora
   expect(style(screen.getByText('Baseline set')).color).toBe(palettes.dark.muted);
 });
 
+test('a long set stays on one line, smaller, never with its reps on the next', async () => {
+  await show({ ...WORKOUT, mark: { ...WORKOUT.mark!, set: '102.5 kg × 10' } });
+  expect(screen.getByText('102.5 kg × 10').props).toMatchObject({ numberOfLines: 1, adjustsFontSizeToFit: true });
+});
+
 test('sizes in image units scaled to the width asked: the title at 1080 wide is the token, at 360 a third of it', async () => {
   await show(STREAK, shareParams.storyWidth);
   expect(style(screen.getByText(STREAK.title)).fontSize).toBe(tokens.type.shareTitle);
