@@ -147,8 +147,9 @@ export function PortionSheet({ item, index, known, recipes, estimate, logged, sl
       </View>
     );
 
+  // One unit is no choice: a recipe is had by the portion only, and the word already stands after the number.
   const chips =
-    quick !== undefined ? null : (
+    quick !== undefined || item.units.length < 2 ? null : (
       <UnitSegments
         testID={`units-${index}`}
         units={item.units
@@ -170,7 +171,7 @@ export function PortionSheet({ item, index, known, recipes, estimate, logged, sl
         step={stepOf(item.unit, portion)}
         min={FLOOR}
         decimals={foodParams.amountDecimals}
-        unit={unitAfterNumber(item.unit)}
+        unit={unitAfterNumber(item.unit, quantity)}
       />
     );
   const quickFields =
@@ -182,6 +183,7 @@ export function PortionSheet({ item, index, known, recipes, estimate, logged, sl
           onChangeText={(kcal) => onChange({ quick: { ...quick, kcal } })}
           keyboardType="number-pad"
           maxLength={String(foodParams.quickAddKcalMax).length}
+          autoFocus={mode === 'add'}
         />
         <View style={styles.macros}>
           {(['protein', 'carbs', 'fat'] as const).map((macro) => (

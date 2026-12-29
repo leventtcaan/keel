@@ -120,6 +120,8 @@ export function LogMeal({ day, slotParam, scan = false }: Props) {
   const [making, setMaking] = useState(false);
   // Only the first time: coming back from a recipe is not another ask to scan.
   const [scanFirst, setScanFirst] = useState(scan);
+  // A food of the user's own is being typed: Done would leave the screen and lose it, so it waits.
+  const [typing, setTyping] = useState(false);
   const requests = requestsOf(items, known, knownRecipes);
   const { estimate: shownEstimate, waiting } = useEstimate(requests);
 
@@ -364,6 +366,7 @@ export function LogMeal({ day, slotParam, scan = false }: Props) {
             full={false}
             autoFocus={!scanFirst}
             scanFirst={scanFirst}
+            onForm={setTyping}
             onFood={(food) => open(food)}
             onLogNow={(food) => void logFood(food)}
             onQuickAdd={() => setItems(addQuick([], { kcal: '', protein: '', carbs: '', fat: '' }))}
@@ -420,7 +423,7 @@ export function LogMeal({ day, slotParam, scan = false }: Props) {
             onDismiss={() => setToast((now) => (now !== null && now.id === toast.id ? null : now))}
           />
         )}
-        {total === undefined || total <= 0 ? null : (
+        {total === undefined || total <= 0 || typing ? null : (
           <View style={styles.dock}>
             <Button label={t('meal.doneKcal', { kcal: kcalText(total) })} onPress={() => router.back()} />
           </View>

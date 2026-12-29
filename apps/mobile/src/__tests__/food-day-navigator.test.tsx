@@ -185,12 +185,11 @@ describe('the day navigator', () => {
     expect(screen.getByTestId('day-2026-09-29')).not.toBeSelected();
   });
 
-  test("the training day is today's alone (K-1217): another day shows no line, and today's program is not read for it", async () => {
+  test("no day says it is a training day, and the program is not read for one (K-1217 undone by K-1587, ADR-286)", async () => {
     const day: Schemas['ProgramDay'] = { id: 'a', nameKey: 'programDays.full_body_a.name', weekday: 'TUESDAY', exercises: [] };
     mockProgram = ok({ id: 'p', source: 'GENERATED', days: [day], today: '2026-09-29', weekOf: '2026-09-28', week: [{ programDayId: 'a', date: '2026-09-29', exerciseIds: [] }] });
     await show();
-    expect(screen.getByText('Training day: Full body A')).toBeOnTheScreen();
-    calls.length = 0;
+    expect(screen.queryByText(/Training day/)).toBeNull();
     await press(screen.getByTestId('day-2026-09-28')); // K1 (K-1250, Ek 5 #2): no chevrons, the strip's day before
     expect(screen.queryByText(/Training day/)).toBeNull();
     expect(calls).not.toContain('/v1/program');

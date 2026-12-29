@@ -133,7 +133,7 @@ export function OwnFoodForm({ gtin, initialName = '', onCancel, onCreated }: Pro
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: tokens.type.heading, fontWeight: tokens.weight.bold },
+  title: { ...tokens.face.display, fontSize: tokens.type.heading },
   pair: { flexDirection: 'row', gap: tokens.space.sm },
   half: { flex: 1, minWidth: 0 },
   buttons: { gap: tokens.space.sm },

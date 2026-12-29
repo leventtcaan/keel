@@ -8,7 +8,6 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import FoodScreen from '@/app/(tabs)/food';
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
-import { takeMeal } from '@/food/handoff';
 import { ThemeProvider } from '@/theme/theme';
 
 type Schemas = components['schemas'];
@@ -234,12 +233,10 @@ describe("the coach's line (K-1237)", () => {
     expect(screen.getByRole('button', { name: t('food.meals.addTo', { slot: t('food.slot.LUNCH') }) })).toBeOnTheScreen();
   });
 
-  test("today: one line under what is left, opening the coach with its box ready; no ready questions here", async () => {
+  // K1 (K-1587, ADR-286): the page is the day's food; the coach is reached from Coach.
+  test('today, with a model on the server: no line either', async () => {
     await show();
-    expect(line()).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: t('today.chips.why') })).toBeNull();
-    await act(async () => fireEvent.press(line()!));
-    expect(jest.mocked(router.push)).toHaveBeenCalledWith({ pathname: '/coach', params: { write: '1' } });
+    expect(line()).toBeNull();
   });
 
   test('a day before today: no line (the coach speaks of today)', async () => {
@@ -273,32 +270,13 @@ describe('what the day can still hold (K-507)', () => {
     proteinG: { low: 3, high: 5 },
   };
 
-  test("the user's own foods in their usual amounts, each with its range from the database (U1, U5) — today's day asked", async () => {
+  // K1 (K-1587, ADR-286): the section is gone from the page; the foods usually had stand on the meal log, where they are added.
+  test('foods that would fit: not read and not listed here', async () => {
     mockAnswers['/v1/days/{day}/suggestions'] = ok([RICE]);
     await show();
-    expect(mockGET).toHaveBeenCalledWith('/v1/days/{day}/suggestions', { params: { path: { day: '2026-09-29' } } });
-    expect(screen.getByText(t('food.suggestions.title'))).toBeOnTheScreen();
-    // K1 (Evre 7 walk finding): the section is the same food row as everywhere (name, the amount under it, one calorie number, a plus).
-    expect(screen.getByText(RICE.name)).toBeOnTheScreen();
-    expect(screen.getByText('150 g')).toBeOnTheScreen();
-    // K1 (ADR-090 #5): the middle of the range, one number.
-    expect(screen.getByTestId('fit-fdc-3-kcal')).toHaveTextContent(t('food.single.kcal', { value: 205 }));
-    expect(screen.getByTestId('fit-fdc-3-log')).toBeOnTheScreen();
-  });
-
-  // K1 (Evre 7 walk finding): a row of "Fits what's left today" had no plus and handed the food to the meal screen; its plus logs it in its usual
-  // amount into the meal the clock says, with the app's banner and Undo.
-  test('one tap logs that food in its usual amount (the plus of the row), with nothing handed over', async () => {
-    mockAnswers['/v1/days/{day}/suggestions'] = ok([RICE]);
-    mockRecord.mockClear();
-    await show();
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: t('food.suggestions.log', { name: RICE.name }) })));
-    expect(mockRecord).toHaveBeenCalledWith({
-      kind: 'meal',
-      body: { clientId: expect.any(String), eatenAt: new Date(2026, 8, 29, 13, 0).toISOString(), slot: 'LUNCH', items: [{ foodId: 'fdc-3', amount: { quantity: 150, unit: 'g', certainty: 'ESTIMATED' } }] },
-    });
-    expect(jest.mocked(router.push)).not.toHaveBeenCalledWith('/meal');
-    expect(takeMeal()).toBeNull();
+    expect(mockGET).not.toHaveBeenCalledWith('/v1/days/{day}/suggestions', expect.anything());
+    expect(screen.queryByText(t('food.suggestions.title'))).toBeNull();
+    expect(screen.queryByText(RICE.name)).toBeNull();
   });
 
   test('nothing fits, or no answer: no section, and no word of it (U7)', async () => {
@@ -315,12 +293,11 @@ describe('the training day, said on the food page (K-1217)', () => {
     ok({ id: 'p', source: 'GENERATED', days: [DAY], today: '2026-09-29', weekOf: '2026-09-28', week } satisfies Schemas['Program']);
   const TODAYS: Schemas['WeekSession'] = { programDayId: 'a', date: '2026-09-29', exerciseIds: [] };
 
-  test('a training day: "Training day: Full body A", one tap to the workout, said as what it opens', async () => {
+  // K1 (K-1587, ADR-286): Today says what is trained; the Food page does not.
+  test('a training day: no line', async () => {
     mockAnswers['/v1/program'] = program([TODAYS]);
     await show();
-    expect(screen.getByText('Training day: Full body A')).toBeOnTheScreen();
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: t('food.trainingLabel', { name: 'Full body A' }) })));
-    expect(jest.mocked(router.dismissTo)).toHaveBeenCalledWith('/train');
+    expect(screen.queryByText(/Training day/)).toBeNull();
   });
 
   test('a rest day: nothing at all', async () => {

@@ -9986,7 +9986,7 @@ tasks:
     module: mobile
     type: feature
     size: L
-    status: todo
+    status: done
     depends_on: [K-1580, K-1581]
     why: "İkinci ana iş"
     acceptance:
@@ -10068,13 +10068,13 @@ tasks:
     module: training
     type: feature
     size: M
-    status: doing
+    status: done
     depends_on: []
     why: "Katalogda ön bacak, kalça, baldır, sırt ve omuz için aletsiz hareket yok; bugün kurulacak program bacaksız olurdu (ADR-289 #6)"
     acceptance:
-      - "[durum 29 Ara] Kod bitti (#1290, #1291): 6 hareket, kit, 1-7 günlük program, tekrar aralığı (ADR-180 Ek 2, ADR-289 #8-#9). Bekleyen: Levent'in liste onayı, barfiks demiri ve eksik sırt/biceps metni soruları"
+      - "[durum 29 Ara] Kod bitti (#1290, #1291): 6 hareket, kit, 1-7 günlük program, tekrar aralığı (ADR-180 Ek 2, ADR-289 #8-#9). Levent listeyi ve programı onayladı; barfiks demiri sorulmaz"
       - "Eksik hareketler kaynağıyla kataloğa girer (ADR-180 yolu); adlarını bilmeyen eski uygulamaya gösterilmez"
-      - "Barfiks demiri sorusu ve kitin hareket listesi Levent'in onayında; şınavın tekrar aralığı kaynağa bağlı"
+      - "Barfiks demiri sorusu ve kitin hareket listesi Levent'e soruldu; şınavın tekrar aralığı kaynağa bağlı"
       - "ProgramEquipment BODYWEIGHT; bütün gün sayılarında yalnız kitin hareketleri (ProgramKitTests)"
     tests: ["./gradlew test (CI)"]
     refs: ["plan/kararlar/ADR-289-program-ekipmana-gore.md"]
