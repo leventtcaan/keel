@@ -1373,19 +1373,15 @@
     "restFor": "{time} rest",
     "raised": "+{load}",
     "raisedLabel": "{load} more than last time",
-    "pickFirst": "Pick a weight you can lift for {reps}. We'll set the next one.",
+    "pickFirst": "Pick a weight you can lift for {reps}.",
     "pad": {
       "delete": "Delete",
       "close": "Hide the number pad",
       "next": "Next",
       "save": "Save set"
     },
-    "finishEarly": { "one": "1 move left", "other": "{count} moves left", "body": "Finish now? What you logged is saved.", "finish": "Finish" },
-    "beforeFinish": "Before you finish",
-    "finishNow": "Finish",
     "saving": "Saving…",
     "nothingSaved": "Nothing logged, nothing saved.",
-    "keepGoing": "Keep going",
     "kept": "You're offline. Everything you log is saved on the phone and sent later.",
     "unknownMove": "This move isn't known to this version of the app.",
     "finishFailed": "The workout couldn't be finished on the phone. Try again.",
@@ -1518,6 +1514,10 @@
     "join": " · "
   },
   "workoutEnd": {
+    "saveNote": "Save note",
+    "editNote": "Edit note",
+    "noteSaved": "Note saved.",
+    "noteFailed": "The note could not be saved. Try again.",
     "lockScreen": {"body": "Your reminders arrive quietly in Notification Center. Show them on the lock screen too?", "yes": "Show them", "no": "Keep them quiet"},
     "title": "Workout complete",
     "minutes": { "one": "minute", "other": "minutes" },
