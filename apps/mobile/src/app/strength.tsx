@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useCallback, useContext } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
@@ -30,6 +30,8 @@ export default function StrengthScreen() {
   const { api, training } = useAppServices();
   const units = useUnits();
   const { color } = useTheme();
+  // The page runs under the home indicator; its last row clears it.
+  const below = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const { data, reload } = useReadOnFocus(
     useCallback(async (): Promise<Read> => {
       const [progress, trainData, own] = await Promise.all([load(() => api.GET('/v1/training-progress')), training.read(api), training.own(api)]);
@@ -69,12 +71,12 @@ export default function StrengthScreen() {
     }
   }
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: color.background }]} edges={['bottom']}>
-      <ScrollView contentContainerStyle={styles.body}>
+    <View style={[styles.safe, { backgroundColor: color.background }]}>
+      <ScrollView testID="strength-scroll" contentContainerStyle={[styles.body, { paddingBottom: tokens.space.lg + below }]}>
         <ScreenTitle>{title}</ScreenTitle>
         {body}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 

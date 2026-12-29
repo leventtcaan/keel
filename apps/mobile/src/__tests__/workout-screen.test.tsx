@@ -6,6 +6,7 @@
  */
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { AccessibilityInfo, AppState, Keyboard, ScrollView, StyleSheet } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import type { components } from '@/api/schema';
 import { t, tp } from '@/copy';
@@ -6148,6 +6149,36 @@ describe('finishing says what it is doing (final pass 3)', () => {
     expect(mockBack).toHaveBeenCalled();
     expect(within(screen.getByTestId('undo-banner')).getByText(t('workout.nothingSaved'))).toBeOnTheScreen();
     expect(mockReplace).not.toHaveBeenCalled();
+  });
+});
+
+describe('the foot of the page', () => {
+  const HOME_INDICATOR = 34;
+  const under = () =>
+    render(
+      <SafeAreaInsetsContext.Provider value={{ top: 59, bottom: HOME_INDICATOR, left: 0, right: 0 }}>
+        <ThemeProvider>
+          <WorkoutScreen />
+        </ThemeProvider>
+      </SafeAreaInsetsContext.Provider>,
+    );
+  const strip = () => screen.getByTestId('screen').props.edges.bottom;
+  const room = () => StyleSheet.flatten(screen.getByTestId('session-scroll').props.contentContainerStyle).paddingBottom as number;
+
+  test('nothing docked: the page runs to the phone\'s edge, not cut above an empty strip, and its last row still clears the edge', async () => {
+    await under();
+    await screen.findByLabelText(t('workout.log', { number: 1 }));
+    expect(screen.queryByTestId('dock')).toBeNull();
+    expect(strip()).toBe('off');
+    expect(room()).toBe(tokens.space.lg + HOME_INDICATOR);
+  });
+
+  test('a rest docked: the dock keeps clear of the edge, and the page gives it no room twice', async () => {
+    await under();
+    await fireEvent.press(await screen.findByLabelText(t('workout.log', { number: 1 })));
+    await screen.findByTestId('dock');
+    expect(strip()).toBe('additive');
+    expect(room()).toBe(tokens.space.lg);
   });
 });
 

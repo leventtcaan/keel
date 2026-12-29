@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, type LayoutChangeEvent, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext, SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
 import { ProblemText, announce } from '@/components/ProblemText';
@@ -264,6 +264,7 @@ function Session() {
   // The last skip, swap or delete, said, and how to take it back (K-972).
   const [undo, setUndo] = useState<{ said: string; run: () => void } | null>(null);
   // The room the page gives the bars that stand over its foot: the rest timer in the dock and the Undo overlay, as measured.
+  const safeBelow = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const [restHeight, setRestHeight] = useState(0);
   const [undoHeight, setUndoHeight] = useState(0);
   // A set done being corrected (K-972): the set and its number as shown.
@@ -1925,20 +1926,6 @@ function Session() {
     ) : (
       <Button label={t(closing ? 'workout.saving' : 'workout.finish')} onPress={() => onFinish()} disabled={busy} busy={closing} />
     );
-  // The last skip, said, with its Undo (K-972): over the foot of the page, above the dock, so it takes no height and nothing under
-  // the finger moves when it comes (final walk of phase 7).
-  const undoBar =
-    undo === null || discarded !== null ? null : (
-      <View
-        testID="undo-bar"
-        onLayout={(event: LayoutChangeEvent) => setUndoHeight(event.nativeEvent.layout.height)}
-        style={[styles.undo, styles.overlay, { backgroundColor: color.surface, borderColor: color.line }]}>
-        <Text style={[styles.text, styles.grow, { color: color.text }]}>{undo.said}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('workout.undoLabel')} onPress={undoLast} style={styles.link}>
-          <Text style={[styles.text, styles.linkText, { color: color.text }]}>{t('workout.undo')}</Text>
-        </Pressable>
-      </View>
-    );
   // Paused (K-972, prototype `.pausebar`): said in the rest's place, with the way back.
   // Only what it is: the one Resume is the header's (a full touch target, one label).
   const pausedBar = (
@@ -2226,10 +2213,27 @@ function Session() {
 
   // The foot of the page leaves room for what stands over it: the rest timer when the dock carries it (it takes height from the
   // page), and the Undo bar (an overlay), each as measured, so the last rows are never left under them.
-  const roomBelow = tokens.space.lg + (dock !== null && restSlot !== null ? restHeight : 0) + (undoBar === null ? 0 : undoHeight);
+  // With nothing docked the page runs to the phone's edge, and it is the page that clears the home indicator.
+  const foot = pad ?? dock;
+  const belowPage = foot === null ? safeBelow : 0;
+  // The last skip, said, with its Undo (K-972): over the foot of the page, above the dock, so it takes no height and nothing under
+  // the finger moves when it comes (final walk of phase 7).
+  const undoBar =
+    undo === null || discarded !== null ? null : (
+      <View
+        testID="undo-bar"
+        onLayout={(event: LayoutChangeEvent) => setUndoHeight(event.nativeEvent.layout.height)}
+        style={[styles.undo, styles.overlay, { bottom: tokens.space.sm + belowPage }, { backgroundColor: color.surface, borderColor: color.line }]}>
+        <Text style={[styles.text, styles.grow, { color: color.text }]}>{undo.said}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('workout.undoLabel')} onPress={undoLast} style={styles.link}>
+          <Text style={[styles.text, styles.linkText, { color: color.text }]}>{t('workout.undo')}</Text>
+        </Pressable>
+      </View>
+    );
+  const roomBelow = tokens.space.lg + belowPage + (dock !== null && restSlot !== null ? restHeight : 0) + (undoBar === null ? 0 : undoHeight);
 
   return (
-    <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
+    <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={foot === null ? ['top'] : ['top', 'bottom']}>
       <SessionLive now={liveNow} onAction={onLiveAction} />
       {/* The page and the dock rise above the keyboard (a number pad has no return key): Log set stays in reach. */}
       <KeyboardAvoidingView testID="keyboard-avoiding" style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -2262,7 +2266,7 @@ function Session() {
           </ScrollView>
           {undoBar}
         </View>
-        {pad ?? dock}
+        {foot}
         {/* End, Swap, Taken and the finish question rise over the session as sheets of short rows (Evre 7 C4); the page stays behind them. */}
         {sheet}
       </KeyboardAvoidingView>
