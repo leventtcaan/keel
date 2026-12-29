@@ -556,6 +556,8 @@
     "foot": {
       "weighIn": "Log a weigh-in"
     },
+    "update": { "title": "Weekly update", "see": "See update" },
+    "weight": { "log": "Log", "logLabel": "Log weight", "none": "No weight yet", "first": "{count} of {min} weigh-ins", "stepsOf": "{steps} of {target} steps" },
     "today": {
       "label": "Today's workout",
       "today": "Today",
@@ -563,7 +565,12 @@
       "full": "Full workout",
       "undo": "Undo",
       "start": "Start",
+      "startWorkout": "Start workout",
+      "startAnother": "Start another workout",
       "startLabel": "Start {session}",
+      "size": { "one": "1 exercise", "other": "{count} exercises" },
+      "sizeTime": "{size} · {minutes} min",
+      "moreMoves": { "one": "1 more exercise", "other": "{count} more exercises" },
       "changeLabel": "Change today's workout",
       "rest": "Rest day",
       "next": "Next session: {session}, {weekday}",
@@ -625,6 +632,9 @@
       "left": "Food left",
       "over": "Over by",
       "around": "Around target",
+      "kcalLeft": "kcal left",
+      "kcalOver": "kcal over",
+      "logFood": "Log food",
       "log": "Log",
       "lineLabel": "Today's food. {lead} {amount}",
       "lineLabelAround": "Today's food. {lead}",
@@ -6067,6 +6077,7 @@
       "title": "Training",
       "days": "Training days",
       "import": "Import workouts",
+      "pause": "Pause my plan",
       "importFrom": "Strong, Hevy",
       "none": "None yet",
       "unread": "Couldn't load"

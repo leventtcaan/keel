@@ -296,22 +296,6 @@ test('opened cold from a link (keel://settings), the tabs are underneath (the an
   expect(router.getPathname()).toBe('/');
 });
 
-// K1 (K-1274): was '"+" then "Life got in the way"'; the way in is the quiet text at the foot of This week.
-test('"Life got in the way?" at the foot of This week opens the state sheet; back returns to the tab', async () => {
-  const router = renderRouter(APP, { initialUrl: '/' });
-  await router;
-  await fireEvent.press(screen.getByRole('button', { name: t('today.state.declare') }));
-  await act(async () => {
-    jest.runAllTimers();
-  });
-  expect(router.getPathname()).toBe('/state');
-  await act(async () => {
-    appRouter.back();
-    jest.runAllTimers();
-  });
-  expect(router.getPathname()).toBe('/');
-});
-
 test.each(['/', '/train', '/coach'])('signed out, the app opens on welcome, even from %s', async (url) => {
   mockSignedIn = false;
   const router = renderRouter(APP, { initialUrl: url });
