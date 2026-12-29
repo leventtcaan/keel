@@ -5359,16 +5359,9 @@
   "walks": {
     "km": "{value} km",
     "mi": "{value} mi",
-    "line": {
-      "route": "{steps} adım kaldı: {name} gidiş dönüş",
-      "minutes": "{steps} adım kaldı, yaklaşık {minutes} dk"
-    },
     "label": {
       "route": "Bugün {steps} adım kaldı. {name} gidiş dönüş yaklaşık {minutes} dakikalık yürüyüş.",
       "minutes": "Bugün {steps} adım kaldı. Bu yaklaşık {minutes} dakikalık yürüyüş."
-    },
-    "today": {
-      "hint": "Bugünün yürüyüşünü açar"
     }
   },
   "units": {
@@ -6553,13 +6546,7 @@
       "steady": "Kilo sabit."
     },
     "targets": {
-      "label": {
-        "protein": "Protein, {eaten}, hedef {target} gram",
-        "steps": "Bugünkü adım {steps}, hedef {target}",
-        "stepsOff": "Adım, bugün sayılmış adım yok, hedef {target}"
-      },
       "hint": {
-        "meal": "Öğün kaydını açar",
         "health": "Apple Health'i açar",
         "connect": "Apple Health'i bağlamak için Ayarlar'ı açar"
       }

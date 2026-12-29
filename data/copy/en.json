@@ -5120,16 +5120,9 @@
   "walks": {
     "km": "{value} km",
     "mi": "{value} mi",
-    "line": {
-      "route": "{steps} left: {name} and back",
-      "minutes": "{steps} left, about {minutes} min"
-    },
     "label": {
       "route": "{steps} steps left today. {name} and back is about {minutes} minutes of walking.",
       "minutes": "{steps} steps left today. That is about {minutes} minutes of walking."
-    },
-    "today": {
-      "hint": "Opens today's walk"
     }
   },
   "units": {
@@ -6298,13 +6291,7 @@
       "steady": "Weight steady."
     },
     "targets": {
-      "label": {
-        "protein": "Protein, {eaten} of {target} grams",
-        "steps": "Steps today {steps}, goal {target}",
-        "stepsOff": "Steps, nothing counted today, goal {target}"
-      },
       "hint": {
-        "meal": "Opens the meal log",
         "health": "Opens Apple Health",
         "connect": "Opens Settings to connect Apple Health"
       }

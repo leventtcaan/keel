@@ -11,7 +11,6 @@ import { t } from '@/copy';
 import { ThemeProvider } from '@/theme/theme';
 import { palettes, tokens } from '@/theme/tokens';
 import { weekRecordText } from '@/today/week';
-import { progressParams } from '@/progress/params';
 
 import { Saver, WithSaved, banner, publishSave, undoButton } from './support/saved';
 import { OlderBlocks } from './support/OlderBlocks';
@@ -677,14 +676,6 @@ describe('a week paused (K-518): the state is the hero', () => {
   });
 });
 
-const BUDGET = (low: number, high: number): Schemas['DayBudget'] => ({
-  day: '2026-12-25',
-  targetKcal: 2300,
-  targetProteinG: 140,
-  eaten: { kcal: { low: 0, high: 0 }, proteinG: { low: 0, high: 0 }, carbsG: { low: 0, high: 0 }, fatG: { low: 0, high: 0 } },
-  left: { kcal: { low, high }, proteinG: { low: 60, high: 80 } },
-});
-
 describe("today's workout (#home)", () => {
 
   test("one today on the whole screen: the hero's days to the next call and the week's logs read the server's day, not the phone's", async () => {
@@ -693,156 +684,6 @@ describe("today's workout (#home)", () => {
     expect(screen.getByText(t('thisWeek.hero.inDays', { count: 3 }))).toBeOnTheScreen(); // 28 Dec from Friday 25, not from Saturday
     expect(mockGET).toHaveBeenCalledWith('/v1/workouts', { params: { query: { from: '2026-12-21', to: '2026-12-25' } } });
     expect(mockGET).toHaveBeenCalledWith('/v1/weigh-ins', { params: { query: { from: '2026-12-21', to: '2026-12-25' } } });
-  });
-});
-
-describe('the food line', () => {
-  const range = (low: string | number, high: string | number) => `${t('format.range', { low, high })} ${t('food.budget.kcalUnit')}`;
-  const single = (value: string) => t('food.budget.single', { value, unit: t('food.budget.kcalUnit') });
-
-  test('"Food left" as ONE number (ADR-090 #5); the line opens the day\'s food, "Log" opens the meal (ADR-086)', async () => {
-    mockAnswers['/v1/days/{day}/budget'] = ok(BUDGET(1240, 1480));
-    await show();
-    expect(screen.getByText(t('thisWeek.food.left'))).toBeOnTheScreen();
-    expect(screen.getByText(single('1,360'))).toBeOnTheScreen();
-    expect(screen.queryByText(range('1,240', '1,480'))).toBeNull();
-    await press(t('thisWeek.food.lineLabel', { lead: t('thisWeek.food.left'), amount: single('1,360') }));
-    expect(mockNavigate).toHaveBeenCalledWith('/food'); // K1 (K-1273): the Food tab, not a pushed page
-    expect(mockPush).not.toHaveBeenCalledWith('/food');
-    expect(mockPush).not.toHaveBeenCalledWith('/meal');
-    mockPush.mockClear();
-    mockNavigate.mockClear();
-    await press(t('thisWeek.food.logLabel'));
-    expect(mockPush).toHaveBeenCalledWith('/meal');
-    expect(mockNavigate).not.toHaveBeenCalledWith('/food');
-  });
-
-  test("a meal logged, the number comes down with the server's range; the range itself is in a tap's detail", async () => {
-    mockAnswers['/v1/days/{day}/budget'] = ok(BUDGET(610, 720));
-    await show();
-    expect(screen.getByText(single('665'))).toBeOnTheScreen();
-    expect(screen.queryByText(t('thisWeek.food.range', { range: range(610, 720) }))).toBeNull();
-    await press(t('thisWeek.food.showRange'));
-    expect(screen.getByText(t('thisWeek.food.range', { range: range(610, 720) }))).toBeOnTheScreen();
-    await press(t('thisWeek.food.hideRange'));
-    expect(screen.queryByText(t('thisWeek.food.range', { range: range(610, 720) }))).toBeNull();
-  });
-
-  test('the starting target is exact: one number and no range to open', async () => {
-    mockAnswers['/v1/days/{day}/budget'] = ok(BUDGET(2300, 2300));
-    await show();
-    expect(screen.getByText(single('2,300'))).toBeOnTheScreen();
-    expect(screen.queryByTestId('food-line-detail')).toBeNull();
-  });
-
-  test('after the first call, nothing eaten: "Food left" too, as in the first week (one name for the number)', async () => {
-    mockAnswers['/v1/days/{day}/budget'] = ok(BUDGET(2300, 2300));
-    await show();
-    expect(screen.getByText(t('thisWeek.food.left'))).toBeOnTheScreen();
-  });
-
-  describe('the first week (no call yet): the budget the server works out from the starting target (K-997)', () => {
-    const FIRST_WEEK_BUDGET = (left: { low: number; high: number }, eaten: { low: number; high: number } = { low: 0, high: 0 }): Schemas['DayBudget'] => ({
-      day: '2026-10-12',
-      targetKcal: 2100,
-      targetProteinG: 114,
-      eaten: { kcal: eaten, proteinG: { low: 0, high: 0 }, carbsG: { low: 0, high: 0 }, fatG: { low: 0, high: 0 } },
-      left: { kcal: left, proteinG: { low: 150, high: 150 } },
-    });
-    beforeEach(() => firstWeek());
-
-    test('nothing eaten yet: "Food left" (the name does not flip at the first meal, K-1013) with the one number, from the budget route, and Log', async () => {
-      mockAnswers['/v1/days/{day}/budget'] = ok(FIRST_WEEK_BUDGET({ low: 2100, high: 2100 }));
-      await show();
-      expect(screen.getByText(t('thisWeek.food.left'))).toBeOnTheScreen();
-      expect(screen.getByText(t('food.budget.single', { value: '2,100', unit: t('food.budget.kcalUnit') }))).toBeOnTheScreen();
-      expect(mockGET).toHaveBeenCalledWith('/v1/days/{day}/budget', { params: { path: { day: '2026-10-12' } } });
-      await press(t('thisWeek.food.lineLabel', { lead: t('thisWeek.food.left'), amount: '2,100 kcal' }));
-      expect(mockNavigate).toHaveBeenCalledWith('/food'); // K1 (K-1273)
-    });
-
-    test('a meal logged: "Food left" as the server\'s range, nothing taken off on the phone', async () => {
-      mockAnswers['/v1/days/{day}/budget'] = ok(FIRST_WEEK_BUDGET({ low: 1480, high: 1620 }, { low: 480, high: 620 }));
-      await show();
-      expect(screen.getByText(t('thisWeek.food.left'))).toBeOnTheScreen();
-      expect(screen.getByText(single('1,550'))).toBeOnTheScreen();
-    });
-
-    test('the food line is read from the budget route, not the starting route (which now gives only the steps target, K-1206)', async () => {
-      mockAnswers['/v1/days/{day}/budget'] = ok(FIRST_WEEK_BUDGET({ low: 2100, high: 2100 }));
-      mockAnswers['/v1/targets/starting'] = ok({ targetKcal: 1900, proteinG: 114, stepsPerDay: 7000 });
-      await show();
-      expect(screen.getByText(t('food.budget.single', { value: '2,100', unit: t('food.budget.kcalUnit') }))).toBeOnTheScreen();
-      expect(screen.queryByText(t('food.budget.single', { value: '1,900', unit: t('food.budget.kcalUnit') }))).toBeNull();
-    });
-
-    test('no starting target (404: no profile, or no weigh-in): no line, and no complaint', async () => {
-      await show();
-      expect(screen.queryByTestId('food-line')).toBeNull();
-      expect(screen.queryByTestId('food-locked')).toBeNull();
-      expect(screen.queryByText(t('today.failed'))).toBeNull();
-    });
-  });
-
-  test('no budget at all: no line', async () => {
-    await show();
-    expect(screen.queryByTestId('food-line')).toBeNull();
-    expect(screen.queryByTestId('food-locked')).toBeNull();
-  });
-});
-
-describe("today's numbers (K-1206): on the first screen, under the hero", () => {
-  const HEALTH = { weighIns: 0, stepsToday: 6240 } as never;
-  const trendAnswers = () => {
-    mockAnswers['/v1/days/{day}/budget'] = ok({ ...BUDGET(1240, 1480), eaten: { ...BUDGET(0, 0).eaten, proteinG: { low: 60, high: 80 } } });
-    mockAnswers['/v1/targets'] = ok({ stepsPerDay: 10000, trainingSessionsPerWeek: 3 });
-    mockAnswers['/v1/weigh-ins/summary'] = ok({ weighInCount: 20, trendMinWeighIns: 7, trendReady: true });
-    mockAnswers['/v1/weight-trend'] = ok([
-      { day: '2026-12-04', kg: 81 },
-      { day: '2026-12-25', kg: 80.3 },
-    ]);
-  };
-
-  test('food left with Log, protein, steps and the weight trend, from the parts the server and Apple Health gave', async () => {
-    trendAnswers();
-    mockServices.syncHealth.mockResolvedValueOnce(HEALTH);
-    await show();
-    expect(screen.getByText(t('food.budget.single', { value: '1,360', unit: t('food.budget.kcalUnit') }))).toBeOnTheScreen();
-    expect(screen.getByText(t('thisWeek.numbers.protein', { eaten: '70', target: '140' }))).toBeOnTheScreen();
-    expect(screen.getByText(t('thisWeek.numbers.steps', { steps: '6,240', target: '10,000' }))).toBeOnTheScreen();
-    expect(screen.getByText(t('units.kg', { value: '80.3' }))).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: t('thisWeek.food.logLabel') })).toBeOnTheScreen();
-  });
-
-  test('the trend is read over the chart window, and only once the server says it is ready', async () => {
-    trendAnswers();
-    await show();
-    // The chart's window (weight_chart_days) ending today (Fri 25 Dec 2026), as Progress reads it.
-    const days = progressParams.weightChartDays;
-    const from = new Date(Date.UTC(2026, 11, 25) - (days - 1) * 86_400_000).toISOString().slice(0, 10);
-    expect(mockGET).toHaveBeenCalledWith('/v1/weight-trend', { params: { query: { from, to: '2026-12-25' } } });
-    mockGET.mockClear();
-    mockAnswers['/v1/weigh-ins/summary'] = ok({ weighInCount: 3, trendMinWeighIns: 7, trendReady: false });
-    await screen.unmount();
-    await show();
-    expect(mockGET.mock.calls.map((c) => c[0])).not.toContain('/v1/weight-trend');
-    // K1 (K-1557): the tile has its name ("Weighed"), so its number is written as the others are, "3 / 7".
-    expect(screen.getByText(t('thisWeek.numbers.weighIns', { count: 3, min: 7 }))).toBeOnTheScreen();
-    expect(screen.queryByText(t('units.kg', { value: '80.3' }))).toBeNull();
-  });
-
-  test('before the first call (no /v1/targets) the starting target gives the steps target', async () => {
-    trendAnswers();
-    delete mockAnswers['/v1/targets'];
-    mockAnswers['/v1/targets/starting'] = ok({ targetKcal: 2100, proteinG: 114, stepsPerDay: 7000 });
-    await show();
-    expect(screen.getByText(t('thisWeek.numbers.stepsNone', { target: '7,000' }))).toBeOnTheScreen();
-  });
-
-  test('steps without Apple Health: the target alone, never a zero', async () => {
-    trendAnswers();
-    await show();
-    expect(screen.getByText(t('thisWeek.numbers.stepsNone', { target: '10,000' }))).toBeOnTheScreen();
   });
 });
 
@@ -865,24 +706,6 @@ describe('on the system (K-1045, ADR-070 Ek 2 #7, #8; prototype yeniden-yapim 5)
     expect(screen.queryByTestId('empty-dot-2026-12-25')).toBeNull();
     // Only today has the coral ring.
     expect(screen.queryByTestId('ring-2026-12-24')).toBeNull();
-  });
-
-  // K1 (Evre 7 A, review §7 P0): the Food card is an obvious card: its words, a bar of the day and a chevron open /food; "Log" was a text link
-  // and is the secondary button (a fill, ink words) that opens /meal.
-  test('Food left: the card opens /food (chevron and bar say so), and "Log" is a filled secondary button that opens /meal', async () => {
-    mockAnswers['/v1/days/{day}/budget'] = ok(BUDGET(1240, 1480));
-    await show();
-    // K1 (ADR-111 Ek 1 #3): no chevron beside Log (it read as a second action); the line itself still opens Food.
-    expect(screen.queryByTestId('food-line-chevron')).toBeNull();
-    expect(within(screen.getByTestId('food-line-open')).getByRole('progressbar')).toBeOnTheScreen();
-    const log = screen.getByRole('button', { name: t('thisWeek.food.logLabel') });
-    expect(StyleSheet.flatten(log.props.style)?.backgroundColor).toBe(p.raise);
-    expect(within(log).getByText(t('thisWeek.food.log'))).toHaveStyle({ color: p.text });
-    await press(t('thisWeek.food.logLabel'));
-    expect(mockPush).toHaveBeenCalledWith('/meal');
-    mockPush.mockClear();
-    await press(t('thisWeek.food.lineLabel', { lead: t('thisWeek.food.left'), amount: t('food.budget.single', { value: '1,360', unit: t('food.budget.kcalUnit') }) }));
-    expect(mockNavigate).toHaveBeenCalledWith('/food'); // K1 (K-1273)
   });
 
   test("the week count is Progress's line, from one function (weekRecordText)", async () => {

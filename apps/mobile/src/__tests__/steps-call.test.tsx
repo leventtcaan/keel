@@ -11,7 +11,6 @@ import { motionAccessFor, type PedometerModule } from '@/health/phoneSteps';
 import { stepsWay } from '@/health/stepsAccess';
 import { ThemeProvider } from '@/theme/theme';
 import { StepsCall } from '@/today/StepsCall';
-import { TodayBlock } from '@/today/TodayBlock';
 
 let mockAvailable = true;
 let mockGranted: Record<string, boolean> = {};
@@ -155,28 +154,6 @@ describe('the line under "Not counted"', () => {
     mockGranted = { HEALTH_DATA: true, APPLE_HEALTH: true };
     mockMotion = 'unavailable';
     await show();
-    expect(screen.queryByTestId('steps-call')).toBeNull();
-  });
-});
-
-describe('on This week, only while the steps say "Not counted"', () => {
-  const targets = { state: 'ready', value: { stepsPerDay: 8000, proteinG: 150 } } as never;
-  const budget = { state: 'none' } as never;
-  const block = (stepsToday: number | null) => (
-    <ThemeProvider scheme="light">
-      <TodayBlock budget={budget} targets={targets} stepsToday={stepsToday} units="METRIC" stepsCall={<StepsCall onCounted={jest.fn()} />} />
-    </ThemeProvider>
-  );
-
-  test('not counted: the line is there', async () => {
-    await render(block(null));
-    await act(async () => {});
-    expect(screen.getByTestId('steps-call')).toBeOnTheScreen();
-  });
-
-  test('counted: no line', async () => {
-    await render(block(4200));
-    await act(async () => {});
     expect(screen.queryByTestId('steps-call')).toBeNull();
   });
 });

@@ -11,7 +11,6 @@ import { weightNumber } from '@/today/numbers';
 import { PromptCard } from '@/today/PromptCard';
 import { StateCard } from '@/today/StateCard';
 import { StepsCall } from '@/today/StepsCall';
-import { TodayBlock } from '@/today/TodayBlock';
 import { useToday } from '@/today/useToday';
 import { heroOf, loggedDays, stripDays, trainedDays, weekHead, weekMonday } from '@/today/week';
 import { WeekStrip } from '@/today/WeekStrip';
@@ -34,7 +33,6 @@ export function OlderBlocks() {
   const hero = heroOf(data);
   const waiting = weightNumber(data.weight, units);
   const weighedToday = loggedDays(data.week?.weighIns).includes(today);
-  const inHero = hero.kind === 'firstWeek' || (hero.kind === 'call' && hero.weighInWeek !== undefined);
   const call =
     hero.kind === 'paused' || hero.kind === 'none' ? null : (
       <Hero hero={hero} today={today} weighIns={waiting?.kind === 'waiting' ? waiting : null} weighedToday={weighedToday} onChanged={reload} />
@@ -56,17 +54,7 @@ export function OlderBlocks() {
       {stateInForce ? state : null}
       {call}
       {coach}
-      <TodayBlock
-        budget={data.budget}
-        targets={data.targets}
-        starting={data.starting}
-        stepsToday={data.stepsToday}
-        weight={data.weight}
-        walk={data.walk}
-        units={units}
-        weighInsInHero={inHero}
-        stepsCall={<StepsCall key={data.readAt?.getTime() ?? 0} onCounted={reload} />}
-      />
+      <StepsCall key={data.readAt?.getTime() ?? 0} onCounted={reload} />
       {question}
       <View testID="week-foot">
         {weighIn}

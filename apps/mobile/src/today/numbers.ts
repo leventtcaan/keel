@@ -1,5 +1,5 @@
 /**
- * The numbers on This week besides the food (K-1206, ADR-069 #1, ADR-078 Ek 2): protein against its target, today's steps
+ * The numbers on This week besides the food (K-1206, ADR-069 #1, ADR-078 Ek 2): today's steps
  * against the step target, and the weight's 7-day trend. Every figure is the server's (the day's budget, the targets, the
  * trend points) or Apple Health's count read on the phone; nothing is worked out here but the difference of two numbers
  * the server gave, as the Progress weight card shows it. One morning's weigh-in is never a number here (U1, U8): before
@@ -7,7 +7,6 @@
  */
 import type { ApiClient } from '@/api/client';
 import type { components } from '@/api/schema';
-import { mid } from '@/food/single';
 import { progressParams } from '@/progress/params';
 import { t } from '@/copy';
 import { type UnitSystem, weightChange } from '@/units/units';
@@ -74,11 +73,6 @@ export function weightNumber(read: WeightRead | undefined, units: UnitSystem): W
     change: { direction: delta === 0 ? 'steady' : delta < 0 ? 'down' : 'up', size, span: spanText(from.day, to.day), since: from.day },
     points: line,
   };
-}
-
-/** Protein eaten (the middle of the server's range, as the food line shows its number, ADR-090 #5) against the day's target. */
-export function proteinNumber(budget: Loaded<Schemas['DayBudget']>): { eaten: number; target: number } | null {
-  return budget.state === 'ready' && budget.value.targetProteinG > 0 ? { eaten: mid(budget.value.eaten.proteinG), target: budget.value.targetProteinG } : null;
 }
 
 /**
