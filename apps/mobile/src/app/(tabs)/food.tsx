@@ -25,7 +25,7 @@ import { useAppServices } from '@/services/ServicesProvider';
 import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
-import { load } from '@/today/today';
+import { broken, load } from '@/today/today';
 import { openDetail } from '@/settings/detail';
 
 type Schemas = components['schemas'];
@@ -168,7 +168,7 @@ export default function FoodScreen() {
     });
 
   const needsConsent = data !== null && (data.budget.state === 'consent' || data.targets.state === 'consent' || data.meals === null);
-  const failed = data !== null && (data.budget.state === 'failed' || data.targets.state === 'failed' || (data.meals !== null && !data.mealsRead));
+  const failed = data !== null && (broken(data.budget) || broken(data.targets) || (data.meals !== null && !data.mealsRead));
   const isToday = day === today;
   const loggedSlots = data?.meals?.map((row) => (row.kind === 'sent' ? row.meal.slot : row.slot)) ?? [];
   const slots = data?.slots ?? [];

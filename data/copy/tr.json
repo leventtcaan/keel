@@ -5450,6 +5450,10 @@
     "restoreWaiting": "Bu Apple ID için henüz geri yüklenen bir şey yok. Onunla abone olduysan bize ulaşması bir dakika sürebilir.",
     "restoreFailed": "Satın alımlar geri yüklenemedi. Birazdan tekrar dene."
   },
+  "finishProfile": {
+    "row": "Boyunu ve yaşını ekle",
+    "update": "Haftalık güncellemen için boyun ve yaşın gerekli."
+  },
   "settings": {
     "section": {
       "week": "Haftan",

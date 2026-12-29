@@ -22,7 +22,7 @@ import { applyCall, declineCall, variantOf } from '@/today/call';
 import { ChangeRows } from '@/today/ChangeRows';
 import { callEvidence } from '@/today/callEvidence';
 import { callReasons } from '@/today/callReasons';
-import { type CallRead, load, readCall, weekdayDate } from '@/today/today';
+import { type CallRead, load, readCall, weekdayDate, needsProfile } from '@/today/today';
 import { useWeek1 } from '@/today/useWeek1';
 import { LockedUpdate } from '@/weeklyUpdate/LockedUpdate';
 import { Questions } from '@/weeklyUpdate/Questions';
@@ -136,7 +136,9 @@ function NoUpdate({ read, onRetry }: { read: Exclude<CallRead, { state: 'ready' 
       body = note('weeklyUpdate.notYet');
       break;
     case 'failed':
-      body = note('weeklyUpdate.failed', { label: t('weeklyUpdate.retry'), onPress: onRetry });
+      body = needsProfile(read)
+        ? note('finishProfile.update', { label: t('finishProfile.row'), onPress: () => router.push('/finish-profile') })
+        : note('weeklyUpdate.failed', { label: t('weeklyUpdate.retry'), onPress: onRetry });
       break;
   }
   return (

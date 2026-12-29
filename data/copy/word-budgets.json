@@ -214,6 +214,7 @@
       "source": "ADR-069 #4",
       "task": "K-966",
       "file": "src/app/onboarding/about.tsx",
+      "parts": ["src/onboarding/AboutQuestions.tsx"],
       "keys": [
         "onboarding.about.title",
         "onboarding.about.why",
@@ -1893,6 +1894,8 @@
         {"what": "the next update's date (Mon, Jan 4)", "words": 2}
       ],
       "notFirstView": [
+        "finishProfile.row",
+        "finishProfile.update",
         "callScreen.addWaist",
         "callScreen.changes.held",
         "callScreen.changes.inForce",
