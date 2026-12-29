@@ -1,7 +1,7 @@
 // constitution-audit (tools/anayasa-denetimi.sh)
 /**
  * The site's front page (docs/yasal/site/index.html, tr/index.html, built by tools/landing/build.py) says only what the
- * repository already says: the App Store description's opening, features, questions and subscription text, the app's own
+ * repository already says: the App Store description's opening, features and subscription text, the app's own
  * decision texts, the prices ADR-101 set, the legal pages' contact address. It runs no script, sends nothing anywhere and
  * keeps the app's visual language (ADR-094) and phrase rules (U4, U6, K-523, ADR-070 #7).
  */
@@ -39,23 +39,26 @@ describe.each(pages.map((p) => [p.language, p] as const))('%s front page', (lang
   const s = p.words.storeSections;
 
   test('opens with the App Store description’s own words', () => {
-    expect(p.html).toContain(`<h1>${esc(blocks[1])}</h1>`);
-    expect(p.html).toContain(esc(blocks[0]));
-    expect(p.html).toContain(esc(blocks[2]));
+    const [first, second] = blocks[0].split(/(?<=\.) /);
+    expect(p.html).toContain(`<h1>${esc(first)}</h1>`);
+    expect(p.html).toContain(`<p class="nc-lede">${esc(second)}</p>`);
   });
 
-  test('every feature, question and subscription line of the store listing, as it is', () => {
+  test('every section and closing paragraph of the store listing, as it is', () => {
     for (const head of s.features) {
       expect(sections[head]?.length).toBeGreaterThan(0);
       for (const line of sections[head]) expect(p.html).toContain(`<li>${esc(line.replace(/^• /, ''))}</li>`);
     }
-    const questions = sections[s.questions];
-    expect(questions.length).toBeGreaterThanOrEqual(4);
-    for (const line of questions) {
-      const at = line.indexOf('? ');
-      expect(p.html).toContain(`<dt>${esc(line.slice(0, at + 1))}</dt><dd>${esc(line.slice(at + 2))}</dd>`);
+    for (const head of s.subscription) {
+      expect(sections[head]?.length).toBeGreaterThan(0);
+      for (const line of sections[head]) expect(p.html).toContain(`<p>${esc(line)}</p>`);
     }
-    for (const line of sections[s.subscription]) expect(p.html).toContain(`<p>${esc(line)}</p>`);
+    // No section of the listing is left out of the page, and neither is a paragraph after them but the legal links.
+    expect([...s.features, ...s.subscription]).toEqual(Object.keys(sections));
+    const closing = blocks.slice(1).filter((block) => !Object.keys(sections).some((head) => block.startsWith(`${head}\n`)));
+    expect(closing).toHaveLength(3);
+    for (const line of closing.slice(0, 2)) expect(p.html).toContain(`<p>${esc(line)}</p>`);
+    expect(closing[2]).toContain(json(`data/copy/store.${language}.json`).termsUrl);
   });
 
   test('the three calls are the app’s own texts, word for word', () => {

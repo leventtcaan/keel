@@ -37,7 +37,7 @@ def main():
     width, height = SHARE_SIZE
     for language in ("en", "tr"):
         words = share_words(language)
-        headline = json.loads((ROOT / f"data/copy/store.{language}.json").read_text(encoding="utf-8"))["description"].split("\n\n")[1]
+        headline = json.loads((ROOT / f"data/copy/store.{language}.json").read_text(encoding="utf-8"))["description"].partition(". ")[0] + "."
         with tempfile.TemporaryDirectory() as folder:
             page, shot = Path(folder) / "page.html", Path(folder) / "shot.png"
             page.write_text(PAGE.format(width=width, height=height, icon=(ASSETS / "share/icon.png").as_uri(), brand=html.escape(words["brand"]),

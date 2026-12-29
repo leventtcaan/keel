@@ -237,8 +237,8 @@ describe('store texts (K-804, K-1002, K-1003, ADR-061, ADR-080)', () => {
     });
   });
 
-  describe('the listing says only what is in the build (ADR-080 #4, ADR-277 Ek 11: the coach is named, nothing more)', () => {
-    // Since build 34 the coach on OpenAI is in the app, so the listing may name it and its AI (ADR-277 Ek 11). Still off,
+  describe('the listing says only what is in the build (ADR-080 #4; the coach chat is gone, ADR-286 #4)', () => {
+    // The coach's chat left with 1.1.0 (ADR-286 #4), so the listing names no coach and no AI. Also off,
     // so never advertised (App Review 2.3.1, accurate metadata): the meal photo read, a chatbot, and any claim that the AI,
     // the model or the coach decides. The calls come from the fixed rules only (U1).
     const notOffered = /photo (estimate|analysis|scan)|meal photos?|snap a (meal|photo)|\bchat ?bots?\b/i;
@@ -272,14 +272,12 @@ describe('store texts (K-804, K-1002, K-1003, ADR-061, ADR-080)', () => {
       },
     );
 
-    test('the coach is named with its provider, and says it never makes the call (ADR-277 Ek 11, V2)', () => {
-      const start = store.description.indexOf('THE COACH\n');
-      expect(start).toBeGreaterThan(-1);
-      const coach = store.description.slice(start, store.description.indexOf('\n\nQUESTIONS\n'));
-      expect(coach).toMatch(/\bOpenAI\b/);
-      expect(coach).toMatch(/only after you agree/);
-      expect(coach).toMatch(/it never makes the call/);
-      expect(store.description).toMatch(/Who makes the call\? Fixed rules do\..*The coach explains the call in words; it never makes or changes one\./);
+    test.each(texts)('%s names no coach, no AI and no provider: the chat is gone (ADR-286 #4, K-1591)', (_, text) => {
+      expect(text.match(/\bcoach(es)?\b|\bAI\b|\bOpenAI\b|\bchat\b/i)).toBeNull();
+    });
+
+    test('the description says who decides: fixed rules, and where they come from (U1, U14)', () => {
+      expect(store.description).toMatch(/Fixed rules decide, drawn from coaching practice and published sports science\./);
     });
   });
 

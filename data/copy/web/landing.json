@@ -1,5 +1,5 @@
 {
-  "_about": "Words of the site's front page (docs/yasal/site/index.html and tr/index.html) that no other file already says. The rest is taken at build time, as it is: the opening, the features, the questions and the subscription text from the App Store description (data/copy/store.en.json, store.tr.json, by their section headings in storeSections), and the three calls from the app's own decision texts (data/copy/en.json, tr.json, by calls). Built by tools/landing/build.py; checked by apps/mobile/src/__tests__/landing.test.ts.",
+  "_about": "Words of the site's front page (docs/yasal/site/index.html and tr/index.html) that no other file already says. The rest is taken at build time, as it is: the opening, the features and the subscription text from the App Store description (data/copy/store.en.json, store.tr.json, by their section headings in storeSections), and the three calls from the app's own decision texts (data/copy/en.json, tr.json, by calls). Built by tools/landing/build.py; checked by apps/mobile/src/__tests__/landing.test.ts.",
   "calls": [
     {"action": "continue", "rule": "toward_goal", "tint": "day"},
     {"action": "no_decision_yet", "rule": "wait_one_more_week", "tint": "day"},
@@ -19,12 +19,12 @@
   "en": {
     "lang": "en",
     "path": "",
-    "storeSections": {"features": ["WORKOUT LOG", "CALORIE AND MACRO TRACKER", "WEIGHT AND STRENGTH", "THE COACH"], "questions": "QUESTIONS", "subscription": "SUBSCRIPTION"},
+    "storeSections": {"features": ["WORKOUT LOG", "CALORIE AND MACRO TRACKER", "WEIGHT AND STRENGTH", "WEEKLY UPDATE"], "subscription": ["FREE", "WITH A SUBSCRIPTION"]},
     "meta": {
-      "title": "Next Call: weekly lifting and diet coach for iPhone",
-      "description": "An iPhone app for people who lift and track food. Once a week it reads your logs and makes one call: keep the plan, or change calories, steps or training."
+      "title": "Next Call: gym log and calorie tracker for iPhone",
+      "description": "An iPhone app for people who lift and track food. Once a week it reads your logs and changes your plan or keeps it, and shows you why."
     },
-    "share": {"line": "The weekly coach for people who lift. For iPhone.", "alt": "Next Call: everything else shows you the data, this one makes the call. Beside it, the app's weekly call screen."},
+    "share": {"line": "A gym log and calorie tracker in one app. For iPhone.", "alt": "Next Call: everything else shows you the data, this one makes the call. Beside it, the app's weekly call screen."},
     "switchLanguage": "Türkçe",
     "brand": "Next Call",
     "cta": "Download on the App Store",
@@ -34,13 +34,13 @@
       "steps": [
         {"title": "Log as you do.", "body": "Sets, meals and morning weigh-ins, in seconds."},
         {"title": "Safety first.", "body": "Each week, on your day, a safety check runs before anything else."},
-        {"title": "One call.", "body": "Keep the plan, or change calories, steps or training loads. One change at a time."},
-        {"title": "Not yet, when the data is thin.", "body": "Without enough morning weigh-ins, the call says so and says when it looks again."}
+        {"title": "One update.", "body": "Keep the plan, or change calories, steps or training loads. One change at a time."},
+        {"title": "Not yet, when the data is thin.", "body": "Without enough morning weigh-ins, the update says so and says when it looks again."}
       ]
     },
     "calls": {
-      "heading": "Three real calls",
-      "intro": "Three of the calls a week can end with, each with its reason.",
+      "heading": "Three real updates",
+      "intro": "Three of the updates a week can end with, each with its reason.",
       "why": "Why"
     },
     "screens": {
@@ -51,16 +51,16 @@
         "02.jpg": "A set in the gym: the weight and reps to aim for."
       }
     },
-    "features": {"heading": "What it does", "names": {"WORKOUT LOG": "Workout log", "CALORIE AND MACRO TRACKER": "Calorie and macro tracker", "WEIGHT AND STRENGTH": "Weight and strength", "THE COACH": "The coach"}},
+    "features": {"heading": "What it does", "names": {"WORKOUT LOG": "Workout log", "CALORIE AND MACRO TRACKER": "Calorie and macro tracker", "WEIGHT AND STRENGTH": "Weight and strength", "WEEKLY UPDATE": "Weekly update"}},
     "tool": {
       "heading": "Is it water or a stall?",
       "body": "Put in your recent weigh-ins and see what the app's rules make of them. Free, in your browser, nothing sent."
     },
     "price": {
       "heading": "Price",
+      "names": {"FREE": "Free", "WITH A SUBSCRIPTION": "With a subscription"},
       "line": "In the US {usMonth} a month or {usYear} a year; in the UK {ukMonth} or {ukYear}; in Türkiye {trMonth} or {trYear}. New subscribers get a {trialWeeks}-week free trial."
     },
-    "questions": {"heading": "Questions"},
     "privacy": {
       "heading": "Your data",
       "lines": [
@@ -69,17 +69,17 @@
       "policy": "Read the Privacy Policy"
     },
     "support": {"heading": "Support", "line": "Questions or problems: write to {email}."},
-    "footer": {"privacy": "Privacy Policy", "terms": "Terms of Use", "health": "Health Notice", "notice": "A general wellness coach for adults, not medical advice."}
+    "footer": {"privacy": "Privacy Policy", "terms": "Terms of Use", "health": "Health Notice", "notice": "General wellness guidance for adults, not medical advice."}
   },
   "tr": {
     "lang": "tr",
     "path": "tr/",
-    "storeSections": {"features": ["ANTRENMAN TAKİBİ", "KALORİ VE MAKRO TAKİBİ", "KİLO VE GÜÇ", "KOÇ"], "questions": "SORULAR", "subscription": "ABONELİK"},
+    "storeSections": {"features": ["ANTRENMAN TAKİBİ", "KALORİ VE MAKRO TAKİBİ", "KİLO VE GÜÇ", "HAFTALIK GÜNCELLEME"], "subscription": ["ÜCRETSİZ", "ABONELİKLE"]},
     "meta": {
-      "title": "Next Call: iPhone için haftalık spor ve diyet koçu",
-      "description": "Ağırlık çalışan ve yediğini kaydedenler için iPhone uygulaması. Haftada bir tek karar verir: planı koru ya da kaloriyi, adımı veya antrenmanı değiştir."
+      "title": "Next Call: iPhone için antrenman ve kalori takibi",
+      "description": "Ağırlık çalışan ve yediğini kaydedenler için iPhone uygulaması. Haftada bir kayıtlarına bakar, planını değiştirir ya da aynı bırakır ve nedenini gösterir."
     },
-    "share": {"line": "Ağırlık çalışanlar için haftalık koç, iPhone'da.", "alt": "Next Call: diğer her şey sana veriyi gösterir, bu uygulama kararı verir. Yanında uygulamanın haftalık karar ekranı."},
+    "share": {"line": "Antrenman ve kalori takibi tek uygulamada, iPhone'da.", "alt": "Next Call: diğer her şey sana veriyi gösterir, bu uygulama kararı verir. Yanında uygulamanın haftalık karar ekranı."},
     "switchLanguage": "English",
     "brand": "Next Call",
     "cta": "App Store'dan indir",
@@ -89,13 +89,13 @@
       "steps": [
         {"title": "Kaydını tut.", "body": "Setler, öğünler ve sabah tartıları, saniyeler içinde."},
         {"title": "Önce güvenlik.", "body": "Her hafta, senin gününde, her şeyden önce bir güvenlik kontrolü yapılır."},
-        {"title": "Tek karar.", "body": "Planı koru ya da kaloriyi, adımı veya antrenman yükünü değiştir. Bir seferde tek değişiklik."},
-        {"title": "Veri azsa henüz değil.", "body": "Yeterli sabah tartısı yoksa karar bunu ve ne zaman yeniden bakacağını söyler."}
+        {"title": "Tek güncelleme.", "body": "Planı koru ya da kaloriyi, adımı veya antrenman yükünü değiştir. Bir seferde tek değişiklik."},
+        {"title": "Veri azsa henüz değil.", "body": "Yeterli sabah tartısı yoksa güncelleme bunu ve ne zaman yeniden bakacağını söyler."}
       ]
     },
     "calls": {
-      "heading": "Üç gerçek karar",
-      "intro": "Bir haftanın bitebileceği kararlardan üçü, her biri nedeniyle.",
+      "heading": "Üç gerçek güncelleme",
+      "intro": "Bir haftanın bitebileceği güncellemelerden üçü, her biri nedeniyle.",
       "why": "Neden"
     },
     "screens": {
@@ -106,16 +106,16 @@
         "02.jpg": "Salonda bir set: hedeflenecek ağırlık ve tekrar."
       }
     },
-    "features": {"heading": "Ne yapar", "names": {"ANTRENMAN TAKİBİ": "Antrenman takibi", "KALORİ VE MAKRO TAKİBİ": "Kalori ve makro takibi", "KİLO VE GÜÇ": "Kilo ve güç", "KOÇ": "Koç"}},
+    "features": {"heading": "Ne yapar", "names": {"ANTRENMAN TAKİBİ": "Antrenman takibi", "KALORİ VE MAKRO TAKİBİ": "Kalori ve makro takibi", "KİLO VE GÜÇ": "Kilo ve güç", "HAFTALIK GÜNCELLEME": "Haftalık güncelleme"}},
     "tool": {
       "heading": "Su mu, durgunluk mu?",
       "body": "Son tartılarını gir, uygulamanın kurallarının onlardan ne çıkardığını gör. Ücretsiz, tarayıcında, hiçbir şey gönderilmez."
     },
     "price": {
       "heading": "Fiyat",
+      "names": {"ÜCRETSİZ": "Ücretsiz", "ABONELİKLE": "Abonelikle"},
       "line": "Türkiye'de ayda {trMonth} ya da yılda {trYear}; ABD'de {usMonth} ya da {usYear}; İngiltere'de {ukMonth} ya da {ukYear}. Yeni aboneler {trialWeeks} hafta ücretsiz dener."
     },
-    "questions": {"heading": "Sorular"},
     "privacy": {
       "heading": "Verilerin",
       "lines": [
@@ -124,6 +124,6 @@
       "policy": "Gizlilik Politikasını oku (İngilizce)"
     },
     "support": {"heading": "Destek", "line": "Soru ya da sorun için {email} adresine yaz."},
-    "footer": {"privacy": "Gizlilik Politikası (İngilizce)", "terms": "Kullanım Koşulları (İngilizce)", "health": "Sağlık Bildirimi (İngilizce)", "notice": "Yetişkinler için genel bir sağlıklı yaşam koçudur, tıbbi tavsiye değildir."}
+    "footer": {"privacy": "Gizlilik Politikası (İngilizce)", "terms": "Kullanım Koşulları (İngilizce)", "health": "Sağlık Bildirimi (İngilizce)", "notice": "Yetişkinler için genel sağlıklı yaşam rehberliğidir, tıbbi tavsiye değildir."}
   }
 }
