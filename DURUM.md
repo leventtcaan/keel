@@ -38,6 +38,10 @@ görülünce birleşir · izin düğmesi "Continue" kalır (5. turdaki "I agree"
 **K1 ONAYLANDI (Levent, 29 Ara, 7. tur):** #1353 (`non-text-contrast` 1 test; biten hareket yeşil) · #1359 (`edit-program-screen` 4, `train-screen` 1 test; "moves" yerine "exercises").
 **ONAYLANDI (Levent, 30 Ara, 8. tur):** mağaza kareleri (EN lb, EN kg, TR; yeni sürümle yüklenir, şimdi değil) · #1363 (`bold-text` 1 testin yazı boyutu ayarı, beklenti aynı) ·
 `stall_window` sıfır değişimde "Your weight has not changed in 3 weeks" der (`call-changes` 1 beklenti) · #1339 kareleri için yerel `.env`'e örnek fiyat ayarı (yalnız simülatör).
+**ONAYLANDI (Levent, 30 Ara, 9. tur):** yeni sürümün mağaza metni, inceleme notu ve abonelik açıklaması · #1292'deki 38 hukuk metni değişikliği (`test_veri_envanteri.py` 2 sözcük;
+gönderimden hemen önce birleşir) ve sitedeki eski sözcükler · canlı sayfadaki dört hata ayrı PR ile şimdi düzelir · sağlık izni geri çekilince boy, cinsiyet, doğum yılı ve hareket düzeyi de
+silinir (1.0.4 takılıyorsa Levent'e dönülür) · şartlar ya da politika değişince uygulamada bir kez tek satır bilgi · yaş anketinde User-Generated Content ve Social Media yeni sürümle "No".
+Mağazaya gönderim ayrı onay ister.
 **K1 (gevşetmeyen):** #1275 (yeni ad ve sürüm numarası; ad Levent onaylı).
 
 ## ▶ ORTAMLAR VE SUNUCU (25 Ara — ADR-285; Levent: "dev, qa, prod var mı?")
