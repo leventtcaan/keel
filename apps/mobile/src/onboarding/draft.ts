@@ -6,7 +6,7 @@
 import type { components } from '@/api/schema';
 import { type UnitSystem, heightCmFromImperial, parseWaistCm, parseWeightKg, roundTo } from '@/units/units';
 
-import { type Answers, type RetiredStep, walk } from './flow';
+import { type Answers, walk } from './flow';
 import { type FirstStep, answered } from './planFirst';
 import { defaultTrainingDays, onboardingParams as P } from './params';
 import type { StartingWeights } from './weights';
@@ -150,7 +150,7 @@ export function heightCm(height: Draft['height'], system: UnitSystem): number | 
 }
 
 /** Whether the step's answers let the user go on. The information steps ask nothing. */
-export function stepComplete(step: FirstStep | RetiredStep, draft: Draft, system: UnitSystem, thisYear: number): boolean {
+export function stepComplete(step: FirstStep, draft: Draft, system: UnitSystem, thisYear: number): boolean {
   switch (step) {
     case 'goal':
       return draft.goal !== null;
@@ -180,10 +180,6 @@ export function stepComplete(step: FirstStep | RetiredStep, draft: Draft, system
     case 'weights':
       // Continue sends the weights set; with none, the step's own "Skip" goes on (each move skippable, ADR-072 #5).
       return Object.keys(draft.startingWeights).length > 0;
-    case 'photos':
-    case 'expectations':
-    case 'appleHealth':
-      return true;
   }
 }
 
