@@ -12,7 +12,7 @@ import { has, t } from '@/copy';
 import { shortLine } from '@/today/callReasons';
 import { dayName, exerciseName, shortDate } from '@/train/program';
 import type { Move } from '@/train/trainData';
-import { type UnitSystem, formatLoad, loadValue } from '@/units/units';
+import { type UnitSystem, formatLoad, volumeValue } from '@/units/units';
 
 import { shareParams } from './params';
 
@@ -58,7 +58,7 @@ function workout({ workout: end, moves }: StickerFacts, units: UnitSystem): Stic
   const day = end.program?.days.find((d) => d.id === end.programDayId);
   const stats: Stat[] = [];
   if (summary.minutes !== undefined) stats.push({ value: String(summary.minutes), label: plural('workoutEnd.minutes', summary.minutes) });
-  stats.push({ value: NUMBER(loadValue(summary.liftedKg, units)), label: t(units === 'METRIC' ? 'workoutEnd.liftedKg' : 'workoutEnd.liftedLb') });
+  stats.push({ value: NUMBER(volumeValue(summary.liftedKg, units)), label: t(units === 'METRIC' ? 'workoutEnd.liftedKg' : 'workoutEnd.liftedLb') });
   stats.push({ value: String(summary.workingSets), label: plural('workoutEnd.sets', summary.workingSets) });
   // A record before a baseline; the move as the app names it, the set beside it (ADR-094 Ek 2 › Uygulama #10).
   const marked = summary.marks.find((m) => m.kind === 'RECORD') ?? summary.marks.find((m) => m.kind === 'BASELINE');
