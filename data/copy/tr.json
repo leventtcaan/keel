@@ -2215,6 +2215,7 @@
         "other": "En fazla tarifin tamamı: {portions} porsiyon."
       },
       "recipeGone": "Bu tarif silinmiş ya da artık tahmin edilemiyor. Öğünü kaydetmek için çıkar.",
+      "portion": "porsiyon",
       "portions": "porsiyon"
     },
     "estimate": {

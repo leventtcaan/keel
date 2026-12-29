@@ -1988,6 +1988,7 @@
         "other": "At most the whole recipe: {portions} portions."
       },
       "recipeGone": "This recipe is gone or can no longer be estimated. Remove it to save the meal.",
+      "portion": "portion",
       "portions": "portions"
     },
     "estimate": {
