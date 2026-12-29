@@ -17,8 +17,8 @@ type Props = {
    * shows no time (a session left open past the server's close).
    */
   since: number | null;
-  /** Finish: the finish itself, or its question while sets are left (the screen's). */
-  onEnd: () => void;
+  /** Finish: the finish itself, or its question while sets are left (the screen's). Null where there is nothing to finish (a workout just discarded). */
+  onEnd: (() => void) | null;
   /** The finish is being kept: its button says so and cannot be pressed again. */
   ending?: boolean;
   /** Down: out of the session with the workout left open (the screen's `later`). Null where there is none to leave open. */
@@ -85,6 +85,10 @@ export function SessionHeader({ since, onEnd, ending = false, onLeave = null, pa
         <Icon name="chevron.down" />
       </Pressable>
     );
+  const finish =
+    onEnd === null ? null : (
+      <Button label={t(ending ? 'workout.saving' : 'workout.end')} accessibilityLabel={t(ending ? 'workout.saving' : 'workout.endLabel')} size="touch" onPress={onEnd} disabled={ending} busy={ending} />
+    );
   return (
     <View testID="session-header" style={styles.bar}>
       <View style={styles.side}>{leave}</View>
@@ -92,9 +96,7 @@ export function SessionHeader({ since, onEnd, ending = false, onLeave = null, pa
         {clock}
         {pauseButton}
       </View>
-      <View style={[styles.side, styles.right]}>
-        <Button label={t(ending ? 'workout.saving' : 'workout.end')} accessibilityLabel={t(ending ? 'workout.saving' : 'workout.endLabel')} size="touch" onPress={onEnd} disabled={ending} busy={ending} />
-      </View>
+      <View style={[styles.side, styles.right]}>{finish}</View>
     </View>
   );
 }
