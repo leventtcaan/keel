@@ -80,6 +80,7 @@ let mockReminders: { enabled: boolean; cue: string } = { enabled: false, cue: ''
 let mockPermission = { granted: false, canAskAgain: true };
 const mockNoWalks: never[] = [];
 const mockServices = {
+  left: { read: async () => [] },
   restSound: { current: () => false, subscribe: () => () => undefined, set: jest.fn(async () => undefined), turnOn: jest.fn(async () => ({ granted: true, canAskAgain: false })), permission: async () => ({ granted: true, canAskAgain: false }) },
   walks: { current: () => mockNoWalks, subscribe: () => () => {} },
   api,

@@ -50,8 +50,6 @@ import { editedDays, programEditOf } from '@/train/programEdit';
 import { SupersetLink } from '@/train/SupersetLink';
 import { nextInGroup, supersetsInForce } from '@/train/superset';
 import { RestTimer } from '@/train/RestTimer';
-import { RestLine } from '@/wall/RestLine';
-import { theWall } from '@/wall/current';
 import { CardioDone } from '@/train/CardioDone';
 import { minutesSince, runKey } from '@/train/cardioClock';
 import { type HealthCardio, healthSuggestion, healthWindow } from '@/train/cardioFromHealth';
@@ -158,8 +156,6 @@ function Session() {
     if (rest !== null) void restAlert.start(rest, restBand.low);
   }, [rest, restBand, restAlert]);
   useEffect(() => () => void restAlert.stop(), [restAlert]);
-  // The wall's lines are read as the workout opens, so a rest never waits for the network (K-1551).
-  useEffect(() => void theWall()?.open(), []);
   // The rest as taken (K-1214), for the next set's restSeconds: it begins with the rest, ends with Ready (or Next, before a move:
   // K-1370), and any other end (a pause, a skip, a swap, leaving) voids it, so nothing but a rest before a set is ever sent.
   const restSpan = useRef<RestSpan | null>(null);
@@ -1839,9 +1835,6 @@ function Session() {
     else if (action === 'skip' && resting) readyRest();
     else if (action === 'skip' && betweenMoves && nextId !== undefined) goNext(nextId);
   };
-  // One line another member left, under the sets for as long as this rest (K-1551, ADR-282). Not beside the one-time offer of the
-  // rest's sound: one thing is asked at a time.
-  const wallLine = rest === null || soundOffer || !(resting || betweenMoves) ? null : <RestLine since={rest} />;
 
   /**
    * The number pad (K-1585), in the dock's place while a box is open. Minus and plus are the steppers' (the gym's own loads; the kg one
@@ -2224,7 +2217,6 @@ function Session() {
   const session = (
     <>
       {blocks}
-      {wallLine}
       {moveId !== undefined && move !== undefined && move.name !== undefined && move.muscles.length === 0 && musclesAsked !== null && !musclesAsked.includes(moveId) ? (
         <OwnMoveMusclesAsk name={move.name} onAnswer={(region) => askMuscles(moveId, region)} onDismiss={() => askMuscles(moveId, null)} />
       ) : null}

@@ -30,7 +30,6 @@ import { setText } from '@/train/session';
 import type { Move } from '@/train/trainData';
 import { type WorkoutEnd, loadWorkoutEnd } from '@/train/workoutEnd';
 import { type UnitSystem, formatLoad } from '@/units/units';
-import { FinishNote } from '@/wall/FinishNote';
 
 type Schemas = components['schemas'];
 
@@ -156,8 +155,6 @@ function Body({ end, units, figure, workout, onRetry }: { end: WorkoutEnd | null
         {note}
         {ready !== null && <Worked muscles={ready.summary.muscles} figure={figure} />}
         {ready !== null && <LockScreenOffer />}
-        {/* Last, under all of what the person did, and only once the finish is saved (ADR-284 #4): it comes when it comes, Done never waits. */}
-        {ready !== null && <FinishNote />}
       </FormScroll>
       {/* At the foot where the thumb is; the page scrolls above. */}
       <View testID="end-dock" style={styles.dock}>

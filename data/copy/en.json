@@ -41,84 +41,6 @@
     "close": "Close",
     "dismiss": "Dismiss"
   },
-  "wall": {
-    "today": "Someone left this today",
-    "daysAgo": { "one": "Someone left this yesterday", "other": "Someone left this {count} days ago" },
-    "nod": "Nod",
-    "nodLabel": "Nod at this line",
-    "nodded": "Nodded",
-    "more": "More about this line",
-    "leave": "Leave a line",
-    "leaveNext": "Leave one for whoever rests next",
-    "left": "It's up, for whoever comes by.",
-    "nods": { "one": "Someone nodded at your line", "other": "{count} people nodded at your line" },
-    "nodCount": { "one": "{count} nod", "other": "{count} nods" },
-    "first": {
-      "title": "No line for this rest",
-      "body": "Leave one for whoever rests next?"
-    },
-    "sheet": {
-      "title": "Leave a line",
-      "titleOwn": "Your line",
-      "another": "Another",
-      "leave": "Put it up",
-      "note": "One line each, no name on it. A new one takes the old one's place.",
-      "choose": "Choose the words",
-      "failed": "Couldn't reach the wall. Try again in a moment.",
-      "takeDown": "Take my line down",
-      "hide": "Don't show me this person",
-      "hideBody": "You won't see anything by this person again, and they aren't told. If three different people do this, this line comes down for everyone. There's no undo.",
-      "hidden": "Done. You won't see anything from them again.",
-      "gone": "That line was already gone, so nobody was hidden."
-    },
-    "settings": {
-      "title": "Lines from other members",
-      "note": "One while you rest, all of them on the floor, and a finish note after a workout. Off, none of it is read or shown; what you left stays.",
-      "label": "Lines from other members: while you rest, on the floor and after a workout",
-      "takenDown": "Your line is down"
-    }
-  },
-  "floor": {
-    "title": "The floor",
-    "intro": "What members left. Ready-made lines, no names.",
-    "week": "This week's lines",
-    "rest": "The rest of us",
-    "today": "Today",
-    "daysAgo": { "one": "Yesterday", "other": "{count} days ago" },
-    "mine": "Yours",
-    "nodLabel": "Nod at: {line}",
-    "moreLabel": "More about: {line}",
-    "end": "That's everyone.",
-    "endMore": "That's enough for today.",
-    "empty": "Nobody has left anything yet. The floor can wait.",
-    "onlyMine": "Just you so far. Somebody has to open up.",
-    "loading": "Opening the floor…",
-    "failed": "The floor didn't load. Check your connection and try again.",
-    "stale": "Couldn't refresh. What you see may be a little old.",
-    "retry": "Try again",
-    "off": "Lines from other members are off.",
-    "toSettings": "Turn them on in Settings",
-    "card": {
-      "label": "The floor. {line}",
-      "waiting": "What other members left",
-      "empty": "Nobody has left anything yet. Go first?",
-      "onlyMine": "Only yours is up so far."
-    },
-    "own": {
-      "takeDown": "Take it down",
-      "change": "Change it",
-      "week": "A finish note comes down by itself after a week."
-    },
-    "finish": {
-      "title": "One for the floor?",
-      "titleUp": "Your note",
-      "note": "Other members see only the sentence and its day. One a day: a new one replaces today's.",
-      "share": "Share on the floor",
-      "up": "It's on the floor for a week.",
-      "open": "See the floor",
-      "failed": "Couldn't share it. Try again in a moment."
-    }
-  },
   "signIn": {
     "note": "One tap with your Apple ID. We keep no name and no email.",
     "failed": "Sign-in didn't go through. Try again.",
@@ -5800,6 +5722,12 @@
       "importFrom": "Strong, Hevy",
       "none": "None yet",
       "unread": "Couldn't load"
+    },
+    "left": {
+      "takeDown": "Take it down",
+      "note": "You left this for other members. People on an earlier version still see it.",
+      "takenDown": "It's down.",
+      "failed": "Not taken down. Check your connection and try again."
     },
     "rest": {
       "title": "Rest",

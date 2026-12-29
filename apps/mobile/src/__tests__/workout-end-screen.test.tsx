@@ -16,9 +16,6 @@ import { ThemeProvider } from '@/theme/theme';
 import { palettes, tokens } from '@/theme/tokens';
 import type { Move } from '@/train/trainData';
 import type { WorkoutEnd } from '@/train/workoutEnd';
-import { setFloor, setWall } from '@/wall/current';
-import type { Floor } from '@/wall/floor';
-import type { Wall } from '@/wall/wall';
 
 type Schemas = components['schemas'];
 
@@ -622,39 +619,6 @@ test("a new best with an added load says it is added, as every other screen does
   mockEnd = { ...READY, summary: { ...SUMMARY, marks: [{ exerciseId: 'pull_up', kind: 'RECORD', loadKg: 2.5, reps: 8 }] }, moves: new Map([['pull_up', pullUp]]) };
   await show();
   expect(await onCard('workout')).toMatch(/\+2\.5 kg/);
-});
-
-describe('the finish note (K-1563, ADR-284 #4)', () => {
-  const floorWith = (share: () => Promise<boolean> = async () => true) => {
-    const view = { week: [], items: [], whole: true, notes: [{ id: 'door', text: 'Pushed the door. It said pull.' }] };
-    const subscribe = () => () => undefined;
-    setFloor({ subscribe, current: () => view, failed: () => false, read: async () => true, share } as unknown as Floor);
-    setWall({ subscribe, isOn: () => true } as unknown as Wall);
-  };
-  afterEach(() => {
-    setFloor(null);
-    setWall(null);
-  });
-
-  test('is last, under what the person did, and Done works while it is being shared', async () => {
-    floorWith(() => new Promise(() => undefined));
-    await show();
-    const page = within(await screen.findByTestId('end-scroll'));
-    expect(page.getByTestId('finish-note')).toBeTruthy();
-    const words = page.getAllByText(/./).map((node) => String(node.props.children));
-    expect(words.indexOf(t('floor.finish.title'))).toBeGreaterThan(words.indexOf(t('workoutEnd.worked')));
-    await fireEvent.press(screen.getByRole('button', { name: t('floor.finish.share') }));
-    await fireEvent.press(screen.getByRole('button', { name: t('workoutEnd.done') }));
-    expect(mockDismiss).toHaveBeenCalledWith('/train');
-  });
-
-  test('is not there while the finish has not reached the server', async () => {
-    floorWith();
-    mockEnd = { kind: 'pending' } as WorkoutEnd;
-    await show();
-    expect(await screen.findByText(t('workoutEnd.pending'))).toBeTruthy();
-    expect(screen.queryByTestId('finish-note')).toBeNull();
-  });
 });
 
 // K-422, moved here from the sheet before the finish (K-1585): the server takes a later finish with a note as the same finish and its note.

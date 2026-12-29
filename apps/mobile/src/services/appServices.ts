@@ -37,8 +37,6 @@ import { type SessionSkips, createSessionSkips } from '@/train/skips';
 import { type SessionSwaps, createSessionSwaps } from '@/train/sessionSwaps';
 import { liveSession } from '@/train/liveSession';
 import { homeWidgets } from '@/widgets/homeWidgets';
-import { type Floor, createFloor } from '@/wall/floor';
-import { type Wall, createWall } from '@/wall/wall';
 import { type AlertAccess, type RestAlert, alertsUnavailable, createRestAlert } from '@/train/restAlert';
 import { type RestSound, createRestSound } from '@/train/restSound';
 import type { Figure } from '@/train/demo';
@@ -54,12 +52,13 @@ import { type TakeBack, createTakeBack } from '@/sync/takeBack';
 import { type LocalRecord, type SqlDatabase, openRecordStore } from '@/sync/store';
 import { type LanguagePreference, createLanguage } from '@/copy/language';
 import { type AppearancePreference, createAppearance } from '@/theme/appearance';
+import { type Left, createLeft } from '@/settings/left';
 import { type RestPreference, createRestPreference } from '@/train/restBand';
 import { type KeyValue, type UnitsPreference, createUnitsPreference } from '@/units/preference';
 import { type Walks, createWalks } from '@/walks/store';
 
 /** What features that are gone kept on the phone (K-1591): an earlier version may have left it, so each start takes it away. The guide's mark, the recap card set aside. */
-const GONE = ['guide.seen', 'return.recap.dismissed', 'telemetry.askedCalls'] as const;
+const GONE = ['guide.seen', 'return.recap.dismissed', 'telemetry.askedCalls', 'wall.shown'] as const;
 // The cardio done with a workout (K-973) is read with it: the session finds it again, and does not offer the step twice.
 const WORKOUT_KINDS = ['workout', 'set', 'finish', 'cardio'];
 /** The profile's sex, kept for the muscle map's figure (ADR-037 › 49): it belongs to the account. */
@@ -221,10 +220,8 @@ export type AppServices = {
   planPreviews: PlanPreviews;
   /** The user's named walks, one-way distances typed by them, on this phone only (K-1216). */
   walks: Walks;
-  /** One line another member left, shown while a rest runs, and one's own (K-1551, ADR-282). */
-  wall: Wall;
-  /** Everyone's lines and finish notes on one screen (K-1563, ADR-284). */
-  floor: Floor;
+  /** What the person left for other members in an earlier version, to take it down (K-1591). */
+  left: Left;
 };
 
 export async function createAppServices({
@@ -305,8 +302,7 @@ export async function createAppServices({
   const trialReminder = createTrialReminder({ kv, alerts, ask: () => notifications.request(), now });
   const reviewPrompt = await createReviewPrompt({ kv, now, ask: storeReview });
   const planPreviews = createPlanPreviews();
-  const wall = await createWall({ api, kv, now, newId: newClientId });
-  const floor = createFloor({ api, now, newId: newClientId, wall });
+  const left = createLeft({ api, kv });
   const walks = await createWalks({ kv });
   // The walk map left the app (ADR-254 Ek 1): the places it kept go from the phone at the first start without it.
   await kv.removeItemAsync(PLACES_GONE).catch(reportName);
@@ -323,7 +319,7 @@ export async function createAppServices({
     await kv.removeItemAsync(FIGURE); // and the profile's sex (ADR-037 › 49)
     await kv.removeItemAsync(MUSCLES_ASKED); // and the own moves asked where they are felt (K-1384)
     await walks.forget(); // and the walks (K-1216)
-    await wall.forget(); // and the wall's switch and the lines shown (K-1551)
+    await left.forget(); // and whether they turned other members' lines off (K-1551)
     await projectionSwitch.forget(); // and the projection's switch and what it showed (K-606)
     // Not the progress photos (ADR-055 › 101): the only copy, and the person may be the same one coming back; whose they
     // are is settled at the next sign-in (claimPhotos).
@@ -399,8 +395,7 @@ export async function createAppServices({
     healthWriting.forget().catch(reportError); // and the Apple Health switches (K-412); what was written stays the user's
     trialReminder.forget().catch(reportError); // and the trial reminder: the account's, not the next person's (K-707)
     planPreviews.forget(); // and the plan just shown, kept in memory for the paywall (K-967)
-    wall.forget().catch(reportError); // and the wall's switch and the lines shown (K-1551)
-    floor.forget(); // and the floor as this person read it, kept in memory (K-1563)
+    left.forget().catch(reportError); // and whether they turned other members' lines off (K-1551)
     walks.forget().catch(reportError); // and the user's walks: personal, the next person starts with none (K-1216)
     gate.forget().catch(reportError); // and whether this account met the paywall: the next one is asked afresh (K-706)
     photoCache.clear().catch(reportError); // and a meal photo's files a read cut short left in the cache (K-811, V1)
@@ -437,8 +432,7 @@ export async function createAppServices({
     telemetry,
     planPreviews,
     walks,
-    wall,
-    floor,
+    left,
     bodyFigure: async () => ((await kv.getItemAsync(FIGURE)) === 'female' ? 'female' : 'male'),
     musclesAsked: {
       read: async () => {

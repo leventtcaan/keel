@@ -26,8 +26,6 @@ import { haptics } from '@/train/haptics';
 import { countElements } from './support/elementCount';
 import { nodeSqlite } from './support/nodeSqlite';
 import { WithSaved } from './support/saved';
-import { setWall } from '@/wall/current';
-import type { Wall } from '@/wall/wall';
 import { answerAlert } from './support/systemChoices';
 
 type Schemas = components['schemas'];
@@ -319,12 +317,6 @@ const endAndFinish = async () => {
 const pickMove = async (name: string) =>
   fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, `) }));
 
-/** Another member's line for every rest of this test (K-1556); taken away after it. */
-const withWallLine = () => {
-  const card = { kind: 'line', id: 'a', text: 'Same song, third time.', daysAgo: 2, nodded: false } as const;
-  setWall({ current: () => card, subscribe: () => () => undefined, own: () => null, choices: () => null, isOn: () => true, lineUp: () => false, open: async () => undefined, rest: () => undefined } as unknown as Wall);
-};
-afterEach(() => setWall(null));
 /** The test ids given, in the order they stand on the page. */
 const order = (...ids: string[]) => {
   const drawn = JSON.stringify(screen.toJSON());
@@ -1739,11 +1731,10 @@ describe('the rest between two moves (K-1370)', () => {
     expect(within(screen.getByTestId('up-next')).getByText(rowName)).toBeOnTheScreen();
   });
 
-  test("the next move comes before someone's line (K-1556)", async () => {
-    withWallLine();
+  test('what was done, then the next move, then the rest (K-1556)', async () => {
     await doBench();
-    // K1 (K-1585): the move done and what comes next are the page's, someone's line after them; the bar is at the foot.
-    expect(order('set-rows', 'form-check', 'up-next', 'wall-card', 'rest-between')).toEqual(['set-rows', 'form-check', 'up-next', 'wall-card', 'rest-between']);
+    // K-1585: the move done and what comes next are the page's; the bar is at the foot.
+    expect(order('set-rows', 'form-check', 'up-next', 'rest-between')).toEqual(['set-rows', 'form-check', 'up-next', 'rest-between']);
   });
 
   test("the move done's dot shows its sets, with the rest over Next", async () => {
@@ -6403,13 +6394,12 @@ describe('the rest is its own state (K-1207)', () => {
     expect(within(screen.getByTestId('rest-clock')).queryByRole('button')).toBeNull();
   });
 
-  // K-1556: the wall's card stood between the clock and the next set, and pushed the weight to load under the dock.
-  test("the sets come before someone's line", async () => {
-    withWallLine();
+  // K-1556: nothing stands between the sets and the clock, so the weight to load is never pushed under the dock.
+  test('the sets come before the rest', async () => {
     withBest();
     await show();
     await logFirst();
-    expect(order('insight', 'set-rows', 'wall-card', 'rest')).toEqual(['insight', 'set-rows', 'wall-card', 'rest']);
+    expect(order('insight', 'set-rows', 'rest')).toEqual(['insight', 'set-rows', 'rest']);
   });
 
   test('Skip takes the timer and its alert away', async () => {
