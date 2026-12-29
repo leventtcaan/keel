@@ -11,7 +11,7 @@ import { tokens } from '@/theme/tokens';
 
 /**
  * What the program is built for (ADR-289, K-1588): only asked when one is built. Dumbbells at home ask one thing more, on the same
- * screen: whether there is a bench, since the moves differ.
+ * screen: whether there is a bench, since the moves differ. Nothing but the body (K-1593) says what its program leaves out.
  */
 export default function EquipmentStep() {
   const { draft } = useDraft();
@@ -32,6 +32,13 @@ export default function EquipmentStep() {
       <OptionCard title={t('onboarding.first.equipment.gym')} icon="building.2" selected={!home && draft.equipment === 'FULL_GYM'} onPress={() => choose({ equipment: 'FULL_GYM' })} />
       <OptionCard title={t('onboarding.first.equipment.home')} icon="dumbbell" selected={home} onPress={() => setHome(true)} />
       {bench}
+      <OptionCard
+        title={t('onboarding.first.equipment.body')}
+        body={t('onboarding.first.equipment.bodyNote')}
+        icon="figure.core.training"
+        selected={!home && draft.equipment === 'BODYWEIGHT'}
+        onPress={() => choose({ equipment: 'BODYWEIGHT' })}
+      />
     </StepFrame>
   );
 }

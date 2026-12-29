@@ -5472,6 +5472,8 @@
         "title": "Nerede çalışıyorsun?",
         "gym": "Tam donanımlı salon",
         "home": "Evde, dambılla",
+        "body": "Aletsiz",
+        "bodyNote": "Sırt, omuz ve biceps hareketi yok. Onlar için bar ya da ağırlık gerekir.",
         "bench": "Bench'in var mı?",
         "yes": "Evet",
         "no": "Hayır"

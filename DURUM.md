@@ -21,7 +21,8 @@ gönderilmeden önce yayınlanır; PR o güne kadar taslak kalır.
 **K1 ONAYLANDI (Levent, 29 Ara):** #1283, #1284 (yeni ekran) ve #1279 (`FoodRegionTests` 2, `test_deploy.py` 1; onaydan önce birleşmişti).
 **K1 ONAYLANDI (Levent, 29 Ara, 2. tur):** #1285, #1286, #1289 (öğe sınırlarının yükselmesi dahil), #1300, birleşmiş #1290, #1291, #1294-#1302 gövdelerindeki listeler. Ayrıca:
 benchli kitin 8 hareketi · aletsiz kit, barfiks demiri sorulmaz · gizlilik cümlesinin düzeltilmişi (#1292; yeni sürüm gönderilmeden önce birleşir, şimdi değil).
-**Onay bekleyen:** #1307 (bitirme en çok iki dokunuş) ve #1303 (Today, 34 test).
+**K1 ONAYLANDI (Levent, 29 Ara, 3. tur):** #1307, #1303 (27 test yeni beklentiye; 7'si kalkan bloklarla K-1591'de silinir), #1314, #1315 (Progress; simülatörde
+gezilip kareleri görülmeden birleşmez).
 **K1 (gevşetmeyen):** #1275 (yeni ad ve sürüm numarası; ad Levent onaylı).
 
 ## ▶ ORTAMLAR VE SUNUCU (25 Ara — ADR-285; Levent: "dev, qa, prod var mı?")
