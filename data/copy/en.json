@@ -2471,7 +2471,7 @@
       "mini_cut_running": "The short cut runs its planned weeks first.",
       "no_session_last_week": "No session last week, early on, is worth a word.",
       "below_target_pace": "{kgPerWeek} a week over {weeks} weeks, under your pace.",
-      "not_toward_goal": "Your weight moved {kgPerWeek} a week over {weeks} weeks. That is not enough for your goal.",
+      "not_toward_goal": "Weight moved {kgPerWeek} a week over {weeks} weeks. Your goal needs more.",
       "observing": "Starting calories are an estimate until real maintenance shows.",
       "performance_red_flag": "Sessions stalled: {sessions}. Food doesn't drop until lifts hold.",
       "program_arm_weekly_sets_min": "Arms need their own weekly sets, split over two sessions.",
