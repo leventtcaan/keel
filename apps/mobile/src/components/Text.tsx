@@ -1,5 +1,6 @@
-import { forwardRef } from 'react';
+import { forwardRef, useSyncExternalStore } from 'react';
 import {
+  Dimensions,
   StyleSheet,
   Text as NativeText,
   TextInput as NativeTextInput,
@@ -28,12 +29,32 @@ export function textScaleCap(fontSize: number | undefined): number {
 
 const capOf = (style: StyleProp<TextStyle>) => textScaleCap(StyleSheet.flatten(style)?.fontSize);
 
+const onTextSize = (tell: () => void) => {
+  const listening = Dimensions.addEventListener('change', tell);
+  return () => listening.remove();
+};
+const textSize = () => Dimensions.get('window').fontScale;
+
+/**
+ * A hair of room under a text (K-1591). A text whose height is a whole number of pixels could lose one of them when the page's positions
+ * are rounded, and iOS then leaves out its last line and cuts the line before it at the edge ("herhangi bir gününü baş"). A height that is
+ * not whole is always rounded up, so the last line stays.
+ */
+function wholeLastLine(style: StyleProp<TextStyle>): TextStyle {
+  const own = StyleSheet.flatten(style);
+  const bottom = own?.paddingBottom ?? own?.paddingVertical ?? own?.padding ?? 0;
+  return typeof bottom === 'number' ? { paddingBottom: bottom + tokens.textScale.lastLineRoom } : {};
+}
+
 /**
  * The app's Text: react-native's, with the ceiling on iOS's text size for its own size, so every screen still reads, and still
  * fits, at the largest accessibility sizes. A caller's own `maxFontSizeMultiplier` or `allowFontScaling={false}` wins.
+ * When the phone's text size changes while the app is open, a text already on the screen keeps the box measured for the old size and is
+ * cut to it (K-1591); its key is the text size, so it is made anew and measured again.
  */
 export const Text = forwardRef<NativeText, TextProps>(function Text(props, ref) {
-  return <NativeText maxFontSizeMultiplier={capOf(props.style)} {...props} ref={ref} />;
+  const scale = useSyncExternalStore(onTextSize, textSize);
+  return <NativeText key={scale} maxFontSizeMultiplier={capOf(props.style)} {...props} style={[props.style, wholeLastLine(props.style)]} ref={ref} />;
 });
 
 /** The app's TextInput, with the same ceiling as Text. */
