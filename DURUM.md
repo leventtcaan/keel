@@ -15,10 +15,13 @@ AdMob'da uygulama doğrulanır (kayıt `donus/ADMOB.md`). **18+ onayı** herkese
 REKLAM, MAGAZA, OLCUM). **Levent dört kararı onayladı (28 Ara): ADR-286**, kartlar K-1580…K-1592. **Görsel yön seçildi (29 Ara):
 Demir, telefonun temasını izler (ADR-288, K-1580 bitti).** Yemek ölçümü eşiği geçti (arama 48/50, barkod 25/30; K-1581); canlıya yeni ürünler
 3 Ocak 03:00 UTC indirmesiyle gelir, **ondan önce yemek duyurulmaz**. Sunucuda hesaptan önce plan (ADR-287) ve dambıl programı (ADR-289) hazır.
-Süren: set tablosu (K-1585: #1283, #1284; dinlenme çubuğu #1285, tek sayfa #1286 ve programsız antrenman #1289 K1 onayı ve simülatör gezisi bekler) · bench seçeneği ve aletsiz program (K-1583, K-1593).
+Süren: set tablosu (K-1585: #1283, #1284, sonra dinlenme çubuğu ve boş antrenman) · bench seçeneği ve aletsiz program (K-1583, K-1593).
 **Yeni sürümün ön şartı:** girişten önce sağlık verisi gönderildiğini söyleyen gizlilik metni (Levent 29 Ara onayladı), plan ucunu çağıran sürüm
 gönderilmeden önce yayınlanır; PR o güne kadar taslak kalır.
 **K1 ONAYLANDI (Levent, 29 Ara):** #1283, #1284 (yeni ekran) ve #1279 (`FoodRegionTests` 2, `test_deploy.py` 1; onaydan önce birleşmişti).
+**K1 ONAYLANDI (Levent, 29 Ara, 2. tur):** #1285, #1286, #1289 (öğe sınırlarının yükselmesi dahil), #1300, birleşmiş #1290, #1291, #1294-#1302 gövdelerindeki listeler. Ayrıca:
+benchli kitin 8 hareketi · aletsiz kit, barfiks demiri sorulmaz · gizlilik cümlesinin düzeltilmişi (#1292; yeni sürüm gönderilmeden önce birleşir, şimdi değil).
+**Onay bekleyen:** #1307 (bitirme en çok iki dokunuş) ve #1303 (Today, 34 test).
 **K1 (gevşetmeyen):** #1275 (yeni ad ve sürüm numarası; ad Levent onaylı).
 
 ## ▶ ORTAMLAR VE SUNUCU (25 Ara — ADR-285; Levent: "dev, qa, prod var mı?")

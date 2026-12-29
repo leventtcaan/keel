@@ -53,8 +53,10 @@ type Props = {
   onCreateRecipe?: () => void;
   /** What to show while the search box is empty: favorites, the usual, recent, a past meal (FoodHome). */
   idle?: ReactNode;
-  /** Shown directly under the search box, whatever it holds: the meal's tray. */
+  /** Shown under the empty search box: the meal's tray. While something is searched or scanned the results take its place (K-1587). */
   belowSearch?: ReactNode;
+  /** The form for a food of the user's own opened or closed: the screen's own way out steps aside while it is typed in. */
+  onForm?: (open: boolean) => void;
   /** Foods starred, by id, and the way to star one; absent: no heart on a result. */
   favorites?: ReadonlySet<string>;
   onFavorite?: (foodId: string, on: boolean) => void;
@@ -77,14 +79,18 @@ type Props = {
  * the box until something is typed, Create food and New recipe words under the list. Shared by the meal and the recipe entry (the same item flow, K-423). The picker keeps the answers it had (K-1410, ADR-210 #6): words
  * searched again come back at once, and more letters narrow the list on the screen at once to the foods that still hold every word.
  */
-export function FoodPicker({ full, fullNote, onFood, onLogNow, onQuickAdd, onCreateRecipe, idle, belowSearch, favorites, onFavorite, added, autoFocus, scanFirst = false }: Props) {
+export function FoodPicker({ full, fullNote, onFood, onLogNow, onQuickAdd, onCreateRecipe, idle, belowSearch, favorites, onFavorite, added, autoFocus, scanFirst = false, onForm }: Props) {
   const { api } = useAppServices();
   const { color } = useTheme();
   const [query, setQuery] = useState('');
   const [found, setFound] = useState<Found>({ state: 'idle' });
   const [scanning, setScanning] = useState(scanFirst);
   // The form for a food of the user's own, open from "Create food" or "Add it" (with the barcode that was not found).
-  const [creating, setCreating] = useState<{ gtin?: string; name?: string } | null>(null);
+  const [creating, setForm] = useState<{ gtin?: string; name?: string } | null>(null);
+  const setCreating = (form: { gtin?: string; name?: string } | null) => {
+    setForm(form);
+    onForm?.(form !== null);
+  };
   const searchSeq = useRef(0);
   const memory = useRef(searchMemory(foodParams.searchRemembered));
   // The words the list on the screen answers: only more letters of them narrow it (other words keep it whole, K-1208).
@@ -315,6 +321,7 @@ export function FoodPicker({ full, fullNote, onFood, onLogNow, onQuickAdd, onCre
       </View>
     ) : null;
   const idleView = found.state === 'idle' && !full ? idle : null;
+  const trayView = found.state === 'idle' ? belowSearch : null;
   const scanner = scanning ? <BarcodeScanner onCode={(gtin) => void lookUpBarcode(gtin)} onClose={() => setScanning(false)} /> : null;
   if (creating !== null) {
     return (
@@ -342,7 +349,7 @@ export function FoodPicker({ full, fullNote, onFood, onLogNow, onQuickAdd, onCre
         {...(autoFocus === true ? { autoFocus: true } : {})}
       />
       {tiles}
-      {belowSearch}
+      {trayView}
       {missed}
       {resultList}
       {empty}

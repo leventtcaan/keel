@@ -14,9 +14,7 @@ import { DayStrip } from '@/food/DayStrip';
 import { DayTotals } from '@/food/DayTotals';
 import { copiedAt, changeMeal, deleteMeal, deletedMeal, deletedMeals, logMealAgain, removedItem, requestsOfMeal } from '@/food/mealActions';
 import { eatenAtFor } from '@/food/dayLabel';
-import { FoodList, type FoodRowData } from '@/food/FoodList';
-import { suggestionRow } from '@/food/foodRows';
-import { dayBefore, defaultSlot } from '@/food/meals';
+import { dayBefore } from '@/food/meals';
 import { MealList } from '@/food/MealList';
 import { foodParams } from '@/food/params';
 import { ALL_SLOTS, emptySlotsOf, perMealKcal } from '@/food/slots';
@@ -24,15 +22,11 @@ import { savedMeal } from '@/food/savedMeal';
 import { useFoodDay } from '@/food/useFoodDay';
 import { useSaved } from '@/saved/saved';
 import { useAppServices } from '@/services/ServicesProvider';
-import { newClientId } from '@/sync/send';
-import { useCoachOffered } from '@/coach/useCoachOffered';
-import { CoachRow } from '@/today/CoachRow';
 import { track } from '@/telemetry/track';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { load } from '@/today/today';
 import { openDetail } from '@/settings/detail';
-import { dayName } from '@/train/program';
 
 type Schemas = components['schemas'];
 
@@ -46,7 +40,6 @@ type Schemas = components['schemas'];
 export default function FoodScreen() {
   const { color } = useTheme();
   const { api, queue, consents, report, forgetRecord, takeBack } = useAppServices();
-  const coachOffered = useCoachOffered();
   const saved = useSaved();
   const [selected, setSelected] = useState<string | null>(null);
   const { today, day, data: read, reload } = useFoodDay(selected);
@@ -93,17 +86,6 @@ export default function FoodScreen() {
       track('MEAL_LOGGED', { source: 'RECENT' });
       const count = meals.reduce((sum, meal) => sum + meal.items.length, 0);
       saved({ detail: t(count === 1 ? 'meal.saved.one' : 'meal.saved.other', { slot: t(`food.slot.${meals[0].slot}`), count }), undo: undoAll(ids) });
-    });
-
-  /** A food that fits what is left, logged in its usual amount with one tap, into the meal the clock says (the plus of any food row). */
-  const logSuggestion = (suggestion: Schemas['Suggestion']) =>
-    guarded(async () => {
-      if (!(await consents.granted('HEALTH_DATA'))) return setProblem(t('food.repeat.noConsent'));
-      const clientId = newClientId();
-      const slot = defaultSlot(new Date());
-      await queue.record({ kind: 'meal', body: { clientId, eatenAt: eatenAtFor(day, slot, new Date()), slot, items: [{ foodId: suggestion.foodId, amount: suggestion.amount }] } });
-      track('MEAL_LOGGED', { source: 'RECENT' });
-      saved(savedMeal({ clientId, slot, items: 1 }, { api, takeBack, report }));
     });
 
   const needsConnection = () => setProblem(t('meal.edit.needsConnection'));
@@ -195,17 +177,6 @@ export default function FoodScreen() {
   const hint = perMeal === null ? null : t('food.totals.hint', { count: slots.length, kcal: formatNumber(perMeal) });
   const noTarget = data !== null && data.budget.state === 'none' && data.summary === undefined && isToday;
 
-  // Today is a training day (K-1217): one line, the way to the workout. A rest day, another day or an unread program: nothing.
-  const training =
-    data !== null && isToday && data.training !== null ? (
-      <Button
-        label={t('food.training', { name: dayName(data.training) })}
-        accessibilityLabel={t('food.trainingLabel', { name: dayName(data.training) })}
-        variant="text"
-        size="sm"
-        onPress={() => router.dismissTo('/train')}
-      />
-    ) : null;
   const retry = failed ? (
     <View style={styles.note}>
       <Text style={[styles.text, { color: color.textSecondary }]}>{t('today.failed')}</Text>
@@ -256,43 +227,16 @@ export default function FoodScreen() {
       <Button label={t('food.copy.open')} variant="text" size="sm" onPress={() => setCopying(true)} />
     );
 
-  // What fits what is left (today only): the same food row as everywhere, a plus that logs it. Built outside the JSX children (the raw-text guard).
-  const fitRows: FoodRowData[] =
-    data === null || needsConsent || !isToday
-      ? []
-      : data.suggestions.map((one) => {
-          const row = suggestionRow(one);
-          return {
-            key: `fit-${one.foodId}`,
-            testID: `fit-${one.foodId}`,
-            name: one.name,
-            sub: row.sub,
-            kcal: row.kcal,
-            macros: row.macros,
-            onOpen: () => void logSuggestion(one),
-            onLog: () => void logSuggestion(one),
-            openLabel: t('meal.search.add', { name: one.name }),
-            logLabel: t('food.suggestions.log', { name: one.name }),
-          };
-        });
-  // The coach beside what the user looks at (ADR-092 Ek 2 #1, K-1237): today's food, one line under what is left; not a past day (the coach
-  // speaks of today), not without the consent (nothing of the day to ask about).
-  // Free text, so only while the server's model is on (K-1282).
-  const coach = coachOffered && data !== null && isToday && !needsConsent ? <CoachRow /> : null;
-  const fits = fitRows.length === 0 ? null : <FoodList title={t('food.suggestions.title')} rows={fitRows} testID="fits" />;
   return (
     <SafeAreaView testID="screen" style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
       <View style={styles.frame}>
         <ScrollView contentContainerStyle={styles.body}>
           <DayStrip day={day} today={today} logged={data?.loggedDays ?? new Set<string>()} onChange={(next) => setSelected(next === today ? null : next)} />
-          {training}
           {retry}
           {consent}
           {totals}
-          {coach}
           {noBudget}
           {meals}
-          {fits}
           {copy}
           {problem !== null && <ProblemText style={[styles.text, { color: color.text }]}>{problem}</ProblemText>}
         </ScrollView>

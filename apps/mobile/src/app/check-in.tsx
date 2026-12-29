@@ -7,22 +7,21 @@ import { Text } from '@/components/Text';
 import { ProblemText } from '@/components/ProblemText';
 import { FormScroll } from '@/components/FormScroll';
 import { Button } from '@/components/Button';
-import { Chip } from '@/components/Chip';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { TextField } from '@/components/TextField';
 import {
   answersOf,
   type CheckIn,
-  choiceKey,
   loadCheckIn,
   type Picks,
   type Question,
-  SCALE,
+  questionsLeft,
   type SendProblem,
   sendAnswers,
   shownQuestions,
   typedWaistCm,
 } from '@/checkIn/checkIn';
+import { QuestionBlock } from '@/checkIn/QuestionBlock';
 import { t, tp } from '@/copy';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { newClientId } from '@/sync/send';
@@ -218,53 +217,6 @@ function Body({ checkIn, picks, onPick, waist, onWaist, onRetry }: BodyProps) {
   }
 }
 
-function QuestionBlock({ question, pick, onPick }: { question: Question; pick: string | undefined; onPick: (pick: string) => void }) {
-  const { color } = useTheme();
-  const units = useUnits();
-  let answer;
-  switch (question.format) {
-    case 'CHOICE':
-      answer = (question.choices ?? []).map((choice) => (
-        <Chip key={choice} label={t(choiceKey(question.kind, choice))} selected={pick === choice} touch onPress={() => onPick(choice)} />
-      ));
-      break;
-    case 'SCALE_1_10':
-      answer = SCALE.map((n) => (
-        <Chip
-          key={n}
-          label={String(n)}
-          accessibilityLabel={t('checkIn.screen.scaleSpoken', { n })}
-          selected={pick === String(n)}
-          touch
-          onPress={() => onPick(String(n))}
-        />
-      ));
-      break;
-    case 'CENTIMETRES':
-      answer = (
-        <TextField
-          label={t(units === 'IMPERIAL' ? 'checkIn.screen.inches' : 'checkIn.screen.centimetres')}
-          value={pick ?? ''}
-          onChangeText={onPick}
-          keyboardType="decimal-pad"
-        />
-      );
-      break;
-  }
-  return (
-    <View style={[styles.question, { borderTopColor: color.line }]}>
-      <Text style={[styles.asked, { color: color.text }]}>{t(question.copyKey)}</Text>
-      <Text style={[styles.small, { color: color.muted }]}>{t(question.reasonCopyKey)}</Text>
-      <View style={styles.answers}>{answer}</View>
-    </View>
-  );
-}
-
-/** The questions shown that have no answer yet: what keeps the call from being asked for. */
-function questionsLeft(current: CheckIn, picks: Picks): number {
-  return shownQuestions(current, picks).filter((question) => (picks[question.kind] ?? '').trim() === '').length;
-}
-
 type FooterProps = { checkIn: Loaded<CheckIn> | null; ready: boolean; left: number; busy: boolean; onSend: (checkIn: CheckIn) => Promise<void> };
 
 function Footer({ checkIn, ready, left, busy, onSend }: FooterProps) {
@@ -290,7 +242,6 @@ const styles = StyleSheet.create({
   small: { fontSize: tokens.type.bodySmall },
   asked: { fontSize: tokens.type.body, fontWeight: tokens.weight.semibold },
   question: { borderTopWidth: tokens.border.hairline, paddingTop: tokens.space.md, gap: tokens.space.sm },
-  answers: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
   footer: { paddingHorizontal: tokens.space.lg, paddingBottom: tokens.space.lg, gap: tokens.space.sm },
   hint: { fontSize: tokens.type.bodySmall, textAlign: 'center' },
   loading: { paddingVertical: tokens.space.xl },
