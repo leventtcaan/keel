@@ -410,6 +410,13 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
     }
     const later = offer === null ? null : <OfferLater disabled={step.busy !== null} onPress={offer.onClose} />;
     const dates = <TimelineCard rows={timeline} title={words.title} lead={words.lead} accent={words.accent} />;
+    // With large text they end the page: kept at the bottom, they and the buttons took most of a small phone (K-1589).
+    const quietLinks = (
+      <View style={styles.links}>
+        <QuietLink label={t('subscription.restore')} disabled={step.busy !== null} onPress={() => void restore()} />
+        {legal}
+      </View>
+    );
     const choose = (id: string) => setStep((now) => (now.at === 'plans' && now.busy === null ? { ...now, chosen: id, note: null } : now));
     body = (
       <View style={styles.part}>
@@ -425,6 +432,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
         {offer !== null && dates}
         {/* The full terms (Apple 3.1.2): the line at the bottom says them in short. */}
         <View style={styles.terms}>{words.terms.map((line) => <Text key={line} style={[styles.fine, { color: color.muted }]}>{line}</Text>)}</View>
+        {stacked && quietLinks}
       </View>
     );
     dock = (
@@ -440,10 +448,7 @@ export function Paywall({ required = false, onActive, preview = null, lockedWeek
           {words.dock.tail}
         </Text>
         {later}
-        <View style={styles.links}>
-          <QuietLink label={t('subscription.restore')} disabled={step.busy !== null} onPress={() => void restore()} />
-          {legal}
-        </View>
+        {!stacked && quietLinks}
       </View>
     );
   }
