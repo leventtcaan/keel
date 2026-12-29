@@ -57,6 +57,7 @@ export function WeekSection() {
         <ListRow icon="figure.run" label={t('editProgram.cardio.title')} value={said(data?.program, cardioLine)} navigates onPress={() => edit('cardio')} />
         <ListRow icon="timer" label={t('settings.rest.title')} value={restLine(restChoice)} navigates onPress={() => openDetail('rest')} />
         <ListRow icon="square.and.arrow.down" label={t('settings.training.import')} value={t('settings.training.importFrom')} navigates onPress={() => router.push('/import')} />
+        <ListRow icon="pause.circle" label={t('settings.training.pause')} navigates onPress={() => router.push('/state')} />
       </ListGroup>
     </>
   );

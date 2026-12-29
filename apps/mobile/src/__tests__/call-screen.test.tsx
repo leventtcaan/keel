@@ -715,11 +715,11 @@ describe('this week in practice (K-1217)', () => {
     expect(link(t('callScreen.practice.trainLabel'))).toBeOnTheScreen();
   });
 
-  test('a step target: a link to the walk', async () => {
+  test('a step target: a link to Today, where the steps are', async () => {
     mockAnswers['/v1/decisions/current'] = ok(decision({ action: { type: 'CONTINUE' } as Schemas['Decision']['action'], copyKey: 'decision.continue.on_track', changes: [steps] }));
     await show();
     await fireEvent.press(link(t('callScreen.practice.walkLabel')));
-    expect(mockPush).toHaveBeenCalledWith('/walk');
+    expect(mockDismiss).toHaveBeenCalledWith('/'); // K1 (K-1591): was the walk page, gone (ADR-286 #4)
   });
 
   // K-1511 (O21): the movement change is the daily step goal, not training: a steps-only call shows the walk only.

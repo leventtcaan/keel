@@ -16,6 +16,7 @@ import ProgressScreen from '@/app/(tabs)/progress';
 import TrainScreen from '@/app/(tabs)/train';
 import { t } from '@/copy';
 import { ADD, RETIRED, TABS, type TabRoute } from '@/navigation/tabs';
+import { destinationOf } from '@/notifications/openOnTap';
 import { createPlanPreviews } from '@/subscription/planPreview';
 import { ThemeProvider } from '@/theme/theme';
 
@@ -78,8 +79,7 @@ const mockServices = {
   opens: { previous: async () => null }, // Today counts its open (K-521)
   // The gate screen (K-706): it asks the gate when not known; the store is not in this build. Its account section counts.
   gate: { refresh: async () => {} },
-  // The first-use guide (K-1065): shown already, so it never opens over these tabs.
-  guide: { seen: async () => true, markSeen: async () => {}, forget: async () => {} },
+
   planPreviews: createPlanPreviews(), // the plan just shown at the end of onboarding, once (ADR-072 #7, K-967); none on a new launch
   purchases: { available: false },
   pendingCount: async () => 0,
@@ -296,22 +296,6 @@ test('opened cold from a link (keel://settings), the tabs are underneath (the an
   expect(router.getPathname()).toBe('/');
 });
 
-// K1 (K-1274): was '"+" then "Life got in the way"'; the way in is the quiet text at the foot of This week.
-test('"Life got in the way?" at the foot of This week opens the state sheet; back returns to the tab', async () => {
-  const router = renderRouter(APP, { initialUrl: '/' });
-  await router;
-  await fireEvent.press(screen.getByRole('button', { name: t('today.state.declare') }));
-  await act(async () => {
-    jest.runAllTimers();
-  });
-  expect(router.getPathname()).toBe('/state');
-  await act(async () => {
-    appRouter.back();
-    jest.runAllTimers();
-  });
-  expect(router.getPathname()).toBe('/');
-});
-
 test.each(['/', '/train', '/coach'])('signed out, the app opens on welcome, even from %s', async (url) => {
   mockSignedIn = false;
   const router = renderRouter(APP, { initialUrl: url });
@@ -321,6 +305,20 @@ test.each(['/', '/train', '/coach'])('signed out, the app opens on welcome, even
   });
   expect(router.getPathname()).toBe('/welcome');
   expect(screen.queryByRole('button', { name: t('coach.entry') })).toBeNull();
+});
+
+// ADR-286 #4 (K-1591): the walk page is gone; a reminder an earlier version scheduled still carries its place.
+test('a walk reminder already waiting opens Today', async () => {
+  const router = renderRouter(APP, { initialUrl: '/train' });
+  await router;
+  await act(async () => {
+    appRouter.push(destinationOf({ pathname: '/walk' }) as Parameters<typeof appRouter.push>[0]);
+    jest.runAllTimers();
+  });
+  await act(async () => {
+    jest.runAllTimers();
+  });
+  expect(router.getPathname()).toBe('/');
 });
 
 test('signed in, sign-in is not reachable', async () => {

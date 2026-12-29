@@ -19,6 +19,8 @@ type Props = {
   since: number | null;
   /** Finish: the finish itself, or its question while sets are left (the screen's). */
   onEnd: () => void;
+  /** The finish is being kept: its button says so and cannot be pressed again. */
+  ending?: boolean;
   /** Down: out of the session with the workout left open (the screen's `later`). Null where there is none to leave open. */
   onLeave?: (() => void) | null;
   /** The session's pause (K-972): its time is not the session's, and while paused the time stands still. */
@@ -34,7 +36,7 @@ type Props = {
  * every second from its real start, so it begins at 0:00, belongs to this session only and runs on after a restart, with
  * Pause beside it (K-972), which stops it until Resume; Finish on the right, always in reach. Nothing under the time (K-1207: the day's name and "x of y exercises" are gone).
  */
-export function SessionHeader({ since, onEnd, onLeave = null, pause, onPause, stoppedAt = null }: Props) {
+export function SessionHeader({ since, onEnd, ending = false, onLeave = null, pause, onPause, stoppedAt = null }: Props) {
   const { color } = useTheme();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -91,7 +93,7 @@ export function SessionHeader({ since, onEnd, onLeave = null, pause, onPause, st
         {pauseButton}
       </View>
       <View style={[styles.side, styles.right]}>
-        <Button label={t('workout.end')} accessibilityLabel={t('workout.endLabel')} size="touch" onPress={onEnd} />
+        <Button label={t(ending ? 'workout.saving' : 'workout.end')} accessibilityLabel={t(ending ? 'workout.saving' : 'workout.endLabel')} size="touch" onPress={onEnd} disabled={ending} busy={ending} />
       </View>
     </View>
   );

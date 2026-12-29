@@ -39,16 +39,3 @@ export function suggestWalk({ remaining, routes, stepsPerKm: perKm }: { remainin
   }
   return best ?? { kind: 'minutes', minutes };
 }
-
-/** A walk as Today's walk lists it (K-1251): its steps there and back, its own minutes, and whether it is the one `suggestWalk` picks. */
-export type WalkOption = { route: WalkRoute; roundTripSteps: number; minutes: number; covers: boolean };
-
-/** Every walk with its steps there and back and its minutes; `covers` only on the one `suggestWalk` picks for `remaining` (none when none). */
-export function walkOptions({ remaining, routes, stepsPerKm: perKm }: { remaining: number; routes: WalkRoute[]; stepsPerKm: number }): WalkOption[] {
-  const picked = suggestWalk({ remaining, routes, stepsPerKm: perKm });
-  const coversId = picked?.kind === 'route' ? picked.route.id : null;
-  return routes.map((route) => {
-    const roundTripSteps = Math.round(2 * route.km * perKm);
-    return { route, roundTripSteps, minutes: Math.max(1, Math.round(roundTripSteps / W.cadence)), covers: route.id === coversId };
-  });
-}

@@ -93,7 +93,7 @@ test("Workout: the session's day and date, its minutes, kilos lifted and sets, a
     { value: '4,280', label: t('workoutEnd.liftedKg') },
     { value: '14', label: t('workoutEnd.sets.other') },
   ]);
-  expect(workout.mark).toEqual({ kind: 'record', label: t('workoutEnd.recordKicker'), text: t('share.sticker.mark', { move: t('exercises.squat.name'), set: '100\u00a0kg\u00a0×\u00a08' }) });
+  expect(workout.mark).toEqual({ kind: 'record', label: t('workoutEnd.recordKicker'), text: t('share.sticker.mark', { move: t('exercises.squat.name'), set: '100\u00a0kg\u00a0×\u00a08' }), move: t('exercises.squat.name'), set: '100\u00a0kg\u00a0×\u00a08' });
   // The set is held together (no-break spaces): a line that wraps breaks in the move's name, never in "100 kg × 8".
   expect(workout.mark!.text).toBe('Squat · 100\u00a0kg\u00a0×\u00a08');
 });
@@ -114,7 +114,7 @@ test('Workout of a first session: the baseline set is its line, not a record; on
   const workout = kind(stickersFor({ ...FULL, workout: first }, 'METRIC'), 'workout')!;
   expect(workout.stats[0]).toEqual({ value: '1', label: t('workoutEnd.minutes.one') });
   expect(workout.stats[2]).toEqual({ value: '1', label: t('workoutEnd.sets.one') });
-  expect(workout.mark).toEqual({ kind: 'baseline', label: t('workoutEnd.baseline'), text: t('share.sticker.mark', { move: t('exercises.squat.name'), set: '60\u00a0kg\u00a0×\u00a08' }) });
+  expect(workout.mark).toEqual({ kind: 'baseline', label: t('workoutEnd.baseline'), text: t('share.sticker.mark', { move: t('exercises.squat.name'), set: '60\u00a0kg\u00a0×\u00a08' }), move: t('exercises.squat.name'), set: '60\u00a0kg\u00a0×\u00a08' });
 });
 
 test('Workout without a length (a session closed by itself) leaves the minutes out; without a record, no line under the numbers', () => {

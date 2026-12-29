@@ -208,9 +208,9 @@ export const tokens = {
     /** Nothing below 11 pt (ADR-016, kept by ADR-070). */
     min: 11,
     /**
-     * The share card's text, in its image units (1080 wide, K-975; the paper card, ADR-094 Ek 2 › Uygulama #10): an image,
+     * The share card's text, in its image units (1080 wide, K-975; ADR-288): an image,
      * scaled to the screen to preview and kept at full size in the PNG, large enough to read in a feed; a long text steps
-     * down from these (layout.ts). The record's line is `shareMark`, the word mark under it `shareSign`.
+     * down from these (layout.ts). The record's line is `shareMark`, the app's name `shareSign`.
      */
     shareKicker: 40,
     shareTitle: 132,
@@ -218,6 +218,8 @@ export const tokens = {
     shareLabel: 36,
     shareLine: 48,
     shareMark: 56,
+    /** The record's set, the card's one big number (ADR-288, K-1590). */
+    shareSet: 170,
     shareSign: 48,
   },
   weight: {
@@ -342,8 +344,6 @@ export const tokens = {
     scrim: 0.45,
     /** The photo guide's outline while the phone is not straight, over the live picture (K-1055): present, not shouting. */
     silhouette: 0.55,
-    /** The first-use guide's dim over the screen (K-1065): the part it points at stays clear. */
-    guideDim: 0.62,
   },
   /** The app's few movements of its own, each skipped under Reduce Motion (K-807). */
   motion: {
@@ -359,11 +359,6 @@ export const tokens = {
     mapMs: 500,
     /** A nod at a line of the wall (K-1551): the card dips and comes back, each way, in milliseconds. */
     nodMs: 130,
-    /** The first-use guide moving from one step to the next, in milliseconds. */
-    guideMs: 260,
-    /** The guide waits for a part to stop moving (a screen sliding away over it) before it points at it: the gap between two reads, and how many at most. */
-    guideSettleMs: 80,
-    guideSettleTries: 12,
   },
 } as const;
 
