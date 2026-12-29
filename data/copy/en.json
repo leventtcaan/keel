@@ -669,7 +669,9 @@
       "undone": "Taken back. Your plan is as it was."
     },
     "until": "You can change this until {date}.",
-    "foot": "Confidence {level}. Next update {date}.",
+    "suggested": "{what}: {value} suggested, not in your plan",
+    "weeksSpoken": "Weight {first} on {firstDate}, {latest} on {latestDate}",
+    "foot": "Confidence: {level}. Next update: {date}.",
     "footWaiting": "Next update {date}.",
     "problem": {
       "offline": "Not changed: no connection. Try again in a moment.",
@@ -6473,6 +6475,7 @@
       "pickLabel": "{move}, choose another lift",
       "count": "{count} lifts",
       "pickCancel": "Cancel",
+      "best": "Best set",
       "all": "See all exercises",
       "history": "Sets and records",
       "record": "Best on {date}",

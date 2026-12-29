@@ -29,7 +29,7 @@ export function CaloriesPart({ weeks, target }: { weeks: CalorieWeek[]; target: 
   const latest = eaten[eaten.length - 1];
   const targetText = target === null ? null : t('progress.calories.target', { kcal: formatNumber(target) });
   const top = Math.max(...eaten.map((week) => week.kcal), target ?? 0);
-  const height = (value: number) => (top === 0 ? 0 : (value / top) * tokens.size.callChartHeight);
+  const height = (value: number) => (top === 0 ? 0 : (value / top) * (tokens.size.callChartHeight - tokens.space.md)); // room above the target line
   const spoken = [...eaten.map((week) => t('progress.calories.week', { date: shortDate(week.weekOf), kcal: formatNumber(week.kcal) })), ...(targetText === null ? [] : [targetText])].join('. ');
   // Built outside the JSX children (the raw-text guard reads them).
   const bars = weeks.map((week) => {
@@ -42,7 +42,13 @@ export function CaloriesPart({ weeks, target }: { weeks: CalorieWeek[]; target: 
   });
   const when = latest.weekOf === weeks[weeks.length - 1].weekOf ? t('progress.calories.thisWeek') : shortDate(latest.weekOf);
   const line = target === null ? null : <View testID="calorie-target" style={[styles.target, { bottom: height(target), backgroundColor: color.text }]} />;
-  const targetLine = targetText === null ? null : <Text style={[styles.small, { color: color.textSecondary }]}>{targetText}</Text>;
+  const targetLine = 
+    targetText === null ? null : (
+      <View style={styles.legend}>
+        <View style={[styles.key, { backgroundColor: color.text }]} />
+        <Text style={[styles.small, { color: color.textSecondary }]}>{targetText}</Text>
+      </View>
+    );
   return (
     <ProgressPart testID="section-calories" title={t('progress.calories.title')} aside={when}>
       <Text style={[styles.big, { color: color.text }]}>{kcal(latest.kcal)}</Text>
@@ -72,4 +78,6 @@ const styles = StyleSheet.create({
   target: { position: 'absolute', left: 0, right: 0, height: tokens.border.outline },
   ends: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: tokens.border.hairline, paddingTop: tokens.space.xs },
   day: { fontSize: tokens.type.label },
+  legend: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
+  key: { width: tokens.space.md, height: tokens.border.outline },
 });

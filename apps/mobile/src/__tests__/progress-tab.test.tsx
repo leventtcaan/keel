@@ -4,12 +4,15 @@
  * the phone only adds up a week and takes its average.
  */
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import ProgressScreen from '@/app/(tabs)/progress';
 import StrengthScreen from '@/app/strength';
 import { t } from '@/copy';
 import { calorieWeeks, weekTraining } from '@/progress/weeks';
 import { ThemeProvider } from '@/theme/theme';
+import { exerciseName } from '@/train/program';
+import { tokens } from '@/theme/tokens';
 
 import { consistency, decision, decisionPage, lift, liftWeeks, summary, trendPoints, training } from './support/progressFixtures';
 
@@ -163,6 +166,10 @@ describe('strength', () => {
     mockParams = { exercise: 'bench_press' };
     await show(<StrengthScreen />);
     expect(screen.getByTestId('strength-best')).toHaveTextContent('65 kg × 8');
+    // The page is this lift's: its name is the title, and no picker turns it into another's while the link below stays this one's.
+    expect(screen.getByRole('header', { name: exerciseName('bench_press') })).toBeOnTheScreen();
+    expect(screen.queryByText(t('progress.strength.title'))).toBeNull();
+    expect(screen.queryByTestId('strength-pick')).toBeNull();
     expect(screen.getByTestId('strength-chart')).toBeOnTheScreen();
     expect(screen.getByTestId('strength-range')).toBeOnTheScreen();
     await press(t('progress.strength.history'));
@@ -183,6 +190,21 @@ test('calories: a bar for each week with food, its average, and the target of to
   expect(mockGET).toHaveBeenCalledWith('/v1/days', { params: { query: { from: '2026-08-24', to: '2026-10-15' } } }); // eight weeks, whole
 });
 
+test('the target line stands clear of the words above it, even when it is the highest', async () => {
+  answers['/v1/targets/daily'] = ok({ calories: { value: 2900, suggested: 2900, own: false }, protein: { value: 140, suggested: 140, own: false }, steps: { value: 7000, suggested: 7000, own: false }, bmrKcal: 1600 });
+  await show();
+  const line = StyleSheet.flatten(screen.getByTestId('calorie-target', { includeHiddenElements: true }).props.style) as { bottom: number };
+  expect(line.bottom).toBeLessThanOrEqual(tokens.size.callChartHeight - tokens.space.md);
+});
+
+test('every part has the same heading, the weight and the photos too', async () => {
+  await show();
+  const sizes = ['progress.week.title', 'progress.weight.chartTitle', 'progress.strength.title', 'progress.calories.title', 'photos.title', 'progress.updates.title'].map(
+    (key) => (StyleSheet.flatten(screen.getByRole('header', { name: t(key) }).props.style) as { fontSize: number }).fontSize,
+  );
+  expect(new Set(sizes)).toEqual(new Set([tokens.type.heading]));
+});
+
 describe('past updates', () => {
   test('one line each, newest first: what moved, what was not used, and "same plan"', async () => {
     await show();
@@ -201,6 +223,13 @@ describe('past updates', () => {
     expect(mockPush).toHaveBeenLastCalledWith('/weekly-update');
     await fireEvent.press(screen.getByTestId('update-row-u2'));
     expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/weekly-update', params: { id: 'u2' } });
+  });
+
+  test("a new week has begun and its update is not made yet: the latest is last week's, and opens itself, never the new questions", async () => {
+    answers['/v1/decisions'] = ok(decisionPage([decision('u3', '2026-10-08', { ...CHANGE, nextCallOn: '2026-10-15' })]));
+    await show();
+    await fireEvent.press(screen.getByTestId('update-row-u3'));
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/weekly-update', params: { id: 'u3' } });
   });
 
   test('one that comes with a subscription says it is ready and nothing of what it says', async () => {
@@ -234,6 +263,19 @@ test('a part that did not load is said, and another try reads it', async () => {
   await press(t('progress.retry'));
   expect(screen.queryByText(t('progress.failed'))).toBeNull();
   expect(screen.getByTestId('section-calories')).toBeOnTheScreen();
+});
+
+test.each([
+  ['with large text a lift and an update take two lines each: a name is never squeezed letter by letter beside its number', 2.2, 'column'],
+  ['at the usual text size they are one line', 1, 'row'],
+])('%s', async (_, fontScale, flexDirection) => {
+  const size = jest.spyOn(Dimensions, 'get').mockReturnValue({ width: 393, height: 852, scale: 3, fontScale });
+  try {
+    await show();
+    for (const id of ['lift-row-bench_press', 'update-row-u3']) expect(StyleSheet.flatten(screen.getByTestId(id).props.style)).toMatchObject({ flexDirection });
+  } finally {
+    size.mockRestore();
+  }
 });
 
 describe('adding up a week', () => {

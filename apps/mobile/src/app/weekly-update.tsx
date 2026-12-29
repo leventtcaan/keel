@@ -228,7 +228,7 @@ function Update({ decision, readOnly, fresh, onChanged }: { decision: Decision; 
         {headlineOf(decision)}
       </Text>
     ) : (
-      <UpdateNumber row={main} />
+      <UpdateNumber row={main} inPlan={decision.application.state === 'APPLIED'} />
     );
   const standingText = standingOf(decision, units, readOnly);
   const standing = standingText === null ? null : <Text style={[styles.text, { color: color.textSecondary }]}>{standingText}</Text>;

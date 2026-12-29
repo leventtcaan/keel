@@ -16,6 +16,7 @@ import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 import { type Loaded, load } from '@/today/today';
 import { useReadOnFocus } from '@/today/useReadOnFocus';
+import { exerciseName } from '@/train/program';
 import { type Move, movesOf } from '@/train/trainData';
 
 type Read = { progress: Loaded<components['schemas']['TrainingProgress']>; moves: ReadonlyMap<string, Move> };
@@ -37,6 +38,7 @@ export default function StrengthScreen() {
   );
 
   // Built outside the JSX children (the raw-text guard reads them).
+  let title = t('progress.strength.title');
   let body;
   if (data === null) body = <ActivityIndicator accessible accessibilityLabel={t('weeklyUpdate.loading')} color={color.muted} />;
   else if (data.progress.state !== 'ready') {
@@ -57,9 +59,10 @@ export default function StrengthScreen() {
         </Card>
       );
     } else {
+      title = exerciseName(one.exerciseId, data.moves);
       body = (
         <>
-          <LiftsCard lifts={lifts} moves={data.moves} units={units} initial={one.exerciseId} />
+          <LiftsCard lifts={lifts} moves={data.moves} units={units} only={one.exerciseId} />
           <Button label={t('progress.strength.history')} variant="secondary" onPress={() => router.push({ pathname: '/exercise-history', params: { exercise: one.exerciseId } })} />
         </>
       );
@@ -68,7 +71,7 @@ export default function StrengthScreen() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: color.background }]} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.body}>
-        <ScreenTitle>{t('progress.strength.title')}</ScreenTitle>
+        <ScreenTitle>{title}</ScreenTitle>
         {body}
       </ScrollView>
     </SafeAreaView>

@@ -776,6 +776,8 @@
       "undone": "Geri alındı. Planın eskisi gibi."
     },
     "until": "Bunu şu güne kadar değiştirebilirsin: {date}.",
+    "suggested": "{what}: {value} öneriliyor, planında değil",
+    "weeksSpoken": "Kilo: {firstDate} {first}, {latestDate} {latest}",
     "foot": "Güven: {level}. Sonraki güncelleme: {date}.",
     "footWaiting": "Sonraki güncelleme: {date}.",
     "problem": {
@@ -6742,6 +6744,7 @@
       "pickLabel": "{move}, başka bir hareket seç",
       "count": "{count} hareket",
       "pickCancel": "Vazgeç",
+      "best": "En iyi set",
       "all": "Tüm hareketler",
       "history": "Setler ve rekorlar",
       "record": "En iyisi {date}"

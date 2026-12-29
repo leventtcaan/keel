@@ -4,12 +4,13 @@
  * says every number (U1); the screen writes them.
  */
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, StyleSheet } from 'react-native';
 
 import WeeklyUpdateScreen from '@/app/weekly-update';
 import type { components } from '@/api/schema';
 import { t, tp } from '@/copy';
 import { ThemeProvider } from '@/theme/theme';
+import { palettes } from '@/theme/tokens';
 
 import { WithSaved, banner, undoButton } from './support/saved';
 
@@ -126,6 +127,18 @@ const spoken = () =>
   t('callScreen.changes.spoken', { what: t('callScreen.changes.label.CALORIES'), from: t('callScreen.changes.kcal', { kcal: '2,050' }), to: t('callScreen.changes.kcal', { kcal: '1,900' }) });
 
 describe('the number, and why', () => {
+  test('a plan that was kept: the new number is a suggestion, never "now", and gives the weight to the number in force', async () => {
+    mockAnswers['/v1/decisions/current'] = ok(
+      decision({ application: { state: 'DECLINED' }, changes: [{ what: 'CALORIES', before: { targetKcal: 2050 }, after: { targetKcal: 1900 }, inForce: { targetKcal: 2050 } }] }),
+    );
+    await show();
+    const label = number().props.accessibilityLabel as string;
+    expect(label).toBe(t('weeklyUpdate.suggested', { what: t('callScreen.changes.label.CALORIES'), value: t('callScreen.changes.kcal', { kcal: '1,900' }) }));
+    const ink = (text: string) => (StyleSheet.flatten(screen.getByText(text).props.style) as { color: string }).color;
+    expect(ink('2,050')).toBe(palettes.light.text);
+    expect(ink('1,900 kcal')).toBe(palettes.light.muted);
+  });
+
   test('the old number, the new one and one reason are on the one screen, with the weight they rest on', async () => {
     await show();
     expect(within(number()).getByText('2,050')).toBeOnTheScreen();
@@ -134,7 +147,7 @@ describe('the number, and why', () => {
     expect(screen.getByRole('header', { name: t('weeklyUpdate.why') })).toBeOnTheScreen();
     expect(screen.getByText(t('decision.ruleShort.not_toward_goal', { kgPerWeek: '-0.1 kg', weeks: 3 }))).toBeOnTheScreen();
     expect(screen.queryByText(t('decision.ruleShort.cut_step', { kcal: '150' }))).toBeNull(); // one sentence
-    expect(screen.getByTestId('update-weeks').props.accessibilityLabel).toBe(t('callScreen.weeksSpoken', { weeks: 2, first: '84.2 kg', latest: '84.0 kg' }));
+    expect(screen.getByTestId('update-weeks').props.accessibilityLabel).toBe(t('weeklyUpdate.weeksSpoken', { first: '84.2 kg', firstDate: 'Dec 13', latest: '84.0 kg', latestDate: 'Dec 27' }));
     expect(screen.getByText(t('weeklyUpdate.foot', { level: t('callScreen.level.HIGH'), date: 'Mon, Jan 4' }))).toBeOnTheScreen();
   });
 

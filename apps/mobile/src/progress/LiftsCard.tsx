@@ -23,6 +23,7 @@ import { useChartRange, usePaidPart } from './useChartRange';
 import { LineChart } from './LineChart';
 import type { ChartPoint } from './lineScale';
 import { liftSet } from './Parts';
+import { ProgressPart } from './ProgressPart';
 
 type Lift = components['schemas']['LiftProgress'];
 
@@ -33,11 +34,11 @@ type Lift = components['schemas']['LiftProgress'];
  * the load ringed), and the effort line. A lift with one week shows its set and no
  * chart: a point is not a line.
  */
-export function LiftsCard({ lifts, moves, units, initial = null }: { lifts: Lift[]; moves: ReadonlyMap<string, Move>; units: UnitSystem; initial?: string | null }) {
+export function LiftsCard({ lifts, moves, units, only = null }: { lifts: Lift[]; moves: ReadonlyMap<string, Move>; units: UnitSystem; only?: string | null }) {
   const { color } = useTheme();
-  const [picked, setPicked] = useState<string | null>(initial);
-  // Opens on the lift it was opened for (`initial`), else the first lift that has a chart to show, else the first.
-  const lift = lifts.find((l) => l.exerciseId === picked) ?? lifts.find((l) => l.weeks.length >= 2) ?? lifts[0];
+  const [picked, setPicked] = useState<string | null>(null);
+  // On a lift's own page (`only`, K-1589) that lift; else opens on the first lift that has a chart to show, else the first.
+  const lift = lifts.find((l) => l.exerciseId === (only ?? picked)) ?? lifts.find((l) => l.weeks.length >= 2) ?? lifts[0];
   const move = exerciseName(lift.exerciseId, moves);
   // A longer range (K-1260, ADR-096 Ek 1: with a subscription): the lift's weeks from its paged history, the server's weeks kept.
   const { api, training } = useAppServices();
@@ -80,7 +81,7 @@ export function LiftsCard({ lifts, moves, units, initial = null }: { lifts: Lift
   };
   // Built outside the JSX below (the raw-text guard reads JSX children).
   const name =
-    lifts.length < 2 ? (
+    only !== null ? null : lifts.length < 2 ? (
       <Text style={[styles.move, { color: color.text }]}>{move}</Text>
     ) : (
       <View style={styles.pickRow}>
@@ -154,8 +155,8 @@ export function LiftsCard({ lifts, moves, units, initial = null }: { lifts: Lift
       <RangeNoteLine note={paid.note} lockLine={t('progress.compare.locked')} />
     </>
   );
-  return (
-    <Section card testID="section-strength" title={t('progress.strength.title')} aside={t('progress.strength.bestSet')}>
+  const body = (
+    <>
       {name}
       <View style={styles.top}>
         <Text testID="strength-best" style={[styles.big, { color: color.text }]}>
@@ -169,6 +170,18 @@ export function LiftsCard({ lifts, moves, units, initial = null }: { lifts: Lift
       {compare}
       {legend}
       {effortText}
+    </>
+  );
+  if (only !== null) {
+    return (
+      <ProgressPart testID="section-strength" title={t('progress.strength.best')}>
+        {body}
+      </ProgressPart>
+    );
+  }
+  return (
+    <Section card testID="section-strength" title={t('progress.strength.title')} aside={t('progress.strength.bestSet')}>
+      {body}
     </Section>
   );
 }

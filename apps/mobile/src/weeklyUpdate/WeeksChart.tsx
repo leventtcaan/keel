@@ -42,7 +42,7 @@ export function WeeksChart({ id }: { id: string }) {
     <View
       testID="update-weeks"
       accessible
-      accessibilityLabel={t('callScreen.weeksSpoken', { weeks: read.weeks.length - 1, first: formatWeight(first.kg, units), latest: formatWeight(last.kg, units) })}
+      accessibilityLabel={t('weeklyUpdate.weeksSpoken', { first: formatWeight(first.kg, units), firstDate: shortDate(first.ends), latest: formatWeight(last.kg, units), latestDate: shortDate(last.ends) })}
       style={styles.box}
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       {/* The height is kept from the start, so nothing under it moves once the width is known. */}

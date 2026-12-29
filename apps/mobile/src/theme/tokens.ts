@@ -320,6 +320,8 @@ export const tokens = {
     valueTick: 18,
     /** The weight's small trend line on This week (9c-3): its box, and the latest point's dot. */
     trendWidth: 120,
+    /** A lift's small line in Progress's list (K-1589): narrow, so the name beside it keeps its line. */
+    liftTrendWidth: 48,
     trendHeight: 36,
     trendDot: 6,
     /** The call screen's chart of the weeks the call read (9c-4a): full width, this tall. */

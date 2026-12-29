@@ -92,7 +92,7 @@ export default function ProgressScreen() {
         {strength}
         {weeks === null ? null : <CaloriesPart weeks={weeks} target={target} />}
         <PhotoCard today={day} />
-        {updates === null ? null : <PastUpdates items={updates.items} units={units} folded={progressParams.callsFolded} />}
+        {updates === null ? null : <PastUpdates items={updates.items} units={units} folded={progressParams.callsFolded} today={day} />}
       </>
     );
   }
