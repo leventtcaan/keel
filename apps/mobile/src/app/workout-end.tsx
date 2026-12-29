@@ -3,11 +3,12 @@ import { formatNumber } from '@/copy/format';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
+import { FormScroll } from '@/components/FormScroll';
 import { MuscleMap } from '@/components/MuscleMap';
 import { announce } from '@/components/ProblemText';
 import { t } from '@/copy';
@@ -21,6 +22,7 @@ import type { Figure } from '@/train/demo';
 import { haptics } from '@/train/haptics';
 import { dayName, exerciseName } from '@/train/program';
 import { MovedCard } from '@/train/MovedCard';
+import { SessionNote } from '@/train/SessionNote';
 import { setText } from '@/train/session';
 import type { Move } from '@/train/trainData';
 import { type WorkoutEnd, loadWorkoutEnd } from '@/train/workoutEnd';
@@ -128,19 +130,22 @@ function Body({ end, units, figure, workout, onRetry }: { end: WorkoutEnd | null
       </View>
     );
   }
+  // The finish is on the phone, sent or not, so its note can be too (K-422). A workout the server refused has none.
+  const note = end === null || end.kind === 'failed' ? null : <SessionNote workout={workout} />;
   // Words under Done (ADR-094 Ek 2 › Uygulama #9): sharing is offered, never pressed on the person.
   const share =
     ready === null ? null : <Button label={t('workoutEnd.share')} variant="text" onPress={() => router.push({ pathname: '/share', params: { workout } })} />;
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
-      <ScrollView testID="end-scroll" contentContainerStyle={styles.body}>
+      <FormScroll testID="end-scroll" contentContainerStyle={styles.body}>
         <Hero dayName={day === null ? null : dayName(day)} />
         {rest}
+        {note}
         {ready !== null && <Worked muscles={ready.summary.muscles} figure={figure} />}
         {ready !== null && <LockScreenOffer />}
         {/* Last, under all of what the person did, and only once the finish is saved (ADR-284 #4): it comes when it comes, Done never waits. */}
         {ready !== null && <FinishNote />}
-      </ScrollView>
+      </FormScroll>
       {/* The screen's one primary is Done (ADR-070 Ek 2 #1), at the foot where the thumb is, with Share under it; the page scrolls above. */}
       <View testID="end-dock" style={styles.dock}>
         <Button label={t('workoutEnd.done')} onPress={() => router.dismissTo('/train')} />
@@ -165,9 +170,9 @@ function Hero({ dayName: name }: { dayName: string | null }) {
   }, [grow, reduce]);
   return (
     <View style={styles.hero}>
-      {/* Coral: how far you came (ADR-094 §1); the petrol is Done's. */}
-      <Animated.View testID="hero-mark" style={[styles.mark, { backgroundColor: color.progress, opacity: grow, transform: [{ scale: grow }] }]}>
-        <SymbolView name="checkmark" size={tokens.type.heading} tintColor={color.background} />
+      {/* Green is done (ADR-288); orange is what to do. */}
+      <Animated.View testID="hero-mark" style={[styles.mark, { backgroundColor: color.doneMark, opacity: grow, transform: [{ scale: grow }] }]}>
+        <SymbolView name="checkmark" size={tokens.type.heading} tintColor={color.onDoneMark} />
       </Animated.View>
       <Text accessibilityRole="header" style={[styles.title, { color: color.text }]}>
         {t('workoutEnd.title')}

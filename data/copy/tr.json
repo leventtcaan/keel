@@ -1582,24 +1582,15 @@
     "restFor": "{time} dinlenme",
     "raised": "+{load}",
     "raisedLabel": "Geçen seferden {load} fazla",
-    "pickFirst": "{reps} tekrar kaldırabileceğin bir ağırlık seç. Sonrakini biz ayarlarız.",
+    "pickFirst": "{reps} tekrar kaldırabileceğin bir ağırlık seç.",
     "pad": {
       "delete": "Sil",
       "close": "Sayı klavyesini kapat",
       "next": "Sonraki",
       "save": "Seti kaydet"
     },
-    "finishEarly": {
-      "one": "1 hareket kaldı",
-      "other": "{count} hareket kaldı",
-      "body": "Şimdi bitirilsin mi? Kaydettiklerin saklanır.",
-      "finish": "Bitir"
-    },
-    "beforeFinish": "Bitirmeden önce",
-    "finishNow": "Bitir",
     "saving": "Kaydediliyor…",
     "nothingSaved": "Kayıt yok, saklanan yok.",
-    "keepGoing": "Devam et",
     "kept": "Çevrimdışısın. Kaydettiklerin telefonda saklanır, sonra gönderilir.",
     "unknownMove": "Bu hareketi uygulamanın bu sürümü tanımıyor.",
     "finishFailed": "Antrenman telefonda bitirilemedi. Tekrar dene.",
@@ -1732,6 +1723,10 @@
     "join": " · "
   },
   "workoutEnd": {
+    "saveNote": "Notu kaydet",
+    "editNote": "Notu düzenle",
+    "noteSaved": "Not kaydedildi.",
+    "noteFailed": "Not kaydedilemedi. Yeniden dene.",
     "lockScreen": {"body": "Hatırlatıcıların sessizce Bildirim Merkezi'ne geliyor. Kilit ekranında da gösterilsin mi?", "yes": "Göster", "no": "Sessiz kalsın"},
     "title": "Antrenman tamam",
     "minutes": {

@@ -8,6 +8,10 @@ import { t, tp } from '@/copy';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
 
+import { FormCheck } from './FormCheck';
+import { exerciseName } from './program';
+import type { Move } from './trainData';
+
 type Props = {
   onFinish: () => void;
   /** Null for a workout the server closed already: there is nothing left to fill in later. */
@@ -21,6 +25,14 @@ type Props = {
   busy: boolean;
   /** The sets of the session not done yet (setsLeft): said under the question, so finishing asks nothing more about them. */
   setsLeft?: number;
+  /** The moves left before their last set (a move done was asked on its card, 9b): was the form clean (K-217)? One line each, none waits. */
+  moves: string[];
+  /** The catalog's moves and the user's own: an own move by the name they gave it. */
+  named: ReadonlyMap<string, Move>;
+  unclean: Set<string>;
+  onMark: (exerciseId: string, clean: boolean) => void;
+  /** The finish is being kept: its button says so. */
+  saving?: boolean;
 };
 
 /**
@@ -29,7 +41,7 @@ type Props = {
  * words under them: carry on later (the session stays open and counts for its week, K-961, closed by the server after
  * unfinished_session_close_hours), and delete it, asked once more (nothing is saved; the page offers Undo after).
  */
-export function EndSheet({ onFinish, onLater, onDiscard, onBack, cardioKept = false, problem, problemOccurrence, busy, setsLeft = 0 }: Props) {
+export function EndSheet({ onFinish, onLater, onDiscard, onBack, cardioKept = false, problem, problemOccurrence, busy, setsLeft = 0, moves, named, unclean, onMark, saving = false }: Props) {
   const { color } = useTheme();
   // What discarding leaves: nothing, but the cardio logged in the session (its own record).
   const discardNote = t(cardioKept ? 'workout.ending.discardNoteCardio' : 'workout.ending.discardNote');
@@ -82,7 +94,16 @@ export function EndSheet({ onFinish, onLater, onDiscard, onBack, cardioKept = fa
     <View testID="end-sheet" style={styles.sheet}>
       <Text style={[styles.heading, { color: color.text }]}>{t('workout.ending.title')}</Text>
       {left}
-      <Button label={t('workout.ending.finish')} accessibilityLabel={`${t('workout.ending.finish')}. ${t('workout.ending.finishNote')}`} onPress={onFinish} disabled={busy} />
+      {moves.map((id) => (
+        <FormCheck key={id} named name={exerciseName(id, named)} clean={!unclean.has(id)} onMark={(clean) => onMark(id, clean)} />
+      ))}
+      <Button
+        label={t(saving ? 'workout.saving' : 'workout.ending.finish')}
+        accessibilityLabel={saving ? t('workout.saving') : `${t('workout.ending.finish')}. ${t('workout.ending.finishNote')}`}
+        onPress={onFinish}
+        disabled={busy}
+        busy={saving}
+      />
       {problem === null ? null : (
         <ProblemText style={[styles.note, { color: color.text }]} occurrence={problemOccurrence}>
           {problem}
