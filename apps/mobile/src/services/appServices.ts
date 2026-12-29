@@ -57,10 +57,9 @@ import { type AppearancePreference, createAppearance } from '@/theme/appearance'
 import { type RestPreference, createRestPreference } from '@/train/restBand';
 import { type KeyValue, type UnitsPreference, createUnitsPreference } from '@/units/preference';
 import { type Walks, createWalks } from '@/walks/store';
-import { type RecapCards, createRecapCards } from '@/return/recap';
 
-/** What features that are gone kept on the phone (K-1591): an earlier version may have left it, so each start takes it away. The guide's mark. */
-const GONE = ['guide.seen'] as const;
+/** What features that are gone kept on the phone (K-1591): an earlier version may have left it, so each start takes it away. The guide's mark, the recap card set aside. */
+const GONE = ['guide.seen', 'return.recap.dismissed'] as const;
 // The cardio done with a workout (K-973) is read with it: the session finds it again, and does not offer the step twice.
 const WORKOUT_KINDS = ['workout', 'set', 'finish', 'cardio'];
 /** The profile's sex, kept for the muscle map's figure (ADR-037 › 49): it belongs to the account. */
@@ -195,7 +194,6 @@ export type AppServices = {
   /** The open session's swapped moves, kept with its workout (K-972). */
   sessionSwaps: SessionSwaps;
   /** Which gap's recap card was set aside on This week, on this phone (K-1502, ADR-278 #1). */
-  recapCards: RecapCards;
   /** The two switches that write to Apple Health: finished sessions, weigh-ins typed in (K-412). */
   healthWriting: HealthWriting;
   /** What the user declared (K-518): kept on the phone for the reminders. */
@@ -276,7 +274,6 @@ export async function createAppServices({
   const sessionSkips = createSessionSkips(kv);
   // Nothing waits on it: one that could not be taken away is tried again at the next start.
   await Promise.all(GONE.map((key) => kv.removeItemAsync(key).catch(() => undefined)));
-  const recapCards = createRecapCards(kv);
   const sessionSwaps = createSessionSwaps(kv);
   const healthWriting = await createHealthWriting({ kv, access: healthWrite, report });
   const healthAsk = createHealthAsk({ kv });
@@ -396,7 +393,6 @@ export async function createAppServices({
     sessionPause.forget().catch(reportError); // and the open session's pause (K-972)
     sessionSkips.forget().catch(reportError); // and what was skipped in it
     sessionSwaps.forget().catch(reportError); // and what was swapped in it
-    recapCards.forget().catch(reportError); // and the recap card set aside (ADR-278 #1): the next person's gaps are their own
     healthAsk.forget().catch(reportError); // and whether Apple Health was asked about: the next person is asked afresh (K-980)
     reviewPrompt.forget().catch(reportError); // and the rating prompt's counts and days (K-1254)
     telemetry.forget().catch(reportError); // and what waited to be counted: the account's, not the next person's (ADR-230 #10)
@@ -470,7 +466,6 @@ export async function createAppServices({
     cardioClock,
     sessionSkips,
     sessionSwaps,
-    recapCards,
     healthWriting,
     healthAsk,
     takeBack: createTakeBack({ store, queue }),

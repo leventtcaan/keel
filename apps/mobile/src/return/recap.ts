@@ -9,7 +9,6 @@ import type { components } from '@/api/schema';
 import { t } from '@/copy';
 import { track } from '@/telemetry/track';
 import { type Loaded, load, weekdayDate } from '@/today/today';
-import type { KeyValue } from '@/units/preference';
 
 type Schemas = components['schemas'];
 export type RecapPlan = Schemas['RecapPlan'];
@@ -92,19 +91,4 @@ export async function answerRecap(api: ApiClient, body: Schemas['RecapAnswer']):
   // Counted that it was sent, never what it said (ADR-280 #2, V3: the answers are health data).
   track('RECAP_ANSWERED');
   return answer.data;
-}
-
-/** The card set aside for a gap stays aside for it, on this phone only: dismissing is not an answer, nothing is sent (ADR-278 #1). */
-const DISMISSED = 'return.recap.dismissed';
-
-export type RecapCards = ReturnType<typeof createRecapCards>;
-
-/** Which gap's card was set aside, by the gap's last log day: only the latest matters, a new gap has another day. */
-export function createRecapCards(kv: KeyValue) {
-  return {
-    dismissed: async (plan: Pick<RecapPlan, 'lastLogOn'>): Promise<boolean> => (await kv.getItemAsync(DISMISSED)) === plan.lastLogOn,
-    dismiss: (plan: Pick<RecapPlan, 'lastLogOn'>): Promise<void> => kv.setItemAsync(DISMISSED, plan.lastLogOn),
-    /** Signing out: the next person's gaps are their own. */
-    forget: (): Promise<unknown> => kv.removeItemAsync(DISMISSED),
-  };
 }

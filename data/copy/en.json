@@ -319,13 +319,6 @@
         "why": "One weigh-in gives the next call a fresh start.",
         "yes": "Weigh in after this",
         "no": "Skip"
-      },
-      "card": {
-        "title": "Welcome back",
-        "away": {
-          "one": "{days} day without a log. Add a little context, or start from today?",
-          "other": "{days} days without a log. Add a little context, or start from today?"
-        }
       }
     },
     "title": "Welcome back",
