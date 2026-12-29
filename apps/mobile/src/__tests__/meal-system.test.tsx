@@ -316,22 +316,22 @@ describe('units are a track of their own, not the slot chips', () => {
 });
 
 describe('buttons by role', () => {
-  // K1 (Evre 7 A): Scan was a text button with the barcode beside it; it is the barcode icon at the end of the search box, still one named button.
-  test('Scan is the barcode icon in the search box: a button of its own, no fill, no outline, named for VoiceOver', async () => {
+  // K1 (K-1587, ADR-286): Scan was a bare icon at the end of the search box; it is a block with its word under the box, still one named button.
+  test('Scan is a block of its own under the search box: its icon and its word, on the card colour, no outline, named for VoiceOver', async () => {
     await show();
     const scan = button(t('meal.barcode.scan'));
-    expect(flat(scan).backgroundColor).toBeUndefined();
+    expect(flat(scan).backgroundColor).toBe(p.surface);
     expect(flat(scan).borderWidth ?? 0).toBe(0);
     expect(screen.getByTestId('scan-icon')).toBeOnTheScreen();
-    expect(screen.queryByText(t('meal.barcode.scanShort'))).toBeNull();
+    expect(within(scan).getByText(t('meal.barcode.scanShort'))).toBeOnTheScreen();
   });
 
-  // K1 (K-1247, ADR-094 Ek 4 #4): the two rare ways in were filled pills above the list; they are petrol text buttons under it now.
-  test('Quick add and Create food are text buttons, with no fill and no outline', async () => {
+  // K1 (K-1587, ADR-286): Quick add was a text button under the list; it is a block beside Barcode. Create food stays a text button.
+  test('Quick add is a block as Barcode is; Create food is a text button; neither has an outline', async () => {
     await show();
-    for (const name of [t('meal.quickAdd.open'), t('meal.own.open')]) {
+    for (const [name, fill] of [[t('meal.quickAdd.open'), p.surface], [t('meal.own.open'), undefined]] as const) {
       const link = button(name);
-      expect(flat(link).backgroundColor).toBeUndefined();
+      expect(flat(link).backgroundColor).toBe(fill);
       expect(flat(link).borderWidth ?? 0).toBe(0);
     }
   });
@@ -355,13 +355,12 @@ describe('buttons by role', () => {
     await search('rice');
     await add(RICE);
     expect(primaries().map((node) => node.props.accessibilityLabel)).toEqual([expect.stringMatching(/^Add to Lunch/)]);
-    // No outlined pill: the only outlined things are choices (a choice, not an action): the item's portion chips (K1, ADR-100 Ek 8: no
-    // quantity chips any more, listed for Levent).
+    // K1 (K-1587, ADR-288): the portions were outlined chips, the only outlined things; they are blocks now, the chosen one in ink, so
+    // nothing at all is outlined and none of them is orange.
     const outlined = screen.getAllByRole('button').filter((node) => ((flat(node).borderWidth as number | undefined) ?? 0) > 0);
-    expect(outlined.map((node) => node.props.accessibilityLabel)).toEqual([
-      t('meal.item.unitSpoken', { name: RICE.name, unit: '1 bowl' }),
-      t('meal.item.unitSpoken', { name: RICE.name, unit: t('meal.item.grams') }),
-    ]);
+    expect(outlined).toEqual([]);
+    expect(flat(button(t('meal.item.unitSpoken', { name: RICE.name, unit: '1 bowl' }))).backgroundColor).toBe(p.text);
+    expect(flat(button(t('meal.item.unitSpoken', { name: RICE.name, unit: t('meal.item.grams') }))).backgroundColor).toBe(p.raise);
   });
 
   test('nothing is picked yet and nothing logged: no primary at all — the past meal is a row, not a button', async () => {

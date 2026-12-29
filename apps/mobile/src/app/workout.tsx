@@ -28,7 +28,6 @@ import { FinishForm } from '@/train/FinishForm';
 import { handedRow, takeHandedSets } from '@/train/handedSets';
 import { FormCheck } from '@/train/FormCheck';
 import { haptics } from '@/train/haptics';
-import { GoalLine } from '@/train/GoalLine';
 import { CardioStep } from '@/train/CardioStep';
 import type { CardioPick } from '@/train/CardioChoices';
 import { startingKind, weekCount } from '@/train/cardioKinds';
@@ -67,8 +66,13 @@ import { type SessionNow, SessionLive } from '@/train/SessionLive';
 import { type RestBand, bandFor, recommendedBand } from '@/train/restBand';
 import { type RestSpan, readySpan, restSecondsOf, startSpan } from '@/train/restRecord';
 import { SessionHeader } from '@/train/SessionHeader';
-import { SetRows } from '@/train/SetRows';
-import { ActiveSet, type Entry } from '@/train/ActiveSet';
+import type { Entry } from '@/train/boxEntry';
+import { Keypad } from '@/train/Keypad';
+import { MoveFacts } from '@/train/MoveFacts';
+import { pressKey } from '@/train/padKeys';
+import { RepsLeft } from '@/train/RepsLeft';
+import { asksRepsLeft } from '@/train/repsLeftAsk';
+import { type OpenBox, SetGrid, boxText } from '@/train/SetGrid';
 import { UpNext } from '@/train/UpNext';
 import { Warmups } from '@/train/Warmups';
 import { dayName, exerciseName } from '@/train/program';
@@ -80,11 +84,11 @@ import { SwapSheet } from '@/train/SwapSheet';
 import { TakenSheet } from '@/train/TakenSheet';
 import { orderBehind, pushBehind, takenChoices } from '@/train/taken';
 import { workoutParams } from '@/train/params';
-import { repsText } from '@/train/reps';
-import { buildSet, exerciseStatus, loadText, parseEntry, parseLoad, platesLine, setNumberText, setsLeft, setText } from '@/train/session';
+import { repCount, repsText } from '@/train/reps';
+import { buildSet, exerciseStatus, loadText, parseEntry, parseLoad, platesLine, setNumberText, setsLeft, setText, stepLoad, stepReps } from '@/train/session';
 import { type Move, type TrainData, movesOf, ownMove } from '@/train/trainData';
 import { localDay } from '@/today/today';
-import { formatLoad } from '@/units/units';
+import { formatLoad, loadInputDecimals } from '@/units/units';
 import { todayFor } from '@/train/week';
 import { warmupSets, warmups, warmupsDone } from '@/train/warmup';
 import { type ExercisePlan, NONE_SKIPPED, activeWorkout, extraPlan, finishRecord, hasHistory, lastTime, openTooLong, planExercise, sessionMoves } from '@/train/workout';
@@ -260,7 +264,7 @@ function Session() {
   const [cardioHealth, setCardioHealth] = useState<null | { phase: 'ask'; doneAt: number } | ({ phase: 'found'; doneAt: number } & HealthCardio)>(null);
   // What the last step's cardio is (ADR-200 #6): the kind, minutes and talk test picked there; null is the plan's minutes and the kind logged last.
   const [cardioPicked, setCardioPicked] = useState<CardioPick | null>(null);
-  // The rows an added move was given past its sets ("One more set"), by move: this screen's only, a session opened again has them as sets done.
+  // The rows a move was given past its sets ("Add set"), by move: this screen's only, a session opened again has them as sets done.
   const [moreSets, setMoreSets] = useState<Record<string, number>>({});
   // The moves swapped away from in this session: they stay in it with what was done on them, but are no longer the
   // superset's members (its place is the planned move's, whoever stands in it) and have nothing left to do. Kept with the
@@ -443,7 +447,7 @@ function Session() {
             : planned === undefined
               ? // A move swapped away from keeps its sets but has none left to do; added again (addMove) it is not one left.
                 extraPlan(move, last, done, left.includes(exerciseId), moreSets[exerciseId] ?? 0, addedReps[exerciseId] ?? null)
-              : planExercise(planned, move, last, done, skips[exerciseId] ?? NONE_SKIPPED, acceptedKg[exerciseId] ?? null);
+              : planExercise({ ...planned, sets: planned.sets + (moreSets[exerciseId] ?? 0) }, move, last, done, skips[exerciseId] ?? NONE_SKIPPED, acceptedKg[exerciseId] ?? null);
         });
   const firstOpen = plans.findIndex((plan) => plan !== null && plan.current !== null);
   // The move picked, by its id: the list can grow or change order under it.
@@ -507,26 +511,38 @@ function Session() {
       ? []
       : warmups(plan.rows[0]?.suggested.loadKg ?? null, move, worked.length === 0, data?.gym ?? null, units);
 
-  // The fields hold the row under way: its suggestion until the user changes it. What was typed belongs to its row, so a
-  // new row starts from its own suggestion, and a problem said about one row is gone at the next.
-  const rowKey = `${moveId ?? ''}-${plan?.current ?? 'done'}`;
-  const [typed, setTyped] = useState<({ row: string } & Entry) | null>(null);
-  // A row of the move the coach was told of starts from what the person said (K-1481); any other from its suggestion.
-  const told = handed !== null && row !== null && plan !== null && moveId === handed.exerciseId ? handedRow(handed, plan.current ?? 0) : undefined;
-  const fromRow = told === undefined ? row?.suggested : { loadKg: told.loadKg, reps: told.reps };
-  const entry =
-    typed !== null && typed.row === rowKey
-      ? typed
-      : {
-          row: rowKey,
-          load: fromRow === undefined || fromRow.loadKg === null ? '' : loadText(fromRow.loadKg, units),
-          loadKg: fromRow?.loadKg ?? null,
-          reps: fromRow === undefined || fromRow.reps === null ? '' : String(fromRow.reps),
-          // None picked for the person (9b; ADR-094 Ek 2 #1): reps left is theirs to say, set by set; left alone, none is sent.
-          rir: null,
-          note: null,
-        };
-  const setEntry = (change: Partial<typeof entry>) => setTyped({ ...entry, ...change });
+  // The boxes hold each row's suggestion until the user changes it. What was typed belongs to its row, so a new row starts from its own
+  // suggestion, and a problem said about one row is gone at the next.
+  const keyOf = (at: number | null) => `${moveId ?? ''}-${at ?? 'done'}`;
+  const rowKey = keyOf(plan?.current ?? null);
+  const [typed, setTyped] = useState<Record<string, Entry>>({});
+  const suggestedEntry = (at: number): Entry => {
+    // A row of the move the coach was told of starts from what the person said (K-1481); any other from its suggestion.
+    const told = handed !== null && moveId === handed.exerciseId ? handedRow(handed, at) : undefined;
+    const from = told === undefined ? plan?.rows[at]?.suggested : { loadKg: told.loadKg, reps: told.reps };
+    return {
+      load: from === undefined || from.loadKg === null ? '' : loadText(from.loadKg, units),
+      loadKg: from?.loadKg ?? null,
+      reps: from === undefined || from.reps === null ? '' : String(from.reps),
+      // None picked for the person (9b; ADR-094 Ek 2 #1): reps left is theirs to say, set by set; left alone, none is sent.
+      rir: null,
+      note: null,
+    };
+  };
+  const entryOf = (at: number): Entry => typed[keyOf(at)] ?? suggestedEntry(at);
+  const changeRow = (at: number, change: Partial<Entry>) => setTyped((before) => ({ ...before, [keyOf(at)]: { ...(before[keyOf(at)] ?? suggestedEntry(at)), ...change } }));
+  const entry = entryOf(plan?.current ?? -1);
+  const setEntry = (change: Partial<Entry>) => {
+    if (plan !== null && plan.current !== null) changeRow(plan.current, change);
+  };
+  // The box the workout's own number pad types into, and whether its number was just opened (the first key then takes its place).
+  const [box, setBox] = useState<(OpenBox & { move: string; fresh: boolean }) | null>(null);
+  const boxRow = box !== null && box.move === moveId ? plan?.rows[box.row] : undefined;
+  const openBox = boxRow === undefined || boxRow.done !== null || boxRow.skipped === true || plan?.skippedMove === true ? null : box;
+  const closeBox = () => {
+    setBox(null);
+    Keyboard.dismiss();
+  };
   const said = problem !== null && problem.row === rowKey ? problem.text : null;
 
   // A weight offered for the row (K-973, ADR-075 #3): "Too heavy?" asked on it, and a weight offered and taken or kept,
@@ -608,8 +624,9 @@ function Session() {
       setProblem({ row: rowKey, text: t('workout.saveFailed') });
     }
     if (saved) {
-      // A set logged: the keyboard that took its numbers goes, so it does not cover the next set and the dock.
-      Keyboard.dismiss();
+      // A set logged: the pad that took its numbers goes, so it does not cover the next set; and what was typed for it is used up.
+      closeBox();
+      setTyped((before) => Object.fromEntries(Object.entries(before).filter(([key]) => key !== rowKey)));
       // The tick of a set done, felt (Evre 7 C2).
       haptics.setDone();
       // The last skip is no longer the thing to undo, and a set being corrected is left as it was.
@@ -1451,24 +1468,91 @@ function Session() {
         keep={{ label: t('workout.tooHeavy.keep', { load: formatLoad(typedKg, units) }), onPress: () => keepOffer(offer.calibrating) }}
       />
     );
-  // The one set under way (ADR-075 #1): the button that logs it is the dock's, so it never moves.
-  const entryBlock =
-    move === undefined || row === null ? null : (
-      <ActiveSet
-        move={move}
-        // A move outside the plan has no aim for reps left: there is no plan to aim at.
-        aim={planned?.targetRir ?? null}
-        gym={data?.gym}
-        entry={entry}
-        onChange={setEntry}
-        problem={said}
-        problemOccurrence={problem}
+  /** One step of a box (the pad's minus and plus, VoiceOver's swipe); null where it would not move. The kg it lands on is kept (setEntry). */
+  const stepBox = (at: OpenBox, direction: 1 | -1): (() => void) | null => {
+    if (move === undefined) return null;
+    const open = entryOf(at.row);
+    if (at.field === 'reps') {
+      const reps = stepReps(open.reps, direction);
+      return reps === null ? null : () => changeRow(at.row, { reps: String(reps) });
+    }
+    const kg = stepLoad(parseLoad(open.load, units, open.loadKg), direction, move, data?.gym, units);
+    return kg === null ? null : () => changeRow(at.row, { load: loadText(kg, units), loadKg: kg });
+  };
+  // Under the set to do now: how many more reps were possible, on the sets that ask (repsLeftAsk.ts); a note asked for; what went wrong.
+  const weightUnknown =
+    planned !== undefined && move !== undefined && records !== null && move.load !== 'BODYWEIGHT' && planned.nextLoadKg === undefined && calibration?.kind !== 'found' && !hasHistory(planned, lastTime(records, move.id, active?.clientId ?? ''));
+  const asksLeft = move !== undefined && plan !== null && plan.current !== null && asksRepsLeft({ kind: move.kind, set: Math.floor(plan.current / sides), sets: plan.rows.length / sides, weightUnknown });
+  const repsLeft = asksLeft ? <RepsLeft aim={planned?.targetRir ?? null} value={entry.rir} onPick={(rir) => setEntry({ rir })} /> : null;
+  const noteField =
+    entry.note === null ? null : <TextField label={t('workout.note.label')} value={entry.note} onChangeText={(note) => setEntry({ note })} onFocus={() => setBox(null)} maxLength={workoutParams.noteMaxChars} multiline />;
+  const pickLine = !needsWeight ? null : (
+    <Text testID="pick-weight" style={[styles.small, { color: color.muted }]}>
+      {planned === undefined ? t('workout.pick.why') : t('workout.pickFirst', { reps: repCount(planned.reps) })}
+    </Text>
+  );
+  const setProblemLine =
+    said === null ? null : (
+      <ProblemText style={[styles.text, { color: color.text }]} occurrence={problem}>
+        {said}
+      </ProblemText>
+    );
+  // Where the row in use (the one typed into, else the one to do now) ends on the page: its table's top and its own place in it, as each
+  // is laid out.
+  const gridTop = useRef(0);
+  const rowBottoms = useRef(new Map<string, number>());
+  const gridHeight = useRef(0);
+  const rowInUse = keyOf(openBox?.row ?? plan?.current ?? null);
+  const gridPlaced = () => {
+    // Until the row itself is measured, the end of the table stands for it.
+    frame.current.cardBottom = gridTop.current + (rowBottoms.current.get(rowInUse) ?? gridHeight.current);
+    reveal();
+  };
+  const addSet = () => {
+    if (moveId === undefined) return;
+    setMoreSets((before) => ({ ...before, [moveId]: (before[moveId] ?? 0) + 1 }));
+    setPicked(moveId);
+  };
+  const placeRow = useRef(gridPlaced);
+  useEffect(() => {
+    placeRow.current = gridPlaced;
+  });
+  // Another row in use, the same layout: its end is where the page looks now.
+  useEffect(() => {
+    if (rowBottoms.current.has(rowInUse)) placeRow.current();
+  }, [rowInUse]);
+  const grid =
+    move === undefined || plan === null ? null : (
+      <View
+        testID="active-set"
         onLayout={(event: LayoutChangeEvent) => {
-          const { y, height } = event.nativeEvent.layout;
-          frame.current.cardBottom = y + height;
-          reveal();
-        }}
-      />
+          gridTop.current = event.nativeEvent.layout.y;
+          gridHeight.current = event.nativeEvent.layout.height;
+          gridPlaced();
+        }}>
+        <SetGrid
+          key={move.id}
+          plan={plan}
+          move={move}
+          entryOf={entryOf}
+          onChange={changeRow}
+          onStep={(at, direction) => stepBox(at, direction)?.()}
+          onLog={() => void log()}
+          onEdit={(set, number) => setEditing({ set, number })}
+          onAddSet={plan.skippedMove === true || left.includes(move.id) ? null : addSet}
+          box={openBox}
+          onBox={(next) => setBox({ ...next, move: move.id, fresh: true })}
+          busy={busy}
+          onRowLayout={(at, event) => {
+            rowBottoms.current.set(keyOf(at), event.nativeEvent.layout.y + event.nativeEvent.layout.height);
+            if (keyOf(at) === rowInUse) gridPlaced();
+          }}>
+          {pickLine}
+          {repsLeft}
+          {noteField}
+          {setProblemLine}
+        </SetGrid>
+      </View>
     );
   // The planned move whose place a move holds (itself when it is not swapped in or is outside the plan).
   const slotOf = (id: string) => entries.find((e) => e.exerciseId === id)?.base?.exerciseId ?? id;
@@ -1563,20 +1647,13 @@ function Session() {
   const openHowTo = () => router.push({ pathname: '/exercise', params: { exercise: moveId } });
   // "Set 2 of 3, 6-10 reps": said with the move's name (a screen reader reaches the name; the card shows no heading, Log set names the set).
   const setSaid = heading === '' ? '' : planned === undefined ? heading : [heading, repsText(planned.reps)].join(', ');
-  // Which set this is, under the name (ADR-094 Ek 2). The header's label says it already, so a screen reader does not hear it twice.
-  const setCount =
-    heading === '' ? null : (
-      <Text accessibilityElementsHidden importantForAccessibility="no" style={[styles.setCount, { color: color.muted }]}>
-        {heading}
-      </Text>
-    );
+  const facts = move === undefined ? null : <MoveFacts planned={planned} move={move} restSeconds={bandFor(move.kind, restChoice).low} />;
   const head =
     moveId === undefined ? null : (
       <View testID="move-head" style={styles.head}>
         <View style={styles.nameRow}>
           {/* Only the equipment class, and only when it is known (ADR-070 Ek 2 #3): a picture, not a control or a text (K-1207). */}
           {move?.equipment === undefined ? null : <MoveThumb equipment={move.equipment} />}
-          {/* The name in the serif and, under it, which set this is (ADR-094 Ek 2). */}
           <View style={styles.grow}>
             <Text
               accessibilityRole="header"
@@ -1584,10 +1661,10 @@ function Session() {
               style={[styles.name, { color: color.text }]}>
               {name(moveId)}
             </Text>
-            {setCount}
           </View>
           <Button label={t('workout.more')} variant="secondary" size="touch" onPress={() => setMoreOpen(true)} />
         </View>
+        {facts}
         {supersetBlock}
       </View>
     );
@@ -1598,8 +1675,7 @@ function Session() {
       </Card>
     ) : (
       <>
-        {/* The order (ADR-094 Ek 2, A · Focus): the target big, the warm-ups, the set under way, then this move's sets as quiet rows. */}
-        {planned !== undefined && <GoalLine planned={planned} move={move} />}
+        {/* The order: what is to decide first, the warm-ups, then the move's sets as one table (ADR-288). */}
         {weightFound}
         {plan.skippedMove === true ? skippedMove : null}
         {offerNote}
@@ -1620,11 +1696,9 @@ function Session() {
           />
         )}
         {warmBlock}
-        {entryBlock}
+        {grid}
         {/* What the sets said is the rest's to say; once the move is done (no rest after its last set) it is said here. */}
-        <SetRows key={move.id} plan={plan} move={move} onEdit={(set, number) => setEditing({ set, number })}>
-          {plan.current === null ? analysisLine : null}
-        </SetRows>
+        {plan.current === null ? analysisLine : null}
         {/* The move done: its form is asked here, while it is fresh (9b; ADR-094 Ek 2 › Uygulama #5). */}
         {plan.current === null && plan.rows.some((r) => r.done !== null) ? (
           <FormCheck name={name(move.id)} clean={!unclean.has(move.id)} onMark={(clean) => markForm(move.id, clean)} />
@@ -1834,14 +1908,52 @@ function Session() {
       </View>
     );
 
-  // The dock (ADR-075 #1): one place for the one thing to do now, so the button never moves. The set under way; the
-  // move done, the next one with sets left; nothing left, the finish. While the rest counts, Ready.
-  const logLabel =
-    row === null
-      ? ''
-      : row.side === 'BOTH'
-        ? t('workout.log', { number: Math.floor((plan?.current ?? 0) / sides) + 1 })
-        : t('workout.logSide', { number: Math.floor((plan?.current ?? 0) / sides) + 1, side: t(`workout.sideName.${row.side}`) });
+  /**
+   * The number pad (K-1585), in the dock's place while a box is open. Minus and plus are the steppers' (the gym's own loads; the kg one
+   * lands on is kept, so what is logged is that load and not the rounded number shown). Next goes from the weight to the reps, and from
+   * the reps to the set saved; on a row still to come it closes the pad.
+   */
+  const pad = (() => {
+    if (openBox === null || move === undefined || plan === null || resting || cardioShown || discarded !== null) return null;
+    const { row: at, field } = openBox;
+    const open = entryOf(at);
+    const isLoad = field === 'load';
+    const type = (text: string) => changeRow(at, isLoad ? { load: text, loadKg: null } : { reps: text });
+    const step = (direction: 1 | -1) => {
+      const go = stepBox(openBox, direction);
+      return go === null
+        ? null
+        : () => {
+            go();
+            setBox({ ...openBox, fresh: true });
+          };
+    };
+    const saves = !isLoad && at === plan.current;
+    const unit = t(units === 'METRIC' ? 'units.kgUnit' : 'units.lbUnit');
+    return (
+      <Keypad
+        label={isLoad ? t(move.load === 'BODYWEIGHT_PLUS_EXTERNAL' ? 'workout.addedLabel' : 'workout.loadLabel', { unit }) : t('workout.repsLabel')}
+        decimals={isLoad}
+        onKey={(key) => {
+          type(pressKey(boxText(open, field, units), key, { fresh: openBox.fresh, decimals: isLoad ? loadInputDecimals : 0 }));
+          setBox({ ...openBox, fresh: false });
+        }}
+        less={step(-1)}
+        more={step(1)}
+        next={t(saves ? 'workout.pad.save' : 'workout.pad.next')}
+        nextDisabled={saves && (busy || needsWeight)}
+        onNext={() => {
+          if (isLoad) setBox({ ...openBox, field: 'reps', fresh: true });
+          else if (saves) void log();
+          else closeBox();
+        }}
+        onClose={closeBox}
+      />
+    );
+  })();
+
+  // The dock: the next thing to do where it is not a set's own tick. The move done, the next one with sets left; nothing left, the
+  // finish. While the rest counts, Ready.
   // The last step's dock (K-973): Done, Later today, Skip today; then Finish (the way on once something was chosen).
   // The last step: what was said of a skip belongs to the weights, so it does not follow the person here.
   const openCardio = () => {
@@ -1884,8 +1996,8 @@ function Session() {
     ) : resting ? (
       <Button label={t('workout.rest.end')} accessibilityLabel={t('workout.rest.readyLabel', { number: nextNumber })} onPress={readyRest} />
     ) : move !== undefined && row !== null ? (
-      // The one thing to do now, full width (K-1207): Skip set is a row of the More sheet.
-      <Button label={logLabel} onPress={() => void log()} disabled={busy || needsWeight} />
+      // The set is saved by its own tick, in its row (K-1585).
+      null
     ) : nextId !== undefined ? (
       <Button label={t('workout.next', { name: name(nextId) })} onPress={() => goNext(nextId)} />
     ) : day === null && active === null ? null : cardioDue ? (
@@ -1985,7 +2097,7 @@ function Session() {
     );
   const takingNow = taking !== null && taking.move === moveId;
   const dock =
-    dockButton === null || discarded !== null ? null : (
+    discarded !== null || (dockButton === null && restSlot === null) ? null : (
       <View testID="dock" style={[styles.dock, { borderTopColor: color.line }]}>
         {/* The rest is the dock's own first line (Evre 7 C2): it comes and goes at the foot, so the set card above it never moves a finger's width. */}
         {restSlot}
@@ -2082,10 +2194,7 @@ function Session() {
         label={t('workout.add.oneMore')}
         variant="secondary"
         size="sm"
-        onPress={() => {
-          setMoreSets((before) => ({ ...before, [moveId]: (before[moveId] ?? 0) + 1 }));
-          setPicked(moveId);
-        }}
+        onPress={addSet}
       />
     );
   const moreSheet =
@@ -2132,7 +2241,6 @@ function Session() {
       {card}
       {/* Up next is for the move done, whose Next is in the dock, and for the rest where the move changes; not for the set (K-1207). */}
       {row === null ? upNext : null}
-      {oneMore}
       {moveId !== undefined && move !== undefined && move.name !== undefined && move.muscles.length === 0 && musclesAsked !== null && !musclesAsked.includes(moveId) ? (
         <OwnMoveMusclesAsk name={move.name} onAnswer={(region) => askMuscles(moveId, region)} onDismiss={() => askMuscles(moveId, null)} />
       ) : null}
@@ -2156,8 +2264,6 @@ function Session() {
         <View style={styles.top}>
           {/* A workout discarded stands at its time (K-1493): no workout is under way, and the screen's opening is not its start. */}
           <SessionHeader since={stale ? null : discarded !== null ? Date.parse(discarded.startedAt) : (startedAt ?? openedAt)} stoppedAt={discarded?.at ?? null} onEnd={onEnd} pause={discarded === null ? pause : { pausedAt: null, pausedMs: discarded.pausedMs }} onPause={discarded === null ? togglePause : null} />
-          {/* Only when there is no dock to carry it (nothing to log): the rest is in the dock otherwise, so the page does not shift. */}
-          {dock === null ? restSlot : null}
         </View>
         <View style={styles.page}>
           <ScrollView
@@ -2179,7 +2285,7 @@ function Session() {
           </ScrollView>
           {undoBar}
         </View>
-        {dock}
+        {pad ?? dock}
         {/* End, Swap, Taken and the finish question rise over the session as sheets of short rows (Evre 7 C4); the page stays behind them. */}
         {sheet}
       </KeyboardAvoidingView>
@@ -2229,5 +2335,4 @@ const styles = StyleSheet.create({
   doneSet: { ...tokens.face.display, fontSize: tokens.type.number },
   doneName: { fontWeight: tokens.weight.semibold, marginTop: tokens.space.sm },
   restCard: { gap: tokens.space.xs, paddingHorizontal: tokens.space.lg, paddingVertical: tokens.space.md, borderRadius: tokens.radius.card },
-  setCount: { fontSize: tokens.type.body },
 });

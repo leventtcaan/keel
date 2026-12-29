@@ -3,7 +3,6 @@ package app.keel.training;
 import app.keel.engine.ParameterSet;
 import app.keel.engine.Parameters;
 import app.keel.engine.Sex;
-import app.keel.profile.ProfileFacts;
 import app.keel.profile.Profiles;
 import app.keel.shared.AccountId;
 import app.keel.shared.ApiException;
@@ -208,7 +207,7 @@ class ProgressController {
     }
 
     private ZoneId zone(AccountId account) {
-        return profiles.of(account).map(ProfileFacts::timeZone).orElse(ZoneOffset.UTC);
+        return profiles.timeZone(account).orElse(ZoneOffset.UTC);
     }
 
     private Parameters parameters(AccountId account) {

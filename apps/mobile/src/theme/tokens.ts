@@ -192,6 +192,12 @@ export const tokens = {
     stepperValue: 36,
     /** The set box's number (ADR-094 Ek 2, A · Focus): read from a bench, so bigger than a form's stepper. */
     setBoxValue: 52,
+    /** The set table's weight and reps (ADR-288 §3), the weight when it is long ("102.5"), and the previous set beside them. */
+    setNumber: 36,
+    setNumberLong: 28,
+    previousSet: 23,
+    /** The calories left on Food, the page's one big number (ADR-288 §2). */
+    dayNumber: 62,
     /** The smallest a long stepper number is set (191.46 lb, a number past the usual length): shrinks to here, never below. */
     stepperValueMin: 22,
     /** ADR-070 #5, kept by ADR-094. */
@@ -268,9 +274,18 @@ export const tokens = {
     restArcStroke: 12,
     /** A photo day in the comparison's strip of every day (K-1261): wide enough to tell the pose, five or so in a row. */
     photoThumb: 64,
-    /** The set row's "Set 2" column (ADR-094 Ek 2): the loads of the rows line up under each other. */
-    setRowName: 96,
-    setRowNameSided: 136,
+    /** The set table (ADR-288 §3): a row's height, the gap between its cells, the set's own cell (with a side: wider) and the tick's. */
+    setRow: 54,
+    setGap: 3,
+    setNumberCell: 36,
+    setNumberCellSided: 48,
+    setTick: 56,
+    /** How many characters of a set's weight fit at full size in the table's box on the smallest phone; more, and it steps down. */
+    setNumberFitChars: 4,
+    /** The text size (iOS's multiplier) past which a set takes two lines: the numbers under the set. */
+    setStackedFrom: 1.35,
+    /** A key of the workout's number pad. */
+    padKey: 48,
     /** How many characters of the stepper's number fit at full size; more, and the number is set smaller (see `fitValue`). */
     stepperFitChars: 5,
     /**

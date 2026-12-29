@@ -10078,3 +10078,17 @@ tasks:
       - "ProgramEquipment BODYWEIGHT; bütün gün sayılarında yalnız kitin hareketleri (ProgramKitTests)"
     tests: ["./gradlew test (CI)"]
     refs: ["plan/kararlar/ADR-289-program-ekipmana-gore.md"]
+  - id: K-1594
+    title: "Sağlık rızası vermeyen kişi hesabını tamamlar: profilin sağlıksız kısmı"
+    milestone: M12
+    module: profile
+    type: feature
+    size: S
+    status: done
+    depends_on: [K-1582]
+    why: "Yeni onboarding rıza yoksa boy, cinsiyet ve doğum yılını sormuyor; profil bugün üçünü zorunlu tutuyor (K-1588)"
+    acceptance:
+      - "Üçü birden ya da hiçbiri; üçü yoksa motor profil yokmuş gibi davranır, program ve kayıt çalışır (test)"
+      - "Yayındaki sürümler alanı eksik profil okumaz (test)"
+    tests: ["./gradlew test (CI)"]
+    refs: ["plan/kararlar/ADR-287-hesaptan-once-plan.md"]

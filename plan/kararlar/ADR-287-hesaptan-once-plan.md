@@ -28,6 +28,17 @@ Hesap açılınca sayı değişmemeli (U1) · hiçbir iz kalmamalı (V3) · mağ
 7. **Yayın şartı:** gizlilik politikası girişten önce yalnız günlük sayaç gittiğini söylüyor. Bu ucu çağıran uygulama sürümü çıkmadan cümle güncellenmeli.
    Yayındaki sürümler ucu çağırmıyor, politika bugün doğru.
 
+## Ek 1 (29 Aralık 2026, K-1588) · Rıza vermeyen kişi hesabını tamamlar
+- **Yeni uç:** `GET/PUT /v1/profile/basics`: hedef, deneyim, program seçimi, takvim, birim. Boy, cinsiyet, doğum yılı ve aktivite bu istekte yoktur; gönderilse de saklanmaz.
+- **Neden profil hiç yazılmadan olmuyor:** birim, saat dilimi ve günler yalnız profilde durur; uygulama "onboarding bitti mi" sorusunu profilin varlığından okur;
+  saat dilimi yoksa sunucu "bugün"ü UTC sayar.
+- **Motor için profil yoktur** (`Profiles.of` boş): kalori, protein, kilo kararı üretilmez. Program ve kayıt kişinin kendi takviminde çalışır (`Profiles.timeZone`).
+- **Üçü birden ya da hiçbiri:** veritabanı kısıtı (V85). Sonradan `PUT /v1/profile` tam gelince normale döner; ilk hafta o günden sayılır.
+- **Neden `Profile` alanları isteğe bağlı yapılmadı:** 1.0.3 ve 1.0.4 bu alanları denetlemeden okur. Eksik profil onlara bugünkü gibi 404'tür, yani "onboarding bitmemiş".
+- **`PUT /v1/profile` bugünkü kuralında kaldı:** rıza aramaz. 1.0.3 rıza vermeyenden de üç alanı gönderir; burada rıza istemek o kişiyi onboarding'de kilitler.
+  Rızasız kişide yeni sürüm yalnız `basics` ucunu kullanır.
+- **Yaş:** `basics` kimseyi yetişkin saymaz. Sunucudaki tek yaş denetimi tam profilde ve hesaptan önceki planda (`BodyRules`); ikisi de değişmedi.
+
 ## Alternatifler ve neden o değil
 | Alternatif | Neden değil |
 |---|---|

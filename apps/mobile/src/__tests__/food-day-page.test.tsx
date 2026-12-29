@@ -172,17 +172,18 @@ function coloured(tree: unknown, colours: string[]): number {
 afterEach(() => setActiveLocale('en'));
 
 describe('the day is the title', () => {
-  test('the title is the day in the serif; no second heading above it and no chevrons', async () => {
+  test('the page is Food, the day beside it, both in the display face; no chevrons', async () => {
     await show();
     const title = screen.getByTestId('day-label');
     expect(title).toHaveTextContent(t('food.day.today'));
     expect(title).toHaveStyle({ fontFamily: tokens.face.display.fontFamily });
-    expect(screen.queryByText(t('screens.food.title'))).toBeNull();
+    // K1 (ADR-288): the day alone was the title; a tab is called Today now, so the page says Food.
+    expect(screen.getByRole('header', { name: t('tabs.food') })).toHaveStyle({ fontFamily: tokens.face.display.fontFamily });
     expect(screen.queryByTestId('day-before')).toBeNull();
     expect(screen.queryByTestId('day-after')).toBeNull();
   });
 
-  test('a day of the strip becomes the title', async () => {
+  test('a day of the strip is named beside the title', async () => {
     await show();
     await press(screen.getByTestId('day-2026-09-28'));
     expect(screen.getByTestId('day-label')).toHaveTextContent(t('food.day.yesterday'));
@@ -194,7 +195,8 @@ describe('the day is the title', () => {
     await press(screen.getByTestId('day-2026-09-28'));
     expect(screen.getByText(t('food.totals.past.under', { value: '1,650', unit: t('food.budget.kcalUnit') }))).toBeOnTheScreen();
     expect(screen.queryByText(t('food.totals.left', { value: '1,650', unit: t('food.budget.kcalUnit') }))).toBeNull();
-    expect(screen.getByText(t('food.totals.past.proteinUnder', { value: '105', unit: t('food.totals.gramsShort') }))).toBeOnTheScreen();
+    // K1 (ADR-286): was "105 g protein under target"; eaten over target says no "left" either.
+    expect(screen.getByText('45 / 150 g')).toBeOnTheScreen();
   });
 
   test('a day whose budget could not be read shows no totals, only that it could not be read (K-1524, O67)', async () => {
@@ -214,11 +216,12 @@ describe('the day is the title', () => {
     }
   });
 
-  test('the day chosen is filled in petrol, its letters on petrol', async () => {
+  test('the day chosen is outlined in ink, the others are not (K1, ADR-288: was a filled day)', async () => {
     await show();
-    const chosen = screen.getByTestId('day-2026-09-29');
-    expect(flat(chosen).backgroundColor).toBe(p.accent);
-    expect(within(chosen).getByText('29')).toHaveStyle({ color: p.onAccent });
+    const chosen = screen.getByTestId('box-2026-09-29');
+    expect(flat(chosen).borderColor).toBe(p.text);
+    expect(within(chosen).getByText('29')).toHaveStyle({ color: p.text });
+    expect(flat(screen.getByTestId('box-2026-09-28')).borderColor).toBe(p.surface);
   });
 });
 
