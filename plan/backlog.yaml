@@ -10072,7 +10072,7 @@ tasks:
     depends_on: []
     why: "Katalogda ön bacak, kalça, baldır, sırt ve omuz için aletsiz hareket yok; bugün kurulacak program bacaksız olurdu (ADR-289 #6)"
     acceptance:
-      - "[durum 29 Ara] Kod bitti: 6 hareket, kit, 1-7 günlük program, tekrar aralığı (ADR-180 Ek 2, ADR-289 #8-#9). Bekleyen: Levent'in liste onayı ve barfiks demiri sorusu"
+      - "[durum 29 Ara] Kod bitti (#1290, #1291): 6 hareket, kit, 1-7 günlük program, tekrar aralığı (ADR-180 Ek 2, ADR-289 #8-#9). Bekleyen: Levent'in liste onayı, barfiks demiri ve eksik sırt/biceps metni soruları"
       - "Eksik hareketler kaynağıyla kataloğa girer (ADR-180 yolu); adlarını bilmeyen eski uygulamaya gösterilmez"
       - "Barfiks demiri sorusu ve kitin hareket listesi Levent'in onayında; şınavın tekrar aralığı kaynağa bağlı"
       - "ProgramEquipment BODYWEIGHT; bütün gün sayılarında yalnız kitin hareketleri (ProgramKitTests)"

@@ -32,7 +32,7 @@ kurulmasını istiyor: tam salon, dambıl/ev, vücut ağırlığı.
    bench'in eğilip eğilmediği sorulmuyor, olmayan aleti yazmamak için eğim isteyen hareket (incline press, incline fly, incline row, incline curl, spider curl)
    listede yok. Eklenen 8 hareket: dambıl bench press, dambıl fly, pullover, ayaklar yüksekte şınav, eller yüksekte şınav, tek kol row, bench dip, Bulgarian split squat.
    Sırtta bench destekli row önce gelir: ağırlık büyüyünce serbest row'u bel sınırlar (G1 K-58).
-8. **Vücut ağırlığının kendi programı var** (`BODYWEIGHT`, V85; `data/programs/bodyweight-<n>-days.yaml`, 1-7 gün). #1'deki kural burada işlemez: salonun çekiş
+8. **Vücut ağırlığının kendi programı var** (`BODYWEIGHT`, V86; `data/programs/bodyweight-<n>-days.yaml`, 1-7 gün). #1'deki kural burada işlemez: salonun çekiş
    gününde aletsiz tek hareket yok, gün boş kalırdı. Üst ve alt vücut dönüşümlüdür; set ve sıklık sınırları öteki şablonlarla aynı parametrelerden, testle
    tutulur. **Şablonlar ve kitin listesi taslaktır, Levent'in onayını bekler.** Açık soru: barfiks demiri sorulsun mu; evet ise sırt ve biceps de programa girer.
 9. **Yükü artmayan harekette tekrar 25'e kadar çıkar** (`rep_range_bodyweight_max`, [literatür], `arastirma/ham/H14-vucut-agirligi-tekrar.md` B2). Alt uç aynı kalır, yani
