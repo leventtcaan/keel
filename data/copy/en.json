@@ -1728,7 +1728,16 @@
     "save": "Save recipe",
     "needsConnection": "Saving a recipe needs a connection. Try again when you're online.",
     "refused": "That recipe couldn't be saved. Check the ingredients' amounts. If you keep many recipes, delete one you don't use.",
-    "savedEarlier": "An earlier save of this recipe went through, so your changes since weren't kept. Delete it from your recipes and enter it again."
+    "savedEarlier": "An earlier save of this recipe went through, so your changes since weren't kept. Delete it from your recipes and enter it again.",
+    "each": "Each portion",
+    "addIngredient": "Add to recipe",
+    "full": "A recipe holds up to {max} ingredients.",
+    "discard": {
+      "title": "Discard this recipe?",
+      "body": "What you entered won't be kept.",
+      "confirm": "Discard",
+      "keep": "Keep editing"
+    }
   },
   "meal": {
     "logNow": "Log now",

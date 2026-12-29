@@ -20,12 +20,13 @@ type Step = 'checking' | 'consent' | 'entry';
  * one of two screens: `LogMeal` for a new meal — the meal, the search, the tray, what the user eats, the portion step — or `MealItems` for a
  * meal's items to change and keep: a logged meal corrected where it stands (`?edit=<id>&day=<day>&item=<n>`, which opens that item's portion
  * sheet and nothing else) or a meal the coach read, to confirm. `?day=<day>` logs into that day (a past one too: the meal is given the slot's
- * usual hour); `?slot=` starts on a meal.
+ * usual hour); `?slot=` starts on a meal; `?scan=1` opens
+ * the barcode reader at once (the plus menu), after the consent as everything else.
  */
 export default function MealScreen() {
   const { api, consents, report } = useAppServices();
   const { color } = useTheme();
-  const { edit, day, slot, item } = useLocalSearchParams<{ edit?: string; day?: string; slot?: string; item?: string }>();
+  const { edit, day, slot, item, scan } = useLocalSearchParams<{ edit?: string; day?: string; slot?: string; item?: string; scan?: string }>();
   const [step, setStep] = useState<Step>('checking');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -75,7 +76,7 @@ export default function MealScreen() {
     step !== 'entry' ? null : !logging ? (
       <MealItems {...(edit === undefined ? {} : { edit })} {...(day === undefined ? {} : { day })} {...(item === undefined ? {} : { item })} />
     ) : (
-      <LogMeal {...(day === undefined ? {} : { day })} {...(slot === undefined ? {} : { slotParam: slot })} />
+      <LogMeal {...(day === undefined ? {} : { day })} {...(slot === undefined ? {} : { slotParam: slot })} scan={scan === '1'} />
     );
 
   // A new meal's title is the meal itself (MealPicker), with Close and what is left of the day beside it: LogMeal draws that row. A handed

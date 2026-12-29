@@ -1,6 +1,6 @@
 /**
- * No recipe list on the meal log (K-1277, ADR-098 #9): nothing in the app can make a recipe, so the log does not read them;
- * a search finds the database's foods alone.
+ * A search on the meal log finds the database's foods alone (K-1277, ADR-098 #9). The recipes are read once, when the log opens, now that
+ * the app can make them (K-1587, ADR-286); a search asks for none and lists none.
  */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
@@ -101,8 +101,11 @@ async function searchFor(q: string) {
 
 test('a search reads no recipes and finds the foods alone', async () => {
   await show();
+  const read = () => mockServices.api.GET.mock.calls.filter(([path]) => path === '/v1/recipes').length;
+  expect(read()).toBe(1);
   await searchFor('rice');
-  expect(mockServices.api.GET.mock.calls.filter(([path]) => path === '/v1/recipes')).toHaveLength(0);
+  expect(read()).toBe(1);
+  expect(screen.queryByText(SOUP.name)).toBeNull();
   expect(screen.queryByText(t('meal.recipes.heading'))).toBeNull();
   expect(screen.getByRole('button', { name: t('meal.search.add', { name: RICE.name }) })).toBeTruthy();
 });
