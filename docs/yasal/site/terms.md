@@ -4,7 +4,7 @@ permalink: /terms/
 ---
 # Terms of Use
 
-*Last updated: {{ site.last_updated }}*
+*Last updated: {{ site.last_updated }}* · [Türkçe]({{ site.baseurl }}/tr/terms/)
 
 {% assign notice_seconds = site.notice_days | times: 86400 %}{% assign applies_from = site.last_updated | date: "%s" | plus: notice_seconds | date: "%-d %B %Y" %}
 
@@ -62,6 +62,9 @@ accounts, and don't use it to break the law. We may suspend an account that does
 
 We keep improving the app, so features may change. We try to keep it running but can't promise it will always be available
 or free of errors. If these terms change in a way that matters, we'll tell you in the app before the change applies.
+
+The Terms of Use, the Privacy Policy and the Health Notice are also available in Turkish. If the two languages differ, the English
+text applies; this doesn't reduce the rights you have under the law of the country where you live.
 
 ## Responsibility {#responsibility}
 

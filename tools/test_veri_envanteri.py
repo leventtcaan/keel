@@ -267,6 +267,17 @@ class InventoryMatchesTheMigrations(unittest.TestCase):
                 self.assertIn("site.notice_days | times: 86400", text)
                 self.assertIn("it applies to you from {{ applies_from }}", text)
 
+    def test_the_turkish_texts_have_what_the_english_ones_have(self):
+        # A translation that falls behind: the same sections in the same order, the same number of points, the same numbers.
+        for name in ("privacy", "terms", "health"):
+            with self.subTest(page=name):
+                english, turkish = ((ROOT / "docs/yasal/site" / f"{name}{suffix}.md").read_text(encoding="utf-8").split("\n#", 1)[1]
+                                    for suffix in ("", ".tr"))
+                for what in (r"\{#([\w-]+)\}", r"(?m)^(- )"):
+                    self.assertEqual(re.findall(what, english), re.findall(what, turkish))
+                numbers = [set(re.findall(r"\d+(?:\.\d+)*", text)) - {"86400"} for text in (english, turkish)]
+                self.assertEqual(numbers[0], numbers[1])
+
     def test_health_data_needs_its_consent_and_goes_with_it(self):
         for entry in inventory()["server"]:
             if entry["class"] == "health":

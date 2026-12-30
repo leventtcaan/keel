@@ -4,7 +4,7 @@ permalink: /privacy/
 ---
 # Privacy Policy
 
-*Last updated: {{ site.last_updated }}*
+*Last updated: {{ site.last_updated }}* · [Türkçe]({{ site.baseurl }}/tr/privacy/)
 
 {% assign notice_seconds = site.notice_days | times: 86400 %}{% assign applies_from = site.last_updated | date: "%s" | plus: notice_seconds | date: "%-d %B %Y" %}
 

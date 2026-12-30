@@ -12,4 +12,5 @@ notice_days: 14
 controller_name: "Levent Can Ceylan"
 contact_email: "nextcall.app@gmail.com"
 server_region: "Germany (EU)"
+server_region_tr: "Almanya (AB)"
 markdown: kramdown

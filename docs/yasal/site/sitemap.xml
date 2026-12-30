@@ -28,9 +28,18 @@
     <loc>https://leventtcaan.github.io/keel/health/</loc>
   </url>
   <url>
+    <loc>https://leventtcaan.github.io/keel/tr/health/</loc>
+  </url>
+  <url>
     <loc>https://leventtcaan.github.io/keel/privacy/</loc>
   </url>
   <url>
+    <loc>https://leventtcaan.github.io/keel/tr/privacy/</loc>
+  </url>
+  <url>
     <loc>https://leventtcaan.github.io/keel/terms/</loc>
+  </url>
+  <url>
+    <loc>https://leventtcaan.github.io/keel/tr/terms/</loc>
   </url>
 </urlset>
