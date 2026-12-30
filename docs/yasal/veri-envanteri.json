@@ -2073,13 +2073,12 @@
   },
   {
    "recipient": "Google",
-   "data": "Nothing today. When ads are on: one non-personalised banner at the bottom of the screen after a finished workout, only for an account without a subscription or trial. Google's ads software then receives what it reads itself: IP address (approximate location), device and app identifiers other than the advertising identifier (no tracking permission is asked), device and iOS version, which ads were shown and tapped, crash and performance data. The app passes it nothing: no account id, no health, training or food data, no keywords, no content address.",
+   "data": "One non-personalised banner at the bottom of the screen after a finished workout, only for an account without a subscription or trial. Google's ads software then receives what it reads itself: IP address (approximate location), device and app identifiers other than the advertising identifier (no tracking permission is asked), device and iOS version, which ads were shown and tapped, crash and performance data. The app passes it nothing: no account id, no health, training or food data, no keywords, no content address.",
    "when": "only with ads_enabled, the build's AdMob ids, no subscription and, in the EEA, the UK and Switzerland, a yes in Google's consent form",
-   "basis": "consent (EEA, UK, Switzerland); legitimate interest elsewhere [to be confirmed before it is turned on]",
-   "active": false,
+   "basis": "consent (EEA, UK, Switzerland); legitimate interest elsewhere [no lawyer has confirmed it]",
+   "active": true,
    "policy": "recipients",
-   "app_privacy": [],
-   "app_privacy_when_active": [
+   "app_privacy": [
     "Location › Coarse Location",
     "Identifiers › Device ID",
     "Usage Data › Product Interaction",
@@ -2088,7 +2087,7 @@
     "Diagnostics › Performance Data",
     "Diagnostics › Other Diagnostic Data"
    ],
-   "note": "K-1554, ADR-283. Turning ads on (data/parameters/ads.json) without marking this active, and so without naming Google in the policy, fails tools/test_veri_envanteri.py."
+   "note": "K-1554, ADR-283. Turning ads on (data/parameters/ads.json) without marking this active, and so without naming Google in the policy, fails tools/test_veri_envanteri.py. Controller of the data of people in the EEA and Switzerland: Google Ireland Limited; in the UK: Google LLC (policies.google.com/privacy, Data controller; business.safety.google/adscontrollerterms, Google End Controllers; both read 2026-12-30)."
   }
  ],
  "apple_age_questions": {

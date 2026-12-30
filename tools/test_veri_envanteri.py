@@ -453,6 +453,11 @@ class AdsWaitForThePolicy(unittest.TestCase):
         policy = " ".join(PRIVACY.read_text(encoding="utf-8").split())
         self.assertNotIn("never use it for ads", policy)
         self.assertNotIn("We don't use analytics, advertising or crash-reporting services", policy)
+        turkish = " ".join((ROOT / "docs/yasal/site/privacy.tr.md").read_text(encoding="utf-8").split())
+        self.assertIn("- **Google** (", turkish)
+        self.assertNotIn("Analiz, reklam ya da çökme raporu hizmeti kullanmayız", turkish)
+        # What the store is told about the same ad.
+        self.assertTrue(age_draft_answers(LABEL_DRAFT.read_text(encoding="utf-8"))["Advertising"].startswith("**Yes**"))
 
 
 class OperationsMatchTheServer(unittest.TestCase):
@@ -496,7 +501,7 @@ class OperationsMatchTheServer(unittest.TestCase):
         section = " ".join(_section(self.policy, "data-technical").split())
         self.assertIn("They are never listed per person, a group of fewer than five people shows no figure, and the counts are stored nowhere", section)
         self.assertIn("when something was logged and how it arrived, and whether a weekly update changed your plan, never what you logged", section)
-        self.assertIn("no analytics service and no tracking in the app", section)
+        self.assertIn("There is no analytics service in the app", section)
         # The health data section and the consent text (data/copy/en.json) say the same count (Levent 15 Oct), in the same
         # words since the policy was revised for the version without the coach (K-1591; text 9 of the consent said it first).
         health = " ".join(_section(self.policy, "data-health").split())

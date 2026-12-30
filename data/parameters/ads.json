@@ -2,7 +2,7 @@
   "parameters": [
     {
       "key": "ads_enabled",
-      "value": false,
+      "value": true,
       "unit": "flag",
       "tag": "urun",
       "source": "plan/kararlar/ADR-283-admob-antrenman-sonu.md#Karar",

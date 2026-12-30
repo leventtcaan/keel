@@ -20,7 +20,9 @@ words, what data the app keeps, why, where it goes, how long it stays, and what 
 the app's code: every table our server keeps is listed in a data inventory that is checked against the code on every change.
 
 **The short version.** We keep only what the app needs. Your progress photos never leave your phone. We don't ask Apple
-for your name or email. We never sell your data, never use it for ads, and don't track you across other apps or websites.
+for your name or email. We never sell your data and never use what you log for ads. Without a subscription, one ad may show at the
+bottom of the screen after you finish a workout: it isn't personalized, and nothing you log goes to the ad company. We don't track
+you across other apps or websites.
 You can export your data or delete your account in Settings at any time.
 
 ## Who is responsible {#controller}
@@ -160,7 +162,7 @@ the import can carry body weight; imported sessions then stay in the training lo
   weekly update, how many were still using the app in their second week and how many saw their plan change. The counts are
   worked out on our own server from the records above: when something was logged and how it arrived, and whether a weekly
   update changed your plan, never what you logged. They are never listed per person, a group of fewer than five people shows
-  no figure, and the counts are stored nowhere. There is no analytics service and no tracking in the app: what the app counts goes only to our own server, as the next two points say.
+  no figure, and the counts are stored nowhere. There is no analytics service in the app: what the app counts goes only to our own server, as the next two points say. The one ad is described under Who receives data.
 - **What you do in the app** (from app version 1.0.2). The app counts, on our own server, what you do from a fixed list: a setup screen opened, the
   plans shown and from where, a purchase started or finished, a workout started or finished, a weigh-in or meal logged and
   how (for example by search or barcode), a food search answered (found, nothing found, failed) and how long it took, a barcode
@@ -297,6 +299,9 @@ Your session is kept in the iPhone Keychain, on this device only. Notifications 
 Signing out or deleting your account clears all of this from the phone, with one exception: if the eating-pattern check
 said projections aren't available, that result stays on the phone, so signing out doesn't reopen them.
 
+If Google asked for your consent to ads, your answer is kept on the phone by Google's software. Signing out doesn't remove it;
+deleting the app does.
+
 ## Who receives data {#recipients}
 
 - **Apple** — for Sign in with Apple (Apple tells us your app-specific id) and for subscriptions bought through the App
@@ -313,8 +318,16 @@ said projections aren't available, that result stays on the phone, so signing ou
 - **OpenAI** (OpenAI Ireland Limited for the European Economic Area and Switzerland; OpenAI, United States) — the AI coach's
   language model, only in versions up to 1.0.4 and only with your separate AI consent — see The AI coach below. Newer versions
   send it nothing.
+- **Google** (Google Ireland Limited for the European Economic Area and Switzerland; Google LLC elsewhere): shows that one ad
+  through its AdMob software, only if you have no subscription or trial and only after you finish a workout. Google's software then
+  receives your IP address (which gives an approximate location), an identifier for this app on your phone, your device and iOS
+  version, which ads were shown or tapped, and crash and performance data. We ask for non-personalized ads only, never ask for
+  permission to track you, and have turned off its collection of your phone's location. We don't give Google your account, your
+  weight, your food, your workouts or anything from Apple Health. In the European Economic Area, the United Kingdom and Switzerland
+  Google first asks for your consent, and if you say no, no ad is shown. You can change your answer at any time in Settings › About ›
+  Ad choices.
 
-Nobody else receives your data. We don't use analytics, advertising or crash-reporting services: the app's own counts and
+Nobody else receives your data. We don't use analytics or crash-reporting services: the app's own counts and
 error reports go only to our server (see Technical records).
 
 ## The AI coach {#ai}

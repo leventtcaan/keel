@@ -25,8 +25,9 @@ yapabileceğini sade sözlerle anlatır. Uygulamanın kodundan yazılmıştır: 
 denetlenen bir veri envanterinde listelenir.
 
 **Kısaca.** Yalnız uygulamanın ihtiyaç duyduğunu tutarız. Gelişim fotoğrafların telefonundan hiç çıkmaz. Apple'dan adını ya da e-postanı
-istemeyiz. Verini asla satmayız, asla reklam için kullanmayız ve seni başka uygulamalar ya da web siteleri arasında takip etmeyiz. Verini
-istediğin zaman Ayarlar'dan dışa aktarabilir ya da hesabını silebilirsin.
+istemeyiz. Verini asla satmayız ve kaydettiklerini asla reklam için kullanmayız. Aboneliğin yoksa antrenmanı bitirince ekranın en altında
+bir reklam çıkabilir: sana özel seçilmez ve kaydettiğin hiçbir şey reklam şirketine gitmez. Seni başka uygulamalar ya da web siteleri
+arasında takip etmeyiz. Verini istediğin zaman Ayarlar'dan dışa aktarabilir ya da hesabını silebilirsin.
 
 ## Kim sorumlu {#controller}
 
@@ -169,8 +170,8 @@ olay kayıtları ve günlük sayılar yukarıdaki gibi.
   aldıklarını, kaçının ikinci haftada hâlâ uygulamayı kullandığını ve kaçının planının değiştiğini sayar. Sayılar kendi sunucumuzda,
   yukarıdaki kayıtlardan çıkarılır: bir şeyin ne zaman kaydedildiği ve nasıl geldiği ile bir haftalık güncellemenin planını değiştirip
   değiştirmediği; ne kaydettiğin asla. Asla kişi kişi listelenmez, beş kişiden küçük bir grup için sayı gösterilmez ve sayılar hiçbir
-  yerde saklanmaz. Uygulamada analiz hizmeti ve izleme yoktur: uygulamanın saydıkları, sonraki iki maddenin anlattığı gibi, yalnız kendi
-  sunucumuza gider.
+  yerde saklanmaz. Uygulamada analiz hizmeti yoktur: uygulamanın saydıkları, sonraki iki maddenin anlattığı gibi, yalnız kendi
+  sunucumuza gider. Tek reklam Veriyi kim alır bölümünde anlatılır.
 - **Uygulamada ne yaptığın** (1.0.2 sürümünden itibaren). Uygulama, kendi sunucumuzda, sabit bir listeden ne yaptığını sayar: bir kurulum
   ekranının açılması, planların gösterilmesi ve oraya nereden gelindiği, bir satın almanın başlaması ya da bitmesi, bir antrenmanın
   başlaması ya da bitmesi, bir tartının ya da öğünün kaydedilmesi ve nasıl (örneğin arama ya da barkodla), bir yiyecek aramasının
@@ -312,6 +313,8 @@ tutulur. Bildirimler yereldir: uygulama uzaktan bildirim (push) hizmeti kullanma
 telefondan temizler; tek istisna: yeme düzeni kontrolü öngörülerin kullanılamayacağını söylediyse o sonuç telefonda kalır, böylece çıkış
 yapmak onları yeniden açmaz.
 
+Google reklam için iznini sorduysa cevabını Google'ın yazılımı telefonda tutar. Çıkış yapmak onu silmez; uygulamayı silmek siler.
+
 ## Veriyi kim alır {#recipients}
 
 - **Apple**: Apple ile giriş için (Apple bize uygulamaya özel kimliğini söyler) ve App Store üzerinden alınan abonelikler için, Apple'ın
@@ -328,8 +331,15 @@ yapmak onları yeniden açmaz.
 - **OpenAI** (Avrupa Ekonomik Alanı ve İsviçre için OpenAI Ireland Limited; OpenAI, Amerika Birleşik Devletleri): yapay zekâ koçunun dil
   modeli, yalnız 1.0.4'e kadarki sürümlerde ve yalnız ayrı yapay zekâ izninle; aşağıdaki Yapay zekâ koçu'na bak. Daha yeni sürümler ona
   hiçbir şey göndermez.
+- **Google** (Avrupa Ekonomik Alanı ve İsviçre için Google Ireland Limited; başka yerlerde Google LLC): bu tek reklamı AdMob
+  yazılımıyla gösterir; yalnız aboneliğin ya da denemen yoksa ve yalnız antrenmanı bitirince. O zaman Google'ın yazılımı IP adresini
+  (yaklaşık konum verir), telefonundaki bu uygulamaya ait bir kimliği, cihazını ve iOS sürümünü, hangi reklamların gösterildiğini ya da
+  dokunulduğunu, çökme ve performans verisini alır. Yalnız kişiselleştirilmemiş reklam isteriz, seni izlemek için asla izin istemeyiz ve
+  telefonunun konumunu toplamasını kapattık. Google'a hesabını, kilonu, yemeğini, antrenmanlarını ya da Apple Health'ten herhangi bir
+  şeyi vermeyiz. Avrupa Ekonomik Alanı, Birleşik Krallık ve İsviçre'de Google önce iznini sorar; hayır dersen reklam gösterilmez.
+  Cevabını istediğin zaman Ayarlar › Hakkında › Reklam tercihleri'nden değiştirebilirsin.
 
-Verini başka kimse almaz. Analiz, reklam ya da çökme raporu hizmeti kullanmayız: uygulamanın kendi sayımları ve hata raporları yalnız
+Verini başka kimse almaz. Analiz ya da çökme raporu hizmeti kullanmayız: uygulamanın kendi sayımları ve hata raporları yalnız
 sunucumuza gider (Teknik kayıtlar'a bak).
 
 ## Yapay zekâ koçu {#ai}
