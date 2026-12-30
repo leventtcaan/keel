@@ -241,3 +241,14 @@ describe('what Apple Health is read for is what the texts say (K-1271)', () => {
     expect(tr.consent.apple_health.version).toBe('2');
   });
 });
+
+/**
+ * What a withdrawal deletes on the server (the listeners of ConsentWithdrawn in profile, measurement, nutrition and decision), each by
+ * its own name: it can't be undone, so the question says it all first. The program and the workouts are not among them (K-1591).
+ */
+test('the question before the withdrawal names everything the server deletes, in both languages', () => {
+  const en = t('settings.withdrawConfirm.HEALTH_DATA.body');
+  for (const word of ['height', 'sex', 'birth year', 'activity', 'recipes', 'your own foods', 'weekly updates', 'plan']) expect(en).toContain(word);
+  const words = tr.settings.withdrawConfirm.HEALTH_DATA.body;
+  for (const word of ['boy', 'cinsiyet', 'doğum yılı', 'aktivite', 'tarifler', 'kendi eklediğin yiyecekler', 'haftalık güncellemeler', 'plan']) expect(words).toContain(word);
+});
