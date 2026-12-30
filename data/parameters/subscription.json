@@ -78,7 +78,7 @@
       "unit": "token",
       "tag": "urun",
       "source": "plan/kararlar/ADR-180-hareket-ekleme-ve-katalog.md#Ek 2",
-      "note": "The token the phone sends in client_features_header to say it has the names of the moves done with nothing but the body (K-1593): only then are they offered, and only such a phone asks for a bodyweight program (K-1588). Equal to quota.yaml moves_bodyweight_feature_token."
+      "note": "The token the phone sends in client_features_header to say it has the names of the moves done with nothing but the body (K-1593): only then are they offered, and only such a phone asks for a bodyweight program (K-1588). The server also reads it to tell a phone that can live with the profile's basics alone (ADR-130 Ek 1): never take it out of the header while 1.0.4 is in the store. Equal to quota.yaml moves_bodyweight_feature_token."
     },
     {
       "key": "photo_suggestion_after_manual_meals",

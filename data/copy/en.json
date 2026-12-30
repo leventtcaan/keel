@@ -5439,7 +5439,7 @@
     "withdrawConfirm": {
       "HEALTH_DATA": {
         "title": "Withdraw the health data consent?",
-        "body": "Deleted for good: weigh-ins, waist, photo checks, steps, meals, weekly updates, plan and foods. Your training stays. This can't be undone."
+        "body": "Deleted for good: height, sex, birth year, activity, weigh-ins, waist, photo checks, steps, meals, recipes, your own foods, weekly updates and plan. Your training stays. This can't be undone."
       },
       "APPLE_HEALTH": {
         "title": "Stop reading Apple Health?",
