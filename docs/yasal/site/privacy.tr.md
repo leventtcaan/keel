@@ -333,7 +333,7 @@ Google reklam için iznini sorduysa cevabını Google'ın yazılımı telefonda 
   hiçbir şey göndermez.
 - **Google** (Avrupa Ekonomik Alanı ve İsviçre için Google Ireland Limited; başka yerlerde Google LLC): bu tek reklamı AdMob
   yazılımıyla gösterir; yalnız aboneliğin ya da denemen yoksa ve yalnız antrenmanı bitirince. O zaman Google'ın yazılımı IP adresini
-  (yaklaşık konum verir), telefonundaki bu uygulamaya ait bir kimliği, cihazını ve iOS sürümünü, hangi reklamların gösterildiğini ya da
+  (yaklaşık konum verir), telefonundaki bu uygulamaya ait bir kimliği, cihazını ve iOS sürümünü, hangi reklamların gösterildiğini, hangilerine
   dokunulduğunu, çökme ve performans verisini alır. Yalnız kişiselleştirilmemiş reklam isteriz, seni izlemek için asla izin istemeyiz ve
   telefonunun konumunu toplamasını kapattık. Google'a hesabını, kilonu, yemeğini, antrenmanlarını ya da Apple Health'ten herhangi bir
   şeyi vermeyiz. Avrupa Ekonomik Alanı, Birleşik Krallık ve İsviçre'de Google önce iznini sorar; hayır dersen reklam gösterilmez.
