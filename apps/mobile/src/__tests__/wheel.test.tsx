@@ -120,6 +120,31 @@ describe('a fling coasts to its own row (review #463)', () => {
     expect(changes).toEqual([1993]);
   });
 
+  // iOS jumps to a new contentOffset at once: given at the lift, it cut the settling short and left the column a few points off (K-1591).
+  test('lifted still between two rows, the row is picked, and the column is left alone until it has settled', async () => {
+    await show();
+    await fireEvent(column(), 'scrollEndDrag', { nativeEvent: { ...offset(3.3), velocity: { x: 0, y: 0 } } });
+    expect(changes).toEqual([1993]);
+    expect(column().props.contentOffset).toEqual({ x: 0, y: ROW * 2 });
+    await fireEvent(column(), 'momentumScrollEnd', { nativeEvent: offset(3) });
+    expect(changes).toEqual([1993]);
+    expect(column().props.contentOffset).toEqual({ x: 0, y: ROW * 3 });
+  });
+
+  test('a step or a row tapped while it settles moves the column there', async () => {
+    await show();
+    await fireEvent(column(), 'scrollEndDrag', { nativeEvent: { ...offset(3.3), velocity: { x: 0, y: 0 } } });
+    await act('increment');
+    expect(changes).toEqual([1993, 1994]);
+    expect(column().props.contentOffset).toEqual({ x: 0, y: ROW * 4 });
+  });
+
+  test('lifted still on a row there is nothing to settle, so no end is waited for', async () => {
+    await show();
+    await fireEvent(column(), 'scrollEndDrag', { nativeEvent: { ...offset(3), velocity: { x: 0, y: 0 } } });
+    expect(column().props.contentOffset).toEqual({ x: 0, y: ROW * 3 });
+  });
+
   test('a row picked by the column itself is not scrolled to again; a step from VoiceOver moves the column', async () => {
     const scrolls = jest.spyOn(ScrollView.prototype, 'scrollTo');
     try {
