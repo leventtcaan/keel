@@ -9,7 +9,8 @@ guncelleme: 2026-12-29
 **1.0.4 (derleme 40) MAĞAZADA, 29 Ara 08:17** (etiket `app/1.0.4-40`). Yalnız mağaza metni: ad
 "Next Call: Gym Log & Macros", TR "Next Call: Antrenman Programı" (ADR-080 Ek 3, K-1579, #1275, #1276). Arama sırası 19 Ocak 2027 günü tabanla karşılaştırılır.
 #1255 (duvar web sayfası) bekletiliyor: Duvar kalkıyor (ADR-286 #4), bu PR kapanacak.
-**Reklam geri (Levent, 29 Ara; ADR-286 Ek 1):** AdMob hesabı açıldı, Google doğruluyor; #1253 şartlar tamamlanana kadar kapalı ve taslak. 1.0.4 yayınlanınca
+**Reklam geri (Levent, 29 Ara; ADR-286 Ek 1):** AdMob hesabı açıldı, Google doğruluyor; kod main'de ve **kapalı** (#1369, K-1554; #1253 kapandı).
+Açmak için kalan: Levent'in metin onayı ve "izleme" cevabı (ADR-283), AdMob doğrulaması, onay mesajının yayını. Yeni bağımlılık: her kopyada `npm ci` gerekir. 1.0.4 yayınlanınca
 AdMob'da uygulama doğrulanır (kayıt `donus/ADMOB.md`). **18+ onayı** herkese (K-1588).
 **Yön:** rakip ürün, tutan video, mağaza ve kendi envanterimiz incelendi; çıktı depo dışında (`side-session-notes/local_db405007…/donus/`: URUN, BIZIM, VIDEO,
 REKLAM, MAGAZA, OLCUM). **Levent dört kararı onayladı (28 Ara): ADR-286**, kartlar K-1580…K-1592. **Görsel yön seçildi (29 Ara):

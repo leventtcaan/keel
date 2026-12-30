@@ -433,3 +433,10 @@
 - takıldım: Mac'te disk 127 MB'a indi, yerel iş bir süre durdu; canlı veri ancak Pazar indirmesiyle değişir
 - sıradaki: haftalık indirmeden sonra canlıdaki ürün sayısına bakmak
 - AI: agent yazdı ve ölçtü; etiketleri alt ajanlar topladı, birkaçı kaynağında kontrol edildi
+
+## 2026-12-30 · Reklam hazır, kapalı (K-1554)
+- yaptım: #1369 birleşti (#1253'ün yerine): bitiş ekranının en altında tek AdMob reklamı, yalnız ücretsiz üyeye; konum ve uygulama kimliği kapalı, Ayarlar'da "Ad choices"; test reklamıyla simülatör turu
+- karar: ret eden kişide düğmeler yerinde kalır; ADR-283 güncel
+- takıldım: AdMob doğrulaması yine "eşleşmiyor" dedi (mağaza kaydı 7 güne kadar gecikebilir); SDK'nın kendi bildirimi Device ID'yi izleme sayıyor
+- sıradaki: Levent metinleri ve izleme cevabını seçer, sonra açma PR'ı
+- AI: agent kodu ve testleri yazdı; Levent henüz incelemedi
