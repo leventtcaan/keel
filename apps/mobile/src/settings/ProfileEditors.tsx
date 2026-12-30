@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Text';
+import type { ApiClient } from '@/api/client';
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
 import { WeekdayRow } from '@/components/WeekdayRow';
@@ -12,6 +13,7 @@ import { t } from '@/copy';
 import { Wheel } from '@/onboarding/Wheel';
 import { heightCm } from '@/onboarding/draft';
 import { heightFromWheel, heightOnWheel, heightValues, yearValues } from '@/onboarding/wheels';
+import { type AnyProfile, readAnyProfile } from '@/profile/anyProfile';
 import { useSavedSignal } from '@/saved/saved';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
@@ -21,7 +23,7 @@ import { load } from '@/today/today';
 import { CM_PER_IN, INCHES_PER_FOOT, type UnitSystem } from '@/units/units';
 
 import { type DirectionPreview, changeDirection, directionNotes, directionRows, previewDirection, turns } from './goalDirection';
-import { type Profile, useProfileEdit } from './profileEdit';
+import { type Profile, useProfileEdit, useScheduleEdit } from './profileEdit';
 import { ACTIVITY_VALUES, GOAL_VALUES, SEX_VALUES, activityName, goalName, sexName } from './profileWords';
 import { useAction } from './useAction';
 
@@ -35,18 +37,17 @@ const SAVE_WORDS = { NoConnection: 'settings.profile.noConnection' };
  * birth and the sex (ADR-150 #3: onboarding asks it for the energy math, so it can be put right here). Each is buttons: the choice (or a wheel) is made, then one Save writes it (profileEdit.ts: the profile read now, this
  * answer changed, the rest as it is) and the page closes on the row that shows it. Save stays off until something is different.
  */
-function useProfilePage() {
+function useAnswerPage<P extends AnyProfile, C>(get: (api: ApiClient) => Promise<{ data?: P; response: Response }>, edit: (change: C) => Promise<void>) {
   const { api } = useAppServices();
-  const edit = useProfileEdit();
   const { busy, problem, run } = useAction();
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const [profile, setProfile] = useState<P | null>(null);
   const [unread, setUnread] = useState(false);
   // Counts up on "Try again": the profile is read once more.
   const [reads, setReads] = useState(0);
 
   useEffect(() => {
     let live = true; // an answer after the page closed changes nothing
-    void load(() => api.GET('/v1/profile')).then((read) => {
+    void load(() => get(api)).then((read) => {
       if (!live) return;
       if (read.state === 'ready') setProfile(read.value);
       else setUnread(true);
@@ -54,13 +55,13 @@ function useProfilePage() {
     return () => {
       live = false;
     };
-  }, [api, reads]);
+  }, [api, get, reads]);
   const readAgain = () => {
     setUnread(false);
     setReads((n) => n + 1);
   };
 
-  const save = (change: (current: Profile) => Profile) =>
+  const save = (change: C) =>
     void run(
       async () => {
         await edit(change);
@@ -72,11 +73,15 @@ function useProfilePage() {
   return { profile, unread, busy, problem, save, readAgain };
 }
 
+/** The pages of the whole profile's own answers. */
+const readWhole = (api: ApiClient) => api.GET('/v1/profile');
+const useProfilePage = () => useAnswerPage<Profile, (current: Profile) => Profile>(readWhole, useProfileEdit());
+
 /**
  * The page's frame: while the profile is read, a sign that it is; not read, said with a way to read it again (K-1353); then
  * the choice, Save, and what went wrong under it.
  */
-function Page({ page, changed, onSave, children }: { page: ReturnType<typeof useProfilePage>; changed: boolean; onSave: () => void; children: ReactNode }) {
+function Page({ page, changed, onSave, children }: { page: Omit<ReturnType<typeof useProfilePage>, 'profile' | 'save'> & { profile: AnyProfile | null }; changed: boolean; onSave: () => void; children: ReactNode }) {
   const { color } = useTheme();
   if (page.unread) {
     return (
@@ -187,8 +192,9 @@ export function GoalEditor() {
   );
 }
 
+/** The one page here an account without the health answers has too: the day is in the basics (K-1591). */
 export function CheckInEditor() {
-  const page = useProfilePage();
+  const page = useAnswerPage(readAnyProfile, useScheduleEdit());
   const { color } = useTheme();
   const [chosen, setChosen] = useState<Schemas['Weekday'] | null>(null);
   const current = page.profile?.schedule.checkInDay;
@@ -197,7 +203,7 @@ export function CheckInEditor() {
     <Page
       page={page}
       changed={picked !== current}
-      onSave={() => picked !== undefined && page.save((p) => ({ ...p, schedule: { ...p.schedule, checkInDay: picked } }))}>
+      onSave={() => picked !== undefined && page.save((schedule) => ({ ...schedule, checkInDay: picked }))}>
       <Text style={[styles.note, { color: color.muted }]}>{t('settings.profile.checkInNote')}</Text>
       <WeekdayRow selected={picked === undefined ? [] : [picked]} onPress={setChosen} />
       {/* What the chosen day means, in one line (ADR-111 Ek 1 #4). */}

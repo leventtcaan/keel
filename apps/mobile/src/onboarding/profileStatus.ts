@@ -10,15 +10,13 @@
  */
 import type { ApiClient } from '@/api/client';
 import type { components } from '@/api/schema';
+import { type AnyProfile, isWhole, readAnyProfile, writeAnyProfile } from '@/profile/anyProfile';
 import type { KeyValue, UnitsPreference } from '@/units/preference';
-
-import type { AnyProfile } from './draft';
 
 export type OnboardingState = 'unknown' | 'needed' | 'resume' | 'done';
 type Profile = components['schemas']['Profile'];
 /** What an account without the health data consent is held with (K-1594): a profile with nothing about the body. */
 export type ProfileBasics = components['schemas']['ProfileBasics'];
-const isFull = (profile: AnyProfile): profile is Profile => 'sex' in profile;
 type Options = {
   kv: KeyValue;
   api: ApiClient;
@@ -56,23 +54,11 @@ export async function createProfileStatus({ kv, api, units, onProfile }: Options
     const adoptUnits = units.beginRead();
     let answer;
     try {
-      answer = await api.GET('/v1/profile');
+      answer = await readAnyProfile(api);
     } catch {
       throw failure('NoConnection', 'profile read: no answer');
     }
-    let data: AnyProfile | undefined = answer.data;
-    let { response } = answer;
-    if (response.status === 404) {
-      // No profile: the account may have finished without the health data consent, which leaves the basics alone.
-      let basics;
-      try {
-        basics = await api.GET('/v1/profile/basics');
-      } catch {
-        throw failure('NoConnection', 'profile basics read: no answer');
-      }
-      data = basics.data;
-      response = basics.response;
-    }
+    const { data, response } = answer;
     if (data !== undefined) {
       await adoptUnits(data.units);
       if (!(await open())) {
@@ -106,7 +92,7 @@ export async function createProfileStatus({ kv, api, units, onProfile }: Options
     const adoptUnits = units.beginRead();
     let answer;
     try {
-      answer = isFull(profile) ? await api.PUT('/v1/profile', { body: profile }) : await api.PUT('/v1/profile/basics', { body: profile });
+      answer = await writeAnyProfile(api, profile);
     } catch {
       throw failure('NoConnection', 'profile save: no answer');
     }
@@ -174,7 +160,7 @@ export async function createProfileStatus({ kv, api, units, onProfile }: Options
     },
 
     /** The profile a resumed onboarding was saved with (the server's); none otherwise, nor from the basics (the kept answers go on, K-1588). */
-    resumed: (): Profile | null => (state === 'resume' && stored !== null && stored.generation === generation && isFull(stored.profile) ? stored.profile : null),
+    resumed: (): Profile | null => (state === 'resume' && stored !== null && stored.generation === generation && isWhole(stored.profile) ? stored.profile : null),
 
     /**
      * The end of the walk after `store` (or on resuming): done, kept, the mark dropped, handed on. Nothing stored for this

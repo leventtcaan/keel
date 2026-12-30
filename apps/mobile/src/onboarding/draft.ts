@@ -4,6 +4,7 @@
  * Pure: the screens and the tests share it. The order of the steps is the route's (flow.ts).
  */
 import type { components } from '@/api/schema';
+import type { AnyProfile } from '@/profile/anyProfile';
 import { type UnitSystem, heightCmFromImperial, parseWaistCm, parseWeightKg, roundTo } from '@/units/units';
 
 import { type Answers, walk } from './flow';
@@ -14,7 +15,7 @@ import type { StartingWeights } from './weights';
 type Schemas = components['schemas'];
 export type Weekday = Schemas['Weekday'];
 export type Profile = Schemas['Profile'];
-export type AnyProfile = Profile | Schemas['ProfileBasics'];
+export type { AnyProfile };
 export type Equipment = Schemas['ProgramEquipment'];
 
 export const WEEK: readonly Weekday[] = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];

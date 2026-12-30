@@ -1,6 +1,7 @@
 import type { components } from '@/api/schema';
 import { t } from '@/copy';
 import type { Language } from '@/copy/locales';
+import { type AnyProfile, isWhole } from '@/profile/anyProfile';
 import type { Appearance } from '@/theme/appearance';
 import type { Loaded } from '@/today/today';
 import { cardioLine, daysLine } from '@/train/programLines';
@@ -15,7 +16,7 @@ type Schemas = components['schemas'];
 /** What the contents page knows: the three reads it makes, whether reminders ring (null until iOS answers), and the phone's choices. */
 export type ContentsFacts = {
   program?: Loaded<Schemas['Program']>;
-  profile?: Loaded<Schemas['Profile']>;
+  profile?: Loaded<AnyProfile>;
   subscription?: Loaded<Schemas['Subscription']>;
   remindersOn: boolean | null;
   appearance: Appearance;
@@ -40,7 +41,7 @@ export function contentsLines(facts: ContentsFacts): Record<SectionId, string> {
       profile && t('settings.section.checkIn', { day: dayName(profile.schedule.checkInDay) }),
       program && cardioLine(program),
     ]),
-    you: joined([profile && goalName(profile.goal), profile && formatHeight(profile.heightCm, facts.units), profile && String(profile.birthYear)]),
+    you: joined(profile && isWhole(profile) ? [goalName(profile.goal), formatHeight(profile.heightCm, facts.units), String(profile.birthYear)] : []),
     reminders: facts.remindersOn === null ? '' : t(facts.remindersOn ? 'settings.section.on' : 'settings.section.off'),
     health: t('settings.section.healthLine'),
     subscription: subscription === undefined ? '' : stateWords(subscription),
