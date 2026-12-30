@@ -238,7 +238,8 @@ class ProfileBodyOnWithdrawalTests {
 
     @SuppressWarnings("unchecked")
     private Map<String, Object> export(AccountId account) throws Exception {
-        return (Map<String, Object>) read(send(APP_1_1_0, account, "GET", "/v1/account/export", null)).get("profile");
+        Map<String, Object> sections = (Map<String, Object>) read(send(APP_1_1_0, account, "GET", "/v1/account/export", null)).get("sections");
+        return (Map<String, Object>) sections.get("profile");
     }
 
     private int bodyFields(AccountId account) {

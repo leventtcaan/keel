@@ -205,6 +205,12 @@ paths:
     get:
       tags: [profile]
       operationId: getProfile
+      description: |
+        NOT_FOUND without a whole profile; see `/v1/profile/basics`. While the health data consent is withdrawn, a phone that lists
+        `moves-bodyweight` (1.1.0 and later) gets NOT_FOUND here: sex, height, birth year and activity are deleted if the consent was
+        withdrawn on an earlier app, which kept them (ADR-130 Ek 1). For any other phone nothing is deleted.
+      parameters:
+        - $ref: "#/components/parameters/ClientFeatures"
       responses:
         "200":
           description: The profile
@@ -360,11 +366,14 @@ paths:
       description: |
         The features behind the consent stop at once. Withdrawing HEALTH_DATA also deletes, irreversibly and in the
         same request, every health record it covered — weigh-ins, waist measurements, activity
-        days, any photo check or look kept from before ADR-254, meals, weekly calls and the plan (K-231, ADR-028 #21); training and the profile
-        stay. Because of that it must be confirmed (`confirmDataDeletion=true`, otherwise VALIDATION_FAILED); the app
+        days, any photo check or look kept from before ADR-254, meals, weekly calls and the plan (K-231, ADR-028 #21); training stays. From
+        a phone that lists `moves-bodyweight` (1.1.0 and later) sex, height, birth year and activity are deleted too and the basics of
+        the profile stay (`/v1/profile/basics`); for an earlier phone the whole profile stays until a newer one opens the account
+        (ADR-130 Ek 1). Because of that it must be confirmed (`confirmDataDeletion=true`, otherwise VALIDATION_FAILED); the app
         offers the export first. APPLE_HEALTH and THIRD_PARTY_AI cover no stored data and need no confirmation.
         Withdrawing a consent that is not given changes nothing.
       parameters:
+        - $ref: "#/components/parameters/ClientFeatures"
         - name: confirmDataDeletion
           in: query
           required: false
@@ -3041,7 +3050,7 @@ components:
         before the locked call existed: its call is never held back.
         `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
         from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
-        `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body; without it they are
+        `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body, and asks for `/v1/profile/basics`; without it they are
         in neither the exercise list nor swapOptions.
       schema:
         type: string

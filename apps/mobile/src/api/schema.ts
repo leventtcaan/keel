@@ -169,6 +169,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * @description NOT_FOUND without a whole profile; see `/v1/profile/basics`. While the health data consent is withdrawn, a phone that lists
+         *     `moves-bodyweight` (1.1.0 and later) gets NOT_FOUND here: sex, height, birth year and activity are deleted if the consent was
+         *     withdrawn on an earlier app, which kept them (ADR-130 Ek 1). For any other phone nothing is deleted.
+         */
         get: operations["getProfile"];
         /** Set the whole profile (onboarding and settings) */
         put: operations["putProfile"];
@@ -288,8 +293,10 @@ export interface paths {
          * Withdraw a consent; the features it covers stop and the data it covered is deleted
          * @description The features behind the consent stop at once. Withdrawing HEALTH_DATA also deletes, irreversibly and in the
          *     same request, every health record it covered — weigh-ins, waist measurements, activity
-         *     days, any photo check or look kept from before ADR-254, meals, weekly calls and the plan (K-231, ADR-028 #21); training and the profile
-         *     stay. Because of that it must be confirmed (`confirmDataDeletion=true`, otherwise VALIDATION_FAILED); the app
+         *     days, any photo check or look kept from before ADR-254, meals, weekly calls and the plan (K-231, ADR-028 #21); training stays. From
+         *     a phone that lists `moves-bodyweight` (1.1.0 and later) sex, height, birth year and activity are deleted too and the basics of
+         *     the profile stay (`/v1/profile/basics`); for an earlier phone the whole profile stays until a newer one opens the account
+         *     (ADR-130 Ek 1). Because of that it must be confirmed (`confirmDataDeletion=true`, otherwise VALIDATION_FAILED); the app
          *     offers the export first. APPLE_HEALTH and THIRD_PARTY_AI cover no stored data and need no confirmation.
          *     Withdrawing a consent that is not given changes nothing.
          */
@@ -5745,7 +5752,7 @@ export interface components {
          *     before the locked call existed: its call is never held back.
          *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
          *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
-         *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body; without it they are
+         *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body, and asks for `/v1/profile/basics`; without it they are
          *     in neither the exercise list nor swapOptions.
          */
         ClientFeatures: string;
@@ -5961,7 +5968,22 @@ export interface operations {
     getProfile: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /**
+                 * @description The features the phone can show, comma separated, case-insensitive (ADR-091 Ek 1, K-1201; name and token are in
+                 *     data/parameters/quota.yaml). `locked-calls`: the phone shows a LockedDecision. The server remembers the account that
+                 *     sent it once: from then on, and for every account after `legacy_clients_unlocked_until`, the lock does not depend on
+                 *     the header. A held-back call is read as a LockedDecision by a phone that sends the token; a phone that does not (the
+                 *     1.0) gets 403 ENTITLEMENT_REQUIRED on it (current, by id, basis, what-if, apply, undo, decline, and the check-in answer
+                 *     that made it), and the ledger leaves it out. Before that date, an account that never sent the token is served as
+                 *     before the locked call existed: its call is never held back.
+                 *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
+                 *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
+                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body, and asks for `/v1/profile/basics`; without it they are
+                 *     in neither the exercise list nor swapOptions.
+                 */
+                "X-Keel-Features"?: components["parameters"]["ClientFeatures"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -6164,7 +6186,22 @@ export interface operations {
                 /** @description The user confirmed that the data the consent covered will be deleted. Required for HEALTH_DATA. */
                 confirmDataDeletion?: boolean;
             };
-            header?: never;
+            header?: {
+                /**
+                 * @description The features the phone can show, comma separated, case-insensitive (ADR-091 Ek 1, K-1201; name and token are in
+                 *     data/parameters/quota.yaml). `locked-calls`: the phone shows a LockedDecision. The server remembers the account that
+                 *     sent it once: from then on, and for every account after `legacy_clients_unlocked_until`, the lock does not depend on
+                 *     the header. A held-back call is read as a LockedDecision by a phone that sends the token; a phone that does not (the
+                 *     1.0) gets 403 ENTITLEMENT_REQUIRED on it (current, by id, basis, what-if, apply, undo, decline, and the check-in answer
+                 *     that made it), and the ledger leaves it out. Before that date, an account that never sent the token is served as
+                 *     before the locked call existed: its call is never held back.
+                 *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
+                 *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
+                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body, and asks for `/v1/profile/basics`; without it they are
+                 *     in neither the exercise list nor swapOptions.
+                 */
+                "X-Keel-Features"?: components["parameters"]["ClientFeatures"];
+            };
             path: {
                 kind: components["parameters"]["ConsentKind"];
             };
@@ -6832,7 +6869,7 @@ export interface operations {
                  *     before the locked call existed: its call is never held back.
                  *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
                  *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
-                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body; without it they are
+                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body, and asks for `/v1/profile/basics`; without it they are
                  *     in neither the exercise list nor swapOptions.
                  */
                 "X-Keel-Features"?: components["parameters"]["ClientFeatures"];
@@ -7632,7 +7669,7 @@ export interface operations {
                  *     before the locked call existed: its call is never held back.
                  *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
                  *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
-                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body; without it they are
+                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body, and asks for `/v1/profile/basics`; without it they are
                  *     in neither the exercise list nor swapOptions.
                  */
                 "X-Keel-Features"?: components["parameters"]["ClientFeatures"];
@@ -7902,7 +7939,7 @@ export interface operations {
                  *     before the locked call existed: its call is never held back.
                  *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
                  *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
-                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body; without it they are
+                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body, and asks for `/v1/profile/basics`; without it they are
                  *     in neither the exercise list nor swapOptions.
                  */
                 "X-Keel-Features"?: components["parameters"]["ClientFeatures"];
@@ -7938,7 +7975,7 @@ export interface operations {
                  *     before the locked call existed: its call is never held back.
                  *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
                  *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
-                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body; without it they are
+                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body, and asks for `/v1/profile/basics`; without it they are
                  *     in neither the exercise list nor swapOptions.
                  */
                 "X-Keel-Features"?: components["parameters"]["ClientFeatures"];
@@ -7974,7 +8011,7 @@ export interface operations {
                  *     before the locked call existed: its call is never held back.
                  *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
                  *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
-                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body; without it they are
+                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body, and asks for `/v1/profile/basics`; without it they are
                  *     in neither the exercise list nor swapOptions.
                  */
                 "X-Keel-Features"?: components["parameters"]["ClientFeatures"];
@@ -8012,7 +8049,7 @@ export interface operations {
                  *     before the locked call existed: its call is never held back.
                  *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
                  *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
-                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body; without it they are
+                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body, and asks for `/v1/profile/basics`; without it they are
                  *     in neither the exercise list nor swapOptions.
                  */
                 "X-Keel-Features"?: components["parameters"]["ClientFeatures"];
@@ -8050,7 +8087,7 @@ export interface operations {
                  *     before the locked call existed: its call is never held back.
                  *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
                  *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
-                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body; without it they are
+                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body, and asks for `/v1/profile/basics`; without it they are
                  *     in neither the exercise list nor swapOptions.
                  */
                 "X-Keel-Features"?: components["parameters"]["ClientFeatures"];
@@ -8109,7 +8146,7 @@ export interface operations {
                  *     before the locked call existed: its call is never held back.
                  *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
                  *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
-                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body; without it they are
+                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body, and asks for `/v1/profile/basics`; without it they are
                  *     in neither the exercise list nor swapOptions.
                  */
                 "X-Keel-Features"?: components["parameters"]["ClientFeatures"];
@@ -8147,7 +8184,7 @@ export interface operations {
                  *     before the locked call existed: its call is never held back.
                  *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
                  *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
-                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body; without it they are
+                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body, and asks for `/v1/profile/basics`; without it they are
                  *     in neither the exercise list nor swapOptions.
                  */
                 "X-Keel-Features"?: components["parameters"]["ClientFeatures"];
@@ -8185,7 +8222,7 @@ export interface operations {
                  *     before the locked call existed: its call is never held back.
                  *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
                  *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
-                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body; without it they are
+                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body, and asks for `/v1/profile/basics`; without it they are
                  *     in neither the exercise list nor swapOptions.
                  */
                 "X-Keel-Features"?: components["parameters"]["ClientFeatures"];
@@ -8414,7 +8451,7 @@ export interface operations {
                  *     before the locked call existed: its call is never held back.
                  *     `free-coach` (ADR-279 #7): the phone shows the rule-based coach's answer (CoachAnswer.free); without it a question
                  *     from an account with no subscription is 403 ENTITLEMENT_REQUIRED.
-                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body; without it they are
+                 *     `moves-bodyweight` (K-1593): the phone has the names of the moves done with nothing but the body, and asks for `/v1/profile/basics`; without it they are
                  *     in neither the exercise list nor swapOptions.
                  */
                 "X-Keel-Features"?: components["parameters"]["ClientFeatures"];
