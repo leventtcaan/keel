@@ -13,7 +13,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Profile's part of the user's data (K-214): the whole stored profile (the right of access covers what is kept, GDPR Art. 15).
- * It holds no health data since the foods to avoid went (ADR-130), so a consent's withdrawal leaves it as it is.
+ * What of it goes with the health data consent: {@link WithdrawnBody} (ADR-130 Ek 1).
  */
 @Component
 class ProfileAccountData implements AccountDataExport {

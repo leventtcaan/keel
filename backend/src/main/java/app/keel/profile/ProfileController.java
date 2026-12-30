@@ -62,15 +62,19 @@ class ProfileController {
     private final ProfileStore store;
     private final BodyRules bodies;
     private final ObjectProvider<FirstCalls> firstCalls;
+    private final WithdrawnBody withdrawnBody;
 
-    ProfileController(ProfileStore store, BodyRules bodies, ObjectProvider<FirstCalls> firstCalls) {
+    ProfileController(ProfileStore store, BodyRules bodies, ObjectProvider<FirstCalls> firstCalls, WithdrawnBody withdrawnBody) {
+        this.withdrawnBody = withdrawnBody;
         this.firstCalls = firstCalls;
         this.store = store;
         this.bodies = bodies;
     }
 
+    /** The first thing an app asks at every start, so also where the answers left by a withdrawal on an earlier app go (ADR-130 Ek 1). */
     @GetMapping
     Profile get(AccountId account) {
+        withdrawnBody.clearIfWithdrawn(account);
         return store.find(account).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
     }
 

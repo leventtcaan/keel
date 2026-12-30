@@ -172,7 +172,8 @@
    "basis": "contract (Art. 6(1)(b))",
    "gated_by": null,
    "erased_by": [
-    "account_deletion"
+    "account_deletion",
+    "withdraw:HEALTH_DATA"
    ],
    "exported": true,
    "export_key": "goal",
@@ -180,7 +181,7 @@
    "app_privacy": [
     "Health & Fitness › Health"
    ],
-   "note": "Contract (ProfileAccountData.java). Without the health data consent the app can finish onboarding with the basics alone: sex, height, birth year and activity are then empty (ADR-287 Ek 1, V85). The foods to avoid are no longer kept; their column was dropped (ADR-130, V67)."
+   "note": "Contract (ProfileAccountData.java). Without the health data consent the app can finish onboarding with the basics alone: sex, height, birth year and activity are then empty (ADR-287 Ek 1, V85). A withdrawal of the health data consent empties the same four and keeps the rest of the row (WithdrawnBody.java, ADR-130 Ek 1): at once from version 1.1.0 on; withdrawn on 1.0.4 or earlier, when the account is first opened on 1.1.0 or later. The foods to avoid are no longer kept; their column was dropped (ADR-130, V67)."
   },
   {
    "table": "measurement.weigh_in",

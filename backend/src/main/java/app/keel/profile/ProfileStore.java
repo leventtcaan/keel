@@ -69,6 +69,18 @@ class ProfileStore {
                 .param("now", clock.instant().atOffset(ZoneOffset.UTC)).update();
     }
 
+    /** Locks the row of an account that has the health answers, until the transaction ends. False without them: there is nothing to clear. */
+    boolean lockBody(AccountId account) {
+        return jdbc.sql("select 1 from profile.profile where account_id = :account and height_cm is not null for update")
+                .param("account", account.value()).query(Integer.class).optional().isPresent();
+    }
+
+    /** The health answers cleared, the basics as they are (V85: sex, height and birth year are there together or not at all). */
+    void clearBody(AccountId account) {
+        jdbc.sql("update profile.profile set sex = null, height_cm = null, birth_year = null, activity_level = null where account_id = :account")
+                .param("account", account.value()).update();
+    }
+
     /**
      * When the training days were last set: a save with the same days, in any order (the units switched, the height
      * corrected), keeps it (K-512 review).
