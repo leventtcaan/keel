@@ -51,6 +51,18 @@ const Row = memo(function Row({ text, middle, ink, height }: { text: string; mid
   );
 });
 
+/**
+ * While a wheel settles after a lift, react-native asks who takes the finger for each of its scroll events, from the wheel up to the page.
+ * The page says yes to any finger on it, one just put on the next wheel too, and a ScrollView inside a page that has the finger does not
+ * scroll: the page moved instead (K-1591). So the question stops at the wheel. A wheel under the finger has said yes by then.
+ */
+const KEEPS_THE_PAGE_OUT = {
+  onScrollShouldSetResponder: (event: GestureResponderEvent) => {
+    event.stopPropagation();
+    return false;
+  },
+};
+
 export function Wheel({ label, unit, values, value, format, onChange, unset = false, quiet = false }: Props) {
   const { color } = useTheme();
   const ROW = wheelRow(useWindowDimensions().fontScale);
@@ -113,7 +125,7 @@ export function Wheel({ label, unit, values, value, format, onChange, unset = fa
   const shown = unit === undefined ? format(value) : `${format(value)} ${unit}`;
   const spoken = unset ? t('onboarding.wheel.unset', { value: shown }) : shown;
   return (
-    <View style={styles.box}>
+    <View style={styles.box} {...KEEPS_THE_PAGE_OUT}>
       {!quiet && <Text style={[styles.label, { color: color.muted }]}>{label}</Text>}
       <View
         accessible
