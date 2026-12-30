@@ -10110,3 +10110,22 @@ tasks:
       - "Yayındaki sürümler alanı eksik profil okumaz (test)"
     tests: ["./gradlew test (CI)"]
     refs: ["plan/kararlar/ADR-287-hesaptan-once-plan.md"]
+  - id: K-1554
+    title: "Telefon: biten antrenmanın ekranının en altında tek AdMob reklamı, metinler onaylanana kadar kapalı"
+    milestone: M12
+    module: mobile
+    type: feature
+    size: M
+    status: done
+    depends_on: [K-1590]
+    why: "ADR-283, ADR-286 Ek 1: Levent ücretsiz üyeye reklam istedi (ADR-101 #3 değişti)"
+    acceptance:
+      - "Switch ya da kimlik yoksa SDK bağlanmaz, başlamaz, ağa çıkmaz, bir şey çizilmez (jest)"
+      - "Yalnız aboneliği ve denemesi olmayana; okunamayan abonelik ve açık antrenman reklamsız (jest)"
+      - "Yalnız workout-end'in en altında, Done ve Share'in altında; kayıt sürerken ve yeni rekorda yok (jest)"
+      - "Yalnız kişiselleştirilmemiş istek, uygulamadan veri yok; konum ve uygulama başına kimlik kapalı; ret reklamsız (jest)"
+      - "Google'ın formuna verilen cevap Ayarlar'dan değişir (jest)"
+      - "Gizlilik politikası değişmeden açılamaz (test_veri_envanteri.py)"
+      - "Test reklamıyla simülatörde görüldü: açık/koyu, EN/TR, küçük telefon, onay, ret, abone, internetsiz"
+    tests: ["npm run check", "python3 tools/test_veri_envanteri.py"]
+    refs: ["plan/kararlar/ADR-283-admob-antrenman-sonu.md", "plan/kararlar/ADR-286-antrenman-kaydi-once.md"]

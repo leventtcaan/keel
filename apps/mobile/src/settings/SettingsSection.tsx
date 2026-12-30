@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 
 import { AccountSection } from './AccountSection';
+import { AdChoicesRow } from './AdChoicesRow';
 import { AppearanceSection } from './AppearanceSection';
 import { DataSourcesGroup } from './DataSources';
 import { FeedbackGroup } from './FeedbackGroup';
@@ -48,6 +49,7 @@ export function SettingsSection({ section, granted }: { section: SectionId; gran
           <FeedbackGroup />
           <DataSourcesGroup />
           <LegalGroup />
+          <AdChoicesRow />
         </>
       );
     case 'account':

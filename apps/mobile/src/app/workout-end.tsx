@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { WorkoutEndAd, mayHaveAd } from '@/ads/WorkoutEndAd';
 import type { components } from '@/api/schema';
 import { Button } from '@/components/Button';
 import { FormScroll } from '@/components/FormScroll';
@@ -43,6 +44,9 @@ type Schemas = components['schemas'];
  * sessions as segments; at the foot Done and Share, which hands over the card shown. A record is felt (haptics, Ek 5); nothing else is. No e1RM, no badge, no points.
  * Route `/workout-end?workout=<clientId>`. Until the workout reaches the server, the hero and a way to try again: the
  * phone counts nothing.
+ * The app's one ad (K-1554, ADR-283; off without its ids) is the last thing on the screen, under Done and Share: for that person
+ * the two stand at the end of the page instead of at its foot, or the ad would sit right on top of them. Whether they do is settled
+ * once, as the numbers come, so nothing moves under a finger later.
  */
 export default function WorkoutEndScreen() {
   const services = useAppServices();
@@ -50,6 +54,7 @@ export default function WorkoutEndScreen() {
   const { workout } = useLocalSearchParams<{ workout: string }>();
   const [end, setEnd] = useState<WorkoutEnd | null>(null);
   const [figure, setFigure] = useState<Figure>('male');
+  const [withAd, setWithAd] = useState(false);
   const felt = useRef(false);
   // The finish is counted once (K-1254); the rating request waits a moment, and leaving the screen cancels it.
   const counted = useRef(false);
@@ -62,6 +67,11 @@ export default function WorkoutEndScreen() {
       if (rating.current !== null) clearTimeout(rating.current);
     };
   }, []);
+  // Asked beside the workout's own read and never waited for: not answered by the time the numbers come, there is no ad.
+  const adAllowed = useRef(false);
+  useEffect(() => {
+    mayHaveAd(services).then((may) => (adAllowed.current = may), () => undefined);
+  }, [services]);
   // One read at a time: Try again tapped twice reads once.
   const reading = useRef(false);
 
@@ -77,11 +87,14 @@ export default function WorkoutEndScreen() {
           if (quiet && answer.kind !== 'ready') return;
           setEnd(answer);
           if (quiet) return;
+          // Only once the server has the workout, and never beside a new best: that is the celebration, and the only finish after which
+          // Apple's rating prompt is asked for (nothing says when it is up or gone).
+          setWithAd(answer.kind === 'ready' && adAllowed.current && !hasNewBest(answer));
           // VoiceOver hears what came: the numbers, or why they wait.
           announce(t(answer.kind === 'ready' ? 'workoutEnd.ready' : answer.kind === 'pending' ? 'workoutEnd.pending' : 'workoutEnd.failed'));
           if (answer.kind !== 'ready' || counted.current) return;
           counted.current = true;
-          const newBest = answer.summary.marks.some((m) => m.kind === 'RECORD');
+          const newBest = hasNewBest(answer);
           // The record is felt once, when it is first shown.
           if (newBest && !felt.current) {
             felt.current = true;
@@ -113,10 +126,14 @@ export default function WorkoutEndScreen() {
     }, [load]),
   );
 
-  return <Body end={end} units={units} figure={figure} workout={workout} onRetry={read} />;
+  return <Body end={end} units={units} figure={figure} workout={workout} withAd={withAd} onRetry={read} />;
 }
 
-function Body({ end, units, figure, workout, onRetry }: { end: WorkoutEnd | null; units: UnitSystem; figure: Figure; workout: string; onRetry: () => void }) {
+const hasNewBest = (end: Ready) => end.summary.marks.some((m) => m.kind === 'RECORD');
+
+type BodyProps = { end: WorkoutEnd | null; units: UnitSystem; figure: Figure; workout: string; withAd: boolean; onRetry: () => void };
+
+function Body({ end, units, figure, workout, withAd, onRetry }: BodyProps) {
   const { color } = useTheme();
   const ready = end?.kind === 'ready' ? end : null;
   const day = ready === null ? null : (ready.program?.days.find((d) => d.id === ready.programDayId) ?? null);
@@ -146,6 +163,12 @@ function Body({ end, units, figure, workout, onRetry }: { end: WorkoutEnd | null
         </View>
       </View>
     );
+  // At the foot where the thumb is, the page scrolling above; at the page's end for whoever gets the ad under them.
+  const foot = (
+    <View testID={withAd ? 'end-actions' : 'end-dock'} style={withAd ? null : styles.dock}>
+      {dock}
+    </View>
+  );
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: color.background }]} edges={['top', 'bottom']}>
       <FormScroll testID="end-scroll" contentContainerStyle={styles.body}>
@@ -155,11 +178,10 @@ function Body({ end, units, figure, workout, onRetry }: { end: WorkoutEnd | null
         {note}
         {ready !== null && <Worked muscles={ready.summary.muscles} figure={figure} />}
         {ready !== null && <LockScreenOffer />}
+        {withAd && foot}
+        {withAd && <WorkoutEndAd />}
       </FormScroll>
-      {/* At the foot where the thumb is; the page scrolls above. */}
-      <View testID="end-dock" style={styles.dock}>
-        {dock}
-      </View>
+      {!withAd && foot}
     </SafeAreaView>
   );
 }
