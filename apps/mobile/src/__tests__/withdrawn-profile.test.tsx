@@ -144,7 +144,7 @@ const withdraw = async () => {
 };
 const BROKEN = ['today.failed', 'settings.training.unread', 'settings.training.none', 'settings.profile.unread', 'weighIns.unread'];
 const saysNothingBroke = () => {
-  for (const key of BROKEN) expect([key, screen.queryAllByText(new RegExp(`^${t(key).replace(/[.?]/g, '\\$&')}`)).length]).toEqual([key, 0]);
+  for (const key of BROKEN) expect([key, screen.queryAllByText(t(key), { exact: false }).length]).toEqual([key, 0]);
 };
 const row = () => screen.queryByRole('button', { name: t('finishProfile.row') });
 
@@ -187,7 +187,7 @@ describe('right after the withdrawal, the app still open', () => {
     );
     await withdraw();
     saysNothingBroke();
-    expect(screen.getByText(new RegExp(t('settings.section.checkIn', { day: 'Thursday' })))).toBeOnTheScreen();
+    expect(screen.getByText(t('settings.section.checkIn', { day: 'Thursday' }), { exact: false })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: /Weekly update day, Thursday/ })).toBeOnTheScreen();
   });
 
