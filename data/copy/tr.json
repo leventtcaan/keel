@@ -41,6 +41,10 @@
     "close": "Kapat",
     "dismiss": "Kapat"
   },
+  "legalNotice": {
+    "line": "Kullanım Koşulları ve Gizlilik Politikası güncellendi.",
+    "close": "Koşullar bilgisini kapat"
+  },
   "signIn": {
     "note": "Apple ID ile tek dokunuş. Ad ve e-posta saklamıyoruz.",
     "failed": "Giriş yapılamadı. Tekrar dene.",

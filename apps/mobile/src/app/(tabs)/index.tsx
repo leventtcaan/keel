@@ -12,6 +12,7 @@ import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
+import { LegalNoticeLine } from '@/legal/LegalNoticeLine';
 import { FinishProfileRow } from '@/settings/FinishProfileRow';
 import { StateCard } from '@/today/StateCard';
 import { type TodayData, broken, needsProfile } from '@/today/today';
@@ -37,7 +38,8 @@ type Program = components['schemas']['Program'];
 
 /**
  * Today (ADR-286, ADR-288): the two things one logs, a tap away. The week's days; the weekly update, only when there is one to open; today's
- * workout; today's food; weight. No other card: a week paused by the user is the one exception, since "I'm back" is on it. Every week, date
+ * workout; today's food; weight. No other card: a week paused by the user is the one exception, since "I'm back" is on it, and one line, once, when
+ * the legal texts changed. Every week, date
  * and number is the server's. A part that failed says so once.
  */
 export default function TodayScreen() {
@@ -80,6 +82,8 @@ export default function TodayScreen() {
     const now = data.readAt ?? new Date();
     const today = todayFor(read?.program ?? null, kept, now);
     const card = todayCardOf({ program: read?.program ?? null, kept, records: data.records ?? [], now });
+    // The Terms or the Privacy Policy changed (K-1591): one line, never in the middle of a workout.
+    const legal = card.kind === 'open' ? null : <LegalNoticeLine />;
     // A workout with no program (ADR-286); one under way has its own card here, with its Continue.
     const logsOnly = data.todayParts?.logsOnly === true && card.kind !== 'open';
     const emptyWorkout = card.kind === 'open' ? null : <EmptyWorkout underWay={false} main={logsOnly} />;
@@ -120,6 +124,7 @@ export default function TodayScreen() {
       );
     top = (
       <>
+        {legal}
         <DayStrip days={stripDays(monday, today, sessions, trainedDays(data.week?.workouts), loggedDays(data.week?.weighIns))} onDay={(d) => setOpenDay(d.date)} />
         {stateCard}
         {unfinished}

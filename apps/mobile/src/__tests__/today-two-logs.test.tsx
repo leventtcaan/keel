@@ -56,6 +56,7 @@ const call = (state: string) => ({
 let mockAnswers: Record<string, Answer> = {};
 const mockGo = jest.fn();
 const mockServices = {
+  legalNotice: { waits: () => false, settle: async () => {}, forget: async () => {} }, // the texts' change (legal-notice.test.tsx)
   api: { GET: async (path: string) => mockAnswers[path] ?? refused(404, 'NOT_FOUND'), POST: jest.fn(), DELETE: jest.fn() },
   adoptWorkout: async () => {},
   syncHealth: async () => ({ weighIns: 0, stepsToday: 6200 }),

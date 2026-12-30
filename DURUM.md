@@ -42,6 +42,9 @@ görülünce birleşir · izin düğmesi "Continue" kalır (5. turdaki "I agree"
 gönderimden hemen önce birleşir) ve sitedeki eski sözcükler · canlı sayfadaki dört hata ayrı PR ile şimdi düzelir · sağlık izni geri çekilince boy, cinsiyet, doğum yılı ve hareket düzeyi de
 silinir (1.0.4 takılıyorsa Levent'e dönülür) · şartlar ya da politika değişince uygulamada bir kez tek satır bilgi · yaş anketinde User-Generated Content ve Social Media yeni sürümle "No".
 Mağazaya gönderim ayrı onay ister.
+**ONAYLANDI (Levent, 30 Ara, 10. tur):** sağlık izni geri çekilince boy, cinsiyet, doğum yılı ve aktivite silinir: yeni sürümde hemen, 1.0.4 ve öncesinde hesap yeni sürümle ilk
+açıldığında (politika bunu yazar) · #1292 gönderimden önce yayınlanır, mevcut üyeler için 14 gün sonra geçerli olur · Instagram'daki eski Vaka 2–6 kopyaları silinir · gizlilik,
+koşullar ve sağlık bildiriminin Türkçesi hazırlanır (yayından önce metni Levent görür). TestFlight derlemesi profil silme işi `main`'e girince başlar.
 **K1 (gevşetmeyen):** #1275 (yeni ad ve sürüm numarası; ad Levent onaylı).
 
 ## ▶ ORTAMLAR VE SUNUCU (25 Ara — ADR-285; Levent: "dev, qa, prod var mı?")
