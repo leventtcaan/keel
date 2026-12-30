@@ -6,6 +6,12 @@ permalink: /terms/
 
 *Last updated: {{ site.last_updated }}*
 
+{% assign notice_seconds = site.notice_days | times: 86400 %}{% assign applies_from = site.last_updated | date: "%s" | plus: notice_seconds | date: "%-d %B %Y" %}
+
+**From when it applies.** If you create your account on {{ site.last_updated }} or later, this version applies to you from the start. If
+you already had an account, it applies to you from {{ applies_from }}; until then the
+[version before it](https://github.com/leventtcaan/keel/blob/89ac4ed2d721113100dfcac64de377c8b080a3e1/docs/yasal/site/terms.md) does.
+
 These terms are between you and {{ site.controller_name }}, the developer of this app ("we"). By using the app you agree to
 them. The app itself is licensed to you under Apple's
 [Licensed Application End User License Agreement](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/); these

@@ -254,6 +254,19 @@ class InventoryMatchesTheMigrations(unittest.TestCase):
                 if "time" in entry["erased_by"]:
                     self.assertTrue(entry.get("kept_for", "").strip(), "a time-based purge says how long")
 
+    def test_the_texts_say_from_when_they_apply_to_who_was_here_before(self):
+        # Two weeks for an account made before the publication day (approved 30 December 2026). The pages count the day from
+        # last_updated, so that has to be a day a program can read.
+        config = (ROOT / "docs/yasal/site/_config.yml").read_text(encoding="utf-8")
+        published = re.search(r'^last_updated: "([^"]+)"$', config, re.M).group(1)
+        self.assertRegex(published, r"^[1-9]\d? (January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d$")
+        self.assertEqual(re.search(r"^notice_days: (\d+)$", config, re.M).group(1), "14")
+        for page in ("privacy.md", "terms.md"):
+            with self.subTest(page=page):
+                text = (ROOT / "docs/yasal/site" / page).read_text(encoding="utf-8")
+                self.assertIn("site.notice_days | times: 86400", text)
+                self.assertIn("it applies to you from {{ applies_from }}", text)
+
     def test_health_data_needs_its_consent_and_goes_with_it(self):
         for entry in inventory()["server"]:
             if entry["class"] == "health":

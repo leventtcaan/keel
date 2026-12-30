@@ -5,7 +5,10 @@ description: "Privacy Policy, Terms of Use and Health Notice of Next Call, a gym
 lang: en
 url: https://leventtcaan.github.io
 baseurl: /keel
+# The day these texts are published: set it to the day of the merge, written like "5 January 2027". The day they begin to apply to
+# someone who already had an account is counted from it on the pages (notice_days), so no other date is filled in.
 last_updated: "30 December 2026"
+notice_days: 14
 controller_name: "Levent Can Ceylan"
 contact_email: "nextcall.app@gmail.com"
 server_region: "Germany (EU)"

@@ -6,6 +6,13 @@ permalink: /privacy/
 
 *Last updated: {{ site.last_updated }}*
 
+{% assign notice_seconds = site.notice_days | times: 86400 %}{% assign applies_from = site.last_updated | date: "%s" | plus: notice_seconds | date: "%-d %B %Y" %}
+
+**From when it applies.** If you create your account on {{ site.last_updated }} or later, this version applies to you from the start. If
+you already had an account, it applies to you from {{ applies_from }}; until then the
+[version before it](https://github.com/leventtcaan/keel/blob/89ac4ed2d721113100dfcac64de377c8b080a3e1/docs/yasal/site/privacy.md) does. What this page says
+about versions after 1.0.4 is true of them from the day you start using one.
+
 This app is a gym log and calorie tracker. From what you log it makes a weekly update: by fixed rules, it keeps your plan or
 changes it. Versions up to 1.0.4 name it the weekly call; they also have an AI coach, and 1.0.3 and 1.0.4 a wall where members
 leave lines. Newer versions have neither. This policy covers all of them and says where they differ. It says, in plain
@@ -53,10 +60,13 @@ you agreed to (GDPR Art. 7(1)). *How long:* until you delete your account.
 Your goal, sex, height, birth year, activity level, training experience, program choice, units, training days and usual time,
 the day of your weekly update, time zone and, from an earlier version, a budget note. Your plan and the weekly updates are
 computed from these. Versions after 1.0.4 ask for your sex, height, birth year and activity level only if you give the health
-data consent, during setup or later. If you withdraw that consent, these four stay in your profile until you delete your
-account. The app no longer asks for foods you avoid; lists kept before were deleted.
+data consent, during setup or later. If you withdraw that consent in one of those versions, these four are deleted at once, for
+good, and the rest of your profile stays. If you withdraw it, or withdrew it before, in version 1.0.4 or earlier, they stay in your
+profile until your account is first opened in a newer version, and are deleted then, unless you have given the consent again.
+The app no longer asks for foods you avoid; lists kept before were deleted.
 
-*Why:* to work out your plan (contract). *How long:* until you delete your account.
+*Why:* to work out your plan (contract). *How long:* until you delete your account; for sex, height, birth year and activity level
+less if you withdraw the health data consent, as said above.
 
 ### Your health data {#data-health}
 
