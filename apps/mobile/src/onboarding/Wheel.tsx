@@ -7,7 +7,7 @@
  * a few hundred small views at most (the weight's), mounted once. A row tapped is picked (ADR-150 #2): the suggestion, when it is
  * right, is confirmed with one tap. With iOS's larger text sizes the rows grow with the text, so a value is never cut.
  */
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import { type GestureResponderEvent, type NativeScrollEvent, type NativeSyntheticEvent, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { Text } from '@/components/Text';
@@ -41,6 +41,15 @@ export function wheelRow(fontScale: number): number {
   const scale = Math.min(Math.max(1, fontScale), tokens.textScale.maxMultiplier);
   return Math.max(tokens.size.touch, Math.ceil(tokens.type.heading * scale * tokens.textScale.lineRatio));
 }
+
+/** One row, drawn again only when it changes: a step changes two of a few hundred (K-1591). */
+const Row = memo(function Row({ text, middle, ink, height }: { text: string; middle: boolean; ink: string; height: number }) {
+  return (
+    <View style={[styles.row, { height }]}>
+      <Text style={[middle ? styles.middle : styles.value, { color: ink }]}>{text}</Text>
+    </View>
+  );
+});
 
 export function Wheel({ label, unit, values, value, format, onChange, unset = false, quiet = false }: Props) {
   const { color } = useTheme();
@@ -127,12 +136,7 @@ export function Wheel({ label, unit, values, value, format, onChange, unset = fa
           onTouchEnd={touchEnd}>
           {values.map((item) => {
             const middle = item === value;
-            const ink = middle && !unset ? color.text : color.muted;
-            return (
-              <View key={item} style={[styles.row, { height: ROW }]}>
-                <Text style={[middle ? styles.middle : styles.value, { color: ink }]}>{format(item)}</Text>
-              </View>
-            );
+            return <Row key={item} text={format(item)} middle={middle} ink={middle && !unset ? color.text : color.muted} height={ROW} />;
           })}
         </ScrollView>
       </View>
