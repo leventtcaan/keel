@@ -8,7 +8,9 @@ import { type ApiClient, createApiClient } from '@/api/client';
 import type { components } from '@/api/schema';
 import { type ConsentState, createConsentState } from '@/consent/consentState';
 import { withdrawConsent } from '@/consent/consents';
+import { isWhole } from '@/profile/anyProfile';
 import { forgetSentActivityDays } from '@/health/activitySync';
+import { type LegalNotice, createLegalNotice } from '@/legal/notice';
 import { type HealthWriteAccess, healthWriteUnavailable } from '@/health/health';
 import { type HealthAsk, createHealthAsk } from '@/health/justInTime';
 import { type HealthWriting, createHealthWriting } from '@/health/healthWrite';
@@ -219,6 +221,8 @@ export type AppServices = {
   reviewPrompt: ReviewPrompt;
   /** What the app counts and the errors it catches, sent to our own server only (ADR-230): queued here, switched in Settings. */
   telemetry: Telemetry;
+  /** Whether Today still has to say that the Terms or the Privacy Policy changed (K-1591): once a version, on this phone. */
+  legalNotice: LegalNotice;
   /** The plan just shown at the end of onboarding, for the paywall after it (K-967): in memory only. */
   planPreviews: PlanPreviews;
   /** The user's named walks, one-way distances typed by them, on this phone only (K-1216). */
@@ -276,6 +280,7 @@ export async function createAppServices({
   await Promise.all(GONE.map((key) => kv.removeItemAsync(key).catch(() => undefined)));
   const sessionSwaps = createSessionSwaps(kv);
   const sessionExtras = createSessionExtras(kv);
+  const legalNotice = await createLegalNotice({ kv });
   const healthWriting = await createHealthWriting({ kv, access: healthWrite, report });
   const healthAsk = createHealthAsk({ kv });
   const keptAnswers = await createKeptAnswers({ kv, report });
@@ -286,8 +291,8 @@ export async function createAppServices({
     onProfile: async (read) => {
       // The account has a profile, its own from before or the one these answers made: nothing here is written over it.
       await keptAnswers.forget();
-      // Without the health data consent the sex is not known: the figure stays the default one.
-      if ('sex' in read) await kv.setItemAsync(FIGURE, read.sex === 'FEMALE' ? 'female' : 'male').catch(reportName);
+      // Without the health data consent the sex is not known, or no longer (withdrawn, maybe on another phone): the default figure.
+      await (isWhole(read) ? kv.setItemAsync(FIGURE, read.sex === 'FEMALE' ? 'female' : 'male') : kv.removeItemAsync(FIGURE)).catch(reportName);
       await reminders.keepSchedule(read.schedule);
     },
   });
@@ -394,6 +399,7 @@ export async function createAppServices({
     sessionSkips.forget().catch(reportError); // and what was skipped in it
     sessionSwaps.forget().catch(reportError); // and what was swapped in it
     sessionExtras.forget().catch(reportError); // and what was added to it (K-1591)
+    legalNotice.forget().catch(reportError); // and which version of the legal texts was seen: the next person is told (K-1591)
     healthAsk.forget().catch(reportError); // and whether Apple Health was asked about: the next person is asked afresh (K-980)
     reviewPrompt.forget().catch(reportError); // and the rating prompt's counts and days (K-1254)
     telemetry.forget().catch(reportError); // and what waited to be counted: the account's, not the next person's (ADR-230 #10)
@@ -435,6 +441,7 @@ export async function createAppServices({
     trialReminder,
     reviewPrompt,
     telemetry,
+    legalNotice,
     planPreviews,
     walks,
     left,
@@ -496,6 +503,7 @@ export async function createAppServices({
       await withdrawConsent(api, 'HEALTH_DATA', true);
       await consents.remember('HEALTH_DATA', 'WITHDRAWN').catch(reportError);
       await forgetSentActivityDays(kv).catch(reportError); // the server deleted them: sent again once allowed again
+      await kv.removeItemAsync(FIGURE).catch(reportError); // and the sex, deleted there with the height, the birth year and the activity (K-1591)
       // Sick and in pain went with them on the server (ADR-038, K-1021); a trip, a busy week or a new gym stays there. The phone
       // forgets its copy either way, and the next read of the server brings back the one that stays: the reminders plan again.
       await state.forget().then(() => reminders.refresh()).catch(reportError);

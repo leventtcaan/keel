@@ -74,7 +74,7 @@ parameters:
     unit: token
     tag: urun
     source: "plan/kararlar/ADR-180-hareket-ekleme-ve-katalog.md#Ek 2"
-    note: "The token of client_features_header that says the phone has the names of the moves done with nothing but the body (K-1593; needs_names in data/exercises). Only such a phone gets them in the exercise list and as swaps; an earlier one would show their raw ids."
+    note: "The token of client_features_header that says the phone has the names of the moves done with nothing but the body (K-1593; needs_names in data/exercises). Only such a phone gets them in the exercise list and as swaps; an earlier one would show their raw ids. It also tells the server that the phone asks for /v1/profile/basics when there is no whole profile (1.1.0 and later, not 1.0.4): only then do sex, height, birth year and activity go with a withdrawn health data consent (ADR-130 Ek 1). Keep the token in the header for as long as 1.0.4 is served."
   - key: legacy_clients_unlocked_until
     value: "2027-01-15"
     unit: date

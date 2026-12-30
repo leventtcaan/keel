@@ -167,3 +167,34 @@ test('a sign-in with Apple settles whose the progress photos are (ADR-055 #101)'
   const sha = jest.requireActual<typeof import('node:crypto')>('node:crypto').createHash('sha256').update('apple-user-001').digest('hex');
   expect(await kv.getItemAsync('photos.owner')).toBe(sha);
 });
+
+describe('the line about the Terms and the Privacy Policy (K-1591)', () => {
+  const signInAs = async (newAccount: boolean) => {
+    global.fetch = jest.fn(async (input: RequestInfo | URL) =>
+      new URL(input instanceof Request ? input.url : String(input)).pathname === '/v1/auth/apple'
+        ? new Response(JSON.stringify({ accessToken: 'a', refreshToken: 'r', accessTokenExpiresAt: '2026-09-30T12:15:00Z', newAccount }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          })
+        : new Response(null, { status: 404 }),
+    );
+    await render(
+      <ServicesProvider>
+        <Probe />
+      </ServicesProvider>,
+    );
+    await act(async () => {});
+    await act(async () => void (await services!.legalNotice.forget()));
+    await act(async () => void (await services!.signInWithApple()));
+  };
+
+  test('an account made now has the texts as they are: nothing to say', async () => {
+    await signInAs(true);
+    expect(services!.legalNotice.waits()).toBe(false);
+  });
+
+  test('an account from before is told', async () => {
+    await signInAs(false);
+    expect(services!.legalNotice.waits()).toBe(true);
+  });
+});

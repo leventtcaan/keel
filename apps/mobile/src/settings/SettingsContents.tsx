@@ -4,6 +4,7 @@ import { AppState, Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Text';
 import { Icon } from '@/components/Icon';
+import { readAnyProfile } from '@/profile/anyProfile';
 import type { NotificationPermission } from '@/notifications/reminders';
 import { useAppearance, useAppServices, useLanguage, useUnits } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
@@ -54,7 +55,7 @@ export function SettingsContents() {
   const read = useCallback(async () => {
     const [program, profile, subscription] = await Promise.all([
       load(() => api.GET('/v1/program')),
-      load(() => api.GET('/v1/profile')),
+      load(() => readAnyProfile(api)),
       load(() => api.GET('/v1/subscription')),
     ]);
     return { program, profile, subscription };

@@ -33,6 +33,14 @@ public class ConsentGate {
     }
 
     /**
+     * Whether the person took this consent back and has not given it again. Not the opposite of {@link #granted}: a consent never
+     * asked for, or given to a text that has since been revised, was not taken back, so nothing is deleted for it.
+     */
+    public boolean withdrawn(AccountId account, ConsentKind kind) {
+        return events.latest(account, kind).filter(event -> event.action() == ConsentEvents.Action.WITHDRAWN).isPresent();
+    }
+
+    /**
      * Whether a yes to {@code textVersion} would stand now (K-1582): for a request made before there is an account to keep the
      * consent for. Never the AI's: that one is to a provider and data, and is only ever given by an account.
      */

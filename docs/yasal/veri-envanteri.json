@@ -172,7 +172,8 @@
    "basis": "contract (Art. 6(1)(b))",
    "gated_by": null,
    "erased_by": [
-    "account_deletion"
+    "account_deletion",
+    "withdraw:HEALTH_DATA"
    ],
    "exported": true,
    "export_key": "goal",
@@ -180,7 +181,7 @@
    "app_privacy": [
     "Health & Fitness › Health"
    ],
-   "note": "Contract (ProfileAccountData.java). Without the health data consent the app can finish onboarding with the basics alone: sex, height, birth year and activity are then empty (ADR-287 Ek 1, V85). The foods to avoid are no longer kept; their column was dropped (ADR-130, V67)."
+   "note": "Contract (ProfileAccountData.java). Without the health data consent the app can finish onboarding with the basics alone: sex, height, birth year and activity are then empty (ADR-287 Ek 1, V85). A withdrawal of the health data consent empties the same four and keeps the rest of the row (WithdrawnBody.java, ADR-130 Ek 1): at once from version 1.1.0 on; withdrawn on 1.0.4 or earlier, when the account is first opened on 1.1.0 or later. The foods to avoid are no longer kept; their column was dropped (ADR-130, V67)."
   },
   {
    "table": "measurement.weigh_in",
@@ -1851,7 +1852,7 @@
     "policy": "data-on-phone"
    },
    {
-    "what": "Settings and states on the phone: appearance (light, dark or system), language (system, English or Türkçe; never sent), units, the rest the timer aims for (the recommended band or your own value per kind of move; never sent), consents, reminders (all four, or the check-in morning alone), your reminder sentence, the weekdays of your program (the training reminders go by them; never sent) and the week's weigh-in count (the training reminder's extra line; never sent), your usual meal times and which meals today has (learned on the phone from your own logs for the meal reminder; never sent), your usual training time and whether today has a session (learned on the phone from your own sessions for the training reminder; never sent), the training time you set yourself, if you did (never sent), your usual weigh-in time and whether today has one (learned on the phone from your own weigh-ins for the weigh-in morning; never sent), whether quiet delivery was asked of iOS at the end of onboarding and whether the lock screen was offered after a session (once each; never sent) and whether the meal reminder is switched off, declared state, eating-pattern check result (answers never stored), projection, subscription gate, trial reminder, training cache (program, exercises, gym, history, the sessions of this week and the last, own moves, setups), the open workout's pause and what was skipped, swapped, added or paired in it (kept from before its first set; never sent), Apple Health write switches, whether Apple Health was asked about yet (once, at the first weigh-in or workout), and the steps of the recent days sent (up to 28, so none is sent twice), onboarding done or still open (plan not yet seen), the onboarding's answers while there is no account to keep them (goal, experience, equipment, days and, only with the health data consent, height, weight, year of birth, sex and activity; removed once the account has a profile and at sign-out), whether the account met the subscription screen, the profile's sex (for the muscle map's figure), whether the first-use guide was shown (never sent), the last days the app was opened (never sent: a long gap, reminders' timing), your named walks (a name and a one-way distance you typed, for the steps-left line; never sent; the phone's own location is never read), the walk map's saved places (no longer kept: removed from the phone at the app's start, ADR-254 Ek 1), the evening walk nudge's switch (off by default) and its last facts (the day, the steps left, its line; never sent), the day the coach's Add to plan set that walk for (today only; never sent), and when to ask for an App Store rating (how many workouts were finished, the last one's id, the day of first use, of the last request and of the last paywall; never sent), and the gap whose recap card you set aside on This week (its last log day; never sent, ADR-278)",
+    "what": "Settings and states on the phone: appearance (light, dark or system), language (system, English or Türkçe; never sent), units, the rest the timer aims for (the recommended band or your own value per kind of move; never sent), consents, reminders (all four, or the check-in morning alone), your reminder sentence, the weekdays of your program (the training reminders go by them; never sent) and the week's weigh-in count (the training reminder's extra line; never sent), your usual meal times and which meals today has (learned on the phone from your own logs for the meal reminder; never sent), your usual training time and whether today has a session (learned on the phone from your own sessions for the training reminder; never sent), the training time you set yourself, if you did (never sent), your usual weigh-in time and whether today has one (learned on the phone from your own weigh-ins for the weigh-in morning; never sent), whether quiet delivery was asked of iOS at the end of onboarding and whether the lock screen was offered after a session (once each; never sent) and whether the meal reminder is switched off, declared state, eating-pattern check result (answers never stored), projection, subscription gate, trial reminder, training cache (program, exercises, gym, history, the sessions of this week and the last, own moves, setups), the open workout's pause and what was skipped, swapped, added or paired in it (kept from before its first set; never sent), Apple Health write switches, whether Apple Health was asked about yet (once, at the first weigh-in or workout), and the steps of the recent days sent (up to 28, so none is sent twice), onboarding done or still open (plan not yet seen), the onboarding's answers while there is no account to keep them (goal, experience, equipment, days and, only with the health data consent, height, weight, year of birth, sex and activity; removed once the account has a profile and at sign-out), whether the account met the subscription screen, which version of our Terms and Privacy Policy this phone last said had changed (never sent), the profile's sex (for the muscle map's figure), whether the first-use guide was shown (never sent), the last days the app was opened (never sent: a long gap, reminders' timing), your named walks (a name and a one-way distance you typed, for the steps-left line; never sent; the phone's own location is never read), the walk map's saved places (no longer kept: removed from the phone at the app's start, ADR-254 Ek 1), the evening walk nudge's switch (off by default) and its last facts (the day, the steps left, its line; never sent), the day the coach's Add to plan set that walk for (today only; never sent), and when to ask for an App Store rating (how many workouts were finished, the last one's id, the day of first use, of the last request and of the last paywall; never sent), and the gap whose recap card you set aside on This week (its last log day; never sent, ADR-278)",
     "policy": "data-on-phone",
     "kv_keys": [
      "appearance",
@@ -1863,6 +1864,7 @@
      "healthWrite.workouts",
      "keel.opens",
      "language",
+     "legal.seenVersion",
      "onboarded",
      "onboarding.draft",
      "onboarding.open",
@@ -1966,7 +1968,8 @@
    "expo-sensors",
    "expo-splash-screen",
    "expo-sqlite",
-   "expo-widgets"
+   "expo-widgets",
+   "react-native-google-mobile-ads"
   ],
   "dependencies": {
    "@expo/ui": null,
@@ -2008,6 +2011,7 @@
    "react-native": null,
    "react-native-body-highlighter": null,
    "react-native-gesture-handler": null,
+   "react-native-google-mobile-ads": null,
    "react-native-nitro-modules": null,
    "react-native-purchases": "RevenueCat",
    "react-native-reanimated": null,
@@ -2019,7 +2023,7 @@
    "react-native-web": null,
    "react-native-worklets": null
   },
-  "dependencies_note": "Where each runtime dependency sends data off the phone, if anywhere; null = nowhere (on-device). expo-notifications is used for local notifications only (no push token). react-native-share only hands a sticker to the Instagram app on the phone when the user taps Share to Story (the system share sheet is the same kind of hand-over): the app sends nothing itself (K-976, ADR-076)."
+  "dependencies_note": "Where each runtime dependency sends data off the phone, if anywhere; null = nowhere (on-device). expo-notifications is used for local notifications only (no push token). react-native-share only hands a sticker to the Instagram app on the phone when the user taps Share to Story (the system share sheet is the same kind of hand-over): the app sends nothing itself (K-976, ADR-076). react-native-google-mobile-ads is in no build while ads are off (data/parameters/ads.json, ADR-283): neither its plugin nor its native code; when ads are turned on it becomes \"Google\", which the outbound list then has to mark active."
  },
  "outbound": [
   {
@@ -2066,6 +2070,25 @@
    ],
    "note": "Active from app build 34 (1.0.2; K-1487, ADR-277 Ek 10): production runs provider openai (model gpt-6-luna, Ek 9) and the consent names OpenAI, offered only to a build at keel.consent.third-party-ai.min-app-build; an older app sees no offer and nothing is sent from it. Processor under OpenAI's Data Processing Addendum (effective 2026-01-01): EEA and Swiss data by OpenAI Ireland Limited, transfers out on the EU SCCs (Module Two) or an adequacy decision; UK data by OpenAI OpCo, LLC on the SCCs with the UK Addendum.",
    "terms": "developers.openai.com/api/docs/guides/your-data (read 2026-12-04): API data not used to train unless opted in; abuse monitoring logs up to 30 days; /v1/chat/completions application state none. openai.com/policies/data-processing-addendum (read 2026-12-04). Zero data retention not requested (ADR-091 Ek 5 relaxed ADR-041 #71 for this provider). Earlier candidates: docs/yasal/ai-saglayici-sartlari.md (K-806)."
+  },
+  {
+   "recipient": "Google",
+   "data": "Nothing today. When ads are on: one non-personalised banner at the bottom of the screen after a finished workout, only for an account without a subscription or trial. Google's ads software then receives what it reads itself: IP address (approximate location), device and app identifiers other than the advertising identifier (no tracking permission is asked), device and iOS version, which ads were shown and tapped, crash and performance data. The app passes it nothing: no account id, no health, training or food data, no keywords, no content address.",
+   "when": "only with ads_enabled, the build's AdMob ids, no subscription and, in the EEA, the UK and Switzerland, a yes in Google's consent form",
+   "basis": "consent (EEA, UK, Switzerland); legitimate interest elsewhere [to be confirmed before it is turned on]",
+   "active": false,
+   "policy": "recipients",
+   "app_privacy": [],
+   "app_privacy_when_active": [
+    "Location › Coarse Location",
+    "Identifiers › Device ID",
+    "Usage Data › Product Interaction",
+    "Usage Data › Advertising Data",
+    "Diagnostics › Crash Data",
+    "Diagnostics › Performance Data",
+    "Diagnostics › Other Diagnostic Data"
+   ],
+   "note": "K-1554, ADR-283. Turning ads on (data/parameters/ads.json) without marking this active, and so without naming Google in the policy, fails tools/test_veri_envanteri.py."
   }
  ],
  "apple_age_questions": {

@@ -31,6 +31,7 @@ const mockPost = jest.fn(async (..._args: unknown[]) => mockAnswer());
 // The user's check-in day: the day that "reads what happened" after a skip (user test 10 Oct).
 let mockCheckInDay: Schemas['Weekday'] | null = 'MONDAY';
 const mockServices = {
+  legalNotice: { waits: () => false, settle: async () => {}, forget: async () => {} }, // the texts' change (legal-notice.test.tsx)
   api: {
     POST: (...args: unknown[]) => mockPost(...args),
     GET: async (path: string) =>

@@ -9,7 +9,8 @@ guncelleme: 2026-12-29
 **1.0.4 (derleme 40) MAĞAZADA, 29 Ara 08:17** (etiket `app/1.0.4-40`). Yalnız mağaza metni: ad
 "Next Call: Gym Log & Macros", TR "Next Call: Antrenman Programı" (ADR-080 Ek 3, K-1579, #1275, #1276). Arama sırası 19 Ocak 2027 günü tabanla karşılaştırılır.
 #1255 (duvar web sayfası) bekletiliyor: Duvar kalkıyor (ADR-286 #4), bu PR kapanacak.
-**Reklam geri (Levent, 29 Ara; ADR-286 Ek 1):** AdMob hesabı açıldı, Google doğruluyor; #1253 şartlar tamamlanana kadar kapalı ve taslak. 1.0.4 yayınlanınca
+**Reklam geri (Levent, 29 Ara; ADR-286 Ek 1):** AdMob hesabı açıldı, Google doğruluyor; kod main'de ve **kapalı** (#1369, K-1554; #1253 kapandı).
+Açmak için kalan: Levent'in metin onayı ve "izleme" cevabı (ADR-283), AdMob doğrulaması, onay mesajının yayını. Yeni bağımlılık: her kopyada `npm ci` gerekir. 1.0.4 yayınlanınca
 AdMob'da uygulama doğrulanır (kayıt `donus/ADMOB.md`). **18+ onayı** herkese (K-1588).
 **Yön:** rakip ürün, tutan video, mağaza ve kendi envanterimiz incelendi; çıktı depo dışında (`side-session-notes/local_db405007…/donus/`: URUN, BIZIM, VIDEO,
 REKLAM, MAGAZA, OLCUM). **Levent dört kararı onayladı (28 Ara): ADR-286**, kartlar K-1580…K-1592. **Görsel yön seçildi (29 Ara):
@@ -42,6 +43,9 @@ görülünce birleşir · izin düğmesi "Continue" kalır (5. turdaki "I agree"
 gönderimden hemen önce birleşir) ve sitedeki eski sözcükler · canlı sayfadaki dört hata ayrı PR ile şimdi düzelir · sağlık izni geri çekilince boy, cinsiyet, doğum yılı ve hareket düzeyi de
 silinir (1.0.4 takılıyorsa Levent'e dönülür) · şartlar ya da politika değişince uygulamada bir kez tek satır bilgi · yaş anketinde User-Generated Content ve Social Media yeni sürümle "No".
 Mağazaya gönderim ayrı onay ister.
+**ONAYLANDI (Levent, 30 Ara, 10. tur):** sağlık izni geri çekilince boy, cinsiyet, doğum yılı ve aktivite silinir: yeni sürümde hemen, 1.0.4 ve öncesinde hesap yeni sürümle ilk
+açıldığında (politika bunu yazar) · #1292 gönderimden önce yayınlanır, mevcut üyeler için 14 gün sonra geçerli olur · Instagram'daki eski Vaka 2–6 kopyaları silinir · gizlilik,
+koşullar ve sağlık bildiriminin Türkçesi hazırlanır (yayından önce metni Levent görür). TestFlight derlemesi profil silme işi `main`'e girince başlar.
 **K1 (gevşetmeyen):** #1275 (yeni ad ve sürüm numarası; ad Levent onaylı).
 
 ## ▶ ORTAMLAR VE SUNUCU (25 Ara — ADR-285; Levent: "dev, qa, prod var mı?")

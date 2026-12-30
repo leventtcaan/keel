@@ -235,6 +235,7 @@ jest.mock('@/services/ServicesProvider', () => ({
     },
     state: { keep: async () => {} }, // Today keeps the state it read, for the reminders (K-518)
     opens: { previous: async () => null }, // Today counts its open (K-521)
+    legalNotice: { waits: () => false, settle: async () => {}, forget: async () => {} }, // the texts' change (legal-notice.test.tsx)
     planPreviews: { keep: mockKeepPreview, current: () => null }, // the plan kept for a paywall opened later in the run (K-967, ADR-091 Ek 7 #1)
   
   }),

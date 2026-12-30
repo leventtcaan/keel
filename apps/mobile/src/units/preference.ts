@@ -4,6 +4,7 @@
  * device region decides and a choice stays on the phone — onboarding sends it with the profile (K-306).
  */
 import type { ApiClient } from '@/api/client';
+import { readAnyProfile, writeAnyProfile } from '@/profile/anyProfile';
 
 import { type UnitSystem, defaultSystem } from './units';
 
@@ -56,7 +57,7 @@ export async function createUnitsPreference({ kv, api, locale }: Options) {
     /** Reads the profile; nothing changes when there is none yet. Network failures reach the caller. */
     refresh: async (): Promise<void> => {
       const adopt = beginRead();
-      const { data } = await api.GET('/v1/profile');
+      const { data } = await readAnyProfile(api);
       if (data !== undefined) await adopt(data.units);
     },
 
@@ -72,13 +73,13 @@ export async function createUnitsPreference({ kv, api, locale }: Options) {
      */
     set: async (system: UnitSystem): Promise<'profile' | 'phone'> => {
       generation += 1;
-      const { data, response } = await api.GET('/v1/profile');
+      const { data, response } = await readAnyProfile(api);
       if (data === undefined) {
         if (response.status !== 404) throw new Error(`profile read failed with HTTP ${response.status}`);
         await keep(system);
         return 'phone';
       }
-      const put = await api.PUT('/v1/profile', { body: { ...data, units: system } });
+      const put = await writeAnyProfile(api, { ...data, units: system });
       if (put.data === undefined) throw new Error(`profile update failed with HTTP ${put.response.status}`);
       await keep(put.data.units);
       return 'profile';

@@ -62,3 +62,27 @@ foodChoices, detail), `apps/mobile/src/food` (FoodPicker, FoodHome), `apps/mobil
 - Sunucu: profil PUT'u `food.avoid` taşısa da saklamaz, GET döndürmez; arama yanıtında `avoided` yok; öneriler profil okumaz (testler).
 - Mobil: Ayarlar'da satır yok; arama satırında işaret yok; onay metni sürüm 6 ve "foods you avoid" içermez (jest).
 - `tools/anayasa-denetimi.sh` yeşil; simülatörde önce/sonra Ayarlar ve arama kareleri.
+
+## Ek 1 — Sağlık izni geri çekilince boy, cinsiyet, doğum yılı ve aktivite de silinir (30 Aralık 2026)
+- **Karar veren:** Levent (DURUM, 9. ve 10. tur, 30 Ara 2026; öneren: agent).
+
+Bu ADR'den sonra profilde izne bağlı veri kalmadığı kabul edilmiş, geri çekme profile dokunmamıştı. Oysa uygulama bu dört alanı sağlık verisi
+sayıyor ve ADR-287 Ek 1'den beri yalnız izinle soruyor. O kabul değişti:
+
+1. Geri çekme 1.1.0 ya da sonrasından gelirse dört alan **aynı işlemde** silinir. Hedef, günler, ekipman, birim, saat dilimi ve antrenman kaydı kalır.
+2. 1.0.4 ve öncesinden gelirse alanlar kalır; hesap 1.1.0 ya da sonrasıyla **ilk açıldığında** (`GET /v1/profile`) silinir. Önceden geri çekmiş hesaplar da böyle;
+   canlı veriye toplu işlem yapılmaz.
+3. İznini yeniden vermiş kişinin alanları silinmez: ölçü, son izin olayının "geri çekildi" olmasıdır. Eski metne verilmiş izin geri çekme sayılmaz.
+
+**Neden sürüme göre:** 1.0.4 `/v1/profile/basics` ucunu bilmiyor. Tam profil yoksa kişiyi kurulumun başına atıyor; kayıtlar, dışa aktarma ve hesap silme görünmez oluyor,
+tek çıkış silinen bilgiyi yeniden vermek. **Ayrım:** istek başlığındaki `moves-bodyweight` (`quota.yaml` `moves_bodyweight_feature_token`); 1.0.4 göndermiyor,
+uygulama `basics` ucunu öğrendikten sonra göndermeye başladı. Göç yok: V85 bu alanların boş olmasına izin veriyor.
+
+| Alternatif | Neden değil |
+|---|---|
+| Herkes için hemen silmek | 1.0.4'teki kişi uygulamadan atılır |
+| 1.0.4 bitene kadar beklemek | Yeni sürümde de silinmez; iznin geri çekilmesi eksik kalır |
+| 1.0.4'e sahte değer döndürmek | Uydurma sayı motora ve ekrana girer |
+
+**Bilinen bedel:** 1.0.4'te kalan kişinin alanları güncelleyene kadar durur (politika söyler). Aynı hesap iki telefonda ve biri 1.0.4 ise, yeni sürüm açıldıktan sonra o telefon
+kurulumun başına döner. **Test:** `ProfileBodyOnWithdrawalTests`, `BasicsPhonesTests`.

@@ -11,6 +11,7 @@ import { Button } from '@/components/Button';
 import { ProblemText, announce, useProblem } from '@/components/ProblemText';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
+import { readAnyProfile } from '@/profile/anyProfile';
 import { useAppServices, useUnits } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
 import { tokens } from '@/theme/tokens';
@@ -63,7 +64,7 @@ export default function TrainScreen() {
       // The user's check-in day, for a skipped session's line ("Sunday reads what happened"); read only when a session of
       // the week is skipped.
       const skipped = read.program.state === 'ready' && read.program.value.week?.some((s) => s.skipped === true) === true;
-      const profile = skipped ? await load(() => api.GET('/v1/profile')) : null;
+      const profile = skipped ? await load(() => readAnyProfile(api)) : null;
       const checkInDay = profile?.state === 'ready' ? profile.value.schedule.checkInDay : null;
       return { ...read, own, records, declared, decision, checkInDay, done, day };
     }, [api, training, workoutRecords, state]),
