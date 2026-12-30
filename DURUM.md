@@ -49,6 +49,8 @@ koşullar ve sağlık bildiriminin Türkçesi hazırlanır (yayından önce metn
 **ONAYLANDI (Levent, 30 Ara, 11. tur):** Türkçe gizlilik, koşullar ve sağlık bildirimi bu haliyle (#1374; fark olursa İngilizce metin esas, hukukçu okumadı; #1292 ile
 birlikte, gönderimden hemen önce yayınlanır) · sağlık izni metni sürüm 9'da kalır · reklam metinleri (yalnız reklamlı sürüm gönderilmeden önce yayınlanır) · Apple'ın "izleme"
 sorusuna "Hayır" (ADR-283) · Avrupa onay formunda tek ortak Google, "meşru menfaat" varsayılanı kapalı. Mağazaya gönderim yine ayrı onay ister.
+**TestFlight 1.1.0 BEKLİYOR (30 Ara):** `main` hazır (`85bea132`), derleme başlatıldı ama Expo'nun ücretsiz planındaki aylık iOS derleme hakkı dolmuş; 1 Ocak 2027'de yenilenir.
+O gün: `cd apps/mobile && npx eas-cli build -p ios --profile production --auto-submit --non-interactive`. Plan yükseltmek para kararıdır, Levent'te.
 **K1 (gevşetmeyen):** #1275 (yeni ad ve sürüm numarası; ad Levent onaylı).
 
 ## ▶ ORTAMLAR VE SUNUCU (25 Ara — ADR-285; Levent: "dev, qa, prod var mı?")
