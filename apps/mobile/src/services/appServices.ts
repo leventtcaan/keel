@@ -8,6 +8,7 @@ import { type ApiClient, createApiClient } from '@/api/client';
 import type { components } from '@/api/schema';
 import { type ConsentState, createConsentState } from '@/consent/consentState';
 import { withdrawConsent } from '@/consent/consents';
+import { isWhole } from '@/profile/anyProfile';
 import { forgetSentActivityDays } from '@/health/activitySync';
 import { type LegalNotice, createLegalNotice } from '@/legal/notice';
 import { type HealthWriteAccess, healthWriteUnavailable } from '@/health/health';
@@ -290,8 +291,8 @@ export async function createAppServices({
     onProfile: async (read) => {
       // The account has a profile, its own from before or the one these answers made: nothing here is written over it.
       await keptAnswers.forget();
-      // Without the health data consent the sex is not known: the figure stays the default one.
-      if ('sex' in read) await kv.setItemAsync(FIGURE, read.sex === 'FEMALE' ? 'female' : 'male').catch(reportName);
+      // Without the health data consent the sex is not known, or no longer (withdrawn, maybe on another phone): the default figure.
+      await (isWhole(read) ? kv.setItemAsync(FIGURE, read.sex === 'FEMALE' ? 'female' : 'male') : kv.removeItemAsync(FIGURE)).catch(reportName);
       await reminders.keepSchedule(read.schedule);
     },
   });
@@ -502,6 +503,7 @@ export async function createAppServices({
       await withdrawConsent(api, 'HEALTH_DATA', true);
       await consents.remember('HEALTH_DATA', 'WITHDRAWN').catch(reportError);
       await forgetSentActivityDays(kv).catch(reportError); // the server deleted them: sent again once allowed again
+      await kv.removeItemAsync(FIGURE).catch(reportError); // and the sex, deleted there with the height, the birth year and the activity (K-1591)
       // Sick and in pain went with them on the server (ADR-038, K-1021); a trip, a busy week or a new gym stays there. The phone
       // forgets its copy either way, and the next read of the server brings back the one that stays: the reminders plan again.
       await state.forget().then(() => reminders.refresh()).catch(reportError);

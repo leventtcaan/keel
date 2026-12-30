@@ -12,6 +12,7 @@ import { ListGroup, ListRow } from '@/components/ListGroup';
 import { ProblemText, announce, useProblem } from '@/components/ProblemText';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
+import { readAnyProfile } from '@/profile/anyProfile';
 import { type Undone as SavedUndone, useSaved } from '@/saved/saved';
 import { askFirst } from '@/settings/askFirst';
 import { useAppServices } from '@/services/ServicesProvider';
@@ -75,7 +76,7 @@ export default function EditProgramScreen() {
         training.read(api),
         training.own(api),
         workoutRecords(),
-        part === 'cardio' ? load(() => api.GET('/v1/profile')) : Promise.resolve(null),
+        part === 'cardio' ? load(() => readAnyProfile(api)) : Promise.resolve(null),
       ]);
       const profileDays = profile?.state === 'ready' ? profile.value.schedule.trainingDays : null;
       return { ...read, own, active: activeWorkout(records, Date.now()), profileDays };
@@ -283,7 +284,7 @@ export default function EditProgramScreen() {
     const own = program === null ? [] : trainedWeekdays(program);
     let days: Schemas['Weekday'][] = program !== null && own.length === program.days.length ? own : [];
     if (days.length === 0) {
-      const profile = await load(() => api.GET('/v1/profile'));
+      const profile = await load(() => readAnyProfile(api));
       if (!shown.current) return;
       if (profile.state !== 'ready') {
         rebuilding.current = false;

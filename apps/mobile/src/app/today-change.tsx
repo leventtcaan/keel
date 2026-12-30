@@ -9,6 +9,7 @@ import { Button } from '@/components/Button';
 import { ProblemText, useProblem } from '@/components/ProblemText';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { t } from '@/copy';
+import { readAnyProfile } from '@/profile/anyProfile';
 import { useChangesOnClose } from '@/saved/saved';
 import { useAppServices } from '@/services/ServicesProvider';
 import { useTheme } from '@/theme/theme';
@@ -42,7 +43,7 @@ export default function TodayChangeScreen() {
   const { day: programDayId } = useLocalSearchParams<{ day?: string }>();
   const { data } = useReadOnFocus(
     useCallback(async () => {
-      const [read, records, profile] = await Promise.all([training.read(api), workoutRecords(), load(() => api.GET('/v1/profile'))]);
+      const [read, records, profile] = await Promise.all([training.read(api), workoutRecords(), load(() => readAnyProfile(api))]);
       // The user's check-in day, the day that reads what a skip left ("Skip today"): the server's, never a fixed Monday.
       const checkInDay = profile.state === 'ready' ? profile.value.schedule.checkInDay : null;
       return { program: read.program.state === 'ready' ? read.program.value : null, kept: read.kept, records, checkInDay };

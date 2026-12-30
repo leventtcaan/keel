@@ -9,6 +9,7 @@
  */
 import type { ApiClient } from '@/api/client';
 import type { components } from '@/api/schema';
+import { readAnyProfile } from '@/profile/anyProfile';
 import type { LocalRecord } from '@/sync/store';
 import { type Move, ownMove } from '@/train/trainData';
 import { type Done, finishedDay, finishedOnPhone, movedOffToday, sessionState, todayKind } from '@/train/week';
@@ -88,7 +89,7 @@ export async function loadTodayParts(api: ApiClient, { done, withMoves, skipped,
     id === null ? null : load(() => api.GET('/v1/workouts/{id}/summary', { params: { path: { id } } })),
     withMoves ? load(() => api.GET('/v1/exercises')) : null,
     withMoves ? load(() => api.GET('/v1/custom-exercises')) : null,
-    skipped || noProgram ? load(() => api.GET('/v1/profile')) : null,
+    skipped || noProgram ? load(() => readAnyProfile(api)) : null,
   ]);
   const catalog: Move[] = exercises?.state === 'ready' ? exercises.value : [];
   const mine: Move[] = own?.state === 'ready' ? own.value.map(ownMove) : [];

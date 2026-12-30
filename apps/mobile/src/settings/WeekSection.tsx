@@ -3,6 +3,7 @@ import { useCallback } from 'react';
 
 import { ListGroup, ListRow } from '@/components/ListGroup';
 import { t } from '@/copy';
+import { readAnyProfile } from '@/profile/anyProfile';
 import { useAppServices, useRestChoice } from '@/services/ServicesProvider';
 import { type Loaded, load } from '@/today/today';
 import { useReadOnFocus } from '@/today/useReadOnFocus';
@@ -34,7 +35,7 @@ const edit = (part?: 'cardio') => router.push(part === undefined ? '/edit-progra
 export function WeekSection() {
   const { api } = useAppServices();
   const read = useCallback(async () => {
-    const [program, profile] = await Promise.all([load(() => api.GET('/v1/program')), load(() => api.GET('/v1/profile'))]);
+    const [program, profile] = await Promise.all([load(() => api.GET('/v1/program')), load(() => readAnyProfile(api))]);
     return { program, profile };
   }, [api]);
   const { data } = useReadOnFocus(read);
