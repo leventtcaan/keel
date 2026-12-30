@@ -4,7 +4,7 @@
  */
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { Dimensions, FlatList, ScrollView, VirtualizedList } from 'react-native';
+import { Dimensions, FlatList, ScrollView, VirtualizedList, View } from 'react-native';
 
 import { t } from '@/copy';
 import { Wheel, wheelRow } from '@/onboarding/Wheel';
@@ -238,4 +238,27 @@ describe('a row grows with the text (ADR-150 #2, K-1350)', () => {
     await fireEvent(column, 'touchEnd', { nativeEvent: { pageY: ROW * 1.5 } });
     expect(changes).toEqual([]);
   });
+});
+
+/**
+ * react-native asks who takes the finger for every scroll event, from the view that scrolled up to the page, and the page says yes to any
+ * finger on it (ScrollView, `_handleScrollShouldSetResponder`; Jest's ScrollView has no such handler, so a View says it here). Asked by a
+ * wheel still settling, the page took the finger just put on the next wheel, and moved in its place (K-1591).
+ */
+test('a wheel still settling does not hand the page a finger that is on another wheel', async () => {
+  const page = jest.fn(() => true);
+  await render(
+    <ThemeProvider scheme="light">
+      <View {...{ onScrollShouldSetResponder: page }}>
+        <Harness />
+      </View>
+    </ThemeProvider>,
+  );
+  // The question as React asks it: view by view, until one says yes or stops it.
+  let stopped = false;
+  const event = { stopPropagation: () => (stopped = true) };
+  let view: ReturnType<typeof screen.getByTestId> | null = screen.getByTestId('wheel-Born');
+  while (view !== null && !stopped && view.props.onScrollShouldSetResponder?.(event) !== true) view = view.parent;
+  expect(stopped).toBe(true);
+  expect(page).not.toHaveBeenCalled();
 });
