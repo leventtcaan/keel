@@ -2083,7 +2083,8 @@
     "Usage Data › Product Interaction",
     "Usage Data › Advertising Data",
     "Diagnostics › Crash Data",
-    "Diagnostics › Performance Data"
+    "Diagnostics › Performance Data",
+    "Diagnostics › Other Diagnostic Data"
    ],
    "note": "K-1554, ADR-283. Turning ads on (data/parameters/ads.json) without marking this active, and so without naming Google in the policy, fails tools/test_veri_envanteri.py."
   }

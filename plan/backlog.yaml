@@ -10116,7 +10116,7 @@ tasks:
     module: mobile
     type: feature
     size: M
-    status: in_progress
+    status: done
     depends_on: [K-1590]
     why: "ADR-283, ADR-286 Ek 1: Levent ücretsiz üyeye reklam istedi (ADR-101 #3 değişti)"
     acceptance:

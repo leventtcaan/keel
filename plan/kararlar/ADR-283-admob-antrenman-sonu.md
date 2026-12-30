@@ -66,8 +66,12 @@ Paketin eklentisi ve derleme betiği, kimlik (`GADApplicationIdentifier`) yoksa 
 | Google'ın örnek uygulama kimliği | Çökmez ama mağaza ikilisine kullanılmayan reklam SDK'sı ve başkasının kimliği girer |
 
 23 Ara'da kopya bir klasörde gerçek araçlarla denendi: Expo autolinking kapalıyken 14, açık ve kimlikliyken 15 kütüphane bağladı; RN codegen kapalıyken
-reklam bileşeni üretmedi (0), açıkken 6; Info.plist yalnız ikinci halde `GADApplicationIdentifier` aldı; iOS JS paketi derlendi. Native derleme ve
-simülatör turu yapılmadı `[doğrulanmadı]`.
+reklam bileşeni üretmedi (0), açıkken 6; Info.plist yalnız ikinci halde `GADApplicationIdentifier` aldı; iOS JS paketi derlendi.
+
+**30 Ara 2026, gerçek native derleme (`sim-app.yml`, SDK 13.13.0) ve Google'ın test reklamıyla simülatör turu:** uygulama açılıyor, konum ve uygulama
+kimliği kapatması gerçek SDK'da çalışıyor, reklam Done ve Share'in altında (EN/TR, açık/koyu, iPhone SE). Google'ın Avrupa denemesinde form geliyor; ret
+reklamsız ve sonraki bitişte düğmeler yerinde; Ayarlar'dan "evet" denince reklam geliyor. Aynı hesap denemeye geçince reklam yok. Sunucu cevap vermezken
+reklam yok. Bulunan hata: Ayarlar'daki form, Google onu yüklemeden istenince açılmıyordu (yaklaşık 1 sn); şimdi sınırlı süre yeniden isteniyor.
 
 ## App Privacy farkı (yalnız reklam açılınca)
 Kaynak: Google'ın veri açıklaması (developers.google.com/admob/ios/privacy/data-disclosure). Bugünkü etiket aynen doğru, bugün değişmez.
@@ -80,12 +84,18 @@ Kaynak: Google'ın veri açıklaması (developers.google.com/admob/ios/privacy/d
 | Usage Data › Product Interaction | var (App Functionality, Analytics) | amaç **genişler** | + Third-Party Advertising | Evet | aşağıya bak |
 | Diagnostics › Crash Data | var (App Functionality) | amaç **genişler** | + Third-Party Advertising, Analytics | Evet | aşağıya bak |
 | Diagnostics › Performance Data | var (Analytics) | amaç **genişler** | + Third-Party Advertising | Evet | aşağıya bak |
+| Diagnostics › Other Diagnostic Data | açma PR'ında bakılır | **eklenir** ya da amaç genişler | + Third-Party Advertising, Analytics | Hayır (SDK bildirimi) | aşağıya bak |
 | Health & Fitness (ikisi de) | var | **değişmez**, Google'a gitmez | | | Hayır |
 
 **Açık risk: "İzleme: Hayır" denebilir mi?** `[doğrulanmadı]` Apple'ın izleme örneklerinden biri, uygulamadaki veriyi başka geliştiricilerin verisiyle
 reklam ölçümü için birleştiren bir SDK'yı "bu amaçla kullanmasanız bile" sayıyor (developer.apple.com/app-store/user-privacy-and-data-use). IDFA'sız,
 kişiselleştirilmemiş istek için Google'dan "birleştirmiyoruz" diyen bir cümle bulunamadı. "Evet" çıkarsa ATT penceresi gerekir ve bu ADR'nin #5'i yeniden
-karara gelir. Açmadan önce Google'ın ve Apple'ın güncel metni okunup karara bağlanır.
+karara gelir. 
+
+**30 Ara 2026, okundu:** SDK 13.13.0'ın kendi gizlilik bildirimi Device ID'yi izleme için **evet** sayıyor, öteki türleri hayır; `NSPrivacyTracking` ve
+izleme alan adı yok. Coarse Location, Device ID, Advertising Data ve Product Interaction "bağlı", çökme, performans ve öteki tanı "bağlı değil". Google'ın
+veri sayfası ve Apple'ın sayfaları kişiselleştirilmemiş reklam için ayrı bir şey demiyor. Yani "Hayır" Google'ca tam desteklenmiyor: karar Levent'in,
+açma PR'ından önce.
 
 Yaş derecelendirmesi sorusu "Advertising": **No → Yes**. İnceleme notlarındaki "reklam yok" sözü de o sürümde değişir.
 
@@ -143,7 +153,7 @@ Agent hesap açmaz, sözleşme kabul etmez, ödeme bilgisi girmez.
 ## Sonuçlar
 - Olumlu: mağazadaki ve bugünkü derlemelerde hiçbir şey değişmez; açmak tek parametre, iki ortam değişkeni ve dürüst bir politika ister.
 - Olumsuz: reklam gören kişide Done başparmağın altında sabit değil, sayfanın sonunda. Google'ın onay formu (EEA, İngiltere, İsviçre) ilk seferde bitiş
-  ekranının üstüne açılır; simülatör turunda bakılacak.
+  ekranının üstüne açılır (30 Ara'da simülatörde görüldü).
 - Olumsuz: yeni bağımlılık (+2 geçişli paket: `@iabtcf/core`, `use-deep-compare-effect`); JS paketine kullanılmasa da girer. Açılınca gizlilik etiketi büyür.
 - `react-native.config.js` yeni bir dosya: autolinking'e başka koşul eklenecekse yeri burası.
 
