@@ -51,8 +51,10 @@ birlikte, gönderimden hemen önce yayınlanır) · sağlık izni metni sürüm 
 sorusuna "Hayır" (ADR-283) · Avrupa onay formunda tek ortak Google, "meşru menfaat" varsayılanı kapalı. Mağazaya gönderim yine ayrı onay ister.
 **K1 ve metin ONAYLANDI (Levent, 30 Ara, 12. tur):** #1376 (reklamı açan taslak PR): Türkçe politikadaki reklam cümleleri ("hangi reklamların gösterildiğini, hangilerine
 dokunulduğunu" düzeltmesiyle) · `ad-build.test.ts` depoda reklamı "açık" bekler · `test_veri_envanteri.py` "There is no analytics service in the app" arar. Yalnız reklamlı sürümle birleşir.
-**TestFlight 1.1.0 BEKLİYOR (30 Ara):** `main` hazır (`85bea132`), derleme başlatıldı ama Expo'nun ücretsiz planındaki aylık iOS derleme hakkı dolmuş; 1 Ocak 2027'de yenilenir.
-O gün: `cd apps/mobile && npx eas-cli build -p ios --profile production --auto-submit --non-interactive`. Plan yükseltmek para kararıdır, Levent'te.
+**1.1.0 GÖNDERİMİ (Levent, 31 Ara):** telefon denemesi beklenmez, sürüm en hızlı şekilde ve reklam açık çıkar. Expo'nun aylık iOS derleme hakkı 1 Ocak 03:00'te
+yenilenir (plan yükseltmek para kararıdır, Levent'te). O gece sıra: hukuk ve reklam PR'ları (#1374, #1292, #1376) `main`'e · AdMob onay mesajı yayında ·
+`cd apps/mobile && npx eas-cli build -p ios --profile production --auto-submit --non-interactive` · App Privacy ve yaş anketi · incelemeye gönderim.
+AdMob uygulama doğrulaması gönderimi bekletmez; reklam, Google onaylayınca dolar [doğrulanmadı]. Reklam açık paket gönderimden önce simülatörde denenir.
 **K1 (gevşetmeyen):** #1275 (yeni ad ve sürüm numarası; ad Levent onaylı).
 
 ## ▶ ORTAMLAR VE SUNUCU (25 Ara — ADR-285; Levent: "dev, qa, prod var mı?")
