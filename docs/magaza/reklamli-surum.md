@@ -9,11 +9,12 @@ Sürümün incelemeye gönderimi Levent'in onayıyla olur.
 2. **Yayını gör:** "Legal pages" bitti; politika sayfası "1 January 2027" ve Google maddesini, Türkçesi de aynısını gösteriyor.
 3. **AdMob:** "Next Call EEA consent" yayınlanır. Önce ortak sayısı 1 ve "meşru menfaat" varsayılanı kapalı mı bakılır.
 4. **Derleme:** EAS `production` ortamında `KEEL_ADMOB_IOS_APP_ID` ve `EXPO_PUBLIC_ADMOB_WORKOUT_END_UNIT_ID` durmalı; biri eksikse sürüm sessizce reklamsız çıkar.
-   Sonra mağaza derlemesi (OTA yetmez).
+   İkisi de 31 Ara 2026'da eklendi, düz metin. Sonra mağaza derlemesi (OTA yetmez): EAS bulutu ya da `gh workflow run store-build.yml --ref main`; iki yol da
+   değişkenleri Expo'dan okur (eas-cli 28.5.0'ın kodunda görüldü). Derleme çıktısında "AdMob app ca-app-pub-9942072715823598~4399553503" yazmalı, "none" değil.
 5. **App Store Connect:** App Privacy ve yaş anketi (`docs/yasal/app-store-beyanlari.md`; Advertising: Yes, izleme: Hayır).
 6. **App Review notu:** sürümün notuna aşağıdaki bölüm eklenir.
 
-**AdMob doğrulaması gönderimi bekletmez.** Google'ın sayfaları (31 Ara 2026, okundu): doğrulanmamış ve incelenmemiş uygulamaya reklam tam sunulmaz, inceleme
+**AdMob gönderimi bekletmez.** Uygulama 31 Ara 2026'da doğrulandı, Google'ın incelemesi sürüyor; bitene kadar reklam az gelir ya da hiç gelmez. Google'ın sayfaları (31 Ara 2026, okundu): doğrulanmamış ve incelenmemiş uygulamaya reklam tam sunulmaz, inceleme
 uygulama mağazada yayındayken yapılır ve genellikle 2-3 gün sürer, onaydan sonra sınır kalkar (support.google.com/admob/answer/10564477, /14538460). Sınır AdMob
 hesabında durur; yeni derleme gerektiği yazmıyor, gerekmediği de açıkça yazmıyor. İnceleme olumsuz biterse reklam sunumu tamamen kapanır.
 
