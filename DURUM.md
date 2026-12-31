@@ -55,6 +55,7 @@ dokunulduğunu" düzeltmesiyle) · `ad-build.test.ts` depoda reklamı "açık" b
 yenilenir (plan yükseltmek para kararıdır, Levent'te). O gece sıra: hukuk ve reklam PR'ları (#1374, #1292, #1376) `main`'e · AdMob onay mesajı yayında ·
 `cd apps/mobile && npx eas-cli build -p ios --profile production --auto-submit --non-interactive` · App Privacy ve yaş anketi · incelemeye gönderim.
 AdMob uygulama doğrulaması gönderimi bekletmez; reklam, Google onaylayınca dolar [doğrulanmadı]. Reklam açık paket gönderimden önce simülatörde denenir.
+Yayın türü: Apple onaylayınca kendiliğinden (Levent, 31 Ara). Mağaza taslağı App Store Connect'te dolu; App Privacy için Levent'in girişi gerekiyor.
 **K1 (gevşetmeyen):** #1275 (yeni ad ve sürüm numarası; ad Levent onaylı).
 
 ## ▶ ORTAMLAR VE SUNUCU (25 Ara — ADR-285; Levent: "dev, qa, prod var mı?")
