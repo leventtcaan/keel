@@ -96,8 +96,10 @@ describe('legal texts (K-801, ADR-060)', () => {
       'index.html',
       'privacy.md',
       'terms.md',
+      'tr/duvar/index.html',
       'tr/index.html',
       'tr/su-mu-durgunluk-mu/index.html',
+      'wall/index.html',
       'water-or-stall/index.html',
     ]);
   });
