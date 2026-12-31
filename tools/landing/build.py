@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The site's front page (docs/yasal/site/index.html, and tr/index.html): built from words the repository already holds.
 
-The opening, the features, the questions and the subscription text are the App Store description's (data/copy/store.*.json,
+The opening, the features and the subscription text are the App Store description's (data/copy/store.*.json,
 found by their section headings); the three calls are the app's own decision texts (data/copy/en.json, tr.json); the contact
 address is the legal pages' (_config.yml); only what neither says is in data/copy/web/landing.json. Plain HTML, no script:
 GitHub Pages copies it as it is, and anyone (or any assistant) can read it.
@@ -34,15 +34,18 @@ def store_blocks(language):
     return blocks, sections
 
 
-def question_pairs(lines):
-    """'Who makes the call? Fixed rules do.' → (question, answer)."""
-    pairs = []
-    for line in lines:
-        question, mark, answer = line.partition("? ")
-        if not mark:
-            raise SystemExit(f"Not a question and answer: {line}")
-        pairs.append((question + "?", answer))
-    return pairs
+def opening(blocks):
+    """The first paragraph's two sentences: what the app is (the heading), and what one does with it."""
+    first, mark, second = blocks[0].partition(". ")
+    if not mark:
+        raise SystemExit(f"Not two sentences: {blocks[0]}")
+    return first + ".", second
+
+
+def closing(blocks, heading):
+    """The paragraphs after the section with this heading, without the last one (the legal links, which the page has as links)."""
+    at = next(i for i, block in enumerate(blocks) if block.startswith(heading + "\n"))
+    return blocks[at + 1:-1]
 
 
 def decision(language, action, rule):
@@ -94,8 +97,11 @@ def page(language, words, other, web, tool_path):
         f'    <h3>{e(words["features"]["names"][head])}</h3>\n    <ul>\n'
         + "\n".join(f"      <li>{e(line.lstrip('• '))}</li>" for line in sections[head])
         + "\n    </ul>" for head in s["features"])
-    questions = "\n".join(f"      <dt>{e(q)}</dt><dd>{e(a)}</dd>" for q, a in question_pairs(sections[s["questions"]]))
-    subscription = "\n".join(f"    <p>{e(line)}</p>" for line in sections[s["subscription"]])
+    subscription = "\n".join(
+        f'    <h3>{e(words["price"]["names"][head])}</h3>\n' + "\n".join(f"    <p>{e(line)}</p>" for line in sections[head])
+        for head in s["subscription"])
+    terms = "\n".join(f"    <p>{e(line)}</p>" for line in closing(blocks, s["subscription"][-1]))
+    title, lede = opening(blocks)
     privacy = "\n".join(f"    <p>{e(line)}</p>" for line in words["privacy"]["lines"])
     email = contact_email()
     support = e(words["support"]["line"]).replace("{email}", f'<a href="mailto:{e(email)}">{e(email)}</a>')
@@ -120,8 +126,8 @@ def page(language, words, other, web, tool_path):
     <a href="{up}{other['path']}" hreflang="{other['lang']}" lang="{other['lang']}">{e(words['switchLanguage'])}</a>
   </nav>
 
-  <h1>{e(blocks[1])}</h1>
-  <p class="nc-lede">{e(blocks[0])}</p>
+  <h1>{e(title)}</h1>
+  <p class="nc-lede">{e(lede)}</p>
   <div class="nc-actions">
     <a class="nc-cta" itemprop="installUrl" href="{e(store_url())}">{e(words['cta'])}</a>
     <a href="{up}{tool_path}">{e(words['toolLink'])}</a>
@@ -129,7 +135,6 @@ def page(language, words, other, web, tool_path):
 
   <section aria-labelledby="nc-week">
     <h2 id="nc-week">{e(words['week']['heading'])}</h2>
-    <p>{e(blocks[2])}</p>
     <ol class="nc-week">
 {steps}
     </ol>
@@ -164,13 +169,7 @@ def page(language, words, other, web, tool_path):
     <h2 id="nc-price">{e(words['price']['heading'])}</h2>
     <p class="nc-price-line">{e(fill(words['price']['line'], price_values))}</p>
 {subscription}
-  </section>
-
-  <section aria-labelledby="nc-questions">
-    <h2 id="nc-questions">{e(words['questions']['heading'])}</h2>
-    <dl class="nc-questions">
-{questions}
-    </dl>
+{terms}
   </section>
 
   <section aria-labelledby="nc-privacy">

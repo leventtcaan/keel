@@ -247,8 +247,8 @@ describe('Turkish store listing (K-1212)', () => {
     });
   });
 
-  describe('the listing says only what is in the build (ADR-080 #4, ADR-277 Ek 11: the coach is named, nothing more) and promises nothing', () => {
-    // Since build 34 the coach on OpenAI is in the app, so the listing may name it and its AI (ADR-277 Ek 11). Still off:
+  describe('the listing says only what is in the build (ADR-080 #4; the coach chat is gone, ADR-286 #4) and promises nothing', () => {
+    // The coach's chat left with 1.1.0 (ADR-286 #4), so the listing names no coach and no AI. Also off:
     // the meal photo read, a chatbot, and any claim that the AI, the model or the coach decides (U1).
     const notOffered = /(?<!\p{L})(sohbet\s+bot\p{L}*|chat\s*bot\p{L}*|(öğün|yemek)\s+fotoğraf\p{L}*\s+(oku|tahmin|analiz)\p{L}*|fotoğraftan\s+(oku|tahmin|analiz)\p{L}*)(?!\p{L})/iu;
     const aiDecides =
@@ -281,14 +281,12 @@ describe('Turkish store listing (K-1212)', () => {
       expect(text).not.toMatch(aiDecides);
     });
 
-    test('the coach is named with its provider, and says it never makes the call (ADR-277 Ek 11, V2)', () => {
-      const start = store.description.indexOf('KOÇ\n');
-      expect(start).toBeGreaterThan(-1);
-      const coach = store.description.slice(start, store.description.indexOf('\n\nSORULAR\n'));
-      expect(coach).toMatch(/OpenAI/);
-      expect(coach).toMatch(/yalnız sen onay verince/);
-      expect(coach).toMatch(/kararı vermez/);
-      expect(store.description).toMatch(/Kararı kim verir\? Sabit kurallar verir\..*Koç kararı sözle anlatır; hiçbir kararı vermez ya da değiştirmez\./);
+    test.each(texts)('%s names no coach, no AI and no provider: the chat is gone (ADR-286 #4, K-1591)', (_, text) => {
+      expect(text.match(/(?<!\p{L})(koç\p{L}*|yapay\s+zek[aâ]\p{L}*|OpenAI|sohbet\p{L}*)(?!\p{L})/iu)).toBeNull();
+    });
+
+    test('the description says who decides: fixed rules, and where they come from (U1, U14)', () => {
+      expect(store.description).toMatch(/Kararı, antrenörlük pratiğinden ve yayımlanmış spor biliminden çıkarılan sabit kurallar verir\./);
     });
 
     test.each(['Garantili sonuç', '10 kilo ver', 'tedavi eder'])('promise: catches "%s"', (example) => {

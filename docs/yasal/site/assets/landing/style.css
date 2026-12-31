@@ -148,9 +148,6 @@ h3 { font-size: 1.125rem; margin: 1.5rem 0 0.25rem; }
 
 .nc-price-line { font-family: var(--rounded); font-variant-numeric: tabular-nums; font-weight: 600; }
 
-.nc-questions dt { font-weight: 600; margin-top: 1rem; }
-.nc-questions dd { margin: 0.25rem 0 0; }
-
 footer.nc-footer { margin-top: 3.5rem; border-top: 1px solid var(--hairline); padding-top: 1rem; color: var(--ink-secondary); font-size: 0.9375rem; }
 footer.nc-footer ul { list-style: none; padding: 0; margin: 0 0 0.5rem; display: flex; flex-wrap: wrap; gap: 1rem; }
 
