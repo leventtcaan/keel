@@ -175,7 +175,17 @@ Agent hesap açmaz, sözleşme kabul etmez, ödeme bilgisi girmez.
 ## Geri dönmenin maliyeti
 Düşük: `ads_enabled: false` ve yeni derleme SDK'yı ikiliden çıkarır.
 
+## Ek 1 (31 Ara 2026): reklam 14 Ocak 2027'den önce başlamaz
+- **Neden:** yeni politika, hesabı daha önce açılmış üyeye yayından 14 gün sonra geçerli olur. O güne kadar onun için geçerli metin "never use it for ads" diyor.
+- **Karar (teknik, ADR-019):** `ads.json › ads_start_day = 2027-01-14`. O günden önce **kimseye** reklam yok: SDK yüklenmez, UMP formu sorulmaz, Google'a istek
+  gitmez, bitiş ekranında düğmeler yerinde kalır, "Ad choices" satırı çıkmaz. Yeni üyeye ayrı yol yok, tek kural.
+- **An:** gün dünyanın her yerinde başlayınca (UTC-12'de gece yarısı, 12:00 UTC; Türkiye'de 15:00). Telefonun saat dilimi kapıyı erken açamaz. Geliştirme
+  derlemesi de aynı kurala uyar. Telefonun saati elle ileri alınırsa kapı açılır; bilerek kabul edildi, sunucuya sorulmaz.
+- **Bağ:** gün, `last_updated` + `notice_days`'ten erken olamaz; `test_veri_envanteri.py` sınar. Yayın günü kayarsa ikisi birlikte değişir.
+- Kapı açılınca yeni derleme gerekmez. Apple incelemede reklamı görmeyebilir; inceleme notu bunu söyler.
+
 ## Testler (kabul ↔ test)
+- `ad-start-day.test.ts`: bir gün önce, aynı gün, sonrası; saat dilimi sınırları; okunamayan gün ya da saat kapalı; uygulamanın kendi kapısı parametreye bağlı.
 - `ad-build.test.ts`: switch ya da kimlik yoksa eklenti yok, `ios: null`; ikisi varsa kimlik, geciktirilmiş ölçüm, ATT metni yok; bozuk kimlik durdurur.
 - `ad-door.test.ts`: kapalıyken paket yüklenmez; sıra onay → derece → başlatma; ret/bilinmeyen/hata reklamsız; geliştirmede test birimi.
 - `workout-end-ad.test.tsx`: abone, deneme, okunamayan abonelik, açık antrenman reklamsız; istek birebir; etiket yalnız yüklenince; bildir ve tercih; tek yerleşim.

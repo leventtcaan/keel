@@ -10,6 +10,7 @@
 
 Run: python3 tools/test_veri_envanteri.py
 """
+import datetime
 import json
 import pathlib
 import re
@@ -458,6 +459,16 @@ class AdsWaitForThePolicy(unittest.TestCase):
         self.assertNotIn("Analiz, reklam ya da çökme raporu hizmeti kullanmayız", turkish)
         # What the store is told about the same ad.
         self.assertTrue(age_draft_answers(LABEL_DRAFT.read_text(encoding="utf-8"))["Advertising"].startswith("**Yes**"))
+
+    def test_no_ad_starts_before_the_policy_applies_to_who_was_here_before(self):
+        # Until then the text before it holds for them, and it says there are no ads (ADR-283 Ek 1). Moving last_updated moves this day.
+        config = (ROOT / "docs/yasal/site/_config.yml").read_text(encoding="utf-8")
+        published = re.search(r'^last_updated: "([^"]+)"$', config, re.M).group(1)
+        notice = int(re.search(r"^notice_days: (\d+)$", config, re.M).group(1))
+        applies = datetime.datetime.strptime(published, "%d %B %Y").date() + datetime.timedelta(days=notice)
+        starts = next(p["value"] for p in json.loads(ADS.read_text(encoding="utf-8"))["parameters"] if p["key"] == "ads_start_day")
+        self.assertRegex(starts, r"^\d{4}-\d{2}-\d{2}$")
+        self.assertGreaterEqual(datetime.date.fromisoformat(starts), applies)
 
 
 class OperationsMatchTheServer(unittest.TestCase):
