@@ -49,6 +49,8 @@ jobs:
           days=$(sed -n 's/^notice_days: //p' docs/yasal/site/_config.yml)
           applies=$(LC_ALL=C date -u -d "$published + $days days" '+%-d %B %Y')
           for page in privacy terms; do grep -F "it applies to you from $applies;" "_site/$page/index.html"; done
+          applies=$(date -u -d "$published + $days days" '+%d.%m.%Y')
+          for page in privacy terms; do grep -F "$applies gününden itibaren" "_site/tr/$page/index.html"; done
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
 

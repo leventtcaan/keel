@@ -4,7 +4,7 @@ permalink: /health/
 ---
 # Health Notice
 
-*Last updated: {{ site.last_updated }}*
+*Last updated: {{ site.last_updated }}* · [Türkçe]({{ site.baseurl }}/tr/health/)
 
 **This app is not a medical device and does not give medical advice.** It does not diagnose, treat, cure or prevent any
 disease or condition. It is a general wellness coach for healthy adults: it suggests training and eating targets from what
