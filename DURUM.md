@@ -57,6 +57,9 @@ yenilenir (plan yükseltmek para kararıdır, Levent'te). O gece sıra: hukuk ve
 AdMob uygulama doğrulaması gönderimi bekletmez; reklam, Google onaylayınca dolar [doğrulanmadı]. Reklam açık paket gönderimden önce simülatörde denenir.
 Yayın türü: Apple onaylayınca kendiliğinden (Levent, 31 Ara). Mağaza taslağı App Store Connect'te dolu; App Privacy'nin
 reklamlı cevapları (7 yeni tür + Product Interaction, izleme "Hayır") ONAYLANDI (Levent, 31 Ara); taslak tutulmadığı için gizlilik metni yayınlandıktan sonra girilip yayınlanır.
+**1.1.0, son hal (31 Ara 04:30):** yalnız #1376 birleşir (#1292 ve #1374'ü içerir; tabanı önce `main` yapılır, #1292 kapanır). Reklam 14 Ocak'ta başlar (ADR-283 Ek 1): eski
+politika o güne kadar geçerli. Birleştirme 1 Ocak'a kalırsa üçü birlikte değişir: `last_updated`, `ads_start_day` (2027-01-15), inceleme notundaki tarih.
+Derleme iki yoldan: `store` ortamında `EXPO_TOKEN` varsa `gh workflow run store-build.yml --ref main` (#1380), yoksa 1 Ocak 03:00'ten sonra Expo.
 **K1 (gevşetmeyen):** #1275 (yeni ad ve sürüm numarası; ad Levent onaylı).
 
 ## ▶ ORTAMLAR VE SUNUCU (25 Ara — ADR-285; Levent: "dev, qa, prod var mı?")
