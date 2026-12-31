@@ -1,7 +1,8 @@
 # ADR-283 · Ücretsiz kullanıcıya tek reklam: biten antrenmanın ekranının en altında, kimlikler gelene kadar kapalı
 
 - **Durum:** ürün kararı KABUL (Levent, 23 Ara 2026: ücretsiz kullanıcılara AdMob eklensin). Teknik kararlar KABUL (ADR-019).
-  **Levent'i bekleyen:** arayüz ve gizlilik metinleri, AdMob hesabı ve adımları, App Privacy etiketi, açma kararı.
+  Metinler, "İzleme: Hayır" ve Avrupa formunun iki ayarı KABUL (Levent, 30 Ara 2026, `DURUM.md` 11. tur). 1.1.0 reklam açık çıkar, AdMob
+  doğrulaması gönderimi bekletmez (Levent, 31 Ara 2026). Sıra: `docs/magaza/reklamli-surum.md`.
 - **Tarih:** 2026-12-23 · **Kart:** K-1554
 - **Değiştirdiği:** ADR-101 #3 ("Reklam yok"). ADR-101'in geri kalanı aynen.
 - **Dayanak:** V2, V3, V5, K2, K6; Apple 2.5.18 ve 5.1.3(i) (developer.apple.com/app-store/review/guidelines, 23 Ara okundu).
@@ -94,10 +95,22 @@ karara gelir.
 
 **30 Ara 2026, okundu:** SDK 13.13.0'ın kendi gizlilik bildirimi Device ID'yi izleme için **evet** sayıyor, öteki türleri hayır; `NSPrivacyTracking` ve
 izleme alan adı yok. Coarse Location, Device ID, Advertising Data ve Product Interaction "bağlı", çökme, performans ve öteki tanı "bağlı değil". Google'ın
-veri sayfası ve Apple'ın sayfaları kişiselleştirilmemiş reklam için ayrı bir şey demiyor. Yani "Hayır" Google'ca tam desteklenmiyor: karar Levent'in,
-açma PR'ından önce.
+veri sayfası ve Apple'ın sayfaları kişiselleştirilmemiş reklam için ayrı bir şey demiyor. Yani "Hayır" Google'ca tam desteklenmiyor.
 
-Yaş derecelendirmesi sorusu "Advertising": **No → Yes**. İnceleme notlarındaki "reklam yok" sözü de o sürümde değişir.
+**KARAR (Levent, 30 Ara 2026): "İzleme: Hayır", ATT penceresi yok.** #5 aynen kalır.
+- **Dayanak:** izlemeye yarayan ve kapatılabilen her şey kapalı: IDFA'ya erişim yok, istek kişiselleştirilmemiş, SDK'nın konum toplaması ve uygulama başına
+  kimliği kodla kapalı, uygulamadan hiçbir veri geçmiyor. Google'ın bildirimi uygulama için "izleme yapıyor" demiyor ve izleme alan adı vermiyor.
+- **Bilinen risk, bilerek alındı:** bu kanıtlanmış değil, savunulan bir cevap. SDK'nın bildirimi Device ID'yi izleme sayıyor; Apple, SDK'nın veriyi başka
+  geliştiricilerinkiyle birleştirmesini "bu amaçla kullanmasanız bile" izleme sayıyor. Apple cevabı sorgulayabilir, düzeltme isteyebilir ya da sürümü reddedebilir.
+- **Olursa:** ya "Evet" + ATT penceresi (politikadaki "izlemeyiz" cümlesi çıkar, #5 yeniden karara gelir, mağaza sayfasında "seni izlemek için kullanılan
+  veri" yazar) ya da `ads_enabled: false` ile yeni derleme. İkisi de Levent'e sorulur.
+- AdMob desteğine yazılı soru sorulmadı (Levent'in onayı yok).
+
+**Avrupa onay formu (30 Ara 2026, AdMob › Avrupa tüzükleri › Ayarlar):** reklam ortağı yalnız Google (198'den 1'e, liste kendiliğinden güncellenmez); "meşru
+menfaat" kontrolleri formda durur ama varsayılanı kapalı. İkisi hesap düzeyinde ayardır ve bu hesaptaki her uygulamanın mesajını etkiler; bugün tek mesaj
+bizimki. Mesaj taslakta, yayında değil. Politikadaki "Nobody else receives your data" ortak listesi yalnız Google kaldığı sürece doğrudur.
+
+Yaş derecelendirmesi sorusu "Advertising": **No → Yes**. İnceleme notuna eklenen bölüm ve gönderim gününün sırası: `docs/magaza/reklamli-surum.md`.
 
 ## Önce değişmesi gereken gizlilik cümleleri
 `docs/yasal/site/` bu PR'da **değişmedi** (birleşince yayınlanır). Reklam açılmadan önce `privacy.md`'de şunlar değişmeli:
@@ -108,7 +121,7 @@ Yaş derecelendirmesi sorusu "Advertising": **No → Yes**. İnceleme notlarınd
 
 Doğru kalanlar: "Counts and errors are … never used for ads" ve sağlık onayındaki "We never sell it or use it for ads": bu verilerin hiçbiri Google'a gitmez.
 
-**Önerilen metin (Levent onayı bekler, yayımlanmadı):**
+**Onaylanan metin** `docs/yasal/site/privacy.md` ve `privacy.tr.md`'de, açma PR'ıyla yayınlanır. İlk öneri (23 Ara):
 
 > *Short version:* We never sell your data and never use what you log for ads. If you don't have a subscription, one ad may show at the bottom of the
 > screen after you finish a workout. It isn't personalized, and nothing you log is given to the ad company.
@@ -123,7 +136,9 @@ Doğru kalanlar: "Counts and errors are … never used for ads" ve sağlık onay
 > *Recipients, closing line:* Nobody else receives your data. We don't use analytics or crash-reporting services: the app's own counts and error
 > reports go only to our server.
 
-`[doğrulanmadı]`: Google'ın hangi tüzel kişisinin İngiltere için sözleşme tarafı olduğu; hesap açılınca AdMob sözleşmesinden okunur.
+**İngiltere (30 Ara 2026, okundu): Google LLC.** Google'ın gizlilik politikası veri sorumlusunu AEA ve İsviçre için Google Ireland Limited, Birleşik Krallık için
+Google LLC diye yazar (policies.google.com/privacy, "Data controller"); reklam ürünlerinin veri koşulları da aynısını söyler
+(business.safety.google/adscontrollerterms, "Google End Controllers"). Metindeki "Google LLC elsewhere" doğru, değişmedi.
 
 ## Levent'in adımları (sırayla)
 Agent hesap açmaz, sözleşme kabul etmez, ödeme bilgisi girmez.
@@ -160,7 +175,17 @@ Agent hesap açmaz, sözleşme kabul etmez, ödeme bilgisi girmez.
 ## Geri dönmenin maliyeti
 Düşük: `ads_enabled: false` ve yeni derleme SDK'yı ikiliden çıkarır.
 
+## Ek 1 (31 Ara 2026): reklam 14 Ocak 2027'den önce başlamaz
+- **Neden:** yeni politika, hesabı daha önce açılmış üyeye yayından 14 gün sonra geçerli olur. O güne kadar onun için geçerli metin "never use it for ads" diyor.
+- **Karar (teknik, ADR-019):** `ads.json › ads_start_day = 2027-01-14`. O günden önce **kimseye** reklam yok: SDK yüklenmez, UMP formu sorulmaz, Google'a istek
+  gitmez, bitiş ekranında düğmeler yerinde kalır, "Ad choices" satırı çıkmaz. Yeni üyeye ayrı yol yok, tek kural.
+- **An:** gün dünyanın her yerinde başlayınca (UTC-12'de gece yarısı, 12:00 UTC; Türkiye'de 15:00). Telefonun saat dilimi kapıyı erken açamaz. Geliştirme
+  derlemesi de aynı kurala uyar. Telefonun saati elle ileri alınırsa kapı açılır; bilerek kabul edildi, sunucuya sorulmaz.
+- **Bağ:** gün, `last_updated` + `notice_days`'ten erken olamaz; `test_veri_envanteri.py` sınar. Yayın günü kayarsa ikisi birlikte değişir.
+- Kapı açılınca yeni derleme gerekmez. Apple incelemede reklamı görmeyebilir; inceleme notu bunu söyler.
+
 ## Testler (kabul ↔ test)
+- `ad-start-day.test.ts`: bir gün önce, aynı gün, sonrası; saat dilimi sınırları; okunamayan gün ya da saat kapalı; uygulamanın kendi kapısı parametreye bağlı.
 - `ad-build.test.ts`: switch ya da kimlik yoksa eklenti yok, `ios: null`; ikisi varsa kimlik, geciktirilmiş ölçüm, ATT metni yok; bozuk kimlik durdurur.
 - `ad-door.test.ts`: kapalıyken paket yüklenmez; sıra onay → derece → başlatma; ret/bilinmeyen/hata reklamsız; geliştirmede test birimi.
 - `workout-end-ad.test.tsx`: abone, deneme, okunamayan abonelik, açık antrenman reklamsız; istek birebir; etiket yalnız yüklenince; bildir ve tercih; tek yerleşim.

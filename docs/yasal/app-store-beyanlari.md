@@ -12,8 +12,10 @@
 erişilebilir biçimde göndermek. Sunucumuza giden kayıtlar ve RevenueCat'in satın alma kaydı bu tanıma girer. İlerleme fotoğrafları (cihazda),
 Health'ten okunup gönderilmeyenler, yerel bildirimler girmez.
 
-**İzleme (tracking): Hayır** — hiçbir veri üçüncü taraf veriyle reklam için birleştirilmiyor, veri simsarına gitmiyor; reklam/analitik SDK'sı yok.
-**Kimliğe bağlı mı: Evet** (hepsi hesaba bağlı; Apple: kişisel veri bağlı sayılır).
+**İzleme (tracking): Hayır** (Levent, 30 Ara 2026; gerekçe ve bilinen risk ADR-283). Reklam SDK'sı var (Google AdMob, yalnız ücretsiz üyeye): istek
+kişiselleştirilmemiş, IDFA'ya erişim yok, konum toplaması ve uygulama başına kimlik kapalı. Google'ın SDK bildirimi yine de Device ID'yi izleme sayıyor.
+Veri simsarına giden bir şey ve analitik SDK'sı yok.
+**Kimliğe bağlı mı: Evet** (kendi topladıklarımızın hepsi hesaba bağlı; Apple: kişisel veri bağlı sayılır).
 
 <!-- label:start -->
 | Apple veri türü | Amaç | Kimliğe bağlı | İzleme | Envanterden dayanak |
@@ -21,29 +23,38 @@ Health'ten okunup gönderilmeyenler, yerel bildirimler girmez.
 | Health & Fitness › Health | App Functionality | Evet | Hayır | Tartı, bel, görünüş, fotoğraf sonucu, aktivite günü, öğün ve tarifler, plan ve kararlar, beyan edilen durum, koç sorularına cevaplar, profil (yaş, boy, cinsiyet, kaçınılan besinler) — HEALTH_DATA rızasıyla |
 | Health & Fitness › Fitness | App Functionality | Evet | Hayır | Antrenman ve set kaydı, program ve geçmişi, salon ekipmanı, kendi hareketleri; kardiyo kaydı (Apple Health egzersizinden önerilen süre ve tür kişi kullanırsa, kaynak APPLE_HEALTH; 1.0.2, K-1443) |
 | Identifiers › User ID | App Functionality | Evet | Hayır | Apple'ın bu uygulamaya özgü kullanıcı kimliği (`identity.account`); RevenueCat'e giden opak hesap UUID'si |
-| Usage Data › Product Interaction | App Functionality, Analytics | Evet | Hayır | Günlük kullanım sayaçları (`subscription.daily_use`): koç mesajı ve öğün fotoğrafı analizi sayısı, içerik yok — kota için; ürün olayları (`telemetry.product_event`, ADR-230): kapalı liste, sağlık değeri ve serbest metin yok |
-| Diagnostics › Crash Data | App Functionality | Evet | Hayır | Yakalanan JS hataları (`telemetry.client_error`, ADR-230 #4): tür, temizlenmiş mesaj, yığın satırları |
-| Diagnostics › Performance Data | Analytics | Evet | Hayır | Yemek aramasının telefondan görünen süresi (`telemetry.product_event.duration_ms`) |
-| Diagnostics › Other Diagnostic Data | App Functionality | Evet | Hayır | Hata ve geri bildirimle uygulama sürümü, iOS sürümü, cihaz modeli |
+| Usage Data › Product Interaction | App Functionality, Analytics, Third-Party Advertising | Evet | Hayır | Günlük kullanım sayaçları (`subscription.daily_use`): koç mesajı ve öğün fotoğrafı analizi sayısı, içerik yok — kota için; ürün olayları (`telemetry.product_event`, ADR-230): kapalı liste, sağlık değeri ve serbest metin yok |
+| Diagnostics › Crash Data | App Functionality, Third-Party Advertising, Analytics | Evet | Hayır | Yakalanan JS hataları (`telemetry.client_error`, ADR-230 #4): tür, temizlenmiş mesaj, yığın satırları |
+| Diagnostics › Performance Data | Analytics, Third-Party Advertising | Evet | Hayır | Yemek aramasının telefondan görünen süresi (`telemetry.product_event.duration_ms`) |
+| Diagnostics › Other Diagnostic Data | App Functionality, Third-Party Advertising, Analytics | Evet | Hayır | Hata ve geri bildirimle uygulama sürümü, iOS sürümü, cihaz modeli |
 | User Content › Customer Support | App Functionality | Evet | Hayır | Ayarlar › Send feedback metni (`telemetry.feedback`, ADR-230 #5) |
 | User Content › Other User Content | App Functionality | Evet | Hayır | AI koç (1.0.2 derleme 34'ten, K-1487): koça yazılanlar, koç hafızası, yazıyla anlatılan öğün; AI onayıyla OpenAI'ya da gider (envanter › outbound › OpenAI); duvar ve salon (1.0.3, ADR-282, ADR-284): bırakılan satır, bitiş notu, selam, gizleme |
 | Purchases › Purchase History | App Functionality, Analytics | Evet | Hayır | Abonelik durumu ve RevenueCat olayları (sunucu); RevenueCat SDK'sının satın alma kaydı — RevenueCat'in rehberi Purchase History'yi "Analytics" ve "App Functionality" için seçmeyi söylüyor |
+| Location › Coarse Location | Third-Party Advertising | Evet | Hayır | Google AdMob: IP adresinden çıkan yaklaşık konum (envanter › outbound › Google); telefonun konumu hiç okunmaz |
+| Identifiers › Device ID | Third-Party Advertising, Analytics | Evet | Hayır | Google AdMob: uygulamaya ait kimlik; IDFA değil |
+| Usage Data › Advertising Data | Third-Party Advertising, Analytics | Evet | Hayır | Google AdMob: gösterilen ve dokunulan reklam |
 <!-- label:end -->
 
 Gerekçeler:
+- **Reklam (Google AdMob, K-1554, ADR-283; yalnız reklamlı sürümle):** türler ve amaçlar Google'ın veri açıklamasından
+  (developers.google.com/admob/ios/privacy/data-disclosure, 22 Ara 2026), "bağlı mı" SDK 13.13.0'ın kendi bildiriminden. Google çökme, performans ve
+  öteki tanı verisini bağlı saymıyor; aynı türü biz hesaba bağlı topladığımız için cevap "Evet" kalır. Health & Fitness değişmez: Google'a gitmez.
 - **Purchase History › Analytics:** RevenueCat'in kendi rehberi (https://www.revenuecat.com/docs/platform-resources/apple-platform-resources/apple-app-privacy,
   4 Eki) "Purchase History" için hem "Analytics" hem "App Functionality" seçilmesini istiyor (RevenueCat paneli). Biz analitik yapmıyoruz; tür
   RevenueCat'in işlediği için var.
 - **Usage Data › Product Interaction:** `subscription.daily_use` hesap başı günlük koç mesajı ve fotoğraf analizi sayısını ~3 gün tutar (kota) →
   Apple'ın "collect" tanımına giriyor; App Functionality için beyan edilir.
-- **Toplanmayanlar:** Contact Info (Apple'dan ad/e-posta istenmiyor: `requestedScopes: []`), Location, Contacts, Browsing/Search History, Usage Data'nın geri kalanı (reklam yok; ürün analitiği yalnız birinci taraf, Product Interaction'da),
-  Diagnostics'in üçüncü taraf hali (çökme raporlama SDK'sı yok; kendi sunucumuza giden hata raporu yukarıda, ADR-230), Financial Info (ödeme Apple'da; Apple: geliştirici ödeme bilgisine erişmiyorsa toplanmış sayılmaz),
+- **Toplanmayanlar:** Contact Info (Apple'dan ad/e-posta istenmiyor: `requestedScopes: []`), Precise Location, Contacts, Browsing/Search History, Usage Data'nın geri kalanı (ürün analitiği yalnız birinci taraf, Product Interaction'da),
+  ayrı bir çökme raporlama SDK'sının verisi (öyle bir SDK yok; Google AdMob'un kendi tanı verisi ve sunucumuza giden hata raporu yukarıda, ADR-230), Financial Info (ödeme Apple'da; Apple: geliştirici ödeme bilgisine erişmiyorsa toplanmış sayılmaz),
   Sensitive Info, Photos or Videos (ilerleme fotoğrafı cihazda; öğün fotoğrafı yalnız AI açılınca — aşağıda).
 - **AI koç (açıldı: K-1487, ADR-277 Ek 10; 1.0.2 derleme 34'ten):** User Content › Other User Content (koça yazılanlar, hafıza, yazıyla
   öğün) tabloda, App Functionality, kimliğe bağlı, izleme yok; ASC formunda Levent ekler. Health & Fitness › Health ve Fitness zaten var (OpenAI'ya giden trend kilo, öğün, antrenman ve plan bu türlerde; amaç aynı).
   Photos or Videos **eklenmez**: öğün fotoğrafı emekli (#971), AI onayı fotoğrafı anmıyor. Apple'ın formunda "paylaşılan" diye ayrı bir alan
   yok: üçüncü taraf ortağın topladığı veri de aynı türlerde beyan edilir (app-privacy-details: "data you or your third-party partners collect").
   Envanterde OpenAI akışının `app_privacy`'sinde (açılış PR'ında `app_privacy_when_active`'ten taşındı).
+- **Hesaptan önce plan (ADR-287, K-1582; ucu çağıran sürümden itibaren):** boy, kilo, doğum yılı, cinsiyet, aktivite ve antrenman cevapları planı hesaplamak için
+  gönderilir, cevap verilince sunucuda kalmaz. Apple'ın "collect" tanımı isteğe gerçek zamanlı hizmetten uzun süre erişilebilir tutmaktır; bu istek tek başına girmez,
+  **etiket tablosu değişmez**. Aynı cevaplar hesap açılınca profil, tartı ve program olarak saklanır; onlar zaten Health ve Fitness satırlarında, kimliğe bağlı beyanlı.
 - **Kesinleşmeyen [doğrulanmadı]:** Sign in with Apple'ın verdiği kimliğin "User ID" sayılması bizim yorumumuz (Apple'ın "assigned user ID"
   örneğine uyuyor); M10'da ASC formundaki açıklamayla yeniden bakılır.
 
@@ -60,11 +71,11 @@ anket cevaplarından gelir (https://developer.apple.com/help/app-store-connect/m
 | Parental Controls | No | Uygulamada ebeveyn denetimi yok |
 | Age Assurance | No | Yalnız doğum yılı beyanı var (K-225); yaş doğrulama mekanizması değil |
 | Unrestricted Web Access | No | Uygulama içinde serbest tarayıcı yok; yalnız yasal sayfalar ve Apple'ın abonelik sayfası açılır |
-| User-Generated Content | **Yes** (1.0.3'ten) | Duvar ve salon (ADR-282, ADR-284): üyenin seçtiği hazır cümle bütün üyelere görünür. Yazı, foto, ses yok; Apple'ın tanımı "broad distribution of content created by users" olduğu için evet |
-| Social Media | **Yes** (1.0.3'ten, Levent onaylar) | Salon: herkese açık liste ve selam. Apple'ın tanımı "feeds that allow users to engage with … user-generated content through … likes" (24 Ara 2026'da okundu) buna uyuyor; en az 13+ verir, 18+ seçimimiz değişmez |
+| User-Generated Content | **Yes** (1.0.3 ve 1.0.4) · **No** (sonraki sürümle) | Sonraki sürümde Duvar ve salon yok (ADR-286 #4). 1.0.3 ve 1.0.4: Duvar ve salon (ADR-282, ADR-284): üyenin seçtiği hazır cümle bütün üyelere görünür. Yazı, foto, ses yok; Apple'ın tanımı "broad distribution of content created by users" olduğu için evet |
+| Social Media | **Yes** (1.0.3 ve 1.0.4) · **No** (sonraki sürümle; Levent onayladı, DURUM 30 Ara 2026, 9. tur) | Sonraki sürümde salon yok (ADR-286 #4). 1.0.3 ve 1.0.4: Salon: herkese açık liste ve selam. Apple'ın tanımı "feeds that allow users to engage with … user-generated content through … likes" (24 Ara 2026'da okundu) buna uyuyor; en az 13+ verir, 18+ seçimimiz değişmez |
 | Social Media Disabled for Users Under 13 | No | Declared Age Range API çağrılmıyor; uygulama zaten 18+ |
 | Messaging and Chat | No | Kullanıcılar arası mesajlaşma yok (hazır cümle kimseye yöneltilmez, cevaplanmaz); koç ekranı kurallı yanıt verir (AI açılınca da kişiler arası değil) `[doğrulanmadı: Apple'ın tanımı AI sohbetini kapsıyor mu — M10'da bak]` |
-| Advertising | No | Reklam yok |
+| Advertising | **Yes** (reklamlı sürümle; öncekilerde No) | Ücretsiz üyenin biten antrenman ekranının altında tek AdMob banner'ı (K-1554). 18+ seçimimiz değişmez |
 | Profanity or Crude Humor | None | — |
 | Horror/Fear Themes | None | — |
 | Alcohol, Tobacco, or Drug Use or References | None | Besin veritabanında alkollü içecek kalemleri olabilir (USDA); referans değil, kayıt. `None` |

@@ -1,7 +1,7 @@
 /**
  * The one door to Google's ads SDK (K-1554, ADR-283), through react-native-google-mobile-ads 17.6.1. It opens only when ads are on in
- * data/parameters/ads.json, the build has the ad's unit id and the binary has the SDK; closed, the package is never loaded, so
- * nothing starts and nothing goes to Google. The module is native and most builds do not have it (react-native.config.js), so it is
+ * data/parameters/ads.json and their first day has come, the build has the ad's unit id and the binary has the SDK; closed, the
+ * package is never loaded, so nothing starts and nothing goes to Google. The module is native and most builds do not have it (react-native.config.js), so it is
  * asked for first and loaded the first time it is needed, as the rating prompt is (review/deviceStoreReview.ts).
  *
  * Consent comes before the SDK starts. A non-personalised ad still reads and writes on the device (frequency caps, reporting, fraud),
@@ -55,16 +55,28 @@ const loadSdk = (): AdsSdk => {
   return require('react-native-google-mobile-ads') as AdsSdk;
 };
 
-type Deps = { on: boolean; dev: boolean; unitId: string | undefined; load?: () => AdsSdk; limit?: () => Promise<boolean> };
+type Deps = {
+  on: boolean;
+  dev: boolean;
+  unitId: string | undefined;
+  /** No ad before this moment (ADR-283 Ek 1); left out, there is no such moment. */
+  from?: number;
+  now?: () => number;
+  load?: () => AdsSdk;
+  limit?: () => Promise<boolean>;
+};
 export type AdDoor = ReturnType<typeof adDoorFor>;
 
-export function adDoorFor({ on, dev, unitId, load = loadSdk, limit = async () => (await adPrivacy()?.limit()) ?? false }: Deps) {
+export function adDoorFor({ on, dev, unitId, from, now = () => Date.now(), load = loadSdk, limit = async () => (await adPrivacy()?.limit()) ?? false }: Deps) {
   const unit = unitId?.trim() ?? '';
   let started: Promise<unknown> | null = null;
 
+  /** A day or a clock that cannot be read has not come: the door stays closed. */
+  const dayHasCome = () => from === undefined || now() >= from;
+
   /** The SDK, or null where the door is closed. In development the unit is Google's test one, so ours is not needed. */
   function sdkOf(): AdsSdk | null {
-    if (!on || (!dev && !UNIT_ID.test(unit))) return null;
+    if (!on || !dayHasCome() || (!dev && !UNIT_ID.test(unit))) return null;
     try {
       return load();
     } catch {
@@ -144,6 +156,7 @@ export function adDoorFor({ on, dev, unitId, load = loadSdk, limit = async () =>
 export const deviceAds: AdDoor = adDoorFor({
   on: adParams.enabled && Platform.OS === 'ios',
   dev: __DEV__,
+  from: adParams.startsAt,
   // The static read is what Expo inlines at build time.
   unitId: process.env.EXPO_PUBLIC_ADMOB_WORKOUT_END_UNIT_ID,
 });

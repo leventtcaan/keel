@@ -2,11 +2,19 @@
   "parameters": [
     {
       "key": "ads_enabled",
-      "value": false,
+      "value": true,
       "unit": "flag",
       "tag": "urun",
       "source": "plan/kararlar/ADR-283-admob-antrenman-sonu.md#Karar",
       "note": "The one switch of the ad under a finished workout (K-1554). Off: Google's SDK is not linked into the binary (react-native.config.js), nothing is asked and nothing is drawn. On, it also needs the build's own ids: KEEL_ADMOB_IOS_APP_ID and EXPO_PUBLIC_ADMOB_WORKOUT_END_UNIT_ID. Turn it on only after the privacy policy, the data inventory (Google active) and the App Privacy label say it: tools/test_veri_envanteri.py fails otherwise."
+    },
+    {
+      "key": "ads_start_day",
+      "value": "2027-01-14",
+      "unit": "date",
+      "tag": "urun",
+      "source": "plan/kararlar/ADR-283-admob-antrenman-sonu.md#Ek 1",
+      "note": "No ad for anyone before this day has begun everywhere on earth (12:00 UTC): Google's SDK is not loaded and its consent form is not asked for. It is the day the policy that names the ad applies to members who were here before: last_updated + notice_days of docs/yasal/site/_config.yml. tools/test_veri_envanteri.py fails if it is earlier, so it moves when last_updated does."
     },
     {
       "key": "ads_max_content_rating",

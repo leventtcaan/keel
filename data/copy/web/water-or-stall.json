@@ -28,7 +28,7 @@
     "brand": "Next Call",
     "switchLanguage": "Türkçe",
     "title": "Is it water or a stall?",
-    "lede": "Put in your recent morning weigh-ins. This page reads them with the same rules Next Call uses for its weekly call, and tells you whether the scale is still noise or something real.",
+    "lede": "Put in your recent morning weigh-ins. This page reads them with the same rules Next Call uses for its weekly update, and tells you whether the scale is still noise or something real.",
     "privacy": "Everything stays in this browser. Nothing is sent, saved or counted.",
     "form": {
       "phase": "What are you working on?",
@@ -92,9 +92,9 @@
       "sources": "Where it comes from",
       "chartLabel": "Weekly averages, oldest first, with the noise band around the first week."
     },
-    "scope": "This page reads the scale only. In the app a safety check comes first, including how fast you are losing, and the weekly call also weighs how much of the plan happened and how training is going.",
+    "scope": "This page reads the scale only. In the app a safety check comes first, including how fast you are losing, and the weekly update also weighs how much of the plan happened and how training is going.",
     "app": {
-      "line": "Next Call makes this call for you each week, from your own logs, and says what would change it. Your first weekly call is free.",
+      "line": "Next Call does this for you each week, from your own logs, and says why. Your first full weekly update is free.",
       "link": "Next Call on the App Store"
     },
     "tags": {"tecrube": "coaching practice", "literatur": "published research", "urun": "product choice"},
@@ -108,7 +108,7 @@
     },
     "explanation": {
       "heading": "How the rule works",
-      "intro": "The page follows the rules of the Next Call app's weekly call, step by step, with the same numbers.",
+      "intro": "The page follows the rules of the Next Call app's weekly update, step by step, with the same numbers.",
       "steps": [
         {"title": "Weekly averages, not single mornings.", "body": "Body weight moves from one morning to the next with water, salt and food in the gut. In one study, the day to day change had a standard deviation of 0.53% of body weight, about 0.4 kg at 80 kg. A real loss of half a kilo a week is about 0.07 kg a day, far smaller than that. So the rule compares the average of the first week with the average of the last."},
         {"title": "Nothing is read too early.", "body": "No judgment is made in the first {no_interpretation_days} days of weigh-ins, and a plan is judged only after its full window."},
@@ -117,14 +117,14 @@
         {"title": "The noise margin.", "body": "{flat_margin_kg} kg is 1.96 × 0.42 kg × √(2/4): the 95% error of the difference between two weekly averages of four weigh-ins each. A change smaller than that, toward the goal, counts as flat."},
         {"title": "One flat week is usually water.", "body": "When losing, a weight that has held for just {flat_wait_weeks} week, or that was still dropping the week before, gets one more week: the next week often shows two weeks of loss at once. When gaining, the rule waits for {bulk_stall_weeks} weeks without a gain."},
         {"title": "Otherwise it is real.", "body": "A window that has not moved toward the goal past the margin is a real stall. A move the wrong way past the margin is never a pause. When losing, a change to the plan also needs {min_full} weigh-ins in each of the last two weeks; with fewer, the answer is to keep weighing in."},
-        {"title": "Holding your weight.", "body": "The app's weekly call is for losing or gaining. For holding, the page shows the reading the app uses for a steady weight: the first and last weekly averages within {flat_margin_kg} kg of each other, either way."}
+        {"title": "Holding your weight.", "body": "The app's weekly update is for losing or gaining. For holding, the page shows the reading the app uses for a steady weight: the first and last weekly averages within {flat_margin_kg} kg of each other, either way."}
       ],
       "questionsHeading": "Questions",
       "questions": [
         {"q": "My weight has not moved for a week. Is that a plateau?", "a": "Usually not. One flat week is mostly water, and the change often shows up all at once the week after. The rule calls a stall only when the whole window has not moved past the noise margin."},
         {"q": "How many weigh-ins a week do I need?", "a": "At least {min_floor} in every week of the window, and {min_full} or more for the full read. Fewer weigh-ins make the window longer."},
         {"q": "Why does the page ask for my sex?", "a": "Only to set the window: {window_male} days, or {window_female} days for women. Nothing you enter leaves this browser."},
-        {"q": "Who makes the call?", "a": "Fixed rules, drawn from coaching practice and published research, the same ones the app runs. No language model makes or changes the answer."}
+        {"q": "Who decides?", "a": "Fixed rules, drawn from coaching practice and published research, the same ones the app runs. No language model makes or changes the answer."}
       ],
       "sourcesHeading": "Sources",
       "study": "Day to day body weight: Schneditz and colleagues, \"Day-to-day variability in euvolemic body mass\", 2023, doi:10.1080/0886022X.2023.2273421.",
@@ -143,7 +143,7 @@
     "brand": "Next Call",
     "switchLanguage": "English",
     "title": "Su mu, durgunluk mu?",
-    "lede": "Son sabah tartılarını gir. Bu sayfa onları Next Call'un haftalık kararında kullandığı kurallarla okur ve tartının hâlâ gürültü mü yoksa gerçek bir şey mi olduğunu söyler.",
+    "lede": "Son sabah tartılarını gir. Bu sayfa onları Next Call'un haftalık güncellemesinde kullandığı kurallarla okur ve tartının hâlâ gürültü mü yoksa gerçek bir şey mi olduğunu söyler.",
     "privacy": "Her şey bu tarayıcıda kalır. Hiçbir şey gönderilmez, kaydedilmez, sayılmaz.",
     "form": {
       "phase": "Neye çalışıyorsun?",
@@ -207,9 +207,9 @@
       "sources": "Nereden geliyor",
       "chartLabel": "Haftalık ortalamalar, en eskiden başlayarak, ilk haftanın çevresinde gürültü bandıyla."
     },
-    "scope": "Bu sayfa yalnız tartıyı okur. Uygulamada önce bir güvenlik kontrolü yapılır, ne kadar hızlı kilo verdiğin de buna dahil; haftalık karar planın ne kadarının yapıldığını ve antrenmanın nasıl gittiğini de tartar.",
+    "scope": "Bu sayfa yalnız tartıyı okur. Uygulamada önce bir güvenlik kontrolü yapılır, ne kadar hızlı kilo verdiğin de buna dahil; haftalık güncelleme planın ne kadarının yapıldığını ve antrenmanın nasıl gittiğini de tartar.",
     "app": {
-      "line": "Next Call bu kararı her hafta senin kayıtlarından senin için verir ve onu neyin değiştireceğini söyler. İlk haftalık kararın ücretsiz.",
+      "line": "Next Call bunu her hafta senin kayıtlarından senin için yapar ve nedenini söyler. İlk tam haftalık güncellemen ücretsiz.",
       "link": "App Store'da Next Call"
     },
     "tags": {"tecrube": "koçluk deneyimi", "literatur": "yayımlanmış araştırma", "urun": "ürün seçimi"},
@@ -223,7 +223,7 @@
     },
     "explanation": {
       "heading": "Kural nasıl çalışır",
-      "intro": "Sayfa, Next Call uygulamasının haftalık kararındaki kuralları adım adım, aynı sayılarla izler.",
+      "intro": "Sayfa, Next Call uygulamasının haftalık güncellemesindeki kuralları adım adım, aynı sayılarla izler.",
       "steps": [
         {"title": "Tek sabahlar değil, haftalık ortalamalar.", "body": "Vücut ağırlığı bir sabahtan diğerine su, tuz ve bağırsaktaki yiyecekle oynar. Bir çalışmada günden güne değişimin standart sapması vücut ağırlığının %0,53'üydü, 80 kg'da yaklaşık 0,4 kg. Haftada yarım kiloluk gerçek bir kayıp günde yaklaşık 0,07 kg'dır, bundan çok daha küçük. Bu yüzden kural ilk haftanın ortalamasını son haftanınkiyle karşılaştırır."},
         {"title": "Erken bir şey okunmaz.", "body": "Tartıların ilk {no_interpretation_days} gününde yargıya varılmaz; bir plan ancak tam penceresinden sonra değerlendirilir."},
@@ -232,7 +232,7 @@
         {"title": "Gürültü payı.", "body": "{flat_margin_kg} kg = 1,96 × 0,42 kg × √(2/4): dörder tartılı iki haftalık ortalama arasındaki farkın %95 hata payı. Hedefe doğru bundan küçük bir değişim sabit sayılır."},
         {"title": "Tek durağan hafta çoğunlukla sudur.", "body": "Kilo verirken, yalnız {flat_wait_weeks} haftadır aynı kalan ya da bir önceki hafta hâlâ düşen kiloya bir hafta daha verilir: sonraki hafta çoğu zaman iki haftalık kaybı birden gösterir. Kilo alırken kural {bulk_stall_weeks} hafta artış olmamasını bekler."},
         {"title": "Değilse gerçektir.", "body": "Hedefe doğru payı aşacak kadar hareket etmeyen bir pencere gerçek bir durgunluktur. Payı aşan ters yönde bir hareket asla duraklama sayılmaz. Kilo verirken planın değişmesi için son iki haftanın her birinde {min_full} tartı da gerekir; daha azında cevap tartılmaya devam etmektir."},
-        {"title": "Kiloyu korumak.", "body": "Uygulamanın haftalık kararı kilo vermek ya da almak içindir. Korumak için sayfa, uygulamanın sabit kilo için kullandığı okumayı gösterir: ilk ve son haftalık ortalamalar iki yönde de birbirinden en çok {flat_margin_kg} kg uzakta."}
+        {"title": "Kiloyu korumak.", "body": "Uygulamanın haftalık güncellemesi kilo vermek ya da almak içindir. Korumak için sayfa, uygulamanın sabit kilo için kullandığı okumayı gösterir: ilk ve son haftalık ortalamalar iki yönde de birbirinden en çok {flat_margin_kg} kg uzakta."}
       ],
       "questionsHeading": "Sorular",
       "questions": [

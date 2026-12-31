@@ -10,6 +10,7 @@
 
 Run: python3 tools/test_veri_envanteri.py
 """
+import datetime
 import json
 import pathlib
 import re
@@ -254,6 +255,30 @@ class InventoryMatchesTheMigrations(unittest.TestCase):
                 if "time" in entry["erased_by"]:
                     self.assertTrue(entry.get("kept_for", "").strip(), "a time-based purge says how long")
 
+    def test_the_texts_say_from_when_they_apply_to_who_was_here_before(self):
+        # Two weeks for an account made before the publication day (approved 30 December 2026). The pages count the day from
+        # last_updated, so that has to be a day a program can read.
+        config = (ROOT / "docs/yasal/site/_config.yml").read_text(encoding="utf-8")
+        published = re.search(r'^last_updated: "([^"]+)"$', config, re.M).group(1)
+        self.assertRegex(published, r"^[1-9]\d? (January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d$")
+        self.assertEqual(re.search(r"^notice_days: (\d+)$", config, re.M).group(1), "14")
+        for page in ("privacy.md", "terms.md"):
+            with self.subTest(page=page):
+                text = (ROOT / "docs/yasal/site" / page).read_text(encoding="utf-8")
+                self.assertIn("site.notice_days | times: 86400", text)
+                self.assertIn("it applies to you from {{ applies_from }}", text)
+
+    def test_the_turkish_texts_have_what_the_english_ones_have(self):
+        # A translation that falls behind: the same sections in the same order, the same number of points, the same numbers.
+        for name in ("privacy", "terms", "health"):
+            with self.subTest(page=name):
+                english, turkish = ((ROOT / "docs/yasal/site" / f"{name}{suffix}.md").read_text(encoding="utf-8").split("\n#", 1)[1]
+                                    for suffix in ("", ".tr"))
+                for what in (r"\{#([\w-]+)\}", r"(?m)^(- )"):
+                    self.assertEqual(re.findall(what, english), re.findall(what, turkish))
+                numbers = [set(re.findall(r"\d+(?:\.\d+)*", text)) - {"86400"} for text in (english, turkish)]
+                self.assertEqual(numbers[0], numbers[1])
+
     def test_health_data_needs_its_consent_and_goes_with_it(self):
         for entry in inventory()["server"]:
             if entry["class"] == "health":
@@ -429,6 +454,21 @@ class AdsWaitForThePolicy(unittest.TestCase):
         policy = " ".join(PRIVACY.read_text(encoding="utf-8").split())
         self.assertNotIn("never use it for ads", policy)
         self.assertNotIn("We don't use analytics, advertising or crash-reporting services", policy)
+        turkish = " ".join((ROOT / "docs/yasal/site/privacy.tr.md").read_text(encoding="utf-8").split())
+        self.assertIn("- **Google** (", turkish)
+        self.assertNotIn("Analiz, reklam ya da çökme raporu hizmeti kullanmayız", turkish)
+        # What the store is told about the same ad.
+        self.assertTrue(age_draft_answers(LABEL_DRAFT.read_text(encoding="utf-8"))["Advertising"].startswith("**Yes**"))
+
+    def test_no_ad_starts_before_the_policy_applies_to_who_was_here_before(self):
+        # Until then the text before it holds for them, and it says there are no ads (ADR-283 Ek 1). Moving last_updated moves this day.
+        config = (ROOT / "docs/yasal/site/_config.yml").read_text(encoding="utf-8")
+        published = re.search(r'^last_updated: "([^"]+)"$', config, re.M).group(1)
+        notice = int(re.search(r"^notice_days: (\d+)$", config, re.M).group(1))
+        applies = datetime.datetime.strptime(published, "%d %B %Y").date() + datetime.timedelta(days=notice)
+        starts = next(p["value"] for p in json.loads(ADS.read_text(encoding="utf-8"))["parameters"] if p["key"] == "ads_start_day")
+        self.assertRegex(starts, r"^\d{4}-\d{2}-\d{2}$")
+        self.assertGreaterEqual(datetime.date.fromisoformat(starts), applies)
 
 
 class OperationsMatchTheServer(unittest.TestCase):
@@ -471,12 +511,12 @@ class OperationsMatchTheServer(unittest.TestCase):
         self.assertEqual(counts["policy"], "data-technical")
         section = " ".join(_section(self.policy, "data-technical").split())
         self.assertIn("They are never listed per person, a group of fewer than five people shows no figure, and the counts are stored nowhere", section)
-        self.assertIn("when something was logged and how it arrived, and whether a weekly call changed your plan, never what you logged", section)
-        self.assertIn("no analytics service and no tracking in the app", section)
-        # The health data section and the consent text (data/copy/en.json) say the same count (Levent 15 Oct). Text 9 calls it the weekly
-        # updates (K-1591, 29 Dec); the policy keeps its own word until it is revised with the release.
+        self.assertIn("when something was logged and how it arrived, and whether a weekly update changed your plan, never what you logged", section)
+        self.assertIn("There is no analytics service in the app", section)
+        # The health data section and the consent text (data/copy/en.json) say the same count (Levent 15 Oct), in the same
+        # words since the policy was revised for the version without the coach (K-1591; text 9 of the consent said it first).
         health = " ".join(_section(self.policy, "data-health").split())
-        self.assertIn("in totals across all users and never per person or by value, whether the coaching works", health)
+        self.assertIn("in totals across all users and never per person or by value, whether the weekly updates work", health)
         purpose = json.loads(COPY.read_text(encoding="utf-8"))["consent"]["health_data"]["points"]["purpose"]
         self.assertIn("in totals across all users and never per person or by value, whether the weekly updates work", purpose)
         # ADR-230: the app's own counts are the telemetry module's tables, each in the inventory and said in the policy; no other

@@ -37,8 +37,8 @@ function build({ on, id }: { on: boolean; id?: string }) {
   }
 }
 
-test('ads are off in the repository', () => {
-  expect(enabled.value).toBe(false);
+test('ads are on in the repository', () => {
+  expect(enabled.value).toBe(true);
 });
 
 test.each([

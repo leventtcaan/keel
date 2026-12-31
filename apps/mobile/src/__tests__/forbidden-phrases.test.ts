@@ -9,6 +9,7 @@ import * as path from 'path';
 
 import en from '../../../../data/copy/en.json';
 import forbidden from '../../../../data/copy/forbidden-phrases.json';
+import forbiddenTr from '../../../../data/copy/forbidden-phrases.tr.json';
 import store from '../../../../data/copy/store.en.json';
 
 type Json = { [key: string]: string | Json };
@@ -93,9 +94,12 @@ describe('legal texts (K-801, ADR-060)', () => {
       '_config.yml',
       '_layouts/default.html',
       'health.md',
+      'health.tr.md',
       'index.html',
       'privacy.md',
+      'privacy.tr.md',
       'terms.md',
+      'terms.tr.md',
       'tr/index.html',
       'tr/su-mu-durgunluk-mu/index.html',
       'water-or-stall/index.html',
@@ -123,6 +127,23 @@ describe('legal texts (K-801, ADR-060)', () => {
       return forbidden.rules
         .filter((rule) => regex(rule).test(rest))
         .map((rule) => `${name} (${rule.rule} ${rule.id}): ${rest.match(regex(rule))?.[0]}`);
+    });
+    expect(offenders).toEqual([]);
+  });
+
+  test('the Turkish texts contain no phrase forbidden in Turkish, outside the sentences that say what the app does not do', () => {
+    // Each negates the very phrase a rule catches, as legalNegations do in English, and stands in the health notice.
+    const negationsTr = [
+      'Hiçbir hastalığı ya da durumu teşhis etmez, tedavi etmez, iyileştirmez ya da önlemez.',
+      'Uygulama kan testlerini ya da diğer laboratuvar sonuçlarını asla yorumlamaz',
+    ];
+    const turkish = pages.filter(([name]) => name.endsWith('.tr.md'));
+    expect(turkish).toHaveLength(3);
+    for (const sentence of negationsTr) expect(turkish.some(([, text]) => text.includes(sentence))).toBe(true);
+    const offenders = turkish.flatMap(([name, text]) => {
+      const rest = negationsTr.reduce((t, sentence) => t.split(sentence).join(' '), text);
+      return (forbiddenTr.rules as { id: string; pattern: string }[]).flatMap((rule) =>
+        [...rest.matchAll(new RegExp(rule.pattern, 'giu'))].map((m) => `${name} (${rule.id}): ${m[0]}`));
     });
     expect(offenders).toEqual([]);
   });
