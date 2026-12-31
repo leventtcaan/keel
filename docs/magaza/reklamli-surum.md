@@ -1,16 +1,21 @@
-# Reklamlı sürüm: mağaza notları ve gönderim gününün sırası
+# Reklamlı sürüm (1.1.0): mağaza notları ve gönderim gecesinin sırası
 
-K-1554, ADR-283. Sürüm numarası belli değil. Reklam kapalı çıkan sürümlerde bu sayfa kullanılmaz.
+K-1554, ADR-283. 1.1.0 reklam açık gider (Levent, 31 Ara 2026, `DURUM.md`).
 
-## Gönderim gününün sırası
-Hepsi aynı gün, sürüm gönderilmeden önce. Gönderim Levent'in ayrı onayını ister.
-1. AdMob'da uygulama doğrulanmış ve incelemesi bitmiş olmalı; mesajın başlığında uygulamanın yeni adı görünmeli.
-2. Açma PR'ı birleşir. Önce: `_config.yml`'de `last_updated` o günün tarihi; `privacy.md` ile `privacy.tr.md`'nin başındaki "bir önceki sürüm" bağlantısı o
-   gün yayında olan metnin commit'ini gösterir.
-3. AdMob'da "Next Call EEA consent" mesajı yayınlanır. Yayından önce ortak sayısı 1, "meşru menfaat" varsayılanı kapalı mı bakılır.
-4. EAS `production` ortamında `KEEL_ADMOB_IOS_APP_ID` ve `EXPO_PUBLIC_ADMOB_WORKOUT_END_UNIT_ID`; sonra yeni mağaza derlemesi (OTA yetmez).
-5. App Store Connect: App Privacy ve yaş anketi (`docs/yasal/app-store-beyanlari.md`; Advertising: Yes, izleme: Hayır).
-6. App Review notuna aşağıdaki bölüm eklenir.
+## Gönderim gecesinin sırası (1 Ocak 2027, 03:00 TSİ'den sonra)
+Sürümün incelemeye gönderimi Levent'in onayıyla olur.
+1. **Tek birleştirme.** #1376, #1292'yi ve #1374'ü içinde taşır: tabanı `main` yapılıp yalnız o birleştirilir, hukuk metinleri ve reklam cümleleri tek yayında
+   çıkar. #1292 sonra elle kapatılır. Gün kayarsa önce `_config.yml`'de `last_updated` o günün tarihi olur.
+2. **Yayını gör:** "Legal pages" bitti; politika sayfası "1 January 2027" ve Google maddesini, Türkçesi de aynısını gösteriyor.
+3. **AdMob:** "Next Call EEA consent" yayınlanır. Önce ortak sayısı 1 ve "meşru menfaat" varsayılanı kapalı mı bakılır.
+4. **Derleme:** EAS `production` ortamında `KEEL_ADMOB_IOS_APP_ID` ve `EXPO_PUBLIC_ADMOB_WORKOUT_END_UNIT_ID` durmalı; biri eksikse sürüm sessizce reklamsız çıkar.
+   Sonra mağaza derlemesi (OTA yetmez).
+5. **App Store Connect:** App Privacy ve yaş anketi (`docs/yasal/app-store-beyanlari.md`; Advertising: Yes, izleme: Hayır).
+6. **App Review notu:** sürümün notuna aşağıdaki bölüm eklenir.
+
+**AdMob doğrulaması gönderimi bekletmez.** Google'ın sayfaları (31 Ara 2026, okundu): doğrulanmamış ve incelenmemiş uygulamaya reklam tam sunulmaz, inceleme
+uygulama mağazada yayındayken yapılır ve genellikle 2-3 gün sürer, onaydan sonra sınır kalkar (support.google.com/admob/answer/10564477, /14538460). Sınır AdMob
+hesabında durur; yeni derleme gerektiği yazmıyor, gerekmediği de açıkça yazmıyor. İnceleme olumsuz biterse reklam sunumu tamamen kapanır.
 
 ## App Review notuna eklenecek bölüm
 Notun geri kalanı o sürümün sayfasındadır.

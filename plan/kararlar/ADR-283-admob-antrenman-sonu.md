@@ -1,8 +1,8 @@
 # ADR-283 · Ücretsiz kullanıcıya tek reklam: biten antrenmanın ekranının en altında, kimlikler gelene kadar kapalı
 
 - **Durum:** ürün kararı KABUL (Levent, 23 Ara 2026: ücretsiz kullanıcılara AdMob eklensin). Teknik kararlar KABUL (ADR-019).
-  Metinler, "İzleme: Hayır" ve Avrupa formunun iki ayarı KABUL (Levent, 30 Ara 2026, `DURUM.md` 11. tur). **Kalan:** AdMob doğrulaması, açma PR'ının
-  birleşmesi ve reklamlı sürümün gönderimi (ayrı onay).
+  Metinler, "İzleme: Hayır" ve Avrupa formunun iki ayarı KABUL (Levent, 30 Ara 2026, `DURUM.md` 11. tur). 1.1.0 reklam açık çıkar, AdMob
+  doğrulaması gönderimi bekletmez (Levent, 31 Ara 2026). Sıra: `docs/magaza/reklamli-surum.md`.
 - **Tarih:** 2026-12-23 · **Kart:** K-1554
 - **Değiştirdiği:** ADR-101 #3 ("Reklam yok"). ADR-101'in geri kalanı aynen.
 - **Dayanak:** V2, V3, V5, K2, K6; Apple 2.5.18 ve 5.1.3(i) (developer.apple.com/app-store/review/guidelines, 23 Ara okundu).
