@@ -1,12 +1,12 @@
-# Reklamlı sürüm (1.1.0): mağaza notları ve gönderim gecesinin sırası
+# Reklamlı sürüm (1.1.0): mağaza notları ve gönderim gününün sırası
 
 K-1554, ADR-283. 1.1.0 reklam açık gider (Levent, 31 Ara 2026, `DURUM.md`).
 
-## Gönderim gecesinin sırası (1 Ocak 2027, 03:00 TSİ'den sonra)
+## Gönderim gününün sırası (31 Aralık 2026)
 Sürümün incelemeye gönderimi Levent'in onayıyla olur.
 1. **Tek birleştirme.** #1376, #1292'yi ve #1374'ü içinde taşır: tabanı `main` yapılıp yalnız o birleştirilir, hukuk metinleri ve reklam cümleleri tek yayında
-   çıkar. #1292 sonra elle kapatılır. Gün kayarsa önce `_config.yml`'de `last_updated` o günün tarihi olur.
-2. **Yayını gör:** "Legal pages" bitti; politika sayfası "1 January 2027" ve Google maddesini, Türkçesi de aynısını gösteriyor.
+   çıkar. #1292 sonra elle kapatılır. `_config.yml`'deki `last_updated` birleştirme gününün tarihidir; gün dönerse önce o değişir.
+2. **Yayını gör:** "Legal pages" bitti; politika sayfası "31 December 2026" ve Google maddesini, Türkçesi de aynısını gösteriyor.
 3. **AdMob:** "Next Call EEA consent" yayınlanır. Önce ortak sayısı 1 ve "meşru menfaat" varsayılanı kapalı mı bakılır.
 4. **Derleme:** EAS `production` ortamında `KEEL_ADMOB_IOS_APP_ID` ve `EXPO_PUBLIC_ADMOB_WORKOUT_END_UNIT_ID` durmalı; biri eksikse sürüm sessizce reklamsız çıkar.
    İkisi de 31 Ara 2026'da eklendi, düz metin. Sonra mağaza derlemesi (OTA yetmez): EAS bulutu ya da `gh workflow run store-build.yml --ref main`; iki yol da
