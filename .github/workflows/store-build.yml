@@ -1,0 +1,66 @@
+# The App Store build, made on GitHub's machine instead of Expo's, whose free plan has a monthly limit (K-1591). Started by hand, from main
+# only. The recipe is the same (`production` of eas.json): the signing files, the build number and the App Store Connect key stay with
+# Expo. The build ends in TestFlight; sending a version to review is another step, by a person's word.
+# One secret: EXPO_TOKEN, in the `store` environment, which only main can use. The repository is public, so the .ipa is no artifact
+# and the full log stays on the machine.
+name: Store build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and send to TestFlight
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    environment: store
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/mobile
+    env:
+      CI: "1"
+      EXPO_NO_TELEMETRY: "1"
+      LANG: en_US.UTF-8
+      EAS_CLI: eas-cli@28.5.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - run: npm ci
+      - name: Build
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          [ -n "$EXPO_TOKEN" ] || { echo "EXPO_TOKEN is not set in the store environment"; exit 1; }
+          npx --yes "$EAS_CLI" build -p ios --profile production --local --non-interactive --output "$RUNNER_TEMP/app.ipa" \
+            > "$RUNNER_TEMP/build.log" 2>&1 \
+            || { grep -nE "error:|Error:|FAILED|requires|not found" "$RUNNER_TEMP/build.log" | head -40; exit 1; }
+      - name: What was built
+        run: |
+          unzip -q "$RUNNER_TEMP/app.ipa" 'Payload/*.app/Info.plist' -d "$RUNNER_TEMP/ipa"
+          plist=$(ls "$RUNNER_TEMP"/ipa/Payload/*.app/Info.plist)
+          read_key() { /usr/libexec/PlistBuddy -c "Print :$1" "$plist" 2>/dev/null || echo none; }
+          echo "id $(read_key CFBundleIdentifier), version $(read_key CFBundleShortVersionString) ($(read_key CFBundleVersion)), AdMob app $(read_key GADApplicationIdentifier)"
+          ls -lh "$RUNNER_TEMP/app.ipa"
+      - name: Send to TestFlight
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          npx --yes "$EAS_CLI" submit -p ios --profile production --path "$RUNNER_TEMP/app.ipa" --non-interactive --wait \
+            > "$RUNNER_TEMP/submit.log" 2>&1 \
+            || { grep -nE "error|Error|failed|cannot" "$RUNNER_TEMP/submit.log" | head -40; exit 1; }
+          echo "Sent."

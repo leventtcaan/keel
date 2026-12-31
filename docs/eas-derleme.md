@@ -47,5 +47,11 @@ Paket kimliği: `dev.leventtcaan.keel` (geçici, `app.config.ts`; `KEEL_IOS_BUND
    Sunucu canlı (M9 Part 1, `https://keel-beta.duckdns.org/health`); `prod` profilinde koç AI kapalı, SANDBOX satın almaları sayılır.
    RevenueCat anahtarı (`EXPO_PUBLIC_REVENUECAT_APPLE_KEY`) yokken mağaza "kullanılamaz" olur ve abonelik kapısı kapanmaz (ADR-058 #107).
 
+## Expo'nun aylık derleme hakkı dolduğunda: GitHub
+Ücretsiz planın aylık iOS derleme hakkı var; dolunca ay başına kadar bulutta derleme yok. `Store build` iş akışı (`.github/workflows/store-build.yml`) aynı
+`production` profilini GitHub'ın Mac'inde derler (`eas build --local`) ve TestFlight'a yollar: `gh workflow run store-build.yml --ref main`.
+İmza dosyaları, derleme numarası ve gönderim anahtarı Expo'da kalır. Tek sır `EXPO_TOKEN`: GitHub'ın yalnız `main`'e açık `store` ortamında, Levent koyar.
+İncelemeye gönderim ayrıdır ve onay ister.
+
 ## Bilinen sınırlar
 - `eas build:run` derlemeyi indirir (~yüzlerce MB); disk 5 GB altındaysa önce temizlik.
