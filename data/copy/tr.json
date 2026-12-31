@@ -5680,7 +5680,7 @@
     "withdrawConfirm": {
       "HEALTH_DATA": {
         "title": "Sağlık verisi izni geri çekilsin mi?",
-        "body": "Kalıcı olarak silinir: tartılar, bel, fotoğraf kontrolleri, adımlar, öğünler, haftalık güncellemeler, plan ve yiyecekler. Antrenmanların kalır. Bu geri alınamaz."
+        "body": "Kalıcı olarak silinir: boy, cinsiyet, doğum yılı, aktivite, tartılar, bel, fotoğraf kontrolleri, adımlar, öğünler, tarifler, kendi eklediğin yiyecekler, haftalık güncellemeler ve plan. Antrenmanların kalır. Bu geri alınamaz."
       },
       "APPLE_HEALTH": {
         "title": "Apple Health okunmasın mı?",

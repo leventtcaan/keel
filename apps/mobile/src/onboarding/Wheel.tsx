@@ -7,7 +7,7 @@
  * a few hundred small views at most (the weight's), mounted once. A row tapped is picked (ADR-150 #2): the suggestion, when it is
  * right, is confirmed with one tap. With iOS's larger text sizes the rows grow with the text, so a value is never cut.
  */
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { type GestureResponderEvent, type NativeScrollEvent, type NativeSyntheticEvent, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { Text } from '@/components/Text';
@@ -42,6 +42,27 @@ export function wheelRow(fontScale: number): number {
   return Math.max(tokens.size.touch, Math.ceil(tokens.type.heading * scale * tokens.textScale.lineRatio));
 }
 
+/** One row, drawn again only when it changes: a step changes two of a few hundred (K-1591). */
+const Row = memo(function Row({ text, middle, ink, height }: { text: string; middle: boolean; ink: string; height: number }) {
+  return (
+    <View style={[styles.row, { height }]}>
+      <Text style={[middle ? styles.middle : styles.value, { color: ink }]}>{text}</Text>
+    </View>
+  );
+});
+
+/**
+ * While a wheel settles after a lift, react-native asks who takes the finger for each of its scroll events, from the wheel up to the page.
+ * The page says yes to any finger on it, one just put on the next wheel too, and a ScrollView inside a page that has the finger does not
+ * scroll: the page moved instead (K-1591). So the question stops at the wheel. A wheel under the finger has said yes by then.
+ */
+const KEEPS_THE_PAGE_OUT = {
+  onScrollShouldSetResponder: (event: GestureResponderEvent) => {
+    event.stopPropagation();
+    return false;
+  },
+};
+
 export function Wheel({ label, unit, values, value, format, onChange, unset = false, quiet = false }: Props) {
   const { color } = useTheme();
   const ROW = wheelRow(useWindowDimensions().fontScale);
@@ -49,6 +70,9 @@ export function Wheel({ label, unit, values, value, format, onChange, unset = fa
   const index = Math.max(0, values.indexOf(value));
   // A row the column came to rest on is already in place: moving it there again would stop a list still coasting.
   const fromColumn = useRef(false);
+  // Where the column was while iOS settles it on the row just picked, null when it is not settling. iOS jumps to a new contentOffset at
+  // once, so the new place given then would cut the settling short and leave the column a few points off its row (K-1591).
+  const [settlingFrom, setSettlingFrom] = useState<number | null>(null);
 
   // A value set from outside (a VoiceOver step, other units) moves the column to it. A jump, not a scroll: no motion.
   useEffect(() => {
@@ -59,16 +83,20 @@ export function Wheel({ label, unit, values, value, format, onChange, unset = fa
     list.current?.scrollTo({ y: index * ROW, animated: false });
   }, [index, ROW]);
 
-  const pick = (at: number, byColumn = false) => {
+  const pick = (at: number, byColumn = false, settles = false) => {
+    setSettlingFrom(settles ? (settlingFrom ?? index * ROW) : null);
     const next = values[Math.min(values.length - 1, Math.max(0, at))];
     if (next === value && !unset) return;
     fromColumn.current = byColumn && next !== value;
     onChange(next);
   };
   const rest = (event: NativeSyntheticEvent<NativeScrollEvent>) => pick(Math.round(event.nativeEvent.contentOffset.y / ROW), true);
-  // A lift with speed coasts on (and snaps); its row comes with the momentum's end. A still lift has no momentum to wait for.
+  // A lift with speed coasts on (and snaps); its row comes with the momentum's end. A still lift picks at once;
+  // between two rows iOS settles the column after it, and that has an end too.
   const lift = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if ((event.nativeEvent.velocity?.y ?? 0) === 0) rest(event);
+    if ((event.nativeEvent.velocity?.y ?? 0) !== 0) return;
+    const at = event.nativeEvent.contentOffset.y / ROW;
+    pick(Math.round(at), true, Math.abs(at - Math.round(at)) * ROW >= StyleSheet.hairlineWidth);
   };
   // A tap, not a drag (ADR-150 #2): the row under the finger is picked, the middle one confirming a suggestion. Five rows show,
   // the value's in the middle, so the row is counted from the window's top, measured as the finger lands (the page around the
@@ -97,7 +125,7 @@ export function Wheel({ label, unit, values, value, format, onChange, unset = fa
   const shown = unit === undefined ? format(value) : `${format(value)} ${unit}`;
   const spoken = unset ? t('onboarding.wheel.unset', { value: shown }) : shown;
   return (
-    <View style={styles.box}>
+    <View style={styles.box} {...KEEPS_THE_PAGE_OUT}>
       {!quiet && <Text style={[styles.label, { color: color.muted }]}>{label}</Text>}
       <View
         accessible
@@ -114,7 +142,7 @@ export function Wheel({ label, unit, values, value, format, onChange, unset = fa
         <ScrollView
           ref={list}
           testID={`wheel-${label}`}
-          contentOffset={{ x: 0, y: index * ROW }}
+          contentOffset={{ x: 0, y: settlingFrom ?? index * ROW }}
           snapToInterval={ROW}
           decelerationRate="fast"
           showsVerticalScrollIndicator={false}
@@ -127,12 +155,7 @@ export function Wheel({ label, unit, values, value, format, onChange, unset = fa
           onTouchEnd={touchEnd}>
           {values.map((item) => {
             const middle = item === value;
-            const ink = middle && !unset ? color.text : color.muted;
-            return (
-              <View key={item} style={[styles.row, { height: ROW }]}>
-                <Text style={[middle ? styles.middle : styles.value, { color: ink }]}>{format(item)}</Text>
-              </View>
-            );
+            return <Row key={item} text={format(item)} middle={middle} ink={middle && !unset ? color.text : color.muted} height={ROW} />;
           })}
         </ScrollView>
       </View>

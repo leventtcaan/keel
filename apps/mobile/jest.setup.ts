@@ -18,3 +18,19 @@ jest.mock('expo-notifications', () => ({
   clearLastNotificationResponse: () => undefined,
   addNotificationResponseReceivedListener: () => ({ remove: () => undefined }),
 }));
+// react-native's index gives each name through a getter that requires its file on every read. On the phone that costs nothing; under Jest
+// each read resolves the module again, and a page of texts reads thousands. The first answer is kept (K-1591). Nothing is read here, so a
+// test's own mock of one of those files is still what its first read finds.
+const reactNative = jest.requireActual<object>('react-native');
+for (const [name, { get, enumerable }] of Object.entries(Object.getOwnPropertyDescriptors(reactNative))) {
+  if (get === undefined) continue;
+  Object.defineProperty(reactNative, name, {
+    configurable: true,
+    enumerable,
+    get() {
+      const value: unknown = get.call(reactNative);
+      Object.defineProperty(reactNative, name, { configurable: true, enumerable, writable: true, value });
+      return value;
+    },
+  });
+}
